@@ -13,4 +13,11 @@ FAULTS=[
     ("bypass-compiler-owned-intermediate-reexport","rust_modules","if self.covered.contains(p) {","if false {"),
     ("select-an-inactive-required-feature-target","rust_modules/manifest",'.get("required-features")','.get("nonexistent-gate")'),
 ]
-if __name__=="__main__":m.main(FAULTS,"rust_modules","cg-indexer-rust-modules-mutation","Seven chosen assertion-level Rust/Cargo guards in real compiled copies; not exhaustive.")
+if __name__=="__main__":
+    import sys
+    flag="--public-ambiguity-only"
+    if flag in sys.argv:
+        sys.argv.remove(flag)
+        m.main([FAULTS[1]],"rust_modules","cg-indexer-rust-ambiguity-followup","Only the previously surviving module-selection mutant, rerun with a public ambiguous module and a positive deletion control.")
+    else:
+        m.main(FAULTS,"rust_modules","cg-indexer-rust-modules-mutation","Seven chosen assertion-level Rust/Cargo guards in real compiled copies; not exhaustive.")

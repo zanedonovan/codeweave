@@ -255,6 +255,29 @@ jobs:
           python3 -B -m unittest discover -s verification/quality -p test_public_sync.py
           python3 -B verification/quality/public_sync.py --binary "$RUNNER_TEMP/codeweave" --upstream "$PWD/.reference" \
             --source "$PWD/.qa-public-source" --out "$RUNNER_TEMP/reference-evidence/public-edit-sync.json"
+      - name: Replay all eight original CLI cases; require the explicit local profile
+        id: checkout_eight
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          e="$RUNNER_TEMP/reference-evidence"; bin="$RUNNER_TEMP/codeweave"
+          python3 -B -m unittest discover -s verification/quality -p test_candidate_contracts.py
+          for profile in native upstream-local; do
+            rc=0
+            python3 -B verification/quality/cli_assertions.py "$PWD/.reference" "$bin" --port-profile "$profile" --out "$e/cli-$profile.json" || rc=$?
+            python3 -B verification/quality/candidate_contracts.py cli "$e/cli-$profile.json" "$bin" "$profile" "$rc" >> "$GITHUB_STEP_SUMMARY"
+          done
+      - name: Require strict public graph and real Rust test impact on the pristine complete public source
+        id: public_graph
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          e="$RUNNER_TEMP/reference-evidence"; bin="$RUNNER_TEMP/codeweave"
+          test "$(git -C .qa-public-source rev-parse HEAD)" = f8a0bbff584dd5c055d02b44dff6852efa7d3f27
+          python3 -B verification/quality/public_graph.py "$PWD/.reference" "$PWD/.qa-public-source" "$bin" "$RUNNER_TEMP/public-graph-work" --strict --out "$e/public-graph.json"
+          python3 -B verification/quality/candidate_contracts.py graph "$e/public-graph.json" "$bin"
       - name: Exercise negative adjudication controls and selected decision mutations
         run: |
           set -euo pipefail
@@ -267,10 +290,10 @@ jobs:
           evidence="$RUNNER_TEMP/reference-evidence"
           python3 verification/quality/run_source_truth.py --binary "$RUNNER_TEMP/codeweave" --upstream "$PWD/.reference" \
             --measurements "$evidence/measurements" --raw-exit-file "$evidence/raw-exit-code" --out "$evidence/source-truth"
-      - name: Require the public project end-to-end result independently of raw inclusion
-        if: ${{ !cancelled() && steps.public_e2e.outcome != 'success' }}
+      - name: Fail independently on any missing or unsuccessful required CLI or public E2E gate
+        if: ${{ !cancelled() && (steps.public_e2e.outcome != 'success' || steps.public_graph.outcome != 'success' || steps.checkout_eight.outcome != 'success') }}
         run: |
-          echo "Public CLI/MCP or edit-sync-fresh validation failed (or did not complete)." >&2
+          echo "Required explicit local CLI, strict public graph, or edit-sync-fresh validation did not pass." >&2
           exit 1
       - name: Keep matched and missing fixture evidence
         if: always()
@@ -304,6 +327,15 @@ jobs:
             --revision "$GITHUB_SHA" --suite current --timeout 1200 --output "$evidence/workspace.json"
           python3 verification/mcp/mutate.py --root "$PWD" --target "$RUNNER_TEMP/mcp-mutations-target" --output "$evidence/mcp.json"
           python3 packaging/mutation_evidence.py "$evidence/workspace.json" "$evidence/mcp.json" --revision "$GITHUB_SHA"
+      - name: Compile and kill the three local checkout authority mutants independently
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          e="$RUNNER_TEMP/mutation-evidence"; mkdir -p "$e"
+          python3 -B verification/quality/mutate_checkout.py --out "$e/checkout-authority.json"
+          python3 -B verification/quality/candidate_contracts.py authority "$e/checkout-authority.json"
       - name: Keep individual mutation outcomes including survivors
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

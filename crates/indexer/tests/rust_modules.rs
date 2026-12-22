@@ -281,3 +281,31 @@ fn conditional_or_unproven_external_package_never_wins_on_a_matching_leaf() {
         );
     }
 }
+#[test]
+fn public_ambiguous_module_cannot_be_chosen_until_one_file_remains() {
+    let t = tempdir().unwrap();
+    let p = t.path();
+    put(p, "Cargo.toml", PKG);
+    put(p, "src/lib.rs", "pub mod api;\n");
+    put(p, "src/api.rs", "pub fn work() {}\n");
+    put(p, "src/api/mod.rs", "pub fn work() {}\n");
+    put(
+        p,
+        "tests/client.rs",
+        "use workspace_api::api::work;\nfn entry(){work();}\n",
+    );
+    let mut db = Store::memory().unwrap();
+    // Public module, item and import: file ambiguity is the ONLY reason to abstain.
+    let g = publish(p, &mut db);
+    assert!(links(&g, "tests/client.rs", "calls").is_empty());
+    assert!(links(&g, "tests/client.rs", "imports").is_empty());
+    fs::remove_file(p.join("src/api.rs")).unwrap();
+    let g = publish(p, &mut db);
+    assert_eq!(
+        links(&g, "tests/client.rs", "calls"),
+        BTreeSet::from([row("entry", "src/api/mod.rs", "work")])
+    );
+    assert!(links(&g, "tests/client.rs", "imports")
+        .iter()
+        .any(|e| e.1 == "src/api/mod.rs" && e.2 == "work"));
+}

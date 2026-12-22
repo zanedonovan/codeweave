@@ -1,0 +1,14 @@
+{
+  "scope": "Only the previously surviving module-selection mutant, rerun with a public ambiguous module and a positive deletion control.",
+  "command": "cargo test --offline --locked -p cg-indexer-rust-ambiguity-followup --test rust_modules",
+  "baseline": "passed",
+  "mutations": [
+    {
+      "mutant": "prefer-first-ambiguous-module-file",
+      "state": "killed",
+      "failingTests": [
+        "public_ambiguous_module_cannot_be_chosen_until_one_file_remains"
+      ]
+    }
+  ]
+}

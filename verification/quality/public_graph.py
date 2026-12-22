@@ -152,6 +152,20 @@ def main():
         if not row["graph"]["declarations"]["shared"]:basic.append(f"{scope}: vacuous graph")
         for case in row["graph"]["source_controls"]:
             if case["port"]!=case["expected"]:strict.append(f"{scope}: "+case["name"])
+        # Same source-backed changed-file control on both the full and narrowed tree.
+        test_path="crates/core/tests/graph_store.rs"
+        test_src=(d/"input"/test_path).read_text().splitlines()
+        assert "Store" in test_src[0] and "use cg_core::" in test_src[0] and "Store::memory()" in test_src[51]
+        impact={"changed":"crates/core/src/store.rs","expected_test":test_path,
+                "test_sha256":sha((d/"input"/test_path).read_bytes()),"import_line":1,"use_line":52}
+        for name,cmd in (("reference",u),("port",b)):
+            opts=["-p",d/"working-original"] if name=="reference" else []
+            rc,raw,_=run([*cmd,"affected",impact["changed"],"--filter","**/tests/*.rs","--json",*opts],env)
+            tests=sorted(json.loads(raw)["affectedTests"]) if not rc else []
+            impact[name]={"exit":rc,"tests":tests,"found":test_path in tests}
+            if rc:basic.append(scope+":"+name+":impact command failed")
+        row["test_impact"]=impact
+        if not impact["port"]["found"]:strict.append(scope+": source-confirmed Store integration test missing from affected")
         if scope=="scoped":
             row["queries"]=queries(d,u,b,env)
             for name,res in row["queries"].items():
@@ -159,8 +173,6 @@ def main():
                     if x["exit"]:basic.append(name+":"+key+":exit")
                     elif key in ("query","callees") and not x["returned_expected_declaration"]:basic.append(name+":"+key+":missing declared symbol")
                     elif key=="explore" and not (x["contains_selected_path"] and x["contains_definition_source"]):basic.append(name+":explore returned no selected source")
-            if "crates/core/tests/graph_store.rs" not in row["queries"]["port"]["affected"]["affected_tests"]:
-                strict.append("scoped: indirect impact on Rust integration test importing and using cg_core::Store")
     report.update(completed=not basic,execution_failures=basic,source_truth_pass=not(basic or strict),source_truth_failures=strict)
     a.out.write_text(json.dumps(report,indent=2)+"\n")
     print(json.dumps({k:report[k] for k in ("completed","execution_failures","source_truth_pass","source_truth_failures")}))
