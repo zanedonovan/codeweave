@@ -1,5 +1,6 @@
 //! Build and publish a coherent, repository-scoped code graph in one transaction.
 mod corpus;
+mod erlang_c_links;
 mod es_modules;
 mod factories;
 mod go_invocations;
@@ -24,7 +25,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.14";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.15";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -118,6 +119,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     let mut local_links = BTreeMap::new();
     let mut shadowed = BTreeMap::new();
     let mut receiver_hints = BTreeMap::new();
+    let mut erlang_c = erlang_c_links::Bridge::default();
     let mut sidekiq = sidekiq::Bridge::default();
     let mut nix_options = nix_options::Bridge::default();
     let mut frameworks = goframe::Bridge::default();
@@ -189,6 +191,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
             }
         }
         match lang.as_str() {
+            "c" | "cpp" | "erlang" => erlang_c.scan(&graph, &text),
             "ruby" => sidekiq.scan(&graph, &text),
             "nix" => nix_options.scan(&graph, &text),
             _ => (),
@@ -248,6 +251,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         .into_iter()
         .chain(sidekiq.apply(&covered))
         .chain(nix_options.apply(&covered))
+        .chain(erlang_c.apply(&covered))
     {
         local_links.entry(p).or_default().append(&mut edges);
     }
