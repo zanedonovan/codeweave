@@ -162,10 +162,10 @@ def stable_formula(tag, directory):
             meta.extend([f"    on_{cond} do",f'      url "{prefix}/{filename}"',
                          f'      sha256 "{checksums[filename]}"',"    end"])
         meta.extend(["  end",""])
-    meta.extend(["  def install",'    bin.install "codeweave"',
-                 '    bin.install_symlink "codeweave" => "spannercg"',
-                 '    pkgshare.install "licenses", "LICENSE"',"  end","","  test do",
-                 '    assert_match version.to_s, shell_output("#{bin}/codeweave --version")',"  end","end",""])
+    # Head-only build dependencies do not burden consumers of the pinned binary.
+    template = pathlib.Path(__file__).with_name("stable_formula_tail.rb")
+    meta.append(template.read_text().rstrip("\n"))
+    meta.append("")
     return "\n".join(meta)
 
 

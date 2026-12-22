@@ -1,0 +1,160 @@
+name: Promote a published stable release to the Homebrew tap
+on:
+  release:
+    types: [published]
+permissions:
+  contents: read
+  actions: read
+# Concurrent stable releases never share a mutable staging artifact. A losing writer
+# fails its exact base/ref check; rerun the workflow rather than overwrite main.
+concurrency:
+  group: stable-brew-${{ github.event.release.id }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.repository == 'zanedonovan/codeweave' && !github.event.release.prerelease && !github.event.release.draft
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      base: ${{ steps.formula.outputs.base }}
+      formula: ${{ steps.formula.outputs.formula }}
+      identity: ${{ steps.formula.outputs.identity }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate release, strict candidate and complete published bytes
+        id: formula
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 packaging/brew_promotion.py --prepare "$RUNNER_TEMP/promotion"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: staged-stable-formula
+          path: ${{ runner.temp }}/promotion/stage/*
+          if-no-files-found: error
+
+  brew-stable:
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: macos-15, host: Darwin-arm64}
+          - {runner: macos-15-intel, host: Darwin-x86_64}
+          - {runner: ubuntu-24.04-arm, host: Linux-aarch64}
+          - {runner: ubuntu-24.04, host: Linux-x86_64}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: staged-stable-formula
+          path: ${{ runner.temp }}/stable-formula
+      - name: Install via actual stable Homebrew URL and run the installed binary
+        shell: bash
+        env:
+          NATIVE_HOST: ${{ matrix.host }}
+          EXPECT_FORMULA: ${{ needs.prepare.outputs.formula }}
+          HOMEBREW_NO_ANALYTICS: '1'
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(uname -s)-$(uname -m)" = "$NATIVE_HOST"
+          if [[ "$RUNNER_OS" == Linux ]]; then eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"; fi
+          staged="$RUNNER_TEMP/stable-formula/codeweave.rb"
+          test "$(shasum -a 256 "$staged" | cut -d' ' -f1)" = "$EXPECT_FORMULA"
+          ruby_bin="$(brew --repository)/Library/Homebrew/vendor/portable-ruby/current/bin/ruby"
+          if [[ ! -x "$ruby_bin" ]]; then ruby_bin=$(command -v ruby); fi
+          "$ruby_bin" -c "$staged"
+          "$ruby_bin" packaging/check_formula_hooks.rb "$staged"
+          mkdir -p "$RUNNER_TEMP/tap/Formula"
+          cp "$staged" "$RUNNER_TEMP/tap/Formula/codeweave.rb"
+          git -C "$RUNNER_TEMP/tap" init -q -b main
+          git -C "$RUNNER_TEMP/tap" add Formula/codeweave.rb
+          git -C "$RUNNER_TEMP/tap" -c user.name=candidate-ci -c user.email=ci@localhost commit -q -m staged
+          tap=zanedonovan/codeweave/codeweave
+          brew tap zanedonovan/codeweave "file://$RUNNER_TEMP/tap"
+          brew trust --formula "$tap"
+          brew install "$tap"
+          keg=$(cd "$(brew --prefix "$tap")" && pwd -P)
+          test "$(basename "$keg")" = "${GITHUB_REF_NAME#v}"
+          test "$("$keg/bin/codeweave" --version)" = "codeweave ${GITHUB_REF_NAME#v}"
+          test "$("$keg/bin/spannercg" --version)" = "$("$keg/bin/codeweave" --version)"
+          brew test "$tap"
+          python3 crates/cli/tests/smoke_http.py "$keg/bin/codeweave"
+          python3 verification/clients/plugin_stdio.py "$keg/bin/codeweave"
+
+  recheck-release:
+    needs: [prepare, brew-stable]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: staged-stable-formula
+          path: ${{ runner.temp }}/stable-formula
+      - name: Re-query the published release and verify its original asset identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECT_IDENTITY: ${{ needs.prepare.outputs.identity }}
+        run: |
+          set -euo pipefail
+          identity="$RUNNER_TEMP/stable-formula/release.json"
+          test "$(sha256sum "$identity" | cut -d' ' -f1)" = "$EXPECT_IDENTITY"
+          python3 packaging/brew_promotion.py --recheck "$identity"
+
+  publish-formula:
+    needs: [prepare, recheck-release]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.prepare.outputs.base }}
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: staged-stable-formula
+          path: ${{ runner.temp }}/stable-formula
+      - name: Commit only the tested formula with a non-forced fast-forward
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECT_BASE: ${{ needs.prepare.outputs.base }}
+          EXPECT_FORMULA: ${{ needs.prepare.outputs.formula }}
+        run: |
+          set -euo pipefail
+          # Never execute repository scripts, formula contents or artifacts in the write job.
+          test "$(git rev-parse HEAD)" = "$EXPECT_BASE"
+          stage="$RUNNER_TEMP/stable-formula"
+          test "$(sha256sum "$stage/codeweave.rb" | cut -d' ' -f1)" = "$EXPECT_FORMULA"
+          # No default-branch update may sneak in between validation and publish.
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$EXPECT_BASE"
+          test "$(git ls-remote --refs origin "refs/tags/$GITHUB_REF_NAME" | wc -l)" -eq 1
+          git fetch --no-tags --depth=1 origin "refs/tags/$GITHUB_REF_NAME"
+          test "$(git rev-parse 'FETCH_HEAD^{commit}')" = "$GITHUB_SHA"
+          cp "$stage/codeweave.rb" Formula/codeweave.rb
+          git add -- Formula/codeweave.rb
+          if git diff --cached --quiet; then echo 'The verified formula is already installed in the tap'; exit 0; fi
+          test "$(git diff --cached --name-only)" = "Formula/codeweave.rb"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "brew: update Codeweave to $GITHUB_REF_NAME"
+          test "$(git rev-parse HEAD^)" = "$EXPECT_BASE"
+          # Ordinary, non-forced fast-forward: a concurrent main commit is never replaced.
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:refs/heads/main

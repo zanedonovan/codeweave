@@ -101,7 +101,7 @@ jobs:
           git --git-dir="$RUNNER_TEMP/candidate.git" update-ref refs/heads/main "$GITHUB_SHA"
           git --git-dir="$RUNNER_TEMP/candidate.git" symbolic-ref HEAD refs/heads/main
           mkdir -p "$RUNNER_TEMP/tap/Formula"
-          sed "s@head \"https://github.com/zanedonovan/codeweave.git\"@head \"file://$RUNNER_TEMP/candidate.git\", using: :git@" Formula/codeweave.rb > "$RUNNER_TEMP/tap/Formula/codeweave.rb"
+          sed "s@\"https://github.com/zanedonovan/codeweave.git\", branch: \"main\"@\"file://$RUNNER_TEMP/candidate.git\", using: :git, branch: \"main\"@" Formula/codeweave.rb > "$RUNNER_TEMP/tap/Formula/codeweave.rb"
           grep -F "file://$RUNNER_TEMP/candidate.git" "$RUNNER_TEMP/tap/Formula/codeweave.rb"
           git -C "$RUNNER_TEMP/tap" init -q -b main
           git -C "$RUNNER_TEMP/tap" add Formula/codeweave.rb
@@ -283,4 +283,10 @@ jobs:
         run: |
           set -euo pipefail
           (cd dist && sha256sum --strict --check SHA256SUMS)
-          gh release create --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "$GITHUB_REF_NAME (candidate)" --notes 'Draft only. Maintainer acceptance, coverage and mutation gates are required before publishing.' "$GITHUB_REF_NAME" dist/*.tar.gz dist/SHA256SUMS
+          gh release create --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "$GITHUB_REF_NAME (candidate)" --notes "$(printf 'Strict candidate checks passed. Maintainer publication required.\n\nCodeweave-Candidate: %s/%s %s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_SHA")" "$GITHUB_REF_NAME" dist/*.tar.gz dist/SHA256SUMS
+      - name: Retain the exact source-approved checksum set for later stable Brew promotion
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: strict-brew-candidate-${{ github.run_attempt }}
+          path: dist/SHA256SUMS
+          if-no-files-found: error
