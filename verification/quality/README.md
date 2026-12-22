@@ -27,6 +27,20 @@ python3 verification/quality/check_reference.py verification/quality/baf1569
 python3 verification/quality/check_coverage.py verification/quality/baf1569/coverage-workspace-and-external.json
 ```
 
+### Source-grounded controls (not the reference-inclusion gate)
+
+An independent [six-workload adjudication](baf1569/adjudicated.json) checks exact reference relationships against source and package contracts. Each repaired fixture changes just the missing source evidence; it does not replace the original. For example, the original deliberately used `ISender.Publish`. In the [MediatR type contract](https://github.com/LuckyPennySoftware/MediatR/tree/v12.4.1/src/MediatR), `IPublisher` owns that method, `ISender` does not, and `IMediator` supports both. No extension method is present in the input.
+
+| Fixture | Source-supported pairs found on `baf1569` | Unjustified/contradicted pairs emitted |
+|---|---:|---:|
+| Original MediatR / same controller after `ISender → IMediator` | 0/3 · 0/4 | 0/1 · 0/0 |
+| Original Vuex with no `./store` / explicit real store registration | 1/1 · 2/2 | 0/1 · 0/0 |
+| Original Celery with external unproved app / add actual imported `Celery()` construction | 2/2 · 2/3 | 0/1 · 0/0 |
+
+No additional specially tagged pairs in these six runs. The repaired Celery fixture exposes a real static import/ownership gap even though abstention on the original was correct. The original implementation emits all three unsupported/contradicted reference pairs. These cases are reviewed positive and negative controls for bounded syntax, **not** a general precision score or executed framework runtime. Re-run: `python3 verification/quality/adjudicated.py /path/to/clean-built-reference /path/to/codeweave --out /tmp/observed.json`. Exits 1 for any missed supported, unexpected or unreviewed tagged pair. It does not weaken the independent exact-reference gate.
+
+[The 19 predeclared workspace faults](baf1569/mutations.json) were independently re-run on the same frozen revision: all killed by named failing regression tests after a green control; zero survivors, timeouts, unviable or unmatched cases. This is a selected mutation set, not whole-program adequacy.
+
 ## Previous: frozen `b9ab135`
 
 [Manifest, binary hash and 198 test names](b9ab135/manifest.json) · [command, language and framework matrix](b9ab135/contracts.json). The locked Linux workspace passed **198/198 tests**. Separately, the [original](upstream-integration-results.json) passed **69/69** tests in 16 original test files. Passing either suite is not [full graph parity](b9ab135/framework-integrations.json).
