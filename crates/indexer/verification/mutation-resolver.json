@@ -1,0 +1,43 @@
+{
+  "scope": "Five hand-authored resolver guard mutants, whole-function semantic assertions; not all possible mutations.",
+  "commit": "015052f1bf5616aa1bd5e77d002a9213ee6b219c",
+  "baseline": {
+    "go_factory_uses_only_single_local_type_in_its_package_and_unique_promotion": true,
+    "pnpm_literal_membership_and_subpath_cannot_escape_or_choose_excluded_decoy": true,
+    "celery_requires_an_actual_task_and_the_callers_import_scope": true,
+    "route_to_handler_uses_import_identity_and_only_input_type": true,
+    "same_local_table_only_and_no_edges_after_mutation_or_shadow": true
+  },
+  "mutants": [
+    {
+      "id": "factory/no-shadow-veto",
+      "status": "killed",
+      "test": "factories::go_factory_uses_only_single_local_type_in_its_package_and_unique_promotion",
+      "failure": "thread 'go_factory_uses_only_single_local_type_in_its_package_and_unique_promotion' (2770) panicked at crates/indexer/tests/factories.rs:103:9:\nassertion `left == right` failed\n  left: 2\n right: 0"
+    },
+    {
+      "id": "workspace/duplicate-package-first",
+      "status": "killed",
+      "test": "quality_guards::pnpm_literal_membership_and_subpath_cannot_escape_or_choose_excluded_decoy",
+      "failure": "thread 'pnpm_literal_membership_and_subpath_cannot_escape_or_choose_excluded_decoy' (2825) panicked at crates/indexer/tests/quality_guards.rs:102:5:\nassertion failed: callees(&st.snapshot(\"w\").unwrap().unwrap(), \"client.ts\").is_empty()"
+    },
+    {
+      "id": "celery/accept-any-function",
+      "status": "killed",
+      "test": "web_routes::celery_requires_an_actual_task_and_the_callers_import_scope",
+      "failure": "thread 'celery_requires_an_actual_task_and_the_callers_import_scope' (2881) panicked at crates/indexer/tests/web_routes.rs:79:13:\nassertion `left == right` failed\n  left: \"decoy.py\"\n right: \"tasks.py\""
+    },
+    {
+      "id": "goframe/select-first-handler",
+      "status": "killed",
+      "test": "goframe::route_to_handler_uses_import_identity_and_only_input_type",
+      "failure": "thread 'route_to_handler_uses_import_identity_and_only_input_type' (2936) panicked at crates/indexer/tests/goframe.rs:59:13:\nassertion `left == right` failed: GET /cash/list\n  left: 1\n right: 0"
+    },
+    {
+      "id": "lua/ignore-rebindings",
+      "status": "killed",
+      "test": "lua_table::same_local_table_only_and_no_edges_after_mutation_or_shadow",
+      "failure": "thread 'same_local_table_only_and_no_edges_after_mutation_or_shadow' (2991) panicked at crates/indexer/tests/lua_table.rs:32:13:\nassertion `left == right` failed: lua T.go = replacement\n: [Edge { source: \"method:7faaf5c591d87c7be45fedba3ec74481\", target: \"method:1b7cdae3d79d43c9a27c36ceb29a69e2\", kind: \"calls\", line: Some(5), column: Some(18), provenance: \"heuristic\", metadata: Object {\"basis\": String(\"module-table-member\")} }, Edge { source: \"file:app.lua\", target: \"method:1b7cdae3d79d43c9a27c36ceb29a69e2\", kind: \"calls\", line: Some(7), column: Some(0), provenance: \"heuristic\", metadata: Object {\"basis\": String("
+    }
+  ]
+}
