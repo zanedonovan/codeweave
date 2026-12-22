@@ -1,0 +1,26 @@
+{
+  "connects controller -> @Resource bean -> interface -> impl end-to-end": {
+    "pom.xml": "<project><dependencies><dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-web</artifactId></dependency></dependencies></project>\n",
+    "action/UserAction.java": "package com.example.user.action;\nimport com.example.user.bo.UserBO;\nimport javax.annotation.Resource;\n@org.springframework.stereotype.Controller\npublic class UserAction {\n  @Resource(name = \"userBO\") private UserBO userbo;\n  public void toLogin2() { this.userbo.toLogin2(); }\n}\n",
+    "bo/UserBO.java": "package com.example.user.bo;\nimport com.example.user.service.UserService;\nimport javax.annotation.Resource;\n@org.springframework.stereotype.Component(\"userBO\")\npublic class UserBO {\n  @Resource private UserService userService;\n  public void toLogin2() { userService.toLogin(); }\n}\n",
+    "service/UserService.java": "package com.example.user.service;\npublic interface UserService { void toLogin(); }\n",
+    "service/impl/UserServiceImpl.java": "package com.example.user.service.impl;\nimport com.example.user.service.UserService;\n@org.springframework.stereotype.Service(\"userService\")\npublic class UserServiceImpl implements UserService {\n  public void toLogin() { }\n}\n"
+  },
+  "bridges a Java mapper interface method to its MyBatis XML statement (incl. SQL fragments)": {
+    "pom.xml": "<project><dependencies><dependency><groupId>org.mybatis</groupId><artifactId>mybatis</artifactId></dependency></dependencies></project>\n",
+    "UserDAOMapper.java": "package com.example.dao;\npublic interface UserDAOMapper {\n  Object getById(int id);\n  int updateUser(Object u);\n}\n",
+    "UserDAOMapper.xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE mapper PUBLIC \"-//mybatis.org//DTD Mapper 3.0//EN\" \"http://mybatis.org/dtd/mybatis-3-mapper.dtd\">\n<mapper namespace=\"com.example.dao.UserDAOMapper\">\n  <sql id=\"userCols\">id, name, email</sql>\n  <select id=\"getById\" parameterType=\"int\" resultType=\"User\">\n    SELECT <include refid=\"userCols\"/> FROM users WHERE id = #{id}\n  </select>\n  <update id=\"updateUser\" parameterType=\"User\">\n    UPDATE users SET name=#{name}, email=#{email} WHERE id=#{id}\n  </update>\n</mapper>\n"
+  },
+  "binds @Value / @ConfigurationProperties to YAML + .properties keys (incl. relaxed binding)": {
+    "pom.xml": "<project><dependencies><dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter</artifactId></dependency></dependencies></project>\n",
+    "application.yml": "app:\n  cache:\n    name:\n      user-token: \"example-service:auth:token\"\n    enabled: true\ndb:\n  url: \"jdbc:mysql://localhost/x\"\n",
+    "application.properties": "app.retry-count=3\n",
+    "CacheConfig.java": "package com.example;\nimport org.springframework.beans.factory.annotation.Value;\npublic class CacheConfig {\n  @Value(\"${app.cache.name.user-token}\") private String tokenCacheName;\n  @Value(\"${app.cache.enabled:true}\") private boolean enabled;\n  // relaxed binding: java camelCase, properties kebab-case\n  @Value(\"${app.retryCount}\") private int retry;\n}\n",
+    "CacheProperties.java": "package com.example;\nimport org.springframework.boot.context.properties.ConfigurationProperties;\n@ConfigurationProperties(prefix = \"app.cache\")\npublic class CacheProperties { private boolean enabled; }\n"
+  },
+  "binds a config key only for `references` refs, never a same-named method call (#1180)": {
+    "pom.xml": "<project><dependencies><dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter</artifactId></dependency></dependencies></project>\n",
+    "application.yml": "service:\n  process: \"enabled\"\n",
+    "Worker.java": "package com.example;\nimport org.springframework.beans.factory.annotation.Value;\nclass Processor { void process() {} }\npublic class Worker {\n  private Processor service;\n  @Value(\"${service.process}\") private String sp;\n  void run() { service.process(); }\n}\n"
+  }
+}

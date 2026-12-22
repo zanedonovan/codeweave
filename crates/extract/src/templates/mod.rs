@@ -4,6 +4,7 @@ mod coldfusion;
 mod component;
 pub use component::{embedded_component_bindings, embedded_modules};
 mod data;
+pub use data::mybatis_mapper_namespace;
 mod lex;
 use crate::ExtractError;
 use cg_core::{Edge, GraphFile, Node, Reference};

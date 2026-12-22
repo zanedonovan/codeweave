@@ -9,6 +9,7 @@ mod frontend_stores;
 mod go_invocations;
 mod goframe;
 mod iac_links;
+mod java_wiring;
 mod jvm_imports;
 mod laravel_events;
 mod lexical;
@@ -36,7 +37,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.29";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.30";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -150,6 +151,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     let mut mediatr = mediatr::Bridge::default();
     let mut frontend_stores = frontend_stores::Bridge::default();
     let mut celery_apps = celery_apps::Apps::default();
+    let mut java_wiring = java_wiring::Bridge::default();
     let mut go_packages = BTreeMap::<String, String>::new();
     for entry in corpus.files {
         let path = entry.path;
@@ -225,6 +227,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         }
         spring_events.scan(&graph, &text);
         jvm_imports.scan(&graph, &text);
+        java_wiring.scan(&graph, &text);
         laravel_events.scan(&graph, &text);
         registry_links.scan(&graph, &text);
         match lang.as_str() {
@@ -262,6 +265,10 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         .flat_map(|s| &s.files)
         .filter(|f| !indexed.contains(f.path.as_str()))
         .count();
+    frame(
+        &mut hasher,
+        &serde_json::to_vec(java_wiring.scopes(&corpus.dir)?)?,
+    );
     let aux_digest = erlang_c.load_aux(&corpus.dir, &corpus.aux_paths)?;
     if !aux_digest.is_empty() {
         frame(&mut hasher, b"c-aux");
@@ -307,6 +314,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         .chain(django_urls.apply(&mut files, &covered))
         .chain(spring_events.apply(&covered))
         .chain(jvm_imports.apply(&covered))
+        .chain(java_wiring.apply(&mut files, &covered))
         .chain(laravel_events.apply(&covered))
         .chain(mediatr.apply(&covered))
         .chain(frontend_stores.apply(&mut files, &covered, &es_modules, &js_paths))

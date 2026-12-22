@@ -1,0 +1,397 @@
+use cg_core::{Snapshot, Store};
+use std::collections::{BTreeMap, BTreeSet};
+use std::{fs, path::Path};
+fn put(root: &Path, path: &str, src: &str) {
+    let p = root.join(path);
+    fs::create_dir_all(p.parent().unwrap()).unwrap();
+    fs::write(p, src).unwrap()
+}
+fn run(s: &mut Store, root: &Path) -> Snapshot {
+    cg_indexer::index(s, root, "fixture", &Default::default()).unwrap();
+    s.snapshot("fixture").unwrap().unwrap()
+}
+type Pair = (String, String, String);
+fn pairs(s: &Snapshot) -> BTreeSet<Pair> {
+    let ids: BTreeMap<_, _> = s
+        .files
+        .iter()
+        .flat_map(|f| {
+            f.nodes
+                .iter()
+                .map(|n| (n.id.clone(), format!("{}:{}", f.path, n.name)))
+        })
+        .collect();
+    s.files
+        .iter()
+        .flat_map(|f| &f.edges)
+        .map(|e| {
+            (
+                ids[&e.source].clone(),
+                e.kind.clone(),
+                ids[&e.target].clone(),
+            )
+        })
+        .collect()
+}
+fn p(a: &str, r: &str, b: &str) -> Pair {
+    (a.into(), r.into(), b.into())
+}
+fn inputs() -> BTreeMap<String, BTreeMap<String, String>> {
+    serde_json::from_str(include_str!("fixtures/java_wiring/original.json")).unwrap()
+}
+#[test]
+fn literal_module_scoped_resource_chain_and_interface_contract_have_different_relations() {
+    let root = tempfile::tempdir().unwrap();
+    let d = root.path();
+    let (_, files) = inputs()
+        .into_iter()
+        .find(|(k, _)| k.starts_with("connects controller"))
+        .unwrap();
+    for (f, s) in &files {
+        put(d, f, s)
+    }
+    let mut store = Store::memory().unwrap();
+    let s = run(&mut store, d);
+    let got = pairs(&s);
+    for t in [
+        p(
+            "action/UserAction.java:toLogin2",
+            "calls",
+            "bo/UserBO.java:toLogin2",
+        ),
+        p(
+            "bo/UserBO.java:toLogin2",
+            "calls",
+            "service/UserService.java:toLogin",
+        ),
+        p(
+            "service/impl/UserServiceImpl.java:UserServiceImpl",
+            "implements",
+            "service/UserService.java:UserService",
+        ),
+        p(
+            "service/impl/UserServiceImpl.java:toLogin",
+            "overrides",
+            "service/UserService.java:toLogin",
+        ),
+        p(
+            "action/UserAction.java:userbo",
+            "references",
+            "bo/UserBO.java:UserBO",
+        ),
+    ] {
+        assert!(got.contains(&t), "{t:?} missing in {got:?}")
+    }
+    assert!(!got.contains(&p(
+        "service/UserService.java:toLogin",
+        "calls",
+        "service/impl/UserServiceImpl.java:toLogin"
+    )));
+    // A second bean does not silently select a runtime implementation.
+    put(d,"another/Other.java","package x;\nimport com.example.user.service.UserService;\npublic class Other implements UserService { public void toLogin(){} }\n");
+    let got = pairs(&run(&mut store, d));
+    assert!(!got.iter().any(|(a, k, b)| a == "bo/UserBO.java:toLogin2"
+        && k == "calls"
+        && b.contains("Other.java")));
+    let base = files.get("action/UserAction.java").unwrap();
+    put(
+        d,
+        "action/UserAction.java",
+        &base.replace(
+            "this.userbo.toLogin2();",
+            "Other userbo = null; userbo.toLogin2();",
+        ),
+    );
+    assert!(!pairs(&run(&mut store, d)).contains(&p(
+        "action/UserAction.java:toLogin2",
+        "calls",
+        "bo/UserBO.java:toLogin2"
+    )));
+    put(d, "action/UserAction.java", base);
+    put(d,"ignored/Clash.java","package com.example.user.bo;\nimport x.*;\npublic class UserBO { public void toLogin2(){} }\n");
+    assert!(!pairs(&run(&mut store, d)).contains(&p(
+        "action/UserAction.java:toLogin2",
+        "calls",
+        "bo/UserBO.java:toLogin2"
+    )));
+}
+#[test]
+fn mapper_statement_and_sql_include_follow_exact_namespace_scope_and_uniqueness() {
+    let root = tempfile::tempdir().unwrap();
+    let d = root.path();
+    let (_, files) = inputs()
+        .into_iter()
+        .find(|(k, _)| k.starts_with("bridges a Java mapper"))
+        .unwrap();
+    for (f, s) in &files {
+        put(d, f, s)
+    }
+    let mut st = Store::memory().unwrap();
+    let strong = p(
+        "UserDAOMapper.java:getById",
+        "calls",
+        "UserDAOMapper.xml:getById",
+    );
+    let inc = p(
+        "UserDAOMapper.xml:getById",
+        "references",
+        "UserDAOMapper.xml:userCols",
+    );
+    let got = pairs(&run(&mut st, d));
+    assert!(got.contains(&strong) && got.contains(&inc), "{got:?}");
+    let xml = &files["UserDAOMapper.xml"];
+    put(d, "other/duplicate.xml", xml);
+    let got = pairs(&run(&mut st, d));
+    assert!(!got.contains(&strong));
+    // Pure project-marker edit, no graph-source edit: identical mapper FQNs in an independent subproject stop conflicting.
+    put(d, "other/build.gradle", "// boundary only\n");
+    assert!(pairs(&run(&mut st, d)).contains(&strong));
+    put(
+        d,
+        "UserDAOMapper.xml",
+        &xml.replace("com.example.dao.UserDAOMapper", "another.UserDAOMapper"),
+    );
+    assert!(!pairs(&run(&mut st, d)).contains(&strong));
+    put(
+        d,
+        "UserDAOMapper.xml",
+        &format!("<not_a_mapper>{xml}</not_a_mapper>"),
+    );
+    assert!(!pairs(&run(&mut st, d)).contains(&strong));
+    put(
+        d,
+        "UserDAOMapper.xml",
+        &xml.replace("id=\"getById\"", "id=\"getById\" databaseId=\"vendor\""),
+    );
+    assert!(!pairs(&run(&mut st, d)).contains(&strong));
+    put(d, "UserDAOMapper.xml", xml);
+    put(
+        d,
+        "UserDAOMapper.java",
+        &files["UserDAOMapper.java"].replace(
+            "Object getById(int id);",
+            "Object getById(int id);\n  Object getById();",
+        ),
+    );
+    assert!(!pairs(&run(&mut st, d)).contains(&strong));
+}
+#[test]
+fn annotation_properties_respect_placeholder_direction_and_literal_segments_not_runtime_sources() {
+    let root = tempfile::tempdir().unwrap();
+    let d = root.path();
+    let (_, files) = inputs()
+        .into_iter()
+        .find(|(k, _)| k.starts_with("binds @Value"))
+        .unwrap();
+    for (f, s) in &files {
+        put(d, f, s)
+    }
+    let mut st = Store::memory().unwrap();
+    let get = |st: &mut Store| pairs(&run(st, d));
+    let got = get(&mut st);
+    for t in [
+        p(
+            "CacheConfig.java:app.cache.enabled",
+            "references",
+            "application.yml:enabled",
+        ),
+        p(
+            "CacheConfig.java:app.cache.name.user-token",
+            "references",
+            "application.yml:user-token",
+        ),
+        p(
+            "CacheProperties.java:app.cache",
+            "references",
+            "application.yml:enabled",
+        ),
+    ] {
+        assert!(got.contains(&t), "{t:?} missing in {got:?}")
+    }
+    let retry = p(
+        "CacheConfig.java:app.retryCount",
+        "references",
+        "application.properties:retry-count",
+    );
+    assert!(!got.contains(&retry));
+    put(d, "application.properties", "app.retryCount=3\n");
+    put(
+        d,
+        "CacheConfig.java",
+        &files["CacheConfig.java"].replace("app.retryCount", "app.retry-count"),
+    );
+    assert!(get(&mut st).contains(&p(
+        "CacheConfig.java:app.retry-count",
+        "references",
+        "application.properties:retryCount"
+    )));
+    put(
+        d,
+        "application-production.properties",
+        "app.retry-count=9\n",
+    );
+    assert!(!get(&mut st)
+        .iter()
+        .any(|(a, k, _)| a == "CacheConfig.java:app.retry-count" && k == "references"));
+    put(
+        d,
+        "CacheConfig.java",
+        &files["CacheConfig.java"].replace(
+            "org.springframework.beans.factory.annotation.Value",
+            "impostor.Value",
+        ),
+    );
+    assert!(!get(&mut st)
+        .iter()
+        .any(|(a, k, b)| a.starts_with("CacheConfig.java:")
+            && k == "references"
+            && b.starts_with("application.yml:")));
+}
+#[test]
+fn explicit_method_name_does_not_bind_a_configuration_key() {
+    let root = tempfile::tempdir().unwrap();
+    let d = root.path();
+    let (_, files) = inputs()
+        .into_iter()
+        .find(|(k, _)| k.starts_with("binds a config key"))
+        .unwrap();
+    for (f, s) in &files {
+        put(d, f, s)
+    }
+    let mut st = Store::memory().unwrap();
+    let got = pairs(&run(&mut st, d));
+    assert!(got.contains(&p(
+        "Worker.java:service.process",
+        "references",
+        "application.yml:process"
+    )));
+    assert!(!got
+        .iter()
+        .any(|(a, k, b)| a == "Worker.java:run" && k == "calls" && b == "application.yml:process"));
+}
+
+#[test]
+fn source_set_and_shadowed_annotation_or_alternative_mapper_cannot_crosswire() {
+    let root = tempfile::tempdir().unwrap();
+    let d = root.path();
+    let mut st = Store::memory().unwrap();
+    put(d, "pom.xml", "<project/>");
+    let src="package p;\nimport org.springframework.beans.factory.annotation.Value;\nclass C {\n @Value(\"${service.a}\") String setting;\n}\n";
+    put(d, "src/main/java/C.java", src);
+    put(
+        d,
+        "src/test/resources/application.properties",
+        "service.a=test-only\n",
+    );
+    assert!(!pairs(&run(&mut st, d))
+        .iter()
+        .any(|(s, k, t)| s.ends_with(":service.a") && k == "references" && t.ends_with(":a")));
+    put(
+        d,
+        "src/main/resources/application.properties",
+        "service.a=prod\n",
+    );
+    assert!(pairs(&run(&mut st, d)).contains(&p(
+        "src/main/java/C.java:service.a",
+        "references",
+        "src/main/resources/application.properties:a"
+    )));
+    put(
+        d,
+        "src/main/java/C.java",
+        &src.replace("class C {", "class C { @interface Value {String value();}"),
+    );
+    assert!(!pairs(&run(&mut st, d))
+        .iter()
+        .any(|(s, k, t)| s.ends_with(":service.a") && k == "references" && t.ends_with(":a")));
+    put(d,"Dao.java","package p;\nimport org.apache.ibatis.annotations.Select;\npublic interface Dao {\n @Select(\"select 1\") int find();\n}\n");
+    put(
+        d,
+        "Mapper.xml",
+        "<mapper namespace=\"p.Dao\"><select id=\"find\">SELECT z</select></mapper>\n",
+    );
+    assert!(!pairs(&run(&mut st, d)).contains(&p("Dao.java:find", "calls", "Mapper.xml:find")));
+}
+#[test]
+fn mapper_structure_rejects_non_root_entities_duplicate_attributes_and_garbage() {
+    for s in [
+        "nope <mapper namespace='p.X'></mapper>",
+        "<mapper namespace=p.X></mapper>",
+        "<mapper namespace='p.X' namespace='p.Y'></mapper>",
+        "<wrapper><mapper namespace='p.X'></mapper></wrapper>",
+        "<mapper namespace='p.X'><outer><select id='get'>x</select></outer></mapper>",
+        "<!DOCTYPE mapper [<!ENTITY x 'ignored'>]><mapper namespace='p.X'></mapper>",
+        "<mapper namespace='p.X'></bad>",
+        "<mapper namespace='p.X'></mapper>other",
+        "<!-- <mapper namespace='p.X'> -->",
+    ] {
+        assert_eq!(cg_extract::mybatis_mapper_namespace(s), None, "{s}")
+    }
+    assert_eq!(cg_extract::mybatis_mapper_namespace("<?xml version='1.0'?>\n<!-- before -->\n<mapper namespace='p.X'><select id='get'>x</select></mapper><!-- tail -->"),Some("p.X"));
+}
+#[test]
+fn compiler_covered_java_or_mapper_is_authoritative() {
+    // Synthetic SCIP document with checked source and zero occurrences.
+    // These controls are not claims about any particular compiler producer.
+    use prost::Message;
+    #[derive(Clone, PartialEq, Message)]
+    struct Doc {
+        #[prost(string, tag = "1")]
+        path: String,
+        #[prost(string, tag = "5")]
+        text: String,
+        #[prost(int32, tag = "6")]
+        encoding: i32,
+    }
+    #[derive(Clone, PartialEq, Message)]
+    struct Scip {
+        #[prost(message, repeated, tag = "2")]
+        docs: Vec<Doc>,
+    }
+    let (_, files) = inputs()
+        .into_iter()
+        .find(|(k, _)| k.starts_with("bridges a Java mapper"))
+        .unwrap();
+    let expected = p(
+        "UserDAOMapper.java:getById",
+        "calls",
+        "UserDAOMapper.xml:getById",
+    );
+    for path in ["UserDAOMapper.java", "UserDAOMapper.xml"] {
+        let d = tempfile::tempdir().unwrap();
+        let root = d.path().join("repo");
+        fs::create_dir(&root).unwrap();
+        for (f, s) in &files {
+            put(&root, f, s)
+        }
+        let mut st = Store::memory().unwrap();
+        assert!(pairs(&run(&mut st, &root)).contains(&expected));
+        let scip = d.path().join("synthetic.scip");
+        fs::write(
+            &scip,
+            Scip {
+                docs: vec![Doc {
+                    path: path.into(),
+                    text: files[path].clone(),
+                    encoding: 1,
+                }],
+            }
+            .encode_to_vec(),
+        )
+        .unwrap();
+        cg_indexer::index(
+            &mut st,
+            &root,
+            "fixture",
+            &cg_indexer::IndexOptions {
+                scip: vec![scip],
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert!(
+            !pairs(&st.snapshot("fixture").unwrap().unwrap()).contains(&expected),
+            "{path}"
+        );
+    }
+}

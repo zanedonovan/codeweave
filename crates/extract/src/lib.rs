@@ -10,7 +10,7 @@ use cg_core::GraphFile;
 pub use cg_kernel::LANGUAGES as NATIVE_LANGUAGES;
 pub use language::detect_language;
 use std::fmt;
-pub use templates::{embedded_component_bindings, embedded_modules};
+pub use templates::{embedded_component_bindings, embedded_modules, mybatis_mapper_namespace};
 
 #[derive(Debug)]
 pub enum ExtractError {

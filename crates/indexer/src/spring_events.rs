@@ -54,13 +54,13 @@ fn path_name(s: &str) -> bool {
     !s.is_empty() && s.split('.').all(crate::resolution::ident)
 }
 
-struct Unit<'s> {
-    src: &'s str,
-    package: &'s str,
-    imports: BTreeMap<&'s str, &'s str>,
+pub(super) struct Unit<'s> {
+    pub(super) src: &'s str,
+    pub(super) package: &'s str,
+    pub(super) imports: BTreeMap<&'s str, &'s str>,
 }
 impl<'s> Unit<'s> {
-    fn new(root: Node, s: &'s str) -> Option<Self> {
+    pub(super) fn new(root: Node, s: &'s str) -> Option<Self> {
         let package = children(root).find(|n| n.kind() == "package_declaration")?;
         let package =
             children(package).find(|n| matches!(n.kind(), "identifier" | "scoped_identifier"))?;
@@ -95,7 +95,7 @@ impl<'s> Unit<'s> {
             imports,
         })
     }
-    fn resolve(&self, n: Node) -> Option<String> {
+    pub(super) fn resolve(&self, n: Node) -> Option<String> {
         if !matches!(
             n.kind(),
             "type_identifier" | "scoped_type_identifier" | "identifier" | "scoped_identifier"
