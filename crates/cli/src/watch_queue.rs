@@ -1,4 +1,4 @@
-//! Process-local scheduling hints for a full, atomic rescan. Empty is not proof of freshness.
+//! Process-local scheduling hints for atomic source publication. Empty is not proof of freshness.
 use std::{
     collections::BTreeMap,
     path::{Component, Path},
@@ -43,6 +43,11 @@ struct State {
     failures: u8,
 }
 
+/// Names, if present, were copied under the same lock as the generation fence.
+pub struct Batch {
+    pub fence: u64,
+    pub paths: Option<Vec<String>>,
+}
 pub struct Queue {
     state: Mutex<State>,
     changed: Notify,
@@ -111,7 +116,25 @@ impl Queue {
         drop(s);
         self.changed.notify_one();
     }
+    #[cfg(any(test, feature = "verification-probes"))]
     pub async fn next(&self) -> u64 {
+        self.next_batch().await.fence
+    }
+    pub(crate) fn healthy(&self) -> bool {
+        self.state
+            .lock()
+            .expect("watch scheduler poisoned")
+            .failures
+            == 0
+    }
+    pub fn degraded(&self) -> bool {
+        self.state
+            .lock()
+            .expect("watch scheduler poisoned")
+            .failures
+            > MAX_PROMPT_RETRIES
+    }
+    pub async fn next_batch(&self) -> Batch {
         // Exactly one consumer. A stored Notify permit closes the inspect/await race.
         loop {
             let deadline = {
@@ -124,18 +147,27 @@ impl Queue {
                     let fence = s.generation;
                     s.in_flight = Some(fence);
                     s.due = None;
-                    return fence;
+                    let paths =
+                        (s.full.is_none() && !s.paths.is_empty() && s.periodic > Instant::now())
+                            .then(|| s.paths.keys().cloned().collect());
+                    return Batch { fence, paths };
                 }
                 when
             };
             tokio::select! { _=self.changed.notified()=>(), _=tokio::time::sleep_until(deadline)=>() }
         }
     }
+    #[cfg(any(test, feature = "verification-probes"))]
     pub fn finish(&self, fence: u64, outcome: Outcome) -> Notice {
+        self.finish_as(fence, outcome, true)
+    }
+    pub fn finish_as(&self, fence: u64, outcome: Outcome, full_scan: bool) -> Notice {
         let mut s = self.state.lock().expect("watch scheduler poisoned");
         assert_eq!(s.in_flight.take(), Some(fence));
         let now = Instant::now();
-        s.periodic = now + self.interval;
+        if full_scan && outcome == Outcome::Published {
+            s.periodic = now + self.interval;
+        }
         if outcome == Outcome::Published {
             s.paths.retain(|_, entry| entry.generation > fence);
             if s.full.is_some_and(|g| g <= fence) {
@@ -152,7 +184,11 @@ impl Queue {
                     .min(Duration::from_secs(30))
                     .min(self.interval)
             } else {
-                self.interval
+                // Keep one full repair intent rather than forgetting failed work or
+                // waiting hours. The cap bounds wake frequency in the degraded state.
+                s.paths.clear();
+                s.full = Some(s.generation);
+                self.interval.min(Duration::from_secs(30))
             };
             s.retry = Some(now + delay);
         }
@@ -254,5 +290,55 @@ mod tests {
         assert_eq!(q.finish(last, Outcome::Published), Notice::Complete);
         assert_eq!(q.state.lock().unwrap().failures, 0);
         assert!(q.observations().1.is_empty());
+    }
+    #[tokio::test]
+    async fn fenced_names_and_periodic_full_scan_cannot_be_overwritten_by_scoped_success() {
+        let q = Queue::new(Duration::from_millis(1), SECOND * 30);
+        q.observe(Some(Path::new("a.ts")));
+        let first = timeout(SECOND, q.next_batch()).await.unwrap();
+        q.observe(Some(Path::new("b.ts")));
+        assert_eq!(first.paths.as_deref(), Some(&["a.ts".to_owned()][..]));
+        let midpoint = q.state.lock().unwrap().periodic;
+        q.finish_as(first.fence, Outcome::Published, false);
+        assert_eq!(q.state.lock().unwrap().periodic, midpoint);
+        {
+            let mut s = q.state.lock().unwrap();
+            s.periodic = Instant::now();
+        }
+        let periodic = timeout(SECOND, q.next_batch()).await.unwrap();
+        assert!(periodic.paths.is_none());
+        q.observe(None);
+        q.finish_as(periodic.fence, Outcome::Published, true);
+        assert!(q.observations().0);
+        let late = timeout(SECOND, q.next_batch()).await.unwrap();
+        assert!(late.paths.is_none());
+        q.finish_as(late.fence, Outcome::Published, true);
+        assert_eq!(q.observations(), (false, vec![]));
+    }
+    #[tokio::test]
+    async fn repeated_real_waits_degrade_to_bounded_full_repair_not_stop_or_spin() {
+        let q = Queue::new(Duration::from_millis(1), SECOND * 3600);
+        q.observe(Some(Path::new("a.ts")));
+        for _ in 0..=MAX_PROMPT_RETRIES {
+            let batch = timeout(SECOND, q.next_batch()).await.unwrap();
+            q.finish_as(batch.fence, Outcome::Busy, false);
+        }
+        assert!(q.degraded());
+        assert_eq!(q.observations(), (true, vec![]));
+        {
+            let s = q.state.lock().unwrap();
+            let delay = s.retry.unwrap().saturating_duration_since(Instant::now());
+            assert!(delay > SECOND * 29 && delay <= SECOND * 30);
+        }
+        q.observe(Some(Path::new("b.ts")));
+        assert!(timeout(Duration::from_millis(20), q.next_batch())
+            .await
+            .is_err());
+        q.state.lock().unwrap().retry = Some(Instant::now());
+        let repair = timeout(SECOND, q.next_batch()).await.unwrap();
+        assert!(repair.paths.is_none());
+        q.finish_as(repair.fence, Outcome::Published, true);
+        assert!(!q.degraded());
+        assert_eq!(q.observations(), (false, vec![]));
     }
 }

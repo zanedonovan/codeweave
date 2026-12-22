@@ -1,5 +1,6 @@
 use super::*;
 use crate::watch_queue::{Notice, Outcome, Queue};
+use crate::watch_scope::{HeldRoot, Hint, Subscription};
 use anyhow::bail;
 use notify::{
     event::{AccessKind, AccessMode},
@@ -87,6 +88,10 @@ fn directory_identity(root: &Path) -> Result<(u64, u64)> {
     let m = root.metadata()?;
     Ok((m.dev(), m.ino()))
 }
+#[cfg(not(unix))]
+fn directory_identity(_: &Path) -> Result<(u64, u64)> {
+    bail!("verified watcher rooting requires Unix")
+}
 pub(super) fn supervise(
     db: &Path,
     repo: Option<&str>,
@@ -112,6 +117,36 @@ async fn shutdown() -> Result<()> {
     }
     Ok(())
 }
+/// Only profile rejections before publication may fall back. A storage, identity,
+/// source safety or concurrency error is not permission to broaden this attempt.
+fn publish(
+    w: &mut Store,
+    root: &Path,
+    held: &HeldRoot,
+    identity: (u64, u64),
+    id: &str,
+    opts: &cg_indexer::IndexOptions,
+    paths: Option<&[String]>,
+) -> Result<(Value, bool)> {
+    held.verify(root, identity)?;
+    if let Some(paths) = paths.filter(|_| {
+        opts.excludes.is_empty()
+            && opts.scip.is_empty()
+            && !opts.store_source
+            && !opts.no_scip_guard
+    }) {
+        if let Some(rev) = w.revision(id)? {
+            match cg_indexer::sync_paths(w, held.duplicate()?, root, id, &rev, paths) {
+                Ok(r) => return Ok((serde_json::to_value(r)?, false)),
+                Err(err) if err.is::<cg_indexer::FullScopeRequired>() => (),
+                Err(err) => return Err(err),
+            }
+        }
+    }
+    let r = cg_indexer::index_held(w, root, held.duplicate()?, id, opts)?;
+    Ok((serde_json::to_value(r)?, true))
+}
+
 async fn serve(
     db: &Path,
     repo: Option<&str>,
@@ -122,9 +157,18 @@ async fn serve(
     if let Some(reason) = crate::watch_policy::for_current_host(&root) {
         bail!("watch disabled: {reason}");
     }
-    let id = selected_repo(&root, repo)?;
-    #[cfg(unix)]
     let identity = directory_identity(&root)?;
+    let held = std::sync::Arc::new(HeldRoot::open(&root, args.index.scip.is_empty())?);
+    held.verify(&root, identity)?;
+    let configured = if repo.is_none() {
+        cg_indexer::repo_id_held(held.duplicate()?)?
+    } else {
+        None
+    };
+    let selector = repo
+        .or(configured.as_deref())
+        .context("watch requires --repo <id> or spannercg.json with repoId")?;
+    let id = selected_repo(&root, Some(selector))?;
     // Bind/authenticate first, before even initial graph publication on a bad endpoint.
     let server = if let Some((addr, path, dashboard)) = endpoint {
         ensure!(addr.ip().is_loopback(), "plain HTTP requires loopback");
@@ -145,16 +189,32 @@ async fn serve(
     let queued = queue.clone();
     let watch_root = root.clone();
     let watch_db = db.clone();
-    let mut watcher = RecommendedWatcher::new(
-        move |event| observations(event, &watch_root, &watch_db, |p| queued.observe(p)),
-        Config::default().with_follow_symlinks(false),
-    )?;
-    watcher.watch(&root, RecursiveMode::Recursive)?;
+    let watch_fd = held.clone();
+    let mut watcher = Subscription::default();
+    watcher.start(|| {
+        let mut backend = RecommendedWatcher::new(
+            move |event| {
+                observations(event, &watch_root, &watch_db, |p| match p {
+                    None => queued.observe(None),
+                    Some(path) => match watch_fd.classify(path) {
+                        Hint::Ignore => (),
+                        Hint::Full => queued.observe(None),
+                        Hint::Named => queued.observe(Some(path)),
+                    },
+                })
+            },
+            Config::default().with_follow_symlinks(false),
+        )?;
+        backend.watch(&root, RecursiveMode::Recursive)?;
+        Ok(backend)
+    })?;
+    ensure!(watcher.active(), "watch subscription unavailable");
     let mut signal = tokio::spawn(shutdown());
     let opts = options(&args.index);
-    let res = index_report(&mut store, &root, &id, &opts);
+    held.verify(&root, identity)?;
+    let res = publish(&mut store, &root, &held, identity, &id, &opts, None);
     match res {
-        Ok(report) => eprintln!(
+        Ok((report, _)) => eprintln!(
             "watch published repo={} revision={}",
             id, report["revision"]
         ),
@@ -201,14 +261,13 @@ async fn serve(
         tokio::select! {
             biased;
             r=&mut signal=>{r??;break;}
-            fence=queue.next()=>{
+            batch=queue.next_batch()=>{
                 let owner=owner.clone();let store=store.clone();let root=root.clone();let id=id.clone();let opts=opts.clone();
-                let result=tokio::task::spawn_blocking(move||->Result<Value>{
-                    ensure!(root.canonicalize()?==*root,"checkout was replaced by a symlink");
-                    #[cfg(unix)] ensure!(directory_identity(&root)?==identity,"checkout directory identity changed; restart after verifying the new checkout");
+                let fence=batch.fence;let held=held.clone();
+                let result=tokio::task::spawn_blocking(move||->Result<(Value,bool)>{
                     let mut w=store.lock().map_err(|_|anyhow::anyhow!("writer unavailable"))?;
                     owner.verify(||w.verify_writer_identity())?;
-                    let res=index_report(&mut w,&root,&id,&opts);
+                    let res=publish(&mut w,&root,&held,identity,&id,&opts,batch.paths.as_deref());
                     owner.verify(||w.verify_writer_identity())?;
                     res
                 }).await?;
@@ -217,8 +276,15 @@ async fn serve(
                     Err(err) if cg_core::is_storage_contention(err)=>Outcome::Busy,
                     Err(_)=>Outcome::Failed,
                 };
-                match (queue.finish(fence,outcome),result) {
-                    (Notice::Complete,Ok(report)) if report["published"]==true => eprintln!("watch published repo={} revision={}",report["repo"],report["revision"]),
+                let was_degraded=queue.degraded();
+                let was_first=queue.healthy();
+                let full_scan=result.as_ref().is_ok_and(|(_,full)|*full);
+                let notice=queue.finish_as(fence,outcome,full_scan);
+                if !was_degraded && queue.degraded(){ eprintln!("watch degraded; full repair pending; retries remain bounded"); }
+                else if was_degraded && !queue.degraded(){eprintln!("watch recovered");}
+                match (notice,result) {
+                    (Notice::Complete,Ok((report,full))) if report["published"]==true => eprintln!("watch published repo={} revision={} mode={}",report["repo"],report["revision"],if full {"full"} else {"scoped"}),
+                    (Notice::SuppressBusy,_) if was_first =>eprintln!("watch busy; previous revision retained; retry scheduled"),
                     (Notice::Error,Err(err))=>{
                         let observations=queue.named_backlog().map(|(n,age)|format!("{n} observed path(s), oldest {age} ms"))
                             .unwrap_or_else(||"full rescan pending".into());
@@ -229,7 +295,7 @@ async fn serve(
             }
         }
     }
-    drop(watcher);
+    watcher.stop();
     let _ = stop.send(());
     if let Some(mut svc) = service {
         match tokio::time::timeout(Duration::from_secs(5), &mut svc).await {

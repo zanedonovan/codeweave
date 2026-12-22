@@ -30,6 +30,14 @@ impl fmt::Display for ExtractError {
     }
 }
 impl std::error::Error for ExtractError {}
+/// Native grammar and specialized extractor mode IDs. This is a capability
+/// inventory, not a guarantee of extraction for every source in that language.
+pub fn supported_languages() -> impl Iterator<Item = &'static str> {
+    NATIVE_LANGUAGES.into_iter().chain([
+        "cfml", "cfscript", "cfquery", "svelte", "vue", "astro", "razor",
+        "liquid", "yaml", "properties", "twig", "xml",
+    ])
+}
 /// Parse source-local facts. Resolution, hashing, storage policy and repo path
 /// validation belong to the indexing layer. Lines are 1-based, columns UTF-16.
 pub fn extract(path: &str, source: &str, language: &str) -> Result<GraphFile, ExtractError> {
@@ -66,8 +74,15 @@ fn extract_mode(
     } else {
         cg_kernel::extract
     };
-    let raw = extract(path, &prepared, language).map_err(ExtractError::Syntax)?;
+    let metal = (language == "cpp" && path.to_ascii_lowercase().ends_with(".metal"))
+        .then(|| preparse::shader::metal_entries(&prepared))
+        .flatten();
+    let input = metal.as_ref().map_or(prepared.as_ref(), |(text, _)| text.as_str());
+    let raw = extract(path, input, language).map_err(ExtractError::Syntax)?;
     let mut facts = decode::decode(raw, path, language, canonical)?;
+    if let Some((_, entries)) = metal {
+        preparse::shader::qualify(&mut facts, &entries);
+    }
     if canonical && language == "swift" {
         swift_objc::annotate(&mut facts, source);
     }

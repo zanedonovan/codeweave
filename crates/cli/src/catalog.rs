@@ -39,7 +39,8 @@ impl Catalog {
         }
         let mut out = BTreeSet::new();
         for t in list.split(',') {
-            let s = t.trim().trim_start_matches(PREFIX);
+            let t = t.trim();
+            let s = t.strip_prefix(PREFIX).unwrap_or(t);
             out.insert(
                 NAMES
                     .iter()
@@ -221,6 +222,21 @@ pub fn validate(n: &str, v: &Value) -> Result<()> {
 #[cfg(test)]
 mod surface_tests {
     use super::*;
+    #[test]
+    fn only_a_short_name_or_one_prefix_can_enable_a_tool() {
+        for invalid in [
+            "spannercg_spannercg_search",
+            "explore,",
+            "ALL",
+            "search,,node",
+        ] {
+            assert!(Catalog::new(Some(invalid)).is_err(), "{invalid}");
+        }
+        let mixed = Catalog::new(Some("  spannercg_search , node ")).unwrap();
+        assert_eq!(mixed.authorize("spannercg_search").unwrap(), "search");
+        assert!(mixed.authorize("spannercg_spannercg_search").is_err());
+        assert!(mixed.authorize("spannercg_status").is_err());
+    }
     #[test]
     fn opt_in_visibility_does_not_change_permissions_or_fixed_mode() {
         let mut c = Catalog::new(Some("all")).unwrap();

@@ -283,3 +283,27 @@ func setup(){r:=g.New(); grp:=r.Group("/v1",Auth); grp.GET("/users",Show)}
         triples(&[("GET /v1/users", "examples/main.go", "Show")])
     );
 }
+
+#[test]
+fn two_grouped_string_names_do_not_make_a_gin_verb() {
+    let dir = tempdir().unwrap();
+    local(dir.path());
+    let mut st = Store::memory().unwrap();
+    assert!(facts(&mut st, dir.path()).routes.contains_key("GET /users"));
+    put(
+        dir.path(),
+        "gin.go",
+        &CORE.replace("GET(path string,", "GET(path, alias string,"),
+    );
+    put(
+        dir.path(),
+        "app.go",
+        &APP.replace("GET(\"/users\",", "GET(\"/users\", \"alias\",")
+            .replace("GET(\"/inline\",", "GET(\"/inline\", \"alias\","),
+    );
+    let f = facts(&mut st, dir.path());
+    assert!(f.routes.is_empty());
+    assert!(!f.dispatch.iter().any(|(_, _, h)| h == "getUser"));
+}
+#[path = "rest_evidence/mod.rs"]
+mod rest_evidence;

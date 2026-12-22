@@ -1,0 +1,768 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "source_sha256": "ed1ba17aa8a0cf147176d820688ee300528272cd55a160c23a030c818884ec99",
+  "binary_sha256": "a2781c997815b3045f38df9b375537da93095c69ab6abc368b71ea3dfd03e121",
+  "sources": {
+    "verification/receiver_bodies/sites.cjs": "44c06e89da242109a8139b5f595b4ea325f028673e89485b1baaed1572cb0a10",
+    "verification/receiver_bodies/run.py": "caaf19bd17b4ec6634f96852862a239b99c36913a63798f3d6c0a95ae980a57e",
+    "verification/receiver_bodies/adapter.mjs": "162470a7065e55a590c8abe92dc6d56b7cae0fa72b6bc105b54ba17df92e0914",
+    "verification/resolution_bodies/adapter.mjs": "36e868bef9ee7e2f127b7f9c4b4912fe4fd245ab8d7f313ea78c786ad596b378",
+    "verification/resolution_bodies/run.py": "6d938af1951fb04cde9659f0f355158058233878a6ee8a01d6818f5ea15886bc",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7"
+  },
+  "groups": [
+    "Local-variable receiver-type inference (#1108)",
+    "Literal receivers and nested-local scope (#1230)",
+    "Go field-chain receiver calls (#1276)",
+    "Imported singleton instance-method calls (#1292)"
+  ],
+  "declaration_sites": 9,
+  "invocations": 29,
+  "cases": [
+    {
+      "file": "resolution.test.ts",
+      "line": 1970,
+      "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — TypeScript (= new T)",
+      "parameter_id": "TypeScript (= new T)",
+      "parameter_origin": {
+        "binding": "cases",
+        "index": 0,
+        "line": 1933
+      },
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: TypeScript (= new T): log should have a caller (got []): expected 0 to be greater than 0",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 1985,
+          "column": 11
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 1970,
+      "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — JavaScript (= new T)",
+      "parameter_id": "JavaScript (= new T)",
+      "parameter_origin": {
+        "binding": "cases",
+        "index": 1,
+        "line": 1935
+      },
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: JavaScript (= new T): log should have a caller (got []): expected 0 to be greater than 0",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 1985,
+          "column": 11
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 1970,
+      "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — Python (= T())",
+      "parameter_id": "Python (= T())",
+      "parameter_origin": {
+        "binding": "cases",
+        "index": 2,
+        "line": 1937
+      },
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: Python (= T()): log should have a caller (got []): expected 0 to be greater than 0",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 1985,
+          "column": 11
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 1970,
+      "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — Java (T x = new T)",
+      "parameter_id": "Java (T x = new T)",
+      "parameter_origin": {
+        "binding": "cases",
+        "index": 3,
+        "line": 1939
+      },
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: Java (T x = new T): log should have a caller (got []): expected 0 to be greater than 0",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 1985,
+          "column": 11
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 1970,
+      "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — C# (var x = new T)",
+      "parameter_id": "C# (var x = new T)",
+      "parameter_origin": {
+        "binding": "cases",
+        "index": 4,
+        "line": 1941
+      },
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: C# (var x = new T): log should have a caller (got []): expected 0 to be greater than 0",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 1985,
+          "column": 11
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 1970,
+      "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — Kotlin (val x = T())",
+      "parameter_id": "Kotlin (val x = T())",
+      "parameter_origin": {
+        "binding": "cases",
+        "index": 5,
+        "line": 1943
+      },
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NATIVE_INDEX_REFUSED: Error: extract Svc.kt (snapshot unchanged on error)",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 1972,
+          "column": 30
+        },
+        "failure_count": 1,
+        "phase": "native_index_refused_before_assertions"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 1970,
+      "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — Swift (let x = T())",
+      "parameter_id": "Swift (let x = T())",
+      "parameter_origin": {
+        "binding": "cases",
+        "index": 6,
+        "line": 1945
+      },
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: Swift (let x = T()): log should have a caller (got []): expected 0 to be greater than 0",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 1985,
+          "column": 11
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 1970,
+      "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — Go (x := T{})",
+      "parameter_id": "Go (x := T{})",
+      "parameter_origin": {
+        "binding": "cases",
+        "index": 7,
+        "line": 1947
+      },
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: Go (x := T{}): log should have a caller (got []): expected 0 to be greater than 0",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 1985,
+          "column": 11
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 1970,
+      "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — Rust (let x = T{})",
+      "parameter_id": "Rust (let x = T{})",
+      "parameter_origin": {
+        "binding": "cases",
+        "index": 8,
+        "line": 1949
+      },
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: Rust (let x = T{}): log should have a caller (got []): expected 0 to be greater than 0",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 1985,
+          "column": 11
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 1970,
+      "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — Dart (var x = T())",
+      "parameter_id": "Dart (var x = T())",
+      "parameter_origin": {
+        "binding": "cases",
+        "index": 9,
+        "line": 1951
+      },
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: Dart (var x = T()): log should have a caller (got []): expected 0 to be greater than 0",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 1985,
+          "column": 11
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 1970,
+      "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — PHP ($x = new T)",
+      "parameter_id": "PHP ($x = new T)",
+      "parameter_origin": {
+        "binding": "cases",
+        "index": 10,
+        "line": 1953
+      },
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: PHP ($x = new T): log should have a caller (got []): expected 0 to be greater than 0",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 1985,
+          "column": 11
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 1970,
+      "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — Scala (val x = new T)",
+      "parameter_id": "Scala (val x = new T)",
+      "parameter_origin": {
+        "binding": "cases",
+        "index": 11,
+        "line": 1955
+      },
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: Scala (val x = new T): log should have a caller (got []): expected 0 to be greater than 0",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 1985,
+          "column": 11
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 1970,
+      "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — Ruby (x = T.new)",
+      "parameter_id": "Ruby (x = T.new)",
+      "parameter_origin": {
+        "binding": "cases",
+        "index": 12,
+        "line": 1957
+      },
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: Ruby (x = T.new): log should have a caller (got []): expected 0 to be greater than 0",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 1985,
+          "column": 11
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 1970,
+      "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — Lua (x = T.new(); x:log())",
+      "parameter_id": "Lua (x = T.new(); x:log())",
+      "parameter_origin": {
+        "binding": "cases",
+        "index": 13,
+        "line": 1959
+      },
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: Lua (x = T.new(); x:log()): log should have a caller (got []): expected 0 to be greater than 0",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 1985,
+          "column": 11
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 1970,
+      "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — Luau (x = T.new(); x:log())",
+      "parameter_id": "Luau (x = T.new(); x:log())",
+      "parameter_origin": {
+        "binding": "cases",
+        "index": 14,
+        "line": 1961
+      },
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: Luau (x = T.new(); x:log()): log should have a caller (got []): expected 0 to be greater than 0",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 1985,
+          "column": 11
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 1970,
+      "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — R (x <- T$new(); x$log())",
+      "parameter_id": "R (x <- T$new(); x$log())",
+      "parameter_origin": {
+        "binding": "cases",
+        "index": 15,
+        "line": 1963
+      },
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: R (x <- T$new(); x$log()): log should have a caller (got []): expected 0 to be greater than 0",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 1985,
+          "column": 11
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 1970,
+      "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — Pascal (var x: T; x.Method)",
+      "parameter_id": "Pascal (var x: T; x.Method)",
+      "parameter_origin": {
+        "binding": "cases",
+        "index": 16,
+        "line": 1965
+      },
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 1989,
+      "title": "Resolution Module Local-variable receiver-type inference (#1108) Ruby: builds receiver.method and keeps Foo.new as an instantiation",
+      "parameter_id": null,
+      "parameter_origin": null,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 2006,
+          "column": 80
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 2011,
+      "title": "Resolution Module Local-variable receiver-type inference (#1108) TypeScript: infers a typed-parameter receiver, disambiguating same-named methods (#1125)",
+      "parameter_id": null,
+      "parameter_origin": null,
+      "expect_sites": 7,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to include 'use'",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 2046,
+          "column": 29
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 2074,
+      "title": "Resolution Module Local-variable receiver-type inference (#1108) infers a typed-parameter receiver, disambiguating same-named methods — Rust (fn f(x: &T)) (#1125)",
+      "parameter_id": "Rust (fn f(x: &T))",
+      "parameter_origin": {
+        "binding": "typedParamCases",
+        "index": 0,
+        "line": 2063
+      },
+      "expect_sites": 7,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: Rust (fn f(x: &T)): Logger callers: expected [] to include 'use_it'",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 2090,
+          "column": 60
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 2074,
+      "title": "Resolution Module Local-variable receiver-type inference (#1108) infers a typed-parameter receiver, disambiguating same-named methods — Go (func f(x T)) (#1125)",
+      "parameter_id": "Go (func f(x T))",
+      "parameter_origin": {
+        "binding": "typedParamCases",
+        "index": 1,
+        "line": 2065
+      },
+      "expect_sites": 7,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: Go (func f(x T)): Logger callers: expected [] to include 'UseIt'",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 2090,
+          "column": 60
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 2074,
+      "title": "Resolution Module Local-variable receiver-type inference (#1108) infers a typed-parameter receiver, disambiguating same-named methods — Dart (T f(U x)) (#1125)",
+      "parameter_id": "Dart (T f(U x))",
+      "parameter_origin": {
+        "binding": "typedParamCases",
+        "index": 2,
+        "line": 2067
+      },
+      "expect_sites": 7,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: Dart (T f(U x)): Logger callers: expected [] to include 'useIt'",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 2090,
+          "column": 60
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 2074,
+      "title": "Resolution Module Local-variable receiver-type inference (#1108) infers a typed-parameter receiver, disambiguating same-named methods — PHP (f(T $x)) (#1125)",
+      "parameter_id": "PHP (f(T $x))",
+      "parameter_origin": {
+        "binding": "typedParamCases",
+        "index": 3,
+        "line": 2069
+      },
+      "expect_sites": 7,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: PHP (f(T $x)): Logger callers: expected [] to include 'useIt'",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 2090,
+          "column": 60
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 2115,
+      "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a PascalCase method call without self-matching the annotation pattern — Lua (#1124)",
+      "parameter_id": "Lua",
+      "parameter_origin": {
+        "binding": "pascalMethodCases",
+        "index": 0,
+        "line": 2108
+      },
+      "expect_sites": 7,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: Lua: Logger callers: expected [] to include 'useLogger'",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 2131,
+          "column": 60
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 2115,
+      "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a PascalCase method call without self-matching the annotation pattern — Luau (#1124)",
+      "parameter_id": "Luau",
+      "parameter_origin": {
+        "binding": "pascalMethodCases",
+        "index": 1,
+        "line": 2110
+      },
+      "expect_sites": 7,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: Luau: Logger callers: expected [] to include 'useLogger'",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 2131,
+          "column": 60
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 2558,
+      "title": "Resolution Module Literal receivers and nested-local scope (#1230) str-literal builtin calls don't bind to project symbols; nested locals only resolve from inside their container",
+      "parameter_id": null,
+      "parameter_origin": null,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 2610,
+      "title": "Resolution Module Go field-chain receiver calls (#1276) external receiver types produce no edge; in-project field chains resolve correctly",
+      "parameter_id": null,
+      "parameter_origin": null,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to include 'Save'",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 2676,
+          "column": 52
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 2683,
+      "title": "Resolution Module Go field-chain receiver calls (#1276) unexported field types resolve; stdlib-qualified types never bind a same-named local decoy",
+      "parameter_id": null,
+      "parameter_origin": null,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to include 'handle'",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 2730,
+          "column": 55
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 2754,
+      "title": "Resolution Module Imported singleton instance-method calls (#1292) cross-file call through an imported singleton resolves to the class method",
+      "parameter_id": null,
+      "parameter_origin": null,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to include 'callInDefinitionFile'",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 2794,
+          "column": 29
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    }
+  ]
+}

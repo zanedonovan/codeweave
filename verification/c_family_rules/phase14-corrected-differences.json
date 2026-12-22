@@ -1,0 +1,47 @@
+{
+  "extraction.test.ts:3088": {
+    "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
+  },
+  "extraction.test.ts:3776": {
+    "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
+  },
+  "kernel-ccpp-parity.test.ts:173": {
+    "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
+  },
+  "kernel-ccpp-parity.test.ts:186": {
+    "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
+  },
+  "kernel-csharp-parity.test.ts:192": {
+    "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
+  },
+  "kernel-dart-parity.test.ts:175": {
+    "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
+  },
+  "kernel-kotlin-parity.test.ts:144": {
+    "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
+  },
+  "kernel-lua-parity.test.ts:207": {
+    "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
+  },
+  "kernel-php-parity.test.ts:153": {
+    "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
+  },
+  "kernel-r-parity.test.ts:152": {
+    "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
+  },
+  "kernel-ruby-parity.test.ts:138": {
+    "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
+  },
+  "kernel-rustlang-parity.test.ts:121": {
+    "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
+  },
+  "kernel-scala-parity.test.ts:161": {
+    "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
+  },
+  "kernel-swift-parity.test.ts:131": {
+    "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
+  },
+  "kernel-tsjs-parity.test.ts:165": {
+    "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
+  }
+}

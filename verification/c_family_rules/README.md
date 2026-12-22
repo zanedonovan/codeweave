@@ -29,5 +29,5 @@ At `107b9ad` the new 46-body cohort passed, but the wider workspace found two ag
 To reproduce the three-build raw comparison, regenerate the original corpus with the command in [the fixture guide](../../crates/extract/tests/VITEST-ORACLE.md), then run:
 
 ```sh
-python3 verification/c_family_rules/verify_recovery.py "$fresh_corpus" "$frozen_582ad98_probe" "$frozen_107b9ad_probe" target/debug/examples/portable_body_probe /tmp/recovery.json
+python3 verification/c_family_rules/verify_recovery.py "$fresh_corpus" "$frozen_582ad98_probe" "$frozen_107b9ad_probe" "$frozen_10e5f3c_probe" /tmp/recovery.json
 ```

@@ -137,3 +137,37 @@ fn pointer_type_reference_is_not_a_call_and_requires_one_eligible_named_type() {
     duplicate.push(("pkg/noise.go", "go", "package sample\nvar Wrapped = 3\n"));
     assert!(edges(&duplicate, &[]).is_empty());
 }
+
+#[test]
+fn quote_include_links_sibling_not_search_path_or_inactive_macro() {
+    let files = [
+        ("win/u.cpp", "cpp", "#include \"Cache.h\"\nint u;\n"),
+        ("win/Cache.h", "c", "struct Cache {int n;};\n"),
+        ("apple/Cache.h", "c", "struct Cache {int n;};\n"),
+    ];
+    let yes = edges(&files, &[]);
+    assert_eq!(yes.len(), 1);
+    let e = &yes[0];
+    assert_eq!(
+        (&e.source, &e.target),
+        (&"file:win/u.cpp".into(), &"file:win/Cache.h".into())
+    );
+    assert_eq!(e.metadata["runtimeVerified"], false);
+    assert_eq!(e.kind, "imports");
+    for cover in [files[0].0, files[1].0] {
+        assert!(edges(&files, &[cover]).is_empty());
+    }
+    for src in [
+        "#include <Cache.h>\n",
+        "#define NAME \"Cache.h\"\n#include NAME\n",
+        "#if 0\n#include \"Cache.h\"\n#endif\n",
+        "// #include \"Cache.h\"\n",
+        "const char* s = R\"t(#include \"Cache.h\")t\";\n",
+        "#include \"../Cache.h\"\n",
+    ] {
+        let mut f = files;
+        f[0].2 = src;
+        assert!(edges(&f, &[]).is_empty(), "{src}");
+    }
+    assert!(edges(&[files[0], files[2]], &[]).is_empty());
+}

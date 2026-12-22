@@ -13,6 +13,7 @@ const MAX_FANOUT: usize = 64;
 
 #[derive(Default)]
 pub(crate) struct Bridge {
+    mvc: crate::route_candidates::rest::spring::Routes,
     definitions: BTreeMap<String, usize>,
     listeners: BTreeMap<String, Vec<Member>>,
     publications: Vec<(String, Member, u32, u32)>,
@@ -120,6 +121,7 @@ impl Bridge {
         if f.language != "java" {
             return;
         }
+        self.mvc.scan(f, src);
         // Count declared symbols even in files which cannot be used for binding. In particular,
         // a duplicate event in a separate module must invalidate a previous unique identity.
         for n in &f.nodes {
@@ -311,9 +313,13 @@ impl Bridge {
         }
     }
 
-    pub(crate) fn apply(self, covered: &BTreeSet<&str>) -> BTreeMap<String, Vec<Edge>> {
+    pub(crate) fn apply(
+        self,
+        files: &mut [GraphFile],
+        covered: &BTreeSet<&str>,
+    ) -> BTreeMap<String, Vec<Edge>> {
         let unique = |t: &str| self.definitions.get(t) == Some(&1);
-        let mut out = BTreeMap::<String, Vec<Edge>>::new();
+        let mut out = self.mvc.apply(files, covered, &self.definitions);
         let mut seen = BTreeSet::new();
         let mut sites = self.publications;
         sites.sort_by(|a, b| (&a.1.path, a.2, a.3).cmp(&(&b.1.path, b.2, b.3)));

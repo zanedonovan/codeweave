@@ -72,7 +72,9 @@ def main():
     assert len({c['id'] for c in cases}) == len(cases) == 260 and len({c['lang'] for c in cases}) == 19
     assert all(c['errors'] == [] and digest(c['source'].encode()) == c['sha256'] for c in cases)
     case, = (c for c in cases if c['id'] == FIXTURE)
-    known = json.loads((TESTS / 'vitest-known-differences.json').read_bytes())
+    historical_ledger = Path(__file__).with_name('phase14-corrected-differences.json').read_bytes()
+    assert digest(historical_ledger) == '6b29aeec775f3187df59eb53f6431f5819853fce52b0ff679805d7afffdee3d4'
+    known = json.loads(historical_ledger)
     original = {**known, FIXTURE: {'parse_error': 'cannot extract file: parse tree contains syntax errors; no graph produced'}}
     assert len(known) == 15 and len(original) == 16
     results = {}

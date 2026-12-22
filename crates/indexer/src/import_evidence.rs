@@ -3,6 +3,7 @@
 mod go;
 mod java;
 mod python;
+mod quoted_header;
 
 use cg_core::{Edge, GraphFile, Reference};
 use std::collections::{BTreeMap, BTreeSet};
@@ -16,11 +17,13 @@ pub(super) struct Bridge {
     py: python::Evidence,
     java: java::Evidence,
     go: go::Evidence,
+    local_header: quoted_header::Evidence,
 }
 impl Bridge {
     pub fn scan(&mut self, f: &GraphFile, src: &str) {
         let needed = match f.language.as_str() {
             "python" => self.py.file(f),
+            "c" | "cpp" => self.local_header.file(f, src),
             "java" | "go" => true,
             _ => false,
         };
@@ -42,6 +45,7 @@ impl Bridge {
         }
         match f.language.as_str() {
             "python" => self.py.scan(f, root, src),
+            "c" | "cpp" => self.local_header.scan(f, root, src),
             "java" => self.java.scan(f, root, src),
             "go" => self.go.scan(f, root, src),
             _ => unreachable!(),
@@ -52,6 +56,7 @@ impl Bridge {
         self.py.link(covered, &mut out);
         self.java.link(covered, &mut out);
         self.go.link(covered, &mut out);
+        self.local_header.link(covered, &mut out);
         out
     }
 }

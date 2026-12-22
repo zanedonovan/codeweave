@@ -1,6 +1,130 @@
 {
   "extraction.test.ts:3088": {
-    "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
+    "nodes": [
+      [
+        1,
+        [
+          "function:b4217ab3ee579530b008a390baab98c3",
+          "function",
+          "fragmentShader",
+          "fragmentShader",
+          "Shaders.metal",
+          "cpp",
+          30,
+          35,
+          0,
+          1,
+          null,
+          null,
+          {
+            "metalStage": "fragment",
+            "returnType": "float4"
+          }
+        ]
+      ],
+      [
+        -1,
+        [
+          "function:b4217ab3ee579530b008a390baab98c3",
+          "function",
+          "fragmentShader",
+          "fragmentShader",
+          "Shaders.metal",
+          "cpp",
+          30,
+          35,
+          0,
+          1,
+          null,
+          null,
+          {
+            "returnType": "fragment"
+          }
+        ]
+      ],
+      [
+        1,
+        [
+          "function:c963019b5dc726ed982a6ed5ca158a87",
+          "function",
+          "vertexShader",
+          "vertexShader",
+          "Shaders.metal",
+          "cpp",
+          22,
+          28,
+          0,
+          1,
+          null,
+          null,
+          {
+            "metalStage": "vertex",
+            "returnType": "VertexOut"
+          }
+        ]
+      ],
+      [
+        -1,
+        [
+          "function:c963019b5dc726ed982a6ed5ca158a87",
+          "function",
+          "vertexShader",
+          "vertexShader",
+          "Shaders.metal",
+          "cpp",
+          22,
+          28,
+          0,
+          1,
+          null,
+          null,
+          {
+            "returnType": "vertex"
+          }
+        ]
+      ],
+      [
+        1,
+        [
+          "function:eb8c1ce8ae3497c7ccb3fed309738cff",
+          "function",
+          "computeBlur",
+          "computeBlur",
+          "Shaders.metal",
+          "cpp",
+          37,
+          42,
+          0,
+          1,
+          null,
+          null,
+          {
+            "metalStage": "kernel",
+            "returnType": "void"
+          }
+        ]
+      ],
+      [
+        -1,
+        [
+          "function:eb8c1ce8ae3497c7ccb3fed309738cff",
+          "function",
+          "computeBlur",
+          "computeBlur",
+          "Shaders.metal",
+          "cpp",
+          37,
+          42,
+          0,
+          1,
+          null,
+          null,
+          {
+            "returnType": "kernel"
+          }
+        ]
+      ]
+    ]
   },
   "extraction.test.ts:3776": {
     "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"

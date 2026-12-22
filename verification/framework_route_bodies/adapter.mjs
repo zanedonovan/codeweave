@@ -8,3 +8,4 @@ export const isPlayRoutesFile=p=>inspect('isPlayRoutesFile',p),isSourceFile=p=>i
 
 export const goResolver=extractor('go'),goframeResolver={...extractor('goframe'),detect:ctx=>inspect('declaresGoFrame','go.mod',ctx.readFile('go.mod')??'')};
 export const expressResolver=extractor('express'),nestjsResolver=extractor('nestjs'),reactResolver=extractor('react');
+export const springResolver=extractor('spring'),rustResolver=extractor('rust'),laravelResolver=extractor('laravel'),railsResolver=extractor('rails'),aspnetResolver=extractor('aspnet');

@@ -162,6 +162,19 @@ pub fn checkout_identity(root: &Path, fd: &File) -> Result<String> {
         anyhow::bail!("verified checkout binding unavailable")
     }
 }
+/// Lexical admission only. Being a candidate never certifies a checkout, file or snapshot.
+pub fn is_scoped_source_path(path: &str) -> bool {
+    policy::path(path).is_ok()
+}
+/// This rejection precedes publication: a watcher may safely try a full scan.
+#[derive(Debug)]
+pub struct FullScopeRequired(&'static str);
+impl std::fmt::Display for FullScopeRequired {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "full sync required: {}", self.0)
+    }
+}
+impl std::error::Error for FullScopeRequired {}
 /// The caller binds repo and revision with the same checkout handle it passes here.
 pub fn sync_paths(
     store: &mut Store,
@@ -177,7 +190,7 @@ pub fn sync_paths(
     );
     ensure!(
         crate::resolution::values_enabled(),
-        "nondefault value-reference policy requires full index"
+        FullScopeRequired("nondefault value-reference policy")
     );
     let mut chosen = BTreeSet::new();
     for p in paths {
@@ -195,14 +208,14 @@ pub fn sync_paths(
     let provenance = serde_json::json!({"origin":"scopedWorktree","immutable":false,"gitState":"selectedPathsOnly","_localCliRoot":key});
     let proof = store
         .derivation_evidence(repo, expected)?
-        .context("full sync required: no scoped proof")?;
+        .context(FullScopeRequired("no scoped proof"))?;
     ensure!(
         proof["version"].as_str() == Some(DERIVATION),
         "full sync required: stale proof version"
     );
     let proof: Evidence =
         serde_json::from_value(proof).context("full sync required: unsupported scoped proof")?;
-    let mut units=proof.units.context("full sync required: retained source, SCIP, selection policy or language is outside the certified ordinary JS/TS profile")?;
+    let mut units=proof.units.context(FullScopeRequired("retained source, SCIP, selection policy or language is outside the certified ordinary JS/TS profile"))?;
     let old = store
         .snapshot(repo)?
         .context("full sync required: no snapshot")?;
@@ -225,7 +238,7 @@ pub fn sync_paths(
         .collect::<BTreeSet<_>>();
     ensure!(
         policy::ready(&root, &observed)?,
-        "full sync required: checkout selection or resolution policy unsupported"
+        FullScopeRequired("checkout selection or resolution policy unsupported")
     );
     let mut cache: BTreeMap<_, _> = store.raw_cache(repo)?.into_iter().collect();
     let mut raw = BTreeMap::new();
@@ -262,18 +275,18 @@ pub fn sync_paths(
         f.content_hash = hash;
         f.source = None;
         let es = es_modules::Module::from_file(&f, &text)
-            .context("full sync required: unsupported source module")?;
+            .context(FullScopeRequired("unsupported source module"))?;
         let typed = ts_member_calls::Links::for_file(&f, &text, &es);
-        let u = analyze(&f, &text, &es, &typed).context(
-            "full sync required: selected file uses syntax outside the ordinary-module proof",
-        )?;
+        let u = analyze(&f, &text, &es, &typed).context(FullScopeRequired(
+            "selected file uses syntax outside the ordinary-module proof",
+        ))?;
         units.insert(p.clone(), u);
         raw.insert(p.clone(), (k, f));
         report.extracted += 1;
     }
     ensure!(
         policy::ready(&root, &observed)?,
-        "full sync required: checkout policy changed during reconciliation"
+        FullScopeRequired("checkout policy changed during reconciliation")
     );
     let raw: Vec<_> = raw.into_values().collect();
     report.reused = raw.len() - report.extracted;
@@ -282,7 +295,9 @@ pub fn sync_paths(
         &units,
         &mut report,
     )?
-    .context("full sync required: scoped edit binds an imported static method")?;
+    .context(FullScopeRequired(
+        "scoped edit binds an imported static method",
+    ))?;
     report.files = files.len();
     report.source_changes = SourceChanges::published(Some(&old), &files);
     report.source_changes.files_checked = chosen.len();

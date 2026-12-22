@@ -54,3 +54,23 @@ python3 "$D/js_mutations.py" --root . --target target --output /tmp/js-mutations
 ```
 
 The independent public control invokes TypeScript on actual pinned framework type definitions, Nest decorator metadata, React Router browser history in jsdom, and the local Codeweave CLI on the same source. No listener, arbitrary indexed application execution by Codeweave, or live deployment. Only the test runner executes this specific committed fixture. A missing route returns the router's in-process 404. Removing the imports must remove all three published references, including after a warm reindex.
+
+## REST declarations and Gin arity (phase 16)
+
+`rest.py` selects 20 further unchanged framework bodies: Spring (Java and Kotlin), Axum/Actix, Laravel, Rails and ASP.NET. These test opt-in **syntax candidates**, not route registration, class resolution or runtime servers. For standalone fragments the wrapper is transient and positions are projected back into the original UTF-16 source for both route and reference. Dynamic/interpolated paths, unsupported syntax and unbound handler expressions are not guessed.
+
+Separately, Java MVC project navigation links an imported single literal method mapping in a concrete, non-inheriting controller to its source method, and rejects stacked/unknown mappings, path placeholders resolved by configuration, ambiguous types, source vendor-package shadows and SCIP-owned files. This is not a classpath, handler registry or proof that Spring Boot loads a controller. The Gin correction distinguishes a grouped Go parameter declaration containing two string names from one string followed by variadic handlers.
+
+```sh
+cargo build --locked --offline -p cg-indexer --example inspect_routes
+cargo build --locked --offline -p spannercg --bin codeweave
+cargo test --locked --offline -p cg-indexer --test gin_chain
+D=verification/framework_route_bodies
+python3 "$D/rest.py" ../upstream target/debug/examples/inspect_routes /tmp/rest20.json
+# Supply the three Maven Central org.springframework:{spring-core,spring-context,spring-web}:6.2.8
+# jars in $JARS (expected SHA-256 verified before compilation). Application code is a local QA fixture.
+python3 "$D/phase16/controls.py" target/debug/codeweave "$JARS" /tmp/rest-source.json
+python3 "$D/rest_mutations.py" --root . --target target --output /tmp/rest-mutants.json
+```
+
+The optional `--baseline <pre-fix CLI>` on controls.py demonstrates the wrong Gin route before the fix. Java reflection checks concrete official annotation metadata only; Go actually compiles and executes both setup functions. No listener or external application is started.

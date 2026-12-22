@@ -490,7 +490,14 @@ pub fn census(root: &Path, excludes: &[String]) -> Result<Census> {
 }
 pub fn repo_id(root: &Path) -> Result<Option<String>> {
     let dir = Dir::open_ambient_dir(root, ambient_authority())?;
-    let data = optional_text(&dir, Path::new("spannercg.json"))?;
+    repo_id_from(&dir)
+}
+/// Read just the repository selector through an already approved directory handle.
+pub fn repo_id_held(fd: std::fs::File) -> Result<Option<String>> {
+    repo_id_from(&Dir::from_std_file(fd))
+}
+fn repo_id_from(dir: &Dir) -> Result<Option<String>> {
+    let data = optional_text(dir, Path::new("spannercg.json"))?;
     #[derive(Deserialize)]
     #[serde(rename_all = "camelCase")]
     struct Identity {

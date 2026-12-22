@@ -1,0 +1,523 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "scope": "21 source-helper/declaration and 10 published project bodies. No GPU runtime claims. No rewrites of original assertions.",
+  "reference_pass": 31,
+  "native_pass": 25,
+  "suite_sha256": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a",
+  "probe_sha256": {
+    "cli": "2978cca1752be726eb8d3f58fa13e89d9dc86322c0ff46da75d87c4ea4e392f2",
+    "source": "8b6700edb9e8c3ed7fb3cadd328f157f071c5463ccc9ac2c6eb39b68b0491295",
+    "graph": "d4386aa79893c050e493f03da36069f33c93897529f89240f1dc713534875f7f"
+  },
+  "harness_sha256": {
+    "verification/native_dialects/run.py": "6dd8aa16f15f3316883e4d8437e74797126dbac5e773049e65bfc44d629a526a",
+    "verification/native_dialects/adapter.mjs": "93abc3e97f6a3d86a7054c1fa55747f838d2d072e7ff073890612b88ffa7b2ab",
+    "verification/extended_bodies/select.cjs": "1920c847a5cc1b14aad15503325e27bf9198bc44f7a650ca7633b902b3b36295",
+    "verification/extraction_bodies/run_extraction.py": "886596abe7256839645b46ba47541022aae3e6a655c842c7fc9e8d65d1a73ad0",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "verification/extraction_bodies/adapter.mjs": "be8ecd8f78cc6baf6839220d905a38c434edf773c653c3931dd74abcd1e3cb2a",
+    "verification/c_family_rules/adapter.mjs": "a05388bb41022964d314678504b560df92f4ece074e739d5cd9cf09f972d1a1d",
+    "verification/graph_bodies/adapter.mjs": "a48ff860ec43a581bbca0e903cce054393da651824d8924013e7a05a60144fb4",
+    "verification/extended_bodies/graph-adapter.mjs": "5f6063200974337d31c180381eb30485ccf326d1281ddecff70eeb3c61316b97",
+    "verification/portable_bodies/adapter.mjs": "afe26663124b8f4de706ea35df062e52c9923101d83539b1af3f752506b03ee5",
+    "crates/extract/examples/c_family_probe.rs": "1b91ddbce450765bb7e9b6d323f7ab7d13bc220e3b4029bdb6fa0ae9b4e7a2b9",
+    "crates/core/examples/graph_query_probe.rs": "fd7d28089e5d1232033c57b1d4389d5e6d380d53a60a2af1e7f656400f6747b7"
+  },
+  "cases": [
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction Metal shader extraction (#1121) extracts vertex/fragment/kernel functions, structs, and calls from a .metal file",
+      "line": 3087,
+      "expect_sites": 7,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction Metal shader extraction (#1121) blankMetalAttributes blanks every attribute form, offset-preserving",
+      "line": 3117,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "prior": [],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction Metal shader extraction (#1121) blankMetalAttributes never touches non-attribute [[ sequences",
+      "line": 3137,
+      "expect_sites": 1,
+      "level": "raw source API",
+      "prior": [],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction CUDA extraction (#387) extracts kernels, device functions, and host→kernel launch calls from a .cu file",
+      "line": 3448,
+      "expect_sites": 7,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction CUDA extraction (#387) blankCudaConstructs blanks every CUDA form, offset- and newline-preserving",
+      "line": 3493,
+      "expect_sites": 4,
+      "level": "raw source API",
+      "prior": [],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction CUDA extraction (#387) blankCudaConstructs never touches non-CUDA chevrons or identifiers",
+      "line": 3521,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "prior": [],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction CUDA extraction (#387) blanks brace-initialized launch configs (`dim3{…}`), balanced-only",
+      "line": 3555,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "prior": [],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction CUDA extraction (#387) recovers the real kernel name from a macro-definition idiom, gtest/pybind untouched",
+      "line": 3562,
+      "expect_sites": 4,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction CUDA extraction (#387) links launches through a local function pointer to the real kernel(s)",
+      "line": 3586,
+      "expect_sites": 4,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction CUDA extraction (#387) CUDA blanking is gated by extension or content — plain C++ shift/template chevrons are untouched",
+      "line": 3624,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction CUDA extraction (#387) CUDA in extension-less headers is caught by content: launch templates in .h connect host→kernel",
+      "line": 3635,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Kotlin Multiplatform expect/actual links expect declarations to platform actual implementations and surfaces them in impact",
+      "line": 5193,
+      "expect_sites": 7,
+      "level": "published project",
+      "prior": [],
+      "phase": "body_assertion_failed",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [ 'systemProp' ] to include 'useIt'"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Kotlin Multiplatform expect/actual links an expect class to an actual typealias (different node kinds)",
+      "line": 5272,
+      "expect_sites": 2,
+      "level": "published project",
+      "prior": [],
+      "phase": "body_assertion_failed",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "C++ free-function name extraction names a free function correctly when it has qualified-type params or a trailing return type",
+      "line": 5603,
+      "expect_sites": 3,
+      "level": "published project",
+      "prior": [],
+      "phase": "body_assertion_failed",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: TableFileName should be called from user.cc: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Static-member / value-read references links a type referenced only via a static field / enum value (and ignores lowercase receivers)",
+      "line": 5738,
+      "expect_sites": 3,
+      "level": "published project",
+      "prior": [],
+      "phase": "body_assertion_failed",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Static-member / value-read references does not link a static-member read across language families (coincidental name)",
+      "line": 5781,
+      "expect_sites": 2,
+      "level": "published project",
+      "prior": [],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Cross-language type/import gate (RN name collisions) a TS PascalCase type ref lands on the TS type, never a same-named native class",
+      "line": 5819,
+      "expect_sites": 4,
+      "level": "published project",
+      "prior": [],
+      "phase": "body_assertion_failed",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: TS type captured the ref (re-pointed): expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Cross-language type/import gate (RN name collisions) gates a cross-family import name collision but keeps same-family imports",
+      "line": 5861,
+      "expect_sites": 4,
+      "level": "published project",
+      "prior": [],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Same-directory include + KMP import resolution a C/C++ #include resolves to the same-directory header, not a same-named one elsewhere",
+      "line": 6196,
+      "expect_sites": 4,
+      "level": "published project",
+      "prior": [],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Same-directory include + KMP import resolution a Kotlin Multiplatform commonMain import resolves to the expect, not a platform actual",
+      "line": 6224,
+      "expect_sites": 2,
+      "level": "published project",
+      "prior": [],
+      "phase": "body_assertion_failed",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: commonMain import lands on the expect, not the actual: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Objective-C messages, class receivers, and #import resolves single-arg selectors, class-message receivers, and #import headers",
+      "line": 6596,
+      "expect_sites": 6,
+      "level": "published project",
+      "prior": [
+        "specialist_parse"
+      ],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Objective-C Extraction should extract classes, methods, functions, and imports",
+      "line": 8324,
+      "expect_sites": 7,
+      "level": "raw source API",
+      "prior": [],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Objective-C Extraction should record inheritance and protocol conformance",
+      "line": 8347,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "prior": [],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Objective-C Extraction should record message sends and C calls",
+      "line": 8355,
+      "expect_sites": 1,
+      "level": "raw source API",
+      "prior": [],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Objective-C Extraction should reconstruct multi-keyword selectors at the call site so they resolve to the method definition",
+      "line": 8363,
+      "expect_sites": 1,
+      "level": "raw source API",
+      "prior": [
+        "specialist_parse"
+      ],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Objective-C Extraction should not classify pure C headers with @end in comments as objc",
+      "line": 8392,
+      "expect_sites": 1,
+      "level": "raw source API",
+      "prior": [],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Objective-C Extraction should extract protocol declarations",
+      "line": 8397,
+      "expect_sites": 1,
+      "level": "raw source API",
+      "prior": [
+        "specialist_parse"
+      ],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Objective-C Extraction should report Objective-C as supported",
+      "line": 8408,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "prior": [],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Regression: issue-specific extraction fixes indexes inner functions of an anonymous AMD/CommonJS module wrapper (#528)",
+      "line": 8620,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Regression: issue-specific extraction fixes attaches Go methods on generic receivers to their type (#583)",
+      "line": 8634,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Regression: issue-specific extraction fixes indexes new module extensions: .mts/.cts (TS) and .xsjs/.xsjslib (JS) (#366, #556)",
+      "line": 8649,
+      "expect_sites": 8,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    }
+  ]
+}

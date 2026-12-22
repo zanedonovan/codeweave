@@ -15,6 +15,7 @@ mod factory_sites;
 mod frontend_stores;
 mod gin;
 mod go_invocations;
+mod go_receivers;
 mod go_unpack;
 mod goframe;
 mod grpc_registration;
@@ -46,7 +47,7 @@ pub mod route_candidates;
 mod rust_modules;
 mod scala_factory;
 mod selective;
-pub use selective::{checkout_identity, sync_paths};
+pub use selective::{checkout_identity, is_scoped_source_path, sync_paths, FullScopeRequired};
 mod sidekiq;
 mod spring_events;
 mod ts_member_calls;
@@ -56,14 +57,14 @@ mod wire;
 use anyhow::{bail, Context, Result};
 use cg_core::{Snapshot, Store};
 pub use changes::{source_changes, SourceChanges};
-pub use corpus::{census, repo_id, scope, Census, Scope};
+pub use corpus::{census, repo_id, repo_id_held, scope, Census, Scope};
 pub use overlay::OverlayStats;
 use prost::Message;
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.57";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.58";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -108,6 +109,31 @@ fn cache_key(path: &str, lang: &str, content_hash: &str) -> String {
     format!("{:x}", h.finalize())
 }
 pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Result<IndexReport> {
+    index_impl(store, root, None, repo, o)
+}
+/// The full scanner uses this already authorized directory, not a reopened checkout name.
+pub fn index_held(
+    store: &mut Store,
+    root: &Path,
+    fd: std::fs::File,
+    repo: &str,
+    o: &IndexOptions,
+) -> Result<IndexReport> {
+    index_impl(store, root, Some(fd), repo, o)
+}
+fn index_impl(
+    store: &mut Store,
+    root: &Path,
+    held: Option<std::fs::File>,
+    repo: &str,
+    o: &IndexOptions,
+) -> Result<IndexReport> {
+    // A watcher must not expose a new graph while reporting a last-step
+    // checkout-binding failure. Commit its known origin with the graph itself.
+    let origin = held.as_ref().map(|fd| -> Result<_> {
+        Ok(serde_json::json!({"origin":"worktree","immutable":false,"gitState":"notObserved",
+                              "_localCliRoot":checkout_identity(root, fd)?}))
+    }).transpose()?;
     let previous = store.snapshot(repo)?;
     if o.scip.is_empty()
         && !o.no_scip_guard
@@ -117,7 +143,10 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     {
         bail!("previous snapshot has SCIP; supply --scip or explicitly --no-scip-guard; unchanged")
     }
-    let corpus = corpus::scan(root, &o.excludes)?;
+    let corpus = match held {
+        Some(fd) => corpus::scan_pinned(root, cap_std::fs::Dir::from_std_file(fd), &o.excludes)?,
+        None => corpus::scan(root, &o.excludes)?,
+    };
     let paths = corpus.files.iter().map(|f| f.path.as_str()).collect();
     let (docs, outside) = overlay::align(overlay::load(&o.scip)?, &paths)?;
     if !o.scip.is_empty() && docs.is_empty() {
@@ -173,6 +202,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     let mut grpc_registration = grpc_registration::Bridge::default();
     let mut scala_factory = scala_factory::Bridge::default();
     let mut php_factory = php_factory::Bridge::default();
+    let mut go_receivers = go_receivers::Bridge::default();
     let mut go_unpack = go_unpack::Bridge::default();
     let mut nominal_chains = nominal_chains::Bridge::default();
     let mut factories = factories::Groups::default();
@@ -271,6 +301,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
                 }
                 factories.add(&graph, &text, pkg, tree.root_node());
                 if let Some(pkg) = pkg {
+                    go_receivers.scan(&graph, &text, tree.root_node(), pkg);
                     go_unpack.scan(&graph, &text, tree.root_node(), pkg);
                     frameworks.scan(&graph, &text, tree.root_node(), pkg);
                     gin.scan(&graph, &text, tree.root_node(), pkg);
@@ -415,7 +446,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         .chain(redux.apply(&covered, &es_modules, &js_paths))
         .chain(react_routes.apply(&mut files, &covered, &es_modules, &js_paths, renders))
         .chain(django_urls.apply(&mut files, &covered))
-        .chain(spring_events.apply(&covered))
+        .chain(spring_events.apply(&mut files, &covered))
         .chain(jvm_imports.apply(&covered))
         .chain(rust_modules.apply(&covered))
         .chain(dispatch.apply(&covered))
@@ -428,6 +459,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         .chain(java_wiring.apply(&mut files, &covered))
         .chain(java_factory.apply(&covered))
         .chain(go_unpack.apply(&covered))
+        .chain(go_receivers.apply(&covered))
         .chain(scala_factory.apply(&covered))
         .chain(php_factory.apply(&covered))
         .chain(nominal_chains.apply(&covered))
@@ -477,6 +509,9 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
             store.revision(repo)?.as_deref() == Some(rev.as_str()),
             "publication conflict: repository changed while checking unchanged files"
         );
+        if let Some(p) = origin.as_ref() {
+            store.set_provenance(repo, &rev, p)?;
+        }
         return Ok(report);
     }
     let snapshot = Snapshot {
@@ -489,7 +524,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         previous.as_ref().map(|s| s.revision.as_str()),
         &raw,
         &selective::evidence(health, units, framework_evidence)?,
-        None,
+        origin.as_ref(),
     )?;
     report.published = true;
     Ok(report)

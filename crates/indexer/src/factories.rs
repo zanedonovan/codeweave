@@ -346,6 +346,11 @@ impl Groups {
                     }
                     "function_declaration" => {
                         if let Some(f) = name(n, "name", src) {
+                            if n.child_by_field_name("result")
+                                .is_some_and(|r| r.kind() == "pointer_type")
+                            {
+                                scope.pointer_results.insert(f.into());
+                            }
                             scope.factories.entry(f.into()).or_default().push(
                                 n.child_by_field_name("result")
                                     .filter(|_| n.child_by_field_name("type_parameters").is_none())
@@ -535,6 +540,17 @@ impl Groups {
                     return None;
                 }
                 if let Some(ids) = group.members.get(&key) {
+                    // A named factory's non-pointer result is not addressable. When
+                    // promotion through an embedded pointer is unproven, abstain.
+                    if file.language == "go"
+                        && !group.pointer_results.contains(factory)
+                        && group
+                            .method_receiver
+                            .get(&key)
+                            .is_some_and(|v| v.iter().any(|(pointer, _)| *pointer))
+                    {
+                        return None;
+                    }
                     matches.extend(ids)
                 }
                 if let Some(parents) = group.parents.get(owner) {

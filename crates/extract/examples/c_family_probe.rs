@@ -6,6 +6,7 @@ use std::io::{self, Read};
 fn invoke(v: Value) -> Result<Value, Box<dyn std::error::Error>> {
     let s = v["source"].as_str().ok_or("source")?;
     match v["op"].as_str() {
+        Some("language-modes") => Ok(json!(cg_extract::supported_languages().collect::<Vec<_>>())),
         Some("detect") => {
             Ok(json!({"language":cg_extract::detect_language(v["path"].as_str().ok_or("path")?,s)}))
         }
@@ -22,6 +23,8 @@ fn invoke(v: Value) -> Result<Value, Box<dyn std::error::Error>> {
         }
         Some("normalize") => {
             let r = match v["key"].as_str().ok_or("rule")? {
+                "MetalAttributes" => MetalAttributes,
+                "CudaConstructs" => CudaConstructs,
                 "CppClassExport" => CppClassExport,
                 "CppInline" => CppInline,
                 "CppMemberExport" => CppMemberExport,

@@ -1,0 +1,2 @@
+- [x] Verify target-set/payload identities, SHA, stale negatives, and all downstream verified artifact names.
+- [x] Obtain read-only review and validate OpenSpec/packaging without dispatch.

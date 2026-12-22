@@ -92,3 +92,50 @@ fn signals_name_only_eligible_in_checkout_paths_and_keep_gap_distinct_from_no_ev
     });
     assert_eq!(names.last(), Some(&None));
 }
+
+#[cfg(unix)]
+#[test]
+fn replacement_is_refused_before_any_graph_revision_is_created() {
+    use super::{directory_identity, publish, HeldRoot, Store};
+    use std::fs;
+    let t = tempfile::tempdir().unwrap();
+    let repo = t.path().join("repo");
+    fs::create_dir(&repo).unwrap();
+    let expected = directory_identity(&repo).unwrap();
+    let original = HeldRoot::open(&repo, true).unwrap();
+    fs::rename(&repo, t.path().join("previous")).unwrap();
+    fs::create_dir(&repo).unwrap();
+    fs::write(repo.join("a.ts"), "export const unauthorized = 1;").unwrap();
+    let current = HeldRoot::open(&repo, true).unwrap();
+    let mut store = Store::memory().unwrap();
+    for h in [&original, &current] {
+        let error = publish(
+            &mut store,
+            &repo,
+            h,
+            expected,
+            "r",
+            &Default::default(),
+            None,
+        )
+        .unwrap_err();
+        assert!(error.to_string().contains("directory identity changed"));
+        assert!(store.revision("r").unwrap().is_none());
+    }
+    let fresh = directory_identity(&repo).unwrap();
+    let (result, full) = publish(
+        &mut store,
+        &repo,
+        &current,
+        fresh,
+        "r",
+        &Default::default(),
+        None,
+    )
+    .unwrap();
+    assert!(full && result["published"] == true);
+    assert_eq!(
+        store.revision("r").unwrap().as_deref(),
+        result["revision"].as_str()
+    );
+}

@@ -148,7 +148,7 @@ fn sig(n: Ast, method: &str, s: &str) -> bool {
             rest.iter().map(|p| names(*p).max(1)).sum::<usize>() == 2
                 && rest.iter().all(|p| val(*p, "type", s) == Some("string"))
         }
-        _ => rest.len() == 1 && val(rest[0], "type", s) == Some("string"),
+        _ => rest.len() == 1 && names(rest[0]) <= 1 && val(rest[0], "type", s) == Some("string"),
     }
 }
 fn verb(v: &str) -> bool {

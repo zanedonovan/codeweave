@@ -9,6 +9,8 @@ mod cpp_decl_macros;
 mod cpp_pure_virtual;
 #[path = "cpp_raw_literal.rs"]
 mod cpp_raw_literal;
+#[path = "shader_dialects.rs"]
+pub(crate) mod shader;
 use regex::Regex;
 use std::borrow::Cow;
 use std::sync::OnceLock;
@@ -177,6 +179,8 @@ fn cplusplus_guard_edits(s: &str, ts: &[Token], edits: &mut Vec<Edit>) {
 /// not a preprocessor: no defines are evaluated and no files or processes opened.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum CFamilyRule {
+    MetalAttributes,
+    CudaConstructs,
     CppClassExport,
     CppMemberExport,
     CppInline,
@@ -206,7 +210,9 @@ impl CFamilyRule {
         }
         let cpp = matches!(
             self,
-            CppClassExport
+            MetalAttributes
+                | CudaConstructs
+                | CppClassExport
                 | CppMemberExport
                 | CppInline
                 | CppReflection
@@ -254,15 +260,17 @@ fn c_family<'a>(s: &'a str, cpp: bool, path: &str, rule: Option<CFamilyRule>) ->
             }
         }
     }
-    let metal = path.to_ascii_lowercase().ends_with(".metal");
-    let cuda = path.to_ascii_lowercase().ends_with(".cu")
+    let metal = rule == Some(MetalAttributes) || path.to_ascii_lowercase().ends_with(".metal");
+    let cuda = rule == Some(CudaConstructs)
+        || path.to_ascii_lowercase().ends_with(".cu")
         || path.to_ascii_lowercase().ends_with(".cuh")
         || ts.iter().any(|t| {
-            matches!(
+            !t.directive && matches!(
                 t.s,
                 "__global__" | "__device__" | "__constant__" | "cudaStream_t"
             )
         });
+    let mut cuda_validator = shader::CudaLaunchParser::new();
     let mut simple_class_scope = Vec::new();
     for (i, &t) in ts.iter().enumerate() {
         let text = |j: usize| ts.get(j).map_or("", |t| t.s);
@@ -368,23 +376,18 @@ fn c_family<'a>(s: &'a str, cpp: bool, path: &str, rule: Option<CFamilyRule>) ->
                 mask(&mut edits, (t.lo, t.hi));
                 continue;
             }
-            if rule.is_none() && metal && t.s == "[[" && ident(next) {
-                let end = (i + 2..ts.len().min(i + 64))
-                    .find(|&j| matches!(text(j), "]]" | "[" | ";" | "{" | "}"));
-                if let Some(j) = end.filter(|j| text(*j) == "]]") {
+            if runs(MetalAttributes) && metal && t.s == "[[" && ident(next) {
+                if let Some(j) = shader::attribute(&ts, i) {
                     mask(&mut edits, (t.lo, ts[j].hi));
                 }
             }
-            if rule.is_none() && cuda && t.s == "<<<" {
-                let end = (i + 1..ts.len())
-                    .take_while(|&j| ts[j].hi - t.lo <= 400 && text(j) != ";")
-                    .find(|&j| text(j) == ">>>");
-                if let Some(j) = end {
+            if runs(CudaConstructs) && cuda && t.s == "<<<" {
+                if let Some(j) = shader::launch(s, &ts, i, &mut cuda_validator) {
                     mask(&mut edits, (t.lo, ts[j].hi));
                 }
             }
         }
-        if rule.is_none()
+        if runs(CudaConstructs)
             && cuda
             && matches!(
                 t.s,
@@ -401,7 +404,18 @@ fn c_family<'a>(s: &'a str, cpp: bool, path: &str, rule: Option<CFamilyRule>) ->
             )
         {
             let j = if t.s == "__launch_bounds__" {
-                close.unwrap_or(i)
+                let Some(end) = close.filter(|&j| {
+                    j - i < 64
+                        && ts[i + 2..j].iter().all(|x| {
+                            !x.directive
+                                && !matches!(x.s, ";" | "{" | "}")
+                                && !x.s.starts_with("//")
+                                && !x.s.starts_with("/*")
+                        })
+                }) else {
+                    continue;
+                };
+                end
             } else {
                 i
             };

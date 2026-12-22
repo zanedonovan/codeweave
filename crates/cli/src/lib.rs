@@ -10,11 +10,13 @@ mod lifecycle;
 mod rpc;
 pub mod watch_policy;
 mod watch_queue;
+mod watch_scope;
 mod worktree;
 #[cfg(feature = "verification-probes")]
 #[doc(hidden)]
 pub mod verification_watch_queue {
-    pub use crate::watch_queue::{Notice, Outcome, Queue};
+    pub use crate::watch_queue::{Batch, Notice, Outcome, Queue};
+    pub use crate::watch_scope::{HeldRoot, Hint, Subscription};
 }
 use anyhow::{ensure, Context, Result};
 use cg_core::Store;

@@ -60,7 +60,12 @@ fn skips_duplicate_zero_width_and_overlapping_edits_in_utf16_units() {
 
 #[test]
 fn cuda_launch_budget_language_scope_and_statement_boundary_are_observable() {
-    let launch = |n: usize| format!("void f() {{ kernel<<<{}>>>(x); }}\n", " ".repeat(n));
+    let launch = |n: usize| {
+        format!(
+            "void f() {{ kernel<<<{}>>>(x); }}\n",
+            format!("1,2{}", " ".repeat(n - 3))
+        )
+    };
     let limit = launch(394);
     let outside = launch(395);
     assert!(!prepare("x.CUH", &limit, "cpp").contains("<<<")); // exactly 400 bytes with delimiters
@@ -68,6 +73,8 @@ fn cuda_launch_budget_language_scope_and_statement_boundary_are_observable() {
     assert_eq!(prepare("plain.cpp", &limit, "cpp").as_ref(), limit);
     let fake = format!("// cudaStream_t is a comment\n{limit}");
     assert_eq!(prepare("plain.cpp", &fake, "cpp").as_ref(), fake);
+    let macro_only = format!("#define TAG __global__\n{limit}");
+    assert_eq!(prepare("ordinary.h", &macro_only, "cpp"), macro_only);
     let token = format!("cudaStream_t stream;\n{limit}");
     assert!(!prepare("x.h", &token, "cpp").contains("<<<"));
     for s in [
@@ -202,4 +209,100 @@ fn plain_free_cpp_inline_is_scoped_complete_and_does_not_shift_names() {
     }
     let too_large = format!("_ALWAYS_INLINE_ Vector2 get_pos() {{{}}}", ";".repeat(256));
     assert_eq!(CFamilyRule::CppInline.normalize(&too_large), too_large);
+}
+
+#[test]
+fn isolated_shader_helpers_protect_malformed_lexemes_ordinary_cpp_and_unicode() {
+    use CFamilyRule::{CudaConstructs as C, MetalAttributes as M};
+    for src in [
+        "f<<<1+,2>>>(v);",
+        "f<<< ,2>>>(v);",
+        "f<<<1,>>>(v);",
+        "f<<<  >>>(v);",
+        "f<<<1,2,3,4,5>>>(v);",
+        "f<<<a],b>>>(v);",
+        "f<<<a{,b>>>(v);",
+        "f<<<grid,block>>> x;",
+        "x > <<<grid,block>>>(v);",
+        "// f<<<dim3{1},2>>>(y)\n",
+        "#define LAUNCH \\\n f<<<1,2>>>(z)",
+        "auto s=R\"raw(f<<<3,4>>>(v))raw\";",
+        "f<<<a/* preserve */,b>>>(v);",
+        "f<<<1,[[index]]>>>(v);",
+        "if<<<1,2>>>(v);",
+    ] {
+        assert_eq!(C.normalize(src), src, "{src}");
+    }
+    for src in [
+        "p [[buffer(1+)]];",
+        "p [[attr(2,,3)]];",
+        "p [[x(y]];",
+        "p [[x + y]];",
+        "p [[one,]];",
+        "p [[x((1))]];",
+        "#define A \\\n [[attr(3)]]",
+        "auto s=R\"str([[user(x)]])str\";",
+        "p [[x/* kept */]];",
+        "p [[user(\"🙂\")]];",
+    ] {
+        assert_eq!(M.normalize(src), src, "{src}");
+    }
+    let raw = "/*🙂*/ templ<float,32><<<dim3{1,2},\r\n block(2)>>>(y);";
+    let p = C.normalize(raw);
+    assert!(!p.contains("<<<"));
+    assert!(p.ends_with("(y);"));
+    assert_eq!(p.len(), raw.len());
+    assert_eq!(p.find("\r\n"), raw.find("\r\n"));
+    assert_eq!(M.normalize(raw), raw);
+    let attr = "float x [[position]]; f<<<1,2>>>(v);";
+    assert!(M.normalize(attr).contains("<<<"));
+    assert!(C.normalize(attr).contains("[[position]]"));
+}
+
+#[test]
+fn actual_shader_stage_is_not_a_return_type_or_a_cross_dialect_keyword() {
+    let source="// 🙂\r\nstruct Uniform {};\r\n  fragment float shade(constant Uniform &u [[buffer(0)]]) { return 1; }\r\n";
+    let f = crate::extract("skin.metal", source, "cpp").unwrap();
+    let n = f.nodes.iter().find(|n| n.name == "shade").unwrap();
+    assert_eq!((n.start_line, n.start_column), (3, 2));
+    assert_eq!(n.metadata["metalStage"], "fragment");
+    assert_eq!(n.metadata["returnType"], "float");
+    let plain = "struct vertex {}; vertex shade() { return {}; }\n";
+    let f = crate::extract("skin.cpp", plain, "cpp").unwrap();
+    assert!(f
+        .nodes
+        .iter()
+        .all(|n| n.metadata.get("metalStage").is_none()));
+    for src in [
+        "#define fragment\nfragment float f() {return 1;}",
+        "// fragment float f() { }",
+        "struct S {\nfragment float f() {return 1;} };",
+        "#if 0\nfragment float f() {}\n#endif",
+        "fragment float f();",
+        "fragment float f() { return 1+; }",
+        "fragment float f( { }",
+        "fragment float f(weird Uniform &u) { return 1; }",
+    ] {
+        match crate::extract("probe.metal", src, "cpp") {
+            Err(_) => {}
+            Ok(f) => assert!(
+                f.nodes
+                    .iter()
+                    .all(|n| n.metadata.get("metalStage").is_none()),
+                "{src}"
+            ),
+        }
+    }
+    let mut many = String::new();
+    for i in 0..180 {
+        many.push_str(&format!("kernel void job{i}() {{}}\n"));
+    }
+    let f = crate::extract("many.metal", &many, "cpp").unwrap();
+    assert_eq!(
+        f.nodes
+            .iter()
+            .filter(|n| n.metadata["metalStage"] == "kernel")
+            .count(),
+        180
+    );
 }

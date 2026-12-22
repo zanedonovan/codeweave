@@ -318,3 +318,156 @@ fn factory_heuristic_does_not_override_compiler_owned_method_file() {
     .unwrap();
     assert!(links(&st.snapshot("r").unwrap().unwrap(), "caller").is_empty());
 }
+
+#[test]
+fn go_addressable_fields_and_formals_observe_package_and_lexical_scope() {
+    let d = tempdir().unwrap();
+    let mut store = Store::memory().unwrap();
+    let src="package p\ntype (\n A struct{}\n B struct{}\n Holder struct{ field *A }\n)\nfunc(*A) Set(s string){}\nfunc(B) Set(s string){}\nfunc(r *Holder) Use(s string){r.field.Set(s)}\nfunc Local(){v:=B{};v.Set(\"x\")}\nfunc Wrong(v A){v.Set(9)}\nfunc Shadow(v A){if true {v:=B{};v.Set(\"x\")}}\n";
+    for (label, code, extra, want) in [
+        ("start", src.into(), "package p", vec!["A::Set", "B::Set"]),
+        (
+            "retype",
+            src.replace("field *A", "field B"),
+            "package p",
+            vec!["B::Set", "B::Set"],
+        ),
+        (
+            "competing package type",
+            src.into(),
+            "package p\ntype (\n A struct{ n int }\n)\n",
+            vec!["B::Set"],
+        ),
+        (
+            "foreign package decoy",
+            src.into(),
+            "package other\ntype A struct{}\n",
+            vec!["A::Set", "B::Set"],
+        ),
+        (
+            "unknown default package name",
+            src.replace("package p", "package p\nimport \"example.org/renamed\""),
+            "package p",
+            vec![],
+        ),
+        (
+            "conditional",
+            format!("//go:build custom\n\n{src}"),
+            "package p",
+            vec![],
+        ),
+        (
+            "restored",
+            src.into(),
+            "package p",
+            vec!["A::Set", "B::Set"],
+        ),
+    ] {
+        put(d.path(), "defs.go", &code);
+        put(d.path(), "other.go", extra);
+        index(&mut store, d.path(), "r", &Default::default()).unwrap();
+        let s = store.snapshot("r").unwrap().unwrap();
+        let mut got = vec![];
+        for f in &s.files {
+            for e in &f.edges {
+                if e.metadata["basis"] == "go-declared-receiver" {
+                    let from = f.nodes.iter().find(|n| n.id == e.source).unwrap();
+                    assert!(matches!(from.name.as_str(), "Use" | "Local"));
+                    got.push(
+                        f.nodes
+                            .iter()
+                            .find(|n| n.id == e.target)
+                            .unwrap()
+                            .qualified_name
+                            .as_str(),
+                    );
+                }
+            }
+        }
+        got.sort();
+        assert_eq!(got, want, "{label}");
+        let mut fresh = Store::memory().unwrap();
+        index(&mut fresh, d.path(), "r", &Default::default()).unwrap();
+        assert_eq!(
+            s.files,
+            fresh.snapshot("r").unwrap().unwrap().files,
+            "{label}: warm/clean disagreement"
+        );
+    }
+}
+#[test]
+fn go_named_factory_value_result_is_not_addressable() {
+    let d = tempdir().unwrap();
+    let mut st = Store::memory().unwrap();
+    let s="package p\ntype Value struct{}\nfunc (*Value) Only(){}\nfunc New() Value{return Value{}}\nfunc caller(){New().Only()}\n";
+    for (src, want) in [
+        (s.to_owned(), false),
+        (
+            s.replace("New() Value{return Value{}", "New() *Value{return &Value{}"),
+            true,
+        ),
+        (s.replace("(*Value)", "(Value)"), true),
+    ] {
+        put(d.path(), "p.go", &src);
+        index(&mut st, d.path(), "r", &Default::default()).unwrap();
+        assert_eq!(
+            links(&st.snapshot("r").unwrap().unwrap(), "caller"),
+            if want { vec!["Value::Only"] } else { vec![] }
+        );
+    }
+}
+#[test]
+fn go_field_derivation_never_replaces_compiler_owned_source() {
+    use prost::Message;
+    #[derive(Clone, PartialEq, Message)]
+    struct Doc {
+        #[prost(string, tag = "1")]
+        path: String,
+        #[prost(string, tag = "5")]
+        text: String,
+        #[prost(int32, tag = "6")]
+        enc: i32,
+    }
+    #[derive(Clone, PartialEq, Message)]
+    struct Idx {
+        #[prost(message, repeated, tag = "2")]
+        docs: Vec<Doc>,
+    }
+    let d = tempdir().unwrap();
+    let p = d.path().join("repo");
+    let src = "package p\ntype C struct{}\nfunc (C) F(){}\nfunc R(x C){x.F()}";
+    put(&p, "main.go", src);
+    let wanted = |s: Snapshot| {
+        s.files
+            .iter()
+            .flat_map(|f| &f.edges)
+            .any(|e| e.metadata["basis"] == "go-declared-receiver")
+    };
+    let mut store = Store::memory().unwrap();
+    index(&mut store, &p, "r", &Default::default()).unwrap();
+    assert!(wanted(store.snapshot("r").unwrap().unwrap()));
+    let scip = d.path().join("test.scip");
+    fs::write(
+        &scip,
+        Idx {
+            docs: vec![Doc {
+                path: "main.go".into(),
+                text: src.into(),
+                enc: 1,
+            }],
+        }
+        .encode_to_vec(),
+    )
+    .unwrap();
+    index(
+        &mut store,
+        &p,
+        "r",
+        &cg_indexer::IndexOptions {
+            scip: vec![scip],
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert!(!wanted(store.snapshot("r").unwrap().unwrap()));
+}

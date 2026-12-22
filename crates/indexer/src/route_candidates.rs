@@ -8,6 +8,7 @@ mod astro;
 mod constructor;
 mod go;
 mod manifest;
+pub(crate) mod rest;
 mod web;
 pub use go::declares_goframe;
 pub(crate) use manifest::{declared_frameworks, DeclaredFramework};
@@ -51,6 +52,9 @@ pub fn inspect(framework: &str, path: &str, source: &str) -> Result<Candidates> 
         }
         "go" | "goframe" => (),
         "express" | "nestjs" | "react" => web::inspect(framework, path, source, &mut result)?,
+        "spring" | "rust" | "laravel" | "rails" | "aspnet" => {
+            rest::inspect(framework, path, source, &mut result)?
+        }
         "play" if cg_extract::is_play_routes(path) => {
             let g = cg_extract::extract(path, source, "yaml")?;
             for mut n in g.nodes.into_iter().filter(|n| n.kind == "route") {

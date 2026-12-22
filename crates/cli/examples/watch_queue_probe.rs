@@ -1,6 +1,8 @@
 //! Non-shipping async input/callback transport for the unmodified production scheduler.
 use anyhow::{bail, ensure, Context, Result};
-use codeweave_cli::verification_watch_queue::{Notice, Outcome, Queue};
+use codeweave_cli::verification_watch_queue::{
+    Batch, HeldRoot, Hint, Notice, Outcome, Queue, Subscription,
+};
 use serde_json::{json, Value};
 use std::io::{BufRead, Write};
 use std::path::Path;
@@ -20,18 +22,19 @@ fn main() -> Result<()> {
         Duration::from_millis(quiet),
         Duration::from_secs(3600),
     ));
-    let (begin, mut begins) = mpsc::channel::<u64>(1);
+    let (begin, mut begins) = mpsc::channel::<Batch>(1);
     let (end, mut ends) = mpsc::channel::<()>(1);
     let worker = q.clone();
     let task = runtime.spawn(async move {
         loop {
-            let fence = worker.next().await;
+            let fence = worker.next_batch().await;
             if begin.send(fence).await.is_err() || ends.recv().await.is_none() {
                 break;
             }
         }
     });
-    let mut pending = None;
+    let mut pending: Option<Batch> = None;
+    let mut subscription: Subscription<HeldRoot> = Subscription::default();
     println!("true");
     std::io::stdout().flush()?;
     for l in std::io::stdin().lock().lines() {
@@ -42,6 +45,16 @@ fn main() -> Result<()> {
         ensure!(line.len() < 10_240, "oversized request");
         let req: Value = serde_json::from_str(&line)?;
         let answer = match req["op"].as_str() {
+            Some("start") => {
+                let root = req["root"].as_str().context("missing explicit temp root")?;
+                json!(subscription.start(|| HeldRoot::open(Path::new(root), true))?)
+            }
+            Some("stop") => {
+                subscription.stop();
+                json!(true)
+            }
+            Some("active") => json!(subscription.active()),
+            Some("degraded") => json!(q.degraded()),
             Some("event") => {
                 let p = req["path"].as_str().context("missing path")?;
                 ensure!(
@@ -50,7 +63,12 @@ fn main() -> Result<()> {
                         .all(|c| matches!(c, std::path::Component::Normal(_))),
                     "not root relative"
                 );
-                q.observe(Some(Path::new(p)));
+                let path = Path::new(p);
+                match subscription.get().map(|root| root.classify(path)) {
+                    Some(Hint::Ignore) => (),
+                    Some(Hint::Full) => q.observe(None),
+                    Some(Hint::Named) | None => q.observe(Some(path)),
+                }
                 json!(true)
             }
             Some("gap") => {
@@ -73,6 +91,7 @@ fn main() -> Result<()> {
                     json!(false)
                 }
             }
+            Some("batch") => json!(pending.as_ref().context("no batch")?.paths),
             Some("finish") => {
                 let fence = pending.take().context("no outstanding callback")?;
                 let outcome = match req["outcome"].as_str() {
@@ -81,7 +100,7 @@ fn main() -> Result<()> {
                     Some("failed") => Outcome::Failed,
                     _ => bail!("unknown supplied callback outcome"),
                 };
-                let disposition = q.finish(fence, outcome);
+                let disposition = q.finish_as(fence.fence, outcome, fence.paths.is_none());
                 end.blocking_send(())?;
                 json!(match disposition {
                     Notice::Complete => "complete",
