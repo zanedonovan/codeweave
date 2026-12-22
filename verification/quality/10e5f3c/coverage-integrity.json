@@ -1,0 +1,117 @@
+{
+  "product_commit": "10e5f3cdc4be782de10f8afd70a0b8ab820bccfc",
+  "workspace_llvm_objects": 88,
+  "llvm_unique_source_paths": 311,
+  "verified_identical_workspace_and_combined_file_and_metric_denominators": true,
+  "unreported_tracked_paths": [
+    "crates/cli/examples/watch_queue_probe.rs",
+    "crates/core/examples/edge_identity_probe.rs",
+    "crates/core/examples/graph_query_probe.rs",
+    "crates/core/examples/reopen_probe.rs",
+    "crates/core/examples/wal_recovery_probe.rs",
+    "crates/core/examples/watch_storage_probe.rs",
+    "crates/core/src/lib.rs",
+    "crates/core/src/model.rs",
+    "crates/extract/tests/fixtures/torture.rs",
+    "crates/indexer/tests/fixtures/rust-compiler/src/lib.rs",
+    "crates/indexer/tests/fixtures/rust-compiler/src/math.rs"
+  ],
+  "changed_source": [
+    {
+      "file": "crates/extract/src/preparse.rs",
+      "lines": {
+        "hit": 463,
+        "total": 476
+      },
+      "branches": {
+        "hit": 313,
+        "total": 384
+      },
+      "regions": {
+        "hit": 642,
+        "total": 666
+      },
+      "functions": {
+        "hit": 43,
+        "total": 43
+      }
+    },
+    {
+      "file": "crates/indexer/src/lib.rs",
+      "lines": {
+        "hit": 387,
+        "total": 393
+      },
+      "branches": {
+        "hit": 96,
+        "total": 102
+      },
+      "regions": {
+        "hit": 576,
+        "total": 613
+      },
+      "functions": {
+        "hit": 24,
+        "total": 24
+      }
+    },
+    {
+      "file": "crates/indexer/src/selective.rs",
+      "lines": {
+        "hit": 261,
+        "total": 271
+      },
+      "branches": {
+        "hit": 24,
+        "total": 30
+      },
+      "regions": {
+        "hit": 280,
+        "total": 309
+      },
+      "functions": {
+        "hit": 23,
+        "total": 23
+      }
+    },
+    {
+      "file": "crates/indexer/src/selective/ordinary.rs",
+      "lines": {
+        "hit": 296,
+        "total": 312
+      },
+      "branches": {
+        "hit": 118,
+        "total": 142
+      },
+      "regions": {
+        "hit": 306,
+        "total": 333
+      },
+      "functions": {
+        "hit": 32,
+        "total": 33
+      }
+    },
+    {
+      "file": "crates/indexer/src/ts_member_calls.rs",
+      "lines": {
+        "hit": 372,
+        "total": 393
+      },
+      "branches": {
+        "hit": 124,
+        "total": 158
+      },
+      "regions": {
+        "hit": 491,
+        "total": 543
+      },
+      "functions": {
+        "hit": 48,
+        "total": 52
+      }
+    }
+  ],
+  "overflow_verified_objects": 30
+}

@@ -1,0 +1,50 @@
+"""Reproduce the *overlap-only* raw pass/fail comparison between two frozen QA directories."""
+import argparse, hashlib, json
+from collections import Counter
+from pathlib import Path
+
+def read(path):
+    return json.loads(path.read_bytes())
+def validated(reference,native,skipped):
+    if skipped:
+        if reference is not None or native is not None: raise ValueError('Skipped row with a recorded outcome')
+    elif reference not in ('passed','failed') or native not in ('passed','failed',None) or (native is None and reference!='passed'):
+        raise ValueError('Unexpected incomplete raw outcome')
+    return reference,native,skipped
+def rows(directory, manifest, profile):
+    stem,*sub=profile.split('/')
+    path=directory/(stem+'.json')
+    assert hashlib.sha256(path.read_bytes()).hexdigest()==manifest['receipts_sha256'][path.name], path.name
+    data=read(path)
+    if sub: data=data[sub[0]]
+    out={}
+    for c in data['cases']:
+        key=(c.get('file'),c.get('line'),c.get('title',c.get('test')))
+        assert key[-1] and key not in out, (profile,key)
+        def status(row):return row['status'] if isinstance(row,dict) else None
+        out[key]=validated(status(c.get('reference',c.get('original'))),status(c.get('rust',c.get('port',c.get('native')))),bool(c.get('platform_skipped')))
+    return out
+def compare(base, current):
+    ms=[read(a/'manifest.json') for a in (base,current)]
+    assert ms[0]['reference']==ms[1]['reference']
+    old=read(base/'whole-parity-summary.json');new=read(current/'whole-parity-summary.json')
+    profiles=list(old['individual_profiles']); assert set(profiles)<=new['individual_profiles'].keys()
+    count=Counter(); gains=[];losses=[];ref_changes=[];uncredited=[]
+    for p in profiles:
+        a,b=[rows(d,m,p) for d,m in zip((base,current),ms)]
+        if a.keys()!=b.keys(): raise ValueError(f'Original case identities changed in {p}')
+        for k,r in a.items():
+            n=b[k]; id={'profile':p,'file':k[0],'line':k[1],'case':k[2]}
+            if (r[1] is None,r[2])!=(n[1] is None,n[2]):raise ValueError(('Changed measurement domain',id))
+            if r[0]!=n[0]:ref_changes.append(dict(**id,previous=r[0],current=n[0]))
+            if r[1] is None or r[2]:continue
+            count['existing_executed_pairs']+=1
+            count['previous_native_pass']+=r[1]=='passed';count['current_native_pass']+=n[1]=='passed'
+            if (r[1]=='passed')!=(n[1]=='passed'):
+                (gains if n[1]=='passed' else losses).append(dict(**id,previous=r[1],current=n[1]))
+            if n[0]!='passed':uncredited.append(id)
+    assert count['existing_executed_pairs']==old['counts']['paired_attempts'] and count['previous_native_pass']==old['counts']['native_raw_pass']
+    return dict(reference=ms[0]['reference'],previous_product=ms[0]['product_commit'],current_product=ms[1]['product_commit'],counts=dict(count),gains=gains,losses=losses,reference_outcome_changes=ref_changes,overlap_cases_without_passing_current_original=uncredited,scope='Only the same unchanged original test identities in the previous paired profiles; excludes new profiles, not a proof of global nonregression.')
+if __name__=='__main__':
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('previous',type=Path);p.add_argument('current',type=Path);p.add_argument('--out',type=Path,required=True)
+    a=p.parse_args();a.out.write_text(json.dumps(compare(a.previous,a.current),ensure_ascii=False,indent=2)+'\n')

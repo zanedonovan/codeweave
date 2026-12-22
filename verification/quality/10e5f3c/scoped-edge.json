@@ -1,0 +1,98 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "probe_sha256": "2c4302e3574267ef6e898e7e3c93b3db2e530e958dba8648a978d76cba12dae7",
+  "describes": {
+    "db-perf": [
+      "edge identity uniqueness (#1034)"
+    ]
+  },
+  "source_sha256": "f2157cbe3f59be2877ba8531869d48418225c23af60f366787a0694315af9deb",
+  "reference_passed": 6,
+  "native_passed": 4,
+  "total": 6,
+  "support_sha256": {
+    "portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "watch_storage/adapter.mjs": "9d84a241312543683a7312b1e83754dcc9bbe05fff922e9c80853df4e7dd356e",
+    "portable_bodies/adapter.mjs": "afe26663124b8f4de706ea35df062e52c9923101d83539b1af3f752506b03ee5",
+    "watch_storage/supervise.py": "114598a51245c6ea0207b50709ebb3c9d9203ea3d8ff31ab472b4ca34cfde13c",
+    "extended_bodies/select.cjs": "1920c847a5cc1b14aad15503325e27bf9198bc44f7a650ca7633b902b3b36295",
+    "edge_identity/adapter.mjs": "86f605471b43eed8a1bfa5c8bfb2f77df328314c5145905ba8cacb6a9d4bbd23",
+    "edge_identity/run.py": "8c22cfa3fac28633e5585cd694c3c914b12fdd819b85bca61f2135e2ce92ef0a"
+  },
+  "cases": [
+    {
+      "file": "db-perf.test.ts",
+      "title": "edge identity uniqueness (#1034) a fresh database has the identity index",
+      "line": 297,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected null to be truthy"
+      }
+    },
+    {
+      "file": "db-perf.test.ts",
+      "title": "edge identity uniqueness (#1034) collapses byte-identical edges to a single row",
+      "line": 305,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "db-perf.test.ts",
+      "title": "edge identity uniqueness (#1034) dedups across separate insert calls (storage constraint, not a per-batch dedup)",
+      "line": 325,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "db-perf.test.ts",
+      "title": "edge identity uniqueness (#1034) dedups coordinate-less edges, folding NULL line/col via IFNULL",
+      "line": 320,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "db-perf.test.ts",
+      "title": "edge identity uniqueness (#1034) dedups even when only the metadata differs (same structural identity)",
+      "line": 310,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 2 to be 1 // Object.is equality"
+      }
+    },
+    {
+      "file": "db-perf.test.ts",
+      "title": "edge identity uniqueness (#1034) keeps edges that differ in line/col — distinct call sites are not duplicates",
+      "line": 315,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    }
+  ]
+}

@@ -1,0 +1,1061 @@
+{
+  "fixture_mode": "all decodable static tests",
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "4070f507d561d33f004ede58c5aba509fab9f5676c18abe9531cecb2d63a586e",
+  "scope": "Selected it() cases from *-synthesizer and goframe test files with decodable top-level literal writes; Rust index failures retain original edges in denominator and have no reportable precision; no code or original test assertions executed. No hooks, loops, helper-generated or subsequent fixture stages evaluated. Only edges actually tagged synthesizedBy by original on these exact bytes enter denominator. Match both natural node endpoints (file/kind/name/start/end) plus edge kind; ignore original ID, metadata and column/edge site. This is coverage of a static fixture subset, not production precision or feature completeness.",
+  "cases": [
+    {
+      "suite": "c-fnptr-synthesizer.test.ts",
+      "test": "bridges a {name, fn} command table dispatched through p->fn() (the git shape)",
+      "files": {
+        "cmd.c": "6622e35a05ff743c2dd2f33228235f5ccd7e280e3edc75a99f982b0dd00662aa"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {
+        "fn-pointer-dispatch": {
+          "total": 2,
+          "not_in_reference_graph": 0,
+          "one_extra": null
+        }
+      },
+      "observed": {
+        "fn-pointer-dispatch": {
+          "reference": 2,
+          "found_in_rust": 2,
+          "found_ignoring_symbol_ranges": 2,
+          "both_symbol_names_present": 2,
+          "one_missing": null
+        }
+      }
+    },
+    {
+      "suite": "c-fnptr-synthesizer.test.ts",
+      "test": "bridges designated-init (.handler = fn) and by-value c.fn() dispatch",
+      "files": {
+        "ops.c": "97963fe4c105c802c49ba128d369677be8826a588696a10d80a543f7b3530857"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {
+        "fn-pointer-dispatch": {
+          "total": 1,
+          "not_in_reference_graph": 0,
+          "one_extra": null
+        }
+      },
+      "observed": {
+        "fn-pointer-dispatch": {
+          "reference": 1,
+          "found_in_rust": 1,
+          "found_ignoring_symbol_ranges": 1,
+          "both_symbol_names_present": 1,
+          "one_missing": null
+        }
+      }
+    },
+    {
+      "suite": "c-fnptr-synthesizer.test.ts",
+      "test": "bridges the typedef-field + field\u2190field double-hop (the hook_demo.c shape)",
+      "files": {
+        "hook.c": "a2273f7e0528b4b05415c28e4dea84eab0ae7efd1d357e2024bb84eb8a4c3982"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {
+        "fn-pointer-dispatch": {
+          "total": 2,
+          "not_in_reference_graph": 0,
+          "one_extra": null
+        }
+      },
+      "observed": {
+        "fn-pointer-dispatch": {
+          "reference": 2,
+          "found_in_rust": 2,
+          "found_ignoring_symbol_ranges": 2,
+          "both_symbol_names_present": 2,
+          "one_missing": null
+        }
+      }
+    },
+    {
+      "suite": "c-fnptr-synthesizer.test.ts",
+      "test": "keys by (struct, field): distinct fn-pointer fields do not cross-bleed",
+      "files": {
+        "vtable.c": "677cf3ed5b20efa38a0b763dc1f60b00a1322696d35002533a756961901cec7e"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {
+        "fn-pointer-dispatch": {
+          "total": 1,
+          "not_in_reference_graph": 0,
+          "one_extra": null
+        }
+      },
+      "observed": {
+        "fn-pointer-dispatch": {
+          "reference": 1,
+          "found_in_rust": 1,
+          "found_ignoring_symbol_ranges": 1,
+          "both_symbol_names_present": 1,
+          "one_missing": null
+        }
+      }
+    },
+    {
+      "suite": "c-fnptr-synthesizer.test.ts",
+      "test": "does not bridge a plain data field, and no-ops on a struct with no dispatch",
+      "files": {
+        "data.c": "30e578039492d4ac8aa1cdd1d3077fa4ca5adb77bc7e3a9371be50bd66ab2433"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {},
+      "observed": {}
+    },
+    {
+      "suite": "c-fnptr-synthesizer.test.ts",
+      "test": "is a no-op on a project with no C/C++ (clean control)",
+      "files": {
+        "app.js": "ae94023d98c24af3ccea291a1b21ad20098c75e8f7b79729d5b6c1deb142c8d6"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {},
+      "observed": {}
+    },
+    {
+      "suite": "c-fnptr-synthesizer.test.ts",
+      "test": "bridges a macro-built table with a typedef field, type-alias macro, and chained dispatch",
+      "files": {
+        "reg.h": "7bb1b9f74161c4cf8b3281dfca03eabff054e6f20629acecdec0a19ff3649fbf",
+        "reg.c": "26ef3517cebe54a5380bd66c5129fa744eff3ba6355669a21e76d10a2d5c346b"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {
+        "fn-pointer-dispatch": {
+          "total": 2,
+          "not_in_reference_graph": 0,
+          "one_extra": null
+        }
+      },
+      "observed": {
+        "fn-pointer-dispatch": {
+          "reference": 2,
+          "found_in_rust": 2,
+          "found_ignoring_symbol_ranges": 2,
+          "both_symbol_names_present": 2,
+          "one_missing": null
+        }
+      }
+    },
+    {
+      "suite": "c-fnptr-synthesizer.test.ts",
+      "test": "reads a macro-built table from a non-indexed #included file",
+      "files": {
+        "inc.h": "a616f45fa4835ea0488fa3061207a8c7329e24d724176d6526397ad4cb7faf12",
+        "inc.c": "a243f73efde1196c3855eccc41ec182e7eb00ba46b852de9c60b1e844ff2d7b2",
+        "ops.def": "fe99ba148a46f1236ece1a3126d913dc3615ce96d1e2c3e5f52b84debc9ea7f8"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {
+        "fn-pointer-dispatch": {
+          "total": 2,
+          "not_in_reference_graph": 0,
+          "one_extra": null
+        }
+      },
+      "observed": {
+        "fn-pointer-dispatch": {
+          "reference": 2,
+          "found_in_rust": 2,
+          "found_ignoring_symbol_ranges": 2,
+          "both_symbol_names_present": 2,
+          "one_missing": null
+        }
+      }
+    },
+    {
+      "suite": "c-fnptr-synthesizer.test.ts",
+      "test": "expands a header-defined macro that produces a brace-wrapped element",
+      "files": {
+        "fn.h": "033b8ff6e5eb727f439f30b6686648a6855a92a6c933b1ec2afaa4a8b91decaa",
+        "fn.c": "46179b843b9d89c45a203d793817d137df46486528436ea1175a22f057d8b3c5"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {
+        "fn-pointer-dispatch": {
+          "total": 2,
+          "not_in_reference_graph": 0,
+          "one_extra": null
+        }
+      },
+      "observed": {
+        "fn-pointer-dispatch": {
+          "reference": 2,
+          "found_in_rust": 2,
+          "found_ignoring_symbol_ranges": 2,
+          "both_symbol_names_present": 2,
+          "one_missing": null
+        }
+      }
+    },
+    {
+      "suite": "c-fnptr-synthesizer.test.ts",
+      "test": "bridges an #ifdef-guarded inline-struct table dispatched by array subscript",
+      "files": {
+        "cmds.h": "aee3ffd9f02728b884b5056cebd7075ae96eb1ba817f1335642e36b45bbd640c",
+        "main.c": "088b8d4282aef84af99d140bcbdf703646a4c8aaea8eaa8f9add20472b9d4d0e"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {
+        "fn-pointer-dispatch": {
+          "total": 2,
+          "not_in_reference_graph": 0,
+          "one_extra": null
+        }
+      },
+      "observed": {
+        "fn-pointer-dispatch": {
+          "reference": 2,
+          "found_in_rust": 2,
+          "found_ignoring_symbol_ranges": 2,
+          "both_symbol_names_present": 2,
+          "one_missing": null
+        }
+      }
+    },
+    {
+      "suite": "c-fnptr-synthesizer.test.ts",
+      "test": "bridges a bare array of function pointers dispatched by subscript (the opcode-table shape)",
+      "files": {
+        "cpu.c": "19d5e7192876313676ad7f1028af8528413d4fef0bf00708313f145607cbb3e8"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {
+        "fn-pointer-dispatch": {
+          "total": 2,
+          "not_in_reference_graph": 0,
+          "one_extra": null
+        }
+      },
+      "observed": {
+        "fn-pointer-dispatch": {
+          "reference": 2,
+          "found_in_rust": 2,
+          "found_ignoring_symbol_ranges": 2,
+          "both_symbol_names_present": 2,
+          "one_missing": null
+        }
+      }
+    },
+    {
+      "suite": "c-fnptr-synthesizer.test.ts",
+      "test": "bridges a designated + cast-wrapped array with a calling-convention typedef (the Zend dtor shape)",
+      "files": {
+        "rc.c": "25d0f7c7f83eafba22c4d4bce763b7fc4f4deb12894b1cc84ecaa615f33f522d"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {
+        "fn-pointer-dispatch": {
+          "total": 3,
+          "not_in_reference_graph": 0,
+          "one_extra": null
+        }
+      },
+      "observed": {
+        "fn-pointer-dispatch": {
+          "reference": 3,
+          "found_in_rust": 3,
+          "found_ignoring_symbol_ranges": 3,
+          "both_symbol_names_present": 3,
+          "one_missing": null
+        }
+      }
+    },
+    {
+      "suite": "c-fnptr-synthesizer.test.ts",
+      "test": "resolves same-named file-local arrays to their own file (no cross-file leak)",
+      "files": {
+        "a.c": "2166c5ee73d505c46cc35ce6af707db895a16e6991bc37ae414a00ead769d53e",
+        "b.c": "1cd0cd192a32343ea0a89e446ef3a5cfb60a5781dfbcea8953a63a298f31d0a8"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {
+        "fn-pointer-dispatch": {
+          "total": 4,
+          "not_in_reference_graph": 0,
+          "one_extra": null
+        }
+      },
+      "observed": {
+        "fn-pointer-dispatch": {
+          "reference": 4,
+          "found_in_rust": 4,
+          "found_ignoring_symbol_ranges": 4,
+          "both_symbol_names_present": 4,
+          "one_missing": null
+        }
+      }
+    },
+    {
+      "suite": "c-fnptr-synthesizer.test.ts",
+      "test": "does not bridge a fn-pointer array that is registered, not dispatched (the searchers control)",
+      "files": {
+        "pkg.c": "d6355663fd060b93e9f94e935f8220bb11245d2c86ba8409b345bb0ce0c328f3"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {},
+      "observed": {}
+    },
+    {
+      "suite": "celery-dispatch-synthesizer.test.ts",
+      "test": "bridges .delay()/.apply_async() to decorated tasks, ignoring non-task and canvas dispatch",
+      "files": {
+        "tasks.py": "398f09ea6f1c9d40eb8dedd17cecc46069b5e6fad7e5993329da8cfcfab18429",
+        "services/tickets.py": "29b461f671b6585d73770aeddc59ad94c580e2ba095479971ddd4aebbc03537d",
+        "utils.py": "b739b490edd88f41efdc1c40670947beaf06bf5ba39461a752e864cc47910bfb",
+        "views.py": "51bf44e3c6750f4eb02c865eed90dff03e55597677a639851e59784c95cd7ee8"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {
+        "celery-dispatch": {
+          "total": 2,
+          "not_in_reference_graph": 0,
+          "one_extra": null
+        }
+      },
+      "observed": {
+        "celery-dispatch": {
+          "reference": 3,
+          "found_in_rust": 2,
+          "found_ignoring_symbol_ranges": 2,
+          "both_symbol_names_present": 3,
+          "one_missing": [
+            [
+              "views.py",
+              "function",
+              "handle_request",
+              7,
+              12
+            ],
+            "calls",
+            [
+              "tasks.py",
+              "function",
+              "crunch",
+              11,
+              12
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "suite": "celery-dispatch-synthesizer.test.ts",
+      "test": "produces no edges in a Celery-free project (clean control)",
+      "files": {
+        "app.py": "6bfa7b2044193f96fd2c7acd871a056213558562cfcdf3044091a31458feb222"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {},
+      "observed": {}
+    },
+    {
+      "suite": "closure-collection-synthesizer.test.ts",
+      "test": "links dispatcher \u2192 registrars across files, both append forms, and skips non-invoked collections",
+      "files": {
+        "Request.swift": "9fe34a2ac83945958dcc555011f0e3bd4d4bfb990a9bffdfa2c1d22422927848",
+        "DataRequest.swift": "d215119668ffbd4a7a4f1faa1ab2bb1fedd0f766f5472b9d8198c3640bafd05f"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {
+        "closure-collection": {
+          "total": 2,
+          "not_in_reference_graph": 0,
+          "one_extra": null
+        }
+      },
+      "observed": {
+        "closure-collection": {
+          "reference": 2,
+          "found_in_rust": 2,
+          "found_ignoring_symbol_ranges": 2,
+          "both_symbol_names_present": 2,
+          "one_missing": null
+        }
+      }
+    },
+    {
+      "suite": "closure-collection-synthesizer.test.ts",
+      "test": "is a no-op on non-Swift/Kotlin code even when the text patterns occur (#1235)",
+      "files": {
+        "queue.js": "5373e8c18279f5e7174507618174ccce4c7dc255136c05e1fe6b0e52801df937"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {},
+      "observed": {}
+    },
+    {
+      "suite": "erlang-behaviour-synthesizer.test.ts",
+      "test": "bridges Var:fn(...) dispatch to every implementer, gated on behaviour + export + arity",
+      "files": {
+        "src/worker_behaviour.erl": "ef631e709b8e56543e78c1f5a6e000db47cd349ad1bc05dfab37a8c02dea50e7",
+        "src/worker_a.erl": "5d973fb5b3eb1793d1f6e7d4093a67a826032a7275826c112a0eec4c20e7edab",
+        "src/worker_b.erl": "8d7538005f20221f1b2bf975c11ee13b70b75907fffe63102ba767fd83714cf1",
+        "src/freeloader.erl": "bc3137af2188f7263c5b5786888cd998a665d8e7297243af56bd8ba5dd40a2b1",
+        "src/runner.erl": "0e4b9bc476e354b305a92c89bb546234e578d0394641858c60ec6a2e8fde95a9"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {
+        "erlang-behaviour": {
+          "total": 4,
+          "not_in_reference_graph": 0,
+          "one_extra": null
+        }
+      },
+      "observed": {
+        "erlang-behaviour": {
+          "reference": 4,
+          "found_in_rust": 4,
+          "found_ignoring_symbol_ranges": 4,
+          "both_symbol_names_present": 4,
+          "one_missing": null
+        }
+      }
+    },
+    {
+      "suite": "erlang-behaviour-synthesizer.test.ts",
+      "test": "bails when two behaviours declare the same callback name and arity",
+      "files": {
+        "src/impl_left.erl": "06a0fed8b63857e87ba53e8e7350f2e11978be65c36074c7611d65e24f1c47ff",
+        "src/caller.erl": "48f4bf07fecf39fb8a1799abc143550a3369dff6f627fd2659b099be28b960c0"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {},
+      "observed": {}
+    },
+    {
+      "suite": "erlang-behaviour-synthesizer.test.ts",
+      "test": "does not link an implementer whose callback is not exported",
+      "files": {
+        "src/hook_behaviour.erl": "2610b0dde4b03c136a3f4de8334c620d953304d6939db04810681bd66333af59",
+        "src/private_impl.erl": "f2d81f38626924daf4cc81224ae399877ab85da9a1794e508b7784ce0afdc5f8",
+        "src/public_impl.erl": "985809a48b58e3d1ce5e0d76435927c917af66f894f925b9976d9b2680c558bc"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {
+        "erlang-behaviour": {
+          "total": 1,
+          "not_in_reference_graph": 0,
+          "one_extra": null
+        }
+      },
+      "observed": {
+        "erlang-behaviour": {
+          "reference": 1,
+          "found_in_rust": 1,
+          "found_ignoring_symbol_ranges": 1,
+          "both_symbol_names_present": 1,
+          "one_missing": null
+        }
+      }
+    },
+    {
+      "suite": "goframe.test.ts",
+      "test": "joins each g.Meta route to its controller method by the request-type signature",
+      "files": {
+        "go.mod": "f62ff19a29a8b80310235603a451978385ea4666ca21d55d010fa46ee35c7a9c",
+        "api/system/dept.go": "61cf2d04fa1f42ce9675f17781816d608ea5b2893db4cba9e5eca3d686f6ed9a",
+        "internal/controller/dept.go": "547deba20e41ccf1168c3ec3cf7a090ceaaf8f5ee82fbd127c51df38f9ab2319"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {
+        "goframe-route": {
+          "total": 2,
+          "not_in_reference_graph": 0,
+          "one_extra": null
+        }
+      },
+      "observed": {
+        "goframe-route": {
+          "reference": 2,
+          "found_in_rust": 2,
+          "found_ignoring_symbol_ranges": 2,
+          "both_symbol_names_present": 2,
+          "one_missing": null
+        }
+      }
+    },
+    {
+      "suite": "goframe.test.ts",
+      "test": "disambiguates identical bare request types across modules by package qualifier",
+      "files": {
+        "go.mod": "f62ff19a29a8b80310235603a451978385ea4666ca21d55d010fa46ee35c7a9c"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {},
+      "observed": {}
+    },
+    {
+      "suite": "laravel-event-synthesizer.test.ts",
+      "test": "bridges event(new X) to listener handles via typed handles, the $listen map, unions, and fan-out; excludes jobs",
+      "files": {
+        "app/Listeners/LoveTrack.php": "afe8817df4055bce7579007556a2469598991cedd98a431409ddcdf156b7683b",
+        "app/Listeners/PruneLibrary.php": "2e497edd128115c65d248b20cad565962dda1de967a8f82fcbf1f844e0075443",
+        "app/Listeners/WriteScanLog.php": "a6c063e630b1a05c0f3099fb6269c58729fffabc7de56748fd5e03470026fa9f",
+        "app/Listeners/DeleteStale.php": "f0bb6b3094e4364d45b65db535b485c190b36e09bc2f50968600697bbc64472c",
+        "app/Listeners/SendsTestNotification.php": "ad2cfab01a6106263ad9d8eba2253e07a2f85909fdb7058282225ae73cce87f4",
+        "app/Jobs/ProcessAudio.php": "4b16d375634dcacb86f31beb21c816308661a99580bbd9862cc2507131679033",
+        "app/Providers/EventServiceProvider.php": "2fd09439ae86b22d6f3038338cb2928adff45cd811bb4c2d4f5d21a77ac663c0",
+        "app/Services/SongService.php": "1730071d19870343bc4915a83bfb9331cd4b2715115ae1edee9817f2ed8b0a81"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {
+        "laravel-event": {
+          "total": 6,
+          "not_in_reference_graph": 0,
+          "one_extra": null
+        }
+      },
+      "observed": {
+        "laravel-event": {
+          "reference": 6,
+          "found_in_rust": 6,
+          "found_ignoring_symbol_ranges": 6,
+          "both_symbol_names_present": 6,
+          "one_missing": null
+        }
+      }
+    },
+    {
+      "suite": "laravel-event-synthesizer.test.ts",
+      "test": "produces no edges in a PHP project with no Laravel events (clean control)",
+      "files": {
+        "src/Client.php": "eaa0a5140b5657f81e523e2b82bdfa7ea5d405220aee17d41f43e4d96cb05a9a"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {},
+      "observed": {}
+    },
+    {
+      "suite": "mediatr-dispatch-synthesizer.test.ts",
+      "test": "bridges Send/Publish to the matching Handle across inline, local, and param arg forms",
+      "files": {
+        "Requests.cs": "e450f1329c686bb21009f33a5f67230b1bc5b5fd80dda2697c857e3977851136",
+        "Handlers.cs": "e203f05859ad62adf74eab6a45d71143be2368c510608ce431ea8f980fc84ba6",
+        "ThingsController.cs": "41a49f2055aeeda3f25eefcd2a284920b66cab440fc6276ecb605f3d38b27549"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {
+        "mediatr-dispatch": {
+          "total": 3,
+          "not_in_reference_graph": 0,
+          "one_extra": null
+        }
+      },
+      "observed": {
+        "mediatr-dispatch": {
+          "reference": 4,
+          "found_in_rust": 3,
+          "found_ignoring_symbol_ranges": 3,
+          "both_symbol_names_present": 4,
+          "one_missing": [
+            [
+              "ThingsController.cs",
+              "method",
+              "Notify",
+              18,
+              20
+            ],
+            "calls",
+            [
+              "Handlers.cs",
+              "method",
+              "Handle",
+              15,
+              15
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "suite": "mediatr-dispatch-synthesizer.test.ts",
+      "test": "produces no edges in a C# project with no MediatR (clean control)",
+      "files": {
+        "Service.cs": "3c64ba159facc6bd5194b536f95d5df575daf87f345b7c7f5b09fecfef0e4b89"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {},
+      "observed": {}
+    },
+    {
+      "suite": "nix-option-synthesizer.test.ts",
+      "test": "links a cross-file config write to its flat option declaration",
+      "files": {
+        "modules/launchd.nix": "4cff85ca35fb598447a29e8d0d4b18dbdc636ce517cdd9338775a11a68744566",
+        "modules/yabai.nix": "fe0abde0e1114fde13613fe92736272cdabe71be6c032e51968629a0b37511fe"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {
+        "nix-option-path": {
+          "total": 3,
+          "not_in_reference_graph": 2,
+          "one_extra": [
+            [
+              "modules/yabai.nix",
+              "variable",
+              "command",
+              5,
+              5
+            ],
+            "references",
+            [
+              "modules/launchd.nix",
+              "variable",
+              "options.launchd.user.agents",
+              3,
+              7
+            ]
+          ]
+        }
+      },
+      "observed": {
+        "nix-option-path": {
+          "reference": 1,
+          "found_in_rust": 1,
+          "found_ignoring_symbol_ranges": 1,
+          "both_symbol_names_present": 1,
+          "one_missing": null
+        }
+      }
+    },
+    {
+      "suite": "nix-option-synthesizer.test.ts",
+      "test": "composes nested declaration spellings and prefers the longest declared prefix",
+      "files": {
+        "git-module.nix": "86c7171f0407f366340c54cb603d1acc5527efacc50ef1d92e5614dee34735bc",
+        "user-config.nix": "7f2387db56d35eaba24663b6737a5d41277fef72bb57be502327443a58739437"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {
+        "nix-option-path": {
+          "total": 2,
+          "not_in_reference_graph": 0,
+          "one_extra": null
+        }
+      },
+      "observed": {
+        "nix-option-path": {
+          "reference": 2,
+          "found_in_rust": 2,
+          "found_ignoring_symbol_ranges": 2,
+          "both_symbol_names_present": 2,
+          "one_missing": null
+        }
+      }
+    },
+    {
+      "suite": "nix-option-synthesizer.test.ts",
+      "test": "matches through a quoted segment only up to the static prefix",
+      "files": {
+        "xdg.nix": "9c2fbfd57cee09ca7702fc54ccf3c4c4bc6b56a5aed896287e4dffb24318e239",
+        "writer.nix": "ba7d31cc32356639afb88091072ab02e13d1886aea3c0aa525726ae8e21730ba"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {
+        "nix-option-path": {
+          "total": 1,
+          "not_in_reference_graph": 0,
+          "one_extra": null
+        }
+      },
+      "observed": {
+        "nix-option-path": {
+          "reference": 1,
+          "found_in_rust": 1,
+          "found_ignoring_symbol_ranges": 1,
+          "both_symbol_names_present": 1,
+          "one_missing": null
+        }
+      }
+    },
+    {
+      "suite": "nix-option-synthesizer.test.ts",
+      "test": "anchors quoted writes to their own quoted declaration, never a sibling",
+      "files": {
+        "domain.nix": "d47ecb8c09bd5d99ec654a6f6770d129684721a299383bba91d3d868f22b7bb7",
+        "writer.nix": "56fa1a043c16cd97ea260c26651fb083c9a8bfaca5302a0922970b99176fc7d3"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {
+        "nix-option-path": {
+          "total": 1,
+          "not_in_reference_graph": 0,
+          "one_extra": null
+        }
+      },
+      "observed": {
+        "nix-option-path": {
+          "reference": 1,
+          "found_in_rust": 1,
+          "found_ignoring_symbol_ranges": 1,
+          "both_symbol_names_present": 1,
+          "one_missing": null
+        }
+      }
+    },
+    {
+      "suite": "nix-option-synthesizer.test.ts",
+      "test": "bails on ambiguous declarations and dynamic path heads; never registers 1-segment paths",
+      "files": {
+        "dup-a.nix": "6a6848d50110b74c0acf33d7c677e1c09571ac078bb8043441e80142ef5c30d4",
+        "dup-b.nix": "b9f127481aff7a960279cb129d33986bd9220694576c885c3985a4b21dc37101",
+        "meta-decl.nix": "7c1a43c7386ae62696e6403af57035b26e168c711179fe93b73583040a1f9721",
+        "writers.nix": "cf0c15fdce91a7855cd8c1e6d41757cc968219ab680afc02570770e309196b57"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {},
+      "observed": {}
+    },
+    {
+      "suite": "nix-option-synthesizer.test.ts",
+      "test": "quarantines submodule-internal options blocks",
+      "files": {
+        "agents.nix": "734f328261337d235441367788130f25eb674c6c768657b03d6bf9346fbd3d62",
+        "writer.nix": "70c52dcf988f0c3b961b051a918c9ddd1f9816fc7e52645bb81fe93a52cb29c5"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {
+        "nix-option-path": {
+          "total": 1,
+          "not_in_reference_graph": 0,
+          "one_extra": null
+        }
+      },
+      "observed": {
+        "nix-option-path": {
+          "reference": 1,
+          "found_in_rust": 1,
+          "found_ignoring_symbol_ranges": 1,
+          "both_symbol_names_present": 1,
+          "one_missing": null
+        }
+      }
+    },
+    {
+      "suite": "object-registry-synthesizer.test.ts",
+      "test": "links a dispatcher to each registered command class\u2019s execute method, gated on dynamic dispatch",
+      "files": {
+        "commands.ts": "085d59f19ffd353fdf64c187695bd159d4a43da985c29ca108c03f14f1991c35",
+        "manager.ts": "5d11f7b94d04ed4d5beccb667b7115adbfdf55aaea4daf351a4972e1b8a56a9b",
+        "static.ts": "9da68ac77e9f5192b42fab0bcb2af0e7cd7480e9095dbf105627fdb4a0eca09f"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {
+        "object-registry": {
+          "total": 3,
+          "not_in_reference_graph": 0,
+          "one_extra": null
+        }
+      },
+      "observed": {
+        "object-registry": {
+          "reference": 3,
+          "found_in_rust": 3,
+          "found_ignoring_symbol_ranges": 3,
+          "both_symbol_names_present": 3,
+          "one_missing": null
+        }
+      }
+    },
+    {
+      "suite": "pinia-store-synthesizer.test.ts",
+      "test": "bridges `const s = useXStore(); s.action()` to the action, across options + setup forms",
+      "files": {
+        "authStore.ts": "06b5b4a2926f6bfff51f34ebb0b7f82bd95ec31d021b9392c3a55757637cf869",
+        "chatStore.ts": "e66466eb185b1415a0d08c654c3bc3a98e3092fcc7c068af3bc328f94468683e",
+        "init.ts": "cd7d69bd19fba4d71b368c9fc76234633ab663dc828d2672b3daface8eccc674"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {
+        "pinia-store": {
+          "total": 3,
+          "not_in_reference_graph": 0,
+          "one_extra": null
+        }
+      },
+      "observed": {
+        "pinia-store": {
+          "reference": 3,
+          "found_in_rust": 3,
+          "found_ignoring_symbol_ranges": 3,
+          "both_symbol_names_present": 3,
+          "one_missing": null
+        }
+      }
+    },
+    {
+      "suite": "pinia-store-synthesizer.test.ts",
+      "test": "produces nothing when there is no defineStore factory (not a Pinia store)",
+      "files": {
+        "thing.ts": "64638d066e7e49c767fc95185a66910238e21706f6753f84f2d12ea8c78e0e71"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {},
+      "observed": {}
+    },
+    {
+      "suite": "redux-thunk-synthesizer.test.ts",
+      "test": "links each thunk constant to the thunks it dispatches, and skips non-thunks",
+      "files": {
+        "package.json": "02408791631cd9dcd3654cfbbcc9da13b513626b82dbdc3b224dab3b0d40f6a6",
+        "thunks.ts": "c365359a1b2972dabf9e41714bb0f79e4d046c8e20c1d40d63c5471999c7d5ec"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {
+        "redux-thunk": {
+          "total": 2,
+          "not_in_reference_graph": 0,
+          "one_extra": null
+        }
+      },
+      "observed": {
+        "redux-thunk": {
+          "reference": 2,
+          "found_in_rust": 2,
+          "found_ignoring_symbol_ranges": 2,
+          "both_symbol_names_present": 2,
+          "one_missing": null
+        }
+      }
+    },
+    {
+      "suite": "redux-thunk-synthesizer.test.ts",
+      "test": "on a name collision, a dispatch resolves to the THUNK, not a same-named service function",
+      "files": {
+        "package.json": "02408791631cd9dcd3654cfbbcc9da13b513626b82dbdc3b224dab3b0d40f6a6",
+        "service.ts": "0cd4bcfb34f5d23c5c3de69ed4140a6c4e25bc1124e1369b778b175c29f3a6aa",
+        "thunks.ts": "0128d73ad172dc8f2b3257400d572afaa70cb517c6679ba302b87479eed49445"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {
+        "redux-thunk": {
+          "total": 1,
+          "not_in_reference_graph": 0,
+          "one_extra": null
+        }
+      },
+      "observed": {
+        "redux-thunk": {
+          "reference": 1,
+          "found_in_rust": 1,
+          "found_ignoring_symbol_ranges": 1,
+          "both_symbol_names_present": 1,
+          "one_missing": null
+        }
+      }
+    },
+    {
+      "suite": "rtk-query-synthesizer.test.ts",
+      "test": "extracts endpoints + generated hooks and bridges hook\u2192endpoint (arrow + method + lazy + factory forms)",
+      "files": {
+        "fiatRampApi.ts": "61494cd6dcea553dbbb03e0fb43f1693f117a11ea40f8a3bd5c2297385ec7eae",
+        "dashApi.ts": "d6a2954cf4b7350298b011fcd3e9d405c62ef711d3b5f649314a4e8232606a9c",
+        "Views.tsx": "720deaf5aca2187e1abad98f9e0b681047b1b5ab8788b49f4d70a38deb7626cd"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {
+        "rtk-query": {
+          "total": 5,
+          "not_in_reference_graph": 0,
+          "one_extra": null
+        }
+      },
+      "observed": {
+        "rtk-query": {
+          "reference": 5,
+          "found_in_rust": 5,
+          "found_ignoring_symbol_ranges": 5,
+          "both_symbol_names_present": 5,
+          "one_missing": null
+        }
+      }
+    },
+    {
+      "suite": "rtk-query-synthesizer.test.ts",
+      "test": "does not bridge a hand-written use*Query hook (no createApi, no sentinel) \u2014 0 synth edges",
+      "files": {
+        "useGetThingQuery.ts": "1f2c5d70bb91e4931fbd9f0decdd44246abf250778677114476dcac7bc35faca",
+        "Thing.tsx": "94127006789bfbf050b50150406884ff88492ff079844774dac67495174df618"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {},
+      "observed": {}
+    },
+    {
+      "suite": "sidekiq-dispatch-synthesizer.test.ts",
+      "test": "bridges perform_async/_in to #perform, disambiguates namespaces, ignores non-workers and ActiveJob",
+      "files": {
+        "app/workers/destroy_user_worker.rb": "c02472e395d26453a948ebdfb0ce99264fea68e6d445fcbb254ab304925efbc1",
+        "app/workers/send_email_worker.rb": "92bd06f9f3e054859dcd86657e9cd40320faf44d897cfe83948791e85897b51d",
+        "app/workers/comments/notify_worker.rb": "a957b9f770c1eea6fad12c02a72be1939c0b7fdc581b0dd190866377305d1781",
+        "app/workers/articles/notify_worker.rb": "3ff842cc515e15220270e3d12f5d292b5407cda8f1b118f6e17163c70eeb742c",
+        "app/services/report.rb": "28885ae591dfb50732c2e21ea607ddfecf55dbeedb119bfc6826f87a579e2171",
+        "app/jobs/cleanup_job.rb": "0b4ff73d9c85117d9578cc73237109edbb260b20d328acaabfd1799edfc6dfb6",
+        "app/services/user_service.rb": "07150515b4b4f4fde7dcdb932b46696b4d75679af19429cc4aa9222b286b4a07"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {
+        "sidekiq-dispatch": {
+          "total": 4,
+          "not_in_reference_graph": 0,
+          "one_extra": null
+        }
+      },
+      "observed": {
+        "sidekiq-dispatch": {
+          "reference": 4,
+          "found_in_rust": 4,
+          "found_ignoring_symbol_ranges": 4,
+          "both_symbol_names_present": 4,
+          "one_missing": null
+        }
+      }
+    },
+    {
+      "suite": "sidekiq-dispatch-synthesizer.test.ts",
+      "test": "produces no edges in a Ruby project with no Sidekiq (clean control)",
+      "files": {
+        "lib/calc.rb": "5007c474a8fc5d3c89a1ba7af89321bb4cb6911e908e4956a20e45ea62ea2436"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {},
+      "observed": {}
+    },
+    {
+      "suite": "spring-event-synthesizer.test.ts",
+      "test": "bridges publishEvent(new X) to every listener form of X, ignoring unheard events and non-listeners",
+      "files": {
+        "shop/OrderEvents.java": "04c7e9c71e6976325587dbce8c3e5ef50795ac3516b8b896a00bb9b5852cc166",
+        "shop/OrderService.java": "85e6607f037688540ec7bd535484fb9bef7f2fa196380538a1b9194fc8946923",
+        "shop/ShippingListener.java": "d5ca8fe8d2ad86aab852ff211227f103db5311bfa67048d9f056113403b8d3cb",
+        "shop/AuditListener.java": "a149e346a11917ad6f819cb873b567b1b44b8fab1a631f8b87470b3556d46653",
+        "shop/TxListener.java": "dc653b3e34a2af28f129e77f3ffe6ca4fe4e64ae887a41abd7546bd92f21eb24",
+        "shop/LegacyListener.java": "73a4878ae2bf27c4e04ce7dc73a741c536171ca7e4a1215def1b58ee544b00ed"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {
+        "spring-event": {
+          "total": 4,
+          "not_in_reference_graph": 0,
+          "one_extra": null
+        }
+      },
+      "observed": {
+        "spring-event": {
+          "reference": 4,
+          "found_in_rust": 4,
+          "found_ignoring_symbol_ranges": 4,
+          "both_symbol_names_present": 4,
+          "one_missing": null
+        }
+      }
+    },
+    {
+      "suite": "spring-event-synthesizer.test.ts",
+      "test": "produces no edges in a Spring app with no event bus (clean control)",
+      "files": {
+        "shop/PlainService.java": "dfb7e43190d823c7084a344e4feb0a02b846461ac8d8bdee1b83b8c33bb66906"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {},
+      "observed": {}
+    },
+    {
+      "suite": "vuex-dispatch-synthesizer.test.ts",
+      "test": "bridges namespaced dispatch + local commit to the right store handler, excluding an api collision",
+      "files": {
+        "store/modules/user.js": "2489c8b340fec25f0d75b39e6e61ad1d159f4db38be4faf589166da016bfa52b",
+        "api/user.js": "f9ffa40b13c40af3aaa942fbbad202bcdefb28e531b108cf5a91fd3d064cc996",
+        "app.js": "b53a6b5b1459307387296996df8184f244d019feb26dac39a340a9c2758d6e68",
+        "reduxy.js": "28a4057da8507c296ba61ec7e16bfcecd78952aba4773f38f30f7d4238c433ec"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "port_labelled": {
+        "vuex-dispatch": {
+          "total": 1,
+          "not_in_reference_graph": 0,
+          "one_extra": null
+        }
+      },
+      "observed": {
+        "vuex-dispatch": {
+          "reference": 2,
+          "found_in_rust": 1,
+          "found_ignoring_symbol_ranges": 1,
+          "both_symbol_names_present": 2,
+          "one_missing": [
+            [
+              "app.js",
+              "function",
+              "bootstrap",
+              2,
+              4
+            ],
+            "calls",
+            [
+              "store/modules/user.js",
+              "function",
+              "login",
+              9,
+              12
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

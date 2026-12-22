@@ -1,0 +1,22 @@
+{
+  "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "previous_product": "107b9ad109f3eefac886d6dea199b70d382177b2",
+  "current_product": "10e5f3cdc4be782de10f8afd70a0b8ab820bccfc",
+  "counts": {
+    "existing_executed_pairs": 883,
+    "previous_native_pass": 815,
+    "current_native_pass": 815
+  },
+  "gains": [],
+  "losses": [],
+  "reference_outcome_changes": [],
+  "overlap_cases_without_passing_current_original": [
+    {
+      "profile": "local-install",
+      "file": null,
+      "line": 129,
+      "case": "Installer targets — contract codex location=global install preserves a pre-existing sibling MCP server (where applicable)"
+    }
+  ],
+  "scope": "Only the same unchanged original test identities in the previous paired profiles; excludes new profiles, not a proof of global nonregression."
+}

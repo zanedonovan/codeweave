@@ -1,0 +1,281 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "4070f507d561d33f004ede58c5aba509fab9f5676c18abe9531cecb2d63a586e",
+  "probe_sha256": "2190c4101ee7e8c581684b464efe7fd01aee0e5580b64ef298f5c12a336fc4c5",
+  "describes": {
+    "watcher": {
+      "FileWatcher SpannerCG integration": 3
+    },
+    "watch-policy": {
+      "watchDisabledReason": 7,
+      "FileWatcher honors the watch policy": 1
+    },
+    "concurrent-locking": {
+      "issue #238 — connection PRAGMAs (#1)": 3,
+      "issue #238 — WAL lets a reader proceed during a writer": 1
+    },
+    "node-sqlite-backend": {
+      "node:sqlite backend — real index + queries": 5
+    }
+  },
+  "reference_passed": 20,
+  "native_passed": 19,
+  "total": 20,
+  "inputs_sha256": {
+    "watcher": "79027c5840bf15256b88121157147e2b843067444c86617c0ac0fbce096ff335",
+    "watch-policy": "b8faceb6c24ae1a84d769d3912e10142bcbde49455871f51943591aed74baa67",
+    "concurrent-locking": "1852cc453c4d84913ff2ff5de80d4ee998b1c76586ce04fa250df8ea3a5b6d7e",
+    "node-sqlite-backend": "c3e053bb3341e92fb570f8c276bc59432753299a74fa852e9d6edbf86583b443"
+  },
+  "support_sha256": {
+    "portable_bodies/adapter.mjs": "afe26663124b8f4de706ea35df062e52c9923101d83539b1af3f752506b03ee5",
+    "portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "watch_storage/adapter.mjs": "9d84a241312543683a7312b1e83754dcc9bbe05fff922e9c80853df4e7dd356e",
+    "watch_storage/sites.cjs": "2d611b45d5c432c36b2959436e0d9d9e9e69c779fd90b8e5d58e86a88e4e1659",
+    "watch_storage/supervise.py": "114598a51245c6ea0207b50709ebb3c9d9203ea3d8ff31ab472b4ca34cfde13c",
+    "watch_storage/run.py": "27905b7f40dd668cfeca3ce60ed8f7439ebc39b811971efad5bdc30ccd09c776"
+  },
+  "cases": [
+    {
+      "file": "concurrent-locking.test.ts",
+      "title": "issue #238 — WAL lets a reader proceed during a writer a read on a 2nd connection succeeds while a writer holds the lock",
+      "line": 76,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "concurrent-locking.test.ts",
+      "title": "issue #238 — connection PRAGMAs (#1) getJournalMode() surfaces the effective mode for status triage",
+      "line": 60,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "concurrent-locking.test.ts",
+      "title": "issue #238 — connection PRAGMAs (#1) runs in WAL mode — the mode that lets readers proceed during a write",
+      "line": 55,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "concurrent-locking.test.ts",
+      "title": "issue #238 — connection PRAGMAs (#1) uses a bounded busy_timeout, not the old 2-minute hang",
+      "line": 49,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "node-sqlite-backend.test.ts",
+      "title": "node:sqlite backend — real index + queries FTS5 search returns the indexed symbol (read path)",
+      "line": 67,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "node-sqlite-backend.test.ts",
+      "title": "node:sqlite backend — real index + queries graph traversal resolves the cross-file caller",
+      "line": 73,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "node-sqlite-backend.test.ts",
+      "title": "node:sqlite backend — real index + queries indexed the project (write path: @named-param INSERTs via node:sqlite)",
+      "line": 61,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "node-sqlite-backend.test.ts",
+      "title": "node:sqlite backend — real index + queries runs in WAL mode — the whole reason it beats the wasm fallback",
+      "line": 57,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "node-sqlite-backend.test.ts",
+      "title": "node:sqlite backend — real index + queries uses the node:sqlite backend",
+      "line": 53,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'rusqlite' to be 'node-sqlite' // Object.is equality"
+      }
+    },
+    {
+      "file": "watch-policy.test.ts",
+      "title": "FileWatcher honors the watch policy does not start when SPANNERCG_NO_WATCH=1",
+      "line": 80,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "watch-policy.test.ts",
+      "title": "watchDisabledReason SPANNERCG_FORCE_WATCH=1 overrides WSL auto-detect",
+      "line": 53,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "watch-policy.test.ts",
+      "title": "watchDisabledReason SPANNERCG_NO_WATCH wins over SPANNERCG_FORCE_WATCH",
+      "line": 61,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "watch-policy.test.ts",
+      "title": "watchDisabledReason auto-disables on a WSL2 /mnt drive",
+      "line": 34,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "watch-policy.test.ts",
+      "title": "watchDisabledReason does NOT disable on /mnt when not running under WSL",
+      "line": 44,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "watch-policy.test.ts",
+      "title": "watchDisabledReason does NOT disable on a native WSL home path",
+      "line": 40,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "watch-policy.test.ts",
+      "title": "watchDisabledReason does NOT treat /mnt/wsl (fast Linux mount) as a Windows drive",
+      "line": 49,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "watch-policy.test.ts",
+      "title": "watchDisabledReason returns a reason when SPANNERCG_NO_WATCH=1",
+      "line": 25,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "watcher.test.ts",
+      "title": "FileWatcher SpannerCG integration should auto-sync when files change while watching (real fs.watch end-to-end)",
+      "line": 749,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "watcher.test.ts",
+      "title": "FileWatcher SpannerCG integration should stop watching on close",
+      "line": 734,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "watcher.test.ts",
+      "title": "FileWatcher SpannerCG integration should watch and unwatch via SpannerCG API",
+      "line": 718,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    }
+  ]
+}

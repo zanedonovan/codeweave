@@ -1,0 +1,52 @@
+{
+  "previous_subject": "107b9ad109f3eefac886d6dea199b70d382177b2",
+  "product_commit": "10e5f3cdc4be782de10f8afd70a0b8ab820bccfc",
+  "binary_sha256": "4070f507d561d33f004ede58c5aba509fab9f5676c18abe9531cecb2d63a586e",
+  "previous_failures": [
+    "actual_reference_vitest_sources",
+    "preparse::oracle::matches_pinned_preparser_on_real_syntax_inputs",
+    "preparse::oracle::real_metal_attribute_masks_keep_line_endings_and_utf16_locations_but_not_lookalikes",
+    "selective::authenticated_constructor_retries_only_the_declared_public_instance_member"
+  ],
+  "new_targeted_tests": [
+    "preparse::oracle::aggregate_unicode_mask_and_isolated_byte_preserving_rule_are_distinct",
+    "selective::scoped_static_admission_joins_saved_alias_target_and_signature_not_dirty_source"
+  ],
+  "actual_workspace_outcomes": {
+    "actual_reference_vitest_sources": [
+      "ok"
+    ],
+    "preparse::oracle::aggregate_unicode_mask_and_isolated_byte_preserving_rule_are_distinct": [
+      "ok"
+    ],
+    "preparse::oracle::matches_pinned_preparser_on_real_syntax_inputs": [
+      "ok"
+    ],
+    "preparse::oracle::real_metal_attribute_masks_keep_line_endings_and_utf16_locations_but_not_lookalikes": [
+      "ok"
+    ],
+    "selective::authenticated_constructor_retries_only_the_declared_public_instance_member": [
+      "ok"
+    ],
+    "selective::scoped_static_admission_joins_saved_alias_target_and_signature_not_dirty_source": [
+      "ok"
+    ]
+  },
+  "previous_known_raw_discrepancies": 16,
+  "current_known_raw_discrepancies": 15,
+  "removed_ledger_entries": [
+    "extraction.test.ts:4145"
+  ],
+  "whole_workspace_exit": 0,
+  "source_and_test_delta": [
+    "M\tcrates/cli/tests/local_compatibility/selective.rs",
+    "M\tcrates/extract/src/preparse.rs",
+    "M\tcrates/extract/tests/support/preparse_cases.rs",
+    "M\tcrates/extract/tests/vitest-known-differences.json",
+    "M\tcrates/indexer/src/lib.rs",
+    "M\tcrates/indexer/src/selective.rs",
+    "M\tcrates/indexer/src/selective/ordinary.rs",
+    "M\tcrates/indexer/src/ts_member_calls.rs"
+  ],
+  "interpretation": "Exact native Rust test outcomes, including the complete 260-input pinned multiset oracle, not inferred from new test names. Original corpus outputs unchanged."
+}

@@ -1,0 +1,1602 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "scope": "Unchanged original source-local Vitest bodies against two extraction APIs. The port calls cg_extract::detect_language/extract_raw via a verification executable, not the Codeweave CLI, store, or resolver. expect_sites are static per-body locations, not executed assertions.",
+  "probe_sha256": "50c7e2e323b467dc697ac627da463f8424af666155f58331c3ef4ac08ac73070",
+  "adapter_sha256": "be8ecd8f78cc6baf6839220d905a38c434edf773c653c3931dd74abcd1e3cb2a",
+  "probe_source_sha256": "05e725a23ad975f5e5e5660cbc2e3d8376c628c5a19df8981cf6925fd07d9df5",
+  "test_sha256": {
+    "extraction": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a",
+    "mybatis-extractor-robustness": "3e414270363fb38f5e385ce895ef2e1afe6c53addbaefcd8efd9279eee741cbd"
+  },
+  "describes": {
+    "extraction": [
+      "Language Detection",
+      "Nix Extraction",
+      "TypeScript Extraction",
+      "Arrow Function Export Extraction",
+      "Type Alias Extraction",
+      "Exported Variable Extraction",
+      "File Node Extraction",
+      "Python Extraction",
+      "Go Extraction",
+      "Rust Extraction",
+      "Java Extraction",
+      "C# Extraction",
+      "PHP Extraction",
+      "Swift Extraction",
+      "Kotlin Extraction",
+      "Dart Extraction"
+    ],
+    "mybatis-extractor-robustness": [
+      "MyBatis extractor — attribute quoting",
+      "MyBatis extractor — XML comments",
+      "MyBatis extractor — duplicate-id collision (#1182 gap 4)",
+      "iBatis 2 <sqlMap> coverage (#1182 gap 3)"
+    ]
+  },
+  "reference_passed": 130,
+  "native_passed": 130,
+  "total": 130,
+  "cases": [
+    {
+      "file": "extraction.test.ts",
+      "title": "Arrow Function Export Extraction should extract arrow functions in JavaScript files",
+      "line": 690,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Arrow Function Export Extraction should extract exported arrow functions assigned to const",
+      "line": 610,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Arrow Function Export Extraction should extract exported function expressions assigned to const",
+      "line": 627,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Arrow Function Export Extraction should extract multiple exported arrow functions from the same file",
+      "line": 671,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Arrow Function Export Extraction should not extract non-exported arrow functions as exported",
+      "line": 644,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Arrow Function Export Extraction should still skip truly anonymous arrow functions",
+      "line": 657,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "C# Extraction indexes every record form with the right kind (#831)",
+      "line": 1376,
+      "expect_sites": 9,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "C# Extraction indexes primary-constructor classes, including keyed-DI attribute params (#237)",
+      "line": 1410,
+      "expect_sites": 8,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "C# Extraction keeps a class indexable when a nested enum has #if-guarded members (#237)",
+      "line": 1455,
+      "expect_sites": 5,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "C# Extraction should extract class declarations",
+      "line": 1351,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Dart Extraction should detect async functions",
+      "line": 2059,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Dart Extraction should detect private visibility via underscore convention",
+      "line": 2073,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Dart Extraction should detect static methods",
+      "line": 2045,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Dart Extraction should extract class declarations",
+      "line": 1954,
+      "expect_sites": 9,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Dart Extraction should extract enum declarations",
+      "line": 2004,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Dart Extraction should extract extension declarations",
+      "line": 2032,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Dart Extraction should extract mixin declarations",
+      "line": 2015,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Dart Extraction should extract top-level function declarations",
+      "line": 1990,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Exported Variable Extraction should NOT duplicate arrow functions as both function and variable",
+      "line": 867,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Exported Variable Extraction should extract XState machine exports",
+      "line": 911,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Exported Variable Extraction should extract Zod schema exports",
+      "line": 896,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Exported Variable Extraction should extract calls from a top-level variable initializer (issue #425)",
+      "line": 929,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Exported Variable Extraction should extract exported const with array literal",
+      "line": 844,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Exported Variable Extraction should extract exported const with call expression (Zustand store)",
+      "line": 816,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Exported Variable Extraction should extract exported const with object literal",
+      "line": 830,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Exported Variable Extraction should extract exported const with primitive value",
+      "line": 855,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Exported Variable Extraction should extract non-exported const as non-exported variable",
+      "line": 882,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "File Node Extraction should create a file-kind node for each parsed file",
+      "line": 945,
+      "expect_sites": 5,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "File Node Extraction should create containment edges from file node to top-level declarations",
+      "line": 974,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "File Node Extraction should create file nodes for Python files",
+      "line": 961,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Go Extraction should extract function declarations",
+      "line": 1033,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Go Extraction should extract method declarations",
+      "line": 1049,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Java Extraction does not wrap when no package is declared",
+      "line": 1245,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Java Extraction extracts anonymous-class overrides from `new T() { ... }`",
+      "line": 1257,
+      "expect_sites": 6,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Java Extraction extracts anonymous-class overrides inside a lambda body",
+      "line": 1305,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Java Extraction should extract class declarations",
+      "line": 1188,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Java Extraction should extract method declarations",
+      "line": 1210,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Java Extraction wraps top-level declarations in a namespace from package_declaration",
+      "line": 1225,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Kotlin Extraction does not wrap when no package is declared",
+      "line": 1940,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Kotlin Extraction handles a single-segment package",
+      "line": 1929,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Kotlin Extraction should detect suspend functions as async",
+      "line": 1783,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Kotlin Extraction should extract class declarations",
+      "line": 1748,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Kotlin Extraction should extract complex fun interface with nested classes",
+      "line": 1815,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Kotlin Extraction should extract fun interface declarations",
+      "line": 1797,
+      "expect_sites": 5,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Kotlin Extraction should extract fun interface with annotation on method (Pattern 2b)",
+      "line": 1860,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Kotlin Extraction should extract function declarations",
+      "line": 1767,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Kotlin Extraction should extract methods from interface with nested fun interface",
+      "line": 1879,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Kotlin Extraction should not affect regular function declarations",
+      "line": 1839,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Kotlin Extraction wraps top-level declarations in a namespace from package_header",
+      "line": 1904,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Language Detection should detect ArkTS files",
+      "line": 149,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Language Detection should detect C files",
+      "line": 70,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Language Detection should detect C# files",
+      "line": 80,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Language Detection should detect C++ files",
+      "line": 75,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Language Detection should detect CUDA files as C++ (#387)",
+      "line": 118,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Language Detection should detect Dart files",
+      "line": 101,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Language Detection should detect Erlang files",
+      "line": 125,
+      "expect_sites": 9,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Language Detection should detect Go files",
+      "line": 58,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Language Detection should detect Java files",
+      "line": 66,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Language Detection should detect JavaScript files",
+      "line": 48,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Language Detection should detect Kotlin files",
+      "line": 96,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Language Detection should detect Metal shader files as C++ (#1121)",
+      "line": 113,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Language Detection should detect Nix files",
+      "line": 155,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Language Detection should detect Objective-C files",
+      "line": 105,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Language Detection should detect PHP files",
+      "line": 84,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Language Detection should detect Python files",
+      "line": 54,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Language Detection should detect Ruby files",
+      "line": 88,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Language Detection should detect Rust files",
+      "line": 62,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Language Detection should detect Solidity files",
+      "line": 138,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Language Detection should detect Swift files",
+      "line": 92,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Language Detection should detect Terraform files",
+      "line": 142,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Language Detection should detect TypeScript files",
+      "line": 43,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Language Detection should detect a .h whose only C++ signal is an export-macro class as cpp",
+      "line": 161,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Language Detection should return unknown for unsupported extensions",
+      "line": 186,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Nix Extraction should distinguish Nix variable and function bindings",
+      "line": 220,
+      "expect_sites": 7,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Nix Extraction should emit file imports for NixOS module imports/modules lists (literal paths only)",
+      "line": 289,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Nix Extraction should emit file imports for callPackage with a literal path and skip dynamic ones",
+      "line": 308,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Nix Extraction should emit only static project path imports for Nix import calls",
+      "line": 269,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Nix Extraction should extract inherited Nix attributes as variables",
+      "line": 252,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Nix Extraction should mark returned top-level Nix attrset members exported and keep let or nested attrs private",
+      "line": 330,
+      "expect_sites": 6,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "PHP Extraction should extract class declarations",
+      "line": 1492,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "PHP Extraction should extract class inheritance (extends) and interface implementation",
+      "line": 1517,
+      "expect_sites": 7,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Python Extraction should extract class definitions",
+      "line": 1013,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Python Extraction should extract function definitions",
+      "line": 993,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Rust Extraction should extract function declarations",
+      "line": 1070,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Rust Extraction should extract impl Trait for Type as implements edges",
+      "line": 1114,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Rust Extraction should extract struct declarations",
+      "line": 1085,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Rust Extraction should extract trait declarations",
+      "line": 1100,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Rust Extraction should extract trait supertraits as extends references",
+      "line": 1142,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Rust Extraction should not create implements edges for plain impl blocks",
+      "line": 1162,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Swift Extraction attributes a computed property's getter calls to the property, not the type (SwiftUI body flow) (#1020)",
+      "line": 1703,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Swift Extraction indexes Swift properties so they are findable: computed → property, stored → field, static → constant/variable (#1020)",
+      "line": 1664,
+      "expect_sites": 7,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Swift Extraction indexes a Swift protocol property requirement as a findable property (#1020)",
+      "line": 1734,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Swift Extraction should extract class declarations",
+      "line": 1550,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Swift Extraction should extract class inheritance and protocol conformance",
+      "line": 1623,
+      "expect_sites": 6,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Swift Extraction should extract function declarations",
+      "line": 1572,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Swift Extraction should extract protocol declarations",
+      "line": 1607,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Swift Extraction should extract struct declarations",
+      "line": 1588,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Type Alias Extraction does not extract string literals from utility types or nested generics (#634)",
+      "line": 792,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Type Alias Extraction extracts string-literal contract names from a generic tuple type alias (#634)",
+      "line": 764,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Type Alias Extraction should extract exported type aliases in TypeScript",
+      "line": 710,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Type Alias Extraction should extract multiple type aliases from the same file",
+      "line": 745,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Type Alias Extraction should extract non-exported type aliases",
+      "line": 728,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "TypeScript Extraction captures docstrings for decorated Python declarations, stripping `#` (#780)",
+      "line": 450,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "TypeScript Extraction captures docstrings for export- and const-wrapped declarations (#780)",
+      "line": 410,
+      "expect_sites": 5,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "TypeScript Extraction cleans comment markers across language styles (#780)",
+      "line": 475,
+      "expect_sites": 6,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "TypeScript Extraction does not mis-attribute a class comment to an uncommented member (#780)",
+      "line": 435,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "TypeScript Extraction extracts type references from in-body local variable annotations",
+      "line": 546,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "TypeScript Extraction should extract class declarations",
+      "line": 382,
+      "expect_sites": 5,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "TypeScript Extraction should extract function declarations",
+      "line": 359,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "TypeScript Extraction should extract interfaces",
+      "line": 493,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "TypeScript Extraction should extract type references from interface method signatures",
+      "line": 530,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "TypeScript Extraction should extract type references from interface property signatures",
+      "line": 514,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "TypeScript Extraction should track function calls",
+      "line": 594,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "mybatis-extractor-robustness.test.ts",
+      "title": "MyBatis extractor — XML comments does not crash on an unterminated comment (blanks to end of file)",
+      "line": 138,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "mybatis-extractor-robustness.test.ts",
+      "title": "MyBatis extractor — XML comments does not emit a node for a statement inside a comment",
+      "line": 89,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "mybatis-extractor-robustness.test.ts",
+      "title": "MyBatis extractor — XML comments does not follow an <include> inside a comment",
+      "line": 101,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "mybatis-extractor-robustness.test.ts",
+      "title": "MyBatis extractor — XML comments keeps the correct startLine for a statement after a multi-line comment",
+      "line": 110,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "mybatis-extractor-robustness.test.ts",
+      "title": "MyBatis extractor — XML comments treats <!-- and --> inside CDATA as data, not comment delimiters",
+      "line": 125,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "mybatis-extractor-robustness.test.ts",
+      "title": "MyBatis extractor — attribute quoting accepts a single-quoted <include refid>",
+      "line": 44,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "mybatis-extractor-robustness.test.ts",
+      "title": "MyBatis extractor — attribute quoting accepts a single-quoted namespace",
+      "line": 30,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "mybatis-extractor-robustness.test.ts",
+      "title": "MyBatis extractor — attribute quoting accepts a single-quoted statement id",
+      "line": 37,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "mybatis-extractor-robustness.test.ts",
+      "title": "MyBatis extractor — attribute quoting handles mixed single- and double-quoted attributes in one file",
+      "line": 66,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "mybatis-extractor-robustness.test.ts",
+      "title": "MyBatis extractor — attribute quoting reads single-quoted resultType / parameterType into the signature",
+      "line": 56,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "mybatis-extractor-robustness.test.ts",
+      "title": "MyBatis extractor — attribute quoting still accepts double-quoted attributes (regression guard)",
+      "line": 78,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "mybatis-extractor-robustness.test.ts",
+      "title": "MyBatis extractor — duplicate-id collision (#1182 gap 4) keeps both statements of a same-line vendor-split databaseId pair",
+      "line": 152,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "mybatis-extractor-robustness.test.ts",
+      "title": "iBatis 2 <sqlMap> coverage (#1182 gap 3) extracts statements from a namespaced <sqlMap>",
+      "line": 177,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "mybatis-extractor-robustness.test.ts",
+      "title": "iBatis 2 <sqlMap> coverage (#1182 gap 3) leaves the iBatis config root (<sqlMapConfig>) with no statement nodes",
+      "line": 219,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "mybatis-extractor-robustness.test.ts",
+      "title": "iBatis 2 <sqlMap> coverage (#1182 gap 3) recognizes iBatis <statement> and <procedure> verbs",
+      "line": 198,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "mybatis-extractor-robustness.test.ts",
+      "title": "iBatis 2 <sqlMap> coverage (#1182 gap 3) resolves an <include> to a <sql> fragment inside the sqlMap",
+      "line": 207,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "mybatis-extractor-robustness.test.ts",
+      "title": "iBatis 2 <sqlMap> coverage (#1182 gap 3) splits a namespace-less DAO.method id on the last dot",
+      "line": 188,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    }
+  ]
+}

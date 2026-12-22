@@ -1,0 +1,154 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "4070f507d561d33f004ede58c5aba509fab9f5676c18abe9531cecb2d63a586e",
+  "port_adapter_sha256": "afe26663124b8f4de706ea35df062e52c9923101d83539b1af3f752506b03ee5",
+  "original_test_sha256": {
+    "include-config": "0ee9520f1ff692b05a455b4f7218b687a41048413034049da2a1f51c5c5c1e4a",
+    "exclude-config": "bdbc172b262737eca84e03b3723ef45a09f706165cf27c40475baf29ca651fc6",
+    "extension-mapping": "eee552cf6a46ed12d0b2b9fd0feed6fa4e87da560d82b010f7c328f9374c25ea",
+    "android-res-exclusion": "cfb190695a77bc7501764bc7fdf203362b6386fdd8c633290f00e92f8c3502f7"
+  },
+  "scope": "Byte-identical original Vitest files and expectations, selected describes only. Reference uses original TypeScript APIs. Port bridges scanDirectory/getFiles to real index/files CLI and the two extension SQL getters to TEMP read-only schema views on native persisted facts. New CLI process per scan (not a config-cache equivalence proof). No Android runtime or cloud backend tested.",
+  "cases": [
+    {
+      "file": "__tests__/android-res-exclusion.test.ts",
+      "test": "Android resource XML exclusion (#1047) excludes Android resource XML but keeps code, MyBatis mappers, plain XML, and res/raw",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "__tests__/exclude-config.test.ts",
+      "test": "exclude behavior — scanDirectory drops excluded paths (#999) excludes a tracked dir on the non-git filesystem-walk path too",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "__tests__/exclude-config.test.ts",
+      "test": "exclude behavior — scanDirectory drops excluded paths (#999) is a no-op with no exclude config (everything indexed)",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "__tests__/exclude-config.test.ts",
+      "test": "exclude behavior — scanDirectory drops excluded paths (#999) keeps a TRACKED excluded dir out of the index (git path) — the core fix",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "__tests__/exclude-config.test.ts",
+      "test": "exclude behavior — scanDirectory drops excluded paths (#999) supports a double-star glob",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "__tests__/extension-mapping.test.ts",
+      "test": "custom extension → language mapping (#906) indexAll honors spannercg.json end-to-end does NOT index the same file without spannercg.json (zero-config preserved)",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "__tests__/extension-mapping.test.ts",
+      "test": "custom extension → language mapping (#906) indexAll honors spannercg.json end-to-end indexes a custom-extension file mapped to a supported language",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "__tests__/include-config.test.ts",
+      "test": "include behavior — scanDirectory force-indexes gitignored source forces gitignored source in on the non-git filesystem-walk path too",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "__tests__/include-config.test.ts",
+      "test": "include behavior — scanDirectory force-indexes gitignored source indexes a .gitignored source dir when include opts it in (git path) — the core fix",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "__tests__/include-config.test.ts",
+      "test": "include behavior — scanDirectory force-indexes gitignored source is a no-op with no include config (gitignored source stays out)",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "__tests__/include-config.test.ts",
+      "test": "include behavior — scanDirectory force-indexes gitignored source lets an explicit exclude win over include",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "__tests__/include-config.test.ts",
+      "test": "include behavior — scanDirectory force-indexes gitignored source never resurrects a built-in default-ignored dir (node_modules) via include",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "__tests__/include-config.test.ts",
+      "test": "include behavior — scanDirectory force-indexes gitignored source prunes an explicitly-excluded subtree under an included dir (a frontend own deps stay out)",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "__tests__/include-config.test.ts",
+      "test": "include behavior — scanDirectory force-indexes gitignored source supports a recursive ** glob and nested dirs",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    }
+  ]
+}
