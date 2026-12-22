@@ -1,0 +1,4 @@
+- [x] Verify current [runner and Brew documentation](../../../docs/install.md#on-demand-native-qa-same-sha-different-scope), and check the exact SHA/job results of [the failed historical run](https://github.com/zanedonovan/codeweave/actions/runs/51054293169).
+- [x] Add scoped explicit triggers, Intel-only HEAD time budget and prepare/install/test diagnostics to [the candidate workflow](../../../.github/workflows/release-candidates.yml); stable/draft predicates remain unchanged.
+- [x] Independently review and locally verify branch isolation, runner matrix, full HEAD install/test and gate requirements: [three route guards](../../../packaging/test_native_lanes.py), 25 passing packaging tests, parsed workflow/shell and strict OpenSpec.
+- [ ] Obtain actual passing native and Homebrew receipts for the exact shipping revision. Local or earlier hosted results cannot close this task.

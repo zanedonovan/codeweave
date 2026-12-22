@@ -1,7 +1,7 @@
 name: Native release candidates
 on:
   push:
-    branches: ['qa/native-*']
+    branches: ['qa/native-*', 'qa/binaries-*', 'qa/head-brew-*']
     tags: ['v*.*.*']
   workflow_dispatch:
     inputs:
@@ -17,13 +17,15 @@ permissions:
   contents: read
 concurrency:
   group: native-candidates-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/heads/qa/native-') }}
+  cancel-in-progress: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/heads/qa/') }}
 env:
   CARGO_INCREMENTAL: '0'
   CARGO_PROFILE_DEV_DEBUG: '0'
   CARGO_PROFILE_TEST_DEBUG: '0'
 jobs:
   native:
+    # Scoped diagnostics never alter tag/manual candidate qualification.
+    if: github.event_name != 'push' || !startsWith(github.ref, 'refs/heads/qa/head-brew-')
     strategy:
       fail-fast: false
       matrix:
@@ -70,6 +72,7 @@ jobs:
           path: dist/*
           if-no-files-found: error
   brew-native:
+    if: github.event_name != 'push' || !startsWith(github.ref, 'refs/heads/qa/binaries-')
     # Exercise the actual HEAD formula without racing GitHub's moving main.
     # Only the test source URL is replaced; fetch/install/test are unmodified.
     strategy:
@@ -81,17 +84,18 @@ jobs:
           - {runner: ubuntu-24.04-arm, host: Linux-aarch64}
           - {runner: ubuntu-24.04, host: Linux-x86_64}
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 90
+    timeout-minutes: ${{ matrix.host == 'Darwin-x86_64' && 240 || 90 }}
+    env:
+      HOMEBREW_NO_ANALYTICS: '1'
+      HOMEBREW_NO_AUTO_UPDATE: '1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Install and test the tap at the commit under review
+      - name: Prepare the tap at the exact candidate commit
         shell: bash
         env:
           NATIVE_HOST: ${{ matrix.host }}
-          HOMEBREW_NO_ANALYTICS: '1'
-          HOMEBREW_NO_AUTO_UPDATE: '1'
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
@@ -108,7 +112,22 @@ jobs:
           git -C "$RUNNER_TEMP/tap" -c user.name=candidate-ci -c user.email=ci@localhost commit -q -m fixture
           brew tap zanedonovan/codeweave "file://$RUNNER_TEMP/tap"
           brew trust --formula zanedonovan/codeweave/codeweave
+          brew config
+          # Inventory is diagnostic; it cannot turn an installation failure into a pass.
+          if brew info --json=v2 cmake rust > "$RUNNER_TEMP/toolchain-info.json"; then
+            python3 -c 'import json,sys; print([(f["name"], [i["version"] for i in f.get("installed", [])], sorted(((f.get("bottle") or {}).get("stable") or {}).get("files", {}))) for f in json.load(open(sys.argv[1]))["formulae"]])' "$RUNNER_TEMP/toolchain-info.json" || echo 'Brew bottle inventory unavailable'
+          fi
+      - name: Install the native HEAD formula with normal Homebrew dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == Linux ]]; then eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"; fi
           brew install --HEAD zanedonovan/codeweave/codeweave
+      - name: Check installed source revision, formula test and agent transports
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == Linux ]]; then eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"; fi
           keg=$(cd "$(brew --prefix zanedonovan/codeweave/codeweave)" && pwd -P)
           version=$(basename "$keg")
           case "$version" in HEAD-*) rev=${version#HEAD-} ;; *) echo "not a HEAD keg" >&2; exit 1 ;; esac

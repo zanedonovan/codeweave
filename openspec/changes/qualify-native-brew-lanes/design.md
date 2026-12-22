@@ -1,0 +1,4 @@
+## Decision
+Keep normal qa/native-* branches, version tags and manual candidate runs on both four-host matrices. Dedicated explicit binary-only and HEAD-only QA branches use the same underlying jobs. Ordinary main pushes do not trigger this workflow. The two scoped runs cannot be combined into an approved release run. All install jobs retain native architecture/commit checks, ordinary dependency resolution, actual formula tests and plugin/transport smoke tests; execute none under write permissions.
+
+Report the host, Brew version and dependency availability independently of the install result. Homebrew automatically selects a compatible bottle when available; dependency compilation is not a Codeweave compile or pass. No forced bottles, unchecked Cargo binary, cached Cellar, extra hosted runners or ignored dependencies. Timeout and cancellation are non-success. Keep the published stable formula workflow unchanged.
