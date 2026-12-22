@@ -218,7 +218,13 @@ def inventory(original, reports):
         totals["unchanged_extraction_body_cases"] = sum(counts.values())
         totals["unchanged_extraction_body_pass"] = counts["passed"]
 
-    paired=("unchanged_extraction_body","unchanged_vitest_body","paired_project","raw_parse","intermediate_c_sweep","specialist_parse","ported_cli_assertions")
+    import body_observations
+    extra, extra_paths = body_observations.join(reports,files,original,manifest,PIN)
+    for name, outcomes in extra.items():
+        totals[name + "_cases"] = sum(outcomes.values())
+        totals[name + "_pass"] = outcomes["passed"]
+
+    paired=(*extra,"unchanged_extraction_body","unchanged_vitest_body","paired_project","raw_parse","intermediate_c_sweep","specialist_parse","ported_cli_assertions")
     categories=Counter()
     for f,obj in files.items():
         by=Counter()
@@ -232,6 +238,7 @@ def inventory(original, reports):
         totals["files_with_any_case_linked_pair"] += int(bool(by["any_paired_observation"]))
     pathnames = [reports/f for f in PROJECT_REPORTS]+[reports/"manifest.json",fixtures/"vitest-corpus/manifest.json",
               fixtures/"vitest-known-differences.json",fixtures/"vitest-cfnptr-sweep.json",fixtures/"standalone-origin.json", HERE/"upstream-integration-results.json"]
+    pathnames.extend(extra_paths)
     if extraction.exists(): pathnames += [extraction,PROJECT/"verification/extraction_bodies/adapter.mjs",PROJECT/"crates/extract/examples/portable_body_probe.rs"]
     if cli_report.exists(): pathnames.append(cli_report)
     if portable.exists(): pathnames += [portable, PROJECT/"verification/portable_bodies/adapter.mjs"]

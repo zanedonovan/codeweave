@@ -1,0 +1,3 @@
+{
+  "tx_grpc.pb.go": "package banktypes\n\ntype UnimplementedMsgServer struct{}\nfunc (UnimplementedMsgServer) Send() {}\nfunc (UnimplementedMsgServer) MultiSend() {}\n\ntype msgClient struct{}\nfunc (m msgClient) Send() {}\nfunc (m msgClient) MultiSend() {}\n"
+}

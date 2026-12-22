@@ -9,12 +9,17 @@ pub fn reference_positions<'a>(
     s: &str,
     refs: impl Iterator<Item = (usize, &'a Reference)>,
 ) -> Vec<(usize, usize)> {
+    positioned_offsets(s, refs.map(|(i, r)| (i, r.line, r.column)))
+}
+/// Convert sorted or unsorted one-based line / UTF-16 column inputs to byte offsets
+/// in one text pass. Ignore missing lines and offsets inside a surrogate pair.
+pub(super) fn positioned_offsets(
+    s: &str,
+    points: impl Iterator<Item = (usize, u32, u32)>,
+) -> Vec<(usize, usize)> {
     let mut by_line: BTreeMap<u32, Vec<(usize, usize)>> = BTreeMap::new();
-    for (i, r) in refs {
-        by_line
-            .entry(r.line)
-            .or_default()
-            .push((r.column as usize, i));
+    for (i, line, col) in points {
+        by_line.entry(line).or_default().push((col as usize, i));
     }
     let mut out = vec![];
     let mut start = 0;

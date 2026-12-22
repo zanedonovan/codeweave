@@ -1,0 +1,513 @@
+{
+    "groups": [
+        "tsconfig path aliases",
+        "re-export chain following",
+        "C++ chained-call receiver resolution (#645)",
+        "C++ explicit operator-call resolution (#1247)",
+        "PHP chained static-factory call resolution (#608)",
+        "Java chained static-factory call resolution (#645/#608 mechanism)",
+        "Kotlin chained companion-factory call resolution (#645/#608 mechanism)",
+        "C# chained static-factory call resolution (#645/#608 mechanism)",
+        "Swift chained static-factory call resolution (#645/#608 mechanism)",
+        "Chained call resolves a method on a supertype (conformance, #750)",
+        "Rust chained associated-function call resolution (#645/#608 mechanism)",
+        "Go chained factory-function call resolution (#645/#608 mechanism)",
+        "Scala chained static-factory call resolution (#645/#608 mechanism)",
+        "Dart chained static-factory / factory-constructor call resolution (#645/#608 mechanism)",
+        "Objective-C chained message-send call resolution (#645/#608 mechanism)",
+        "Pascal/Delphi chained static-factory call resolution (#645/#608 mechanism)",
+        "Nix path import resolution"
+    ],
+    "cases": [
+        {
+            "group": "tsconfig path aliases",
+            "test": "resolves an aliased import to the alias-mapped file (not a same-named file elsewhere)",
+            "title": "Resolution Module tsconfig path aliases resolves an aliased import to the alias-mapped file (not a same-named file elsewhere)",
+            "file": "resolution.test.ts",
+            "line": 2205
+        },
+        {
+            "group": "tsconfig path aliases",
+            "test": "falls back gracefully when tsconfig is absent",
+            "title": "Resolution Module tsconfig path aliases falls back gracefully when tsconfig is absent",
+            "file": "resolution.test.ts",
+            "line": 2254
+        },
+        {
+            "group": "re-export chain following",
+            "test": "chases a 3-hop barrel chain (wildcard → named → declaration)",
+            "title": "Resolution Module re-export chain following chases a 3-hop barrel chain (wildcard → named → declaration)",
+            "file": "resolution.test.ts",
+            "line": 2276
+        },
+        {
+            "group": "re-export chain following",
+            "test": "follows a renamed named re-export (export { foo as bar } from ...)",
+            "title": "Resolution Module re-export chain following follows a renamed named re-export (export { foo as bar } from ...)",
+            "file": "resolution.test.ts",
+            "line": 2309
+        },
+        {
+            "group": "re-export chain following",
+            "test": "follows a default re-export of a .svelte component (export { default as Foo } from ./RealButton.svelte) (#629)",
+            "title": "Resolution Module re-export chain following follows a default re-export of a .svelte component (export { default as Foo } from ./RealButton.svelte) (#629)",
+            "file": "resolution.test.ts",
+            "line": 2338
+        },
+        {
+            "group": "re-export chain following",
+            "test": "links an .astro page to the component and TS util it uses (#768)",
+            "title": "Resolution Module re-export chain following links an .astro page to the component and TS util it uses (#768)",
+            "file": "resolution.test.ts",
+            "line": 2373
+        },
+        {
+            "group": "re-export chain following",
+            "test": "resolves a bare directory import (import { x } from \".\" / \"./\") to index.ts (#629)",
+            "title": "Resolution Module re-export chain following resolves a bare directory import (import { x } from \".\" / \"./\") to index.ts (#629)",
+            "file": "resolution.test.ts",
+            "line": 2414
+        },
+        {
+            "group": "re-export chain following",
+            "test": "resolves a workspace package-subpath barrel (@scope/pkg/sub) to its index (#629)",
+            "title": "Resolution Module re-export chain following resolves a workspace package-subpath barrel (@scope/pkg/sub) to its index (#629)",
+            "file": "resolution.test.ts",
+            "line": 2450
+        },
+        {
+            "group": "re-export chain following",
+            "test": "resolves a barrel import from a Vue SFC <script> block (#629)",
+            "title": "Resolution Module re-export chain following resolves a barrel import from a Vue SFC <script> block (#629)",
+            "file": "resolution.test.ts",
+            "line": 2489
+        },
+        {
+            "group": "re-export chain following",
+            "test": "follows a Vue component used in a <template> through a default re-export barrel (#629)",
+            "title": "Resolution Module re-export chain following follows a Vue component used in a <template> through a default re-export barrel (#629)",
+            "file": "resolution.test.ts",
+            "line": 2520
+        },
+        {
+            "group": "C++ chained-call receiver resolution (#645)",
+            "test": "resolves singleton chains and auto locals to the right class, never the first-sorted one",
+            "title": "Resolution Module C++ chained-call receiver resolution (#645) resolves singleton chains and auto locals to the right class, never the first-sorted one",
+            "file": "resolution.test.ts",
+            "line": 3414
+        },
+        {
+            "group": "C++ chained-call receiver resolution (#645)",
+            "test": "resolves factories, free-function factories, and member chains via the inner call return type",
+            "title": "Resolution Module C++ chained-call receiver resolution (#645) resolves factories, free-function factories, and member chains via the inner call return type",
+            "file": "resolution.test.ts",
+            "line": 3440
+        },
+        {
+            "group": "C++ chained-call receiver resolution (#645)",
+            "test": "creates NO edge when the inferred type lacks the method (silent miss, not a wrong edge)",
+            "title": "Resolution Module C++ chained-call receiver resolution (#645) creates NO edge when the inferred type lacks the method (silent miss, not a wrong edge)",
+            "file": "resolution.test.ts",
+            "line": 3481
+        },
+        {
+            "group": "C++ explicit operator-call resolution (#1247)",
+            "test": "resolves explicit operator calls to the receiver type, never a same-named decoy",
+            "title": "Resolution Module C++ explicit operator-call resolution (#1247) resolves explicit operator calls to the receiver type, never a same-named decoy",
+            "file": "resolution.test.ts",
+            "line": 3526
+        },
+        {
+            "group": "C++ explicit operator-call resolution (#1247)",
+            "test": "resolves an out-of-line operator definition (declaration in header)",
+            "title": "Resolution Module C++ explicit operator-call resolution (#1247) resolves an out-of-line operator definition (declaration in header)",
+            "file": "resolution.test.ts",
+            "line": 3554
+        },
+        {
+            "group": "PHP chained static-factory call resolution (#608)",
+            "test": "resolves Cls::for($x)->method() via the factory's `: self` return (#608)",
+            "title": "Resolution Module PHP chained static-factory call resolution (#608) resolves Cls::for($x)->method() via the factory's `: self` return (#608)",
+            "file": "resolution.test.ts",
+            "line": 3581
+        },
+        {
+            "group": "PHP chained static-factory call resolution (#608)",
+            "test": "creates NO edge when the factory result lacks the method (#608)",
+            "title": "Resolution Module PHP chained static-factory call resolution (#608) creates NO edge when the factory result lacks the method (#608)",
+            "file": "resolution.test.ts",
+            "line": 3595
+        },
+        {
+            "group": "Java chained static-factory call resolution (#645/#608 mechanism)",
+            "test": "resolves Foo.getInstance().bar() via the factory return type, never a same-named decoy",
+            "title": "Resolution Module Java chained static-factory call resolution (#645/#608 mechanism) resolves Foo.getInstance().bar() via the factory return type, never a same-named decoy",
+            "file": "resolution.test.ts",
+            "line": 3616
+        },
+        {
+            "group": "Java chained static-factory call resolution (#645/#608 mechanism)",
+            "test": "resolves a factory chain that passes arguments — Foo.create(cfg).build()",
+            "title": "Resolution Module Java chained static-factory call resolution (#645/#608 mechanism) resolves a factory chain that passes arguments — Foo.create(cfg).build()",
+            "file": "resolution.test.ts",
+            "line": 3635
+        },
+        {
+            "group": "Java chained static-factory call resolution (#645/#608 mechanism)",
+            "test": "creates NO edge when the factory return type lacks the method (silent miss, not a wrong edge)",
+            "title": "Resolution Module Java chained static-factory call resolution (#645/#608 mechanism) creates NO edge when the factory return type lacks the method (silent miss, not a wrong edge)",
+            "file": "resolution.test.ts",
+            "line": 3654
+        },
+        {
+            "group": "Kotlin chained companion-factory call resolution (#645/#608 mechanism)",
+            "test": "resolves Foo.getInstance().bar() via the companion return type, never a same-named decoy",
+            "title": "Resolution Module Kotlin chained companion-factory call resolution (#645/#608 mechanism) resolves Foo.getInstance().bar() via the companion return type, never a same-named decoy",
+            "file": "resolution.test.ts",
+            "line": 3682
+        },
+        {
+            "group": "Kotlin chained companion-factory call resolution (#645/#608 mechanism)",
+            "test": "resolves a companion factory chain that passes arguments — Foo.create(cfg).build()",
+            "title": "Resolution Module Kotlin chained companion-factory call resolution (#645/#608 mechanism) resolves a companion factory chain that passes arguments — Foo.create(cfg).build()",
+            "file": "resolution.test.ts",
+            "line": 3704
+        },
+        {
+            "group": "Kotlin chained companion-factory call resolution (#645/#608 mechanism)",
+            "test": "creates NO edge when the companion return type lacks the method (silent miss, not a wrong edge)",
+            "title": "Resolution Module Kotlin chained companion-factory call resolution (#645/#608 mechanism) creates NO edge when the companion return type lacks the method (silent miss, not a wrong edge)",
+            "file": "resolution.test.ts",
+            "line": 3723
+        },
+        {
+            "group": "C# chained static-factory call resolution (#645/#608 mechanism)",
+            "test": "resolves Foo.Create().Bar() via the factory return type, never a same-named decoy",
+            "title": "Resolution Module C# chained static-factory call resolution (#645/#608 mechanism) resolves Foo.Create().Bar() via the factory return type, never a same-named decoy",
+            "file": "resolution.test.ts",
+            "line": 3753
+        },
+        {
+            "group": "C# chained static-factory call resolution (#645/#608 mechanism)",
+            "test": "resolves a factory chain that passes arguments — Foo.Make(cfg).Build()",
+            "title": "Resolution Module C# chained static-factory call resolution (#645/#608 mechanism) resolves a factory chain that passes arguments — Foo.Make(cfg).Build()",
+            "file": "resolution.test.ts",
+            "line": 3772
+        },
+        {
+            "group": "C# chained static-factory call resolution (#645/#608 mechanism)",
+            "test": "creates NO edge when the factory return type lacks the method (silent miss, not a wrong edge)",
+            "title": "Resolution Module C# chained static-factory call resolution (#645/#608 mechanism) creates NO edge when the factory return type lacks the method (silent miss, not a wrong edge)",
+            "file": "resolution.test.ts",
+            "line": 3789
+        },
+        {
+            "group": "Swift chained static-factory call resolution (#645/#608 mechanism)",
+            "test": "resolves Foo.make().draw() via the factory return type, never a same-named decoy",
+            "title": "Resolution Module Swift chained static-factory call resolution (#645/#608 mechanism) resolves Foo.make().draw() via the factory return type, never a same-named decoy",
+            "file": "resolution.test.ts",
+            "line": 3817
+        },
+        {
+            "group": "Swift chained static-factory call resolution (#645/#608 mechanism)",
+            "test": "resolves a constructor chain Foo().draw() and an args factory chain Foo.build(c).render()",
+            "title": "Resolution Module Swift chained static-factory call resolution (#645/#608 mechanism) resolves a constructor chain Foo().draw() and an args factory chain Foo.build(c).render()",
+            "file": "resolution.test.ts",
+            "line": 3835
+        },
+        {
+            "group": "Swift chained static-factory call resolution (#645/#608 mechanism)",
+            "test": "creates NO edge when the factory return type lacks the method (silent miss, not a wrong edge)",
+            "title": "Resolution Module Swift chained static-factory call resolution (#645/#608 mechanism) creates NO edge when the factory return type lacks the method (silent miss, not a wrong edge)",
+            "file": "resolution.test.ts",
+            "line": 3855
+        },
+        {
+            "group": "Chained call resolves a method on a supertype (conformance, #750)",
+            "test": "resolves a chained method defined only on a SUPERCLASS the return type extends",
+            "title": "Resolution Module Chained call resolves a method on a supertype (conformance, #750) resolves a chained method defined only on a SUPERCLASS the return type extends",
+            "file": "resolution.test.ts",
+            "line": 3881
+        },
+        {
+            "group": "Chained call resolves a method on a supertype (conformance, #750)",
+            "test": "resolves a chained method defined on an INTERFACE the return type implements (default method)",
+            "title": "Resolution Module Chained call resolves a method on a supertype (conformance, #750) resolves a chained method defined on an INTERFACE the return type implements (default method)",
+            "file": "resolution.test.ts",
+            "line": 3900
+        },
+        {
+            "group": "Chained call resolves a method on a supertype (conformance, #750)",
+            "test": "still creates NO edge when no supertype has the method (safety preserved)",
+            "title": "Resolution Module Chained call resolves a method on a supertype (conformance, #750) still creates NO edge when no supertype has the method (safety preserved)",
+            "file": "resolution.test.ts",
+            "line": 3917
+        },
+        {
+            "group": "Rust chained associated-function call resolution (#645/#608 mechanism)",
+            "test": "resolves Foo::new().bar() (and a Self return) via the associated fn, never a same-named decoy",
+            "title": "Resolution Module Rust chained associated-function call resolution (#645/#608 mechanism) resolves Foo::new().bar() (and a Self return) via the associated fn, never a same-named decoy",
+            "file": "resolution.test.ts",
+            "line": 3945
+        },
+        {
+            "group": "Rust chained associated-function call resolution (#645/#608 mechanism)",
+            "test": "resolves a chain that passes arguments — Foo::with(c).build()",
+            "title": "Resolution Module Rust chained associated-function call resolution (#645/#608 mechanism) resolves a chain that passes arguments — Foo::with(c).build()",
+            "file": "resolution.test.ts",
+            "line": 3967
+        },
+        {
+            "group": "Rust chained associated-function call resolution (#645/#608 mechanism)",
+            "test": "resolves a chained method from a trait the type implements (default method, via conformance)",
+            "title": "Resolution Module Rust chained associated-function call resolution (#645/#608 mechanism) resolves a chained method from a trait the type implements (default method, via conformance)",
+            "file": "resolution.test.ts",
+            "line": 3983
+        },
+        {
+            "group": "Rust chained associated-function call resolution (#645/#608 mechanism)",
+            "test": "creates NO edge when neither the type nor a supertype has the method (silent miss)",
+            "title": "Resolution Module Rust chained associated-function call resolution (#645/#608 mechanism) creates NO edge when neither the type nor a supertype has the method (silent miss)",
+            "file": "resolution.test.ts",
+            "line": 4000
+        },
+        {
+            "group": "Go chained factory-function call resolution (#645/#608 mechanism)",
+            "test": "resolves New().Bar() via the factory return type (pointer), never a same-named decoy",
+            "title": "Resolution Module Go chained factory-function call resolution (#645/#608 mechanism) resolves New().Bar() via the factory return type (pointer), never a same-named decoy",
+            "file": "resolution.test.ts",
+            "line": 4026
+        },
+        {
+            "group": "Go chained factory-function call resolution (#645/#608 mechanism)",
+            "test": "resolves an args chain and a multi-return factory — With(c).Build(), (*Foo, error)",
+            "title": "Resolution Module Go chained factory-function call resolution (#645/#608 mechanism) resolves an args chain and a multi-return factory — With(c).Build(), (*Foo, error)",
+            "file": "resolution.test.ts",
+            "line": 4043
+        },
+        {
+            "group": "Go chained factory-function call resolution (#645/#608 mechanism)",
+            "test": "resolves a method provided by an embedded struct (via conformance)",
+            "title": "Resolution Module Go chained factory-function call resolution (#645/#608 mechanism) resolves a method provided by an embedded struct (via conformance)",
+            "file": "resolution.test.ts",
+            "line": 4058
+        },
+        {
+            "group": "Go chained factory-function call resolution (#645/#608 mechanism)",
+            "test": "creates NO edge when neither the type nor an embedded type has the method (silent miss)",
+            "title": "Resolution Module Go chained factory-function call resolution (#645/#608 mechanism) creates NO edge when neither the type nor an embedded type has the method (silent miss)",
+            "file": "resolution.test.ts",
+            "line": 4076
+        },
+        {
+            "group": "Go chained factory-function call resolution (#645/#608 mechanism)",
+            "test": "falls back to bare-name resolution for a VARIABLE-inner chain without exploding the graph",
+            "title": "Resolution Module Go chained factory-function call resolution (#645/#608 mechanism) falls back to bare-name resolution for a VARIABLE-inner chain without exploding the graph",
+            "file": "resolution.test.ts",
+            "line": 4092
+        },
+        {
+            "group": "Scala chained static-factory call resolution (#645/#608 mechanism)",
+            "test": "resolves a companion-factory chain Foo.create().doIt() to the return type, never a same-named decoy",
+            "title": "Resolution Module Scala chained static-factory call resolution (#645/#608 mechanism) resolves a companion-factory chain Foo.create().doIt() to the return type, never a same-named decoy",
+            "file": "resolution.test.ts",
+            "line": 4135
+        },
+        {
+            "group": "Scala chained static-factory call resolution (#645/#608 mechanism)",
+            "test": "resolves a case-class apply construction Point(x).dist() on the constructed class",
+            "title": "Resolution Module Scala chained static-factory call resolution (#645/#608 mechanism) resolves a case-class apply construction Point(x).dist() on the constructed class",
+            "file": "resolution.test.ts",
+            "line": 4157
+        },
+        {
+            "group": "Scala chained static-factory call resolution (#645/#608 mechanism)",
+            "test": "resolves a chained method provided by a trait the return type extends (via conformance)",
+            "title": "Resolution Module Scala chained static-factory call resolution (#645/#608 mechanism) resolves a chained method provided by a trait the return type extends (via conformance)",
+            "file": "resolution.test.ts",
+            "line": 4176
+        },
+        {
+            "group": "Scala chained static-factory call resolution (#645/#608 mechanism)",
+            "test": "creates NO edge when neither the factory return type nor a supertype has the method (silent miss)",
+            "title": "Resolution Module Scala chained static-factory call resolution (#645/#608 mechanism) creates NO edge when neither the factory return type nor a supertype has the method (silent miss)",
+            "file": "resolution.test.ts",
+            "line": 4199
+        },
+        {
+            "group": "Dart chained static-factory / factory-constructor call resolution (#645/#608 mechanism)",
+            "test": "resolves a static-factory chain Foo.makeBar().doIt() to the return type, never a same-named decoy",
+            "title": "Resolution Module Dart chained static-factory / factory-constructor call resolution (#645/#608 mechanism) resolves a static-factory chain Foo.makeBar().doIt() to the return type, never a same-named decoy",
+            "file": "resolution.test.ts",
+            "line": 4231
+        },
+        {
+            "group": "Dart chained static-factory / factory-constructor call resolution (#645/#608 mechanism)",
+            "test": "resolves a named factory-constructor chain Foo.create().ship() on the constructed class",
+            "title": "Resolution Module Dart chained static-factory / factory-constructor call resolution (#645/#608 mechanism) resolves a named factory-constructor chain Foo.create().ship() on the constructed class",
+            "file": "resolution.test.ts",
+            "line": 4253
+        },
+        {
+            "group": "Dart chained static-factory / factory-constructor call resolution (#645/#608 mechanism)",
+            "test": "resolves a constructor-receiver chain Bar().doIt() on the constructed class",
+            "title": "Resolution Module Dart chained static-factory / factory-constructor call resolution (#645/#608 mechanism) resolves a constructor-receiver chain Bar().doIt() on the constructed class",
+            "file": "resolution.test.ts",
+            "line": 4276
+        },
+        {
+            "group": "Dart chained static-factory / factory-constructor call resolution (#645/#608 mechanism)",
+            "test": "resolves a chained method inherited from a superclass the return type extends (via conformance)",
+            "title": "Resolution Module Dart chained static-factory / factory-constructor call resolution (#645/#608 mechanism) resolves a chained method inherited from a superclass the return type extends (via conformance)",
+            "file": "resolution.test.ts",
+            "line": 4295
+        },
+        {
+            "group": "Dart chained static-factory / factory-constructor call resolution (#645/#608 mechanism)",
+            "test": "creates NO edge when neither the factory return type nor a supertype has the method (silent miss)",
+            "title": "Resolution Module Dart chained static-factory / factory-constructor call resolution (#645/#608 mechanism) creates NO edge when neither the factory return type nor a supertype has the method (silent miss)",
+            "file": "resolution.test.ts",
+            "line": 4317
+        },
+        {
+            "group": "Dart chained static-factory / factory-constructor call resolution (#645/#608 mechanism)",
+            "test": "still extracts a method tree-sitter misparses as a constructor (@override + record return)",
+            "title": "Resolution Module Dart chained static-factory / factory-constructor call resolution (#645/#608 mechanism) still extracts a method tree-sitter misparses as a constructor (@override + record return)",
+            "file": "resolution.test.ts",
+            "line": 4338
+        },
+        {
+            "group": "Dart chained static-factory / factory-constructor call resolution (#645/#608 mechanism)",
+            "test": "keeps plain construction Foo() as instantiation, not a Foo::Foo method call",
+            "title": "Resolution Module Dart chained static-factory / factory-constructor call resolution (#645/#608 mechanism) keeps plain construction Foo() as instantiation, not a Foo::Foo method call",
+            "file": "resolution.test.ts",
+            "line": 4362
+        },
+        {
+            "group": "Objective-C chained message-send call resolution (#645/#608 mechanism)",
+            "test": "resolves a chained message send [[Foo create] doIt] via the return type, never a same-named decoy",
+            "title": "Resolution Module Objective-C chained message-send call resolution (#645/#608 mechanism) resolves a chained message send [[Foo create] doIt] via the return type, never a same-named decoy",
+            "file": "resolution.test.ts",
+            "line": 4397
+        },
+        {
+            "group": "Objective-C chained message-send call resolution (#645/#608 mechanism)",
+            "test": "resolves a chained message whose method is inherited from a superclass (via conformance)",
+            "title": "Resolution Module Objective-C chained message-send call resolution (#645/#608 mechanism) resolves a chained message whose method is inherited from a superclass (via conformance)",
+            "file": "resolution.test.ts",
+            "line": 4426
+        },
+        {
+            "group": "Objective-C chained message-send call resolution (#645/#608 mechanism)",
+            "test": "creates NO edge when the factory return type lacks the method (silent miss)",
+            "title": "Resolution Module Objective-C chained message-send call resolution (#645/#608 mechanism) creates NO edge when the factory return type lacks the method (silent miss)",
+            "file": "resolution.test.ts",
+            "line": 4459
+        },
+        {
+            "group": "Objective-C chained message-send call resolution (#645/#608 mechanism)",
+            "test": "resolves a singleton chain [[Cache shared] clearAll] whose factory returns nonnull instancetype",
+            "title": "Resolution Module Objective-C chained message-send call resolution (#645/#608 mechanism) resolves a singleton chain [[Cache shared] clearAll] whose factory returns nonnull instancetype",
+            "file": "resolution.test.ts",
+            "line": 4486
+        },
+        {
+            "group": "Pascal/Delphi chained static-factory call resolution (#645/#608 mechanism)",
+            "test": "resolves a chained factory call TFoo.GetInstance().DoIt() via the return type, never a same-named decoy",
+            "title": "Resolution Module Pascal/Delphi chained static-factory call resolution (#645/#608 mechanism) resolves a chained factory call TFoo.GetInstance().DoIt() via the return type, never a same-named decoy",
+            "file": "resolution.test.ts",
+            "line": 4536
+        },
+        {
+            "group": "Pascal/Delphi chained static-factory call resolution (#645/#608 mechanism)",
+            "test": "resolves a constructor chain TFoo.Create().Configure() on the constructed class",
+            "title": "Resolution Module Pascal/Delphi chained static-factory call resolution (#645/#608 mechanism) resolves a constructor chain TFoo.Create().Configure() on the constructed class",
+            "file": "resolution.test.ts",
+            "line": 4567
+        },
+        {
+            "group": "Pascal/Delphi chained static-factory call resolution (#645/#608 mechanism)",
+            "test": "resolves a typecast chain TFoo(x).DoIt() on the cast type",
+            "title": "Resolution Module Pascal/Delphi chained static-factory call resolution (#645/#608 mechanism) resolves a typecast chain TFoo(x).DoIt() on the cast type",
+            "file": "resolution.test.ts",
+            "line": 4598
+        },
+        {
+            "group": "Pascal/Delphi chained static-factory call resolution (#645/#608 mechanism)",
+            "test": "creates NO edge when the factory return type lacks the method (silent miss)",
+            "title": "Resolution Module Pascal/Delphi chained static-factory call resolution (#645/#608 mechanism) creates NO edge when the factory return type lacks the method (silent miss)",
+            "file": "resolution.test.ts",
+            "line": 4625
+        },
+        {
+            "group": "Pascal/Delphi chained static-factory call resolution (#645/#608 mechanism)",
+            "test": "extracts paren-less method calls (Pascal lets a no-arg method drop its parens)",
+            "title": "Resolution Module Pascal/Delphi chained static-factory call resolution (#645/#608 mechanism) extracts paren-less method calls (Pascal lets a no-arg method drop its parens)",
+            "file": "resolution.test.ts",
+            "line": 4654
+        },
+        {
+            "group": "Pascal/Delphi chained static-factory call resolution (#645/#608 mechanism)",
+            "test": "resolves a PAREN-LESS chained factory call TFoo.GetInstance.DoIt via the return type",
+            "title": "Resolution Module Pascal/Delphi chained static-factory call resolution (#645/#608 mechanism) resolves a PAREN-LESS chained factory call TFoo.GetInstance.DoIt via the return type",
+            "file": "resolution.test.ts",
+            "line": 4680
+        },
+        {
+            "group": "Pascal/Delphi chained static-factory call resolution (#645/#608 mechanism)",
+            "test": "does NOT turn a property write/read into a call edge (only statement-level dots are calls)",
+            "title": "Resolution Module Pascal/Delphi chained static-factory call resolution (#645/#608 mechanism) does NOT turn a property write/read into a call edge (only statement-level dots are calls)",
+            "file": "resolution.test.ts",
+            "line": 4711
+        },
+        {
+            "group": "Pascal/Delphi chained static-factory call resolution (#645/#608 mechanism)",
+            "test": "attributes an implementation-only free procedure's calls to the procedure, not the file",
+            "title": "Resolution Module Pascal/Delphi chained static-factory call resolution (#645/#608 mechanism) attributes an implementation-only free procedure's calls to the procedure, not the file",
+            "file": "resolution.test.ts",
+            "line": 4741
+        },
+        {
+            "group": "Nix path import resolution",
+            "test": "resolves relative Nix imports to indexed file nodes",
+            "title": "Resolution Module Nix path import resolution resolves relative Nix imports to indexed file nodes",
+            "file": "resolution.test.ts",
+            "line": 4784
+        },
+        {
+            "group": "Nix path import resolution",
+            "test": "resolves Nix directory imports through default.nix and deduplicates called imports",
+            "title": "Resolution Module Nix path import resolution resolves Nix directory imports through default.nix and deduplicates called imports",
+            "file": "resolution.test.ts",
+            "line": 4805
+        },
+        {
+            "group": "Nix path import resolution",
+            "test": "resolves NixOS module imports lists and callPackage paths to file nodes",
+            "title": "Resolution Module Nix path import resolution resolves NixOS module imports lists and callPackage paths to file nodes",
+            "file": "resolution.test.ts",
+            "line": 4827
+        },
+        {
+            "group": "Nix path import resolution",
+            "test": "never resolves another language's calls into nix bindings",
+            "title": "Resolution Module Nix path import resolution never resolves another language's calls into nix bindings",
+            "file": "resolution.test.ts",
+            "line": 4857
+        },
+        {
+            "group": "Nix path import resolution",
+            "test": "never cross-links Nix calls by bare name across files (lexical scope only)",
+            "title": "Resolution Module Nix path import resolution never cross-links Nix calls by bare name across files (lexical scope only)",
+            "file": "resolution.test.ts",
+            "line": 4885
+        },
+        {
+            "group": "Nix path import resolution",
+            "test": "does not resolve Nix angle-bracket, attribute, or variable imports as project file edges",
+            "title": "Resolution Module Nix path import resolution does not resolve Nix angle-bracket, attribute, or variable imports as project file edges",
+            "file": "resolution.test.ts",
+            "line": 4945
+        }
+    ]
+}

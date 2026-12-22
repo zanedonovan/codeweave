@@ -11,7 +11,9 @@ mod frontend_stores;
 mod gin;
 mod go_invocations;
 mod goframe;
+mod grpc_registration;
 mod iac_links;
+mod java_factory;
 mod java_wiring;
 mod jsx_render;
 mod jvm_imports;
@@ -20,8 +22,8 @@ mod lexical;
 mod lua_tables;
 mod mediatr;
 mod native_mobile;
-mod nix_options;
 mod nix_lexical;
+mod nix_options;
 mod overlay;
 mod pinia;
 mod project_paths;
@@ -44,7 +46,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.41";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.44";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -147,6 +149,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     let mut sidekiq = sidekiq::Bridge::default();
     let mut nix_options = nix_options::Bridge::default();
     let mut frameworks = goframe::Bridge::default();
+    let mut grpc_registration = grpc_registration::Bridge::default();
     let mut factories = factories::Groups::default();
     let django_urls_present = corpus
         .files
@@ -164,6 +167,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     let mut dispatch = dispatch_evidence::Bridge::default();
     let mut gin = gin::Bridge::default();
     let mut java_wiring = java_wiring::Bridge::default();
+    let mut java_factory = java_factory::Bridge::default();
     let mut native_mobile = native_mobile::Bridge::default();
     let mut go_packages = BTreeMap::<String, String>::new();
     for entry in corpus.files {
@@ -237,6 +241,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
                 if let Some(pkg) = pkg {
                     frameworks.scan(&graph, &text, tree.root_node(), pkg);
                     gin.scan(&graph, &text, tree.root_node(), pkg);
+                    grpc_registration.scan(&graph, &text, tree.root_node(), pkg);
                 }
             }
         }
@@ -244,6 +249,9 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
             django_urls.scan(&graph, &text);
         }
         spring_events.scan(&graph, &text);
+        if lang == "java" {
+            java_factory.scan(&graph, &text);
+        }
         jvm_imports.scan(&graph, &text);
         dispatch.scan(&graph, &text);
         cpp_links.scan(&graph, &text);
@@ -308,6 +316,10 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     let js_paths = project_paths::Paths::load(&corpus.dir, &files)?;
     frame(&mut hasher, &serde_json::to_vec(&js_paths)?); // config-only edits must republish
     let modules = resolution::GoModules::load(&corpus.dir, &files)?;
+    frame(
+        &mut hasher,
+        &serde_json::to_vec(&grpc_registration.project_scopes(&corpus.dir, &modules)?)?,
+    );
     for (k, v) in &modules.0 {
         frame(&mut hasher, k.as_bytes());
         frame(&mut hasher, v.as_bytes());
@@ -349,7 +361,9 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         .chain(dispatch.apply(&covered))
         .chain(cpp_links.apply(&covered))
         .chain(gin.apply(&mut files, &modules, &covered))
+        .chain(grpc_registration.apply(&modules, &covered))
         .chain(java_wiring.apply(&mut files, &covered))
+        .chain(java_factory.apply(&covered))
         .chain(native_mobile.apply(&mut files, &covered, &es_modules, &js_paths))
         .chain(laravel_events.apply(&covered))
         .chain(mediatr.apply(&covered))

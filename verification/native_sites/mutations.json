@@ -1,0 +1,44 @@
+{
+  "scope": "Four targeted compiled faults; not exhaustive mutation coverage",
+  "command": "cargo test --offline --locked -p cg-native-sites-e31465664b --test native_registration_sites",
+  "baseline": "passed",
+  "mutations": [
+    {
+      "mutant": "register-unverified-site",
+      "state": "killed",
+      "failingTests": [
+        "raw_site_is_searchable_but_not_callable_and_complete_sdk_binding_replaces_it",
+        "original_objc_selector_columns_use_utf16_and_exact_scip_document_owns_it"
+      ]
+    },
+    {
+      "mutant": "admit-nongeneric-kotlin-spelling",
+      "state": "killed",
+      "failingTests": [
+        "counterfeit_shape_or_ambiguous_names_do_not_become_sites"
+      ]
+    },
+    {
+      "mutant": "ignore-kotlin-char-vs-string",
+      "state": "killed",
+      "failingTests": [
+        "char_literals_parameters_typealiases_and_objects_are_not_registration_evidence"
+      ]
+    },
+    {
+      "mutant": "publish-tentative-sites-in-unrelated-package",
+      "state": "killed",
+      "failingTests": [
+        "raw_site_is_searchable_but_not_callable_and_complete_sdk_binding_replaces_it"
+      ]
+    }
+  ],
+  "sourceSha256": {
+    "crates/indexer/src/native_mobile.rs": "9fca1e1a77cc4c581d968b99ee47d8aed55de02bc8276e7d4354fadf4daaf462",
+    "crates/indexer/src/native_mobile/sites.rs": "3af40ed0debc75c0f57016716012a6926d1912090d24cd649b6b622d94a85f39",
+    "crates/indexer/src/native_mobile/legacy.rs": "9334015e2a237144d76185a02e287dd2a0596c3a38bc6ab967bdd457500ff19c",
+    "crates/indexer/src/native_mobile/expo.rs": "8b60eaf3c0fefec102c94dd2396311bb5e4106bbb2ce89a1a587c6be78a180eb",
+    "crates/indexer/src/resolution.rs": "01df84228ac64721f2731b04a9071f80c3293ae84c75071d41ebb284979e7b7f",
+    "crates/indexer/tests/native_registration_sites.rs": "4ef6810125670af615dbfe04b4fdcb1684e35bf06b964edbffa9ec79263b2699"
+  }
+}

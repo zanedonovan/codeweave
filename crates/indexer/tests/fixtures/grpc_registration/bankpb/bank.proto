@@ -1,0 +1,9 @@
+syntax = "proto3";
+package ledger.bank.v1;
+option go_package = "example.test/ledger/bankpb";
+message Transfer { string label = 1; }
+message Receipt { string label = 1; }
+service Msg {
+  rpc Send(Transfer) returns (Receipt);
+  rpc MultiSend(Transfer) returns (Receipt);
+}
