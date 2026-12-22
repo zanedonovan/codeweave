@@ -19,6 +19,11 @@ fn compare_pinned_iac_wasm_facts() {
     compare_oracle("iac-oracle", "iac-fixtures", 10, 2);
 }
 
+#[test]
+fn compare_pinned_specialized_source_modes() {
+    compare_oracle("standalone-oracle", "standalone-fixtures", 2, 1);
+}
+
 fn compare_oracle(oracle: &str, fixtures: &str, expected_files: usize, expected_langs: usize) {
     // Committed oracle was produced by real upstream JS/WASM extractFromSource.
     // Normalize only runtime timestamp, missing metadata/default provenance and

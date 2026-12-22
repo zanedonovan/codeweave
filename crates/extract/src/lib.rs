@@ -1,9 +1,11 @@
 //! Runtime-free adapter around the pinned upstream tree-sitter walkers.
 //! Parsing source does not execute it or access the filesystem/network.
 mod decode;
+mod delphi_forms;
 mod identity;
 mod language;
 mod preparse;
+mod templates;
 use cg_core::GraphFile;
 pub use cg_kernel::LANGUAGES as NATIVE_LANGUAGES;
 pub use language::detect_language;
@@ -46,6 +48,8 @@ fn extract_mode(
             "file exceeds 4 MiB parser budget".into(),
         ));
     }
+    if language == "pascal" && delphi_forms::matches(path) { return Ok(delphi_forms::parse(path,source)); }
+    if let Some(result) = templates::extract(path, source, language, canonical) { return result; }
     if !NATIVE_LANGUAGES.contains(&language) {
         return Err(ExtractError::Unsupported(language.into()));
     }

@@ -76,3 +76,7 @@ cargo test --locked --offline -p cg-extract -p cg-kernel
 ```
 The second check compares every native grammar symbol and field name by ID,
 grammar ABI and parse-state count directly with the pinned WASM grammars.
+
+### Delphi form resources
+
+`.dfm` and `.fmx` use a native textual `object`/`inherited`/`inline` parser, not a Pascal grammar or an IDE. Component identity includes the original file and line, nested components produce containment and `On*` assignments reference a handler. Multi-line properties are skipped, and columns count UTF-16 units. `tree-sitter` on a containment edge is the existing legacy default syntax-producer label, **not** an assertion that Tree-Sitter parsed the form. Binary DFM and Pascal source are different formats; this form parser does not claim either.

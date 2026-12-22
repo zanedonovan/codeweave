@@ -34,6 +34,7 @@ mod tsjs;
 
 pub use buffers::{EmitOut, KERNEL_ABI_VERSION, META_SIZE, NODE_ROW_SIZE, EDGE_ROW_SIZE, REF_ROW_SIZE, EDGE_KINDS, NODE_KINDS, NONE, FUNCTION_REF_CODE};
 pub use langs::{grammar_for, LANGUAGES};
+pub use ids::node_id;
 
 
 /// Extract a single UTF-8 repository-relative source file, without reading disk.

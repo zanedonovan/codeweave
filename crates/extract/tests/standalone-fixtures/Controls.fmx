@@ -1,0 +1,3 @@
+  object Note1: TItem  // 🚀
+   OnClick = No.ValidName
+end
