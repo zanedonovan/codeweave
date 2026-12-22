@@ -1,0 +1,42 @@
+{
+  "scope": "Five hand-selected Django/Flask scope, role and declaration mutations; not exhaustive.",
+  "command": "cargo test --offline --locked -p cg-indexer-python-routes-mutation --test python_frameworks",
+  "baseline": "passed",
+  "mutations": [
+    {
+      "mutant": "django-any-path-import",
+      "state": "killed",
+      "failingTests": [
+        "django_constructor_identity_module_scope_kind_and_incremental_edits"
+      ]
+    },
+    {
+      "mutant": "django-use-wrong-kind",
+      "state": "killed",
+      "failingTests": [
+        "django_constructor_identity_module_scope_kind_and_incremental_edits"
+      ]
+    },
+    {
+      "mutant": "django-stale-urlconf",
+      "state": "killed",
+      "failingTests": [
+        "django_unknown_url_list_or_rebound_path_never_attaches_to_an_earlier_declaration"
+      ]
+    },
+    {
+      "mutant": "flask-only-first-http-method",
+      "state": "killed",
+      "failingTests": [
+        "flask_stacked_rules_bind_only_the_real_router_and_all_explicit_methods"
+      ]
+    },
+    {
+      "mutant": "flask-lose-imported-blueprint",
+      "state": "killed",
+      "failingTests": [
+        "flask_stacked_rules_bind_only_the_real_router_and_all_explicit_methods"
+      ]
+    }
+  ]
+}

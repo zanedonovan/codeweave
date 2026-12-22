@@ -1,5 +1,6 @@
 //! Build and publish a coherent, repository-scoped code graph in one transaction.
 mod corpus;
+mod django_urls;
 mod erlang_c_links;
 mod es_modules;
 mod factories;
@@ -29,7 +30,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.19";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.20";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -131,6 +132,11 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     let mut nix_options = nix_options::Bridge::default();
     let mut frameworks = goframe::Bridge::default();
     let mut factories = factories::Groups::default();
+    let django_urls_present = corpus
+        .files
+        .iter()
+        .any(|e| e.path.rsplit('/').next() == Some("urls.py"));
+    let mut django_urls = django_urls::Bridge::default();
     let mut spring_events = spring_events::Bridge::default();
     let mut go_packages = BTreeMap::<String, String>::new();
     for entry in corpus.files {
@@ -200,6 +206,9 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
                 }
             }
         }
+        if django_urls_present {
+            django_urls.scan(&graph, &text);
+        }
         spring_events.scan(&graph, &text);
         registry_links.scan(&graph, &text);
         match lang.as_str() {
@@ -266,6 +275,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         .chain(erlang_c.apply(&covered))
         .chain(registry_links.apply(&covered))
         .chain(redux.apply(&covered, &es_modules, &js_paths))
+        .chain(django_urls.apply(&mut files, &covered))
         .chain(spring_events.apply(&covered))
         .chain(pinia.apply(&mut files, &covered, &es_modules, &js_paths))
     {

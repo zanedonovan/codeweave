@@ -28,6 +28,13 @@ pub fn go_package(src: &str) -> Option<&str> {
         return None;
     }
     let rest = rest.trim_start();
+    if !rest
+        .chars()
+        .next()
+        .is_some_and(|c| c == '_' || c.is_alphabetic())
+    {
+        return None;
+    }
     let end = rest
         .find(|c: char| c != '_' && !c.is_alphanumeric())
         .unwrap_or(rest.len());
@@ -189,7 +196,7 @@ fn bindings(f: &GraphFile) -> Vec<Binding> {
     }
     out
 }
-fn module_paths(file: &GraphFile, module: &str) -> Vec<String> {
+pub(crate) fn module_paths(file: &GraphFile, module: &str) -> Vec<String> {
     let here = Path::new(parent(&file.path));
     let mut roots = vec![];
     let exts: &[&str];
@@ -216,8 +223,11 @@ fn module_paths(file: &GraphFile, module: &str) -> Vec<String> {
                 roots.push(r.join(&suffix));
             } else {
                 roots.push(Path::new("").join(&suffix));
-                if let Some((base, _)) = file.path.rsplit_once("src/") {
-                    roots.push(Path::new(base).join("src").join(&suffix));
+                if let Some(base) = here
+                    .ancestors()
+                    .find(|p| p.file_name().is_some_and(|n| n == "src"))
+                {
+                    roots.push(base.join(&suffix));
                 }
             }
             exts = &["py", "pyi"];
@@ -226,18 +236,13 @@ fn module_paths(file: &GraphFile, module: &str) -> Vec<String> {
         "rust" => {
             let mut seg = module.split("::");
             let first = seg.next().unwrap_or("");
+            let crate_root = here
+                .ancestors()
+                .find(|p| p.file_name().is_some_and(|n| n == "src"))
+                .unwrap_or(Path::new(""));
             let mut base;
             match first {
-                "crate" => {
-                    let head = if let Some(i) = file.path.rfind("/src/") {
-                        &file.path[..i + 4]
-                    } else if file.path.starts_with("src/") {
-                        "src"
-                    } else {
-                        ""
-                    };
-                    base = Path::new(head).to_owned();
-                }
+                "crate" => base = crate_root.to_owned(),
                 "self" | "super" => {
                     base = here.to_owned();
                     if !matches!(
@@ -248,18 +253,20 @@ fn module_paths(file: &GraphFile, module: &str) -> Vec<String> {
                             base.push(stem);
                         }
                     }
-                    if first == "super" && !base.pop() {
+                    if first == "super" && (base == crate_root || !base.pop()) {
                         return vec![];
                     }
                 }
                 _ => return vec![],
             }
+            let mut parents = first == "super";
             for part in seg {
                 if part == "super" {
-                    if !base.pop() {
+                    if !parents || base == crate_root || !base.pop() {
                         return vec![];
                     }
                 } else if ident(part) {
+                    parents = false;
                     base.push(part);
                 } else {
                     return vec![];
@@ -749,3 +756,6 @@ pub fn resolve(
         })
         .collect()
 }
+
+#[cfg(test)]
+mod bounds;

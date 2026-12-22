@@ -1,0 +1,135 @@
+{
+  "upstreamRevision": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "scope": "Natural path/kind/name/declaration lines on both endpoints and edge kind; literal source from two upstream tests. Not runtime registration, other dependencies, or population parity.",
+  "cases": [
+    {
+      "test": "creates a route->view edge from urls.py to view class",
+      "files": {
+        "manage.py": "ac52a94c2a2fa44807f42bfe99a99109dd8125e2b29b87bbbfaff9103f0e9cb5",
+        "requirements.txt": "f25abf6a504dc4f889c29833fd837c8998e2461daf5ff75915d4d8bc5af0bc77",
+        "users/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "users/views.py": "c82f3a2a2768aa766118f6ab1c045d3fce5f51396f10c72577587116a0f5b997",
+        "users/urls.py": "4a5fe4835cdb22a9a364e11d30b8f5a19a282bca79733a6677e4ddd55d6b125e"
+      },
+      "original": [
+        [
+          [
+            "users/urls.py",
+            "route",
+            "users/",
+            3,
+            3
+          ],
+          "references",
+          [
+            "users/views.py",
+            "class",
+            "UserListView",
+            1,
+            2
+          ]
+        ]
+      ],
+      "rust": [
+        [
+          [
+            "users/urls.py",
+            "route",
+            "users/",
+            3,
+            3
+          ],
+          "references",
+          [
+            "users/views.py",
+            "class",
+            "UserListView",
+            1,
+            2
+          ]
+        ]
+      ],
+      "equal": true
+    },
+    {
+      "test": "resolves stacked routes across @login_required to a view named after a builtin (index)",
+      "files": {
+        "requirements.txt": "7647fac0c550cfeb016c8edcf8bc896bf8e97c65d26c3495b86af1dd4be04a44",
+        "app.py": "ff69ca8ad1e342b130a45f2130d1527a6fe920bd02deb425960ffcf576c8dd3d"
+      },
+      "original": [
+        [
+          [
+            "app.py",
+            "route",
+            "GET /",
+            5,
+            5
+          ],
+          "references",
+          [
+            "app.py",
+            "function",
+            "index",
+            8,
+            9
+          ]
+        ],
+        [
+          [
+            "app.py",
+            "route",
+            "GET /index",
+            6,
+            6
+          ],
+          "references",
+          [
+            "app.py",
+            "function",
+            "index",
+            8,
+            9
+          ]
+        ]
+      ],
+      "rust": [
+        [
+          [
+            "app.py",
+            "route",
+            "GET /",
+            5,
+            5
+          ],
+          "references",
+          [
+            "app.py",
+            "function",
+            "index",
+            8,
+            9
+          ]
+        ],
+        [
+          [
+            "app.py",
+            "route",
+            "GET /index",
+            6,
+            6
+          ],
+          "references",
+          [
+            "app.py",
+            "function",
+            "index",
+            8,
+            9
+          ]
+        ]
+      ],
+      "equal": true
+    }
+  ]
+}

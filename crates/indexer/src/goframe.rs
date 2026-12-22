@@ -88,7 +88,9 @@ fn tag(mut raw: &str) -> Option<(String, String)> {
                 if method.is_none()
                     && !value.is_empty()
                     && value.len() <= 32
-                    && value.bytes().all(|c| c.is_ascii_alphabetic() || c == b',') =>
+                    && value
+                        .split(',')
+                        .all(|v| !v.is_empty() && v.bytes().all(|c| c.is_ascii_alphabetic())) =>
             {
                 method = Some(value.to_ascii_uppercase())
             }
@@ -371,3 +373,6 @@ impl Bridge {
         edges
     }
 }
+
+#[cfg(test)]
+mod bounds;

@@ -33,7 +33,7 @@ fn verb(s: &str) -> bool {
         "get" | "post" | "put" | "patch" | "delete" | "options" | "head"
     )
 }
-fn route(
+pub(crate) fn route(
     f: &GraphFile,
     src: &str,
     mark: Ast<'_>,
@@ -71,7 +71,7 @@ fn route(
         ..Default::default()
     }
 }
-fn direct(route: &Node, id: &str) -> Edge {
+pub(crate) fn direct(route: &Node, id: &str) -> Edge {
     Edge {
         source: route.id.clone(),
         target: id.into(),
@@ -88,6 +88,9 @@ enum PyRole {
     Module,
     Factory,
     Instance,
+    FlaskModule,
+    FlaskFactory,
+    FlaskRouter,
     CeleryModule,
     CeleryFactory,
     CeleryApp,
@@ -106,6 +109,7 @@ fn py_ctor(c: Ast<'_>, src: &str, names: &BTreeMap<&str, PyRole>) -> Option<PyRo
     match fun.kind() {
         "identifier" => match names.get(text(fun, src)) {
             Some(PyRole::Factory) => Some(PyRole::Instance),
+            Some(PyRole::FlaskFactory) => Some(PyRole::FlaskRouter),
             Some(PyRole::CeleryFactory) => Some(PyRole::CeleryApp),
             _ => None,
         },
@@ -114,6 +118,7 @@ fn py_ctor(c: Ast<'_>, src: &str, names: &BTreeMap<&str, PyRole>) -> Option<PyRo
             field(fun, "attribute", src)?,
         ) {
             (Some(PyRole::Module), "APIRouter" | "FastAPI") => Some(PyRole::Instance),
+            (Some(PyRole::FlaskModule), "Flask" | "Blueprint") => Some(PyRole::FlaskRouter),
             (Some(PyRole::CeleryModule), "Celery") => Some(PyRole::CeleryApp),
             _ => None,
         },
@@ -142,6 +147,75 @@ fn celery_decorator(deco: Ast<'_>, src: &str, bindings: &BTreeMap<&str, PyRole>)
         ),
         _ => false,
     }
+}
+/// Keep the first declared method in the upstream-compatible route label and
+/// all explicitly declared methods in metadata. Do not invent implicit HEAD or OPTIONS.
+fn decorator_route<'s>(
+    receiver: PyRole,
+    method: &str,
+    args: Ast<'_>,
+    src: &'s str,
+) -> Option<(&'static str, Vec<String>, &'s str)> {
+    let (framework, key) = match receiver {
+        PyRole::Instance if verb(method) => ("fastapi", "path"),
+        PyRole::FlaskRouter if method == "route" || verb(method) => ("flask", "rule"),
+        _ => return None,
+    };
+    let mut path = None;
+    let mut methods = None;
+    for (i, arg) in kids(args).enumerate() {
+        match arg.kind() {
+            "keyword_argument" => match field(arg, "name", src)? {
+                k if k == key && path.is_none() => {
+                    path = Some(literal(arg.child_by_field_name("value")?, src)?)
+                }
+                k if k == key => return None,
+                "methods" => {
+                    if method != "route" || methods.is_some() {
+                        return None;
+                    }
+                    let list = arg.child_by_field_name("value")?;
+                    if !matches!(list.kind(), "list" | "tuple") {
+                        return None;
+                    }
+                    let mut values = Vec::new();
+                    for v in kids(list) {
+                        let v = literal(v, src)?;
+                        if v.is_empty()
+                            || v.len() > 32
+                            || !v.bytes().all(|c| c.is_ascii_alphabetic())
+                        {
+                            return None;
+                        }
+                        let v = v.to_ascii_uppercase();
+                        if !values.contains(&v) {
+                            values.push(v)
+                        }
+                    }
+                    if values.is_empty() {
+                        return None;
+                    }
+                    methods = Some(values);
+                }
+                _ => (),
+            },
+            "list_splat" | "dictionary_splat" => return None,
+            _ if i == 0 => path = Some(literal(arg, src)?),
+            _ => return None,
+        }
+    }
+    let path = path?;
+    if !path.is_empty() && !path.starts_with('/') {
+        return None;
+    }
+    let methods = methods.unwrap_or_else(|| {
+        vec![if method == "route" {
+            "GET".into()
+        } else {
+            method.to_ascii_uppercase()
+        }]
+    });
+    Some((framework, methods, path))
 }
 fn py(f: &mut GraphFile, src: &str, root: Ast<'_>) -> Vec<Edge> {
     let mut names = BTreeMap::new();
@@ -173,6 +247,12 @@ fn py(f: &mut GraphFile, src: &str, root: Ast<'_>) -> Vec<Edge> {
                         Some(PyRole::Factory)
                     } else if m.is_none() && origin == "fastapi" {
                         Some(PyRole::Module)
+                    } else if m.is_some_and(|n| text(n, src) == "flask")
+                        && matches!(origin, "Blueprint" | "Flask")
+                    {
+                        Some(PyRole::FlaskFactory)
+                    } else if m.is_none() && origin == "flask" {
+                        Some(PyRole::FlaskModule)
                     } else if m.is_none() && origin == "celery" {
                         Some(PyRole::CeleryModule)
                     } else if m.is_some_and(|n| text(n, src) == "celery") {
@@ -244,34 +324,24 @@ fn py(f: &mut GraphFile, src: &str, root: Ast<'_>) -> Vec<Edge> {
                             else {
                                 continue;
                             };
-                            let Some(v) = field(fun, "attribute", src).filter(|v| verb(v)) else {
+                            let Some(receiver) =
+                                field(fun, "object", src).and_then(|r| names.get(r).copied())
+                            else {
                                 continue;
                             };
-                            if !field(fun, "object", src)
-                                .is_some_and(|r| names.get(r) == Some(&PyRole::Instance))
-                            {
+                            let Some(method) = field(fun, "attribute", src) else {
                                 continue;
-                            }
+                            };
                             let Some(args) = call.child_by_field_name("arguments") else {
                                 continue;
                             };
-                            let Some(arg) = kids(args).next() else {
+                            let Some((framework, methods, path)) =
+                                decorator_route(receiver, method, args, src)
+                            else {
                                 continue;
                             };
-                            let lit = if arg.kind() == "keyword_argument"
-                                && field(arg, "name", src) == Some("path")
-                            {
-                                arg.child_by_field_name("value")
-                            } else {
-                                Some(arg)
-                            };
-                            let Some(path) = lit.and_then(|v| literal(v, src)) else {
-                                continue;
-                            };
-                            if !path.is_empty() && !path.starts_with('/') {
-                                continue;
-                            }
-                            let route = route(f, src, deco, "fastapi", v, path);
+                            let mut route = route(f, src, deco, framework, &methods[0], path);
+                            route.metadata["methods"] = serde_json::json!(methods);
                             out.push(direct(&route, id));
                             f.nodes.push(route);
                         }
@@ -352,7 +422,8 @@ pub fn extract(f: &mut GraphFile, s: &str) -> Vec<Edge> {
     if f.language != "python" {
         return vec![];
     }
-    let decorated = s.contains('@') && (s.contains("fastapi") || s.contains("celery"));
+    let decorated =
+        s.contains('@') && (s.contains("fastapi") || s.contains("celery") || s.contains("flask"));
     let dispatch = s.contains("delay") || s.contains("apply_async");
     if !decorated && !dispatch {
         return vec![];
