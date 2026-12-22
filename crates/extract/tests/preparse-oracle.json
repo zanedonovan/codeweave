@@ -1,0 +1,121 @@
+[
+  {
+    "name": "guard-crlf",
+    "lang": "c",
+    "path": "api.h",
+    "source": "#if defined(__cplusplus)\r\nextern \"C\" { /* 💡 */\r\n#endif\r\nint api(void);\r\n#ifdef __cplusplus\r\n}\r\n#endif\r\n",
+    "expected": "#if defined(__cplusplus)\r\n                     \r\n#endif\r\nint api(void);\r\n#ifdef __cplusplus\r\n \r\n#endif\r\n"
+  },
+  {
+    "name": "guard-too-long",
+    "lang": "c",
+    "path": "api.h",
+    "source": "#ifdef __cplusplus\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n#endif\n",
+    "expected": "#ifdef __cplusplus\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n// marker\n#endif\n"
+  },
+  {
+    "name": "guard-nested",
+    "lang": "c",
+    "path": "api.h",
+    "source": "#ifdef __cplusplus\n#define INNER 2\n#else\nint keep;\n#endif\n",
+    "expected": "#ifdef __cplusplus\n#define INNER 2\n#else\nint keep;\n#endif\n"
+  },
+  {
+    "name": "variadic",
+    "lang": "c",
+    "path": "api.c",
+    "source": "#define MESSAGE(args...) f(args)\n#define LIMIT 20\nint varargs(int, ...);\n",
+    "expected": "#define MESSAGE(args   ) f(args)\n#define LIMIT 20\nint varargs(int, ...);\n"
+  },
+  {
+    "name": "vaarg-type",
+    "lang": "c",
+    "path": "api.c",
+    "source": "int f(void) {return va_arg(list, struct item *);}\n",
+    "expected": "int f(void) {return va_arg(list               );}\n"
+  },
+  {
+    "name": "scoped-type",
+    "lang": "c",
+    "path": "api.c",
+    "source": "void f(void) { use(value, struct ctx *, nested(x)); }\n",
+    "expected": "void f(void) { use(value,        ctx  , nested(x)); }\n"
+  },
+  {
+    "name": "decl-brace-init",
+    "lang": "c",
+    "path": "api.c",
+    "source": "static DEFINE_PER_CPU(int, ledger) = {\n 0\n};\n",
+    "expected": "static int                 ledger  = {\n 0\n};\n"
+  },
+  {
+    "name": "decl-init",
+    "lang": "c",
+    "path": "api.c",
+    "source": "static DEFINE_PER_CPU(int, ledger) = 5;\n",
+    "expected": "static DEFINE_PER_CPU(int, ledger) = 5;\n"
+  },
+  {
+    "name": "attrs-decl",
+    "lang": "c",
+    "path": "api.c",
+    "source": "static noinline int f(int x) { return x; }\n",
+    "expected": "static          int f(int x) { return x; }\n"
+  },
+  {
+    "name": "cpp-visibility",
+    "lang": "cpp",
+    "path": "api.cpp",
+    "source": "class DLL_API View { int id; };\n",
+    "expected": "class         View { int id; };\n"
+  },
+  {
+    "name": "cuda-qualifiers",
+    "lang": "cpp",
+    "path": "kern.cu",
+    "source": "__global__ void sum(int *x) {x[0]++;}\nvoid run() { sum<<<grid, block>>>(out); }\n",
+    "expected": "           void sum(int *x) {x[0]++;}\nvoid run() { sum                 (out); }\n"
+  },
+  {
+    "name": "metal-attrs",
+    "lang": "cpp",
+    "path": "frag.metal",
+    "source": "fragment float shade(float x [[stage_in]]) { return x; }\n",
+    "expected": "fragment float shade(float x             ) { return x; }\n"
+  },
+  {
+    "name": "preserve-strings",
+    "lang": "cpp",
+    "path": "notes.cpp",
+    "source": "const char *v = \"class DLL_API marker\";\n// __global__ is a note\n",
+    "expected": "const char *v = \"class         marker\";\n//            is a note\n"
+  },
+  {
+    "name": "csharp-directives",
+    "lang": "csharp",
+    "path": "A.cs",
+    "source": "#if DEBUG\nclass A {}\n#else\nclass B {}\n#endif\n",
+    "expected": "         \nclass A {}\n     \nclass B {}\n      \n"
+  },
+  {
+    "name": "vb-eof",
+    "lang": "vbnet",
+    "path": "a.vb",
+    "source": "Module M\r\nEnd Module",
+    "expected": "Module M\r\nEnd Module\n"
+  },
+  {
+    "name": "sql-free",
+    "lang": "cobol",
+    "path": "p.cob",
+    "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. A.\nPROCEDURE DIVISION.\nEXEC SQL INCLUDE SQLCA END-EXEC\n",
+    "expected": "CGWIDE IDENTIFICATION DIVISION.\n       PROGRAM-ID. A.\n       PROCEDURE DIVISION.\n       EXEC SQL INCLUDE SQLCA END-EXEC.\n"
+  },
+  {
+    "name": "sql-fixed",
+    "lang": "cobol",
+    "path": "p.cbl",
+    "source": "000100 IDENTIFICATION DIVISION.\r\n000200 EXEC SQL INCLUDE SQLA END-EXEC   note\r\n000300 EXEC SQL INCLUDE SQLB END-EXEC.\r\n",
+    "expected": "000100 IDENTIFICATION DIVISION.\r\n000200 EXEC SQL INCLUDE SQLA END-EXEC.  note\r\n000300 EXEC SQL INCLUDE SQLB END-EXEC.\r\n"
+  }
+]

@@ -50,8 +50,8 @@ heuristic resolution and compiler-backed SCIP links as separate layers.
 ## Additional native infrastructure/configuration support
 
 Two standalone Rust visitors port the original JS/WASM extractors: Nix
-(`.nix`) and Terraform/OpenTofu (`.tf`, `.tofu`, `.tfvars`). This makes **22
-language IDs**. The first 20 use the original Rust engine. Nix tracks curried
+(`.nix`) and Terraform/OpenTofu (`.tf`, `.tofu`, `.tfvars`). This brought the first release to **22
+language IDs**, before the additional seven native visitors listed below. The first 20 use the original Rust engine. Nix tracks curried
 bindings, inheritance, static import/callPackage and module-list paths.
 Terraform emits qualified resources, data, provider aliases, locals, inputs,
 outputs, module references, and tfvars assignments. Dynamic paths and provider
@@ -115,3 +115,31 @@ use `record-iac-tables.cjs <original> <out.json> arkts erlang objc solidity
 pascal cobol vbnet cfml cfscript cfquery`. Matching ABI/parse-state counts
 and each symbol/field name by numeric ID are reproducible diagnostics, not
 proof that two unknown grammar revisions are byte-identical.
+
+Of these, 43 files are the actual string fixtures from SpannerCG's MIT-licensed
+`__tests__/extraction.test.ts`; the original line range and SHA-256 for each
+are recorded in `tests/standalone-origin.json`. To verify them, run
+`node crates/extract/tools/fixture-provenance.cjs <original> crates/extract/tests/standalone-fixtures <output.json>`.
+Two Erlang syntax samples (attributes.erl, expressions.erl) retain their
+Facebook notices and the grammar's Apache-2.0 license at
+`../kernel/third_party/grammars/erlang/LICENSE`. The remaining eleven are
+purpose-built controls, not vendor workload evidence.
+
+**Verification beyond happy-path snapshots.** Invalid native ABI, UTF-8/arena
+boundaries, malformed JSON, unknown enums, bad row counts and row indices
+produce explicit errors. Ambiguous text-only endpoints are not silently
+resolved; test corruptions exercise both endpoints and references.
+`tools/visitor_mutations.py <repository> <output.json>` clones into a fresh
+temporary directory, runs a clean positive control and independently injects
+one semantic defect per language. At revision 0e2974f all seven mutants
+compiled and failed their expected real oracle (see
+`tests/visitor-mutation-result.json`). This is **seven targeted mutants**,
+not a general mutation score or a coverage percentage.
+
+The pre-parser has 17 byte-level comparison inputs, separate from the graph
+counts above: Rust matches 16 pinned outputs. On the explicit C++ contrast
+case Rust does not alter macro-looking content inside comments and string
+literals; the upstream regex does. We test both sides of that difference.
+Short unambiguous `__cplusplus` regions are blanked only when preprocessing C;
+nested directives or large regions are deliberately left in place. The
+initializer macro rewrites only the original end-of-line `=` or `= {` shape.

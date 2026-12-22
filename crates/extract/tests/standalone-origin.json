@@ -1,0 +1,350 @@
+{
+  "revision": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "license": "MIT",
+  "fixtures": [
+    {
+      "name": "Upstream01.pas",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 4491,
+      "lastLine": 4491,
+      "transform": "decode original TS template literal",
+      "sha256": "889e135bb839c6fbcb9c3a24f14d774a594eab26b8effb8e9acc474b5e42b513"
+    },
+    {
+      "name": "Upstream02.dpr",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 4501,
+      "lastLine": 4501,
+      "transform": "decode original TS template literal",
+      "sha256": "598ec63c04119181f23983bce7f39038e1a612bf47df8443a876f9467175843f"
+    },
+    {
+      "name": "Upstream03.dpr",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 4511,
+      "lastLine": 4511,
+      "transform": "decode original TS template literal",
+      "sha256": "f66c71e71a369d06b2ca6ee60cd33780e924e2d2eff8b5363b3563c8e7d59b74"
+    },
+    {
+      "name": "Upstream04.pas",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 4522,
+      "lastLine": 4522,
+      "transform": "decode original TS template literal",
+      "sha256": "e329d56bef0e2d899bca93d473ef8dd002b1b8320358709fce931d17e5d7710c"
+    },
+    {
+      "name": "Upstream05.pas",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 4532,
+      "lastLine": 4532,
+      "transform": "decode original TS template literal",
+      "sha256": "16b21f4cde5db4c6205e1adc455ce4fa1c65a7032f92500f9a846c3ecfa9ae8a"
+    },
+    {
+      "name": "Upstream06.pas",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 4545,
+      "lastLine": 4545,
+      "transform": "decode original TS template literal",
+      "sha256": "c4438a2d94ee74d378598ceb15dc27ca5a32644b51268a26f24a44ba19fdaf6d"
+    },
+    {
+      "name": "Upstream07.pas",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 4554,
+      "lastLine": 4554,
+      "transform": "decode original TS template literal",
+      "sha256": "e244840c350b0405324abdadc4c51b88cb5935cb13774985d4e7a134c6e28a08"
+    },
+    {
+      "name": "Upstream08.pas",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 4565,
+      "lastLine": 4565,
+      "transform": "decode original TS template literal",
+      "sha256": "5d175e2dd987ae43498f7d73a06dc8c2aa9a911eb1a856c42145a0513d84d415"
+    },
+    {
+      "name": "Upstream09.pas",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 4581,
+      "lastLine": 4581,
+      "transform": "decode original TS template literal",
+      "sha256": "494ccf890a65cde18d859bdf7d2f79aebfd38c4d312af573fee419f9015d5273"
+    },
+    {
+      "name": "Upstream10.pas",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 4597,
+      "lastLine": 4597,
+      "transform": "decode original TS template literal",
+      "sha256": "5a95765a9900852cef2b40bc3a71e77e720d6cceafe60cc19d89b5786306c870"
+    },
+    {
+      "name": "Upstream11.pas",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 4608,
+      "lastLine": 4608,
+      "transform": "decode original TS template literal",
+      "sha256": "61291a7ee88ef7dcbff1a9f5d1e9d7e3a85ef24f49bdbbcc019b9544cc2c108b"
+    },
+    {
+      "name": "Upstream12.pas",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 4626,
+      "lastLine": 4626,
+      "transform": "decode original TS template literal",
+      "sha256": "7731ba32b81fc8b27b9bc8cde26dde6624f596453df878c1d21360cd42f26300"
+    },
+    {
+      "name": "Upstream13.pas",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 4637,
+      "lastLine": 4637,
+      "transform": "decode original TS template literal",
+      "sha256": "1d49d43cea838c5c72db2b901650a0be2045f0496e368e33d8bd13c26cef307f"
+    },
+    {
+      "name": "Upstream14.pas",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 4652,
+      "lastLine": 4652,
+      "transform": "decode original TS template literal",
+      "sha256": "9ec14238ee9f5e778c23b2483c5cef22c4b05019aad5e4618609901bc486768c"
+    },
+    {
+      "name": "Upstream15.pas",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 4664,
+      "lastLine": 4664,
+      "transform": "decode original TS template literal",
+      "sha256": "23b5ad6e89938833226e92afad0c9c80dee06885564cfb297ff10bd590103184"
+    },
+    {
+      "name": "Upstream16.pas",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 4676,
+      "lastLine": 4676,
+      "transform": "decode original TS template literal",
+      "sha256": "c5bfb2660aa96e67f57db803b3ed36ce52270dcd075bd8519bf64e8823302926"
+    },
+    {
+      "name": "Upstream17.pas",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 4687,
+      "lastLine": 4687,
+      "transform": "decode original TS template literal",
+      "sha256": "ec6277b817533ead641047ce5395bcba2249bcbead5a8b7302588d5f4e9ad7c9"
+    },
+    {
+      "name": "Upstream18.pas",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 4700,
+      "lastLine": 4700,
+      "transform": "decode original TS template literal",
+      "sha256": "c1821efb618d62a743137275b7e85e7edfc782254e81066dcbee578f0ba37ed0"
+    },
+    {
+      "name": "Upstream19.pas",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 4716,
+      "lastLine": 4788,
+      "transform": "decode original TS template literal",
+      "sha256": "338c78fd8760a2ffb16044bf855f8ab3ae4ec4ddff74d19561a95b863d793f7b"
+    },
+    {
+      "name": "Upstream20.pas",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 4856,
+      "lastLine": 4919,
+      "transform": "decode original TS template literal",
+      "sha256": "1ee51b9a660e50652266fdf46c99625879097ae9c4747eae5eb2778f7f539300"
+    },
+    {
+      "name": "Upstream21.dfm",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 6266,
+      "lastLine": 6266,
+      "transform": "decode original TS template literal",
+      "sha256": "07e489327d2db48732ee45296143038e49801413aa247bdb56d9b301830d1f41"
+    },
+    {
+      "name": "Upstream22.pas",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 6268,
+      "lastLine": 6268,
+      "transform": "decode original TS template literal",
+      "sha256": "4f114428fbb199136296d7836f816340c68cb3286967b1b8c4246294a1f32539"
+    },
+    {
+      "name": "Upstream01.m",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 6599,
+      "lastLine": 6604,
+      "transform": "decode original TS template literal",
+      "sha256": "a379d9921f0cea09f87f55d48e8ca00cb4019f67c6f9f87f6961f75bad376c24"
+    },
+    {
+      "name": "Upstream02.m",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 6608,
+      "lastLine": 6613,
+      "transform": "decode original TS template literal",
+      "sha256": "c31d5d1b02ec725645b31df9b30541df8f7b25c1f391e550555c42d4cabcd26e"
+    },
+    {
+      "name": "Upstream03.m",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 6617,
+      "lastLine": 6626,
+      "transform": "decode original TS template literal",
+      "sha256": "a3d5483f872f403a2eb42ea071b4b7d4a1106feb1ef1d1023461f1d0f0208442"
+    },
+    {
+      "name": "Upstream04.m",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 8290,
+      "lastLine": 8322,
+      "transform": "decode original TS template literal",
+      "sha256": "c2259780b3f74e2b9178c67579f629e0620d269c62cd73020bf4a1409f54f265"
+    },
+    {
+      "name": "Upstream05.m",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 8369,
+      "lastLine": 8378,
+      "transform": "decode original TS template literal",
+      "sha256": "84e6dc893da84ba7e9ea8e1f94da43696e35bd7636579d508368a3fd034dbd69"
+    },
+    {
+      "name": "Upstream06.m",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 8398,
+      "lastLine": 8402,
+      "transform": "decode original TS template literal",
+      "sha256": "4db1077a35839e03d2f549b88c94d4f68667410c9943f24b816f8a9f81f55a0f"
+    },
+    {
+      "name": "Upstream01.sol",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 8415,
+      "lastLine": 8468,
+      "transform": "decode original TS template literal",
+      "sha256": "18dc0a24f02ea161cc745f499f2368b9c0994218bd49f44e95563d5f72e63086"
+    },
+    {
+      "name": "Upstream02.sol",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 8554,
+      "lastLine": 8557,
+      "transform": "decode original TS template literal",
+      "sha256": "1264be30e9471c0c4b3e11d168bc81689bfe805fb93f3c91412ebf9844c574e0"
+    },
+    {
+      "name": "Upstream03.sol",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 8602,
+      "lastLine": 8607,
+      "transform": "decode original TS template literal",
+      "sha256": "4e2eeca6b7ce2deeef826f7c85bdcd67a86a7f6fc62dc412446870be36ccbcaf"
+    },
+    {
+      "name": "Upstream01.cbl",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 9559,
+      "lastLine": 9586,
+      "transform": "evaluate FIXED() exactly as in the original",
+      "sha256": "a3f0eaf1aa10249212f57d1cafbe19148bdfd863246823941e4b4e1192174d63"
+    },
+    {
+      "name": "Upstream02.cbl",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 9647,
+      "lastLine": 9656,
+      "transform": "evaluate FIXED() exactly as in the original",
+      "sha256": "edcbfc5b15989f91a9dcf739126d7fac69343cc9a228cb49905749ddbb02eedf"
+    },
+    {
+      "name": "Upstream03.cbl",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 9665,
+      "lastLine": 9668,
+      "transform": "evaluate FIXED() exactly as in the original",
+      "sha256": "c71386c61f566a94089b704db2383e0e5474cd8a28ac6bb6092c19ac6ac88188"
+    },
+    {
+      "name": "Upstream04.cbl",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 9677,
+      "lastLine": 9682,
+      "transform": "evaluate FIXED() exactly as in the original",
+      "sha256": "d5d705cf1825a894f918ea5be7f5ce330b12ccac016e6c0f82dfdd916780ce61"
+    },
+    {
+      "name": "Upstream05.cbl",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 9692,
+      "lastLine": 9705,
+      "transform": "evaluate FIXED() exactly as in the original",
+      "sha256": "ebb719f75a1ece1326cb6ca5e05882f3aef77c24a53b72665d7a35d55d21c7a6"
+    },
+    {
+      "name": "Upstream06.cbl",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 9716,
+      "lastLine": 9731,
+      "transform": "evaluate FIXED() exactly as in the original",
+      "sha256": "9f9e654e280c09deec1bbe4eb88cb4627a92c490c5e0f90f66c9729e63c3daae"
+    },
+    {
+      "name": "Upstream07.cbl",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 9742,
+      "lastLine": 9747,
+      "transform": "decode original TS template literal",
+      "sha256": "3d8cf54575d4d13ecba3a1cf8c338ecafd3694418a509136740e1a7a03b0f621"
+    },
+    {
+      "name": "Upstream01.vb",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 9765,
+      "lastLine": 9830,
+      "transform": "decode original TS template literal",
+      "sha256": "35f093c99c6c4fb7c1aba8208b821b1743571e8019d2830744610ddd7936eaa7"
+    },
+    {
+      "name": "Upstream02.vb",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 9903,
+      "lastLine": 9915,
+      "transform": "decode original TS template literal",
+      "sha256": "6de0a98b6201ef47c62841e389cb6eaaa6bd739205be49f63120972c55fbb495"
+    },
+    {
+      "name": "Upstream03.vb",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 9922,
+      "lastLine": 9930,
+      "transform": "decode original TS template literal",
+      "sha256": "a1fb47fd6680b83fcbd1c9103dec3ee6cbac1c0309ba01be9fc280fcd4d47632"
+    },
+    {
+      "name": "Upstream04.vb",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 9938,
+      "lastLine": 9949,
+      "transform": "decode original TS template literal",
+      "sha256": "17e6945c74ac49560774c25fe0622c31917dddbfc180151b8771e51e00100324"
+    },
+    {
+      "name": "Upstream05.vb",
+      "source": "__tests__/extraction.test.ts",
+      "firstLine": 9958,
+      "lastLine": 9964,
+      "transform": "decode original TS template literal",
+      "sha256": "48d962fb9602d048481b3d02a94d9964a785cc2d333f227cd383f048a2aada40"
+    }
+  ]
+}

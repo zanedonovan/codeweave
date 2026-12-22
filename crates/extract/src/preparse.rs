@@ -1,7 +1,7 @@
 //! Layout-preserving syntax normalization for dialects that share a grammar.
 //! This is not a C preprocessor: no includes, macro execution or shell commands.
 //! Mask syntax, never a comment or literal. Leave unrecognized forms untouched.
-#[path="cobol_format.rs"]
+#[path = "cobol_format.rs"]
 mod cobol_format;
 use regex::Regex;
 use std::borrow::Cow;
@@ -128,6 +128,37 @@ fn tokenize(s: &str) -> Vec<Token<'_>> {
     }
     ts
 }
+// The upstream C view ignores short C++-only header guards. Keep directive
+// lines; never assume the intended branch across nested defines/conditionals.
+fn cplusplus_guard_edits(s: &str, edits: &mut Vec<Edit>) {
+    if !s.contains("__cplusplus") {
+        return;
+    }
+    static OPEN: OnceLock<Regex> = OnceLock::new();
+    static END: OnceLock<Regex> = OnceLock::new();
+    let open=OPEN.get_or_init(||Regex::new(r"^[ \t]*#[ \t]*(?:ifdef[ \t]+__cplusplus\b|if[ \t]+defined[ \t]*\(?[ \t]*__cplusplus[ \t]*\)?)").unwrap());
+    let close = END.get_or_init(|| Regex::new(r"^[ \t]*#[ \t]*endif\b").unwrap());
+    let mut offset = 0;
+    let mut pending = None;
+    for line in s.split_inclusive('\n') {
+        if let Some((start, count)) = pending {
+            if count <= 40 && close.is_match(line) {
+                if offset > start {
+                    mask(edits, (start, offset))
+                }
+                pending = None
+            } else if count >= 40 || line.trim_start_matches([' ', '\t']).starts_with('#') {
+                pending = None
+            } else {
+                pending = Some((start, count + 1))
+            }
+        }
+        if open.is_match(line) {
+            pending = Some((offset + line.len(), 0));
+        }
+        offset += line.len();
+    }
+}
 fn c_family<'a>(s: &'a str, cpp: bool, path: &str) -> Cow<'a, str> {
     // Ordinary source needs no normalization. Function-like macros and shader
     // attributes may be present even without uppercase declarations.
@@ -146,6 +177,9 @@ fn c_family<'a>(s: &'a str, cpp: bool, path: &str) -> Cow<'a, str> {
         }
     }
     let mut edits = vec![];
+    if !cpp {
+        cplusplus_guard_edits(s, &mut edits);
+    }
     let metal = path.to_ascii_lowercase().ends_with(".metal");
     let cuda = path.to_ascii_lowercase().ends_with(".cu")
         || path.to_ascii_lowercase().ends_with(".cuh")
@@ -292,6 +326,7 @@ fn c_family<'a>(s: &'a str, cpp: bool, path: &str) -> Cow<'a, str> {
             }
             if prev == "static"
                 && after == "="
+                && (same_end(j + 1) || (text(j + 2) == "{" && same_end(j + 2)))
                 && j >= i + 5
                 && ident(text(j - 1))
                 && text(j - 2) == ","
@@ -535,3 +570,7 @@ fn c_annotation(s: &str) -> bool {
             | "__initdata_or_meminfo"
     )
 }
+
+#[cfg(test)]
+#[path = "../tests/support/preparse_cases.rs"]
+mod oracle;

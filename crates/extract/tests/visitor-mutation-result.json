@@ -1,0 +1,63 @@
+{
+  "revision": "0e2974f27a9e1f240cfcd680fac45301fd353a53",
+  "baseline": "passed",
+  "suite": "pinned specialized source-local oracle",
+  "mutations": [
+    {
+      "language": "erlang",
+      "file": "erlang.rs",
+      "replace": "if function == \"cast\"",
+      "with": "if function == \"call\"",
+      "result": "killed",
+      "oracle_mismatch": "dispatch.erl refs 25"
+    },
+    {
+      "language": "arkts",
+      "file": "tsjs/arkts.rs",
+      "replace": "self.create_node(\"struct\", &name, n, attrs)",
+      "with": "self.create_node(\"class\", &name, n, attrs)",
+      "result": "killed",
+      "oracle_mismatch": "Home.ets nodes 6"
+    },
+    {
+      "language": "solidity",
+      "file": "solidity.rs",
+      "replace": "ctx.reference(row, \"extends\", target, n)",
+      "with": "ctx.reference(row, \"implements\", target, n)",
+      "result": "killed",
+      "oracle_mismatch": "Upstream01.sol refs 8"
+    },
+    {
+      "language": "objc",
+      "file": "objc.rs",
+      "replace": "ctx.reference(row, \"extends\", ctx.text(base), base)",
+      "with": "ctx.reference(row, \"implements\", ctx.text(base), base)",
+      "result": "killed",
+      "oracle_mismatch": "Bridge.mm refs 10"
+    },
+    {
+      "language": "vbnet",
+      "file": "vbnet.rs",
+      "replace": "ctx.reference(ctx.top(), \"instantiates\", name, n);",
+      "with": "ctx.reference(ctx.top(), \"calls\", name, n);",
+      "result": "killed",
+      "oracle_mismatch": "Upstream01.vb refs 12"
+    },
+    {
+      "language": "pascal",
+      "file": "pascal.rs",
+      "replace": "ctx.reference(row, \"function_ref\", &name, n)",
+      "with": "ctx.reference(row, \"calls\", &name, n)",
+      "result": "killed",
+      "oracle_mismatch": "Wiring.pas refs 5"
+    },
+    {
+      "language": "cobol",
+      "file": "cobol.rs",
+      "replace": "ctx.extend_end_line(r, group_ends[i]);",
+      "with": "ctx.extend_end_line(r, end(n));",
+      "result": "killed",
+      "oracle_mismatch": "Upstream01.cbl nodes 13"
+    }
+  ]
+}
