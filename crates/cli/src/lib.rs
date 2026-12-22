@@ -46,6 +46,9 @@ enum Cmd {
     /// Create the local graph without provisioning infrastructure.
     Setup,
     Census {
+        /// Persist recommended excludes to spannercg.json. Without this flag the census is read-only.
+        #[arg(long, short = 'y', visible_alias = "write")]
+        yes: bool,
         #[arg(default_value = ".")]
         path: PathBuf,
         #[arg(long)]
@@ -207,6 +210,9 @@ struct IndexArgs {
     scip: Vec<PathBuf>,
     #[arg(long)]
     store_source: bool,
+    /// Explicitly turn off stored source (the default), revoking previous retained text on sync.
+    #[arg(long, conflicts_with = "store_source")]
+    no_store_source: bool,
     #[arg(long)]
     no_scip_guard: bool,
 }
@@ -299,9 +305,9 @@ pub fn run() -> Result<()> {
             drop(writer(&db)?);
             return out(json!({"database":db,"backend":"sqlite"}), compact);
         }
-        Cmd::Census { path, exclude } => {
+        Cmd::Census { path, exclude, yes } => {
             return out(
-                serde_json::to_value(cg_indexer::census(&safe_root(&path)?, &exclude)?)?,
+                lifecycle::census(&safe_root(&path)?, &exclude, yes)?,
                 compact,
             )
         }

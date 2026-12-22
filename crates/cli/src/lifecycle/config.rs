@@ -217,49 +217,122 @@ pub(super) fn edit(a: ConfigArgs, db: &Path, repo: Option<&str>, install: bool) 
         args.extend(["--repo".to_owned(), id.to_owned()]);
     }
     args.extend(["serve".to_owned(), "--mcp".to_owned()]);
+    let changed = edit_file(&path, a.apply, if toml { "" } else { "{}" }, |s| {
+        if toml {
+            toml_edit(s, &exe, &args, install)
+        } else {
+            json_edit(s, a.client, &exe, &args, install)
+        }
+    })?;
+    Ok(
+        json!({"entry":"codeweave","target":path,"operation":if install{"install"}else{"uninstall"},"mode":if a.apply{"apply"}else{"dryRun"},"changeNeeded":changed,"written":a.apply&&changed}),
+    )
+}
+
+/// Merge one edit against the current regular file under a cooperative sibling lock.
+fn edit_file(
+    path: &Path,
+    apply: bool,
+    default: &str,
+    plan: impl FnOnce(&str) -> Result<Edit>,
+) -> Result<bool> {
+    let parent = path.parent().context("missing config parent")?;
     let mut lock = None;
-    if a.apply {
-        let mut n = file.to_owned();
+    if apply {
+        let mut n = path
+            .file_name()
+            .context("missing config file name")?
+            .to_owned();
         n.push(".codeweave.lock");
         let f = private_lock(&parent.join(n))?;
         f.try_lock().context("config edit already active")?;
         lock = Some(f);
     }
-    let before = read(&path)?;
-    let s = before
-        .as_ref()
-        .map(|(s, _)| s.as_str())
-        .unwrap_or(if toml { "" } else { "{}" });
-    let plan = if toml {
-        toml_edit(s, &exe, &args, install)?
-    } else {
-        json_edit(s, a.client, &exe, &args, install)?
-    };
+
+    let before = read(path)?;
+    let plan = plan(before.as_ref().map(|(s, _)| s.as_str()).unwrap_or(default))?;
     let changed = matches!(plan, Edit::Changed(_));
     if let Edit::Changed(body) = plan {
-        if a.apply {
-            let mut tmp = tempfile::NamedTempFile::new_in(&parent)?;
+        if apply {
+            let mut tmp = tempfile::NamedTempFile::new_in(parent)?;
             if let Some((_, mode)) = &before {
                 tmp.as_file().set_permissions(mode.clone())?;
             }
             tmp.write_all(body.as_bytes())?;
             tmp.as_file().sync_all()?;
-            let current = read(&path)?;
+            let current = read(path)?;
             ensure!(
                 current == before,
                 "configuration changed while preparing edit; retry"
             );
             if before.is_none() {
-                tmp.persist_noclobber(&path)?;
+                tmp.persist_noclobber(path)?;
             } else {
-                tmp.persist(&path)?;
+                tmp.persist(path)?;
             }
             #[cfg(unix)]
-            std::fs::File::open(&parent)?.sync_all()?;
+            std::fs::File::open(parent)?.sync_all()?;
         }
     }
     drop(lock);
+    Ok(changed)
+}
+
+/// No generated project metadata other than the caller-selected repoId is unlinked.
+pub(super) fn detach(root: &Path, expected: &str, apply: bool) -> Result<Value> {
+    ensure!(
+        !expected.trim().is_empty(),
+        "specify an exact nonempty --repo ID"
+    );
+    let path = root.join("spannercg.json");
+    let changed = edit_file(&path, apply, "{}", |s| {
+        let mut m = unique(s)?;
+        let Some(v) = m.get("repoId") else {
+            return Ok(Edit::Same);
+        };
+        ensure!(
+            serde_json::from_str::<String>(v.get())? == expected,
+            "repoId differs; refusing to detach"
+        );
+        m.remove("repoId");
+        Ok(Edit::Changed(serde_json::to_string_pretty(&m)? + "\n"))
+    })?;
     Ok(
-        json!({"entry":"codeweave","target":path,"operation":if install{"install"}else{"uninstall"},"mode":if a.apply{"apply"}else{"dryRun"},"changeNeeded":changed,"written":a.apply&&changed}),
+        json!({"target":path,"repo":expected,"mode":if apply{"apply"}else{"dryRun"},"changeNeeded":changed,"written":apply&&changed,"contract":"detaches the exact project mapping; databases, hooks, excludes and other settings are never removed"}),
     )
+}
+
+pub(in crate::lifecycle) fn census(root: &Path, excludes: &[String], apply: bool) -> Result<Value> {
+    let report = cg_indexer::census(root, excludes)?;
+    let mut value = serde_json::to_value(&report)?;
+    let patterns = &report.recommended_excludes;
+    let path = root.join("spannercg.json");
+    let mut added = Vec::new();
+    if !patterns.is_empty() {
+        let changed = edit_file(&path, apply, "{}", |s| {
+            let mut m = unique(s)?;
+            let mut current = match m.get("exclude") {
+                None => Vec::new(),
+                Some(v) => serde_json::from_str::<Vec<String>>(v.get())
+                    .context("exclude must be an array of strings")?,
+            };
+            for p in patterns {
+                if !current.contains(p) {
+                    added.push(p.clone());
+                    current.push(p.clone());
+                }
+            }
+            if added.is_empty() {
+                return Ok(Edit::Same);
+            }
+            m.insert("exclude".into(), asraw(&current)?);
+            Ok(Edit::Changed(serde_json::to_string_pretty(&m)? + "\n"))
+        })?;
+        value["written"] = json!(changed && apply);
+    } else {
+        value["written"] = json!(false);
+    }
+    value["mode"] = json!(if apply { "apply" } else { "dryRun" });
+    value["newExcludes"] = json!(added);
+    Ok(value)
 }

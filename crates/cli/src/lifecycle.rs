@@ -17,6 +17,17 @@ use std::{
 
 #[derive(Subcommand)]
 pub(crate) enum Commands {
+    /// Detach the exact --repo mapping from one project. Does not delete databases or hooks.
+    Uninit {
+        #[arg(default_value = ".")]
+        path: PathBuf,
+        /// Apply; otherwise report the change without writing.
+        #[arg(long, short = 'f', visible_alias = "force")]
+        apply: bool,
+    },
+    /// Read one local hook event from stdin. Never installs a hook or starts an index.
+    PromptHook,
+
     /// Watch an explicit checkout, debounce changes and sync atomically. Remains in foreground.
     Watch(WatchArgs),
     /// Optional supervised watcher with a single writer and authenticated read-only MCP.
@@ -127,6 +138,16 @@ pub(super) fn index_report(
 }
 pub(crate) fn run(cmd: Commands, db: &Path, repo: Option<&str>, compact: bool) -> Result<()> {
     match cmd {
+        Commands::Uninit { path, apply } => out(
+            config::detach(
+                &safe_root(&path)?,
+                repo.context("uninit requires --repo to name the exact project mapping")?,
+                apply,
+            )?,
+            compact,
+        ),
+        Commands::PromptHook => prompt_hook::run(db, repo),
+
         Commands::Install(a) => out(config::edit(a, db, repo, true)?, compact),
         Commands::Uninstall(a) => out(config::edit(a, db, repo, false)?, compact),
         Commands::IndexCommit { index, commit } => {
@@ -166,4 +187,9 @@ pub(crate) fn run(cmd: Commands, db: &Path, repo: Option<&str>, compact: bool) -
             dashboard,
         } => watch::supervise(db, repo, watch, Some((listen, token_file, dashboard))),
     }
+}
+
+mod prompt_hook;
+pub(super) fn census(root: &Path, exclude: &[String], apply: bool) -> Result<Value> {
+    config::census(root, exclude, apply)
 }

@@ -210,7 +210,7 @@ pub(super) fn materialize(root: &Path, commit: &str) -> Result<TempDir> {
             );
             let mut nl = [0];
             reader.read_exact(&mut nl)?;
-            ensure!(nl == [b'\n'], "invalid Git blob terminator");
+            ensure!(nl == *b"\n", "invalid Git blob terminator");
         }
         Ok(())
     })();
