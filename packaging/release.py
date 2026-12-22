@@ -103,11 +103,14 @@ def pack(tag, target, binary, root, output, metadata=None):
 
 def verify(tag, directory):
     expected = {name(tag, target): target for target in TARGETS}
-    want = set(expected) | {f"{n}.sha256" for n in expected}
-    # Workflow artifact download uses merge-multiple; reject duplicate/extra packages too.
+    assets = set(expected)
+    sidecars = {f"{n}.sha256" for n in expected}
+    # CI contributes four sidecars; the public release contributes one SUMS file.
+    # An external download can be reverified directly without reconstructing either.
     existing = {p.name for p in directory.iterdir()}
-    if existing != want:
-        raise ValueError("expected exactly four archives and their four checksums")
+    if existing not in (assets|sidecars, assets|{"SHA256SUMS"}, assets|sidecars|{"SHA256SUMS"}):
+        raise ValueError("expected exactly four archives and a complete checksum set")
+    use_sidecars=sidecars.issubset(existing)
     lines = []
     for filename, target in sorted(expected.items()):
         asset = directory / filename
@@ -115,7 +118,7 @@ def verify(tag, directory):
             raise ValueError("not a regular archive")
         line = f"{digest(asset)}  {filename}\n"
         sidecar = directory / (filename + ".sha256")
-        if sidecar.is_symlink() or not sidecar.is_file() or sidecar.stat().st_size != len(line) or sidecar.read_text() != line:
+        if use_sidecars and (sidecar.is_symlink() or not sidecar.is_file() or sidecar.stat().st_size != len(line) or sidecar.read_text() != line):
             raise ValueError(f"SHA256 mismatch or file-name substitution: {filename}")
         with tarfile.open(asset, "r:gz") as tg:
             members = tg.getmembers()
@@ -130,7 +133,12 @@ def verify(tag, directory):
                 if not architecture(f.read(32), target):
                     raise ValueError(f"wrong architecture for {target}")
         lines.append(line)
-    return "".join(lines)
+    manifest="".join(lines)
+    if "SHA256SUMS" in existing:
+        path=directory / "SHA256SUMS"
+        if path.is_symlink() or not path.is_file() or path.stat().st_size!=len(manifest) or path.read_text()!=manifest:
+            raise ValueError("published SHA256SUMS does not match the complete verified target set")
+    return manifest
 
 
 def stable_formula(tag, directory):

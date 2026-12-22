@@ -84,6 +84,17 @@ class ReleaseTest(unittest.TestCase):
         self.assertFalse((out/"demo-1.0.0/LICENSE-LINK").exists())
         self.assertEqual(json.loads((out/"dependencies.json").read_text())[0]["noticeFiles"],["LICENSE-MIT"])
 
+    def test_published_assets_need_only_the_public_manifest(self):
+        expected=verify(self.tag,self.out)
+        published=self.out/"SHA256SUMS";published.write_text(expected)
+        self.assertEqual(verify(self.tag,self.out),expected)
+        for f in self.out.glob("*.sha256"): f.unlink()
+        self.assertEqual(verify(self.tag,self.out),expected)
+        self.assertIn("Codeweave < Formula",stable_formula(self.tag,self.out))
+        published.write_text(expected.replace("a","b",1))
+        with self.assertRaisesRegex(ValueError,"published SHA256SUMS"):
+            verify(self.tag,self.out)
+
     def test_ref_and_header_validation(self):
         for bad in ["v0.01.0", "v../path", "main", "v1.0.0-rc1", "v1.0.0;echo"]:
             with self.assertRaises(ValueError):
