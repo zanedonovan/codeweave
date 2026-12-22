@@ -7,7 +7,7 @@ use std::collections::{BTreeSet, VecDeque};
 
 const PATH_LIMIT: usize = 4096;
 const FRONTIER_LIMIT: usize = 2048;
-const DEPENDENTS: &str = r#"
+pub(crate) const DEPENDENTS: &str = r#"
 SELECT DISTINCT src.path
 FROM node target JOIN edge e ON e.repo=target.repo AND e.dst=target.id
 JOIN node src ON src.repo=e.repo AND src.id=e.src
@@ -16,7 +16,7 @@ UNION
 SELECT DISTINCT src.path
 FROM node target JOIN ref r ON r.scip=target.scip AND r.repo=target.repo
 JOIN node src ON src.repo=r.repo AND src.id=r.src
-WHERE target.repo=?1 AND target.path=?2 AND src.path!=?2 AND target.scip IS NOT NULL
+WHERE target.repo=?1 AND target.path=?2 AND src.path!=?2 AND target.scip IS NOT NULL AND r.kind!='contains'
 AND (SELECT count(*) FROM node t WHERE t.scip=target.scip)=1
 ORDER BY 1 LIMIT ?3"#;
 

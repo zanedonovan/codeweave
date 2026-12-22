@@ -299,3 +299,70 @@ fn local_proofs_retract_after_scip_takeover() {
     assert_eq!(rep.reused, 2);
     check(&st.snapshot("r").unwrap().unwrap(), 0);
 }
+
+#[test]
+fn typescript_declared_parameter_property_receiver_is_scoped_and_retracts() {
+    let d = tempdir().unwrap();
+    let mut st = Store::memory().unwrap();
+    let src="import {Read as Local} from './impl';\nexport class Client {\n constructor(private readonly svc: Local) {}\n run() { return this.svc.go() }\n}\n";
+    fs::write(d.path().join("client.ts"), src).unwrap();
+    fs::write(
+        d.path().join("impl.ts"),
+        "export class Read { go(){return 1} }",
+    )
+    .unwrap();
+    fs::write(
+        d.path().join("decoy.ts"),
+        "export class Read { go(){return 2} }",
+    )
+    .unwrap();
+    let mut read = |s: &str| {
+        fs::write(d.path().join("client.ts"), s).unwrap();
+        index(&mut st, d.path(), "r", &IndexOptions::default()).unwrap();
+        let g = st.snapshot("r").unwrap().unwrap();
+        let nodes: std::collections::BTreeMap<_, _> = g
+            .files
+            .iter()
+            .flat_map(|f| &f.nodes)
+            .map(|n| (n.id.as_str(), n))
+            .collect();
+        g.files
+            .iter()
+            .flat_map(|f| &f.edges)
+            .filter(|e| e.metadata["basis"] == "ts-readonly-parameter-property")
+            .map(|e| {
+                assert_eq!(e.metadata["runtimeVerified"], false);
+                assert_eq!(e.kind, "calls");
+                let s = nodes[e.source.as_str()];
+                let t = nodes[e.target.as_str()];
+                (
+                    s.qualified_name.clone(),
+                    t.file_path.clone(),
+                    t.qualified_name.clone(),
+                    e.line,
+                    e.column,
+                )
+            })
+            .collect::<Vec<_>>()
+    };
+    let expected = vec![(
+        "Client::run".into(),
+        "impl.ts".into(),
+        "Read::go".into(),
+        Some(4),
+        Some(25),
+    )];
+    assert_eq!(read(src), expected);
+    for changed in [
+        src.replace("run()", "run(this: {svc: Local})"),
+        src.replace("readonly ", ""),
+        src.replace("this.svc.go()", "this.svc?.go()"),
+        src.replace("return this.svc.go()", "return () => this.svc.go()"),
+        src.replace("class Client {", "class Client<Local> {"),
+        src.replace("import {Read", "import type {Read"),
+        src.replace("from './impl'", "from 'outside'"),
+    ] {
+        assert!(read(&changed).is_empty());
+    }
+    assert_eq!(read(src), expected);
+}

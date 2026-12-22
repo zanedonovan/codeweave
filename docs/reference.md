@@ -47,3 +47,29 @@ All examples use the repository selected by `--repo` or `SPANNERCG_REPO`.
 Literal search is single-line, 3 Unicode characters minimum, 256 UTF-8 bytes maximum. `--path` is an exact file or directory prefix, not a glob. An embedded SQLite FTS5 trigram index selects candidates; the matcher verifies original lines and reports original-case content, one-based line numbers and zero-based UTF-8 byte spans. Results are limited to 1–100 lines and scans to 256 candidate files/16 MiB. Check `truncated` and `indexedSourceFiles`; an empty result from a limited or metadata-only index does not prove a string is absent. This is not Zoekt, a regex engine, or a token-savings benchmark.
 
 Reflection, dependency injection, runtime routing and incomplete compiler indexes can hide real callers. `truncated` indicates a known limit, not a guarantee of graph completeness when false. See [verification](../verification/README.md) for corpus-specific measurements and counterexamples.
+
+### Repository-local graph inspection (Rust SDK)
+
+Call `store.read_view()?.local_graph(repo)?` for one read-only, revision-pinned model.
+`graph.inspect(op, &args)` accepts `context`, `ancestors`, `children` and `metrics`
+with `{"id":"…"}`; `dependencies` and `dependents` with `{"path":"src/a.ts"}`;
+`cycles` with `{}`; and `unreferenced` with optional `{"kinds":["function"]}`.
+Use the recorded ID, not an ambiguous short name. No source text is needed.
+
+These are observations of the indexed repository, not observed runtime calls.
+File dependencies exclude self and containment. A returned cycle follows real
+directed file dependencies; witnesses need not enumerate all elementary cycles.
+Cycles cap at 128 witnesses or 4,096 total file entries, with `truncated` set on
+overflow. Metrics count individual stored edge sites. Ancestor queries return an
+error, not a guessed depth, for ambiguous or cyclic containment. An unreferenced
+candidate must be explicitly non-exported and have no non-containment local
+incoming edge. External callers, unresolved references and omitted source are
+not proof a candidate is dead. `partial` means at least one selected file has a
+diagnostic; false is not a promise of complete language resolution.
+
+The fixed load limits are 16,384 files, 32,768 nodes, 131,072 explicit edges
+plus SCIP references, 32 MiB of measured encoded facts/identities and a 64 MiB
+expanded-site string accounting budget. An oversized query fails instead of
+presenting a sampled graph as complete. Inspect results have a 512 KiB JSON
+budget (512 bytes reserved for fixed result labels). Only public identity/site
+fields are emitted; signatures, docstrings, metadata and retained source are not.

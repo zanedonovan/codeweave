@@ -1,0 +1,35 @@
+{
+  "scope": "Three independently compiled mutants of production Rust; normal dependency cache only sees unchanged source. This is not a full-project mutation score.",
+  "runner_sha256": "d91b9a6ace4adda7ac72e87d3a03dd3f50e0139eb66272d23370bb8bebb90332",
+  "compiler_helper_sha256": "f56f35f9a8696ec0b8d30511c960bef9db76447d5a881fce90d1022cd618b587",
+  "results": [
+    {
+      "name": "unchanged compiled production compiler",
+      "test": "semantic_parity",
+      "source_sha256": "59714c13c46e2ab3f82e9b3c1933dae19a88cec9e0efb01063c58349518f8940",
+      "binary_sha256": "c4b580a56cc7dbfa3515c4657bed6a928889373dbcbc5447c9184631160b5bd1",
+      "result": "passed"
+    },
+    {
+      "name": "drop shadow veto",
+      "test": "callback_value_rebinding_keeps_raw_evidence_and_respects_scope",
+      "source_sha256": "dc848e267f00b4b5c49dbf40c5fe40d8914568bae0b179eafde2b71d2210cc8a",
+      "binary_sha256": "114c95d2910ade095d79b7d983d7f1017a02692c13780d9fe6550fa6408919f9",
+      "result": "killed_expected_assertion"
+    },
+    {
+      "name": "ignore target compiler coverage",
+      "test": "callback_value_refuses_scip_at_either_endpoint_and_keeps_raw_for_recovery",
+      "source_sha256": "9f537bedb87f5bce4355b9029db827bc11d7a1d10588294538c3ccb2ec8c9606",
+      "binary_sha256": "e760be7591c0ca62b512e40cd6570e65f7df2b3f73f9178190864868362e1e6a",
+      "result": "killed_expected_assertion"
+    },
+    {
+      "name": "trust Pascal with receiver",
+      "test": "pascal_constant_reads_are_scoped_ascii_case_insensitive_and_not_member_or_with_reads",
+      "source_sha256": "12211bf8e800933014c9d721dc02cb1647cb7f7c514c1b4b6eb05c8689565230",
+      "binary_sha256": "25b87cd22dbc8dd34b14883ec4d7437fc4785862306e779e0e99363a90f22a28",
+      "result": "killed_expected_assertion"
+    }
+  ]
+}

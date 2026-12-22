@@ -1,0 +1,31 @@
+{
+  "source_sha256": {
+    "Reader.java": "0bf1c1cfe691cf481fb9b1d49ba0c91a9a2c736ac060453b682a891c4e546a28",
+    "Local.java": "4d25c7c916e83a87acf45b62d15045e777fcd6e648ddd2fd565e0dc0a189ea5f",
+    "Remote.java": "8267b0ec0b266cac4cb498e8b087f7e0dd78462e71dc900f1177954927bad898",
+    "Main.java": "e3f895505590e4fbba0b6d6c79aff50f3c87d4d72dcff75933f05ce46458f5a2"
+  },
+  "binary_sha256": "29256b1375e13b1f93fa17a1ea0d8f3aff656ddced7a94d53b01068f7ad3615e",
+  "script_sha256": "fca6ee67428898223856c382920242e156f74d40e28691bfa76d753c09060a99",
+  "javac": "javac 21.0.13.1",
+  "jvm_observed_value": "17",
+  "candidate_files_before": [
+    "Local.java",
+    "Remote.java"
+  ],
+  "candidate_files_after_removed_implements": [
+    "Local.java"
+  ],
+  "bad_return_javac_rejected": true,
+  "bad_return_candidates": [],
+  "added": [
+    "Local.java",
+    "Main.java",
+    "Reader.java",
+    "Remote.java"
+  ],
+  "modified": [
+    "Remote.java"
+  ],
+  "meaning": "Static candidate set: both direct declarations. This run actually invoked Local only. No runtime execution proof for Remote."
+}

@@ -532,3 +532,312 @@ fn crate_anchored_symbol_requires_declared_rust_path_even_for_same_qualified_nam
     );
     Ok(())
 }
+
+#[test]
+fn bounded_graph_walks_preserve_distinct_sites_kind_filters_real_paths_and_owners() -> Result<()> {
+    use cg_core::{Edge, LocalTraverseOptions, LocalWalkOrder};
+    let mut store = Store::memory()?;
+    let edges = [
+        ("a", "b", "calls", 1),
+        ("a", "b", "calls", 2),
+        ("a", "b", "references", 3),
+        ("a", "c", "calls", 4),
+        ("b", "d", "calls", 5),
+        ("d", "c", "calls", 6),
+        ("a", "d", "imports", 7),
+        ("leaf", "base", "extends", 8),
+        ("sibling", "base", "extends", 9),
+        ("child", "leaf", "implements", 10),
+        ("leaf", "worker", "calls", 11),
+        ("worker", "a", "references", 12),
+        ("orphan", "other", "contains", 13),
+    ]
+    .into_iter()
+    .map(|(a, b, k, l)| Edge {
+        source: a.into(),
+        target: b.into(),
+        kind: k.into(),
+        line: Some(l),
+        provenance: "test-graph".into(),
+        ..Default::default()
+    })
+    .collect();
+    let nodes = [
+        "a", "b", "c", "d", "leaf", "base", "sibling", "child", "worker", "orphan", "other",
+    ]
+    .into_iter()
+    .map(|id| Node {
+        id: id.into(),
+        kind: if id == "base" { "class" } else { "function" }.into(),
+        name: id.into(),
+        qualified_name: id.into(),
+        file_path: "sample.ts".into(),
+        language: "typescript".into(),
+        start_line: 1,
+        end_line: 1,
+        ..Default::default()
+    })
+    .collect();
+    store.replace(&snap(
+        "demo",
+        vec![GraphFile {
+            path: "sample.ts".into(),
+            language: "typescript".into(),
+            nodes,
+            edges,
+            ..Default::default()
+        }],
+    ))?;
+    let view = store.read_view()?;
+    let g = view.local_graph("demo")?;
+    let run = |op: &str, a: Value| -> Result<Value> {
+        let v = g.navigate(op, &a)?;
+        assert_eq!(v["repo"], "demo");
+        assert_eq!(v["revision"], "one");
+        Ok(v["result"].clone())
+    };
+    let ids = |v: &Value| {
+        v["nodes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|n| n["id"].as_str().unwrap().to_owned())
+            .collect::<Vec<_>>()
+    };
+    let a = run("bfs", json!({"id":"a","options":{"maxDepth":1}}))?;
+    assert_eq!(ids(&a), ["a", "b", "c", "d"]);
+    assert_eq!(a["edges"].as_array().unwrap().len(), 5);
+    assert_eq!(a["roots"], json!(["a"]));
+    assert_eq!(a["truncated"], false);
+    let b = run(
+        "bfs",
+        json!({"id":"a","options":{"limit":3,"edgeKinds":["calls"]}}),
+    )?;
+    let d = run(
+        "dfs",
+        json!({"id":"a","options":{"limit":3,"edgeKinds":["calls"]}}),
+    )?;
+    assert_eq!(ids(&b), ["a", "b", "c"]);
+    assert_eq!(ids(&d), ["a", "b", "d"]);
+    assert_eq!(b["truncated"], true);
+    assert_eq!(d["truncated"], true);
+    for walk in [&b, &d] {
+        let present = ids(walk);
+        assert!(walk["edges"].as_array().unwrap().iter().all(|e| present
+            .contains(&e["source"].as_str().unwrap().to_owned())
+            && present.contains(&e["target"].as_str().unwrap().to_owned())));
+    }
+    let both = run(
+        "bfs",
+        json!({"id":"a","options":{"direction":"both","maxDepth":2,"edgeKinds":["calls"]}}),
+    )?;
+    assert_eq!(
+        both["edges"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|e| e["source"] == "a" && e["target"] == "b")
+            .count(),
+        2
+    );
+    let incoming = run(
+        "bfs",
+        json!({"id":"a","options":{"direction":"incoming","maxDepth":1}}),
+    )?;
+    assert_eq!(ids(&incoming), ["a", "worker"]);
+    let type_filtered = run(
+        "bfs",
+        json!({"id":"leaf","options":{"nodeKinds":["class"]}}),
+    )?;
+    assert_eq!(ids(&type_filtered), ["base", "leaf"]);
+    let hidden = run(
+        "bfs",
+        json!({"id":"a","options":{"includeStart":false,"maxDepth":1}}),
+    )?;
+    assert_eq!(ids(&hidden), ["b", "c", "d"]);
+    assert_eq!(hidden["edges"], json!([]));
+    let zero = run("dfs", json!({"id":"a","options":{"limit":0}}))?;
+    assert!(ids(&zero).is_empty());
+    assert_eq!(zero["truncated"], true);
+    assert_eq!(
+        g.traverse_bounded(
+            "none",
+            LocalWalkOrder::BreadthFirst,
+            &LocalTraverseOptions::default()
+        )?["result"]["roots"],
+        json!([])
+    );
+    assert!(run("bfs", json!({"id":"a","options":{"limit":4097}})).is_err());
+    assert!(run("dfs", json!({"id":"a","options":{"madeUp":3}})).is_err());
+    let path = run("path", json!({"id":"a","to":"c"}))?;
+    assert_eq!(path.as_array().unwrap().len(), 2);
+    assert!(path[0]["edge"].is_null());
+    assert_eq!(path[1]["edge"]["line"], 4);
+    assert_eq!(
+        run("path", json!({"id":"b","to":"b"}))?
+            .as_array()
+            .unwrap()
+            .len(),
+        1
+    );
+    for (a, b) in [("c", "a"), ("something", "c"), ("a", "orphan")] {
+        assert!(run("path", json!({"id":a,"to":b}))?.is_null());
+    }
+    assert!(run(
+        "path",
+        json!({"id":"a","to":"c","edgeKinds":["references"]})
+    )?
+    .is_null());
+    let hierarchy = run("hierarchy", json!({"id":"leaf"}))?;
+    assert_eq!(ids(&hierarchy), ["base", "child", "leaf"]);
+    assert_eq!(hierarchy["edges"].as_array().unwrap().len(), 2);
+    let cg = run("callGraph", json!({"id":"leaf","depth":1}))?;
+    assert_eq!(ids(&cg), ["leaf", "worker"]);
+    assert_eq!(cg["edges"][0]["kind"], "calls");
+    assert_eq!(
+        run("usages", json!({"id":"b"}))?["rows"]
+            .as_array()
+            .unwrap()
+            .len(),
+        3
+    );
+    Ok(())
+}
+
+#[test]
+fn graph_site_cap_does_not_create_phantom_endpoint_or_hide_omission() -> Result<()> {
+    use cg_core::Edge;
+    let ns = ["a", "b", "z"]
+        .into_iter()
+        .map(|id| Node {
+            id: id.into(),
+            kind: "method".into(),
+            name: if id == "a" {
+                "display".repeat(140)
+            } else {
+                id.into()
+            },
+            qualified_name: id.into(),
+            file_path: "x.java".into(),
+            language: "java".into(),
+            start_line: 1,
+            end_line: 1,
+            ..Default::default()
+        })
+        .collect();
+    let mut es = (1..=8193)
+        .map(|site| Edge {
+            source: "a".into(),
+            target: "b".into(),
+            kind: "calls".into(),
+            line: Some(site),
+            provenance: "tree-sitter".into(),
+            ..Default::default()
+        })
+        .collect::<Vec<_>>();
+    es.push(Edge {
+        source: "a".into(),
+        target: "z".into(),
+        kind: "calls".into(),
+        line: Some(8194),
+        provenance: "heuristic".into(),
+        metadata: json!({"dispatch":"possible-virtual"}),
+        ..Default::default()
+    });
+    // A real cycle plus a direct shorter edge. Do not lose the directed source witness.
+    es.push(Edge {
+        source: "b".into(),
+        target: "a".into(),
+        kind: "references".into(),
+        ..Default::default()
+    });
+    let mut store = Store::memory()?;
+    store.replace(&snap(
+        "demo",
+        vec![GraphFile {
+            path: "x.java".into(),
+            language: "java".into(),
+            nodes: ns,
+            edges: es,
+            ..Default::default()
+        }],
+    ))?;
+    let v = store.read_view()?;
+    let g = v.local_graph("demo")?;
+    let w = g.navigate("bfs", &json!({"id":"a","options":{"maxDepth":1}}))?;
+    assert_eq!(w["result"]["truncated"], true);
+    assert_eq!(w["result"]["edges"].as_array().unwrap().len(), 2048);
+    assert!(!w["result"]["nodes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|n| n["id"] == "z"));
+    let p = g.navigate("path", &json!({"id":"a","to":"z"}))?;
+    assert_eq!(p["result"].as_array().unwrap().len(), 2);
+    assert_eq!(p["result"][1]["edge"]["semantics"], "possible-virtual");
+    assert_eq!(p["result"][1]["edge"]["provenance"], "heuristic");
+    assert!(g.navigate("path", &json!({"id":"z","to":"a"}))?["result"].is_null());
+    let err = g.navigate("usages", &json!({"id":"b"})).unwrap_err();
+    assert!(err.to_string().contains("exceeds byte budget"), "{err}");
+    let site = g.navigate("usages", &json!({"id":"z"}))?;
+    assert_eq!(
+        site["result"]["rows"][0]["edge"]["semantics"],
+        "possible-virtual"
+    );
+    Ok(())
+}
+
+#[test]
+fn depth_bounded_dfs_reopens_vertex_when_later_path_is_shorter() -> Result<()> {
+    use cg_core::Edge;
+    let nodes = ["r", "a", "b", "d", "e"]
+        .into_iter()
+        .map(|id| Node {
+            id: id.into(),
+            kind: "function".into(),
+            name: id.into(),
+            qualified_name: id.into(),
+            file_path: "x.ts".into(),
+            language: "typescript".into(),
+            start_line: 1,
+            end_line: 1,
+            ..Default::default()
+        })
+        .collect();
+    let edges = [("r", "a"), ("a", "b"), ("b", "d"), ("r", "d"), ("d", "e")]
+        .into_iter()
+        .map(|(a, b)| Edge {
+            source: a.into(),
+            target: b.into(),
+            kind: "calls".into(),
+            ..Default::default()
+        })
+        .collect();
+    let mut store = Store::memory()?;
+    store.replace(&snap(
+        "demo",
+        vec![GraphFile {
+            path: "x.ts".into(),
+            language: "typescript".into(),
+            nodes,
+            edges,
+            ..Default::default()
+        }],
+    ))?;
+    let v = store.read_view()?;
+    let g = v.local_graph("demo")?;
+    for op in ["bfs", "dfs"] {
+        let r = g.navigate(op, &json!({"id":"r","options":{"maxDepth":3}}))?;
+        assert_eq!(r["result"]["truncated"], false);
+        assert!(
+            r["result"]["nodes"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|n| n["id"] == "e"),
+            "{op}"
+        );
+        assert_eq!(r["result"]["edges"].as_array().unwrap().len(), 5);
+    }
+    Ok(())
+}

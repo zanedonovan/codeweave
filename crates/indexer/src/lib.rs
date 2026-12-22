@@ -47,6 +47,7 @@ mod selective;
 pub use selective::{checkout_identity, sync_paths};
 mod sidekiq;
 mod spring_events;
+mod ts_parameter_props;
 mod web_routes;
 mod wire;
 use anyhow::{bail, Context, Result};
@@ -59,7 +60,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.52";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.53";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -146,7 +147,9 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     };
     let mut raw = vec![];
     let mut files = vec![];
+    let values_enabled = corpus.value_references && resolution::values_enabled();
     let mut hasher = Sha256::new();
+    frame(&mut hasher, &[values_enabled as u8]);
     frame(&mut hasher, DERIVATION.as_bytes());
     frame(&mut hasher, &[o.store_source as u8]);
     let mut iac_attrs = iac_links::Attrs::default();
@@ -186,6 +189,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     let mut rust_modules = rust_modules::Bridge::default();
     let mut dispatch = dispatch_evidence::Bridge::default();
     let mut gin = gin::Bridge::default();
+    let mut ts_parameter_props = ts_parameter_props::Links::default();
     let mut java_wiring = java_wiring::Bridge::default();
     let mut java_factory = java_factory::Bridge::default();
     let mut native_mobile = native_mobile::Bridge::default();
@@ -286,6 +290,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         dispatch.scan(&graph, &text);
         cpp_factory.scan(&graph, &text);
         cpp_links.scan(&graph, &text);
+        ts_parameter_props.scan(&graph, &text);
         java_wiring.scan(&graph, &text);
         native_mobile.scan(&graph, &text);
         laravel_events.scan(&graph, &text);
@@ -298,9 +303,15 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
             _ => (),
         }
         raw.push((key, graph.clone()));
+        if !values_enabled {
+            graph.edges.retain(|e| e.metadata["valueRef"] != true);
+        }
         if !docs.contains_key(&path) {
             let mut edges = lua_tables::edges(&graph, &text);
             edges.extend(pascal_receivers::edges(&graph, &text));
+            if values_enabled {
+                edges.extend(resolution::pascal_constant_reads(&graph, &text));
+            }
             edges.extend(nix_lexical::edges(&graph, &text));
             edges.extend(web_routes::extract(&mut graph, &text, &mut celery_apps));
             if !edges.is_empty() {
@@ -391,6 +402,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         .chain(jvm_imports.apply(&covered))
         .chain(rust_modules.apply(&covered))
         .chain(dispatch.apply(&covered))
+        .chain(ts_parameter_props.apply(&files, &covered, &es_modules, &js_paths))
         .chain(cpp_links.apply(&covered))
         .chain(cpp_factory.apply(&covered))
         .chain(gin.apply(&mut files, &modules, &covered))
@@ -422,14 +434,14 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         &factories,
         &rust_modules.managed(),
     );
+    let health = selective::Health::measure(&files, &covered, attempted)?;
     for (f, mut e) in files.iter_mut().zip(edges) {
         if let Some(mut links) = local_links.remove(&f.path) {
             e.append(&mut links);
         }
         attach_edges(f, e, &mut report);
     }
-    let health = selective::Health::measure(&files, &covered, attempted)?;
-    let units = if selective::profile(&corpus.dir, &files, &ordinary, o, &report)
+    let units = if values_enabled && selective::profile(&corpus.dir, &files, &ordinary, o, &report)
         && selective::matches(&raw, &ordinary, &files)?
     {
         rev = selective::revision(&files);
@@ -467,13 +479,15 @@ fn attach_edges(f: &mut cg_core::GraphFile, e: Vec<cg_core::Edge>, report: &mut 
     report.nodes += f.nodes.len();
     report.structural_edges += f.edges.len();
     report.heuristic_edges += e.len();
+    resolution::drain_callbacks(f, &e);
     let resolved: BTreeSet<_> = e.iter().map(|e| (&e.source, e.line, e.column)).collect();
     report.unresolved_references += f
         .references
         .iter()
         .filter(|r| {
             r.scip_symbol.is_none()
-                && !resolved.contains(&(&r.from_node_id, Some(r.line), Some(r.column)))
+                && (r.reference_kind == "function_ref"
+                    || !resolved.contains(&(&r.from_node_id, Some(r.line), Some(r.column))))
         })
         .count();
     f.edges.extend(e);

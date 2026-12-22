@@ -1,0 +1,104 @@
+{
+  "project_commit": "f8a0bbff584dd5c055d02b44dff6852efa7d3f27",
+  "product_commit": "d8374bd779b46a1b0c28e1d5d7be94f850f8c5cb",
+  "binary_sha256": "0bb5960375947fb7db8a77e210a52d60b033b8d6f624bc810db577d4775749cd",
+  "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "scope": "Two source-adjudicated examples in the 25-file scoped public project, not a population-wide precision or recall estimate. No new release gate or waiver. Only one declaration named main in either archive.",
+  "sha256": {
+    "crates/core/examples/bench_text.rs": "5481226beb11d57d62a4504833863a5a6161e1c7c0acecc66ca783471a8dc667",
+    "crates/core/src/store.rs": "c23e351095e6bfff23d83355da59fbe4a8c50e15f361a4a6cda2b816ef69b5a6",
+    "crates/core/src/query_cancel.rs": "707cdc896e5e04bb49474e4e73787d6f7f13aab99a65e702bfaf538212f3e6b2",
+    "crates/core/src/lib.rs": "79844de24f196a7b29e06560391e691fb6fd5d96994776d89178912aa904ffa2"
+  },
+  "source": [
+    "bench_text.rs:4 imports cg_core::Store; cg-core re-exports store::Store; bench_text.rs:38 calls its public inherent fn open defined in store.rs:60.",
+    "bench_text.rs:46 invokes drop on the Store constructed on line 38. The candidate query_cancel.rs:25 method belongs to a private per-function Reset guard, not Store."
+  ],
+  "natural_edges_present_in_reference_not_in_port": [
+    [
+      [
+        "crates/core/examples/bench_text.rs",
+        "function",
+        "main",
+        10,
+        113
+      ],
+      "calls",
+      [
+        "crates/core/src/query_cancel.rs",
+        "method",
+        "drop",
+        25,
+        27
+      ],
+      46,
+      4
+    ],
+    [
+      [
+        "crates/core/examples/bench_text.rs",
+        "function",
+        "main",
+        10,
+        113
+      ],
+      "calls",
+      [
+        "crates/core/src/store.rs",
+        "method",
+        "open",
+        60,
+        62
+      ],
+      38,
+      16
+    ]
+  ],
+  "reference_public_callees": [
+    [
+      "GraphFile",
+      "crates/core/src/model.rs",
+      46
+    ],
+    [
+      "Snapshot",
+      "crates/core/src/model.rs",
+      58
+    ],
+    [
+      "drop",
+      "crates/core/src/query_cancel.rs",
+      25
+    ],
+    [
+      "open",
+      "crates/core/src/store.rs",
+      60
+    ],
+    [
+      "open_read_only",
+      "crates/core/src/store.rs",
+      63
+    ],
+    [
+      "replace",
+      "crates/core/src/store.rs",
+      126
+    ]
+  ],
+  "port_public_callee_edges": [],
+  "genuine_missing_port_edge": {
+    "source": "crates/core/examples/bench_text.rs",
+    "call_line": 38,
+    "target": "crates/core/src/store.rs",
+    "decl_line": 60
+  },
+  "wrong_reference_edge_correctly_omitted": {
+    "source": "crates/core/examples/bench_text.rs",
+    "call_line": 46,
+    "target": "crates/core/src/query_cancel.rs",
+    "decl_line": 25
+  },
+  "raw_source_requirement_pass": false,
+  "explanation": "The earlier narrow assertions in public-graph.json passed. The wider observed graph still contains genuine defects, including this missing Store::open relationship."
+}

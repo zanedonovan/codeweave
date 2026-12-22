@@ -395,3 +395,6 @@ fn compiler_covered_java_or_mapper_is_authoritative() {
         );
     }
 }
+
+#[path = "java_wiring/declared_dispatch.rs"]
+mod declared_dispatch;

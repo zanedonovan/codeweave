@@ -1,0 +1,4 @@
+- [x] Verify implementation and bounds against actual native CLI/MCP plus positive and negative controls.
+- [x] Replay unchanged original groups and independently review source and verified outcomes; list format/authority differences.
+
+Verified scope: 13/13 original file-listing cases passed on both engines, versus 6/13 native before the change. Six unchanged same-name cases scored 1/6 on this source-only grouped slice versus 6/6 on the original; retain the raw report. The six-file TypeScript fixture lacks four candidate receiver edges and is a separate indexing change. Independently reviewed 56 typed public observations and 21/21 core tests including aggregate bounds and disjoint roots; see verification/scoped_navigation. A file suffix can match multiple real definitions but a nonexistent qualifier never widens the result. No stable qualification or full parity claim.

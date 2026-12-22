@@ -84,6 +84,7 @@ const BUILTIN: &[&str] = &[
 #[derive(Default, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 struct Config {
+    value_references: Option<bool>,
     exclude: Vec<String>,
     include: Vec<String>,
     extensions: BTreeMap<String, String>,
@@ -110,6 +111,7 @@ pub(crate) struct Entry {
     pub language: String,
 }
 pub(crate) struct Corpus {
+    pub value_references: bool,
     pub dir: Dir,
     pub aux_paths: BTreeMap<String, AuxIdentity>,
     pub files: Vec<Entry>,
@@ -217,6 +219,7 @@ fn scan_with(
     report.indexable_files = files.len();
     Ok((
         Corpus {
+            value_references: cfg.value_references.unwrap_or(true),
             dir,
             files,
             report,

@@ -115,6 +115,7 @@ impl Store {
             }
             validate(&tx)?;
             crate::config_guard::prepare(&tx)?;
+            crate::edge_semantics::prepare(&tx)?;
             tx.commit()?;
             db.pragma_update(None, "journal_mode", "WAL")?;
         }
@@ -308,6 +309,7 @@ impl Store {
                     .with_context(|| {
                         format!("{}: edge {} -> {}", f.path, edge.source, edge.target)
                     })?;
+                    crate::edge_semantics::record(&tx, &s.repo, edge)?;
                 }
                 for rf in &f.references {
                     r.execute(params![

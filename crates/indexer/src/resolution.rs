@@ -1,9 +1,13 @@
 //! Evidence-based fallback resolution (deliberately less aggressive than
 //! upstream's name matcher). No graph-wide lookup by unqualified name.
+mod callbacks;
+mod pascal_constants;
 use crate::corpus::optional_text;
 use anyhow::Result;
+pub(crate) use callbacks::{drain as drain_callbacks, values_enabled};
 use cap_std::fs::Dir;
 use cg_core::{Edge, GraphFile, Node, Reference};
+pub(crate) use pascal_constants::reads as pascal_constant_reads;
 use serde_json::json;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Component, Path};
@@ -727,6 +731,7 @@ pub fn resolve(
     let mut attempted = 0;
     let infrastructure = crate::iac_links::Context::new(fs);
     let lookup = Lookup::new(fs, pkgs, mods);
+    let scope = callbacks::Scope::new(fs);
     let result = fs
         .iter()
         .map(|f| {
@@ -735,6 +740,16 @@ pub fn resolve(
             }
             let bs = bindings(f);
             let python_modules = module_import_sites(f);
+            let callback = callbacks::Site {
+                lookup: &lookup,
+                scope: &scope,
+                f,
+                bs: &bs,
+                pkgs,
+                es,
+                paths,
+                covered,
+            };
             let mut out = vec![];
             let mut dedup = BTreeSet::new();
             for (i, r) in f.references.iter().enumerate() {
@@ -760,7 +775,9 @@ pub fn resolve(
                     (n.kind == "function" && n.metadata["celeryTask"] == true)
                         .then_some((id, "celery-dispatch"))
                 };
-                let target = if is_module_site(r, &python_modules) {
+                let target = if r.reference_kind == "function_ref" {
+                    callback.target(r, import_blocked)
+                } else if is_module_site(r, &python_modules) {
                     lookup.python_import_file(f, &r.reference_name)
                 } else {
                     infrastructure
@@ -804,10 +821,12 @@ pub fn resolve(
                     } else {
                         &r.reference_kind
                     };
+                    let ref_key = (r.reference_kind == "function_ref").then(|| callbacks::key(r));
                     if !dedup.insert((
                         r.from_node_id.clone(),
                         target.clone(),
                         kind.to_string(),
+                        ref_key.clone(),
                         r.line,
                         r.column,
                     )) {
@@ -820,7 +839,9 @@ pub fn resolve(
                         line: Some(r.line),
                         column: Some(r.column),
                         provenance: "heuristic".into(),
-                        metadata: if basis == "celery-dispatch" {
+                        metadata: if r.reference_kind == "function_ref" {
+                            json!({"basis":basis,"fnRef":true,"refKey":ref_key})
+                        } else if basis == "celery-dispatch" {
                             json!({"basis":basis,"synthesizedBy":basis,"dispatchVerified":false})
                         } else {
                             json!({"basis":basis})

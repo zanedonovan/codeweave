@@ -148,7 +148,7 @@ fn source(db: &Connection, repo: &str, path: &str) -> Result<Option<String>> {
 /// A consistent view of all repositories at one SQLite WAL snapshot.
 pub struct ReadView<'a> {
     store: &'a Store,
-    transaction: rusqlite::Transaction<'a>,
+    pub(crate) transaction: rusqlite::Transaction<'a>,
 }
 impl Store {
     pub fn read_view(&self) -> Result<ReadView<'_>> {
@@ -350,8 +350,46 @@ fn status(db: &Connection, repo: &str) -> Result<Value> {
         json!({"counts":c,"resolutionHealth":health,"indexedAtUnix":ts,"provenance":provenance,"sourceState":"indexed snapshot; current checkout not inspected"}),
     )
 }
+/// Canonical prefix in the indexed namespace, never an operating-system path.
+fn indexed_prefix(input: &str) -> Result<String> {
+    ensure!(
+        !input.chars().any(char::is_control),
+        "control characters are not valid in an indexed path"
+    );
+    let path = input.replace('\\', "/");
+    ensure!(
+        !path.starts_with("//") || path.bytes().all(|b| b == b'/'),
+        "network and device paths are not indexed prefixes"
+    );
+    let mut parts = Vec::new();
+    for part in path.split('/') {
+        match part {
+            "" | "." => continue,
+            ".." => bail!("parent traversal is not an indexed prefix"),
+            _ => {}
+        }
+        let bytes = part.as_bytes();
+        ensure!(
+            !(bytes.len() >= 2 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':'),
+            "host drive paths are not indexed prefixes"
+        );
+        if parts.is_empty() {
+            if let Some((scheme, _)) = part.split_once(':') {
+                let mut chars = scheme.bytes();
+                ensure!(
+                    !(chars.next().is_some_and(|c| c.is_ascii_alphabetic())
+                        && chars
+                            .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'+' | b'-' | b'.'))),
+                    "URIs are not indexed prefixes"
+                );
+            }
+        }
+        parts.push(part);
+    }
+    Ok(parts.join("/"))
+}
 fn file_list(db: &Connection, repo: &str, a: &Value) -> Result<Value> {
-    let prefix = string(a, "path")?.unwrap_or("").trim_matches('/');
+    let prefix = indexed_prefix(string(a, "path")?.unwrap_or(""))?;
     let pattern = string(a, "pattern")?
         .map(Glob::new)
         .transpose()?
@@ -377,7 +415,7 @@ fn file_list(db: &Connection, repo: &str, a: &Value) -> Result<Value> {
     })? {
         let (path, lang, n) = row?;
         let sub = path
-            .strip_prefix(prefix)
+            .strip_prefix(prefix.as_str())
             .unwrap_or(&path)
             .trim_start_matches('/');
         if sub.matches('/').count() > depth
@@ -421,19 +459,48 @@ fn file_list(db: &Connection, repo: &str, a: &Value) -> Result<Value> {
     Ok(v)
 }
 fn traversal(db: &Connection, repo: &str, tool: &str, a: &Value) -> Result<Value> {
-    let ds = definitions(db, repo, req(a, "symbol")?, string(a, "file")?, None)?;
-    if ds.len() != 1 {
+    let file = string(a, "file")?;
+    let ds = definitions(db, repo, req(a, "symbol")?, file, None)?;
+    if ds.is_empty() {
         return Ok(
-            json!({"ambiguous":ds.len()>1,"found":!ds.is_empty(),"matches":ds.iter().take(64).map(|d|brief(repo,d)).collect::<Vec<_>>(),"truncated":ds.len()>64}),
+            json!({"ambiguous":false,"found":false,"matches":[],"truncated":false,
+          "reason":if file.is_some() {"no definition matched the selected file"}else{"symbol not found"}}),
         );
     }
-    let n = &ds[0];
     let depth = if tool == "impact" {
         number(a, "depth", 2, 12)?
     } else {
         1
     };
     let limit = number(a, "limit", if tool == "impact" { 100 } else { 20 }, 256)?;
+    if ds.len() == 1 {
+        return traversal_group(db, repo, tool, &ds[0], depth, limit);
+    }
+    // One deterministic shared result budget, rather than a full traversal budget per homonym.
+    const MAX_GROUPS: usize = 8;
+    let count = ds.len().min(MAX_GROUPS).min(limit);
+    let mut groups = Vec::with_capacity(count);
+    let mut truncated = count < ds.len();
+    for (i, n) in ds.iter().take(count).enumerate() {
+        let share = limit / count + usize::from(i < limit % count);
+        let group = traversal_group(db, repo, tool, n, depth, share)?;
+        truncated |= group["truncated"] == true;
+        groups.push(group);
+    }
+    Ok(
+        json!({"ambiguous":true,"found":true,"matches":ds.iter().take(64).map(|d|brief(repo,d)).collect::<Vec<_>>(),
+        "groups":groups,"groupLimit":MAX_GROUPS,"nodeBudget":limit,"truncated":truncated,
+        "matchesTruncated":ds.len()>64,"groupsTruncated":count<ds.len()}),
+    )
+}
+fn traversal_group(
+    db: &Connection,
+    repo: &str,
+    tool: &str,
+    n: &Node,
+    depth: usize,
+    limit: usize,
+) -> Result<Value> {
     let w = walk(
         db,
         &Key::of(repo, &n.id),
@@ -546,9 +613,9 @@ fn node(db: &Connection, repo: &str, a: &Value) -> Result<Value> {
             None => json!({"available":false,"reason":"source was not retained when indexing"}),
         };
     }
-    let mut s=db.prepare("SELECT DISTINCT src.path FROM node tgt JOIN edge e ON e.repo=tgt.repo AND e.dst=tgt.id JOIN node src ON src.repo=e.repo AND src.id=e.src WHERE tgt.repo=?1 AND tgt.path=?2 AND src.path!=?2 AND e.kind!='contains' ORDER BY src.path LIMIT 65")?;
+    let mut s = db.prepare_cached(crate::affected::DEPENDENTS)?;
     let d = s
-        .query_map(params![repo, path], |r| r.get::<_, String>(0))?
+        .query_map(params![repo, path, 65i64], |r| r.get::<_, String>(0))?
         .collect::<rusqlite::Result<Vec<_>>>()?;
     v["localDependentFiles"] = json!(d.iter().take(64).collect::<Vec<_>>());
     v["dependentFilesTruncated"] = json!(d.len() > 64);

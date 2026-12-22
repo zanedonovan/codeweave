@@ -639,3 +639,118 @@ fn distinct_edge_evidence_scope_and_optional_coordinates_survive_repeat_publicat
         variants.len() + 1
     );
 }
+
+#[test]
+fn ambiguous_neighbors_stay_rooted_and_share_a_total_budget() {
+    let mut store = Store::memory().unwrap();
+    let mut s = Snapshot {
+        repo: "one".into(),
+        revision: "one".into(),
+        ..Default::default()
+    };
+    for i in 0..11 {
+        let path = format!("area{i:02}/module.rs");
+        let id = format!("root{i}");
+        let mut f = GraphFile {
+            path: path.clone(),
+            language: "rust".into(),
+            ..Default::default()
+        };
+        f.nodes.push(node(&id, "shared", &path, 1));
+        for j in 0..4 {
+            let from = format!("caller{i}_{j}");
+            f.nodes.push(node(&from, &from, &path, j + 2));
+            f.edges.push(edge(&from, &id));
+        }
+        s.files.push(f)
+    }
+    store.replace(&s).unwrap();
+    let check = |limit: usize, ng: usize, nodes: usize| {
+        let v = q(
+            &store,
+            "one",
+            "callers",
+            json!({"symbol":"shared","limit":limit}),
+        );
+        assert_eq!(v["ambiguous"], true);
+        assert_eq!(v["groupsTruncated"], true);
+        assert_eq!(v["matchesTruncated"], false);
+        assert_eq!(v["truncated"], true);
+        let groups = v["groups"].as_array().unwrap();
+        assert_eq!(groups.len(), ng);
+        let mut total = 0;
+        for g in groups {
+            let root = &g["root"];
+            let ns = g["nodes"].as_array().unwrap();
+            total += ns.len();
+            assert!(ns.iter().all(|n| n["filePath"] == root["filePath"]));
+            for e in g["edges"].as_array().unwrap() {
+                assert_eq!(e["to"]["id"], root["id"]);
+                assert!(ns.iter().any(|n| n["id"] == e["from"]["id"]));
+            }
+        }
+        assert_eq!(total, nodes);
+    };
+    check(0, 0, 0);
+    check(2, 2, 2);
+    check(17, 8, 17);
+    check(256, 8, 32);
+    let no = q(
+        &store,
+        "one",
+        "impact",
+        json!({"symbol":"shared","file":"wrong.rs"}),
+    );
+    assert_eq!(no["found"], false);
+    assert!(no["groups"].is_null());
+}
+
+#[test]
+fn repository_file_prefixes_are_lexical_and_cannot_escape_or_leak_through_siblings() {
+    let mut db = Store::memory().unwrap();
+    let mut s = fixture("one", "1");
+    s.files.extend(
+        ["src-next/other.rs", "src/nested/more.rs", "t/smoke.rs"].map(|p| GraphFile {
+            path: p.into(),
+            ..Default::default()
+        }),
+    );
+    db.replace(&s).unwrap();
+    for p in ["", ".", "/", "//", ".//", "\\"] {
+        assert_eq!(
+            q(&db, "one", "files", json!({"path":p}))["files"]
+                .as_array()
+                .unwrap()
+                .len(),
+            4
+        );
+    }
+    for p in ["/src", "./src", "src/", "src\\.\\", "/src//"] {
+        assert_eq!(
+            q(
+                &db,
+                "one",
+                "files",
+                json!({"path":p,"format":"flat","includeMetadata":false})
+            )["files"],
+            json!(["src/lib.rs", "src/nested/more.rs"])
+        );
+    }
+    for p in [
+        "../src",
+        "x/../../src",
+        "./c:etc",
+        "C:/win",
+        "//host/share",
+        "\\\\?\\c:\\a",
+        "/..",
+        "bad\nfile",
+        "file:///etc",
+        "./https://host/share",
+    ] {
+        assert!(
+            db.query(Some("one"), "files", &json!({"path":p})).is_err(),
+            "{p:?}"
+        );
+    }
+}

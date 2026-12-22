@@ -165,6 +165,7 @@ pub fn sync_paths(
         !paths.is_empty() && paths.len() <= 4096,
         "select between one and 4096 paths"
     );
+    ensure!(crate::resolution::values_enabled(),"nondefault value-reference policy requires full index");
     let mut chosen = BTreeSet::new();
     for p in paths {
         policy::path(p)?;

@@ -1,5 +1,6 @@
 //! Module-local Java source relations. Package names and explicit annotations
 //! are evidence of declarations, not confirmation of runtime framework wiring.
+mod dispatch;
 mod java;
 mod scopes;
 use super::spring_events::Unit;
@@ -8,6 +9,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use tree_sitter::{Node as Ast, Parser};
 #[derive(Default)]
 pub(super) struct Bridge {
+    declared: dispatch::Declarations,
     paths: BTreeSet<String>,
     units: BTreeMap<String, Java>,
     mapper: BTreeMap<String, String>,
@@ -86,7 +88,9 @@ impl Bridge {
                 if tree.root_node().has_error() {
                     return;
                 }
-                let unit = java::scan(f, src, tree.root_node());
+                let symbols = java::Symbols::new(f);
+                self.declared.scan(f, tree.root_node(), src, &symbols);
+                let unit = java::scan(f, src, tree.root_node(), &symbols);
                 self.units.insert(f.path.clone(), unit);
             }
             "xml" => {
@@ -110,7 +114,7 @@ impl Bridge {
         files: &mut [GraphFile],
         covered: &BTreeSet<&str>,
     ) -> BTreeMap<String, Vec<Edge>> {
-        let mut out = BTreeMap::<String, Vec<Edge>>::new();
+        let mut out = self.declared.apply(&self.scope, covered);
         let mut types = BTreeMap::<(&str, &str), Vec<(&str, &Type)>>::new();
         for (p, u) in &self.units {
             if let Some(sc) = self.scope.get(p) {

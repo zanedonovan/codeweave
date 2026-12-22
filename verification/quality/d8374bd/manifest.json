@@ -563,6 +563,23 @@
     "whole-body-raw": "e3b730375d0bbfe15c9d47a8daa18d5999a128226ab99d9a8847434c86f3a05b",
     "whole-parity-summary": "ec114ff3a992da1012cecc3210b378050f827559e28c29cbe8ac8fba6e527b86",
     "witness-delta": "fb164007717187e744f9642c164d9f0974780dfac9dc4dd06d25961dcde9fff4",
-    "witnesses": "09e4d51c2a425836b19b0560dfb12c61e1618abe7a71f8070e156256de673947"
+    "witnesses": "09e4d51c2a425836b19b0560dfb12c61e1618abe7a71f8070e156256de673947",
+    "public-rust-associated-call": "260085b1bd6a644bd0602a8f51f4caa9723d81643e7a8b3b9b112ac642ed2d78",
+    "mutations": "9dd4f7bbeeee8e797beaf081788a3c54ab5a90c6e3ea7e7e71a426609998cec7",
+    "adapter-mutations": "3e1ecc9370f38b34b8f8ae086a6d2d2c26cfa50209bd0b29b8f1c7c39d362995"
+  },
+  "selected_mutations": {
+    "workspace_verifier": "1911e5f6d06e10fbbf6f543109e6414e5e0f589b",
+    "workspace": {
+      "killed": 19,
+      "survived": 0,
+      "timeout": 0,
+      "unviable": 0,
+      "not_applicable": 0
+    },
+    "adapter": {
+      "killed": 3
+    },
+    "method": "Two separate frozen-snapshot replays from a green baseline with independent targets. Compile errors, missing anchors, timeouts and uncaught faults are not kills. Not exhaustive."
   }
 }

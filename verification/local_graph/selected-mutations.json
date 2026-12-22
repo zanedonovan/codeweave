@@ -1,0 +1,29 @@
+{
+  "absent-export-exposed": {
+    "affected_test": "local_graph_observations::same_view_reports_directed_cycles_context_and_site_counts_not_runtime_claims",
+    "control": 0,
+    "mutant": 101,
+    "subject": "src/local_graph/inspect.rs",
+    "source_sha256": "8b24273231eedee775156cf5a6934915579ad87e9e71fd94b91580851bf3c4da",
+    "before": "n.exported == Some(false)",
+    "after": "n.exported != Some(true)"
+  },
+  "unbound-scip-conflated": {
+    "affected_test": "local_graph_observations::held_wal_view_stays_scoped_and_fresh_reads_drop_ambiguous_scip_and_removed_paths",
+    "control": 0,
+    "mutant": 101,
+    "subject": "src/local_graph/load.rs",
+    "source_sha256": "c22530ac678bfc61e5ca6920115395be650b4a66e0b7aadcc17e043dea149f64",
+    "before": "other.scip=r.scip LIMIT 2))=1",
+    "after": "other.scip=r.scip LIMIT 2))>=1"
+  },
+  "uncapped-public-context": {
+    "affected_test": "local_graph_observations::response_budget_rejects_repeated_long_labels_without_discarding_sites_or_small_metrics",
+    "control": 0,
+    "mutant": 101,
+    "subject": "src/local_graph/inspect.rs",
+    "source_sha256": "8b24273231eedee775156cf5a6934915579ad87e9e71fd94b91580851bf3c4da",
+    "before": "ByteBudget(MAX_REPLY_BYTES - 512)",
+    "after": "ByteBudget(usize::MAX)"
+  }
+}

@@ -1,0 +1,4 @@
+- [x] 1. Run frozen 20 + 29 complete original bodies; record actual successes/failures.
+- [x] 2. Implement only source-supported behavior with false-positive controls.
+- [x] 3. Re-run dual originals, warm lifecycle and selected mutations; independent read-only review.
+- [ ] 4. Link exact combined instrumentation before release acceptance.

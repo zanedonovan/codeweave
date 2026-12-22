@@ -176,3 +176,172 @@ fn python_imported_module_and_member_are_distinct_and_external_modules_do_not_fa
     std::fs::remove_file(root.join("mirror.py")).unwrap();
     assert!(get(&mut st).is_empty());
 }
+#[test]
+fn callback_value_rebinding_keeps_raw_evidence_and_respects_scope() {
+    let dir = tempdir().unwrap();
+    let mut store = Store::memory().unwrap();
+    put(dir.path(), "a.ts", "export function handler() {}\n");
+    put(dir.path(), "b.ts", "export function handler() {}\n");
+    let src="import {handler} from './a';\nexport function wire(){subscribe(handler);}\nexport function shadow(handler:()=>void){subscribe(handler);}\n";
+    put(dir.path(), "main.ts", src);
+    let read = |s: &Snapshot| {
+        let f = s.files.iter().find(|f| f.path == "main.ts").unwrap();
+        let es: Vec<_> = f
+            .edges
+            .iter()
+            .filter(|e| e.metadata["fnRef"] == true)
+            .collect();
+        assert_eq!(es.len(), 1);
+        let e = es[0];
+        assert_eq!(e.kind, "references");
+        assert!(f.nodes.iter().any(|n| n.id == e.source && n.name == "wire"));
+        assert!(f
+            .references
+            .iter()
+            .any(|r| r.reference_kind == "function_ref"
+                && r.reference_name == "handler"
+                && r.line == 3));
+        assert!(!f
+            .references
+            .iter()
+            .any(|r| r.reference_kind == "function_ref"
+                && r.reference_name == "handler"
+                && r.line == 2));
+        s.files
+            .iter()
+            .find(|g| g.nodes.iter().any(|n| n.id == e.target))
+            .unwrap()
+            .path
+            .clone()
+    };
+    index(&mut store, dir.path(), "r", &Default::default()).unwrap();
+    assert_eq!(read(&store.snapshot("r").unwrap().unwrap()), "a.ts");
+    assert_eq!(
+        store
+            .raw_cache("r")
+            .unwrap()
+            .iter()
+            .find(|(_, g)| g.path == "main.ts")
+            .unwrap()
+            .1
+            .references
+            .iter()
+            .filter(|r| r.reference_kind == "function_ref" && r.reference_name == "handler")
+            .count(),
+        2
+    );
+    put(dir.path(), "main.ts", &src.replace("'./a'", "'./b'"));
+    index(&mut store, dir.path(), "r", &Default::default()).unwrap();
+    assert_eq!(read(&store.snapshot("r").unwrap().unwrap()), "b.ts");
+    put(dir.path(), "b.ts", "export function different() {}\n");
+    index(&mut store, dir.path(), "r", &Default::default()).unwrap();
+    let snap = store.snapshot("r").unwrap().unwrap();
+    let f = snap.files.iter().find(|f| f.path == "main.ts").unwrap();
+    assert!(!f.edges.iter().any(|e| e.metadata["fnRef"] == true));
+    assert_eq!(
+        f.references
+            .iter()
+            .filter(|r| r.reference_kind == "function_ref" && r.reference_name == "handler")
+            .count(),
+        2
+    );
+}
+#[test]
+fn pascal_constant_reads_are_scoped_ascii_case_insensitive_and_not_member_or_with_reads() {
+    let d = tempdir().unwrap();
+    let src="unit Demo;\ninterface\nconst MAX_ITEMS=5; lower=0;\nimplementation\nfunction Good: Integer;begin Good := max_items;end;\nfunction Bad(A:T): Integer;begin with A do Bad:=MAX_ITEMS;end;\nfunction Field(A:T): Integer;begin Field:=A.MAX_ITEMS;end;\nfunction Skip: Integer;begin Skip:=lower;end;\nend.\n";
+    put(d.path(), "demo.pas", src);
+    let mut st = Store::memory().unwrap();
+    let facts = |st: &mut Store| {
+        index(st, d.path(), "p", &Default::default()).unwrap();
+        let s = st.snapshot("p").unwrap().unwrap();
+        let f = &s.files[0];
+        f.edges
+            .iter()
+            .filter(|e| e.metadata["valueRef"] == true)
+            .map(|e| {
+                (
+                    f.nodes
+                        .iter()
+                        .find(|n| n.id == e.source)
+                        .unwrap()
+                        .name
+                        .clone(),
+                    f.nodes
+                        .iter()
+                        .find(|n| n.id == e.target)
+                        .unwrap()
+                        .name
+                        .clone(),
+                    e.line,
+                    e.column,
+                )
+            })
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        facts(&mut st),
+        vec![(
+            "Good".to_string(),
+            "MAX_ITEMS".to_string(),
+            Some(5),
+            Some(37)
+        )]
+    );
+    // One local declaration vetoes the name across the unit (the pinned reference policy).
+    put(
+        d.path(),
+        "demo.pas",
+        &src.replace(
+            "function Skip: Integer;begin",
+            "function Skip: Integer; const MAX_ITEMS=6; begin",
+        ),
+    );
+    assert!(facts(&mut st).is_empty());
+}
+#[test]
+fn callback_value_refuses_scip_at_either_endpoint_and_keeps_raw_for_recovery() {
+    let dir = tempdir().unwrap();
+    let input = tempdir().unwrap();
+    let mut store = Store::memory().unwrap();
+    put(dir.path(), "a.ts", "export function handler() {}\n");
+    put(
+        dir.path(),
+        "b.ts",
+        "import {handler} from './a';\nexport function wire(){subscribe(handler);}\n",
+    );
+    let overlay = input.path().join("input.scip");
+    for name in [Some("a.ts"), Some("b.ts"), None] {
+        let options = if let Some(path) = name {
+            // Minimal synthetic SCIP Document with an admitted relative_path.
+            let mut bytes = vec![0x12, 2 + path.len() as u8, 0x0a, path.len() as u8];
+            bytes.extend(path.as_bytes());
+            fs::write(&overlay, bytes).unwrap();
+            cg_indexer::IndexOptions {
+                scip: vec![overlay.clone()],
+                no_scip_guard: true,
+                ..Default::default()
+            }
+        } else {
+            cg_indexer::IndexOptions {
+                no_scip_guard: true,
+                ..Default::default()
+            }
+        };
+        index(&mut store, dir.path(), "r", &options).unwrap();
+        let s = store.snapshot("r").unwrap().unwrap();
+        let f = s.files.iter().find(|f| f.path == "b.ts").unwrap();
+        assert_eq!(
+            f.edges
+                .iter()
+                .filter(|e| e.metadata["fnRef"] == true)
+                .count(),
+            usize::from(name.is_none()),
+            "{name:?}"
+        );
+        assert!(store.raw_cache("r").unwrap().iter().any(|(_, f)| f
+            .references
+            .iter()
+            .any(|r| r.reference_kind == "function_ref")));
+    }
+}

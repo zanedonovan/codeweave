@@ -278,3 +278,76 @@ fn node_file_view_lists_distinct_incoming_files_with_a_truthful_cap() -> Result<
     assert_eq!(w["dependentFilesTruncated"], false);
     Ok(())
 }
+
+#[path = "support/local_graph_contract.rs"]
+mod local_graph_observations;
+
+#[test]
+fn virtual_dispatch_is_a_site_qualifier_not_execution_or_a_mutable_rowid() -> Result<()> {
+    let dir = tempfile::tempdir()?;
+    let db = dir.path().join("graph");
+    let mut possibility = edge("base", "impl", "calls", 4);
+    possibility.provenance = "heuristic".into();
+    possibility.metadata = json!({"dispatch":"possible-virtual","runtimeVerified":false});
+    let direct = Edge {
+        metadata: Value::Null,
+        ..possibility.clone()
+    };
+    let exact = Edge {
+        provenance: "scip".into(),
+        ..possibility.clone()
+    };
+    let other = Edge {
+        column: Some(0),
+        ..direct.clone()
+    };
+    let nodes = vec![node("base", "method"), node("impl", "method")];
+    let evidence = fixture(
+        nodes.clone(),
+        vec![possibility.clone(), direct.clone(), exact, other],
+        None,
+    );
+    let mut w = Store::open(&db)?;
+    w.replace(&evidence)?;
+    let read = |s: &Store| s.query(Some("r"), "callers", &json!({"symbol":"impl","limit":32}));
+    let assert_site = |s: &Store| -> Result<()> {
+        let r = read(s)?;
+        let es = r["edges"].as_array().unwrap();
+        assert_eq!(es.len(), 3); // public trails group indistinguishable parallel facts at this exact site
+        for e in es {
+            if e["provenance"] == "heuristic" && e["column"].is_null() {
+                assert_eq!(e["semantics"], "possible-virtual");
+            } else {
+                assert!(e.get("semantics").is_none());
+            }
+        }
+        Ok(())
+    };
+    assert_site(&w)?;
+    drop(w);
+    rusqlite::Connection::open(&db)?.execute_batch("VACUUM")?;
+    assert_site(&Store::open_read_only(&db)?)?;
+    // A prior schema-v4 file remains readable. Absence of a recorded
+    // qualifier is not evidence that a call actually executed.
+    rusqlite::Connection::open(&db)?.execute_batch("DROP TABLE virtual_site")?;
+    let old = Store::open_read_only(&db)?;
+    assert!(read(&old)?["edges"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|e| e.get("semantics").is_none()));
+    drop(old);
+    let mut w = Store::open(&db)?;
+    assert!(read(&w)?["edges"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|e| e.get("semantics").is_none()));
+    w.replace(&evidence)?;
+    assert_site(&w)?;
+    w.replace(&fixture(nodes, vec![direct], None))?;
+    assert!(read(&w)?["edges"].as_array().unwrap()[0]
+        .get("semantics")
+        .is_none());
+    Ok(())
+}

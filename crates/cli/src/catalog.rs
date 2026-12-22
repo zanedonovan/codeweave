@@ -155,9 +155,8 @@ fn schema(n: &str) -> (&'static str, Map<String, Value>, Vec<&'static str>) {
             "Read a symbol or indexed file snapshot, not the live filesystem."
         }
         "files" => {
-            for k in ["path", "pattern"] {
-                m.insert(k.into(), s());
-            }
+            m.insert("path".into(),json!({"type":"string","maxLength":4096,"description":"Repository-relative prefix; empty, dot or slash denotes this indexed repository root."}));
+            m.insert("pattern".into(), s());
             m.insert(
                 "format".into(),
                 json!({"type":"string","enum":["tree","flat","grouped"]}),
@@ -194,7 +193,8 @@ pub fn validate(n: &str, v: &Value) -> Result<()> {
                     .as_str()
                     .with_context(|| format!("{k} must be a string"))?;
                 ensure!(
-                    !v.trim().is_empty() && v.len() <= 4096,
+                    (!v.trim().is_empty() || (n == "files" && k == "path" && v.is_empty()))
+                        && v.len() <= 4096,
                     "invalid length for {k}"
                 );
                 if let Some(e) = spec["enum"].as_array() {

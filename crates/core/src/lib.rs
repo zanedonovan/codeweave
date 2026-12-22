@@ -32,3 +32,10 @@ mod wal_path;
 mod retained_snapshot;
 
 mod edge_identity;
+mod edge_semantics;
+
+mod local_graph;
+pub use local_graph::{LocalEdge, LocalGraph, LocalNode};
+
+mod graph_algorithms;
+pub use graph_algorithms::{LocalDirection, LocalTraverseOptions, LocalWalkOrder};

@@ -28,3 +28,7 @@ required-features=["verification-probes"]
 [[example]]
 name="edge_identity_probe"
 required-features=["verification-probes"]
+
+[[example]]
+name="graph_query_probe"
+required-features=["verification-probes"]

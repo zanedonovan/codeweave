@@ -110,9 +110,9 @@ fn config(
         prefix,
     }
 }
-struct Symbols<'a>(BTreeMap<&'a str, BTreeMap<(&'a str, u32), Vec<&'a Node>>>);
+pub(super) struct Symbols<'a>(BTreeMap<&'a str, BTreeMap<(&'a str, u32), Vec<&'a Node>>>);
 impl<'a> Symbols<'a> {
-    fn new(f: &'a GraphFile) -> Self {
+    pub(super) fn new(f: &'a GraphFile) -> Self {
         let mut map = BTreeMap::<&'a str, BTreeMap<(&'a str, u32), Vec<&'a Node>>>::new();
         for n in &f.nodes {
             if matches!(n.kind.as_str(), "class" | "interface" | "method" | "field") {
@@ -125,7 +125,7 @@ impl<'a> Symbols<'a> {
         }
         Self(map)
     }
-    fn at(&self, k: &str, q: &str, n: Ast) -> Option<&'a Node> {
+    pub(super) fn at(&self, k: &str, q: &str, n: Ast) -> Option<&'a Node> {
         let start = n.start_position().row as u32 + 1;
         let end = n.end_position().row as u32 + 1;
         let mut hits = self
@@ -217,7 +217,7 @@ fn uses(
         }
     }
 }
-pub(super) fn scan(f: &GraphFile, src: &str, root: Ast) -> Java {
+pub(super) fn scan(f: &GraphFile, src: &str, root: Ast, symbols: &Symbols) -> Java {
     let mut out = Java::default();
     let Some(u) = Unit::new(root, src) else {
         return out;
@@ -244,7 +244,6 @@ pub(super) fn scan(f: &GraphFile, src: &str, root: Ast) -> Java {
         }
         stack.extend(kids(n));
     }
-    let symbols = Symbols::new(f);
     let namespace = f
         .nodes
         .iter()

@@ -83,10 +83,28 @@ fn same_visible_tree(raw: &Tree, control: &Tree, source: &str) -> bool {
 }
 
 fn immutable_integer(n: Node<'_>, source: &str) -> bool {
-    if n.kind() != "property_declaration" || n.child_count() != 4 {
+    let mut parent = n.parent();
+    if parent.is_some_and(|p| p.is_error()) {
+        parent = parent.and_then(|p| p.parent());
+    }
+    let companion = parent
+        .and_then(|p| p.parent())
+        .is_some_and(|p| p.kind() == "companion_object");
+    let i = usize::from(companion);
+    if companion
+        && !n.child(0).is_some_and(|m| {
+            m.kind() == "modifiers"
+                && m.child_count() == 1
+                && source.get(m.byte_range()) == Some("const")
+        })
+    {
         return false;
     }
-    let (Some(k), Some(v), Some(eq), Some(rhs)) = (n.child(0), n.child(1), n.child(2), n.child(3))
+    if n.kind() != "property_declaration" || n.child_count() != i + 4 {
+        return false;
+    }
+    let (Some(k), Some(v), Some(eq), Some(rhs)) =
+        (n.child(i), n.child(i + 1), n.child(i + 2), n.child(i + 3))
     else {
         return false;
     };
@@ -117,7 +135,10 @@ fn property_in_error<'a>(n: Node<'a>, source: &str) -> Option<Node<'a>> {
 }
 fn spare_byte(body: Node<'_>, source: &str) -> Option<(usize, (usize, usize))> {
     if body.kind() != "class_body"
-        || body.parent()?.kind() != "class_declaration"
+        || !matches!(
+            body.parent()?.kind(),
+            "class_declaration" | "companion_object"
+        )
         || body.child_count() != 3
     {
         return None;
@@ -135,7 +156,7 @@ fn spare_byte(body: Node<'_>, source: &str) -> Option<(usize, (usize, usize))> {
     {
         return None;
     }
-    if fun.kind() == "function_declaration" {
+    if fun.kind() == "function_declaration" && body.parent()?.kind() == "class_declaration" {
         let function_body = fun.named_child(fun.named_child_count().checked_sub(1)?)?;
         if function_body.kind() != "function_body" || function_body.child_count() != 2 {
             return None;

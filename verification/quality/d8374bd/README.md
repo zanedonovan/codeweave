@@ -1,6 +1,6 @@
 # Phase 11: source navigation, guarded updates and SQLite persistence
 
-[Product d8374bd779b4](https://github.com/zanedonovan/codeweave/commit/d8374bd779b46a1b0c28e1d5d7be94f850f8c5cb), [original 0be8aa41994d](https://github.com/cloudspannerecosystem/spannercg/tree/0be8aa41994daa80a3f2262bed4c6ff12dc4494b). Exact artifact hashes, raw exit codes and workspace results: [manifest](manifest.json). **This is not full upstream equivalence, 100% Rust coverage or release qualification. No token benchmark was run.**
+Tested local freeze d8374bd779b46a1b0c28e1d5d7be94f850f8c5cb ([public product-source mirror](https://github.com/zanedonovan/codeweave/commit/005fa3a715700146c9ded7c9fd9336d6899115a9); same production Rust sources, with subsequent test and verifier changes, not identical whole trees), [original 0be8aa41994d](https://github.com/cloudspannerecosystem/spannercg/tree/0be8aa41994daa80a3f2262bed4c6ff12dc4494b). Exact artifact hashes, raw exit codes and workspace results: [manifest](manifest.json). **This is not full upstream equivalence, 100% Rust coverage or release qualification. No token benchmark was run.**
 
 ## Unchanged original assertions
 
@@ -42,3 +42,7 @@ To repeat, use the separate product and verifier revisions in the manifest, pinn
 **Integrity of execution:** The first overlapped Vitest run produced an incomplete 43/70 reporter and no report for sync. No outcome was inferred. The same candidate/verifier/input was replayed serially into new output, preserving the initial diagnostics. No incomplete reporter result was included as a successful body.
 
 Three supplementary extraction-test functions at the later verifier revision also passed against the already built, unmodified product libraries. They include a mixed-syntax authored guard; this is not three more original behaviors or a change to the workspace total. [Separate source and log](supplemental-authored.json).
+
+**Known real-project miss:** bench_text.rs:38 directly calls Store::open, but the port does not return this source-backed callee. The reference also makes an unrelated drop link at line 46 that the port correctly omits. [Same-file witnesses and both real CLI outputs](public-rust-associated-call.json). The green selected repository assertions do not clear this defect.
+
+**Independent mutation replay:** [workspace](mutations.json) 19/19 named faults killed; [MCP adapter](adapter-mutations.json) 3/3. Each suite used the frozen product, a separate target and clean baselines. This is not exhaustive mutation coverage.

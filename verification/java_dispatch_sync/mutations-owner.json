@@ -1,0 +1,33 @@
+{
+  "source": "83be11e2e258232abfa888e5c56f2ba35ed104fd",
+  "file": "crates/indexer/src/java_wiring/dispatch.rs",
+  "test": "crates/indexer/tests/java_wiring.rs",
+  "subject_file_sha256": "773ec87c98ffeda01e1fd9dabf0f074008b7d2539f987c5afb2898dfd51565e2",
+  "verification_sha256": "a40c001e326ebe88e64317af07a3524b95466405cfaaf030cdae8559cae549a6",
+  "scope": "Three targeted Java declaration bridge source faults; actual isolated subject and same acceptance tests, prebuilt Rust dependencies read-only; compilation/test crash not counted. Not an exhaustive mutation score.",
+  "maximum_measured_private_bytes": 207622144,
+  "baseline": "10/10 passed",
+  "results": [
+    {
+      "id": "accept-incompatible-result",
+      "state": "killed",
+      "failed": [
+        "declared_dispatch::named_interface_rebinds_only_to_complete_direct_unambiguous_declarations"
+      ]
+    },
+    {
+      "id": "accept-partial-implementation",
+      "state": "killed",
+      "failed": [
+        "declared_dispatch::named_interface_rebinds_only_to_complete_direct_unambiguous_declarations"
+      ]
+    },
+    {
+      "id": "rebind-compiler-owned-class",
+      "state": "killed",
+      "failed": [
+        "declared_dispatch::neither_end_of_a_scip_document_is_a_heuristic_virtual_candidate"
+      ]
+    }
+  ]
+}

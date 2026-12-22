@@ -111,3 +111,78 @@ fn candidate_module_paths_do_not_escape_crate_roots_or_invent_python_source_root
         );
     }
 }
+
+#[test]
+fn same_site_callback_and_ordinary_reference_keep_distinct_evidence_and_residuals() {
+    let n = |kind: &str, name: &str| Node {
+        id: name.into(),
+        name: name.into(),
+        qualified_name: name.into(),
+        kind: kind.into(),
+        file_path: "x.c".into(),
+        language: "c".into(),
+        ..Default::default()
+    };
+    let raw = |kind: &str, name: &str, tag: &str| Reference {
+        from_node_id: "use_it".into(),
+        reference_kind: kind.into(),
+        reference_name: name.into(),
+        candidates: vec![tag.into()],
+        line: 1,
+        column: 14,
+        ..Default::default()
+    };
+    let mut f = GraphFile {
+        path: "x.c".into(),
+        language: "c".into(),
+        nodes: vec![
+            n("file", "x.c"),
+            n("function", "use_it"),
+            n("function", "cb"),
+        ],
+        edges: ["use_it", "cb"]
+            .iter()
+            .map(|name| Edge {
+                source: "x.c".into(),
+                target: (*name).into(),
+                kind: "contains".into(),
+                ..Default::default()
+            })
+            .collect(),
+        references: vec![
+            raw("references", "cb", "ordinary"),
+            raw("function_ref", "cb", "a"),
+            raw("function_ref", "cb", "b"),
+            raw("function_ref", "unknown", "a"),
+        ],
+        ..Default::default()
+    };
+    let (mut output, attempted) = resolve(
+        std::slice::from_ref(&f),
+        &Default::default(),
+        &Default::default(),
+        &GoModules(Default::default()),
+        &Default::default(),
+        &Default::default(),
+        &Default::default(),
+        &Default::default(),
+        &Default::default(),
+        &Default::default(),
+        &Default::default(),
+    );
+    let edges = output.pop().unwrap();
+    assert_eq!(attempted, 4);
+    assert_eq!(edges.len(), 3);
+    assert_eq!(
+        edges.iter().filter(|e| e.metadata["fnRef"] == true).count(),
+        2
+    );
+    drain_callbacks(&mut f, &edges);
+    assert_eq!(
+        f.references,
+        vec![
+            raw("references", "cb", "ordinary"),
+            raw("function_ref", "unknown", "a")
+        ]
+    );
+}

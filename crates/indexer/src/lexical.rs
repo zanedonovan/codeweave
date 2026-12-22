@@ -119,7 +119,7 @@ fn pattern<'s>(n: Node<'_>, src: &'s str, out: &mut BTreeSet<&'s str>) {
 pub fn blocked(lang: &str, src: &str, refs: &[Reference]) -> BTreeSet<usize> {
     let python = lang == "python";
     if !(python || matches!(lang, "typescript" | "tsx" | "javascript" | "jsx"))
-        || !src.contains("import")
+        || !(src.contains("import") || refs.iter().any(|r| r.reference_kind == "function_ref"))
     {
         return BTreeSet::new();
     }
@@ -187,6 +187,11 @@ pub fn blocked(lang: &str, src: &str, refs: &[Reference]) -> BTreeSet<usize> {
                     "arrow_function" | "catch_clause" => {
                         if let Some(p) = n.child_by_field_name("parameter") {
                             pattern(p, src, out)
+                        }
+                    }
+                    "assignment_expression" | "augmented_assignment_expression" => {
+                        if let Some(p) = n.child_by_field_name("left") {
+                            pattern(p, src, out);
                         }
                     }
                     "variable_declarator" => {

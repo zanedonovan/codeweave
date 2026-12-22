@@ -1,0 +1,56 @@
+//! Supplemental navigation qualifiers for heuristic edges. Use durable site
+//! identity, not SQLite's anonymous rowid (which VACUUM is free to change).
+use crate::Edge;
+use anyhow::Result;
+use rusqlite::{params, Connection};
+
+impl Edge {
+    /// A vendor-compatible call-shaped edge can describe a set of possible
+    /// implementations, rather than a source expression invoking any one of them.
+    pub fn dispatch_semantics(&self) -> Option<&'static str> {
+        (self.kind == "calls"
+            && self.provenance == "heuristic"
+            && self.metadata["dispatch"].as_str() == Some("possible-virtual"))
+        .then_some("possible-virtual")
+    }
+}
+
+pub(crate) fn prepare(db: &Connection) -> Result<()> {
+    db.execute_batch(
+        "CREATE TABLE IF NOT EXISTS virtual_site (
+        repo TEXT NOT NULL REFERENCES repo(id) ON DELETE CASCADE,
+        src TEXT NOT NULL, dst TEXT NOT NULL, line INTEGER NOT NULL, col INTEGER NOT NULL,
+        PRIMARY KEY(repo,src,dst,line,col)) WITHOUT ROWID",
+    )?;
+    Ok(())
+}
+
+pub(crate) fn record(db: &Connection, repo: &str, e: &Edge) -> Result<()> {
+    if e.dispatch_semantics().is_some() {
+        db.prepare_cached("INSERT OR IGNORE INTO virtual_site VALUES(?,?,?,?,?)")?
+            .execute(params![
+                repo,
+                e.source,
+                e.target,
+                e.line.map_or(-1, i64::from),
+                e.column.map_or(-1, i64::from)
+            ])?;
+    }
+    Ok(())
+}
+
+/// SQL expression for the normalized local edge aliased to `e`. Very old
+/// read-only archives need no table migration to remain queryable. When two
+/// facts occupy an identical site, label it possible rather than overclaim.
+pub(crate) fn qualifier_sql(db: &Connection) -> Result<&'static str> {
+    let present: bool = db.query_row(
+        "SELECT EXISTS(SELECT 1 FROM sqlite_schema WHERE type='table' AND name='virtual_site')",
+        [],
+        |r| r.get(0),
+    )?;
+    Ok(if present {
+        "CASE WHEN e.kind='calls' AND e.provenance='heuristic' AND EXISTS(SELECT 1 FROM virtual_site AS v WHERE v.repo=e.repo AND v.src=e.src AND v.dst=e.dst AND v.line=coalesce(e.line,-1) AND v.col=coalesce(e.col,-1)) THEN 'possible-virtual' END"
+    } else {
+        "NULL"
+    })
+}

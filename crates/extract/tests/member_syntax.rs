@@ -173,3 +173,33 @@ fn original_unscoped_friend_remains_refused_but_scoped_forward_declaration_is_no
     assert_eq!(heroes[0].start_line, 3);
     assert!(g.nodes.iter().any(|n| n.name == "hit"));
 }
+#[test]
+fn companion_const_requires_single_decimal_declaration_and_clean_surroundings() {
+    let source="/*🙂*/ class Owner {\r\n  companion object { const val MAX = 3 }\r\n  fun read() = MAX\r\n}\r\n";
+    let x = extract("owner.kt", source, "kotlin").unwrap();
+    let y = extract("owner.kt", &source.replace("3 }", "3;}"), "kotlin").unwrap();
+    assert_eq!(
+        (x.nodes, x.edges, x.references),
+        (y.nodes, y.edges, y.references)
+    );
+    assert_eq!(x.diagnostics.len(), 1);
+    let diagnostic: Value = serde_json::from_str(&x.diagnostics[0]).unwrap();
+    assert_eq!(diagnostic["line"], 2);
+    for declaration in [
+        "const var MAX = 3",
+        "const val MAX = 0xff",
+        "val MAX = 3",
+        "const val MAX = 3L",
+        "const val MAX=make()",
+        "const val MAX =",
+        "fun max() = 3",
+        "const val A=1; const val MAX=2",
+    ] {
+        let s = source.replace("const val MAX = 3", declaration);
+        assert!(
+            cg_kernel::certified_kotlin_member_tree(&s).is_none(),
+            "{declaration}"
+        );
+    }
+    assert!(cg_kernel::certified_kotlin_member_tree(&format!("{source} val broken = (")).is_none());
+}

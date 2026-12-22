@@ -233,6 +233,10 @@ def inventory(original, reports):
 
     import scoped_body_inventory
     scoped, scoped_paths = scoped_body_inventory.join(reports, files, original, manifest)
+    import graph_body_inventory
+    declared, declared_paths = graph_body_inventory.join(reports, files, original, manifest)
+    scoped.update(declared)
+    extra_paths.extend(declared_paths)
     extra_paths.extend(scoped_paths)
     for name, outcomes in scoped.items():
         for status, n in outcomes.items(): totals[f"{name}_{status}_runtime"] = n

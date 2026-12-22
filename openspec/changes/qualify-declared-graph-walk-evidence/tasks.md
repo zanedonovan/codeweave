@@ -1,0 +1,3 @@
+- [ ] Bind each admitted producer to a complete pinned selection, source and transport hashes, and the correct candidate artifact.
+- [ ] Test cross-profile duplication, wrong executable or source identities and unasserted/reclassified outcomes.
+- [ ] Independently replay frozen product and report original observations, corrected controls, preserved red requirements, coverage and mutation results separately. Do not archive before the final report.

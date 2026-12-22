@@ -1,0 +1,38 @@
+{
+  "product_revision": "58cdf4d9a13f0ab98eb693663187c1718acac35d",
+  "script_sha256": "9428a0a9008a8aedde6466bf13c1a26a68d6e745e70e99c8653dea1d7b3fcb75",
+  "scope": "Six selected compiled faults in Rust local graph walks and path handling, not a global mutation or coverage measure. Each fault must compile and fail the named behavioral control.",
+  "baseline": "test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s",
+  "cases": [
+    {
+      "fault": "collapse-parallel-site-on-visited-node",
+      "outcome": "killed",
+      "failing_test": "bounded_graph_walks_preserve_distinct_sites_kind_filters_real_paths_and_owners"
+    },
+    {
+      "fault": "overshoot-vertex-cap",
+      "outcome": "killed",
+      "failing_test": "bounded_graph_walks_preserve_distinct_sites_kind_filters_real_paths_and_owners"
+    },
+    {
+      "fault": "dfs-never-reopens-shorter-path",
+      "outcome": "killed",
+      "failing_test": "depth_bounded_dfs_reopens_vertex_when_later_path_is_shorter"
+    },
+    {
+      "fault": "ignore-incoming-type-hierarchy",
+      "outcome": "killed",
+      "failing_test": "bounded_graph_walks_preserve_distinct_sites_kind_filters_real_paths_and_owners"
+    },
+    {
+      "fault": "ignore-path-edge-kind-filter",
+      "outcome": "killed",
+      "failing_test": "bounded_graph_walks_preserve_distinct_sites_kind_filters_real_paths_and_owners"
+    },
+    {
+      "fault": "silent-edge-cap-omission",
+      "outcome": "killed",
+      "failing_test": "graph_site_cap_does_not_create_phantom_endpoint_or_hide_omission"
+    }
+  ]
+}
