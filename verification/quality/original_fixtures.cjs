@@ -32,22 +32,24 @@ function file(n,sf){
 }
 const integration=process.argv[3]==='--framework-integration';
 const allStatic=process.argv[3]==='--all-static';
+const adjacent=process.argv[3]==='--native-and-app';
+const additional=new Set(['gin-middleware-chain','react-native-bridge','expo-modules','fabric-view','rn-event-channel','react-hoc-component','drupal','vue-store-extraction'].map(x=>x+'.test.ts'));
 function fixtureText(n,sf){
- if(integration && ts.isBinaryExpression(n)&&n.operatorToken.kind===ts.SyntaxKind.PlusToken)return fixtureText(n.left,sf)+fixtureText(n.right,sf);
+ if((integration||adjacent) && ts.isBinaryExpression(n)&&n.operatorToken.kind===ts.SyntaxKind.PlusToken)return fixtureText(n.left,sf)+fixtureText(n.right,sf);
  return body(n,sf);
 }
 const entries=[],dir=path.join(root,'__tests__');
-for(const basename of fs.readdirSync(dir).filter(x=>integration ? x==='frameworks-integration.test.ts' : x.endsWith('-synthesizer.test.ts')||x==='goframe.test.ts').sort()){
+for(const basename of fs.readdirSync(dir).filter(x=>integration ? x==='frameworks-integration.test.ts' : adjacent ? additional.has(x) : x.endsWith('-synthesizer.test.ts')||x==='goframe.test.ts').sort()){
  const sf=ts.createSourceFile(basename,fs.readFileSync(path.join(dir,basename),'utf8'),ts.ScriptTarget.Latest,true);
  let chosen=false;
  function visit(n){
-  if(chosen&&!integration&&!allStatic)return;
+  if(chosen&&!integration&&!allStatic&&!adjacent)return;
   if(ts.isCallExpression(n)&&n.expression.getText(sf)==='it'&&ts.isStringLiteralLike(n.arguments[0])){
    const fn=n.arguments[1];if(!fn?.body||!ts.isBlock(fn.body))return;
    const files=Object.create(null);let unsupported=false;
    const statements=[];
    function collect(b){for(const stmt of b.statements){
-     if(integration&&ts.isTryStatement(stmt))collect(stmt.tryBlock);else statements.push(stmt);
+     if((integration||adjacent)&&ts.isTryStatement(stmt))collect(stmt.tryBlock);else statements.push(stmt);
    }}
    collect(fn.body);
    for(const stmt of statements){

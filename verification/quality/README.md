@@ -28,6 +28,11 @@ The reference is SpannerCG [`0be8aa41`](https://github.com/cloudspannerecosystem
 
 **The 100% gate fails.** Run `python3 verification/quality/check_coverage.py verification/quality/b9ab135/coverage-workspace-and-external.json`. Separately, on commit [`27c04c4`](mutation-27c04c4.json) all 19 selected independent mutants were killed (zero survived, timed out, failed compilation or did not match). Real failing tests caught the origin guard and the impact-frontier lookahead after those survived on [an earlier build](mutation-b458fdf.json). This is not exhaustive mutation coverage and is not the final build's mutation score.
 
+### Additional checks on the identical frozen executable
+
+- [Fourteen more literal original projects](b9ab135/native-and-app.json) exercise React Native, Expo, Fabric, React higher-order components, Vue stores and Gin. All indexed in both; 8/25 reference cross-file pairs agree and 0/14 specially tagged pairs agree. These categories overlap. Missing: native event-channel/bridge wiring and middleware chain evidence; ordinary graph edges can still agree. Drupal supplied no self-contained literal project in this sampler.
+- [CLI runtime object only](b9ab135/coverage-runtime-binary.json): selecting the actual linked binary instead of test executables gives 12,166/13,419 instrumented port lines and 3,500/4,606 port branch outcomes with the same 695 input profiles. This removes inline test code as well as library-only and build-script code that did not link; it is **not** the whole-workspace denominator.
+
 ## Earlier measurements
 
 - [Pinned upstream surface](upstream-surface.json): 25 explicit commands, 95 per-command option declarations, two global options, nine MCP tools, 32 grammar mappings, 31 visitor registrations, eight dedicated mixed/file extractors, 27 registered framework resolvers, 36 callback synthesis passes and two ordered Go prepasses. A parser registration or CLI spelling is not evidence that the upstream application behavior is reproduced.

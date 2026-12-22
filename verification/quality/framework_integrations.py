@@ -26,12 +26,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("upstream", type=Path)
     parser.add_argument("binary", type=Path)
+    parser.add_argument("--native-and-app", action="store_true", help="Additional original graph fixtures for mobile, JS, Drupal and Go Gin")
     parser.add_argument("--output", type=Path, required=True)
     opt = parser.parse_args()
     up, binary = opt.upstream.resolve(), opt.binary.resolve()
     assert subprocess.check_output(["git", "-C", up, "rev-parse", "HEAD"], text=True).strip() == PIN
     inputs = json.loads(subprocess.check_output(
-        ["node", HERE / "original_fixtures.cjs", up, "--framework-integration"]))
+        ["node", HERE / "original_fixtures.cjs", up, "--native-and-app" if opt.native_and_app else "--framework-integration"]))
     cases = []
     for case in inputs:
         with tempfile.TemporaryDirectory() as work:
@@ -47,7 +48,7 @@ def main():
             env = dict(os.environ, HOME=str(home), XDG_CONFIG_HOME=str(home),
                        SPANNERCG_KERNEL="0", SPANNERCG_NO_DAEMON="1", SPANNERCG_WORKERS="1")
             db = w / "port.sqlite"
-            row = {"test": case["test"], "files": {
+            row = {"suite": case["suite"], "test": case["test"], "files": {
                 k: hashlib.sha256(v.encode()).hexdigest() for k, v in case["files"].items()}}
             cases.append(row)
             for name, cmd in [("port", [binary,"--db",db,"--repo","sample","index",fixture]),
@@ -71,7 +72,7 @@ def main():
                        reference_synthesis=measure(labelled, port),
                        port_only_cross_file=len({e for e in port-graph if e[0][0]!=e[2][0]}))
     output = {"reference": PIN, "binary_sha256": hashlib.file_digest(binary.open("rb"),"sha256").hexdigest(),
-              "scope": "22 of 23 tests in original frameworks-integration.test.ts have directly statically recoverable file writes. Original 23 test assertions are executed separately only under upstream. Literal writes (including unconditional try bodies and concatenated strings) reconstructed via TS syntax, without evaluating any fixture. For each workload independently measure cross-file pairs, outgoing route pairs and reference-labelled synthesis (overlapping, do not add). Exact = file/kind/name/declaration row range on both endpoints and edge kind; relaxed = omit endpoint ranges. Reference relationships in failed Rust indexes count as missing; no assertions about false positives there. No edge-site/multiplicity, no semantic correctness score, and no equivalence asserted for an empty set.",
+              "scope": ("Eight additional original test files examined; seven yielded 14 projects. Drupal supplied no statically recoverable stand-alone fixture in this mode. " if opt.native_and_app else "22 of 23 tests in original frameworks-integration.test.ts have directly statically recoverable file writes. Original 23 test assertions are executed separately only under upstream. ") + "Literal writes (including unconditional try bodies and concatenated strings) reconstructed via TS syntax, without evaluating any fixture. For each workload independently measure cross-file pairs, outgoing route pairs and reference-labelled synthesis (overlapping, do not add). Exact = file/kind/name/declaration row range on both endpoints and edge kind; relaxed = omit endpoint ranges. Reference relationships in failed Rust indexes count as missing; no assertions about false positives there. No edge-site/multiplicity, no semantic correctness score, and no equivalence asserted for an empty set.",
               "cases": cases}
     opt.output.write_text(json.dumps(output,indent=2)+"\n")
     for group in ("cross_file","route_out","reference_synthesis"):
