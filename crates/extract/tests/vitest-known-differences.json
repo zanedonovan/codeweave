@@ -11,21 +11,6 @@
   "cpp-preparse-defusal.test.ts:226": {
     "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
   },
-  "extraction.test.ts:1803": {
-    "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
-  },
-  "extraction.test.ts:1825": {
-    "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
-  },
-  "extraction.test.ts:1849": {
-    "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
-  },
-  "extraction.test.ts:1872": {
-    "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
-  },
-  "extraction.test.ts:1892": {
-    "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
-  },
   "extraction.test.ts:2920": {
     "edges": [
       [
@@ -101,9 +86,6 @@
     "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
   },
   "kernel-dart-parity.test.ts:175": {
-    "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
-  },
-  "kernel-kotlin-parity.test.ts:132": {
     "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
   },
   "kernel-kotlin-parity.test.ts:144": {

@@ -23,10 +23,10 @@
 //! instantiates refs (constructors are capitalized `calls`), the qualified-
 //! receiver `com::qext` bug, the paren-then-lambda `trailing()` garbage
 //! callee, and the packaged-file value-ref target drop (namespace parents are
-//! not accepted). The fun-interface misparse-recovery hook branches are
-//! DEFER-SHIELDED (every such file has_error → wasm) and are not ported.
-//! Positions in UTF-16 code units. Expected deferral 4.7–8.5% (both-arm,
-//! grammar-inherent — incl. phantom errors: trust the has_error FLAG).
+//! not accepted). A bounded Rust hook handles fun-interface grammar gaps only
+//! after an independent, clean, whole-file parse certifies every declaration.
+
+mod fun_interface;
 
 use crate::buffers::{
     build_meta, edge_kind_index, node_kind_index, Arena, BoolFlags, EdgeRow, EmitOut, NodeRow,
@@ -144,6 +144,7 @@ pub struct Walker<'t> {
     defined_fn_names: HashSet<String>,
     imported_names: HashSet<String>,
     fn_ref_cands: Vec<Cand>,
+    recover_fun_interfaces: bool,
     fs_values: HashMap<String, u32>,
     fs_value_counts: HashMap<String, u32>,
     value_scopes: Vec<ValueScope<'t>>,
@@ -160,11 +161,10 @@ pub fn extract(file_path: &str, source: &str) -> Result<EmitOut, String> {
         .parse(source, None)
         .ok_or_else(|| "parser returned null tree".to_string())?;
     crate::limits::validate_tree(&tree)?;
-    if tree.root_node().has_error() {
-        // Includes the PHANTOM errors (complete CSTs with hasError set) and
-        // every fun-interface misparse — trust the flag, wasm is canonical.
-        return Err("parse tree contains syntax errors; no graph produced".to_string());
-    }
+    let recovered = if tree.root_node().has_error() {
+        fun_interface::certify(&mut parser,&tree,source)
+            .ok_or("parse tree contains syntax errors; no graph produced")?
+    } else { Vec::new() };
 
     let mut w = Walker {
         src: source,
@@ -178,6 +178,7 @@ pub fn extract(file_path: &str, source: &str) -> Result<EmitOut, String> {
         defined_fn_names: HashSet::new(),
         imported_names: HashSet::new(),
         fn_ref_cands: Vec::new(),
+        recover_fun_interfaces: !recovered.is_empty(),
         fs_values: HashMap::new(),
         fs_value_counts: HashMap::new(),
         value_scopes: Vec::new(),
@@ -246,7 +247,13 @@ pub fn extract(file_path: &str, source: &str) -> Result<EmitOut, String> {
     w.stack.pop();
 
     let duration_ms = t0.elapsed().as_secs_f64() * 1000.0;
-    let meta = build_meta(&w.tables, w.arena.len(), NONE_STR, duration_ms);
+    let diagnostics = if recovered.is_empty() { NONE_STR } else {
+        let entries = recovered.into_iter().map(|(line,column)|
+            format!(r#"{{"code":"parse_recovery","reason":"kotlin_fun_interface","line":{line},"column":{column},"partial":true}}"#)
+        ).collect::<Vec<_>>().join(",");
+        w.arena.put(&format!("[{entries}]"))
+    };
+    let meta = build_meta(&w.tables, w.arena.len(), diagnostics, duration_ms);
     Ok(EmitOut {
         meta,
         nodes: w.tables.nodes,
@@ -304,8 +311,7 @@ impl<'t> Walker<'t> {
     }
 
     /// resolveBody (kotlin.ts:219): first ERROR child whose child(0) is `{`
-    /// (fun-interface parent body — unreachable post-defer, kept for
-    /// contract), else first function_body | class_body | enum_class_body.
+    /// (recovered function-interface parent body), else first function_body | class_body | enum_class_body.
     fn resolve_body(&self, node: Node<'t>) -> Option<Node<'t>> {
         for i in 0..node.named_child_count() {
             let Some(child) = node.named_child(i) else { continue };
@@ -587,12 +593,11 @@ impl<'t> Walker<'t> {
         if mods.is_empty() { None } else { Some(mods) }
     }
 
-    // --- the visitNode hook (property branch ONLY — fun-interface recovery is
-    // defer-shielded and not ported) ------------------------------------------------
+    // --- visitNode hooks: properties and certified function interfaces -------------
 
     fn try_visit_hook(&mut self, node: Node<'t>) -> bool {
         if node.kind() != "property_declaration" {
-            return false;
+            return self.recover_fun_interfaces && fun_interface::visit(self,node);
         }
         let var_decl = (0..node.named_child_count())
             .filter_map(|i| node.named_child(i))
