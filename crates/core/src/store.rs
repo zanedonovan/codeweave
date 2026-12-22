@@ -1,0 +1,283 @@
+use crate::{GraphFile, Snapshot};
+use anyhow::{ensure, Context, Result};
+use rusqlite::{params, Connection, OpenFlags, OptionalExtension, TransactionBehavior};
+use serde::de::DeserializeOwned;
+use std::{path::Path, time::Duration};
+
+pub struct Store {
+    pub(crate) db: Connection,
+}
+pub(crate) fn decode<T: DeserializeOwned>(data: String) -> rusqlite::Result<T> {
+    serde_json::from_str(&data).map_err(|e| {
+        rusqlite::Error::FromSqlConversionFailure(0, rusqlite::types::Type::Text, Box::new(e))
+    })
+}
+fn scip(s: Option<&str>) -> Option<&str> {
+    let s = s?;
+    let mut p = s.splitn(5, ' ');
+    let scheme = p.next()?;
+    if scheme.is_empty() || scheme == "local" {
+        return None;
+    }
+    for _ in 0..3 {
+        if p.next()?.is_empty() {
+            return None;
+        }
+    }
+    (!p.next()?.trim().is_empty()).then_some(s)
+}
+fn segments(s: &str) -> String {
+    let mut out = String::new();
+    let mut previous = ' ';
+    let mut chars = s.chars().peekable();
+    while let Some(c) = chars.next() {
+        if !c.is_alphanumeric() {
+            out.push(' ')
+        } else {
+            if c.is_uppercase()
+                && (previous.is_lowercase()
+                    || previous.is_uppercase() && chars.peek().is_some_and(|x| x.is_lowercase()))
+            {
+                out.push(' ')
+            }
+            out.extend(c.to_lowercase());
+        }
+        previous = c;
+    }
+    out
+}
+fn validate(db: &Connection) -> Result<()> {
+    let app: i64 = db.pragma_query_value(None, "application_id", |r| r.get(0))?;
+    let v: i64 = db.pragma_query_value(None, "user_version", |r| r.get(0))?;
+    ensure!(app == 0x43475253, "not a code graph database");
+    ensure!(v == 2, "unsupported graph schema version: {v}");
+    Ok(())
+}
+impl Store {
+    pub fn open(path: impl AsRef<Path>) -> Result<Self> {
+        Self::init(Connection::open(path)?, false)
+    }
+    pub fn open_read_only(path: impl AsRef<Path>) -> Result<Self> {
+        Self::init(
+            Connection::open_with_flags(
+                path,
+                OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,
+            )?,
+            true,
+        )
+    }
+    pub fn memory() -> Result<Self> {
+        Self::init(Connection::open_in_memory()?, false)
+    }
+    fn init(mut db: Connection, ro: bool) -> Result<Self> {
+        db.busy_timeout(Duration::from_secs(5))?;
+        db.pragma_update(None, "foreign_keys", true)?;
+        if ro {
+            db.pragma_update(None, "query_only", true)?;
+            validate(&db)?
+        } else {
+            let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
+            let a: i64 = tx.pragma_query_value(None, "application_id", |r| r.get(0))?;
+            let count: i64 = tx.query_row(
+                "SELECT count(*) FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%'",
+                [],
+                |r| r.get(0),
+            )?;
+            if a == 0 && count == 0 {
+                tx.execute_batch(include_str!("schema.sql"))?;
+                tx.pragma_update(None, "application_id", 0x43475253)?;
+                tx.pragma_update(None, "user_version", 2)?
+            } else {
+                validate(&tx)?
+            }
+            tx.commit()?;
+            db.pragma_update(None, "journal_mode", "WAL")?;
+        }
+        Ok(Self { db })
+    }
+    pub fn repos(&self) -> Result<Vec<String>> {
+        let mut q = self.db.prepare("SELECT id FROM repo ORDER BY id")?;
+        let v = q
+            .query_map([], |r| r.get(0))?
+            .collect::<rusqlite::Result<_>>()?;
+        Ok(v)
+    }
+    pub fn revision(&self, repo: &str) -> Result<Option<String>> {
+        Ok(self
+            .db
+            .query_row("SELECT revision FROM repo WHERE id=?", [repo], |r| r.get(0))
+            .optional()?)
+    }
+    pub fn drop_repo(&mut self, repo: &str) -> Result<bool> {
+        Ok(self.db.execute("DELETE FROM repo WHERE id=?", [repo])? != 0)
+    }
+    pub fn replace(&mut self, s: &Snapshot) -> Result<()> {
+        self.write(s, None, &[])
+    }
+    pub fn replace_if_revision(&mut self, s: &Snapshot, previous: Option<&str>) -> Result<()> {
+        self.write(s, Some(previous), &[])
+    }
+    pub fn replace_with_cache(
+        &mut self,
+        s: &Snapshot,
+        previous: Option<&str>,
+        raw: &[(String, GraphFile)],
+    ) -> Result<()> {
+        self.write(s, Some(previous), raw)
+    }
+    fn write(
+        &mut self,
+        s: &Snapshot,
+        expected: Option<Option<&str>>,
+        raw: &[(String, GraphFile)],
+    ) -> Result<()> {
+        ensure!(
+            !s.repo.trim().is_empty() && !s.revision.trim().is_empty(),
+            "empty repo or revision"
+        );
+        let tx = self
+            .db
+            .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        if let Some(expected) = expected {
+            let actual: Option<String> = tx
+                .query_row("SELECT revision FROM repo WHERE id=?", [&s.repo], |r| {
+                    r.get(0)
+                })
+                .optional()?;
+            ensure!(
+                actual.as_deref() == expected,
+                "publication conflict: repository changed while indexing"
+            );
+        }
+        tx.execute("DELETE FROM repo WHERE id=?", [&s.repo])?;
+        tx.execute(
+            "INSERT INTO repo VALUES(?,?,unixepoch())",
+            params![s.repo, s.revision],
+        )?;
+        {
+            let mut f = tx.prepare_cached("INSERT INTO file VALUES(?,?,?,?,?,?)")?;
+            let mut n=tx.prepare_cached("INSERT INTO node(repo,id,path,name,qname,kind,language,start_line,end_line,scip,data) VALUES(?,?,?,?,?,?,?,?,?,?,?)")?;
+            let mut ft = tx.prepare_cached(
+                "INSERT INTO names(rowid,name,qname,path,segments) VALUES(?,?,?,?,?)",
+            )?;
+            for (i, file) in s.files.iter().enumerate() {
+                ensure!(
+                    !file.path.contains(['\0', '\\'])
+                        && !file.path.split('/').any(|p| matches!(p, "" | "." | "..")),
+                    "invalid relative path {:?}",
+                    file.path
+                );
+                let mut facts = file.clone();
+                facts.source = None;
+                f.execute(params![
+                    s.repo,
+                    file.path,
+                    file.language,
+                    serde_json::to_string(&facts)?,
+                    file.source,
+                    i
+                ])?;
+                for node in &file.nodes {
+                    ensure!(
+                        node.file_path == file.path
+                            && !node.id.is_empty()
+                            && node.start_line > 0
+                            && node.end_line >= node.start_line,
+                        "invalid node {:?} in {}",
+                        node.id,
+                        file.path
+                    );
+                    n.execute(params![
+                        s.repo,
+                        node.id,
+                        file.path,
+                        node.name,
+                        node.qualified_name,
+                        node.kind,
+                        node.language,
+                        node.start_line,
+                        node.end_line,
+                        scip(node.scip_symbol.as_deref()),
+                        serde_json::to_string(node)?
+                    ])
+                    .with_context(|| format!("persist node {} in {}", node.id, file.path))?;
+                    ft.execute(params![
+                        tx.last_insert_rowid(),
+                        node.name,
+                        node.qualified_name,
+                        file.path,
+                        segments(&node.name)
+                    ])?;
+                }
+            }
+        }
+        {
+            let mut e = tx.prepare_cached("INSERT INTO edge VALUES(?,?,?,?,?,?,?)")?;
+            let mut r = tx.prepare_cached("INSERT INTO ref VALUES(?,?,?,?,?,?)")?;
+            for f in &s.files {
+                for edge in &f.edges {
+                    e.execute(params![
+                        s.repo,
+                        edge.source,
+                        edge.target,
+                        edge.kind,
+                        edge.line,
+                        edge.column,
+                        edge.provenance
+                    ])
+                    .with_context(|| {
+                        format!("{}: edge {} -> {}", f.path, edge.source, edge.target)
+                    })?;
+                }
+                for rf in &f.references {
+                    r.execute(params![
+                        s.repo,
+                        rf.from_node_id,
+                        rf.reference_kind,
+                        rf.line,
+                        rf.column,
+                        scip(rf.scip_symbol.as_deref())
+                    ])?;
+                }
+            }
+        }
+        {
+            let mut cache = tx.prepare_cached("INSERT INTO raw_cache VALUES(?,?,?)")?;
+            for (key, f) in raw {
+                let mut facts = f.clone();
+                facts.source = None;
+                cache.execute(params![s.repo, key, serde_json::to_string(&facts)?])?;
+            }
+        }
+        tx.commit()?;
+        Ok(())
+    }
+    pub fn raw_cache(&self, repo: &str) -> Result<Vec<(String, GraphFile)>> {
+        let mut st = self
+            .db
+            .prepare("SELECT key,data FROM raw_cache WHERE repo=? ORDER BY key")?;
+        let v = st
+            .query_map([repo], |r| Ok((r.get(0)?, decode(r.get(1)?)?)))?
+            .collect::<rusqlite::Result<_>>()?;
+        Ok(v)
+    }
+    pub fn snapshot(&self, repo: &str) -> Result<Option<Snapshot>> {
+        let tx = self.db.unchecked_transaction()?;
+        let Some(revision) = self.revision(repo)? else {
+            return Ok(None);
+        };
+        let mut st = tx.prepare("SELECT data,source FROM file WHERE repo=? ORDER BY ord")?;
+        let files = st
+            .query_map([repo], |r| {
+                let mut f: GraphFile = decode(r.get(0)?)?;
+                f.source = r.get(1)?;
+                Ok(f)
+            })?
+            .collect::<rusqlite::Result<_>>()?;
+        Ok(Some(Snapshot {
+            repo: repo.into(),
+            revision,
+            files,
+        }))
+    }
+}

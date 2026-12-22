@@ -1,0 +1,459 @@
+use crate::{
+    graph::{walk, Key},
+    search::{definitions, search},
+    Node, Store,
+};
+use anyhow::{anyhow, bail, ensure, Context, Result};
+use globset::Glob;
+use rusqlite::{params, Connection, OptionalExtension};
+use serde_json::{json, Value};
+use std::collections::{BTreeMap, BTreeSet};
+const SOURCE_BYTES: usize = 48 * 1024;
+const EXPLORE_BYTES: usize = 24 * 1024;
+fn string<'a>(a: &'a Value, k: &str) -> Result<Option<&'a str>> {
+    match a.get(k) {
+        None | Some(Value::Null) => Ok(None),
+        Some(v) => {
+            let s = v.as_str().ok_or_else(|| anyhow!("{k} must be a string"))?;
+            ensure!(s.len() <= 4096, "{k} exceeds 4096 bytes");
+            Ok(Some(s))
+        }
+    }
+}
+fn req<'a>(a: &'a Value, k: &str) -> Result<&'a str> {
+    string(a, k)?
+        .filter(|s| !s.trim().is_empty())
+        .ok_or_else(|| anyhow!("{k} is required"))
+}
+fn number(a: &Value, k: &str, default: usize, max: usize) -> Result<usize> {
+    match a.get(k) {
+        None => Ok(default),
+        Some(v) => Ok(v
+            .as_u64()
+            .ok_or_else(|| anyhow!("{k} must be a nonnegative integer"))?
+            .min(max as u64) as usize),
+    }
+}
+fn boolean(a: &Value, k: &str, default: bool) -> Result<bool> {
+    match a.get(k) {
+        None => Ok(default),
+        Some(v) => v.as_bool().ok_or_else(|| anyhow!("{k} must be a boolean")),
+    }
+}
+fn crop(s: &str, bytes: usize) -> &str {
+    let mut n = bytes.min(s.len());
+    while !s.is_char_boundary(n) {
+        n -= 1
+    }
+    &s[..n]
+}
+fn brief(repo: &str, n: &Node) -> Value {
+    json!({"repo":repo,"id":n.id,"name":crop(&n.name,512),"qualifiedName":crop(&n.qualified_name,1024),"kind":n.kind,"filePath":n.file_path,"language":n.language,"startLine":n.start_line,"endLine":n.end_line,"signature":n.signature.as_deref().map(|s|crop(s,800))})
+}
+fn slice(source: Option<&str>, offset: usize, limit: usize, bytes: usize) -> Value {
+    let Some(s) = source else {
+        return json!({"available":false,"reason":"source was not retained when indexing"});
+    };
+    let mut out = String::new();
+    let mut end = None;
+    let mut shortened = false;
+    for (i, line) in s
+        .lines()
+        .enumerate()
+        .skip(offset.saturating_sub(1))
+        .take(limit)
+    {
+        let prefix = format!("{}\t", i + 1);
+        let left = bytes.saturating_sub(out.len());
+        if left <= prefix.len() {
+            shortened = true;
+            break;
+        }
+        out.push_str(&prefix);
+        let chunk = crop(line, left - prefix.len() - 1);
+        out.push_str(chunk);
+        out.push('\n');
+        end = Some(i + 1);
+        if chunk.len() != line.len() {
+            shortened = true;
+            break;
+        }
+    }
+    json!({"available":true,"text":out,"startLine":offset,"endLine":end,"byteTruncated":shortened,"origin":"indexedSnapshot"})
+}
+fn source(db: &Connection, repo: &str, path: &str) -> Result<Option<String>> {
+    Ok(db
+        .query_row(
+            "SELECT source FROM file WHERE repo=? AND path=?",
+            params![repo, path],
+            |r| r.get::<_, Option<String>>(0),
+        )
+        .optional()?
+        .flatten())
+}
+/// A consistent view of all repositories at one SQLite WAL snapshot.
+pub struct ReadView<'a> {
+    store: &'a Store,
+    transaction: rusqlite::Transaction<'a>,
+}
+impl Store {
+    pub fn read_view(&self) -> Result<ReadView<'_>> {
+        let transaction = self.db.unchecked_transaction()?;
+        // A deferred transaction does not pin a WAL end mark until its first real read.
+        transaction.query_row("SELECT EXISTS(SELECT 1 FROM repo)", [], |r| {
+            r.get::<_, bool>(0)
+        })?;
+        Ok(ReadView {
+            store: self,
+            transaction,
+        })
+    }
+    pub fn query(&self, repo: Option<&str>, tool: &str, args: &Value) -> Result<Value> {
+        self.read_view()?.query(repo, tool, args)
+    }
+}
+impl ReadView<'_> {
+    pub fn query(&self, repo: Option<&str>, tool: &str, args: &Value) -> Result<Value> {
+        ensure!(args.is_object(), "tool arguments must be an object");
+        let tx: &Connection = &self.transaction;
+        let name = tool.strip_prefix("spannercg_").unwrap_or(tool);
+        if name == "list_repos" {
+            let mut q=tx.prepare("SELECT id,revision,indexed_at,(SELECT count(*) FROM file f WHERE f.repo=r.id) FROM repo r ORDER BY id")?;
+            let a=q.query_map([],|r|Ok(json!({"repo":r.get::<_,String>(0)?,"revision":r.get::<_,String>(1)?,"indexedAtUnix":r.get::<_,i64>(2)?,"files":r.get::<_,u64>(3)?})))?.collect::<rusqlite::Result<Vec<_>>>()?;
+            return Ok(json!({"repos":a}));
+        }
+        let repo = repo.or(string(args, "repo")?);
+        let repo = match repo {
+            Some(s) => s.to_string(),
+            None => {
+                let ids = self.store.repos()?;
+                ensure!(
+                    ids.len() == 1,
+                    "select a repo explicitly ({} available)",
+                    ids.len()
+                );
+                ids[0].clone()
+            }
+        };
+        let rev = self
+            .store
+            .revision(&repo)?
+            .ok_or_else(|| anyhow!("unknown repository: {repo}"))?;
+        let mut res = match name {
+            "search" => {
+                let limit = number(args, "limit", 10, 128)?;
+                let mut ns = search(
+                    tx,
+                    &repo,
+                    req(args, "query")?,
+                    string(args, "kind")?,
+                    limit + 1,
+                )?;
+                let truncated = ns.len() > limit;
+                ns.truncate(limit);
+                json!({"nodes":ns.iter().map(|n|brief(&repo,n)).collect::<Vec<_>>(),"truncated":truncated})
+            }
+            "affected" => crate::affected::affected(tx, &repo, args)?,
+            "files" => file_list(tx, &repo, args)?,
+            "status" => status(tx, &repo)?,
+            "node" => node(tx, &repo, args)?,
+            "callers" | "callees" | "impact" => traversal(tx, &repo, name, args)?,
+            "explore" => explore(tx, &repo, args)?,
+            _ => bail!("unknown graph tool: {tool}"),
+        };
+        res["repo"] = json!(repo);
+        res["revision"] = json!(rev);
+        let mut ids = BTreeSet::new();
+        collect_repos(&res, &mut ids);
+        let revisions = ids
+            .into_iter()
+            .map(|r| Ok((r.clone(), self.store.revision(&r)?)))
+            .collect::<Result<BTreeMap<_, _>>>()?;
+        res["revisions"] = json!(revisions);
+        Ok(res)
+    }
+}
+fn collect_repos(v: &Value, ids: &mut BTreeSet<String>) {
+    match v {
+        Value::Array(a) => a.iter().for_each(|x| collect_repos(x, ids)),
+        Value::Object(o) => {
+            if let Some(r) = o.get("repo").and_then(Value::as_str) {
+                ids.insert(r.to_string());
+            }
+            o.values().for_each(|x| collect_repos(x, ids));
+        }
+        _ => {}
+    }
+}
+fn status(db: &Connection, repo: &str) -> Result<Value> {
+    let mut c = BTreeMap::new();
+    for (label, t) in [
+        ("files", "file"),
+        ("nodes", "node"),
+        ("explicitEdges", "edge"),
+        ("referenceSites", "ref"),
+    ] {
+        c.insert(
+            label,
+            db.query_row(
+                &format!("SELECT count(*) FROM {t} WHERE repo=?"),
+                [repo],
+                |r| r.get::<_, u64>(0),
+            )?,
+        );
+    }
+    let ts: i64 = db.query_row("SELECT indexed_at FROM repo WHERE id=?", [repo], |r| {
+        r.get(0)
+    })?;
+    Ok(
+        json!({"counts":c,"indexedAtUnix":ts,"sourceState":"indexed snapshot; current checkout not inspected"}),
+    )
+}
+fn file_list(db: &Connection, repo: &str, a: &Value) -> Result<Value> {
+    let prefix = string(a, "path")?.unwrap_or("").trim_matches('/');
+    let pattern = string(a, "pattern")?
+        .map(Glob::new)
+        .transpose()?
+        .map(|g| g.compile_matcher());
+    let meta = boolean(a, "includeMetadata", true)?;
+    let depth = number(a, "maxDepth", usize::MAX, 256)?;
+    let limit = number(a, "limit", 1000, 2000)?;
+    let format = string(a, "format")?.unwrap_or("tree");
+    ensure!(
+        ["tree", "flat", "grouped"].contains(&format),
+        "invalid files format"
+    );
+    let mut st=db.prepare("SELECT f.path,f.language,(SELECT count(*) FROM node n WHERE n.repo=f.repo AND n.path=f.path) FROM file f WHERE f.repo=?1 AND (?2='' OR f.path=?2 OR substr(f.path,1,length(?2)+1)=?2||'/') ORDER BY f.path")?;
+    let mut files = Vec::new();
+    let mut groups = BTreeMap::<String, Vec<Value>>::new();
+    let mut truncated = false;
+    for row in st.query_map(params![repo, prefix], |r| {
+        Ok((
+            r.get::<_, String>(0)?,
+            r.get::<_, String>(1)?,
+            r.get::<_, u64>(2)?,
+        ))
+    })? {
+        let (path, lang, n) = row?;
+        let sub = path
+            .strip_prefix(prefix)
+            .unwrap_or(&path)
+            .trim_start_matches('/');
+        if sub.matches('/').count() > depth
+            || pattern.as_ref().is_some_and(|p| {
+                !p.is_match(&path)
+                    && !(a["pattern"].as_str().is_some_and(|s| !s.contains('/'))
+                        && p.is_match(path.rsplit('/').next().unwrap_or(&path)))
+            })
+        {
+            continue;
+        }
+        if files.len() == limit {
+            truncated = true;
+            break;
+        }
+        let entry = if meta {
+            json!({"path":path,"language":lang,"nodeCount":n})
+        } else {
+            json!(path)
+        };
+        match format {
+            "grouped" => {
+                groups.entry(lang).or_default().push(entry.clone());
+            }
+            "tree" => {
+                groups
+                    .entry(path.rsplit_once('/').map_or("", |x| x.0).into())
+                    .or_default()
+                    .push(entry.clone());
+            }
+            _ => {}
+        }
+        files.push(entry)
+    }
+    let mut v = json!({"files":files,"format":format,"truncated":truncated});
+    if format == "tree" {
+        v["directories"] = json!(groups)
+    } else if format == "grouped" {
+        v["groups"] = json!(groups)
+    }
+    Ok(v)
+}
+fn traversal(db: &Connection, repo: &str, tool: &str, a: &Value) -> Result<Value> {
+    let ds = definitions(db, repo, req(a, "symbol")?, string(a, "file")?, None)?;
+    if ds.len() != 1 {
+        return Ok(
+            json!({"ambiguous":ds.len()>1,"found":!ds.is_empty(),"matches":ds.iter().take(64).map(|d|brief(repo,d)).collect::<Vec<_>>(),"truncated":ds.len()>64}),
+        );
+    }
+    let n = &ds[0];
+    let depth = if tool == "impact" {
+        number(a, "depth", 2, 12)?
+    } else {
+        1
+    };
+    let limit = number(a, "limit", if tool == "impact" { 100 } else { 20 }, 256)?;
+    let w = walk(
+        db,
+        &Key::of(repo, &n.id),
+        n,
+        tool != "callees",
+        tool == "impact",
+        depth,
+        limit,
+    )?;
+    let nodes = w
+        .nodes
+        .into_iter()
+        .map(|(k, (n, d))| {
+            let mut v = brief(&k.repo, &n);
+            v["depth"] = json!(d);
+            v
+        })
+        .collect::<Vec<_>>();
+    Ok(
+        json!({"root":brief(repo,n),"nodes":nodes,"edges":w.edges,"truncated":w.truncated,"meaning":"static indexed evidence; absence is not proof of no runtime dependency"}),
+    )
+}
+fn node(db: &Connection, repo: &str, a: &Value) -> Result<Value> {
+    let file = string(a, "file")?;
+    if let Some(symbol) = string(a, "symbol")? {
+        let line = a
+            .get("line")
+            .map(|_| number(a, "line", 0, u32::MAX as usize).map(|x| x as u32))
+            .transpose()?;
+        let ds = definitions(db, repo, symbol, file, line)?;
+        let include = boolean(a, "includeCode", false)?;
+        let per = SOURCE_BYTES / ds.len().clamp(1, 64);
+        let mut details = Vec::new();
+        for n in ds.iter().take(64) {
+            let mut info = brief(repo, n);
+            if include {
+                info["code"] = slice(
+                    source(db, repo, &n.file_path)?.as_deref(),
+                    n.start_line as usize,
+                    (n.end_line - n.start_line + 1) as usize,
+                    per,
+                );
+            }
+            if ds.len() == 1 {
+                for (k, dir) in [("callers", true), ("callees", false)] {
+                    let w = walk(db, &Key::of(repo, &n.id), n, dir, false, 1, 16)?;
+                    info[k] = json!({"nodes":w.nodes.iter().map(|(k,(n,_))|brief(&k.repo,n)).collect::<Vec<_>>(),"edges":w.edges,"truncated":w.truncated});
+                }
+            }
+            details.push(info)
+        }
+        return Ok(json!({"nodes":details,"ambiguous":ds.len()>1,"truncated":ds.len()>64}));
+    }
+    let f = file.context("symbol or file is required")?;
+    let f = f.strip_prefix("./").unwrap_or(f);
+    let mut s=db.prepare("SELECT path FROM file WHERE repo=?1 AND (path=?2 OR substr(path,-length(?2)-1)='/'||?2) ORDER BY (path=?2) DESC,path LIMIT 65")?;
+    let ps = s
+        .query_map(params![repo, f], |r| r.get::<_, String>(0))?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    let path = if ps.first().is_some_and(|p| p == f) || ps.len() == 1 {
+        ps.first()
+    } else {
+        None
+    };
+    let Some(path) = path else {
+        return Ok(
+            json!({"files":ps.iter().take(64).collect::<Vec<_>>(),"found":!ps.is_empty(),"ambiguous":ps.len()>1,"truncated":ps.len()>64}),
+        );
+    };
+    let mut v = json!({"file":path});
+    if boolean(a, "symbolsOnly", false)? {
+        let mut s = db.prepare(
+            "SELECT data FROM node WHERE repo=? AND path=? ORDER BY start_line,id LIMIT 257",
+        )?;
+        let ns = s
+            .query_map(params![repo, path], |r| {
+                crate::store::decode::<Node>(r.get(0)?)
+            })?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        v["nodes"] = json!(ns
+            .iter()
+            .take(256)
+            .map(|n| brief(repo, n))
+            .collect::<Vec<_>>());
+        v["truncated"] = json!(ns.len() > 256)
+    } else {
+        v["code"] = slice(
+            source(db, repo, path)?.as_deref(),
+            number(a, "offset", 1, usize::MAX)?.max(1),
+            number(a, "limit", 2000, 2000)?,
+            SOURCE_BYTES,
+        );
+    }
+    let mut s=db.prepare("SELECT DISTINCT src.path FROM node tgt JOIN edge e ON e.repo=tgt.repo AND e.dst=tgt.id JOIN node src ON src.repo=e.repo AND src.id=e.src WHERE tgt.repo=?1 AND tgt.path=?2 AND src.path!=?2 AND e.kind!='contains' ORDER BY src.path LIMIT 65")?;
+    let d = s
+        .query_map(params![repo, path], |r| r.get::<_, String>(0))?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    v["localDependentFiles"] = json!(d.iter().take(64).collect::<Vec<_>>());
+    v["dependentFilesTruncated"] = json!(d.len() > 64);
+    Ok(v)
+}
+fn explore(db: &Connection, repo: &str, a: &Value) -> Result<Value> {
+    let max = number(a, "maxFiles", 12, crate::MAX_EXPLORE_FILES)?;
+    let mut hits = search(db, repo, req(a, "query")?, None, 25)?;
+    let mut truncated = hits.len() > 24;
+    hits.truncate(24);
+    let mut keys = BTreeSet::new();
+    let mut files = BTreeSet::new();
+    let mut selected = Vec::new();
+    let mut edges = BTreeSet::new();
+    let mut adjacent = Vec::new();
+    for n in hits.iter().take(8) {
+        for dir in [true, false] {
+            let w = walk(db, &Key::of(repo, &n.id), n, dir, false, 1, 8)?;
+            truncated |= w.truncated;
+            edges.extend(w.edges);
+            adjacent.extend(w.nodes.into_iter().map(|(k, (n, _))| (k, n)));
+        }
+    }
+    let mut remaining = EXPLORE_BYTES;
+    for (k, n) in hits
+        .iter()
+        .map(|n| (Key::of(repo, &n.id), n.clone()))
+        .chain(adjacent)
+    {
+        if keys.contains(&k) {
+            continue;
+        }
+        if keys.len() >= 32 {
+            truncated = true;
+            break;
+        }
+        let f = (k.repo.clone(), n.file_path.clone());
+        if !files.contains(&f) && files.len() >= max {
+            truncated = true;
+            continue;
+        }
+        keys.insert(k.clone());
+        files.insert(f);
+        let mut item = brief(&k.repo, &n);
+        if remaining > 16 {
+            let snippet = slice(
+                source(db, &k.repo, &n.file_path)?.as_deref(),
+                n.start_line as usize,
+                (n.end_line - n.start_line + 1) as usize,
+                remaining.min(3200),
+            );
+            remaining -= snippet["text"].as_str().map_or(0, str::len);
+            truncated |= snippet["byteTruncated"] == true;
+            item["code"] = snippet;
+        } else {
+            truncated = true;
+            item["code"] = json!({"available":false,"reason":"context byte budget"});
+        }
+        selected.push(item);
+    }
+    let links = edges
+        .into_iter()
+        .filter(|e| keys.contains(&e.from) && keys.contains(&e.to))
+        .collect::<Vec<_>>();
+    Ok(
+        json!({"nodes":selected,"edges":links,"sourceBytes":EXPLORE_BYTES-remaining,"sourceByteBudget":EXPLORE_BYTES,"truncated":truncated,"meaning":"ranked static code context from indexed revisions, not a proof of runtime behavior"}),
+    )
+}

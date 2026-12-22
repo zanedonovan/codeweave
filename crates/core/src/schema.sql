@@ -1,0 +1,15 @@
+CREATE TABLE repo(id TEXT PRIMARY KEY NOT NULL,revision TEXT NOT NULL,indexed_at INTEGER NOT NULL);
+CREATE TABLE file(repo TEXT NOT NULL REFERENCES repo(id) ON DELETE CASCADE,path TEXT NOT NULL,language TEXT NOT NULL,data TEXT NOT NULL,source TEXT,ord INTEGER NOT NULL,PRIMARY KEY(repo,path));
+CREATE TABLE node(sid INTEGER PRIMARY KEY,repo TEXT NOT NULL,id TEXT NOT NULL,path TEXT NOT NULL,name TEXT NOT NULL,qname TEXT NOT NULL,kind TEXT NOT NULL,language TEXT NOT NULL,start_line INTEGER NOT NULL,end_line INTEGER NOT NULL,scip TEXT,data TEXT NOT NULL,UNIQUE(repo,id),FOREIGN KEY(repo,path) REFERENCES file(repo,path) ON DELETE CASCADE);
+CREATE INDEX node_name ON node(repo,name COLLATE NOCASE);
+CREATE INDEX node_name_exact ON node(repo,name);
+CREATE INDEX node_qname ON node(repo,qname);
+CREATE INDEX node_path ON node(repo,path,start_line);
+CREATE INDEX node_scip ON node(scip) WHERE scip IS NOT NULL;
+CREATE VIRTUAL TABLE names USING fts5(name,qname,path,segments,tokenize='unicode61');
+CREATE TRIGGER forget_name AFTER DELETE ON node BEGIN DELETE FROM names WHERE rowid=old.rowid; END;
+CREATE TABLE edge(repo TEXT NOT NULL,src TEXT NOT NULL,dst TEXT NOT NULL,kind TEXT NOT NULL,line INTEGER,col INTEGER,provenance TEXT NOT NULL,FOREIGN KEY(repo,src) REFERENCES node(repo,id) ON DELETE CASCADE,FOREIGN KEY(repo,dst) REFERENCES node(repo,id) ON DELETE CASCADE);
+CREATE INDEX edge_out ON edge(repo,src,kind); CREATE INDEX edge_in ON edge(repo,dst,kind);
+CREATE TABLE ref(repo TEXT NOT NULL,src TEXT NOT NULL,kind TEXT NOT NULL,line INTEGER,col INTEGER,scip TEXT,FOREIGN KEY(repo,src) REFERENCES node(repo,id) ON DELETE CASCADE);
+CREATE INDEX ref_out ON ref(repo,src,kind); CREATE INDEX ref_scip ON ref(scip) WHERE scip IS NOT NULL;
+CREATE TABLE raw_cache(repo TEXT NOT NULL REFERENCES repo(id) ON DELETE CASCADE,key TEXT NOT NULL,data TEXT NOT NULL,PRIMARY KEY(repo,key));
