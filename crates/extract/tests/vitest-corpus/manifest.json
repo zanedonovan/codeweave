@@ -1,0 +1,35 @@
+{
+  "revision": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "sourceSuiteLicense": "MIT",
+  "scope": "Statically resolvable direct extractFromSource(path, source[,language]) calls in top-level __tests__/*.test.ts, filtered to original 20 native language modes. Skips dynamic expressions, deduplicates identical path/language/source. Sorted multiset of records includes duplicates; ignores runtime timestamp. Not general language or framework parity.",
+  "skips": {
+    "dynamic source or path": 38,
+    "outside original 20-mode kernel": 185,
+    "identical file,language,source": 4
+  },
+  "cases": 260,
+  "langs": {
+    "cpp": 35,
+    "typescript": 52,
+    "python": 12,
+    "javascript": 4,
+    "go": 8,
+    "rust": 12,
+    "java": 11,
+    "csharp": 11,
+    "php": 13,
+    "swift": 13,
+    "kotlin": 19,
+    "dart": 14,
+    "tsx": 7,
+    "ruby": 8,
+    "scala": 22,
+    "c": 3,
+    "lua": 6,
+    "luau": 3,
+    "r": 7
+  },
+  "nodes": 895,
+  "edges": 647,
+  "refs": 466
+}

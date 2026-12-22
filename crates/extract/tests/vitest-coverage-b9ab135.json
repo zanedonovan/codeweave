@@ -1,0 +1,338 @@
+{
+  "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "instrumented_product_commit": "b9ab135c3e1d9d64c7565eaca6105691899aba1c",
+  "method": "Product unchanged. Add real parser API tests compiled against existing frozen instrumented workspace crates. Merge the 695 baseline profiles and two isolated test-launcher profiles; report ONLY the original 42 workspace object files. First profile covers direct Vitest extraction; second includes the 31 fixture C sweep. The launchers are not included in the denominator; not a coverage claim for a later product revision or a root CLI E2E test.",
+  "compared_objects": 42,
+  "baseline_profiles": 695,
+  "combined_profiles": 697,
+  "llvm": "LLVM version 23.1.5-rust-1.100.1-stable",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "source_cases": {
+    "total": 260,
+    "exact": 227,
+    "record_differences": 1,
+    "rejected": 32
+  },
+  "c_fnptr_sweep_cases": {
+    "total": 31,
+    "exact": 31
+  },
+  "groups": {
+    "first_party_rust": {
+      "lines": {
+        "before": 14014,
+        "after": 14027,
+        "denominator": 14920
+      },
+      "branches": {
+        "before": 3650,
+        "after": 3667,
+        "denominator": 4624
+      },
+      "regions": {
+        "before": 18131,
+        "after": 18158,
+        "denominator": 19788
+      },
+      "functions": {
+        "before": 1647,
+        "after": 1647,
+        "denominator": 1705
+      }
+    },
+    "tests_and_examples": {
+      "lines": {
+        "before": 6055,
+        "after": 6055,
+        "denominator": 6176
+      },
+      "branches": {
+        "before": 156,
+        "after": 156,
+        "denominator": 208
+      },
+      "regions": {
+        "before": 8890,
+        "after": 8890,
+        "denominator": 9211
+      },
+      "functions": {
+        "before": 548,
+        "after": 548,
+        "denominator": 563
+      }
+    },
+    "upstream_derived_kernel": {
+      "lines": {
+        "before": 14960,
+        "after": 15204,
+        "denominator": 17247
+      },
+      "branches": {
+        "before": 4136,
+        "after": 4254,
+        "denominator": 6140
+      },
+      "regions": {
+        "before": 17724,
+        "after": 18048,
+        "denominator": 20827
+      },
+      "functions": {
+        "before": 1472,
+        "after": 1484,
+        "denominator": 1718
+      }
+    }
+  },
+  "per_file_improvements": {
+    "crates/extract/src/preparse.rs": {
+      "lines": {
+        "before": 310,
+        "after": 323,
+        "denominator": 333
+      },
+      "branches": {
+        "before": 178,
+        "after": 195,
+        "denominator": 244
+      },
+      "regions": {
+        "before": 471,
+        "after": 498,
+        "denominator": 512
+      }
+    },
+    "crates/kernel/src/ccpp/mod.rs": {
+      "lines": {
+        "before": 1190,
+        "after": 1225,
+        "denominator": 1443
+      },
+      "branches": {
+        "before": 388,
+        "after": 409,
+        "denominator": 606
+      },
+      "regions": {
+        "before": 1374,
+        "after": 1412,
+        "denominator": 1699
+      },
+      "functions": {
+        "before": 118,
+        "after": 122,
+        "denominator": 148
+      }
+    },
+    "crates/kernel/src/cfnptr.rs": {
+      "lines": {
+        "before": 632,
+        "after": 822,
+        "denominator": 892
+      },
+      "branches": {
+        "before": 257,
+        "after": 336,
+        "denominator": 456
+      },
+      "regions": {
+        "before": 960,
+        "after": 1225,
+        "denominator": 1329
+      },
+      "functions": {
+        "before": 52,
+        "after": 60,
+        "denominator": 60
+      }
+    },
+    "crates/kernel/src/csharp.rs": {
+      "lines": {
+        "before": 947,
+        "after": 948,
+        "denominator": 1149
+      },
+      "branches": {
+        "before": 255,
+        "after": 256,
+        "denominator": 400
+      },
+      "regions": {
+        "before": 1116,
+        "after": 1117,
+        "denominator": 1392
+      }
+    },
+    "crates/kernel/src/dart.rs": {
+      "lines": {
+        "before": 1056,
+        "after": 1057,
+        "denominator": 1172
+      },
+      "branches": {
+        "before": 251,
+        "after": 252,
+        "denominator": 352
+      },
+      "regions": {
+        "before": 1208,
+        "after": 1209,
+        "denominator": 1358
+      }
+    },
+    "crates/kernel/src/lua.rs": {
+      "lines": {
+        "before": 542,
+        "after": 543,
+        "denominator": 595
+      },
+      "branches": {
+        "before": 124,
+        "after": 125,
+        "denominator": 168
+      },
+      "regions": {
+        "before": 605,
+        "after": 606,
+        "denominator": 684
+      }
+    },
+    "crates/kernel/src/php.rs": {
+      "lines": {
+        "before": 973,
+        "after": 975,
+        "denominator": 1107
+      },
+      "branches": {
+        "before": 230,
+        "after": 232,
+        "denominator": 358
+      },
+      "regions": {
+        "before": 1155,
+        "after": 1157,
+        "denominator": 1348
+      }
+    },
+    "crates/kernel/src/python.rs": {
+      "lines": {
+        "before": 663,
+        "after": 666,
+        "denominator": 753
+      },
+      "branches": {
+        "before": 180,
+        "after": 182,
+        "denominator": 266
+      },
+      "regions": {
+        "before": 744,
+        "after": 748,
+        "denominator": 867
+      }
+    },
+    "crates/kernel/src/rlang.rs": {
+      "lines": {
+        "before": 392,
+        "after": 393,
+        "denominator": 422
+      },
+      "branches": {
+        "before": 97,
+        "after": 99,
+        "denominator": 124
+      },
+      "regions": {
+        "before": 475,
+        "after": 476,
+        "denominator": 512
+      }
+    },
+    "crates/kernel/src/ruby.rs": {
+      "lines": {
+        "before": 734,
+        "after": 736,
+        "denominator": 813
+      },
+      "branches": {
+        "before": 202,
+        "after": 204,
+        "denominator": 286
+      },
+      "regions": {
+        "before": 851,
+        "after": 854,
+        "denominator": 965
+      }
+    },
+    "crates/kernel/src/rustlang.rs": {
+      "lines": {
+        "before": 908,
+        "after": 909,
+        "denominator": 1024
+      },
+      "branches": {
+        "before": 242,
+        "after": 243,
+        "denominator": 342
+      },
+      "regions": {
+        "before": 1084,
+        "after": 1085,
+        "denominator": 1237
+      }
+    },
+    "crates/kernel/src/scala.rs": {
+      "lines": {
+        "before": 888,
+        "after": 889,
+        "denominator": 1005
+      },
+      "branches": {
+        "before": 204,
+        "after": 205,
+        "denominator": 300
+      },
+      "regions": {
+        "before": 1013,
+        "after": 1014,
+        "denominator": 1164
+      }
+    },
+    "crates/kernel/src/swift.rs": {
+      "lines": {
+        "before": 1050,
+        "after": 1052,
+        "denominator": 1197
+      },
+      "branches": {
+        "before": 287,
+        "after": 289,
+        "denominator": 424
+      },
+      "regions": {
+        "before": 1218,
+        "after": 1220,
+        "denominator": 1415
+      }
+    },
+    "crates/kernel/src/tsjs/extractors.rs": {
+      "lines": {
+        "before": 934,
+        "after": 938,
+        "denominator": 1086
+      },
+      "branches": {
+        "before": 348,
+        "after": 351,
+        "denominator": 516
+      },
+      "regions": {
+        "before": 1100,
+        "after": 1104,
+        "denominator": 1331
+      }
+    }
+  }
+}
