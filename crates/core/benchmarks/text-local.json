@@ -1,0 +1,18 @@
+{
+  "architecture": "x86_64",
+  "files": 256,
+  "fixture": "synthetic ASCII, rare literal, local warm SQLite; not a token, recall, or enterprise-scale benchmark",
+  "medianFtsVerifiedMicros": 124,
+  "medianSequentialCaseInsensitiveLineScanMicros": 628,
+  "os": "linux",
+  "profile": "release",
+  "publishMillis": 41,
+  "returnedLines": 1,
+  "sameResult": true,
+  "snapshotDatabaseBytes": 3362816,
+  "sourceBytes": 1179677,
+  "sourceLines": 24577,
+  "verifiedCandidateFiles": 1,
+  "verifiedSourceBytes": 4637,
+  "warmAlternatingRounds": 21
+}

@@ -5,6 +5,10 @@ edition = "2021"
 license = "MIT"
 description = "Provider-independent, self-hosted code graph for coding agents"
 publish = false
+default-run = "codeweave"
+
+[lib]
+name = "codeweave_cli"
 [dependencies]
 anyhow = "1"
 axum = "0.8"

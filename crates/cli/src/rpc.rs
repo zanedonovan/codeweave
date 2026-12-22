@@ -101,7 +101,7 @@ pub fn dispatch(s: &Service, phase: &mut Phase, req: Value) -> Option<Value> {
         }
         return Some(
             json!({"jsonrpc":"2.0","id":id,"result":{"protocolVersion":if VERSIONS.contains(&ver){ver}else{VERSIONS[0]},
-  "capabilities":{"tools":{"listChanged":false}},"serverInfo":{"name":"spannercg-rs","version":env!("CARGO_PKG_VERSION")},
+  "capabilities":{"tools":{"listChanged":false}},"serverInfo":{"name":"codeweave","version":env!("CARGO_PKG_VERSION")},
   "instructions":"Read-only code graph. Results come from the most recent indexed snapshot, not the live filesystem. Use spannercg_explore first. Prefer exact repo IDs."}}),
         );
     }

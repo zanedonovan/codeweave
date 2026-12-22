@@ -13,3 +13,5 @@ mod affected;
 pub const MAX_EXPLORE_FILES: usize = 50;
 
 pub use query::ReadView;
+
+mod source_text;

@@ -242,3 +242,35 @@ async fn supported_protocols_and_read_only_dashboard() {
         StatusCode::UNAUTHORIZED
     );
 }
+
+#[tokio::test]
+async fn dashboard_literal_mode_queries_only_its_own_stored_source() {
+    let d = tempdir().unwrap();
+    let token = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    let auth = format!("Bearer {token}");
+    let app = domain(&d.path().join("db"), "team/repo", "team_marker", token);
+    let (code, body) = req(
+        &app,
+        "GET",
+        "/dashboard?mode=content&q=def%20team_marker%28%29&repo=team%2Frepo",
+        Some(&auth),
+        Value::Null,
+        None,
+    )
+    .await;
+    assert_eq!(code, StatusCode::OK);
+    assert!(body.contains("Matching indexed source lines"));
+    assert!(body.contains("def team_marker(): pass"));
+    assert!(body.contains("indexedSourceFiles"));
+    let (code, body) = req(
+        &app,
+        "GET",
+        "/dashboard?mode=content&q=def%20team_marker%28%29&repo=elsewhere",
+        Some(&auth),
+        Value::Null,
+        None,
+    )
+    .await;
+    assert_eq!(code, StatusCode::BAD_REQUEST);
+    assert!(!body.contains("def team_marker(): pass"));
+}

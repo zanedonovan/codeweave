@@ -130,10 +130,13 @@ async fn dash(State(st): State<HttpState>, r: Request) -> Response {
         return StatusCode::BAD_REQUEST.into_response();
     };
     let (mut repo, mut q) = (None, None);
+    let mut content = false;
     for (k, v) in url.query_pairs() {
         match &*k {
             "repo" => repo = Some(v.into_owned()),
             "q" => q = Some(v.into_owned()),
+            "mode" if v == "content" => content = true,
+            "mode" if v == "symbol" => content = false,
             _ => return StatusCode::BAD_REQUEST.into_response(),
         }
     }
@@ -141,7 +144,7 @@ async fn dash(State(st): State<HttpState>, r: Request) -> Response {
         Ok(p) => p,
         Err(_) => return StatusCode::SERVICE_UNAVAILABLE.into_response(),
     };
-    match tokio::task::spawn_blocking(move||{let _p=permit;crate::dashboard::page(&st.service,repo,q)}).await{
+    match tokio::task::spawn_blocking(move||{let _p=permit;crate::dashboard::page(&st.service,repo,q,content)}).await{
  Ok(Ok(page))=>([(header::CONTENT_TYPE,"text/html; charset=utf-8"),(header::CACHE_CONTROL,"no-store"),(header::X_CONTENT_TYPE_OPTIONS,"nosniff"),
  (header::REFERRER_POLICY,"no-referrer"),(header::CONTENT_SECURITY_POLICY,"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'")],page).into_response(),
  Ok(Err(_))=>(StatusCode::BAD_REQUEST,"query unavailable; check repository ID and search terms").into_response(),Err(_)=>StatusCode::INTERNAL_SERVER_ERROR.into_response()}

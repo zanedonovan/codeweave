@@ -239,3 +239,60 @@ fn automatic_repo_id_rejects_symlinked_config() {
     assert!(!output.status.success());
     assert!(!db.exists());
 }
+
+#[test]
+fn codeweave_literal_search_respects_publication_and_keeps_mcp_contract() {
+    let d = tempdir().unwrap();
+    let db = d.path().join("graph.db");
+    let root = d.path().join("source");
+    fs::create_dir(&root).unwrap();
+    fs::write(
+        root.join("app.py"),
+        "def calculate():\n    # needle::PAYMENT[V1] never in the symbol name\n    return 17\n",
+    )
+    .unwrap();
+    let checkout = root.to_str().unwrap();
+    run(&db, &["--repo", "sample", "index", checkout]);
+    let name = "needle::payment[v1]";
+    let get = |args: &[&str]| {
+        let out = Command::new(env!("CARGO_BIN_EXE_codeweave"))
+            .arg("--db")
+            .arg(&db)
+            .args(args)
+            .output()
+            .unwrap();
+        assert!(
+            out.status.success(),
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        serde_json::from_slice::<Value>(&out.stdout).unwrap()
+    };
+    assert_eq!(get(&["code-search", name])["indexedSourceFiles"], 0);
+    run(
+        &db,
+        &["--repo", "sample", "sync", checkout, "--store-source"],
+    );
+    let result = get(&["code-search", name, "--path", "app.py", "--limit", "1"]);
+    let hits = result["matches"].as_array().unwrap();
+    assert_eq!(hits.len(), 1, "{result}");
+    assert_eq!(hits[0]["file"], "app.py");
+    assert_eq!(hits[0]["line"], 2);
+    assert_eq!(hits[0]["kind"], "literal");
+    let alias = run(&db, &["text-search", name]);
+    assert_eq!(alias["matches"], result["matches"]);
+    let rec = rpc(
+        &db,
+        &["--tools", "all"],
+        &[
+            init(),
+            json!({"jsonrpc":"2.0","method":"notifications/initialized"}),
+            json!({"jsonrpc":"2.0","id":9,"method":"tools/list"}),
+            call(10, "text_search", json!({"query":name})),
+        ],
+    );
+    assert_eq!(rec[1]["result"]["tools"].as_array().unwrap().len(), 9);
+    assert_eq!(rec[2]["error"]["code"], -32602);
+    run(&db, &["--repo", "sample", "sync", checkout]);
+    assert_eq!(get(&["code-search", name])["matches"], json!([]));
+}

@@ -50,7 +50,10 @@ fn validate(db: &Connection) -> Result<()> {
     let app: i64 = db.pragma_query_value(None, "application_id", |r| r.get(0))?;
     let v: i64 = db.pragma_query_value(None, "user_version", |r| r.get(0))?;
     ensure!(app == 0x43475253, "not a code graph database");
-    ensure!(v == 2, "unsupported graph schema version: {v}");
+    ensure!(
+        v == 3,
+        "unsupported graph schema version: {v}; open once with the writer (setup) to migrate v2"
+    );
     Ok(())
 }
 impl Store {
@@ -88,8 +91,14 @@ impl Store {
                 tx.pragma_update(None, "application_id", 0x43475253)?;
                 tx.pragma_update(None, "user_version", 2)?
             } else {
-                validate(&tx)?
+                ensure!(a == 0x43475253, "not a code graph database");
             }
+            let v: i64 = tx.pragma_query_value(None, "user_version", |r| r.get(0))?;
+            if v == 2 {
+                crate::source_text::migrate(&tx)?;
+                tx.pragma_update(None, "user_version", 3)?;
+            }
+            validate(&tx)?;
             tx.commit()?;
             db.pragma_update(None, "journal_mode", "WAL")?;
         }
@@ -177,6 +186,9 @@ impl Store {
                     file.source,
                     i
                 ])?;
+                if let Some(source) = &file.source {
+                    crate::source_text::index(&tx, &s.repo, &file.path, source)?;
+                }
                 for node in &file.nodes {
                     ensure!(
                         node.file_path == file.path

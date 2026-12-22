@@ -153,6 +153,7 @@ impl ReadView<'_> {
                 ns.truncate(limit);
                 json!({"nodes":ns.iter().map(|n|brief(&repo,n)).collect::<Vec<_>>(),"truncated":truncated})
             }
+            "text_search" => crate::source_text::query(tx, &repo, args)?,
             "affected" => crate::affected::affected(tx, &repo, args)?,
             "files" => file_list(tx, &repo, args)?,
             "status" => status(tx, &repo)?,
