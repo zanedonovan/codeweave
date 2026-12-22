@@ -80,3 +80,38 @@ grammar ABI and parse-state count directly with the pinned WASM grammars.
 ### Delphi form resources
 
 `.dfm` and `.fmx` use a native textual `object`/`inherited`/`inline` parser, not a Pascal grammar or an IDE. Component identity includes the original file and line, nested components produce containment and `On*` assignments reference a handler. Multi-line properties are skipped, and columns count UTF-16 units. `tree-sitter` on a containment edge is the existing legacy default syntax-producer label, **not** an assertion that Tree-Sitter parsed the form. Binary DFM and Pascal source are different formats; this form parser does not claim either.
+
+### Additional native source visitors
+
+All seven formerly JS-only standalone families below use separately pinned
+**native** tree-sitter grammars and handwritten Rust visitors. There is no JS
+interpreter, WASM host, Google account, Spanner, or network call at runtime.
+Delphi form resources are the text-format exception described above.
+
+| Language / fixture count | What was exercised against the original |
+|---|---|
+| ArkTS / 2 | ArkUI struct/decorators, components, chained attributes, TypeScript functions |
+| Erlang/OTP / 6 | Module and package files, header macros, exports/specs, multi-clause functions and static dispatch |
+| Solidity / 4 | Contracts, interfaces, modifiers, imports, inheritance, events, errors, methods, constructors and fallback/receive |
+| Objective-C / 7 | Interfaces/implementations, protocols, properties, selector and C calls, factory chains, typedefs |
+| Pascal/Delphi / 25 | Units/programs/DFM/FMX, types, declarations vs implementations, callback and parenthesis-free calls |
+| COBOL / 7 | Fixed/free source, data/procedure copybook fragments, group spans, scoped writes, paragraph calls, CICS and DB2 includes |
+| VB.NET / 5 | Namespace, modules and members, static/instance calls, imports, XML literals, LINQ, nullable and abstract constructs |
+
+The 56 checked-in source snapshots independently compare **363 nodes, 307
+syntax edges and 181 unresolved references**, including IDs, signatures, flags,
+hierarchies and coordinates. They include original integration-test inputs and
+named synthetic controls. They do **not** establish semantic equivalence for
+arbitrary production code, inter-file link accuracy, framework coverage or
+uniform performance. Objective-C++ uses the original Objective-C grammar and
+does not promise complete C++ understanding. COBOL's original free-format
+transform adds seven columns to nonempty lines; its reference column is the
+transformed line's UTF-16 column. VB.NET inherits the original parser's
+call-vs-array ambiguity. Absent static targets are not proof a call never occurs.
+
+For the additional sources use `record-upstream.cjs` as above, substituting
+`standalone-oracle` and `standalone-fixtures`. For the matching table oracle
+use `record-iac-tables.cjs <original> <out.json> arkts erlang objc solidity
+pascal cobol vbnet cfml cfscript cfquery`. Matching ABI/parse-state counts
+and each symbol/field name by numeric ID are reproducible diagnostics, not
+proof that two unknown grammar revisions are byte-identical.

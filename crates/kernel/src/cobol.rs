@@ -120,6 +120,32 @@ impl State {
                 })
             })
             .collect::<Vec<_>>();
+        // A group closes immediately before the next peer/ancestor. Sibling
+        // source ranges are ordered; close each open level once, including
+        // unnamed/FILLER layout entries but not COPY or EXEC rows.
+        let mut group_ends = vec![0_u32; entries.len()];
+        let mut open: Vec<(u16, usize)> = Vec::new();
+        let mut last_data_end = 0;
+        for (i, info) in infos.iter().enumerate() {
+            if let Some((level, _)) = info {
+                if *level != 88 {
+                    while open
+                        .last()
+                        .is_some_and(|(prev, _)| matches!(*level, 1 | 66 | 77) || prev >= level)
+                    {
+                        let (_, index) = open.pop().unwrap();
+                        group_ends[index] = last_data_end;
+                    }
+                    open.push((*level, i));
+                } else {
+                    group_ends[i] = end(entries[i]);
+                }
+                last_data_end = end(entries[i]);
+            }
+        }
+        for (_, index) in open {
+            group_ends[index] = last_data_end;
+        }
         let base = ctx.stack.len();
         let mut levels = vec![];
         for (i, &n) in entries.iter().enumerate() {
@@ -146,17 +172,6 @@ impl State {
             else {
                 continue;
             };
-            let mut last = end(n);
-            if !condition {
-                for (j, it) in infos.iter().enumerate().skip(i + 1) {
-                    if let Some((l, _)) = it {
-                        if *l != 88 && (*l <= level || top(*l)) {
-                            break;
-                        }
-                        last = last.max(end(entries[j]));
-                    }
-                }
-            }
             let s = sig(ctx.text(n));
             let r = ctx.emit(
                 if condition {
@@ -173,7 +188,7 @@ impl State {
                     ..Default::default()
                 },
             );
-            ctx.extend_end_line(r, last);
+            ctx.extend_end_line(r, group_ends[i]);
             self.values
                 .entry(name.to_ascii_uppercase())
                 .or_insert_with(|| {

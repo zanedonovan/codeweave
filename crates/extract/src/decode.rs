@@ -239,3 +239,7 @@ pub fn decode(raw: EmitOut, path: &str, lang: &str, canonical: bool) -> Result<G
         ..Default::default()
     })
 }
+
+#[cfg(test)]
+#[path = "../tests/support/decode_contract.rs"]
+mod contract_tests;
