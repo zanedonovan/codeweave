@@ -1,0 +1,19 @@
+{
+  "compiler": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "policy_sha256": "611c1492ba6dcf864c946404a6dbd363a219a203f13466bbb77a503e29a9f179",
+  "mutations": [
+    {
+      "mutation": "disable_before_force",
+      "old": "if disabled {",
+      "new": "if disabled && !force {",
+      "killed_by": "explicit_disable_precedes_force_and_force_only_overrides_mount_detection"
+    },
+    {
+      "mutation": "single_letter_mount",
+      "old": "s.len() == 1",
+      "new": "!s.is_empty()",
+      "killed_by": "restricts_only_single_ascii_drive_components_on_wsl"
+    }
+  ],
+  "baseline_tests_passed": 2
+}

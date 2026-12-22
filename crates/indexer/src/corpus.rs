@@ -1,4 +1,5 @@
 //! Root-confined source discovery. Ignore files are data, never executed.
+mod workspace;
 use anyhow::{bail, Context, Result};
 use cap_std::{ambient_authority, fs::Dir};
 use ignore::gitignore::{Gitignore, GitignoreBuilder};
@@ -6,6 +7,8 @@ use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::Read;
 use std::path::Path;
+use workspace::{add_rules, excluded, hard_dir, portable, Discovery};
+pub use workspace::{scope, Scope};
 pub(crate) const SOURCE_LIMIT: u64 = 4 * 1024 * 1024;
 const SETTINGS: u64 = 1024 * 1024;
 const BUILTIN: &[&str] = &[
@@ -147,6 +150,18 @@ pub(crate) fn scan(root: &Path, extra: &[String]) -> Result<Corpus> {
         .canonicalize()
         .with_context(|| format!("open repository {}", root.display()))?;
     let dir = Dir::open_ambient_dir(&root, ambient_authority())?;
+    Ok(scan_with(&root, dir, extra, Discovery::default(), None)?.0)
+}
+pub(super) fn scan_pinned(root: &Path, dir: Dir, extra: &[String]) -> Result<Corpus> {
+    Ok(scan_with(root, dir, extra, Discovery::default(), None)?.0)
+}
+fn scan_with(
+    root: &Path,
+    dir: Dir,
+    extra: &[String],
+    mut discovery: Discovery,
+    probe: Option<&str>,
+) -> Result<(Corpus, Scope)> {
     let cfg = optional_text(&dir, Path::new("spannercg.json"))?
         .map(|t| serde_json::from_str::<Config>(&t))
         .transpose()
@@ -161,13 +176,15 @@ pub(crate) fn scan(root: &Path, extra: &[String]) -> Result<Corpus> {
         existing_excludes: patterns.clone(),
         ..Default::default()
     };
+    discovery.configured = !cfg.include_ignored.is_empty();
     let mut s = Scanner {
-        root: &root,
+        discovery,
+        root,
         dir: &dir,
-        exclude: matcher(&root, &patterns)?,
-        include: matcher(&root, &cfg.include)?,
-        has_includes: !cfg.include.is_empty() || !cfg.include_ignored.is_empty(),
-        embedded: matcher(&root, &cfg.include_ignored)?,
+        exclude: matcher(root, &patterns)?,
+        include: matcher(root, &cfg.include)?,
+        force_roots: workspace::include_roots(&cfg.include),
+        embedded: matcher(root, &cfg.include_ignored)?,
         extensions: cfg
             .extensions
             .into_iter()
@@ -179,7 +196,16 @@ pub(crate) fn scan(root: &Path, extra: &[String]) -> Result<Corpus> {
         recommend: BTreeSet::new(),
     };
     s.walk(Path::new(""), &mut vec![], false, 0)?;
+    if let Some(name) = probe {
+        s.discovery.report.ignored = Some(s.ignores(name)?);
+    }
+    if s.discovery.report.truncated {
+        s.report
+            .warnings
+            .push("embedded repository discovery reached its limit".into());
+    }
     let Scanner {
+        discovery,
         mut files,
         aux_paths,
         mut report,
@@ -189,19 +215,23 @@ pub(crate) fn scan(root: &Path, extra: &[String]) -> Result<Corpus> {
     files.sort_by(|a, b| a.path.cmp(&b.path));
     report.recommended_excludes = recommend.into_iter().collect();
     report.indexable_files = files.len();
-    Ok(Corpus {
-        dir,
-        files,
-        report,
-        aux_paths,
-    })
+    Ok((
+        Corpus {
+            dir,
+            files,
+            report,
+            aux_paths,
+        },
+        discovery.report,
+    ))
 }
 struct Scanner<'a> {
+    discovery: Discovery,
     root: &'a Path,
     dir: &'a Dir,
     exclude: Gitignore,
     include: Gitignore,
-    has_includes: bool,
+    force_roots: BTreeSet<std::path::PathBuf>,
     embedded: Gitignore,
     extensions: BTreeMap<String, String>,
     files: Vec<Entry>,
@@ -286,22 +316,17 @@ impl Scanner<'_> {
             bail!("directory nesting limit exceeded; snapshot unchanged");
         }
         let before = stack.len();
-        let absolute = self.root.join(rel);
-        for ign in [".gitignore", ".ignore"] {
-            if let Some(t) = optional_text(self.dir, &rel.join(ign))? {
-                let mut b = GitignoreBuilder::new(&absolute);
-                for l in t.lines() {
-                    b.add_line(None, l)?;
-                }
-                stack.push(b.build()?);
-            }
-        }
-        for e in self.dir.read_dir(if rel.as_os_str().is_empty() {
-            Path::new(".")
-        } else {
-            rel
-        })? {
-            let e = e?;
+        add_rules(stack, self.dir, self.root, rel)?;
+        let mut entries = self
+            .dir
+            .read_dir(if rel.as_os_str().is_empty() {
+                Path::new(".")
+            } else {
+                rel
+            })?
+            .collect::<std::io::Result<Vec<_>>>()?;
+        entries.sort_by_key(|e| e.file_name());
+        for e in entries {
             let ft = e.file_type()?;
             if ft.is_symlink() || !(ft.is_dir() || ft.is_file()) {
                 continue;
@@ -309,14 +334,7 @@ impl Scanner<'_> {
             let name = e.file_name();
             let p = rel.join(&name);
             let abs = self.root.join(&p);
-            if ft.is_dir()
-                && (BUILTIN.iter().any(|k| name == *k)
-                    || name.to_str().is_some_and(|s| {
-                        s.ends_with(".egg-info")
-                            || s.starts_with("cmake-build-")
-                            || s.starts_with("bazel-")
-                    }))
-            {
+            if ft.is_dir() && hard_dir(&p) {
                 continue;
             }
             if self
@@ -327,15 +345,7 @@ impl Scanner<'_> {
                 continue;
             }
             let android_asset = ft.is_dir() && android_asset_dir(rel, &name);
-            let mut ignored = inherited || android_asset;
-            for g in stack.iter() {
-                let m = g.matched(&abs, ft.is_dir());
-                if m.is_ignore() {
-                    ignored = true
-                } else if m.is_whitelist() && !inherited {
-                    ignored = false
-                }
-            }
+            let ignored = excluded(stack, &abs, ft.is_dir(), inherited, android_asset);
             // A typed asset root can be restored by an explicit ignore-file negation,
             // not by force-including an otherwise ignored parent.
             if android_asset && ignored {
@@ -346,21 +356,34 @@ impl Scanner<'_> {
                 .matched_path_or_any_parents(&abs, ft.is_dir())
                 .is_ignore();
             if ft.is_dir() {
-                if !ignored || self.has_includes {
-                    match classify_repo(self.dir, &p)? {
-                        GitRoot::Worktree => (),
-                        GitRoot::Embedded
-                            if !ignored
-                                || self
-                                    .embedded
-                                    .matched_path_or_any_parents(&abs, true)
-                                    .is_ignore() =>
-                        {
-                            self.walk(&p, &mut vec![], false, depth + 1)?
-                        }
-                        _ => self.walk(&p, stack, ignored, depth + 1)?,
+                if ignored && !inherited {
+                    for root in self.find_hidden(&p)? {
+                        self.discovery
+                            .report
+                            .embedded_roots
+                            .insert(portable(&root)? + "/");
+                        self.walk(&root, &mut vec![], false, depth + 1)?;
                     }
                 }
+                // A pruned subtree must not incur another marker read after bounded discovery.
+                if ignored && !self.can_force_below(&p) {
+                    continue;
+                }
+                let prefix = portable(&p)? + "/";
+                if ignored && self.discovery.report.embedded_roots.contains(&prefix) {
+                    continue;
+                }
+                match classify_repo(self.dir, &p)? {
+                    GitRoot::Worktree => (),
+                    GitRoot::Embedded if !ignored => {
+                        self.discovery.report.embedded_roots.insert(prefix);
+                        self.walk(&p, &mut vec![], false, depth + 1)?;
+                    }
+                    _ => self.walk(&p, stack, ignored, depth + 1)?,
+                }
+                continue;
+            }
+            if self.discovery.only_scope {
                 continue;
             }
             if ignored && !force {

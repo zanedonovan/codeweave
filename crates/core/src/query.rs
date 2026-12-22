@@ -132,6 +132,19 @@ impl ReadView<'_> {
         ensure!(ids.len()==1,"checkout is not uniquely bound to this indexed repository; sync the requested checkout first or select --repo");
         Ok(ids.into_iter().next().unwrap())
     }
+    /// All file signatures from the same WAL snapshot as checkout authorization.
+    pub fn source_manifest(&self, repo: &str) -> Result<crate::SourceManifest> {
+        let revision =
+            self.transaction
+                .query_row("SELECT revision FROM repo WHERE id=?", [repo], |r| r.get(0))?;
+        let mut q = self.transaction.prepare(
+            "SELECT path,language,json_extract(data,'$.contentHash') FROM file WHERE repo=?",
+        )?;
+        let files = q
+            .query_map([repo], |r| Ok((r.get(0)?, (r.get(1)?, r.get(2)?))))?
+            .collect::<rusqlite::Result<_>>()?;
+        Ok(crate::SourceManifest { revision, files })
+    }
     /// Indexed raw-file digest, not a local filepath. Consumers must read only from an explicitly bound checkout.
     pub fn file_digest(&self, repo: &str, path: &str) -> Result<String> {
         Ok(self.transaction.query_row(
@@ -456,20 +469,24 @@ fn node(db: &Connection, repo: &str, a: &Value) -> Result<Value> {
 }
 fn explore(db: &Connection, repo: &str, a: &Value, budget: Budget) -> Result<Value> {
     let max = number(a, "maxFiles", budget.files, crate::MAX_EXPLORE_FILES)?;
-    let query = req(a, "query")?;
-    let mut hits = search(db, repo, query, None, 25)?;
+    let raw = req(a, "query")?;
+    let query = crate::query_syntax::normalize_query_spelling(raw);
+    let mut hits = search(db, repo, &query, None, 25)?;
     // A named definition in a multi-term query outranks a coincidental path or
     // substring match, even if an alphabetically earlier file also matched.
     // Preserve the established database ordering for ties.
-    let words: Vec<_> = query
+    let parsed = crate::query_syntax::parse_native_query(&query);
+    let words: Vec<_> = parsed
+        .text
         .split_whitespace()
         .map(|w| w.trim_matches('"'))
         .collect();
     let rank = |n: &Node| {
-        if words
-            .iter()
-            .any(|w| n.name.eq_ignore_ascii_case(w) || n.qualified_name.eq_ignore_ascii_case(w))
-        {
+        if words.iter().any(|w| {
+            n.name.eq_ignore_ascii_case(w)
+                || n.qualified_name.eq_ignore_ascii_case(w)
+                || (w.contains('.') && n.qualified_name.eq_ignore_ascii_case(&w.replace('.', "::")))
+        }) {
             return 0;
         }
         let basename = n.file_path.rsplit('/').next().unwrap_or(&n.file_path);

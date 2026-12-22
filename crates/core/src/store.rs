@@ -74,6 +74,7 @@ impl Store {
     }
     fn init(mut db: Connection, ro: bool) -> Result<Self> {
         db.busy_timeout(Duration::from_secs(5))?;
+        crate::search::register_functions(&db)?;
         db.pragma_update(None, "foreign_keys", true)?;
         if ro {
             db.pragma_update(None, "query_only", true)?;
@@ -107,6 +108,21 @@ impl Store {
         }
         Ok(Self { db })
     }
+    /// Consuming diagnostic fixture hook; excluded from the shipped library and service.
+    #[cfg(feature = "verification-probes")]
+    #[doc(hidden)]
+    pub fn into_verification_connection(self) -> Connection {
+        self.db
+    }
+
+    /// Effective settings on this connection, not SQLite compile-time defaults.
+    pub fn connection_info(&self) -> Result<serde_json::Value> {
+        let journal: String = self.db.pragma_query_value(None, "journal_mode", |r| r.get(0))?;
+        let wait: u64 = self.db.pragma_query_value(None, "busy_timeout", |r| r.get(0))?;
+        Ok(serde_json::json!({"backend":"rusqlite", "sqliteVersion":rusqlite::version(),
+                              "journalMode":journal, "busyTimeoutMs":wait}))
+    }
+
     pub fn repos(&self) -> Result<Vec<String>> {
         let mut q = self.db.prepare("SELECT id FROM repo ORDER BY id")?;
         let v = q
@@ -312,3 +328,19 @@ impl Store {
 #[cfg(test)]
 #[path = "../tests/support/sqlite_full.rs"]
 mod sqlite_full;
+
+#[cfg(test)]
+mod connection_diagnostics_tests {
+    use super::*;
+    #[test]
+    fn settings_belong_to_this_handle_not_to_driver_defaults_or_an_external_reader() {
+        let store = Store::memory().unwrap();
+        store.db.busy_timeout(Duration::from_millis(37)).unwrap();
+        let info = store.connection_info().unwrap();
+        assert_eq!(info["backend"], "rusqlite");
+        assert_eq!(info["journalMode"], "memory");
+        assert_eq!(info["busyTimeoutMs"], 37);
+        store.db.busy_timeout(Duration::ZERO).unwrap();
+        assert_eq!(store.connection_info().unwrap()["busyTimeoutMs"], 0);
+    }
+}

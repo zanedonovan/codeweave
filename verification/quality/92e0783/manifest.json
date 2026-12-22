@@ -486,6 +486,21 @@
     "whole-body-dialect": "494c9e4c992449d6aede7e8d3ce18ccbce01bff1451b79420cb2e1a8fa436301",
     "whole-body-raw": "ddb06c24d8d67d4dacbbf031e79a6621e806dda062f10059f3b01f3448a77733",
     "witness-delta": "425f96248cc4e955c5bf99bc20b998353ab4e8be2719a90d7ec99c6108ddf84b",
-    "witnesses": "a000ef43eadcdb949db0e092defd0ce37f7b2bb3c76a180b2fcf3d378a5523f2"
+    "witnesses": "a000ef43eadcdb949db0e092defd0ce37f7b2bb3c76a180b2fcf3d378a5523f2",
+    "mutations": "95497764e9d687db6bff7950cd7e123de2a4d7e374615b7cd90613e9291fc128",
+    "adapter-mutations": "b5be7c79ac919236bddfd13e16f47f4ca48bbc95fa98a0706a7f9f1d0b8f7847"
+  },
+  "selected_mutations": {
+    "workspace": {
+      "killed": 19,
+      "survived": 0,
+      "timeout": 0,
+      "unviable": 0,
+      "not_applicable": 0
+    },
+    "adapter": {
+      "killed": 3
+    },
+    "method": "Two separate frozen-snapshot replays from a green baseline with independent targets. Compile errors, missing anchors, timeouts and uncaught faults are not kills. Not exhaustive."
   }
 }

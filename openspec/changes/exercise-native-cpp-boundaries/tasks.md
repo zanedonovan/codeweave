@@ -1,0 +1,3 @@
+- [ ] 1. Run and preserve a 38-body paired baseline against the frozen phase-9 library.
+- [ ] 2. Confirm any real extraction defect with a relevant original body, diagnose the source and reject near misses.
+- [ ] 3. Replay the originals against corrected native code, run independent review, selected mutation and complete instrumented measurement; keep active for release acceptance.

@@ -72,3 +72,104 @@ fn empty_kotlin_member_has_same_complete_graph_as_its_explicit_semicolon_control
         );
     }
 }
+#[test]
+fn explicit_operator_raw_refs_keep_inner_call_and_do_not_guess_a_complex_receiver() {
+    let s="struct V { V twice() const { return this->operator+(*this); } };\r\n/*🙂*/ bool cmp(const V& a,const V& b){ return a.operator == (b); }\r\nV index(V& a){return a.operator [] (1);}\nV call(V& a){return a.operator()(1);}\nV indirect(W& w,V& b){return w.obj()->operator+(b);}";
+    let g = extract("shapes.cpp", s, "cpp").unwrap();
+    let refs = g
+        .references
+        .iter()
+        .filter(|r| r.reference_kind == "calls")
+        .map(|r| r.reference_name.as_str())
+        .collect::<Vec<_>>();
+    for name in [
+        "operator+",
+        "a.operator==",
+        "a.operator[]",
+        "a.operator()",
+        "w.obj",
+    ] {
+        assert!(refs.contains(&name), "{refs:?}")
+    }
+    assert_eq!(refs.iter().filter(|r| r.contains("operator+")).count(), 1);
+    assert_eq!(g.diagnostics.len(), 5);
+    let d: Value = serde_json::from_str(&g.diagnostics[1]).unwrap();
+    let line = s.lines().nth(1).unwrap();
+    assert_eq!(
+        d["column"],
+        line[..line.find("operator").unwrap()]
+            .encode_utf16()
+            .count()
+    );
+    for call in [
+        "a.operator /* comment */ ==(b)",
+        "a.operator\n ==(b)",
+        "a.operator                 ==(b)",
+        "(a).operator+(b)",
+        "w.make(1)->operator+(b)",
+        "w.make<V>()->operator+(b)",
+        "w.make().another()->operator+(b)",
+        "this.operator+(b)",
+        "a.operator=(b)",
+    ] {
+        let code = format!("V f(V a,V b){{return {call};}}");
+        assert!(
+            cg_kernel::certified_cpp_member_tree(&code).is_none(),
+            "{call}"
+        );
+    }
+}
+#[test]
+fn only_simple_immutable_integer_kotlin_property_uses_terminal_member_certificate() {
+    let s = "/*🙂*/ class Full { val x = 1 }\r\nclass Empty\r\n";
+    let g = extract("Empty.kt", s, "kotlin").unwrap();
+    let e = extract("Empty.kt", &s.replace("1 }", "1;}"), "kotlin").unwrap();
+    assert_eq!(g.nodes, e.nodes);
+    assert_eq!(g.references, e.references);
+    assert_eq!(g.edges, e.edges);
+    assert!(g.nodes.iter().any(|n| n.name == "Empty"));
+    assert!(g.nodes.iter().any(|n| n.name == "Full"));
+    assert_eq!(g.diagnostics.len(), 1);
+    let at = s.lines().next().unwrap();
+    let d: Value = serde_json::from_str(&g.diagnostics[0]).unwrap();
+    assert_eq!(d["line"], 1);
+    assert_eq!(
+        d["column"],
+        at[..at.rfind(" }").unwrap()].encode_utf16().count()
+    );
+    for x in [
+        "var x = 1",
+        "val x = foo()",
+        "val (x,y) = other",
+        "val x by lazy { 1 }",
+        "val x:Long = 1",
+        "val x = 0xFF",
+        "val x = 1L",
+        "val x =",
+        "val x = 1 get() = 0",
+        "val x = 1; val y = 2",
+        "val x = +",
+    ] {
+        assert!(
+            cg_kernel::certified_kotlin_member_tree(&format!("class Full {{ {x} }}\n")).is_none(),
+            "{x}"
+        );
+    }
+    assert!(extract("err.kt", &format!("{s} val bad=("), "kotlin").is_err());
+}
+
+#[test]
+fn original_unscoped_friend_remains_refused_but_scoped_forward_declaration_is_not_a_class() {
+    let bad = "class Hero;\nfriend class Hero;\nclass Hero { void hit(){} };";
+    assert!(extract("type.cc", bad, "cpp").is_err());
+    let good = "class Hero;\nstruct Guard { friend class Hero; };\nclass Hero { void hit(){} };";
+    let g = extract("type.cc", good, "cpp").unwrap();
+    let heroes: Vec<_> = g
+        .nodes
+        .iter()
+        .filter(|n| n.name == "Hero" && n.kind == "class")
+        .collect();
+    assert_eq!(heroes.len(), 1);
+    assert_eq!(heroes[0].start_line, 3);
+    assert!(g.nodes.iter().any(|n| n.name == "hit"));
+}

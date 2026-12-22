@@ -1,0 +1,5 @@
+- [ ] Implement scoped read-only discovery and schema-backed registry; test path resolution, ownership, isolation and conflicts.
+- [ ] Replay unchanged original contracts and selected registry/ownership tests with real CLI effects; publish correct per-case source and artifact provenance.
+- [ ] Test Pi separately and launch the actual configured MCP with no model or external profile. Preserve all known limitations.
+- [ ] Validate strict OpenSpec and independently review each slice; no release qualification from isolated success.
+- [ ] Verify preparation makes only fixed private directories, respects the dry run and rejects symlinks, with no separate installation implied.

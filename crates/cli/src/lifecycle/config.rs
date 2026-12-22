@@ -1,7 +1,9 @@
 //! Surgical edits to one named entry. Never infer an install destination or change approvals.
 use super::private_lock;
+mod discovery;
 use anyhow::{ensure, Context, Result};
 use clap::{Args, ValueEnum};
+pub(super) use discovery::{catalog, discover, prepare, DiscoveryArgs, PrepareArgs};
 use serde::de::{Deserialize, Deserializer, MapAccess, Visitor};
 use serde_json::{json, value::RawValue, Value};
 use std::collections::BTreeMap;
@@ -174,6 +176,10 @@ fn read(path: &Path) -> Result<Option<(String, Permissions)>> {
         Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(None),
         Err(e) => return Err(e.into()),
     };
+    Ok(Some(read_regular(f)?))
+}
+
+fn read_regular(f: std::fs::File) -> Result<(String, Permissions)> {
     let m = f.metadata()?;
     ensure!(
         m.is_file() && m.len() <= 1024 * 1024,
@@ -187,21 +193,9 @@ fn read(path: &Path) -> Result<Option<(String, Permissions)>> {
     let mut s = String::new();
     f.take(1024 * 1024 + 1).read_to_string(&mut s)?;
     ensure!(s.len() <= 1024 * 1024, "config grew beyond size limit");
-    Ok(Some((s, m.permissions())))
+    Ok((s, m.permissions()))
 }
-pub(super) fn edit(a: ConfigArgs, db: &Path, repo: Option<&str>, install: bool) -> Result<Value> {
-    let file = a.target.file_name().context("supply a config file path")?;
-    let parent = std::path::absolute(&a.target)?
-        .parent()
-        .context("expected config directory")?
-        .canonicalize()?;
-    let path = parent.join(file);
-    let toml = matches!(a.client, Client::Codex);
-    ensure!(
-        path.extension()
-            .is_some_and(|e| e == if toml { "toml" } else { "json" }),
-        "expected explicit client config with matching .toml or .json extension"
-    );
+fn launch(db: &Path, repo: Option<&str>) -> Result<(String, Vec<String>)> {
     let exe = std::env::current_exe()?
         .into_os_string()
         .into_string()
@@ -217,6 +211,23 @@ pub(super) fn edit(a: ConfigArgs, db: &Path, repo: Option<&str>, install: bool) 
         args.extend(["--repo".to_owned(), id.to_owned()]);
     }
     args.extend(["serve".to_owned(), "--mcp".to_owned()]);
+    Ok((exe, args))
+}
+
+pub(super) fn edit(a: ConfigArgs, db: &Path, repo: Option<&str>, install: bool) -> Result<Value> {
+    let file = a.target.file_name().context("supply a config file path")?;
+    let parent = std::path::absolute(&a.target)?
+        .parent()
+        .context("expected config directory")?
+        .canonicalize()?;
+    let path = parent.join(file);
+    let toml = matches!(a.client, Client::Codex);
+    ensure!(
+        path.extension()
+            .is_some_and(|e| e == if toml { "toml" } else { "json" }),
+        "expected explicit client config with matching .toml or .json extension"
+    );
+    let (exe, args) = launch(db, repo)?;
     let changed = edit_file(&path, a.apply, if toml { "" } else { "{}" }, |s| {
         if toml {
             toml_edit(s, &exe, &args, install)

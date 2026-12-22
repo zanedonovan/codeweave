@@ -10,6 +10,46 @@ struct Site {
     access: Range<usize>,
     member: Range<usize>,
 }
+// A returned member of a literal zero-argument call is not a typed receiver
+// proof. Accept its well-formed CST so the extractor can keep the *inner*
+// call, without manufacturing an outer operator edge.
+fn receiver(recv: Node<'_>, access: Node<'_>) -> bool {
+    match recv.kind() {
+        "identifier" => true,
+        "this" => access.kind() == "->",
+        "call_expression" => {
+            let Some(f) = recv.child_by_field_name("function") else {
+                return false;
+            };
+            let Some(args) = recv.child_by_field_name("arguments") else {
+                return false;
+            };
+            f.kind() == "field_expression"
+                && f.child_count() == 3
+                && args.kind() == "argument_list"
+                && args.child_count() == 2
+                && f.child_by_field_name("argument")
+                    .is_some_and(|x| x.kind() == "identifier")
+                && f.child_by_field_name("field")
+                    .is_some_and(|x| x.kind() == "field_identifier")
+        }
+        _ => false,
+    }
+}
+fn spelling(member: Node<'_>, src: &str) -> Option<()> {
+    let keyword = member.child(0)?;
+    let op = member.child(1)?;
+    let gap = src.as_bytes().get(keyword.end_byte()..op.start_byte())?;
+    if keyword.kind() != "operator"
+        || gap.len() > 16
+        || !gap.iter().all(|c| matches!(c, b' ' | b'\t'))
+        || !matches!(op.kind(), "+" | "[]" | "()" | "==")
+        || src.get(op.byte_range())? != op.kind()
+    {
+        return None;
+    }
+    Some(())
+}
 fn parts(n: Node<'_>, src: &str) -> Option<Site> {
     let c = n.parent()?;
     if c.kind() != "call_expression"
@@ -23,7 +63,7 @@ fn parts(n: Node<'_>, src: &str) -> Option<Site> {
     let args = c.child_by_field_name("arguments")?;
     let access = n.child(0)?;
     let member = n.child(1)?;
-    if recv.kind() != "identifier"
+    if !receiver(recv, access)
         || recv.has_error()
         || args.kind() != "argument_list"
         || args.has_error()
@@ -32,10 +72,10 @@ fn parts(n: Node<'_>, src: &str) -> Option<Site> {
         || member.has_error()
         || member.child_count() != 2
         || member.child(0)?.kind() != "operator"
-        || !matches!(src.get(member.byte_range())?, "operator+" | "operator[]")
     {
         return None;
     }
+    spelling(member, src)?;
     Some(Site {
         recv: recv.byte_range(),
         access: access.byte_range(),
@@ -63,6 +103,13 @@ fn same_outside<'a>(
             {
                 return None;
             }
+            // The complex receiver (including its original nested call) must
+            // also match, not only its byte range.
+            same_outside(
+                a.child_by_field_name("function")?,
+                f.child_by_field_name("argument")?,
+                sites,
+            )?;
             return same_outside(
                 a.child_by_field_name("arguments")?,
                 b.child_by_field_name("arguments")?,

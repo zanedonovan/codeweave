@@ -93,6 +93,9 @@ async fn serve(
     endpoint: Option<Endpoint>,
 ) -> Result<()> {
     let root = safe_root(&args.index.path)?;
+    if let Some(reason) = crate::watch_policy::for_current_host(&root) {
+        bail!("watch disabled: {reason}");
+    }
     let id = selected_repo(&root, repo)?;
     #[cfg(unix)]
     let identity = directory_identity(&root)?;

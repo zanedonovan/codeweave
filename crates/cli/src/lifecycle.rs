@@ -43,6 +43,8 @@ pub(crate) enum Commands {
     },
     /// Report whether a cooperating process owns this graph's writer lease.
     WriterStatus,
+    /// Report the read-only SQLite connection settings; does not initialize or alter the archive.
+    ArchiveInfo,
     /// Index a specific local Git commit from object bytes, not the current working tree.
     IndexCommit {
         #[command(flatten)]
@@ -51,7 +53,17 @@ pub(crate) enum Commands {
         #[arg(long)]
         commit: String,
     },
-    /// Preview or explicitly apply one MCP configuration entry; no client profile discovery.
+    /// List supported single-file installers. Registry only; no profile scan.
+    ClientList {
+        /// Select all, none, or a comma-separated list of known client IDs.
+        #[arg(long, default_value = "all")]
+        select: String,
+    },
+    /// Inspect one explicitly supplied profile; never modifies files or launches a client.
+    ClientProfile(config::DiscoveryArgs),
+    /// Preview or create only the fixed parent directory of one explicitly named client.
+    PrepareClientDir(config::PrepareArgs),
+    /// Preview or explicitly apply one MCP configuration entry; no automatic destination.
     Install(config::ConfigArgs),
     /// Remove only the exact matching Codeweave entry and preserve unrelated settings.
     Uninstall(config::ConfigArgs),
@@ -155,6 +167,9 @@ pub(crate) fn run(cmd: Commands, db: &Path, repo: Option<&str>, compact: bool) -
         ),
         Commands::PromptHook => prompt_hook::run(db, repo),
 
+        Commands::ClientList { select } => out(config::catalog(&select)?, compact),
+        Commands::PrepareClientDir(a) => out(config::prepare(a)?, compact),
+        Commands::ClientProfile(a) => out(config::discover(a, db, repo)?, compact),
         Commands::Install(a) => out(config::edit(a, db, repo, true)?, compact),
         Commands::Uninstall(a) => out(config::edit(a, db, repo, false)?, compact),
         Commands::IndexCommit { index, commit } => {
@@ -170,6 +185,7 @@ pub(crate) fn run(cmd: Commands, db: &Path, repo: Option<&str>, compact: bool) -
             v["provenance"] = p;
             out(v, compact)
         }
+        Commands::ArchiveInfo => out(Store::open_read_only(db)?.connection_info()?, compact),
         Commands::WriterStatus => {
             let path = lock_name(db)?;
             let busy = match File::open(path) {

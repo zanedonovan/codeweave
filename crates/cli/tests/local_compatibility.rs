@@ -211,3 +211,139 @@ fn hook_injects_only_verified_indexed_names_and_never_stores_or_exports_prompt_o
     assert!(!f.hook(Some("app"), &words).stdout.is_empty());
     assert!(f.hook(Some("unknown"), &words).stdout.is_empty());
 }
+
+#[test]
+fn live_changes_are_nonmutating_checkout_bound_and_separate_from_cache_work() {
+    let l = Local::new();
+    let root = l.root();
+    let source = l.root.join("lib.rs");
+    let before = "pub fn first() { /* private-scratch-note-593 */ }\n";
+    let after = "pub fn other() { /* private-scratch-note-593 */ }\n";
+    assert_eq!(before.len(), after.len());
+    fs::write(&source, before).unwrap();
+    let initial = l.checked(&["--repo", "r", "index", root]);
+    assert_eq!(initial["sourceChanges"]["added"], json!(["lib.rs"]));
+    let m = fs::metadata(&source).unwrap().modified().unwrap();
+    fs::write(&source, after).unwrap();
+    fs::File::options()
+        .write(true)
+        .open(&source)
+        .unwrap()
+        .set_times(fs::FileTimes::new().set_modified(m))
+        .unwrap();
+    fs::write(l.root.join("new.py"), "def caller(): pass\n").unwrap();
+    fs::write(l.root.join("no.py"), [0xff]).unwrap();
+    fs::write(l.root.join("zero.py"), [b'x', 0]).unwrap();
+    let old = l.checked(&["--repo", "r", "status"]);
+    let dry = l.checked(&["--repo", "r", "changes", root]);
+    assert_eq!(dry, l.checked(&["changes", root]));
+    assert_eq!(dry["baseRevision"], initial["revision"]);
+    assert_eq!(dry["modified"], json!(["lib.rs"]));
+    assert_eq!(dry["added"], json!(["new.py"]));
+    assert_eq!(dry["filesChecked"], 2);
+    assert_eq!(dry["removed"], json!([]));
+    assert!(!dry.to_string().contains("private-scratch"));
+    assert_eq!(old, l.checked(&["--repo", "r", "status"]));
+    let other = l.t.path().join("elsewhere");
+    fs::create_dir(&other).unwrap();
+    l.fails(
+        &["--repo", "r", "changes", other.to_str().unwrap()],
+        "not uniquely bound",
+    );
+    let wrong = l.t.path().join("alias");
+    symlink(&l.root, &wrong).unwrap();
+    l.fails(
+        &["--repo", "r", "changes", wrong.to_str().unwrap()],
+        "symlink",
+    );
+    let synced = l.checked(&["--repo", "r", "sync", root]);
+    assert_eq!(synced["sourceChanges"], dry);
+    let unchanged = l.checked(&["changes", root]);
+    assert_eq!(unchanged["added"], json!([]));
+    assert_eq!(unchanged["modified"], json!([]));
+    // With no content change the source delta is empty even when retention changes the graph revision.
+    let retained = l.checked(&["--repo", "r", "sync", root, "--store-source"]);
+    assert_eq!(retained["sourceChanges"], unchanged);
+    assert_ne!(retained["revision"], synced["revision"]);
+    fs::rename(l.root.join("new.py"), l.root.join("renamed.py")).unwrap();
+    fs::write(&source, [0xff]).unwrap();
+    let removed = l.checked(&["changes", root]);
+    assert_eq!(removed["added"], json!(["renamed.py"]));
+    assert_eq!(removed["removed"], json!(["lib.rs", "new.py"]));
+    assert_eq!(
+        removed,
+        l.checked(&["--repo", "r", "sync", root])["sourceChanges"]
+    );
+    fs::write(l.root.join("spannercg.json"), "broken config").unwrap();
+    let before = l.checked(&["--repo", "r", "status"]);
+    l.fails(&["changes", root], "invalid spannercg.json");
+    assert_eq!(l.checked(&["--repo", "r", "status"]), before);
+}
+
+#[test]
+fn scope_never_creates_store_or_reads_ignored_source_or_follows_escaped_paths() {
+    let l = Local::new();
+    let root = l.root();
+    fs::create_dir(l.root.join(".git")).unwrap();
+    for dir in [
+        "hidden/a/.git",
+        "hidden/b/.git",
+        "hidden/a/generated",
+        "node_modules/shadow/.git",
+    ] {
+        fs::create_dir_all(l.root.join(dir)).unwrap();
+    }
+    fs::write(l.root.join(".gitignore"), "hidden/\n").unwrap();
+    fs::write(l.config(), r#"{"includeIgnored":["hidden/a/"]}"#).unwrap();
+    fs::write(l.root.join("hidden/a/.gitignore"), "generated/\n").unwrap();
+    fs::write(l.root.join("hidden/.gitignore"), [0xff]).unwrap();
+    fs::write(l.root.join("hidden/b/.gitignore"), [0xff]).unwrap(); // Do not load unselected repo's config.
+    symlink(l.t.path(), l.root.join("escape")).unwrap();
+    let info = l.checked(&["scope", root, "--hints"]);
+    assert_eq!(info["embeddedRoots"], json!(["hidden/a/"]));
+    assert_eq!(info["skippedRepos"], json!(["hidden/b/"]));
+    assert_eq!(info["truncated"], false);
+    for (p, ignored) in [
+        ("hidden", false),
+        ("hidden/a/new.ts", false),
+        ("hidden/a/generated/output.ts", true),
+        ("hidden/stray.ts", true),
+        ("hidden/b/source.ts", true),
+        ("node_modules/shadow/x.ts", true),
+        ("escape/private.txt", true),
+    ] {
+        let v = l.checked(&["scope", root, "--path", p]);
+        assert_eq!(v["ignored"], ignored, "{p}");
+    }
+    for p in ["../bad/..", "/outside.txt", "a//b", "a\\b", "C:/dir/file"] {
+        assert!(
+            !l.cmd(&["scope", root, "--path", p])
+                .output()
+                .unwrap()
+                .status
+                .success(),
+            "{p}"
+        );
+    }
+    fs::write(
+        l.config(),
+        r#"{"include":["forced/leaf/*.ts"],"exclude":["forced/secret/"]}"#,
+    )
+    .unwrap();
+    fs::write(l.root.join(".gitignore"), "hidden/\nforced/\n").unwrap();
+    for (p, ignored) in [
+        ("forced/", false),
+        ("forced/leaf/", false),
+        ("forced/leaf/new.ts", false),
+        ("forced/leaf/new.py", true),
+        ("forced/secret/new.ts", true),
+        ("hidden/b/new.ts", true),
+    ] {
+        assert_eq!(
+            l.checked(&["scope", root, "--path", p])["ignored"],
+            ignored,
+            "{p}"
+        );
+    }
+    assert!(!l.db.exists());
+}

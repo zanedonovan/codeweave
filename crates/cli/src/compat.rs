@@ -12,6 +12,25 @@ pub(super) fn index_binding(root: &Path) -> Option<String> {
     Checkout::open(root).ok()?.binding().ok()
 }
 
+/// Pin the same checkout handle used for authorization; do not reopen it by path.
+pub(super) fn changes(
+    store: &Store,
+    repo: Option<&str>,
+    root: &Path,
+    exclude: &[String],
+) -> Result<Value> {
+    let checkout = Checkout::open(root)?;
+    let view = store.read_view()?;
+    let id = view.checkout_repo(repo, &checkout.binding()?)?;
+    let manifest = view.source_manifest(&id)?;
+    drop(view);
+    Ok(serde_json::to_value(cg_indexer::source_changes(
+        manifest,
+        &checkout.root,
+        checkout.duplicate()?,
+        exclude,
+    )?)?)
+}
 pub(super) struct Local<'a> {
     checkout: Checkout,
     view: ReadView<'a>,

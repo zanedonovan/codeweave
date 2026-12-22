@@ -60,3 +60,10 @@ pub struct Snapshot {
     pub revision: String,
     pub files: Vec<GraphFile>,
 }
+
+/// Only the local graph metadata needed for a source-change preview. No source text.
+pub struct SourceManifest {
+    pub revision: String,
+    /// Relative source path -> (language, published content SHA-256).
+    pub files: std::collections::BTreeMap<String, (String, String)>,
+}

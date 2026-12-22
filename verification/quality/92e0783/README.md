@@ -46,3 +46,5 @@ All 81 [synthesis](synthesis-all-static.json), [framework](framework-integration
 ### Reproduce
 
 Use the product and verifier revisions in the manifest. Run `verification/quality/run_reference.py`, followed by `run_source_truth.py` with that real raw exit code and its output. Run `public_graph.py --strict` and `public_sync.py` against the pinned public snapshot using separate local SQLite stores. Run the independent original-body tools in `verification/portable_bodies`, `extraction_bodies`, `extended_bodies` (both profiles) and `resolution_bodies`; give the library profiles the separately compiled Rust `portable_body_probe` example. The strict resolver test is expected to **fail** at this revision. The [pinned Go control](../8407636/go_multivalue.py) takes the original checkout, exact Rust binary and output path; Go must be on PATH.
+
+**Independent mutation replay:** [workspace](mutations.json) 19/19 named faults killed; [MCP adapter](adapter-mutations.json) 3/3. Each suite used the frozen product, a separate target and clean baselines. This is not exhaustive mutation coverage.

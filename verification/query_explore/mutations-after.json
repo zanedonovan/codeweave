@@ -1,0 +1,38 @@
+{
+  "product_revision": "a437253e7e762010febda0dc61ee93d41cc7fe54",
+  "script_sha256": "236bd354c87c178de026e2200919444a66e382629a1583cf35e7705756fd5320",
+  "scope": "Six specific compiled faults, one selected integration test per fault after clean eight-test baseline. No first-party code outside cg-core mutated.",
+  "baseline": "8 passed",
+  "cases": [
+    {
+      "fault": "limit-before-source-priority",
+      "outcome": "killed",
+      "failing_test": "scoped_typo_fallback_and_prelimit_generated_ranking"
+    },
+    {
+      "fault": "rank-fuzzy-by-path-instead-of-distance",
+      "outcome": "killed",
+      "failing_test": "scoped_typo_fallback_and_prelimit_generated_ranking"
+    },
+    {
+      "fault": "allow-two-edits-in-three-character-query",
+      "outcome": "killed",
+      "failing_test": "scoped_typo_fallback_and_prelimit_generated_ranking"
+    },
+    {
+      "fault": "ignore-input-dialect-specific-kind",
+      "outcome": "killed",
+      "failing_test": "native_registration_filter_retains_type_and_scope"
+    },
+    {
+      "fault": "fold-case-inside-case-sensitive-distance",
+      "outcome": "killed",
+      "failing_test": "bounded_utf16_distance_matches_small_full_matrix_and_saturates"
+    },
+    {
+      "fault": "rewrite-quoted-path-as-arity",
+      "outcome": "killed",
+      "failing_test": "spelling_normalization_cannot_rewrite_filter_values_or_paths"
+    }
+  ]
+}

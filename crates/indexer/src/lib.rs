@@ -1,5 +1,6 @@
 //! Build and publish a coherent, repository-scoped code graph in one transaction.
 mod celery_apps;
+mod changes;
 mod corpus;
 mod cpp_factory;
 mod cpp_links;
@@ -46,14 +47,15 @@ mod web_routes;
 mod wire;
 use anyhow::{bail, Context, Result};
 use cg_core::{Snapshot, Store};
-pub use corpus::{census, repo_id, Census};
+pub use changes::{source_changes, SourceChanges};
+pub use corpus::{census, repo_id, scope, Census, Scope};
 pub use overlay::OverlayStats;
 use prost::Message;
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.49";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.51";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -71,6 +73,7 @@ pub struct IndexReport {
     pub extracted: usize,
     pub reused: usize,
     pub deleted: usize,
+    pub source_changes: SourceChanges,
     pub skipped_binary: usize,
     pub skipped_unsupported: usize,
     pub skipped_oversized: usize,
@@ -185,15 +188,12 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     for entry in corpus.files {
         let path = entry.path;
         let bytes = corpus::read(&corpus.dir, Path::new(&path), corpus::SOURCE_LIMIT)?;
-        let text = match String::from_utf8(bytes) {
-            Ok(s) if !s.contains('\0') => s,
-            _ => {
-                report.skipped_binary += 1;
-                continue;
-            }
+        let Some(text) = changes::accepted_text(bytes) else {
+            report.skipped_binary += 1;
+            continue;
         };
         let lang = entry.language;
-        let hash = format!("{:x}", Sha256::digest(text.as_bytes()));
+        let hash = changes::digest(&text);
         let key = cache_key(&path, &lang, &hash);
         frame(&mut hasher, key.as_bytes());
         let mut graph = if let Some(cached) = cache.remove(&key) {
@@ -314,11 +314,8 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     if docs.keys().any(|p| !indexed.contains(p.as_str())) {
         bail!("SCIP covers a file we could not read as UTF-8 source; snapshot unchanged");
     }
-    report.deleted = previous
-        .iter()
-        .flat_map(|s| &s.files)
-        .filter(|f| !indexed.contains(f.path.as_str()))
-        .count();
+    report.source_changes = SourceChanges::published(previous.as_ref(), &files);
+    report.deleted = report.source_changes.removed.len();
     frame(
         &mut hasher,
         &serde_json::to_vec(java_wiring.scopes(&corpus.dir)?)?,

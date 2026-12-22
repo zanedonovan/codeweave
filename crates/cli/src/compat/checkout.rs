@@ -34,6 +34,16 @@ impl Checkout {
             bail!("verified checkout reads are supported on macOS and Linux");
         }
     }
+    pub(super) fn duplicate(&self) -> Result<std::fs::File> {
+        #[cfg(unix)]
+        {
+            Ok(self.dir.try_clone()?)
+        }
+        #[cfg(not(unix))]
+        {
+            bail!("verified checkout binding unavailable")
+        }
+    }
     #[cfg(unix)]
     pub(super) fn binding(&self) -> Result<String> {
         use std::os::unix::{ffi::OsStrExt, fs::MetadataExt};

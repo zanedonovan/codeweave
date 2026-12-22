@@ -36,7 +36,7 @@ fn refuses_other_error_shapes_and_never_rewrites_original_input() {
         "class Bar { fun f() = 0 /* keep */ }",
         "class Bar { fun f() = 0}",
         "class Bar { fun f() = 0 \u{00a0}}",
-        "class Bar { val v = 0 }",
+        "class Bar { var v = 0 }",
         "class Bar { fun f() = 0",
         "val broken = (",
         "// class Bar { fun who() = 0 }",

@@ -1,7 +1,7 @@
 use crate::{store::decode, Node};
 use anyhow::{ensure, Result};
 use rusqlite::{params, params_from_iter, Connection};
-use std::collections::{BTreeMap, HashSet};
+use std::collections::HashSet;
 
 pub(crate) fn search(
     db: &Connection,
@@ -16,7 +16,7 @@ pub(crate) fn search(
         .collect())
 }
 
-/// Search policy: exact identity, FTS5, substring fallback; generated files are stably downranked.
+/// Search evidence: exact identity, FTS5, substring, then bounded typo fallback only on a miss.
 /// Scores express evidence within a stage, not probabilities or a total order across stages.
 pub(crate) fn search_scored(
     db: &Connection,
@@ -26,54 +26,27 @@ pub(crate) fn search_scored(
     limit: usize,
 ) -> Result<Vec<(Node, f64)>> {
     ensure!(q.len() <= 4096, "query exceeds 4096 bytes");
-    let mut words = Vec::new();
-    let mut token = String::new();
-    let mut quoted = false;
-    for c in q.chars() {
-        if c == '"' {
-            quoted = !quoted
-        } else if c.is_whitespace() && !quoted {
-            if !token.is_empty() {
-                words.push(std::mem::take(&mut token))
-            }
-        } else {
-            token.push(c)
-        }
-    }
-    if !token.is_empty() {
-        words.push(token)
-    }
-    let mut terms = Vec::new();
-    let mut fields = BTreeMap::<&str, Vec<String>>::new();
-    if let Some(k) = kind {
-        fields
-            .entry("kind")
-            .or_default()
-            .push(if k == "type" { "type_alias" } else { k }.into())
-    }
-    for word in words {
-        if let Some((field, v)) = word.split_once(':') {
-            let col = match field.to_ascii_lowercase().as_str() {
-                "language" | "lang" => Some("language"),
-                "kind" => Some("kind"),
-                "path" => Some("path"),
-                "name" => Some("name"),
-                _ => None,
-            };
-            if let Some(col) = col {
-                if !v.is_empty() {
-                    fields.entry(col).or_default().push(v.into());
-                    continue;
-                }
-            }
-        }
-        terms.push(word)
-    }
+    let parsed = crate::query_syntax::parse_native_query(q);
+    let text = parsed.text;
+    let fields = [
+        ("kind", parsed.kinds),
+        ("language", parsed.languages),
+        ("path", parsed.path_filters),
+        ("name", parsed.name_filters),
+    ];
     let mut bind = vec![repo.to_string()];
     let mut clauses = Vec::new();
+    if let Some(k) = kind {
+        bind.push(if k == "type" { "type_alias" } else { k }.to_owned());
+        clauses.push(" AND n.kind=? COLLATE NOCASE".to_owned());
+    }
     for (col, vs) in fields {
+        if vs.is_empty() {
+            continue;
+        }
+        ensure!(vs.len() <= 32, "at most 32 {col} alternatives per query");
         let mut cond = Vec::new();
-        for v in vs.into_iter().take(32) {
+        for v in vs {
             bind.push(v);
             cond.push(match col {
                 "name" | "path" => format!("instr(lower(n.{col}),lower(?))>0"),
@@ -83,7 +56,7 @@ pub(crate) fn search_scored(
         clauses.push(format!(" AND ({})", cond.join(" OR ")))
     }
     let filters = clauses.concat();
-    let text = terms.join(" ");
+
     let mut out = Vec::new();
     let mut seen = HashSet::new();
     fn run(
@@ -112,13 +85,13 @@ pub(crate) fn search_scored(
         Ok(())
     }
     let plain = format!("FROM node n WHERE n.repo=?{filters}");
-    let order = format!(" ORDER BY n.path,n.start_line,n.id LIMIT {limit}");
+    let order = format!(" ORDER BY cg_generated(n.path),n.path,n.start_line,n.id LIMIT {limit}");
     if !text.is_empty() {
         let mut a = bind.clone();
-        a.extend([text.clone(), text.clone()]);
+        a.extend([text.clone(), text.clone(), text.replace('.', "::")]);
         run(
             db,
-            format!("SELECT n.data,1.0 {plain} AND (n.name=? COLLATE NOCASE OR n.qname=?) {order}"),
+            format!("SELECT n.data,1.0 {plain} AND (n.name=? COLLATE NOCASE OR n.qname=? OR n.qname=?) {order}"),
             a,
             limit,
             &mut out,
@@ -139,20 +112,33 @@ pub(crate) fn search_scored(
                 .collect::<Vec<_>>()
                 .join(" OR "),
         );
-        run(db,format!("SELECT n.data,-bm25(names,8,2,1,6) AS relevance FROM names JOIN node n ON n.rowid=names.rowid WHERE n.repo=?{filters} AND names MATCH ? ORDER BY relevance DESC,n.path,n.start_line,n.id LIMIT {limit}"),a,limit,&mut out,&mut seen)?;
+        run(db,format!("SELECT n.data,-bm25(names,8,2,1,6) AS relevance FROM names JOIN node n ON n.rowid=names.rowid WHERE n.repo=?{filters} AND names MATCH ? ORDER BY cg_generated(n.path),relevance DESC,n.path,n.start_line,n.id LIMIT {limit}"),a,limit,&mut out,&mut seen)?;
         if tokens.len() == 1 && out.len() < limit {
-            bind.insert(0, tokens[0].to_owned());
-            bind.push(format!("%{}%", tokens[0]));
+            let mut substring_args = bind.clone();
+            substring_args.insert(0, tokens[0].to_owned());
+            substring_args.push(format!("%{}%", tokens[0]));
             run(
                 db,
                 format!("SELECT n.data,CASE WHEN instr(lower(n.name),lower(?))=1 THEN 0.9 ELSE 0.8 END {plain} AND n.name LIKE ? {order}"),
-                bind,
+                substring_args,
                 limit,
                 &mut out,
                 &mut seen,
             )?;
         }
-    } else if !filters.is_empty() {
+        if let Some(threshold) = fuzzy_budget(&text).filter(|_| out.is_empty() && limit > 0) {
+            let threshold = threshold.to_string();
+            let sql=format!("WITH nameset AS MATERIALIZED(SELECT DISTINCT n.name {plain} AND length(n.name) BETWEEN 1 AND 66 ORDER BY n.name LIMIT 2048),
+                hits AS MATERIALIZED(SELECT name,cg_distance(?,name,?) AS dist FROM nameset)
+                SELECT n.data,(0.5/(1+hits.dist)) FROM hits JOIN node n ON n.name=hits.name WHERE n.repo=?{filters} AND hits.dist<=CAST(? AS INTEGER)
+                ORDER BY hits.dist,cg_generated(n.path),n.path,n.start_line,n.id LIMIT {limit}");
+            let mut fuzzy_args = bind.clone();
+            fuzzy_args.extend([text.to_lowercase(), threshold.clone()]);
+            fuzzy_args.extend(bind.clone());
+            fuzzy_args.push(threshold);
+            run(db, sql, fuzzy_args, limit, &mut out, &mut seen)?;
+        }
+    } else if text.is_empty() && !filters.is_empty() {
         run(
             db,
             format!("SELECT n.data,0.0 {plain} {order}"),
@@ -162,8 +148,29 @@ pub(crate) fn search_scored(
             &mut seen,
         )?;
     }
-    out.sort_by_key(|(n, _)| looks_generated(&n.file_path));
     Ok(out)
+}
+fn fuzzy_budget(text: &str) -> Option<usize> {
+    let len = text.encode_utf16().count();
+    ((3..=64).contains(&len)
+        && text.chars().next()?.is_alphabetic()
+        && text.chars().all(|c| c.is_alphanumeric() || c == '_'))
+    .then_some(if len <= 4 { 1 } else { 2 })
+}
+pub(crate) fn register_functions(db: &Connection) -> rusqlite::Result<()> {
+    use rusqlite::functions::FunctionFlags;
+    let flags = FunctionFlags::SQLITE_DETERMINISTIC
+        | FunctionFlags::SQLITE_INNOCUOUS
+        | FunctionFlags::SQLITE_UTF8;
+    db.create_scalar_function("cg_generated", 1, flags, |c| {
+        Ok(looks_generated(c.get_raw(0).as_str()?))
+    })?;
+    db.create_scalar_function("cg_distance", 3, flags, |c| {
+        let q = c.get_raw(0).as_str()?;
+        let name = c.get_raw(1).as_str()?;
+        let budget = if c.get_raw(2).as_str()? == "1" { 1 } else { 2 };
+        Ok(crate::query_syntax::bounded_edit_distance(q, &name.to_lowercase(), budget) as i64)
+    })
 }
 fn looks_generated(path: &str) -> bool {
     let basename = path.rsplit('/').next().unwrap_or(path);
@@ -190,16 +197,21 @@ fn looks_generated(path: &str) -> bool {
         ".generated.rs",
         ".min.js",
         ".min.mjs",
+        ".generated.js",
+        ".generated.ts",
+        ".generated.jsx",
+        ".generated.tsx",
+        ".gen.js",
+        ".gen.ts",
+        ".gen.jsx",
+        ".gen.tsx",
+        ".pb.js",
+        ".pb.ts",
+        "_pb.js",
+        "_pb.ts",
     ];
     SUFFIXES.iter().any(|s| basename.ends_with(s))
         || basename.starts_with("mock_") && basename.ends_with(".go")
-        || ["js", "ts", "jsx", "tsx"].iter().any(|ext| {
-            basename.ends_with(&format!(".generated.{ext}"))
-                || basename.ends_with(&format!(".gen.{ext}"))
-        })
-        || ["js", "ts"].iter().any(|ext| {
-            basename.ends_with(&format!(".pb.{ext}")) || basename.ends_with(&format!("_pb.{ext}"))
-        })
 }
 pub(crate) fn definitions(
     db: &Connection,

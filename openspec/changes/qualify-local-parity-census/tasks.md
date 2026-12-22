@@ -1,0 +1,3 @@
+- [ ] Bind each available new profile to its source, offered operation, executable and exact full original declaration set.
+- [ ] Reject substituted sites, incomparable artifacts, duplicate credit and promotion of original-only cases.
+- [ ] Rerun approved profiles on the exact frozen product, capture actual scope and limitations, and independently review evidence before closure.

@@ -278,3 +278,158 @@ fn native_and_generated_search_ranks_are_independent_of_filename_order() -> Resu
     assert_eq!(bad["nodes"], json!([]));
     Ok(())
 }
+
+#[test]
+fn scoped_typo_fallback_and_prelimit_generated_ranking() -> Result<()> {
+    let dir = tempfile::tempdir()?;
+    let path = dir.path().join("graph.db");
+    let mut store = Store::open(&path)?;
+    let mut files = vec![
+        named_file("00/a.pb.go", "Authenticate"),
+        named_file("01/b.pb.go", "Authenticate"),
+        named_file("02/c.pb.go", "Authenticate"),
+        named_file("app services/live.rs", "Authenticate"),
+        named_file("app services/weaker.rs", "Authxnticbte"),
+        named_file("app services/00-two.rs", "Autxnticbte"),
+        named_file("irrelevant/outside.rs", "Authxnticate"),
+        named_file("short.rs", "dog"),
+        named_file("literal.rs", "invalid"),
+    ];
+    let mut foreign_kind = named_file("app services/declaration.rs", "Authxnticate");
+    foreign_kind.nodes[0].kind = "class".into();
+    files.push(foreign_kind);
+    let mut foreign_lang = named_file("app services/decl.ts", "Authxnticate");
+    foreign_lang.nodes[0].language = "typescript".into();
+    foreign_lang.language = "typescript".into();
+    files.push(foreign_lang);
+    store.replace(&snap("one", files))?;
+    store.replace(&snap(
+        "other",
+        vec![named_file("app services/foreigner.rs", "Authxnticate")],
+    ))?;
+    drop(store);
+    let store = Store::open_read_only(&path)?;
+    let run = |query: &str, limit| {
+        store.query(Some("one"), "search", &json!({"query":query,"limit":limit}))
+    };
+    let exact = run("Authenticate", 1)?;
+    assert_eq!(exact["nodes"][0]["filePath"], "app services/live.rs");
+    assert_eq!(exact["truncated"], true);
+    let hits = run(
+        r#"AUTHxnticate PATH:"app services" lang:RUST kind:function"#,
+        8,
+    )?;
+    let names: Vec<_> = hits["nodes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|n| n["name"].as_str().unwrap())
+        .collect();
+    // Both are one substitution away; deterministic source order breaks ties.
+    assert_eq!(names, ["Authenticate", "Authxnticbte", "Autxnticbte"]);
+    let strict = run("Authenticate kind:function", 8)?;
+    assert!(strict["nodes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|n| n["name"] == "Authenticate"));
+    let fallback = run("dig", 8)?;
+    assert_eq!(fallback["nodes"][0]["name"], "dog");
+    for q in [
+        "di",
+        "dagx",
+        "dig?",
+        "dig php",
+        "pkg.dig",
+        "path:here !!!",
+        "--",
+    ] {
+        assert_eq!(run(q, 8)?["nodes"], json!([]), "{q}");
+    }
+    assert_eq!(run("kind:invalid", 8)?["nodes"][0]["name"], "invalid");
+    assert!(run("", 8).is_err());
+    assert!(run(&"q".repeat(4097), 8).is_err());
+    assert!(run(&"kind:function ".repeat(33), 8).is_err());
+    assert_eq!(
+        store.query(
+            Some("one"),
+            "search",
+            &json!({"query":"kind:function Authenticate", "kind":"class"})
+        )?["nodes"],
+        json!([])
+    );
+    Ok(())
+}
+
+#[test]
+fn bounded_utf16_distance_matches_small_full_matrix_and_saturates() {
+    use cg_core::query_syntax::bounded_edit_distance;
+    let corpus = [
+        "", "a", "A", "b", "baa", "aabb", "abcd", "acbd", "é", "e\u{301}", "😀", "😁", "😀a",
+        "中a", "😀😀",
+    ];
+    for a in corpus {
+        for b in corpus {
+            let b16: Vec<_> = b.encode_utf16().collect();
+            let mut row: Vec<_> = (0..=b16.len()).collect();
+            for a16 in a.encode_utf16() {
+                let mut next = vec![row[0] + 1];
+                for (j, &v) in b16.iter().enumerate() {
+                    next.push(
+                        (row[j] + usize::from(v != a16))
+                            .min(next[j] + 1)
+                            .min(row[j + 1] + 1),
+                    );
+                }
+                row = next;
+            }
+            let exact = row[b16.len()];
+            for cap in [0, 1, 2, 6, usize::MAX] {
+                assert_eq!(
+                    bounded_edit_distance(a, b, cap),
+                    exact.min(cap.saturating_add(1)),
+                    "{a:?}, {b:?}, cap={cap}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn spelling_normalization_cannot_rewrite_filter_values_or_paths() {
+    use cg_core::query_syntax::{normalize_query_spelling as normal, parse_query};
+    assert_eq!(
+        normal(r#"  PATH:"prefix logger:log/2" /home/dir/23\file  "#),
+        r#"  PATH:"prefix logger:log/2" /home/dir/23\file  "#
+    );
+    assert_eq!(
+        normal("name:abc/2 \t foo:run/2\nlib/src/2"),
+        "name:abc/2 \t foo.run\nlib/src/2"
+    );
+    let p = parse_query(
+        "KIND:Function LANG:\"RUST\" lang:future foo:\"hello world\" path:\"unclosed suffix",
+    );
+    assert_eq!(p.text, r#"KIND:Function lang:future foo:"hello world""#);
+    assert_eq!(p.languages, ["rust"]);
+    assert_eq!(p.path_filters, [r#""unclosed suffix"#]);
+    assert!(parse_query("path:\"\"").path_filters.is_empty());
+    assert_eq!(parse_query("main\u{feff}other").text, "main other");
+}
+
+#[test]
+fn native_registration_filter_retains_type_and_scope() -> Result<()> {
+    let mut s = Store::memory()?;
+    let mut site = named_file("native.kt", "showDialog");
+    site.nodes[0].kind = "native_registration_site".into();
+    let mut method = named_file("view.rs", "showDialog");
+    method.nodes[0].kind = "method".into();
+    s.replace(&snap("demo", vec![site, method]))?;
+    let typed = "native_registration_site";
+    let args = json!({"query":"showDialog", "kind":typed});
+    let inline = json!({"query":format!("kind:{typed} showDialog")});
+    let a = q(&s, "search", args)?;
+    assert_eq!(a, q(&s, "search", inline)?);
+    assert_eq!(a["nodes"].as_array().unwrap().len(), 1);
+    assert_eq!(a["nodes"][0]["filePath"], "native.kt");
+    Ok(())
+}

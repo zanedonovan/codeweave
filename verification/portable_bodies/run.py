@@ -82,7 +82,7 @@ def checked_cases(result, code, stderr, base, expected_count=14, files=FILES):
 
 
 def lane(base, upstream, exe, port, pinned, *, pattern=PATTERN, expected_count=14,
-         adapter_path=HERE/"adapter.mjs", support_modules=None, require_assertions=False,
+         adapter_path=HERE/"adapter.mjs", support_modules=None, require_assertions=False, allow_watch=False,
          alias_names=("../src/extraction/grammars","../src/project-config","../src/extraction","../src/index","../src")):
     root=base/("native" if port else "reference")
     tests=root/"__tests__";tests.mkdir(parents=True)
@@ -111,7 +111,7 @@ def lane(base, upstream, exe, port, pinned, *, pattern=PATTERN, expected_count=1
     env=dict(os.environ, HOME=str(home),TMPDIR=str(temp), XDG_CONFIG_HOME=str(home),
              XDG_CACHE_HOME=str(home/"cache"), VITE_USER_NODE_ENV="test", GIT_CONFIG_GLOBAL=str(gitconfig),
              GIT_CONFIG_NOSYSTEM="1",CODEWEAVE_BODY_BINARY=str(exe),SPANNERCG_KERNEL="0",
-             SPANNERCG_NO_DAEMON="1",SPANNERCG_NO_WATCH="1",SPANNERCG_WORKERS="1",
+             SPANNERCG_NO_DAEMON="1",SPANNERCG_NO_WATCH="0" if allow_watch else "1",SPANNERCG_WORKERS="1",
              NO_COLOR="1")
     out=root/"result.json"
     r=subprocess.run(["node",upstream/"node_modules/vitest/vitest.mjs","run","--root",root,

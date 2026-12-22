@@ -5,7 +5,7 @@ edition="2021"
 license="MIT"
 [dependencies]
 anyhow="1"
-rusqlite={version="0.33",features=["bundled","hooks"]}
+rusqlite={version="0.33",features=["bundled","hooks","functions"]}
 serde={version="1",features=["derive"]}
 serde_json="1"
 globset="0.4"
@@ -14,3 +14,9 @@ unicode-casefold="=0.2.0"
 [dev-dependencies]
 tempfile="3"
 
+[features]
+verification-probes=[]
+
+[[example]]
+name="watch_storage_probe"
+required-features=["verification-probes"]

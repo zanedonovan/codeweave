@@ -1,0 +1,137 @@
+{
+  "source": "Public GitHub Actions REST run and jobs snapshot. Diagnostic binary workflow only; no Homebrew install, source-truth, coverage, mutation, stable release, or later product revision attested by this run.",
+  "run": {
+    "id": 51074180964,
+    "html_url": "https://github.com/zanedonovan/codeweave/actions/runs/51074180964",
+    "head_branch": "qa/binaries-73364e7",
+    "head_sha": "73364e7385dd2a0aa6a2303c9d9b67e8c0ab22dd",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "run_attempt": 1,
+    "run_started_at": "2026-12-22T13:50:35Z",
+    "updated_at": "2026-12-22T14:15:08Z"
+  },
+  "jobs": [
+    {
+      "id": 157702261254,
+      "name": "native (ubuntu-24.04-arm, aarch64-unknown-linux-gnu)",
+      "html_url": "https://github.com/zanedonovan/codeweave/actions/runs/51074180964/job/157702261254",
+      "status": "completed",
+      "conclusion": "success",
+      "successful_steps": [
+        "Set up job",
+        "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Pin the Rust toolchain and verify native architecture",
+        "Test, build and run the native executable",
+        "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Complete job"
+      ]
+    },
+    {
+      "id": 157702261812,
+      "name": "native (macos-15-intel, x86_64-apple-darwin)",
+      "html_url": "https://github.com/zanedonovan/codeweave/actions/runs/51074180964/job/157702261812",
+      "status": "completed",
+      "conclusion": "success",
+      "successful_steps": [
+        "Set up job",
+        "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Pin the Rust toolchain and verify native architecture",
+        "Test, build and run the native executable",
+        "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Complete job"
+      ]
+    },
+    {
+      "id": 157702261867,
+      "name": "native (ubuntu-24.04, x86_64-unknown-linux-gnu)",
+      "html_url": "https://github.com/zanedonovan/codeweave/actions/runs/51074180964/job/157702261867",
+      "status": "completed",
+      "conclusion": "success",
+      "successful_steps": [
+        "Set up job",
+        "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Pin the Rust toolchain and verify native architecture",
+        "Test, build and run the native executable",
+        "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Complete job"
+      ]
+    },
+    {
+      "id": 157702261999,
+      "name": "native (macos-15, aarch64-apple-darwin)",
+      "html_url": "https://github.com/zanedonovan/codeweave/actions/runs/51074180964/job/157702261999",
+      "status": "completed",
+      "conclusion": "success",
+      "successful_steps": [
+        "Set up job",
+        "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Pin the Rust toolchain and verify native architecture",
+        "Test, build and run the native executable",
+        "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Complete job"
+      ]
+    },
+    {
+      "id": 157702264083,
+      "name": "coverage",
+      "html_url": "https://github.com/zanedonovan/codeweave/actions/runs/51074180964/job/157702264083",
+      "status": "completed",
+      "conclusion": "skipped",
+      "successful_steps": []
+    },
+    {
+      "id": 157702264570,
+      "name": "brew-native",
+      "html_url": "https://github.com/zanedonovan/codeweave/actions/runs/51074180964/job/157702264570",
+      "status": "completed",
+      "conclusion": "skipped",
+      "successful_steps": []
+    },
+    {
+      "id": 157702380302,
+      "name": "mutation",
+      "html_url": "https://github.com/zanedonovan/codeweave/actions/runs/51074180964/job/157702380302",
+      "status": "completed",
+      "conclusion": "skipped",
+      "successful_steps": []
+    },
+    {
+      "id": 157720228070,
+      "name": "verify",
+      "html_url": "https://github.com/zanedonovan/codeweave/actions/runs/51074180964/job/157720228070",
+      "status": "completed",
+      "conclusion": "success",
+      "successful_steps": [
+        "Set up job",
+        "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        "Verify native file headers, target names and all four SHA256 digests",
+        "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Complete job"
+      ]
+    },
+    {
+      "id": 157720426954,
+      "name": "source-truth",
+      "html_url": "https://github.com/zanedonovan/codeweave/actions/runs/51074180964/job/157720426954",
+      "status": "completed",
+      "conclusion": "skipped",
+      "successful_steps": []
+    },
+    {
+      "id": 157720428633,
+      "name": "draft",
+      "html_url": "https://github.com/zanedonovan/codeweave/actions/runs/51074180964/job/157720428633",
+      "status": "completed",
+      "conclusion": "skipped",
+      "successful_steps": []
+    }
+  ]
+}

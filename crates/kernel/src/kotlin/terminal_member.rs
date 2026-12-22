@@ -30,9 +30,20 @@ pub fn certified_kotlin_member_tree(source: &str) -> Option<Tree> {
 // Require all source-visible nodes (including punctuation/comments), their
 // parent/child topology, and their original byte ranges to remain unchanged.
 // The grammar's explicit/automatic semicolon is deliberately a hidden node.
-fn same_visible_tree(raw: &Tree, control: &Tree) -> bool {
+fn same_visible_tree(raw: &Tree, control: &Tree, source: &str) -> bool {
     let (mut a, mut b) = (raw.walk(), control.walk());
     loop {
+        // The native grammar can wrap a property in one coextensive ERROR;
+        // the pinned WASM instead reports a hidden missing terminator. Only
+        // this exact raw wrapper can disappear. Its sole real child, like
+        // every other source-visible node, is compared to the clean control.
+        if a.node().is_error()
+            && (property_in_error(a.node(), source).is_none()
+                || a.field_name() != b.field_name()
+                || !a.goto_first_child())
+        {
+            return false;
+        }
         let (x, y) = (a.node(), b.node());
         if x.kind_id() != y.kind_id()
             || x.byte_range() != y.byte_range()
@@ -48,6 +59,11 @@ fn same_visible_tree(raw: &Tree, control: &Tree) -> bool {
             continue;
         }
         loop {
+            // The projected property is a child of the transparent wrapper.
+            // At its end, the next real sibling is the wrapper's sibling.
+            if a.node().parent().is_some_and(|parent| parent.is_error()) && !a.goto_parent() {
+                return false;
+            }
             let right = a.goto_next_sibling();
             if right != b.goto_next_sibling() {
                 return false;
@@ -66,6 +82,39 @@ fn same_visible_tree(raw: &Tree, control: &Tree) -> bool {
     }
 }
 
+fn immutable_integer(n: Node<'_>, source: &str) -> bool {
+    if n.kind() != "property_declaration" || n.child_count() != 4 {
+        return false;
+    }
+    let (Some(k), Some(v), Some(eq), Some(rhs)) = (n.child(0), n.child(1), n.child(2), n.child(3))
+    else {
+        return false;
+    };
+    k.kind() == "binding_pattern_kind"
+        && source.get(k.byte_range()) == Some("val")
+        && v.kind() == "variable_declaration"
+        && v.child_count() == 1
+        && v.child(0)
+            .is_some_and(|id| id.kind() == "simple_identifier")
+        && eq.kind() == "="
+        && rhs.kind() == "integer_literal"
+        && source.as_bytes()[rhs.byte_range()]
+            .iter()
+            .all(u8::is_ascii_digit)
+}
+fn property_in_error<'a>(n: Node<'a>, source: &str) -> Option<Node<'a>> {
+    let parent = n.parent()?;
+    let prop = n.child(0)?;
+    (n.is_error()
+        && n.child_count() == 1
+        && n.byte_range() == prop.byte_range()
+        && !prop.has_error()
+        && parent.kind() == "class_body"
+        && parent.child_count() == 3
+        && parent.child(1)? == n
+        && immutable_integer(prop, source))
+    .then_some(prop)
+}
 fn spare_byte(body: Node<'_>, source: &str) -> Option<(usize, (usize, usize))> {
     if body.kind() != "class_body"
         || body.parent()?.kind() != "class_declaration"
@@ -74,22 +123,30 @@ fn spare_byte(body: Node<'_>, source: &str) -> Option<(usize, (usize, usize))> {
         return None;
     }
     let (open, fun, close) = (body.child(0)?, body.child(1)?, body.child(2)?);
+    let fun = if fun.is_error() {
+        property_in_error(fun, source)?
+    } else {
+        fun
+    };
     if open.kind() != "{"
         || close.kind() != "}"
-        || fun.kind() != "function_declaration"
         || fun.has_error()
         || open.start_position().row != close.start_position().row
     {
         return None;
     }
-    let function_body = fun.named_child(fun.named_child_count().checked_sub(1)?)?;
-    if function_body.kind() != "function_body" || function_body.child_count() != 2 {
-        return None;
-    }
-    let (a, b) = (function_body.child(0)?, function_body.child(1)?);
-    let expression = a.kind() == "=" && b.is_named();
-    let empty_block = a.kind() == "{" && b.kind() == "}";
-    if !expression && !empty_block {
+    if fun.kind() == "function_declaration" {
+        let function_body = fun.named_child(fun.named_child_count().checked_sub(1)?)?;
+        if function_body.kind() != "function_body" || function_body.child_count() != 2 {
+            return None;
+        }
+        let (a, b) = (function_body.child(0)?, function_body.child(1)?);
+        let expression = a.kind() == "=" && b.is_named();
+        let empty_block = a.kind() == "{" && b.kind() == "}";
+        if !expression && !empty_block {
+            return None;
+        }
+    } else if !immutable_integer(fun, source) {
         return None;
     }
     let at = close.start_byte().checked_sub(1)?;
@@ -117,6 +174,13 @@ pub(super) fn certify(parser: &mut Parser, raw: &Tree, source: &str) -> Option<C
     let mut anchors = Vec::new();
     let mut stack = vec![raw.root_node()];
     while let Some(n) = stack.pop() {
+        if n.kind() == "class_body" && n.child(1).is_some_and(|x| x.is_error()) {
+            anchors.push(spare_byte(n, source)?);
+            if anchors.len() > MAX_SITES {
+                return None;
+            }
+            continue;
+        }
         if n.is_error() || n.is_missing() {
             return None;
         }
@@ -143,7 +207,7 @@ pub(super) fn certify(parser: &mut Parser, raw: &Tree, source: &str) -> Option<C
     }
     let tree = parser.parse(&bytes, None)?;
     crate::limits::validate_tree(&tree).ok()?;
-    if tree.root_node().has_error() || !same_visible_tree(raw, &tree) {
+    if tree.root_node().has_error() || !same_visible_tree(raw, &tree, source) {
         return None;
     }
     Some(Control {

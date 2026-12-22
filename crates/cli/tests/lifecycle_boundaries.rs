@@ -284,3 +284,259 @@ fn immutable_index_rejects_unpinned_overlays_and_unknown_git_pointers_without_re
     symlink(&db, &alias).unwrap();
     denied(&alias, &["setup"], "symlink");
 }
+
+#[test]
+fn discovery_prefers_the_unified_antigravity_profile_and_never_prints_unrelated_fields() {
+    let dir = tempdir().unwrap();
+    let root = dir.path().canonicalize().unwrap();
+    let db = root.join("graph-never-created");
+    let inspect = |id| {
+        go(
+            &db,
+            &[
+                "client-profile",
+                "--client",
+                id,
+                "--profile-root",
+                root.to_str().unwrap(),
+            ],
+        )
+    };
+    let legacy = root.join(".gemini/antigravity/mcp_config.json");
+    let unified = root.join(".gemini/config/mcp_config.json");
+    assert_eq!(inspect("agy")["target"], legacy.to_str().unwrap());
+    assert!(!root.join(".gemini").exists());
+    fs::create_dir_all(unified.parent().unwrap()).unwrap();
+    let sentinel = "outside-secret-995";
+    let blank = json!({"irrelevant":sentinel,"mcpServers":{"sibling":{"disabled":true}}});
+    fs::write(&unified, blank.to_string()).unwrap();
+    let before = fs::read(&unified).unwrap();
+    let preview = inspect("agy");
+    assert_eq!(preview["target"], unified.to_str().unwrap());
+    assert_eq!(preview["entryState"], "absent");
+    assert_eq!(preview["writes"], false);
+    assert!(!preview.to_string().contains(sentinel));
+    assert_eq!(fs::read(&unified).unwrap(), before);
+    assert!(!db.exists());
+    fs::write(
+        &unified,
+        r#"{"mcpServers":{"codeweave":{"command":"not-ours"}}}"#,
+    )
+    .unwrap();
+    assert_eq!(inspect("agy")["entryState"], "conflict-or-invalid");
+    fs::write(&unified, "{ invalid + outside-secret-995").unwrap();
+    let bad = inspect("agy");
+    assert_eq!(bad["entryState"], "conflict-or-invalid");
+    assert!(!bad.to_string().contains(sentinel));
+    fs::remove_file(&unified).unwrap();
+    fs::write(unified.parent().unwrap().join(".migrated"), "").unwrap();
+    assert_eq!(inspect("agy")["target"], unified.to_str().unwrap());
+    for (id, rel) in [
+        ("pi", ".pi/agent/mcp.json"),
+        ("codex", ".codex/config.toml"),
+    ] {
+        let v = inspect(id);
+        let file = root.join(rel);
+        assert_eq!(v["target"], file.to_str().unwrap());
+        fs::create_dir_all(file.parent().unwrap()).unwrap();
+        let target = file.to_str().unwrap();
+        assert_eq!(
+            go(
+                &db,
+                &["install", "--client", id, "--target", target, "--apply"]
+            )["written"],
+            true
+        );
+        assert_eq!(inspect(id)["entryState"], "matching");
+        assert_eq!(
+            go(
+                &db,
+                &["install", "--client", id, "--target", target, "--apply"]
+            )["written"],
+            false
+        );
+        assert_eq!(
+            go(
+                &db,
+                &["uninstall", "--client", id, "--target", target, "--apply"]
+            )["written"],
+            true
+        );
+        assert_eq!(inspect(id)["entryState"], "absent");
+    }
+}
+#[test]
+fn discovery_does_not_follow_root_prefixes_children_and_unsafe_files() {
+    let t = tempdir().unwrap();
+    let root = t.path().canonicalize().unwrap();
+    let db = root.join("never");
+    let profile = root.join("actual/home");
+    fs::create_dir_all(&profile).unwrap();
+    let child = profile.join(".codex");
+    let outside = root.join("foreign");
+    fs::create_dir(&outside).unwrap();
+    symlink(root.join("actual"), root.join("alias")).unwrap();
+    let check = |p: &Path| {
+        let a = cli(
+            &db,
+            &[
+                "client-profile",
+                "--client",
+                "codex",
+                "--profile-root",
+                p.to_str().unwrap(),
+            ],
+        );
+        assert!(!a.status.success());
+        assert!(a.stdout.is_empty());
+    };
+    check(&root.join("alias/home"));
+    check(&profile.join("../home"));
+    symlink(&outside, &child).unwrap();
+    check(&profile);
+    fs::remove_file(&child).unwrap();
+    fs::create_dir(&child).unwrap();
+    let ext = outside.join("config.toml");
+    fs::write(&ext, "external-marker").unwrap();
+    let target = child.join("config.toml");
+    symlink(&ext, &target).unwrap();
+    check(&profile);
+    fs::remove_file(&target).unwrap();
+    fs::hard_link(&ext, &target).unwrap();
+    check(&profile);
+    fs::remove_file(&target).unwrap();
+    fs::create_dir(&target).unwrap();
+    check(&profile);
+    fs::remove_dir(&target).unwrap();
+    fs::write(&target, vec![b'a'; 1024 * 1024 + 1]).unwrap();
+    check(&profile);
+    assert!(!db.exists());
+    assert_eq!(fs::read_to_string(ext).unwrap(), "external-marker");
+}
+#[test]
+fn registry_is_discovery_only_and_old_client_config_remains_available() {
+    let t = tempdir().unwrap();
+    let db = t.path().join("untouched");
+    let list = go(&db, &["client-list"]);
+    assert_eq!(list["clients"].as_array().unwrap().len(), 8);
+    assert_eq!(
+        go(&db, &["client-list", "--select", "pi,codex"])["clients"],
+        json!(["pi", "codex"])
+    );
+    assert_eq!(
+        go(&db, &["client-list", "--select", "none"])["clients"],
+        json!([])
+    );
+    denied(
+        &db,
+        &["client-list", "--select", "codex,nonesuch"],
+        "Unknown --select",
+    );
+    let p = t.path().canonicalize().unwrap();
+    denied(
+        &db,
+        &[
+            "client-profile",
+            "--client",
+            "claude",
+            "--profile-root",
+            p.to_str().unwrap(),
+        ],
+        "discovery supports",
+    );
+    assert!(
+        cli(&db, &["client-config", "--client", "codex", "--all-tools"])
+            .status
+            .success()
+    );
+    assert!(!db.exists());
+}
+
+#[test]
+fn explicit_watch_refusal_precedes_database_and_endpoint_side_effects() {
+    let dir = tempdir().unwrap();
+    let root = dir.path().join("repo");
+    fs::create_dir(&root).unwrap();
+    let missing = dir.path().join("data");
+    let archive = missing.join("graph");
+    for mode in ["watch", "daemon"] {
+        let mut cmd = Command::new(env!("CARGO_BIN_EXE_codeweave"));
+        cmd.args(["--db"])
+            .arg(&archive)
+            .args(["--repo", "sample", mode])
+            .arg(&root);
+        if mode == "daemon" {
+            cmd.args(["--listen", "0.0.0.0:0", "--token-file"])
+                .arg(dir.path().join("missing-token"));
+        }
+        let r = cmd
+            .env("SPANNERCG_NO_WATCH", "1")
+            .env("SPANNERCG_FORCE_WATCH", "1")
+            .output()
+            .unwrap();
+        assert!(!r.status.success());
+        assert!(String::from_utf8_lossy(&r.stderr).contains("SPANNERCG_NO_WATCH=1"));
+        assert!(!missing.exists());
+    }
+    let r = Command::new(env!("CARGO_BIN_EXE_codeweave"))
+        .arg("--db")
+        .arg(&archive)
+        .arg("archive-info")
+        .output()
+        .unwrap();
+    assert!(!r.status.success());
+    assert!(!missing.exists());
+}
+
+#[test]
+fn explicit_preparation_creates_only_selected_private_directories_and_never_config() {
+    let dir = tempdir().unwrap();
+    let root = dir.path().canonicalize().unwrap();
+    let db = root.join("never");
+    let cmd = |apply: bool| {
+        let mut a = vec![
+            "prepare-client-dir",
+            "--client",
+            "pi",
+            "--profile-root",
+            root.to_str().unwrap(),
+        ];
+        if apply {
+            a.push("--apply");
+        }
+        go(&db, &a)
+    };
+    let p = cmd(false);
+    assert_eq!(p["needed"], true);
+    assert_eq!(p["created"], json!([]));
+    assert!(!root.join(".pi").exists());
+    let actual = cmd(true);
+    assert_eq!(actual["created"].as_array().unwrap().len(), 2);
+    assert_eq!(actual["configWritten"], false);
+    for part in [".pi", ".pi/agent"] {
+        assert_eq!(
+            fs::metadata(root.join(part)).unwrap().permissions().mode() & 0o077,
+            0
+        );
+    }
+    assert_eq!(cmd(true)["needed"], false);
+    assert!(!root.join(".pi/agent/mcp.json").exists());
+    let foreign = root.join("foreign");
+    fs::create_dir(&foreign).unwrap();
+    fs::remove_dir(root.join(".pi/agent")).unwrap();
+    symlink(&foreign, root.join(".pi/agent")).unwrap();
+    let bad = cli(
+        &db,
+        &[
+            "prepare-client-dir",
+            "--client",
+            "pi",
+            "--profile-root",
+            root.to_str().unwrap(),
+            "--apply",
+        ],
+    );
+    assert!(!bad.status.success());
+    assert_eq!(fs::read_dir(foreign).unwrap().count(), 0);
+    assert!(!db.exists());
+}

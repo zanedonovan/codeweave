@@ -7,6 +7,7 @@ mod http;
 mod http_tests;
 mod lifecycle;
 mod rpc;
+pub mod watch_policy;
 use anyhow::{ensure, Context, Result};
 use cg_core::Store;
 use clap::{Args, Parser, Subcommand};
@@ -50,6 +51,24 @@ enum Cmd {
         /// Persist recommended excludes to spannercg.json. Without this flag the census is read-only.
         #[arg(long, short = 'y', visible_alias = "write")]
         yes: bool,
+        #[arg(default_value = ".")]
+        path: PathBuf,
+        #[arg(long)]
+        exclude: Vec<String>,
+    },
+    /// Inspect project ignore rules and embedded repositories without writing an index.
+    Scope {
+        #[arg(default_value = ".")]
+        root: PathBuf,
+        #[arg(long)]
+        path: Option<String>,
+        #[arg(long)]
+        hints: bool,
+        #[arg(long)]
+        exclude: Vec<String>,
+    },
+    /// Compare live source to the graph bound to this checkout. Does not reindex.
+    Changes {
         #[arg(default_value = ".")]
         path: PathBuf,
         #[arg(long)]
@@ -320,6 +339,33 @@ pub fn run() -> Result<()> {
                 lifecycle::census(&safe_root(&path)?, &exclude, yes)?,
                 compact,
             )
+        }
+        Cmd::Scope {
+            root,
+            path,
+            hints,
+            exclude,
+        } => {
+            return out(
+                serde_json::to_value(cg_indexer::scope(
+                    &safe_root(&root)?,
+                    &exclude,
+                    hints,
+                    path.as_deref(),
+                )?)?,
+                compact,
+            );
+        }
+        Cmd::Changes { path, exclude } => {
+            return out(
+                compat::changes(
+                    &Store::open_read_only(&db)?,
+                    repo.as_deref(),
+                    &path,
+                    &exclude,
+                )?,
+                compact,
+            );
         }
         Cmd::Index(o) | Cmd::Sync(o) => {
             let root = safe_root(&o.path)?;

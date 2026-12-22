@@ -1,0 +1,4 @@
+## Decisions
+Compare relative path, language and SHA-256 of admitted UTF-8 bytes against one published revision. Report content deltas separately from extraction cache hit/miss and config/SCIP-derived graph changes. Preview may scan but shall not index or alter SQLite; publication scores only the change from its captured CAS parent. Hints visit marker metadata in ignored trees on explicit request, without loading ignored source contents. Directory/file queries are scope decisions even for a not-yet-created path, not existence tests. Block symlinks, never follow gitdir pointers, prefer bounded deterministic search; fail closed if a path escapes the selected checkout.
+## Non-goals
+No Git status, Google/Spanner backend, archive/history comparison, scoped sync API, cross-module unimported guessing or assertion that a live checkout is an immutable filesystem snapshot. Keep the 12 unselected sync bodies separate from whole-group measurements.

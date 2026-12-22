@@ -6,6 +6,7 @@ pub use store::Store;
 mod graph;
 mod query;
 mod search;
+pub mod query_syntax;
 
 mod affected;
 mod explore_budget;
