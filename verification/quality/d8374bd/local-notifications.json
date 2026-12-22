@@ -1,0 +1,16 @@
+{
+  "binary_sha256": "0bb5960375947fb7db8a77e210a52d60b033b8d6f624bc810db577d4775749cd",
+  "host": "linux",
+  "reconcile_secs": 3600,
+  "notification_deadline_secs": 8,
+  "debounce_ms": 75,
+  "explicit_disable_beats_force_before_archive_or_endpoint": true,
+  "missing_archive_untouched": true,
+  "out_of_tree_write_visible_on_disk_but_not_in_index": true,
+  "directed_caller_paths": [
+    "entry.ts"
+  ],
+  "noncalling_decoy_excluded": "decoy.ts",
+  "in_tree_notification_published_real_source": true,
+  "graceful_stop_then_manual_sync": true
+}

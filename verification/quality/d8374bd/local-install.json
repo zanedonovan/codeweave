@@ -1,0 +1,421 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "source_sha256": "5da01499c2492db3322cd15f9e39899c31e86953eaa41f9fed27bf41208e6abe",
+  "runner_sha256": "c049ed491cf852907e01598e734b1f6e0cdc23948cca5f94bd35b85a0469336e",
+  "vitest_lane_sha256": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+  "adapter_sha256": "2129ce7cd903054fa0ac6a091614ab18a751998b3904b7bff914590f4dad5ab5",
+  "binary_sha256": "0bb5960375947fb7db8a77e210a52d60b033b8d6f624bc810db577d4775749cd",
+  "selected": 28,
+  "original_asserted": 27,
+  "candidate_asserted": 4,
+  "prepared_sequence_asserted": 11,
+  "scope": "28 unchanged runtime bodies. No-assertions and refused writes remain failures. Registry membership/name and exact ownership differ by design; Pi is not a reference case.",
+  "cases": [
+    {
+      "line": 107,
+      "title": "Installer targets \u2014 contract codex location=global install writes files; detect.alreadyConfigured becomes true",
+      "reference": {
+        "status": "passed"
+      },
+      "port": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: Error: No such file or directory (os error 2)"
+      },
+      "explicit_preparation": {
+        "status": "passed"
+      }
+    },
+    {
+      "line": 121,
+      "title": "Installer targets \u2014 contract codex location=global re-running install is idempotent (no actions other than unchanged)",
+      "reference": {
+        "status": "passed"
+      },
+      "port": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: Error: No such file or directory (os error 2)"
+      },
+      "explicit_preparation": {
+        "status": "passed"
+      }
+    },
+    {
+      "line": 129,
+      "title": "Installer targets \u2014 contract codex location=global install preserves a pre-existing sibling MCP server (where applicable)",
+      "reference": {
+        "status": "failed",
+        "failure": "Error: expected any number of assertion, but got none"
+      },
+      "port": {
+        "status": "failed",
+        "failure": "Error: expected any number of assertion, but got none"
+      },
+      "explicit_preparation": {
+        "status": "failed",
+        "failure": "Error: expected any number of assertion, but got none"
+      }
+    },
+    {
+      "line": 161,
+      "title": "Installer targets \u2014 contract codex location=global uninstall reverses install (alreadyConfigured returns to false)",
+      "reference": {
+        "status": "passed"
+      },
+      "port": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: Error: No such file or directory (os error 2)"
+      },
+      "explicit_preparation": {
+        "status": "passed"
+      }
+    },
+    {
+      "line": 169,
+      "title": "Installer targets \u2014 contract codex location=global printConfig returns non-empty output without writing anything",
+      "reference": {
+        "status": "passed"
+      },
+      "port": {
+        "status": "passed"
+      },
+      "explicit_preparation": {
+        "status": "passed"
+      }
+    },
+    {
+      "line": 107,
+      "title": "Installer targets \u2014 contract antigravity location=global install writes files; detect.alreadyConfigured becomes true",
+      "reference": {
+        "status": "passed"
+      },
+      "port": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: Error: No such file or directory (os error 2)"
+      },
+      "explicit_preparation": {
+        "status": "passed"
+      }
+    },
+    {
+      "line": 121,
+      "title": "Installer targets \u2014 contract antigravity location=global re-running install is idempotent (no actions other than unchanged)",
+      "reference": {
+        "status": "passed"
+      },
+      "port": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: Error: No such file or directory (os error 2)"
+      },
+      "explicit_preparation": {
+        "status": "passed"
+      }
+    },
+    {
+      "line": 129,
+      "title": "Installer targets \u2014 contract antigravity location=global install preserves a pre-existing sibling MCP server (where applicable)",
+      "reference": {
+        "status": "passed"
+      },
+      "port": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      },
+      "explicit_preparation": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      }
+    },
+    {
+      "line": 161,
+      "title": "Installer targets \u2014 contract antigravity location=global uninstall reverses install (alreadyConfigured returns to false)",
+      "reference": {
+        "status": "passed"
+      },
+      "port": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: Error: No such file or directory (os error 2)"
+      },
+      "explicit_preparation": {
+        "status": "passed"
+      }
+    },
+    {
+      "line": 169,
+      "title": "Installer targets \u2014 contract antigravity location=global printConfig returns non-empty output without writing anything",
+      "reference": {
+        "status": "passed"
+      },
+      "port": {
+        "status": "passed"
+      },
+      "explicit_preparation": {
+        "status": "passed"
+      }
+    },
+    {
+      "line": 1270,
+      "title": "Installer targets \u2014 registry getTarget returns the right target for each id",
+      "reference": {
+        "status": "passed"
+      },
+      "port": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be 'hermes' // Object.is equality"
+      },
+      "explicit_preparation": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be 'hermes' // Object.is equality"
+      }
+    },
+    {
+      "line": 1282,
+      "title": "Installer targets \u2014 registry resolveTargetFlag handles auto/all/none/csv",
+      "reference": {
+        "status": "passed"
+      },
+      "port": {
+        "status": "passed"
+      },
+      "explicit_preparation": {
+        "status": "passed"
+      }
+    },
+    {
+      "line": 1289,
+      "title": "Installer targets \u2014 registry resolveTargetFlag throws on unknown id",
+      "reference": {
+        "status": "passed"
+      },
+      "port": {
+        "status": "failed",
+        "failure": "AssertionError: expected [Function] to throw error matching /Unknown --target/ but got 'NATIVE_ACTION_REFUSED: Error: Unknown\u2026'"
+      },
+      "explicit_preparation": {
+        "status": "failed",
+        "failure": "AssertionError: expected [Function] to throw error matching /Unknown --target/ but got 'NATIVE_ACTION_REFUSED: Error: Unknown\u2026'"
+      }
+    },
+    {
+      "line": 203,
+      "title": "Installer targets \u2014 partial-state idempotency codex: install writes config.toml AND the AGENTS.md spannercg block (#704)",
+      "reference": {
+        "status": "passed"
+      },
+      "port": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: Error: No such file or directory (os error 2)"
+      },
+      "explicit_preparation": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "line": 219,
+      "title": "Installer targets \u2014 partial-state idempotency codex: install replaces a legacy AGENTS.md spannercg block with the current one, keeping user content",
+      "reference": {
+        "status": "passed"
+      },
+      "port": {
+        "status": "failed",
+        "failure": "AssertionError: expected '# My codex notes\\n\\nBe terse.\\n\\n<!--\u2026' not to contain 'Prefer `spannercg_search`'"
+      },
+      "explicit_preparation": {
+        "status": "failed",
+        "failure": "AssertionError: expected '# My codex notes\\n\\nBe terse.\\n\\n<!--\u2026' not to contain 'Prefer `spannercg_search`'"
+      }
+    },
+    {
+      "line": 512,
+      "title": "Installer targets \u2014 partial-state idempotency antigravity: install writes to LEGACY ~/.gemini/antigravity/mcp_config.json when no migration marker",
+      "reference": {
+        "status": "passed"
+      },
+      "port": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: Error: No such file or directory (os error 2)"
+      },
+      "explicit_preparation": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      }
+    },
+    {
+      "line": 524,
+      "title": "Installer targets \u2014 partial-state idempotency antigravity: install writes to UNIFIED ~/.gemini/config/mcp_config.json when .migrated marker present",
+      "reference": {
+        "status": "passed"
+      },
+      "port": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      },
+      "explicit_preparation": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      }
+    },
+    {
+      "line": 542,
+      "title": "Installer targets \u2014 partial-state idempotency antigravity: install writes to UNIFIED path when ~/.gemini/config/mcp_config.json already exists (even without marker)",
+      "reference": {
+        "status": "passed"
+      },
+      "port": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      },
+      "explicit_preparation": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      }
+    },
+    {
+      "line": 557,
+      "title": "Installer targets \u2014 partial-state idempotency antigravity: entry has NO `type` field (Antigravity rejects entries with it)",
+      "reference": {
+        "status": "passed"
+      },
+      "port": {
+        "status": "failed",
+        "failure": "TypeError: Cannot read properties of undefined (reading 'type')"
+      },
+      "explicit_preparation": {
+        "status": "failed",
+        "failure": "TypeError: Cannot read properties of undefined (reading 'type')"
+      }
+    },
+    {
+      "line": 573,
+      "title": "Installer targets \u2014 partial-state idempotency antigravity: install migrates a legacy spannercg entry to the unified path when marker appears",
+      "reference": {
+        "status": "passed"
+      },
+      "port": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      },
+      "explicit_preparation": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      }
+    },
+    {
+      "line": 598,
+      "title": "Installer targets \u2014 partial-state idempotency antigravity: install preserves a sibling MCP server in mcp_config.json (legacy path)",
+      "reference": {
+        "status": "passed"
+      },
+      "port": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      },
+      "explicit_preparation": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      }
+    },
+    {
+      "line": 613,
+      "title": "Installer targets \u2014 partial-state idempotency antigravity: install preserves Antigravity-managed fields on sibling servers (e.g. disabled flag)",
+      "reference": {
+        "status": "passed"
+      },
+      "port": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      },
+      "explicit_preparation": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      }
+    },
+    {
+      "line": 635,
+      "title": "Installer targets \u2014 partial-state idempotency antigravity: uninstall removes only spannercg, sibling MCP server survives",
+      "reference": {
+        "status": "passed"
+      },
+      "port": {
+        "status": "passed"
+      },
+      "explicit_preparation": {
+        "status": "passed"
+      }
+    },
+    {
+      "line": 651,
+      "title": "Installer targets \u2014 partial-state idempotency antigravity: uninstall sweeps BOTH legacy and unified paths (handles migration half-state)",
+      "reference": {
+        "status": "passed"
+      },
+      "port": {
+        "status": "failed",
+        "failure": "AssertionError: expected { spannercg: { \u2026(2) } } to be undefined"
+      },
+      "explicit_preparation": {
+        "status": "failed",
+        "failure": "AssertionError: expected { spannercg: { \u2026(2) } } to be undefined"
+      }
+    },
+    {
+      "line": 676,
+      "title": "Installer targets \u2014 partial-state idempotency antigravity: rejects --location=local with a clear note (global-only IDE)",
+      "reference": {
+        "status": "passed"
+      },
+      "port": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: no documented profile discovery for this client/location"
+      },
+      "explicit_preparation": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: no documented profile discovery for this client/location"
+      }
+    },
+    {
+      "line": 684,
+      "title": "Installer targets \u2014 partial-state idempotency antigravity: does not write GEMINI.md (only gemini target owns instructions)",
+      "reference": {
+        "status": "passed"
+      },
+      "port": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: Error: No such file or directory (os error 2)"
+      },
+      "explicit_preparation": {
+        "status": "passed"
+      }
+    },
+    {
+      "line": 865,
+      "title": "Installer targets \u2014 partial-state idempotency codex: user-added key inside [mcp_servers.spannercg] survives idempotent re-install",
+      "reference": {
+        "status": "passed"
+      },
+      "port": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: Error: No such file or directory (os error 2)"
+      },
+      "explicit_preparation": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'unchanged' to be 'updated' // Object.is equality"
+      }
+    },
+    {
+      "line": 887,
+      "title": "Installer targets \u2014 partial-state idempotency codex: install, re-install, and uninstall preserve trailing array-of-tables siblings",
+      "reference": {
+        "status": "passed"
+      },
+      "port": {
+        "status": "failed",
+        "failure": "AssertionError: expected '[mcp_servers.spannercg]\\ncommand = \"o\u2026' to contain 'command = \"spannercg\"'"
+      },
+      "explicit_preparation": {
+        "status": "failed",
+        "failure": "AssertionError: expected '[mcp_servers.spannercg]\\ncommand = \"o\u2026' to contain 'command = \"spannercg\"'"
+      }
+    }
+  ]
+}

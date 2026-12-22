@@ -1,0 +1,743 @@
+{
+  "counts": {
+    "paired_attempts": 585,
+    "reference_asserted": 584,
+    "native_raw_pass": 535,
+    "reference_only": 26
+  },
+  "individual_profiles": {
+    "portable-bodies": {
+      "paired_attempts": 14,
+      "reference_asserted": 14,
+      "native_raw_pass": 14,
+      "reference_only": 0
+    },
+    "extraction-bodies": {
+      "paired_attempts": 130,
+      "reference_asserted": 130,
+      "native_raw_pass": 130,
+      "reference_only": 0
+    },
+    "extended-extract": {
+      "paired_attempts": 116,
+      "reference_asserted": 116,
+      "native_raw_pass": 116,
+      "reference_only": 0
+    },
+    "extended-graph": {
+      "paired_attempts": 5,
+      "reference_asserted": 5,
+      "native_raw_pass": 5,
+      "reference_only": 0
+    },
+    "resolution-bodies": {
+      "paired_attempts": 70,
+      "reference_asserted": 70,
+      "native_raw_pass": 66,
+      "reference_only": 0
+    },
+    "local-cpp": {
+      "paired_attempts": 38,
+      "reference_asserted": 38,
+      "native_raw_pass": 36,
+      "reference_only": 0
+    },
+    "local-query": {
+      "paired_attempts": 26,
+      "reference_asserted": 26,
+      "native_raw_pass": 26,
+      "reference_only": 17
+    },
+    "local-sync": {
+      "paired_attempts": 47,
+      "reference_asserted": 47,
+      "native_raw_pass": 47,
+      "reference_only": 0
+    },
+    "local-storage": {
+      "paired_attempts": 20,
+      "reference_asserted": 20,
+      "native_raw_pass": 19,
+      "reference_only": 0
+    },
+    "local-install": {
+      "paired_attempts": 28,
+      "reference_asserted": 27,
+      "native_raw_pass": 4,
+      "reference_only": 0
+    },
+    "scoped-wal": {
+      "paired_attempts": 9,
+      "reference_asserted": 9,
+      "native_raw_pass": 9,
+      "reference_only": 0
+    },
+    "scoped-edge": {
+      "paired_attempts": 6,
+      "reference_asserted": 6,
+      "native_raw_pass": 4,
+      "reference_only": 0
+    },
+    "scoped-sync": {
+      "paired_attempts": 12,
+      "reference_asserted": 12,
+      "native_raw_pass": 9,
+      "reference_only": 0
+    },
+    "scoped-file": {
+      "paired_attempts": 20,
+      "reference_asserted": 20,
+      "native_raw_pass": 12,
+      "reference_only": 0
+    },
+    "scoped-config": {
+      "paired_attempts": 13,
+      "reference_asserted": 13,
+      "native_raw_pass": 7,
+      "reference_only": 9
+    },
+    "scoped-dispatch/graph": {
+      "paired_attempts": 15,
+      "reference_asserted": 15,
+      "native_raw_pass": 15,
+      "reference_only": 0
+    },
+    "scoped-dispatch/extract": {
+      "paired_attempts": 16,
+      "reference_asserted": 16,
+      "native_raw_pass": 16,
+      "reference_only": 0
+    }
+  },
+  "distinct_original_declarations_with_whole_body_pair": 580,
+  "any_paired_site": 798,
+  "no_paired_site": 2117,
+  "new_and_previous_local_raw_differences": [
+    {
+      "profile": "local-cpp",
+      "site": "extraction.test.ts",
+      "title": "Import Extraction C++ forward declarations do not mint phantom class nodes (#1093) keeps only the real definition, dropping repeated forward decls",
+      "line": 3765,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: NativeExtractionError: cannot extract file: parse tree contains syntax errors; no graph produced",
+        "phase": "native_extraction_refused"
+      }
+    },
+    {
+      "profile": "local-cpp",
+      "site": "cpp-preparse-defusal.test.ts",
+      "title": "defuseDeclArgMacroCalls (declaration-argument macro statements) leaves non-declaration macro arguments untouched",
+      "line": 175,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: NativeExtractionError: cannot extract file: parse tree contains syntax errors; no graph produced",
+        "phase": "native_extraction_refused"
+      }
+    },
+    {
+      "profile": "local-storage",
+      "site": "node-sqlite-backend.test.ts",
+      "title": "node:sqlite backend — real index + queries uses the node:sqlite backend",
+      "line": 53,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'rusqlite' to be 'node-sqlite' // Object.is equality"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — contract codex location=global install writes files; detect.alreadyConfigured becomes true",
+      "line": 107,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: Error: No such file or directory (os error 2)"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — contract codex location=global re-running install is idempotent (no actions other than unchanged)",
+      "line": 121,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: Error: No such file or directory (os error 2)"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — contract codex location=global install preserves a pre-existing sibling MCP server (where applicable)",
+      "line": 129,
+      "reference": {
+        "status": "failed",
+        "failure": "Error: expected any number of assertion, but got none"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: expected any number of assertion, but got none"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — contract codex location=global uninstall reverses install (alreadyConfigured returns to false)",
+      "line": 161,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: Error: No such file or directory (os error 2)"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — contract antigravity location=global install writes files; detect.alreadyConfigured becomes true",
+      "line": 107,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: Error: No such file or directory (os error 2)"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — contract antigravity location=global re-running install is idempotent (no actions other than unchanged)",
+      "line": 121,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: Error: No such file or directory (os error 2)"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — contract antigravity location=global install preserves a pre-existing sibling MCP server (where applicable)",
+      "line": 129,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — contract antigravity location=global uninstall reverses install (alreadyConfigured returns to false)",
+      "line": 161,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: Error: No such file or directory (os error 2)"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — registry getTarget returns the right target for each id",
+      "line": 1270,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be 'hermes' // Object.is equality"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — registry resolveTargetFlag throws on unknown id",
+      "line": 1289,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [Function] to throw error matching /Unknown --target/ but got 'NATIVE_ACTION_REFUSED: Error: Unknown…'"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — partial-state idempotency codex: install writes config.toml AND the AGENTS.md spannercg block (#704)",
+      "line": 203,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: Error: No such file or directory (os error 2)"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — partial-state idempotency codex: install replaces a legacy AGENTS.md spannercg block with the current one, keeping user content",
+      "line": 219,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '# My codex notes\\n\\nBe terse.\\n\\n<!--…' not to contain 'Prefer `spannercg_search`'"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — partial-state idempotency antigravity: install writes to LEGACY ~/.gemini/antigravity/mcp_config.json when no migration marker",
+      "line": 512,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: Error: No such file or directory (os error 2)"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — partial-state idempotency antigravity: install writes to UNIFIED ~/.gemini/config/mcp_config.json when .migrated marker present",
+      "line": 524,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — partial-state idempotency antigravity: install writes to UNIFIED path when ~/.gemini/config/mcp_config.json already exists (even without marker)",
+      "line": 542,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — partial-state idempotency antigravity: entry has NO `type` field (Antigravity rejects entries with it)",
+      "line": 557,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "TypeError: Cannot read properties of undefined (reading 'type')"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — partial-state idempotency antigravity: install migrates a legacy spannercg entry to the unified path when marker appears",
+      "line": 573,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — partial-state idempotency antigravity: install preserves a sibling MCP server in mcp_config.json (legacy path)",
+      "line": 598,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — partial-state idempotency antigravity: install preserves Antigravity-managed fields on sibling servers (e.g. disabled flag)",
+      "line": 613,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — partial-state idempotency antigravity: uninstall sweeps BOTH legacy and unified paths (handles migration half-state)",
+      "line": 651,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected { spannercg: { …(2) } } to be undefined"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — partial-state idempotency antigravity: rejects --location=local with a clear note (global-only IDE)",
+      "line": 676,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: no documented profile discovery for this client/location"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — partial-state idempotency antigravity: does not write GEMINI.md (only gemini target owns instructions)",
+      "line": 684,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: Error: No such file or directory (os error 2)"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — partial-state idempotency codex: user-added key inside [mcp_servers.spannercg] survives idempotent re-install",
+      "line": 865,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: Error: No such file or directory (os error 2)"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — partial-state idempotency codex: install, re-install, and uninstall preserve trailing array-of-tables siblings",
+      "line": 887,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '[mcp_servers.spannercg]\\ncommand = \"o…' to contain 'command = \"spannercg\"'"
+      }
+    },
+    {
+      "profile": "scoped-edge",
+      "site": "db-perf.test.ts",
+      "title": "edge identity uniqueness (#1034) a fresh database has the identity index",
+      "line": 297,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected null to be truthy"
+      }
+    },
+    {
+      "profile": "scoped-edge",
+      "site": "db-perf.test.ts",
+      "title": "edge identity uniqueness (#1034) dedups even when only the metadata differs (same structural identity)",
+      "line": 310,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 2 to be 1 // Object.is equality"
+      }
+    },
+    {
+      "profile": "scoped-sync",
+      "site": "sync.test.ts",
+      "title": "Sync Module Sync rebinds or parks refs when a resolved symbol is removed (#1240 removal case) drops the edge on removal and restores it when the symbol returns",
+      "line": 603,
+      "reference": {
+        "status": "passed",
+        "phase": "assertions_passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to include 'run'",
+        "first_source_frame": {
+          "file": "sync.test.ts",
+          "line": 580,
+          "column": 36
+        },
+        "failure_count": 1,
+        "phase": "beforeEach_missing_ESM_binding"
+      }
+    },
+    {
+      "profile": "scoped-sync",
+      "site": "sync.test.ts",
+      "title": "Sync Module Sync rebinds or parks refs when a resolved symbol is removed (#1240 removal case) handles whole-file deletion: parks the ref, then rebinds when the symbol reappears elsewhere",
+      "line": 619,
+      "reference": {
+        "status": "passed",
+        "phase": "assertions_passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to include 'run'",
+        "first_source_frame": {
+          "file": "sync.test.ts",
+          "line": 580,
+          "column": 36
+        },
+        "failure_count": 1,
+        "phase": "beforeEach_missing_ESM_binding"
+      }
+    },
+    {
+      "profile": "scoped-sync",
+      "site": "sync.test.ts",
+      "title": "Sync Module Sync rebinds or parks refs when a resolved symbol is removed (#1240 removal case) rebinds the unchanged caller when the symbol moves to another file",
+      "line": 588,
+      "reference": {
+        "status": "passed",
+        "phase": "assertions_passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to include 'run'",
+        "first_source_frame": {
+          "file": "sync.test.ts",
+          "line": 580,
+          "column": 36
+        },
+        "failure_count": 1,
+        "phase": "beforeEach_missing_ESM_binding"
+      }
+    },
+    {
+      "profile": "scoped-file",
+      "site": "node-file-view.test.ts",
+      "title": "spannercg_node file-view (Read replacement) a miss returns a helpful message, not a crash",
+      "line": 122,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"ambiguous\":false,\"files\":[],\"found\"…' to match /no indexed file matches/i"
+      }
+    },
+    {
+      "profile": "scoped-file",
+      "site": "node-file-view.test.ts",
+      "title": "spannercg_node file-view (Read replacement) an offset past EOF is reported, not a crash",
+      "line": 90,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"code\":{\"available\":true,\"byteTrunca…' to match /past the end/i"
+      }
+    },
+    {
+      "profile": "scoped-file",
+      "site": "node-file-view.test.ts",
+      "title": "spannercg_node file-view (Read replacement) leads with a one-line blast-radius header (the value-add over Read)",
+      "line": 76,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"code\":{\"available\":true,\"byteTrunca…' to match /used by 1 file: src\\/b\\.ts/b\\.ts"
+      }
+    },
+    {
+      "profile": "scoped-file",
+      "site": "node-file-view.test.ts",
+      "title": "spannercg_node file-view (Read replacement) offset/limit narrow the window exactly like Read",
+      "line": 82,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"code\":{\"available\":true,\"byteTrunca…' to match /^1000\\t {2}const v998 = 998;$/m"
+      }
+    },
+    {
+      "profile": "scoped-file",
+      "site": "node-file-view.test.ts",
+      "title": "spannercg_node file-view (Read replacement) paginates a large file honestly by default — \"lines 1–N of TOTAL\", never a silent truncate",
+      "line": 95,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"code\":{\"available\":true,\"byteTrunca…' to match /lines 1[–-]\\d+ of \\d+/"
+      }
+    },
+    {
+      "profile": "scoped-file",
+      "site": "node-file-view.test.ts",
+      "title": "spannercg_node file-view (Read replacement) reads a whole file like Read by default — `<n>\\t<line>` lines (no pad), imports + gaps included",
+      "line": 66,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"code\":{\"available\":true,\"byteTrunca…' to match /^1\\timport \\{ helper \\} from '\\.\\…/a';$"
+      }
+    },
+    {
+      "profile": "scoped-file",
+      "site": "node-file-view.test.ts",
+      "title": "spannercg_node file-view (Read replacement) symbolsOnly returns the structural map, not the source",
+      "line": 108,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"dependentFilesTruncated\":false,\"fil…' to contain '**Symbols'"
+      }
+    },
+    {
+      "profile": "scoped-file",
+      "site": "symbol-lookup.test.ts",
+      "title": "matchesSymbol — dotted lookups (regression for #173 fix) spannercg_node on an ambiguous bare name returns ALL overloads with bodies (no guess)",
+      "line": 218,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"ambiguous\":true,\"nodes\":[{\"code\":{\"…' to contain '2 definitions named \"request\"'"
+      }
+    },
+    {
+      "profile": "scoped-config",
+      "site": "mcp-stale-slice.test.ts",
+      "title": "MCP stale-slice guard (#1474) an identical rewrite (mtime churn, same bytes) does not trip the guard",
+      "line": null,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'projectPath is unavailable; select an…' to contain 'export function orchestrate'"
+      }
+    },
+    {
+      "profile": "scoped-config",
+      "site": "mcp-stale-slice.test.ts",
+      "title": "MCP stale-slice guard (#1474) re-syncing the project restores normal output with no drift markers",
+      "line": null,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'projectPath is unavailable; select an…' to contain 'export function orchestrate'"
+      }
+    },
+    {
+      "profile": "scoped-config",
+      "site": "mcp-stale-slice.test.ts",
+      "title": "MCP stale-slice guard (#1474) spannercg_explore omits (never mis-slices) a big drifted file and flags line refs",
+      "line": null,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected true to be falsy"
+      }
+    },
+    {
+      "profile": "scoped-config",
+      "site": "mcp-stale-slice.test.ts",
+      "title": "MCP stale-slice guard (#1474) spannercg_node never serves another symbol's body from a drifted file (cross-project)",
+      "line": null,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected true to be falsy"
+      }
+    },
+    {
+      "profile": "scoped-config",
+      "site": "mcp-stale-slice.test.ts",
+      "title": "MCP stale-slice guard (#1474) spannercg_node serves the full CURRENT source of a small drifted file (Read-parity fallback)",
+      "line": null,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected true to be falsy"
+      }
+    },
+    {
+      "profile": "scoped-config",
+      "site": "mcp-stale-slice.test.ts",
+      "title": "MCP stale-slice guard (#1474) the guard also fires on the default project when no watcher is running",
+      "line": null,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"ambiguous\":false,\"nodes\":[{\"callees…' to contain 'changed on disk after it was last ind…'"
+      }
+    }
+  ],
+  "scope": "Runtime rows, not equivalent unique behaviors. Reference-only: seventeen renderer bodies and nine JS provider mocks. One historical installer execution asserted nothing and is never credited. Semantic controls are not raw passes. The four raw failures at the resolution boundary are detailed in whole-body-raw.json."
+}

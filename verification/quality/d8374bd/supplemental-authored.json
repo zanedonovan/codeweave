@@ -1,0 +1,10 @@
+{
+  "product_commit": "d8374bd779b46a1b0c28e1d5d7be94f850f8c5cb",
+  "newer_authored_test_at": "1911e5f6d06e10fbbf6f543109e6414e5e0f589b",
+  "changed_crate_files": [
+    "crates/extract/tests/vitest_source_oracle.rs"
+  ],
+  "test_sha256": "49fcc39a6f4abaa8d12c687e0c714333d0905cc8c496359e9edbcf2dafcd3b0a",
+  "result_log": "\nrunning 3 tests\ntest actual_reference_c_function_pointer_sweep ... ok\ntest authored_source_guards_match_independent_wasm_without_importing_decoys ... ok\ntest actual_reference_vitest_sources ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s\n\n",
+  "method": "Built the three-case independent test binary directly against the exact product workspace rlibs from the previous successful 439-test build. The separate test and profiling outputs are not part of that workspace count/coverage. The three authored mixed-language sources are not original test bodies."
+}
