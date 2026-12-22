@@ -231,7 +231,13 @@ def inventory(original, reports):
         for status, n in outcomes.items(): totals[f"local_{name}_{status}_runtime"] = n
     local_markers = tuple("unchanged_local_" + name for name in local)
 
-    paired=(*local_markers,*extra,"unchanged_extraction_body","unchanged_vitest_body","paired_project","raw_parse","intermediate_c_sweep","specialist_parse","ported_cli_assertions")
+    import scoped_body_inventory
+    scoped, scoped_paths = scoped_body_inventory.join(reports, files, original, manifest)
+    extra_paths.extend(scoped_paths)
+    for name, outcomes in scoped.items():
+        for status, n in outcomes.items(): totals[f"{name}_{status}_runtime"] = n
+
+    paired=(*scoped,*local_markers,*extra,"unchanged_extraction_body","unchanged_vitest_body","paired_project","raw_parse","intermediate_c_sweep","specialist_parse","ported_cli_assertions")
     categories=Counter()
     for f,obj in files.items():
         by=Counter()

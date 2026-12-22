@@ -59,11 +59,11 @@ def checked_cases(result, code, stderr, base, expected_count=14, files=FILES):
                     raise ValueError(f"unavailable native transport operation for {key}")
                 line = next((s.strip() for s in messages[0].splitlines() if s.strip()), "unknown")
                 cases[key]["failure"] = line.replace(str(base),"$TMP")[:360]
-                if file=="resolution.test.ts":
+                if file in {"resolution.test.ts","sync.test.ts"}:
                     # Preserve the first original test frame, not the first matching
                     # text in an assertion message. Line-specific adjudication fails
                     # closed if Vitest cannot attribute the failure to its source.
-                    frames=re.findall(r"^\s*at [^\n]*?[/\\]__tests__[/\\]resolution\.test\.ts:(\d+):(\d+)\)?\s*$",messages[0],re.M)
+                    frames=re.findall(rf"^\s*at [^\n]*?[/\\]__tests__[/\\]{re.escape(file)}:(\d+):(\d+)\)?\s*$",messages[0],re.M)
                     if frames:
                         cases[key]["first_source_frame"]={"file":file,"line":int(frames[0][0]),"column":int(frames[0][1])}
                     cases[key]["failure_count"]=len(messages)

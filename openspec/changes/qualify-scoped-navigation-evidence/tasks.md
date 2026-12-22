@@ -1,0 +1,3 @@
+- [ ] Bind each available profile to its fixed declarations, complete two-lane result set, adapter and product binaries.
+- [ ] Reject unexplained omissions, substituted source identities, absent native operations and transport-only fabricated pass results.
+- [ ] Capture independently executed candidate evidence; leave partial results and remaining broad parity/coverage visible.

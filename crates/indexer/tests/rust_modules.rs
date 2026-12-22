@@ -229,6 +229,24 @@ fn synthetic_scip_owned_endpoint_and_intermediate_reexport_remain_authoritative(
             },
         )
         .unwrap();
+        let queried = db
+            .query(
+                Some("r"),
+                "node",
+                &serde_json::json!({"symbol":"crate::declared::call"}),
+            )
+            .unwrap();
+        let paths = queried["nodes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|n| n["filePath"].as_str().unwrap())
+            .collect::<Vec<_>>();
+        if path == "tests/calls.rs" {
+            assert_eq!(paths, ["src/declared.rs"])
+        } else {
+            assert!(paths.is_empty(), "{path}: {paths:?}");
+        }
         assert!(
             links(
                 &db.snapshot("r").unwrap().unwrap(),
@@ -308,4 +326,102 @@ fn public_ambiguous_module_cannot_be_chosen_until_one_file_remains() {
     assert!(links(&g, "tests/client.rs", "imports")
         .iter()
         .any(|e| e.1 == "src/api/mod.rs" && e.2 == "work"));
+}
+
+#[test]
+fn published_rust_symbol_aliases_require_real_unambiguous_module_declarations() {
+    use serde_json::json;
+    let t = tempdir().unwrap();
+    let p = t.path();
+    put(p, "Cargo.toml", PKG);
+    put(
+        p,
+        "src/lib.rs",
+        "mod nested;\nmod other;\n#[cfg(feature=\"off\")] mod conditional;\n",
+    );
+    put(p, "src/nested/mod.rs", "mod exact;\n");
+    put(p, "src/nested/exact.rs", "pub fn run(){}\n");
+    put(p, "src/other.rs", "pub fn run(){}\n");
+    put(p, "src/conditional.rs", "pub fn run(){}\n");
+    put(p, "unregistered/nested/exact.rs", "pub fn run(){}\n");
+    let mut store = Store::memory().unwrap();
+    publish(p, &mut store);
+    let nodes = |s: &Store, key: &str| {
+        s.query(Some("r"), "node", &json!({"symbol":key})).unwrap()["nodes"]
+            .as_array()
+            .unwrap()
+            .clone()
+    };
+    for key in [
+        "crate::nested::exact::run",
+        "nested/exact/run",
+        "exact::run",
+    ] {
+        let v = nodes(&store, key);
+        assert_eq!(v.len(), 1, "{key} {v:?}");
+        assert_eq!(v[0]["filePath"], "src/nested/exact.rs");
+    }
+    for key in [
+        "unregistered::nested::exact::run",
+        "crate::exact::run",
+        "conditional::run",
+        "self/nested/exact/run",
+        "x/../nested/exact/run",
+    ] {
+        assert!(nodes(&store, key).is_empty(), "{key}");
+    }
+    let all = nodes(&store, "run");
+    assert_eq!(
+        all.len(),
+        4,
+        "Bare source declarations remain discoverable even if unregistered"
+    );
+    put(p, "src/nested/mod.rs", "// no longer declares exact\n");
+    assert!(
+        index(&mut store, p, "r", &Default::default())
+            .unwrap()
+            .published
+    );
+    assert!(nodes(&store, "nested::exact::run").is_empty());
+    assert_eq!(nodes(&store, "other::run").len(), 1);
+    put(p, "src/nested/mod.rs", "mod exact;\n");
+    put(p, "src/nested/exact/mod.rs", "pub fn run(){}\n");
+    assert!(
+        index(&mut store, p, "r", &Default::default())
+            .unwrap()
+            .published
+    );
+    assert!(nodes(&store, "nested::exact::run").is_empty());
+}
+
+#[test]
+fn same_rust_member_in_two_manifest_roots_remains_ambiguous_until_file_hint() {
+    use serde_json::json;
+    let t = tempdir().unwrap();
+    put(t.path(), "Cargo.toml", "[workspace]\nmembers=['a','b']\n");
+    for krate in ["a", "b"] {
+        put(
+            t.path(),
+            &format!("{krate}/Cargo.toml"),
+            &format!("[package]\nname='{krate}'\nversion='0.1.0'\nedition='2021'\n"),
+        );
+        put(t.path(), &format!("{krate}/src/lib.rs"), "mod svc;\n");
+        put(t.path(), &format!("{krate}/src/svc.rs"), "pub fn run(){}\n");
+    }
+    let mut store = Store::memory().unwrap();
+    publish(t.path(), &mut store);
+    let bare = store
+        .query(Some("r"), "node", &json!({"symbol":"crate::svc::run"}))
+        .unwrap();
+    assert_eq!(bare["ambiguous"], true);
+    assert_eq!(bare["nodes"].as_array().unwrap().len(), 2);
+    let one = store
+        .query(
+            Some("r"),
+            "node",
+            &json!({"symbol":"crate::svc::run","file":"a/src/svc.rs","line":1}),
+        )
+        .unwrap();
+    assert_eq!(one["ambiguous"], false);
+    assert_eq!(one["nodes"][0]["filePath"], "a/src/svc.rs");
 }

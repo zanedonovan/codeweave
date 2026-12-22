@@ -538,12 +538,29 @@
     "source-truth": "5198d569a6d5e6cb4584d3beaa598cecce4fd02d414f5b6a31f5c054abcece58",
     "synthesis-all-static": "2e93c5650e2f7718f6a23d8647af73a9e13925ebb4190c5457a64bec2429eb06",
     "uncovered": "5b235474ce2015bbce3449f42a5cdc553ab2ab096eda99fc76726ce4d3d077b0",
-    "vitest-inventory": "4bb2f0ae841c6bdf497ae57199c8f502cbde7e1fe3af1d8a55973b6087cd285b",
+    "vitest-inventory": "4983324756dc5a5b7bcc590af1048e190ab50fe26bbdb7af4c17788d8e0dfeed",
     "whole-body-controls": "2395e285b6ff4ae7f3e1504086d61e65aecb1e0f7b2aac8d1bf9b239c72bed89",
     "whole-body-decision": "34f6a2e6c123cc823e0f7e6b35c435a1f93b3239992f49c04744cb6c0526b2d4",
     "whole-body-dialect": "88d27fa15169dff8fca29542593c4cca1f54f22637e5557dc94d4b3c9480be94",
     "whole-body-raw": "eb02723f3f365c9774a792d25e82f4870caa749326cb6afbdca2b59241af2c7c",
     "witness-delta": "ec3bb0a84ea4fd83dfff39a70756f03684055b690aea907a175c7b5e69a6dcb9",
-    "witnesses": "b2e39e02e747859f584f92e57c647c0e53ff62f78fd502e00b8d433033ce42bf"
-  }
+    "witnesses": "b2e39e02e747859f584f92e57c647c0e53ff62f78fd502e00b8d433033ce42bf",
+    "mutations": "22bf628c1c8b972dd6f87c22d3e0a7f81c0ba936da2a13d9de6d1b5d1d228273",
+    "adapter-mutations": "763f48914062c18d4b1acf2308f454691fc9e39d7f55286d2e16a449650f4b40"
+  },
+  "selected_mutations": {
+    "workspace_verifier": "cdf10f5b5df3532dabf5f29ff9dd2c54581a7c7c",
+    "workspace": {
+      "killed": 19,
+      "survived": 0,
+      "timeout": 0,
+      "unviable": 0,
+      "not_applicable": 0
+    },
+    "adapter": {
+      "killed": 3
+    },
+    "method": "Two separate frozen-snapshot replays from a green baseline with independent targets. Compile errors, missing anchors, timeouts and uncaught faults are not kills. Not exhaustive."
+  },
+  "inventory_verifier_commit": "e5d7798c8e2fc58630e787feab1e46764c0b4948"
 }

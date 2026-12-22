@@ -23,3 +23,5 @@ tempfile="3"
 [target.'cfg(unix)'.dependencies]
 # Already locked through cap-std. Set O_NOFOLLOW/O_NONBLOCK on auxiliary opens.
 libc="0.2"
+
+rustix = {version="1.1",features=["fs"]}

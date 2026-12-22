@@ -91,7 +91,7 @@ fn full_fts_backfill_never_marks_a_legacy_archive_migrated_and_can_be_reopened()
         [&text],
     )?;
     set_pages(&db, 24)?;
-    let result = Store::init(db, false);
+    let result = Store::init(db, false, None);
     let e = match result {
         Ok(_) => panic!("constrained migration unexpectedly committed"),
         Err(e) => e,

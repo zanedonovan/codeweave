@@ -19,7 +19,7 @@ pub struct Node {
     pub scip_symbol: Option<String>,
     pub metadata: Value,
 }
-#[derive(Debug, Default, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Default, Clone, Serialize, Deserialize, PartialEq, Eq, Hash)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Edge {
     pub source: String,

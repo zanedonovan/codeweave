@@ -421,3 +421,244 @@ void only_b(int i,int *p){(b[i].xFunc)(p);}
         );
     }
 }
+
+#[test]
+fn explicit_observer_recomputes_complete_edges_without_worktree_or_prior_synthesized_edges() {
+    use cg_indexer::{observe_c_dispatch, CDispatchProgress, IndexOptions};
+    let root = tempdir().unwrap();
+    put(
+        root.path(),
+        "cmd.c",
+        include_str!("erlang-c-fixtures/cmd.c"),
+    );
+    for i in 0..32 {
+        put(
+            root.path(),
+            &format!("plain{i}.c"),
+            &format!("void f{i}(void) {{}}"),
+        );
+    }
+    put(root.path(), "not_scanned.py", "unrelated = 'hidden marker'");
+    let mut store = Store::memory().unwrap();
+    index(
+        &mut store,
+        root.path(),
+        "one",
+        &IndexOptions {
+            store_source: true,
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let mut snap = store.snapshot("one").unwrap().unwrap();
+    let canonical = |edges: Vec<_>| {
+        let mut rows: Vec<_> = edges
+            .iter()
+            .map(|e| serde_json::to_string(e).unwrap())
+            .collect();
+        rows.sort();
+        rows
+    };
+    let published = canonical(
+        snap.files
+            .iter()
+            .flat_map(|f| f.edges.iter())
+            .filter(|e| e.metadata["synthesizedBy"] == "fn-pointer-dispatch")
+            .cloned()
+            .collect(),
+    );
+    assert_eq!(published.len(), 2);
+    // Remove actual worktree and erase all published edges. The replay still
+    // needs to *derive* exactly the two full rows, including IDs/site metadata.
+    drop(root);
+    for f in &mut snap.files {
+        f.edges.clear();
+    }
+    store.replace(&snap).unwrap();
+    let before = serde_json::to_value(store.snapshot("one").unwrap()).unwrap();
+    let mut frames = vec![];
+    let result = observe_c_dispatch(&store, "one", |p| {
+        frames.push(p);
+        Ok(())
+    })
+    .unwrap();
+    assert_eq!(canonical(result.edges), published);
+    assert_eq!(result.revision, snap.revision);
+    assert_eq!(result.scanned, 33);
+    assert_eq!(
+        frames,
+        [1, 16, 32, 33].map(|scanned| CDispatchProgress { scanned, total: 33 })
+    );
+    for p in frames {
+        assert_eq!(
+            serde_json::to_value(p).unwrap().as_object().unwrap().len(),
+            2
+        );
+    }
+    let mut visits = 0;
+    let err = observe_c_dispatch(&store, "one", |_| {
+        visits += 1;
+        anyhow::bail!("stop observing")
+    })
+    .unwrap_err();
+    assert!(err.to_string().contains("stop observing"));
+    assert_eq!(visits, 1);
+    assert_eq!(
+        serde_json::to_value(store.snapshot("one").unwrap()).unwrap(),
+        before
+    );
+}
+
+#[test]
+fn explicit_observer_refuses_missing_or_compiler_covered_input_and_external_auxiliary_sources() {
+    use cg_indexer::{observe_c_dispatch, IndexOptions};
+    let root = tempdir().unwrap();
+    let mut store = Store::memory().unwrap();
+    put(root.path(), "unrelated.py", "unrelated=True");
+    index(&mut store, root.path(), "no-c", &Default::default()).unwrap();
+    let r = observe_c_dispatch(&store, "no-c", |_| panic!("non-C progress")).unwrap();
+    assert!(r.edges.is_empty());
+    assert_eq!(r.scanned, 0);
+    assert!(observe_c_dispatch(&store, "absent", |_| panic!("missing repo")).is_err());
+    put(
+        root.path(),
+        "cmd.c",
+        include_str!("erlang-c-fixtures/cmd.c"),
+    );
+    index(&mut store, root.path(), "redacted", &Default::default()).unwrap();
+    let r = observe_c_dispatch(&store, "redacted", |_| panic!("redacted progress")).unwrap_err();
+    assert!(r.to_string().contains("not retained"));
+    index(
+        &mut store,
+        root.path(),
+        "retained",
+        &IndexOptions {
+            store_source: true,
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let original = store.snapshot("retained").unwrap().unwrap();
+    for (flag, message) in [
+        (0, "revision disagree"),
+        (1, "original overlay"),
+        (2, "partial C/C++ input"),
+    ] {
+        let mut s = original.clone();
+        let g = s.files.iter_mut().find(|f| f.path == "cmd.c").unwrap();
+        match flag {
+            0 => g.content_hash = "bad".into(),
+            1 => {
+                g.nodes
+                    .iter_mut()
+                    .find(|n| n.kind == "file")
+                    .unwrap()
+                    .metadata["scipDocumentHash"] = "document".into()
+            }
+            _ => g.diagnostics.push("partial".into()),
+        }
+        store.replace(&s).unwrap();
+        let err = observe_c_dispatch(&store, "retained", |_| panic!("unverifiable progress"))
+            .unwrap_err();
+        assert!(err.to_string().contains(message), "{err}");
+    }
+    let aux = tempdir().unwrap();
+    for name in ["inc.c", "inc.h", "ops.def"] {
+        put(aux.path(), name, &pinned(name));
+    }
+    index(
+        &mut store,
+        aux.path(),
+        "aux",
+        &IndexOptions {
+            store_source: true,
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert!(!store
+        .snapshot("aux")
+        .unwrap()
+        .unwrap()
+        .files
+        .iter()
+        .any(|f| f.path == "ops.def"));
+    let mut last = None;
+    let r = observe_c_dispatch(&store, "aux", |p| {
+        last = Some(p);
+        Ok(())
+    })
+    .unwrap_err();
+    assert!(r.to_string().contains("auxiliary C fragment"));
+    assert!(!last.is_some_and(|p| p.scanned == p.total));
+}
+
+#[test]
+fn retained_snapshot_scopes_both_axes_and_preflights_byte_not_character_budgets() {
+    use cg_indexer::IndexOptions;
+    let root = tempdir().unwrap();
+    let foreign = tempdir().unwrap();
+    let code = "/*🙂*/ void f(void) {}";
+    put(root.path(), "ok.c", code);
+    put(root.path(), "large.py", &format!("#{}", "x".repeat(8192)));
+    put(
+        foreign.path(),
+        "secret.c",
+        "static int hidden(void){return 1;}",
+    );
+    let opts = IndexOptions {
+        store_source: true,
+        ..Default::default()
+    };
+    let mut store = Store::memory().unwrap();
+    index(&mut store, root.path(), "one", &opts).unwrap();
+    index(&mut store, foreign.path(), "other", &Default::default()).unwrap();
+    let get = |langs: &[&str], per, total| {
+        store.retained_snapshot_for_languages("one", langs, per, total)
+    };
+    assert!(get(&[], 999, 9999).is_err());
+    assert!(get(&["c OR 1=1"], 999, 9999).is_err());
+    assert!(get(&vec!["c"; 33], 999, 9999).is_err());
+    assert!(get(&["c"], code.chars().count(), 9999).is_err());
+    assert!(
+        get(&["c"], code.len(), code.len()).is_err(),
+        "graph bytes separately bounded"
+    );
+    let r = get(&["c", "cpp"], code.len(), 4096).unwrap().unwrap();
+    assert_eq!(r.repo, "one");
+    assert_eq!(r.files.len(), 1);
+    assert_eq!(r.files[0].path, "ok.c");
+    assert_eq!(r.files[0].source.as_deref(), Some(code));
+    assert!(get(&["other"], 0, 0).unwrap().unwrap().files.is_empty());
+    assert!(store
+        .retained_snapshot_for_languages("other", &["c"], 999, 9999)
+        .is_err());
+}
+
+#[test]
+fn explicit_observer_does_not_report_completion_after_a_real_c_macro_scanner_budget_abort() {
+    use cg_indexer::{observe_c_dispatch, IndexOptions};
+    let root = tempdir().unwrap();
+    put(root.path(), "a.c", "void first(void) {}");
+    let source = format!("struct X {{int value;}}; /*{}*/", "z".repeat(512 * 1024));
+    put(root.path(), "b.c", &source);
+    let mut store = Store::memory().unwrap();
+    index(
+        &mut store,
+        root.path(),
+        "big",
+        &IndexOptions {
+            store_source: true,
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let mut frames = vec![];
+    let err = observe_c_dispatch(&store, "big", |p| {
+        frames.push((p.scanned, p.total));
+        Ok(())
+    })
+    .unwrap_err();
+    assert!(err.to_string().contains("scanner cannot certify"));
+    assert_eq!(frames, [(1, 2)]);
+}

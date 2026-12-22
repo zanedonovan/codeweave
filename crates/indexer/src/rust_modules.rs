@@ -95,6 +95,49 @@ impl Bridge {
     pub fn managed(&self) -> BTreeSet<&str> {
         self.projects.owner.keys().map(String::as_str).collect()
     }
+    /// Expose exactly one declared Cargo module path for each supported root item.
+    /// The display alias is not a new symbol ID, export, or proof of visibility.
+    pub fn annotate_declarations(&self, covered: &BTreeSet<&str>, files: &mut [GraphFile]) {
+        let map = Map::new(self, covered);
+        for f in files.iter_mut().filter(|f| f.language == "rust") {
+            let Some([addr]) = map.addresses.get(&f.path).map(Vec::as_slice) else {
+                continue;
+            };
+            let (root, modules) = addr;
+            // Do not infer through an authoritative compiler-owned ancestor.
+            if !(0..=modules.len()).all(|i| {
+                map.at
+                    .get(&(root.clone(), modules[..i].to_vec()))
+                    .is_some_and(|p| !covered.contains(*p))
+            }) {
+                continue;
+            }
+            let Some(unit) = self.units.get(&f.path) else {
+                continue;
+            };
+            let module = modules.join("::");
+            for n in &mut f.nodes {
+                let Some(
+                    [Entry {
+                        item: Item::Decl(def),
+                        ..
+                    }],
+                ) = unit.entries.get(&n.name).map(Vec::as_slice)
+                else {
+                    continue;
+                };
+                if def.id != n.id || !(n.metadata.is_null() || n.metadata.is_object()) {
+                    continue;
+                }
+                let path = if module.is_empty() {
+                    n.name.clone()
+                } else {
+                    format!("{module}::{}", n.name)
+                };
+                n.metadata["declaredRustPath"] = path.into();
+            }
+        }
+    }
     pub fn apply(&self, covered: &BTreeSet<&str>) -> BTreeMap<String, Vec<Edge>> {
         let map = Map::new(self, covered);
         let mut out = BTreeMap::<String, Vec<Edge>>::new();

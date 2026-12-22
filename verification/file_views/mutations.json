@@ -1,0 +1,38 @@
+{
+  "product_revision": "d8374bd779b46a1b0c28e1d5d7be94f850f8c5cb",
+  "script_sha256": "4cca921673d30b9c6677dccb9d0d7ab5da5b9176ece5d886f9a79933ab2c7d47",
+  "scope": "Six scoped faults in production Rust file-window and anchored-identity logic; no first-party code outside cg-core mutated. Independent from storage/configuration and project-wide mutation totals.",
+  "baseline": "test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+  "cases": [
+    {
+      "fault": "exclude-last-line",
+      "outcome": "killed",
+      "failing_test": "file_pages_distinguish_eof_and_unavailable_and_preserve_bounded_utf8"
+    },
+    {
+      "fault": "classify-last-line-past-eof",
+      "outcome": "killed",
+      "failing_test": "file_pages_distinguish_eof_and_unavailable_and_preserve_bounded_utf8"
+    },
+    {
+      "fault": "ignore-zero-line-budget",
+      "outcome": "killed",
+      "failing_test": "file_pages_distinguish_eof_and_unavailable_and_preserve_bounded_utf8"
+    },
+    {
+      "fault": "silently-report-uncropped-file",
+      "outcome": "killed",
+      "failing_test": "file_pages_distinguish_eof_and_unavailable_and_preserve_bounded_utf8"
+    },
+    {
+      "fault": "resolve-foreign-legacy-identity-on-crate-query",
+      "outcome": "killed",
+      "failing_test": "crate_anchored_symbol_requires_declared_rust_path_even_for_same_qualified_name"
+    },
+    {
+      "fault": "accept-mislabeled-non-rust-metadata",
+      "outcome": "killed",
+      "failing_test": "crate_anchored_symbol_requires_declared_rust_path_even_for_same_qualified_name"
+    }
+  ]
+}

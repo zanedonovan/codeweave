@@ -226,6 +226,7 @@ pub(crate) fn definitions(
     } else {
         symbol.replace('.', "::")
     };
+    let qualifier = RustName::parse(symbol);
     let common=" AND (?4 IS NULL OR path=?4 OR substr(path,-length(?4)-1)='/'||?4) AND (?5 IS NULL OR (start_line<=?5 AND end_line>=?5)) ORDER BY path,start_line,id LIMIT 65";
     let execute = |predicate: &str| -> Result<Vec<Node>> {
         let sql = format!("SELECT data FROM node WHERE repo=?1 AND ({predicate}){common}");
@@ -237,9 +238,83 @@ pub(crate) fn definitions(
             .collect::<rusqlite::Result<_>>()?;
         Ok(rows)
     };
-    let exact = execute("id=?2 OR name=?2 OR qname=?2 OR qname=?3")?;
-    if !exact.is_empty() || !(symbol.contains("::") || symbol.contains('.')) {
-        return Ok(exact);
+    if let Some(q) = qualifier {
+        // Anchor on the indexed leaf name first. No search across every row's JSON,
+        // no joins on matching filenames; the alias comes from the declared module tree.
+        let alias = "json_extract(data,'$.metadata.declaredRustPath')";
+        let pred = if q.anchored {
+            format!("{alias}=?6")
+        } else {
+            format!("({alias}=?6 OR substr({alias},-length(?6)-2)='::'||?6)")
+        };
+        let identity = if q.anchored {
+            "id=?2"
+        } else {
+            "id=?2 OR name=?2 OR qname=?2 OR qname=?3"
+        };
+        let sql=format!("SELECT data FROM node WHERE repo=?1 AND ({identity} OR (name=?7 AND language='rust' AND {pred})){common}");
+        let mut st = db.prepare_cached(&sql)?;
+        let rows = st
+            .query_map(
+                params![repo, symbol, alternate, file, line, q.canonical, q.leaf],
+                |r| decode(r.get(0)?),
+            )?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        if !rows.is_empty() || q.anchored {
+            return Ok(rows);
+        }
+    } else {
+        let exact = execute("id=?2 OR name=?2 OR qname=?2 OR qname=?3")?;
+        if !exact.is_empty() {
+            return Ok(exact);
+        }
+    }
+    if !(symbol.contains("::") || symbol.contains('.')) {
+        return Ok(Vec::new());
     }
     execute("substr(qname,-length(?2)-2)='::'||?2 OR substr(qname,-length(?3)-2)='::'||?3")
+}
+
+struct RustName<'a> {
+    canonical: String,
+    leaf: &'a str,
+    anchored: bool,
+}
+impl<'a> RustName<'a> {
+    fn parse(symbol: &'a str) -> Option<Self> {
+        let sep = if symbol.contains("::") {
+            "::"
+        } else if symbol.contains('/') {
+            "/"
+        } else {
+            return None;
+        };
+        let mut parts: Vec<_> = symbol.split(sep).collect();
+        if parts.len() < 2
+            || parts.len() > 65
+            || !parts.iter().all(|p| {
+                let mut cs = p.chars();
+                cs.next()
+                    .is_some_and(|c| c == '_' || c.is_ascii_alphabetic())
+                    && cs.all(|c| c == '_' || c.is_ascii_alphanumeric())
+            })
+        {
+            return None;
+        }
+        let anchored = parts.first() == Some(&"crate");
+        if anchored {
+            parts.remove(0);
+        }
+        if parts
+            .iter()
+            .any(|k| matches!(*k, "super" | "self" | "crate"))
+        {
+            return None;
+        }
+        Some(Self {
+            canonical: parts.join("::"),
+            leaf: *parts.last()?,
+            anchored,
+        })
+    }
 }

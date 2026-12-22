@@ -23,23 +23,28 @@ pub(crate) struct Bridge {
 }
 impl Bridge {
     pub(crate) fn scan(&mut self, g: &GraphFile, source: &str) {
+        self.try_scan(g, source);
+    }
+    /// True only when the grammar and bounded C-family scanner ran. The
+    /// ordinary index remains conservative when a source cannot be scanned.
+    pub(crate) fn try_scan(&mut self, g: &GraphFile, source: &str) -> bool {
         if !matches!(g.language.as_str(), "erlang" | "c" | "cpp") {
-            return;
+            return false;
         }
         let Some(grammar) = cg_kernel::grammar_for(&g.language) else {
-            return;
+            return false;
         };
         let mut parser = Parser::new();
         if parser.set_language(&grammar).is_err() {
-            return;
+            return false;
         }
         let Some(mut tree) = parser.parse(source, None) else {
-            return;
+            return false;
         };
         let mut guard = None;
         if tree.root_node().has_error() {
             if g.language != "c" {
-                return;
+                return false;
             }
             if let Some((control, _, _)) =
                 cg_kernel::c_typedef_control::certify(&mut parser, &tree, source)
@@ -54,18 +59,24 @@ impl Bridge {
                 tree = ctrl.layout;
                 guard = Some(ctrl.switch);
             } else {
-                return;
+                return false;
             }
         }
-        if g.language == "c" {
-            self.macros
+        let macro_scan_available = g.language != "c"
+            || self
+                .macros
                 .scan(&g.path, Some(g), source, tree.root_node(), guard);
-        }
         if g.language == "erlang" {
             self.erlang.scan(g, source, tree.root_node())
         } else if let Some(edges) = c_tables::edges(g, source, tree.root_node()) {
             self.c_edges.insert(g.path.clone(), edges);
         }
+        // c_tables::edges returns None when there is no candidate at all
+        // (including intentionally ambiguous registrations), not a parse error.
+        macro_scan_available
+    }
+    pub(crate) fn needs_unretained_aux(&self) -> bool {
+        !self.macros.aux_requested().is_empty()
     }
     /// Only read fragments requested by actual quoted includes that survived
     /// the authorized corpus census. No network, fallback paths, globbing or

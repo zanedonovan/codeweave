@@ -1,4 +1,6 @@
 //! Build and publish a coherent, repository-scoped code graph in one transaction.
+mod c_dispatch_observer;
+pub use c_dispatch_observer::{observe_c_dispatch, CDispatchObservation, CDispatchProgress};
 mod celery_apps;
 mod changes;
 mod corpus;
@@ -41,6 +43,8 @@ mod registry_links;
 mod resolution;
 mod rust_modules;
 mod scala_factory;
+mod selective;
+pub use selective::{checkout_identity, sync_paths};
 mod sidekiq;
 mod spring_events;
 mod web_routes;
@@ -55,7 +59,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.51";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.52";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -147,6 +151,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     frame(&mut hasher, &[o.store_source as u8]);
     let mut iac_attrs = iac_links::Attrs::default();
     let mut es_modules = es_modules::Modules::default();
+    let mut ordinary = BTreeMap::new();
     let mut local_links = BTreeMap::new();
     let mut shadowed = BTreeMap::new();
     let mut receiver_hints = BTreeMap::new();
@@ -221,6 +226,9 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         }
         if lang == "terraform" && !docs.contains_key(&path) {
             iac_attrs.add(&path, &text);
+        }
+        if let Some(unit) = selective::analyze(&graph, &text) {
+            ordinary.insert(path.clone(), unit);
         }
         if let Some(es) = es_modules::Module::from_file(&graph, &text) {
             frontend_stores.scan(&graph, &text, &es);
@@ -354,8 +362,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         &mut hasher,
         &serde_json::to_vec(&mediatr.project_scopes(&corpus.dir)?)?,
     );
-    let rev = format!("cg1-{flavor}:{:x}", hasher.finalize());
-    report.revision = rev.clone();
+    let mut rev = format!("cg1-{flavor}:{:x}", hasher.finalize());
     report.files = files.len();
     report.scip = overlay::apply(&mut files, &docs, previous.as_ref(), outside)?;
     for f in &mut files {
@@ -365,11 +372,14 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     }
     resolution::go_owners(&mut files, &go_packages);
     let covered = docs.keys().map(String::as_str).collect();
+    rust_modules.annotate_declarations(&covered, &mut files);
+    let declared = selective::declared(&files, &ordinary, &es_modules, &js_paths, &covered);
     celery_apps.apply(&mut files, &covered);
     let renders = jsx_render.apply(&covered, &es_modules, &js_paths);
     for (p, mut edges) in frameworks
         .apply(&mut files, &modules, &covered)
         .into_iter()
+        .chain(declared)
         .chain(sidekiq.apply(&covered))
         .chain(nix_options.apply(&covered))
         .chain(erlang_c.apply(&covered))
@@ -399,7 +409,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     {
         local_links.entry(p).or_default().append(&mut edges);
     }
-    let edges = resolution::resolve(
+    let (edges, attempted) = resolution::resolve(
         &files,
         &covered,
         &go_packages,
@@ -416,21 +426,21 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         if let Some(mut links) = local_links.remove(&f.path) {
             e.append(&mut links);
         }
-        report.nodes += f.nodes.len();
-        report.structural_edges += f.edges.len();
-        report.heuristic_edges += e.len();
-        let resolved: BTreeSet<_> = e.iter().map(|e| (&e.source, e.line, e.column)).collect();
-        report.unresolved_references += f
-            .references
-            .iter()
-            .filter(|r| {
-                r.scip_symbol.is_none()
-                    && !resolved.contains(&(&r.from_node_id, Some(r.line), Some(r.column)))
-            })
-            .count();
-        f.edges.extend(e);
+        attach_edges(f, e, &mut report);
     }
-    if previous.as_ref().is_some_and(|s| s.revision == rev) {
+    let health = selective::Health::measure(&files, &covered, attempted)?;
+    let units = if selective::profile(&corpus.dir, &files, &ordinary, o, &report)
+        && selective::matches(&raw, &ordinary, &files)?
+    {
+        rev = selective::revision(&files);
+        Some(ordinary)
+    } else {
+        None
+    };
+    report.revision = rev.clone();
+    if previous.as_ref().is_some_and(|s| s.revision == rev)
+        && store.has_derivation_evidence(repo, &rev)?
+    {
         anyhow::ensure!(
             store.revision(repo)?.as_deref() == Some(rev.as_str()),
             "publication conflict: repository changed while checking unchanged files"
@@ -442,11 +452,29 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         revision: rev,
         files,
     };
-    store.replace_with_cache(
+    store.replace_with_evidence(
         &snapshot,
         previous.as_ref().map(|s| s.revision.as_str()),
         &raw,
+        &selective::evidence(health, units)?,
+        None,
     )?;
     report.published = true;
     Ok(report)
+}
+
+fn attach_edges(f: &mut cg_core::GraphFile, e: Vec<cg_core::Edge>, report: &mut IndexReport) {
+    report.nodes += f.nodes.len();
+    report.structural_edges += f.edges.len();
+    report.heuristic_edges += e.len();
+    let resolved: BTreeSet<_> = e.iter().map(|e| (&e.source, e.line, e.column)).collect();
+    report.unresolved_references += f
+        .references
+        .iter()
+        .filter(|r| {
+            r.scip_symbol.is_none()
+                && !resolved.contains(&(&r.from_node_id, Some(r.line), Some(r.column)))
+        })
+        .count();
+    f.edges.extend(e);
 }

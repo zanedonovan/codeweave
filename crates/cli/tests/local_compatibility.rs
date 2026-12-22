@@ -347,3 +347,6 @@ fn scope_never_creates_store_or_reads_ignored_source_or_follows_escaped_paths() 
     }
     assert!(!l.db.exists());
 }
+
+#[path = "local_compatibility/selective.rs"]
+mod selective;

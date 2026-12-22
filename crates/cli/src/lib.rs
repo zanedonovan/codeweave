@@ -75,7 +75,13 @@ enum Cmd {
         exclude: Vec<String>,
     },
     Index(IndexArgs),
-    Sync(IndexArgs),
+    Sync {
+        #[command(flatten)]
+        index: IndexArgs,
+        /// Read only these source files; unsupported profiles require a separate full sync.
+        #[arg(long = "path", value_name = "RELATIVE_FILE")]
+        selected: Vec<String>,
+    },
     /// Delete one named repository from the local graph. No remote deletion route.
     DropRepo {
         id: String,
@@ -367,7 +373,26 @@ pub fn run() -> Result<()> {
                 compact,
             );
         }
-        Cmd::Index(o) | Cmd::Sync(o) => {
+        Cmd::Sync { index, selected } if !selected.is_empty() => {
+            ensure!(
+                db.is_file(),
+                "full sync required: graph database does not exist"
+            );
+            ensure!(
+                index.exclude.is_empty()
+                    && index.scip.is_empty()
+                    && !index.store_source
+                    && !index.no_store_source
+                    && !index.no_scip_guard,
+                "full sync required to change retention, selection or SCIP policy"
+            );
+            let (mut store, _lease) = writer(&db)?;
+            return out(
+                compat::scoped(&mut store, repo.as_deref(), &index.path, &selected)?,
+                compact,
+            );
+        }
+        Cmd::Index(o) | Cmd::Sync { index: o, .. } => {
             let root = safe_root(&o.path)?;
             let id = selected_repo(&root, repo.as_deref())?;
             let (mut store, _lease) = writer(&db)?;

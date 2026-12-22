@@ -31,6 +31,28 @@ pub(super) fn changes(
         exclude,
     )?)?)
 }
+/// Bind the revision before reading selected live bytes; atomically retain the same checkout identity.
+pub(super) fn scoped(
+    store: &mut Store,
+    repo: Option<&str>,
+    root: &Path,
+    paths: &[String],
+) -> Result<Value> {
+    let c = Checkout::open(root)?;
+    let binding = c.binding()?;
+    let view = store.read_view()?;
+    let id = view.checkout_repo(repo, &binding)?;
+    let revision = view.snapshot_revision(&id)?;
+    drop(view);
+    Ok(serde_json::to_value(cg_indexer::sync_paths(
+        store,
+        c.duplicate()?,
+        &c.root,
+        &id,
+        &revision,
+        paths,
+    )?)?)
+}
 pub(super) struct Local<'a> {
     checkout: Checkout,
     view: ReadView<'a>,
@@ -141,6 +163,7 @@ impl<'a> Local<'a> {
                         &n["code"],
                         start,
                         end.saturating_sub(start).saturating_add(1),
+                        false,
                     )?;
                 }
                 if unique {
@@ -176,10 +199,14 @@ impl<'a> Local<'a> {
                 &res["code"],
                 a["offset"].as_u64().unwrap_or(1).max(1),
                 a["limit"].as_u64().unwrap_or(2000).min(2000),
+                true,
             )?;
-        } else {
+        }
+        let withheld = res["code"]["withheld"] == true;
+        if symbols_only || withheld {
             for n in res["nodes"].as_array().into_iter().flatten() {
-                out += &format!("{} {}:{}\n", s(n, "name")?, path, line(n, "startLine")?);
+                let name = s(n, if withheld { "qualifiedName" } else { "name" })?;
+                out += &format!("{name} {path}:{}\n", line(n, "startLine")?);
             }
         }
         for f in res["localDependentFiles"].as_array().into_iter().flatten() {
@@ -187,18 +214,56 @@ impl<'a> Local<'a> {
         }
         Ok(out)
     }
-    fn code(&self, path: &str, stored: &Value, offset: u64, limit: u64) -> Result<String> {
+    fn code(
+        &self,
+        path: &str,
+        stored: &Value,
+        offset: u64,
+        limit: u64,
+        file_window: bool,
+    ) -> Result<String> {
+        if stored["withheld"] == true || !cg_core::display_source_allowed(path, "") {
+            return Ok(
+                "Source: configuration values withheld; only indexed keys are displayed.\n".into(),
+            );
+        }
         if let Some(text) = stored["text"].as_str() {
-            return Ok(format!("Source: indexed snapshot\n{text}"));
+            return Ok(render_window("indexed snapshot", stored, text, file_window));
         }
         let expected = self.view.file_digest(&self.repo, path)?;
         let text = self.checkout.read_verified(path, &expected)?;
         let body = cg_core::numbered_source(&text, offset, limit);
-        Ok(format!(
-            "Source: verified checkout\n{}",
-            body["text"].as_str().context("invalid source slice")?
+        Ok(render_window(
+            "verified checkout",
+            &body,
+            body["text"].as_str().context("invalid source slice")?,
+            file_window,
         ))
     }
+}
+fn render_window(origin: &str, body: &Value, text: &str, file_window: bool) -> String {
+    let mut out = format!("Source: {origin}\n{text}");
+    if !file_window {
+        return out;
+    }
+    if let Some(total) = body["totalLines"].as_u64() {
+        if body["pastEnd"] == true {
+            out += &format!(
+                "Offset {} is past the end ({total} lines).\n",
+                body["startLine"]
+            );
+        } else if body["complete"] == false {
+            if let Some(end) = body["endLine"].as_u64() {
+                out += &format!("Lines {}–{end} of {total}.\n", body["startLine"]);
+            } else {
+                out += &format!("No lines displayed (file has {total} lines).\n");
+            }
+            if body["byteTruncated"] == true {
+                out += "Source clipped at the byte limit.\n";
+            }
+        }
+    }
+    out
 }
 fn s<'a>(v: &'a Value, k: &str) -> Result<&'a str> {
     v[k].as_str().context("invalid symbol field")

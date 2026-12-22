@@ -81,10 +81,15 @@ impl Macros {
         s: &str,
         t: Node,
         guard: Option<String>,
-    ) {
+    ) -> bool {
         if let Some(mut u) = collect::read(path, g, s, t) {
             u.guard = guard;
             self.units.insert(path.to_string(), u);
+            true
+        } else {
+            // No macro/struct tokens means this producer has nothing to do.
+            // Other omissions include size and unsupported syntax.
+            !s.contains('#') && !s.contains("struct")
         }
     }
     pub(super) fn aux_requested(&self) -> BTreeSet<&str> {

@@ -528,3 +528,114 @@ fn reader_cannot_mutate_v4_and_v3_migrates_without_fabricated_revision() {
         Value::Null
     );
 }
+
+#[test]
+fn exact_duplicate_edges_do_not_inflate_counts_or_force_false_truncation() {
+    let mut db = Store::memory().unwrap();
+    let mut input = fixture("duplicate", "before");
+    let pair = edge("a", "b");
+    let other = edge("a", "c");
+    input.files[0].edges = vec![pair.clone(); 128];
+    input.files[0].edges.push(other.clone());
+    db.replace(&input).unwrap();
+    let normalized = db.snapshot("duplicate").unwrap().unwrap();
+    assert_eq!(normalized.files[0].edges, vec![pair.clone(), other]);
+    assert_eq!(
+        q(&db, "duplicate", "status", json!({}))["counts"]["explicitEdges"],
+        2
+    );
+    let walk = q(&db, "duplicate", "callees", json!({"symbol":"a","limit":2}));
+    assert_eq!(walk["truncated"], false);
+    assert_eq!(walk["edges"].as_array().unwrap().len(), 2);
+    let targets: std::collections::BTreeSet<_> = walk["edges"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|e| {
+            assert_eq!(e["kind"], "calls");
+            assert_eq!(e["from"], json!({"repo":"duplicate","id":"a"}));
+            e["to"]["id"].as_str().unwrap()
+        })
+        .collect();
+    assert_eq!(targets, ["b", "c"].into_iter().collect());
+    // An actual FK error late in the new publication may not delete the previous normalized graph.
+    input.revision = "bad".into();
+    input.files[0].edges.push(edge("a", "missing"));
+    assert!(db.replace_if_revision(&input, Some("before")).is_err());
+    assert_eq!(db.snapshot("duplicate").unwrap(), Some(normalized));
+}
+
+#[test]
+fn distinct_edge_evidence_scope_and_optional_coordinates_survive_repeat_publication() {
+    let mut db = Store::memory().unwrap();
+    let mut input = fixture("scope", "1");
+    let e = edge("a", "b");
+    let variants = vec![
+        e.clone(),
+        Edge {
+            metadata: json!({"basis":"returns exact imported type"}),
+            ..e.clone()
+        },
+        Edge {
+            metadata: json!({"basis":"signature","at":1}),
+            ..e.clone()
+        },
+        Edge {
+            provenance: "scip".into(),
+            ..e.clone()
+        },
+        Edge {
+            line: None,
+            ..e.clone()
+        },
+        Edge {
+            line: Some(0),
+            ..e.clone()
+        },
+        Edge {
+            column: Some(0),
+            ..e.clone()
+        },
+        Edge {
+            kind: "references".into(),
+            ..e.clone()
+        },
+        Edge {
+            source: "c".into(),
+            ..e.clone()
+        },
+        Edge {
+            target: "c".into(),
+            ..e.clone()
+        },
+    ];
+    input.files[0].edges = variants
+        .iter()
+        .flat_map(|x| [x.clone(), x.clone()])
+        .collect();
+    // Same typed link attributed to a different contributing file remains separate.
+    input.files.push(GraphFile {
+        path: "registry.rs".into(),
+        edges: vec![e.clone(), e],
+        ..Default::default()
+    });
+    let mut peer = input.clone();
+    peer.repo = "peer".into();
+    db.replace(&peer).unwrap();
+    for rev in ["1", "2"] {
+        input.revision = rev.to_owned();
+        db.replace(&input).unwrap();
+        let stored = db.snapshot("scope").unwrap().unwrap();
+        assert_eq!(stored.files[0].edges, variants);
+        assert_eq!(stored.files[1].edges.len(), 1);
+        assert_eq!(
+            q(&db, "scope", "status", json!({}))["counts"]["explicitEdges"],
+            variants.len() + 1
+        );
+    }
+    assert_eq!(db.snapshot("peer").unwrap().unwrap().revision, "1");
+    assert_eq!(
+        q(&db, "peer", "status", json!({}))["counts"]["explicitEdges"],
+        variants.len() + 1
+    );
+}

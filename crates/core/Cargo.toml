@@ -20,3 +20,11 @@ verification-probes=[]
 [[example]]
 name="watch_storage_probe"
 required-features=["verification-probes"]
+
+[[example]]
+name="wal_recovery_probe"
+required-features=["verification-probes"]
+
+[[example]]
+name="edge_identity_probe"
+required-features=["verification-probes"]

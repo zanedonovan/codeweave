@@ -118,6 +118,13 @@ fn pattern<'a>(rule: &str, spelling: &'a str) -> Option<&'a str> {
     }
 }
 impl Paths {
+    /// A certified manifest-free workspace admits only relative ordinary-module imports.
+    pub fn relative(files: &[GraphFile]) -> Self {
+        Self {
+            known: files.iter().map(|f| f.path.clone()).collect(),
+            ..Self::default()
+        }
+    }
     pub fn load(dir: &Dir, files: &[GraphFile]) -> Result<Self> {
         let mut p = Self::default();
         p.known = files

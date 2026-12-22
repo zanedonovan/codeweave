@@ -3,21 +3,22 @@
 //! but two different declarations (or an unknown star) are not guessed.
 use crate::project_paths::{component_language, language, Paths};
 use cg_core::{GraphFile, Reference};
+use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use tree_sitter::{Node, Parser};
-#[derive(Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+#[derive(Clone, Debug, Eq, PartialEq, Ord, PartialOrd, Serialize, Deserialize)]
 pub struct Binding {
     pub module: String,
     pub name: String,
     pub type_only: bool,
 }
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 enum Export {
     Local(String),
     Remote(Binding),
 }
-#[derive(Default, Debug)]
+#[derive(Default, Clone, Debug, Serialize, Deserialize)]
 pub struct Module {
     imports: BTreeMap<String, Vec<Binding>>, // "*" denotes namespace binding
     named: BTreeMap<String, Vec<(Export, bool)>>,

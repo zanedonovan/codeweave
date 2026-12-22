@@ -6,6 +6,7 @@ use std::{path::Path, time::Duration};
 
 pub struct Store {
     pub(crate) db: Connection,
+    pub(crate) wal_file: Option<crate::wal_path::WalFile>,
 }
 pub(crate) fn decode<T: DeserializeOwned>(data: String) -> rusqlite::Result<T> {
     serde_json::from_str(&data).map_err(|e| {
@@ -56,9 +57,15 @@ fn validate(db: &Connection) -> Result<()> {
     );
     Ok(())
 }
+pub(crate) fn has_evidence(db: &Connection) -> Result<bool> {
+    Ok(db.query_row("SELECT EXISTS(SELECT 1 FROM sqlite_schema WHERE type='table' AND name='derivation_evidence')", [], |r|r.get(0))?)
+}
 impl Store {
     pub fn open(path: impl AsRef<Path>) -> Result<Self> {
-        Self::init(Connection::open(path)?, false)
+        let path = path.as_ref();
+        if path == Path::new(":memory:") { return Self::memory(); }
+        let (db, file) = crate::wal_path::WalFile::open(path)?;
+        Self::init(db, false, Some(file))
     }
     pub fn open_read_only(path: impl AsRef<Path>) -> Result<Self> {
         Self::init(
@@ -67,12 +74,16 @@ impl Store {
                 OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,
             )?,
             true,
+            None,
         )
     }
     pub fn memory() -> Result<Self> {
-        Self::init(Connection::open_in_memory()?, false)
+        Self::init(Connection::open_in_memory()?, false, None)
     }
-    fn init(mut db: Connection, ro: bool) -> Result<Self> {
+    fn init(mut db: Connection, ro: bool, wal_file: Option<crate::wal_path::WalFile>) -> Result<Self> {
+        // A rejected foreign/damaged archive must not run a SQLite last-close
+        // checkpoint as a side effect of testing its schema.
+        db.set_db_config(rusqlite::config::DbConfig::SQLITE_DBCONFIG_NO_CKPT_ON_CLOSE, true)?;
         db.busy_timeout(Duration::from_secs(5))?;
         crate::search::register_functions(&db)?;
         db.pragma_update(None, "foreign_keys", true)?;
@@ -103,16 +114,29 @@ impl Store {
                 tx.execute_batch("CREATE TABLE provenance (repo TEXT PRIMARY KEY REFERENCES repo(id) ON DELETE CASCADE, data TEXT NOT NULL); PRAGMA user_version=4;")?;
             }
             validate(&tx)?;
+            crate::config_guard::prepare(&tx)?;
             tx.commit()?;
             db.pragma_update(None, "journal_mode", "WAL")?;
         }
-        Ok(Self { db })
+        let mut store = Self { db, wal_file };
+        if !ro {
+            store.configure_writer_wal()?;
+            store.db.set_db_config(rusqlite::config::DbConfig::SQLITE_DBCONFIG_NO_CKPT_ON_CLOSE, false)?;
+        }
+        Ok(store)
     }
     /// Consuming diagnostic fixture hook; excluded from the shipped library and service.
     #[cfg(feature = "verification-probes")]
     #[doc(hidden)]
     pub fn into_verification_connection(self) -> Connection {
         self.db
+    }
+
+    /// Non-shipping fixture hook for checked operations on the subject connection.
+    #[cfg(feature = "verification-probes")]
+    #[doc(hidden)]
+    pub fn verification_connection(&self) -> &Connection {
+        &self.db
     }
 
     /// Effective settings on this connection, not SQLite compile-time defaults.
@@ -140,10 +164,10 @@ impl Store {
         Ok(self.db.execute("DELETE FROM repo WHERE id=?", [repo])? != 0)
     }
     pub fn replace(&mut self, s: &Snapshot) -> Result<()> {
-        self.write(s, None, &[])
+        self.write(s, None, &[], None, None)
     }
     pub fn replace_if_revision(&mut self, s: &Snapshot, previous: Option<&str>) -> Result<()> {
-        self.write(s, Some(previous), &[])
+        self.write(s, Some(previous), &[], None, None)
     }
     pub fn replace_with_cache(
         &mut self,
@@ -151,13 +175,39 @@ impl Store {
         previous: Option<&str>,
         raw: &[(String, GraphFile)],
     ) -> Result<()> {
-        self.write(s, Some(previous), raw)
+        self.write(s, Some(previous), raw, None, None)
+    }
+    /// Optional versioned derivation proof, committed in the same transaction as the graph.
+    pub fn replace_with_evidence(
+        &mut self,
+        s: &Snapshot,
+        previous: Option<&str>,
+        raw: &[(String, GraphFile)],
+        evidence: &serde_json::Value,
+        provenance: Option<&serde_json::Value>,
+    ) -> Result<()> {
+        self.write(s, Some(previous), raw, Some(evidence), provenance)
+    }
+    pub fn has_derivation_evidence(&self, repo: &str, rev: &str) -> Result<bool> {
+        if !has_evidence(&self.db)? {
+            return Ok(false);
+        }
+        Ok(self.db.query_row("SELECT EXISTS(SELECT 1 FROM derivation_evidence b JOIN repo r ON r.id=b.repo WHERE r.id=?1 AND r.revision=?2)",params![repo,rev],|r|r.get(0))?)
+    }
+    /// Read only the requested published revision. Manual/older snapshots carry no proof.
+    pub fn derivation_evidence(&self, repo: &str, rev: &str) -> Result<Option<serde_json::Value>> {
+        if !has_evidence(&self.db)? {
+            return Ok(None);
+        }
+        Ok(self.db.query_row("SELECT b.data FROM derivation_evidence b JOIN repo r ON r.id=b.repo WHERE r.id=?1 AND r.revision=?2", params![repo,rev],|r|decode(r.get(0)?)).optional()?)
     }
     fn write(
         &mut self,
         s: &Snapshot,
         expected: Option<Option<&str>>,
         raw: &[(String, GraphFile)],
+        evidence: Option<&serde_json::Value>,
+        provenance: Option<&serde_json::Value>,
     ) -> Result<()> {
         ensure!(
             !s.repo.trim().is_empty() && !s.revision.trim().is_empty(),
@@ -195,8 +245,7 @@ impl Store {
                     "invalid relative path {:?}",
                     file.path
                 );
-                let mut facts = file.clone();
-                facts.source = None;
+                let facts = crate::edge_identity::FileFacts::from(file);
                 f.execute(params![
                     s.repo,
                     file.path,
@@ -246,7 +295,7 @@ impl Store {
             let mut e = tx.prepare_cached("INSERT INTO edge VALUES(?,?,?,?,?,?,?)")?;
             let mut r = tx.prepare_cached("INSERT INTO ref VALUES(?,?,?,?,?,?)")?;
             for f in &s.files {
-                for edge in &f.edges {
+                for edge in crate::edge_identity::unique(&f.edges) {
                     e.execute(params![
                         s.repo,
                         edge.source,
@@ -279,6 +328,19 @@ impl Store {
                 facts.source = None;
                 cache.execute(params![s.repo, key, serde_json::to_string(&facts)?])?;
             }
+        }
+        if let Some(data) = evidence {
+            tx.execute_batch("CREATE TABLE IF NOT EXISTS derivation_evidence(repo TEXT PRIMARY KEY NOT NULL REFERENCES repo(id) ON DELETE CASCADE,data TEXT NOT NULL)")?;
+            tx.execute(
+                "INSERT INTO derivation_evidence VALUES(?,?)",
+                params![s.repo, serde_json::to_string(data)?],
+            )?;
+        }
+        if let Some(p) = provenance {
+            tx.execute(
+                "INSERT INTO provenance(repo,data) VALUES(?,?)",
+                params![s.repo, serde_json::to_string(p)?],
+            )?;
         }
         tx.commit()?;
         Ok(())

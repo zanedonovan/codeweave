@@ -92,7 +92,10 @@ fn parent(s: &str) -> &str {
     s.rsplit_once('/').map_or("", |(d, _)| d)
 }
 fn any_name(n: &Node, r: &str) -> bool {
-    if matches!(n.kind.as_str(), "import" | "export" | "file" | "parameter" | "native_registration_site") {
+    if matches!(
+        n.kind.as_str(),
+        "import" | "export" | "file" | "parameter" | "native_registration_site"
+    ) {
         return false;
     }
     match r {
@@ -720,10 +723,12 @@ pub fn resolve(
     iac_attrs: &crate::iac_links::Attrs,
     factories: &crate::factories::Groups,
     rust_managed: &BTreeSet<&str>,
-) -> Vec<Vec<Edge>> {
+) -> (Vec<Vec<Edge>>, usize) {
+    let mut attempted = 0;
     let infrastructure = crate::iac_links::Context::new(fs);
     let lookup = Lookup::new(fs, pkgs, mods);
-    fs.iter()
+    let result = fs
+        .iter()
         .map(|f| {
             if covered.contains(f.path.as_str()) {
                 return vec![];
@@ -733,6 +738,7 @@ pub fn resolve(
             let mut out = vec![];
             let mut dedup = BTreeSet::new();
             for (i, r) in f.references.iter().enumerate() {
+                attempted += 1;
                 let import_blocked = shadowed.get(&f.path).is_some_and(|v| v.contains(&i));
                 let celery = || {
                     if f.language != "python" || r.reference_kind != "calls" || import_blocked {
@@ -764,7 +770,12 @@ pub fn resolve(
                         .or_else(|| {
                             factories
                                 .target(f, r)
-                                .filter(|id| lookup.nodes.get(id.as_str()).is_some_and(|n| !covered.contains(n.file_path.as_str())))
+                                .filter(|id| {
+                                    lookup
+                                        .nodes
+                                        .get(id.as_str())
+                                        .is_some_and(|n| !covered.contains(n.file_path.as_str()))
+                                })
                                 .map(|id| (id, "scoped-factory-result"))
                         })
                         .or_else(|| {
@@ -819,7 +830,8 @@ pub fn resolve(
             }
             out
         })
-        .collect()
+        .collect();
+    (result, attempted)
 }
 
 #[cfg(test)]

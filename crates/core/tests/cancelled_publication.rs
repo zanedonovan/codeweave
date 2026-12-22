@@ -84,3 +84,108 @@ fn cancel_a_wal_reader_during_publish_and_reuse_its_connection_for_the_new_editi
     inspect(&independent.read_view()?, "new")?;
     Ok(())
 }
+
+#[test]
+fn wal_maintenance_preserves_pinned_old_and_new_editions_without_lock_waits() -> Result<()> {
+    use cg_core::CheckpointMode;
+    let work = tempdir()?;
+    let p = work.path().join("graph");
+    let mut writer = Store::open(&p)?;
+    writer.set_wal_autocheckpoint(0)?;
+    writer.replace(&edition("scope", "A", 512))?;
+    writer.checkpoint_wal(CheckpointMode::Truncate)?;
+    let mut reader = Store::open_read_only(&p)?;
+    assert!(reader.set_wal_autocheckpoint(0).is_err());
+    assert!(reader.checkpoint_wal(CheckpointMode::Truncate).is_err());
+    assert!(reader.heal_oversized_wal(0).is_err());
+    let saved = reader.read_view()?;
+    writer.replace_if_revision(&edition("scope", "B", 640), Some("A"))?;
+    let size = writer.wal_size_bytes()?;
+    assert!(size > 64_000);
+    let elapsed = std::time::Instant::now();
+    let recovery = writer.heal_oversized_wal(1)?;
+    assert!(!recovery.healed && recovery.after_bytes == size);
+    let busy = writer.checkpoint_wal(CheckpointMode::Truncate)?;
+    assert_ne!(busy.busy, 0);
+    assert!(
+        elapsed.elapsed() < Duration::from_secs(2),
+        "a checkpoint must not exhaust the normal five-second SQLite busy timeout"
+    );
+    assert_eq!(writer.connection_info()?["busyTimeoutMs"], 5000);
+    let lookup =
+        |v: &cg_core::ReadView<'_>| v.query(Some("scope"), "node", &json!({"file":"src/0000.rs"}));
+    assert_eq!(lookup(&saved)?["code"]["text"], "1\tedition A\n");
+    assert_eq!(
+        lookup(&writer.read_view()?)?["code"]["text"],
+        "1\tedition B\n"
+    );
+    drop(saved);
+    assert!(writer.heal_oversized_wal(1)?.healed);
+    assert_eq!(writer.wal_size_bytes()?, 0);
+    assert_eq!(lookup(&reader.read_view()?)?["revision"], "B");
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn wal_maintenance_refuses_aliases_and_does_not_checkpoint_an_archive_at_a_reused_name(
+) -> Result<()> {
+    use std::{fs, os::unix::fs::symlink};
+    let temp = tempdir()?;
+    let here = temp.path().join("root");
+    fs::create_dir(&here)?;
+    let path = here.join("graph");
+    let mut writer = Store::open(&path)?;
+    writer.replace(&edition("account", "original", 1))?;
+    let moved = temp.path().join("moved");
+    fs::rename(&here, &moved)?;
+    fs::create_dir(&here)?;
+    let mut replacement = Store::open(&path)?;
+    replacement.set_wal_autocheckpoint(0)?;
+    replacement.replace(&edition("other", "independent", 10))?;
+    let before = replacement.wal_size_bytes()?;
+    assert!(before > 0);
+    assert!(writer
+        .heal_oversized_wal(0)
+        .unwrap_err()
+        .to_string()
+        .contains("replaced"));
+    assert_eq!(replacement.wal_size_bytes()?, before);
+    assert_eq!(
+        replacement.revision("other")?.as_deref(),
+        Some("independent")
+    );
+    drop(writer); // Closing the old, displaced handle cannot reclaim the new archive's WAL.
+    assert_eq!(replacement.wal_size_bytes()?, before);
+    drop(replacement);
+    assert_eq!(
+        Store::open_read_only(moved.join("graph"))?
+            .revision("account")?
+            .as_deref(),
+        Some("original")
+    );
+    assert_eq!(
+        Store::open_read_only(&path)?.revision("other")?.as_deref(),
+        Some("independent")
+    );
+    let target = temp.path().join("sentinel");
+    fs::write(&target, b"must stay unchanged")?;
+    let alias = temp.path().join("alias");
+    symlink(&path, &alias)?;
+    assert!(Store::open(&alias).is_err());
+    fs::hard_link(&path, temp.path().join("hard"))?;
+    assert!(Store::open(&path).is_err());
+    let fake = temp.path().join("new-archive");
+    for ext in ["-wal", "-shm", "-journal"] {
+        let s = temp.path().join(format!("new-archive{ext}"));
+        symlink(&target, &s)?;
+        assert!(Store::open(&fake).is_err());
+        fs::remove_file(&s)?;
+        fs::hard_link(&target, &s)?;
+        assert!(Store::open(&fake).is_err());
+        fs::remove_file(s)?;
+        assert!(!fake.exists());
+        assert_eq!(fs::read(&target)?, b"must stay unchanged");
+    }
+    Ok(())
+}

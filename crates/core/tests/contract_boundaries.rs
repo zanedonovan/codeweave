@@ -433,3 +433,102 @@ fn native_registration_filter_retains_type_and_scope() -> Result<()> {
     assert_eq!(a["nodes"][0]["filePath"], "native.kt");
     Ok(())
 }
+
+#[test]
+fn file_pages_distinguish_eof_and_unavailable_and_preserve_bounded_utf8() -> Result<()> {
+    use cg_core::numbered_source;
+    // LF-delimited, lossless Read-like windows: CR bytes are not silently discarded.
+    let middle = numbered_source("a\r\n\n雪\n", 2, 2);
+    assert_eq!(
+        (middle["text"].as_str(), middle["totalLines"].as_u64()),
+        (Some("2\t\n3\t雪\n"), Some(4))
+    );
+    assert_eq!(middle["endLine"], 3);
+    assert_eq!(middle["complete"], false);
+    assert_eq!(middle["pastEnd"], false);
+    assert_eq!(numbered_source("a\r\n", 1, 2)["text"], "1\ta\r\n2\t\n");
+    let empty = numbered_source("", 1, 20);
+    assert_eq!(empty["complete"], true);
+    assert_eq!(empty["text"], "1\t\n");
+    let past = numbered_source("body", u64::MAX, 10);
+    assert_eq!(past["pastEnd"], true);
+    assert!(past["endLine"].is_null());
+    assert_eq!(past["text"], "");
+    let zero = numbered_source("a\nb", 1, 0);
+    assert_eq!(zero["complete"], false);
+    assert_eq!(zero["text"], "");
+    assert_eq!(zero["pastEnd"], false);
+    let long = format!("first\n{}\nlast", "雪".repeat(22000));
+    let clipped = numbered_source(&long, 1, 3);
+    assert_eq!(clipped["byteTruncated"], true);
+    assert_eq!(clipped["complete"], false);
+    assert_eq!(clipped["endLine"], 2);
+    let shown = clipped["text"].as_str().unwrap();
+    assert!(shown.len() <= 48 * 1024);
+    assert!(shown.starts_with("1\tfirst\n2\t雪"));
+    assert!(!shown.contains("last"));
+    let mut store = Store::memory()?;
+    let retained_empty = GraphFile {
+        path: "empty.rs".into(),
+        language: "rust".into(),
+        source: Some(String::new()),
+        ..Default::default()
+    };
+    store.replace(&snap(
+        "demo",
+        vec![
+            retained_empty,
+            named_file("first/f.rs", "one"),
+            named_file("second/f.rs", "two"),
+        ],
+    ))?;
+    let amb = q(&store, "node", json!({"file":"f.rs"}))?;
+    assert_eq!(amb["ambiguous"], true);
+    assert!(amb.get("code").is_none());
+    let miss = q(&store, "node", json!({"file":"other.rs"}))?;
+    assert_eq!(miss["found"], false);
+    let empty = q(&store, "node", json!({"file":"empty.rs"}))?;
+    assert_eq!(empty["code"]["available"], true);
+    assert_eq!(empty["code"]["totalLines"], 1);
+    assert_eq!(empty["code"]["text"], "1\t\n");
+    assert_eq!(empty["code"]["origin"], "indexedSnapshot");
+    let absent = q(&store, "node", json!({"file":"first/f.rs"}))?;
+    assert_eq!(absent["code"]["available"], false);
+    assert!(absent["code"].get("totalLines").is_none());
+    Ok(())
+}
+
+#[test]
+fn crate_anchored_symbol_requires_declared_rust_path_even_for_same_qualified_name() -> Result<()> {
+    let mut files = vec![];
+    for (p, lang, qualified) in [
+        ("orphan.rs", "rust", "crate::billing::run"),
+        ("decoy.ts", "typescript", "crate.billing.run"),
+        ("script.ts", "typescript", "crate::billing::run"),
+    ] {
+        let mut f = named_file(p, "run");
+        f.language = lang.into();
+        f.nodes[0].language = lang.into();
+        f.nodes[0].qualified_name = qualified.into();
+        if p == "script.ts" {
+            // An authored external snapshot can attach arbitrary metadata; a non-Rust
+            // declaration does not become a Rust crate member by carrying this key.
+            f.nodes[0].metadata = json!({"declaredRustPath":"billing::run"});
+        }
+        files.push(f);
+    }
+    let mut s = Store::memory()?;
+    s.replace(&snap("demo", files))?;
+    assert_eq!(
+        q(&s, "node", json!({"symbol":"crate::billing::run"}))?["nodes"],
+        json!([])
+    );
+    assert_eq!(
+        q(&s, "node", json!({"symbol":"run"}))?["nodes"]
+            .as_array()
+            .unwrap()
+            .len(),
+        3
+    );
+    Ok(())
+}

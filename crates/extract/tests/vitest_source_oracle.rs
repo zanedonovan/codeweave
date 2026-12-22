@@ -165,3 +165,59 @@ fn actual_reference_c_function_pointer_sweep() {
         );
     }
 }
+
+#[test]
+fn authored_source_guards_match_independent_wasm_without_importing_decoys() {
+    // Separate from the 260 original literal corpus and the 16 whole bodies.
+    let doc: Value = serde_json::from_str(include_str!(
+        "../../../verification/native_dispatch_bodies/source-guards.json"
+    ))
+    .unwrap();
+    let cases = doc["cases"].as_array().unwrap();
+    assert_eq!(cases.len(), 3);
+    for c in cases {
+        let path = c["path"].as_str().unwrap();
+        let g = cg_extract::extract_raw(
+            path,
+            c["source"].as_str().unwrap(),
+            c["lang"].as_str().unwrap(),
+        )
+        .unwrap();
+        assert!(g.diagnostics.is_empty(), "{path}");
+        for (k, actual) in ["nodes", "edges", "refs"].into_iter().zip(facts(&g)) {
+            let delta = difference(c[k].as_array().unwrap(), &actual);
+            assert!(delta.is_empty(), "{path}: {k}: {delta:?}");
+        }
+        let imports = g
+            .nodes
+            .iter()
+            .filter(|n| n.kind == "import")
+            .map(|n| n.name.as_str())
+            .collect::<Vec<_>>();
+        let names = g
+            .references
+            .iter()
+            .map(|r| r.reference_name.as_str())
+            .collect::<Vec<_>>();
+        match path {
+            "bindings.ts" => {
+                assert!(imports.contains(&"side"));
+                assert!(!imports.contains(&"fake"));
+                assert!(!names.contains(&"bogus"));
+            }
+            "Boundary.java" => {
+                assert!(imports.contains(&"util.Outer.Inner"));
+                assert!(!names.contains(&"nope.Invalid"));
+                assert!(!names.contains(&"Hidden.observe"));
+            }
+            "Box.hpp" => {
+                assert!(g
+                    .nodes
+                    .iter()
+                    .any(|n| n.name == "get" && n.qualified_name.ends_with("Box::get")));
+                assert!(!names.iter().any(|n| n.contains("Ghost")));
+            }
+            _ => panic!("unrecognized authored control"),
+        }
+    }
+}

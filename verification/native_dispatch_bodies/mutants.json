@@ -1,0 +1,34 @@
+{
+  "scope": "3 selected separately compiled SDK mutations, not full-workspace score. Unchanged Cargo build captures only; all mutations compiled with rustc into a fresh private destination. No shared managed target contains a changed-source artifact.",
+  "runner_sha256": "f56f35f9a8696ec0b8d30511c960bef9db76447d5a881fce90d1022cd618b587",
+  "results": [
+    {
+      "name": "unchanged compiled SDK",
+      "assertion": "explicit_observer_",
+      "result": "passed",
+      "mutated_source_sha256": "52c8cd365edb12bb1f7c86121388614e3b1767363d1ff0864b6d2299572fc329",
+      "binary_sha256": "2ec92c160d2b7a7b5e20de168a15721ae748194b88a126c366080ffb5468f39a"
+    },
+    {
+      "name": "trust missing source hash",
+      "assertion": "explicit_observer_refuses_missing_or_compiler_covered_input_and_external_auxiliary_sources",
+      "result": "killed_expected_assertion",
+      "mutated_source_sha256": "7414c1f533f9f174ef88afa9bafeca0878094648589f93a20264f842adf8b6e1",
+      "binary_sha256": "ed32b624e3e2fbb867f351030390e3cd77069fcf2da010c3bd02b8872677a2d5"
+    },
+    {
+      "name": "lose first real scan",
+      "assertion": "explicit_observer_recomputes_complete_edges_without_worktree_or_prior_synthesized_edges",
+      "result": "killed_expected_assertion",
+      "mutated_source_sha256": "1f02bc60c8e45c5ee1e36ae24aec21fccb9d10f03e382236408528c9f251ae84",
+      "binary_sha256": "0dfa4b8525f5f74bb54089cc10ec05a400900575e34c522e08d400e68271ffe6"
+    },
+    {
+      "name": "ignore missing auxiliary input",
+      "assertion": "explicit_observer_refuses_missing_or_compiler_covered_input_and_external_auxiliary_sources",
+      "result": "killed_expected_assertion",
+      "mutated_source_sha256": "830c052dd90b7589aece553ebf34f01158276b263ce8908772197568ba8b5894",
+      "binary_sha256": "f647da946a496f37d57224e1a03d35340f11f559f75a127003f4dc985f80d892"
+    }
+  ]
+}

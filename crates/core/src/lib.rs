@@ -3,6 +3,7 @@ mod model;
 pub use model::*;
 mod store;
 pub use store::Store;
+mod config_guard;
 mod graph;
 mod query;
 mod search;
@@ -11,13 +12,23 @@ pub mod query_syntax;
 mod affected;
 mod explore_budget;
 
+mod file_window;
 /// Maximum number of distinct files in one explore response.
 pub const MAX_EXPLORE_FILES: usize = 50;
 
-pub use query::{numbered_source, ReadView};
+pub use query::{display_source_allowed, numbered_source, ReadView};
 
 mod source_text;
 
 mod query_cancel;
 
 mod inventory;
+
+mod wal;
+pub use wal::{wal_heal_bytes, Checkpoint, CheckpointMode, WalRecovery, DEFAULT_WAL_HEAL_BYTES};
+
+mod wal_path;
+
+mod retained_snapshot;
+
+mod edge_identity;

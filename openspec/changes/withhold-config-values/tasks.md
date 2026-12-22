@@ -1,0 +1,3 @@
+- [x] Independently reviewed high-level config display, structural metadata and legacy reader denial, including malformed document boundaries. See [policy and scope](../../../verification/config_navigation/README.md).
+- [x] Ran pinned unchanged original bodies and real native CLI/MCP, recording known authority/format differences separately in [22 source-bound outcomes](../../../verification/config_navigation/original-observed.json) and [41 public/legacy controls](../../../verification/config_navigation/public-observed.json).
+- [x] Strict OpenSpec validation and 18 native template boundary tests passed. This change is not a full release qualification.

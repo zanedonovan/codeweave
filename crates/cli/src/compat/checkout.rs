@@ -46,14 +46,7 @@ impl Checkout {
     }
     #[cfg(unix)]
     pub(super) fn binding(&self) -> Result<String> {
-        use std::os::unix::{ffi::OsStrExt, fs::MetadataExt};
-        let m = self.dir.metadata()?;
-        let mut h = Sha256::new();
-        h.update(b"codeweave/local-root/v1\0");
-        h.update(m.dev().to_be_bytes());
-        h.update(m.ino().to_be_bytes());
-        h.update(self.root.as_os_str().as_bytes());
-        Ok(format!("{:x}", h.finalize()))
+        cg_indexer::checkout_identity(&self.root, &self.dir)
     }
     #[cfg(not(unix))]
     pub(super) fn binding(&self) -> Result<String> {

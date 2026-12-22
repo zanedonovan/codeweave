@@ -1,0 +1,327 @@
+//! Two dirty buffers expose fake full-scan implementations; compare all public graph facts
+//! against an independently indexed logical tree. Temporary paths and literals are synthetic.
+use super::{fs, symlink, Local, Value};
+use cg_core::{GraphFile, Store};
+fn empty() -> Local {
+    let d = Local::new();
+    fs::remove_file(d.root.join("lib.rs")).unwrap();
+    fs::create_dir(d.root.join("src")).unwrap();
+    d
+}
+fn put(d: &Local, path: &str, s: &str) {
+    fs::write(d.root.join(path), s).unwrap();
+}
+fn index(d: &Local) -> Value {
+    d.checked(&["--repo", "r", "--json", "index", d.root()])
+}
+fn selected(d: &Local, p: &[&str]) -> Value {
+    let mut cmd = vec!["--repo", "r", "--json", "sync", d.root()];
+    for x in p {
+        cmd.extend(["--path", x]);
+    }
+    d.checked(&cmd)
+}
+fn files(d: &Local) -> Vec<GraphFile> {
+    Store::open_read_only(&d.db)
+        .unwrap()
+        .snapshot("r")
+        .unwrap()
+        .unwrap()
+        .files
+}
+fn rev(d: &Local) -> String {
+    Store::open_read_only(&d.db)
+        .unwrap()
+        .revision("r")
+        .unwrap()
+        .unwrap()
+}
+fn caller(d: &Local, id: &str, path: &str) -> Vec<String> {
+    let out = d.checked(&["--repo", "r", "--json", "callers", id, "--file", path]);
+    let calls = out["edges"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|e| e["kind"] == "calls")
+        .map(|e| &e["from"]["id"])
+        .collect::<Vec<_>>();
+    out["nodes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|n| calls.contains(&&n["id"]))
+        .map(|n| n["name"].as_str().unwrap().into())
+        .collect()
+}
+const CALLER: &str = "import { greet } from './api';\nexport function run(){return greet();}";
+const ONE: &str = "export function greet(){return 1;}";
+const TWO: &str = "export function greet(){return 2;}";
+fn seed(d: &Local) {
+    put(d, "src/a.ts", CALLER);
+    put(d, "src/api.ts", "export { greet } from './b';");
+    put(d, "src/b.ts", ONE);
+    put(d, "src/d.ts", TWO);
+    put(d, "src/other.ts", "export function other(){return 1;}");
+    index(d);
+}
+#[test]
+fn scoped_barrel_rebind_preserves_dirty_buffers_and_matches_a_fresh_logical_tree() {
+    let d = empty();
+    seed(&d);
+    assert_eq!(caller(&d, "greet", "src/b.ts"), ["run"]);
+    assert!(caller(&d, "greet", "src/d.ts").is_empty());
+    let fresh = empty();
+    seed(&fresh);
+    put(&d, "src/other.ts", "export function broken( { ");
+    put(&d, "src/extra.ts", "export function newer(){return 4;}");
+    for x in [&d, &fresh] {
+        put(x, "src/api.ts", "export { greet } from './d';");
+    }
+    let scoped = selected(&d, &["src/api.ts", "src/api.ts", "src/missing.ts"]);
+    assert_eq!(scoped["sourceChanges"]["filesChecked"], 2);
+    assert_eq!(
+        scoped["sourceChanges"]["modified"],
+        serde_json::json!(["src/api.ts"])
+    );
+    assert_eq!(scoped["extracted"], 1);
+    index(&fresh);
+    assert_eq!(files(&d), files(&fresh));
+    assert_eq!(rev(&d), rev(&fresh));
+    assert_eq!(caller(&d, "greet", "src/d.ts"), ["run"]);
+    assert!(caller(&d, "greet", "src/b.ts").is_empty());
+    assert_eq!(selected(&d, &["src/api.ts"])["published"], false);
+    let delta = d.checked(&["--repo", "r", "--json", "changes", d.root()]);
+    assert_eq!(delta["modified"], serde_json::json!(["src/other.ts"]));
+    assert_eq!(delta["added"], serde_json::json!(["src/extra.ts"]));
+    fs::remove_file(d.root.join("src/d.ts")).unwrap();
+    assert_eq!(selected(&d, &["src/d.ts"])["deleted"], 1);
+    assert!(caller(&d, "greet", "src/b.ts").is_empty());
+    put(&d, "src/d.ts", TWO);
+    assert_eq!(
+        selected(&d, &["src/d.ts"])["sourceChanges"]["added"],
+        serde_json::json!(["src/d.ts"])
+    );
+    assert_eq!(caller(&d, "greet", "src/d.ts"), ["run"]);
+    assert_eq!(files(&d), files(&fresh));
+    let before = rev(&d);
+    d.fails(
+        &["--repo", "r", "sync", d.root(), "--path", "src/other.ts"],
+        "extract",
+    );
+    assert_eq!(rev(&d), before);
+}
+#[test]
+fn scoped_changes_reject_policy_retention_legacy_and_unsafe_input_atomically() {
+    let d = empty();
+    seed(&d);
+    let old = rev(&d);
+    let fail = |p: &str, msg: &str| {
+        d.fails(&["--repo", "r", "sync", d.root(), "--path", p], msg);
+        assert_eq!(rev(&d), old);
+    };
+    fail("../external.ts", "noncanonical");
+    fail("node_modules/x.ts", "excluded");
+    put(&d, "src/.gitignore", "api.ts");
+    fail("src/api.ts", "full sync required");
+    fs::remove_file(d.root.join("src/.gitignore")).unwrap();
+    put(&d, "tsconfig.json", "{}");
+    fail("src/api.ts", "full sync required");
+    fs::remove_file(d.root.join("tsconfig.json")).unwrap();
+    put(&d, "src/x.tsx", "const x=<A/>;");
+    fail("src/x.tsx", "plain .ts");
+    put(&d, "src/unsupported.ts", "export const x = {name: 42};");
+    fail("src/unsupported.ts", "full sync required");
+    let ext = d.t.path().join("outside.ts");
+    fs::write(&ext, "UNREAD_EXTERNAL_MARKER_4815").unwrap();
+    symlink(&ext, d.root.join("src/link.ts")).unwrap();
+    fail("src/link.ts", "unsafe");
+    fs::hard_link(&ext, d.root.join("src/hard.ts")).unwrap();
+    fail("src/hard.ts", "regular file");
+    symlink(d.t.path(), d.root.join("nested")).unwrap();
+    fail("nested/outside.ts", "unsafe");
+    let elsewhere = empty();
+    d.fails(
+        &[
+            "--repo",
+            "r",
+            "sync",
+            elsewhere.root(),
+            "--path",
+            "src/a.ts",
+        ],
+        "not uniquely bound",
+    );
+    let alias = d.t.path().join("alias");
+    symlink(&d.root, &alias).unwrap();
+    d.fails(
+        &[
+            "--repo",
+            "r",
+            "sync",
+            alias.to_str().unwrap(),
+            "--path",
+            "src/a.ts",
+        ],
+        "symlink",
+    );
+    let separate = empty();
+    put(&separate, "src/a.ts", ONE);
+    separate.checked(&["--repo", "r", "index", separate.root(), "--store-source"]);
+    separate.fails(
+        &["--repo", "r", "sync", separate.root(), "--path", "src/a.ts"],
+        "full sync required",
+    );
+    assert_eq!(files(&separate)[0].source.as_deref(), Some(ONE));
+}
+#[test]
+fn authenticated_constructor_retries_only_the_declared_public_instance_member() {
+    let d = empty();
+    put(&d, "c.ts", "export {Helper as H} from './provider';");
+    put(&d,"u.ts","import {H as Local} from './c'; export function use(){const h = new Local(); return h.greet();}");
+    put(&d, "decoy.ts", "export class Fake { greet(){return 1;} }");
+    put(&d,"t.ts","import type {H} from './c'; export function invalid(){const h = new H(); return h.greet();}");
+    put(
+        &d,
+        "s.ts",
+        "import {H} from './c'; export function shadow(H){const h = new H(); return h.greet();}",
+    );
+    put(&d, "n.ts", "export function unbound(){return greet();}");
+    put(&d, "p.ts", ONE);
+    put(
+        &d,
+        "provider.ts",
+        "export class Helper { other(){return 4;} }",
+    );
+    index(&d);
+    assert!(caller(&d, "greet", "p.ts").is_empty());
+    for def in [
+        "static greet(){return 3;}",
+        "private greet(){return 4;}",
+        "greet(){return 2;}",
+    ] {
+        put(&d, "provider.ts", &format!("export class Helper {{{def}}}"));
+        selected(&d, &["provider.ts"]);
+        let got = caller(&d, "greet", "provider.ts");
+        if def.starts_with("greet") {
+            assert_eq!(got, ["use"])
+        } else {
+            assert!(got.is_empty(), "{def}: {got:?}")
+        }
+        assert!(caller(&d, "greet", "decoy.ts").is_empty());
+        let status = d.checked(&["--repo", "r", "status"]);
+        assert!(status["resolutionHealth"]["attempted"].as_u64().unwrap() > 4);
+        assert_eq!(status["resolutionHealth"]["pending"], 0);
+    }
+    let changes = selected(&d, &["p.ts"]);
+    assert_eq!(changes["reused"], files(&d).len());
+    assert!(!changes["published"].as_bool().unwrap());
+}
+#[test]
+fn scoped_checked_revision_and_capability_root_are_both_required() {
+    let d = empty();
+    seed(&d);
+    let old = rev(&d);
+    put(&d, "src/b.ts", "export function greet(){return 22;}");
+    let updated = selected(&d, &["src/b.ts"]);
+    assert_ne!(updated["revision"], old);
+    let root = || fs::File::open(&d.root).unwrap();
+    let mut store = Store::open(&d.db).unwrap();
+    let err = cg_indexer::sync_paths(&mut store, root(), &d.root, "r", &old, &["src/b.ts".into()])
+        .unwrap_err();
+    assert!(err.to_string().contains("conflict"));
+    let wrong = empty();
+    let err = cg_indexer::sync_paths(
+        &mut store,
+        fs::File::open(&wrong.root).unwrap(),
+        &d.root,
+        "r",
+        &rev(&d),
+        &["src/b.ts".into()],
+    )
+    .unwrap_err();
+    assert!(err.to_string().contains("bound"));
+    assert_eq!(rev(&d), updated["revision"].as_str().unwrap());
+    // Manual writer snapshots have no attempt receipt. Unknown is not zero.
+    let snap = store.snapshot("r").unwrap().unwrap();
+    store.replace(&snap).unwrap();
+    let stat = d.checked(&["--repo", "r", "status"]);
+    assert!(stat["resolutionHealth"].is_null());
+    // Rebuilding identical bytes can restore missing evidence, not cache an unknown receipt.
+    assert_eq!(index(&d)["published"], true);
+    assert_eq!(
+        d.checked(&["--repo", "r", "status"])["resolutionHealth"]["pending"],
+        0
+    );
+}
+#[test]
+fn scoped_ir_does_not_store_statement_literals_or_publish_a_partial_batch() {
+    let d = empty();
+    put(
+        &d,
+        "a.ts",
+        "export function alpha(){return 'PRIVATE_SCOPED_IR_TEST_2B813';}",
+    );
+    put(&d, "b.ts", ONE);
+    index(&d);
+    let st = Store::open_read_only(&d.db).unwrap();
+    let orig = rev(&d);
+    assert!(!st
+        .derivation_evidence("r", &orig)
+        .unwrap()
+        .unwrap()
+        .to_string()
+        .contains("PRIVATE_SCOPED_IR_TEST_2B813"));
+    for (_, f) in st.raw_cache("r").unwrap() {
+        assert!(f.source.is_none());
+        assert!(!serde_json::to_string(&f)
+            .unwrap()
+            .contains("PRIVATE_SCOPED_IR_TEST_2B813"));
+    }
+    let before = files(&d);
+    put(&d, "a.ts", "export function changed(){return 2;}");
+    put(&d, "b.ts", "export const x = {bad: 1};");
+    d.fails(
+        &[
+            "--repo",
+            "r",
+            "sync",
+            d.root(),
+            "--path",
+            "a.ts",
+            "--path",
+            "b.ts",
+        ],
+        "full sync required",
+    );
+    assert_eq!(files(&d), before);
+    assert_eq!(rev(&d), orig);
+}
+
+#[test]
+fn scoped_proof_declines_resource_queries_and_escaping_module_names() {
+    let d = empty();
+    put(&d, "src/a.ts", "export function a(){return 1;}");
+    for spec in [
+        "./dep?token=HARMLESS_IR_MARKER",
+        "./dep#HARMLESS_IR_MARKER",
+        "./dep%20HARMLESS_IR_MARKER",
+        "../../HARMLESS_IR_MARKER",
+        ".././HARMLESS_IR_MARKER",
+        "./a//HARMLESS_IR_MARKER",
+    ] {
+        put(
+            &d,
+            "src/b.ts",
+            &format!("import {{a}} from '{spec}'; export function b(){{return a();}}"),
+        );
+        index(&d);
+        let st = Store::open_read_only(&d.db).unwrap();
+        let e = st.derivation_evidence("r", &rev(&d)).unwrap().unwrap();
+        assert!(e["units"].is_null(), "{spec}");
+        assert!(!e.to_string().contains("HARMLESS_IR_MARKER"));
+        assert_eq!(e["health"]["pending"], 0);
+    }
+    put(&d, "src/b.ts", "export { a } from './a';");
+    index(&d);
+    assert_eq!(selected(&d, &["src/a.ts"])["published"], false);
+}

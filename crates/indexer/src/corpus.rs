@@ -557,3 +557,7 @@ impl AuxIdentity {
         }
     }
 }
+
+pub(crate) fn hard_scope_dir(parent: &Path, piece: &str) -> bool {
+    hard_dir(&parent.join(piece)) || android_asset_dir(parent, std::ffi::OsStr::new(piece))
+}

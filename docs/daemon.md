@@ -30,3 +30,9 @@ codeweave --db /absolute/graph.sqlite --repo billing index-commit /absolute/chec
 ```
 
 Only full 40-/64-character **commit** OIDs (not branches/tags/blob OIDs) are accepted. Bytes come from local Git objects through read-only plumbing, not checkout files. Regular files only; symlinks/submodules excluded, UTF-8 paths, bounded listing, at most 200,000 entries/512 MiB extracted into a private temporary directory. No hooks, remote fetching, Git LFS/smudge filters, or unpinned external SCIP inputs. `immutable:true` applies to this input tree, not to the forever-latest DB: a later explicit sync can replace it.
+
+## WAL recovery
+
+After validation, a **writable** open on Linux/macOS checks the size of the owned SQLite WAL. If it exceeds 64 MiB (override: `SPANNERCG_WAL_HEAL_MB`), Codeweave runs a passive checkpoint and tries a SQLite truncate checkpoint only after full backfill. It does not delete journal files. A pinned reader or another writer can prevent reclamation; a subsequent writable open can retry. Explicit library checkpoint calls use the same validated connection, do not busy-wait for competing readers, and restore the connection's ordinary busy timeout. Backfilling pages still involves synchronous filesystem I/O.
+
+Read-only MCP and CLI requests do not start recovery, migrate or checkpoint on close. A read-only reopen is not a request to clean up WAL space. Normal small databases can leave a WAL on disk. A successful size decrease is an observation, not exclusive ownership of all concurrent DB activity. Changing archive names or substituting files under a running process is unsupported; visible identity changes cause maintenance to abstain. Atomic publication remains one transaction, **not** an upstream multi-batch deferral valve.

@@ -290,7 +290,9 @@ fn static_routes_reject_missing_handlers_and_config_ignores_nonkeys() {
             .iter()
             .map(|n| &n.qualified_name)
             .collect::<Vec<_>>(),
-        ["a.x", "b"]
+        // Preserve the complete first document. The second mixes an invalid
+        // top-level mapping and sequence; recover no keys from malformed YAML.
+        ["a.x"]
     );
     let p = extract(
         "application.properties",
@@ -466,4 +468,24 @@ fn nonstandard_markup_never_widens_tag_or_import_scope() {
     assert!(names.contains(&"group.mark"));
     let f=extract("x.xml","<mapper namespace='T'><procedure id='skip'>x</procedure><select id='ok'>x</select></mapper>","xml").unwrap();
     assert_eq!(f.nodes.len(), 2);
+}
+
+#[test]
+fn config_identity_comes_from_keys_not_multiline_values_or_unsafe_syntax() {
+    fn check(lang:&str,path:&str,src:&str,expected:&[&str]) {
+        let f=extract(path,src,lang).unwrap();
+        let mut keys:Vec<_>=f.nodes.iter().filter(|n|n.kind=="constant").map(|n|n.qualified_name.as_str()).collect();
+        keys.sort();assert_eq!(keys,expected);
+        for n in f.nodes.iter().filter(|n|n.kind=="constant"){assert_eq!(n.metadata["configKeyOrigin"],"structural-v1");}
+        assert!(!serde_json::to_string(&f).unwrap().contains("CONTROL_VALUE"));
+    }
+    check("yaml","application.yml",
+        "app:\n  token: |\n    CONTROL_VALUE: not-a-key\n  encoded: \"line one\n    CONTROL_VALUE: x\"\n  nested: {id: CONTROL_VALUE}\n  seq: [CONTROL_VALUE, {CONTROL_VALUE: value}]\n  anchored: &label CONTROL_VALUE\n  alias: *label\n---\nsecond: CONTROL_VALUE\n? [CONTROL_VALUE, complex]\n: CONTROL_VALUE\n",
+        &["app.alias","app.anchored","app.encoded","app.nested.id","app.seq","app.token","second"]);
+    check("yaml","bootstrap.yaml","not: [valid\nCONTROL_VALUE: nope\n",&[]);
+    check("yaml","bootstrap.yml","app: |\n  ---\n  CONTROL_VALUE: here\n---\nnot: [valid\nCONTROL_VALUE: nope\n",&["app"]);
+    check("yaml","application.yml","invalid: \"unterminated\n---\nCONTROL_VALUE: pretend\n",&[]);
+    check("properties","application-dev.properties",
+        "# comment ending in \\\r\napp.name CONTROL_VALUE=not-a-key\r\napp.key: CONTROL_VALUE\\\r\n  CONTROL_VALUE=continuation\r\nname\\:part=CONTROL_VALUE\r\ninvalid\\u003Akey=CONTROL_VALUE\r\n",
+        &["app.key","app.name","name:part"]);
 }

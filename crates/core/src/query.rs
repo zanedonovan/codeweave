@@ -48,7 +48,13 @@ fn crop(s: &str, bytes: usize) -> &str {
     &s[..n]
 }
 fn brief(repo: &str, n: &Node) -> Value {
-    json!({"repo":repo,"id":n.id,"name":crop(&n.name,512),"qualifiedName":crop(&n.qualified_name,1024),"kind":n.kind,"filePath":n.file_path,"language":n.language,"startLine":n.start_line,"endLine":n.end_line,"signature":n.signature.as_deref().map(|s|crop(s,800))})
+    let protected = !display_source_allowed(&n.file_path, &n.language);
+    let name = crop(&n.name, 512);
+    let qname = crop(&n.qualified_name, 1024);
+    let signature = (!protected)
+        .then(|| n.signature.as_deref().map(|s| crop(s, 800)))
+        .flatten();
+    json!({"repo":repo,"id":n.id,"name":name,"qualifiedName":qname,"kind":n.kind,"filePath":n.file_path,"language":n.language,"startLine":n.start_line,"endLine":n.end_line,"signature":signature})
 }
 fn slice(source: Option<&str>, offset: usize, limit: usize, bytes: usize) -> Value {
     let Some(s) = source else {
@@ -83,12 +89,51 @@ fn slice(source: Option<&str>, offset: usize, limit: usize, bytes: usize) -> Val
 }
 /// Line-numbered, bounded text for the local CLI's already digest-verified bytes.
 pub fn numbered_source(text: &str, offset: u64, limit: u64) -> Value {
-    slice(
-        Some(text),
+    crate::file_window::render(
+        text,
         usize::try_from(offset).unwrap_or(usize::MAX),
         usize::try_from(limit).unwrap_or(usize::MAX),
         SOURCE_BYTES,
     )
+}
+/// Configuration bytes are restricted on navigation surfaces irrespective of retention.
+pub fn display_source_allowed(path: &str, language: &str) -> bool {
+    let protected = |s: &str| {
+        ["yml", "yaml", "properties"]
+            .iter()
+            .any(|e| s.eq_ignore_ascii_case(e))
+    };
+    !protected(language)
+        && !path
+            .rsplit('/')
+            .next()
+            .unwrap_or("")
+            .rsplit_once('.')
+            .is_some_and(|(_, ext)| protected(ext))
+}
+fn protected_display() -> Value {
+    json!({"available":false,"withheld":true,"reason":"configuration values withheld; only indexed keys are displayed"})
+}
+fn file_display_allowed(db: &Connection, repo: &str, path: &str) -> Result<bool> {
+    let language: String = db.query_row(
+        "SELECT language FROM file WHERE repo=? AND path=?",
+        params![repo, path],
+        |row| row.get(0),
+    )?;
+    Ok(display_source_allowed(path, &language))
+}
+fn display_slice(db: &Connection, repo: &str, n: &Node, budget: usize) -> Result<Value> {
+    if !display_source_allowed(&n.file_path, &n.language)
+        || !file_display_allowed(db, repo, &n.file_path)?
+    {
+        return Ok(protected_display());
+    }
+    Ok(slice(
+        source(db, repo, &n.file_path)?.as_deref(),
+        n.start_line as usize,
+        (n.end_line - n.start_line + 1) as usize,
+        budget,
+    ))
 }
 fn source(db: &Connection, repo: &str, path: &str) -> Result<Option<String>> {
     Ok(db
@@ -132,6 +177,11 @@ impl ReadView<'_> {
         ensure!(ids.len()==1,"checkout is not uniquely bound to this indexed repository; sync the requested checkout first or select --repo");
         Ok(ids.into_iter().next().unwrap())
     }
+    pub fn snapshot_revision(&self, repo: &str) -> Result<String> {
+        Ok(self
+            .transaction
+            .query_row("SELECT revision FROM repo WHERE id=?", [repo], |r| r.get(0))?)
+    }
     /// All file signatures from the same WAL snapshot as checkout authorization.
     pub fn source_manifest(&self, repo: &str) -> Result<crate::SourceManifest> {
         let revision =
@@ -162,6 +212,7 @@ impl ReadView<'_> {
         limit: usize,
     ) -> Result<Value> {
         ensure!(limit <= 128, "search limit exceeds 128");
+        crate::config_guard::allow_navigation(&self.transaction)?;
         let hits = crate::search::search_scored(&self.transaction, repo, query, kind, limit)?;
         Ok(Value::Array(
             hits.into_iter()
@@ -174,6 +225,12 @@ impl ReadView<'_> {
         ensure!(args.is_object(), "tool arguments must be an object");
         let tx: &Connection = &self.transaction;
         let name = tool.strip_prefix("spannercg_").unwrap_or(tool);
+        if matches!(
+            name,
+            "node" | "search" | "explore" | "callers" | "callees" | "impact" | "affected"
+        ) {
+            crate::config_guard::allow_navigation(tx)?;
+        }
         if name == "list_repos" {
             let mut q=tx.prepare("SELECT id,revision,indexed_at,(SELECT count(*) FROM file f WHERE f.repo=r.id) FROM repo r ORDER BY id")?;
             let a=q.query_map([],|r|Ok(json!({"repo":r.get::<_,String>(0)?,"revision":r.get::<_,String>(1)?,"indexedAtUnix":r.get::<_,i64>(2)?,"files":r.get::<_,u64>(3)?})))?.collect::<rusqlite::Result<Vec<_>>>()?;
@@ -278,8 +335,19 @@ fn status(db: &Connection, repo: &str) -> Result<Value> {
             |r| crate::store::decode(r.get(0)?),
         )
         .optional()?;
+    // Expose the small, completed-pass receipt, never internal binding data or local paths.
+    let health: Option<Value> = if crate::store::has_evidence(db)? {
+        db.query_row(
+            "SELECT json_extract(data,'$.health') FROM derivation_evidence WHERE repo=?",
+            [repo],
+            |r| crate::store::decode(r.get(0)?),
+        )
+        .optional()?
+    } else {
+        None
+    };
     Ok(
-        json!({"counts":c,"indexedAtUnix":ts,"provenance":provenance,"sourceState":"indexed snapshot; current checkout not inspected"}),
+        json!({"counts":c,"resolutionHealth":health,"indexedAtUnix":ts,"provenance":provenance,"sourceState":"indexed snapshot; current checkout not inspected"}),
     )
 }
 fn file_list(db: &Connection, repo: &str, a: &Value) -> Result<Value> {
@@ -401,13 +469,11 @@ fn node(db: &Connection, repo: &str, a: &Value) -> Result<Value> {
         let mut details = Vec::new();
         for n in ds.iter().take(64) {
             let mut info = brief(repo, n);
+            if let Some(path) = n.metadata["declaredRustPath"].as_str() {
+                info["declaredRustPath"] = json!(path);
+            }
             if include {
-                info["code"] = slice(
-                    source(db, repo, &n.file_path)?.as_deref(),
-                    n.start_line as usize,
-                    (n.end_line - n.start_line + 1) as usize,
-                    per,
-                );
+                info["code"] = display_slice(db, repo, n, per)?;
             }
             if ds.len() == 1 {
                 for (k, dir) in [("callers", true), ("callees", false)] {
@@ -417,7 +483,13 @@ fn node(db: &Connection, repo: &str, a: &Value) -> Result<Value> {
             }
             details.push(info)
         }
-        return Ok(json!({"nodes":details,"ambiguous":ds.len()>1,"truncated":ds.len()>64}));
+        let mut result = json!({"nodes":details,"ambiguous":ds.len()>1,"truncated":ds.len()>64});
+        if ds.len() > 1 {
+            result["note"] = json!(format!(
+                "Multiple symbols named {symbol:?}; pass a file or line to select a definition."
+            ));
+        }
+        return Ok(result);
     }
     let f = file.context("symbol or file is required")?;
     let f = f.strip_prefix("./").unwrap_or(f);
@@ -436,28 +508,43 @@ fn node(db: &Connection, repo: &str, a: &Value) -> Result<Value> {
         );
     };
     let mut v = json!({"file":path});
-    if boolean(a, "symbolsOnly", false)? {
-        let mut s = db.prepare(
-            "SELECT data FROM node WHERE repo=? AND path=? ORDER BY start_line,id LIMIT 257",
-        )?;
-        let ns = s
-            .query_map(params![repo, path], |r| {
-                crate::store::decode::<Node>(r.get(0)?)
+    let permitted = file_display_allowed(db, repo, path)?;
+    let symbols = boolean(a, "symbolsOnly", false)?;
+    if !permitted {
+        v["code"] = protected_display();
+    }
+    if symbols || !permitted {
+        let mut stmt=db.prepare("SELECT data FROM node WHERE repo=? AND path=? AND kind NOT IN ('file','import','export') ORDER BY start_line,id LIMIT 257")?;
+        let ns = stmt
+            .query_map(params![repo, path], |row| {
+                crate::store::decode::<Node>(row.get(0)?)
             })?
             .collect::<rusqlite::Result<Vec<_>>>()?;
         v["nodes"] = json!(ns
             .iter()
             .take(256)
-            .map(|n| brief(repo, n))
+            .map(|n| {
+                let mut row = brief(repo, n);
+                if !permitted {
+                    row.as_object_mut()
+                        .expect("brief object")
+                        .remove("signature");
+                }
+                row
+            })
             .collect::<Vec<_>>());
-        v["truncated"] = json!(ns.len() > 256)
+        v["truncated"] = json!(ns.len() > 256);
     } else {
-        v["code"] = slice(
-            source(db, repo, path)?.as_deref(),
-            number(a, "offset", 1, usize::MAX)?.max(1),
-            number(a, "limit", 2000, 2000)?,
-            SOURCE_BYTES,
-        );
+        let off = number(a, "offset", 1, usize::MAX)?.max(1);
+        let limit = number(a, "limit", 2000, 2000)?;
+        v["code"] = match source(db, repo, path)? {
+            Some(src) => {
+                let mut code = crate::file_window::render(&src, off, limit, SOURCE_BYTES);
+                code["origin"] = json!("indexedSnapshot");
+                code
+            }
+            None => json!({"available":false,"reason":"source was not retained when indexing"}),
+        };
     }
     let mut s=db.prepare("SELECT DISTINCT src.path FROM node tgt JOIN edge e ON e.repo=tgt.repo AND e.dst=tgt.id JOIN node src ON src.repo=e.repo AND src.id=e.src WHERE tgt.repo=?1 AND tgt.path=?2 AND src.path!=?2 AND e.kind!='contains' ORDER BY src.path LIMIT 65")?;
     let d = s
@@ -550,12 +637,7 @@ fn explore(db: &Connection, repo: &str, a: &Value, budget: Budget) -> Result<Val
         files.insert(f);
         let mut item = brief(&k.repo, &n);
         if remaining > 16 {
-            let snippet = slice(
-                source(db, &k.repo, &n.file_path)?.as_deref(),
-                n.start_line as usize,
-                (n.end_line - n.start_line + 1) as usize,
-                remaining.min(3200),
-            );
+            let snippet = display_slice(db, &k.repo, &n, remaining.min(3200))?;
             remaining -= snippet["text"].as_str().map_or(0, str::len);
             truncated |= snippet["byteTruncated"] == true;
             item["code"] = snippet;
