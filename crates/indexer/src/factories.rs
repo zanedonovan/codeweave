@@ -26,6 +26,81 @@ fn ty<'s>(n: Node<'_>, src: &'s str, go: bool) -> Option<&'s str> {
     };
     (n.kind() == "type_identifier").then(|| text(n, src))
 }
+/// Only non-exported, package-level variables initialized by a single func literal.
+fn go_global_var(n: Node<'_>, root: Node<'_>) -> bool {
+    let Some(mut p) = n.parent() else {
+        return false;
+    };
+    if p.kind() == "var_spec_list" {
+        let Some(parent) = p.parent() else {
+            return false;
+        };
+        p = parent;
+    }
+    p.kind() == "var_declaration" && p.parent() == Some(root)
+}
+fn global_names<'s>(n: Node<'_>, s: &'s str) -> Vec<&'s str> {
+    (0..n.child_count())
+        .filter(|&i| n.field_name_for_child(i as u32) == Some("name"))
+        .filter_map(|i| n.child(i))
+        .filter(|n| n.kind() == "identifier")
+        .map(|n| text(n, s))
+        .collect()
+}
+fn empty_field(n: Node<'_>, field: &str) -> bool {
+    n.child_by_field_name(field)
+        .is_some_and(|p| kids(p).next().is_none())
+}
+fn literal_result<'s>(spec: Node<'_>, s: &'s str) -> Option<(&'s str, bool)> {
+    if spec.child_by_field_name("type").is_some() {
+        return None;
+    }
+    let v = spec.child_by_field_name("value")?;
+    let mut list = kids(v);
+    let f = list.next()?;
+    if list.next().is_some() || f.kind() != "func_literal" || !empty_field(f, "parameters") {
+        return None;
+    }
+    let r = f.child_by_field_name("result")?;
+    Some((ty(r, s, true)?, r.kind() == "pointer_type"))
+}
+fn literal_site(n: Node<'_>, s: &str) -> Option<(u32, u32, String)> {
+    if n.kind() != "call_expression" || !empty_field(n, "arguments") {
+        return None;
+    }
+    let sel = n.child_by_field_name("function")?;
+    if sel.kind() != "selector_expression" {
+        return None;
+    }
+    let inner = sel.child_by_field_name("operand")?;
+    if inner.kind() != "call_expression" || !empty_field(inner, "arguments") {
+        return None;
+    }
+    let head = inner.child_by_field_name("function")?;
+    let method = sel.child_by_field_name("field")?;
+    if head.kind() != "identifier" || method.kind() != "field_identifier" {
+        return None;
+    }
+    let point = n.start_position();
+    let offset = n.start_byte();
+    Some((
+        point.row as u32 + 1,
+        s[offset - point.column..offset].encode_utf16().count() as u32,
+        format!("{}().{}", text(head, s), text(method, s)),
+    ))
+}
+fn mutation_names(n: Node<'_>, src: &str, out: &mut BTreeSet<String>) {
+    let mut stack = vec![n];
+    while let Some(n) = stack.pop() {
+        match n.kind() {
+            "identifier" => {
+                out.insert(text(n, src).into());
+            }
+            "parenthesized_expression" | "expression_list" => stack.extend(kids(n)),
+            _ => {}
+        }
+    }
+}
 type Members = BTreeMap<(String, String), Vec<String>>;
 #[derive(Default)]
 struct Scope {
@@ -34,12 +109,17 @@ struct Scope {
     members: Members,
     parents: BTreeMap<String, Vec<String>>,
     blockers: BTreeSet<(String, String)>,
+    literal_origins: BTreeMap<String, Vec<String>>,
+    mutated: BTreeSet<String>,
+    pointer_results: BTreeSet<String>,
+    method_receiver: BTreeMap<(String, String), Vec<(bool, bool)>>,
 }
 #[derive(Default)]
 pub struct Groups {
     groups: BTreeMap<String, Scope>,
     files: BTreeMap<String, (String, BTreeSet<String>)>,
     nested_module_sites: BTreeSet<(String, u32, u32)>,
+    literal_calls: BTreeMap<String, BTreeSet<(u32, u32, String)>>,
 }
 fn add_method(
     scope: &mut Scope,
@@ -119,6 +199,56 @@ impl Groups {
             // File-level veto is intentionally conservative: an ident shadowed
             // in a sibling function may cause a miss but never an invented link.
             let mut vars = vec![];
+            if go {
+                if let Some(site) = literal_site(n, src) {
+                    self.literal_calls
+                        .entry(file.path.clone())
+                        .or_default()
+                        .insert(site);
+                }
+                if n.kind() == "var_spec" && go_global_var(n, root) {
+                    let ns = global_names(n, src);
+                    let result = (ns.len() == 1).then(|| literal_result(n, src)).flatten();
+                    for k in ns {
+                        // Nonliteral and duplicate package declarations still count against uniqueness.
+                        scope
+                            .literal_origins
+                            .entry(k.into())
+                            .or_default()
+                            .push(file.path.clone());
+                        let concrete = k
+                            .as_bytes()
+                            .first()
+                            .is_some_and(u8::is_ascii_lowercase)
+                            .then_some(result)
+                            .flatten();
+                        if concrete.is_some_and(|t| t.1) {
+                            scope.pointer_results.insert(k.into());
+                        }
+                        scope
+                            .factories
+                            .entry(k.into())
+                            .or_default()
+                            .push(concrete.map_or("", |t| t.0).into());
+                    }
+                    continue;
+                }
+                let write = match n.kind() {
+                    "assignment_statement" | "range_clause" | "receive_statement" => {
+                        n.child_by_field_name("left")
+                    }
+                    "unary_expression"
+                        if n.child_by_field_name("operator")
+                            .is_some_and(|op| text(op, src) == "&") =>
+                    {
+                        n.child_by_field_name("operand")
+                    }
+                    _ => None,
+                };
+                if let Some(v) = write {
+                    mutation_names(v, src, &mut scope.mutated);
+                }
+            }
             match n.kind() {
                 "parameter_declaration"
                 | "variadic_parameter_declaration"
@@ -134,7 +264,13 @@ impl Groups {
                         }
                     }
                 }
-                "short_var_declaration" | "range_clause" if go => {
+                "type_switch_statement" if go => {
+                    vars.extend(n.child_by_field_name("alias"));
+                }
+                "import_spec" if go => {
+                    vars.extend(n.child_by_field_name("name"));
+                }
+                "short_var_declaration" | "range_clause" | "receive_statement" if go => {
                     if let Some(v) = n.child_by_field_name("left") {
                         vars.push(v)
                     }
@@ -226,6 +362,20 @@ impl Groups {
                             .and_then(|p| p.child_by_field_name("type"))
                             .and_then(|t| ty(t, src, true))
                         {
+                            if let Some(method) = name(n, "name", src) {
+                                let r = n
+                                    .child_by_field_name("receiver")
+                                    .and_then(|p| p.named_child(0))
+                                    .and_then(|p| p.child_by_field_name("type"));
+                                scope
+                                    .method_receiver
+                                    .entry((recv.into(), method.into()))
+                                    .or_default()
+                                    .push((
+                                        r.is_some_and(|t| t.kind() == "pointer_type"),
+                                        empty_field(n, "parameters"),
+                                    ));
+                            }
                             add_method(scope, recv, n, src, &ids);
                         }
                     }
@@ -322,6 +472,12 @@ impl Groups {
             if !super::resolution::ident(factory) {
                 return None;
             };
+            if let Some(origins) = group.literal_origins.get(factory) {
+                if origins.len() != 1 || origins[0] != file.path || group.mutated.contains(factory)
+                {
+                    return None;
+                }
+            }
             factory
         } else {
             let (t, f) = factory.split_once("::")?;
@@ -343,6 +499,28 @@ impl Groups {
         let [result] = group.factories.get(factory)?.as_slice() else {
             return None;
         };
+        if group.literal_origins.contains_key(factory) {
+            // The added literal path verifies both argument lists, a direct method on the
+            // concrete result and Go's addressability rule. No promotion or varargs guess.
+            let site = (r.line, r.column, r.reference_name.clone());
+            if !self
+                .literal_calls
+                .get(&file.path)
+                .is_some_and(|s| s.contains(&site))
+            {
+                return None;
+            }
+            let [(pointer, true)] = group
+                .method_receiver
+                .get(&(result.clone(), method.into()))?
+                .as_slice()
+            else {
+                return None;
+            };
+            if *pointer && !group.pointer_results.contains(factory) {
+                return None;
+            }
+        }
         let mut level = vec![result.as_str()];
         let mut seen = BTreeSet::new();
         while !level.is_empty() {

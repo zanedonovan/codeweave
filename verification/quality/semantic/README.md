@@ -18,3 +18,5 @@ Run the existing strict candidate path, `run_source_truth.py`, or reproduce thes
 python3 verification/quality/run_semantic_pairs.py /path/to/built/pinned/upstream /path/to/codeweave --out /tmp/semantic.json
 python3 -B -m unittest discover -s verification/quality -p test_semantic_policy.py
 ```
+
+See the [subsequent JSX, native and gRPC controls](navigation.md) for additional individually qualified relationships. The historical e75 result above is unchanged.

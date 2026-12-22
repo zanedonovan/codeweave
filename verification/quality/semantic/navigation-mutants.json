@@ -1,0 +1,30 @@
+[
+  {
+    "name": "check_public_typed_walk",
+    "test": "test_callbacks_and_render_kinds_must_be_public_and_have_exact_tag",
+    "source_sha256": "d9550569c8035d78f07b53d6901689a82f45326523582c94f71b7ed1d4b23de9",
+    "baseline": "pass",
+    "status": "killed"
+  },
+  {
+    "name": "preserve_noncallable_site_owner",
+    "test": "test_missing_method_requires_exact_public_noncallable_site_owner_and_source",
+    "source_sha256": "d9550569c8035d78f07b53d6901689a82f45326523582c94f71b7ed1d4b23de9",
+    "baseline": "pass",
+    "status": "killed"
+  },
+  {
+    "name": "do_not_auto_truncate_source_range",
+    "test": "test_utf16_quotes_and_out_of_range_offsets",
+    "source_sha256": "d9550569c8035d78f07b53d6901689a82f45326523582c94f71b7ed1d4b23de9",
+    "baseline": "pass",
+    "status": "killed"
+  },
+  {
+    "name": "reject_overlapping_domains",
+    "test": "test_unknown_coverage_cannot_be_overwritten",
+    "source_sha256": "6ad503309b3afaaa9ed4f27bf0de4926eefc08b7a2cbdbaae52fe55ff72bb3d8",
+    "baseline": "pass",
+    "status": "killed"
+  }
+]

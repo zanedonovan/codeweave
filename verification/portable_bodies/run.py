@@ -73,7 +73,7 @@ def checked_cases(result, code, stderr, base, expected_count=14, files=FILES):
 
 
 def lane(base, upstream, exe, port, pinned, *, pattern=PATTERN, expected_count=14,
-         adapter_path=HERE/"adapter.mjs",
+         adapter_path=HERE/"adapter.mjs", support_modules=None, require_assertions=False,
          alias_names=("../src/extraction/grammars","../src/project-config","../src/extraction","../src/index","../src")):
     root=base/("native" if port else "reference")
     tests=root/"__tests__";tests.mkdir(parents=True)
@@ -84,11 +84,18 @@ def lane(base, upstream, exe, port, pinned, *, pattern=PATTERN, expected_count=1
     adapter=root/"adapter.mjs"
     if port:
         shutil.copyfile(adapter_path,adapter)
+        for name, source in (support_modules or {}).items():
+            if Path(name).name != name: raise ValueError("invalid test-support module name")
+            shutil.copyfile(source,root/name)
     bodies=[str((tests/f"{x}.test.ts").relative_to(root)) for x in pinned]
     # Source-level aliases apply only for the port lane and only to selected graph/discovery APIs.
     aliases=[{"find":x,"replacement":str(adapter)} for x in alias_names] if port else []
+    setup=[]
+    if require_assertions:
+        (root/"assertions.mjs").write_text("import {beforeEach,expect} from 'vitest';beforeEach(()=>{expect.hasAssertions()});")
+        setup=["./assertions.mjs"]
     (root/"vitest.config.mjs").write_text("export default "+json.dumps({"resolve":{"alias":aliases},
-        "test":{"include":bodies,"testTimeout":45000,"hookTimeout":90000,"cache":False,
+        "test":{"include":bodies,"setupFiles":setup,"testTimeout":45000,"hookTimeout":90000,"cache":False,
                 "maxWorkers":1,"minWorkers":1,"fileParallelism":False}}))
     home=root/"home";home.mkdir();temp=root/"temp";temp.mkdir()
     gitconfig=home/".gitconfig";gitconfig.write_text('[user]\n name=fixture\n email=fixture@localhost\n')

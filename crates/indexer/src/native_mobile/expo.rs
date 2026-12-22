@@ -21,6 +21,7 @@ struct Reg<'a> {
     l: u32,
     c: u32,
     has_body: bool,
+    has_type_arguments: bool,
 }
 fn decl_call<'a>(n: Node, src: &'a str, swift: bool) -> Option<Reg<'a>> {
     if n.kind() != "call_expression" {
@@ -41,6 +42,10 @@ fn decl_call<'a>(n: Node, src: &'a str, swift: bool) -> Option<Reg<'a>> {
     let arg = only(arglist)?
         .child_by_field_name("value")
         .or_else(|| kids(only(arglist)?).next())?;
+    // A Kotlin character literal is not a String-valued DSL registration.
+    if !swift && arg.kind() != "string_literal" {
+        return None;
+    }
     let name = string(arg, src)?;
     // Only direct DSL registrations, never calls nested in an action or another expression.
     let has_body = if swift {
@@ -56,6 +61,7 @@ fn decl_call<'a>(n: Node, src: &'a str, swift: bool) -> Option<Reg<'a>> {
         l,
         c,
         has_body,
+        has_type_arguments: find(suffix, "type_arguments").is_some(),
     })
 }
 pub(super) fn scan(u: &mut Unit, g: &GraphFile, src: &str) {
@@ -80,12 +86,17 @@ pub(super) fn scan(u: &mut Unit, g: &GraphFile, src: &str) {
     if swift && !imports.contains("import ExpoModulesCore") {
         return;
     }
-    if !swift
-        && (!imports.contains("import expo.modules.kotlin.modules.Module")
-            || !imports.contains("import expo.modules.kotlin.modules.ModuleDefinition"))
-    {
+    if !swift && !imports.contains("import expo.modules.kotlin.modules.Module") {
         return;
     }
+    let syntax_only =
+        !swift && !imports.contains("import expo.modules.kotlin.modules.ModuleDefinition");
+    // Only the literal, unambiguous import context is supported for tentative
+    // Kotlin registrations. Competing imports/aliases/star scopes are not proof.
+    if syntax_only && imports.len() != 1 {
+        return;
+    }
+
     // Reject locally declared replacements (e.g. a function literally named AsyncFunction).
     let reserved = [
         "Module",
@@ -107,6 +118,24 @@ pub(super) fn scan(u: &mut Unit, g: &GraphFile, src: &str) {
         };
         if name.is_some_and(|n| reserved.contains(&t(n, src))) {
             return;
+        }
+    }
+    if syntax_only {
+        for kind in [
+            "variable_declaration",
+            "type_alias",
+            "object_declaration",
+            "parameter",
+            "class_parameter",
+        ] {
+            if descendants(root, kind).into_iter().any(|d| {
+                kids(d).any(|n| {
+                    matches!(n.kind(), "simple_identifier" | "type_identifier")
+                        && reserved.contains(&t(n, src))
+                })
+            }) {
+                return;
+            }
         }
     }
     let platform = if swift { "ios" } else { "android" };
@@ -168,6 +197,9 @@ pub(super) fn scan(u: &mut Unit, g: &GraphFile, src: &str) {
                 .and_then(|s| find(s, "statements"))
         };
         let Some(stmts) = stmt else { continue };
+        if syntax_only && stmts.named_child_count() > sites::MAX_SITES_PER_OWNER + 1 {
+            continue;
+        }
         if kids(stmts).any(|s| s.kind() != "call_expression") {
             continue;
         }
@@ -223,8 +255,10 @@ pub(super) fn scan(u: &mut Unit, g: &GraphFile, src: &str) {
         {
             continue;
         }
-        u.owners
-            .insert((Family::Expo, name.name.clone(), platform, owner.id.clone()));
+        if !syntax_only {
+            u.owners
+                .insert((Family::Expo, name.name.clone(), platform, owner.id.clone()));
+        }
         for r in regs
             .iter()
             .filter(|r| matches!(r.kind, "Function" | "AsyncFunction") && r.has_body)
@@ -235,6 +269,19 @@ pub(super) fn scan(u: &mut Unit, g: &GraphFile, src: &str) {
                 .count()
                 != 1
             {
+                continue;
+            }
+            if syntax_only {
+                if r.kind == "AsyncFunction" && r.has_type_arguments {
+                    u.sites.push(sites::Site::new(
+                        g,
+                        owner,
+                        Family::Expo,
+                        &r.name,
+                        (r.l, r.c),
+                        "AsyncFunction",
+                    ));
+                }
                 continue;
             }
             let mut row = node(

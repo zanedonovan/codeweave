@@ -13,3 +13,12 @@ A derived receiver relationship MUST use source-backed and unambiguous factory v
 
 - **WHEN** the return cannot support a direct call under the source language or a write makes the original factory value uncertain
 - **THEN** no unverified direct call is materialized; the original body discrepancy is reported separately.
+
+### Requirement: Preserve local inherited Nix binding identity
+
+A Nix application to a value introduced by a directly visible local inherit-from binding MUST navigate to that exact local declaration, not a homonymous symbol in another file. The result MUST NOT claim an evaluated runtime function target.
+
+#### Scenario: An inherited mkOption value is applied in the same let scope
+
+- **WHEN** a parsed bare-name application in a let expression has one visible local inherit-from binding at an indexed declaration site
+- **THEN** the application links to that declaration, while a parameter shadow, uncorroborated with-scope, dynamic binding or other file does not create such a link.

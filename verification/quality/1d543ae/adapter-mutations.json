@@ -1,0 +1,25 @@
+{
+  "revision": "1d543ae6abe3919c5211a58a3115db1b43c10442",
+  "cli_rs_sha256": "7dc8245f881d79880ddb330657831d4333f08c20a762a1f93ddaaa1178827425",
+  "scope": "Three intentional mutations. Native Rust unit tests, real SDK handler + Axum where applicable. Independent workspace mutation suite is separate.",
+  "results": [
+    {
+      "name": "tool_allowlist",
+      "test": "catalog::validation_tests::published_arguments_enforce_type_bounds_required_keys_and_enums",
+      "baseline": "passed",
+      "outcome": "killed"
+    },
+    {
+      "name": "receive_limit",
+      "test": "http::stream_tests::stalled_body_cannot_monopolize_reads_and_drain_releases_capacity",
+      "baseline": "passed",
+      "outcome": "killed"
+    },
+    {
+      "name": "result_limit",
+      "test": "rpc::tests::bytes_limit_is_inclusive_for_serialized_not_raw_text",
+      "baseline": "passed",
+      "outcome": "killed"
+    }
+  ]
+}

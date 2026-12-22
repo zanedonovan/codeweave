@@ -396,7 +396,7 @@
     "polyglot": "e7facb50e2a6568c6783ca3716cf3389dcbb198e5f8bec8392f45cc81255d643",
     "portable-bodies": "aac36bca109df12884d95d0d3c6e2880ade1e3dcb7e0012f986ce20099caf103",
     "public-cli-controls": "bfcee25e39df41c7874f5d125deb51782218e426842ee679239b026c743787c0",
-    "public-declaration-delta": "582be0243003f2a80469b9ac85d8a2c081b660c56a09546271409efc2462b362",
+    "public-declaration-delta": "5b282c2f571c96185fdb2ced67c5e04683c54b72f38d7c5bf5292a98c377b555",
     "public-graph": "05b4459fca42b7ab41764ff2b830d212a891efa4af12c8f48eda8007e4cf1010",
     "public-sync": "6655a4c4c859bd0fa3a201d557f48817ff98580324c050e5e352be656bb705bf",
     "residual-pairs": "9cecc95a592b341a0af872b6037693e3590d3861f2ff2f66b3c396bada28b243",
@@ -407,6 +407,23 @@
     "uncovered": "8853309863e0c1cd5fa482942940eef809c0445a214cb645965e45de82190c1c",
     "vuex": "2f787a8ccee07d30ab101d1862e15ca5c0e56f7452a94daa5f97412895350965",
     "witness-delta": "fa4575a69710bfbb795c366bde85c70dde83db4a33832c5e718cccb94092a01e",
-    "witnesses": "45461299d2fba54ee28a99e608b3dd668af3d4270d7bc99333f6b2745fdd7cc5"
+    "witnesses": "45461299d2fba54ee28a99e608b3dd668af3d4270d7bc99333f6b2745fdd7cc5",
+    "mutations": "290e2596a032c60ffecfa9ca61c5fd010b2d69ce3aed6e0ad2df0e3f5e8f2d04",
+    "adapter-mutations": "a0ad5b9baf1e0866854b07ab0c14bd68b314d17d0f60e262e457196125ca93d7"
+  },
+  "selected_mutations": {
+    "workspace": {
+      "killed": 19,
+      "survived": 0,
+      "timeout": 0,
+      "unviable": 0,
+      "not_applicable": 0
+    },
+    "adapter": {
+      "killed": 3,
+      "survived": 0,
+      "invalid": 0
+    },
+    "scope": "Two separate frozen-snapshot replays on isolated scratch checkouts/Cargo targets, independent clean baselines; not exhaustive."
   }
 }

@@ -10,3 +10,11 @@ The release verifier SHALL allow only individually pinned source-supported corre
 #### Scenario: The claimed replacement cannot be navigated
 - **WHEN** the verifier cannot establish the required exact graph and public navigation controls on the candidate
 - **THEN** the substitution does not pass, even if the incorrect reference call is absent.
+
+#### Scenario: An SDK-shaped token is present without its declaration or registration
+- **WHEN** a specifically pinned unbound macro/DSL spelling exists in the source but the reference invents a declared method and direct call
+- **THEN** the release verifier MUST verify the exact source spelling and missing declaration, independently navigate a corrected fixture with an explicit binding, and reject any unrelated missing endpoint.
+
+#### Scenario: A logical relationship is not an ordinary direct call
+- **WHEN** a JSX element or registered native event is a source-backed navigation target
+- **THEN** the verifier MUST observe the precise typed relationship in the graph and through the public CLI and MUST reject the same inferred link on a binding-removal control.

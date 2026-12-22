@@ -44,5 +44,148 @@
       "export const Wrapped = React.memo(ImportedComponent);"
     ]
   },
-  "scope": "One full original-vs-previous-vs-candidate checkout; exact declaration spans include kind; not recall or causal execution."
+  "scope": "One full original-vs-previous-vs-candidate checkout; exact declaration spans include kind; not recall or causal execution.",
+  "same_fixture_controls": {
+    "source_path": "crates/extract/tests/fixtures/torture.tsx",
+    "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+    "purpose": "Independently index the same single TSX fixture four ways with both public CLIs; replace blank line 130 only, preserving declaration spans. These are source-local classifications, not typechecking, imports installed or runtime execution.",
+    "observations": {
+      "literal": {
+        "inserted_on_preceding_blank_line": "",
+        "bytes_sha256": "643663c40765e2f0a620beb44547860de15d6300dde2dfd5108f263646c4b377",
+        "declarations": {
+          "reference": [
+            [
+              "Styled",
+              "component",
+              132,
+              134
+            ],
+            [
+              "Wrapped",
+              "component",
+              131,
+              131
+            ]
+          ],
+          "port": [
+            [
+              "Styled",
+              "constant",
+              132,
+              134
+            ],
+            [
+              "Wrapped",
+              "constant",
+              131,
+              131
+            ]
+          ]
+        }
+      },
+      "bound-argument": {
+        "inserted_on_preceding_blank_line": "function ImportedComponent() { return <button />; }",
+        "bytes_sha256": "bf2abbd7394f4dfacf44363595c482ba3f1fd17193d4bcd470986385c408fa5d",
+        "declarations": {
+          "reference": [
+            [
+              "Styled",
+              "component",
+              132,
+              134
+            ],
+            [
+              "Wrapped",
+              "component",
+              131,
+              131
+            ]
+          ],
+          "port": [
+            [
+              "Styled",
+              "constant",
+              132,
+              134
+            ],
+            [
+              "Wrapped",
+              "component",
+              131,
+              131
+            ]
+          ]
+        }
+      },
+      "bound-factory": {
+        "inserted_on_preceding_blank_line": "import styled from 'styled-components';",
+        "bytes_sha256": "790496c38f11622258060cd1ac61c4b501d5ec0f1769be9ce96ab0ae06809931",
+        "declarations": {
+          "reference": [
+            [
+              "Styled",
+              "component",
+              132,
+              134
+            ],
+            [
+              "Wrapped",
+              "component",
+              131,
+              131
+            ]
+          ],
+          "port": [
+            [
+              "Styled",
+              "component",
+              132,
+              134
+            ],
+            [
+              "Wrapped",
+              "constant",
+              131,
+              131
+            ]
+          ]
+        }
+      },
+      "both": {
+        "inserted_on_preceding_blank_line": "import styled from 'styled-components'; function ImportedComponent() { return <button />; }",
+        "bytes_sha256": "407bf658943e154636c0ef5cb336e3d2721080860fa475cbbeaae7774d78d067",
+        "declarations": {
+          "reference": [
+            [
+              "Styled",
+              "component",
+              132,
+              134
+            ],
+            [
+              "Wrapped",
+              "component",
+              131,
+              131
+            ]
+          ],
+          "port": [
+            [
+              "Styled",
+              "component",
+              132,
+              134
+            ],
+            [
+              "Wrapped",
+              "component",
+              131,
+              131
+            ]
+          ]
+        }
+      }
+    }
+  }
 }

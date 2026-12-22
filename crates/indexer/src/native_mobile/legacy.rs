@@ -293,9 +293,20 @@ pub(super) fn objc(u: &mut Unit, g: &GraphFile, src: &str) {
     if fabric {
         interface_views(u, g, src, &tokens)
     }
-    if !sdk {
+    if !sdk && !src.contains("RCT_EXPORT_METHOD") {
         return;
     }
+    let candidate_control = if sdk {
+        None
+    } else {
+        let Some(locations) = sites::objc_locations(src, &tokens) else {
+            return;
+        };
+        let Some(tree) = parse("objc", src) else {
+            return;
+        };
+        Some((tree, locations))
+    };
     // A single export directive is the only byte-aligned Objective-C control
     // we certify. Bound the number of whole-file reparses to one per file.
     let verify_event = src.contains("sendEventWithName")
@@ -379,7 +390,14 @@ pub(super) fn objc(u: &mut Unit, g: &GraphFile, src: &str) {
                 continue;
             }
             if tokens.get(i).is_some_and(|v| v.s == "{") {
-                methods.push((first.s, first.at));
+                // Candidate syntax only: a literal no-arg selector or one
+                // unambiguous typed argument, no nested expression/alias.
+                let simple = macro_ == "RCT_EXPORT_METHOD"
+                    && (args.len() == 1
+                        || matches!(args,
+                    [_,colon,open,ty,close,arg] if colon.s==":" && open.s=="(" && ident(ty.s)
+                        && close.s==")" && ident(arg.s)));
+                methods.push((first.s, first.at, macro_at, simple));
             }
         }
         let [Some(module)] = module.as_slice() else {
@@ -388,13 +406,52 @@ pub(super) fn objc(u: &mut Unit, g: &GraphFile, src: &str) {
         if !ended {
             continue;
         }
-        let (l, _) = at_byte(src, start);
+        let l = if let Some((_, loc)) = &candidate_control {
+            if let Some((l, _)) = loc.get(&start) {
+                *l
+            } else {
+                continue;
+            }
+        } else {
+            at_byte(src, start).0
+        };
         let owner = g
             .nodes
             .iter()
             .find(|r| r.kind == "class" && r.name == class && r.start_line == l)
             .or_else(|| g.nodes.iter().find(|r| r.kind == "file"));
         let Some(owner) = owner else { continue };
+        if !sdk {
+            if methods.len() > sites::MAX_SITES_PER_OWNER {
+                continue;
+            }
+            let Some((tree, loc)) = candidate_control.as_ref() else {
+                continue;
+            };
+            let mut occurrences = BTreeMap::<&str, usize>::new();
+            for &(name, ..) in &methods {
+                *occurrences.entry(name).or_default() += 1;
+            }
+            for &(name, byte, mac, simple) in &methods {
+                if owner.kind == "class"
+                    && simple
+                    && occurrences.get(name) == Some(&1)
+                    && sites::objc_anchor(tree, src, class, start, mac, byte, name)
+                {
+                    if let Some(&position) = loc.get(&byte) {
+                        u.sites.push(sites::Site::new(
+                            g,
+                            owner,
+                            Family::Legacy,
+                            name,
+                            position,
+                            "RCT_EXPORT_METHOD",
+                        ));
+                    }
+                }
+            }
+            continue;
+        }
         u.owners.insert((
             Family::Legacy,
             (*module).into(),
@@ -406,7 +463,7 @@ pub(super) fn objc(u: &mut Unit, g: &GraphFile, src: &str) {
                 events::ios::scan(u, g, src, &tokens, class, module, range, start);
             }
         }
-        for (name, byte) in methods {
+        for (name, byte, _, _) in methods {
             let (l, col) = at_byte(src, byte);
             let row = node(
                 g,

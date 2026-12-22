@@ -4,6 +4,7 @@ mod expo;
 mod js;
 mod legacy;
 mod manifest;
+mod sites;
 use super::{
     es_modules::{Module, Modules},
     project_paths::Paths,
@@ -43,6 +44,7 @@ struct Render {
 struct Unit {
     events: events::Facts,
     defs: Vec<Def>,
+    sites: Vec<sites::Site>,
     owners: BTreeSet<(Family, String, &'static str, String)>,
     specs: Vec<Row>,
     native_views: Vec<Row>,
@@ -154,7 +156,8 @@ impl Bridge {
             && u.calls.is_empty()
             && u.renders.is_empty()
             && u.native_views.is_empty()
-            && u.events.is_empty())
+            && u.events.is_empty()
+            && u.sites.is_empty())
         {
             self.units.insert(g.path.clone(), u);
         }
@@ -274,6 +277,9 @@ impl Bridge {
             };
             let path = g.path.clone();
             let result = out.entry(path.clone()).or_default();
+            for site in u.sites.iter().filter(|s| cx.allowed(s.family)) {
+                site.publish(g, result);
+            }
             if let Some(defs) = native_by_path.get(path.as_str()) {
                 for d in defs {
                     if !d.existing {

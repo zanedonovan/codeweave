@@ -11,6 +11,7 @@ import tempfile
 
 import adjudicated
 import run_semantic_pairs
+import semantic_navigation
 from check_reference import PIN, SETS
 from run_reference import digest
 from source_truth import HERE, evaluate, reviewed_controls, require
@@ -84,7 +85,9 @@ def main():
     historical={name:read(HERE/"b9ab135"/name) for name in SETS}
     semantic=run_semantic_pairs.run(binary,original)
     (out/"additional-source-controls.json").write_text(json.dumps(semantic,indent=2)+"\n")
-    result=evaluate(reports,historical,read(out/"static.json"),live,sha,semantic)
+    navigation=semantic_navigation.run(binary,original)
+    (out/"navigation-controls.json").write_text(json.dumps(navigation,indent=2)+"\n")
+    result=evaluate(reports,historical,read(out/"static.json"),live,sha,semantic,navigation)
     require(result["raw_inclusion_pass"]==(raw_rc=="0"),"raw exit contradicts source-truth report")
     require(sha==digest(binary),"candidate executable changed while measuring")
     (out/"decision.json").write_text(json.dumps(result,indent=2)+"\n")

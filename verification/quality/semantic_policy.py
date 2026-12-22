@@ -14,10 +14,10 @@ def policy():
     raw=POLICY_FILE.read_bytes();need(digest(raw)==POLICY_SHA256,"semantic policy changed without source review")
     d=json.loads(raw);need(d["reference"]==PIN,"unreviewed semantic reference")
     return d["cases"]
-def assess(receipt,sha):
+def assess(receipt,sha,*,plan_loader=policy,policy_sha256=POLICY_SHA256,variant_check=None):
     """Match actual control observations to immutable independently specified expectations."""
-    plans=policy()
-    need(receipt["reference"]==PIN and receipt["binary_sha256"]==sha and receipt["policy_sha256"]==POLICY_SHA256,"semantic evidence provenance mismatch")
+    plans=plan_loader()
+    need(receipt["reference"]==PIN and receipt["binary_sha256"]==sha and receipt["policy_sha256"]==policy_sha256,"semantic evidence provenance mismatch")
     rows=receipt["cases"];need([r["id"] for r in rows]==[p["id"] for p in plans],"semantic project inventory changed")
     by_domain={};failures=[];accepted=[]
     for p,r in zip(plans,rows,strict=True):
@@ -27,6 +27,10 @@ def assess(receipt,sha):
         observed=r["variants"];need(len(observed)==len(p["variants"])>=2,f"{label}: missing discriminating controls")
         for v,o in zip(p["variants"],observed,strict=True):
             need(o["name"]==v["name"] and o["inputs"]==v["inputs"],f"{label}: changed control bytes")
+            if variant_check is not None:
+                issues=variant_check(label,v,o)
+                if issues:good=False;failures.extend(issues)
+                continue
             need([c["edge"] for c in o['checks']]==[c['edge'] for c in v['checks']],f"{label}: changed control selection")
             for actual,control in zip(o["checks"],v["checks"],strict=True):
                 if not(actual["endpoints_present"] is True and actual["public_root_exact"] is True and actual["graph"] is control["present"] and actual["public"] is control["present"]):

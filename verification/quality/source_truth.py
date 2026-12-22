@@ -37,7 +37,7 @@ def reviewed_controls():
     return gold["cases"]
 
 
-def evaluate(inputs, historical, static, cli, digest, semantic=None):
+def evaluate(inputs, historical, static, cli, digest, semantic=None, navigation=None):
     require(re.fullmatch(r"[a-f0-9]{64}", digest), "invalid candidate executable digest")
     reference = reviewed_controls()
     indexed = {r["case"]:r for r in reference}
@@ -63,6 +63,11 @@ def evaluate(inputs, historical, static, cli, digest, semantic=None):
         from semantic_policy import assess
         domains,additional,semantic_gaps=assess(semantic,digest)
         failures.extend(semantic_gaps)
+    if navigation is not None:
+        from semantic_navigation import evaluate as navigation_controls
+        newest,corrections,issues=navigation_controls(navigation,digest)
+        require(not (domains.keys() & newest.keys()), "overlapping semantic evidence domains")
+        domains.update(newest);additional.extend(corrections);failures.extend(issues)
     consumed=set()
     raw_pass = True
     require(set(inputs)==set(historical)==set(SETS),"missing or unexpected raw fixture bundle")

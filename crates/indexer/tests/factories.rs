@@ -106,3 +106,215 @@ func caller(){ New().Bar(); New().Draw(); With(1).Bar(); Alt().Bar() }
         )
     }
 }
+
+#[test]
+fn go_literal_factory_is_not_a_global_method_name_fallback() {
+    let d = tempdir().unwrap();
+    let head = r#"package box
+type Real struct{}
+type Decoy struct{}
+func(*Real) Serve() {}
+func(*Decoy) Serve() {}
+var (
+ engine = func() *Real {return &Real{}}
+)
+func caller(){engine().Serve()}
+"#;
+    let mut st = Store::memory().unwrap();
+    for (name, src, other, want) in [
+        ("direct scoped provenance", head.into(), "", true),
+        (
+            "two names do not prove a direct typed literal",
+            head.replace("engine = func()", "engine, unused = nil, func()"),
+            "",
+            false,
+        ),
+        (
+            "mutable var overwritten in a different file",
+            head.into(),
+            "package box\nfunc reset(){engine = replacement}",
+            false,
+        ),
+        (
+            "address escapes",
+            head.into(),
+            "package box\nvar escaped = &engine",
+            false,
+        ),
+        (
+            "multiple declarations",
+            head.into(),
+            "package box\nvar engine = func()*Decoy{return nil}",
+            false,
+        ),
+        (
+            "shadow via receive",
+            head.replace(
+                "func caller(){engine().Serve()}",
+                "func caller(){select{case engine:= <-ch:engine().Serve()}}",
+            ),
+            "",
+            false,
+        ),
+        (
+            "exported can be replaced externally",
+            head.replace("engine", "Engine"),
+            "",
+            false,
+        ),
+        (
+            "ambiguous result type",
+            head.into(),
+            "package box\ntype Real struct{}\n",
+            false,
+        ),
+        (
+            "non-concrete result",
+            head.replace("func() *Real", "func() external.Real"),
+            "",
+            false,
+        ),
+        (
+            "assignment list is still a write",
+            head.into(),
+            "package box\nfunc reset(){a,engine=b,replacement}",
+            false,
+        ),
+        (
+            "returned value cannot call a pointer-only method",
+            head.replace(
+                "func() *Real {return &Real{}}",
+                "func() Real {return Real{}}",
+            ),
+            "",
+            false,
+        ),
+        (
+            "returned value can call a value method",
+            head.replace(
+                "func() *Real {return &Real{}}",
+                "func() Real {return Real{}}",
+            )
+            .replace("func(*Real) Serve", "func(Real) Serve"),
+            "",
+            true,
+        ),
+        (
+            "returned pointer can call a value method",
+            head.replace("func(*Real) Serve", "func(Real) Serve"),
+            "",
+            true,
+        ),
+        (
+            "extra argument at call site",
+            head.replace("engine().Serve()", "engine(1).Serve()"),
+            "",
+            false,
+        ),
+        (
+            "missing parameter on indirect factory",
+            head.replace("func() *Real", "func(a int) *Real"),
+            "",
+            false,
+        ),
+        (
+            "outer method requires an argument",
+            head.replace("func(*Real) Serve()", "func(*Real) Serve(n int)"),
+            "",
+            false,
+        ),
+        (
+            "outer method supplied extra argument",
+            head.replace("engine().Serve()", "engine().Serve(1)"),
+            "",
+            false,
+        ),
+        (
+            "go scope is directory plus package",
+            head.into(),
+            "package other\nfunc reset(){engine = replacement}",
+            true,
+        ),
+    ] {
+        put(d.path(), "caller.go", &src);
+        put(
+            d.path(),
+            "other.go",
+            if other.is_empty() {
+                "package box"
+            } else {
+                other
+            },
+        );
+        index(&mut st, d.path(), "g", &Default::default())
+            .unwrap_or_else(|e| panic!("{name}: {e:#}"));
+        let s = st.snapshot("g").unwrap().unwrap();
+        assert_eq!(
+            links(&s, "caller"),
+            if want {
+                vec!["Real::Serve".to_string()]
+            } else {
+                vec![]
+            },
+            "{name}"
+        );
+    }
+}
+
+#[test]
+fn factory_heuristic_does_not_override_compiler_owned_method_file() {
+    use prost::Message;
+    #[derive(Clone, PartialEq, Message)]
+    struct Doc {
+        #[prost(string, tag = "1")]
+        path: String,
+        #[prost(string, tag = "5")]
+        text: String,
+        #[prost(int32, tag = "6")]
+        enc: i32,
+    }
+    #[derive(Clone, PartialEq, Message)]
+    struct Idx {
+        #[prost(message, repeated, tag = "2")]
+        docs: Vec<Doc>,
+    }
+    let d = tempdir().unwrap();
+    let p = d.path().join("repo");
+    let defs = "package p\ntype Server struct{}\nfunc(*Server) Run(){}";
+    put(
+        &p,
+        "main.go",
+        "package p\nvar factory=func()*Server{return nil}\nfunc caller(){factory().Run()}",
+    );
+    put(&p, "server.go", defs);
+    let scip = d.path().join("proof.scip");
+    fs::write(
+        &scip,
+        Idx {
+            docs: vec![Doc {
+                path: "server.go".into(),
+                text: defs.into(),
+                enc: 1,
+            }],
+        }
+        .encode_to_vec(),
+    )
+    .unwrap();
+    let mut st = Store::memory().unwrap();
+    index(&mut st, &p, "r", &Default::default()).unwrap();
+    assert_eq!(
+        links(&st.snapshot("r").unwrap().unwrap(), "caller"),
+        ["Server::Run"]
+    );
+    index(
+        &mut st,
+        &p,
+        "r",
+        &cg_indexer::IndexOptions {
+            scip: vec![scip],
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert!(links(&st.snapshot("r").unwrap().unwrap(), "caller").is_empty());
+}

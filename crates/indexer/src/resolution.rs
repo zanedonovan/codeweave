@@ -92,7 +92,7 @@ fn parent(s: &str) -> &str {
     s.rsplit_once('/').map_or("", |(d, _)| d)
 }
 fn any_name(n: &Node, r: &str) -> bool {
-    if matches!(n.kind.as_str(), "import" | "export" | "file" | "parameter") {
+    if matches!(n.kind.as_str(), "import" | "export" | "file" | "parameter" | "native_registration_site") {
         return false;
     }
     match r {
@@ -764,6 +764,7 @@ pub fn resolve(
                         .or_else(|| {
                             factories
                                 .target(f, r)
+                                .filter(|id| lookup.nodes.get(id.as_str()).is_some_and(|n| !covered.contains(n.file_path.as_str())))
                                 .map(|id| (id, "scoped-factory-result"))
                         })
                         .or_else(|| {

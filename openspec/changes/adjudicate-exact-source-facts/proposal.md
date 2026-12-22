@@ -14,3 +14,6 @@ Add individually reviewed semantic decisions for specific pinned relationships o
 ## Impact
 
 Verification code and evidence only. No indexing behavior, unfiltered exclusion, new service, benchmark or release.
+
+### Next tranche: typed navigation and unbound declarations
+Adjudicate individual remaining JSX and mobile source disagreements using exact original source, corrected binding and loss-of-binding controls. Investigate the two generated Go stubs separately; absence of a local implementation is not evidence that a registered remote service will run. Unknowns block release.

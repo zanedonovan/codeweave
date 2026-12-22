@@ -3,3 +3,9 @@
 - [x] Verify rejection of forged samples, lost repair, stale identity and additional missing relationships: [seven guard tests](../../../verification/quality/test_semantic_policy.py) and [four detected verifier mutations](../../../verification/quality/semantic/verification-mutants.json).
 - [x] Obtain independent read-only review and record the actual [red e75 gate decision](../../../verification/quality/semantic/e75-decision.json), without changing the literal gate.
 - [ ] Rerun and independently accept the entire shipping candidate, including all remaining open cases and other gates. Do not archive this change as evidence of overall parity or stable readiness.
+
+- [x] Pin two JSX and three separate Java/ObjC/wrapper RN event relationships and observe literal/bound/removed-binding controls through public API: [policy and scope](../../../verification/quality/semantic/navigation.md).
+- [x] Require exact noncallable source spelling, owner, UTF-16 span, metadata, renderer-independent public inventory and strict missing SDK methods; prove the five mobile cases on positive/negative registered examples: [working observations](../../../verification/quality/semantic/navigation-working.json).
+- [x] Check both noncall Go stub claims against explicitly registered generated handlers and remove the registration to break both typed targets: [runtime witness](../../../verification/grpc_registration/witness_test.go), [static checks](../../../verification/quality/semantic/navigation-v1.json).
+- [x] Independently review and run eight policy tests, including malformed evidence, 4 detected [verifier mutations](../../../verification/quality/semantic/navigation-mutants.json), and the real older [5/12 control](../../../verification/quality/semantic/navigation-1d543ae.json).
+- [ ] Remeasure the final archived release executable and other release predicates. The working 12/12 semantic slice is not archive or stable acceptance.

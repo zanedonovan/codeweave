@@ -1,0 +1,32 @@
+{
+  "scope": "Bridge sensitivity controls on real returned data. Not subject-program source mutants or unperturbed results.",
+  "profiles": {
+    "extract": {
+      "actual_binary_sha256": "074ed986ba9c90c05dce12bb6af85aae4d32fb68dae5e1dea242c0fdac090293",
+      "wrapper_sha256": "a950a96a93bd951386e8820efeda6b3612046ad2fad3011c5033fe052c942d34",
+      "total": 116,
+      "reference_passed": 116,
+      "perturbed_passed": 109,
+      "discriminating_cases": [
+        "Instantiates + Decorates edge extraction does NOT attribute a prior class's decorator to the next class",
+        "Instantiates + Decorates edge extraction emits a decorates ref for `@Foo class X {}`",
+        "Instantiates + Decorates edge extraction emits a decorates ref for `@Foo method() {}`",
+        "Instantiates + Decorates edge extraction emits an instantiates ref for `new Foo()`",
+        "Instantiates + Decorates edge extraction keeps trailing identifier from qualified `new ns.Foo()`",
+        "Instantiates + Decorates edge extraction strips type-argument suffix from generic constructors",
+        "VB.NET Extraction should emit instantiates for New, with VB generic syntax stripped"
+      ]
+    },
+    "graph": {
+      "actual_binary_sha256": "b92ac48c482c58c99d8243657877ef37ff0afd6c00783fc81ab68ed316c53a54",
+      "wrapper_sha256": "2e0c36dcaf431c820c2632056c7aca27b6f77087584e412dd09ea010b899b731",
+      "total": 5,
+      "reference_passed": 5,
+      "perturbed_passed": 3,
+      "discriminating_cases": [
+        "Graph Queries getCallers() and getCallees() treats class instantiation as a caller/callee of the class (#774)",
+        "Graph Queries getImpactRadius() does not drag in sibling members via the structural contains edge (#536)"
+      ]
+    }
+  }
+}

@@ -21,6 +21,7 @@ mod lua_tables;
 mod mediatr;
 mod native_mobile;
 mod nix_options;
+mod nix_lexical;
 mod overlay;
 mod pinia;
 mod project_paths;
@@ -43,7 +44,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.40";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.41";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -260,6 +261,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         raw.push((key, graph.clone()));
         if !docs.contains_key(&path) {
             let mut edges = lua_tables::edges(&graph, &text);
+            edges.extend(nix_lexical::edges(&graph, &text));
             edges.extend(web_routes::extract(&mut graph, &text, &mut celery_apps));
             if !edges.is_empty() {
                 local_links.insert(path.clone(), edges);

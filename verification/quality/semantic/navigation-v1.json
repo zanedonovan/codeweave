@@ -1,0 +1,3302 @@
+{
+  "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "cases": [
+    {
+      "id": "router-jsx",
+      "suite": "frameworks-integration.test.ts",
+      "test": "indexes <Route element={<X/>}> routes from a .tsx file and links them to the component",
+      "bundle": "framework-integrations.json",
+      "inputs": {
+        "Home.tsx": "05f89cc059d18b3b91bd44ae95fea959bd7477b33953b18f59edd5df422b6c38",
+        "package.json": "c431ea2b24b45c10d6cd1d1254905a748235ae3de1850b29bea8e355731f7eaa",
+        "routes.tsx": "9c74804c914e745f015fd245c87902978e4d6f6d2558009168fdebe9bf4d0835"
+      },
+      "reference_domains": {
+        "cross_file": [
+          [
+            [
+              "routes.tsx",
+              "file",
+              "routes.tsx",
+              1,
+              10
+            ],
+            "imports",
+            [
+              "Home.tsx",
+              "function",
+              "Home",
+              1,
+              1
+            ]
+          ],
+          [
+            [
+              "routes.tsx",
+              "function",
+              "AppRoutes",
+              3,
+              9
+            ],
+            "calls",
+            [
+              "Home.tsx",
+              "function",
+              "Home",
+              1,
+              1
+            ]
+          ],
+          [
+            [
+              "routes.tsx",
+              "route",
+              "/home",
+              6,
+              6
+            ],
+            "references",
+            [
+              "Home.tsx",
+              "function",
+              "Home",
+              1,
+              1
+            ]
+          ]
+        ],
+        "reference_synthesis": [
+          [
+            [
+              "routes.tsx",
+              "function",
+              "AppRoutes",
+              3,
+              9
+            ],
+            "calls",
+            [
+              "Home.tsx",
+              "function",
+              "Home",
+              1,
+              1
+            ]
+          ]
+        ]
+      },
+      "omissions": [
+        {
+          "pair": [
+            [
+              "routes.tsx",
+              "function",
+              "AppRoutes",
+              3,
+              9
+            ],
+            "calls",
+            [
+              "Home.tsx",
+              "function",
+              "Home",
+              1,
+              1
+            ]
+          ],
+          "domains": [
+            "cross_file",
+            "reference_synthesis"
+          ],
+          "reason": "JSX creates a Home element. Route-to-component and owner reference are useful; direct JS execution by AppRoutes is not shown. Decide whether to additionally expose labelled jsx-render to existing call navigation."
+        }
+      ],
+      "variants": [
+        {
+          "name": "literal",
+          "inputs": {
+            "Home.tsx": "05f89cc059d18b3b91bd44ae95fea959bd7477b33953b18f59edd5df422b6c38",
+            "package.json": "c431ea2b24b45c10d6cd1d1254905a748235ae3de1850b29bea8e355731f7eaa",
+            "routes.tsx": "9c74804c914e745f015fd245c87902978e4d6f6d2558009168fdebe9bf4d0835"
+          },
+          "edits": [],
+          "checks": [
+            {
+              "edge": [
+                [
+                  "routes.tsx",
+                  "function",
+                  "AppRoutes",
+                  3,
+                  9
+                ],
+                "calls",
+                [
+                  "Home.tsx",
+                  "function",
+                  "Home",
+                  1,
+                  1
+                ]
+              ],
+              "present": false,
+              "via": [
+                "callers",
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "routes.tsx",
+                  "function",
+                  "AppRoutes",
+                  3,
+                  9
+                ],
+                "references",
+                [
+                  "Home.tsx",
+                  "function",
+                  "Home",
+                  1,
+                  1
+                ]
+              ],
+              "present": true,
+              "via": [
+                "callers",
+                "impact"
+              ],
+              "tag": "jsx-render"
+            }
+          ]
+        },
+        {
+          "name": "no-render",
+          "inputs": {
+            "Home.tsx": "05f89cc059d18b3b91bd44ae95fea959bd7477b33953b18f59edd5df422b6c38",
+            "package.json": "c431ea2b24b45c10d6cd1d1254905a748235ae3de1850b29bea8e355731f7eaa",
+            "routes.tsx": "400745711f436daa58e7369c489a34116c7396d210657539e15eba56014ec258"
+          },
+          "edits": [
+            [
+              "routes.tsx",
+              "import { Routes, Route } from 'react-router-dom';\nimport { Home } from './Home';\nexport async function AppRoutes() {\n  return (\n    <Routes>\n      <Route path=\"/home\" element={<Home/>} />\n    </Routes>\n  );\n}\n",
+              "import { Routes, Route } from 'react-router-dom';\nimport { Home } from './Home';\nexport async function AppRoutes() {\n  return (\n    <Routes>\n      <Route path=\"/home\" element={<span/>} />\n    </Routes>\n  );\n}\n"
+            ]
+          ],
+          "checks": [
+            {
+              "edge": [
+                [
+                  "routes.tsx",
+                  "function",
+                  "AppRoutes",
+                  3,
+                  9
+                ],
+                "calls",
+                [
+                  "Home.tsx",
+                  "function",
+                  "Home",
+                  1,
+                  1
+                ]
+              ],
+              "present": false,
+              "via": [
+                "callers",
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "routes.tsx",
+                  "function",
+                  "AppRoutes",
+                  3,
+                  9
+                ],
+                "references",
+                [
+                  "Home.tsx",
+                  "function",
+                  "Home",
+                  1,
+                  1
+                ]
+              ],
+              "present": false,
+              "via": [
+                "callers",
+                "impact"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hoc-jsx",
+      "suite": "react-hoc-component.test.ts",
+      "test": "emits jsx-render edges so getCallers/getImpactRadius resolve a forwardRef component",
+      "bundle": "native-and-app.json",
+      "inputs": {
+        "button.tsx": "e4bc04825a8127ea162368aa7750701eecffabd9c8328af9e58cbd4f88364875",
+        "page.tsx": "a173a25a7d2b8fd572efabf919eae923606db6611e7b55d7f8292c99c2092ac5"
+      },
+      "reference_domains": {
+        "cross_file": [
+          [
+            [
+              "page.tsx",
+              "file",
+              "page.tsx",
+              1,
+              5
+            ],
+            "imports",
+            [
+              "button.tsx",
+              "component",
+              "Button",
+              2,
+              2
+            ]
+          ],
+          [
+            [
+              "page.tsx",
+              "function",
+              "Page",
+              2,
+              4
+            ],
+            "calls",
+            [
+              "button.tsx",
+              "component",
+              "Button",
+              2,
+              2
+            ]
+          ]
+        ],
+        "reference_synthesis": [
+          [
+            [
+              "page.tsx",
+              "function",
+              "Page",
+              2,
+              4
+            ],
+            "calls",
+            [
+              "button.tsx",
+              "component",
+              "Button",
+              2,
+              2
+            ]
+          ]
+        ]
+      },
+      "omissions": [
+        {
+          "pair": [
+            [
+              "page.tsx",
+              "function",
+              "Page",
+              2,
+              4
+            ],
+            "calls",
+            [
+              "button.tsx",
+              "component",
+              "Button",
+              2,
+              2
+            ]
+          ],
+          "domains": [
+            "cross_file",
+            "reference_synthesis"
+          ],
+          "reason": "Page imports Button and explicitly uses <Button>. Button is a React.forwardRef value. A labelled JSX render relation and caller/impact navigation are source-backed; not an ordinary direct call expression."
+        }
+      ],
+      "variants": [
+        {
+          "name": "literal",
+          "inputs": {
+            "button.tsx": "e4bc04825a8127ea162368aa7750701eecffabd9c8328af9e58cbd4f88364875",
+            "page.tsx": "a173a25a7d2b8fd572efabf919eae923606db6611e7b55d7f8292c99c2092ac5"
+          },
+          "edits": [],
+          "checks": [
+            {
+              "edge": [
+                [
+                  "page.tsx",
+                  "function",
+                  "Page",
+                  2,
+                  4
+                ],
+                "calls",
+                [
+                  "button.tsx",
+                  "component",
+                  "Button",
+                  2,
+                  2
+                ]
+              ],
+              "present": false,
+              "via": [
+                "callers",
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "page.tsx",
+                  "function",
+                  "Page",
+                  2,
+                  4
+                ],
+                "references",
+                [
+                  "button.tsx",
+                  "component",
+                  "Button",
+                  2,
+                  2
+                ]
+              ],
+              "present": true,
+              "via": [
+                "callers",
+                "impact"
+              ],
+              "tag": "jsx-render"
+            }
+          ]
+        },
+        {
+          "name": "no-render",
+          "inputs": {
+            "button.tsx": "e4bc04825a8127ea162368aa7750701eecffabd9c8328af9e58cbd4f88364875",
+            "page.tsx": "30804d6c294a3cb751f61db655db78bc6d604b8e7d69e5973288eae3f5e8625a"
+          },
+          "edits": [
+            [
+              "page.tsx",
+              "import { Button } from './button';\nexport function Page() {\n  return <Button>Click</Button>;\n}\n",
+              "import { Button } from './button';\nexport function Page() {\n  return <button>Click</button>;\n}\n"
+            ]
+          ],
+          "checks": [
+            {
+              "edge": [
+                [
+                  "page.tsx",
+                  "function",
+                  "Page",
+                  2,
+                  4
+                ],
+                "calls",
+                [
+                  "button.tsx",
+                  "component",
+                  "Button",
+                  2,
+                  2
+                ]
+              ],
+              "present": false,
+              "via": [
+                "callers",
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "page.tsx",
+                  "function",
+                  "Page",
+                  2,
+                  4
+                ],
+                "references",
+                [
+                  "button.tsx",
+                  "component",
+                  "Button",
+                  2,
+                  2
+                ]
+              ],
+              "present": false,
+              "via": [
+                "callers",
+                "impact"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rn-objc-event",
+      "suite": "rn-event-channel.test.ts",
+      "test": "synthesizes an edge from ObjC sendEventWithName: to JS addListener handler",
+      "bundle": "native-and-app.json",
+      "inputs": {
+        "App.js": "f0322831ba2edbe6f144cc00f6559ec69266cddb9d9d1b5f001deb0f2bd94033",
+        "Emitter.m": "63403f4d0043c9932227515cf041f9869708b997c47df14d35d5137bc9989855",
+        "package.json": "9802c69fcf20f24d2237cddf82cfb0dfadb9a13ff4b85d874a4fc9ea71b18879"
+      },
+      "reference_domains": {
+        "cross_file": [
+          [
+            [
+              "Emitter.m",
+              "method",
+              "reportLocation",
+              3,
+              5
+            ],
+            "calls",
+            [
+              "App.js",
+              "function",
+              "onLocation",
+              2,
+              4
+            ]
+          ]
+        ],
+        "reference_synthesis": [
+          [
+            [
+              "Emitter.m",
+              "method",
+              "reportLocation",
+              3,
+              5
+            ],
+            "calls",
+            [
+              "App.js",
+              "function",
+              "onLocation",
+              2,
+              4
+            ]
+          ]
+        ]
+      },
+      "omissions": [
+        {
+          "pair": [
+            [
+              "Emitter.m",
+              "method",
+              "reportLocation",
+              3,
+              5
+            ],
+            "calls",
+            [
+              "App.js",
+              "function",
+              "onLocation",
+              2,
+              4
+            ]
+          ],
+          "domains": [
+            "cross_file",
+            "reference_synthesis"
+          ],
+          "reason": "Native emission and literal JS listener name occur, but JS emitter is unbound. The actual producer/receiver pair is unknown; exercise a real scoped emitter and a same-string disjoint bus instead."
+        }
+      ],
+      "variants": [
+        {
+          "name": "literal",
+          "inputs": {
+            "App.js": "f0322831ba2edbe6f144cc00f6559ec69266cddb9d9d1b5f001deb0f2bd94033",
+            "Emitter.m": "63403f4d0043c9932227515cf041f9869708b997c47df14d35d5137bc9989855",
+            "package.json": "9802c69fcf20f24d2237cddf82cfb0dfadb9a13ff4b85d874a4fc9ea71b18879"
+          },
+          "edits": [],
+          "checks": [
+            {
+              "edge": [
+                [
+                  "Emitter.m",
+                  "method",
+                  "reportLocation",
+                  3,
+                  5
+                ],
+                "calls",
+                [
+                  "App.js",
+                  "function",
+                  "onLocation",
+                  2,
+                  4
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "Emitter.m",
+                  "method",
+                  "reportLocation",
+                  3,
+                  5
+                ],
+                "possible_event_callback",
+                [
+                  "App.js",
+                  "function",
+                  "onLocation",
+                  2,
+                  4
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "Emitter.m",
+                  "method",
+                  "reportLocation",
+                  3,
+                  5
+                ],
+                "possible_event_subscription",
+                [
+                  "App.js",
+                  "function",
+                  "onLocation",
+                  2,
+                  4
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "bound",
+          "inputs": {
+            "App.js": "072085e2ad23994d8e076bf2c9f73e9bb32e66fa94941d4961b9d950ec1bb63f",
+            "Emitter.m": "b50bef970908b25fafc88c041ad70090759773a5b33211dc7f936f464e5701a1",
+            "package.json": "9802c69fcf20f24d2237cddf82cfb0dfadb9a13ff4b85d874a4fc9ea71b18879"
+          },
+          "edits": [
+            [
+              "App.js",
+              "\nfunction onLocation(payload) {\n    console.log(payload);\n}\nemitter.addListener('locationUpdate', onLocation);\n",
+              "import {NativeModules,NativeEventEmitter} from 'react-native';\nconst emitter=new NativeEventEmitter(NativeModules.Emitter);\nfunction onLocation() {}\nemitter.addListener('locationUpdate', onLocation);\n"
+            ],
+            [
+              "Emitter.m",
+              "\n@implementation Emitter\n- (void)reportLocation {\n    [self sendEventWithName:@\"locationUpdate\" body:@{}];\n}\n@end\n",
+              "#import <React/RCTBridgeModule.h>\n#import <React/RCTEventEmitter.h>\n@interface Emitter : RCTEventEmitter\n@end\n@implementation Emitter\nRCT_EXPORT_MODULE(Emitter)\n- (NSArray *)supportedEvents { return @[@\"locationUpdate\"]; }\n- (void)reportLocation { [self sendEventWithName:@\"locationUpdate\" body:nil]; }\n@end\n"
+            ]
+          ],
+          "checks": [
+            {
+              "edge": [
+                [
+                  "Emitter.m",
+                  "method",
+                  "reportLocation",
+                  8,
+                  8
+                ],
+                "calls",
+                [
+                  "App.js",
+                  "function",
+                  "onLocation",
+                  3,
+                  3
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "Emitter.m",
+                  "method",
+                  "reportLocation",
+                  8,
+                  8
+                ],
+                "possible_event_callback",
+                [
+                  "App.js",
+                  "function",
+                  "onLocation",
+                  3,
+                  3
+                ]
+              ],
+              "present": true,
+              "via": [
+                "impact"
+              ],
+              "tag": "rn-possible-global-event"
+            },
+            {
+              "edge": [
+                [
+                  "Emitter.m",
+                  "method",
+                  "reportLocation",
+                  8,
+                  8
+                ],
+                "possible_event_subscription",
+                [
+                  "App.js",
+                  "function",
+                  "onLocation",
+                  3,
+                  3
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "registration-changed",
+          "inputs": {
+            "App.js": "072085e2ad23994d8e076bf2c9f73e9bb32e66fa94941d4961b9d950ec1bb63f",
+            "Emitter.m": "c3a89ed15acb151650ea933cbb20020e3206f008b0728be2fd5caf07f8b7e324",
+            "package.json": "9802c69fcf20f24d2237cddf82cfb0dfadb9a13ff4b85d874a4fc9ea71b18879"
+          },
+          "edits": [
+            [
+              "App.js",
+              "\nfunction onLocation(payload) {\n    console.log(payload);\n}\nemitter.addListener('locationUpdate', onLocation);\n",
+              "import {NativeModules,NativeEventEmitter} from 'react-native';\nconst emitter=new NativeEventEmitter(NativeModules.Emitter);\nfunction onLocation() {}\nemitter.addListener('locationUpdate', onLocation);\n"
+            ],
+            [
+              "Emitter.m",
+              "\n@implementation Emitter\n- (void)reportLocation {\n    [self sendEventWithName:@\"locationUpdate\" body:@{}];\n}\n@end\n",
+              "#import <React/RCTBridgeModule.h>\n#import <React/RCTEventEmitter.h>\n@interface Emitter : RCTEventEmitter\n@end\n@implementation Emitter\nRCT_EXPORT_MODULE(Other)\n- (NSArray *)supportedEvents { return @[@\"locationUpdate\"]; }\n- (void)reportLocation { [self sendEventWithName:@\"locationUpdate\" body:nil]; }\n@end\n"
+            ]
+          ],
+          "checks": [
+            {
+              "edge": [
+                [
+                  "Emitter.m",
+                  "method",
+                  "reportLocation",
+                  8,
+                  8
+                ],
+                "calls",
+                [
+                  "App.js",
+                  "function",
+                  "onLocation",
+                  3,
+                  3
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "Emitter.m",
+                  "method",
+                  "reportLocation",
+                  8,
+                  8
+                ],
+                "possible_event_callback",
+                [
+                  "App.js",
+                  "function",
+                  "onLocation",
+                  3,
+                  3
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "Emitter.m",
+                  "method",
+                  "reportLocation",
+                  8,
+                  8
+                ],
+                "possible_event_subscription",
+                [
+                  "App.js",
+                  "function",
+                  "onLocation",
+                  3,
+                  3
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rn-wrapper-event",
+      "suite": "rn-event-channel.test.ts",
+      "test": "falls back to enclosing JS function when addListener handler is a parameter (wrapper-API pattern)",
+      "bundle": "native-and-app.json",
+      "inputs": {
+        "Native.m": "514c8a2773d85b9b4bf7ee5daec93374bae98f30f1464be8f01608fc582930b7",
+        "messaging.ts": "8d56edab4462c746a26bc45b28cd6764327e1e621432184bebbe65fa5b49b684",
+        "package.json": "747af0865f99d9017a1cac8e35d784d504af69ba2b7d804c8ff828994c68111e"
+      },
+      "reference_domains": {
+        "cross_file": [
+          [
+            [
+              "Native.m",
+              "method",
+              "pushMessage",
+              3,
+              5
+            ],
+            "calls",
+            [
+              "messaging.ts",
+              "function",
+              "onMessage",
+              4,
+              6
+            ]
+          ]
+        ],
+        "reference_synthesis": [
+          [
+            [
+              "Native.m",
+              "method",
+              "pushMessage",
+              3,
+              5
+            ],
+            "calls",
+            [
+              "messaging.ts",
+              "function",
+              "onMessage",
+              4,
+              6
+            ]
+          ]
+        ]
+      },
+      "omissions": [
+        {
+          "pair": [
+            [
+              "Native.m",
+              "method",
+              "pushMessage",
+              3,
+              5
+            ],
+            "calls",
+            [
+              "messaging.ts",
+              "function",
+              "onMessage",
+              4,
+              6
+            ]
+          ],
+          "domains": [
+            "cross_file",
+            "reference_synthesis"
+          ],
+          "reason": "onMessage registers its listener argument; it is not the callback invoked by pushMessage. Native singleton identity is also unproved. A navigation link must distinguish subscriber registration from target callback."
+        }
+      ],
+      "variants": [
+        {
+          "name": "literal",
+          "inputs": {
+            "Native.m": "514c8a2773d85b9b4bf7ee5daec93374bae98f30f1464be8f01608fc582930b7",
+            "messaging.ts": "8d56edab4462c746a26bc45b28cd6764327e1e621432184bebbe65fa5b49b684",
+            "package.json": "747af0865f99d9017a1cac8e35d784d504af69ba2b7d804c8ff828994c68111e"
+          },
+          "edits": [],
+          "checks": [
+            {
+              "edge": [
+                [
+                  "Native.m",
+                  "method",
+                  "pushMessage",
+                  3,
+                  5
+                ],
+                "calls",
+                [
+                  "messaging.ts",
+                  "function",
+                  "onMessage",
+                  4,
+                  6
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "Native.m",
+                  "method",
+                  "pushMessage",
+                  3,
+                  5
+                ],
+                "possible_event_subscription",
+                [
+                  "messaging.ts",
+                  "function",
+                  "onMessage",
+                  4,
+                  6
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "Native.m",
+                  "method",
+                  "pushMessage",
+                  3,
+                  5
+                ],
+                "possible_event_callback",
+                [
+                  "messaging.ts",
+                  "function",
+                  "onMessage",
+                  4,
+                  6
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "bound",
+          "inputs": {
+            "Native.m": "41103eb807068cd152ec515e94cca16f55c2d3312caa388fb9e96e65cec2b4f1",
+            "messaging.ts": "8834ccf2c5eb4c15f90adffedca74534da44ed3e058fd96d420328139c875d58",
+            "package.json": "747af0865f99d9017a1cac8e35d784d504af69ba2b7d804c8ff828994c68111e"
+          },
+          "edits": [
+            [
+              "Native.m",
+              "\n@implementation MyEmitter\n- (void)pushMessage {\n    [[Shared shared] sendEventWithName:@\"messaging_message_received\" body:@{}];\n}\n@end\n",
+              "#import <React/RCTBridgeModule.h>\n#import <React/RCTEventEmitter.h>\n@interface MyEmitter : RCTEventEmitter\n@end\n@implementation MyEmitter\nRCT_EXPORT_MODULE(MyEmitter)\n- (NSArray *)supportedEvents { return @[@\"messaging_message_received\"]; }\n- (void)pushMessage { [self sendEventWithName:@\"messaging_message_received\" body:nil]; }\n@end\n"
+            ],
+            [
+              "messaging.ts",
+              "\nimport { NativeEventEmitter } from 'react-native';\nconst emitter = new NativeEventEmitter();\nexport function onMessage(listener: (m: any) => void) {\n    return emitter.addListener('messaging_message_received', listener);\n}\n",
+              "import {NativeModules,NativeEventEmitter} from 'react-native';\nconst emitter=new NativeEventEmitter(NativeModules.MyEmitter);\nexport function onMessage(listener: (m: any) => void) {\n  return emitter.addListener('messaging_message_received', listener);\n}\n"
+            ]
+          ],
+          "checks": [
+            {
+              "edge": [
+                [
+                  "Native.m",
+                  "method",
+                  "pushMessage",
+                  8,
+                  8
+                ],
+                "calls",
+                [
+                  "messaging.ts",
+                  "function",
+                  "onMessage",
+                  3,
+                  5
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "Native.m",
+                  "method",
+                  "pushMessage",
+                  8,
+                  8
+                ],
+                "possible_event_subscription",
+                [
+                  "messaging.ts",
+                  "function",
+                  "onMessage",
+                  3,
+                  5
+                ]
+              ],
+              "present": true,
+              "via": [
+                "impact"
+              ],
+              "tag": "rn-possible-global-event"
+            },
+            {
+              "edge": [
+                [
+                  "Native.m",
+                  "method",
+                  "pushMessage",
+                  8,
+                  8
+                ],
+                "possible_event_callback",
+                [
+                  "messaging.ts",
+                  "function",
+                  "onMessage",
+                  3,
+                  5
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "registration-changed",
+          "inputs": {
+            "Native.m": "8af0b08e1ecbe1b34b8b259115abc43f51a38a041d00a03a8fdd5f23575c0158",
+            "messaging.ts": "8834ccf2c5eb4c15f90adffedca74534da44ed3e058fd96d420328139c875d58",
+            "package.json": "747af0865f99d9017a1cac8e35d784d504af69ba2b7d804c8ff828994c68111e"
+          },
+          "edits": [
+            [
+              "Native.m",
+              "\n@implementation MyEmitter\n- (void)pushMessage {\n    [[Shared shared] sendEventWithName:@\"messaging_message_received\" body:@{}];\n}\n@end\n",
+              "#import <React/RCTBridgeModule.h>\n#import <React/RCTEventEmitter.h>\n@interface MyEmitter : RCTEventEmitter\n@end\n@implementation MyEmitter\nRCT_EXPORT_MODULE(Other)\n- (NSArray *)supportedEvents { return @[@\"messaging_message_received\"]; }\n- (void)pushMessage { [self sendEventWithName:@\"messaging_message_received\" body:nil]; }\n@end\n"
+            ],
+            [
+              "messaging.ts",
+              "\nimport { NativeEventEmitter } from 'react-native';\nconst emitter = new NativeEventEmitter();\nexport function onMessage(listener: (m: any) => void) {\n    return emitter.addListener('messaging_message_received', listener);\n}\n",
+              "import {NativeModules,NativeEventEmitter} from 'react-native';\nconst emitter=new NativeEventEmitter(NativeModules.MyEmitter);\nexport function onMessage(listener: (m: any) => void) {\n  return emitter.addListener('messaging_message_received', listener);\n}\n"
+            ]
+          ],
+          "checks": [
+            {
+              "edge": [
+                [
+                  "Native.m",
+                  "method",
+                  "pushMessage",
+                  8,
+                  8
+                ],
+                "calls",
+                [
+                  "messaging.ts",
+                  "function",
+                  "onMessage",
+                  3,
+                  5
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "Native.m",
+                  "method",
+                  "pushMessage",
+                  8,
+                  8
+                ],
+                "possible_event_subscription",
+                [
+                  "messaging.ts",
+                  "function",
+                  "onMessage",
+                  3,
+                  5
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "Native.m",
+                  "method",
+                  "pushMessage",
+                  8,
+                  8
+                ],
+                "possible_event_callback",
+                [
+                  "messaging.ts",
+                  "function",
+                  "onMessage",
+                  3,
+                  5
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rn-android-event",
+      "suite": "rn-event-channel.test.ts",
+      "test": "synthesizes an edge from a Java sendEvent(ctx, \"X\", body) wrapper to a JS handler",
+      "bundle": "native-and-app.json",
+      "inputs": {
+        "BatteryModule.java": "ea2536b533e0dcebd35e380c05715cbb92dd91650ead18f8c59606e5d4a0e623",
+        "index.ts": "6fde2f5e59632cc430d9c9800ede2c527d2e7199a2f3f293ddd64d81600cd40a",
+        "package.json": "72c764eaa71c65e50b197f041f416df3f7b65e825134c7418d0c40f39002b66f"
+      },
+      "reference_domains": {
+        "cross_file": [
+          [
+            [
+              "BatteryModule.java",
+              "method",
+              "onBatteryChanged",
+              3,
+              6
+            ],
+            "calls",
+            [
+              "index.ts",
+              "function",
+              "onBattery",
+              1,
+              1
+            ]
+          ]
+        ],
+        "reference_synthesis": [
+          [
+            [
+              "BatteryModule.java",
+              "method",
+              "onBatteryChanged",
+              3,
+              6
+            ],
+            "calls",
+            [
+              "index.ts",
+              "function",
+              "onBattery",
+              1,
+              1
+            ]
+          ]
+        ]
+      },
+      "omissions": [
+        {
+          "pair": [
+            [
+              "BatteryModule.java",
+              "method",
+              "onBatteryChanged",
+              3,
+              6
+            ],
+            "calls",
+            [
+              "index.ts",
+              "function",
+              "onBattery",
+              1,
+              1
+            ]
+          ],
+          "domains": [
+            "cross_file",
+            "reference_synthesis"
+          ],
+          "reason": "Native emission and literal JS listener name occur, but JS emitter is unbound. The actual producer/receiver pair is unknown; exercise a real scoped emitter and a same-string disjoint bus instead."
+        }
+      ],
+      "variants": [
+        {
+          "name": "literal",
+          "inputs": {
+            "BatteryModule.java": "ea2536b533e0dcebd35e380c05715cbb92dd91650ead18f8c59606e5d4a0e623",
+            "index.ts": "6fde2f5e59632cc430d9c9800ede2c527d2e7199a2f3f293ddd64d81600cd40a",
+            "package.json": "72c764eaa71c65e50b197f041f416df3f7b65e825134c7418d0c40f39002b66f"
+          },
+          "edits": [],
+          "checks": [
+            {
+              "edge": [
+                [
+                  "BatteryModule.java",
+                  "method",
+                  "onBatteryChanged",
+                  3,
+                  6
+                ],
+                "calls",
+                [
+                  "index.ts",
+                  "function",
+                  "onBattery",
+                  1,
+                  1
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "BatteryModule.java",
+                  "method",
+                  "onBatteryChanged",
+                  3,
+                  6
+                ],
+                "possible_event_callback",
+                [
+                  "index.ts",
+                  "function",
+                  "onBattery",
+                  1,
+                  1
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "BatteryModule.java",
+                  "method",
+                  "onBatteryChanged",
+                  3,
+                  6
+                ],
+                "possible_event_subscription",
+                [
+                  "index.ts",
+                  "function",
+                  "onBattery",
+                  1,
+                  1
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "bound",
+          "inputs": {
+            "BatteryModule.java": "ac7ba0e297e2acff3ea27125540a439384902d3232f936ce0557a9a57af1f5d0",
+            "BatteryPackage.java": "3e5367c7e7ed36cb3910f87bcdfc844dc9d768197730537c7844b286bc873649",
+            "index.ts": "6a07c475e856e6adb887d9601627a71aa5819c8c34fed504a79242533c7b07b4",
+            "package.json": "72c764eaa71c65e50b197f041f416df3f7b65e825134c7418d0c40f39002b66f"
+          },
+          "edits": [
+            [
+              "BatteryModule.java",
+              "public class BatteryModule extends ReactContextBaseJavaModule {\n  @Override public String getName() { return \"BatteryModule\"; }\n  public void onBatteryChanged() {\n    sendEvent(getReactApplicationContext(),\n      \"myWrapperBatteryEvent\", null);\n  }\n  private void sendEvent(ReactContext ctx, String eventName, Object data) {\n    ctx.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter.class).emit(eventName, data);\n  }\n}\n",
+              "package com.example;\nimport com.facebook.react.bridge.ReactApplicationContext;\nimport com.facebook.react.bridge.ReactContextBaseJavaModule;\nimport com.facebook.react.bridge.ReactMethod;\nimport com.facebook.react.modules.core.DeviceEventManagerModule;\npublic class BatteryModule extends ReactContextBaseJavaModule {\n  public BatteryModule(ReactApplicationContext ctx) { super(ctx); }\n  @Override public String getName() { return \"BatteryModule\"; }\n  @ReactMethod public void onBatteryChanged() {\n    getReactApplicationContext().getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter.class).emit(\"myWrapperBatteryEvent\", null);\n  }\n  @ReactMethod public void addListener(String name) {}\n  @ReactMethod public void removeListeners(double count) {}\n}\n"
+            ],
+            [
+              "BatteryPackage.java",
+              null,
+              "package com.example;\nimport com.facebook.react.ReactPackage;\nimport com.facebook.react.bridge.NativeModule;\nimport com.facebook.react.bridge.ReactApplicationContext;\nimport com.facebook.react.uimanager.ViewManager;\nimport java.util.List;\nimport java.util.Collections;\npublic final class BatteryPackage implements ReactPackage {\n  @Override public List<NativeModule> createNativeModules(ReactApplicationContext ctx) {\n    return Collections.singletonList(new BatteryModule(ctx));\n  }\n  @Override public List<ViewManager> createViewManagers(ReactApplicationContext ctx) {\n    return Collections.emptyList();\n  }\n}\n"
+            ],
+            [
+              "index.ts",
+              "function onBattery() {}\nemitter.addListener('myWrapperBatteryEvent', onBattery);\n",
+              "import {NativeModules,NativeEventEmitter} from 'react-native';\nconst emitter=new NativeEventEmitter(NativeModules.BatteryModule);\nfunction onBattery() {}\nemitter.addListener('myWrapperBatteryEvent', onBattery);\n"
+            ]
+          ],
+          "checks": [
+            {
+              "edge": [
+                [
+                  "BatteryModule.java",
+                  "method",
+                  "onBatteryChanged",
+                  9,
+                  11
+                ],
+                "calls",
+                [
+                  "index.ts",
+                  "function",
+                  "onBattery",
+                  3,
+                  3
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "BatteryModule.java",
+                  "method",
+                  "onBatteryChanged",
+                  9,
+                  11
+                ],
+                "possible_event_callback",
+                [
+                  "index.ts",
+                  "function",
+                  "onBattery",
+                  3,
+                  3
+                ]
+              ],
+              "present": true,
+              "via": [
+                "impact"
+              ],
+              "tag": "rn-possible-global-event"
+            },
+            {
+              "edge": [
+                [
+                  "BatteryModule.java",
+                  "method",
+                  "onBatteryChanged",
+                  9,
+                  11
+                ],
+                "possible_event_subscription",
+                [
+                  "index.ts",
+                  "function",
+                  "onBattery",
+                  3,
+                  3
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "registration-changed",
+          "inputs": {
+            "BatteryModule.java": "ac7ba0e297e2acff3ea27125540a439384902d3232f936ce0557a9a57af1f5d0",
+            "BatteryPackage.java": "eb44eb5bb17fa5ee54dbe82593fef2689d8df8529f2a6b6a390cbb8cf08c721d",
+            "index.ts": "6a07c475e856e6adb887d9601627a71aa5819c8c34fed504a79242533c7b07b4",
+            "package.json": "72c764eaa71c65e50b197f041f416df3f7b65e825134c7418d0c40f39002b66f"
+          },
+          "edits": [
+            [
+              "BatteryModule.java",
+              "public class BatteryModule extends ReactContextBaseJavaModule {\n  @Override public String getName() { return \"BatteryModule\"; }\n  public void onBatteryChanged() {\n    sendEvent(getReactApplicationContext(),\n      \"myWrapperBatteryEvent\", null);\n  }\n  private void sendEvent(ReactContext ctx, String eventName, Object data) {\n    ctx.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter.class).emit(eventName, data);\n  }\n}\n",
+              "package com.example;\nimport com.facebook.react.bridge.ReactApplicationContext;\nimport com.facebook.react.bridge.ReactContextBaseJavaModule;\nimport com.facebook.react.bridge.ReactMethod;\nimport com.facebook.react.modules.core.DeviceEventManagerModule;\npublic class BatteryModule extends ReactContextBaseJavaModule {\n  public BatteryModule(ReactApplicationContext ctx) { super(ctx); }\n  @Override public String getName() { return \"BatteryModule\"; }\n  @ReactMethod public void onBatteryChanged() {\n    getReactApplicationContext().getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter.class).emit(\"myWrapperBatteryEvent\", null);\n  }\n  @ReactMethod public void addListener(String name) {}\n  @ReactMethod public void removeListeners(double count) {}\n}\n"
+            ],
+            [
+              "BatteryPackage.java",
+              null,
+              "package com.example;\nimport com.facebook.react.ReactPackage;\nimport com.facebook.react.bridge.NativeModule;\nimport com.facebook.react.bridge.ReactApplicationContext;\nimport com.facebook.react.uimanager.ViewManager;\nimport java.util.List;\nimport java.util.Collections;\npublic final class BatteryPackage implements ReactPackage {\n  @Override public List<NativeModule> createNativeModules(ReactApplicationContext ctx) {\n    return Collections.singletonList(new OtherModule(ctx));\n  }\n  @Override public List<ViewManager> createViewManagers(ReactApplicationContext ctx) {\n    return Collections.emptyList();\n  }\n}\n"
+            ],
+            [
+              "index.ts",
+              "function onBattery() {}\nemitter.addListener('myWrapperBatteryEvent', onBattery);\n",
+              "import {NativeModules,NativeEventEmitter} from 'react-native';\nconst emitter=new NativeEventEmitter(NativeModules.BatteryModule);\nfunction onBattery() {}\nemitter.addListener('myWrapperBatteryEvent', onBattery);\n"
+            ]
+          ],
+          "checks": [
+            {
+              "edge": [
+                [
+                  "BatteryModule.java",
+                  "method",
+                  "onBatteryChanged",
+                  9,
+                  11
+                ],
+                "calls",
+                [
+                  "index.ts",
+                  "function",
+                  "onBattery",
+                  3,
+                  3
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "BatteryModule.java",
+                  "method",
+                  "onBatteryChanged",
+                  9,
+                  11
+                ],
+                "possible_event_callback",
+                [
+                  "index.ts",
+                  "function",
+                  "onBattery",
+                  3,
+                  3
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "BatteryModule.java",
+                  "method",
+                  "onBatteryChanged",
+                  9,
+                  11
+                ],
+                "possible_event_subscription",
+                [
+                  "index.ts",
+                  "function",
+                  "onBattery",
+                  3,
+                  3
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "expo-platforms",
+      "suite": "expo-modules.test.ts",
+      "test": "extracts GENERIC-typed Kotlin AsyncFunction<T> and pairs the iOS + Android impls",
+      "bundle": "native-and-app.json",
+      "inputs": {
+        "android/BatteryModule.kt": "443dad7d904d99be4d1829a637eaa42095966fdcd7c55786637dde4ced82816b",
+        "ios/BatteryModule.swift": "e7827c9ba7830b6d83ddeee74c7a62928c0d6677312e4ecd031debbbb09ce2db",
+        "package.json": "d9e229ea0795483896a4be7e79f50d7cc99e4857807045af71c94d5d92214cf7"
+      },
+      "reference_domains": {
+        "cross_file": [
+          [
+            [
+              "android/BatteryModule.kt",
+              "method",
+              "getBatteryLevelAsync",
+              5,
+              5
+            ],
+            "calls",
+            [
+              "ios/BatteryModule.swift",
+              "method",
+              "getBatteryLevelAsync",
+              5,
+              5
+            ]
+          ],
+          [
+            [
+              "ios/BatteryModule.swift",
+              "method",
+              "getBatteryLevelAsync",
+              5,
+              5
+            ],
+            "calls",
+            [
+              "android/BatteryModule.kt",
+              "method",
+              "getBatteryLevelAsync",
+              5,
+              5
+            ]
+          ]
+        ],
+        "reference_synthesis": [
+          [
+            [
+              "android/BatteryModule.kt",
+              "method",
+              "getBatteryLevelAsync",
+              5,
+              5
+            ],
+            "calls",
+            [
+              "ios/BatteryModule.swift",
+              "method",
+              "getBatteryLevelAsync",
+              5,
+              5
+            ]
+          ],
+          [
+            [
+              "ios/BatteryModule.swift",
+              "method",
+              "getBatteryLevelAsync",
+              5,
+              5
+            ],
+            "calls",
+            [
+              "android/BatteryModule.kt",
+              "method",
+              "getBatteryLevelAsync",
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      "omissions": [
+        {
+          "pair": [
+            [
+              "android/BatteryModule.kt",
+              "method",
+              "getBatteryLevelAsync",
+              5,
+              5
+            ],
+            "calls",
+            [
+              "ios/BatteryModule.swift",
+              "method",
+              "getBatteryLevelAsync",
+              5,
+              5
+            ]
+          ],
+          "domains": [
+            "cross_file",
+            "reference_synthesis"
+          ],
+          "reason": "These are alternative iOS/Android implementations, not invocations of each other. Check separate platform_alternative on SDK-complete controls; no installed runtime asserted."
+        },
+        {
+          "pair": [
+            [
+              "ios/BatteryModule.swift",
+              "method",
+              "getBatteryLevelAsync",
+              5,
+              5
+            ],
+            "calls",
+            [
+              "android/BatteryModule.kt",
+              "method",
+              "getBatteryLevelAsync",
+              5,
+              5
+            ]
+          ],
+          "domains": [
+            "cross_file",
+            "reference_synthesis"
+          ],
+          "reason": "These are alternative iOS/Android implementations, not invocations of each other. Check separate platform_alternative on SDK-complete controls; no installed runtime asserted."
+        }
+      ],
+      "variants": [
+        {
+          "name": "literal",
+          "inputs": {
+            "android/BatteryModule.kt": "443dad7d904d99be4d1829a637eaa42095966fdcd7c55786637dde4ced82816b",
+            "ios/BatteryModule.swift": "e7827c9ba7830b6d83ddeee74c7a62928c0d6677312e4ecd031debbbb09ce2db",
+            "package.json": "d9e229ea0795483896a4be7e79f50d7cc99e4857807045af71c94d5d92214cf7"
+          },
+          "edits": [],
+          "checks": [
+            {
+              "edge": [
+                [
+                  "android/BatteryModule.kt",
+                  "method",
+                  "getBatteryLevelAsync",
+                  5,
+                  5
+                ],
+                "calls",
+                [
+                  "ios/BatteryModule.swift",
+                  "method",
+                  "getBatteryLevelAsync",
+                  5,
+                  5
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ],
+              "declarations": [
+                false,
+                true
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "ios/BatteryModule.swift",
+                  "method",
+                  "getBatteryLevelAsync",
+                  5,
+                  5
+                ],
+                "calls",
+                [
+                  "android/BatteryModule.kt",
+                  "method",
+                  "getBatteryLevelAsync",
+                  5,
+                  5
+                ]
+              ],
+              "present": false,
+              "via": [
+                "callees"
+              ],
+              "declarations": [
+                true,
+                false
+              ]
+            }
+          ],
+          "sites": [
+            {
+              "node": [
+                "android/BatteryModule.kt",
+                "native_registration_site",
+                "getBatteryLevelAsync",
+                5,
+                5
+              ],
+              "owner": [
+                "android/BatteryModule.kt",
+                "class",
+                "BatteryModule",
+                2,
+                7
+              ],
+              "utf16": [
+                26,
+                46
+              ],
+              "metadata": {
+                "synthesizedBy": "native-registration-syntax",
+                "syntax": "AsyncFunction",
+                "sourceEvidenceGap": "no_explicit_expo_module_definition_import",
+                "registrationVerified": false,
+                "isExported": false,
+                "callable": false
+              }
+            }
+          ]
+        },
+        {
+          "name": "bound",
+          "inputs": {
+            "android/BatteryModule.kt": "cde3849008d3439d5dea61b6a189def4bff53df8f597b6cf32c77f769764c800",
+            "expo-module.config.json": "3807d6423761f45eed677b08af639330fb96d6a8fe3bc97874f5c775c4a5b965",
+            "ios/BatteryModule.swift": "e7827c9ba7830b6d83ddeee74c7a62928c0d6677312e4ecd031debbbb09ce2db",
+            "package.json": "d9e229ea0795483896a4be7e79f50d7cc99e4857807045af71c94d5d92214cf7",
+            "run.ts": "2c0721b865f68656ffd8c107f1deb6bebfe4fa104499d3f031af4f797f5679c8"
+          },
+          "edits": [
+            [
+              "android/BatteryModule.kt",
+              "import expo.modules.kotlin.modules.Module\nclass BatteryModule : Module() {\n  override fun definition() = ModuleDefinition {\n    Name(\"ExpoBattery\")\n    AsyncFunction<Float>(\"getBatteryLevelAsync\") { 1.0f }\n  }\n}\n",
+              "package expo.modules.battery\nimport expo.modules.kotlin.modules.ModuleDefinition\nimport expo.modules.kotlin.modules.Module\nclass BatteryModule : Module() {\n  override fun definition() = ModuleDefinition {\n    Name(\"ExpoBattery\")\n    AsyncFunction<Float>(\"getBatteryLevelAsync\") { 1.0f }\n  }\n}\n"
+            ],
+            [
+              "expo-module.config.json",
+              null,
+              "{\"platforms\": [\"apple\", \"android\"], \"apple\": {\"modules\": [\"BatteryModule\"]}, \"android\": {\"modules\": [\"expo.modules.battery.BatteryModule\"]}}"
+            ],
+            [
+              "run.ts",
+              null,
+              "import {requireNativeModule} from 'expo-modules-core';\nconst service=requireNativeModule('ExpoBattery');\nexport function read(){return service.getBatteryLevelAsync();}"
+            ]
+          ],
+          "checks": [
+            {
+              "edge": [
+                [
+                  "android/BatteryModule.kt",
+                  "method",
+                  "getBatteryLevelAsync",
+                  7,
+                  7
+                ],
+                "calls",
+                [
+                  "ios/BatteryModule.swift",
+                  "method",
+                  "getBatteryLevelAsync",
+                  5,
+                  5
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "android/BatteryModule.kt",
+                  "method",
+                  "getBatteryLevelAsync",
+                  7,
+                  7
+                ],
+                "platform_alternative",
+                [
+                  "ios/BatteryModule.swift",
+                  "method",
+                  "getBatteryLevelAsync",
+                  5,
+                  5
+                ]
+              ],
+              "present": true,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "ios/BatteryModule.swift",
+                  "method",
+                  "getBatteryLevelAsync",
+                  5,
+                  5
+                ],
+                "calls",
+                [
+                  "android/BatteryModule.kt",
+                  "method",
+                  "getBatteryLevelAsync",
+                  7,
+                  7
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "ios/BatteryModule.swift",
+                  "method",
+                  "getBatteryLevelAsync",
+                  5,
+                  5
+                ],
+                "platform_alternative",
+                [
+                  "android/BatteryModule.kt",
+                  "method",
+                  "getBatteryLevelAsync",
+                  7,
+                  7
+                ]
+              ],
+              "present": true,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "run.ts",
+                  "function",
+                  "read",
+                  3,
+                  3
+                ],
+                "calls",
+                [
+                  "android/BatteryModule.kt",
+                  "method",
+                  "getBatteryLevelAsync",
+                  7,
+                  7
+                ]
+              ],
+              "present": true,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "run.ts",
+                  "function",
+                  "read",
+                  3,
+                  3
+                ],
+                "calls",
+                [
+                  "ios/BatteryModule.swift",
+                  "method",
+                  "getBatteryLevelAsync",
+                  5,
+                  5
+                ]
+              ],
+              "present": true,
+              "via": [
+                "impact"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "renamed-platform-module",
+          "inputs": {
+            "android/BatteryModule.kt": "d2b983283c2fb568d88943237a11d8c082a69b8759f74136927e1aadeecd6457",
+            "expo-module.config.json": "3807d6423761f45eed677b08af639330fb96d6a8fe3bc97874f5c775c4a5b965",
+            "ios/BatteryModule.swift": "e7827c9ba7830b6d83ddeee74c7a62928c0d6677312e4ecd031debbbb09ce2db",
+            "package.json": "d9e229ea0795483896a4be7e79f50d7cc99e4857807045af71c94d5d92214cf7",
+            "run.ts": "2c0721b865f68656ffd8c107f1deb6bebfe4fa104499d3f031af4f797f5679c8"
+          },
+          "edits": [
+            [
+              "android/BatteryModule.kt",
+              "import expo.modules.kotlin.modules.Module\nclass BatteryModule : Module() {\n  override fun definition() = ModuleDefinition {\n    Name(\"ExpoBattery\")\n    AsyncFunction<Float>(\"getBatteryLevelAsync\") { 1.0f }\n  }\n}\n",
+              "package expo.modules.battery\nimport expo.modules.kotlin.modules.ModuleDefinition\nimport expo.modules.kotlin.modules.Module\nclass BatteryModule : Module() {\n  override fun definition() = ModuleDefinition {\n    Name(\"OtherBattery\")\n    AsyncFunction<Float>(\"getBatteryLevelAsync\") { 1.0f }\n  }\n}\n"
+            ],
+            [
+              "expo-module.config.json",
+              null,
+              "{\"platforms\": [\"apple\", \"android\"], \"apple\": {\"modules\": [\"BatteryModule\"]}, \"android\": {\"modules\": [\"expo.modules.battery.BatteryModule\"]}}"
+            ],
+            [
+              "run.ts",
+              null,
+              "import {requireNativeModule} from 'expo-modules-core';\nconst service=requireNativeModule('ExpoBattery');\nexport function read(){return service.getBatteryLevelAsync();}"
+            ]
+          ],
+          "checks": [
+            {
+              "edge": [
+                [
+                  "android/BatteryModule.kt",
+                  "method",
+                  "getBatteryLevelAsync",
+                  7,
+                  7
+                ],
+                "calls",
+                [
+                  "ios/BatteryModule.swift",
+                  "method",
+                  "getBatteryLevelAsync",
+                  5,
+                  5
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "android/BatteryModule.kt",
+                  "method",
+                  "getBatteryLevelAsync",
+                  7,
+                  7
+                ],
+                "platform_alternative",
+                [
+                  "ios/BatteryModule.swift",
+                  "method",
+                  "getBatteryLevelAsync",
+                  5,
+                  5
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "ios/BatteryModule.swift",
+                  "method",
+                  "getBatteryLevelAsync",
+                  5,
+                  5
+                ],
+                "calls",
+                [
+                  "android/BatteryModule.kt",
+                  "method",
+                  "getBatteryLevelAsync",
+                  7,
+                  7
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "ios/BatteryModule.swift",
+                  "method",
+                  "getBatteryLevelAsync",
+                  5,
+                  5
+                ],
+                "platform_alternative",
+                [
+                  "android/BatteryModule.kt",
+                  "method",
+                  "getBatteryLevelAsync",
+                  7,
+                  7
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "run.ts",
+                  "function",
+                  "read",
+                  3,
+                  3
+                ],
+                "calls",
+                [
+                  "android/BatteryModule.kt",
+                  "method",
+                  "getBatteryLevelAsync",
+                  7,
+                  7
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "run.ts",
+                  "function",
+                  "read",
+                  3,
+                  3
+                ],
+                "calls",
+                [
+                  "ios/BatteryModule.swift",
+                  "method",
+                  "getBatteryLevelAsync",
+                  5,
+                  5
+                ]
+              ],
+              "present": true,
+              "via": [
+                "impact"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rn-legacy",
+      "suite": "react-native-bridge.test.ts",
+      "test": "links the Android (@ReactMethod) and iOS (RCT_EXPORT_METHOD) impls of a JS-called method",
+      "bundle": "native-and-app.json",
+      "inputs": {
+        "RNThing.java": "a805afbd9ab3a29c5755473485e5f3e0bd30f38b7422e4bb97af5eaa43a7daaf",
+        "RNThing.m": "dbe2febbf0b1317ee63949fb5c3b06b9d8ecb2f4ea5359ab95eb74e4b388b8bb",
+        "index.ts": "5ec2b9b71488c8eac4bf20c723d6f7393fff1bf74b0d9fd6c8ed00a6dfa330a6",
+        "package.json": "72c764eaa71c65e50b197f041f416df3f7b65e825134c7418d0c40f39002b66f"
+      },
+      "reference_domains": {
+        "cross_file": [
+          [
+            [
+              "RNThing.java",
+              "method",
+              "uniquePingMethod",
+              3,
+              3
+            ],
+            "calls",
+            [
+              "RNThing.m",
+              "method",
+              "uniquePingMethod",
+              3,
+              3
+            ]
+          ],
+          [
+            [
+              "RNThing.m",
+              "method",
+              "uniquePingMethod",
+              3,
+              3
+            ],
+            "calls",
+            [
+              "RNThing.java",
+              "method",
+              "uniquePingMethod",
+              3,
+              3
+            ]
+          ],
+          [
+            [
+              "index.ts",
+              "function",
+              "ping",
+              2,
+              2
+            ],
+            "calls",
+            [
+              "RNThing.m",
+              "method",
+              "uniquePingMethod",
+              3,
+              3
+            ]
+          ]
+        ],
+        "reference_synthesis": [
+          [
+            [
+              "RNThing.java",
+              "method",
+              "uniquePingMethod",
+              3,
+              3
+            ],
+            "calls",
+            [
+              "RNThing.m",
+              "method",
+              "uniquePingMethod",
+              3,
+              3
+            ]
+          ],
+          [
+            [
+              "RNThing.m",
+              "method",
+              "uniquePingMethod",
+              3,
+              3
+            ],
+            "calls",
+            [
+              "RNThing.java",
+              "method",
+              "uniquePingMethod",
+              3,
+              3
+            ]
+          ]
+        ]
+      },
+      "omissions": [
+        {
+          "pair": [
+            [
+              "RNThing.java",
+              "method",
+              "uniquePingMethod",
+              3,
+              3
+            ],
+            "calls",
+            [
+              "RNThing.m",
+              "method",
+              "uniquePingMethod",
+              3,
+              3
+            ]
+          ],
+          "domains": [
+            "cross_file",
+            "reference_synthesis"
+          ],
+          "reason": "Two distinct platform implementations have empty bodies: neither calls the other. Known module registration supports platform alternatives in a separate SDK-complete control."
+        },
+        {
+          "pair": [
+            [
+              "RNThing.m",
+              "method",
+              "uniquePingMethod",
+              3,
+              3
+            ],
+            "calls",
+            [
+              "RNThing.java",
+              "method",
+              "uniquePingMethod",
+              3,
+              3
+            ]
+          ],
+          "domains": [
+            "cross_file",
+            "reference_synthesis"
+          ],
+          "reason": "Two distinct platform implementations have empty bodies: neither calls the other. Known module registration supports platform alternatives in a separate SDK-complete control."
+        },
+        {
+          "pair": [
+            [
+              "index.ts",
+              "function",
+              "ping",
+              2,
+              2
+            ],
+            "calls",
+            [
+              "RNThing.m",
+              "method",
+              "uniquePingMethod",
+              3,
+              3
+            ]
+          ],
+          "domains": [
+            "cross_file"
+          ],
+          "reason": "A JS call is present and the iOS file spells the exported method, but it contains no authoritative bridge header or registration context and JS passes no callback for the declared iOS signature. A possible JS-to-native registration witness on an SDK-complete manifest is a separate positive."
+        }
+      ],
+      "variants": [
+        {
+          "name": "literal",
+          "inputs": {
+            "RNThing.java": "a805afbd9ab3a29c5755473485e5f3e0bd30f38b7422e4bb97af5eaa43a7daaf",
+            "RNThing.m": "dbe2febbf0b1317ee63949fb5c3b06b9d8ecb2f4ea5359ab95eb74e4b388b8bb",
+            "index.ts": "5ec2b9b71488c8eac4bf20c723d6f7393fff1bf74b0d9fd6c8ed00a6dfa330a6",
+            "package.json": "72c764eaa71c65e50b197f041f416df3f7b65e825134c7418d0c40f39002b66f"
+          },
+          "edits": [],
+          "checks": [
+            {
+              "edge": [
+                [
+                  "RNThing.java",
+                  "method",
+                  "uniquePingMethod",
+                  3,
+                  3
+                ],
+                "calls",
+                [
+                  "RNThing.m",
+                  "method",
+                  "uniquePingMethod",
+                  3,
+                  3
+                ]
+              ],
+              "present": false,
+              "via": [
+                "callees"
+              ],
+              "declarations": [
+                true,
+                false
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "RNThing.m",
+                  "method",
+                  "uniquePingMethod",
+                  3,
+                  3
+                ],
+                "calls",
+                [
+                  "RNThing.java",
+                  "method",
+                  "uniquePingMethod",
+                  3,
+                  3
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ],
+              "declarations": [
+                false,
+                true
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "index.ts",
+                  "function",
+                  "ping",
+                  2,
+                  2
+                ],
+                "calls",
+                [
+                  "RNThing.m",
+                  "method",
+                  "uniquePingMethod",
+                  3,
+                  3
+                ]
+              ],
+              "present": false,
+              "via": [
+                "callees"
+              ],
+              "declarations": [
+                true,
+                false
+              ]
+            }
+          ],
+          "sites": [
+            {
+              "node": [
+                "RNThing.m",
+                "native_registration_site",
+                "uniquePingMethod",
+                3,
+                3
+              ],
+              "owner": [
+                "RNThing.m",
+                "class",
+                "RNThing",
+                1,
+                4
+              ],
+              "utf16": [
+                18,
+                34
+              ],
+              "metadata": {
+                "synthesizedBy": "native-registration-syntax",
+                "syntax": "RCT_EXPORT_METHOD",
+                "sourceEvidenceGap": "no_explicit_react_bridge_header",
+                "registrationVerified": false,
+                "isExported": false,
+                "callable": false
+              }
+            }
+          ]
+        },
+        {
+          "name": "bound",
+          "inputs": {
+            "RNThing.java": "dde7c5613e8cc6292f089a0ffca6d5c5b39c3a0b582cf5fe0ca415dc58011224",
+            "RNThing.m": "5dab959463e3f792ce4ba9a84af8f1ae6af815f729db3a5633598cf36a75fa6f",
+            "RNThingPackage.java": "4da875b8cf4de9753a2493c74878ee1fee88f9902d7281648008dac2592b9b01",
+            "index.ts": "9c2d3c00556536d45d26417d4e9f071fd4111d255ce2a20ca61bf3b0f07ccafd",
+            "package.json": "72c764eaa71c65e50b197f041f416df3f7b65e825134c7418d0c40f39002b66f"
+          },
+          "edits": [
+            [
+              "RNThing.java",
+              "public class RNThing extends ReactContextBaseJavaModule {\n  @Override public String getName() { return \"RNThing\"; }\n  @ReactMethod public void uniquePingMethod(Callback cb) {}\n}\n",
+              "package com.example;\nimport com.facebook.react.bridge.ReactApplicationContext;\nimport com.facebook.react.bridge.ReactContextBaseJavaModule;\nimport com.facebook.react.bridge.ReactMethod;\nimport com.facebook.react.bridge.Callback;\npublic class RNThing extends ReactContextBaseJavaModule {\n  public RNThing(ReactApplicationContext ctx) { super(ctx); }\n  @Override public String getName() { return \"RNThing\"; }\n  @ReactMethod public void uniquePingMethod(Callback cb) {}\n}\n"
+            ],
+            [
+              "RNThing.m",
+              "@implementation RNThing\nRCT_EXPORT_MODULE()\nRCT_EXPORT_METHOD(uniquePingMethod:(RCTResponseSenderBlock)cb) {}\n@end\n",
+              "#import <React/RCTBridgeModule.h>\n@interface RNThing : NSObject <RCTBridgeModule>\n@end\n@implementation RNThing\nRCT_EXPORT_MODULE()\nRCT_EXPORT_METHOD(uniquePingMethod:(RCTResponseSenderBlock)cb) {}\n@end\n"
+            ],
+            [
+              "RNThingPackage.java",
+              null,
+              "package com.example;\nimport com.facebook.react.ReactPackage;\nimport com.facebook.react.bridge.NativeModule;\nimport com.facebook.react.bridge.ReactApplicationContext;\nimport com.facebook.react.uimanager.ViewManager;\nimport java.util.List;\nimport java.util.Collections;\npublic final class RNThingPackage implements ReactPackage {\n  @Override public List<NativeModule> createNativeModules(ReactApplicationContext ctx) {\n    return Collections.singletonList(new RNThing(ctx));\n  }\n  @Override public List<ViewManager> createViewManagers(ReactApplicationContext ctx) {\n    return Collections.emptyList();\n  }\n}\n"
+            ],
+            [
+              "index.ts",
+              "import { NativeModules } from 'react-native';\nexport function ping() { return NativeModules.RNThing.uniquePingMethod(); }\n",
+              "import { NativeModules } from 'react-native';\nexport function ping() { return NativeModules.RNThing.uniquePingMethod(() => {}); }\n"
+            ]
+          ],
+          "checks": [
+            {
+              "edge": [
+                [
+                  "RNThing.m",
+                  "method",
+                  "uniquePingMethod",
+                  6,
+                  6
+                ],
+                "calls",
+                [
+                  "RNThing.java",
+                  "method",
+                  "uniquePingMethod",
+                  9,
+                  9
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "RNThing.m",
+                  "method",
+                  "uniquePingMethod",
+                  6,
+                  6
+                ],
+                "platform_alternative",
+                [
+                  "RNThing.java",
+                  "method",
+                  "uniquePingMethod",
+                  9,
+                  9
+                ]
+              ],
+              "present": true,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "RNThing.java",
+                  "method",
+                  "uniquePingMethod",
+                  9,
+                  9
+                ],
+                "calls",
+                [
+                  "RNThing.m",
+                  "method",
+                  "uniquePingMethod",
+                  6,
+                  6
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "RNThing.java",
+                  "method",
+                  "uniquePingMethod",
+                  9,
+                  9
+                ],
+                "platform_alternative",
+                [
+                  "RNThing.m",
+                  "method",
+                  "uniquePingMethod",
+                  6,
+                  6
+                ]
+              ],
+              "present": true,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "index.ts",
+                  "function",
+                  "ping",
+                  2,
+                  2
+                ],
+                "calls",
+                [
+                  "RNThing.m",
+                  "method",
+                  "uniquePingMethod",
+                  6,
+                  6
+                ]
+              ],
+              "present": true,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "index.ts",
+                  "function",
+                  "ping",
+                  2,
+                  2
+                ],
+                "calls",
+                [
+                  "RNThing.java",
+                  "method",
+                  "uniquePingMethod",
+                  9,
+                  9
+                ]
+              ],
+              "present": true,
+              "via": [
+                "impact"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "renamed-platform-module",
+          "inputs": {
+            "RNThing.java": "dde7c5613e8cc6292f089a0ffca6d5c5b39c3a0b582cf5fe0ca415dc58011224",
+            "RNThing.m": "86e58088219d5319beb6ed997209d53cd07ecc2f266c4db69a097ff9303e941e",
+            "RNThingPackage.java": "4da875b8cf4de9753a2493c74878ee1fee88f9902d7281648008dac2592b9b01",
+            "index.ts": "9c2d3c00556536d45d26417d4e9f071fd4111d255ce2a20ca61bf3b0f07ccafd",
+            "package.json": "72c764eaa71c65e50b197f041f416df3f7b65e825134c7418d0c40f39002b66f"
+          },
+          "edits": [
+            [
+              "RNThing.java",
+              "public class RNThing extends ReactContextBaseJavaModule {\n  @Override public String getName() { return \"RNThing\"; }\n  @ReactMethod public void uniquePingMethod(Callback cb) {}\n}\n",
+              "package com.example;\nimport com.facebook.react.bridge.ReactApplicationContext;\nimport com.facebook.react.bridge.ReactContextBaseJavaModule;\nimport com.facebook.react.bridge.ReactMethod;\nimport com.facebook.react.bridge.Callback;\npublic class RNThing extends ReactContextBaseJavaModule {\n  public RNThing(ReactApplicationContext ctx) { super(ctx); }\n  @Override public String getName() { return \"RNThing\"; }\n  @ReactMethod public void uniquePingMethod(Callback cb) {}\n}\n"
+            ],
+            [
+              "RNThing.m",
+              "@implementation RNThing\nRCT_EXPORT_MODULE()\nRCT_EXPORT_METHOD(uniquePingMethod:(RCTResponseSenderBlock)cb) {}\n@end\n",
+              "#import <React/RCTBridgeModule.h>\n@interface RNThing : NSObject <RCTBridgeModule>\n@end\n@implementation RNThing\nRCT_EXPORT_MODULE(OtherThing)\nRCT_EXPORT_METHOD(uniquePingMethod:(RCTResponseSenderBlock)cb) {}\n@end\n"
+            ],
+            [
+              "RNThingPackage.java",
+              null,
+              "package com.example;\nimport com.facebook.react.ReactPackage;\nimport com.facebook.react.bridge.NativeModule;\nimport com.facebook.react.bridge.ReactApplicationContext;\nimport com.facebook.react.uimanager.ViewManager;\nimport java.util.List;\nimport java.util.Collections;\npublic final class RNThingPackage implements ReactPackage {\n  @Override public List<NativeModule> createNativeModules(ReactApplicationContext ctx) {\n    return Collections.singletonList(new RNThing(ctx));\n  }\n  @Override public List<ViewManager> createViewManagers(ReactApplicationContext ctx) {\n    return Collections.emptyList();\n  }\n}\n"
+            ],
+            [
+              "index.ts",
+              "import { NativeModules } from 'react-native';\nexport function ping() { return NativeModules.RNThing.uniquePingMethod(); }\n",
+              "import { NativeModules } from 'react-native';\nexport function ping() { return NativeModules.RNThing.uniquePingMethod(() => {}); }\n"
+            ]
+          ],
+          "checks": [
+            {
+              "edge": [
+                [
+                  "RNThing.m",
+                  "method",
+                  "uniquePingMethod",
+                  6,
+                  6
+                ],
+                "calls",
+                [
+                  "RNThing.java",
+                  "method",
+                  "uniquePingMethod",
+                  9,
+                  9
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "RNThing.m",
+                  "method",
+                  "uniquePingMethod",
+                  6,
+                  6
+                ],
+                "platform_alternative",
+                [
+                  "RNThing.java",
+                  "method",
+                  "uniquePingMethod",
+                  9,
+                  9
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "RNThing.java",
+                  "method",
+                  "uniquePingMethod",
+                  9,
+                  9
+                ],
+                "calls",
+                [
+                  "RNThing.m",
+                  "method",
+                  "uniquePingMethod",
+                  6,
+                  6
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "RNThing.java",
+                  "method",
+                  "uniquePingMethod",
+                  9,
+                  9
+                ],
+                "platform_alternative",
+                [
+                  "RNThing.m",
+                  "method",
+                  "uniquePingMethod",
+                  6,
+                  6
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "index.ts",
+                  "function",
+                  "ping",
+                  2,
+                  2
+                ],
+                "calls",
+                [
+                  "RNThing.m",
+                  "method",
+                  "uniquePingMethod",
+                  6,
+                  6
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "index.ts",
+                  "function",
+                  "ping",
+                  2,
+                  2
+                ],
+                "calls",
+                [
+                  "RNThing.java",
+                  "method",
+                  "uniquePingMethod",
+                  9,
+                  9
+                ]
+              ],
+              "present": true,
+              "via": [
+                "impact"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grpc-stubs",
+      "suite": "frameworks-integration.test.ts",
+      "test": "bridges UnimplementedMsgServer methods to the hand-written keeper impl",
+      "bundle": "framework-integrations.json",
+      "inputs": {
+        "msg_server.go": "d7279f669b4cfb883fc535b4978e37afac1dfd3e9f5a61c3f92c6711b1a6fd69",
+        "tx_grpc.pb.go": "6a08d299472a9359165db6ade699228730f0d892ebfa26e6a49f6d36d017d982"
+      },
+      "reference_domains": {
+        "cross_file": [
+          [
+            [
+              "tx_grpc.pb.go",
+              "method",
+              "MultiSend",
+              6,
+              6
+            ],
+            "calls",
+            [
+              "msg_server.go",
+              "method",
+              "MultiSend",
+              8,
+              10
+            ]
+          ],
+          [
+            [
+              "tx_grpc.pb.go",
+              "method",
+              "Send",
+              5,
+              5
+            ],
+            "calls",
+            [
+              "msg_server.go",
+              "method",
+              "Send",
+              5,
+              7
+            ]
+          ]
+        ],
+        "reference_synthesis": [
+          [
+            [
+              "tx_grpc.pb.go",
+              "method",
+              "MultiSend",
+              6,
+              6
+            ],
+            "calls",
+            [
+              "msg_server.go",
+              "method",
+              "MultiSend",
+              8,
+              10
+            ]
+          ],
+          [
+            [
+              "tx_grpc.pb.go",
+              "method",
+              "Send",
+              5,
+              5
+            ],
+            "calls",
+            [
+              "msg_server.go",
+              "method",
+              "Send",
+              5,
+              7
+            ]
+          ]
+        ]
+      },
+      "omissions": [
+        {
+          "pair": [
+            [
+              "tx_grpc.pb.go",
+              "method",
+              "MultiSend",
+              6,
+              6
+            ],
+            "calls",
+            [
+              "msg_server.go",
+              "method",
+              "MultiSend",
+              8,
+              10
+            ]
+          ],
+          "domains": [
+            "cross_file",
+            "reference_synthesis"
+          ],
+          "reason": "Both generated stub bodies return nil,nil and never call keeper. Both files occupy one directory with different package clauses and no registration, service interface, or shared imported request identity. A navigational possible-handler feature needs a corrected typed registered service + same-named decoy."
+        },
+        {
+          "pair": [
+            [
+              "tx_grpc.pb.go",
+              "method",
+              "Send",
+              5,
+              5
+            ],
+            "calls",
+            [
+              "msg_server.go",
+              "method",
+              "Send",
+              5,
+              7
+            ]
+          ],
+          "domains": [
+            "cross_file",
+            "reference_synthesis"
+          ],
+          "reason": "Both generated stub bodies return nil,nil and never call keeper. Both files occupy one directory with different package clauses and no registration, service interface, or shared imported request identity. A navigational possible-handler feature needs a corrected typed registered service + same-named decoy."
+        }
+      ],
+      "variants": [
+        {
+          "name": "literal",
+          "inputs": {
+            "msg_server.go": "d7279f669b4cfb883fc535b4978e37afac1dfd3e9f5a61c3f92c6711b1a6fd69",
+            "tx_grpc.pb.go": "6a08d299472a9359165db6ade699228730f0d892ebfa26e6a49f6d36d017d982"
+          },
+          "edits": [],
+          "checks": [
+            {
+              "edge": [
+                [
+                  "tx_grpc.pb.go",
+                  "method",
+                  "MultiSend",
+                  6,
+                  6
+                ],
+                "calls",
+                [
+                  "msg_server.go",
+                  "method",
+                  "MultiSend",
+                  8,
+                  10
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "tx_grpc.pb.go",
+                  "method",
+                  "Send",
+                  5,
+                  5
+                ],
+                "calls",
+                [
+                  "msg_server.go",
+                  "method",
+                  "Send",
+                  5,
+                  7
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "registered",
+          "inputs": {
+            "app/register.go": "e1c4f58a856e6a623baf6c24cc5e4062ebfaf7597cab3e6724f6ee57a2b5d6c9",
+            "bankpb/bank.pb.go": "8018bb4a954671f07b84ef0b2234ff6c62449f56d9bdcd5c3ea4ab21b92587cb",
+            "bankpb/bank.proto": "ec2b4e294817d992ac67e7f1b64731ec5828485ad91b1efb205600f82e72c8bb",
+            "bankpb/bank_grpc.pb.go": "c05cb40fd8f74c2bb48af2db2f94bcb71c3ba679c009762d7e1ca840ba89c603",
+            "go.mod": "521d590eb9976018fb3f90cf67a2b24dbd1f9f3c67a3dd12e603d8dd2a006922",
+            "go.sum": "38ad33dcf6d35d00ef79d7fe65db69d4cb58de1b891c1fb63513b782a852ed3f",
+            "keeper/server.go": "8ef0f89ae3ed76e986c8d955fa23f29926b881cf2ecc34d1d1c1818269a4f610"
+          },
+          "edits": [
+            [
+              "app/register.go",
+              null,
+              "package app\n\nimport (\n\tpb \"example.test/ledger/bankpb\"\n\thandlers \"example.test/ledger/keeper\"\n\t\"google.golang.org/grpc\"\n)\n\nfunc Wire() *grpc.Server {\n\tregistrar := grpc.NewServer()\n\tpb.RegisterMsgServer(registrar, &handlers.Server{})\n\treturn registrar\n}\n"
+            ],
+            [
+              "bankpb/bank.pb.go",
+              null,
+              "// Code generated by protoc-gen-go. DO NOT EDIT.\n// versions:\n// \tprotoc-gen-go v1.35.2\n// \tprotoc        v5.28.3\n// source: bankpb/bank.proto\n\npackage bankpb\n\nimport (\n\tprotoreflect \"google.golang.org/protobuf/reflect/protoreflect\"\n\tprotoimpl \"google.golang.org/protobuf/runtime/protoimpl\"\n\treflect \"reflect\"\n\tsync \"sync\"\n)\n\nconst (\n\t// Verify that this generated code is sufficiently up-to-date.\n\t_ = protoimpl.EnforceVersion(20 - protoimpl.MinVersion)\n\t// Verify that runtime/protoimpl is sufficiently up-to-date.\n\t_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)\n)\n\ntype Transfer struct {\n\tstate         protoimpl.MessageState\n\tsizeCache     protoimpl.SizeCache\n\tunknownFields protoimpl.UnknownFields\n\n\tLabel string `protobuf:\"bytes,1,opt,name=label,proto3\" json:\"label,omitempty\"`\n}\n\nfunc (x *Transfer) Reset() {\n\t*x = Transfer{}\n\tmi := &file_bankpb_bank_proto_msgTypes[0]\n\tms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))\n\tms.StoreMessageInfo(mi)\n}\n\nfunc (x *Transfer) String() string {\n\treturn protoimpl.X.MessageStringOf(x)\n}\n\nfunc (*Transfer) ProtoMessage() {}\n\nfunc (x *Transfer) ProtoReflect() protoreflect.Message {\n\tmi := &file_bankpb_bank_proto_msgTypes[0]\n\tif x != nil {\n\t\tms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))\n\t\tif ms.LoadMessageInfo() == nil {\n\t\t\tms.StoreMessageInfo(mi)\n\t\t}\n\t\treturn ms\n\t}\n\treturn mi.MessageOf(x)\n}\n\n// Deprecated: Use Transfer.ProtoReflect.Descriptor instead.\nfunc (*Transfer) Descriptor() ([]byte, []int) {\n\treturn file_bankpb_bank_proto_rawDescGZIP(), []int{0}\n}\n\nfunc (x *Transfer) GetLabel() string {\n\tif x != nil {\n\t\treturn x.Label\n\t}\n\treturn \"\"\n}\n\ntype Receipt struct {\n\tstate         protoimpl.MessageState\n\tsizeCache     protoimpl.SizeCache\n\tunknownFields protoimpl.UnknownFields\n\n\tLabel string `protobuf:\"bytes,1,opt,name=label,proto3\" json:\"label,omitempty\"`\n}\n\nfunc (x *Receipt) Reset() {\n\t*x = Receipt{}\n\tmi := &file_bankpb_bank_proto_msgTypes[1]\n\tms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))\n\tms.StoreMessageInfo(mi)\n}\n\nfunc (x *Receipt) String() string {\n\treturn protoimpl.X.MessageStringOf(x)\n}\n\nfunc (*Receipt) ProtoMessage() {}\n\nfunc (x *Receipt) ProtoReflect() protoreflect.Message {\n\tmi := &file_bankpb_bank_proto_msgTypes[1]\n\tif x != nil {\n\t\tms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))\n\t\tif ms.LoadMessageInfo() == nil {\n\t\t\tms.StoreMessageInfo(mi)\n\t\t}\n\t\treturn ms\n\t}\n\treturn mi.MessageOf(x)\n}\n\n// Deprecated: Use Receipt.ProtoReflect.Descriptor instead.\nfunc (*Receipt) Descriptor() ([]byte, []int) {\n\treturn file_bankpb_bank_proto_rawDescGZIP(), []int{1}\n}\n\nfunc (x *Receipt) GetLabel() string {\n\tif x != nil {\n\t\treturn x.Label\n\t}\n\treturn \"\"\n}\n\nvar File_bankpb_bank_proto protoreflect.FileDescriptor\n\nvar file_bankpb_bank_proto_rawDesc = []byte{\n\t0x0a, 0x11, 0x62, 0x61, 0x6e, 0x6b, 0x70, 0x62, 0x2f, 0x62, 0x61, 0x6e, 0x6b, 0x2e, 0x70, 0x72,\n\t0x6f, 0x74, 0x6f, 0x12, 0x0e, 0x6c, 0x65, 0x64, 0x67, 0x65, 0x72, 0x2e, 0x62, 0x61, 0x6e, 0x6b,\n\t0x2e, 0x76, 0x31, 0x22, 0x20, 0x0a, 0x08, 0x54, 0x72, 0x61, 0x6e, 0x73, 0x66, 0x65, 0x72, 0x12,\n\t0x14, 0x0a, 0x05, 0x6c, 0x61, 0x62, 0x65, 0x6c, 0x18, 0x01, 0x20, 0x01, 0x28, 0x09, 0x52, 0x05,\n\t0x6c, 0x61, 0x62, 0x65, 0x6c, 0x22, 0x1f, 0x0a, 0x07, 0x52, 0x65, 0x63, 0x65, 0x69, 0x70, 0x74,\n\t0x12, 0x14, 0x0a, 0x05, 0x6c, 0x61, 0x62, 0x65, 0x6c, 0x18, 0x01, 0x20, 0x01, 0x28, 0x09, 0x52,\n\t0x05, 0x6c, 0x61, 0x62, 0x65, 0x6c, 0x32, 0x80, 0x01, 0x0a, 0x03, 0x4d, 0x73, 0x67, 0x12, 0x39,\n\t0x0a, 0x04, 0x53, 0x65, 0x6e, 0x64, 0x12, 0x18, 0x2e, 0x6c, 0x65, 0x64, 0x67, 0x65, 0x72, 0x2e,\n\t0x62, 0x61, 0x6e, 0x6b, 0x2e, 0x76, 0x31, 0x2e, 0x54, 0x72, 0x61, 0x6e, 0x73, 0x66, 0x65, 0x72,\n\t0x1a, 0x17, 0x2e, 0x6c, 0x65, 0x64, 0x67, 0x65, 0x72, 0x2e, 0x62, 0x61, 0x6e, 0x6b, 0x2e, 0x76,\n\t0x31, 0x2e, 0x52, 0x65, 0x63, 0x65, 0x69, 0x70, 0x74, 0x12, 0x3e, 0x0a, 0x09, 0x4d, 0x75, 0x6c,\n\t0x74, 0x69, 0x53, 0x65, 0x6e, 0x64, 0x12, 0x18, 0x2e, 0x6c, 0x65, 0x64, 0x67, 0x65, 0x72, 0x2e,\n\t0x62, 0x61, 0x6e, 0x6b, 0x2e, 0x76, 0x31, 0x2e, 0x54, 0x72, 0x61, 0x6e, 0x73, 0x66, 0x65, 0x72,\n\t0x1a, 0x17, 0x2e, 0x6c, 0x65, 0x64, 0x67, 0x65, 0x72, 0x2e, 0x62, 0x61, 0x6e, 0x6b, 0x2e, 0x76,\n\t0x31, 0x2e, 0x52, 0x65, 0x63, 0x65, 0x69, 0x70, 0x74, 0x42, 0x1c, 0x5a, 0x1a, 0x65, 0x78, 0x61,\n\t0x6d, 0x70, 0x6c, 0x65, 0x2e, 0x74, 0x65, 0x73, 0x74, 0x2f, 0x6c, 0x65, 0x64, 0x67, 0x65, 0x72,\n\t0x2f, 0x62, 0x61, 0x6e, 0x6b, 0x70, 0x62, 0x62, 0x06, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x33,\n}\n\nvar (\n\tfile_bankpb_bank_proto_rawDescOnce sync.Once\n\tfile_bankpb_bank_proto_rawDescData = file_bankpb_bank_proto_rawDesc\n)\n\nfunc file_bankpb_bank_proto_rawDescGZIP() []byte {\n\tfile_bankpb_bank_proto_rawDescOnce.Do(func() {\n\t\tfile_bankpb_bank_proto_rawDescData = protoimpl.X.CompressGZIP(file_bankpb_bank_proto_rawDescData)\n\t})\n\treturn file_bankpb_bank_proto_rawDescData\n}\n\nvar file_bankpb_bank_proto_msgTypes = make([]protoimpl.MessageInfo, 2)\nvar file_bankpb_bank_proto_goTypes = []any{\n\t(*Transfer)(nil), // 0: ledger.bank.v1.Transfer\n\t(*Receipt)(nil),  // 1: ledger.bank.v1.Receipt\n}\nvar file_bankpb_bank_proto_depIdxs = []int32{\n\t0, // 0: ledger.bank.v1.Msg.Send:input_type -> ledger.bank.v1.Transfer\n\t0, // 1: ledger.bank.v1.Msg.MultiSend:input_type -> ledger.bank.v1.Transfer\n\t1, // 2: ledger.bank.v1.Msg.Send:output_type -> ledger.bank.v1.Receipt\n\t1, // 3: ledger.bank.v1.Msg.MultiSend:output_type -> ledger.bank.v1.Receipt\n\t2, // [2:4] is the sub-list for method output_type\n\t0, // [0:2] is the sub-list for method input_type\n\t0, // [0:0] is the sub-list for extension type_name\n\t0, // [0:0] is the sub-list for extension extendee\n\t0, // [0:0] is the sub-list for field type_name\n}\n\nfunc init() { file_bankpb_bank_proto_init() }\nfunc file_bankpb_bank_proto_init() {\n\tif File_bankpb_bank_proto != nil {\n\t\treturn\n\t}\n\ttype x struct{}\n\tout := protoimpl.TypeBuilder{\n\t\tFile: protoimpl.DescBuilder{\n\t\t\tGoPackagePath: reflect.TypeOf(x{}).PkgPath(),\n\t\t\tRawDescriptor: file_bankpb_bank_proto_rawDesc,\n\t\t\tNumEnums:      0,\n\t\t\tNumMessages:   2,\n\t\t\tNumExtensions: 0,\n\t\t\tNumServices:   1,\n\t\t},\n\t\tGoTypes:           file_bankpb_bank_proto_goTypes,\n\t\tDependencyIndexes: file_bankpb_bank_proto_depIdxs,\n\t\tMessageInfos:      file_bankpb_bank_proto_msgTypes,\n\t}.Build()\n\tFile_bankpb_bank_proto = out.File\n\tfile_bankpb_bank_proto_rawDesc = nil\n\tfile_bankpb_bank_proto_goTypes = nil\n\tfile_bankpb_bank_proto_depIdxs = nil\n}\n"
+            ],
+            [
+              "bankpb/bank.proto",
+              null,
+              "syntax = \"proto3\";\npackage ledger.bank.v1;\noption go_package = \"example.test/ledger/bankpb\";\nmessage Transfer { string label = 1; }\nmessage Receipt { string label = 1; }\nservice Msg {\n  rpc Send(Transfer) returns (Receipt);\n  rpc MultiSend(Transfer) returns (Receipt);\n}\n"
+            ],
+            [
+              "bankpb/bank_grpc.pb.go",
+              null,
+              "// Code generated by protoc-gen-go-grpc. DO NOT EDIT.\n// versions:\n// - protoc-gen-go-grpc v1.5.1\n// - protoc             v5.28.3\n// source: bankpb/bank.proto\n\npackage bankpb\n\nimport (\n\tcontext \"context\"\n\tgrpc \"google.golang.org/grpc\"\n\tcodes \"google.golang.org/grpc/codes\"\n\tstatus \"google.golang.org/grpc/status\"\n)\n\n// This is a compile-time assertion to ensure that this generated file\n// is compatible with the grpc package it is being compiled against.\n// Requires gRPC-Go v1.64.0 or later.\nconst _ = grpc.SupportPackageIsVersion9\n\nconst (\n\tMsg_Send_FullMethodName      = \"/ledger.bank.v1.Msg/Send\"\n\tMsg_MultiSend_FullMethodName = \"/ledger.bank.v1.Msg/MultiSend\"\n)\n\n// MsgClient is the client API for Msg service.\n//\n// For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.\ntype MsgClient interface {\n\tSend(ctx context.Context, in *Transfer, opts ...grpc.CallOption) (*Receipt, error)\n\tMultiSend(ctx context.Context, in *Transfer, opts ...grpc.CallOption) (*Receipt, error)\n}\n\ntype msgClient struct {\n\tcc grpc.ClientConnInterface\n}\n\nfunc NewMsgClient(cc grpc.ClientConnInterface) MsgClient {\n\treturn &msgClient{cc}\n}\n\nfunc (c *msgClient) Send(ctx context.Context, in *Transfer, opts ...grpc.CallOption) (*Receipt, error) {\n\tcOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)\n\tout := new(Receipt)\n\terr := c.cc.Invoke(ctx, Msg_Send_FullMethodName, in, out, cOpts...)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\treturn out, nil\n}\n\nfunc (c *msgClient) MultiSend(ctx context.Context, in *Transfer, opts ...grpc.CallOption) (*Receipt, error) {\n\tcOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)\n\tout := new(Receipt)\n\terr := c.cc.Invoke(ctx, Msg_MultiSend_FullMethodName, in, out, cOpts...)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\treturn out, nil\n}\n\n// MsgServer is the server API for Msg service.\n// All implementations must embed UnimplementedMsgServer\n// for forward compatibility.\ntype MsgServer interface {\n\tSend(context.Context, *Transfer) (*Receipt, error)\n\tMultiSend(context.Context, *Transfer) (*Receipt, error)\n\tmustEmbedUnimplementedMsgServer()\n}\n\n// UnimplementedMsgServer must be embedded to have\n// forward compatible implementations.\n//\n// NOTE: this should be embedded by value instead of pointer to avoid a nil\n// pointer dereference when methods are called.\ntype UnimplementedMsgServer struct{}\n\nfunc (UnimplementedMsgServer) Send(context.Context, *Transfer) (*Receipt, error) {\n\treturn nil, status.Errorf(codes.Unimplemented, \"method Send not implemented\")\n}\nfunc (UnimplementedMsgServer) MultiSend(context.Context, *Transfer) (*Receipt, error) {\n\treturn nil, status.Errorf(codes.Unimplemented, \"method MultiSend not implemented\")\n}\nfunc (UnimplementedMsgServer) mustEmbedUnimplementedMsgServer() {}\nfunc (UnimplementedMsgServer) testEmbeddedByValue()             {}\n\n// UnsafeMsgServer may be embedded to opt out of forward compatibility for this service.\n// Use of this interface is not recommended, as added methods to MsgServer will\n// result in compilation errors.\ntype UnsafeMsgServer interface {\n\tmustEmbedUnimplementedMsgServer()\n}\n\nfunc RegisterMsgServer(s grpc.ServiceRegistrar, srv MsgServer) {\n\t// If the following call pancis, it indicates UnimplementedMsgServer was\n\t// embedded by pointer and is nil.  This will cause panics if an\n\t// unimplemented method is ever invoked, so we test this at initialization\n\t// time to prevent it from happening at runtime later due to I/O.\n\tif t, ok := srv.(interface{ testEmbeddedByValue() }); ok {\n\t\tt.testEmbeddedByValue()\n\t}\n\ts.RegisterService(&Msg_ServiceDesc, srv)\n}\n\nfunc _Msg_Send_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {\n\tin := new(Transfer)\n\tif err := dec(in); err != nil {\n\t\treturn nil, err\n\t}\n\tif interceptor == nil {\n\t\treturn srv.(MsgServer).Send(ctx, in)\n\t}\n\tinfo := &grpc.UnaryServerInfo{\n\t\tServer:     srv,\n\t\tFullMethod: Msg_Send_FullMethodName,\n\t}\n\thandler := func(ctx context.Context, req interface{}) (interface{}, error) {\n\t\treturn srv.(MsgServer).Send(ctx, req.(*Transfer))\n\t}\n\treturn interceptor(ctx, in, info, handler)\n}\n\nfunc _Msg_MultiSend_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {\n\tin := new(Transfer)\n\tif err := dec(in); err != nil {\n\t\treturn nil, err\n\t}\n\tif interceptor == nil {\n\t\treturn srv.(MsgServer).MultiSend(ctx, in)\n\t}\n\tinfo := &grpc.UnaryServerInfo{\n\t\tServer:     srv,\n\t\tFullMethod: Msg_MultiSend_FullMethodName,\n\t}\n\thandler := func(ctx context.Context, req interface{}) (interface{}, error) {\n\t\treturn srv.(MsgServer).MultiSend(ctx, req.(*Transfer))\n\t}\n\treturn interceptor(ctx, in, info, handler)\n}\n\n// Msg_ServiceDesc is the grpc.ServiceDesc for Msg service.\n// It's only intended for direct use with grpc.RegisterService,\n// and not to be introspected or modified (even as a copy)\nvar Msg_ServiceDesc = grpc.ServiceDesc{\n\tServiceName: \"ledger.bank.v1.Msg\",\n\tHandlerType: (*MsgServer)(nil),\n\tMethods: []grpc.MethodDesc{\n\t\t{\n\t\t\tMethodName: \"Send\",\n\t\t\tHandler:    _Msg_Send_Handler,\n\t\t},\n\t\t{\n\t\t\tMethodName: \"MultiSend\",\n\t\t\tHandler:    _Msg_MultiSend_Handler,\n\t\t},\n\t},\n\tStreams:  []grpc.StreamDesc{},\n\tMetadata: \"bankpb/bank.proto\",\n}\n"
+            ],
+            [
+              "go.mod",
+              null,
+              "module example.test/ledger\n\ngo 1.22\n\nrequire (\n\tgoogle.golang.org/grpc v1.66.2\n\tgoogle.golang.org/protobuf v1.35.2\n)\n\nrequire (\n\tgolang.org/x/net v0.26.0 // indirect\n\tgolang.org/x/sys v0.21.0 // indirect\n\tgolang.org/x/text v0.16.0 // indirect\n\tgoogle.golang.org/genproto/googleapis/rpc v0.0.0-20240604185151-ef581f913117 // indirect\n)\n"
+            ],
+            [
+              "go.sum",
+              null,
+              "github.com/google/go-cmp v0.6.0 h1:ofyhxvXcZhMsU5ulbFiLKl/XBFqE1GSq7atu8tAmTRI=\ngithub.com/google/go-cmp v0.6.0/go.mod h1:17dUlkBOakJ0+DkrSSNjCkIjxS6bF9zb3elmeNGIjoY=\ngolang.org/x/net v0.26.0 h1:soB7SVo0PWrY4vPW/+ay0jKDNScG2X9wFeYlXIvJsOQ=\ngolang.org/x/net v0.26.0/go.mod h1:5YKkiSynbBIh3p6iOc/vibscux0x38BZDkn8sCUPxHE=\ngolang.org/x/sys v0.21.0 h1:rF+pYz3DAGSQAxAu1CbC7catZg4ebC4UIeIhKxBZvws=\ngolang.org/x/sys v0.21.0/go.mod h1:/VUhepiaJMQUp4+oa/7Zr1D23ma6VTLIYjOOTFZPUcA=\ngolang.org/x/text v0.16.0 h1:a94ExnEXNtEwYLGJSIUxnWoxoRz/ZcCsV63ROupILh4=\ngolang.org/x/text v0.16.0/go.mod h1:GhwF1Be+LQoKShO3cGOHzqOgRrGaYc9AvblQOmPVHnI=\ngoogle.golang.org/genproto/googleapis/rpc v0.0.0-20240604185151-ef581f913117 h1:1GBuWVLM/KMVUv1t1En5Gs+gFZCNd360GGb4sSxtrhU=\ngoogle.golang.org/genproto/googleapis/rpc v0.0.0-20240604185151-ef581f913117/go.mod h1:EfXuqaE1J41VCDicxHzUDm+8rk+7ZdXzHV0IhO/I6s0=\ngoogle.golang.org/grpc v1.66.2 h1:3QdXkuq3Bkh7w+ywLdLvM56cmGvQHUMZpiCzt6Rqaoo=\ngoogle.golang.org/grpc v1.66.2/go.mod h1:s3/l6xSSCURdVfAnL+TqCNMyTDAGN6+lZeVxnZR128Y=\ngoogle.golang.org/protobuf v1.35.2 h1:8Ar7bF+apOIoThw1EdZl0p1oWvMqTHmpA2fRTyZO8io=\ngoogle.golang.org/protobuf v1.35.2/go.mod h1:9fA7Ob0pmnwhb644+1+CVWFRbNajQ6iRojtC/QF5bRE=\n"
+            ],
+            [
+              "keeper/server.go",
+              null,
+              "package keeper\n\nimport (\n\t\"context\"\n\tpb \"example.test/ledger/bankpb\"\n)\n\ntype Server struct{ pb.UnimplementedMsgServer }\n\nfunc (s *Server) Send(ctx context.Context, req *pb.Transfer) (*pb.Receipt, error) {\n\treturn &pb.Receipt{Label: \"single:\" + req.Label}, nil\n}\n\nfunc (s *Server) MultiSend(ctx context.Context, req *pb.Transfer) (*pb.Receipt, error) {\n\treturn &pb.Receipt{Label: \"multi:\" + req.Label}, nil\n}\n"
+            ],
+            [
+              "msg_server.go",
+              "package keeper\n\ntype msgServer struct{ k Keeper }\n\nfunc (m msgServer) Send(ctx context.Context, req *MsgSend) (*MsgSendResponse, error) {\n  return m.k.SendCoins(ctx, req.From, req.To, req.Amount)\n}\nfunc (m msgServer) MultiSend(ctx context.Context, req *MsgMultiSend) (*MsgMultiSendResponse, error) {\n  return nil, nil\n}\n",
+              null
+            ],
+            [
+              "tx_grpc.pb.go",
+              "package banktypes\n\ntype UnimplementedMsgServer struct{}\n\nfunc (UnimplementedMsgServer) Send(ctx context.Context, req *MsgSend) (*MsgSendResponse, error) { return nil, nil }\nfunc (UnimplementedMsgServer) MultiSend(ctx context.Context, req *MsgMultiSend) (*MsgMultiSendResponse, error) { return nil, nil }\nfunc (UnimplementedMsgServer) mustEmbedUnimplementedMsgServer() {}\nfunc (UnimplementedMsgServer) testEmbeddedByValue() {}\n",
+              null
+            ]
+          ],
+          "checks": [
+            {
+              "edge": [
+                [
+                  "bankpb/bank_grpc.pb.go",
+                  "function",
+                  "_Msg_Send_Handler",
+                  105,
+                  121
+                ],
+                "registered_implementation",
+                [
+                  "keeper/server.go",
+                  "method",
+                  "Send",
+                  10,
+                  12
+                ]
+              ],
+              "present": true,
+              "via": [
+                "impact"
+              ],
+              "tag": "go-grpc-registration"
+            },
+            {
+              "edge": [
+                [
+                  "bankpb/bank_grpc.pb.go",
+                  "function",
+                  "_Msg_Send_Handler",
+                  105,
+                  121
+                ],
+                "calls",
+                [
+                  "keeper/server.go",
+                  "method",
+                  "Send",
+                  10,
+                  12
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "bankpb/bank_grpc.pb.go",
+                  "method",
+                  "Send",
+                  78,
+                  80
+                ],
+                "calls",
+                [
+                  "keeper/server.go",
+                  "method",
+                  "Send",
+                  10,
+                  12
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "bankpb/bank_grpc.pb.go",
+                  "function",
+                  "_Msg_MultiSend_Handler",
+                  123,
+                  139
+                ],
+                "registered_implementation",
+                [
+                  "keeper/server.go",
+                  "method",
+                  "MultiSend",
+                  14,
+                  16
+                ]
+              ],
+              "present": true,
+              "via": [
+                "impact"
+              ],
+              "tag": "go-grpc-registration"
+            },
+            {
+              "edge": [
+                [
+                  "bankpb/bank_grpc.pb.go",
+                  "function",
+                  "_Msg_MultiSend_Handler",
+                  123,
+                  139
+                ],
+                "calls",
+                [
+                  "keeper/server.go",
+                  "method",
+                  "MultiSend",
+                  14,
+                  16
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "bankpb/bank_grpc.pb.go",
+                  "method",
+                  "MultiSend",
+                  81,
+                  83
+                ],
+                "calls",
+                [
+                  "keeper/server.go",
+                  "method",
+                  "MultiSend",
+                  14,
+                  16
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "no-registration",
+          "inputs": {
+            "app/register.go": "1a4a2e3b1b5590d744f5fca13de96507c87862d32080c65be36326a50f2c5ad7",
+            "bankpb/bank.pb.go": "8018bb4a954671f07b84ef0b2234ff6c62449f56d9bdcd5c3ea4ab21b92587cb",
+            "bankpb/bank.proto": "ec2b4e294817d992ac67e7f1b64731ec5828485ad91b1efb205600f82e72c8bb",
+            "bankpb/bank_grpc.pb.go": "c05cb40fd8f74c2bb48af2db2f94bcb71c3ba679c009762d7e1ca840ba89c603",
+            "go.mod": "521d590eb9976018fb3f90cf67a2b24dbd1f9f3c67a3dd12e603d8dd2a006922",
+            "go.sum": "38ad33dcf6d35d00ef79d7fe65db69d4cb58de1b891c1fb63513b782a852ed3f",
+            "keeper/server.go": "8ef0f89ae3ed76e986c8d955fa23f29926b881cf2ecc34d1d1c1818269a4f610"
+          },
+          "edits": [
+            [
+              "app/register.go",
+              null,
+              "package app\n\nimport (\n\t\"google.golang.org/grpc\"\n)\n\nfunc Wire() *grpc.Server {\n\tregistrar := grpc.NewServer()\n\treturn registrar\n}\n"
+            ],
+            [
+              "bankpb/bank.pb.go",
+              null,
+              "// Code generated by protoc-gen-go. DO NOT EDIT.\n// versions:\n// \tprotoc-gen-go v1.35.2\n// \tprotoc        v5.28.3\n// source: bankpb/bank.proto\n\npackage bankpb\n\nimport (\n\tprotoreflect \"google.golang.org/protobuf/reflect/protoreflect\"\n\tprotoimpl \"google.golang.org/protobuf/runtime/protoimpl\"\n\treflect \"reflect\"\n\tsync \"sync\"\n)\n\nconst (\n\t// Verify that this generated code is sufficiently up-to-date.\n\t_ = protoimpl.EnforceVersion(20 - protoimpl.MinVersion)\n\t// Verify that runtime/protoimpl is sufficiently up-to-date.\n\t_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)\n)\n\ntype Transfer struct {\n\tstate         protoimpl.MessageState\n\tsizeCache     protoimpl.SizeCache\n\tunknownFields protoimpl.UnknownFields\n\n\tLabel string `protobuf:\"bytes,1,opt,name=label,proto3\" json:\"label,omitempty\"`\n}\n\nfunc (x *Transfer) Reset() {\n\t*x = Transfer{}\n\tmi := &file_bankpb_bank_proto_msgTypes[0]\n\tms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))\n\tms.StoreMessageInfo(mi)\n}\n\nfunc (x *Transfer) String() string {\n\treturn protoimpl.X.MessageStringOf(x)\n}\n\nfunc (*Transfer) ProtoMessage() {}\n\nfunc (x *Transfer) ProtoReflect() protoreflect.Message {\n\tmi := &file_bankpb_bank_proto_msgTypes[0]\n\tif x != nil {\n\t\tms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))\n\t\tif ms.LoadMessageInfo() == nil {\n\t\t\tms.StoreMessageInfo(mi)\n\t\t}\n\t\treturn ms\n\t}\n\treturn mi.MessageOf(x)\n}\n\n// Deprecated: Use Transfer.ProtoReflect.Descriptor instead.\nfunc (*Transfer) Descriptor() ([]byte, []int) {\n\treturn file_bankpb_bank_proto_rawDescGZIP(), []int{0}\n}\n\nfunc (x *Transfer) GetLabel() string {\n\tif x != nil {\n\t\treturn x.Label\n\t}\n\treturn \"\"\n}\n\ntype Receipt struct {\n\tstate         protoimpl.MessageState\n\tsizeCache     protoimpl.SizeCache\n\tunknownFields protoimpl.UnknownFields\n\n\tLabel string `protobuf:\"bytes,1,opt,name=label,proto3\" json:\"label,omitempty\"`\n}\n\nfunc (x *Receipt) Reset() {\n\t*x = Receipt{}\n\tmi := &file_bankpb_bank_proto_msgTypes[1]\n\tms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))\n\tms.StoreMessageInfo(mi)\n}\n\nfunc (x *Receipt) String() string {\n\treturn protoimpl.X.MessageStringOf(x)\n}\n\nfunc (*Receipt) ProtoMessage() {}\n\nfunc (x *Receipt) ProtoReflect() protoreflect.Message {\n\tmi := &file_bankpb_bank_proto_msgTypes[1]\n\tif x != nil {\n\t\tms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))\n\t\tif ms.LoadMessageInfo() == nil {\n\t\t\tms.StoreMessageInfo(mi)\n\t\t}\n\t\treturn ms\n\t}\n\treturn mi.MessageOf(x)\n}\n\n// Deprecated: Use Receipt.ProtoReflect.Descriptor instead.\nfunc (*Receipt) Descriptor() ([]byte, []int) {\n\treturn file_bankpb_bank_proto_rawDescGZIP(), []int{1}\n}\n\nfunc (x *Receipt) GetLabel() string {\n\tif x != nil {\n\t\treturn x.Label\n\t}\n\treturn \"\"\n}\n\nvar File_bankpb_bank_proto protoreflect.FileDescriptor\n\nvar file_bankpb_bank_proto_rawDesc = []byte{\n\t0x0a, 0x11, 0x62, 0x61, 0x6e, 0x6b, 0x70, 0x62, 0x2f, 0x62, 0x61, 0x6e, 0x6b, 0x2e, 0x70, 0x72,\n\t0x6f, 0x74, 0x6f, 0x12, 0x0e, 0x6c, 0x65, 0x64, 0x67, 0x65, 0x72, 0x2e, 0x62, 0x61, 0x6e, 0x6b,\n\t0x2e, 0x76, 0x31, 0x22, 0x20, 0x0a, 0x08, 0x54, 0x72, 0x61, 0x6e, 0x73, 0x66, 0x65, 0x72, 0x12,\n\t0x14, 0x0a, 0x05, 0x6c, 0x61, 0x62, 0x65, 0x6c, 0x18, 0x01, 0x20, 0x01, 0x28, 0x09, 0x52, 0x05,\n\t0x6c, 0x61, 0x62, 0x65, 0x6c, 0x22, 0x1f, 0x0a, 0x07, 0x52, 0x65, 0x63, 0x65, 0x69, 0x70, 0x74,\n\t0x12, 0x14, 0x0a, 0x05, 0x6c, 0x61, 0x62, 0x65, 0x6c, 0x18, 0x01, 0x20, 0x01, 0x28, 0x09, 0x52,\n\t0x05, 0x6c, 0x61, 0x62, 0x65, 0x6c, 0x32, 0x80, 0x01, 0x0a, 0x03, 0x4d, 0x73, 0x67, 0x12, 0x39,\n\t0x0a, 0x04, 0x53, 0x65, 0x6e, 0x64, 0x12, 0x18, 0x2e, 0x6c, 0x65, 0x64, 0x67, 0x65, 0x72, 0x2e,\n\t0x62, 0x61, 0x6e, 0x6b, 0x2e, 0x76, 0x31, 0x2e, 0x54, 0x72, 0x61, 0x6e, 0x73, 0x66, 0x65, 0x72,\n\t0x1a, 0x17, 0x2e, 0x6c, 0x65, 0x64, 0x67, 0x65, 0x72, 0x2e, 0x62, 0x61, 0x6e, 0x6b, 0x2e, 0x76,\n\t0x31, 0x2e, 0x52, 0x65, 0x63, 0x65, 0x69, 0x70, 0x74, 0x12, 0x3e, 0x0a, 0x09, 0x4d, 0x75, 0x6c,\n\t0x74, 0x69, 0x53, 0x65, 0x6e, 0x64, 0x12, 0x18, 0x2e, 0x6c, 0x65, 0x64, 0x67, 0x65, 0x72, 0x2e,\n\t0x62, 0x61, 0x6e, 0x6b, 0x2e, 0x76, 0x31, 0x2e, 0x54, 0x72, 0x61, 0x6e, 0x73, 0x66, 0x65, 0x72,\n\t0x1a, 0x17, 0x2e, 0x6c, 0x65, 0x64, 0x67, 0x65, 0x72, 0x2e, 0x62, 0x61, 0x6e, 0x6b, 0x2e, 0x76,\n\t0x31, 0x2e, 0x52, 0x65, 0x63, 0x65, 0x69, 0x70, 0x74, 0x42, 0x1c, 0x5a, 0x1a, 0x65, 0x78, 0x61,\n\t0x6d, 0x70, 0x6c, 0x65, 0x2e, 0x74, 0x65, 0x73, 0x74, 0x2f, 0x6c, 0x65, 0x64, 0x67, 0x65, 0x72,\n\t0x2f, 0x62, 0x61, 0x6e, 0x6b, 0x70, 0x62, 0x62, 0x06, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x33,\n}\n\nvar (\n\tfile_bankpb_bank_proto_rawDescOnce sync.Once\n\tfile_bankpb_bank_proto_rawDescData = file_bankpb_bank_proto_rawDesc\n)\n\nfunc file_bankpb_bank_proto_rawDescGZIP() []byte {\n\tfile_bankpb_bank_proto_rawDescOnce.Do(func() {\n\t\tfile_bankpb_bank_proto_rawDescData = protoimpl.X.CompressGZIP(file_bankpb_bank_proto_rawDescData)\n\t})\n\treturn file_bankpb_bank_proto_rawDescData\n}\n\nvar file_bankpb_bank_proto_msgTypes = make([]protoimpl.MessageInfo, 2)\nvar file_bankpb_bank_proto_goTypes = []any{\n\t(*Transfer)(nil), // 0: ledger.bank.v1.Transfer\n\t(*Receipt)(nil),  // 1: ledger.bank.v1.Receipt\n}\nvar file_bankpb_bank_proto_depIdxs = []int32{\n\t0, // 0: ledger.bank.v1.Msg.Send:input_type -> ledger.bank.v1.Transfer\n\t0, // 1: ledger.bank.v1.Msg.MultiSend:input_type -> ledger.bank.v1.Transfer\n\t1, // 2: ledger.bank.v1.Msg.Send:output_type -> ledger.bank.v1.Receipt\n\t1, // 3: ledger.bank.v1.Msg.MultiSend:output_type -> ledger.bank.v1.Receipt\n\t2, // [2:4] is the sub-list for method output_type\n\t0, // [0:2] is the sub-list for method input_type\n\t0, // [0:0] is the sub-list for extension type_name\n\t0, // [0:0] is the sub-list for extension extendee\n\t0, // [0:0] is the sub-list for field type_name\n}\n\nfunc init() { file_bankpb_bank_proto_init() }\nfunc file_bankpb_bank_proto_init() {\n\tif File_bankpb_bank_proto != nil {\n\t\treturn\n\t}\n\ttype x struct{}\n\tout := protoimpl.TypeBuilder{\n\t\tFile: protoimpl.DescBuilder{\n\t\t\tGoPackagePath: reflect.TypeOf(x{}).PkgPath(),\n\t\t\tRawDescriptor: file_bankpb_bank_proto_rawDesc,\n\t\t\tNumEnums:      0,\n\t\t\tNumMessages:   2,\n\t\t\tNumExtensions: 0,\n\t\t\tNumServices:   1,\n\t\t},\n\t\tGoTypes:           file_bankpb_bank_proto_goTypes,\n\t\tDependencyIndexes: file_bankpb_bank_proto_depIdxs,\n\t\tMessageInfos:      file_bankpb_bank_proto_msgTypes,\n\t}.Build()\n\tFile_bankpb_bank_proto = out.File\n\tfile_bankpb_bank_proto_rawDesc = nil\n\tfile_bankpb_bank_proto_goTypes = nil\n\tfile_bankpb_bank_proto_depIdxs = nil\n}\n"
+            ],
+            [
+              "bankpb/bank.proto",
+              null,
+              "syntax = \"proto3\";\npackage ledger.bank.v1;\noption go_package = \"example.test/ledger/bankpb\";\nmessage Transfer { string label = 1; }\nmessage Receipt { string label = 1; }\nservice Msg {\n  rpc Send(Transfer) returns (Receipt);\n  rpc MultiSend(Transfer) returns (Receipt);\n}\n"
+            ],
+            [
+              "bankpb/bank_grpc.pb.go",
+              null,
+              "// Code generated by protoc-gen-go-grpc. DO NOT EDIT.\n// versions:\n// - protoc-gen-go-grpc v1.5.1\n// - protoc             v5.28.3\n// source: bankpb/bank.proto\n\npackage bankpb\n\nimport (\n\tcontext \"context\"\n\tgrpc \"google.golang.org/grpc\"\n\tcodes \"google.golang.org/grpc/codes\"\n\tstatus \"google.golang.org/grpc/status\"\n)\n\n// This is a compile-time assertion to ensure that this generated file\n// is compatible with the grpc package it is being compiled against.\n// Requires gRPC-Go v1.64.0 or later.\nconst _ = grpc.SupportPackageIsVersion9\n\nconst (\n\tMsg_Send_FullMethodName      = \"/ledger.bank.v1.Msg/Send\"\n\tMsg_MultiSend_FullMethodName = \"/ledger.bank.v1.Msg/MultiSend\"\n)\n\n// MsgClient is the client API for Msg service.\n//\n// For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.\ntype MsgClient interface {\n\tSend(ctx context.Context, in *Transfer, opts ...grpc.CallOption) (*Receipt, error)\n\tMultiSend(ctx context.Context, in *Transfer, opts ...grpc.CallOption) (*Receipt, error)\n}\n\ntype msgClient struct {\n\tcc grpc.ClientConnInterface\n}\n\nfunc NewMsgClient(cc grpc.ClientConnInterface) MsgClient {\n\treturn &msgClient{cc}\n}\n\nfunc (c *msgClient) Send(ctx context.Context, in *Transfer, opts ...grpc.CallOption) (*Receipt, error) {\n\tcOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)\n\tout := new(Receipt)\n\terr := c.cc.Invoke(ctx, Msg_Send_FullMethodName, in, out, cOpts...)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\treturn out, nil\n}\n\nfunc (c *msgClient) MultiSend(ctx context.Context, in *Transfer, opts ...grpc.CallOption) (*Receipt, error) {\n\tcOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)\n\tout := new(Receipt)\n\terr := c.cc.Invoke(ctx, Msg_MultiSend_FullMethodName, in, out, cOpts...)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\treturn out, nil\n}\n\n// MsgServer is the server API for Msg service.\n// All implementations must embed UnimplementedMsgServer\n// for forward compatibility.\ntype MsgServer interface {\n\tSend(context.Context, *Transfer) (*Receipt, error)\n\tMultiSend(context.Context, *Transfer) (*Receipt, error)\n\tmustEmbedUnimplementedMsgServer()\n}\n\n// UnimplementedMsgServer must be embedded to have\n// forward compatible implementations.\n//\n// NOTE: this should be embedded by value instead of pointer to avoid a nil\n// pointer dereference when methods are called.\ntype UnimplementedMsgServer struct{}\n\nfunc (UnimplementedMsgServer) Send(context.Context, *Transfer) (*Receipt, error) {\n\treturn nil, status.Errorf(codes.Unimplemented, \"method Send not implemented\")\n}\nfunc (UnimplementedMsgServer) MultiSend(context.Context, *Transfer) (*Receipt, error) {\n\treturn nil, status.Errorf(codes.Unimplemented, \"method MultiSend not implemented\")\n}\nfunc (UnimplementedMsgServer) mustEmbedUnimplementedMsgServer() {}\nfunc (UnimplementedMsgServer) testEmbeddedByValue()             {}\n\n// UnsafeMsgServer may be embedded to opt out of forward compatibility for this service.\n// Use of this interface is not recommended, as added methods to MsgServer will\n// result in compilation errors.\ntype UnsafeMsgServer interface {\n\tmustEmbedUnimplementedMsgServer()\n}\n\nfunc RegisterMsgServer(s grpc.ServiceRegistrar, srv MsgServer) {\n\t// If the following call pancis, it indicates UnimplementedMsgServer was\n\t// embedded by pointer and is nil.  This will cause panics if an\n\t// unimplemented method is ever invoked, so we test this at initialization\n\t// time to prevent it from happening at runtime later due to I/O.\n\tif t, ok := srv.(interface{ testEmbeddedByValue() }); ok {\n\t\tt.testEmbeddedByValue()\n\t}\n\ts.RegisterService(&Msg_ServiceDesc, srv)\n}\n\nfunc _Msg_Send_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {\n\tin := new(Transfer)\n\tif err := dec(in); err != nil {\n\t\treturn nil, err\n\t}\n\tif interceptor == nil {\n\t\treturn srv.(MsgServer).Send(ctx, in)\n\t}\n\tinfo := &grpc.UnaryServerInfo{\n\t\tServer:     srv,\n\t\tFullMethod: Msg_Send_FullMethodName,\n\t}\n\thandler := func(ctx context.Context, req interface{}) (interface{}, error) {\n\t\treturn srv.(MsgServer).Send(ctx, req.(*Transfer))\n\t}\n\treturn interceptor(ctx, in, info, handler)\n}\n\nfunc _Msg_MultiSend_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {\n\tin := new(Transfer)\n\tif err := dec(in); err != nil {\n\t\treturn nil, err\n\t}\n\tif interceptor == nil {\n\t\treturn srv.(MsgServer).MultiSend(ctx, in)\n\t}\n\tinfo := &grpc.UnaryServerInfo{\n\t\tServer:     srv,\n\t\tFullMethod: Msg_MultiSend_FullMethodName,\n\t}\n\thandler := func(ctx context.Context, req interface{}) (interface{}, error) {\n\t\treturn srv.(MsgServer).MultiSend(ctx, req.(*Transfer))\n\t}\n\treturn interceptor(ctx, in, info, handler)\n}\n\n// Msg_ServiceDesc is the grpc.ServiceDesc for Msg service.\n// It's only intended for direct use with grpc.RegisterService,\n// and not to be introspected or modified (even as a copy)\nvar Msg_ServiceDesc = grpc.ServiceDesc{\n\tServiceName: \"ledger.bank.v1.Msg\",\n\tHandlerType: (*MsgServer)(nil),\n\tMethods: []grpc.MethodDesc{\n\t\t{\n\t\t\tMethodName: \"Send\",\n\t\t\tHandler:    _Msg_Send_Handler,\n\t\t},\n\t\t{\n\t\t\tMethodName: \"MultiSend\",\n\t\t\tHandler:    _Msg_MultiSend_Handler,\n\t\t},\n\t},\n\tStreams:  []grpc.StreamDesc{},\n\tMetadata: \"bankpb/bank.proto\",\n}\n"
+            ],
+            [
+              "go.mod",
+              null,
+              "module example.test/ledger\n\ngo 1.22\n\nrequire (\n\tgoogle.golang.org/grpc v1.66.2\n\tgoogle.golang.org/protobuf v1.35.2\n)\n\nrequire (\n\tgolang.org/x/net v0.26.0 // indirect\n\tgolang.org/x/sys v0.21.0 // indirect\n\tgolang.org/x/text v0.16.0 // indirect\n\tgoogle.golang.org/genproto/googleapis/rpc v0.0.0-20240604185151-ef581f913117 // indirect\n)\n"
+            ],
+            [
+              "go.sum",
+              null,
+              "github.com/google/go-cmp v0.6.0 h1:ofyhxvXcZhMsU5ulbFiLKl/XBFqE1GSq7atu8tAmTRI=\ngithub.com/google/go-cmp v0.6.0/go.mod h1:17dUlkBOakJ0+DkrSSNjCkIjxS6bF9zb3elmeNGIjoY=\ngolang.org/x/net v0.26.0 h1:soB7SVo0PWrY4vPW/+ay0jKDNScG2X9wFeYlXIvJsOQ=\ngolang.org/x/net v0.26.0/go.mod h1:5YKkiSynbBIh3p6iOc/vibscux0x38BZDkn8sCUPxHE=\ngolang.org/x/sys v0.21.0 h1:rF+pYz3DAGSQAxAu1CbC7catZg4ebC4UIeIhKxBZvws=\ngolang.org/x/sys v0.21.0/go.mod h1:/VUhepiaJMQUp4+oa/7Zr1D23ma6VTLIYjOOTFZPUcA=\ngolang.org/x/text v0.16.0 h1:a94ExnEXNtEwYLGJSIUxnWoxoRz/ZcCsV63ROupILh4=\ngolang.org/x/text v0.16.0/go.mod h1:GhwF1Be+LQoKShO3cGOHzqOgRrGaYc9AvblQOmPVHnI=\ngoogle.golang.org/genproto/googleapis/rpc v0.0.0-20240604185151-ef581f913117 h1:1GBuWVLM/KMVUv1t1En5Gs+gFZCNd360GGb4sSxtrhU=\ngoogle.golang.org/genproto/googleapis/rpc v0.0.0-20240604185151-ef581f913117/go.mod h1:EfXuqaE1J41VCDicxHzUDm+8rk+7ZdXzHV0IhO/I6s0=\ngoogle.golang.org/grpc v1.66.2 h1:3QdXkuq3Bkh7w+ywLdLvM56cmGvQHUMZpiCzt6Rqaoo=\ngoogle.golang.org/grpc v1.66.2/go.mod h1:s3/l6xSSCURdVfAnL+TqCNMyTDAGN6+lZeVxnZR128Y=\ngoogle.golang.org/protobuf v1.35.2 h1:8Ar7bF+apOIoThw1EdZl0p1oWvMqTHmpA2fRTyZO8io=\ngoogle.golang.org/protobuf v1.35.2/go.mod h1:9fA7Ob0pmnwhb644+1+CVWFRbNajQ6iRojtC/QF5bRE=\n"
+            ],
+            [
+              "keeper/server.go",
+              null,
+              "package keeper\n\nimport (\n\t\"context\"\n\tpb \"example.test/ledger/bankpb\"\n)\n\ntype Server struct{ pb.UnimplementedMsgServer }\n\nfunc (s *Server) Send(ctx context.Context, req *pb.Transfer) (*pb.Receipt, error) {\n\treturn &pb.Receipt{Label: \"single:\" + req.Label}, nil\n}\n\nfunc (s *Server) MultiSend(ctx context.Context, req *pb.Transfer) (*pb.Receipt, error) {\n\treturn &pb.Receipt{Label: \"multi:\" + req.Label}, nil\n}\n"
+            ],
+            [
+              "msg_server.go",
+              "package keeper\n\ntype msgServer struct{ k Keeper }\n\nfunc (m msgServer) Send(ctx context.Context, req *MsgSend) (*MsgSendResponse, error) {\n  return m.k.SendCoins(ctx, req.From, req.To, req.Amount)\n}\nfunc (m msgServer) MultiSend(ctx context.Context, req *MsgMultiSend) (*MsgMultiSendResponse, error) {\n  return nil, nil\n}\n",
+              null
+            ],
+            [
+              "tx_grpc.pb.go",
+              "package banktypes\n\ntype UnimplementedMsgServer struct{}\n\nfunc (UnimplementedMsgServer) Send(ctx context.Context, req *MsgSend) (*MsgSendResponse, error) { return nil, nil }\nfunc (UnimplementedMsgServer) MultiSend(ctx context.Context, req *MsgMultiSend) (*MsgMultiSendResponse, error) { return nil, nil }\nfunc (UnimplementedMsgServer) mustEmbedUnimplementedMsgServer() {}\nfunc (UnimplementedMsgServer) testEmbeddedByValue() {}\n",
+              null
+            ]
+          ],
+          "checks": [
+            {
+              "edge": [
+                [
+                  "bankpb/bank_grpc.pb.go",
+                  "function",
+                  "_Msg_Send_Handler",
+                  105,
+                  121
+                ],
+                "registered_implementation",
+                [
+                  "keeper/server.go",
+                  "method",
+                  "Send",
+                  10,
+                  12
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "bankpb/bank_grpc.pb.go",
+                  "function",
+                  "_Msg_Send_Handler",
+                  105,
+                  121
+                ],
+                "calls",
+                [
+                  "keeper/server.go",
+                  "method",
+                  "Send",
+                  10,
+                  12
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "bankpb/bank_grpc.pb.go",
+                  "method",
+                  "Send",
+                  78,
+                  80
+                ],
+                "calls",
+                [
+                  "keeper/server.go",
+                  "method",
+                  "Send",
+                  10,
+                  12
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "bankpb/bank_grpc.pb.go",
+                  "function",
+                  "_Msg_MultiSend_Handler",
+                  123,
+                  139
+                ],
+                "registered_implementation",
+                [
+                  "keeper/server.go",
+                  "method",
+                  "MultiSend",
+                  14,
+                  16
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "bankpb/bank_grpc.pb.go",
+                  "function",
+                  "_Msg_MultiSend_Handler",
+                  123,
+                  139
+                ],
+                "calls",
+                [
+                  "keeper/server.go",
+                  "method",
+                  "MultiSend",
+                  14,
+                  16
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            },
+            {
+              "edge": [
+                [
+                  "bankpb/bank_grpc.pb.go",
+                  "method",
+                  "MultiSend",
+                  81,
+                  83
+                ],
+                "calls",
+                [
+                  "keeper/server.go",
+                  "method",
+                  "MultiSend",
+                  14,
+                  16
+                ]
+              ],
+              "present": false,
+              "via": [
+                "impact"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
