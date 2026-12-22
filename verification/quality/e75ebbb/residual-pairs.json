@@ -1,0 +1,614 @@
+{
+  "scope": "Residual source-review annotations, not additional release exceptions. Exact reference endpoint pairs differ from ref-only site counts on the public repo. No framework runtime execution is implied.",
+  "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "cbe5fcaa796f0d1b691ca5d52a047c18d0272bca1d549a373e46593ad1311f6f",
+  "domain_failures": 23,
+  "cases": 13,
+  "distinct_missing_pairs": 18,
+  "judgment_counts": {
+    "wrong-direct-call": 7,
+    "contradicted": 4,
+    "logical-not-direct": 1,
+    "insufficient-binding": 4,
+    "supported-logical-gap": 2
+  },
+  "rows": [
+    {
+      "suite": "frameworks-integration.test.ts",
+      "test": "connects controller -> @Resource bean -> interface -> impl end-to-end",
+      "source_sha256": {
+        "pom.xml": "e727a37683532a35082a3ea9f07c7daf1fa22a639a410da0c592dd878639fdca",
+        "action/UserAction.java": "82b70b82fd3c162e12831f9d3993b9944e28ad24f6538ae0ae1d00b37c9267b5",
+        "bo/UserBO.java": "1656b3d3887add65ee89286711e4fe1af62fd768286f6da9c4febceef1fa1c35",
+        "service/UserService.java": "5187f9b28fe4facadbffd23b026239e04ecc1bf638d89862389b363a3aad1df6",
+        "service/impl/UserServiceImpl.java": "0ae8b005d7113c233a4320a2a8ababc54131fe98463ad7cc0acf61f3749ecba1"
+      },
+      "pair": [
+        [
+          "service/UserService.java",
+          "method",
+          "toLogin",
+          2,
+          2
+        ],
+        "calls",
+        [
+          "service/impl/UserServiceImpl.java",
+          "method",
+          "toLogin",
+          5,
+          5
+        ]
+      ],
+      "domains": [
+        "cross_file",
+        "reference_synthesis"
+      ],
+      "judgment": "wrong-direct-call",
+      "reason": "The interface method has no body calling the implementation. A separately represented implementation-to-interface override is source-supported. Runtime bean selection is not demonstrated.",
+      "evidence": "../../java_wiring/observed.json"
+    },
+    {
+      "suite": "frameworks-integration.test.ts",
+      "test": "binds @Value / @ConfigurationProperties to YAML + .properties keys (incl. relaxed binding)",
+      "source_sha256": {
+        "pom.xml": "5f8b006cfab63b6d615a2a9ce6245df9167fe1eccdcad519a45c433512caeea8",
+        "application.yml": "3ca481551e1711835488596f5722d38aac66d7619980d02b32f0e088a9752907",
+        "application.properties": "8f5ad748117d514dca2b7155c7dcf9968741741e16652cd502449978dc31552a",
+        "CacheConfig.java": "bcc4163311c1d1cba2abacc2c54dfb9ee20f548d783828b0c21104c8a06e3c31",
+        "CacheProperties.java": "d0910995444b8de28ff3c07ea9c41d792df60f28816807fe807309370dce1630"
+      },
+      "pair": [
+        [
+          "CacheConfig.java",
+          "constant",
+          "app.retryCount",
+          7,
+          7
+        ],
+        "references",
+        [
+          "application.properties",
+          "constant",
+          "retry-count",
+          1,
+          1
+        ]
+      ],
+      "domains": [
+        "cross_file"
+      ],
+      "judgment": "contradicted",
+      "reason": "A camelCase @Value placeholder is not relaxed into the kebab-case properties key in this direction; canonical placeholder and explicit-key controls are separate.",
+      "evidence": "../../java_wiring/README.md"
+    },
+    {
+      "suite": "frameworks-integration.test.ts",
+      "test": "disambiguates a class-name collision across packages",
+      "source_sha256": {
+        "AlphaBar.kt": "ef9c2e71d80154a9dc80060cb1108fafcb0665b248a42728bfa268c3d2e67bac",
+        "BetaBar.kt": "ab3828ff2fd5c89e9b8a9c2c5a9c24478f7bbe1369dc3cea14e0ef9270630e4f",
+        "CallerA.kt": "7d3d29db1ebe6eb59ba9885b1c769ffa1d322af5ef686464fac10932ebefc1cd",
+        "CallerB.kt": "bbafd6e16ab7647c16196f445d854c967191b05e9fb3720bf1a58696c26e2960"
+      },
+      "pair": [
+        [
+          "CallerB.kt",
+          "function",
+          "b",
+          5,
+          5
+        ],
+        "calls",
+        [
+          "AlphaBar.kt",
+          "method",
+          "who",
+          3,
+          3
+        ]
+      ],
+      "domains": [
+        "cross_file"
+      ],
+      "judgment": "contradicted",
+      "reason": "CallerB imports beta.Bar, not alpha.Bar. Both constructor and receiver targets are in BetaBar.kt. All six source-level package witnesses pass in the port.",
+      "evidence": "package-identity.json"
+    },
+    {
+      "suite": "frameworks-integration.test.ts",
+      "test": "disambiguates a class-name collision across packages",
+      "source_sha256": {
+        "AlphaBar.kt": "ef9c2e71d80154a9dc80060cb1108fafcb0665b248a42728bfa268c3d2e67bac",
+        "BetaBar.kt": "ab3828ff2fd5c89e9b8a9c2c5a9c24478f7bbe1369dc3cea14e0ef9270630e4f",
+        "CallerA.kt": "7d3d29db1ebe6eb59ba9885b1c769ffa1d322af5ef686464fac10932ebefc1cd",
+        "CallerB.kt": "bbafd6e16ab7647c16196f445d854c967191b05e9fb3720bf1a58696c26e2960"
+      },
+      "pair": [
+        [
+          "CallerB.kt",
+          "function",
+          "b",
+          5,
+          5
+        ],
+        "instantiates",
+        [
+          "AlphaBar.kt",
+          "class",
+          "Bar",
+          3,
+          3
+        ]
+      ],
+      "domains": [
+        "cross_file"
+      ],
+      "judgment": "contradicted",
+      "reason": "CallerB imports beta.Bar, not alpha.Bar. Both constructor and receiver targets are in BetaBar.kt. All six source-level package witnesses pass in the port.",
+      "evidence": "package-identity.json"
+    },
+    {
+      "suite": "frameworks-integration.test.ts",
+      "test": "bridges UnimplementedMsgServer methods to the hand-written keeper impl",
+      "source_sha256": {
+        "tx_grpc.pb.go": "6a08d299472a9359165db6ade699228730f0d892ebfa26e6a49f6d36d017d982",
+        "msg_server.go": "d7279f669b4cfb883fc535b4978e37afac1dfd3e9f5a61c3f92c6711b1a6fd69"
+      },
+      "pair": [
+        [
+          "tx_grpc.pb.go",
+          "method",
+          "MultiSend",
+          6,
+          6
+        ],
+        "calls",
+        [
+          "msg_server.go",
+          "method",
+          "MultiSend",
+          8,
+          10
+        ]
+      ],
+      "domains": [
+        "cross_file",
+        "reference_synthesis"
+      ],
+      "judgment": "wrong-direct-call",
+      "reason": "Both generated stub bodies return nil,nil and never call keeper. Both files occupy one directory with different package clauses and no registration, service interface, or shared imported request identity. A navigational possible-handler feature needs a corrected typed registered service + same-named decoy.",
+      "evidence": "pinned original fixture"
+    },
+    {
+      "suite": "frameworks-integration.test.ts",
+      "test": "bridges UnimplementedMsgServer methods to the hand-written keeper impl",
+      "source_sha256": {
+        "tx_grpc.pb.go": "6a08d299472a9359165db6ade699228730f0d892ebfa26e6a49f6d36d017d982",
+        "msg_server.go": "d7279f669b4cfb883fc535b4978e37afac1dfd3e9f5a61c3f92c6711b1a6fd69"
+      },
+      "pair": [
+        [
+          "tx_grpc.pb.go",
+          "method",
+          "Send",
+          5,
+          5
+        ],
+        "calls",
+        [
+          "msg_server.go",
+          "method",
+          "Send",
+          5,
+          7
+        ]
+      ],
+      "domains": [
+        "cross_file",
+        "reference_synthesis"
+      ],
+      "judgment": "wrong-direct-call",
+      "reason": "Both generated stub bodies return nil,nil and never call keeper. Both files occupy one directory with different package clauses and no registration, service interface, or shared imported request identity. A navigational possible-handler feature needs a corrected typed registered service + same-named decoy.",
+      "evidence": "pinned original fixture"
+    },
+    {
+      "suite": "frameworks-integration.test.ts",
+      "test": "indexes <Route element={<X/>}> routes from a .tsx file and links them to the component",
+      "source_sha256": {
+        "package.json": "c431ea2b24b45c10d6cd1d1254905a748235ae3de1850b29bea8e355731f7eaa",
+        "Home.tsx": "05f89cc059d18b3b91bd44ae95fea959bd7477b33953b18f59edd5df422b6c38",
+        "routes.tsx": "9c74804c914e745f015fd245c87902978e4d6f6d2558009168fdebe9bf4d0835"
+      },
+      "pair": [
+        [
+          "routes.tsx",
+          "function",
+          "AppRoutes",
+          3,
+          9
+        ],
+        "calls",
+        [
+          "Home.tsx",
+          "function",
+          "Home",
+          1,
+          1
+        ]
+      ],
+      "domains": [
+        "cross_file",
+        "reference_synthesis"
+      ],
+      "judgment": "logical-not-direct",
+      "reason": "JSX creates a Home element. Route-to-component and owner reference are useful; direct JS execution by AppRoutes is not shown. Decide whether to additionally expose labelled jsx-render to existing call navigation.",
+      "evidence": "pinned original fixture"
+    },
+    {
+      "suite": "expo-modules.test.ts",
+      "test": "extracts GENERIC-typed Kotlin AsyncFunction<T> and pairs the iOS + Android impls",
+      "source_sha256": {
+        "package.json": "d9e229ea0795483896a4be7e79f50d7cc99e4857807045af71c94d5d92214cf7",
+        "ios/BatteryModule.swift": "e7827c9ba7830b6d83ddeee74c7a62928c0d6677312e4ecd031debbbb09ce2db",
+        "android/BatteryModule.kt": "443dad7d904d99be4d1829a637eaa42095966fdcd7c55786637dde4ced82816b"
+      },
+      "pair": [
+        [
+          "android/BatteryModule.kt",
+          "method",
+          "getBatteryLevelAsync",
+          5,
+          5
+        ],
+        "calls",
+        [
+          "ios/BatteryModule.swift",
+          "method",
+          "getBatteryLevelAsync",
+          5,
+          5
+        ]
+      ],
+      "domains": [
+        "cross_file",
+        "reference_synthesis"
+      ],
+      "judgment": "wrong-direct-call",
+      "reason": "These are alternative iOS/Android implementations, not invocations of each other. Check separate platform_alternative on SDK-complete controls; no installed runtime asserted.",
+      "evidence": "../../native_mobile/observed.json"
+    },
+    {
+      "suite": "expo-modules.test.ts",
+      "test": "extracts GENERIC-typed Kotlin AsyncFunction<T> and pairs the iOS + Android impls",
+      "source_sha256": {
+        "package.json": "d9e229ea0795483896a4be7e79f50d7cc99e4857807045af71c94d5d92214cf7",
+        "ios/BatteryModule.swift": "e7827c9ba7830b6d83ddeee74c7a62928c0d6677312e4ecd031debbbb09ce2db",
+        "android/BatteryModule.kt": "443dad7d904d99be4d1829a637eaa42095966fdcd7c55786637dde4ced82816b"
+      },
+      "pair": [
+        [
+          "ios/BatteryModule.swift",
+          "method",
+          "getBatteryLevelAsync",
+          5,
+          5
+        ],
+        "calls",
+        [
+          "android/BatteryModule.kt",
+          "method",
+          "getBatteryLevelAsync",
+          5,
+          5
+        ]
+      ],
+      "domains": [
+        "cross_file",
+        "reference_synthesis"
+      ],
+      "judgment": "wrong-direct-call",
+      "reason": "These are alternative iOS/Android implementations, not invocations of each other. Check separate platform_alternative on SDK-complete controls; no installed runtime asserted.",
+      "evidence": "../../native_mobile/observed.json"
+    },
+    {
+      "suite": "fabric-view.test.ts",
+      "test": "connects <MyView/> JSX to the native ObjC class via Fabric synthesizer",
+      "source_sha256": {
+        "package.json": "747af0865f99d9017a1cac8e35d784d504af69ba2b7d804c8ff828994c68111e",
+        "spec/MyViewNativeComponent.ts": "b7319261f7f616ca3d8b8b9a43cb793659803183e70fc2dc2a39ac111d5de821",
+        "ios/MyView.mm": "1d5096500106b2f97309b315134a60b58cd741737e3b447e5f10b74382f39cb7",
+        "src/App.tsx": "736f150341cfdaa6b79570c129869fb7595c9a2f06a05cff36fc47692bf2a73d"
+      },
+      "pair": [
+        [
+          "spec/MyViewNativeComponent.ts",
+          "component",
+          "MyView",
+          4,
+          4
+        ],
+        "calls",
+        [
+          "ios/MyView.mm",
+          "class",
+          "MyViewView",
+          1,
+          2
+        ]
+      ],
+      "domains": [
+        "cross_file",
+        "reference_synthesis"
+      ],
+      "judgment": "insufficient-binding",
+      "reason": "The plain matching-name UIView proves no RN Fabric provider registration. In a separate positive control an explicit provider produces implements_native_view, not calls.",
+      "evidence": "../../native_mobile/observed.json"
+    },
+    {
+      "suite": "react-hoc-component.test.ts",
+      "test": "emits jsx-render edges so getCallers/getImpactRadius resolve a forwardRef component",
+      "source_sha256": {
+        "button.tsx": "e4bc04825a8127ea162368aa7750701eecffabd9c8328af9e58cbd4f88364875",
+        "page.tsx": "a173a25a7d2b8fd572efabf919eae923606db6611e7b55d7f8292c99c2092ac5"
+      },
+      "pair": [
+        [
+          "page.tsx",
+          "function",
+          "Page",
+          2,
+          4
+        ],
+        "calls",
+        [
+          "button.tsx",
+          "component",
+          "Button",
+          2,
+          2
+        ]
+      ],
+      "domains": [
+        "cross_file",
+        "reference_synthesis"
+      ],
+      "judgment": "supported-logical-gap",
+      "reason": "Page imports Button and explicitly uses <Button>. Button is a React.forwardRef value. A labelled JSX render relation and caller/impact navigation are source-backed; not an ordinary direct call expression.",
+      "evidence": "pinned original fixture"
+    },
+    {
+      "suite": "react-native-bridge.test.ts",
+      "test": "links the Android (@ReactMethod) and iOS (RCT_EXPORT_METHOD) impls of a JS-called method",
+      "source_sha256": {
+        "package.json": "72c764eaa71c65e50b197f041f416df3f7b65e825134c7418d0c40f39002b66f",
+        "index.ts": "5ec2b9b71488c8eac4bf20c723d6f7393fff1bf74b0d9fd6c8ed00a6dfa330a6",
+        "RNThing.java": "a805afbd9ab3a29c5755473485e5f3e0bd30f38b7422e4bb97af5eaa43a7daaf",
+        "RNThing.m": "dbe2febbf0b1317ee63949fb5c3b06b9d8ecb2f4ea5359ab95eb74e4b388b8bb"
+      },
+      "pair": [
+        [
+          "RNThing.java",
+          "method",
+          "uniquePingMethod",
+          3,
+          3
+        ],
+        "calls",
+        [
+          "RNThing.m",
+          "method",
+          "uniquePingMethod",
+          3,
+          3
+        ]
+      ],
+      "domains": [
+        "cross_file",
+        "reference_synthesis"
+      ],
+      "judgment": "wrong-direct-call",
+      "reason": "Two distinct platform implementations have empty bodies: neither calls the other. Known module registration supports platform alternatives in a separate SDK-complete control.",
+      "evidence": "../../native_mobile/observed.json"
+    },
+    {
+      "suite": "react-native-bridge.test.ts",
+      "test": "links the Android (@ReactMethod) and iOS (RCT_EXPORT_METHOD) impls of a JS-called method",
+      "source_sha256": {
+        "package.json": "72c764eaa71c65e50b197f041f416df3f7b65e825134c7418d0c40f39002b66f",
+        "index.ts": "5ec2b9b71488c8eac4bf20c723d6f7393fff1bf74b0d9fd6c8ed00a6dfa330a6",
+        "RNThing.java": "a805afbd9ab3a29c5755473485e5f3e0bd30f38b7422e4bb97af5eaa43a7daaf",
+        "RNThing.m": "dbe2febbf0b1317ee63949fb5c3b06b9d8ecb2f4ea5359ab95eb74e4b388b8bb"
+      },
+      "pair": [
+        [
+          "RNThing.m",
+          "method",
+          "uniquePingMethod",
+          3,
+          3
+        ],
+        "calls",
+        [
+          "RNThing.java",
+          "method",
+          "uniquePingMethod",
+          3,
+          3
+        ]
+      ],
+      "domains": [
+        "cross_file",
+        "reference_synthesis"
+      ],
+      "judgment": "wrong-direct-call",
+      "reason": "Two distinct platform implementations have empty bodies: neither calls the other. Known module registration supports platform alternatives in a separate SDK-complete control.",
+      "evidence": "../../native_mobile/observed.json"
+    },
+    {
+      "suite": "react-native-bridge.test.ts",
+      "test": "links the Android (@ReactMethod) and iOS (RCT_EXPORT_METHOD) impls of a JS-called method",
+      "source_sha256": {
+        "package.json": "72c764eaa71c65e50b197f041f416df3f7b65e825134c7418d0c40f39002b66f",
+        "index.ts": "5ec2b9b71488c8eac4bf20c723d6f7393fff1bf74b0d9fd6c8ed00a6dfa330a6",
+        "RNThing.java": "a805afbd9ab3a29c5755473485e5f3e0bd30f38b7422e4bb97af5eaa43a7daaf",
+        "RNThing.m": "dbe2febbf0b1317ee63949fb5c3b06b9d8ecb2f4ea5359ab95eb74e4b388b8bb"
+      },
+      "pair": [
+        [
+          "index.ts",
+          "function",
+          "ping",
+          2,
+          2
+        ],
+        "calls",
+        [
+          "RNThing.m",
+          "method",
+          "uniquePingMethod",
+          3,
+          3
+        ]
+      ],
+      "domains": [
+        "cross_file"
+      ],
+      "judgment": "insufficient-binding",
+      "reason": "A JS call is present and the iOS file spells the exported method, but it contains no authoritative bridge header or registration context and JS passes no callback for the declared iOS signature. A possible JS-to-native registration witness on an SDK-complete manifest is a separate positive.",
+      "evidence": "../../native_mobile/observed.json"
+    },
+    {
+      "suite": "rn-event-channel.test.ts",
+      "test": "synthesizes an edge from ObjC sendEventWithName: to JS addListener handler",
+      "source_sha256": {
+        "package.json": "9802c69fcf20f24d2237cddf82cfb0dfadb9a13ff4b85d874a4fc9ea71b18879",
+        "Emitter.m": "63403f4d0043c9932227515cf041f9869708b997c47df14d35d5137bc9989855",
+        "App.js": "f0322831ba2edbe6f144cc00f6559ec69266cddb9d9d1b5f001deb0f2bd94033"
+      },
+      "pair": [
+        [
+          "Emitter.m",
+          "method",
+          "reportLocation",
+          3,
+          5
+        ],
+        "calls",
+        [
+          "App.js",
+          "function",
+          "onLocation",
+          2,
+          4
+        ]
+      ],
+      "domains": [
+        "cross_file",
+        "reference_synthesis"
+      ],
+      "judgment": "insufficient-binding",
+      "reason": "Native emission and literal JS listener name occur, but JS emitter is unbound. The actual producer/receiver pair is unknown; exercise a real scoped emitter and a same-string disjoint bus instead.",
+      "evidence": "pinned original fixture"
+    },
+    {
+      "suite": "rn-event-channel.test.ts",
+      "test": "falls back to enclosing JS function when addListener handler is a parameter (wrapper-API pattern)",
+      "source_sha256": {
+        "package.json": "747af0865f99d9017a1cac8e35d784d504af69ba2b7d804c8ff828994c68111e",
+        "Native.m": "514c8a2773d85b9b4bf7ee5daec93374bae98f30f1464be8f01608fc582930b7",
+        "messaging.ts": "8d56edab4462c746a26bc45b28cd6764327e1e621432184bebbe65fa5b49b684"
+      },
+      "pair": [
+        [
+          "Native.m",
+          "method",
+          "pushMessage",
+          3,
+          5
+        ],
+        "calls",
+        [
+          "messaging.ts",
+          "function",
+          "onMessage",
+          4,
+          6
+        ]
+      ],
+      "domains": [
+        "cross_file",
+        "reference_synthesis"
+      ],
+      "judgment": "contradicted",
+      "reason": "onMessage registers its listener argument; it is not the callback invoked by pushMessage. Native singleton identity is also unproved. A navigation link must distinguish subscriber registration from target callback.",
+      "evidence": "pinned original fixture"
+    },
+    {
+      "suite": "rn-event-channel.test.ts",
+      "test": "synthesizes an edge from a Java sendEvent(ctx, \"X\", body) wrapper to a JS handler",
+      "source_sha256": {
+        "package.json": "72c764eaa71c65e50b197f041f416df3f7b65e825134c7418d0c40f39002b66f",
+        "BatteryModule.java": "ea2536b533e0dcebd35e380c05715cbb92dd91650ead18f8c59606e5d4a0e623",
+        "index.ts": "6fde2f5e59632cc430d9c9800ede2c527d2e7199a2f3f293ddd64d81600cd40a"
+      },
+      "pair": [
+        [
+          "BatteryModule.java",
+          "method",
+          "onBatteryChanged",
+          3,
+          6
+        ],
+        "calls",
+        [
+          "index.ts",
+          "function",
+          "onBattery",
+          1,
+          1
+        ]
+      ],
+      "domains": [
+        "cross_file",
+        "reference_synthesis"
+      ],
+      "judgment": "insufficient-binding",
+      "reason": "Native emission and literal JS listener name occur, but JS emitter is unbound. The actual producer/receiver pair is unknown; exercise a real scoped emitter and a same-string disjoint bus instead.",
+      "evidence": "pinned original fixture"
+    },
+    {
+      "suite": "vue-store-extraction.test.ts",
+      "test": "extracts Vuex module + Pinia options + Pinia setup store members as function nodes",
+      "source_sha256": {
+        "userModule.js": "c48b357389865bdc122452e29aa9b7d4ccb78d11708f9efe67da4888546ea0e9",
+        "auth-utils.js": "a11c7fe211e6d2d2c1d9d4a567c10f1a8c6d3bfcd7dcf87f37c448c43ff459d2",
+        "authStore.ts": "4bef623c8913d1cbc04865b381e71e1e36a11626aec4192568d23bea5523765a",
+        "chatStore.ts": "e6abca55a09df422a1f371bbe271e51043cb948557fe9f7cdf155c70e728bd70"
+      },
+      "pair": [
+        [
+          "userModule.js",
+          "function",
+          "logout",
+          10,
+          12
+        ],
+        "calls",
+        [
+          "userModule.js",
+          "function",
+          "SET_TOKEN",
+          4,
+          4
+        ]
+      ],
+      "domains": [
+        "reference_synthesis"
+      ],
+      "judgment": "supported-logical-gap",
+      "reason": "The same explicitly exported Vuex module contains actions.logout({commit}), commit(\"SET_TOKEN\", ...), and mutations.SET_TOKEN. A local store-dispatch relation is justified; separate from deployed application registration.",
+      "evidence": "pinned original fixture"
+    }
+  ]
+}

@@ -1,0 +1,1006 @@
+{
+  "input_commit": "f8a0bbff584dd5c055d02b44dff6852efa7d3f27",
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "cbe5fcaa796f0d1b691ca5d52a047c18d0272bca1d549a373e46593ad1311f6f",
+  "null_coordinate": "missing site line/column normalized to zero",
+  "graph_identity": "file, kind, name, declaration start/end lines; kind and both endpoints; sites additionally (line,column). Set not multiset, unresolved endpoints omitted but counted.",
+  "scopes": {
+    "full": {
+      "manifest": {
+        "files": 1055,
+        "bytes": 27170940,
+        "sha256_path_size_sha256_map": "9c74bf5bd87707b315744ae78210e3108bd58c4f37410fa72cb5fe3871fc9fcc"
+      },
+      "git_tree": "a0d0377ca85975ab458bbc3f3cad32231b1b04c1",
+      "initial": {
+        "reference": {
+          "exit": 0
+        },
+        "port": {
+          "exit": 0,
+          "files": 493,
+          "nodes": 8030,
+          "published": true,
+          "parseRecoveryFiles": 2,
+          "parseRecoveryPaths": [
+            "crates/extract/tests/recovery-fixtures/spanner-push.ts",
+            "crates/extract/tests/recovery-fixtures/type-import.ts"
+          ],
+          "reused": 0,
+          "extracted": 493
+        }
+      },
+      "graph": {
+        "declarations": {
+          "reference": 8029,
+          "port": 8028,
+          "shared": 8023,
+          "only_reference": 6,
+          "only_port": 5
+        },
+        "raw_edge_rows": {
+          "reference": {
+            "contains": 8305,
+            "references": 2619,
+            "extends": 217,
+            "calls": 12542,
+            "imports": 718,
+            "instantiates": 709,
+            "decorates": 11,
+            "implements": 23
+          },
+          "port": {
+            "contains": 8306,
+            "references": 869,
+            "extends": 208,
+            "imports": 456,
+            "implements": 15,
+            "instantiates": 474,
+            "decorates": 1,
+            "calls": 6541
+          }
+        },
+        "unresolved_endpoint_rows": {
+          "reference": 0,
+          "port": 0
+        },
+        "all": {
+          "identity_and_kind": {
+            "reference": 20372,
+            "port": 14503,
+            "shared": 13718,
+            "only_reference": 6654,
+            "only_port": 785
+          },
+          "including_site": {
+            "reference": 25144,
+            "port": 16865,
+            "shared": 16022,
+            "only_reference": 9122,
+            "only_port": 843
+          },
+          "examples_reference_only": [
+            [
+              [
+                "Formula/codeweave.rb",
+                "class",
+                "Codeweave",
+                1,
+                29
+              ],
+              "extends",
+              [
+                "packaging/check_formula_hooks.rb",
+                "class",
+                "Formula",
+                4,
+                46
+              ],
+              1,
+              18
+            ],
+            [
+              [
+                "Formula/codeweave.rb",
+                "method",
+                "fetch",
+                12,
+                14
+              ],
+              "calls",
+              [
+                "packaging/check_formula_hooks.rb",
+                "method",
+                "system",
+                33,
+                33
+              ],
+              13,
+              4
+            ]
+          ],
+          "examples_port_only": [
+            [
+              [
+                "crates/cli/src/bin/codeweave.rs",
+                "function",
+                "main",
+                1,
+                3
+              ],
+              "calls",
+              [
+                "crates/cli/src/lib.rs",
+                "function",
+                "run",
+                283,
+                521
+              ],
+              2,
+              4
+            ],
+            [
+              [
+                "crates/cli/src/http.rs",
+                "file",
+                "http.rs",
+                1,
+                329
+              ],
+              "imports",
+              [
+                "crates/cli/src/rpc.rs",
+                "variable",
+                "REQUEST_LIMIT",
+                22,
+                22
+              ],
+              2,
+              40
+            ]
+          ]
+        },
+        "cross_file": {
+          "identity_and_kind": {
+            "reference": 7252,
+            "port": 1512,
+            "shared": 1086,
+            "only_reference": 6166,
+            "only_port": 426
+          },
+          "including_site": {
+            "reference": 9714,
+            "port": 1615,
+            "shared": 1168,
+            "only_reference": 8546,
+            "only_port": 447
+          },
+          "examples_reference_only": [
+            [
+              [
+                "Formula/codeweave.rb",
+                "class",
+                "Codeweave",
+                1,
+                29
+              ],
+              "extends",
+              [
+                "packaging/check_formula_hooks.rb",
+                "class",
+                "Formula",
+                4,
+                46
+              ],
+              1,
+              18
+            ],
+            [
+              [
+                "Formula/codeweave.rb",
+                "method",
+                "fetch",
+                12,
+                14
+              ],
+              "calls",
+              [
+                "packaging/check_formula_hooks.rb",
+                "method",
+                "system",
+                33,
+                33
+              ],
+              13,
+              4
+            ]
+          ],
+          "examples_port_only": [
+            [
+              [
+                "crates/cli/src/bin/codeweave.rs",
+                "function",
+                "main",
+                1,
+                3
+              ],
+              "calls",
+              [
+                "crates/cli/src/lib.rs",
+                "function",
+                "run",
+                283,
+                521
+              ],
+              2,
+              4
+            ],
+            [
+              [
+                "crates/cli/src/http.rs",
+                "file",
+                "http.rs",
+                1,
+                329
+              ],
+              "imports",
+              [
+                "crates/cli/src/rpc.rs",
+                "variable",
+                "REQUEST_LIMIT",
+                22,
+                22
+              ],
+              2,
+              40
+            ]
+          ]
+        },
+        "cross_file_calls": {
+          "identity_and_kind": {
+            "reference": 4366,
+            "port": 758,
+            "shared": 581,
+            "only_reference": 3785,
+            "only_port": 177
+          },
+          "including_site": {
+            "reference": 6619,
+            "port": 860,
+            "shared": 663,
+            "only_reference": 5956,
+            "only_port": 197
+          },
+          "examples_reference_only": [
+            [
+              [
+                "Formula/codeweave.rb",
+                "method",
+                "fetch",
+                12,
+                14
+              ],
+              "calls",
+              [
+                "packaging/check_formula_hooks.rb",
+                "method",
+                "system",
+                33,
+                33
+              ],
+              13,
+              4
+            ],
+            [
+              [
+                "Formula/codeweave.rb",
+                "method",
+                "install",
+                16,
+                18
+              ],
+              "calls",
+              [
+                "packaging/check_formula_hooks.rb",
+                "method",
+                "std_cargo_args",
+                32,
+                32
+              ],
+              17,
+              32
+            ]
+          ],
+          "examples_port_only": [
+            [
+              [
+                "crates/cli/src/bin/codeweave.rs",
+                "function",
+                "main",
+                1,
+                3
+              ],
+              "calls",
+              [
+                "crates/cli/src/lib.rs",
+                "function",
+                "run",
+                283,
+                521
+              ],
+              2,
+              4
+            ],
+            [
+              [
+                "crates/cli/src/lib.rs",
+                "function",
+                "selected_repo",
+                255,
+                267
+              ],
+              "calls",
+              [
+                "crates/indexer/src/corpus.rs",
+                "function",
+                "repo_id",
+                426,
+                438
+              ],
+              259,
+              8
+            ]
+          ]
+        },
+        "cross_file_references": {
+          "identity_and_kind": {
+            "reference": 1789,
+            "port": 167,
+            "shared": 150,
+            "only_reference": 1639,
+            "only_port": 17
+          },
+          "including_site": {
+            "reference": 1936,
+            "port": 167,
+            "shared": 150,
+            "only_reference": 1786,
+            "only_port": 17
+          },
+          "examples_reference_only": [
+            [
+              [
+                "crates/cli/src/bin/codeweave.rs",
+                "function",
+                "main",
+                1,
+                3
+              ],
+              "references",
+              [
+                "crates/extract/src/decode.rs",
+                "type_alias",
+                "Result",
+                11,
+                11
+              ],
+              1,
+              21
+            ],
+            [
+              [
+                "crates/cli/src/bridge.rs",
+                "function",
+                "checked_url",
+                23,
+                41
+              ],
+              "references",
+              [
+                "crates/extract/src/decode.rs",
+                "type_alias",
+                "Result",
+                11,
+                11
+              ],
+              23,
+              34
+            ]
+          ],
+          "examples_port_only": [
+            [
+              [
+                "crates/indexer/src/registry_links/objects.rs",
+                "function",
+                "registry",
+                95,
+                127
+              ],
+              "references",
+              [
+                "crates/indexer/src/es_modules.rs",
+                "struct",
+                "Module",
+                21,
+                28
+              ],
+              99,
+              14
+            ],
+            [
+              [
+                "crates/kernel/src/ccpp/mod.rs",
+                "function",
+                "opt_str",
+                1994,
+                1999
+              ],
+              "references",
+              [
+                "crates/kernel/src/buffers.rs",
+                "struct",
+                "Arena",
+                148,
+                150
+              ],
+              1994,
+              23
+            ]
+          ]
+        },
+        "source_controls": [
+          {
+            "name": "init-migration",
+            "expected": true,
+            "reference": true,
+            "port": true,
+            "source": "crates/core/src/store.rs:98",
+            "target": "crates/core/src/source_text.rs::migrate",
+            "evidence": "                crate::source_text::migrate(&tx)?;\n                tx.pragma_update(None, \"user_version\", 3)?;\n            }\n            if (2..=3).contains(&v) {\n                tx.execute_batch(\"CREATE TABLE provenance (repo TEXT PRIMARY KEY REFERENCES repo(id) ON DELETE CASCADE, data TEXT NOT NULL); PRAGMA user_version=4;\")?;\n            }"
+          },
+          {
+            "name": "imported-walk",
+            "expected": true,
+            "reference": true,
+            "port": true,
+            "source": "crates/core/src/query.rs:310",
+            "target": "crates/core/src/graph.rs::walk",
+            "evidence": "    let w = walk(\n        db,\n        &Key::of(repo, &n.id),\n        n,\n        tool != \"callees\",\n        tool == \"impact\","
+          },
+          {
+            "name": "explore-imported-walk",
+            "expected": true,
+            "reference": true,
+            "port": true,
+            "source": "crates/core/src/query.rs:458",
+            "target": "crates/core/src/graph.rs::walk",
+            "evidence": "            let w = walk(db, &Key::of(repo, &n.id), n, dir, false, 1, 8)?;\n            truncated |= w.truncated;\n            edges.extend(w.edges);\n            adjacent.extend(w.nodes.into_iter().map(|(k, (n, _))| (k, n)));\n        }\n    }"
+          },
+          {
+            "name": "string-not-store",
+            "expected": false,
+            "reference": true,
+            "port": false,
+            "source": "crates/core/src/affected.rs:68",
+            "target": "crates/core/src/store.rs::replace",
+            "evidence": "        let p = v\n            .as_str()\n            .context(\"files must contain strings\")?\n            .trim()\n            .replace('\\\\', \"/\");\n        let p = p.strip_prefix(\"./\").unwrap_or(&p);"
+          }
+        ]
+      }
+    },
+    "scoped": {
+      "manifest": {
+        "files": 25,
+        "bytes": 161449,
+        "sha256_path_size_sha256_map": "89730ddcabd40cfddf641ef54f2fa0901205b25b8a77c4619614f48010126635"
+      },
+      "git_tree": "aa110af823500e726698fce5689700be3e799bee",
+      "initial": {
+        "reference": {
+          "exit": 0
+        },
+        "port": {
+          "exit": 0,
+          "files": 20,
+          "nodes": 279,
+          "published": true,
+          "parseRecoveryFiles": 0,
+          "parseRecoveryPaths": [],
+          "reused": 0,
+          "extracted": 20
+        }
+      },
+      "graph": {
+        "declarations": {
+          "reference": 279,
+          "port": 279,
+          "shared": 279,
+          "only_reference": 0,
+          "only_port": 0
+        },
+        "raw_edge_rows": {
+          "reference": {
+            "contains": 281,
+            "references": 60,
+            "instantiates": 53,
+            "calls": 460,
+            "imports": 10
+          },
+          "port": {
+            "contains": 281,
+            "references": 17,
+            "calls": 255,
+            "imports": 19,
+            "instantiates": 5
+          }
+        },
+        "unresolved_endpoint_rows": {
+          "reference": 0,
+          "port": 0
+        },
+        "all": {
+          "identity_and_kind": {
+            "reference": 743,
+            "port": 496,
+            "shared": 486,
+            "only_reference": 257,
+            "only_port": 10
+          },
+          "including_site": {
+            "reference": 864,
+            "port": 577,
+            "shared": 567,
+            "only_reference": 297,
+            "only_port": 10
+          },
+          "examples_reference_only": [
+            [
+              [
+                "crates/core/examples/bench_text.rs",
+                "function",
+                "main",
+                10,
+                113
+              ],
+              "calls",
+              [
+                "crates/core/src/query_cancel.rs",
+                "method",
+                "drop",
+                25,
+                27
+              ],
+              46,
+              4
+            ],
+            [
+              [
+                "crates/core/examples/bench_text.rs",
+                "function",
+                "main",
+                10,
+                113
+              ],
+              "calls",
+              [
+                "crates/core/src/store.rs",
+                "method",
+                "open",
+                60,
+                62
+              ],
+              38,
+              16
+            ]
+          ],
+          "examples_port_only": [
+            [
+              [
+                "crates/core/src/inventory.rs",
+                "file",
+                "inventory.rs",
+                1,
+                55
+              ],
+              "imports",
+              [
+                "crates/core/src/store.rs",
+                "struct",
+                "Store",
+                7,
+                9
+              ],
+              2,
+              4
+            ],
+            [
+              [
+                "crates/core/src/query.rs",
+                "file",
+                "query.rs",
+                1,
+                513
+              ],
+              "imports",
+              [
+                "crates/core/src/store.rs",
+                "struct",
+                "Store",
+                7,
+                9
+              ],
+              5,
+              10
+            ]
+          ]
+        },
+        "cross_file": {
+          "identity_and_kind": {
+            "reference": 267,
+            "port": 33,
+            "shared": 23,
+            "only_reference": 244,
+            "only_port": 10
+          },
+          "including_site": {
+            "reference": 307,
+            "port": 33,
+            "shared": 23,
+            "only_reference": 284,
+            "only_port": 10
+          },
+          "examples_reference_only": [
+            [
+              [
+                "crates/core/examples/bench_text.rs",
+                "function",
+                "main",
+                10,
+                113
+              ],
+              "calls",
+              [
+                "crates/core/src/query_cancel.rs",
+                "method",
+                "drop",
+                25,
+                27
+              ],
+              46,
+              4
+            ],
+            [
+              [
+                "crates/core/examples/bench_text.rs",
+                "function",
+                "main",
+                10,
+                113
+              ],
+              "calls",
+              [
+                "crates/core/src/store.rs",
+                "method",
+                "open",
+                60,
+                62
+              ],
+              38,
+              16
+            ]
+          ],
+          "examples_port_only": [
+            [
+              [
+                "crates/core/src/inventory.rs",
+                "file",
+                "inventory.rs",
+                1,
+                55
+              ],
+              "imports",
+              [
+                "crates/core/src/store.rs",
+                "struct",
+                "Store",
+                7,
+                9
+              ],
+              2,
+              4
+            ],
+            [
+              [
+                "crates/core/src/query.rs",
+                "file",
+                "query.rs",
+                1,
+                513
+              ],
+              "imports",
+              [
+                "crates/core/src/store.rs",
+                "struct",
+                "Store",
+                7,
+                9
+              ],
+              5,
+              10
+            ]
+          ]
+        },
+        "cross_file_calls": {
+          "identity_and_kind": {
+            "reference": 171,
+            "port": 14,
+            "shared": 14,
+            "only_reference": 157,
+            "only_port": 0
+          },
+          "including_site": {
+            "reference": 209,
+            "port": 14,
+            "shared": 14,
+            "only_reference": 195,
+            "only_port": 0
+          },
+          "examples_reference_only": [
+            [
+              [
+                "crates/core/examples/bench_text.rs",
+                "function",
+                "main",
+                10,
+                113
+              ],
+              "calls",
+              [
+                "crates/core/src/query_cancel.rs",
+                "method",
+                "drop",
+                25,
+                27
+              ],
+              46,
+              4
+            ],
+            [
+              [
+                "crates/core/examples/bench_text.rs",
+                "function",
+                "main",
+                10,
+                113
+              ],
+              "calls",
+              [
+                "crates/core/src/store.rs",
+                "method",
+                "open",
+                60,
+                62
+              ],
+              38,
+              16
+            ]
+          ],
+          "examples_port_only": []
+        },
+        "cross_file_references": {
+          "identity_and_kind": {
+            "reference": 43,
+            "port": 0,
+            "shared": 0,
+            "only_reference": 43,
+            "only_port": 0
+          },
+          "including_site": {
+            "reference": 43,
+            "port": 0,
+            "shared": 0,
+            "only_reference": 43,
+            "only_port": 0
+          },
+          "examples_reference_only": [
+            [
+              [
+                "crates/core/src/graph.rs",
+                "function",
+                "walk",
+                104,
+                177
+              ],
+              "references",
+              [
+                "crates/core/src/model.rs",
+                "struct",
+                "Node",
+                6,
+                21
+              ],
+              107,
+              11
+            ],
+            [
+              [
+                "crates/core/src/query.rs",
+                "function",
+                "brief",
+                50,
+                52
+              ],
+              "references",
+              [
+                "crates/core/src/model.rs",
+                "struct",
+                "Node",
+                6,
+                21
+              ],
+              50,
+              25
+            ]
+          ],
+          "examples_port_only": []
+        },
+        "source_controls": [
+          {
+            "name": "init-migration",
+            "expected": true,
+            "reference": true,
+            "port": true,
+            "source": "crates/core/src/store.rs:98",
+            "target": "crates/core/src/source_text.rs::migrate",
+            "evidence": "                crate::source_text::migrate(&tx)?;\n                tx.pragma_update(None, \"user_version\", 3)?;\n            }\n            if (2..=3).contains(&v) {\n                tx.execute_batch(\"CREATE TABLE provenance (repo TEXT PRIMARY KEY REFERENCES repo(id) ON DELETE CASCADE, data TEXT NOT NULL); PRAGMA user_version=4;\")?;\n            }"
+          },
+          {
+            "name": "imported-walk",
+            "expected": true,
+            "reference": true,
+            "port": true,
+            "source": "crates/core/src/query.rs:310",
+            "target": "crates/core/src/graph.rs::walk",
+            "evidence": "    let w = walk(\n        db,\n        &Key::of(repo, &n.id),\n        n,\n        tool != \"callees\",\n        tool == \"impact\","
+          },
+          {
+            "name": "explore-imported-walk",
+            "expected": true,
+            "reference": true,
+            "port": true,
+            "source": "crates/core/src/query.rs:458",
+            "target": "crates/core/src/graph.rs::walk",
+            "evidence": "            let w = walk(db, &Key::of(repo, &n.id), n, dir, false, 1, 8)?;\n            truncated |= w.truncated;\n            edges.extend(w.edges);\n            adjacent.extend(w.nodes.into_iter().map(|(k, (n, _))| (k, n)));\n        }\n    }"
+          },
+          {
+            "name": "string-not-store",
+            "expected": false,
+            "reference": true,
+            "port": false,
+            "source": "crates/core/src/affected.rs:68",
+            "target": "crates/core/src/store.rs::replace",
+            "evidence": "        let p = v\n            .as_str()\n            .context(\"files must contain strings\")?\n            .trim()\n            .replace('\\\\', \"/\");\n        let p = p.strip_prefix(\"./\").unwrap_or(&p);"
+          }
+        ]
+      },
+      "queries": {
+        "reference": {
+          "query": {
+            "exit": 0,
+            "returned_expected_declaration": true,
+            "declared_targets": [
+              [
+                "crates/core/src/search.rs",
+                "looks_generated",
+                150
+              ]
+            ]
+          },
+          "explore": {
+            "exit": 0,
+            "contains_selected_path": true,
+            "contains_definition_source": true
+          },
+          "callees": {
+            "exit": 0,
+            "returned_expected_declaration": true,
+            "declared_targets": [
+              [
+                "crates/core/src/source_text.rs",
+                "migrate",
+                28
+              ],
+              [
+                "crates/core/src/store.rs",
+                "validate",
+                49
+              ]
+            ]
+          },
+          "affected": {
+            "exit": 0,
+            "affected_tests": [
+              "crates/core/tests/contract_boundaries.rs",
+              "crates/core/tests/coverage_edges.rs",
+              "crates/core/tests/damaged_archives.rs",
+              "crates/core/tests/explore_budget.rs",
+              "crates/core/tests/graph_store.rs",
+              "crates/core/tests/navigation_contract.rs",
+              "crates/core/tests/source_search.rs"
+            ]
+          }
+        },
+        "port": {
+          "query": {
+            "exit": 0,
+            "returned_expected_declaration": true,
+            "declared_targets": [
+              [
+                "crates/core/src/search.rs",
+                "looks_generated",
+                150
+              ],
+              [
+                "crates/core/tests/contract_boundaries.rs",
+                "native_and_generated_search_ranks_are_independent_of_filename_order",
+                237
+              ],
+              [
+                "crates/core/tests/coverage_edges.rs",
+                "disambiguates_structured_filters_generated_symbols_and_quoted_path",
+                317
+              ],
+              [
+                "crates/core/tests/graph_store.rs",
+                "search_type_alias_and_handwritten_before_generated",
+                362
+              ]
+            ]
+          },
+          "explore": {
+            "exit": 0,
+            "contains_selected_path": true,
+            "contains_definition_source": true
+          },
+          "callees": {
+            "exit": 0,
+            "returned_expected_declaration": true,
+            "declared_targets": [
+              [
+                "crates/core/src/source_text.rs",
+                "migrate",
+                28
+              ],
+              [
+                "crates/core/src/store.rs",
+                "init",
+                75
+              ],
+              [
+                "crates/core/src/store.rs",
+                "validate",
+                49
+              ]
+            ]
+          },
+          "affected": {
+            "exit": 0,
+            "affected_tests": [
+              "crates/core/tests/contract_boundaries.rs",
+              "crates/core/tests/coverage_edges.rs",
+              "crates/core/tests/damaged_archives.rs",
+              "crates/core/tests/explore_budget.rs",
+              "crates/core/tests/graph_store.rs",
+              "crates/core/tests/navigation_contract.rs",
+              "crates/core/tests/source_search.rs"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "completed": true,
+  "execution_failures": [],
+  "source_truth_pass": true,
+  "source_truth_failures": []
+}

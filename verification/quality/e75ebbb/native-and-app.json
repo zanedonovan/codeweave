@@ -1,0 +1,661 @@
+{
+  "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "cbe5fcaa796f0d1b691ca5d52a047c18d0272bca1d549a373e46593ad1311f6f",
+  "scope": "Eight additional original test files examined; seven yielded 14 projects. Drupal supplied no statically recoverable stand-alone fixture in this mode. Literal writes (including unconditional try bodies and concatenated strings) reconstructed via TS syntax, without evaluating any fixture. For each workload independently measure cross-file pairs, outgoing route pairs and reference-labelled synthesis (overlapping, do not add). Exact = file/kind/name/declaration row range on both endpoints and edge kind; relaxed = omit endpoint ranges. Reference relationships in failed Rust indexes count as missing; no assertions about false positives there. No edge-site/multiplicity, no semantic correctness score, and no equivalence asserted for an empty set.",
+  "cases": [
+    {
+      "suite": "expo-modules.test.ts",
+      "test": "JS callsite of a literal AsyncFunction(\"name\") resolves to the native impl node",
+      "files": {
+        "package.json": "d9e229ea0795483896a4be7e79f50d7cc99e4857807045af71c94d5d92214cf7",
+        "ios/HapticsModule.swift": "e1c0c8ab5574b0267136104943eb4d7def87bed24f4ebf82e2b61a0a3d1f170b",
+        "src/index.ts": "a38db4c369ba1d086f45a69a1523b8565cd952cd796bb760d2d7b4933dc59334"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "cross_file": {
+        "reference": 1,
+        "exact": 1,
+        "relaxed": 1,
+        "example_not_found": null
+      },
+      "route_out": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "reference_synthesis": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "port_only_cross_file": 0
+    },
+    {
+      "suite": "expo-modules.test.ts",
+      "test": "extracts GENERIC-typed Kotlin AsyncFunction<T> and pairs the iOS + Android impls",
+      "files": {
+        "package.json": "d9e229ea0795483896a4be7e79f50d7cc99e4857807045af71c94d5d92214cf7",
+        "ios/BatteryModule.swift": "e7827c9ba7830b6d83ddeee74c7a62928c0d6677312e4ecd031debbbb09ce2db",
+        "android/BatteryModule.kt": "443dad7d904d99be4d1829a637eaa42095966fdcd7c55786637dde4ced82816b"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "cross_file": {
+        "reference": 2,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": [
+          [
+            "android/BatteryModule.kt",
+            "method",
+            "getBatteryLevelAsync",
+            5,
+            5
+          ],
+          "calls",
+          [
+            "ios/BatteryModule.swift",
+            "method",
+            "getBatteryLevelAsync",
+            5,
+            5
+          ]
+        ]
+      },
+      "route_out": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "reference_synthesis": {
+        "reference": 2,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": [
+          [
+            "android/BatteryModule.kt",
+            "method",
+            "getBatteryLevelAsync",
+            5,
+            5
+          ],
+          "calls",
+          [
+            "ios/BatteryModule.swift",
+            "method",
+            "getBatteryLevelAsync",
+            5,
+            5
+          ]
+        ]
+      },
+      "port_only_cross_file": 0
+    },
+    {
+      "suite": "fabric-view.test.ts",
+      "test": "connects <MyView/> JSX to the native ObjC class via Fabric synthesizer",
+      "files": {
+        "package.json": "747af0865f99d9017a1cac8e35d784d504af69ba2b7d804c8ff828994c68111e",
+        "spec/MyViewNativeComponent.ts": "b7319261f7f616ca3d8b8b9a43cb793659803183e70fc2dc2a39ac111d5de821",
+        "ios/MyView.mm": "1d5096500106b2f97309b315134a60b58cd741737e3b447e5f10b74382f39cb7",
+        "src/App.tsx": "736f150341cfdaa6b79570c129869fb7595c9a2f06a05cff36fc47692bf2a73d"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "cross_file": {
+        "reference": 3,
+        "exact": 2,
+        "relaxed": 2,
+        "example_not_found": [
+          [
+            "spec/MyViewNativeComponent.ts",
+            "component",
+            "MyView",
+            4,
+            4
+          ],
+          "calls",
+          [
+            "ios/MyView.mm",
+            "class",
+            "MyViewView",
+            1,
+            2
+          ]
+        ]
+      },
+      "route_out": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "reference_synthesis": {
+        "reference": 2,
+        "exact": 1,
+        "relaxed": 1,
+        "example_not_found": [
+          [
+            "spec/MyViewNativeComponent.ts",
+            "component",
+            "MyView",
+            4,
+            4
+          ],
+          "calls",
+          [
+            "ios/MyView.mm",
+            "class",
+            "MyViewView",
+            1,
+            2
+          ]
+        ]
+      },
+      "port_only_cross_file": 0
+    },
+    {
+      "suite": "gin-middleware-chain.test.ts",
+      "test": "links Context.Next to handlers registered via Use/GET and skips inline closures",
+      "files": {
+        "go.mod": "3d9a87d2b4b17d34637cde51fe8c56d696c7eb84aee2158150eb5b90d4fc2d59",
+        "gin.go": "012dc30ed31ac2a76f03b263458fc60095f8c72a484bb7ee73bbae9c5544f64f",
+        "app.go": "bcb41657287397b573f8b845f0f489d931b60feeb6f7ef7012cbe063e323e4ea"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "cross_file": {
+        "reference": 9,
+        "exact": 9,
+        "relaxed": 9,
+        "example_not_found": null
+      },
+      "route_out": {
+        "reference": 1,
+        "exact": 1,
+        "relaxed": 1,
+        "example_not_found": null
+      },
+      "reference_synthesis": {
+        "reference": 3,
+        "exact": 3,
+        "relaxed": 3,
+        "example_not_found": null
+      },
+      "port_only_cross_file": 0
+    },
+    {
+      "suite": "react-hoc-component.test.ts",
+      "test": "classifies forwardRef / memo / styled consts as component nodes (not constant)",
+      "files": {
+        "ui.tsx": "802a4117415815e4bf8f28b1bb6cb0e3e5b3f5676046ad6d20cdb769d2dfab73"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "cross_file": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "route_out": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "reference_synthesis": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "port_only_cross_file": 0
+    },
+    {
+      "suite": "react-hoc-component.test.ts",
+      "test": "emits jsx-render edges so getCallers/getImpactRadius resolve a forwardRef component",
+      "files": {
+        "button.tsx": "e4bc04825a8127ea162368aa7750701eecffabd9c8328af9e58cbd4f88364875",
+        "page.tsx": "a173a25a7d2b8fd572efabf919eae923606db6611e7b55d7f8292c99c2092ac5"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "cross_file": {
+        "reference": 2,
+        "exact": 1,
+        "relaxed": 1,
+        "example_not_found": [
+          [
+            "page.tsx",
+            "function",
+            "Page",
+            2,
+            4
+          ],
+          "calls",
+          [
+            "button.tsx",
+            "component",
+            "Button",
+            2,
+            2
+          ]
+        ]
+      },
+      "route_out": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "reference_synthesis": {
+        "reference": 1,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": [
+          [
+            "page.tsx",
+            "function",
+            "Page",
+            2,
+            4
+          ],
+          "calls",
+          [
+            "button.tsx",
+            "component",
+            "Button",
+            2,
+            2
+          ]
+        ]
+      },
+      "port_only_cross_file": 1
+    },
+    {
+      "suite": "react-hoc-component.test.ts",
+      "test": "captures the inner render-fn body callees under the component",
+      "files": {
+        "widget.tsx": "cf801306289b8873bb39562d6c8f47fbe02638971d69ccf5722eb55b90aa5031"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "cross_file": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "route_out": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "reference_synthesis": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "port_only_cross_file": 0
+    },
+    {
+      "suite": "react-hoc-component.test.ts",
+      "test": "does not misclassify non-component PascalCase consts (precision)",
+      "files": {
+        "controls.tsx": "20eb793a3c36770895162d3ca778bf42dee794794e4c087726d8fe88ec6ddeeb"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "cross_file": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "route_out": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "reference_synthesis": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "port_only_cross_file": 0
+    },
+    {
+      "suite": "react-native-bridge.test.ts",
+      "test": "links the Android (@ReactMethod) and iOS (RCT_EXPORT_METHOD) impls of a JS-called method",
+      "files": {
+        "package.json": "72c764eaa71c65e50b197f041f416df3f7b65e825134c7418d0c40f39002b66f",
+        "index.ts": "5ec2b9b71488c8eac4bf20c723d6f7393fff1bf74b0d9fd6c8ed00a6dfa330a6",
+        "RNThing.java": "a805afbd9ab3a29c5755473485e5f3e0bd30f38b7422e4bb97af5eaa43a7daaf",
+        "RNThing.m": "dbe2febbf0b1317ee63949fb5c3b06b9d8ecb2f4ea5359ab95eb74e4b388b8bb"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "cross_file": {
+        "reference": 3,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": [
+          [
+            "RNThing.java",
+            "method",
+            "uniquePingMethod",
+            3,
+            3
+          ],
+          "calls",
+          [
+            "RNThing.m",
+            "method",
+            "uniquePingMethod",
+            3,
+            3
+          ]
+        ]
+      },
+      "route_out": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "reference_synthesis": {
+        "reference": 2,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": [
+          [
+            "RNThing.java",
+            "method",
+            "uniquePingMethod",
+            3,
+            3
+          ],
+          "calls",
+          [
+            "RNThing.m",
+            "method",
+            "uniquePingMethod",
+            3,
+            3
+          ]
+        ]
+      },
+      "port_only_cross_file": 0
+    },
+    {
+      "suite": "rn-event-channel.test.ts",
+      "test": "synthesizes an edge from ObjC sendEventWithName: to JS addListener handler",
+      "files": {
+        "package.json": "9802c69fcf20f24d2237cddf82cfb0dfadb9a13ff4b85d874a4fc9ea71b18879",
+        "Emitter.m": "63403f4d0043c9932227515cf041f9869708b997c47df14d35d5137bc9989855",
+        "App.js": "f0322831ba2edbe6f144cc00f6559ec69266cddb9d9d1b5f001deb0f2bd94033"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "cross_file": {
+        "reference": 1,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": [
+          [
+            "Emitter.m",
+            "method",
+            "reportLocation",
+            3,
+            5
+          ],
+          "calls",
+          [
+            "App.js",
+            "function",
+            "onLocation",
+            2,
+            4
+          ]
+        ]
+      },
+      "route_out": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "reference_synthesis": {
+        "reference": 1,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": [
+          [
+            "Emitter.m",
+            "method",
+            "reportLocation",
+            3,
+            5
+          ],
+          "calls",
+          [
+            "App.js",
+            "function",
+            "onLocation",
+            2,
+            4
+          ]
+        ]
+      },
+      "port_only_cross_file": 0
+    },
+    {
+      "suite": "rn-event-channel.test.ts",
+      "test": "falls back to enclosing JS function when addListener handler is a parameter (wrapper-API pattern)",
+      "files": {
+        "package.json": "747af0865f99d9017a1cac8e35d784d504af69ba2b7d804c8ff828994c68111e",
+        "Native.m": "514c8a2773d85b9b4bf7ee5daec93374bae98f30f1464be8f01608fc582930b7",
+        "messaging.ts": "8d56edab4462c746a26bc45b28cd6764327e1e621432184bebbe65fa5b49b684"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "cross_file": {
+        "reference": 1,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": [
+          [
+            "Native.m",
+            "method",
+            "pushMessage",
+            3,
+            5
+          ],
+          "calls",
+          [
+            "messaging.ts",
+            "function",
+            "onMessage",
+            4,
+            6
+          ]
+        ]
+      },
+      "route_out": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "reference_synthesis": {
+        "reference": 1,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": [
+          [
+            "Native.m",
+            "method",
+            "pushMessage",
+            3,
+            5
+          ],
+          "calls",
+          [
+            "messaging.ts",
+            "function",
+            "onMessage",
+            4,
+            6
+          ]
+        ]
+      },
+      "port_only_cross_file": 0
+    },
+    {
+      "suite": "rn-event-channel.test.ts",
+      "test": "synthesizes an edge from a Java sendEvent(ctx, \"X\", body) wrapper to a JS handler",
+      "files": {
+        "package.json": "72c764eaa71c65e50b197f041f416df3f7b65e825134c7418d0c40f39002b66f",
+        "BatteryModule.java": "ea2536b533e0dcebd35e380c05715cbb92dd91650ead18f8c59606e5d4a0e623",
+        "index.ts": "6fde2f5e59632cc430d9c9800ede2c527d2e7199a2f3f293ddd64d81600cd40a"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "cross_file": {
+        "reference": 1,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": [
+          [
+            "BatteryModule.java",
+            "method",
+            "onBatteryChanged",
+            3,
+            6
+          ],
+          "calls",
+          [
+            "index.ts",
+            "function",
+            "onBattery",
+            1,
+            1
+          ]
+        ]
+      },
+      "route_out": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "reference_synthesis": {
+        "reference": 1,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": [
+          [
+            "BatteryModule.java",
+            "method",
+            "onBatteryChanged",
+            3,
+            6
+          ],
+          "calls",
+          [
+            "index.ts",
+            "function",
+            "onBattery",
+            1,
+            1
+          ]
+        ]
+      },
+      "port_only_cross_file": 0
+    },
+    {
+      "suite": "vue-store-extraction.test.ts",
+      "test": "extracts Vuex module + Pinia options + Pinia setup store members as function nodes",
+      "files": {
+        "userModule.js": "c48b357389865bdc122452e29aa9b7d4ccb78d11708f9efe67da4888546ea0e9",
+        "auth-utils.js": "a11c7fe211e6d2d2c1d9d4a567c10f1a8c6d3bfcd7dcf87f37c448c43ff459d2",
+        "authStore.ts": "4bef623c8913d1cbc04865b381e71e1e36a11626aec4192568d23bea5523765a",
+        "chatStore.ts": "e6abca55a09df422a1f371bbe271e51043cb948557fe9f7cdf155c70e728bd70"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "cross_file": {
+        "reference": 2,
+        "exact": 2,
+        "relaxed": 2,
+        "example_not_found": null
+      },
+      "route_out": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "reference_synthesis": {
+        "reference": 1,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": [
+          [
+            "userModule.js",
+            "function",
+            "logout",
+            10,
+            12
+          ],
+          "calls",
+          [
+            "userModule.js",
+            "function",
+            "SET_TOKEN",
+            4,
+            4
+          ]
+        ]
+      },
+      "port_only_cross_file": 1
+    },
+    {
+      "suite": "vue-store-extraction.test.ts",
+      "test": "does not extract a non-exported `const actions = {\u2026}` outside a Vue store file",
+      "files": {
+        "commands.js": "d5f6dca26cee627db78de98a13976360c2738b8209059ca6805b590c4368b29e"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "cross_file": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "route_out": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "reference_synthesis": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "port_only_cross_file": 0
+    }
+  ]
+}
