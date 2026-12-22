@@ -308,3 +308,7 @@ impl Store {
         }))
     }
 }
+
+#[cfg(test)]
+#[path = "../tests/support/sqlite_full.rs"]
+mod sqlite_full;
