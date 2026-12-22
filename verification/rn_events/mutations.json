@@ -1,0 +1,50 @@
+{
+  "scope": "Four compiling faults around declared send, registration, wrapper, and fanout only.",
+  "command": "cargo test --offline --locked -p cg-indexer-rn-events-c9ee0d3273 --test rn_events",
+  "baseline": "passed",
+  "mutations": [
+    {
+      "mutant": "accept-unregistered-android-module",
+      "state": "killed",
+      "failingTests": [
+        "ambiguous_provider_unmodelled_class_scope_or_high_fanout_is_not_a_proof",
+        "registered_senders_resolve_only_possible_callback_or_subscription_and_refresh",
+        "unresolved_sdk_handle_event_receiver_and_cross_package_do_not_bind"
+      ]
+    },
+    {
+      "mutant": "ignore-declared-ios-supported-events",
+      "state": "killed",
+      "failingTests": [
+        "unresolved_sdk_handle_event_receiver_and_cross_package_do_not_bind"
+      ]
+    },
+    {
+      "mutant": "drop-global-fanout-cap",
+      "state": "killed",
+      "failingTests": [
+        "ambiguous_provider_unmodelled_class_scope_or_high_fanout_is_not_a_proof"
+      ]
+    },
+    {
+      "mutant": "mislabel-wrapper-as-callback",
+      "state": "killed",
+      "failingTests": [
+        "destructured_callback_writes_do_not_steal_an_adjacent_subscription",
+        "registered_senders_resolve_only_possible_callback_or_subscription_and_refresh",
+        "unresolved_sdk_handle_event_receiver_and_cross_package_do_not_bind",
+        "ambiguous_provider_unmodelled_class_scope_or_high_fanout_is_not_a_proof"
+      ]
+    }
+  ],
+  "sourceSha256": {
+    "crates/indexer/src/native_mobile/events/android.rs": "0955298485ec6f611e21f3113df0da593870401f3ff9b3d873fc03e48859f43f",
+    "crates/indexer/src/native_mobile/events/ios.rs": "4045a1c85d2c313ebd7612b92dea3a240f984197e68a46971aa0b345380440b3",
+    "crates/indexer/src/native_mobile/events/javascript.rs": "f6a0721791d9267bd74b7d1d86fb1bb8e760aa889d30a84d641275cad4a93e0d",
+    "crates/indexer/src/native_mobile/events.rs": "5709f3a55d35ee72ffd86b780afb9c662f7d71c1fa7067e86047ec0e125be276",
+    "crates/indexer/src/native_mobile/js.rs": "0a566a2e4cd588622a33324deb8fbe563791f2089ed6df53006873c84267cc2f",
+    "crates/indexer/src/native_mobile/legacy.rs": "f96062d1848569f8b31236f3f84322ccb52657796461b28d325028eb8de8d64d",
+    "crates/indexer/src/native_mobile.rs": "da11e194e120f547943cde39c8a07539f3ac8213408acff4e1e00258a45c261c",
+    "crates/indexer/tests/rn_events.rs": "ba819fdcc5678cad47c04e6c99219139dc2ead32f473770898046235e818cdb8"
+  }
+}

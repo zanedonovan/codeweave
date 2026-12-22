@@ -1,0 +1,44 @@
+{
+  "scope": "Five selected JSX navigation, attribution and duplicate-site faults; not exhaustive.",
+  "command": "cargo test --offline --locked -p cg-indexer-jsx-render-mutations --test jsx_render",
+  "baseline": "passed",
+  "mutations": [
+    {
+      "mutant": "published-render-is-not-a-call",
+      "state": "killed",
+      "failingTests": [
+        "original_jsx_navigation_route_dedup_and_public_callers_impact",
+        "ambiguity_unbound_and_compiler_owned_endpoints_are_not_jsx_evidence",
+        "scoped_alias_reexport_namespace_and_owner_do_not_match_wrong_or_shadowed_names"
+      ]
+    },
+    {
+      "mutant": "source-local-binding-shadow",
+      "state": "killed",
+      "failingTests": [
+        "scoped_alias_reexport_namespace_and_owner_do_not_match_wrong_or_shadowed_names"
+      ]
+    },
+    {
+      "mutant": "discarded-unary-not-a-possible-render",
+      "state": "killed",
+      "failingTests": [
+        "scoped_alias_reexport_namespace_and_owner_do_not_match_wrong_or_shadowed_names"
+      ]
+    },
+    {
+      "mutant": "discarded-nonlast-sequence",
+      "state": "killed",
+      "failingTests": [
+        "scoped_alias_reexport_namespace_and_owner_do_not_match_wrong_or_shadowed_names"
+      ]
+    },
+    {
+      "mutant": "coalesce-router-owner-overlap",
+      "state": "killed",
+      "failingTests": [
+        "original_jsx_navigation_route_dedup_and_public_callers_impact"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "source_sha256": "484768fa8e120bf68abcd1b09e9268dd3656c634bb627281054a100c25ee3d71",
+  "test_sha256": "5c763e28cacdd6252220b7ffb3f1904d0cd19169a4267631393db5dc96e04329",
+  "scope": "Three hand-selected behavior mutations; not exhaustive mutation coverage.",
+  "green_baselines": 2,
+  "results": [
+    {
+      "mutation": "disable-default",
+      "case": "standard_qualified_resource_roots_are_pruned_but_raw_and_lookalikes_are_not",
+      "result": "killed"
+    },
+    {
+      "mutation": "drop-parent-scope",
+      "case": "standard_qualified_resource_roots_are_pruned_but_raw_and_lookalikes_are_not",
+      "result": "killed"
+    },
+    {
+      "mutation": "drop-ignore-file-restoration",
+      "case": "restore_a_default_with_ignore_negation_then_revoke_it_and_respect_explicit_exclude",
+      "result": "killed"
+    }
+  ]
+}

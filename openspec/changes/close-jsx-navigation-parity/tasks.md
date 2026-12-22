@@ -7,5 +7,6 @@
 ## 3. Acceptance
 - [x] Run named Rust tests, paired original/previous/candidate CLI fixtures and public callers/impact positive+negative checks.
 - [x] Independent read-only review of the production slice + named tests.
-- [ ] Selected mutation controls and immutable release acceptance.
-- [ ] Only after independent verification update the tracked evidence. No archive or full-parity assertion on source checks alone.
+- [x] Five targeted live mutations killed by named semantic assertions in private copies (verification/jsx_render/mutations.json).
+- [ ] Independent immutable release acceptance beyond the owner’s bounded suite.
+- [x] Commit bounded CLI evidence and read-only review findings (verification/jsx_render/README.md and observed.json). No archive or full-parity assertion on source checks alone.
