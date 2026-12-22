@@ -1,0 +1,46 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "meaning": "Same exact endpoint units, natural file + symbol names. Empty list = no corresponding edge. One small positive per pattern, not a population-wide coverage rate.",
+  "cases": {
+    "Sidekiq enqueue -> declared job method": [
+      "app/submit.rb",
+      "queue_bill",
+      "app/workers/settlement.rb",
+      "perform"
+    ],
+    "Celery delay -> decorated task": [
+      "service.py",
+      "file_order",
+      "tasks.py",
+      "save_receipt"
+    ],
+    "Nix option write -> declared option": [
+      "modules/app.nix",
+      "company.billing.jobs.invoice",
+      "modules/options.nix",
+      "options.company.billing.jobs"
+    ]
+  },
+  "upstream_edges": {
+    "Sidekiq enqueue -> declared job method": [
+      "calls"
+    ],
+    "Celery delay -> decorated task": [
+      "calls"
+    ],
+    "Nix option write -> declared option": [
+      "references"
+    ]
+  },
+  "rust_edges": {
+    "Sidekiq enqueue -> declared job method": [
+      "calls"
+    ],
+    "Celery delay -> decorated task": [
+      "calls"
+    ],
+    "Nix option write -> declared option": [
+      "references"
+    ]
+  }
+}

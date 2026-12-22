@@ -1,0 +1,33 @@
+{
+  "deleted": 0,
+  "extracted": 48,
+  "files": 48,
+  "heuristicEdges": 291,
+  "nodes": 1295,
+  "parseRecoveryFiles": 0,
+  "parseRecoveryPaths": [],
+  "provenance": {
+    "gitState": "unavailable",
+    "immutable": false,
+    "origin": "worktree"
+  },
+  "published": true,
+  "repo": "corpus",
+  "reused": 0,
+  "revision": "cg1-ast:1de7ed6245c5aa3ff29d23f3737059e3a6f867c10a4427f34335099153808f6a",
+  "scip": {
+    "coveredFiles": 0,
+    "definitions": 0,
+    "documents": 0,
+    "outsideCorpus": 0,
+    "references": 0,
+    "relationships": 0,
+    "unmatched": 0
+  },
+  "skippedBinary": 0,
+  "skippedOversized": 0,
+  "skippedUnsupported": 1,
+  "structuralEdges": 1319,
+  "unresolvedReferences": 1363,
+  "warnings": []
+}

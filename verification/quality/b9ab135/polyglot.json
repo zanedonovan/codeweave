@@ -1,0 +1,683 @@
+{
+  "metric": "node=(path,kind,name,startLine,endLine); edge=(sourceNode,kind,targetNode,line-or-zero), sets. Columns, docs, IDs, multiplicity, ranking and metadata NOT compared. No token benchmark.",
+  "upstream": {
+    "files": 48,
+    "node_rows": 1293,
+    "edge_rows": 1826,
+    "unique_natural_nodes": 1293,
+    "unique_edge_sites": 1817,
+    "nodes_sha256": "35b68b196278d0072fee7ba49c9999c7bd91c45a9ed7d1ff46c2c32236e77e26",
+    "edge_sites_sha256": "9fab528f766c4b699e9979f2919b1794cf0f5132a0142cdb42cee6a4511e2b45",
+    "edge_sites_by_kind": {
+      "calls": 162,
+      "contains": 1265,
+      "decorates": 5,
+      "extends": 28,
+      "implements": 14,
+      "imports": 48,
+      "instantiates": 48,
+      "references": 247
+    }
+  },
+  "hand_labels_upstream": {
+    "unit": "hand-labelled source,destination pair (not repeated sites)",
+    "positives": 10,
+    "recovered_positives": 10,
+    "misses": [],
+    "negatives": 5,
+    "false_positives": [
+      [
+        "other/caller.py",
+        "missing_binding",
+        "other/isolated.py",
+        "duplicate_name"
+      ],
+      [
+        "src/search/query-parser.ts",
+        "parseQuery",
+        "kernel-parity/torture.R",
+        "push"
+      ],
+      [
+        "src/search/query-utils.ts",
+        "deriveProjectNameTokens",
+        "kernel-parity/torture.c",
+        "add"
+      ]
+    ],
+    "ignored_file_excluded": true
+  },
+  "rust": {
+    "files": 48,
+    "node_rows": 1295,
+    "edge_rows": 1610,
+    "unique_natural_nodes": 1293,
+    "unique_edge_sites": 1605,
+    "nodes_sha256": "35b68b196278d0072fee7ba49c9999c7bd91c45a9ed7d1ff46c2c32236e77e26",
+    "edge_sites_sha256": "9019a8bf63b3977f59d8bf1af4aea2163424937026dc8033ce4c68c027efdc22",
+    "edge_sites_by_kind": {
+      "calls": 75,
+      "contains": 1265,
+      "decorates": 1,
+      "extends": 19,
+      "implements": 12,
+      "imports": 12,
+      "instantiates": 22,
+      "references": 199
+    }
+  },
+  "hand_labels_rust": {
+    "unit": "hand-labelled source,destination pair (not repeated sites)",
+    "positives": 10,
+    "recovered_positives": 10,
+    "misses": [],
+    "negatives": 5,
+    "false_positives": [],
+    "ignored_file_excluded": true
+  },
+  "file_overlap": {
+    "upstream_only": 0,
+    "in_both": 48,
+    "port_only": 0
+  },
+  "node_overlap": {
+    "upstream_only": 0,
+    "in_both": 1293,
+    "port_only": 0
+  },
+  "edge_site_overlap": {
+    "upstream_only": 235,
+    "in_both": 1582,
+    "port_only": 23
+  },
+  "edge_overlap_by_kind": {
+    "calls": {
+      "upstream_only": 88,
+      "in_both": 74,
+      "port_only": 1
+    },
+    "contains": {
+      "upstream_only": 0,
+      "in_both": 1265,
+      "port_only": 0
+    },
+    "decorates": {
+      "upstream_only": 4,
+      "in_both": 1,
+      "port_only": 0
+    },
+    "extends": {
+      "upstream_only": 15,
+      "in_both": 13,
+      "port_only": 6
+    },
+    "implements": {
+      "upstream_only": 2,
+      "in_both": 12,
+      "port_only": 0
+    },
+    "imports": {
+      "upstream_only": 39,
+      "in_both": 9,
+      "port_only": 3
+    },
+    "instantiates": {
+      "upstream_only": 37,
+      "in_both": 11,
+      "port_only": 11
+    },
+    "references": {
+      "upstream_only": 50,
+      "in_both": 197,
+      "port_only": 2
+    }
+  },
+  "files_upstream_only_examples": [],
+  "files_rust_only_examples": [],
+  "nodes_upstream_only_examples": [],
+  "nodes_rust_only_examples": [],
+  "edge_sites_upstream_only_examples": [
+    [
+      [
+        "kernel-parity/Torture.cs",
+        "class",
+        "TortureClass",
+        24,
+        157
+      ],
+      "extends",
+      [
+        "kernel-parity/TortureMini.dart",
+        "class",
+        "Widget",
+        40,
+        58
+      ],
+      25
+    ],
+    [
+      [
+        "kernel-parity/Torture.cs",
+        "field",
+        "A",
+        31,
+        31
+      ],
+      "references",
+      [
+        "kernel-parity/TortureMini.dart",
+        "class",
+        "Widget",
+        40,
+        58
+      ],
+      31
+    ],
+    [
+      [
+        "kernel-parity/Torture.cs",
+        "field",
+        "B",
+        31,
+        31
+      ],
+      "references",
+      [
+        "kernel-parity/TortureMini.dart",
+        "class",
+        "Widget",
+        40,
+        58
+      ],
+      31
+    ],
+    [
+      [
+        "kernel-parity/Torture.cs",
+        "field",
+        "Table",
+        37,
+        37
+      ],
+      "references",
+      [
+        "kernel-parity/TortureCtors.dart",
+        "class",
+        "Action",
+        24,
+        33
+      ],
+      37
+    ],
+    [
+      [
+        "kernel-parity/Torture.cs",
+        "method",
+        "CallsZoo",
+        91,
+        108
+      ],
+      "references",
+      [
+        "kernel-parity/TortureMini.dart",
+        "class",
+        "Widget",
+        40,
+        58
+      ],
+      91
+    ],
+    [
+      [
+        "kernel-parity/Torture.cs",
+        "method",
+        "Fetch",
+        146,
+        146
+      ],
+      "references",
+      [
+        "kernel-parity/TortureMini.dart",
+        "class",
+        "Widget",
+        40,
+        58
+      ],
+      146
+    ],
+    [
+      [
+        "kernel-parity/Torture.cs",
+        "method",
+        "Mk",
+        78,
+        78
+      ],
+      "references",
+      [
+        "kernel-parity/TortureMini.dart",
+        "class",
+        "Widget",
+        40,
+        58
+      ],
+      78
+    ],
+    [
+      [
+        "kernel-parity/Torture.cs",
+        "method",
+        "News",
+        119,
+        127
+      ],
+      "instantiates",
+      [
+        "kernel-parity/TortureMini.dart",
+        "class",
+        "Widget",
+        40,
+        58
+      ],
+      121
+    ],
+    [
+      [
+        "kernel-parity/Torture.cs",
+        "method",
+        "Query",
+        129,
+        138
+      ],
+      "instantiates",
+      [
+        "kernel-parity/Torture.cs",
+        "class",
+        "Other",
+        186,
+        186
+      ],
+      132
+    ],
+    [
+      [
+        "kernel-parity/Torture.cs",
+        "method",
+        "Single",
+        147,
+        147
+      ],
+      "references",
+      [
+        "kernel-parity/TortureMini.dart",
+        "class",
+        "Widget",
+        40,
+        58
+      ],
+      147
+    ],
+    [
+      [
+        "kernel-parity/Torture.cs",
+        "method",
+        "Wire",
+        80,
+        89
+      ],
+      "references",
+      [
+        "kernel-parity/TortureMini.dart",
+        "class",
+        "Widget",
+        40,
+        58
+      ],
+      80
+    ],
+    [
+      [
+        "kernel-parity/Torture.cs",
+        "method",
+        "WithLocal",
+        140,
+        144
+      ],
+      "calls",
+      [
+        "kernel-parity/Torture.cs",
+        "method",
+        "Compute",
+        168,
+        168
+      ],
+      142
+    ],
+    [
+      [
+        "kernel-parity/Torture.cs",
+        "property",
+        "A2",
+        46,
+        46
+      ],
+      "references",
+      [
+        "kernel-parity/TortureCtors.dart",
+        "class",
+        "Action",
+        24,
+        33
+      ],
+      46
+    ],
+    [
+      [
+        "kernel-parity/Torture.cs",
+        "property",
+        "Items",
+        42,
+        42
+      ],
+      "references",
+      [
+        "kernel-parity/TortureMini.dart",
+        "class",
+        "Widget",
+        40,
+        58
+      ],
+      42
+    ],
+    [
+      [
+        "kernel-parity/Torture.cs",
+        "property",
+        "Made",
+        44,
+        44
+      ],
+      "references",
+      [
+        "kernel-parity/TortureMini.dart",
+        "class",
+        "Widget",
+        40,
+        58
+      ],
+      44
+    ]
+  ],
+  "edge_sites_rust_only_examples": [
+    [
+      [
+        "kernel-parity/Torture.cs",
+        "method",
+        "WithLocal",
+        140,
+        144
+      ],
+      "calls",
+      [
+        "kernel-parity/Torture.cs",
+        "method",
+        "Compute",
+        77,
+        77
+      ],
+      142
+    ],
+    [
+      [
+        "kernel-parity/torture.cpp",
+        "class",
+        "Box",
+        63,
+        70
+      ],
+      "extends",
+      [
+        "kernel-parity/torture.cpp",
+        "class",
+        "Base",
+        57,
+        60
+      ],
+      63
+    ],
+    [
+      [
+        "kernel-parity/torture.cpp",
+        "class",
+        "Derived",
+        77,
+        84
+      ],
+      "extends",
+      [
+        "kernel-parity/torture.cpp",
+        "class",
+        "Base",
+        57,
+        60
+      ],
+      77
+    ],
+    [
+      [
+        "kernel-parity/torture.cpp",
+        "function",
+        "make_widget",
+        122,
+        122
+      ],
+      "instantiates",
+      [
+        "kernel-parity/torture.cpp",
+        "class",
+        "Widget",
+        102,
+        108
+      ],
+      122
+    ],
+    [
+      [
+        "kernel-parity/torture.cpp",
+        "struct",
+        "Counter",
+        33,
+        36
+      ],
+      "extends",
+      [
+        "kernel-parity/torture.cpp",
+        "struct",
+        "Counter",
+        33,
+        36
+      ],
+      35
+    ],
+    [
+      [
+        "kernel-parity/torture.go",
+        "function",
+        "NewRegistry",
+        41,
+        48
+      ],
+      "instantiates",
+      [
+        "kernel-parity/torture.go",
+        "struct",
+        "Widget",
+        23,
+        27
+      ],
+      42
+    ],
+    [
+      [
+        "kernel-parity/torture.js",
+        "method",
+        "create",
+        42,
+        44
+      ],
+      "instantiates",
+      [
+        "kernel-parity/torture.js",
+        "class",
+        "Widget",
+        21,
+        45
+      ],
+      43
+    ],
+    [
+      [
+        "kernel-parity/torture.kt",
+        "class",
+        "SubK",
+        100,
+        104
+      ],
+      "extends",
+      [
+        "kernel-parity/torture.kt",
+        "interface",
+        "Drawable",
+        110,
+        114
+      ],
+      100
+    ],
+    [
+      [
+        "kernel-parity/torture.kt",
+        "function",
+        "caller",
+        179,
+        235
+      ],
+      "references",
+      [
+        "kernel-parity/torture.kt",
+        "class",
+        "Registry",
+        142,
+        147
+      ],
+      185
+    ],
+    [
+      [
+        "kernel-parity/torture.py",
+        "method",
+        "__init__",
+        22,
+        25
+      ],
+      "references",
+      [
+        "kernel-parity/torture.py",
+        "method",
+        "on_event",
+        38,
+        39
+      ],
+      24
+    ],
+    [
+      [
+        "kernel-parity/torture.rs",
+        "function",
+        "caller",
+        141,
+        162
+      ],
+      "instantiates",
+      [
+        "kernel-parity/torture.rs",
+        "struct",
+        "Deep",
+        34,
+        36
+      ],
+      145
+    ],
+    [
+      [
+        "kernel-parity/torture.rs",
+        "function",
+        "caller",
+        141,
+        162
+      ],
+      "instantiates",
+      [
+        "kernel-parity/torture.rs",
+        "struct",
+        "Deep",
+        34,
+        36
+      ],
+      160
+    ],
+    [
+      [
+        "kernel-parity/torture.rs",
+        "function",
+        "caller",
+        141,
+        162
+      ],
+      "instantiates",
+      [
+        "kernel-parity/torture.rs",
+        "struct",
+        "Widget",
+        18,
+        22
+      ],
+      142
+    ],
+    [
+      [
+        "kernel-parity/torture.rs",
+        "function",
+        "caller",
+        141,
+        162
+      ],
+      "instantiates",
+      [
+        "kernel-parity/torture.rs",
+        "struct",
+        "Widget",
+        18,
+        22
+      ],
+      147
+    ],
+    [
+      [
+        "kernel-parity/torture.rs",
+        "function",
+        "caller",
+        141,
+        162
+      ],
+      "instantiates",
+      [
+        "kernel-parity/torture.rs",
+        "struct",
+        "Widget",
+        18,
+        22
+      ],
+      157
+    ]
+  ]
+}

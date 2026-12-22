@@ -2,7 +2,33 @@
 
 The reference is SpannerCG [`0be8aa41`](https://github.com/cloudspannerecosystem/spannercg/tree/0be8aa41994daa80a3f2262bed4c6ff12dc4494b). Test inputs are small public examples or authored fixtures. The product never invokes the reference implementation.
 
-## What was measured
+## Latest: frozen `b9ab135`
+
+[Manifest, binary hash and 198 test names](b9ab135/manifest.json) · [command, language and framework matrix](b9ab135/contracts.json). The locked Linux workspace passed **198/198 tests**. Separately, the [original](upstream-integration-results.json) passed **69/69** tests in 16 original test files. Passing either suite is not [full graph parity](b9ab135/framework-integrations.json).
+
+| Same-input comparison | Result |
+|---|---|
+| [48 files, 1,293 natural symbol spans](b9ab135/polyglot.json) | All spans agree. 1,582 edge sites in both, 235 only in the reference, 23 only in Codeweave. Of 162 reference call sites, 74 agree; one port-only call site. Both find ten hand-labelled positive symbol pairs; zero of five prohibited pairs in the port. These labels are not a general recall estimate. |
+| [15 synthesis suites, first static example](b9ab135/synthesis-first.json) | 25/47 reference-tagged endpoint pairs agree; 15/15 projects indexed, two additional Rust pairs. On the [broader 45-project set](b9ab135/synthesis-all-static.json), **34/75** agree; 43/45 projects indexed. The two C parse refusals are counted as misses. Both additional pairs link nested Nix settings. Comparison is by both natural declaration spans and relationship kind, not registration coordinates or runtime behavior. |
+| [22 of 23 upstream framework integration fixtures with literal writes](b9ab135/framework-integrations.json) | Out of 42 reference cross-file pairs, **5** agree (5/36 restricting both sides to successful indexes). None of four outgoing route pairs or nine tagged synthesis pairs agree; these categories overlap, so do not sum them. Examples: Django URL → view, Flask stacked routes, React Router component, Java/Spring injection and Go gRPC. Both indexed 21; Rust rejected one Kotlin fixture with a tree-sitter parse error. |
+| [Original extraction vs native](../../crates/extract/tests/extraction.rs) | 117 exact normalized raw fixture comparisons: 41 initial + 10 IaC + 56 specialist + 8 additional visitor boundaries + 2 narrow TS recovery. Separate [19-template oracle](../template/upstream.json) checks explicitly projected facts, **not** full graph equivalence. |
+| [Bounded behavior demonstrated](b9ab135/independent-cross-file.json) | All three independently authored Celery/Sidekiq/Nix relationships now match. Smaller fixtures check GoFrame 2/2, OTP 4/4, typed C table 2/2, Pinia 3/3, Redux thunks 2/2. Counterexample: [17 C/OTP projects](../../crates/indexer/verification/erlang-c-dispatch.json): C reproduced 4/23 edges with two failed indexes; OTP 5/5, including an abstention test. [Nix/Terraform](b9ab135/iac.json): 26/26 selected edge sites; no deployment or evaluation. |
+| [Shared MCP](b9ab135/mcp.json), [HTTP/stdio](b9ab135/http-and-stdio.json) and [code search](b9ab135/source-search.json) | All nine tools called, authenticated bridge exercised, both revisions observed across 96 reads during 24 publishes, zero mixed snapshots. 64 literal queries checked against a sequential scan (915 returned lines); source-retention revocation and database isolation verified. None of these checks measures token savings or production throughput. |
+
+### Coverage and mutation gates
+
+| Rust coverage scope | Locked workspace only | Workspace plus external verification |
+|---|---:|---:|
+| Port-owned source/build files, lines | 13,866/14,920 (92.94%) | 14,014/14,920 (93.93%) |
+| Port-owned source/build files, branch outcomes | 3,532/4,624 (76.38%) | 3,650/4,624 (78.94%) |
+| Port-owned excluding three test-only source modules, lines / branches | 12,798/13,844 (92.44%) / 3,522/4,614 (76.33%) | 12,946/13,844 (93.51%) / 3,640/4,614 (78.89%) |
+| Original-derived Rust kernel, lines / branch outcomes | 14,937/17,247 (86.61%) / 4,111/6,140 (66.95%) | 14,960/17,247 (86.74%) / 4,136/6,140 (67.36%) |
+
+[Workspace-only measurements](b9ab135/coverage-workspace.json) · [with external tests on the same binary and denominators](b9ab135/coverage-workspace-and-external.json) · [uncovered source locations](b9ab135/uncovered.json). The stricter row still includes inline test blocks in production files; it is not a pure runtime-instruction metric. External crates, generated grammars/scanners and non-Rust utilities are not in the Rust denominator. Uninstrumented files are listed, not assigned 100%. This is Linux coverage, not macOS/Windows certification.
+
+**The 100% gate fails.** Run `python3 verification/quality/check_coverage.py verification/quality/b9ab135/coverage-workspace-and-external.json`. Separately, on commit [`27c04c4`](mutation-27c04c4.json) all 19 selected independent mutants were killed (zero survived, timed out, failed compilation or did not match). Real failing tests caught the origin guard and the impact-frontier lookahead after those survived on [an earlier build](mutation-b458fdf.json). This is not exhaustive mutation coverage and is not the final build's mutation score.
+
+## Earlier measurements
 
 - [Pinned upstream surface](upstream-surface.json): 25 explicit commands, 95 per-command option declarations, two global options, nine MCP tools, 32 grammar mappings, 31 visitor registrations, eight dedicated mixed/file extractors, 27 registered framework resolvers, 36 callback synthesis passes and two ordered Go prepasses. A parser registration or CLI spelling is not evidence that the upstream application behavior is reproduced.
 - [15 upstream synthesis suites](framework-matrix-b458fdf.json): 56 literal fixture files, indexed independently. The unmodified reference at its pin produced **47 synthesized edge endpoint pairs** on these examples; Codeweave `b458fdf` matched **0/47**, including after ignoring declaration line ranges. Both named endpoint symbols already existed in the Rust graph in **45/47** cases. This isolates a project-wide resolution gap, not a syntax-support count. Fixtures, source hashes and a missing endpoint example per pass are included; not all original test assertions are rerun.
