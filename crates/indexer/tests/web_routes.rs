@@ -82,5 +82,20 @@ fn celery_requires_an_actual_task_and_the_callers_import_scope() {
         })
         .collect::<Vec<_>>();
     pairs.sort();
-    assert_eq!(pairs, vec![("push", "other"), ("push", "save")], "native refs: {:?}, declarations: {:?}",caller.references.iter().map(|r|(&r.reference_name,r.line)).collect::<Vec<_>>(),s.files.iter().flat_map(|f|&f.nodes).filter(|n|n.kind=="function").map(|n|(&n.name,&n.metadata)).collect::<Vec<_>>());
+    assert_eq!(
+        pairs,
+        vec![("push", "other"), ("push", "save")],
+        "native refs: {:?}, declarations: {:?}",
+        caller
+            .references
+            .iter()
+            .map(|r| (&r.reference_name, r.line))
+            .collect::<Vec<_>>(),
+        s.files
+            .iter()
+            .flat_map(|f| &f.nodes)
+            .filter(|n| n.kind == "function")
+            .map(|n| (&n.name, &n.metadata))
+            .collect::<Vec<_>>()
+    );
 }

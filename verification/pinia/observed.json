@@ -1,0 +1,78 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "suite": "pinia-store-synthesizer.test.ts",
+  "sourcesSHA256": {
+    "authStore.ts": "06b5b4a2926f6bfff51f34ebb0b7f82bd95ec31d021b9392c3a55757637cf869",
+    "chatStore.ts": "e66466eb185b1415a0d08c654c3bc3a98e3092fcc7c068af3bc328f94468683e",
+    "init.ts": "cd7d69bd19fba4d71b368c9fc76234633ab663dc828d2672b3daface8eccc674"
+  },
+  "equalFields": [
+    "source and destination (path, kind, name, lines)",
+    "edge kind",
+    "provenance",
+    "call line",
+    "via action"
+  ],
+  "identicalRows": [
+    [
+      [
+        "init.ts",
+        "function",
+        "init",
+        3,
+        10
+      ],
+      "calls",
+      [
+        "authStore.ts",
+        "function",
+        "getMenu",
+        6,
+        6
+      ],
+      "heuristic",
+      6,
+      "getMenu"
+    ],
+    [
+      [
+        "init.ts",
+        "function",
+        "init",
+        3,
+        10
+      ],
+      "calls",
+      [
+        "authStore.ts",
+        "function",
+        "setToken",
+        7,
+        7
+      ],
+      "heuristic",
+      7,
+      "setToken"
+    ],
+    [
+      [
+        "init.ts",
+        "function",
+        "init",
+        3,
+        10
+      ],
+      "calls",
+      [
+        "chatStore.ts",
+        "function",
+        "getList",
+        3,
+        3
+      ],
+      "heuristic",
+      9,
+      "getList"
+    ]
+  ]
+}

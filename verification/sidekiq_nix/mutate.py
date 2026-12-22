@@ -10,16 +10,16 @@ MUTANTS=[
     ('nix-no-fallback-on-ambiguous','nix_options','if let [def] = candidates.as_slice()', 'if candidates.len()!=1 {continue;} if let [def] = candidates.as_slice()'),
     ('nix-opaque-quoted-atom','nix_options','a.kind() == "string_expression"','a.kind() == "not_a_string"'),
 ]
-def main():
+def main(faults=MUTANTS,suite='sidekiq_nix',package='cg-indexer-domain-mutation',scope='six precisely targeted source-level mutations, not exhaustive'):
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',type=Path,required=True);p.add_argument('--target',type=Path,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args()
-    root=a.root.resolve();env=dict(os.environ,CARGO_TARGET_DIR=str(a.target.resolve()));cmd=['cargo','test','--offline','--locked','-p','cg-indexer-domain-mutation','--test','sidekiq_nix']
+    root=a.root.resolve();env=dict(os.environ,CARGO_TARGET_DIR=str(a.target.resolve()));cmd=['cargo','test','--offline','--locked','-p',package,'--test',suite]
     with tempfile.TemporaryDirectory() as work:
         w=Path(work);d=w/'crates';d.mkdir()
         shutil.copytree(root/'crates/indexer',d/'indexer')
         # A distinct package identity isolates subject binaries even when rustc's
         # dependency cache is shared with concurrent baseline checks.
         manifest=d/'indexer/Cargo.toml'
-        manifest.write_text(manifest.read_text().replace('name = "cg-indexer"','name = "cg-indexer-domain-mutation"')+'\n[lib]\nname="cg_indexer"\n')
+        manifest.write_text(manifest.read_text().replace('name = "cg-indexer"',f'name = "{package}"')+'\n[lib]\nname="cg_indexer"\n')
         for n in ('core','extract','kernel'):(d/n).symlink_to(root/'crates'/n,target_is_directory=True)
         (w/'Cargo.toml').write_text('[workspace]\nmembers=["crates/*"]\nresolver="2"\n')
         shutil.copy2(root/'Cargo.lock',w/'Cargo.lock')
@@ -33,12 +33,12 @@ def main():
             return failed
         assert run()==[]
         results=[]
-        for name,f,before,after in MUTANTS:
+        for name,f,before,after in faults:
             path=d/'indexer/src'/f'{f}.rs';s=path.read_text();assert s.count(before)==1,(name,'anchor')
             path.write_text(s.replace(before,after))
             try:failed=run()
             finally:path.write_text(s)
             results.append({'mutant':name,'state':'killed' if failed else 'survived','failingTests':failed})
-        a.output.write_text(json.dumps({'scope':'six precisely targeted source-level mutations, not exhaustive','command':' '.join(cmd),'baseline':'passed','mutations':results},indent=2)+'\n')
+        a.output.write_text(json.dumps({'scope':scope,'command':' '.join(cmd),'baseline':'passed','mutations':results},indent=2)+'\n')
         if not all(r['state']=='killed' for r in results):raise SystemExit(1)
 if __name__=='__main__':main()

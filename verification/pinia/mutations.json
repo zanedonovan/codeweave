@@ -1,0 +1,42 @@
+{
+  "scope": "five selected ESM and store-ownership mutations; not exhaustive",
+  "command": "cargo test --offline --locked -p cg-indexer-pinia-mutation --test pinia_links",
+  "baseline": "passed",
+  "mutations": [
+    {
+      "mutant": "non-pinia-lookalike",
+      "state": "killed",
+      "failingTests": [
+        "pinia_requires_imported_factory_specific_store_public_action_and_scoped_receiver"
+      ]
+    },
+    {
+      "mutant": "wrong-receiver-after-assignment",
+      "state": "killed",
+      "failingTests": [
+        "pinia_requires_imported_factory_specific_store_public_action_and_scoped_receiver"
+      ]
+    },
+    {
+      "mutant": "missing-import-shadow-veto",
+      "state": "killed",
+      "failingTests": [
+        "pinia_requires_imported_factory_specific_store_public_action_and_scoped_receiver"
+      ]
+    },
+    {
+      "mutant": "alias-only-as-action-name",
+      "state": "killed",
+      "failingTests": [
+        "pinia_requires_imported_factory_specific_store_public_action_and_scoped_receiver"
+      ]
+    },
+    {
+      "mutant": "first-enqueue-before-binding",
+      "state": "killed",
+      "failingTests": [
+        "pinia_requires_imported_factory_specific_store_public_action_and_scoped_receiver"
+      ]
+    }
+  ]
+}

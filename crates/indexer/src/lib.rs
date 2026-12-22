@@ -10,6 +10,7 @@ mod lexical;
 mod lua_tables;
 mod nix_options;
 mod overlay;
+mod pinia;
 mod project_paths;
 mod receivers;
 mod registry_links;
@@ -26,7 +27,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.16";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.17";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -120,6 +121,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     let mut local_links = BTreeMap::new();
     let mut shadowed = BTreeMap::new();
     let mut receiver_hints = BTreeMap::new();
+    let mut pinia = pinia::Bridge::default();
     let mut registry_links = registry_links::Bridge::default();
     let mut erlang_c = erlang_c_links::Bridge::default();
     let mut sidekiq = sidekiq::Bridge::default();
@@ -168,6 +170,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
             iac_attrs.add(&path, &text);
         }
         if let Some(es) = es_modules::Module::from_file(&graph, &text) {
+            pinia.scan(&graph, &text, &es);
             es_modules.0.insert(path.clone(), es);
         }
         if lang == "kotlin" && !docs.contains_key(&path) {
@@ -256,6 +259,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         .chain(nix_options.apply(&covered))
         .chain(erlang_c.apply(&covered))
         .chain(registry_links.apply(&covered))
+        .chain(pinia.apply(&mut files, &covered, &es_modules, &js_paths))
     {
         local_links.entry(p).or_default().append(&mut edges);
     }
