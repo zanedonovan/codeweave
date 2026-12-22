@@ -1,6 +1,7 @@
 //! Build and publish a coherent, repository-scoped code graph in one transaction.
 mod corpus;
 mod es_modules;
+mod factories;
 mod go_invocations;
 mod iac_links;
 mod lexical;
@@ -19,7 +20,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.9";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.10";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -109,6 +110,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     let mut local_links = BTreeMap::new();
     let mut shadowed = BTreeMap::new();
     let mut receiver_hints = BTreeMap::new();
+    let mut factories = factories::Groups::default();
     let mut go_packages = BTreeMap::<String, String>::new();
     for entry in corpus.files {
         let path = entry.path;
@@ -155,6 +157,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
                 go_packages.insert(path.clone(), pkg.into());
             }
         }
+        factories.add(&graph, &text, go_packages.get(&path).map(String::as_str));
         raw.push((key, graph.clone()));
         if !docs.contains_key(&path) {
             let edges = lua_tables::edges(&graph, &text);
@@ -208,6 +211,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         &es_modules,
         &js_paths,
         &iac_attrs,
+        &factories,
     );
     for (f, mut e) in files.iter_mut().zip(edges) {
         if let Some(mut links) = local_links.remove(&f.path) {

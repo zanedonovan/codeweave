@@ -664,6 +664,7 @@ pub fn resolve(
     es: &crate::es_modules::Modules,
     paths: &crate::project_paths::Paths,
     iac_attrs: &crate::iac_links::Attrs,
+    factories: &crate::factories::Groups,
 ) -> Vec<Vec<Edge>> {
     let infrastructure = crate::iac_links::Context::new(fs);
     let lookup = Lookup::new(fs, pkgs, mods);
@@ -679,6 +680,11 @@ pub fn resolve(
                 let target = infrastructure
                     .target(f, r, iac_attrs)
                     .map(|id| (id, "infrastructure-scope"))
+                    .or_else(|| {
+                        factories
+                            .target(f, r)
+                            .map(|id| (id, "scoped-factory-result"))
+                    })
                     .or_else(|| {
                         receiver_hints
                             .get(&f.path)
