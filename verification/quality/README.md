@@ -2,7 +2,33 @@
 
 The reference is SpannerCG [`0be8aa41`](https://github.com/cloudspannerecosystem/spannercg/tree/0be8aa41994daa80a3f2262bed4c6ff12dc4494b). Test inputs are small public examples or authored fixtures. The product never invokes the reference implementation.
 
-## Frozen `baf1569`: acceptance still fails
+## Frozen `20be570`: local execution works; full parity and coverage do not
+
+The [locked Linux workspace](20be570/manifest.json) passed **272/272 tests**, with none skipped. On the [same executable](20be570/local-only.json), the CLI indexed a new Python project under a Linux socket-denying filter, with an empty home, no credentials and no usable programs on PATH. After removing the source checkout, two new CLI processes found the stored source line and the exact `total → cents` call. This establishes that these operations do not require Google, a server, or a daemon. The verifier, not the product, needs libseccomp.
+
+| Check on the same instrumented executable | Result |
+|---|---|
+| [45 projects from 15 original synthesis suites](20be570/synthesis-all-static.json) | **45/45 indexed, 72/75 exact reference endpoint pairs** (was 43/45 and 44/75). All 23 C function-pointer pairs and six Laravel pairs matched. The first example of each of the 15 suites matched [44/47](20be570/synthesis-first.json). These are small fixtures, not a population-wide accuracy estimate. |
+| [22 original framework integrations](20be570/framework-integrations.json) | **21/22 indexed**; Kotlin class-name collision across packages still fails to parse. **15/42** reference cross-file, **4/4** outgoing route, **0/9** tagged synthesis pairs. Categories overlap. |
+| [14 additional app/native projects](20be570/native-and-app.json) | All indexed; **8/25** cross-file pairs, **0/14** tagged synthesis pairs, **0/1** route pair. Missing Expo/React Native bridges and Go Gin middleware remain distinct from the covered React Router JSX pattern. |
+| [48 files with 1,293 natural declaration spans](20be570/polyglot.json) | All spans matched. 1,582 edge sites in both, 235 only in the reference, 25 only in Rust. Of 162 reference call sites, 74 matched; one Rust-only site. Of the 88 reference-only calls, [previous source triage](20be570/call-triage.json) found 59 contradicted, 18 supported but missing, five framework-level, six unverified. All ten hand-labelled positive symbol pairs and none of five prohibited pairs were emitted by the port. No cost or token benchmark. |
+| [Read-only MCP](20be570/mcp.json), [service](20be570/http-and-stdio.json), [literal search](20be570/source-search.json) | Nine opt-in tools exercised; remote reader without checkout. During 24 publishes, 96 reads saw both revisions and no mixed snapshot. |
+
+**Three source-based abstentions.** On the [six paired controls](20be570/adjudicated.json), all supported relationships were found and none forbidden or unestablished were emitted. In the original MediatR sample, `ThingsController.Notify → Handle` calling `Publish` on declared `ISender` is contradicted by that interface: 3/3 supported, the fourth declined. Changing the receiver to `IMediator` gives 4/4. The Vuex example lacks the imported store, so `bootstrap → login` is unestablished (1/1 supported elsewhere); supplying the module registration gives 2/2. Celery lacks the imported app used by the `crunch` task, so `handle_request → crunch` is unestablished (2/2 supported elsewhere); adding the actual local `Celery()` constructor gives 3/3. These explain the three omissions in the 45-project table **only**, not all missing relationships. Two additional nested Nix setting relationships are outside the original graph.
+
+The raw [reference-inclusion](check_reference.py) and [coverage](check_coverage.py) gates both returned **1**. The stricter raw reference metric remains unmodified. A future source-correct acceptance policy could separately pre-register exact fixture bytes + endpoint identities for adjudicated differences and require positive/negative/counterfactual checks on every candidate. It should not silently waive unrelated omissions or replace the raw report.
+
+| Rust lines / branch outcomes | [Workspace tests](20be570/coverage-workspace.json) | [Workspace + external fixture runs](20be570/coverage-workspace-and-external.json) |
+|---|---|---|
+| Port-owned source and build scripts | 18,543/19,848 · 5,085/6,614 | **18,674/19,848 (94.09%) · 5,195/6,614 (78.55%)** |
+| Port-owned, minus five separate test-only source modules | 17,218/18,515 · 5,071/6,600 | **17,349/18,515 (93.70%) · 5,181/6,600 (78.50%)** |
+| Upstream-derived Rust kernel | 15,247/17,263 · 4,276/6,152 | **15,250/17,263 (88.34%) · 4,284/6,152 (69.64%)** |
+
+54 workspace objects; 282 workspace profiles, 604 with external verification. The [runtime-only linked CLI](20be570/coverage-runtime-binary.json) is a separate denominator; [per-file gaps](20be570/uncovered.json) include the Rust kernel. Test-only code, machine-generated C grammars, third-party packages and missing instrumentation are distinguished in the coverage reports. Native Mac/Linux matrix evidence, when available, belongs to its exact hosted runner/commit, not this Linux test count.
+
+**Next work:** verify the unsupported Spring dependency injection/property binding and MyBatis interface-to-XML pairs; fix the remaining Kotlin parse refusal; evaluate source-backed native app bridges and C++/Objective-C receiver/override rules. Expand meaningful guard tests for the native C++, Java, TS, C#, Swift visitors, Vuex and general resolver rather than compiling out untested conditions. Do not equate any single fixture family, platform, or 100% threshold with functional equivalence.
+
+## Previous: frozen `baf1569`: acceptance still fails
 
 [242/242 Linux tests and immutable binary hash](baf1569/manifest.json) · [contracts](baf1569/contracts.json) · [uncovered source locations](baf1569/uncovered.json). No tests failed or were ignored. The counts below are measurements of this commit, not a feature-completeness percentage.
 

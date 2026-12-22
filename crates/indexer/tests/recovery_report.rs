@@ -49,27 +49,21 @@ fn recovered_files_reported_on_first_and_cached_scan_without_storing_source() {
 #[test]
 fn partial_file_path_sample_is_bounded_by_characters_without_splitting_utf8() {
     let root = tempdir().unwrap();
-    // Each directory remains below the filesystem component-byte limit; the
-    // repository-relative Unicode path exceeds the report's character budget.
-    let dir = (0..6).fold(root.path().to_path_buf(), |p, i| {
-        p.join(format!("{i}{}", "я".repeat(90)))
-    });
-    fs::create_dir_all(&dir).unwrap();
-    let long = dir.join("partial.ts");
+    // Five 98-byte ASCII components leave room under macOS's 1024-byte limit
+    // for the temporary directory. Put multibyte characters at the cut itself.
+    let directories = format!("{}/", "a".repeat(98)).repeat(5);
+    let prefix = format!("{directories}{}", "b".repeat(14));
+    assert_eq!(prefix.len(), 509);
+    let canonical = format!("{prefix}яяяя.ts");
+    assert!(!canonical.is_char_boundary(512));
+    let long = root.path().join(&canonical);
+    fs::create_dir_all(long.parent().unwrap()).unwrap();
     fs::write(&long, SAMPLE).unwrap();
-    let canonical = long
-        .strip_prefix(root.path())
-        .unwrap()
-        .to_str()
-        .unwrap()
-        .replace('\\', "/");
     let mut store = Store::memory().unwrap();
     let report = index(&mut store, root.path(), "t", &Default::default()).unwrap();
     assert_eq!(report.parse_recovery_files, 1);
-    assert_eq!(
-        report.parse_recovery_paths,
-        [canonical.chars().take(512).collect::<String>()]
-    );
+    assert_eq!(report.parse_recovery_paths, [format!("{prefix}яяя")]);
+    assert_eq!(report.parse_recovery_paths[0].chars().count(), 512);
     assert!(report.parse_recovery_paths[0].len() > 512);
     assert_eq!(
         store.snapshot("t").unwrap().unwrap().files[0].path,
