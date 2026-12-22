@@ -1,0 +1,29 @@
+{
+  "scope": "Three hand-selected real mutations in isolated module copies, no full mutation-coverage claim.",
+  "per_input_sha256": {
+    "crates/indexer/src/lib.rs": "39dde6d1e7e2802bb0c9e36e2d16278bb01c12044ae1d14bf8dfbf0858efaed5",
+    "crates/indexer/src/laravel_events.rs": "74b4a82dc3032e04d2312c1adec280636058d3452e1173eaea90ae91ce00519b",
+    "crates/indexer/src/laravel_events/php.rs": "96f472000adb91e886baab838c8ded170dd8e70fa51be9852ac51253af840bae",
+    "crates/indexer/tests/laravel_events.rs": "a01746a5288941922947cd5ff67982f1045644fe0647761359ce170da4c57c9e"
+  },
+  "results": [
+    {
+      "id": "unconstructible-event-allowed",
+      "test": "unconstructible_event_or_abstract_listener_is_not_a_valid_receiver_even_with_registered_types",
+      "green": true,
+      "mutant": "killed"
+    },
+    {
+      "id": "non-laravel-composer-accepted",
+      "test": "original_fixture_six_then_remove_provider_retype_listener_and_reject_wrong_manifest",
+      "green": true,
+      "mutant": "killed"
+    },
+    {
+      "id": "duplicate-event-fqn-allowed",
+      "test": "unrelated_fqns_duplicate_owners_and_shadowed_helpers_are_never_dispatch",
+      "green": true,
+      "mutant": "killed"
+    }
+  ]
+}

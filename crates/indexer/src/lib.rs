@@ -8,12 +8,14 @@ mod frontend_stores;
 mod go_invocations;
 mod goframe;
 mod iac_links;
+mod laravel_events;
 mod lexical;
 mod lua_tables;
 mod nix_options;
 mod overlay;
 mod pinia;
 mod project_paths;
+mod react_routes;
 mod receivers;
 mod redux;
 mod registry_links;
@@ -31,7 +33,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.23";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.25";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -126,6 +128,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     let mut shadowed = BTreeMap::new();
     let mut receiver_hints = BTreeMap::new();
     let mut redux = redux::Bridge::default();
+    let mut react_routes = react_routes::Bridge::default();
     let mut pinia = pinia::Bridge::default();
     let mut registry_links = registry_links::Bridge::default();
     let mut erlang_c = erlang_c_links::Bridge::default();
@@ -139,6 +142,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         .any(|e| e.path.rsplit('/').next() == Some("urls.py"));
     let mut django_urls = django_urls::Bridge::default();
     let mut spring_events = spring_events::Bridge::default();
+    let mut laravel_events = laravel_events::Bridge::default();
     let mut frontend_stores = frontend_stores::Bridge::default();
     let mut go_packages = BTreeMap::<String, String>::new();
     for entry in corpus.files {
@@ -183,6 +187,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         }
         if let Some(es) = es_modules::Module::from_file(&graph, &text) {
             frontend_stores.scan(&graph, &text, &es);
+            react_routes.scan(&graph, &text, &es);
             redux.scan(&graph, &text, &es);
             pinia.scan(&graph, &text, &es);
             es_modules.0.insert(path.clone(), es);
@@ -213,6 +218,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
             django_urls.scan(&graph, &text);
         }
         spring_events.scan(&graph, &text);
+        laravel_events.scan(&graph, &text);
         registry_links.scan(&graph, &text);
         match lang.as_str() {
             "c" | "cpp" | "erlang" => erlang_c.scan(&graph, &text),
@@ -248,6 +254,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         .flat_map(|s| &s.files)
         .filter(|f| !indexed.contains(f.path.as_str()))
         .count();
+    frame(&mut hasher, &laravel_events.read_manifests(&corpus.dir)?);
     let js_paths = project_paths::Paths::load(&corpus.dir, &files)?;
     frame(&mut hasher, &serde_json::to_vec(&js_paths)?); // config-only edits must republish
     let modules = resolution::GoModules::load(&corpus.dir, &files)?;
@@ -278,8 +285,10 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         .chain(erlang_c.apply(&covered))
         .chain(registry_links.apply(&covered))
         .chain(redux.apply(&covered, &es_modules, &js_paths))
+        .chain(react_routes.apply(&mut files, &covered, &es_modules, &js_paths))
         .chain(django_urls.apply(&mut files, &covered))
         .chain(spring_events.apply(&covered))
+        .chain(laravel_events.apply(&covered))
         .chain(frontend_stores.apply(&mut files, &covered, &es_modules, &js_paths))
         .chain(pinia.apply(&mut files, &covered, &es_modules, &js_paths))
     {

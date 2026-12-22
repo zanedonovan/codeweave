@@ -1,0 +1,276 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "6b49a45809fa3550943f24e68891f3d826a841e226d8168cc69b1f49e530c787",
+  "scope": "Original PHP fixture and its reduced static-only variant. Exact natural endpoints, kind, site and via for Laravel-tagged edges. No framework boot or assertions about runtime registration.",
+  "modes": {
+    "full": {
+      "files": {
+        "app/Events/LibraryChanged.php": "d8c51ef67125d93e96954871d0bdd9af5e725df789cd99feb220287af859317f",
+        "app/Events/OwnerTest.php": "deef9eb1f58636a181b78872ded8a609a3dffa20530ac1fbc11e4e14253f5981",
+        "app/Events/ScanDone.php": "a44841783b317149337ab1f10725745ae850c5aca3768f4a619cf3ec0096917f",
+        "app/Events/SongLiked.php": "dcd125e3e998b515153f9524ed9af7270e39af63e2aca3275478f963428eedce",
+        "app/Events/UserTest.php": "17ae3642c450ecadd6060d62ff8b6e7edcab0c0cdb3aa131ff67103e7c8d95bd",
+        "app/Jobs/ProcessAudio.php": "4b16d375634dcacb86f31beb21c816308661a99580bbd9862cc2507131679033",
+        "app/Listeners/DeleteStale.php": "f0bb6b3094e4364d45b65db535b485c190b36e09bc2f50968600697bbc64472c",
+        "app/Listeners/LoveTrack.php": "afe8817df4055bce7579007556a2469598991cedd98a431409ddcdf156b7683b",
+        "app/Listeners/PruneLibrary.php": "2e497edd128115c65d248b20cad565962dda1de967a8f82fcbf1f844e0075443",
+        "app/Listeners/SendsTestNotification.php": "ad2cfab01a6106263ad9d8eba2253e07a2f85909fdb7058282225ae73cce87f4",
+        "app/Listeners/WriteScanLog.php": "a6c063e630b1a05c0f3099fb6269c58729fffabc7de56748fd5e03470026fa9f",
+        "app/Providers/EventServiceProvider.php": "2fd09439ae86b22d6f3038338cb2928adff45cd811bb4c2d4f5d21a77ac663c0",
+        "app/Services/SongService.php": "1730071d19870343bc4915a83bfb9331cd4b2715115ae1edee9817f2ed8b0a81"
+      },
+      "reference": 6,
+      "matching": 6,
+      "extras": 0,
+      "missing": [],
+      "edges": [
+        [
+          [
+            "app/Services/SongService.php",
+            "method",
+            "deleteSongs",
+            11,
+            11
+          ],
+          "calls",
+          [
+            "app/Listeners/PruneLibrary.php",
+            "method",
+            "handle",
+            4,
+            4
+          ],
+          "app/Services/SongService.php:11",
+          "LibraryChanged"
+        ],
+        [
+          [
+            "app/Services/SongService.php",
+            "method",
+            "like",
+            10,
+            10
+          ],
+          "calls",
+          [
+            "app/Listeners/LoveTrack.php",
+            "method",
+            "handle",
+            5,
+            5
+          ],
+          "app/Services/SongService.php:10",
+          "SongLiked"
+        ],
+        [
+          [
+            "app/Services/SongService.php",
+            "method",
+            "ownerTest",
+            13,
+            13
+          ],
+          "calls",
+          [
+            "app/Listeners/SendsTestNotification.php",
+            "method",
+            "handle",
+            6,
+            6
+          ],
+          "app/Services/SongService.php:13",
+          "OwnerTest"
+        ],
+        [
+          [
+            "app/Services/SongService.php",
+            "method",
+            "scan",
+            12,
+            12
+          ],
+          "calls",
+          [
+            "app/Listeners/DeleteStale.php",
+            "method",
+            "handle",
+            5,
+            5
+          ],
+          "app/Services/SongService.php:12",
+          "ScanDone"
+        ],
+        [
+          [
+            "app/Services/SongService.php",
+            "method",
+            "scan",
+            12,
+            12
+          ],
+          "calls",
+          [
+            "app/Listeners/WriteScanLog.php",
+            "method",
+            "handle",
+            5,
+            5
+          ],
+          "app/Services/SongService.php:12",
+          "ScanDone"
+        ],
+        [
+          [
+            "app/Services/SongService.php",
+            "method",
+            "userTest",
+            14,
+            14
+          ],
+          "calls",
+          [
+            "app/Listeners/SendsTestNotification.php",
+            "method",
+            "handle",
+            6,
+            6
+          ],
+          "app/Services/SongService.php:14",
+          "UserTest"
+        ]
+      ]
+    },
+    "no-event-definitions": {
+      "files": {
+        "app/Jobs/ProcessAudio.php": "4b16d375634dcacb86f31beb21c816308661a99580bbd9862cc2507131679033",
+        "app/Listeners/DeleteStale.php": "f0bb6b3094e4364d45b65db535b485c190b36e09bc2f50968600697bbc64472c",
+        "app/Listeners/LoveTrack.php": "afe8817df4055bce7579007556a2469598991cedd98a431409ddcdf156b7683b",
+        "app/Listeners/PruneLibrary.php": "2e497edd128115c65d248b20cad565962dda1de967a8f82fcbf1f844e0075443",
+        "app/Listeners/SendsTestNotification.php": "ad2cfab01a6106263ad9d8eba2253e07a2f85909fdb7058282225ae73cce87f4",
+        "app/Listeners/WriteScanLog.php": "a6c063e630b1a05c0f3099fb6269c58729fffabc7de56748fd5e03470026fa9f",
+        "app/Providers/EventServiceProvider.php": "2fd09439ae86b22d6f3038338cb2928adff45cd811bb4c2d4f5d21a77ac663c0",
+        "app/Services/SongService.php": "1730071d19870343bc4915a83bfb9331cd4b2715115ae1edee9817f2ed8b0a81"
+      },
+      "reference": 6,
+      "matching": 6,
+      "extras": 0,
+      "missing": [],
+      "edges": [
+        [
+          [
+            "app/Services/SongService.php",
+            "method",
+            "deleteSongs",
+            11,
+            11
+          ],
+          "calls",
+          [
+            "app/Listeners/PruneLibrary.php",
+            "method",
+            "handle",
+            4,
+            4
+          ],
+          "app/Services/SongService.php:11",
+          "LibraryChanged"
+        ],
+        [
+          [
+            "app/Services/SongService.php",
+            "method",
+            "like",
+            10,
+            10
+          ],
+          "calls",
+          [
+            "app/Listeners/LoveTrack.php",
+            "method",
+            "handle",
+            5,
+            5
+          ],
+          "app/Services/SongService.php:10",
+          "SongLiked"
+        ],
+        [
+          [
+            "app/Services/SongService.php",
+            "method",
+            "ownerTest",
+            13,
+            13
+          ],
+          "calls",
+          [
+            "app/Listeners/SendsTestNotification.php",
+            "method",
+            "handle",
+            6,
+            6
+          ],
+          "app/Services/SongService.php:13",
+          "OwnerTest"
+        ],
+        [
+          [
+            "app/Services/SongService.php",
+            "method",
+            "scan",
+            12,
+            12
+          ],
+          "calls",
+          [
+            "app/Listeners/DeleteStale.php",
+            "method",
+            "handle",
+            5,
+            5
+          ],
+          "app/Services/SongService.php:12",
+          "ScanDone"
+        ],
+        [
+          [
+            "app/Services/SongService.php",
+            "method",
+            "scan",
+            12,
+            12
+          ],
+          "calls",
+          [
+            "app/Listeners/WriteScanLog.php",
+            "method",
+            "handle",
+            5,
+            5
+          ],
+          "app/Services/SongService.php:12",
+          "ScanDone"
+        ],
+        [
+          [
+            "app/Services/SongService.php",
+            "method",
+            "userTest",
+            14,
+            14
+          ],
+          "calls",
+          [
+            "app/Listeners/SendsTestNotification.php",
+            "method",
+            "handle",
+            6,
+            6
+          ],
+          "app/Services/SongService.php:14",
+          "UserTest"
+        ]
+      ]
+    }
+  }
+}
