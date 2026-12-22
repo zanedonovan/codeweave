@@ -1,0 +1,66 @@
+{
+  "scope": "Eight hand-selected compiled Go registration source faults only; not exhaustive mutation or code coverage.",
+  "command": "cargo test --offline --locked -p cg-indexer-grpc-registration-mutant --test grpc_registration",
+  "baseline": "passed",
+  "mutations": [
+    {
+      "mutant": "incorrectly-expose-as-call",
+      "state": "killed",
+      "failingTests": [
+        "registered_unary_service_uses_real_descriptor_and_normalized_message_types_not_fallback_calls",
+        "compiler_covered_registration_descriptor_or_concrete_method_block_source_augmentation",
+        "exported_service_desc_additional_access_retracts_navigation_before_registration",
+        "ambiguous_duplicate_registration_and_go_module_authority_cannot_create_a_unique_registry"
+      ]
+    },
+    {
+      "mutant": "drop-registration-site-compiler-precedence",
+      "state": "killed",
+      "failingTests": [
+        "compiler_covered_registration_descriptor_or_concrete_method_block_source_augmentation"
+      ]
+    },
+    {
+      "mutant": "accept-mutated-or-escaped-service-descriptor",
+      "state": "killed",
+      "failingTests": [
+        "exported_service_desc_additional_access_retracts_navigation_before_registration"
+      ]
+    },
+    {
+      "mutant": "first-registration-wins-in-ambiguous-project",
+      "state": "killed",
+      "failingTests": [
+        "ambiguous_duplicate_registration_and_go_module_authority_cannot_create_a_unique_registry"
+      ]
+    },
+    {
+      "mutant": "different-parameter-message-types-accepted",
+      "state": "killed",
+      "failingTests": [
+        "wrong_registrar_descriptor_import_message_or_declaration_abstain"
+      ]
+    },
+    {
+      "mutant": "ignore-registrar-body",
+      "state": "killed",
+      "failingTests": [
+        "wrong_registrar_descriptor_import_message_or_declaration_abstain"
+      ]
+    },
+    {
+      "mutant": "accept-mocked-service-handler-body",
+      "state": "killed",
+      "failingTests": [
+        "wrong_registrar_descriptor_import_message_or_declaration_abstain"
+      ]
+    },
+    {
+      "mutant": "accept-replaced-go-module",
+      "state": "killed",
+      "failingTests": [
+        "ambiguous_duplicate_registration_and_go_module_authority_cannot_create_a_unique_registry"
+      ]
+    }
+  ]
+}

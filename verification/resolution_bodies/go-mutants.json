@@ -1,0 +1,42 @@
+{
+  "scope": "Five selected Go factory identity, arity, write and SCIP guards.",
+  "command": "cargo test --offline --locked -p cg-indexer-go-value-mutations --test factories",
+  "baseline": "passed",
+  "mutations": [
+    {
+      "mutant": "accept-illegal-pointer-method",
+      "state": "killed",
+      "failingTests": [
+        "go_literal_factory_is_not_a_global_method_name_fallback"
+      ]
+    },
+    {
+      "mutant": "ignore-visible-package-write",
+      "state": "killed",
+      "failingTests": [
+        "go_literal_factory_is_not_a_global_method_name_fallback"
+      ]
+    },
+    {
+      "mutant": "ignore-actual-factory-arity",
+      "state": "killed",
+      "failingTests": [
+        "go_literal_factory_is_not_a_global_method_name_fallback"
+      ]
+    },
+    {
+      "mutant": "allow-scip-owned-function-target",
+      "state": "killed",
+      "failingTests": [
+        "factory_heuristic_does_not_override_compiler_owned_method_file"
+      ]
+    },
+    {
+      "mutant": "ignore-duplicate-result-type",
+      "state": "killed",
+      "failingTests": [
+        "go_literal_factory_is_not_a_global_method_name_fallback"
+      ]
+    }
+  ]
+}

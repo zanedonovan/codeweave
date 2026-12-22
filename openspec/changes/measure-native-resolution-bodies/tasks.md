@@ -7,6 +7,6 @@
 - [x] Independently review product and verify real application-facing behavior. Leave unmatched/source-contradicted originals explicit.
 
 ## 3. Verify
-- [ ] Run final unchanged bodies; record exact pass/fail plus provenance, target provenance and adapter limitations.
-- [ ] Add targeted resolver guard tests; measure selected mutations. Integrate with inventory without double credit.
+- [x] Run final unchanged bodies; record exact pass/fail plus provenance, target provenance and adapter limitations.
+- [x] Add targeted resolver guard tests; five Go and three Nix injected faults killed. Inventory correspondence implemented separately by reviewer (792c0ac); exact integrated verification remains a distinct gate.
 - [ ] Separate frozen independent acceptance; no full parity/coverage/token claim from these tests alone.

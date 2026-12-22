@@ -1,0 +1,35 @@
+{
+  "scope": "Four chosen local Java chain proof guards, not exhaustive mutation coverage.",
+  "command": "cargo test --offline --locked -p cg-indexer-java-factory-mutation --test java_factory",
+  "baseline": "passed",
+  "mutations": [
+    {
+      "mutant": "permit-instance-factory",
+      "state": "killed",
+      "failingTests": [
+        "direct_and_default_targets_exact_caller_utf16_site_and_warm_retraction"
+      ]
+    },
+    {
+      "mutant": "ignore-value-shadow",
+      "state": "killed",
+      "failingTests": [
+        "unknown_receiver_wrong_args_and_ambiguous_names_do_not_bind"
+      ]
+    },
+    {
+      "mutant": "ignore-duplicate-package-type",
+      "state": "killed",
+      "failingTests": [
+        "same_package_conflict_and_scip_suppress_heuristics_but_other_package_isolated"
+      ]
+    },
+    {
+      "mutant": "allow-scip-owned-function",
+      "state": "killed",
+      "failingTests": [
+        "same_package_conflict_and_scip_suppress_heuristics_but_other_package_isolated"
+      ]
+    }
+  ]
+}

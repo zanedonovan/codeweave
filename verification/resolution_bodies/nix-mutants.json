@@ -1,0 +1,28 @@
+{
+  "scope": "Three selected scope and declaration-source guards.",
+  "command": "cargo test --offline --locked -p cg-indexer-nix-value-mutations --test nix_lexical",
+  "baseline": "passed",
+  "mutations": [
+    {
+      "mutant": "cross-with-scope",
+      "state": "killed",
+      "failingTests": [
+        "applications_target_their_lexically_visible_inherited_value_not_a_remote_function"
+      ]
+    },
+    {
+      "mutant": "ignore-lambda-binder",
+      "state": "killed",
+      "failingTests": [
+        "applications_target_their_lexically_visible_inherited_value_not_a_remote_function"
+      ]
+    },
+    {
+      "mutant": "treat-unproven-inherit-as-source",
+      "state": "killed",
+      "failingTests": [
+        "applications_target_their_lexically_visible_inherited_value_not_a_remote_function"
+      ]
+    }
+  ]
+}

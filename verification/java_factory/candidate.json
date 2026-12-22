@@ -1,0 +1,104 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "431d392addda0b309303c67493851c975d1860629b05b6750356d2264809eacf",
+  "resolution_test_sha256": "ed1ba17aa8a0cf147176d820688ee300528272cd55a160c23a030c818884ec99",
+  "adapter_sha256": "36e868bef9ee7e2f127b7f9c4b4912fe4fd245ab8d7f313ea78c786ad596b378",
+  "runner_sha256": "6d938af1951fb04cde9659f0f355158058233878a6ee8a01d6818f5ea15886bc",
+  "lane_sha256": "31905567f5d30610a35251991a1937418146d8da1b39823325f287dd1e53833b",
+  "scope": "Two complete groups, actual native CLI index and stored incoming calls; declared targets, not runtime dispatch.",
+  "total": 6,
+  "reference_passed": 6,
+  "native_passed": 6,
+  "cases": [
+    {
+      "group": "Java chained static-factory call resolution (#645/#608 mechanism)",
+      "test": "resolves Foo.getInstance().bar() via the factory return type, never a same-named decoy",
+      "title": "Resolution Module Java chained static-factory call resolution (#645/#608 mechanism) resolves Foo.getInstance().bar() via the factory return type, never a same-named decoy",
+      "file": "resolution.test.ts",
+      "line": 3616,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "group": "Java chained static-factory call resolution (#645/#608 mechanism)",
+      "test": "resolves a factory chain that passes arguments \u2014 Foo.create(cfg).build()",
+      "title": "Resolution Module Java chained static-factory call resolution (#645/#608 mechanism) resolves a factory chain that passes arguments \u2014 Foo.create(cfg).build()",
+      "file": "resolution.test.ts",
+      "line": 3635,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "group": "Java chained static-factory call resolution (#645/#608 mechanism)",
+      "test": "creates NO edge when the factory return type lacks the method (silent miss, not a wrong edge)",
+      "title": "Resolution Module Java chained static-factory call resolution (#645/#608 mechanism) creates NO edge when the factory return type lacks the method (silent miss, not a wrong edge)",
+      "file": "resolution.test.ts",
+      "line": 3654,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "group": "Chained call resolves a method on a supertype (conformance, #750)",
+      "test": "resolves a chained method defined only on a SUPERCLASS the return type extends",
+      "title": "Resolution Module Chained call resolves a method on a supertype (conformance, #750) resolves a chained method defined only on a SUPERCLASS the return type extends",
+      "file": "resolution.test.ts",
+      "line": 3881,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "group": "Chained call resolves a method on a supertype (conformance, #750)",
+      "test": "resolves a chained method defined on an INTERFACE the return type implements (default method)",
+      "title": "Resolution Module Chained call resolves a method on a supertype (conformance, #750) resolves a chained method defined on an INTERFACE the return type implements (default method)",
+      "file": "resolution.test.ts",
+      "line": 3900,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "group": "Chained call resolves a method on a supertype (conformance, #750)",
+      "test": "still creates NO edge when no supertype has the method (safety preserved)",
+      "title": "Resolution Module Chained call resolves a method on a supertype (conformance, #750) still creates NO edge when no supertype has the method (safety preserved)",
+      "file": "resolution.test.ts",
+      "line": 3917,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    }
+  ]
+}
