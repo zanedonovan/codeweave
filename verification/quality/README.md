@@ -26,6 +26,8 @@ The raw [reference-inclusion](check_reference.py) and [coverage](check_coverage.
 
 54 workspace objects; 282 workspace profiles, 604 with external verification. The [runtime-only linked CLI](20be570/coverage-runtime-binary.json) is a separate denominator; [per-file gaps](20be570/uncovered.json) include the Rust kernel. Test-only code, machine-generated C grammars, third-party packages and missing instrumentation are distinguished in the coverage reports. Native Mac/Linux matrix evidence, when available, belongs to its exact hosted runner/commit, not this Linux test count.
 
+**Selected mutations.** The [19 workspace faults](20be570/mutations.json) and [three MCP adapter faults](20be570/adapter-mutations.json) were independently introduced into disposable copies of the exact source, using separate Cargo targets and green controls. All 22 caused their designated tests to fail; none survived, failed compilation, timed out or were inapplicable. These are selected faults, not a whole-program mutation score.
+
 **Next work:** verify the unsupported Spring dependency injection/property binding and MyBatis interface-to-XML pairs; fix the remaining Kotlin parse refusal; evaluate source-backed native app bridges and C++/Objective-C receiver/override rules. Expand meaningful guard tests for the native C++, Java, TS, C#, Swift visitors, Vuex and general resolver rather than compiling out untested conditions. Do not equate any single fixture family, platform, or 100% threshold with functional equivalence.
 
 ## Previous: frozen `baf1569`: acceptance still fails

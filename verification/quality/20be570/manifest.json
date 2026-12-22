@@ -281,6 +281,7 @@
     "codeweave_literal_search_respects_publication_and_keeps_mcp_contract"
   ],
   "measurement_sha256": {
+    "adapter-mutations.json": "378b543ced670069fd535bf279d4be149cb9da4a22058a8f690fff0338be2739",
     "adjudicated.json": "51d19bc9e9a085ffcef77fda3a9dfdf10084c1202b0196e56e417e070c949171",
     "call-triage.json": "b769fd1058b271ff4e7fd858d05ebf4987e4663d6150f10f4224fa548764c70c",
     "contracts.json": "cd9c0b0faa615fc9208bf2a08df5512f78b74af6ad09bf54c8b558cabb0a744f",
@@ -294,6 +295,7 @@
     "kotlin.json": "847138cc5c8fe4d43f918e0d236e2f87fa84aca48ebefc431900dfafd5bf48e7",
     "local-only.json": "a1ff3ec12594532a70f579707cca5c3da0b42dfd750ae0d342fecbcea1da26fb",
     "mcp.json": "0b1dbbcd9b5b8ff6dacc294f68068eace609693fa9ed62a31bee5cf3c56078ba",
+    "mutations.json": "d1713f735e9b04a1f46f9c17be2b652ce69e0f5fd5fd7b21f250ae2e9ca83ff5",
     "native-and-app.json": "8ca9ec136426645f9ec51d211369039b3949a197851ddbcd795b439937903216",
     "polyglot.json": "4c41bc537af81b6ad432753c7bb8cc587c30e4b79cfd4327d5402778bec4fe64",
     "source-search.json": "c021fa95dbc3b2c3854dc6b66120fce4275e1b56088d4e7f81e77d580f4aed43",
