@@ -39,7 +39,7 @@ An independent [six-workload adjudication](baf1569/adjudicated.json) checks exac
 
 No additional specially tagged pairs in these six runs. The repaired Celery fixture exposes a real static import/ownership gap even though abstention on the original was correct. The original implementation emits all three unsupported/contradicted reference pairs. These cases are reviewed positive and negative controls for bounded syntax, **not** a general precision score or executed framework runtime. Re-run: `python3 verification/quality/adjudicated.py /path/to/clean-built-reference /path/to/codeweave --out /tmp/observed.json`. Exits 1 for any missed supported, unexpected or unreviewed tagged pair. It does not weaken the independent exact-reference gate.
 
-[The 19 predeclared workspace faults](baf1569/mutations.json) were independently re-run on the same frozen revision: all killed by named failing regression tests after a green control; zero survivors, timeouts, unviable or unmatched cases. This is a selected mutation set, not whole-program adequacy.
+[The 19 predeclared workspace faults](baf1569/mutations.json) were independently re-run on the same frozen revision: all killed by named failing regression tests after a green control; zero survivors, timeouts, unviable or unmatched cases. [Three separately built MCP mutations](baf1569/adapter-mutations.json) also passed the candidate-bound checks (explicit tool allowlist, received bytes, returned bytes). They used an entirely separate disposable source and Cargo target. These are selected mutation sets, not whole-program adequacy.
 
 ## Previous: frozen `b9ab135`
 

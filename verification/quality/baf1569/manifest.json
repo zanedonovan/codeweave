@@ -251,6 +251,7 @@
     "codeweave_literal_search_respects_publication_and_keeps_mcp_contract"
   ],
   "measurement_sha256": {
+    "adapter-mutations.json": "6d7954c02ec572b7f2b12aec018799e5884688df5f25a957129fee5d52fd8d8f",
     "adjudicated.json": "6e779924bd9acc99dc9d65180ef56ba21b61b8abe5a2a636e3a338bdb7d4ae00",
     "call-triage.json": "b769fd1058b271ff4e7fd858d05ebf4987e4663d6150f10f4224fa548764c70c",
     "contracts.json": "cd9c0b0faa615fc9208bf2a08df5512f78b74af6ad09bf54c8b558cabb0a744f",
