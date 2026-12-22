@@ -5,6 +5,10 @@
 mod cobol_format;
 #[path = "cpp_pure_virtual.rs"]
 mod cpp_pure_virtual;
+#[path = "cpp_decl_macros.rs"]
+mod cpp_decl_macros;
+#[path = "cpp_raw_literal.rs"]
+mod cpp_raw_literal;
 use regex::Regex;
 use std::borrow::Cow;
 use std::sync::OnceLock;
@@ -98,7 +102,9 @@ fn tokenize(s: &str) -> Vec<Token<'_>> {
     let (mut last, mut line, mut bol) = (0, 0, 0);
     let mut directive = false;
     let mut ts = vec![];
-    for m in re.find_iter(s) {
+    while let Some(m) = re.find_at(s,last) {
+        let hi=cpp_raw_literal::end(s,m.as_str(),m.end()).unwrap_or(m.end());
+        let token=&s[m.start()..hi];
         for (off, _) in s[last..m.start()].match_indices('\n') {
             line += 1;
             bol = last + off + 1;
@@ -114,19 +120,19 @@ fn tokenize(s: &str) -> Vec<Token<'_>> {
             directive = true;
         }
         ts.push(Token {
-            s: m.as_str(),
+            s: token,
             lo: m.start(),
-            hi: m.end(),
+            hi,
             line,
             first,
             indent: first && !prefix.is_empty(),
             directive,
         });
-        for (off, _) in m.as_str().match_indices('\n') {
+        for (off, _) in token.match_indices('\n') {
             line += 1;
             bol = m.start() + off + 1;
         }
-        last = m.end();
+        last = hi;
     }
     ts
 }
@@ -183,7 +189,8 @@ fn c_family<'a>(s: &'a str, cpp: bool, path: &str) -> Cow<'a, str> {
     if !cpp {
         cplusplus_guard_edits(s, &mut edits);
     } else {
-        cpp_pure_virtual::edits(&ts,&pairs,&mut edits);
+        cpp_pure_virtual::edits(&ts, &pairs, &mut edits);
+        cpp_decl_macros::edits(s, &ts, &pairs, &mut edits);
     }
     let metal = path.to_ascii_lowercase().ends_with(".metal");
     let cuda = path.to_ascii_lowercase().ends_with(".cu")

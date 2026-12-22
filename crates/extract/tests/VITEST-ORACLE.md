@@ -39,3 +39,23 @@ node crates/extract/tools/vitest-cfnptr-sweep.cjs "$UPSTREAM" "$SCRATCH/cfnptr.j
 from normal integration pass counts. It only compares on that frozen build:
 kernel lines +244, branch outcomes +118; first-party lines +13, branch outcomes
 +17. It does not award coverage for executing the original engine.
+
+## After the parser repairs
+
+On these exact 260 parser inputs, **242 produce the original complete fact
+multisets; the other 18 explicitly reject the file**. Of the original 33
+differences, six resolved through certified Kotlin fun interfaces, five
+through C/C++ EOF includes or pure-virtual declarations, and four through
+declaration-argument macros/mocks. The prepared sources of all four original
+C++ macro cases were also compared byte-for-byte against the pinned JS
+preprocessor. This is a fixed fixture corpus, not an estimate of correctness
+on arbitrary code. Fixture results are not a C/C++ type checker.
+
+The 18 nonmatches are not all invalid input: some deliberately malformed
+programs exercise the original's WASM fallback; other examples involve Metal,
+C attributes, C++ spaced operator syntax, Kotlin phantom error trees, a Dart
+object pattern, Scala 3, JavaScript/TypeScript recovery and Swift conditionals.
+The full input and exact rejection reason are available by matching each key in
+the discrepancy ledger to the shard. Rust does not silently manufacture a
+complete graph for any of them. The 31 intermediate C filter fixtures still
+match; final C dispatch uses a different, narrower pass.

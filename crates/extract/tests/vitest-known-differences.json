@@ -1,16 +1,4 @@
 {
-  "cpp-preparse-defusal.test.ts:140": {
-    "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
-  },
-  "cpp-preparse-defusal.test.ts:171": {
-    "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
-  },
-  "cpp-preparse-defusal.test.ts:210": {
-    "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
-  },
-  "cpp-preparse-defusal.test.ts:226": {
-    "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
-  },
   "extraction.test.ts:3088": {
     "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
   },
