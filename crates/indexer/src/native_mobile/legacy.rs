@@ -32,6 +32,7 @@ pub(super) fn java(u: &mut Unit, g: &GraphFile, src: &str) {
     {
         return;
     }
+    events::android::providers(u, root, src, &imports);
     for class in kids(root).filter(|n| n.kind() == "class_declaration") {
         let Some(base) = f(class, "superclass").and_then(|b| kids(b).next()) else {
             continue;
@@ -129,6 +130,9 @@ pub(super) fn java(u: &mut Unit, g: &GraphFile, src: &str) {
             ) else {
                 continue;
             };
+            if src.contains("RCTDeviceEventEmitter") {
+                events::android::sender(u, src, root, class, m, row, &module, &imports);
+            }
             u.defs.push(Def {
                 owner: owner.id.clone(),
                 module: module.clone(),
@@ -144,9 +148,9 @@ pub(super) fn java(u: &mut Unit, g: &GraphFile, src: &str) {
 // The Objective-C grammar represents RN declaration macros as ERROR/macro nodes.
 // Tokenize only top-level implementation directives, not method bodies; never run CPP.
 #[derive(Clone, Copy)]
-struct Tok<'a> {
-    s: &'a str,
-    at: usize,
+pub(super) struct Tok<'a> {
+    pub(super) s: &'a str,
+    pub(super) at: usize,
 }
 fn toks(s: &str) -> Option<Vec<Tok<'_>>> {
     let b = s.as_bytes();
@@ -292,6 +296,15 @@ pub(super) fn objc(u: &mut Unit, g: &GraphFile, src: &str) {
     if !sdk {
         return;
     }
+    // A single export directive is the only byte-aligned Objective-C control
+    // we certify. Bound the number of whole-file reparses to one per file.
+    let verify_event = src.contains("sendEventWithName")
+        && tokens
+            .iter()
+            .filter(|v| v.s == "RCT_EXPORT_MODULE")
+            .take(2)
+            .count()
+            == 1;
     let mut i = 0;
     while i + 2 < tokens.len() {
         if tokens[i].s != "@" || tokens[i + 1].s != "implementation" {
@@ -305,6 +318,7 @@ pub(super) fn objc(u: &mut Unit, g: &GraphFile, src: &str) {
             continue;
         }
         let mut module = vec![];
+        let mut registration = None;
         let mut methods = vec![];
         let mut ended = false;
         while i < tokens.len() {
@@ -329,6 +343,7 @@ pub(super) fn objc(u: &mut Unit, g: &GraphFile, src: &str) {
                 continue;
             }
             let macro_ = tokens[i].s;
+            let macro_at = tokens[i].at;
             if !matches!(
                 macro_,
                 "RCT_EXPORT_MODULE" | "RCT_EXPORT_METHOD" | "RCT_REMAP_METHOD"
@@ -350,6 +365,7 @@ pub(super) fn objc(u: &mut Unit, g: &GraphFile, src: &str) {
                 } else {
                     None
                 };
+                registration = Some(macro_at..tokens[end].at + tokens[end].s.len());
                 module.push(value);
                 continue;
             }
@@ -385,6 +401,11 @@ pub(super) fn objc(u: &mut Unit, g: &GraphFile, src: &str) {
             "ios",
             format!("{class}:{start}"),
         ));
+        if verify_event {
+            if let Some(range) = registration {
+                events::ios::scan(u, g, src, &tokens, class, module, range, start);
+            }
+        }
         for (name, byte) in methods {
             let (l, col) = at_byte(src, byte);
             let row = node(

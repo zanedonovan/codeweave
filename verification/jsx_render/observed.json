@@ -1,0 +1,316 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": {
+    "previous": "f34c34e793b16c9fe6858b6653f59dc4e1e5ecd7a56cecce712068653c1d93e0",
+    "candidate": "0207c39812d08d84274ac4e6e5ba476fb8c0d0973e3f4f2e623fc13913dde455"
+  },
+  "original_fixture_sha256": "52f1da8b02425624d48708380c1e77ece3410975cf289b24d1371790f1f7f0cd",
+  "scope": "Four complete literal HOC input sets plus original JSX Router; corrected is an explicitly amended sixth input. Typed stored references are navigable, not actual function invocation. Upstream marks four unbound wrappers as components; deliberately not reproduced. Rows are (source,target,relation,1-based line,0-based UTF-16 column,synthesizedBy). No fixture application executed.",
+  "scenarios": {
+    "classifies": {
+      "upstream": {
+        "component": [
+          "Bare",
+          "Boxed",
+          "Button",
+          "Card",
+          "Named",
+          "Rewrapped",
+          "Wrapped"
+        ],
+        "constant": []
+      },
+      "previous": {
+        "component": [
+          "Bare",
+          "Boxed",
+          "Button",
+          "Card",
+          "Named",
+          "Rewrapped",
+          "Wrapped"
+        ],
+        "constant": []
+      },
+      "candidate": {
+        "component": [
+          "Boxed",
+          "Button",
+          "Wrapped"
+        ],
+        "constant": [
+          "Bare",
+          "Card",
+          "Named",
+          "Rewrapped"
+        ]
+      }
+    },
+    "emits": {
+      "upstream": {
+        "childKind": [
+          "component"
+        ],
+        "ownerEdges": [
+          [
+            "Page",
+            "Button",
+            "calls",
+            2,
+            null,
+            "jsx-render"
+          ]
+        ],
+        "callers": true,
+        "impact": true
+      },
+      "previous": {
+        "childKind": [
+          "component"
+        ],
+        "ownerEdges": [],
+        "callers": false,
+        "impact": false
+      },
+      "candidate": {
+        "childKind": [
+          "component"
+        ],
+        "ownerEdges": [
+          [
+            "Page",
+            "Button",
+            "references",
+            3,
+            10,
+            "jsx-render"
+          ]
+        ],
+        "callers": true,
+        "impact": true
+      }
+    },
+    "captures": {
+      "upstream": {
+        "component": [
+          "Widget"
+        ],
+        "edges": [
+          [
+            "Widget",
+            "useThing",
+            "calls",
+            4,
+            12,
+            null
+          ]
+        ]
+      },
+      "previous": {
+        "component": [
+          "Widget"
+        ],
+        "edges": [
+          [
+            "Widget",
+            "useThing",
+            "calls",
+            4,
+            12,
+            null
+          ]
+        ]
+      },
+      "candidate": {
+        "component": [
+          "Widget"
+        ],
+        "edges": [
+          [
+            "Widget",
+            "useThing",
+            "calls",
+            4,
+            12,
+            null
+          ]
+        ]
+      }
+    },
+    "does": {
+      "upstream": {
+        "component": [],
+        "constant": [
+          "Client",
+          "Config",
+          "Styles",
+          "Theme",
+          "Total",
+          "cache"
+        ]
+      },
+      "previous": {
+        "component": [],
+        "constant": [
+          "Client",
+          "Config",
+          "Styles",
+          "Theme",
+          "Total",
+          "cache"
+        ]
+      },
+      "candidate": {
+        "component": [],
+        "constant": [
+          "Client",
+          "Config",
+          "Styles",
+          "Theme",
+          "Total",
+          "cache"
+        ]
+      }
+    },
+    "indexes": {
+      "upstream": {
+        "childKind": [
+          "function"
+        ],
+        "ownerEdges": [
+          [
+            "AppRoutes",
+            "Home",
+            "calls",
+            3,
+            null,
+            "jsx-render"
+          ]
+        ],
+        "fromRoute": [
+          [
+            "/home",
+            "Home",
+            "references",
+            6,
+            0,
+            null
+          ]
+        ],
+        "callers": true,
+        "impact": true
+      },
+      "previous": {
+        "childKind": [
+          "function"
+        ],
+        "ownerEdges": [
+          [
+            "AppRoutes",
+            "Home",
+            "references",
+            6,
+            36,
+            null
+          ]
+        ],
+        "fromRoute": [
+          [
+            "/home",
+            "Home",
+            "references",
+            6,
+            36,
+            null
+          ]
+        ],
+        "callers": true,
+        "impact": true
+      },
+      "candidate": {
+        "childKind": [
+          "function"
+        ],
+        "ownerEdges": [
+          [
+            "AppRoutes",
+            "Home",
+            "references",
+            6,
+            36,
+            "jsx-render"
+          ]
+        ],
+        "fromRoute": [
+          [
+            "/home",
+            "Home",
+            "references",
+            6,
+            36,
+            null
+          ]
+        ],
+        "callers": true,
+        "impact": true
+      }
+    },
+    "corrected": {
+      "upstream": {
+        "component": [
+          "Bare",
+          "Boxed",
+          "Button",
+          "Card",
+          "Named",
+          "Rewrapped",
+          "Wrapped"
+        ],
+        "constant": []
+      },
+      "previous": {
+        "component": [
+          "Bare",
+          "Boxed",
+          "Button",
+          "Card",
+          "Named",
+          "Rewrapped",
+          "Wrapped"
+        ],
+        "constant": []
+      },
+      "candidate": {
+        "component": [
+          "Bare",
+          "Boxed",
+          "Button",
+          "Card",
+          "Named",
+          "Rewrapped",
+          "Wrapped"
+        ],
+        "constant": []
+      }
+    }
+  },
+  "checks": {
+    "emits-callers": true,
+    "indexes-callers": true,
+    "emits-impact": true,
+    "indexes-impact": true,
+    "emits-one-typed-render": true,
+    "indexes-one-typed-render": true,
+    "upstream-literal-route": true,
+    "upstream-literal-hoc-body": true,
+    "upstream-literal-noncomponents": true,
+    "upstream-corrected-input-components": true,
+    "candidate-literal-route": true,
+    "candidate-literal-hoc-body": true,
+    "candidate-literal-noncomponents": true,
+    "candidate-corrected-input-components": true,
+    "candidate-source-bound-only": true,
+    "exposes-known-upstream-overclassification": true,
+    "exposes-known-previous-miss": true
+  }
+}

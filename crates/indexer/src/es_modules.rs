@@ -281,6 +281,10 @@ impl Module {
         }
         Some(m)
     }
+    pub(super) fn has_import(&self, word: &str) -> bool {
+        self.imports
+            .contains_key(word.split('.').next().unwrap_or(word))
+    }
     pub fn binding(&self, word: &str, value_use: bool) -> Option<Binding> {
         let (head, member) = word
             .split_once('.')

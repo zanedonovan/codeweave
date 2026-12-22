@@ -1,0 +1,24 @@
+{
+  "classifies forwardRef / memo / styled consts as component nodes (not constant)": {
+    "ui.tsx": "import * as React from 'react';\nimport styled from 'styled-components';\nexport const Button = React.forwardRef<HTMLButtonElement, {}>((props, ref) => <button ref={ref} {...props} />);\nexport const Bare = forwardRef((props, ref) => <span ref={ref} />);\nexport const Card = memo((props: { t: string }) => <div>{props.t}</div>);\nexport const Named = memo(function Named(props: { t: string }) { return <div>{props.t}</div>; });\nexport const Boxed = styled.div`color: red;`;\nexport const Wrapped = styled(Button)`padding: 4px;`;\nexport const Rewrapped = memo(Button);\n",
+    "package.json": "{\"dependencies\":{\"react\":\"^18.0.0\"}}"
+  },
+  "emits jsx-render edges so getCallers/getImpactRadius resolve a forwardRef component": {
+    "button.tsx": "import * as React from 'react';\nexport const Button = React.forwardRef<HTMLButtonElement, {}>((props, ref) => <button ref={ref} {...props} />);\n",
+    "page.tsx": "import { Button } from './button';\nexport function Page() {\n  return <Button>Click</Button>;\n}\n",
+    "package.json": "{\"dependencies\":{\"react\":\"^18.0.0\"}}"
+  },
+  "captures the inner render-fn body callees under the component": {
+    "widget.tsx": "import * as React from 'react';\nfunction useThing() { return 1; }\nexport const Widget = React.forwardRef((props, ref) => {\n  const v = useThing();\n  return <div ref={ref}>{v}</div>;\n});\n",
+    "package.json": "{\"dependencies\":{\"react\":\"^18.0.0\"}}"
+  },
+  "does not misclassify non-component PascalCase consts (precision)": {
+    "controls.tsx": "import * as React from 'react';\nconst cache = memo(expensiveFn);\nexport const Config = loadConfig();\nexport const Client = new ApiClient();\nexport const Styles = styledHelper();\nexport const Total = [1, 2].reduce((a, b) => a + b, 0);\nexport const Theme = { color: 'red' };\n",
+    "package.json": "{\"dependencies\":{\"react\":\"^18.0.0\"}}"
+  },
+  "indexes <Route element={<X/>}> routes from a .tsx file and links them to the component": {
+    "package.json": "{\"dependencies\":{\"react\":\"^18.0.0\",\"react-router-dom\":\"^6.0.0\"}}",
+    "Home.tsx": "export function Home() { return null; }\n",
+    "routes.tsx": "import { Routes, Route } from 'react-router-dom';\nimport { Home } from './Home';\nexport async function AppRoutes() {\n  return (\n    <Routes>\n      <Route path=\"/home\" element={<Home/>} />\n    </Routes>\n  );\n}\n"
+  }
+}

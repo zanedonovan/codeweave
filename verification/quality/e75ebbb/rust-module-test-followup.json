@@ -1,0 +1,18 @@
+{
+  "scope": "Only the previously surviving module-selection mutant, rerun with a public ambiguous module and a positive deletion control.",
+  "command": "cargo test --offline --locked -p cg-indexer-rust-ambiguity-followup --test rust_modules",
+  "baseline": "passed",
+  "mutations": [
+    {
+      "mutant": "prefer-first-ambiguous-module-file",
+      "state": "killed",
+      "failingTests": [
+        "public_ambiguous_module_cannot_be_chosen_until_one_file_remains"
+      ]
+    }
+  ],
+  "production_snapshot": "e75ebbb13bb6599b264cac06b76a012542760275",
+  "test_and_driver_from_commit": "8dfe8c7",
+  "subject_test_sha256": "3666b750f3bc632f2c8a4747cee0238facb440634812b668b078b3c760f9ae6d",
+  "driver_sha256": "e58e5d3fb96eeff98eadde708e26f9ba9c21f7a5a25fe503f2c868c0382703f0"
+}

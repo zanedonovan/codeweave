@@ -1,0 +1,3 @@
+{
+  "commands.js": "const actions = {\n  doThing() { return 1; },\n  doOther() { return 2; },\n};\nexport function run(key) { return actions[key](); }\n"
+}

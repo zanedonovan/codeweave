@@ -241,6 +241,39 @@ fn classify_repo(dir: &Dir, path: &Path) -> Result<GitRoot> {
         Err(e) => Err(e.into()),
     }
 }
+// Android resource qualifiers are separate dash-delimited tokens; a source
+// directory such as res/layoutEngine must not be discarded by prefix alone.
+fn android_asset_dir(parent: &Path, name: &std::ffi::OsStr) -> bool {
+    if parent.file_name() != Some(std::ffi::OsStr::new("res")) {
+        return false;
+    }
+    let Some(name) = name.to_str() else {
+        return false;
+    };
+    let mut parts = name.split('-');
+    matches!(
+        parts.next(),
+        Some(
+            "anim"
+                | "animator"
+                | "color"
+                | "drawable"
+                | "font"
+                | "layout"
+                | "menu"
+                | "mipmap"
+                | "navigation"
+                | "transition"
+                | "values"
+                | "xml"
+        )
+    ) && parts.all(|segment| {
+        !segment.is_empty()
+            && segment
+                .bytes()
+                .all(|c| c.is_ascii_alphanumeric() || c == b'+')
+    })
+}
 impl Scanner<'_> {
     fn walk(
         &mut self,
@@ -293,7 +326,8 @@ impl Scanner<'_> {
             {
                 continue;
             }
-            let mut ignored = inherited;
+            let android_asset = ft.is_dir() && android_asset_dir(rel, &name);
+            let mut ignored = inherited || android_asset;
             for g in stack.iter() {
                 let m = g.matched(&abs, ft.is_dir());
                 if m.is_ignore() {
@@ -301,6 +335,11 @@ impl Scanner<'_> {
                 } else if m.is_whitelist() && !inherited {
                     ignored = false
                 }
+            }
+            // A typed asset root can be restored by an explicit ignore-file negation,
+            // not by force-including an otherwise ignored parent.
+            if android_asset && ignored {
+                continue;
             }
             let force = self
                 .include

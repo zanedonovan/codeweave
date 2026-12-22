@@ -20,13 +20,62 @@ def digest(p):
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
-def lane(base, upstream, exe, port):
+def pinned_tests(upstream, revision):
+    def git(*args):
+        return subprocess.check_output(["git", "-C", upstream, *args])
+    if git("rev-parse","HEAD").decode().strip() != revision:
+        raise ValueError("unexpected upstream revision")
+    if git("status","--porcelain","--untracked-files=no"):
+        raise ValueError("reference checkout has tracked modifications")
+    if git("ls-files","--others","--exclude-standard","--","src","__tests__"):
+        raise ValueError("reference source tree has untracked inputs")
+    return {f: git("cat-file","blob",f"{revision}:__tests__/{f}.test.ts") for f in FILES}
+
+
+def checked_cases(result, code, stderr, base, expected_count=14):
+    cases = {}
+    seen = set()
+    for suite in result["testResults"]:
+        file = Path(suite["name"]).name
+        if file in seen: raise ValueError(f"duplicate suite: {file}")
+        seen.add(file)
+        if suite.get("message") or suite.get("errors"):
+            raise ValueError(f"suite/worker failure: {file}")
+        suite_failed = False
+        for item in suite["assertionResults"]:
+            status = item["status"]
+            if status in ("pending","skipped","todo"): continue
+            if status not in ("passed","failed"): raise ValueError(f"unexpected test status: {status}")
+            suite_failed |= status == "failed"
+            key = (file,item["fullName"])
+            if key in cases: raise ValueError(f"duplicate {key}")
+            cases[key] = {"status":status}
+            if status == "failed":
+                messages = item.get("failureMessages")
+                if not messages: raise ValueError("missing assertion failure")
+                line = next((s.strip() for s in messages[0].splitlines() if s.strip()), "unknown")
+                cases[key]["failure"] = line.replace(str(base),"$TMP")[:360]
+        if suite.get("status") != ("failed" if suite_failed else "passed"):
+            raise ValueError(f"suite and assertion results disagree: {file}")
+    if len(cases) != expected_count or seen != {f"{f}.test.ts" for f in FILES}:
+        raise ValueError(f"incorrect test/suite selection: {len(cases)} cases, {seen}")
+    failed = sum(c["status"] == "failed" for c in cases.values())
+    if (result.get("success") is not (failed == 0) or code != (1 if failed else 0)
+            or result.get("numFailedTests") != failed or result.get("numPassedTests") != len(cases)-failed):
+        raise ValueError("Vitest exit, global status, or counter disagrees with assertions")
+    if (any(result.get(k) for k in ("errors","unhandledErrors","numRuntimeErrorTestSuites")) or
+            any(t in stderr.lower() for t in ("unhandled errors", "unhandled rejection", "uncaught exception"))):
+        raise ValueError("unhandled failure outside test assertions")
+    return cases
+
+
+def lane(base, upstream, exe, port, pinned):
     root=base/("native" if port else "reference")
     tests=root/"__tests__";tests.mkdir(parents=True)
     (root/"node_modules").symlink_to(upstream/"node_modules")
     (root/"src").symlink_to(upstream/"src")
-    for x in FILES:
-        shutil.copyfile(upstream/"__tests__"/f"{x}.test.ts",tests/f"{x}.test.ts")
+    for x, body in pinned.items():
+        (tests/f"{x}.test.ts").write_bytes(body)
     adapter=root/"adapter.mjs"
     if port:
         shutil.copyfile(HERE/"adapter.mjs",adapter)
@@ -48,21 +97,8 @@ def lane(base, upstream, exe, port):
                       "--config",root/"vitest.config.mjs","--reporter=json","--outputFile",out,
                       "--testNamePattern",PATTERN,*bodies],env=env,cwd=root,capture_output=True,timeout=240)
     if not out.exists():raise RuntimeError(r.stderr.decode()[-1500:])
-    result=json.loads(out.read_text());cases={}
-    for suite in result["testResults"]:
-        for item in suite["assertionResults"]:
-            if item["status"] in ("pending","skipped","todo"): continue
-            key=(Path(suite["name"]).name,item["fullName"])
-            if key in cases:raise ValueError(f"duplicate {key}")
-            cases[key]={"status":item["status"]}
-            if item.get("failureMessages"):
-                failure=item["failureMessages"][0].split("\n")
-                # The leading assertion (never probe output from the host's own directories).
-                cases[key]["failure"]=next((s.strip().replace(str(base),"$TMP") for s in failure if s.strip()),"unknown")[:360]
-    if len(cases)!=14:
-        raise RuntimeError(f"expected exactly 14 executed cases, got {len(cases)}; log={r.stderr.decode()[-900:]}; reports={[(Path(s['name']).name,s.get('message','')[:200]) for s in result['testResults']]}")
-    if r.returncode==0 and any(v["status"]!='passed' for v in cases.values()):raise RuntimeError("inconsistent Vitest status")
-    return cases
+    return checked_cases(json.loads(out.read_text()),r.returncode,
+                         (r.stderr + r.stdout).decode(errors="replace"),base)
 
 
 def main():
@@ -70,13 +106,14 @@ def main():
     p.add_argument("--upstream",type=Path,required=True);p.add_argument("--binary",type=Path,required=True)
     p.add_argument("--out",type=Path,required=True);p.add_argument("--strict",action="store_true")
     a=p.parse_args();up=a.upstream.resolve()
-    if subprocess.check_output(["git","-C",up,"rev-parse","HEAD"],text=True).strip()!=PIN:raise ValueError("unexpected upstream")
+    pinned=pinned_tests(up,PIN)
     with tempfile.TemporaryDirectory() as work:
         base=Path(work);exe=base/"codeweave";shutil.copy2(a.binary.resolve(),exe)
-        expected=lane(base,up,exe,False);actual=lane(base,up,exe,True)
-        assert expected.keys()==actual.keys()
+        expected=lane(base,up,exe,False,pinned);actual=lane(base,up,exe,True,pinned)
+        if pinned_tests(up,PIN)!=pinned:raise ValueError("reference input changed during run")
+        if expected.keys()!=actual.keys():raise ValueError("lane selections disagree")
         report={"upstream":PIN,"binary_sha256":digest(exe),"port_adapter_sha256":digest(HERE/"adapter.mjs"),
-                "original_test_sha256":{x:digest(up/"__tests__"/f"{x}.test.ts") for x in FILES},
+                "original_test_sha256":{x:hashlib.sha256(v).hexdigest() for x,v in pinned.items()},
                 "scope":"Byte-identical original Vitest files and expectations, selected describes only. Reference uses original TypeScript APIs. Port bridges scanDirectory/getFiles to real index/files CLI and the two extension SQL getters to TEMP read-only schema views on native persisted facts. New CLI process per scan (not a config-cache equivalence proof). No Android runtime or cloud backend tested.",
                 "cases":[{"file":"__tests__/"+f,"test":name,"reference":expected[(f,name)],"rust":actual[(f,name)]} for f,name in sorted(expected)]}
         a.out.write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n")

@@ -11,3 +11,8 @@ The native file selector SHALL omit standard typed Android asset directories dir
 #### Scenario: Do not hard-code an XML denial list or a broad path substring
 - **WHEN** source exists outside `res`, in an unrelated directory sharing a prefix with an Android type, or inside `res/raw`
 - **THEN** those paths are not excluded solely by the Android rule; explicit project exclusions and the ordinary source-support rules still apply.
+
+#### Scenario: Explicitly restore a resource subtree and later remove it
+- **WHEN** a root ignore file negates one default typed resource directory, while a sibling is not negated
+- **THEN** sync publishes only the negated directory's supported files alongside ordinary files.
+- **AND** an explicit project exclusion wins over that restoration; withdrawing the negation on a later sync removes previously restored entries.

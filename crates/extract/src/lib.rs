@@ -59,6 +59,11 @@ fn extract_mode(
         return Err(ExtractError::Unsupported(language.into()));
     }
     let prepared = preparse::prepare(path, source, language);
-    let raw = cg_kernel::extract(path, &prepared, language).map_err(ExtractError::Syntax)?;
+    let extract = if canonical {
+        cg_kernel::extract_for_index
+    } else {
+        cg_kernel::extract
+    };
+    let raw = extract(path, &prepared, language).map_err(ExtractError::Syntax)?;
     decode::decode(raw, path, language, canonical)
 }

@@ -13,6 +13,7 @@ mod go_invocations;
 mod goframe;
 mod iac_links;
 mod java_wiring;
+mod jsx_render;
 mod jvm_imports;
 mod laravel_events;
 mod lexical;
@@ -42,7 +43,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.36";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.40";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -137,6 +138,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     let mut shadowed = BTreeMap::new();
     let mut receiver_hints = BTreeMap::new();
     let mut redux = redux::Bridge::default();
+    let mut jsx_render = jsx_render::Bridge::default();
     let mut react_routes = react_routes::Bridge::default();
     let mut pinia = pinia::Bridge::default();
     let mut registry_links = registry_links::Bridge::default();
@@ -205,6 +207,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         }
         if let Some(es) = es_modules::Module::from_file(&graph, &text) {
             frontend_stores.scan(&graph, &text, &es);
+            jsx_render.scan(&graph, &text, &es);
             react_routes.scan(&graph, &text, &es);
             redux.scan(&graph, &text, &es);
             pinia.scan(&graph, &text, &es);
@@ -327,6 +330,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     resolution::go_owners(&mut files, &go_packages);
     let covered = docs.keys().map(String::as_str).collect();
     celery_apps.apply(&mut files, &covered);
+    let renders = jsx_render.apply(&covered, &es_modules, &js_paths);
     for (p, mut edges) in frameworks
         .apply(&mut files, &modules, &covered)
         .into_iter()
@@ -335,7 +339,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         .chain(erlang_c.apply(&covered))
         .chain(registry_links.apply(&covered))
         .chain(redux.apply(&covered, &es_modules, &js_paths))
-        .chain(react_routes.apply(&mut files, &covered, &es_modules, &js_paths))
+        .chain(react_routes.apply(&mut files, &covered, &es_modules, &js_paths, renders))
         .chain(django_urls.apply(&mut files, &covered))
         .chain(spring_events.apply(&covered))
         .chain(jvm_imports.apply(&covered))

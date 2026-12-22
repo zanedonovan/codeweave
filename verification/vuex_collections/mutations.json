@@ -1,0 +1,56 @@
+{
+  "scope": "Seven selected Vuex-local faults; not exhaustive.",
+  "command": "cargo test --offline --locked -p cg-indexer-vuex-collection-mutant --test vuex_collections",
+  "baseline": "passed",
+  "mutations": [
+    {
+      "mutant": "escaped-collections-treated-as-single-owner",
+      "state": "killed",
+      "failingTests": [
+        "shadowed_context_root_requests_duplicates_escapes_and_accessor_do_not_become_local_calls"
+      ]
+    },
+    {
+      "mutant": "accept-before-initialization",
+      "state": "killed",
+      "failingTests": [
+        "shadowed_context_root_requests_duplicates_escapes_and_accessor_do_not_become_local_calls"
+      ]
+    },
+    {
+      "mutant": "allow-root-flag-in-spread",
+      "state": "killed",
+      "failingTests": [
+        "shadowed_context_root_requests_duplicates_escapes_and_accessor_do_not_become_local_calls"
+      ]
+    },
+    {
+      "mutant": "ignore-action-context-capture",
+      "state": "killed",
+      "failingTests": [
+        "shadowed_context_root_requests_duplicates_escapes_and_accessor_do_not_become_local_calls"
+      ]
+    },
+    {
+      "mutant": "allow-accessor-as-mutation",
+      "state": "killed",
+      "failingTests": [
+        "shadowed_context_root_requests_duplicates_escapes_and_accessor_do_not_become_local_calls"
+      ]
+    },
+    {
+      "mutant": "superseded-action-can-dispatch",
+      "state": "killed",
+      "failingTests": [
+        "shadowed_context_root_requests_duplicates_escapes_and_accessor_do_not_become_local_calls"
+      ]
+    },
+    {
+      "mutant": "namespace-evidence-not-required",
+      "state": "killed",
+      "failingTests": [
+        "shadowed_context_root_requests_duplicates_escapes_and_accessor_do_not_become_local_calls"
+      ]
+    }
+  ]
+}

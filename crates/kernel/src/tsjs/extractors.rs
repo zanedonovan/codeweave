@@ -77,6 +77,7 @@ impl<'t> Walker<'t> {
     /// inner is the inline render function, or None for `styled.x`/`memo(Ref)`.
     /// Outer None = not a component wrapper.
     fn react_component_hoc(&self, value: Node<'t>) -> Option<Option<Node<'t>>> {
+        if let Some(proven)=&self.verified_hocs{return proven.get(&value.start_byte()).copied();}
         if value.kind() != "call_expression" {
             return None;
         }

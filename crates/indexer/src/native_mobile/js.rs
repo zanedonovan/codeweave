@@ -1,5 +1,5 @@
 use super::*;
-fn origin(m: &Module, q: &str, lib: &str, symbol: &str) -> bool {
+pub(super) fn origin(m: &Module, q: &str, lib: &str, symbol: &str) -> bool {
     m.binding(q, true)
         .is_some_and(|b| b.module == lib && b.name == symbol)
 }
@@ -8,7 +8,7 @@ fn one_arg<'s>(call: Node, src: &'s str) -> Option<String> {
     let x = a.next()?;
     a.next().is_none().then(|| string(x, src))?
 }
-fn pair<'a, 's>(m: Node<'a>, src: &'s str) -> Option<(Node<'a>, &'s str)> {
+pub(super) fn pair<'a, 's>(m: Node<'a>, src: &'s str) -> Option<(Node<'a>, &'s str)> {
     if m.kind() != "member_expression" {
         return None;
     }
@@ -77,15 +77,29 @@ fn block_veto(root: Node, src: &str) -> (BTreeMap<String, usize>, BTreeSet<Strin
         }
         if matches!(
             n.kind(),
-            "assignment_expression" | "augmented_assignment_expression" | "update_expression"
+            "assignment_expression"
+                | "augmented_assignment_expression"
+                | "update_expression"
+                | "for_in_statement"
         ) {
-            let mut lhs = f(n, "left").or_else(|| f(n, "argument"));
-            while let Some(v) = lhs {
-                if v.kind() == "identifier" {
-                    writes.insert(t(v, src).into());
-                    break;
+            let mut lhs = f(n, "left")
+                .or_else(|| f(n, "argument"))
+                .into_iter()
+                .collect::<Vec<_>>();
+            while let Some(v) = lhs.pop() {
+                match v.kind() {
+                    "identifier" | "shorthand_property_identifier_pattern" => {
+                        writes.insert(t(v, src).into());
+                    }
+                    "array_pattern"
+                    | "object_pattern"
+                    | "rest_pattern"
+                    | "parenthesized_expression" => lhs.extend(kids(v)),
+                    "pair_pattern" => lhs.extend(f(v, "value")),
+                    "assignment_pattern" | "object_assignment_pattern" => lhs.extend(f(v, "left")),
+                    "member_expression" | "subscript_expression" => lhs.extend(f(v, "object")),
+                    _ => (),
                 }
-                lhs = f(v, "object");
             }
         }
     }
@@ -109,6 +123,7 @@ pub(super) fn scan(u: &mut Unit, g: &GraphFile, src: &str) {
     let unchanged = |name: &str, n: usize| {
         !writes.contains(name) && counts.get(name).copied().unwrap_or(0) == n
     };
+    events::javascript::scan(u, g, src, root, &m, &unchanged);
     let mut bindings = BTreeMap::new();
     for top in kids(root) {
         let d = if top.kind() == "export_statement" {

@@ -1,0 +1,58 @@
+{
+  "scope": "Seven chosen assertion-level Rust/Cargo guards in real compiled copies; not exhaustive.",
+  "command": "cargo test --offline --locked -p cg-indexer-rust-modules-mutation --test rust_modules",
+  "baseline": "passed",
+  "mutations": [
+    {
+      "mutant": "accept-shadowed-Rust-value",
+      "state": "killed",
+      "failingTests": [
+        "nested_use_leaves_namespace_self_aliases_and_concrete_callers"
+      ]
+    },
+    {
+      "mutant": "prefer-first-ambiguous-module-file",
+      "state": "survived",
+      "failingTests": []
+    },
+    {
+      "mutant": "admit-nonmember-workspace-dependency",
+      "state": "killed",
+      "failingTests": [
+        "explicit_workspace_path_dependency_alias_not_a_global_package_name"
+      ]
+    },
+    {
+      "mutant": "ignore-target-specific-dependency",
+      "state": "killed",
+      "failingTests": [
+        "conditional_or_unproven_external_package_never_wins_on_a_matching_leaf"
+      ]
+    },
+    {
+      "mutant": "expose-dev-dependency-to-production",
+      "state": "killed",
+      "failingTests": [
+        "conditional_or_unproven_external_package_never_wins_on_a_matching_leaf"
+      ]
+    },
+    {
+      "mutant": "bypass-compiler-owned-intermediate-reexport",
+      "state": "killed",
+      "failingTests": [
+        "synthetic_scip_owned_endpoint_and_intermediate_reexport_remain_authoritative"
+      ]
+    },
+    {
+      "mutant": "select-an-inactive-required-feature-target",
+      "state": "killed",
+      "failingTests": [
+        "unknown_attributes_and_disabled_cargo_targets_are_not_unconditional_evidence"
+      ]
+    }
+  ],
+  "production_snapshot": "e75ebbb13bb6599b264cac06b76a012542760275",
+  "test_and_driver_from_commit": "e75ebbb13bb6599b264cac06b76a012542760275",
+  "subject_test_sha256": "21e3e6895dd2c4f2cc5fa50e881f37b6eba2d21e76fc3855ae127cbcc246461c",
+  "driver_sha256": "358a4fbfbd813eaf03cd3602b317fa0f5e15da30c92474a96682fd2315247271"
+}

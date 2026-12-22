@@ -263,6 +263,7 @@ impl Bridge {
         covered: &BTreeSet<&str>,
         modules: &Modules,
         paths: &Paths,
+        mut renders: BTreeMap<String, Vec<Edge>>,
     ) -> BTreeMap<String, Vec<Edge>> {
         let mut decl = BTreeMap::<(String, String), Vec<String>>::new();
         for f in files.iter().filter(|f| !covered.contains(f.path.as_str())) {
@@ -276,7 +277,7 @@ impl Bridge {
                 }
             }
         }
-        let mut out = BTreeMap::<String, Vec<Edge>>::new();
+
         for f in files
             .iter_mut()
             .filter(|f| !covered.contains(f.path.as_str()))
@@ -284,6 +285,13 @@ impl Bridge {
             let Some(sites) = self.routes.get(&f.path) else {
                 continue;
             };
+            let published = renders.entry(f.path.clone()).or_default();
+            // The route and its lexical owner are distinct. If a render site already
+            // supplies the precise source→component reference, keep its tag/basis.
+            let exact = published
+                .iter()
+                .map(|e| (e.source.clone(), e.target.clone(), e.line, e.column))
+                .collect::<BTreeSet<_>>();
             for site in sites {
                 let r = &site.component;
                 let key = if modules
@@ -297,12 +305,20 @@ impl Bridge {
                 };
                 if let Some([target]) = key.and_then(|k| decl.get(&k)).map(|d| d.as_slice()) {
                     for id in std::iter::once(&site.route.id).chain(site.owner.iter()) {
-                        out.entry(f.path.clone()).or_default().push(Edge{source:id.clone(),target:target.clone(),kind:"references".into(),line:Some(r.line),column:Some(r.column),provenance:"heuristic".into(),metadata:serde_json::json!({"basis":"react-router-jsx","role":"element-reference"})});
+                        if exact.contains(&(
+                            id.clone(),
+                            target.clone(),
+                            Some(r.line),
+                            Some(r.column),
+                        )) {
+                            continue;
+                        }
+                        published.push(Edge{source:id.clone(),target:target.clone(),kind:"references".into(),line:Some(r.line),column:Some(r.column),provenance:"heuristic".into(),metadata:serde_json::json!({"basis":"react-router-jsx","role":"element-reference"})});
                     }
                 }
                 f.nodes.push(site.route.clone());
             }
         }
-        out
+        renders
     }
 }

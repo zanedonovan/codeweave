@@ -9,6 +9,20 @@ function expr(n) {
   if (ts.isTaggedTemplateExpression(n) || ts.isCallExpression(n)) return expr(ts.isCallExpression(n)?n.expression:n.tag);
   return '';
 }
+// A real Vitest fullName includes enclosing describe names. Match direct static
+// descriptions only, never guess through dynamic/specialized test generators.
+function fullName(node, title) {
+  const groups = [];
+  for (let n=node.parent; n; n=n.parent) {
+    if (!ts.isCallExpression(n) || !/^describe(?:\.|$)/.test(expr(n.expression))) continue;
+    if (expr(n.expression)!=='describe' || !ts.isStringLiteralLike(n.arguments[0])) return null;
+    groups.unshift(n.arguments[0].text);
+  }
+  return [...groups,title].join(' ');
+}
+const portable = process.argv.includes('--portable-titles');
+const portableSuites = new Set(['include-config','exclude-config','extension-mapping','android-res-exclusion']
+  .map(name=>'__tests__/'+name+'.test.ts'));
 const suites = {};
 for (const name of cp.execFileSync('git',['-C',root,'ls-files','-z','--','__tests__']).toString().split('\0').filter(s=>s.endsWith('.test.ts')).sort()) {
   const src = fs.readFileSync(path.join(root,name),'utf8');
@@ -25,6 +39,7 @@ for (const name of cp.execFileSync('git',['-C',root,'ls-files','-z','--','__test
              /\.(todo|skip)$/.test(form) || (n.arguments.length===2 && ts.isIdentifier(n.arguments[1])))) {
         const first=n.arguments[0], staticTitle=ts.isStringLiteralLike(first);
         rows.push({line:lineno(n.getStart(sf)),end:lineno(n.getEnd()),title:staticTitle?first.text:first.getText(sf),form,
+          ...(portable && portableSuites.has(name) && staticTitle ? {full_title:fullName(n,first.text)} : {}),
           ...(staticTitle?{}:{dynamic:true})});
       }
     }

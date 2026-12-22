@@ -2,6 +2,8 @@
 //! a filename. Local context.commit() bindings can separately be proved within
 //! an exported module-shaped object without guessing a global store.
 use super::*;
+mod collections;
+use collections::Collections;
 
 type Actions = BTreeMap<(String, String), Vec<String>>;
 #[derive(Default)]
@@ -52,6 +54,10 @@ fn canonical(
 }
 fn argv<'s>(call: Node<'_>, src: &'s str) -> Option<&'s str> {
     let args = call.child_by_field_name("arguments")?;
+    // A spread is one CST node, but may supply a payload AND {root:true}.
+    if kids(args).any(|p| p.kind() == "spread_element") {
+        return None;
+    }
     let mut nodes = kids(args);
     let literal = string(nodes.next()?, src)?;
     // A third arg can be {root:true}, which changes scope. Do not silently
@@ -118,6 +124,29 @@ fn context_aliases<'s>(
     }
     out
 }
+/// A context alias is reliable only while evidence in this handler is compatible
+/// with its original binding. Unrecognised uses (including destructuring writes,
+/// alias escape, catch/loop bindings and rebound methods) conservatively veto it.
+fn unsafe_context_use(id: Node<'_>, src: &str, object: bool) -> bool {
+    let Some(parent) = id.parent() else {
+        return true;
+    };
+    if !object {
+        return parent.kind() != "call_expression"
+            || parent.child_by_field_name("function") != Some(id);
+    }
+    if parent.kind() != "member_expression" || parent.child_by_field_name("object") != Some(id) {
+        return true;
+    }
+    let Some(outer) = parent.parent() else {
+        return true;
+    };
+    // An AST-proven ctx.commit(...) is safe; do not assume a method captured,
+    // assigned, or passed out as a value still binds to this context object.
+    outer.kind() != "call_expression"
+        || outer.child_by_field_name("function") != Some(parent)
+        || !field(parent, "property", src).is_some_and(|k| matches!(k, "commit" | "dispatch"))
+}
 fn local_sites(handler: Node<'_>, src: &str) -> Vec<(String, String, u32)> {
     let alias = context_aliases(handler, src);
     let mut sites = vec![];
@@ -125,30 +154,29 @@ fn local_sites(handler: Node<'_>, src: &str) -> Vec<(String, String, u32)> {
     let Some(body) = handler.child_by_field_name("body") else {
         return vec![];
     };
+    let mut scope = vec![body];
+    while let Some(n) = scope.pop() {
+        scope.extend(kids(n));
+        if matches!(
+            n.kind(),
+            "identifier"
+                | "shorthand_property_identifier"
+                | "shorthand_property_identifier_pattern"
+        ) {
+            let name = txt(n, src);
+            if let Some((receiver, _)) = alias.get(name) {
+                if unsafe_context_use(n, src, receiver.is_some()) {
+                    veto.insert(name);
+                }
+            }
+        }
+    }
     let mut work = vec![body];
     while let Some(n) = work.pop() {
         if callable(n) {
             continue;
         }
         work.extend(kids(n));
-        if matches!(
-            n.kind(),
-            "variable_declarator" | "assignment_expression" | "augmented_assignment_expression"
-        ) {
-            if let Some(left) = n
-                .child_by_field_name("name")
-                .or_else(|| n.child_by_field_name("left"))
-            {
-                let name = if left.kind() == "member_expression" {
-                    field(left, "object", src)
-                } else {
-                    ident(left, src)
-                };
-                if let Some(x) = name {
-                    veto.insert(x);
-                }
-            }
-        }
         if n.kind() != "call_expression" {
             continue;
         }
@@ -189,20 +217,28 @@ fn local_sites(handler: Node<'_>, src: &str) -> Vec<(String, String, u32)> {
         .map(|(_, op, k, l)| (op, k, l))
         .collect()
 }
-fn handlers(f: &GraphFile, obj: Node<'_>, src: &str) -> (Registered, Vec<Edge>) {
+fn handlers<'t>(
+    f: &GraphFile,
+    obj: Node<'t>,
+    src: &str,
+    bindings: &Collections<'t, '_>,
+) -> (Registered, Vec<Edge>) {
     let mut h = Registered::default();
     let mut locals = vec![];
     h.namespaced =
         object_member(obj, "namespaced", src).and_then(|p| field(p, "value", src)) == Some("true");
     for (field_name, op) in [("actions", "dispatch"), ("mutations", "commit")] {
-        let Some(block) = object_member(obj, field_name, src)
-            .and_then(|p| p.child_by_field_name("value"))
-            .filter(|v| v.kind() == "object")
-        else {
+        let Some(block) = bindings.object(obj, field_name, src) else {
             continue;
         };
         if kids(block).any(|p| prop(p, src).is_none()) {
             continue;
+        }
+        let mut counts = BTreeMap::new();
+        for member in kids(block) {
+            if let Some(n) = prop(member, src) {
+                *counts.entry(n).or_insert(0usize) += 1;
+            }
         }
         for member in kids(block) {
             let Some(name) = prop(member, src) else {
@@ -213,7 +249,11 @@ fn handlers(f: &GraphFile, obj: Node<'_>, src: &str) -> (Registered, Vec<Edge>) 
             } else {
                 member.child_by_field_name("value").filter(|v| callable(*v))
             };
+            let is_accessor = (0..member.child_count())
+                .filter_map(|i| member.child(i))
+                .any(|p| matches!(p.kind(), "get" | "set"));
             let id = callable_node
+                .filter(|_| !is_accessor && counts.get(name) == Some(&1))
                 .and_then(|v| unique_symbol(f, name, v, src))
                 .map(|n| n.id.clone())
                 .unwrap_or_default();
@@ -232,21 +272,35 @@ fn handlers(f: &GraphFile, obj: Node<'_>, src: &str) -> (Registered, Vec<Edge>) 
     let mut seen = BTreeSet::new();
     locals.sort_by_key(|r| r.3);
     for (from, op, key, line) in locals {
-        if let Some([id]) = h.actions.get(&(op, key.clone())).map(Vec::as_slice) {
+        if let Some([id]) = h.actions.get(&(op.clone(), key.clone())).map(Vec::as_slice) {
             if !id.is_empty() && *id != from && seen.insert((from.clone(), id.clone())) {
-                edges.push(edge(&from, id, "vuex-dispatch", &key, &f.path, line))
+                let mut e = edge(&from, id, "vuex-dispatch", &key, &f.path, line);
+                e.metadata["dispatch"] = "possible-vuex-handler".into();
+                e.metadata["operation"] = op.into();
+                e.metadata["binding"] = "action-context".into();
+                // Not a runtime registration: the proof is a module-local action parameter and declaration.
+                e.metadata.as_object_mut().unwrap().remove("registeredAt");
+                edges.push(e);
             }
         }
     }
     (h, edges)
 }
 impl State {
-    fn candidate(&mut self, f: &GraphFile, src: &str, m: &Module, name: &str, v: Node<'_>) {
+    fn candidate<'t>(
+        &mut self,
+        f: &GraphFile,
+        src: &str,
+        m: &Module,
+        name: &str,
+        v: Node<'t>,
+        bindings: &Collections<'t, '_>,
+    ) {
         if v.kind() == "object" {
             if name != "default" && !m.exports_local_value(name) {
                 return;
             }
-            let (h, edges) = handlers(f, v, src);
+            let (h, edges) = handlers(f, v, src, bindings);
             if h.namespaced && !h.actions.is_empty() {
                 self.local.entry(f.path.clone()).or_default().extend(edges);
                 self.units.insert((f.path.clone(), name.into()), h);
@@ -266,7 +320,7 @@ impl State {
         else {
             return;
         };
-        let (root, local) = handlers(f, opts, src);
+        let (root, local) = handlers(f, opts, src, bindings);
         self.local.entry(f.path.clone()).or_default().extend(local);
         let mut modules = BTreeMap::new();
         if let Some(reg) = object_member(opts, "modules", src) {
@@ -295,12 +349,13 @@ impl State {
             .insert((f.path.clone(), name.into()), Install { root, modules });
     }
     pub(super) fn scan(&mut self, f: &GraphFile, src: &str, m: &Module, root: Node<'_>) {
+        let collections = Collections::from_module(root, src);
         for decl in consts(root) {
             if let (Some(name), Some(v)) = (
                 decl.child_by_field_name("name").and_then(|p| ident(p, src)),
                 decl.child_by_field_name("value"),
             ) {
-                self.candidate(f, src, m, name, v)
+                self.candidate(f, src, m, name, v, &collections)
             }
         }
         for item in kids(root).filter(|p| p.kind() == "export_statement") {
@@ -309,7 +364,7 @@ impl State {
                 .any(|p| p.kind() == "default")
             {
                 if let Some(v) = item.child_by_field_name("value") {
-                    self.candidate(f, src, m, "default", v)
+                    self.candidate(f, src, m, "default", v, &collections)
                 }
             }
         }
@@ -440,6 +495,8 @@ impl State {
                 site.line,
             );
             e.metadata["storeModule"] = targetpath.into();
+            e.metadata["dispatch"] = "possible-vuex-handler".into();
+            e.metadata["binding"] = "registered-store".into();
             result.entry(site.file).or_default().push(e);
         }
         result

@@ -1,4 +1,5 @@
 //! Static React Native and Expo bindings. A platform alternative is not a function call.
+mod events;
 mod expo;
 mod js;
 mod legacy;
@@ -40,6 +41,7 @@ struct Render {
 }
 #[derive(Default)]
 struct Unit {
+    events: events::Facts,
     defs: Vec<Def>,
     owners: BTreeSet<(Family, String, &'static str, String)>,
     specs: Vec<Row>,
@@ -139,7 +141,9 @@ impl Bridge {
         let mut u = Unit::default();
         match g.language.as_str() {
             "kotlin" | "swift" if s.contains("Module") => expo::scan(&mut u, g, s),
-            "java" if s.contains("ReactContextBaseJavaModule") => legacy::java(&mut u, g, s),
+            "java" if s.contains("ReactContextBaseJavaModule") || s.contains("ReactPackage") => {
+                legacy::java(&mut u, g, s);
+            }
             "objc" if s.contains("RCT") => legacy::objc(&mut u, g, s),
             "javascript" | "typescript" | "jsx" | "tsx" => js::scan(&mut u, g, s),
             _ => return,
@@ -149,7 +153,8 @@ impl Bridge {
             && u.specs.is_empty()
             && u.calls.is_empty()
             && u.renders.is_empty()
-            && u.native_views.is_empty())
+            && u.native_views.is_empty()
+            && u.events.is_empty())
         {
             self.units.insert(g.path.clone(), u);
         }
@@ -168,7 +173,7 @@ impl Bridge {
         es: &Modules,
         paths: &Paths,
     ) -> BTreeMap<String, Vec<Edge>> {
-        let mut out: BTreeMap<String, Vec<Edge>> = BTreeMap::new();
+        let mut out = events::join(&self.units, &self.contexts, covered);
         let mut owners = BTreeMap::<(&str, Family, &str, &str), BTreeSet<(&str, &str)>>::new();
         let mut definitions =
             BTreeMap::<(&str, Family, &str, &str, &str), Vec<(&str, &Def)>>::new();

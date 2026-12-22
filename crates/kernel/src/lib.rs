@@ -77,3 +77,13 @@ pub fn extract(path: &str, content: &str, language: &str) -> Result<EmitOut, Str
         _ => Err(format!("no native grammar for {language}")),
     }
 }
+
+/// Published source facts use import-bound React component identities; `extract` preserves
+/// the pinned syntactic oracle for compatibility diagnostics.
+pub fn extract_for_index(path:&str, content:&str, language:&str)->Result<EmitOut,String>{
+    if matches!(language,"tsx"|"jsx"|"typescript"|"javascript") {
+        if content.len()>4*1024*1024{return Err("file exceeds 4 MiB parser budget".into())}
+        return tsjs::extract_mode(path,content,language,true);
+    }
+    extract(path,content,language)
+}

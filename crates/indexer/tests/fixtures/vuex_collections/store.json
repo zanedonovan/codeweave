@@ -1,0 +1,6 @@
+{
+  "userModule.js": "import { persistToken } from './auth-utils';\nconst state = { token: '' };\nconst mutations = {\n  SET_TOKEN: (state, token) => { state.token = token; },\n};\nconst actions = {\n  login({ commit }, info) {\n    persistToken(info.token);\n  },\n  async logout({ commit }) {\n    commit('SET_TOKEN', '');\n  },\n};\nexport default { namespaced: true, state, mutations, actions };\n",
+  "auth-utils.js": "export function persistToken(token) { return token; }\n",
+  "authStore.ts": "import { defineStore } from 'pinia';\nexport const useAuthStore = defineStore({\n  id: 'auth',\n  state: () => ({ name: '' }),\n  getters: {\n    upperName: state => state.name.toUpperCase(),\n  },\n  actions: {\n    async fetchMenu() { return loadMenu(); },\n    setName(n: string) { this.name = n; },\n  },\n});\n",
+  "chatStore.ts": "import { defineStore } from 'pinia';\nexport const useChatStore = defineStore('chat', () => {\n  const list = reactive([]);\n  const getList = async () => { return fetchList(); };\n  function pushItem(x) { list.push(x); }\n  return { list, getList, pushItem };\n});\n"
+}

@@ -1,0 +1,281 @@
+use cg_core::{Snapshot, Store};
+use cg_indexer::{index, IndexOptions};
+use std::collections::{BTreeMap, BTreeSet};
+use std::fs;
+use std::path::Path;
+const FILES: [(&str, &str); 5] = [
+    (
+        "package.json",
+        include_str!("fixtures/rn_events/package.json"),
+    ),
+    (
+        "BatteryModule.java",
+        include_str!("fixtures/rn_events/BatteryModule.java"),
+    ),
+    (
+        "BatteryPackage.java",
+        include_str!("fixtures/rn_events/BatteryPackage.java"),
+    ),
+    ("Place.m", include_str!("fixtures/rn_events/Place.m")),
+    ("App.ts", include_str!("fixtures/rn_events/App.ts")),
+];
+fn write(root: &Path, p: &str, s: &str) {
+    let p = root.join(p);
+    fs::create_dir_all(p.parent().unwrap()).unwrap();
+    fs::write(p, s).unwrap()
+}
+fn edit(root: &Path, p: &str, a: &str, b: &str) {
+    let s = fs::read_to_string(root.join(p)).unwrap();
+    assert!(s.contains(a));
+    write(root, p, &s.replace(a, b));
+}
+fn seed(root: &Path) {
+    for (f, s) in FILES {
+        write(root, f, s)
+    }
+}
+fn snapshot(root: &Path, db: &mut Store) -> Snapshot {
+    let opt = IndexOptions {
+        store_source: false,
+        ..Default::default()
+    };
+    index(db, root, "mobile", &opt).unwrap();
+    let s = db.snapshot("mobile").unwrap().unwrap();
+    assert!(s.files.iter().all(|f| f.source.is_none()));
+    s
+}
+type Links = BTreeSet<(String, String, String)>;
+fn edges(s: &Snapshot) -> Links {
+    let nodes = s
+        .files
+        .iter()
+        .flat_map(|f| &f.nodes)
+        .map(|r| (&r.id, r))
+        .collect::<BTreeMap<_, _>>();
+    s.files
+        .iter()
+        .flat_map(|f| &f.edges)
+        .filter(|e| e.metadata["synthesizedBy"] == "rn-possible-global-event")
+        .map(|e| {
+            assert_eq!(e.metadata["deliveryVerified"], false);
+            assert_eq!(e.metadata["hostActivationVerified"], false);
+            assert_eq!(e.metadata["bus"], "global-RCTDeviceEventEmitter");
+            assert!(e.metadata["subscriptionAt"]["line"].as_u64().unwrap() > 0);
+            (
+                nodes[&e.source].name.clone(),
+                e.kind.clone(),
+                nodes[&e.target].name.clone(),
+            )
+        })
+        .collect()
+}
+fn row(a: &str, k: &str, b: &str) -> (String, String, String) {
+    (a.into(), k.into(), b.into())
+}
+fn java() -> (String, String, String) {
+    row("report", "possible_event_callback", "onBattery")
+}
+fn ios() -> (String, String, String) {
+    row(
+        "reportLocation",
+        "possible_event_subscription",
+        "subscribePlace",
+    )
+}
+#[test]
+fn registered_senders_resolve_only_possible_callback_or_subscription_and_refresh() {
+    let d = tempfile::tempdir().unwrap();
+    let p = d.path();
+    seed(p);
+    let mut db = Store::memory().unwrap();
+    let want = Links::from([java(), ios()]);
+    assert_eq!(edges(&snapshot(p, &mut db)), want);
+    assert_eq!(edges(&snapshot(p, &mut db)), want);
+    edit(
+        p,
+        "BatteryPackage.java",
+        "new BatteryModule(ctx)",
+        "new OtherModule(ctx)",
+    );
+    assert_eq!(edges(&snapshot(p, &mut db)), Links::from([ios()]));
+    edit(
+        p,
+        "Place.m",
+        "RCT_EXPORT_MODULE(Place)",
+        "RCT_EXPORT_MODULE(Other)",
+    );
+    assert!(edges(&snapshot(p, &mut db)).is_empty());
+}
+#[test]
+fn unresolved_sdk_handle_event_receiver_and_cross_package_do_not_bind() {
+    let controls = [
+        (
+            "App.ts",
+            "new Emitter(NativeModules.Battery)",
+            "new Emitter(NativeModules.Other)",
+            false,
+            true,
+        ),
+        (
+            "App.ts",
+            "new Emitter(NativeModules.Battery)",
+            "new Emitter()",
+            false,
+            true,
+        ),
+        (
+            "App.ts",
+            "from 'react-native'",
+            "from 'other-sdk'",
+            false,
+            false,
+        ),
+        (
+            "App.ts",
+            "'batteryTick', onBattery",
+            "'otherEvent', onBattery",
+            false,
+            true,
+        ),
+        (
+            "BatteryModule.java",
+            "com.facebook.react.modules.core.DeviceEventManagerModule",
+            "example.DeviceEventManagerModule",
+            false,
+            true,
+        ),
+        (
+            "BatteryPackage.java",
+            "import com.facebook.react.ReactPackage",
+            "import unrelated.ReactPackage",
+            false,
+            true,
+        ),
+        (
+            "Place.m",
+            "@interface Place : RCTEventEmitter",
+            "@interface Place : NSObject",
+            true,
+            false,
+        ),
+        (
+            "Place.m",
+            "[self sendEventWithName",
+            "[other sendEventWithName",
+            true,
+            false,
+        ),
+        (
+            "Place.m",
+            "@[@\"placeUpdate\"]",
+            "@[@\"wrongEvent\"]",
+            true,
+            false,
+        ),
+    ];
+    for (file, a, b, j, i) in controls {
+        let d = tempfile::tempdir().unwrap();
+        seed(d.path());
+        edit(d.path(), file, a, b);
+        let mut want = Links::new();
+        if j {
+            want.insert(java());
+        }
+        if i {
+            want.insert(ios());
+        }
+        assert_eq!(
+            edges(&snapshot(d.path(), &mut Store::memory().unwrap())),
+            want,
+            "{file}: {b}"
+        );
+    }
+    let d = tempfile::tempdir().unwrap();
+    let p = d.path();
+    seed(p);
+    fs::create_dir(p.join("sub")).unwrap();
+    fs::rename(p.join("App.ts"), p.join("sub/App.ts")).unwrap();
+    write(p, "sub/package.json", FILES[0].1);
+    assert!(edges(&snapshot(p, &mut Store::memory().unwrap())).is_empty());
+}
+#[test]
+fn three_unmodified_spannercg_fixtures_remain_unbound() {
+    for raw in [
+        include_str!("fixtures/native_mobile/event-java.json"),
+        include_str!("fixtures/native_mobile/event-objc.json"),
+        include_str!("fixtures/native_mobile/event-wrapper.json"),
+    ] {
+        let d = tempfile::tempdir().unwrap();
+        for (p, s) in serde_json::from_str::<BTreeMap<String, String>>(raw).unwrap() {
+            write(d.path(), &p, &s)
+        }
+        let snap = snapshot(d.path(), &mut Store::memory().unwrap());
+        assert!(edges(&snap).is_empty());
+        let owners = snap
+            .files
+            .iter()
+            .flat_map(|f| f.nodes.iter().map(|n| (&n.id, &f.path)))
+            .collect::<BTreeMap<_, _>>();
+        assert!(!snap
+            .files
+            .iter()
+            .flat_map(|f| &f.edges)
+            .any(|e| e.kind == "calls" && owners[&e.source] != owners[&e.target]));
+    }
+}
+#[test]
+fn destructured_callback_writes_do_not_steal_an_adjacent_subscription() {
+    for rewrite in [
+        "[onBattery] = [other];",
+        "({fn: onBattery} = object);",
+        "for (onBattery of iterable) {}",
+    ] {
+        let d = tempfile::tempdir().unwrap();
+        let p = d.path();
+        seed(p);
+        edit(
+            p,
+            "App.ts",
+            "function onBattery() {}",
+            &format!("function onBattery() {{}}\n{rewrite}"),
+        );
+        assert_eq!(
+            edges(&snapshot(p, &mut Store::memory().unwrap())),
+            Links::from([ios()]),
+            "{rewrite}"
+        );
+    }
+}
+#[test]
+fn ambiguous_provider_unmodelled_class_scope_or_high_fanout_is_not_a_proof() {
+    for (p,a,b) in [("BatteryPackage.java","implements ReactPackage {","implements ReactPackage { class BatteryModule { BatteryModule(ReactApplicationContext ctx) {} }"),
+        ("BatteryPackage.java","implements ReactPackage {","implements ReactPackage { Factory Collections;"),
+        ("BatteryModule.java","extends ReactContextBaseJavaModule {","extends ReactContextBaseJavaModule { class DeviceEventManagerModule {}")] {
+        let d=tempfile::tempdir().unwrap();seed(d.path());edit(d.path(),p,a,b);
+        assert_eq!(edges(&snapshot(d.path(),&mut Store::memory().unwrap())),Links::from([ios()]),"{b}");
+    }
+    let d = tempfile::tempdir().unwrap();
+    let p = d.path();
+    seed(p);
+    write(
+        p,
+        "Duplicate.java",
+        &FILES[2].1.replace("BatteryPackage", "Duplicate"),
+    );
+    assert_eq!(
+        edges(&snapshot(p, &mut Store::memory().unwrap())),
+        Links::from([ios()])
+    );
+    fs::remove_file(p.join("Duplicate.java")).unwrap();
+    let mut s = fs::read_to_string(p.join("App.ts")).unwrap();
+    for i in 0..256 {
+        s.push_str(&format!(
+            "\nfunction sub{i}() {{}}\nbattery.addListener('batteryTick',sub{i});\n"
+        ));
+    }
+    write(p, "App.ts", &s);
+    assert_eq!(
+        edges(&snapshot(p, &mut Store::memory().unwrap())),
+        Links::from([ios()])
+    );
+}

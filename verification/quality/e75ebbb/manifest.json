@@ -375,7 +375,11 @@
     "synthesis-all-static.json": "c76c53540a89a0bc81612839518fc710648bcdeb687f26dd9c1c5d78a0a97ba9",
     "uncovered.json": "0e7d75c1c5e084e8ca9d3958f6bc37a3a3f39ab1aed3052fc82048c80cb5cb7a",
     "witness-delta.json": "17cf3fd04f90276ab1e3eaf8698b2c73976283afcbe617b66f8d979e608afca7",
-    "witnesses.json": "588c0b84354ec76534bb042afd147080c257553b5635bc03b0265d01761b73cb"
+    "witnesses.json": "588c0b84354ec76534bb042afd147080c257553b5635bc03b0265d01761b73cb",
+    "mutations.json": "15ed2c011c33e28767026a949100f8edb24eb27e8fa2d910d2153f087c8bbecc",
+    "adapter-mutations.json": "acbfe8b0924a9462f92612233ba1a44ed19dc69ccfe9ccaf4b7236b3aca42338",
+    "rust-module-mutations.json": "f0cec62df1361b47c6298c1209bbc97c3abaf55885002e8f1d2863054630fca0",
+    "rust-module-test-followup.json": "1dbcca283255e13b7d5d9062bde8eb57fad16e30e97b5bf39e79f9a3049ab687"
   },
   "green_separate_gates": [
     "full_and_scoped_public_repository",
@@ -383,5 +387,38 @@
     "upstream-local_opt_in_cli_eight_cases",
     "previously_matched_witness_regression",
     "three_selected_checkout_authority_mutations"
-  ]
+  ],
+  "selected_mutations": {
+    "workspace": {
+      "killed": 19,
+      "survived": 0,
+      "timeout": 0,
+      "unviable": 0,
+      "not_applicable": 0
+    },
+    "adapter": {
+      "killed": 3,
+      "survived": 0,
+      "unviable": 0,
+      "timeout": 0
+    },
+    "checkout": {
+      "killed": 3,
+      "survived": 0,
+      "unviable": 0,
+      "timeout": 0
+    },
+    "scope": "Three preselected suites, not a random or whole-program mutation score. Separate development-only Rust resolver fault set is not included."
+  },
+  "selected_rust_resolver_faults": {
+    "frozen_suite": {
+      "killed": 6,
+      "survived": 1
+    },
+    "separate_updated_test_only_rerun": {
+      "killed": 1,
+      "survived": 0
+    },
+    "note": "Do not count the stronger follow-up test as a passing case or killed mutant in the original immutable acceptance."
+  }
 }

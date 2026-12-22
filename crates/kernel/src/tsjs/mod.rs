@@ -19,6 +19,7 @@ mod extractors;
 mod arkts;
 mod type_import_recovery;
 mod fnref;
+mod hoc;
 use crate::textutil as util;
 
 use crate::buffers::{
@@ -151,6 +152,7 @@ struct ValueScope<'t> {
 
 pub struct Walker<'t> {
     src: &'t str,
+    verified_hocs:Option<HashMap<usize,Option<Node<'t>>>>,
     file_path: &'t str,
     variant: Variant,
     line_starts: Vec<usize>,
@@ -177,6 +179,9 @@ pub struct Walker<'t> {
 const MAX_VALUE_REF_NODES: usize = 20_000;
 
 pub fn extract(file_path: &str, source: &str, language: &str) -> Result<EmitOut, String> {
+    extract_mode(file_path, source, language, false)
+}
+pub(crate) fn extract_mode(file_path:&str,source:&str,language:&str,source_bound_hocs:bool)->Result<EmitOut,String>{
     let variant = Variant::from_language(language)
         .ok_or_else(|| format!("tsjs walker does not handle language: {language}"))?;
     let grammar = langs::grammar_for(language)
@@ -213,6 +218,7 @@ pub fn extract(file_path: &str, source: &str, language: &str) -> Result<EmitOut,
 
     let mut w = Walker {
         src: source,
+        verified_hocs:source_bound_hocs.then(||hoc::certified(tree.root_node(),source)),
         file_path,
         variant,
         line_starts: util::line_starts(source),

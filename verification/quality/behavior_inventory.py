@@ -25,12 +25,58 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+PORTABLE_COUNTS = {"include-config": 7, "exclude-config": 4, "extension-mapping": 2, "android-res-exclusion": 1}
+PORTABLE_GROUPS = {
+    "include-config": "include behavior — scanDirectory force-indexes gitignored source",
+    "exclude-config": "exclude behavior — scanDirectory drops excluded paths (#999)",
+    "extension-mapping": "custom extension → language mapping (#906) indexAll honors spannercg.json end-to-end",
+    "android-res-exclusion": "Android resource XML exclusion (#1047)",
+}
+
+
+
+def mark_portable(report, files, binary, adapter_hash):
+    """Attach genuine unchanged-original body outcomes to exact source declaration sites."""
+    if report["upstream"] != PIN or report["binary_sha256"] != binary or report["port_adapter_sha256"] != adapter_hash:
+        raise ValueError("portable verification inputs differ from this snapshot")
+    expected = {"__tests__/" + name + ".test.ts": count for name, count in PORTABLE_COUNTS.items()}
+    digests = {name: files["__tests__/" + name + ".test.ts"]["source_sha256"] for name in PORTABLE_COUNTS}
+    if report["original_test_sha256"] != digests:
+        raise ValueError("portable verification source differs from the original suite bytes")
+    selected = {
+        ("__tests__/" + name + ".test.ts", row["full_title"])
+        for name, group in PORTABLE_GROUPS.items()
+        for row in files["__tests__/" + name + ".test.ts"]["cases"]
+        if row.get("full_title") == group + " " + row["title"]
+    }
+    counts, matched, statuses = Counter(), set(), Counter()
+    for case in report["cases"]:
+        name, title = case["file"], case["test"]
+        if (name, title) not in selected or (name, title) in matched:
+            raise ValueError("duplicated or out-of-scope original body")
+        candidates = [site for site in files[name]["cases"] if site.get("full_title") == title]
+        if len(candidates) != 1:
+            raise ValueError("original test title is not uniquely linked: " + title)
+        ref, port = case["reference"]["status"], case["rust"]["status"]
+        if ref != "passed" or port not in ("passed", "failed"):
+            raise ValueError("reference or native body did not produce a valid assertion outcome")
+        candidates[0].setdefault("evidence", {})["unchanged_vitest_body"] = {"reference": ref, "port": port}
+        counts[name] += 1
+        statuses[port] += 1
+        matched.add((name, title))
+    if counts != expected or matched != selected:
+        raise ValueError("incomplete original body selection")
+    return statuses
+
+
 def inventory(original, reports):
     rev = subprocess.check_output(["git", "-C", original, "rev-parse", "HEAD"], text=True).strip()
     if rev != PIN:
         raise ValueError("unrecognized upstream reference")
     subprocess.run(["git", "-C", original, "diff", "--quiet", "HEAD", "--", "__tests__", "vitest.config.ts"], check=True)
-    suites = json.loads(subprocess.check_output(["node", HERE/"test_declarations.cjs", original], text=True))
+    portable = reports/"portable-bodies.json"
+    titles = ["--portable-titles"] if portable.exists() else []
+    suites = json.loads(subprocess.check_output(["node", HERE/"test_declarations.cjs", original, *titles], text=True))
     files = {f: {"source_sha256": sha(original/f), "cases": sites} for f,sites in suites.items()}
     manifest = load(reports/"manifest.json")
     binary = manifest["binary_sha256"]
@@ -122,7 +168,12 @@ def inventory(original, reports):
             totals["cli_assertion_cases"] += 1
             totals["cli_assertion_cases_pass"] += int(c["port_passed"])
 
-    paired=("paired_project","raw_parse","intermediate_c_sweep","specialist_parse","ported_cli_assertions")
+    if portable.exists():
+        statuses = mark_portable(load(portable), files, binary, sha(PROJECT/"verification/portable_bodies/adapter.mjs"))
+        totals["unchanged_vitest_body_cases"] = sum(statuses.values())
+        totals["unchanged_vitest_body_pass"] = statuses["passed"]
+
+    paired=("unchanged_vitest_body","paired_project","raw_parse","intermediate_c_sweep","specialist_parse","ported_cli_assertions")
     categories=Counter()
     for f,obj in files.items():
         by=Counter()
@@ -137,6 +188,7 @@ def inventory(original, reports):
     pathnames = [reports/f for f in PROJECT_REPORTS]+[reports/"manifest.json",fixtures/"vitest-corpus/manifest.json",
               fixtures/"vitest-known-differences.json",fixtures/"vitest-cfnptr-sweep.json",fixtures/"standalone-origin.json", HERE/"upstream-integration-results.json"]
     if cli_report.exists(): pathnames.append(cli_report)
+    if portable.exists(): pathnames += [portable, PROJECT/"verification/portable_bodies/adapter.mjs"]
     return {
         "reference": PIN, "product_commit":manifest["product_commit"], "binary_sha256":binary,
         "method":"Pinned original Vitest-config scope __tests__/**/*.test.ts. Static TS AST declaration sites; gated, parameterized and interpolated/loop-generated sites are not individual runtime parameter rows. Hashes identify actual compiled CLI measurements; selected project/parse probes do not execute the entire original Vitest body on Rust. Direct Rust-only tests, separate SCIP/transport/other corpora and historical original-only suites do not count as paired original assertions. No case-linked evidence here is not a proof a feature is missing.",
