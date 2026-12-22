@@ -1,0 +1,1 @@
+{"name":"loose.app","lang":"erlang","nodes":[["file:fixtures/loose.app","file","loose.app","fixtures/loose.app","fixtures/loose.app","erlang",1,3,0,0,null,null,{"isExported":false}]],"edges":[],"refs":[["file:fixtures/loose.app","run","references",2,23,[]],["file:fixtures/loose.app","stdlib","imports",2,47,[]],["file:fixtures/loose.app","app1","imports",2,54,[]]]}

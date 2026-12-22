@@ -140,6 +140,32 @@ The pre-parser has 17 byte-level comparison inputs, separate from the graph
 counts above: Rust matches 16 pinned outputs. On the explicit C++ contrast
 case Rust does not alter macro-looking content inside comments and string
 literals; the upstream regex does. We test both sides of that difference.
-Short unambiguous `__cplusplus` regions are blanked only when preprocessing C;
+Short `__cplusplus` regions are blanked only when preprocessing C;
 nested directives or large regions are deliberately left in place. The
 initializer macro rewrites only the original end-of-line `=` or `= {` shape.
+
+**Recovered TypeScript is explicit, not a second runtime.** The pinned
+`src/db/spanner-push.ts` contains a valid `as import("…").Type[]` assertion
+that both the grammar and its WASM version read as an empty subscript. If
+*every* CST defect is a zero-width missing index attached to this exact
+string-import assertion, native TS/TSX extraction emits best-effort facts
+and source-free line/UTF-16-column `parse_recovery` diagnostics. Unrelated
+syntax errors and excessive defects still fail closed. 32 nodes / 34 edges /
+299 references of that real upstream file, plus a small independent fixture,
+are compared with the original's actual recovered graph. Indexing the fixture
+does not execute or connect to its database client. Other languages or syntax
+patterns do not automatically get the same recovery.
+
+The measured visitor-branch follow-up adds eight targeted inputs, including
+dynamic OTP calls, object-return/property signatures, Fluent
+UI constructs in ArkTS, untyped vs class receiver chains, and copybook data
+layout. These yield an additional 43/35/66 nodes/edges/references. Some
+defensive `None` arms in the visitors guard mandatory fields of a valid
+pinned grammar and may not be reachable through valid production syntax;
+their presence is not counted as coverage.
+
+C-preprocessing caveat inherited from upstream: the `__cplusplus` guard
+opener is a prefix test, not a compiler. A mixed condition such as
+`defined(__cplusplus) || FEATURE` can hide declarations even when FEATURE
+would be active. A compiler-backed index is needed to interpret real build
+flags; keep this limitation separate from the byte-level comparison above.

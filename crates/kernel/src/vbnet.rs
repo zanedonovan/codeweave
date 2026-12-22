@@ -144,8 +144,15 @@ fn walk(n: Node, ctx: &mut Context, container: bool) {
         | "abstract_property_declaration" => {
             if let Some(name) = name {
                 let ty = children(n).into_iter().find(|c| {
-                    !matches!(c.kind(), "identifier" | "as_clause" | "parameter_list")
-                        && !ctx.text(*c).eq_ignore_ascii_case("MustOverride")
+                    !matches!(
+                        c.kind(),
+                        "modifier"
+                            | "modifiers"
+                            | "identifier"
+                            | "accessor_list"
+                            | "accessors"
+                            | "equals_value_clause"
+                    )
                 });
                 let sig = ty
                     .map(|t| format!("{} {}", ctx.text(t), name))

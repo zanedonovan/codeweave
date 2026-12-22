@@ -22,7 +22,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.12";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.13";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -43,6 +43,10 @@ pub struct IndexReport {
     pub skipped_binary: usize,
     pub skipped_unsupported: usize,
     pub skipped_oversized: usize,
+    /// Files indexed with a bounded parser recovery, never a hidden "full parse".
+    pub parse_recovery_files: usize,
+    /// Capped deterministic sample; diagnostic bodies and source are not exposed here.
+    pub parse_recovery_paths: Vec<String>,
     pub nodes: usize,
     pub structural_edges: usize,
     pub heuristic_edges: usize,
@@ -140,6 +144,18 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
             report.extracted += 1;
             g
         };
+        if graph.diagnostics.iter().any(|d| {
+            serde_json::from_str::<serde_json::Value>(d)
+                .ok()
+                .is_some_and(|v| v["code"] == "parse_recovery" && v["partial"] == true)
+        }) {
+            report.parse_recovery_files += 1;
+            if report.parse_recovery_paths.len() < 16 {
+                report
+                    .parse_recovery_paths
+                    .push(path.chars().take(512).collect());
+            }
+        }
         if lang == "terraform" && !docs.contains_key(&path) {
             iac_attrs.add(&path, &text);
         }

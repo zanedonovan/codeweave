@@ -17,6 +17,7 @@
 
 mod extractors;
 mod arkts;
+mod type_import_recovery;
 mod fnref;
 use crate::textutil as util;
 
@@ -200,9 +201,15 @@ pub fn extract(file_path: &str, source: &str, language: &str) -> Result<EmitOut,
     // excalidraw/vscode) and per-file wasm fallback keeps routing graph-neutral
     // by construction; clean files — 99.6%+ — stay on the fast path.
     crate::limits::validate_tree(&tree)?;
-    if tree.root_node().has_error() {
-        return Err("parse tree contains syntax errors; no graph produced".to_string());
-    }
+    let recovered = if tree.root_node().has_error() {
+        if matches!(variant, Variant::Typescript | Variant::Tsx) {
+            type_import_recovery::classify(&tree, source)
+        } else {
+            None
+        }.ok_or("parse tree contains syntax errors; no graph produced")?
+    } else {
+        Vec::new()
+    };
 
     let mut w = Walker {
         src: source,
@@ -260,7 +267,14 @@ pub fn extract(file_path: &str, source: &str, language: &str) -> Result<EmitOut,
     w.stack.pop();
 
     let duration_ms = t0.elapsed().as_secs_f64() * 1000.0;
-    let meta = build_meta(&w.tables, w.arena.len(), NONE_STR, duration_ms);
+    // Only numeric source positions enter diagnostics; no source text or paths.
+    let diagnostics = if recovered.is_empty() { NONE_STR } else {
+        let entries = recovered.into_iter().map(|(line,column)|
+            format!(r#"{{"code":"parse_recovery","reason":"typescript_import_type_array","line":{line},"column":{column},"partial":true}}"#)
+        ).collect::<Vec<_>>().join(",");
+        w.arena.put(&format!("[{entries}]"))
+    };
+    let meta = build_meta(&w.tables, w.arena.len(), diagnostics, duration_ms);
     Ok(EmitOut {
         meta,
         nodes: w.tables.nodes,

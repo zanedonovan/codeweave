@@ -24,6 +24,11 @@ fn compare_pinned_specialized_source_modes() {
     compare_oracle("standalone-oracle", "standalone-fixtures", 56, 7);
 }
 
+#[test]
+fn compare_pinned_visitor_boundary_cases() {
+    compare_oracle("visitor-edge-oracle", "visitor-edge-fixtures", 8, 7);
+}
+
 fn compare_oracle(oracle: &str, fixtures: &str, expected_files: usize, expected_langs: usize) {
     // Committed oracle was produced by real upstream JS/WASM extractFromSource.
     // Normalize only runtime timestamp, missing metadata/default provenance and
@@ -125,7 +130,14 @@ fn compare_oracle(oracle: &str, fixtures: &str, expected_files: usize, expected_
                 ));
             }
         }
-        assert!(got.diagnostics.is_empty(), "{name}");
+        if oracle=="recovery-oracle" {
+            assert_eq!(got.diagnostics.len(),1,"{name}");
+            let diagnostic:Value=serde_json::from_str(&got.diagnostics[0]).unwrap();
+            assert_eq!(diagnostic["code"],"parse_recovery","{name}");
+            assert_eq!(diagnostic["partial"],true,"{name}");
+        } else {
+            assert!(got.diagnostics.is_empty(), "{name}");
+        }
     }
     assert_eq!(
         langs.len(),
@@ -213,4 +225,15 @@ fn verify_tables(tables: &Value) {
         "fields":(1..=g.field_count()).map(|i|g.field_name_for_id(i as u16)).collect::<Vec<_>>()});
         assert_eq!(tables[lang], info, "{lang} grammar revision mismatch");
     }
+}
+
+#[test]
+fn partial_typescript_import_type_array_matches_pinned_wasm_and_is_explicit() {
+    compare_oracle("recovery-oracle","recovery-fixtures",2,1);
+    let g=extract("s.ts",include_str!("recovery-fixtures/type-import.ts"),"typescript").unwrap();
+    assert_eq!(g.diagnostics.len(),1);
+    let d:serde_json::Value=serde_json::from_str(&g.diagnostics[0]).unwrap();
+    assert_eq!(d["code"],"parse_recovery");assert_eq!(d["partial"],true);assert_eq!(d["line"],4);
+    assert!(!g.diagnostics[0].contains("metadata"));
+    for src in ["const a=x[];", "const a=x as Foo[]; const bad=;", "const v: = 3;"]{assert!(extract("invalid.ts",src,"typescript").is_err(),"{src}");}
 }
