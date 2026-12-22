@@ -4,6 +4,7 @@ mod es_modules;
 mod go_invocations;
 mod iac_links;
 mod lexical;
+mod lua_tables;
 mod overlay;
 mod project_paths;
 mod receivers;
@@ -18,7 +19,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.8";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.9";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -105,6 +106,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     frame(&mut hasher, &[o.store_source as u8]);
     let mut iac_attrs = iac_links::Attrs::default();
     let mut es_modules = es_modules::Modules::default();
+    let mut local_links = BTreeMap::new();
     let mut shadowed = BTreeMap::new();
     let mut receiver_hints = BTreeMap::new();
     let mut go_packages = BTreeMap::<String, String>::new();
@@ -154,6 +156,12 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
             }
         }
         raw.push((key, graph.clone()));
+        if !docs.contains_key(&path) {
+            let edges = lua_tables::edges(&graph, &text);
+            if !edges.is_empty() {
+                local_links.insert(path.clone(), edges);
+            }
+        }
         if o.store_source || docs.contains_key(&path) {
             graph.source = Some(text);
         }
@@ -201,7 +209,10 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         &js_paths,
         &iac_attrs,
     );
-    for (f, e) in files.iter_mut().zip(edges) {
+    for (f, mut e) in files.iter_mut().zip(edges) {
+        if let Some(mut links) = local_links.remove(&f.path) {
+            e.append(&mut links);
+        }
         report.nodes += f.nodes.len();
         report.structural_edges += f.edges.len();
         report.heuristic_edges += e.len();
