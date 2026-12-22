@@ -32,10 +32,10 @@ def compile_one(src,ws,env):
         errors=[x.strip() for x in (r.stdout+r.stderr).splitlines() if re.search(r"\berror [A-Z]{2,6}\d+:",x)]
     return dict(kind=kind,version=version,exit=r.returncode,diagnostics=errors)
 
-def links(cli,src,ws,env,p):
+def links(cli,src,ws,env,p,operation="index"):
     db=ws/"graph.sqlite";prefix=[cli,"--db",db,"--repo","controlled"]
     call=lambda *args:json.loads(ok([*prefix,*args],ws,env))
-    call("index",src.parent)
+    call(operation,src.parent)
     listing=call("node","--file",src.name,"--symbols-only")
     need(listing["repo"]=="controlled" and listing["file"]==src.name and listing["truncated"] is False,"incomplete fixture declarations")
     def record(n):return [n["filePath"],n["kind"],n["name"],n["startLine"],n["qualifiedName"]]

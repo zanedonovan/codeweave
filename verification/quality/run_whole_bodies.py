@@ -3,7 +3,7 @@
 import argparse,json,os,subprocess,sys
 from pathlib import Path
 import whole_body as Q
-import body_controls,run_body_controls
+import body_controls,run_body_controls,body_dialect,run_body_dialect
 
 def commands(up,cli,probe,out):
     base=Q.HERE.parent
@@ -17,6 +17,7 @@ def commands(up,cli,probe,out):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     for k in ("upstream","candidate","binary","probe","out"):p.add_argument("--"+k,type=Path,required=True)
+    p.add_argument("--scala-jars",type=Path,required=True,help="Directory containing both exact hash-pinned compilers")
     p.add_argument("--commit",required=True)
     for k in ("cargo-log","archive","checksums"):p.add_argument("--"+k,type=Path)
     p.add_argument("--diagnostic",action="store_true",help="Local artifacts only; never qualifies an uploaded candidate")
@@ -54,6 +55,9 @@ def main():
     controls=run_body_controls.replay(up,cli)
     (out/"compiler-public-controls.json").write_text(json.dumps(controls,indent=2)+"\n")
     result=body_controls.apply(result,controls)
+    dialect=run_body_dialect.replay(up,cli,a.scala_jars.resolve())
+    (out/"scala-dialect-controls.json").write_text(json.dumps(dialect,indent=2)+"\n")
+    result=body_dialect.apply(result,dialect)
     result["selected_source_semantics_pass"]=result["release_gate_pass"]
     if a.diagnostic:result["release_gate_pass"]=False
     Q.need(provenance()==pre,"candidate artifacts or source changed while measuring")

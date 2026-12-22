@@ -1,0 +1,119 @@
+{
+  "scope": "Working binary, 70 resolution bodies only; not a 335-case or release-candidate qualification.",
+  "provenance": {
+    "cli_sha256": "cee7e3aae28a42d7334098388dc99e9ea015de164ec5c76e21911f69d03fc221",
+    "measured_raw_report_sha256": "49cba9905290dd59681f9c74cde69cf76c31749440c00d677ea9d20bfbaa2438"
+  },
+  "reference_passed": 70,
+  "native_passed": 66,
+  "attempted": 70,
+  "raw_pass": false,
+  "raw_failures": [
+    {
+      "group": "C# chained static-factory call resolution (#645/#608 mechanism)",
+      "test": "resolves Foo.Create().Bar() via the factory return type, never a same-named decoy",
+      "title": "Resolution Module C# chained static-factory call resolution (#645/#608 mechanism) resolves Foo.Create().Bar() via the factory return type, never a same-named decoy",
+      "file": "resolution.test.ts",
+      "line": 3753,
+      "profile": "resolution-bodies",
+      "outcome": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'Run' ]",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 3768,
+          "column": 47
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "group": "C# chained static-factory call resolution (#645/#608 mechanism)",
+      "test": "resolves a factory chain that passes arguments \u2014 Foo.Make(cfg).Build()",
+      "title": "Resolution Module C# chained static-factory call resolution (#645/#608 mechanism) resolves a factory chain that passes arguments \u2014 Foo.Make(cfg).Build()",
+      "file": "resolution.test.ts",
+      "line": 3772,
+      "profile": "resolution-bodies",
+      "outcome": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'Run' ]",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 3786,
+          "column": 49
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "group": "Go chained factory-function call resolution (#645/#608 mechanism)",
+      "test": "resolves an args chain and a multi-return factory \u2014 With(c).Build(), (*Foo, error)",
+      "title": "Resolution Module Go chained factory-function call resolution (#645/#608 mechanism) resolves an args chain and a multi-return factory \u2014 With(c).Build(), (*Foo, error)",
+      "file": "resolution.test.ts",
+      "line": 4043,
+      "profile": "resolution-bodies",
+      "outcome": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'caller' ]",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 4055,
+          "column": 49
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "group": "Scala chained static-factory call resolution (#645/#608 mechanism)",
+      "test": "resolves a case-class apply construction Point(x).dist() on the constructed class",
+      "title": "Resolution Module Scala chained static-factory call resolution (#645/#608 mechanism) resolves a case-class apply construction Point(x).dist() on the constructed class",
+      "file": "resolution.test.ts",
+      "line": 4157,
+      "profile": "resolution-bodies",
+      "outcome": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'run' ]",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 4172,
+          "column": 50
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    }
+  ],
+  "remaining": [],
+  "control_failures": [],
+  "semantic_qualifications": [
+    {
+      "line": 3753,
+      "assertion": 3768,
+      "file": "resolution.test.ts",
+      "reason": "The selected member/factory is private by default and Caller is outside Foo."
+    },
+    {
+      "line": 3772,
+      "assertion": 3786,
+      "file": "resolution.test.ts",
+      "reason": "The selected member/factory is private by default and Caller is outside Foo."
+    },
+    {
+      "line": 4043,
+      "assertion": 4055,
+      "file": "resolution.test.ts",
+      "reason": "The selected Go expression uses a tuple in a single-value receiver position."
+    },
+    {
+      "line": 4157,
+      "assertion": 4172,
+      "file": "resolution.test.ts",
+      "reason": "unversioned Scala 2/3 discrepancy; real compiler and public edition controls"
+    }
+  ],
+  "resolution_only_source_semantics_pass": true,
+  "release_gate_pass": false
+}

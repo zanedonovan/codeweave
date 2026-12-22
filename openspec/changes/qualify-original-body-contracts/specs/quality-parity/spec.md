@@ -10,3 +10,7 @@ The release validator SHALL execute all 335 predeclared original test bodies aga
 #### Scenario: Candidate binary or measurement scope differs
 - **WHEN** a runner substitutes a library probe for the CLI or changes the exact predeclared body or adapter inventory
 - **THEN** the report SHALL be rejected even if the total pass counts are unchanged.
+
+#### Scenario: An identical source is accepted by one Scala dialect but not another
+- **WHEN** the exact upstream resolution test at line 4157 expects a universal constructor without a dialect declaration
+- **THEN** its raw failure SHALL remain visible; only this exact assertion may be separately qualified if two pinned compilers establish the split, both public graph directions and the stored call follow a sole explicit Scala 3 setting, and Scala 2, ambiguity, removal, decoy and real case-class controls all agree.

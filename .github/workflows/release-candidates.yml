@@ -375,9 +375,11 @@ jobs:
         run: |
           set -euo pipefail
           python3 -B -m unittest discover -s verification/quality -p test_whole_body.py
+          python3 -B -m unittest discover -s verification/quality -p test_body_dialect.py
+          python3 -B verification/quality/fetch_scala_compilers.py "$RUNNER_TEMP/scala-compilers"
           python3 -B verification/quality/mutate_body_gate.py --out "$RUNNER_TEMP/whole-body-mutations.json"
           python3 -B verification/quality/run_whole_bodies.py --upstream "$PWD/.body-reference" --candidate "$PWD" --commit "$GITHUB_SHA" \
-            --archive "$BODY_ARCHIVE" --checksums "$RUNNER_TEMP/body-checksums" --binary "$RUNNER_TEMP/body-cli" \
+            --archive "$BODY_ARCHIVE" --checksums "$RUNNER_TEMP/body-checksums" --binary "$RUNNER_TEMP/body-cli" --scala-jars "$RUNNER_TEMP/scala-compilers" \
             --probe "$RUNNER_TEMP/body-build/release/examples/portable_body_probe" --cargo-log "$RUNNER_TEMP/body-cargo.jsonl" --out "$RUNNER_TEMP/body-evidence"
       - name: Preserve all raw and individual-assertion outcomes, including failures
         if: always()

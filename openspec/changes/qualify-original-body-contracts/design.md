@@ -6,3 +6,5 @@ Pin source test bytes and complete full case identities from the upstream commit
 
 ## Non-goals
 335 is a declared subset, not the entire upstream test inventory. The source-relationship adjudications for 81 other fixtures do not grant any whole-body exceptions. This work does not change product behavior, set a release tag, measure model tokens or relax the coverage target.
+
+For #4157 recompile both versions from hash-locked Maven artifacts, replay warm index→sync on the exact bytes with external setting changes, and re-run the whole original assertion body on a Scala 3 project and a Scala 2 case-class control. Bind corrected links, decoy absence, public callers/callees, source bytes, exact raw frame and product binary. Keep literal inclusion and all other release gates separate.

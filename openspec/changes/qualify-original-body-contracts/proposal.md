@@ -11,3 +11,5 @@ Require the 14 filesystem/CLI bodies, 130 + 116 extraction bodies, five graph-qu
 
 ## Impact
 Verification and candidate CI only; unchanged native, coverage, mutation and public-project gates still apply. No release or token benchmark.
+
+Add one distinct dialect-conditioned case only: resolution #4157. Unlike an invalid expression, the same source is valid Scala 3 and invalid Scala 2. Do not waive the unsupported case or generalize an edition default.
