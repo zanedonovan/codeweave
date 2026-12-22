@@ -1,0 +1,8 @@
+# Registry dispatch
+
+These are static **candidate** call edges, not observations of runtime dispatch. Each includes the registration location and `heuristic` provenance. SCIP-covered files are excluded as either endpoint.
+
+* **JavaScript/TypeScript:** a class field contains two or more statically keyed constructor entries. A method of the same class constructs `this.field[param]` and invokes a named instance method. Resolve only directly named value imports from an unambiguous relative module and a directly exported named class. Computed keys require a local constant object's string-valued members. External packages, barrel exports, dynamically assembled registries, unknown keys and statically addressed entries are not resolved here.
+* **Swift/Kotlin:** a typed callback collection is iterated and its element is explicitly invoked in a trailing lambda. A method of the same class or an unambiguous, explicitly named relative class registers a known closure via direct append/add or the supported Swift protected write form. The local scope is limited to the same directory and, for Kotlin, the same package declaration. Build-target membership, execution order, conditional registrations, aliases, extensions and arbitrary dataflow are not inferred.
+
+Run `cargo test -p cg-indexer --test registry_dispatch`. For a built original at the pinned revision and a Rust binary, run `python3 crates/indexer/verification/registry_probe.py --upstream /path/to/original --binary target/debug/codeweave --output /tmp/registry.json`. [The recorded run](registry-probe.json) is a five-edge comparison on two original source fixtures. The Kotlin case and negative controls are additional local tests, not part of that number.

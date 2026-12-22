@@ -12,6 +12,7 @@ mod nix_options;
 mod overlay;
 mod project_paths;
 mod receivers;
+mod registry_links;
 mod resolution;
 mod sidekiq;
 mod web_routes;
@@ -25,7 +26,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.15";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.16";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -119,6 +120,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     let mut local_links = BTreeMap::new();
     let mut shadowed = BTreeMap::new();
     let mut receiver_hints = BTreeMap::new();
+    let mut registry_links = registry_links::Bridge::default();
     let mut erlang_c = erlang_c_links::Bridge::default();
     let mut sidekiq = sidekiq::Bridge::default();
     let mut nix_options = nix_options::Bridge::default();
@@ -190,6 +192,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
                 }
             }
         }
+        registry_links.scan(&graph, &text);
         match lang.as_str() {
             "c" | "cpp" | "erlang" => erlang_c.scan(&graph, &text),
             "ruby" => sidekiq.scan(&graph, &text),
@@ -252,6 +255,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         .chain(sidekiq.apply(&covered))
         .chain(nix_options.apply(&covered))
         .chain(erlang_c.apply(&covered))
+        .chain(registry_links.apply(&covered))
     {
         local_links.entry(p).or_default().append(&mut edges);
     }

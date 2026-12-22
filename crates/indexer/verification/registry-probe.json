@@ -1,0 +1,118 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "67c6ed898dbba741ca2ca872f645ea013f8abf4d42e3fb6dadf97ca3ba629009",
+  "scope": "Two source fixtures only. Compare tagged exact natural endpoints (file/kind/name/start/end), edge kind, registration path/line and dispatch metadata field/via. This is not semantic completeness.",
+  "suites": {
+    "object-registry": {
+      "reference": 3,
+      "matching": 3,
+      "extra": 0,
+      "missing": [],
+      "edges": [
+        [
+          [
+            "manager.ts",
+            "method",
+            "executeCommand",
+            12,
+            14
+          ],
+          "calls",
+          [
+            "commands.ts",
+            "method",
+            "execute",
+            1,
+            1
+          ],
+          "manager.ts:6",
+          "AddCommand"
+        ],
+        [
+          [
+            "manager.ts",
+            "method",
+            "executeCommand",
+            12,
+            14
+          ],
+          "calls",
+          [
+            "commands.ts",
+            "method",
+            "execute",
+            2,
+            2
+          ],
+          "manager.ts:6",
+          "RemoveCommand"
+        ],
+        [
+          [
+            "manager.ts",
+            "method",
+            "executeCommand",
+            12,
+            14
+          ],
+          "calls",
+          [
+            "commands.ts",
+            "method",
+            "execute",
+            3,
+            3
+          ],
+          "manager.ts:6",
+          "MoveCommand"
+        ]
+      ]
+    },
+    "closure-collection": {
+      "reference": 2,
+      "matching": 2,
+      "extra": 0,
+      "missing": [],
+      "edges": [
+        [
+          [
+            "Request.swift",
+            "method",
+            "didCompleteTask",
+            6,
+            9
+          ],
+          "calls",
+          [
+            "DataRequest.swift",
+            "method",
+            "validate",
+            2,
+            6
+          ],
+          "DataRequest.swift:4",
+          "validators"
+        ],
+        [
+          [
+            "Request.swift",
+            "method",
+            "runHandlers",
+            11,
+            13
+          ],
+          "calls",
+          [
+            "DataRequest.swift",
+            "method",
+            "onEvent",
+            8,
+            10
+          ],
+          "DataRequest.swift:9",
+          "handlers"
+        ]
+      ]
+    }
+  }
+}
