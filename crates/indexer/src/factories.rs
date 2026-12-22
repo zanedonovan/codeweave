@@ -3,7 +3,7 @@
 //! external/generic/multi-value/async results must not turn into bare matches.
 use cg_core::{GraphFile, Reference};
 use std::collections::{BTreeMap, BTreeSet};
-use tree_sitter::{Node, Parser};
+use tree_sitter::Node;
 
 fn kids(n: Node<'_>) -> impl Iterator<Item = Node<'_>> {
     (0..n.named_child_count())
@@ -67,7 +67,7 @@ fn add_method(
         .push((*id).into());
 }
 impl Groups {
-    pub fn add(&mut self, file: &GraphFile, src: &str, pkg: Option<&str>) {
+    pub fn add(&mut self, file: &GraphFile, src: &str, pkg: Option<&str>, root: Node) {
         let go = file.language == "go";
         let key = if go {
             let Some(pkg) = pkg else { return };
@@ -81,17 +81,6 @@ impl Groups {
         } else {
             return;
         };
-        let mut p = Parser::new();
-        let Some(tree) = cg_kernel::grammar_for(&file.language)
-            .and_then(|g| p.set_language(&g).ok())
-            .and_then(|_| p.parse(src, None))
-        else {
-            return;
-        };
-        let root = tree.root_node();
-        if root.has_error() {
-            return;
-        }
         if !go {
             // Inline modules introduce their own item/import namespace. Only the
             // file-root namespace is modeled here; never reach through a mod boundary.

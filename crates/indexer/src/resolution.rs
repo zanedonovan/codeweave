@@ -677,9 +677,31 @@ pub fn resolve(
             let mut out = vec![];
             let mut dedup = BTreeSet::new();
             for (i, r) in f.references.iter().enumerate() {
+                let import_blocked = shadowed.get(&f.path).is_some_and(|v| v.contains(&i));
+                let celery = || {
+                    if f.language != "python" || r.reference_kind != "calls" || import_blocked {
+                        return None;
+                    }
+                    let recv = r
+                        .reference_name
+                        .strip_suffix(".delay")
+                        .or_else(|| r.reference_name.strip_suffix(".apply_async"))?;
+                    if !recv.split('.').all(ident) {
+                        return None;
+                    }
+                    let task = Reference {
+                        reference_name: recv.to_string(),
+                        ..r.clone()
+                    };
+                    let (id, _) = lookup.target(f, &task, &bs, pkgs, false, es, paths)?;
+                    let n = lookup.nodes.get(id.as_str())?;
+                    (n.kind == "function" && n.metadata["celeryTask"] == true)
+                        .then_some((id, "celery-dispatch"))
+                };
                 let target = infrastructure
                     .target(f, r, iac_attrs)
                     .map(|id| (id, "infrastructure-scope"))
+                    .or_else(celery)
                     .or_else(|| {
                         factories
                             .target(f, r)
@@ -692,17 +714,7 @@ pub fn resolve(
                             .and_then(|ty| lookup.typed_member(f, r, ty))
                             .map(|t| (t, "local-static-receiver"))
                     })
-                    .or_else(|| {
-                        lookup.target(
-                            f,
-                            r,
-                            &bs,
-                            pkgs,
-                            shadowed.get(&f.path).is_some_and(|v| v.contains(&i)),
-                            es,
-                            paths,
-                        )
-                    });
+                    .or_else(|| lookup.target(f, r, &bs, pkgs, import_blocked, es, paths));
                 if let Some((target, basis)) = target {
                     let kind = if r.reference_kind == "function_ref" {
                         "references"
@@ -725,7 +737,11 @@ pub fn resolve(
                         line: Some(r.line),
                         column: Some(r.column),
                         provenance: "heuristic".into(),
-                        metadata: json!({"basis":basis}),
+                        metadata: if basis == "celery-dispatch" {
+                            json!({"basis":basis,"synthesizedBy":basis,"dispatchVerified":false})
+                        } else {
+                            json!({"basis":basis})
+                        },
                     });
                 }
             }

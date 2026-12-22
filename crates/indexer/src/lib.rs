@@ -3,6 +3,7 @@ mod corpus;
 mod es_modules;
 mod factories;
 mod go_invocations;
+mod goframe;
 mod iac_links;
 mod lexical;
 mod lua_tables;
@@ -10,6 +11,7 @@ mod overlay;
 mod project_paths;
 mod receivers;
 mod resolution;
+mod web_routes;
 mod wire;
 use anyhow::{bail, Context, Result};
 use cg_core::{Snapshot, Store};
@@ -20,7 +22,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.10";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.12";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -110,6 +112,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     let mut local_links = BTreeMap::new();
     let mut shadowed = BTreeMap::new();
     let mut receiver_hints = BTreeMap::new();
+    let mut frameworks = goframe::Bridge::default();
     let mut factories = factories::Groups::default();
     let mut go_packages = BTreeMap::<String, String>::new();
     for entry in corpus.files {
@@ -143,12 +146,6 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         if let Some(es) = es_modules::Module::from_file(&graph, &text) {
             es_modules.0.insert(path.clone(), es);
         }
-        if !docs.contains_key(&path) {
-            let vetoes = lexical::blocked(&lang, &text, &graph.references);
-            if !vetoes.is_empty() {
-                shadowed.insert(path.clone(), vetoes);
-            }
-        }
         if lang == "kotlin" && !docs.contains_key(&path) {
             receiver_hints.insert(path.clone(), receivers::kotlin(&text, &graph.references));
         }
@@ -157,12 +154,32 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
                 go_packages.insert(path.clone(), pkg.into());
             }
         }
-        factories.add(&graph, &text, go_packages.get(&path).map(String::as_str));
+        if matches!(lang.as_str(), "rust" | "go") {
+            let mut parser = tree_sitter::Parser::new();
+            if let Some(tree) = cg_kernel::grammar_for(&lang)
+                .and_then(|g| parser.set_language(&g).ok())
+                .and_then(|_| parser.parse(&text, None))
+                .filter(|tree| !tree.root_node().has_error())
+            {
+                let pkg = go_packages.get(&path).map(String::as_str);
+                factories.add(&graph, &text, pkg, tree.root_node());
+                if let Some(pkg) = pkg {
+                    frameworks.scan(&graph, &text, tree.root_node(), pkg);
+                }
+            }
+        }
         raw.push((key, graph.clone()));
         if !docs.contains_key(&path) {
-            let edges = lua_tables::edges(&graph, &text);
+            let mut edges = lua_tables::edges(&graph, &text);
+            edges.extend(web_routes::extract(&mut graph, &text));
             if !edges.is_empty() {
                 local_links.insert(path.clone(), edges);
+            }
+        }
+        if !docs.contains_key(&path) {
+            let vetoes = lexical::blocked(&lang, &text, &graph.references);
+            if !vetoes.is_empty() {
+                shadowed.insert(path.clone(), vetoes);
             }
         }
         if o.store_source || docs.contains_key(&path) {
@@ -201,6 +218,9 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     }
     resolution::go_owners(&mut files, &go_packages);
     let covered = docs.keys().map(String::as_str).collect();
+    for (p, mut edges) in frameworks.apply(&mut files, &modules, &covered) {
+        local_links.entry(p).or_default().append(&mut edges);
+    }
     let edges = resolution::resolve(
         &files,
         &covered,

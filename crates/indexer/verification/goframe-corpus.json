@@ -1,0 +1,39 @@
+{
+  "upstreamRevision": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "pinnedOriginalFixture": "__tests__/goframe.test.ts (first case)",
+  "upstream": {
+    "routes": [
+      "GET /dept/list",
+      "GET /orphan",
+      "POST /dept/add"
+    ],
+    "calls": [
+      [
+        "GET /dept/list",
+        "List"
+      ],
+      [
+        "POST /dept/add",
+        "Add"
+      ]
+    ]
+  },
+  "rust": {
+    "routes": [
+      "GET /dept/list",
+      "GET /orphan",
+      "POST /dept/add"
+    ],
+    "calls": [
+      [
+        "GET /dept/list",
+        "List"
+      ],
+      [
+        "POST /dept/add",
+        "Add"
+      ]
+    ]
+  },
+  "exact": true
+}
