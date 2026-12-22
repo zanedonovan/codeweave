@@ -1,0 +1,34 @@
+{
+  "platform": "Linux x86_64; isolated nondefault prefix, temporary home and fixture tap. No existing user installation or config changed.",
+  "source_commit": "01faf025d4e6eee5e0565fc33456b179f681e94c",
+  "brew_revision": "a0c65db78a9a8fdb84afa16e505c76196969d644",
+  "brew_head": {
+    "tap_and_trust": "passed",
+    "formula_fetch": "passed",
+    "fetched_git_revision": "01faf025d4e6eee5e0565fc33456b179f681e94c",
+    "standard_install": "Started, then stopped before installing 40 planned source-build prerequisites in the nondefault prefix.",
+    "isolated_followup": "Preprovided Rust and CMake in the isolated prefix; brew install --HEAD --ignore-dependencies. Homebrew marks this developer option unsupported. Only the fixture tap used a local Git URL with using: :git.",
+    "install": "blocked before formula build; no keg",
+    "test": "not run: no installed keg",
+    "diagnostic": "Host AF_UNIX/SOCK_STREAM socket() separately returned EPERM. Homebrew fork/exec requires a local Unix socket. No sandbox bypass.",
+    "homebrew_output": [
+      "\u2714\ufe0e Formula codeweave (HEAD-01faf02)",
+      "==> Installing codeweave from zanedonovan/codeweave",
+      "Error: zanedonovan/codeweave/codeweave: Operation not permitted - socket(2)"
+    ]
+  },
+  "separate_cargo_debug_install": {
+    "status": "passed",
+    "source_commit": "01faf025d4e6eee5e0565fc33456b179f681e94c",
+    "executable_sha256": "7d89255e858ff83fd4cefb6feae47993cb3d383816aa9b97fcd037e8f8ad56f3",
+    "command": "cargo install --locked --offline --debug --path <frozen>/crates/cli --target-dir <cache> --root <empty-prefix>",
+    "installed": [
+      "codeweave",
+      "spannercg"
+    ],
+    "runtime_check": "clean HOME and env, Linux loopback; crates/cli/tests/smoke_http.py against installed codeweave",
+    "stdout": "PASS: real CLI index \u2192 authenticated loopback HTTP MCP \u2192 second-process stdio bridge \u2192 explore. Dashboard and rejected wrong token verified.",
+    "coverage": "Authenticated JSON and SSE SDK bridge, wrong-token rejection, read-only dashboard on/off."
+  },
+  "limits": "Not a passing Homebrew install, macOS run, release binary, stable formula, published release or compatibility baseline."
+}

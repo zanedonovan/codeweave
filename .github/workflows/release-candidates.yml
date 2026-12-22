@@ -4,6 +4,10 @@ on:
     tags: ['v*.*.*']
   workflow_dispatch:
     inputs:
+      strict_acceptance:
+        description: Run coverage, exact reference and selected mutation gates (always required for drafts)
+        type: boolean
+        default: false
       stage_draft:
         description: Stage a draft release for the selected, matching vX.Y.Z tag (never publish)
         type: boolean
@@ -84,7 +88,7 @@ jobs:
           git --git-dir="$RUNNER_TEMP/candidate.git" update-ref refs/heads/main "$GITHUB_SHA"
           git --git-dir="$RUNNER_TEMP/candidate.git" symbolic-ref HEAD refs/heads/main
           mkdir -p "$RUNNER_TEMP/tap/Formula"
-          sed "s@head \"https://github.com/zanedonovan/codeweave.git\"@head \"file://$RUNNER_TEMP/candidate.git\"@" Formula/codeweave.rb > "$RUNNER_TEMP/tap/Formula/codeweave.rb"
+          sed "s@head \"https://github.com/zanedonovan/codeweave.git\"@head \"file://$RUNNER_TEMP/candidate.git\", using: :git@" Formula/codeweave.rb > "$RUNNER_TEMP/tap/Formula/codeweave.rb"
           grep -F "file://$RUNNER_TEMP/candidate.git" "$RUNNER_TEMP/tap/Formula/codeweave.rb"
           git -C "$RUNNER_TEMP/tap" init -q -b main
           git -C "$RUNNER_TEMP/tap" add Formula/codeweave.rb
@@ -92,10 +96,16 @@ jobs:
           brew tap zanedonovan/codeweave "file://$RUNNER_TEMP/tap"
           brew trust --formula zanedonovan/codeweave/codeweave
           brew install --HEAD zanedonovan/codeweave/codeweave
+          keg=$(cd "$(brew --prefix zanedonovan/codeweave/codeweave)" && pwd -P)
+          version=$(basename "$keg")
+          case "$version" in HEAD-*) rev=${version#HEAD-} ;; *) echo "not a HEAD keg" >&2; exit 1 ;; esac
+          case "$rev" in ''|*[!0-9a-fA-F]*) echo "invalid keg commit" >&2; exit 1 ;; esac
+          test "$(git rev-parse --verify "${rev}^{commit}")" = "$GITHUB_SHA"
           brew test --HEAD zanedonovan/codeweave/codeweave
+          python3 crates/cli/tests/smoke_http.py "$keg/bin/codeweave"
   verify:
     runs-on: ubuntu-24.04
-    needs: [native, brew-native]
+    needs: [native]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -117,9 +127,133 @@ jobs:
           name: verified-native-candidates
           path: dist/*
           if-no-files-found: error
+  coverage:
+    if: github.event_name == 'workflow_dispatch' && (inputs.strict_acceptance || inputs.stage_draft)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: cloudspannerecosystem/spannercg
+          ref: 0be8aa41994daa80a3f2262bed4c6ff12dc4494b
+          path: .coverage-reference
+          persist-credentials: false
+      - name: Measure this candidate using its own Rust sources and matching LLVM
+        shell: bash
+        env:
+          RUSTUP_TOOLCHAIN: '1.100.1'
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C .coverage-reference rev-parse HEAD)" = 0be8aa41994daa80a3f2262bed4c6ff12dc4494b
+          git diff --exit-code HEAD --
+          test -z "$(git status --porcelain --untracked-files=all -- . ':!.coverage-reference')"
+          rustup toolchain install 1.100.1 --profile minimal --component llvm-tools-preview
+          python3 verification/quality/coverage.py run --root "$PWD" --upstream "$PWD/.coverage-reference" \
+            --work "$RUNNER_TEMP/workspace-coverage" --output "$RUNNER_TEMP/candidate-coverage.json"
+          python3 packaging/coverage_evidence.py "$RUNNER_TEMP/candidate-coverage.json" --revision "$GITHUB_SHA"
+      - name: Publish measured counters for review even if the gate is red
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: candidate-workspace-coverage
+          path: ${{ runner.temp }}/candidate-coverage.json
+          if-no-files-found: warn
+  reference:
+    if: github.event_name == 'workflow_dispatch' && (inputs.strict_acceptance || inputs.stage_draft)
+    needs: [verify]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: cloudspannerecosystem/spannercg
+          ref: 0be8aa41994daa80a3f2262bed4c6ff12dc4494b
+          path: .reference
+          persist-credentials: false
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: verified-native-candidates
+          path: ${{ runner.temp }}/reference-assets
+      - name: Measure the actual archived Linux binary against the pinned local reference
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C .reference rev-parse HEAD)" = 0be8aa41994daa80a3f2262bed4c6ff12dc4494b
+          git diff --exit-code HEAD --
+          test -z "$(git status --porcelain --untracked-files=all -- . ':!.reference')"
+          node -e "require('node:sqlite').DatabaseSync"
+          (cd .reference && npm ci --ignore-scripts --no-audit --no-fund && npm run build)
+          tag=$(python3 -c 'import tomllib; print("v"+tomllib.load(open("crates/cli/Cargo.toml","rb"))["package"]["version"])')
+          assets="$RUNNER_TEMP/reference-assets"
+          python3 packaging/release.py verify "$tag" "$assets" > "$RUNNER_TEMP/reference.SHA256SUMS"
+          cmp "$assets/SHA256SUMS" "$RUNNER_TEMP/reference.SHA256SUMS"
+          archive="$assets/codeweave-$tag-x86_64-unknown-linux-gnu.tar.gz"
+          binary="$RUNNER_TEMP/codeweave"
+          # verify validated the complete filename set, member types and architecture.
+          tar -xOzf "$archive" codeweave > "$binary"
+          chmod 700 "$binary"
+          test "$("$binary" --version)" = "codeweave ${tag#v}"
+          # Record the connection between the archive, exact executable and current source,
+          # even when an intentional conservative difference makes the reference gate fail.
+          mkdir "$RUNNER_TEMP/reference-evidence"
+          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/reference-evidence/candidate.commit"
+          sha256sum "$archive" "$binary" > "$RUNNER_TEMP/reference-evidence/candidate-digests.txt"
+          python3 verification/quality/run_reference.py --binary "$binary" --upstream "$PWD/.reference" \
+            --out "$RUNNER_TEMP/reference-evidence/measurements"
+      - name: Keep matched and missing fixture evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: candidate-exact-reference
+          path: ${{ runner.temp }}/reference-evidence
+          if-no-files-found: warn
+  mutation:
+    if: github.event_name == 'workflow_dispatch' && (inputs.strict_acceptance || inputs.stage_draft)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      RUSTUP_TOOLCHAIN: '1.100.1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Independently re-run selected faults at this source revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+          rustup toolchain install 1.100.1 --profile minimal
+          cargo fetch --locked
+          evidence="$RUNNER_TEMP/mutation-evidence"
+          mkdir "$evidence"
+          export CARGO_TARGET_DIR="$RUNNER_TEMP/mutations-target"
+          python3 verification/quality/mutate.py --root "$PWD" --work "$RUNNER_TEMP/mutated-source" \
+            --revision "$GITHUB_SHA" --suite current --timeout 1200 --output "$evidence/workspace.json"
+          python3 verification/mcp/mutate.py --root "$PWD" --target "$RUNNER_TEMP/mcp-mutations-target" --output "$evidence/mcp.json"
+          python3 packaging/mutation_evidence.py "$evidence/workspace.json" "$evidence/mcp.json" --revision "$GITHUB_SHA"
+      - name: Keep individual mutation outcomes including survivors
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: candidate-selected-mutations
+          path: ${{ runner.temp }}/mutation-evidence
+          if-no-files-found: warn
   draft:
     if: github.event_name == 'workflow_dispatch' && inputs.stage_draft && github.ref_type == 'tag'
-    needs: verify
+    needs: [verify, brew-native, coverage, reference, mutation]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
