@@ -3,11 +3,13 @@ use std::path::Path;
 use std::sync::OnceLock;
 /// Only report extensions that actually have a native implementation.
 pub fn detect_language(path: &str, source: &str) -> Option<&'static str> {
+    if path.to_ascii_lowercase().ends_with(".app.src"){return Some("erlang");}
     if crate::delphi_forms::matches(path) { return Some("pascal"); }
     if let Some(lang) = crate::templates::detect(path, source) { return Some(lang); }
     let ext = Path::new(path).extension()?.to_str()?.to_ascii_lowercase();
     Some(match ext.as_str() {
         "ts" | "mts" | "cts" => "typescript",
+        "ets" => "arkts",
         "tsx" => "tsx",
         "js" | "mjs" | "cjs" | "xsjs" | "xsjslib" => "javascript",
         "jsx" => "jsx",
@@ -28,6 +30,7 @@ pub fn detect_language(path: &str, source: &str) -> Option<&'static str> {
         "r" => "r",
         "lua" => "lua",
         "luau" => "luau",
+        "erl" | "hrl" | "escript" | "app" => "erlang",
         "nix" => "nix",
         "tf" | "tfvars" | "tofu" => "terraform",
         _ => return None,

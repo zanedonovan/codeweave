@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(process.argv[2]);
 const g=require(path.join(root,'dist/extraction/grammars'));
 (async()=>{
-  const langs=['nix','terraform'];await g.initGrammars();await g.loadGrammarsForLanguages(langs);
+  const langs=process.argv.slice(4);if(!langs.length)langs.push('nix','terraform');await g.initGrammars();await g.loadGrammarsForLanguages(langs);
   const out={};
   for(const name of langs){
     const l=g.getParser(name).language;

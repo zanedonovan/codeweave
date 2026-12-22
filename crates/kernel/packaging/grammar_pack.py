@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Round-trip upstream parser.c without a runtime download. Dev utility only."""
 import argparse, base64, gzip, hashlib, io, pathlib
-GRAMMARS = ('kotlin', 'lua', 'scala', 'dart', 'nix', 'terraform')
+GRAMMARS = tuple(row.split('\t',1)[0] for row in (pathlib.Path(__file__).resolve().parents[1]/'packaging'/'GRAMMARS.tsv').read_text().splitlines())
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 def main():
     parser=argparse.ArgumentParser()

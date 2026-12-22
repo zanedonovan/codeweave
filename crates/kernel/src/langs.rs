@@ -42,11 +42,25 @@ extern "C" {
     fn tree_sitter_terraform() -> *const ();
 }
 
+// Extra grammar registrations alone do not advertise a visitor for the language.
+extern "C" {
+    fn tree_sitter_arkts() -> *const ();
+    fn tree_sitter_objc() -> *const ();
+    fn tree_sitter_erlang() -> *const ();
+    fn tree_sitter_solidity() -> *const ();
+    fn tree_sitter_pascal() -> *const ();
+    fn tree_sitter_COBOL() -> *const ();
+    fn tree_sitter_cfml() -> *const ();
+    fn tree_sitter_cfscript() -> *const ();
+    fn tree_sitter_cfquery() -> *const ();
+    fn tree_sitter_vbnet() -> *const ();
+}
+
 /// Languages this kernel binary can extract (reported by contractInfo;
 /// TS-side routing policy decides what actually routes).
-pub const LANGUAGES: [&str; 22] = [
+pub const LANGUAGES: [&str; 24] = [
     "typescript", "tsx", "javascript", "jsx", "java", "python", "go", "c", "cpp", "rust",
-    "csharp", "ruby", "php", "swift", "kotlin", "r", "lua", "luau", "scala", "dart", "nix", "terraform",
+    "csharp", "ruby", "php", "swift", "kotlin", "r", "lua", "luau", "scala", "dart", "nix", "terraform", "erlang", "arkts",
 ];
 
 pub fn grammar_for(language: &str) -> Option<Language> {
@@ -103,6 +117,16 @@ pub fn grammar_for(language: &str) -> Option<Language> {
         }
         "nix" => Some(unsafe { tree_sitter_language::LanguageFn::from_raw(tree_sitter_nix) }.into()),
         "terraform" => Some(unsafe { tree_sitter_language::LanguageFn::from_raw(tree_sitter_terraform) }.into()),
+        "arkts" => Some(unsafe { tree_sitter_language::LanguageFn::from_raw(tree_sitter_arkts) }.into()),
+        "objc" => Some(unsafe { tree_sitter_language::LanguageFn::from_raw(tree_sitter_objc) }.into()),
+        "erlang" => Some(unsafe { tree_sitter_language::LanguageFn::from_raw(tree_sitter_erlang) }.into()),
+        "solidity" => Some(unsafe { tree_sitter_language::LanguageFn::from_raw(tree_sitter_solidity) }.into()),
+        "pascal" => Some(unsafe { tree_sitter_language::LanguageFn::from_raw(tree_sitter_pascal) }.into()),
+        "cobol" => Some(unsafe { tree_sitter_language::LanguageFn::from_raw(tree_sitter_COBOL) }.into()),
+        "vbnet" => Some(unsafe { tree_sitter_language::LanguageFn::from_raw(tree_sitter_vbnet) }.into()),
+        "cfml" => Some(unsafe { tree_sitter_language::LanguageFn::from_raw(tree_sitter_cfml) }.into()),
+        "cfscript" => Some(unsafe { tree_sitter_language::LanguageFn::from_raw(tree_sitter_cfscript) }.into()),
+        "cfquery" => Some(unsafe { tree_sitter_language::LanguageFn::from_raw(tree_sitter_cfquery) }.into()),
         _ => None,
     }
 }

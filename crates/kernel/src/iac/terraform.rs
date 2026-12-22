@@ -249,6 +249,7 @@ fn visit_block(n: Node, ctx: &mut Context) -> bool {
                                 qualified: Some(&q),
                                 signature: Some(&q),
                                 exported: None,
+                                ..Default::default()
                             },
                         );
                         if let Some(expr) = child_kind(a, "expression") {
@@ -291,6 +292,7 @@ fn visit_block(n: Node, ctx: &mut Context) -> bool {
             qualified: Some(&decl.qname),
             signature: Some(&decl.signature),
             exported: Some(decl.kind == "variable"),
+            ..Default::default()
         },
     );
     if let Some(body) = body {

@@ -54,8 +54,9 @@ fn main() -> Result<(), Box<dyn Error>> {
         let mut build = cc::Build::new();
         build
             .include(&base)
-            .file(parser)
-            .file(base.join("scanner.c"));
+            .file(parser);
+        let scanner=base.join("scanner.c");
+        if scanner.is_file(){build.file(scanner); }
         build
             .flag_if_supported("-Wno-unused-parameter")
             .flag_if_supported("-Wno-unused-but-set-variable")

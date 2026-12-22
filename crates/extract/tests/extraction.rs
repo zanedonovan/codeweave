@@ -21,7 +21,7 @@ fn compare_pinned_iac_wasm_facts() {
 
 #[test]
 fn compare_pinned_specialized_source_modes() {
-    compare_oracle("standalone-oracle", "standalone-fixtures", 2, 1);
+    compare_oracle("standalone-oracle", "standalone-fixtures", 10, 3);
 }
 
 fn compare_oracle(oracle: &str, fixtures: &str, expected_files: usize, expected_langs: usize) {
@@ -196,7 +196,17 @@ fn same_span_aliases_coalesce_distinct_declarations_survive() {
 #[test]
 fn iac_parser_node_fields_states_and_abi_match_pinned_wasm() {
     let tables: Value = serde_json::from_str(include_str!("iac-tables.json")).unwrap();
-    for lang in ["nix", "terraform"] {
+    verify_tables(&tables);
+}
+
+#[test]
+fn specialized_native_grammar_tables_match_original_wasm() {
+    let tables: Value = serde_json::from_str(include_str!("standalone-tables.json")).unwrap();
+    verify_tables(&tables);
+}
+fn verify_tables(tables: &Value) {
+    for key in tables.as_object().unwrap().keys() {
+        let lang = key.as_str();
         let g = cg_kernel::grammar_for(lang).unwrap();
         let info = json!({"abi":g.abi_version(),"states":g.parse_state_count(),
         "kinds":(0..g.node_kind_count()).map(|i|g.node_kind_for_id(i as u16)).collect::<Vec<_>>(),

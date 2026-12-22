@@ -15,6 +15,8 @@ mod dart;
 mod docstring;
 mod ids;
 mod iac;
+mod syntax;
+mod erlang;
 mod go;
 mod java;
 mod kotlin;
@@ -35,6 +37,7 @@ mod tsjs;
 pub use buffers::{EmitOut, KERNEL_ABI_VERSION, META_SIZE, NODE_ROW_SIZE, EDGE_ROW_SIZE, REF_ROW_SIZE, EDGE_KINDS, NODE_KINDS, NONE, FUNCTION_REF_CODE};
 pub use langs::{grammar_for, LANGUAGES};
 pub use ids::node_id;
+pub use tree_sitter as ts;
 
 
 /// Extract a single UTF-8 repository-relative source file, without reading disk.
@@ -42,6 +45,7 @@ pub fn extract(path: &str, content: &str, language: &str) -> Result<EmitOut, Str
     if content.len() > 4 * 1024 * 1024 { return Err("file exceeds 4 MiB parser budget".into()); }
     match language {
         "terraform" | "nix" => iac::extract(path, content, language),
+        "erlang" => erlang::extract(path,content),
         "java" => java::extract(path, content),
         "python" => python::extract(path, content),
         "go" => go::extract(path, content),
@@ -56,7 +60,7 @@ pub fn extract(path: &str, content: &str, language: &str) -> Result<EmitOut, Str
         "dart" => dart::extract(path, content),
         "lua" | "luau" => lua::extract(path, content, language),
         "c" | "cpp" => ccpp::extract(path, content, language),
-        "typescript" | "tsx" | "javascript" | "jsx" => tsjs::extract(path, content, language),
+        "typescript" | "tsx" | "javascript" | "jsx" | "arkts" => tsjs::extract(path, content, language),
         _ => Err(format!("no native grammar for {language}")),
     }
 }

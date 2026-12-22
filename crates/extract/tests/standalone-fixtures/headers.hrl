@@ -1,0 +1,2 @@
+-define(TEST_FLAG, true).
+-record(customer, {name, contact = undefined}).

@@ -12,7 +12,7 @@
 use crate::textutil as util;
 use super::{
     body_of, is_builtin_type, is_literal_receiver, is_react_hoc, is_variable_type,
-    is_vue_collection_name, Extra, Scope, Walker,
+    is_vue_collection_name, Extra, Scope, Variant, Walker,
 };
 use crate::buffers::edge_kind_index;
 use tree_sitter::Node;
@@ -1041,6 +1041,7 @@ impl<'t> Walker<'t> {
     // --- extractCall (TS/JS generic tail) -------------------------------------------------
 
     pub(super) fn extract_call(&mut self, node: Node<'t>) {
+        if self.variant == Variant::Arkts && self.ark_call(node) { return; }
         if self.stack.is_empty() {
             return;
         }

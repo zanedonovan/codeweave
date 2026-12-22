@@ -16,6 +16,7 @@
 //! web-tree-sitter reports), see util::col16.
 
 mod extractors;
+mod arkts;
 mod fnref;
 use crate::textutil as util;
 
@@ -32,6 +33,7 @@ use tree_sitter::{Node, Parser};
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Variant {
     Typescript,
+    Arkts,
     Tsx,
     Javascript,
     Jsx,
@@ -40,6 +42,7 @@ pub enum Variant {
 impl Variant {
     pub fn from_language(language: &str) -> Option<Variant> {
         match language {
+            "arkts" => Some(Variant::Arkts),
             "typescript" => Some(Variant::Typescript),
             "tsx" => Some(Variant::Tsx),
             "javascript" => Some(Variant::Javascript),
@@ -50,7 +53,7 @@ impl Variant {
     /// TS-family (typescript/tsx): type annotations, interfaces, enums,
     /// aliases, visibility, isStatic. The JS family lacks all of those hooks.
     fn is_ts(self) -> bool {
-        matches!(self, Variant::Typescript | Variant::Tsx)
+        matches!(self, Variant::Typescript | Variant::Tsx | Variant::Arkts)
     }
     /// VALUE_REF_LANGS includes typescript/tsx/javascript but NOT jsx.
     fn value_refs(self) -> bool {
@@ -379,6 +382,8 @@ impl<'t> Walker<'t> {
         let id_ref = self.arena.put(&id);
         let doc_ref = opt_str(&mut self.arena, extra.docstring.as_deref());
         let sig_ref = opt_str(&mut self.arena, extra.signature.as_deref());
+        let decorators = if self.variant == Variant::Arkts { self.ark_decorator_names(node) } else { Vec::new() };
+        let dec_ref = self.arena.put_list(&decorators);
         let row = self.tables.push_node(&NodeRow {
             kind: node_kind_index(kind).unwrap(),
             visibility: extra.visibility.unwrap_or(0),
@@ -392,7 +397,7 @@ impl<'t> Walker<'t> {
             id: id_ref,
             docstring: doc_ref,
             signature: sig_ref,
-            decorators: NONE_STR,
+            decorators: dec_ref,
             type_parameters: NONE_STR,
             return_type: NONE_STR,
             extra_json: NONE_STR,
@@ -545,6 +550,7 @@ impl<'t> Walker<'t> {
     // --- function-as-value refs (#756) -----------------------------------------
 
     fn maybe_capture_fn_refs(&mut self, node: Node<'t>) {
+        if self.variant==Variant::Arkts { return; } // no ArkTS spec in FN_REF_SPECS
         let Some(mode) = fnref::dispatch(node.kind()) else { return };
         if self.stack.is_empty() {
             return;
@@ -620,7 +626,9 @@ impl<'t> Walker<'t> {
         // Function-as-value capture — independent of the dispatch ladder.
         self.maybe_capture_fn_refs(node);
 
-        if is_function_type(kind) {
+        if self.variant==Variant::Arkts && kind=="struct_declaration" {
+            self.ark_struct(node);skip_children=true;
+        } else if is_function_type(kind) {
             // (the isInsideClassLike + methodTypes overlap is Python/Ruby-only)
             self.extract_function(node, None);
             skip_children = true;
@@ -665,7 +673,7 @@ impl<'t> Walker<'t> {
                     skip_children = true;
                 }
             }
-        } else if kind == "call_expression" {
+        } else if kind == "call_expression" || (self.variant == Variant::Arkts && matches!(kind,"arkui_component_expression"|"leading_dot_expression")) {
             self.extract_call(node);
         } else if kind == "new_expression" {
             self.extract_instantiation(node);
@@ -696,7 +704,7 @@ impl<'t> Walker<'t> {
         let kind = node.kind();
         self.maybe_capture_fn_refs(node);
 
-        if kind == "call_expression" {
+        if kind == "call_expression" || (self.variant == Variant::Arkts && matches!(kind,"arkui_component_expression"|"leading_dot_expression")) {
             self.extract_call(node);
         } else if kind == "new_expression" {
             self.extract_instantiation(node);
@@ -717,6 +725,7 @@ impl<'t> Walker<'t> {
             }
         }
 
+        if self.variant == Variant::Arkts && kind=="struct_declaration" { self.ark_struct(node); return; }
         if is_class_type(self.variant, kind) {
             self.extract_class(node);
             return;
