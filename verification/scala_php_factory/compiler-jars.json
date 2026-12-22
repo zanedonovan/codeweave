@@ -1,0 +1,57 @@
+[
+  {
+    "file": "scala-compiler-2.13.16.jar",
+    "sha256": "f59982714591e321ba9c087af2c8666e2f5fb92b11a0cef72c2c5e9b342152d3",
+    "url": "https://repo.maven.apache.org/maven2/org/scala-lang/scala-compiler/2.13.16/scala-compiler-2.13.16.jar"
+  },
+  {
+    "file": "scala-library-2.13.16.jar",
+    "sha256": "1ebb2b6f9e4eb4022497c19b1e1e825019c08514f962aaac197145f88ed730f1",
+    "url": "https://repo.maven.apache.org/maven2/org/scala-lang/scala-library/2.13.16/scala-library-2.13.16.jar"
+  },
+  {
+    "file": "scala-reflect-2.13.16.jar",
+    "sha256": "fb49ccd9cac7464486ab993cda20a3c1569d8ef26f052e897577ad2a4970fb1d",
+    "url": "https://repo.maven.apache.org/maven2/org/scala-lang/scala-reflect/2.13.16/scala-reflect-2.13.16.jar"
+  },
+  {
+    "file": "scala3-compiler_3-3.3.8.jar",
+    "sha256": "89de0156398ce8547656bb2324ff2fbcfd7a85d7da065df4e01a85d949d081b8",
+    "url": "https://repo.maven.apache.org/maven2/org/scala-lang/scala3-compiler_3/3.3.8/scala3-compiler_3-3.3.8.jar"
+  },
+  {
+    "file": "scala3-interfaces-3.3.8.jar",
+    "sha256": "a7734cf3b9ccb6ab2597b279421bb29471da7c6d7bacfc947600883de4eeb3eb",
+    "url": "https://repo.maven.apache.org/maven2/org/scala-lang/scala3-interfaces/3.3.8/scala3-interfaces-3.3.8.jar"
+  },
+  {
+    "file": "scala3-library_3-3.3.8.jar",
+    "sha256": "2c6eace9158df8ee4485a06128a479d968c1ebfc83ae9b1a394b58429f0d1492",
+    "url": "https://repo.maven.apache.org/maven2/org/scala-lang/scala3-library_3/3.3.8/scala3-library_3-3.3.8.jar"
+  },
+  {
+    "file": "tasty-core_3-3.3.8.jar",
+    "sha256": "e3a0ba5b0eed0ec5e0b5c29234abce911577d5571366ab75f11c52924874a945",
+    "url": "https://repo.maven.apache.org/maven2/org/scala-lang/tasty-core_3/3.3.8/tasty-core_3-3.3.8.jar"
+  },
+  {
+    "file": "scala-library-2.13.18.jar",
+    "sha256": "4e85d96ff7bc7dc627985523c3541b9917aaa08e956391380c42db21a2c4e5a0",
+    "url": "https://repo.maven.apache.org/maven2/org/scala-lang/scala-library/2.13.18/scala-library-2.13.18.jar"
+  },
+  {
+    "file": "scala-asm-9.9.0-scala-1.jar",
+    "sha256": "75ac366e8ecb691e06a7e85041eed0f67919a646e5262fa0901225698c104375",
+    "url": "https://repo.maven.apache.org/maven2/org/scala-lang/modules/scala-asm/9.9.0-scala-1/scala-asm-9.9.0-scala-1.jar"
+  },
+  {
+    "file": "compiler-interface-1.10.7.jar",
+    "sha256": "2bacc5761e03920a228e5c9d20b33d9c51d43aaf2f52e8f839ece630966eb880",
+    "url": "https://repo.maven.apache.org/maven2/org/scala-sbt/compiler-interface/1.10.7/compiler-interface-1.10.7.jar"
+  },
+  {
+    "file": "util-interface-1.10.7.jar",
+    "sha256": "1d6b91efa42b70fc064caed6d62962374e13b27737f885a87c84c667b30be625",
+    "url": "https://repo.maven.apache.org/maven2/org/scala-sbt/util-interface/1.10.7/util-interface-1.10.7.jar"
+  }
+]

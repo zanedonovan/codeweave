@@ -438,6 +438,21 @@
     "vitest-inventory": "8184537705a560af858c91ce357666cb9a0ba940ba0ab8e08595811f13cee9ae",
     "vuex": "38030cc2821a25e9a26574692df172d68dd1e28f7e382d0af3c4eea93db227f6",
     "witness-delta": "39da65e22d99881ad0989b2e0ef9873bb0b269f3e1a5af4c0889dff186a7cac3",
-    "witnesses": "9ec73e77079f419ed3c2dcfc179b49437d403544815b82c3d4ba7d2133f1c191"
+    "witnesses": "9ec73e77079f419ed3c2dcfc179b49437d403544815b82c3d4ba7d2133f1c191",
+    "mutations": "5f5a6a58b925d33d4e08a0cb598922ae69d4c96e2d03fd82664b6fc934f21c5c",
+    "adapter-mutations": "814d74e6ceae580ac7ae96942228ffc46dcb62c248fc30c548af263edc15dc92"
+  },
+  "selected_mutations": {
+    "workspace": {
+      "killed": 19,
+      "survived": 0,
+      "timeout": 0,
+      "unviable": 0,
+      "not_applicable": 0
+    },
+    "adapter": {
+      "killed": 3
+    },
+    "method": "Two separate frozen-snapshot replays from a green baseline with independent targets. Compile errors, missing anchors, timeouts and uncaught faults are not kills. Not exhaustive."
   }
 }

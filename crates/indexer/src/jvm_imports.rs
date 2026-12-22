@@ -1,11 +1,13 @@
 //! Static Kotlin value imports by declared JVM package, not file name. No
 //! Gradle/Maven classpath, overload dispatch, extension lookup or runtime DI.
+mod companion;
 use cg_core::{Edge, GraphFile, Node, Reference};
 use std::collections::{BTreeMap, BTreeSet};
 use tree_sitter::{Node as Ast, Parser};
 
 #[derive(Default)]
 pub(super) struct Bridge {
+    companion: companion::Companion,
     defs: BTreeMap<String, Vec<Def>>,
     uses: Vec<Site>,
 }
@@ -145,6 +147,7 @@ impl Bridge {
         if !kotlin && f.language != "java" {
             return;
         }
+        self.companion.census(f);
         // A recovery diagnostic is not itself proof. Recompute the same full-file,
         // byte-aligned certificate as the extractor; unrelated malformed JVM files
         // never enter import/type resolution through this path (including cache hits).
@@ -162,6 +165,7 @@ impl Bridge {
         if tree.root_node().has_error() {
             return;
         }
+        if kotlin { self.companion.scan(f,tree.root_node(),src); }
         let namespaces: Vec<_> = f
             .nodes
             .iter()
@@ -338,7 +342,7 @@ impl Bridge {
         }
     }
     pub fn apply(self, covered: &BTreeSet<&str>) -> BTreeMap<String, Vec<Edge>> {
-        let mut out = BTreeMap::new();
+        let mut out = self.companion.apply(covered);
         for s in self.uses {
             let Some([def]) = self.defs.get(&s.key).map(Vec::as_slice) else {
                 continue;

@@ -1,0 +1,5 @@
+## Design
+Scala: same compilation unit, known object member with a simple declared return type; single local superclass/trait can supply the concrete member. A true case-class primary constructor can synthesize apply; abstain for plain versionless classes, explicit competing companions, value shadows, overloads and uncertain scopes. PHP: fully scoped unique named class with an explicit public static method returning exactly self, accessible directly declared nonstatic member, compatible supported arguments and stable caller/target endpoints. Fail closed on unknown class aliases, dynamic names, visibility, ambiguity and compiler coverage. Return heuristic declaration edges, never an executed virtual target. Update through existing cache-derived links, not a persistent second index.
+
+## Validation
+Replay both whole groups from the 70-case runner (original lines 3581,3595,4135,4157,4176,4199) and the existing full original/real CLI runner; never omit the red versionless fixture. Test altered/removed source, same-name decoys, real case class, private/overlapping symbols, boundaries/UTF-16 and SCIP. Independently review and mutation-test selected identity guards.

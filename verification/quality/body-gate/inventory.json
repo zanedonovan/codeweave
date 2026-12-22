@@ -1,0 +1,54 @@
+{
+  "profiles": {
+    "extended-extract": {
+      "case_inventory_sha256": "c7c14741d521ad3dc706eb0d16cf65f8b5c53b99b7db515b5aa243b43c6ca7eb",
+      "source_files": [
+        "extraction"
+      ],
+      "total": 116
+    },
+    "extended-graph": {
+      "case_inventory_sha256": "03a81b3bca2e739d65a27e6fe651bf5a707b5125e5385a89b40c5f5635e7ef00",
+      "source_files": [
+        "graph"
+      ],
+      "total": 5
+    },
+    "extraction-bodies": {
+      "case_inventory_sha256": "147a21888e7d27a8a3517ddbd09cc982e499fcf2e92ccbe446bbdc661b038806",
+      "source_files": [
+        "extraction",
+        "mybatis-extractor-robustness"
+      ],
+      "total": 130
+    },
+    "portable-bodies": {
+      "case_inventory_sha256": "3ad763dc6f2c70e14576a5cee9528f9b9b0d643cdbd96a039241c73a51826ac0",
+      "source_files": [
+        "android-res-exclusion",
+        "exclude-config",
+        "extension-mapping",
+        "include-config"
+      ],
+      "total": 14
+    },
+    "resolution-bodies": {
+      "case_inventory_sha256": "ea6f2b22342ccb2a245a913a0800f88f0d2deeea8e412433d0ba3c26a15ec160",
+      "source_files": [
+        "resolution"
+      ],
+      "total": 70
+    }
+  },
+  "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "sources": {
+    "android-res-exclusion": "cfb190695a77bc7501764bc7fdf203362b6386fdd8c633290f00e92f8c3502f7",
+    "exclude-config": "bdbc172b262737eca84e03b3723ef45a09f706165cf27c40475baf29ca651fc6",
+    "extension-mapping": "eee552cf6a46ed12d0b2b9fd0feed6fa4e87da560d82b010f7c328f9374c25ea",
+    "extraction": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a",
+    "graph": "a6525d9b789ce10419d5ad1c1e6b256b24203037ba494f1fca1e401ddb86be79",
+    "include-config": "0ee9520f1ff692b05a455b4f7218b687a41048413034049da2a1f51c5c5c1e4a",
+    "mybatis-extractor-robustness": "3e414270363fb38f5e385ce895ef2e1afe6c53addbaefcd8efd9279eee741cbd",
+    "resolution": "ed1ba17aa8a0cf147176d820688ee300528272cd55a160c23a030c818884ec99"
+  }
+}

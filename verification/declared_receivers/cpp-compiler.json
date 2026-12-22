@@ -1,0 +1,59 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "suite_sha256": "ed1ba17aa8a0cf147176d820688ee300528272cd55a160c23a030c818884ec99",
+  "compiler": "c++ (Debian 14.2.0-19) 14.2.0",
+  "mode": "C++17 syntax-only; system headers on this machine; source never executed",
+  "projects": [
+    {
+      "original_site": 3414,
+      "command": [
+        "c++",
+        "-std=c++17",
+        "-fsyntax-only",
+        "app.cpp",
+        "impl.cpp"
+      ],
+      "files": {
+        "logger.hpp": "b6cd25c38777a4008187145b317389ca341805041b511120eef9698fa8e5241e",
+        "impl.cpp": "d4387c79d4f1b79691c586dc8ab774b48df781844a89f817b5734e6360eb5b53",
+        "app.cpp": "264a329efc135b7ea45f304ddfbd9b11af3301316406026198fbc6c391940ffc"
+      },
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "original_site": 3440,
+      "command": [
+        "c++",
+        "-std=c++17",
+        "-fsyntax-only",
+        "app.cpp",
+        "impl.cpp"
+      ],
+      "files": {
+        "types.hpp": "1a81828af6a375519a9148af48c31ceac774b1b65a9c53370f41fbd690934107",
+        "impl.cpp": "cc870eb03eea8ad5d349590484030f3939ba1bc3fc55f1c4e97e8e924f9de294",
+        "app.cpp": "07f3f5cbe12f01a1e9799f1e112c6038b76b59956366dd61cbe5ce6f4cc64720"
+      },
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "original_site": 3481,
+      "command": [
+        "c++",
+        "-std=c++17",
+        "-fsyntax-only",
+        "app.cpp",
+        "impl.cpp"
+      ],
+      "files": {
+        "types.hpp": "ad772cc79bda6362a3558f4d2471116c9d24d756536b6dd430d381d02fe4df39",
+        "impl.cpp": "1d383be34a5d632d87a4123abc4ac60e3b0a23234c6de4ecfe893e6933bc0ef5",
+        "app.cpp": "a4371069b3d789e02c4f6493152b315f9c099537622d7d93acead56e6c68a68c"
+      },
+      "status": 1,
+      "diagnostic": "app.cpp: In function 'void wrong()':\napp.cpp:3:40: error: 'struct Widget' has no member named 'onlyOther'\n    3 | void wrong() { WidgetFactory::create().onlyOther(); }\n      |                                        ^~~~~~~~~"
+    }
+  ]
+}

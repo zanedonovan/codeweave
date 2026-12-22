@@ -1,0 +1,325 @@
+//! File-local *declared* receiver types. This is not a dynamic call graph or
+//! a language type checker. An ambiguous declaration is a veto, not a tie.
+mod csharp;
+mod dart;
+mod swift;
+use cg_core::{Edge, GraphFile, Reference};
+use std::collections::{BTreeMap, BTreeSet};
+use tree_sitter::Node;
+fn kids(n: Node<'_>) -> impl Iterator<Item = Node<'_>> {
+    (0..n.named_child_count())
+        .filter_map(move |i| n.named_child(i))
+        .filter(|n| !n.is_extra())
+}
+fn deep(n: Node<'_>) -> impl Iterator<Item = Node<'_>> {
+    let mut q = vec![n];
+    std::iter::from_fn(move || {
+        let n = q.pop()?;
+        q.extend(kids(n));
+        Some(n)
+    })
+}
+fn txt<'a>(n: Node, s: &'a str) -> &'a str {
+    &s[n.byte_range()]
+}
+fn f<'a>(n: Node<'a>, key: &str) -> Option<Node<'a>> {
+    n.child_by_field_name(key)
+}
+fn child<'a>(n: Node<'a>, k: &str) -> Option<Node<'a>> {
+    kids(n).find(|p| p.kind() == k)
+}
+fn name<'s>(n: Node, key: &str, s: &'s str) -> Option<&'s str> {
+    let n = f(n, key)?;
+    matches!(
+        n.kind(),
+        "type_identifier" | "simple_identifier" | "identifier"
+    )
+    .then(|| txt(n, s))
+}
+fn token(n: Node, k: &str) -> bool {
+    (0..n.child_count()).any(|i| n.child(i).is_some_and(|c| c.kind() == k))
+}
+fn single<T>(xs: &[T]) -> Option<&T> {
+    if let [x] = xs {
+        Some(x)
+    } else {
+        None
+    }
+}
+#[derive(PartialEq, Eq, Clone, Debug)]
+struct Arg {
+    label: String,
+    ty: String,
+    constructed: bool,
+}
+fn arg(label: &str, ty: &str, constructed: bool) -> Arg {
+    Arg {
+        label: label.into(),
+        ty: ty.into(),
+        constructed,
+    }
+}
+#[derive(Clone, Debug)]
+struct Signature {
+    args: Vec<Arg>,
+    private: bool,
+}
+#[derive(Clone, Debug)]
+struct Fun {
+    at: usize,
+    sig: Signature,
+    factory: bool,
+    result: Option<String>,
+}
+struct Class {
+    at: usize,
+    parent: Option<String>,
+    construct: Option<Signature>,
+    methods: BTreeMap<String, Vec<Option<Fun>>>,
+}
+impl Class {
+    fn new(n: Node) -> Self {
+        Self {
+            at: n.start_byte(),
+            parent: None,
+            construct: None,
+            methods: BTreeMap::new(),
+        }
+    }
+    fn add(&mut self, n: &str, f: Option<Fun>) {
+        self.methods.entry(n.into()).or_default().push(f)
+    }
+}
+#[derive(Default)]
+struct File {
+    types: BTreeMap<String, Vec<Option<Class>>>,
+    shadows: BTreeSet<String>,
+    external: bool,
+}
+impl File {
+    fn add(&mut self, n: &str, c: Option<Class>) {
+        self.types.entry(n.into()).or_default().push(c)
+    }
+}
+struct Site {
+    at: usize,
+    first: String,
+    factory: Option<String>,
+    args: Vec<Arg>,
+    member: Option<String>,
+}
+#[derive(Default)]
+pub(crate) struct Bridge {
+    count: BTreeMap<(String, String), u32>,
+    proposed: BTreeMap<String, Vec<(Edge, Vec<(String, String)>)>>,
+}
+type Anchors<'s> = BTreeMap<(usize, &'s str), Vec<&'s cg_core::Node>>;
+fn resolve<'a>(u: &'a File, name: &str, must: &mut BTreeSet<String>) -> Option<&'a Class> {
+    if u.shadows.contains(name) {
+        return None;
+    }
+    must.insert(name.into());
+    single(u.types.get(name)?)?.as_ref()
+}
+fn visible(sig: &Signature, owner: &str, caller: &str) -> bool {
+    !sig.private || caller == owner
+}
+fn constructor(
+    u: &File,
+    base: &str,
+    owner: &str,
+    args: &[Arg],
+    must: &mut BTreeSet<String>,
+) -> Option<()> {
+    let mut k = base;
+    let mut seen = BTreeSet::new();
+    for depth in 0..24 {
+        if !seen.insert(k) {
+            return None;
+        }
+        let c = resolve(u, k, must)?;
+        let sig = c.construct.as_ref()?;
+        if !visible(sig, k, owner) || sig.args != if depth == 0 { args } else { &[] } {
+            return None;
+        }
+        if let Some(p) = &c.parent {
+            k = p
+        } else {
+            return Some(());
+        }
+    }
+    None
+}
+fn decide(
+    s: &Site,
+    r: &Reference,
+    caller: &cg_core::Node,
+    u: &File,
+    anchors: &Anchors,
+    lang: &str,
+) -> Option<(Edge, Vec<(String, String)>)> {
+    let mut need = BTreeSet::new();
+    let c = resolve(u, &s.first, &mut need)?;
+    let caller_owner = caller
+        .qualified_name
+        .rsplit_once("::")
+        .map(|(o, _)| o)
+        .unwrap_or("");
+    // A caller whose enclosing type/inheritance is not understood can have
+    // inherited values that hide an apparent type spelling in the expression.
+    if !caller_owner.is_empty() && lang != "dart" {
+        resolve(u, caller_owner, &mut need)?;
+    }
+    let mut result = &s.first;
+    for a in &s.args {
+        if lang == "dart"
+            && a.ty == "int"
+            && (u.types.contains_key("int") || u.shadows.contains("int"))
+        {
+            return None;
+        }
+        if a.constructed {
+            constructor(u, &a.ty, caller_owner, &[], &mut need)?;
+        }
+    }
+    if let Some(n) = &s.factory {
+        let factory = single(c.methods.get(n)?)?.as_ref()?;
+        if !factory.factory
+            || !visible(&factory.sig, &s.first, caller_owner)
+            || factory.sig.args != s.args
+        {
+            return None;
+        }
+        result = factory.result.as_ref()?;
+    } else {
+        constructor(u, &s.first, caller_owner, &s.args, &mut need)?;
+    }
+    let (at, target, kind) = if let Some(member) = &s.member {
+        let mut seen = BTreeSet::new();
+        let mut result = result.as_str();
+        loop {
+            if !seen.insert(result) || seen.len() > 24 {
+                return None;
+            }
+            let c = resolve(u, result, &mut need)?;
+            if let Some(candidates) = c.methods.get(member) {
+                let m = single(candidates)?.as_ref()?;
+                if m.factory || !visible(&m.sig, result, caller_owner) || !m.sig.args.is_empty() {
+                    return None;
+                }
+                break (m.at, member.as_str(), "calls");
+            }
+            result = c.parent.as_deref()?;
+        }
+    } else {
+        if lang != "dart" || s.factory.is_some() {
+            return None;
+        }
+        (c.at, s.first.as_str(), "instantiates")
+    };
+    let target = single(anchors.get(&(at, target))?)?;
+    if (kind == "calls" && target.kind != "method")
+        || (kind == "instantiates" && target.kind != "class")
+    {
+        return None;
+    }
+    Some((
+        Edge {
+            source: r.from_node_id.clone(),
+            target: target.id.clone(),
+            kind: kind.into(),
+            line: Some(r.line),
+            column: Some(r.column),
+            provenance: "heuristic".into(),
+            metadata: serde_json::json!({"basis":"local-nominal-declaration","language":lang,"runtimeVerified":false}),
+        },
+        need.into_iter().map(|n| (lang.into(), n)).collect(),
+    ))
+}
+impl Bridge {
+    pub fn scan(&mut self, g: &GraphFile, src: &str) {
+        let lang = g.language.as_str();
+        if !matches!(lang, "csharp" | "swift" | "dart") {
+            return;
+        }
+        let mut p = tree_sitter::Parser::new();
+        let Some(tree) = cg_kernel::grammar_for(lang)
+            .and_then(|l| p.set_language(&l).ok())
+            .and_then(|_| p.parse(src, None))
+        else {
+            return;
+        };
+        let root = tree.root_node();
+        if root.has_error() {
+            return;
+        }
+        let mut file = File::default();
+        let mut sites = vec![];
+        match lang {
+            "csharp" => csharp::scan(root, src, &mut file, &mut sites),
+            "swift" => swift::scan(root, src, &mut file, &mut sites),
+            _ => dart::scan(root, src, &mut file, &mut sites),
+        }
+        for (k, v) in &file.types {
+            *self.count.entry((lang.into(), k.clone())).or_default() += v.len() as u32;
+        }
+        if sites.is_empty() || file.external {
+            return;
+        }
+        let mut anchors = Anchors::new();
+        let node_map: BTreeMap<_, _> = g.nodes.iter().map(|n| (&n.id, n)).collect();
+        for (i, off) in crate::lexical::positioned_offsets(
+            src,
+            g.nodes
+                .iter()
+                .enumerate()
+                .map(|(i, n)| (i, n.start_line, n.start_column)),
+        ) {
+            let n = &g.nodes[i];
+            anchors.entry((off, &n.name)).or_default().push(n);
+        }
+        let mut refs = BTreeMap::<(usize, &str), Vec<&Reference>>::new();
+        for (i, off) in crate::lexical::reference_positions(
+            src,
+            g.references
+                .iter()
+                .enumerate()
+                .filter(|(_, r)| r.reference_kind == "calls"),
+        ) {
+            let r = &g.references[i];
+            refs.entry((off, &r.reference_name)).or_default().push(r);
+        }
+        for s in sites {
+            let expected = match (&s.factory, &s.member) {
+                (Some(f), Some(m)) => format!("{}.{f}().{m}", s.first),
+                (None, Some(m)) => format!("{}().{m}", s.first),
+                (None, None) => s.first.clone(),
+                _ => continue,
+            };
+            let Some(r) = refs.get(&(s.at, &expected)).and_then(|v| single(v)) else {
+                continue;
+            };
+            let Some(caller) = node_map.get(&r.from_node_id) else {
+                continue;
+            };
+            if let Some(v) = decide(&s, r, caller, &file, &anchors, lang) {
+                self.proposed.entry(g.path.clone()).or_default().push(v)
+            }
+        }
+    }
+    pub fn apply(self, covered: &BTreeSet<&str>) -> BTreeMap<String, Vec<Edge>> {
+        self.proposed
+            .into_iter()
+            .filter(|(p, _)| !covered.contains(p.as_str()))
+            .map(|(p, v)| {
+                (
+                    p,
+                    v.into_iter()
+                        .filter(|(_, need)| need.iter().all(|n| self.count.get(n) == Some(&1)))
+                        .map(|(e, _)| e)
+                        .collect(),
+                )
+            })
+            .collect()
+    }
+}

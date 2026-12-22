@@ -1,0 +1,43 @@
+{
+  "scope": "Selected Go tuple and Pascal declared receiver semantic guard mutations.",
+  "command": "cargo test --offline --locked -p cg-indexer-declared-receivers-mutations --test declared_receivers",
+  "baseline": "passed",
+  "mutations": [
+    {
+      "mutant": "go-accept-rebound-variable",
+      "state": "killed",
+      "failingTests": [
+        "go_result_slot_scopes_arity_shadows_and_warm_retraction"
+      ]
+    },
+    {
+      "mutant": "go-accept-wrong-factory-parameter",
+      "state": "killed",
+      "failingTests": [
+        "go_result_slot_scopes_arity_shadows_and_warm_retraction"
+      ]
+    },
+    {
+      "mutant": "go-ignore-compiler-ownership",
+      "state": "killed",
+      "failingTests": [
+        "local_proofs_retract_after_scip_takeover",
+        "go_result_slot_scopes_arity_shadows_and_warm_retraction"
+      ]
+    },
+    {
+      "mutant": "pascal-allow-strict-private",
+      "state": "killed",
+      "failingTests": [
+        "pascal_owned_niladic_declarations_and_property_control"
+      ]
+    },
+    {
+      "mutant": "pascal-ignore-cast-argument-type",
+      "state": "killed",
+      "failingTests": [
+        "pascal_owned_niladic_declarations_and_property_control"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "scope": "Six chosen proof checks for Scala/PHP local static chains; not an exhaustive mutation measure.",
+  "command": "cargo test --offline --locked -p cg-indexer-scala-php-mutation --test scala_php_factory",
+  "baseline": "passed",
+  "mutations": [
+    {
+      "mutant": "assume-versionless-plain-class-has-apply",
+      "state": "killed",
+      "failingTests": [
+        "scala_object_trait_and_real_case_class_are_not_versionless_creator_proxies"
+      ]
+    },
+    {
+      "mutant": "ignore-local-scala-int-shadow",
+      "state": "killed",
+      "failingTests": [
+        "scala_builtin_int_can_be_shadowed_in_current_or_neighboring_file"
+      ]
+    },
+    {
+      "mutant": "permit-php-nonstatic-factory",
+      "state": "killed",
+      "failingTests": [
+        "php_requires_unique_public_static_self_and_scope_on_both_files"
+      ]
+    },
+    {
+      "mutant": "ignore-php-result-self-contract",
+      "state": "killed",
+      "failingTests": [
+        "php_requires_unique_public_static_self_and_scope_on_both_files"
+      ]
+    },
+    {
+      "mutant": "permit-ambiguous-php-class",
+      "state": "killed",
+      "failingTests": [
+        "php_requires_unique_public_static_self_and_scope_on_both_files"
+      ]
+    },
+    {
+      "mutant": "permit-php-scip-target",
+      "state": "killed",
+      "failingTests": [
+        "authoritative_documents_win_even_on_php_factory_target_and_warm_recompute"
+      ]
+    }
+  ]
+}

@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -58,6 +59,14 @@ def checked_cases(result, code, stderr, base, expected_count=14, files=FILES):
                     raise ValueError(f"unavailable native transport operation for {key}")
                 line = next((s.strip() for s in messages[0].splitlines() if s.strip()), "unknown")
                 cases[key]["failure"] = line.replace(str(base),"$TMP")[:360]
+                if file=="resolution.test.ts":
+                    # Preserve the first original test frame, not the first matching
+                    # text in an assertion message. Line-specific adjudication fails
+                    # closed if Vitest cannot attribute the failure to its source.
+                    frames=re.findall(r"^\s*at [^\n]*?[/\\]__tests__[/\\]resolution\.test\.ts:(\d+):(\d+)\)?\s*$",messages[0],re.M)
+                    if frames:
+                        cases[key]["first_source_frame"]={"file":file,"line":int(frames[0][0]),"column":int(frames[0][1])}
+                    cases[key]["failure_count"]=len(messages)
         if suite.get("status") != ("failed" if suite_failed else "passed"):
             raise ValueError(f"suite and assertion results disagree: {file}")
     if len(cases) != expected_count or seen != {f"{f}.test.ts" for f in files}:
@@ -121,7 +130,7 @@ def main():
     pinned=pinned_tests(up,PIN)
     with tempfile.TemporaryDirectory() as work:
         base=Path(work);exe=base/"codeweave";shutil.copy2(a.binary.resolve(),exe)
-        expected=lane(base,up,exe,False,pinned);actual=lane(base,up,exe,True,pinned)
+        expected=lane(base,up,exe,False,pinned,require_assertions=True);actual=lane(base,up,exe,True,pinned,require_assertions=True)
         if pinned_tests(up,PIN)!=pinned:raise ValueError("reference input changed during run")
         if expected.keys()!=actual.keys():raise ValueError("lane selections disagree")
         report={"upstream":PIN,"binary_sha256":digest(exe),"port_adapter_sha256":digest(HERE/"adapter.mjs"),

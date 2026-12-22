@@ -1,0 +1,68 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "dfec8a572e6cd191b9f5af10243dd3c690e4468d03c13ae0175aee9d34d2eada",
+  "source_sha256": "ed1ba17aa8a0cf147176d820688ee300528272cd55a160c23a030c818884ec99",
+  "cases": [
+    {
+      "group": "Objective-C chained message-send call resolution (#645/#608 mechanism)",
+      "test": "resolves a chained message send [[Foo create] doIt] via the return type, never a same-named decoy",
+      "title": "Resolution Module Objective-C chained message-send call resolution (#645/#608 mechanism) resolves a chained message send [[Foo create] doIt] via the return type, never a same-named decoy",
+      "file": "resolution.test.ts",
+      "line": 4397,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "group": "Objective-C chained message-send call resolution (#645/#608 mechanism)",
+      "test": "resolves a chained message whose method is inherited from a superclass (via conformance)",
+      "title": "Resolution Module Objective-C chained message-send call resolution (#645/#608 mechanism) resolves a chained message whose method is inherited from a superclass (via conformance)",
+      "file": "resolution.test.ts",
+      "line": 4426,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "group": "Objective-C chained message-send call resolution (#645/#608 mechanism)",
+      "test": "creates NO edge when the factory return type lacks the method (silent miss)",
+      "title": "Resolution Module Objective-C chained message-send call resolution (#645/#608 mechanism) creates NO edge when the factory return type lacks the method (silent miss)",
+      "file": "resolution.test.ts",
+      "line": 4459,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "group": "Objective-C chained message-send call resolution (#645/#608 mechanism)",
+      "test": "resolves a singleton chain [[Cache shared] clearAll] whose factory returns nonnull instancetype",
+      "title": "Resolution Module Objective-C chained message-send call resolution (#645/#608 mechanism) resolves a singleton chain [[Cache shared] clearAll] whose factory returns nonnull instancetype",
+      "file": "resolution.test.ts",
+      "line": 4486,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    }
+  ],
+  "scope": "Unchanged original tests from complete selected describe groups via the Rust CLI and the pinned original. No claim for runtime execution or full graph parity."
+}

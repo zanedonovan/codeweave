@@ -325,6 +325,69 @@ jobs:
           name: candidate-exact-reference
           path: ${{ runner.temp }}/reference-evidence
           if-no-files-found: warn
+  whole-bodies:
+    # Separate from the 81 source-relationship projects and coverage; cannot be satisfied by either.
+    if: github.event_name == 'workflow_dispatch' && (inputs.strict_acceptance || inputs.stage_draft)
+    needs: [verify]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      RUSTUP_TOOLCHAIN: '1.100.1'
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: cloudspannerecosystem/spannercg
+          ref: 0be8aa41994daa80a3f2262bed4c6ff12dc4494b
+          path: .body-reference
+          persist-credentials: false
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: verified-native-candidates
+          path: ${{ runner.temp }}/body-assets
+      - name: Bind the same verified archive and build a separate library probe from this exact commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C .body-reference rev-parse HEAD)" = 0be8aa41994daa80a3f2262bed4c6ff12dc4494b
+          (cd .body-reference && npm ci --ignore-scripts --no-audit --no-fund && npm run build)
+          rustup toolchain install 1.100.1 --profile minimal
+          test "$(rustc -vV | sed -n 's/^host: //p')" = x86_64-unknown-linux-gnu
+          tag=$(python3 -c 'import tomllib; print("v"+tomllib.load(open("crates/cli/Cargo.toml","rb"))["package"]["version"])')
+          assets="$RUNNER_TEMP/body-assets"
+          python3 packaging/release.py verify "$tag" "$assets" > "$RUNNER_TEMP/body-checksums"
+          cmp "$assets/SHA256SUMS" "$RUNNER_TEMP/body-checksums"
+          archive="$assets/codeweave-$tag-x86_64-unknown-linux-gnu.tar.gz"
+          tar -xOzf "$archive" codeweave > "$RUNNER_TEMP/body-cli"
+          chmod 700 "$RUNNER_TEMP/body-cli"
+          echo "BODY_ARCHIVE=$archive" >> "$GITHUB_ENV"
+          CARGO_TARGET_DIR="$RUNNER_TEMP/body-build" cargo build --locked --release -p cg-extract --example portable_body_probe --message-format=json > "$RUNNER_TEMP/body-cargo.jsonl"
+      - name: Require 335 paired original bodies, preserving the raw and conditional compiler-checked decisions
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B -m unittest discover -s verification/quality -p test_whole_body.py
+          python3 -B verification/quality/mutate_body_gate.py --out "$RUNNER_TEMP/whole-body-mutations.json"
+          python3 -B verification/quality/run_whole_bodies.py --upstream "$PWD/.body-reference" --candidate "$PWD" --commit "$GITHUB_SHA" \
+            --archive "$BODY_ARCHIVE" --checksums "$RUNNER_TEMP/body-checksums" --binary "$RUNNER_TEMP/body-cli" \
+            --probe "$RUNNER_TEMP/body-build/release/examples/portable_body_probe" --cargo-log "$RUNNER_TEMP/body-cargo.jsonl" --out "$RUNNER_TEMP/body-evidence"
+      - name: Preserve all raw and individual-assertion outcomes, including failures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: candidate-original-body-evidence
+          path: |
+            ${{ runner.temp }}/body-evidence
+            ${{ runner.temp }}/whole-body-mutations.json
+          if-no-files-found: warn
   mutation:
     if: github.event_name == 'workflow_dispatch' && (inputs.strict_acceptance || inputs.stage_draft)
     runs-on: ubuntu-24.04
@@ -368,7 +431,7 @@ jobs:
           if-no-files-found: warn
   draft:
     if: github.event_name == 'workflow_dispatch' && inputs.stage_draft && github.ref_type == 'tag'
-    needs: [verify, brew-native, coverage, source-truth, mutation]
+    needs: [verify, brew-native, coverage, source-truth, whole-bodies, mutation]
     runs-on: ubuntu-24.04
     permissions:
       contents: write

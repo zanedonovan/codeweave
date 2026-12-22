@@ -43,7 +43,7 @@ def main():
     pinned=pinned_tests(up,PIN,tuple(GROUPS));selected=select(up,pinned)
     # Anchor names and complete groups so no substring captures an unwanted suite.
     pattern="^(?:"+"|".join(re.escape(g) for groups in GROUPS.values() for g in groups)+") "
-    opts=dict(pattern=pattern,expected_count=len(selected),adapter_path=HERE/"adapter.mjs",alias_names=ALIASES)
+    opts=dict(require_assertions=True,pattern=pattern,expected_count=len(selected),adapter_path=HERE/"adapter.mjs",alias_names=ALIASES)
     with tempfile.TemporaryDirectory() as work:
         base=Path(work);probe=base/"probe";shutil.copy2(args.probe,probe)
         reference=lane(base,up,probe,False,pinned,**opts);native=lane(base,up,probe,True,pinned,**opts)

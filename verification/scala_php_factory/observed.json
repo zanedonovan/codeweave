@@ -1,0 +1,114 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "5dcfb32b959a9afb73374e363db3cd3a1b3dd37c5c1ea81550b55ab9863af891",
+  "runner_sha256": "6d938af1951fb04cde9659f0f355158058233878a6ee8a01d6818f5ea15886bc",
+  "adapter_sha256": "36e868bef9ee7e2f127b7f9c4b4912fe4fd245ab8d7f313ea78c786ad596b378",
+  "lane_sha256": "e1b884d06061539598e0051d7d3f89e9c337aa5ffca3251836c6db9580ad29b6",
+  "manifest_sha256": "6033012677cd2973923472cbd86802228cc01627f2356a768287df0eda883afb",
+  "selection_sha256": "d2780536b0ac15b19f59e09c16e13ea69df0d92254586f50a010a8dc263feec4",
+  "source_sha256": "ed1ba17aa8a0cf147176d820688ee300528272cd55a160c23a030c818884ec99",
+  "parent_receipt_sha256": "76323053d0904eff78fdec40eee4ce95569766323b17c9d24adab3136ecbf653",
+  "cases": [
+    {
+      "group": "PHP chained static-factory call resolution (#608)",
+      "test": "resolves Cls::for($x)->method() via the factory's `: self` return (#608)",
+      "title": "Resolution Module PHP chained static-factory call resolution (#608) resolves Cls::for($x)->method() via the factory's `: self` return (#608)",
+      "file": "resolution.test.ts",
+      "line": 3581,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "group": "PHP chained static-factory call resolution (#608)",
+      "test": "creates NO edge when the factory result lacks the method (#608)",
+      "title": "Resolution Module PHP chained static-factory call resolution (#608) creates NO edge when the factory result lacks the method (#608)",
+      "file": "resolution.test.ts",
+      "line": 3595,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "group": "Scala chained static-factory call resolution (#645/#608 mechanism)",
+      "test": "resolves a companion-factory chain Foo.create().doIt() to the return type, never a same-named decoy",
+      "title": "Resolution Module Scala chained static-factory call resolution (#645/#608 mechanism) resolves a companion-factory chain Foo.create().doIt() to the return type, never a same-named decoy",
+      "file": "resolution.test.ts",
+      "line": 4135,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "group": "Scala chained static-factory call resolution (#645/#608 mechanism)",
+      "test": "resolves a case-class apply construction Point(x).dist() on the constructed class",
+      "title": "Resolution Module Scala chained static-factory call resolution (#645/#608 mechanism) resolves a case-class apply construction Point(x).dist() on the constructed class",
+      "file": "resolution.test.ts",
+      "line": 4157,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'run' ]",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 4172,
+          "column": 50
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "group": "Scala chained static-factory call resolution (#645/#608 mechanism)",
+      "test": "resolves a chained method provided by a trait the return type extends (via conformance)",
+      "title": "Resolution Module Scala chained static-factory call resolution (#645/#608 mechanism) resolves a chained method provided by a trait the return type extends (via conformance)",
+      "file": "resolution.test.ts",
+      "line": 4176,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "group": "Scala chained static-factory call resolution (#645/#608 mechanism)",
+      "test": "creates NO edge when neither the factory return type nor a supertype has the method (silent miss)",
+      "title": "Resolution Module Scala chained static-factory call resolution (#645/#608 mechanism) creates NO edge when neither the factory return type nor a supertype has the method (silent miss)",
+      "file": "resolution.test.ts",
+      "line": 4199,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    }
+  ],
+  "scope": "Six / seventy, original unchanged. Literal line 4157 remains unresolved without source dialect. See independent compiler witness.",
+  "total": 6,
+  "reference_passed": 6,
+  "native_passed": 5
+}

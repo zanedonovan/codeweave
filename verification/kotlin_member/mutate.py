@@ -24,9 +24,7 @@ FAULTS = [
     ("allow-33-class-edits", "const MAX_SITES: usize = 32;", "const MAX_SITES: usize = 33;"),
     ("count-utf8-bytes-as-utf16-columns",
      "source.get(line_start..at)?.encode_utf16().count()", "at - line_start"),
-    ("admit-unsupported-block-method",
-     '|| function_body.child_count() != 2\n        || function_body.child(0)?.kind() != "="\n        || !function_body.child(1)?.is_named()',
-     ""),
+    ("deny-valid-empty-member-body", 'let empty_block = a.kind() == "{" && b.kind() == "}";', 'let empty_block = false;'),
 ]
 
 
@@ -40,7 +38,7 @@ def isolated_guard(target):
         src = w / "src"
         src.mkdir()
         (w / "Cargo.toml").write_text(
-            '[workspace]\nresolver="2"\n[package]\nname="kotlin-guard-probe"\n'
+            '[workspace]\nresolver="2"\n[package]\nname="kotlin-guard-probe-' + sha(GUARD)[:10] + '"\n'
             'version="0.1.0"\nedition="2021"\n[dependencies]\n'
             f'cg-kernel={{path={json.dumps(str(ROOT / "crates/kernel"))}}}\n'
             'tree-sitter="=0.25.10"\n')

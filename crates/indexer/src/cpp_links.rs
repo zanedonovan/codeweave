@@ -4,6 +4,7 @@
 //! Deliberately excludes namespaces, templates, implicit conversions and
 //! overload selection by rank. Use compiler SCIP data for those.
 mod objc;
+mod parameter_call;
 mod scan;
 use cg_core::{Edge, GraphFile};
 use std::collections::{BTreeMap, BTreeSet};
@@ -17,6 +18,7 @@ struct Signature {
 }
 #[derive(Clone, Debug)]
 struct Declaration {
+    public: bool,
     sig: Signature,
     overridable: bool,
     override_: bool,
@@ -25,6 +27,7 @@ struct Declaration {
 struct Class {
     name: String,
     base: Option<String>,
+    has_base_clause: bool,
     final_: bool,
     fields: Vec<(String, String)>,
     unknown_overloads: BTreeSet<String>,
@@ -47,9 +50,20 @@ struct Call {
     line: u32,
     col: u32,
 }
+struct ParameterCall {
+    from: String,
+    class: String,
+    method: String,
+    is_const: bool,
+    args: Vec<String>,
+    line: u32,
+    col: u32,
+}
 #[derive(Default)]
 struct Unit {
+    parameter_calls: Vec<ParameterCall>,
     file_id: String,
+    contains_unmodelled_directives: bool,
     includes: Vec<(String, u32, u32)>,
     classes: Vec<Class>,
     definitions: Vec<Definition>,
@@ -135,6 +149,43 @@ impl Bridge {
         for (p, u) in &self.units {
             if covered.contains(p.as_str()) {
                 continue;
+            }
+            for c in &u.parameter_calls {
+                let Some((decl, class)) = class(p, &c.class) else {
+                    continue;
+                };
+                if class.has_base_clause
+                    || scopes.get(p.as_str()).is_none_or(|visible| {
+                        visible
+                            .iter()
+                            .any(|q| self.units[*q].contains_unmodelled_directives)
+                    })
+                    || class.unknown_overloads.contains(&c.method)
+                {
+                    continue;
+                }
+                let mut candidates = class.members.iter().filter(|m| m.sig.name == c.method);
+                let Some(m) = candidates.next() else { continue };
+                if candidates.next().is_some()
+                    || !m.public
+                    || m.overridable
+                    || m.sig.params != c.args
+                    || m.sig.suffix.iter().any(|q| q != "const" && q != "noexcept")
+                    || (c.is_const && !m.sig.suffix.iter().any(|q| q == "const"))
+                {
+                    continue;
+                }
+                let Some((_, to)) = binding(decl, &c.class, &m.sig) else {
+                    continue;
+                };
+                emit(
+                    &mut out,
+                    p,
+                    &c.from,
+                    &to.id,
+                    ("calls", c.line, c.col),
+                    serde_json::json!({"evidence":"cpp-declared-parameter-member","receiverType":c.class,"dispatch":"static-target"}),
+                );
             }
             for c in &u.calls {
                 let Some((_, owner)) = class(p, &c.owner) else {

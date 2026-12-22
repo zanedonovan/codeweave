@@ -1,0 +1,458 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "cli_sha256": "408ca2c1d7b33cf99577715eeb167aacee7d3a131e51f04327be6b57eab26623",
+  "policy_sha256": "cdd1b0a66aea0aec07721cf300c4a81403673ed71595f4b15de3da3340a445b0",
+  "cases": [
+    {
+      "line": 3753,
+      "variants": [
+        {
+          "name": "literal",
+          "source_sha256": "caa06b9374320e932b108c196cd5b7770e91b9deee84c30f422e533d5415716a",
+          "compiler": {
+            "kind": "mono",
+            "version": "Mono C# compiler version 6.12.0.199",
+            "exit": 1,
+            "diagnostics": [
+              "Main.cs(7,22): error CS0122: `Foo.Create()' is inaccessible due to its protection level"
+            ]
+          },
+          "links": [
+            {
+              "owner": [
+                "Main.cs",
+                "method",
+                "Run",
+                7,
+                "Caller::Run"
+              ],
+              "target": [
+                "Main.cs",
+                "method",
+                "Bar",
+                4,
+                "Foo::Bar"
+              ],
+              "graph": false,
+              "callees": false,
+              "callers": false
+            },
+            {
+              "owner": [
+                "Main.cs",
+                "method",
+                "Run",
+                7,
+                "Caller::Run"
+              ],
+              "target": [
+                "Main.cs",
+                "method",
+                "Bar",
+                1,
+                "Aaa::Bar"
+              ],
+              "graph": false,
+              "callees": false,
+              "callers": false
+            }
+          ]
+        },
+        {
+          "name": "only-factory-accessible",
+          "source_sha256": "4b06ccc47653335b10d26b2d7d9b8e30a3dfd3b5162370c704192e08b1fdd92b",
+          "compiler": {
+            "kind": "mono",
+            "version": "Mono C# compiler version 6.12.0.199",
+            "exit": 1,
+            "diagnostics": [
+              "Main.cs(7,31): error CS0122: `Foo.Bar()' is inaccessible due to its protection level"
+            ]
+          },
+          "links": [
+            {
+              "owner": [
+                "Main.cs",
+                "method",
+                "Run",
+                7,
+                "Caller::Run"
+              ],
+              "target": [
+                "Main.cs",
+                "method",
+                "Bar",
+                4,
+                "Foo::Bar"
+              ],
+              "graph": false,
+              "callees": false,
+              "callers": false
+            },
+            {
+              "owner": [
+                "Main.cs",
+                "method",
+                "Run",
+                7,
+                "Caller::Run"
+              ],
+              "target": [
+                "Main.cs",
+                "method",
+                "Bar",
+                1,
+                "Aaa::Bar"
+              ],
+              "graph": false,
+              "callees": false,
+              "callers": false
+            }
+          ]
+        },
+        {
+          "name": "corrected",
+          "source_sha256": "3480762cbc912312ccaa813baf6d900ab81407734352a831cb443cbb8359012c",
+          "compiler": {
+            "kind": "mono",
+            "version": "Mono C# compiler version 6.12.0.199",
+            "exit": 0,
+            "diagnostics": []
+          },
+          "links": [
+            {
+              "owner": [
+                "Main.cs",
+                "method",
+                "Run",
+                7,
+                "Caller::Run"
+              ],
+              "target": [
+                "Main.cs",
+                "method",
+                "Bar",
+                4,
+                "Foo::Bar"
+              ],
+              "graph": true,
+              "callees": true,
+              "callers": true
+            },
+            {
+              "owner": [
+                "Main.cs",
+                "method",
+                "Run",
+                7,
+                "Caller::Run"
+              ],
+              "target": [
+                "Main.cs",
+                "method",
+                "Bar",
+                1,
+                "Aaa::Bar"
+              ],
+              "graph": false,
+              "callees": false,
+              "callers": false
+            }
+          ]
+        },
+        {
+          "name": "no-call",
+          "source_sha256": "38e3784fb5ada7a9b58c9b4c9b8849342ff728535cf02a1287d9809303e63050",
+          "compiler": {
+            "kind": "mono",
+            "version": "Mono C# compiler version 6.12.0.199",
+            "exit": 0,
+            "diagnostics": []
+          },
+          "links": [
+            {
+              "owner": [
+                "Main.cs",
+                "method",
+                "Run",
+                7,
+                "Caller::Run"
+              ],
+              "target": [
+                "Main.cs",
+                "method",
+                "Bar",
+                4,
+                "Foo::Bar"
+              ],
+              "graph": false,
+              "callees": false,
+              "callers": false
+            },
+            {
+              "owner": [
+                "Main.cs",
+                "method",
+                "Run",
+                7,
+                "Caller::Run"
+              ],
+              "target": [
+                "Main.cs",
+                "method",
+                "Bar",
+                1,
+                "Aaa::Bar"
+              ],
+              "graph": false,
+              "callees": false,
+              "callers": false
+            }
+          ]
+        }
+      ],
+      "corrected_body": {
+        "status": "passed"
+      }
+    },
+    {
+      "line": 3772,
+      "variants": [
+        {
+          "name": "literal",
+          "source_sha256": "f5f1f7fd6a727197489c129d9c337f24420b0fdfe747fde5a3818e6121c181c4",
+          "compiler": {
+            "kind": "mono",
+            "version": "Mono C# compiler version 6.12.0.199",
+            "exit": 1,
+            "diagnostics": [
+              "Main.cs(7,22): error CS0122: `Foo.Make(Config)' is inaccessible due to its protection level"
+            ]
+          },
+          "links": [
+            {
+              "owner": [
+                "Main.cs",
+                "method",
+                "Run",
+                7,
+                "Caller::Run"
+              ],
+              "target": [
+                "Main.cs",
+                "method",
+                "Build",
+                4,
+                "Foo::Build"
+              ],
+              "graph": false,
+              "callees": false,
+              "callers": false
+            }
+          ]
+        },
+        {
+          "name": "only-factory-accessible",
+          "source_sha256": "0f34b85db2436535d558963a441d43164097b1ea6b6a31eb059d436eaf5a558b",
+          "compiler": {
+            "kind": "mono",
+            "version": "Mono C# compiler version 6.12.0.199",
+            "exit": 1,
+            "diagnostics": [
+              "Main.cs(7,41): error CS0122: `Foo.Build()' is inaccessible due to its protection level"
+            ]
+          },
+          "links": [
+            {
+              "owner": [
+                "Main.cs",
+                "method",
+                "Run",
+                7,
+                "Caller::Run"
+              ],
+              "target": [
+                "Main.cs",
+                "method",
+                "Build",
+                4,
+                "Foo::Build"
+              ],
+              "graph": false,
+              "callees": false,
+              "callers": false
+            }
+          ]
+        },
+        {
+          "name": "corrected",
+          "source_sha256": "2cfde59a7fa8c339f33fd04792a026b6916e44a7b94b8b27c8408a365cab2c0b",
+          "compiler": {
+            "kind": "mono",
+            "version": "Mono C# compiler version 6.12.0.199",
+            "exit": 0,
+            "diagnostics": []
+          },
+          "links": [
+            {
+              "owner": [
+                "Main.cs",
+                "method",
+                "Run",
+                7,
+                "Caller::Run"
+              ],
+              "target": [
+                "Main.cs",
+                "method",
+                "Build",
+                4,
+                "Foo::Build"
+              ],
+              "graph": true,
+              "callees": true,
+              "callers": true
+            }
+          ]
+        },
+        {
+          "name": "no-call",
+          "source_sha256": "743b338d27d031e22b34dc6c23171210e448edc324e3b7f222ad78fc39c02a2c",
+          "compiler": {
+            "kind": "mono",
+            "version": "Mono C# compiler version 6.12.0.199",
+            "exit": 0,
+            "diagnostics": []
+          },
+          "links": [
+            {
+              "owner": [
+                "Main.cs",
+                "method",
+                "Run",
+                7,
+                "Caller::Run"
+              ],
+              "target": [
+                "Main.cs",
+                "method",
+                "Build",
+                4,
+                "Foo::Build"
+              ],
+              "graph": false,
+              "callees": false,
+              "callers": false
+            }
+          ]
+        }
+      ],
+      "corrected_body": {
+        "status": "passed"
+      }
+    },
+    {
+      "line": 4043,
+      "variants": [
+        {
+          "name": "literal",
+          "source_sha256": "17fbace42279bb4b2e8743556ab7ee3bc66f7a70ec96387faf1f369514ab3cc0",
+          "compiler": {
+            "kind": "go",
+            "version": "go version go1.23.12 linux/amd64",
+            "exit": 1,
+            "diagnostics": [
+              "main.go:6:17: multiple-value With(Config{}) (value of type (*Foo, error)) in single-value context"
+            ]
+          },
+          "links": [
+            {
+              "owner": [
+                "main.go",
+                "function",
+                "caller",
+                6,
+                "caller"
+              ],
+              "target": [
+                "main.go",
+                "method",
+                "Build",
+                5,
+                "Foo::Build"
+              ],
+              "graph": false,
+              "callees": false,
+              "callers": false
+            }
+          ]
+        },
+        {
+          "name": "corrected",
+          "source_sha256": "b6e42700a49695b6fff8e7040392a28b7223cf7e4e4978d1089407c068ff5daa",
+          "compiler": {
+            "kind": "go",
+            "version": "go version go1.23.12 linux/amd64",
+            "exit": 0,
+            "diagnostics": []
+          },
+          "links": [
+            {
+              "owner": [
+                "main.go",
+                "function",
+                "caller",
+                6,
+                "caller"
+              ],
+              "target": [
+                "main.go",
+                "method",
+                "Build",
+                5,
+                "Foo::Build"
+              ],
+              "graph": true,
+              "callees": true,
+              "callers": true
+            }
+          ]
+        },
+        {
+          "name": "no-call",
+          "source_sha256": "dca6543716cf52bd5a1abe1bd04678f865d102ed9d5b73437c599b4ffc1c4785",
+          "compiler": {
+            "kind": "go",
+            "version": "go version go1.23.12 linux/amd64",
+            "exit": 0,
+            "diagnostics": []
+          },
+          "links": [
+            {
+              "owner": [
+                "main.go",
+                "function",
+                "caller",
+                6,
+                "caller"
+              ],
+              "target": [
+                "main.go",
+                "method",
+                "Build",
+                5,
+                "Foo::Build"
+              ],
+              "graph": false,
+              "callees": false,
+              "callers": false
+            }
+          ]
+        }
+      ],
+      "corrected_body": {
+        "status": "passed"
+      }
+    }
+  ]
+}

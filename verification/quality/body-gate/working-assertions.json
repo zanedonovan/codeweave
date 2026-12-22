@@ -1,0 +1,180 @@
+{
+  "provenance": {
+    "cli_sha256": "408ca2c1d7b33cf99577715eeb167aacee7d3a131e51f04327be6b57eab26623",
+    "qualification": "local diagnostic excerpt for exact original assertion locations, never release evidence"
+  },
+  "raw_pass": false,
+  "raw_failures": [
+    {
+      "profile": "resolution-bodies",
+      "group": "C++ chained-call receiver resolution (#645)",
+      "test": "resolves singleton chains and auto locals to the right class, never the first-sorted one",
+      "title": "Resolution Module C++ chained-call receiver resolution (#645) resolves singleton chains and auto locals to the right class, never the first-sorted one",
+      "file": "resolution.test.ts",
+      "line": 3414,
+      "outcome": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'a', 'b', 'c' ]",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 3436,
+          "column": 56
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "profile": "resolution-bodies",
+      "group": "C++ chained-call receiver resolution (#645)",
+      "test": "resolves factories, free-function factories, and member chains via the inner call return type",
+      "title": "Resolution Module C++ chained-call receiver resolution (#645) resolves factories, free-function factories, and member chains via the inner call return type",
+      "file": "resolution.test.ts",
+      "line": 3440,
+      "outcome": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'factory', 'makeUnique' ]",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 3472,
+          "column": 51
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "profile": "resolution-bodies",
+      "group": "C# chained static-factory call resolution (#645/#608 mechanism)",
+      "test": "resolves Foo.Create().Bar() via the factory return type, never a same-named decoy",
+      "title": "Resolution Module C# chained static-factory call resolution (#645/#608 mechanism) resolves Foo.Create().Bar() via the factory return type, never a same-named decoy",
+      "file": "resolution.test.ts",
+      "line": 3753,
+      "outcome": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'Run' ]",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 3768,
+          "column": 47
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "profile": "resolution-bodies",
+      "group": "C# chained static-factory call resolution (#645/#608 mechanism)",
+      "test": "resolves a factory chain that passes arguments \u2014 Foo.Make(cfg).Build()",
+      "title": "Resolution Module C# chained static-factory call resolution (#645/#608 mechanism) resolves a factory chain that passes arguments \u2014 Foo.Make(cfg).Build()",
+      "file": "resolution.test.ts",
+      "line": 3772,
+      "outcome": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'Run' ]",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 3786,
+          "column": 49
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "profile": "resolution-bodies",
+      "group": "Go chained factory-function call resolution (#645/#608 mechanism)",
+      "test": "resolves an args chain and a multi-return factory \u2014 With(c).Build(), (*Foo, error)",
+      "title": "Resolution Module Go chained factory-function call resolution (#645/#608 mechanism) resolves an args chain and a multi-return factory \u2014 With(c).Build(), (*Foo, error)",
+      "file": "resolution.test.ts",
+      "line": 4043,
+      "outcome": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'caller' ]",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 4055,
+          "column": 49
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "profile": "resolution-bodies",
+      "group": "Scala chained static-factory call resolution (#645/#608 mechanism)",
+      "test": "resolves a case-class apply construction Point(x).dist() on the constructed class",
+      "title": "Resolution Module Scala chained static-factory call resolution (#645/#608 mechanism) resolves a case-class apply construction Point(x).dist() on the constructed class",
+      "file": "resolution.test.ts",
+      "line": 4157,
+      "outcome": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'run' ]",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 4172,
+          "column": 50
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "profile": "resolution-bodies",
+      "group": "Objective-C chained message-send call resolution (#645/#608 mechanism)",
+      "test": "resolves a chained message send [[Foo create] doIt] via the return type, never a same-named decoy",
+      "title": "Resolution Module Objective-C chained message-send call resolution (#645/#608 mechanism) resolves a chained message send [[Foo create] doIt] via the return type, never a same-named decoy",
+      "file": "resolution.test.ts",
+      "line": 4397,
+      "outcome": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'run' ]",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 4422,
+          "column": 48
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "profile": "resolution-bodies",
+      "group": "Objective-C chained message-send call resolution (#645/#608 mechanism)",
+      "test": "resolves a chained message whose method is inherited from a superclass (via conformance)",
+      "title": "Resolution Module Objective-C chained message-send call resolution (#645/#608 mechanism) resolves a chained message whose method is inherited from a superclass (via conformance)",
+      "file": "resolution.test.ts",
+      "line": 4426,
+      "outcome": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'run' ]",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 4455,
+          "column": 51
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "profile": "resolution-bodies",
+      "group": "Objective-C chained message-send call resolution (#645/#608 mechanism)",
+      "test": "resolves a singleton chain [[Cache shared] clearAll] whose factory returns nonnull instancetype",
+      "title": "Resolution Module Objective-C chained message-send call resolution (#645/#608 mechanism) resolves a singleton chain [[Cache shared] clearAll] whose factory returns nonnull instancetype",
+      "file": "resolution.test.ts",
+      "line": 4486,
+      "outcome": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'run' ]",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 4517,
+          "column": 54
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    }
+  ]
+}

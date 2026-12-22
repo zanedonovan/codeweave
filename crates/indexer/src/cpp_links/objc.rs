@@ -1,5 +1,6 @@
 //! ObjC selector identity is (declared class, class/instance method, *entire*
 //! selector). No suffix matching, framework SDK discovery or runtime calls.
+mod chains;
 use super::{emit, BTreeMap, BTreeSet, Edge, GraphFile};
 use std::path::Path;
 use tree_sitter::{Node, Parser};
@@ -28,6 +29,7 @@ struct Site {
 #[derive(Default)]
 struct Unit {
     file: String,
+    factory_sites: Vec<chains::Candidate>,
     includes: Vec<(String, (u32, u32))>,
     externals: Vec<(String, (u32, u32))>,
     interfaces: Vec<Interface>,
@@ -36,10 +38,19 @@ struct Unit {
 }
 #[derive(Default)]
 pub(super) struct Messages {
+    class_paths: BTreeMap<String, BTreeSet<String>>,
     units: BTreeMap<String, Unit>,
 }
 impl Messages {
     pub(super) fn scan(&mut self, g: &GraphFile, s: &str) {
+        for n in &g.nodes {
+            if n.kind == "class" {
+                self.class_paths
+                    .entry(n.name.clone())
+                    .or_default()
+                    .insert(g.path.clone());
+            }
+        }
         if let Some(u) = parse(g, s) {
             self.units.insert(g.path.clone(), u);
         }
@@ -114,6 +125,15 @@ impl Messages {
             .iter()
             .filter(|(p, _)| !covered.contains(p.as_str()))
         {
+            for site in &u.factory_sites {
+                if site.names.iter().all(|n| {
+                    self.class_paths
+                        .get(n)
+                        .is_some_and(|paths| paths.len() == 1 && paths.contains(p))
+                }) {
+                    out.entry(p.clone()).or_default().push(site.edge.clone());
+                }
+            }
             for site in &u.sites {
                 let Some((decl, iface)) = interface(p, &site.owner) else {
                     continue;
@@ -209,6 +229,7 @@ fn parse(g: &GraphFile, s: &str) -> Option<Unit> {
     }
     let mut u = Unit {
         file: g.nodes.iter().find(|n| n.kind == "file")?.id.clone(),
+        factory_sites: chains::proposals(g, t.root_node(), s),
         ..Unit::default()
     };
     for n in kids(t.root_node()) {

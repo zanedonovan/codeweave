@@ -1,0 +1,3 @@
+{
+  "optest.cpp": "struct Aaa {\n  Aaa operator+(const Aaa& o) const { return o; }\n  Aaa operator[](int i) const { return *this; }\n};\nstruct V {\n  int x;\n  V operator+(const V& o) const { return V{x + o.x}; }\n  V operator[](int i) const { return V{x + i}; }\n  int get() const { return x; }\n};\nint plainCaller(const V& a) { return a.get(); }\nV explicitCaller(const V& a, const V& b) { return a.operator+(b); }\nV subscriptCaller(const V& a) { return a.operator[](3); }\nV pointerCaller(const V* p, const V& b) { return p->operator+(b); }\n"
+}

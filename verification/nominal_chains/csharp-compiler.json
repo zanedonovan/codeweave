@@ -1,0 +1,66 @@
+{
+  "scope": "Mono C# library compiler diagnostics on exact upstream and independently isolated factory/member access gates. These are compiler results, not graph output or observed CLR dispatch.",
+  "compiler": "Mono C# compiler version 6.12.0.199",
+  "cases": {
+    "create-literal": {
+      "sha256": "caa06b9374320e932b108c196cd5b7770e91b9deee84c30f422e533d5415716a",
+      "exit": 1,
+      "target": "library",
+      "diagnostics": [
+        "Main.cs(7,22): error CS0122: `Foo.Create()' is inaccessible due to its protection level"
+      ]
+    },
+    "create-member_accessible_only": {
+      "sha256": "ae0252fb7f9254924fac38738eb46636b7ac28e07d60c20afa4251c02063f59b",
+      "exit": 1,
+      "target": "library",
+      "diagnostics": [
+        "Main.cs(7,22): error CS0122: `Foo.Create()' is inaccessible due to its protection level"
+      ]
+    },
+    "create-factory_accessible_only": {
+      "sha256": "4b06ccc47653335b10d26b2d7d9b8e30a3dfd3b5162370c704192e08b1fdd92b",
+      "exit": 1,
+      "target": "library",
+      "diagnostics": [
+        "Main.cs(7,31): error CS0122: `Foo.Bar()' is inaccessible due to its protection level"
+      ]
+    },
+    "create-repaired": {
+      "sha256": "3480762cbc912312ccaa813baf6d900ab81407734352a831cb443cbb8359012c",
+      "exit": 0,
+      "target": "library",
+      "diagnostics": []
+    },
+    "config-literal": {
+      "sha256": "f5f1f7fd6a727197489c129d9c337f24420b0fdfe747fde5a3818e6121c181c4",
+      "exit": 1,
+      "target": "library",
+      "diagnostics": [
+        "Main.cs(7,22): error CS0122: `Foo.Make(Config)' is inaccessible due to its protection level"
+      ]
+    },
+    "config-member_accessible_only": {
+      "sha256": "b18d7938f12a0336b3fe99034b2984c0dcfa7fe60f83cbb8a9ce1d5d383d5d3f",
+      "exit": 1,
+      "target": "library",
+      "diagnostics": [
+        "Main.cs(7,22): error CS0122: `Foo.Make(Config)' is inaccessible due to its protection level"
+      ]
+    },
+    "config-factory_accessible_only": {
+      "sha256": "0f34b85db2436535d558963a441d43164097b1ea6b6a31eb059d436eaf5a558b",
+      "exit": 1,
+      "target": "library",
+      "diagnostics": [
+        "Main.cs(7,41): error CS0122: `Foo.Build()' is inaccessible due to its protection level"
+      ]
+    },
+    "config-repaired": {
+      "sha256": "2cfde59a7fa8c339f33fd04792a026b6916e44a7b94b8b27c8408a365cab2c0b",
+      "exit": 0,
+      "target": "library",
+      "diagnostics": []
+    }
+  }
+}

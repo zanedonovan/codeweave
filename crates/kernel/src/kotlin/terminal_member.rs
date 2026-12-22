@@ -83,11 +83,13 @@ fn spare_byte(body: Node<'_>, source: &str) -> Option<(usize, (usize, usize))> {
         return None;
     }
     let function_body = fun.named_child(fun.named_child_count().checked_sub(1)?)?;
-    if function_body.kind() != "function_body"
-        || function_body.child_count() != 2
-        || function_body.child(0)?.kind() != "="
-        || !function_body.child(1)?.is_named()
-    {
+    if function_body.kind() != "function_body" || function_body.child_count() != 2 {
+        return None;
+    }
+    let (a, b) = (function_body.child(0)?, function_body.child(1)?);
+    let expression = a.kind() == "=" && b.is_named();
+    let empty_block = a.kind() == "{" && b.kind() == "}";
+    if !expression && !empty_block {
         return None;
     }
     let at = close.start_byte().checked_sub(1)?;

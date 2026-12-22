@@ -50,10 +50,8 @@
 //!    `references` refs; qualified_identifier is checked too but its scope
 //!    child is namespace_identifier/template_type/…, never a plain
 //!    identifier, so it can't emit.
-//!  - explicit operator calls (#1247) ride an ERROR child — but has_error()
-//!    defers the whole file to wasm, so the ported branch is a faithful no-op
-//!    here; kept so an error-free shape (if a grammar bump ever produces one)
-//!    stays parity-true.
+//!  - a bounded complete control parse certifies direct explicit operator+
+//!    and operator[] calls (#1247); the original spelling is retained.
 //!  - local fn-pointer fan-out (#932-adjacent): `auto k = &fn<…>;` records
 //!    per-caller targets (insertion-ordered, branch reassignments accumulate);
 //!    a later bare `k(args)` emits one `calls` ref PER target and suppresses
@@ -71,6 +69,8 @@
 //! encoding-dependent and the wasm recovery is canonical.
 
 mod eof_include;
+mod member_operator;
+pub use member_operator::certified_cpp_member_tree;
 
 use crate::buffers::{
     build_meta, edge_kind_index, node_kind_index, Arena, BoolFlags, EdgeRow, EmitOut, NodeRow,
@@ -372,11 +372,13 @@ pub fn extract(file_path: &str, source: &str, language: &str) -> Result<EmitOut,
         .parse(source, None)
         .ok_or_else(|| "parser returned null tree".to_string())?;
     crate::limits::validate_tree(&tree)?;
+    let mut operator_sites = Vec::new();
     let recovered = if tree.root_node().has_error() {
         Some(eof_include::certify(&mut parser,&tree,source)
             .map(|(line,col)|("cpp_include_eof_newline",line,col))
             .or_else(|| if language!="c" {None} else {crate::c_typedef_control::certify(&mut parser,&tree,source).map(|(_,line,col)|("c_empty_typedef_macro",line,col))})
             .or_else(|| if language!="c" || !file_path.ends_with(".h") {None} else {crate::c_conditional_table::certify(&mut parser,source).map(|p|("c_conditional_xmacro_header",p.line,p.column))})
+            .or_else(|| if language!="cpp" {None} else { let (_,sites)=member_operator::certify(&mut parser,&tree,source)?; operator_sites=sites; Some(("cpp_explicit_member_operator",operator_sites[0].0,operator_sites[0].1)) })
             .ok_or("parse tree contains syntax errors; no graph produced")?)
     } else { None };
 
@@ -435,7 +437,10 @@ pub fn extract(file_path: &str, source: &str, language: &str) -> Result<EmitOut,
     w.stack.pop();
 
     let duration_ms = t0.elapsed().as_secs_f64() * 1000.0;
-    let diagnostics = if let Some((reason,line,column)) = recovered {
+    let diagnostics = if !operator_sites.is_empty() {
+        let rows=operator_sites.into_iter().map(|(line,column)| format!(r#"{{"code":"parse_recovery","reason":"cpp_explicit_member_operator","line":{line},"column":{column},"partial":true}}"#)).collect::<Vec<_>>();
+        w.arena.put(&format!("[{}]",rows.join(",")))
+    } else if let Some((reason,line,column)) = recovered {
         w.arena.put(&format!(r#"[{{"code":"parse_recovery","reason":"{reason}","line":{line},"column":{column},"partial":true}}]"#))
     } else { NONE_STR };
     let meta = build_meta(&w.tables, w.arena.len(), diagnostics, duration_ms);
@@ -1229,8 +1234,7 @@ impl<'t> Walker<'t> {
         let calls_kind = edge_kind_index("calls").unwrap();
 
         // C++ explicit operator call `a.operator+(b)` (#1247): the
-        // operator_name hides in an ERROR child. (has_error() defers such
-        // files to wasm, so this scan is a faithful no-op today.)
+        // operator_name hides in an ERROR child certified before traversal.
         if self.variant == Variant::Cpp {
             if let Some(func) = func {
                 let mut operator_name = String::new();

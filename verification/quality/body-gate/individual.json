@@ -1,0 +1,243 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "cases": [
+    {
+      "line": 3753,
+      "test": "resolves Foo.Create().Bar() via the factory return type, never a same-named decoy",
+      "title": "Resolution Module C# chained static-factory call resolution (#645/#608 mechanism) resolves Foo.Create().Bar() via the factory return type, never a same-named decoy",
+      "suite_sha256": "ed1ba17aa8a0cf147176d820688ee300528272cd55a160c23a030c818884ec99",
+      "assertion": "expect(await callerNamesOf('Foo::Bar')).toEqual(['Run']);",
+      "failure_line": 3768,
+      "column": 47,
+      "expected_failure": "AssertionError: expected [] to deeply equal [ 'Run' ]",
+      "file": "Main.cs",
+      "source": [
+        "Main.cs",
+        "method",
+        "Run",
+        7,
+        "Caller::Run"
+      ],
+      "targets": [
+        [
+          "Main.cs",
+          "method",
+          "Bar",
+          4,
+          "Foo::Bar"
+        ],
+        [
+          "Main.cs",
+          "method",
+          "Bar",
+          1,
+          "Aaa::Bar"
+        ]
+      ],
+      "reason": "The selected member/factory is private by default and Caller is outside Foo.",
+      "variants": [
+        {
+          "name": "literal",
+          "edits": [],
+          "source_sha256": "caa06b9374320e932b108c196cd5b7770e91b9deee84c30f422e533d5415716a",
+          "compiler": "CS0122:Foo.Create",
+          "call": false
+        },
+        {
+          "name": "only-factory-accessible",
+          "edits": [
+            [
+              "    static Foo Create()",
+              "    public static Foo Create()"
+            ]
+          ],
+          "source_sha256": "4b06ccc47653335b10d26b2d7d9b8e30a3dfd3b5162370c704192e08b1fdd92b",
+          "compiler": "CS0122:Foo.Bar",
+          "call": false
+        },
+        {
+          "name": "corrected",
+          "edits": [
+            [
+              "    static Foo Create()",
+              "    public static Foo Create()"
+            ],
+            [
+              "    void Bar()",
+              "    public void Bar()"
+            ]
+          ],
+          "source_sha256": "3480762cbc912312ccaa813baf6d900ab81407734352a831cb443cbb8359012c",
+          "compiler": "valid",
+          "call": true
+        },
+        {
+          "name": "no-call",
+          "edits": [
+            [
+              "    static Foo Create()",
+              "    public static Foo Create()"
+            ],
+            [
+              "    void Bar()",
+              "    public void Bar()"
+            ],
+            [
+              "Foo.Create().Bar();",
+              ""
+            ]
+          ],
+          "source_sha256": "38e3784fb5ada7a9b58c9b4c9b8849342ff728535cf02a1287d9809303e63050",
+          "compiler": "valid",
+          "call": false
+        }
+      ]
+    },
+    {
+      "line": 3772,
+      "test": "resolves a factory chain that passes arguments \u2014 Foo.Make(cfg).Build()",
+      "title": "Resolution Module C# chained static-factory call resolution (#645/#608 mechanism) resolves a factory chain that passes arguments \u2014 Foo.Make(cfg).Build()",
+      "suite_sha256": "ed1ba17aa8a0cf147176d820688ee300528272cd55a160c23a030c818884ec99",
+      "assertion": "expect(await callerNamesOf('Foo::Build')).toEqual(['Run']);",
+      "failure_line": 3786,
+      "column": 49,
+      "expected_failure": "AssertionError: expected [] to deeply equal [ 'Run' ]",
+      "file": "Main.cs",
+      "source": [
+        "Main.cs",
+        "method",
+        "Run",
+        7,
+        "Caller::Run"
+      ],
+      "targets": [
+        [
+          "Main.cs",
+          "method",
+          "Build",
+          4,
+          "Foo::Build"
+        ]
+      ],
+      "reason": "The selected member/factory is private by default and Caller is outside Foo.",
+      "variants": [
+        {
+          "name": "literal",
+          "edits": [],
+          "source_sha256": "f5f1f7fd6a727197489c129d9c337f24420b0fdfe747fde5a3818e6121c181c4",
+          "compiler": "CS0122:Foo.Make",
+          "call": false
+        },
+        {
+          "name": "only-factory-accessible",
+          "edits": [
+            [
+              "    static Foo Make(Config c)",
+              "    internal static Foo Make(Config c)"
+            ]
+          ],
+          "source_sha256": "0f34b85db2436535d558963a441d43164097b1ea6b6a31eb059d436eaf5a558b",
+          "compiler": "CS0122:Foo.Build",
+          "call": false
+        },
+        {
+          "name": "corrected",
+          "edits": [
+            [
+              "    static Foo Make(Config c)",
+              "    internal static Foo Make(Config c)"
+            ],
+            [
+              "    void Build()",
+              "    internal void Build()"
+            ]
+          ],
+          "source_sha256": "2cfde59a7fa8c339f33fd04792a026b6916e44a7b94b8b27c8408a365cab2c0b",
+          "compiler": "valid",
+          "call": true
+        },
+        {
+          "name": "no-call",
+          "edits": [
+            [
+              "    static Foo Make(Config c)",
+              "    internal static Foo Make(Config c)"
+            ],
+            [
+              "    void Build()",
+              "    internal void Build()"
+            ],
+            [
+              "Foo.Make(new Config()).Build();",
+              ""
+            ]
+          ],
+          "source_sha256": "743b338d27d031e22b34dc6c23171210e448edc324e3b7f222ad78fc39c02a2c",
+          "compiler": "valid",
+          "call": false
+        }
+      ]
+    },
+    {
+      "line": 4043,
+      "test": "resolves an args chain and a multi-return factory \u2014 With(c).Build(), (*Foo, error)",
+      "title": "Resolution Module Go chained factory-function call resolution (#645/#608 mechanism) resolves an args chain and a multi-return factory \u2014 With(c).Build(), (*Foo, error)",
+      "suite_sha256": "ed1ba17aa8a0cf147176d820688ee300528272cd55a160c23a030c818884ec99",
+      "assertion": "expect(await callerNamesOf('Foo::Build')).toEqual(['caller']);",
+      "failure_line": 4055,
+      "column": 49,
+      "expected_failure": "AssertionError: expected [] to deeply equal [ 'caller' ]",
+      "file": "main.go",
+      "source": [
+        "main.go",
+        "function",
+        "caller",
+        6,
+        "caller"
+      ],
+      "targets": [
+        [
+          "main.go",
+          "method",
+          "Build",
+          5,
+          "Foo::Build"
+        ]
+      ],
+      "reason": "The selected Go expression uses a tuple in a single-value receiver position.",
+      "variants": [
+        {
+          "name": "literal",
+          "edits": [],
+          "source_sha256": "17fbace42279bb4b2e8743556ab7ee3bc66f7a70ec96387faf1f369514ab3cc0",
+          "compiler": "invalid",
+          "call": false
+        },
+        {
+          "name": "corrected",
+          "edits": [
+            [
+              "With(Config{}).Build()",
+              "f, err := With(Config{}); if err == nil { f.Build() }"
+            ]
+          ],
+          "source_sha256": "b6e42700a49695b6fff8e7040392a28b7223cf7e4e4978d1089407c068ff5daa",
+          "compiler": "valid",
+          "call": true
+        },
+        {
+          "name": "no-call",
+          "edits": [
+            [
+              "With(Config{}).Build()",
+              "f, err := With(Config{}); if err == nil { _ = f }"
+            ]
+          ],
+          "source_sha256": "dca6543716cf52bd5a1abe1bd04678f865d102ed9d5b73437c599b4ffc1c4785",
+          "compiler": "valid",
+          "call": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,18 +1,18 @@
 use super::*;
 use std::path::Path;
 use tree_sitter::{Node, Parser};
-fn field<'n>(n: Node<'n>, f: &str) -> Option<Node<'n>> {
+pub(super) fn field<'n>(n: Node<'n>, f: &str) -> Option<Node<'n>> {
     n.child_by_field_name(f)
 }
-fn kids(n: Node) -> impl Iterator<Item = Node> {
+pub(super) fn kids(n: Node) -> impl Iterator<Item = Node> {
     (0..n.named_child_count())
         .filter_map(move |i| n.named_child(i))
         .filter(|n| !n.is_extra())
 }
-fn text<'s>(n: Node, s: &'s str) -> &'s str {
+pub(super) fn text<'s>(n: Node, s: &'s str) -> &'s str {
     &s[n.byte_range()]
 }
-fn point(n: Node, s: &str) -> (u32, u32) {
+pub(super) fn point(n: Node, s: &str) -> (u32, u32) {
     let pref = &s[..n.start_byte()];
     (
         n.start_position().row as u32 + 1,
@@ -49,7 +49,7 @@ fn simple_type(n: Node, s: &str) -> Option<String> {
 // Declared type spelling and pointer/reference wrappers matter; parameter
 // variable names don't. Unknown declarator forms (arrays, fn types, default
 // arguments, varargs) are not normalized by guessing.
-fn param(n: Node, s: &str) -> Option<String> {
+pub(super) fn param(n: Node, s: &str) -> Option<String> {
     if n.kind() != "parameter_declaration" {
         return None;
     }
@@ -91,17 +91,20 @@ fn param(n: Node, s: &str) -> Option<String> {
     }
     Some(parts.join(" "))
 }
+fn method_name(n: Node, s: &str) -> bool {
+    ident(n) || (n.kind() == "operator_name" && matches!(text(n, s), "operator+" | "operator[]"))
+}
 fn sig(d: Node, s: &str) -> Option<(Option<String>, Signature)> {
     let f = field(d, "declarator").filter(|f| f.kind() == "function_declarator")?;
     let id = field(f, "declarator")?;
     let (own, name) = if id.kind() == "qualified_identifier" {
         let q = field(id, "scope")?.utf8_text(s.as_bytes()).ok()?;
-        let n = field(id, "name").filter(|v| ident(*v))?;
+        let n = field(id, "name").filter(|v| method_name(*v, s))?;
         if !q.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_') {
             return None;
         }
         (Some(q.to_owned()), text(n, s))
-    } else if ident(id) {
+    } else if method_name(id, s) {
         (None, text(id, s))
     } else {
         return None;
@@ -166,12 +169,21 @@ pub(super) fn unit(g: &GraphFile, s: &str) -> Option<Unit> {
     let mut p = Parser::new();
     p.set_language(&cg_kernel::grammar_for("cpp")?).ok()?;
     let t = p.parse(s, None)?;
-    if t.root_node().has_error() {
-        return None;
-    }
+    let t = if t.root_node().has_error() {
+        cg_kernel::certified_cpp_member_tree(s)?
+    } else {
+        t
+    };
     let fid = g.nodes.iter().find(|n| n.kind == "file")?.id.clone();
     let mut u = Unit {
         file_id: fid,
+        contains_unmodelled_directives: kids(t.root_node()).any(|n| {
+            n.kind().starts_with("preproc_")
+                && !(n.kind() == "preproc_include"
+                    && field(n, "path").is_some_and(|p| p.kind() == "string_literal"))
+                && !(n.kind() == "preproc_call"
+                    && text(n, s).split_ascii_whitespace().eq(["#pragma", "once"]))
+        }),
         ..Default::default()
     };
     for n in kids(t.root_node()) {
@@ -206,6 +218,8 @@ pub(super) fn unit(g: &GraphFile, s: &str) -> Option<Unit> {
             "function_definition" => {
                 if let Some((Some(owner), sig)) = sig(n, s) {
                     body(&mut u, g, n, s, &owner, &sig);
+                } else if let Some(c) = super::parameter_call::collect(g, n, s) {
+                    u.parameter_calls.push(c);
                 }
             }
             _ => (),
@@ -226,12 +240,18 @@ fn class(u: &mut Unit, g: &GraphFile, n: Node, s: &str) -> Option<Class> {
     let mut c = Class {
         name: name.into(),
         base,
+        has_base_clause: kids(n).any(|n| n.kind() == "base_class_clause"),
         final_: leaves(n).any(|l| text(l, s) == "final"),
         fields: vec![],
         unknown_overloads: BTreeSet::new(),
         members: vec![],
     };
+    let mut public = n.kind() == "struct_specifier";
     for d in kids(content) {
+        if d.kind() == "access_specifier" {
+            public = text(d, s) == "public";
+            continue;
+        }
         if matches!(d.kind(), "template_declaration" | "using_declaration")
             || d.kind().starts_with("preproc_")
         {
@@ -246,7 +266,7 @@ fn class(u: &mut Unit, g: &GraphFile, n: Node, s: &str) -> Option<Class> {
             for mut decl in decls {
                 for _ in 0..24 {
                     if decl.kind() == "function_declarator" {
-                        if let Some(id) = field(decl, "declarator").filter(|v| ident(*v)) {
+                        if let Some(id) = field(decl, "declarator").filter(|v| method_name(*v, s)) {
                             c.unknown_overloads.insert(text(id, s).into());
                         }
                         break;
@@ -280,6 +300,7 @@ fn class(u: &mut Unit, g: &GraphFile, n: Node, s: &str) -> Option<Class> {
             let override_ = specifier("override");
             c.members.push(Declaration {
                 sig: signature.clone(),
+                public,
                 overridable,
                 override_,
             });

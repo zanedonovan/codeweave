@@ -1,0 +1,83 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "408ca2c1d7b33cf99577715eeb167aacee7d3a131e51f04327be6b57eab26623",
+  "source_sha256": "ed1ba17aa8a0cf147176d820688ee300528272cd55a160c23a030c818884ec99",
+  "cases": [
+    {
+      "group": "C++ explicit operator-call resolution (#1247)",
+      "test": "resolves explicit operator calls to the receiver type, never a same-named decoy",
+      "title": "Resolution Module C++ explicit operator-call resolution (#1247) resolves explicit operator calls to the receiver type, never a same-named decoy",
+      "file": "resolution.test.ts",
+      "line": 3526,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "group": "C++ explicit operator-call resolution (#1247)",
+      "test": "resolves an out-of-line operator definition (declaration in header)",
+      "title": "Resolution Module C++ explicit operator-call resolution (#1247) resolves an out-of-line operator definition (declaration in header)",
+      "file": "resolution.test.ts",
+      "line": 3554,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "group": "Kotlin chained companion-factory call resolution (#645/#608 mechanism)",
+      "test": "resolves Foo.getInstance().bar() via the companion return type, never a same-named decoy",
+      "title": "Resolution Module Kotlin chained companion-factory call resolution (#645/#608 mechanism) resolves Foo.getInstance().bar() via the companion return type, never a same-named decoy",
+      "file": "resolution.test.ts",
+      "line": 3682,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "group": "Kotlin chained companion-factory call resolution (#645/#608 mechanism)",
+      "test": "resolves a companion factory chain that passes arguments \u2014 Foo.create(cfg).build()",
+      "title": "Resolution Module Kotlin chained companion-factory call resolution (#645/#608 mechanism) resolves a companion factory chain that passes arguments \u2014 Foo.create(cfg).build()",
+      "file": "resolution.test.ts",
+      "line": 3704,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "group": "Kotlin chained companion-factory call resolution (#645/#608 mechanism)",
+      "test": "creates NO edge when the companion return type lacks the method (silent miss, not a wrong edge)",
+      "title": "Resolution Module Kotlin chained companion-factory call resolution (#645/#608 mechanism) creates NO edge when the companion return type lacks the method (silent miss, not a wrong edge)",
+      "file": "resolution.test.ts",
+      "line": 3723,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    }
+  ],
+  "scope": "Five unchanged original tests from two complete describe groups via the Rust CLI and the pinned original. No claim for runtime execution or full graph parity."
+}

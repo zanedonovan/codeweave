@@ -1,0 +1,3 @@
+{
+  "Main.kt": "class Aaa { fun bar() {} }\nclass Foo {\n    companion object {\n        fun getInstance(): Foo = Foo()\n    }\n    fun bar() {}\n}\nclass Caller {\n    fun run() { Foo.getInstance().bar() }\n}\n"
+}

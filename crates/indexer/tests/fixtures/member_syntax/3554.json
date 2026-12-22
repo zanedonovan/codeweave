@@ -1,0 +1,5 @@
+{
+  "v.hpp": "#pragma once\nstruct V { int x; V operator+(const V& o) const; };\n",
+  "v.cpp": "#include \"v.hpp\"\nV V::operator+(const V& o) const { return V{x + o.x}; }\n",
+  "app.cpp": "#include \"v.hpp\"\nV add(const V& a, const V& b) { return a.operator+(b); }\n"
+}

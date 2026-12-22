@@ -1,0 +1,30 @@
+[
+  {
+    "name": "bind_actual_archive_member",
+    "test": "Complete.test_archive_must_contain_same_bytes_not_merely_a_valid_executable",
+    "source_sha256": "856194c38454eea06178f8d4341ab502984a84a54c41ee81e1e418c582b1e19b",
+    "baseline": "pass",
+    "status": "killed"
+  },
+  {
+    "name": "preserve_raw_failure_source_line",
+    "test": "Individual.test_wrong_actual_assertion_diagnostic_or_index_refusal_never_qualifies",
+    "source_sha256": "3b60a638d1f928b7f9d0c9cc33c0bdf471d9d3e7d5f95ce2fd507e4156bb3dd1",
+    "baseline": "pass",
+    "status": "killed"
+  },
+  {
+    "name": "require_corrected_original_assertions",
+    "test": "Individual.test_all_independent_decoy_public_and_corrected_body_mandatory",
+    "source_sha256": "3b60a638d1f928b7f9d0c9cc33c0bdf471d9d3e7d5f95ce2fd507e4156bb3dd1",
+    "baseline": "pass",
+    "status": "killed"
+  },
+  {
+    "name": "enforce_correct_compiler_on_pass",
+    "test": "Individual.test_swapping_compiler_kind_or_successful_artifact_cannot_qualify",
+    "source_sha256": "3b60a638d1f928b7f9d0c9cc33c0bdf471d9d3e7d5f95ce2fd507e4156bb3dd1",
+    "baseline": "pass",
+    "status": "killed"
+  }
+]

@@ -1,15 +1,18 @@
 //! Build and publish a coherent, repository-scoped code graph in one transaction.
 mod celery_apps;
 mod corpus;
+mod cpp_factory;
 mod cpp_links;
 mod dispatch_evidence;
 mod django_urls;
 mod erlang_c_links;
 mod es_modules;
 mod factories;
+mod factory_sites;
 mod frontend_stores;
 mod gin;
 mod go_invocations;
+mod go_unpack;
 mod goframe;
 mod grpc_registration;
 mod iac_links;
@@ -24,7 +27,10 @@ mod mediatr;
 mod native_mobile;
 mod nix_lexical;
 mod nix_options;
+mod nominal_chains;
 mod overlay;
+mod pascal_receivers;
+mod php_factory;
 mod pinia;
 mod project_paths;
 mod react_routes;
@@ -33,6 +39,7 @@ mod redux;
 mod registry_links;
 mod resolution;
 mod rust_modules;
+mod scala_factory;
 mod sidekiq;
 mod spring_events;
 mod web_routes;
@@ -46,7 +53,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.44";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.49";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -150,6 +157,10 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     let mut nix_options = nix_options::Bridge::default();
     let mut frameworks = goframe::Bridge::default();
     let mut grpc_registration = grpc_registration::Bridge::default();
+    let mut scala_factory = scala_factory::Bridge::default();
+    let mut php_factory = php_factory::Bridge::default();
+    let mut go_unpack = go_unpack::Bridge::default();
+    let mut nominal_chains = nominal_chains::Bridge::default();
     let mut factories = factories::Groups::default();
     let django_urls_present = corpus
         .files
@@ -162,6 +173,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     let mut mediatr = mediatr::Bridge::default();
     let mut frontend_stores = frontend_stores::Bridge::default();
     let mut celery_apps = celery_apps::Apps::default();
+    let mut cpp_factory = cpp_factory::Bridge::default();
     let mut cpp_links = cpp_links::Bridge::default();
     let mut rust_modules = rust_modules::Bridge::default();
     let mut dispatch = dispatch_evidence::Bridge::default();
@@ -239,6 +251,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
                 }
                 factories.add(&graph, &text, pkg, tree.root_node());
                 if let Some(pkg) = pkg {
+                    go_unpack.scan(&graph, &text, tree.root_node(), pkg);
                     frameworks.scan(&graph, &text, tree.root_node(), pkg);
                     gin.scan(&graph, &text, tree.root_node(), pkg);
                     grpc_registration.scan(&graph, &text, tree.root_node(), pkg);
@@ -249,11 +262,21 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
             django_urls.scan(&graph, &text);
         }
         spring_events.scan(&graph, &text);
+        if lang == "scala" {
+            scala_factory.scan(&graph, &text);
+        }
+        if lang == "php" {
+            php_factory.scan(&graph, &text);
+        }
+        if matches!(lang.as_str(), "csharp" | "swift" | "dart") {
+            nominal_chains.scan(&graph, &text);
+        }
         if lang == "java" {
             java_factory.scan(&graph, &text);
         }
         jvm_imports.scan(&graph, &text);
         dispatch.scan(&graph, &text);
+        cpp_factory.scan(&graph, &text);
         cpp_links.scan(&graph, &text);
         java_wiring.scan(&graph, &text);
         native_mobile.scan(&graph, &text);
@@ -269,6 +292,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         raw.push((key, graph.clone()));
         if !docs.contains_key(&path) {
             let mut edges = lua_tables::edges(&graph, &text);
+            edges.extend(pascal_receivers::edges(&graph, &text));
             edges.extend(nix_lexical::edges(&graph, &text));
             edges.extend(web_routes::extract(&mut graph, &text, &mut celery_apps));
             if !edges.is_empty() {
@@ -313,6 +337,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         frame(&mut hasher, &aux_digest);
     }
     frame(&mut hasher, &laravel_events.read_manifests(&corpus.dir)?);
+    frame(&mut hasher, &scala_factory.dialect(&corpus.dir)?);
     let js_paths = project_paths::Paths::load(&corpus.dir, &files)?;
     frame(&mut hasher, &serde_json::to_vec(&js_paths)?); // config-only edits must republish
     let modules = resolution::GoModules::load(&corpus.dir, &files)?;
@@ -360,10 +385,15 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         .chain(rust_modules.apply(&covered))
         .chain(dispatch.apply(&covered))
         .chain(cpp_links.apply(&covered))
+        .chain(cpp_factory.apply(&covered))
         .chain(gin.apply(&mut files, &modules, &covered))
         .chain(grpc_registration.apply(&modules, &covered))
         .chain(java_wiring.apply(&mut files, &covered))
         .chain(java_factory.apply(&covered))
+        .chain(go_unpack.apply(&covered))
+        .chain(scala_factory.apply(&covered))
+        .chain(php_factory.apply(&covered))
+        .chain(nominal_chains.apply(&covered))
         .chain(native_mobile.apply(&mut files, &covered, &es_modules, &js_paths))
         .chain(laravel_events.apply(&covered))
         .chain(mediatr.apply(&covered))

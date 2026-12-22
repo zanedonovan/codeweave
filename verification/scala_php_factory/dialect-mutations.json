@@ -1,0 +1,21 @@
+{
+  "scope": "Two chosen version-source guards; not a compiler or general sbt interpreter.",
+  "command": "cargo test --offline --locked -p cg-indexer-explicit-scala-version-mutation --test scala_build_setting",
+  "baseline": "passed",
+  "mutations": [
+    {
+      "mutant": "allow-scala2-as-dialect-evidence",
+      "state": "killed",
+      "failingTests": [
+        "warm_version_only_and_conflicting_settings_change_proxy_not_case_class"
+      ]
+    },
+    {
+      "mutant": "ignore-competing-build-definitions",
+      "state": "killed",
+      "failingTests": [
+        "warm_version_only_and_conflicting_settings_change_proxy_not_case_class"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Replay every predeclared body; on a failed suite preserve its full raw output rather than stopping the remaining profiles."""
+import argparse,json,os,subprocess,sys
+from pathlib import Path
+import whole_body as Q
+import body_controls,run_body_controls
+
+def commands(up,cli,probe,out):
+    base=Q.HERE.parent
+    return {
+        "portable-bodies":[base/"portable_bodies/run.py","--upstream",up,"--binary",cli,"--out",out/"portable-bodies.json","--strict"],
+        "extraction-bodies":[base/"extraction_bodies/run_extraction.py","--upstream",up,"--probe",probe,"--out",out/"extraction-bodies.json","--strict"],
+        **{"extended-"+p:[base/"extended_bodies/run_phase8.py","--upstream",up,"--binary",subject,"--profile",p,"--out",out/("extended-"+p+".json"),"--strict"] for p,subject in (("extract",probe),("graph",cli))},
+        "resolution-bodies":[base/"resolution_bodies/run.py",up,cli,out/"resolution-bodies.json","--strict"],
+    }
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    for k in ("upstream","candidate","binary","probe","out"):p.add_argument("--"+k,type=Path,required=True)
+    p.add_argument("--commit",required=True)
+    for k in ("cargo-log","archive","checksums"):p.add_argument("--"+k,type=Path)
+    p.add_argument("--diagnostic",action="store_true",help="Local artifacts only; never qualifies an uploaded candidate")
+    a=p.parse_args()
+    up,root,cli,probe,out=(x.resolve() for x in (a.upstream,a.candidate,a.binary,a.probe,a.out))
+    out.mkdir(parents=True,exist_ok=False)
+    Q.clean_revision(up,Q.PIN);Q.source_hashes(up)
+    def provenance():
+        if a.diagnostic:
+            return {"qualification":"local diagnostic only; no authenticated relation to a release archive or matching probe build",
+                    "diagnostic_source_reference_not_binary_attestation":Q.git(root,"rev-parse","--verify",a.commit+"^{commit}").decode(),"cli_sha256":Q.digest(cli),"probe_sha256":Q.digest(probe),
+                    "probe_source_sha256":Q.digest(root/"crates/extract/examples/portable_body_probe.rs"),"runners_sha256":Q.runner_hashes()}
+        Q.need(root==Q.ROOT and a.cargo_log and a.archive and a.checksums,"verified release inputs required")
+        p=Q.candidate_provenance(root,a.commit,cli,probe,a.cargo_log.resolve())
+        p["release_member"]=Q.bind_archive(a.archive.resolve(),a.checksums.resolve(),cli)
+        return p
+    pre=provenance()
+    (out/"provenance.json").write_text(json.dumps(pre,indent=2)+"\n")
+    reports={};exits={};failures=[]
+    for name,args in commands(up,cli,probe,out).items():
+        with (out/(name+".log")).open("w") as stream:
+            try:ret=subprocess.run([sys.executable,"-B",*args],stdout=stream,stderr=subprocess.STDOUT,timeout=600)
+            except subprocess.TimeoutExpired:failures.append(name+": timed out");continue
+        exits[name]=ret.returncode
+        file=out/(name+".json")
+        if ret.returncode not in (0,1) or not file.is_file():failures.append(name+": no complete reporter outcome");continue
+        reports[name]=Q.read(file)
+    (out/"runner-exits.json").write_text(json.dumps(exits,indent=2)+"\n")
+    Q.need(not failures,"; ".join(failures))
+    result=Q.decide(reports,exits,pre)
+    # First retain an unaltered raw decision, irrespective of optional language proof.
+    (out/"raw.json").write_text(json.dumps(result,indent=2)+"\n")
+    for profile,v in result["counts"].items():
+        print(f"{profile}: reference {v['upstream_passed']}/{v['attempted']}, {v['subject']} {v['native_passed']}/{v['attempted']}",flush=True)
+    controls=run_body_controls.replay(up,cli)
+    (out/"compiler-public-controls.json").write_text(json.dumps(controls,indent=2)+"\n")
+    result=body_controls.apply(result,controls)
+    result["selected_source_semantics_pass"]=result["release_gate_pass"]
+    if a.diagnostic:result["release_gate_pass"]=False
+    Q.need(provenance()==pre,"candidate artifacts or source changed while measuring")
+    Q.clean_revision(up,Q.PIN);Q.source_hashes(up)
+    (out/"decision.json").write_text(json.dumps(result,indent=2)+"\n")
+    print(f"Raw all-335 pass={result['raw_pass']}; individually confirmed={len(result['semantic_qualifications'])}; remaining actual body failures={len(result['remaining'])}; release gate={result['release_gate_pass']}")
+    return int(not result["release_gate_pass"])
+if __name__=="__main__": raise SystemExit(main())

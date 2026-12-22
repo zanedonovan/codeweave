@@ -36,6 +36,7 @@ mod tests {
     #[test]
     fn unsupported_block_body_is_not_an_expression_body() {
         assert!(sites("class T { fun f() = work() }").is_some());
+        assert!(sites("/*🙂*/ class A { fun bar() {} }\r\nclass Friend\r\n").is_some());
         assert!(sites("class T { fun f() { work() } }").is_none());
     }
 }

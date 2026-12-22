@@ -1,0 +1,62 @@
+{
+  "scope": "Seven single compiled faults in nominal declared target/constructor resolution; no claim about all code.",
+  "command": "cargo test --offline --locked -p cg-indexer-nominal-chain-mutant --test nominal_chains",
+  "baseline": "passed",
+  "mutations": [
+    {
+      "mutant": "default-private-means-accessible",
+      "state": "killed",
+      "failingTests": [
+        "there_is_no_call_on_a_name_match_inaccessible_member_wrong_type_or_shadow",
+        "swift_arguments_labels_and_constructor_eligibility_are_not_just_spellings",
+        "unchanged_local_swift_and_dart_sources_and_repaired_csharp_targets"
+      ]
+    },
+    {
+      "mutant": "ignore-local-symbol-shadow",
+      "state": "killed",
+      "failingTests": [
+        "there_is_no_call_on_a_name_match_inaccessible_member_wrong_type_or_shadow"
+      ]
+    },
+    {
+      "mutant": "ignore-factory-argument-label-and-type",
+      "state": "killed",
+      "failingTests": [
+        "swift_arguments_labels_and_constructor_eligibility_are_not_just_spellings",
+        "there_is_no_call_on_a_name_match_inaccessible_member_wrong_type_or_shadow"
+      ]
+    },
+    {
+      "mutant": "omit-result-superclass-traversal",
+      "state": "killed",
+      "failingTests": [
+        "unchanged_local_swift_and_dart_sources_and_repaired_csharp_targets"
+      ]
+    },
+    {
+      "mutant": "report-allocation-as-call",
+      "state": "killed",
+      "failingTests": [
+        "unchanged_local_swift_and_dart_sources_and_repaired_csharp_targets"
+      ]
+    },
+    {
+      "mutant": "ignore-second-nominal-declaration",
+      "state": "killed",
+      "failingTests": [
+        "retained_declared_nominal_target_warm_rebinding_and_unicode_site",
+        "same_owner_default_private_and_sibling_extension_ambiguity"
+      ]
+    },
+    {
+      "mutant": "augment-compiler-owned-document",
+      "state": "killed",
+      "failingTests": [
+        "authoritative_scip_document_suppresses_noncompiler_source_dispatch"
+      ]
+    }
+  ],
+  "source_commit": "d7afe0d",
+  "isolation": "Complete crates from the pinned commit, private previously empty Cargo target."
+}

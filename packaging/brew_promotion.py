@@ -61,7 +61,7 @@ def check_run(meta, run, jobs, workflow):
           and run.get("repository",{}).get("full_name") == REPO
           and run.get("head_repository",{}).get("full_name") == REPO,
           "candidate does not come from the successful tagged workflow on this repository")
-    required = {"coverage","source-truth","mutation","verify","draft"}
+    required = {"coverage","source-truth","whole-bodies","mutation","verify","draft"}
     rows = jobs.get("jobs", [])
     check(len(rows) == jobs.get("total_count") and 0 < len(rows) <= 100,
           "incomplete workflow job inventory")

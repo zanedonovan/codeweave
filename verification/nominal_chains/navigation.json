@@ -1,0 +1,327 @@
+{
+  "scope": "Root- and path-qualified direct public callees; class instantiation inspected separately via impact. Compare precisely identified members only; not a runtime trace. Compiler and unchanged body receipts separately recorded.",
+  "binary_sha256": {
+    "baseline": "301eb91c86c621bbbc7e556c31792f517a7713ac6da6fd0c35dab72a94371720",
+    "candidate": "408ca2c1d7b33cf99577715eeb167aacee7d3a131e51f04327be6b57eab26623"
+  },
+  "cases": {
+    "swift-factory": {
+      "source_sha256": "4b661def020d1de33cac3b7d114f749fde5881f988129b3f7a4ebec913c5a49c",
+      "observed": {
+        "baseline": [],
+        "candidate": [
+          [
+            [
+              "Main.swift",
+              "function",
+              "runCaller",
+              6,
+              6
+            ],
+            "calls",
+            [
+              "Main.swift",
+              "method",
+              "Foo::draw",
+              4,
+              4
+            ],
+            6,
+            19
+          ]
+        ]
+      }
+    },
+    "swift-args": {
+      "source_sha256": "db443953dbfb0d4c46ce4e09cf7cf249ab667e238fddd5ec2b29abb4d7a9fa7a",
+      "observed": {
+        "baseline": [],
+        "candidate": [
+          [
+            [
+              "Main.swift",
+              "function",
+              "runCaller",
+              7,
+              10
+            ],
+            "calls",
+            [
+              "Main.swift",
+              "method",
+              "Foo::draw",
+              4,
+              4
+            ],
+            8,
+            4
+          ],
+          [
+            [
+              "Main.swift",
+              "function",
+              "runCaller",
+              7,
+              10
+            ],
+            "calls",
+            [
+              "Main.swift",
+              "method",
+              "Foo::render",
+              5,
+              5
+            ],
+            9,
+            4
+          ]
+        ]
+      }
+    },
+    "swift-miss": {
+      "source_sha256": "4bb9071cebee4111487b5c0434923a8e0790f43a45ada793830eb76109c2e702",
+      "observed": {
+        "baseline": [],
+        "candidate": []
+      }
+    },
+    "dart-static": {
+      "source_sha256": "16b9e2426ac0b85b7102bdd9ece86109a58f112714c6e736487e8623a70bd4ac",
+      "observed": {
+        "baseline": [],
+        "candidate": [
+          [
+            [
+              "main.dart",
+              "function",
+              "run",
+              10,
+              12
+            ],
+            "calls",
+            [
+              "main.dart",
+              "method",
+              "Bar::doIt",
+              5,
+              5
+            ],
+            11,
+            20
+          ]
+        ]
+      }
+    },
+    "dart-named": {
+      "source_sha256": "f0f4d121e92a1962f61f2c8f5fd02b471078381d2a340e9e52070e4d86545939",
+      "observed": {
+        "baseline": [],
+        "candidate": [
+          [
+            [
+              "main.dart",
+              "function",
+              "run",
+              9,
+              11
+            ],
+            "calls",
+            [
+              "main.dart",
+              "method",
+              "Foo::ship",
+              4,
+              4
+            ],
+            10,
+            19
+          ]
+        ]
+      }
+    },
+    "dart-inherit": {
+      "source_sha256": "3dd354960b48c59fa5838f339c101c11d1ee0bc87e7d63c235632b10d9b4e1d0",
+      "observed": {
+        "baseline": [],
+        "candidate": [
+          [
+            [
+              "main.dart",
+              "function",
+              "run",
+              10,
+              12
+            ],
+            "calls",
+            [
+              "main.dart",
+              "method",
+              "Base::render",
+              2,
+              2
+            ],
+            11,
+            22
+          ]
+        ]
+      }
+    },
+    "dart-ctor": {
+      "source_sha256": "bb81e64229f21b0bca79979b0ccad3a67722d5176ab3bac60eff048e5465bc7f",
+      "observed": {
+        "baseline": [],
+        "candidate": [
+          [
+            [
+              "main.dart",
+              "function",
+              "run",
+              7,
+              9
+            ],
+            "calls",
+            [
+              "main.dart",
+              "method",
+              "Bar::doIt",
+              2,
+              2
+            ],
+            8,
+            12
+          ]
+        ]
+      }
+    },
+    "dart-allocate": {
+      "source_sha256": "6888dbda149616cafd7d7b7d2332af1f6fa97527890f287094dc542658e44eae",
+      "observed": {
+        "baseline": [],
+        "candidate": [
+          [
+            [
+              "main.dart",
+              "function",
+              "run",
+              5,
+              7
+            ],
+            "instantiates",
+            [
+              "main.dart",
+              "class",
+              "Widget",
+              1,
+              4
+            ],
+            6,
+            8
+          ]
+        ]
+      }
+    },
+    "dart-miss": {
+      "source_sha256": "07fb523b185197bbf803bebee0a23f92c0551266720172d59d710fb215f34175",
+      "observed": {
+        "baseline": [],
+        "candidate": []
+      }
+    },
+    "create-literal": {
+      "source_sha256": "caa06b9374320e932b108c196cd5b7770e91b9deee84c30f422e533d5415716a",
+      "observed": {
+        "baseline": [],
+        "candidate": []
+      }
+    },
+    "create-member_accessible_only": {
+      "source_sha256": "ae0252fb7f9254924fac38738eb46636b7ac28e07d60c20afa4251c02063f59b",
+      "observed": {
+        "baseline": [],
+        "candidate": []
+      }
+    },
+    "create-factory_accessible_only": {
+      "source_sha256": "4b06ccc47653335b10d26b2d7d9b8e30a3dfd3b5162370c704192e08b1fdd92b",
+      "observed": {
+        "baseline": [],
+        "candidate": []
+      }
+    },
+    "create-repaired": {
+      "source_sha256": "3480762cbc912312ccaa813baf6d900ab81407734352a831cb443cbb8359012c",
+      "observed": {
+        "baseline": [],
+        "candidate": [
+          [
+            [
+              "Main.cs",
+              "method",
+              "Caller::Run",
+              7,
+              7
+            ],
+            "calls",
+            [
+              "Main.cs",
+              "method",
+              "Foo::Bar",
+              4,
+              4
+            ],
+            7,
+            17
+          ]
+        ]
+      }
+    },
+    "config-literal": {
+      "source_sha256": "f5f1f7fd6a727197489c129d9c337f24420b0fdfe747fde5a3818e6121c181c4",
+      "observed": {
+        "baseline": [],
+        "candidate": []
+      }
+    },
+    "config-member_accessible_only": {
+      "source_sha256": "b18d7938f12a0336b3fe99034b2984c0dcfa7fe60f83cbb8a9ce1d5d383d5d3f",
+      "observed": {
+        "baseline": [],
+        "candidate": []
+      }
+    },
+    "config-factory_accessible_only": {
+      "source_sha256": "0f34b85db2436535d558963a441d43164097b1ea6b6a31eb059d436eaf5a558b",
+      "observed": {
+        "baseline": [],
+        "candidate": []
+      }
+    },
+    "config-repaired": {
+      "source_sha256": "2cfde59a7fa8c339f33fd04792a026b6916e44a7b94b8b27c8408a365cab2c0b",
+      "observed": {
+        "baseline": [],
+        "candidate": [
+          [
+            [
+              "Main.cs",
+              "method",
+              "Caller::Run",
+              7,
+              7
+            ],
+            "calls",
+            [
+              "Main.cs",
+              "method",
+              "Foo::Build",
+              4,
+              4
+            ],
+            7,
+            17
+          ]
+        ]
+      }
+    }
+  }
+}
