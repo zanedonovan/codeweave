@@ -107,7 +107,7 @@ fn edge(r: &Row<'_>) -> rusqlite::Result<LocalEdge> {
         },
         line: r.get(4)?,
         column: r.get(5)?,
-        semantics: semantics.filter(|s| s == "possible-virtual"),
+        semantics: semantics.filter(|s| s == "possible-virtual" || s == "declared-signature"),
         ordinal: 0,
     })
 }

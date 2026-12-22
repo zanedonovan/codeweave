@@ -189,3 +189,34 @@ fn wal_maintenance_refuses_aliases_and_does_not_checkpoint_an_archive_at_a_reuse
     }
     Ok(())
 }
+
+#[test]
+fn retry_classification_requires_actual_sqlite_contention_not_a_similar_message() -> Result<()> {
+    use anyhow::Context;
+    let root = tempdir()?;
+    let path = root.path().join("archive");
+    let owner = rusqlite::Connection::open(&path)?;
+    owner.execute_batch("CREATE TABLE state(n); BEGIN IMMEDIATE; INSERT INTO state VALUES(3)")?;
+    let other = rusqlite::Connection::open(&path)?;
+    other.busy_timeout(Duration::ZERO)?;
+    let blocked = other
+        .execute_batch("BEGIN IMMEDIATE")
+        .context("write blocked")
+        .unwrap_err();
+    assert!(cg_core::is_storage_contention(&blocked));
+    let absent = other
+        .execute_batch("SELECT * FROM unknown_table")
+        .context("database is locked")
+        .unwrap_err();
+    assert!(!cg_core::is_storage_contention(&absent));
+    assert!(!cg_core::is_storage_contention(&anyhow::anyhow!(
+        "database is busy"
+    )));
+    owner.execute_batch("COMMIT")?;
+    other.execute_batch("BEGIN IMMEDIATE; INSERT INTO state VALUES(4); COMMIT")?;
+    assert_eq!(
+        owner.query_row("SELECT SUM(n) FROM state", [], |row| row.get::<_, i64>(0))?,
+        7
+    );
+    Ok(())
+}

@@ -1,59 +1,85 @@
 use super::*;
+use crate::watch_queue::{Notice, Outcome, Queue};
 use anyhow::bail;
 use notify::{
     event::{AccessKind, AccessMode},
     Config, Event, EventKind, RecommendedWatcher, RecursiveMode, Watcher,
 };
 use std::time::Duration;
-use tokio::{
-    sync::{mpsc, oneshot},
-    time::Instant,
-};
+use tokio::sync::oneshot;
 
 type Endpoint = (SocketAddr, PathBuf, bool);
 
 /// Wake only on potentially mutating filesystem notifications; reads by the indexer must
 /// not trigger a rewrite loop. Kernel overflow/errors cause a full reconciliation.
-fn changes(event: notify::Result<Event>, root: &Path, db: &Path) -> bool {
-    let Ok(e) = event else { return true };
+fn observations(
+    event: notify::Result<Event>,
+    root: &Path,
+    db: &Path,
+    mut add: impl FnMut(Option<&Path>),
+) {
+    let Ok(e) = event else {
+        add(None);
+        return;
+    };
     if e.need_rescan() {
-        return true;
+        add(None);
+        return;
     }
     match e.kind {
         EventKind::Access(AccessKind::Close(AccessMode::Write)) => (),
-        EventKind::Access(_) => return false,
+        EventKind::Access(_) => return,
         _ => (),
     }
+    if e.paths.is_empty() {
+        add(None);
+        return;
+    }
     let database = db.as_os_str();
-    e.paths.is_empty()
-        || e.paths.iter().any(|p| {
-            if p == root {
-                return true;
-            }
-            if p.as_os_str() == database
-                || ["-wal", "-shm", "-journal", ".writer.lock"]
-                    .iter()
-                    .any(|ext| {
-                        let mut s = database.to_owned();
-                        s.push(ext);
-                        p.as_os_str() == s
-                    })
-            {
-                return false;
-            }
-            let Ok(rel) = p.strip_prefix(root) else {
-                return false;
-            };
-            !rel.components().any(|c| {
-                matches!(
-                    c.as_os_str().to_str(),
-                    Some("target" | "node_modules" | ".spannercg")
-                )
-            }) && (!rel.starts_with(".git")
-                || rel == Path::new(".git/HEAD")
-                || rel == Path::new(".git/index")
-                || rel.starts_with(".git/refs"))
-        })
+    for p in &e.paths {
+        if p == root {
+            add(None);
+            return;
+        }
+        if p.as_os_str() == database
+            || ["-wal", "-shm", "-journal", ".writer.lock"]
+                .iter()
+                .any(|suffix| {
+                    let mut s = database.to_owned();
+                    s.push(suffix);
+                    p.as_os_str() == s
+                })
+        {
+            continue;
+        }
+        let Ok(rel) = p.strip_prefix(root) else {
+            continue;
+        };
+        if !rel
+            .components()
+            .all(|c| matches!(c, std::path::Component::Normal(_)))
+        {
+            continue;
+        }
+        if !rel.components().any(|c| {
+            matches!(
+                c.as_os_str().to_str(),
+                Some("target" | "node_modules" | ".spannercg")
+            )
+        }) && (!rel.starts_with(".git")
+            || rel == Path::new(".git/HEAD")
+            || rel == Path::new(".git/index")
+            || rel.starts_with(".git/refs"))
+        {
+            add(Some(rel));
+        }
+    }
+}
+#[cfg(test)]
+fn changes(event: notify::Result<Event>, root: &Path, db: &Path) -> bool {
+    let mut matched = false;
+    observations(event, root, db, |_| matched = true);
+    matched
 }
 #[cfg(unix)]
 fn directory_identity(root: &Path) -> Result<(u64, u64)> {
@@ -112,15 +138,15 @@ async fn serve(
     let owner = crate::archive_access::Ownership::new(Some((super::lock_name(db)?, lease)));
     owner.verify(|| store.supervise_writer())?;
     let db = db.canonicalize()?;
-    let (wake, mut events) = mpsc::channel::<()>(1);
+    let queue = std::sync::Arc::new(Queue::new(
+        Duration::from_millis(args.debounce_ms),
+        Duration::from_secs(args.reconcile_secs),
+    ));
+    let queued = queue.clone();
     let watch_root = root.clone();
     let watch_db = db.clone();
     let mut watcher = RecommendedWatcher::new(
-        move |event| {
-            if changes(event, &watch_root, &watch_db) {
-                let _ = wake.try_send(());
-            }
-        },
+        move |event| observations(event, &watch_root, &watch_db, |p| queued.observe(p)),
         Config::default().with_follow_symlinks(false),
     )?;
     watcher.watch(&root, RecursiveMode::Recursive)?;
@@ -136,6 +162,7 @@ async fn serve(
             if store.revision(&id)?.is_none() {
                 return Err(err);
             }
+            queue.observe(None);
             eprintln!("initial sync failed; retaining last snapshot: {err:#}");
         }
     }
@@ -167,20 +194,14 @@ async fn serve(
         None
     };
     eprintln!("watch ready");
-    let interval = Duration::from_secs(args.reconcile_secs);
-    let quiet = Duration::from_millis(args.debounce_ms);
-    let mut next = Instant::now() + interval;
-    let mut due = None::<Instant>;
     let root = std::sync::Arc::new(root);
     let opts = std::sync::Arc::new(opts);
     let store = std::sync::Arc::new(std::sync::Mutex::new(store));
     loop {
-        let deadline = due.unwrap_or(next).min(next);
         tokio::select! {
             biased;
             r=&mut signal=>{r??;break;}
-            _=tokio::time::sleep_until(deadline)=>{
-                due=None;
+            fence=queue.next()=>{
                 let owner=owner.clone();let store=store.clone();let root=root.clone();let id=id.clone();let opts=opts.clone();
                 let result=tokio::task::spawn_blocking(move||->Result<Value>{
                     ensure!(root.canonicalize()?==*root,"checkout was replaced by a symlink");
@@ -191,10 +212,21 @@ async fn serve(
                     owner.verify(||w.verify_writer_identity())?;
                     res
                 }).await?;
-                match result{Ok(report)=>{if report["published"]==true{eprintln!("watch published repo={} revision={}",report["repo"],report["revision"]);}},Err(err)=>eprintln!("sync failed; prior snapshot retained on index failure: {err:#}")}
-                next=Instant::now()+interval;
+                let outcome=match &result{
+                    Ok(_)=>Outcome::Published,
+                    Err(err) if cg_core::is_storage_contention(err)=>Outcome::Busy,
+                    Err(_)=>Outcome::Failed,
+                };
+                match (queue.finish(fence,outcome),result) {
+                    (Notice::Complete,Ok(report)) if report["published"]==true => eprintln!("watch published repo={} revision={}",report["repo"],report["revision"]),
+                    (Notice::Error,Err(err))=>{
+                        let observations=queue.named_backlog().map(|(n,age)|format!("{n} observed path(s), oldest {age} ms"))
+                            .unwrap_or_else(||"full rescan pending".into());
+                        eprintln!("sync failed; prior snapshot retained on index failure ({observations}): {err:#}");
+                    },
+                    _=>(),
+                }
             }
-            e=events.recv()=>{if e.is_none(){bail!("filesystem event channel closed")}due=Some(Instant::now()+quiet);}
         }
     }
     drop(watcher);

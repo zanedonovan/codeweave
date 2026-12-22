@@ -16,6 +16,7 @@ fn source_set<'a>(project: &str, path: &'a str) -> &'a str {
 pub(super) fn discover(
     dir: &Dir,
     paths: &BTreeSet<String>,
+    unmarked: &mut BTreeSet<String>,
 ) -> anyhow::Result<BTreeMap<String, String>> {
     let mut markers = BTreeMap::<String, Option<bool>>::new();
     let mut scopes = BTreeMap::new();
@@ -41,6 +42,9 @@ pub(super) fn discover(
                     scopes.insert(path.clone(), format!("{key}\0{}", source_set(key, path)));
                 }
                 break;
+            }
+            if key.is_empty() && path.ends_with(".java") {
+                unmarked.insert(path.clone());
             }
         }
     }

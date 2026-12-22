@@ -29,3 +29,17 @@ Discovery reports the exact path, whether an entry is absent, matching or confli
 ## Remove a plugin
 
 Use `pi remove /absolute/path/to/plugin/pi`, `agy plugin uninstall codeweave`, or `codex plugin remove codeweave@codeweave-local`. Removing the Codex marketplace itself is a separate action. These client commands remove the integration, not the database. [Native client smoke tests](../verification/clients/linux.json) record the exact tested versions and checks; no LLM inference or account login is part of that test.
+
+### Refresh a moved executable without reinstalling
+
+For an **existing** Codex, Antigravity or Pi entry, preview the planned edit against an explicit absolute config path (substitute your actual paths and previous command). Use the same DB and repo options as when it was installed.
+
+```sh
+codeweave --db /abs/graph.sqlite --repo my-project refresh-client \
+  --client codex --target /abs/home/.codex/config.toml \
+  --from-executable /abs/previous/bin/codeweave
+```
+
+Add `--apply` to replace only the already-installed command with the current executable. The previous binary need not exist; it is never run. A missing install or already-current entry is unchanged. Wrong DB/repo/args, extra fields, duplicate keys, symlinks, multiply-linked files and non-ordinary configs are refused. There is no sweep of other profiles, no instructions/approval update and no sign-in. An apply that changes a file uses the usual persistent cooperating lock sidecar; no-op/dry-run does not create one.
+
+The atomic replacement is intended for ordinary same-user local config files on Unix. It checks the original directory, inode and contents and retains the POSIX mode and group. Linux/macOS refuse visible extended attributes; this is **not** a guarantee about every platform ACL, backup or third-party concurrent editor. For files with special metadata use your own editor. Use a real absolute parent path on macOS, where `/tmp` is typically a symlink.

@@ -3,6 +3,7 @@
 mod dispatch;
 mod java;
 mod scopes;
+mod typed_fields;
 use super::spring_events::Unit;
 use cg_core::{Edge, GraphFile, Node};
 use std::collections::{BTreeMap, BTreeSet};
@@ -10,6 +11,8 @@ use tree_sitter::{Node as Ast, Parser};
 #[derive(Default)]
 pub(super) struct Bridge {
     declared: dispatch::Declarations,
+    typed: typed_fields::Fields,
+    unmarked: BTreeSet<String>,
     paths: BTreeSet<String>,
     units: BTreeMap<String, Java>,
     mapper: BTreeMap<String, String>,
@@ -90,6 +93,7 @@ impl Bridge {
                 }
                 let symbols = java::Symbols::new(f);
                 self.declared.scan(f, tree.root_node(), src, &symbols);
+                self.typed.scan(f, tree.root_node(), src, &symbols);
                 let unit = java::scan(f, src, tree.root_node(), &symbols);
                 self.units.insert(f.path.clone(), unit);
             }
@@ -105,9 +109,12 @@ impl Bridge {
         }
         self.paths.insert(f.path.clone());
     }
-    pub fn scopes(&mut self, dir: &cap_std::fs::Dir) -> anyhow::Result<&BTreeMap<String, String>> {
-        self.scope = scopes::discover(dir, &self.paths)?;
-        Ok(&self.scope)
+    pub fn scopes(
+        &mut self,
+        dir: &cap_std::fs::Dir,
+    ) -> anyhow::Result<(&BTreeMap<String, String>, &BTreeSet<String>)> {
+        self.scope = scopes::discover(dir, &self.paths, &mut self.unmarked)?;
+        Ok((&self.scope, &self.unmarked))
     }
     pub fn apply(
         self,
@@ -115,6 +122,12 @@ impl Bridge {
         covered: &BTreeSet<&str>,
     ) -> BTreeMap<String, Vec<Edge>> {
         let mut out = self.declared.apply(&self.scope, covered);
+        for (p, es) in self
+            .typed
+            .apply(files, &self.scope, &self.unmarked, covered)
+        {
+            out.entry(p).or_default().extend(es)
+        }
         let mut types = BTreeMap::<(&str, &str), Vec<(&str, &Type)>>::new();
         for (p, u) in &self.units {
             if let Some(sc) = self.scope.get(p) {

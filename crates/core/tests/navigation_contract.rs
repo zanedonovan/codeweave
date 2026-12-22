@@ -351,3 +351,41 @@ fn virtual_dispatch_is_a_site_qualifier_not_execution_or_a_mutable_rowid() -> Re
         .is_none());
     Ok(())
 }
+
+#[test]
+fn structural_call_qualifier_is_retained_and_withdrawn_without_relabeling_compiler_sites(
+) -> Result<()> {
+    let mut store = Store::memory()?;
+    let mut structural = edge("caller", "signature", "calls", 4);
+    structural.provenance = "heuristic".into();
+    structural.metadata = json!({"dispatch":"declared-signature","basis":"ts-callable-type-property","runtimeVerified":false});
+    let exact = Edge {
+        provenance: "scip".into(),
+        ..structural.clone()
+    };
+    let unlabeled = Edge {
+        column: Some(21),
+        metadata: json!({"dispatch":"declared-signature","basis":"unrelated"}),
+        ..structural.clone()
+    };
+    let nodes = vec![node("caller", "function"), node("signature", "method")];
+    store.replace(&fixture(
+        nodes.clone(),
+        vec![structural, exact.clone(), unlabeled.clone()],
+        None,
+    ))?;
+    let read = |s: &Store| s.query(Some("r"), "callers", &json!({"symbol":"signature"}));
+    let g = read(&store)?;
+    let es = g["edges"].as_array().unwrap();
+    assert_eq!(3, es.len());
+    for x in es {
+        if x["provenance"] == "heuristic" && x["column"].is_null() {
+            assert_eq!(x["semantics"], "declared-signature");
+        } else {
+            assert!(x.get("semantics").is_none());
+        }
+    }
+    store.replace(&fixture(nodes, vec![exact, unlabeled], None))?;
+    assert!(!read(&store)?.to_string().contains("declared-signature"));
+    Ok(())
+}

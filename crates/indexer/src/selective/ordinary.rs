@@ -131,6 +131,12 @@ fn simple(root: Node, s: &str, from: &str) -> bool {
         }
         // Exclude dynamic or framework calls and shadow-changing writes. Declaration/function
         // bodies above are still constrained recursively. No objects, templates, JSX or lambdas.
+        // Static member calls require typed derivation on a full snapshot.
+        if kind == "method_definition"
+            && (0..n.child_count()).any(|i| n.child(i).is_some_and(|x| x.kind() == "static"))
+        {
+            return false;
+        }
         if kind == "expression_statement" {
             return false;
         }

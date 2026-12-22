@@ -1,0 +1,4 @@
+- [x] 1. Freeze 12 full groups / 46 body identities at 0be8aa4; distinguish 33 previously unpaired from 13 tuple-only.
+- [x] 2. Implement separately selectable real normalization and kernel name operations, boundary/negative tests and an integrated C/C++ indexing path.
+- [x] 3. Replay genuine baseline/candidate bodies, compiler-defined/counterexample controls, read-only review and selected mutations.
+- [ ] 4. Record exact coverage after independent final audit before archival.

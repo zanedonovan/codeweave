@@ -99,3 +99,5 @@ fn celery_requires_an_actual_task_and_the_callers_import_scope() {
             .collect::<Vec<_>>()
     );
 }
+
+mod grounded_http_construction;

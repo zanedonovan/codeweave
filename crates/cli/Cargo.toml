@@ -35,3 +35,10 @@ tower = {version="0.5",features=["util"]}
 
 [target.'cfg(unix)'.dependencies]
 rustix = {version="1.1",features=["fs"]}
+
+[features]
+verification-probes=[]
+
+[[example]]
+name="watch_queue_probe"
+required-features=["verification-probes"]

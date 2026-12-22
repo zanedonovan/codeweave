@@ -23,7 +23,7 @@ fn mock_method(s: &str) -> bool {
     n = n.strip_suffix("_T").unwrap_or(n);
     n.bytes().all(|c| c.is_ascii_digit())
 }
-fn lone(ts: &[Token<'_>], i: usize) -> bool {
+pub(super) fn lone(ts: &[Token<'_>], i: usize) -> bool {
     let t = ts[i];
     if !t.first
         || t.s.len() < 4

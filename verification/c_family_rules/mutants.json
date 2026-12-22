@@ -1,0 +1,34 @@
+{
+  "scope": "3 selected separately compiled SDK mutations, not full-workspace score. Unchanged Cargo build captures only; all mutations compiled with rustc into a fresh private destination. No shared managed target contains a changed-source artifact.",
+  "runner_sha256": "08fd5f6d97848053c1fc21143d2347d91f4abb5b9b7324464ea2237850100009",
+  "results": [
+    {
+      "name": "unchanged compiled SDK",
+      "assertion": "",
+      "result": "passed",
+      "mutated_source_sha256": "770476b0469576be45ea00db25bf2e96db6686ba055d1465d9fdc2cc37d4770c",
+      "binary_sha256": "a7d6cc684ef240323ceaa3a515e940674142d49de92681596bc38c70dff7d708"
+    },
+    {
+      "name": "let an unrelated rule mask this class",
+      "assertion": "c_family_single_rule_requires_its_own_shape_and_preserves_literal_directive_coordinates",
+      "result": "killed_expected_assertion",
+      "mutated_source_sha256": "12cd2972a3e2eb1627a89cc45f0960f870ca3dfb5c36ac60118a164ca430c2af",
+      "binary_sha256": "93218d8ca44e60f4020e74010565afb51fed48a5558aaabf30a430d1eb941757"
+    },
+    {
+      "name": "erase the genuine final class identifier",
+      "assertion": "c_guards_and_cpp_type_names_do_not_hide_independent_semantics",
+      "result": "killed_expected_assertion",
+      "mutated_source_sha256": "66463127a07a86620e9ec92e9f9c2e36148d27685526999712199b9766dbc684",
+      "binary_sha256": "ec5147c881b9d81f5d2d317baa8331342fe7c53d80f03e20e8d65b9e4dc2eb5e"
+    },
+    {
+      "name": "shift byte positions across non-ASCII macro text",
+      "assertion": "c_family_single_rule_requires_its_own_shape_and_preserves_literal_directive_coordinates",
+      "result": "killed_expected_assertion",
+      "mutated_source_sha256": "54afb9300794f0c7ab04b45bb0b567bb3d2361000f98fcd16f1ad2e5927a7906",
+      "binary_sha256": "8b1e536842c933c45733fd0eb9494af8ca7303c14063d8143f291a186690dcbd"
+    }
+  ]
+}

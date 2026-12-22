@@ -1,0 +1,15 @@
+{
+  "host": "linux",
+  "reconcile_seconds": 3600,
+  "recovery_deadline_seconds": 6,
+  "original_revision": "cg1-ast:209cd35df53de66ef56cdf3dd8f2fc2355791e642e86ba31111bc437c1f83d6d",
+  "recovered_revision": "cg1-ast:843c3a960b1272858d89148399d6d2568e0d3d92fd87abcb92af799ecebc267c",
+  "old_revision_readable_during_failed_sync": true,
+  "outside_alias_negative_control": true,
+  "new_named_node_after_outside_only_repair": true,
+  "foreign_decoy_absent": true,
+  "graceful_lease_release": true,
+  "binary_sha256": "b20e11ed2c65e94bce37385b71ec1efdc9e94ac60f165f881eef327667ea96fe",
+  "verifier_sha256": "51cff19357e9dd3b3db5ba0351e0727f22277604892562d8b3a1628160b74836",
+  "http_client_sha256": "885bc15ff705899b3f4526ae5042e85845976295573e9d64f1ab0341b9f8349b"
+}

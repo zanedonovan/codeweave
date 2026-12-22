@@ -26,7 +26,10 @@ mod query_cancel;
 mod inventory;
 
 mod wal;
-pub use wal::{wal_heal_bytes, Checkpoint, CheckpointMode, WalRecovery, DEFAULT_WAL_HEAL_BYTES};
+pub use wal::{
+    is_storage_contention, wal_heal_bytes, Checkpoint, CheckpointMode, WalRecovery,
+    DEFAULT_WAL_HEAL_BYTES,
+};
 
 mod wal_path;
 mod archive_reader;

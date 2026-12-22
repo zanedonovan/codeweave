@@ -7,6 +7,14 @@ use std::time::Duration;
 
 pub const DEFAULT_WAL_HEAL_BYTES: u64 = 64 * 1024 * 1024;
 
+/// True only for SQLite's typed busy/locked result, including one wrapped by anyhow.
+pub fn is_storage_contention(error: &anyhow::Error) -> bool {
+    error
+        .chain()
+        .filter_map(|cause| cause.downcast_ref::<Error>())
+        .any(|e| matches!(e.sqlite_error_code(), Some(ErrorCode::DatabaseBusy | ErrorCode::DatabaseLocked)))
+}
+
 /// Positive MiB, rounded down to whole bytes; out-of-range or sub-byte settings use the default.
 pub fn wal_heal_bytes(value: Option<&str>) -> u64 {
     let n = value

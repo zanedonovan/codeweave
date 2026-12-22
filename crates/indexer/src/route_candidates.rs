@@ -5,6 +5,18 @@ use cg_core::{Node, Reference};
 use serde::Serialize;
 
 mod astro;
+mod constructor;
+mod go;
+mod manifest;
+pub use go::declares_goframe;
+pub(crate) use manifest::{declared_frameworks, DeclaredFramework};
+pub(crate) fn local_bindings(f: &mut cg_core::GraphFile, src: &str) -> Vec<cg_core::Edge> {
+    match f.language.as_str() {
+        "python" => constructor::edges(f, src),
+        "go" => go::bound(f, src),
+        _ => vec![],
+    }
+}
 mod python;
 pub(crate) use astro::AstroPages;
 
@@ -30,6 +42,10 @@ pub fn inspect(framework: &str, path: &str, source: &str) -> Result<Candidates> 
                 python::inspect(framework, path, source, &mut result)?;
             }
         }
+        "go" | "goframe" if path.ends_with(".go") => {
+            go::inspect(framework, path, source, &mut result)?
+        }
+        "go" | "goframe" => (),
         "play" if cg_extract::is_play_routes(path) => {
             let g = cg_extract::extract(path, source, "yaml")?;
             for mut n in g.nodes.into_iter().filter(|n| n.kind == "route") {

@@ -346,8 +346,27 @@ fn status(db: &Connection, repo: &str) -> Result<Value> {
     } else {
         None
     };
+    // Whitelist the declaration schema; never expose arbitrary internal evidence.
+    let mut frameworks = Vec::new();
+    if crate::store::has_evidence(db)? {
+        let mut stmt = db.prepare("SELECT json_extract(e.value,'$.manifest') FROM derivation_evidence d, json_each(d.data,'$.frameworkEvidence') e WHERE d.repo=? AND e.type='object' AND json_extract(e.value,'$.name')='react' AND json_extract(e.value,'$.basis')='declaredDependency' AND json_type(e.value,'$.manifest')='text' AND length(json_extract(e.value,'$.manifest'))<=4096 ORDER BY 1 LIMIT 1025")?;
+        for p in stmt.query_map([repo], |r| r.get::<_, String>(0))? {
+            let p = p?;
+            if !p.contains(['\\', ':'])
+                && !p.chars().any(char::is_control)
+                && p.split('/').all(|c| !matches!(c, "" | "." | ".."))
+                && p.rsplit('/').next() == Some("package.json")
+            {
+                anyhow::ensure!(
+                    frameworks.len() < 1024,
+                    "declared framework evidence exceeds package budget"
+                );
+                frameworks.push(json!({"name":"react","basis":"declaredDependency","manifest":p}));
+            }
+        }
+    }
     Ok(
-        json!({"counts":c,"resolutionHealth":health,"indexedAtUnix":ts,"provenance":provenance,"sourceState":"indexed snapshot; current checkout not inspected"}),
+        json!({"counts":c,"resolutionHealth":health,"frameworkEvidence":frameworks,"indexedAtUnix":ts,"provenance":provenance,"sourceState":"indexed snapshot; current checkout not inspected"}),
     )
 }
 /// Canonical prefix in the indexed namespace, never an operating-system path.

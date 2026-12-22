@@ -1,0 +1,350 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "original_sha256": "2b6550c7537f3d3f763bef460f6a925ac81836d64eda3796c4815cea8cec4c2a",
+  "sdk_sha256": "58cda659d5f144a670c158d6049e3477d6d1965e94201b3b1d92829dc1e9a299",
+  "sources": {
+    "verification/framework_route_bodies/run.py": "e528a6e69d030f28c1ffa787e12580c992a579d43695a73b097934f712a077ae",
+    "verification/framework_route_bodies/adapter.mjs": "ccf770f327e23b7e387517f24ffef4ca079e5dac9ebf7e604a9a60988df16ded",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "verification/file_views/sites.cjs": "62cfdaf6049b773612782ea4f511d892d925cde64e736576ce45b9d8c3a3f559"
+  },
+  "scope": "28 of 113 original declaration sites with original assertions, using the explicitly selected native Rust framework inspection of the literal path/snippet/dependency declaration. Not project graph, package/runtime registration, HTTP serving, or complete framework parity.",
+  "cases": [
+    {
+      "file": "frameworks.test.ts",
+      "title": "djangoResolver.extract extracts route node and reference for path() with CBV.as_view()",
+      "line": 52,
+      "expect_sites": 7,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "djangoResolver.extract extracts route for path() with dotted module.Class.as_view()",
+      "line": 71,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "djangoResolver.extract extracts route for path() with bare function view",
+      "line": 78,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "djangoResolver.extract extracts route for path() with include()",
+      "line": 84,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "djangoResolver.extract extracts routes for re_path and url",
+      "line": 93,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "djangoResolver.extract returns empty result for a non-urls.py python file",
+      "line": 100,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "flaskResolver.extract extracts route and reference from @app.route",
+      "line": 111,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "flaskResolver.extract extracts blueprint routes",
+      "line": 124,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "flaskResolver.extract resolves the handler across an intervening decorator (@login_required)",
+      "line": 135,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "flaskResolver.extract extracts stacked @x.route decorators bound to one view",
+      "line": 147,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "flaskResolver.extract extracts the method from a tuple methods=(...) (not just a list)",
+      "line": 160,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "flaskResolver.extract extracts Flask-RESTful api.add_resource(Resource, paths) → the Resource class",
+      "line": 171,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "fastapiResolver.extract extracts route and reference from @app.get",
+      "line": 183,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "fastapiResolver.extract extracts route from router.post",
+      "line": 194,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "fastapiResolver.extract extracts a route mounted at the router/prefix root (empty path)",
+      "line": 205,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "fastapiResolver.extract extracts a multi-line decorator with an empty path",
+      "line": 216,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "playResolver.extract (conf/routes) extracts METHOD /path Controller.action routes, dropping the package + args",
+      "line": 895,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "playResolver.extract (conf/routes) only runs on Play routes files",
+      "line": 915,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "Play routes file detection recognizes conf/routes (extensionless) and *.routes as source files",
+      "line": 921,
+      "expect_sites": 5,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "astroResolver.extract — src/pages file-based routing maps index.astro to /",
+      "line": 1547,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "astroResolver.extract — src/pages file-based routing maps nested index and plain pages",
+      "line": 1551,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "astroResolver.extract — src/pages file-based routing converts [param] and [...rest] syntax",
+      "line": 1556,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "astroResolver.extract — src/pages file-based routing maps .ts endpoints under src/pages to routes",
+      "line": 1561,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "astroResolver.extract — src/pages file-based routing excludes underscore-prefixed segments and config files",
+      "line": 1566,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "astroResolver.extract — src/pages file-based routing ignores .astro files outside src/pages",
+      "line": 1572,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "framework extractors ignore commented-out routes django: skips line-comment and docstring routes",
+      "line": 1618,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "framework extractors ignore commented-out routes flask: skips commented-out @app.route",
+      "line": 1633,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "framework extractors ignore commented-out routes fastapi: skips docstring example routes",
+      "line": 1648,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+## Decisions
+Derive compact React evidence from bounded project-relative package.json reads for the nearest package owning indexed JavaScript/TypeScript. Never expose manifest contents or claim installation or execution. Revision frames the compact evidence. Scoped sync is not valid in packages with manifests. Missing, unreadable/unsafe and unsupported package declarations establish no dependency evidence.
+
+Use clean language trees. Python accepts a unique ordinary earlier top-level class with an exact bare call in a top-level function; reject constructor/binding magic, lexical reassignments and ambiguous source. Preserve existing ordinary function calls. A new instantiates edge is declaration navigation, not observed execution.
+
+For isolated Go fragments use an explicit declaration/statement wrapper, never let wrapper bindings enter output, map original UTF-16 columns/lines and reject malformed trees. A GoFrame requirement and route-shaped convention are not runtime application wiring. For indexed net/http use only import-bound static HandleFunc and a directly supported same-file ordinary handler with exact ResponseWriter/*Request parameters. Prefer abstention on shadowed package/type/function, dynamic paths, unsupported receiver and compiler-owned files; no global short-name join. A route points to its handler via a reference, not a call. No unrequested listener/traffic.
+## Acceptance
+Separate 14 original resolver method bodies from project semantics. Ground additional controls in public CLI and runtime Python/Go positive and wrong-path/negative handling, cold and warm reindex, withheld cases. Keep unchanged 14-case resolution diagnostic visible.

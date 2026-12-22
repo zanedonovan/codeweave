@@ -1,0 +1,9 @@
+## Decisions
+
+Require an explicit absolute target, a supported client, and exact old absolute executable spelling. Use the same DB, repo and stdio launch arguments as normal install. Exactly two known fields for Codeweave, no inferred ownership by basename, no expansion or execution of the old path. Missing target/entry has no effects; already-current entry is unchanged. Before an apply, bind and recheck the selected regular, singly linked, size-limited UTF-8 file and its parent without following symlinks. Under the cooperating writer lock, stage privately, recheck content and file identity, then atomically rename within the held directory. Hostile noncooperating writes during final rename are not a transactional CAS; do not promise one. Do not report other settings or values.
+
+Keep the production TOML parser as the authority for real section/value boundaries, including multiline and array-of-table siblings. Pure buffer operations do not write a file or authorize an install; their generic managed MCP name is internal. Keep malformed/ambiguous layouts fail-closed instead of approximating them with regex. Rust updates a single exact command value on refresh: preserve the rest of each TOML document, including comments. For JSON, preserve sibling structure and settings; do not claim preservation of indentation if normalized.
+
+## Verification
+
+Run the 11 pinned serializer declarations (13 actual Vitest invocations), retaining all raw pass/fail results. Run real Codex/AGY/Pi fixture profiles with old/current/conflicting/extra and mismatched arguments, unrelated MCP/approval state and missing parent; no implicit install or launch. Selected genuine upstream refresh/uninstall workflow assertions remain separate from per-target typed observations and do not imply automatic all-client or instruction migration. No real user HOME.

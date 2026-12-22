@@ -41,7 +41,7 @@ fn package_path(mods: &GoModules, path: &str) -> Option<String> {
 }
 // Go reflect.StructTag syntax is key:"quoted value" separated by spaces.
 // Accept literal path/method values only (no guessed escape decoding).
-fn tag(mut raw: &str) -> Option<(String, String)> {
+pub(crate) fn tag(mut raw: &str) -> Option<(String, String)> {
     raw = raw.strip_prefix('`')?.strip_suffix('`')?;
     let mut path = None;
     let mut method = None;

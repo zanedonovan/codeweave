@@ -146,6 +146,10 @@ pub(crate) fn prepare(_: PrepareArgs) -> Result<Value> {
 }
 
 #[cfg(unix)]
+pub(super) fn confined_directory(path: &Path) -> Result<std::fs::File> {
+    open_profile_root(path)
+}
+#[cfg(unix)]
 fn open_profile_root(path: &Path) -> Result<std::fs::File> {
     use rustix::fs::{open, openat, Mode, OFlags};
     use std::{fs::File, path::Component};

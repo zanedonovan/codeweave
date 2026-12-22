@@ -13,6 +13,8 @@ pub(crate) struct Evidence {
     version: String,
     health: Health,
     units: Option<BTreeMap<String, Unit>>,
+    #[serde(default, rename = "frameworkEvidence")]
+    frameworks: Vec<crate::route_candidates::DeclaredFramework>,
 }
 #[derive(Clone, Deserialize, Serialize)]
 pub(crate) struct Health {
@@ -43,11 +45,13 @@ impl Health {
 pub(crate) fn evidence(
     health: Health,
     units: Option<BTreeMap<String, Unit>>,
+    frameworks: Vec<crate::route_candidates::DeclaredFramework>,
 ) -> Result<serde_json::Value> {
     Ok(serde_json::to_value(Evidence {
         version: DERIVATION.into(),
         health,
         units,
+        frameworks,
     })?)
 }
 pub(crate) use ordinary::analyze;
@@ -165,7 +169,10 @@ pub fn sync_paths(
         !paths.is_empty() && paths.len() <= 4096,
         "select between one and 4096 paths"
     );
-    ensure!(crate::resolution::values_enabled(),"nondefault value-reference policy requires full index");
+    ensure!(
+        crate::resolution::values_enabled(),
+        "nondefault value-reference policy requires full index"
+    );
     let mut chosen = BTreeSet::new();
     for p in paths {
         policy::path(p)?;
@@ -286,7 +293,7 @@ pub fn sync_paths(
         },
         Some(expected),
         &raw,
-        &evidence(health, Some(units))?,
+        &evidence(health, Some(units), Vec::new())?,
         Some(&provenance),
     )?;
     report.published = true;

@@ -48,6 +48,7 @@ mod selective;
 pub use selective::{checkout_identity, sync_paths};
 mod sidekiq;
 mod spring_events;
+mod ts_member_calls;
 mod ts_parameter_props;
 mod web_routes;
 mod wire;
@@ -61,7 +62,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.54";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.55";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -190,6 +191,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     let mut rust_modules = rust_modules::Bridge::default();
     let mut dispatch = dispatch_evidence::Bridge::default();
     let mut gin = gin::Bridge::default();
+    let mut ts_member_calls = ts_member_calls::Links::default();
     let mut ts_parameter_props = ts_parameter_props::Links::default();
     let mut java_wiring = java_wiring::Bridge::default();
     let mut java_factory = java_factory::Bridge::default();
@@ -238,6 +240,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         if let Some(es) = es_modules::Module::from_file(&graph, &text) {
             frontend_stores.scan(&graph, &text, &es);
             jsx_render.scan(&graph, &text, &es);
+            ts_member_calls.scan(&graph, &text, &es);
             react_routes.scan(&graph, &text, &es);
             redux.scan(&graph, &text, &es);
             pinia.scan(&graph, &text, &es);
@@ -315,6 +318,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
             }
             edges.extend(nix_lexical::edges(&graph, &text));
             edges.extend(web_routes::extract(&mut graph, &text, &mut celery_apps));
+            edges.extend(route_candidates::local_bindings(&mut graph, &text));
             if !edges.is_empty() {
                 local_links.insert(path.clone(), edges);
             }
@@ -338,7 +342,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     report.deleted = report.source_changes.removed.len();
     frame(
         &mut hasher,
-        &serde_json::to_vec(java_wiring.scopes(&corpus.dir)?)?,
+        &serde_json::to_vec(&java_wiring.scopes(&corpus.dir)?)?,
     );
     frame(
         &mut hasher,
@@ -357,6 +361,8 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     frame(&mut hasher, &scala_factory.dialect(&corpus.dir)?);
     let astro_pages = route_candidates::AstroPages::load(&corpus.dir, &files)?;
     frame(&mut hasher, &serde_json::to_vec(&astro_pages)?);
+    let framework_evidence = route_candidates::declared_frameworks(&corpus.dir, &files)?;
+    frame(&mut hasher, &serde_json::to_vec(&framework_evidence)?);
     let js_paths = project_paths::Paths::load(&corpus.dir, &files)?;
     frame(&mut hasher, &serde_json::to_vec(&js_paths)?); // config-only edits must republish
     let modules = resolution::GoModules::load(&corpus.dir, &files)?;
@@ -406,6 +412,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         .chain(jvm_imports.apply(&covered))
         .chain(rust_modules.apply(&covered))
         .chain(dispatch.apply(&covered))
+        .chain(ts_member_calls.apply(&covered, &es_modules, &js_paths))
         .chain(ts_parameter_props.apply(&files, &covered, &es_modules, &js_paths))
         .chain(cpp_links.apply(&covered))
         .chain(cpp_factory.apply(&covered))
@@ -445,7 +452,8 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         }
         attach_edges(f, e, &mut report);
     }
-    let units = if values_enabled && selective::profile(&corpus.dir, &files, &ordinary, o, &report)
+    let units = if values_enabled
+        && selective::profile(&corpus.dir, &files, &ordinary, o, &report)
         && selective::matches(&raw, &ordinary, &files)?
     {
         rev = selective::revision(&files);
@@ -472,7 +480,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         &snapshot,
         previous.as_ref().map(|s| s.revision.as_str()),
         &raw,
-        &selective::evidence(health, units)?,
+        &selective::evidence(health, units, framework_evidence)?,
         None,
     )?;
     report.published = true;

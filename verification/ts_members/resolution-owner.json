@@ -1,0 +1,233 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "suite_sha256": "ed1ba17aa8a0cf147176d820688ee300528272cd55a160c23a030c818884ec99",
+  "cli_sha256": "5e85a47589d07516511524ae10e604191c7b80d5666a7f869f49ce52946d49dd",
+  "sources": {
+    "verification/framework_route_bodies/resolution.py": "01e04bcc3acb16884241564d8dd4c26f930f1149cde33f0ae2b3e9273c4930c8",
+    "verification/framework_route_bodies/resolution-adapter.mjs": "e9c276dc4ad673344d312fab02640c6803809fa90d766d1728801ec9a2c6d67d",
+    "verification/framework_route_bodies/resolution-sites.cjs": "bd8df2c220d7a81037632cf863fa2e14881d6ea6971cb6b288dc593b227b0aad",
+    "verification/resolution_bodies/adapter.mjs": "36e868bef9ee7e2f127b7f9c4b4912fe4fd245ab8d7f313ea78c786ad596b378",
+    "verification/resolution_bodies/run.py": "6d938af1951fb04cde9659f0f355158058233878a6ee8a01d6818f5ea15886bc",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7"
+  },
+  "scope": "14 unchanged original Integration Tests. Actual local index, public status/callers, and exact persisted symbol/edge facts. Framework list uses present framework metadata and explicit source-declared dependency evidence from the indexed status (not verified installation). A second resolution in the port is an actual full index pass; its attempted count describes that pass. No unsupported TypeScript operations are mapped to constants.",
+  "cases": [
+    {
+      "file": "resolution.test.ts",
+      "title": "Resolution Module Integration Tests should create resolver from SpannerCG instance",
+      "line": 916,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "title": "Resolution Module Integration Tests should resolve references after indexing",
+      "line": 962,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "title": "Resolution Module Integration Tests promotes calls→instantiates when target resolves to a class (Python)",
+      "line": 992,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "title": "Resolution Module Integration Tests records instantiates for C++ stack/brace construction, targeting the class (#1035)",
+      "line": 1031,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "title": "Resolution Module Integration Tests resolves a cross-file static method call to the method, not the class (#825)",
+      "line": 1068,
+      "expect_sites": 6,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "title": "Resolution Module Integration Tests resolves Go cross-package qualified calls via go.mod module path (#388)",
+      "line": 1108,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "title": "Resolution Module Integration Tests resolves Go aliased imports across packages (#388)",
+      "line": 1164,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "title": "Resolution Module Integration Tests resolves Python module-attribute calls after `from pkg import module` (#578)",
+      "line": 1204,
+      "expect_sites": 6,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "title": "Resolution Module Integration Tests attaches Go methods to their receiver type across files (#583, cross-file half)",
+      "line": 1254,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "title": "Resolution Module Integration Tests TS type_alias object-shape members resolve method calls (#359)",
+      "line": 1312,
+      "expect_sites": 5,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "title": "Resolution Module Integration Tests Java import disambiguates same-name classes across modules (#314)",
+      "line": 1372,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 0 to be greater than or equal to 1",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 1421,
+          "column": 28
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "title": "Resolution Module Integration Tests C# extracts references from method/property/field types (#381)",
+      "line": 1430,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 0 to be greater than or equal to 4",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 1479,
+          "column": 38
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "title": "Resolution Module Integration Tests C# primary-constructor parameters record their type dependencies (#237)",
+      "line": 1483,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to include 'IRepo'",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 1514,
+          "column": 24
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "title": "Resolution Module Integration Tests Go: leaves stdlib calls (fmt.Println, etc.) external",
+      "line": 1518,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    }
+  ]
+}

@@ -4,7 +4,7 @@ use super::{metadata, valid_path};
 use anyhow::Result;
 use cap_std::fs::Dir;
 use cg_core::{GraphFile, Node};
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
@@ -82,44 +82,6 @@ fn pattern(name: &str) -> String {
         .collect::<Vec<_>>()
         .join("/")
 }
-#[derive(Default, Deserialize)]
-struct Deps {
-    astro: Option<String>,
-}
-#[derive(Default, Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct Manifest {
-    dependencies: Option<Deps>,
-    dev_dependencies: Option<Deps>,
-}
-fn named_dependency(p: &[u8]) -> bool {
-    let Ok(m) = serde_json::from_slice::<Manifest>(p) else {
-        return false;
-    };
-    let versions: Vec<_> = [m.dependencies, m.dev_dependencies]
-        .into_iter()
-        .flatten()
-        .filter_map(|d| d.astro)
-        .collect();
-    !versions.is_empty()
-        && versions.iter().all(|s| {
-            // Only conventional registry versions/ranges. A dependency key aliasing
-            // another package (npm:other), local file, git or workspace isn't proof.
-            if s == "*" {
-                return true;
-            }
-            let v = s.strip_prefix(['^', '~']).unwrap_or(s);
-            let mut numbers = v.split('.');
-            (0..3).all(|_| {
-                numbers.next().is_some_and(|p| {
-                    !p.is_empty()
-                        && (p == "0" || !p.starts_with('0'))
-                        && p.bytes().all(|b| b.is_ascii_digit())
-                        && p.parse::<u32>().is_ok()
-                })
-            }) && numbers.next().is_none()
-        })
-}
 #[cfg(unix)]
 fn present(dir: &Dir, p: &Path) -> Result<bool> {
     match dir.symlink_metadata(p) {
@@ -149,49 +111,7 @@ fn qualified(dir: &Dir, root: &str) -> Result<bool> {
             return Ok(false);
         }
     }
-    use cap_std::fs::{MetadataExt, OpenOptionsExt};
-    use std::io::Read;
-    let p = base.join("package.json");
-    let observed = match dir.symlink_metadata(&p) {
-        Ok(m) if m.is_file() && m.nlink() == 1 && m.len() <= 1024 * 1024 => m,
-        Ok(_) => return Ok(false),
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(false),
-        Err(e) => return Err(e.into()),
-    };
-    let mut opts = cap_std::fs::OpenOptions::new();
-    opts.read(true)
-        .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK);
-    let mut f = dir.open_with(&p, &opts)?;
-    let same = |m: &cap_std::fs::Metadata| {
-        m.is_file()
-            && m.nlink() == 1
-            && (
-                m.dev(),
-                m.ino(),
-                m.len(),
-                m.mtime(),
-                m.mtime_nsec(),
-                m.ctime(),
-                m.ctime_nsec(),
-            ) == (
-                observed.dev(),
-                observed.ino(),
-                observed.len(),
-                observed.mtime(),
-                observed.mtime_nsec(),
-                observed.ctime(),
-                observed.ctime_nsec(),
-            )
-    };
-    if !same(&f.metadata()?) {
-        return Ok(false);
-    }
-    let mut bytes = Vec::new();
-    (&mut f).take(1024 * 1024 + 1).read_to_end(&mut bytes)?;
-    Ok(bytes.len() as u64 == observed.len()
-        && same(&f.metadata()?)
-        && same(&dir.symlink_metadata(&p)?)
-        && named_dependency(&bytes))
+    Ok(super::manifest::probe(dir, root, "astro")? == Some(true))
 }
 /// Compact semantic manifest state is framed into every relevant revision.
 #[derive(Serialize)]

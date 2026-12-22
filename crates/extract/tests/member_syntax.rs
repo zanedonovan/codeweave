@@ -357,3 +357,90 @@ fn objective_c_actual_site_needs_explicit_scoped_owner_and_matching_selector() {
     files[0].nodes[0].scip_symbol = Some("test marker".into());
     assert!(s::lookup_for_site(&files, "Caller.m", &site, Some(&owner), false).is_none());
 }
+
+#[test]
+fn c_family_single_rule_requires_its_own_shape_and_preserves_literal_directive_coordinates() {
+    use cg_extract::CFamilyRule::*;
+    let src="/*🙂*/\r\nclass EXAMPLE_API Widget {};\r\nMY_API int answer();\r\n#define X class DOC_API Doc {}\nconst char *r=R \"raw\";\n";
+    let class = CppClassExport.normalize(src);
+    let member = CppMemberExport.normalize(src);
+    assert!(!class.contains("EXAMPLE_API") && class.contains("MY_API int answer"));
+    assert!(member.contains("class EXAMPLE_API") && !member.contains("MY_API int answer"));
+    for normalized in [class, member] {
+        assert_eq!(normalized.len(), src.len());
+        assert_eq!(
+            normalized.encode_utf16().count(),
+            src.encode_utf16().count()
+        );
+        assert_eq!(normalized.find("Widget"), src.find("Widget"));
+        assert!(normalized.contains("#define X class DOC_API Doc {}"));
+        assert_eq!(src.lines().count(), normalized.lines().count());
+    }
+    let raw = "auto x=u8R\"custom(literal \" text\nclass FAKE_API Dummy {};\n)custom\";\n";
+    assert_eq!(CppClassExport.normalize(raw), raw);
+    let cont = "#define BODY \\\nclass DOC_API More {};\n";
+    assert_eq!(CppClassExport.normalize(cont), cont);
+    let utf8 = "UPROPERTY(🙂)\nint field;\n";
+    assert_eq!(CppReflection.normalize(utf8), utf8);
+    let huge = "X".repeat(4 * 1024 * 1024 + 1);
+    assert!(matches!(
+        CppClassExport.normalize(&huge),
+        std::borrow::Cow::Borrowed(_)
+    ));
+}
+#[test]
+fn c_guards_and_cpp_type_names_do_not_hide_independent_semantics() {
+    use cg_extract::CFamilyRule::*;
+    for src in [
+        "/*\n#ifdef __cplusplus\nnot code\n#endif\n*/\n",
+        "#if defined(__cplusplus) || FEATURE\nint true_for_c;\n#endif\n",
+        "#ifndef __cplusplus\nint c;\n#endif\n",
+        "#ifdef __cplusplus\n#define A 3\n#endif\n",
+    ] {
+        assert_eq!(CplusplusGuard.normalize(src), src);
+    }
+    let guard = "#ifdef __cplusplus\r\nextern \"C\" {\r\n#endif\r\nint c_api(void);\r\n";
+    assert!(!CplusplusGuard.normalize(guard).contains("extern"));
+    assert!(CplusplusGuard.normalize(guard).contains("int c_api(void);"));
+    let classes="class FOO final { public: int value; };\nstruct Base {}; struct BAR final : Base {};\nclass API Named final {};\n";
+    let class_view = CppClassExport.normalize(classes);
+    assert!(class_view.contains("class FOO final"));
+    assert!(class_view.contains("struct BAR final"));
+    assert!(class_view.contains("Named final") && !class_view.contains(" API "));
+    let graph = extract("classes.hpp", classes, "cpp").unwrap();
+    for name in ["FOO", "BAR", "Named"] {
+        assert!(
+            graph
+                .nodes
+                .iter()
+                .any(|n| n.name == name && matches!(n.kind.as_str(), "class" | "struct")),
+            "{name}"
+        );
+    }
+    let decoys =
+        "using MY_API = int;\nMY_API value;\nint flag = MY_API + 1;\nint IDLE(int UNUSED);\n";
+    assert_eq!(CppMemberExport.normalize(decoys), decoys);
+    assert_eq!(CTrailingParameter.normalize(decoys), decoys);
+    let valid_parameter_names="typedef int T; struct Item { int x; }; void inspect(const T UNUSED, struct Item MAYBE_UNUSED);";
+    assert_eq!(
+        CTrailingParameter.normalize(valid_parameter_names),
+        valid_parameter_names
+    );
+    assert_eq!(
+        CNamedVariadic.normalize("#define F(a, ...) f(a,__VA_ARGS__)"),
+        "#define F(a, ...) f(a,__VA_ARGS__)"
+    );
+    let cc = "static int run(int argc UNUSED) { return argc; }";
+    assert!(CTrailingParameter
+        .normalize(cc)
+        .contains("int argc       )"));
+    assert_eq!(CAutoInference.normalize(cc), cc);
+    assert_eq!(
+        cg_kernel::strip_cpp_template_args("p::Outer<int>::Inner"),
+        "p::Outer::Inner"
+    );
+    assert_eq!(
+        cg_kernel::recover_mangled_cpp_name("operator unsigned int".into()),
+        "operator unsigned int"
+    );
+}

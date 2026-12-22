@@ -74,3 +74,21 @@ fn watcher_ignores_its_own_outputs_and_reads_but_recovers_from_rescan_signals() 
         &db
     ));
 }
+
+#[test]
+fn signals_name_only_eligible_in_checkout_paths_and_keep_gap_distinct_from_no_event() {
+    let root = Path::new("/x/team");
+    let db = Path::new("/x/team/state.db");
+    let mut names = vec![];
+    let msg = Event::new(EventKind::Other)
+        .add_path("/x/other/private.ts".into())
+        .add_path("/x/team/.spannercg/graph".into())
+        .add_path("/x/team/../other/key".into())
+        .add_path("/x/team/src/code.ts".into());
+    super::observations(Ok(msg), root, db, |p| names.push(p.map(Path::to_owned)));
+    assert_eq!(names, vec![Some("src/code.ts".into())]);
+    super::observations(Err(Error::generic("overflow")), root, db, |p| {
+        names.push(p.map(Path::to_owned))
+    });
+    assert_eq!(names.last(), Some(&None));
+}

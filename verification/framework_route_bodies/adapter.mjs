@@ -5,3 +5,5 @@ const inspect=(framework,path,source='')=>JSON.parse(execFileSync(process.env.CO
 const extractor=framework=>({extract:(p,s)=>inspect(framework,p,s)});
 export const djangoResolver=extractor('django'), flaskResolver=extractor('flask'), fastapiResolver=extractor('fastapi'), playResolver=extractor('play'),astroResolver=extractor('astro');
 export const isPlayRoutesFile=p=>inspect('isPlayRoutesFile',p),isSourceFile=p=>inspect('isSourceFile',p);
+
+export const goResolver=extractor('go'),goframeResolver={...extractor('goframe'),detect:ctx=>inspect('declaresGoFrame','go.mod',ctx.readFile('go.mod')??'')};

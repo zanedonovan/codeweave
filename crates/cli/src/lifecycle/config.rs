@@ -1,9 +1,12 @@
 //! Surgical edits to one named entry. Never infer an install destination or change approvals.
 use super::private_lock;
 mod discovery;
+mod managed_toml;
+mod refresh;
 use anyhow::{ensure, Context, Result};
 use clap::{Args, ValueEnum};
 pub(super) use discovery::{catalog, discover, prepare, DiscoveryArgs, PrepareArgs};
+pub(super) use refresh::{run as refresh, RefreshArgs};
 use serde::de::{Deserialize, Deserializer, MapAccess, Visitor};
 use serde_json::{json, value::RawValue, Value};
 use std::collections::BTreeMap;
@@ -115,7 +118,28 @@ fn json_edit(s: &str, client: Client, exe: &str, args: &[String], install: bool)
     }
     Ok(Edit::Changed(serde_json::to_string_pretty(&m)? + "\n"))
 }
+const MANAGED_TABLE: &str = "mcp_servers.codeweave";
 fn toml_edit(s: &str, exe: &str, args: &[String], install: bool) -> Result<Edit> {
+    if !managed_toml::standard_layout(s, MANAGED_TABLE)? {
+        return edit_inline_toml(s, exe, args, install);
+    }
+    match (managed_toml::matches(s, MANAGED_TABLE, exe, args)?, install) {
+        (None, false) | (Some(true), true) => Ok(Edit::Same),
+        (Some(false), _) => {
+            anyhow::bail!("existing codeweave entry differs; refusing to replace or remove it")
+        }
+        (None, true) => Ok(Edit::Changed(
+            managed_toml::upsert(
+                s,
+                MANAGED_TABLE,
+                &managed_toml::block(MANAGED_TABLE, exe, args)?,
+            )?
+            .0,
+        )),
+        (Some(true), false) => Ok(Edit::Changed(managed_toml::remove(s, MANAGED_TABLE)?.0)),
+    }
+}
+fn edit_inline_toml(s: &str, exe: &str, args: &[String], install: bool) -> Result<Edit> {
     let mut doc = s
         .parse::<DocumentMut>()
         .map_err(|_| anyhow::anyhow!("invalid TOML; unmodified"))?;

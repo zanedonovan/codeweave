@@ -1,0 +1,30 @@
+{
+  "revision": "9bee46bf3275d2c3b7121c2fbdca3c57eaa87d1c",
+  "scope": "Production refresh module, Unix path+inode/policy and actual shared helper sources compiled in an isolated crate; not whole-product mutation coverage.",
+  "baseline": "4 passed",
+  "runner_sha256": "0bf63946555edb638004c07f08c94bc99e3e46e0ec6c787daf718845ba5f0e52",
+  "source_sha256": {
+    "refresh.rs": "9c19ec6e07f0a39f32745b23d492e5aeb589f0aec13051b735c45165d96f6aa8",
+    "refresh/unix.rs": "f7c91801c7e6ee05ca4e5e0a9dc6c62ebfbe1fc9c0bdb0e918b10ee226ba5c04",
+    "managed_toml.rs": "56d15ff67354f00a46cd67d33e2026de96918bdc41bf1b633660e7f739703c88",
+    "discovery.rs": "b2391071b846120a277e6e4e8261f0c56b6138572ff4793e20a17462e6ef4693",
+    "root.rs": "fb48a1b6e622dd8907c11f79159eb9a59a506bb747bb1d3fb5043ee4e57f7cbe"
+  },
+  "results": [
+    {
+      "fault": "replace-foreign-same-name",
+      "outcome": "killed",
+      "actual_test": "config::refresh::ownership_control::extra_fields_or_wrong_args_never_authorize_json_refresh"
+    },
+    {
+      "fault": "same-bytes-new-inode",
+      "outcome": "killed",
+      "actual_test": "config::refresh::unix::tests::refuses_replaced_inode_even_if_identical_bytes"
+    },
+    {
+      "fault": "accept-special-mode",
+      "outcome": "killed",
+      "actual_test": "config::refresh::unix::tests::rejects_special_mode_and_does_not_create_lock_on_noop"
+    }
+  ]
+}

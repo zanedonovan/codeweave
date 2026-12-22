@@ -102,3 +102,244 @@ fn named_default_wildcard_export_chain_and_negative_controls() {
         assert!(callees(&s, "app.ts", cname).is_empty(), "{cname}");
     }
 }
+
+#[test]
+fn explicit_class_static_or_structural_contract_never_selects_neighbor_by_member_name() {
+    use serde_json::json;
+    let d = tempdir().unwrap();
+    let root = d.path();
+    let mut st = Store::memory().unwrap();
+    put(root,"api.ts","export class Foo { static bar(x:number){return x+1;} }\nexport type Handle = { name:string; stop:()=>Promise<boolean> };");
+    put(
+        root,
+        "other.ts",
+        "export class Foo { static bar(x:number){return x-4;} stop(){return false;} }",
+    );
+    let source="import {Foo as F} from './api';\nimport type {Handle as H} from './api';\nexport function run(){return F.bar(41)}\nexport async function finish(rec:H){return await rec.stop()}\nexport function shadow(F:{bar: (n:number)=>number}){return F.bar(41)}\nexport function wrong(){return F.bar('x')}\nexport function arity(){return F.bar()}\nexport async function narrow(r:H){if(r) return r.stop();return false;}\nexport function optional(r:H){return r?.stop()}";
+    put(root, "caller.ts", source);
+    let snap = |st: &mut Store| {
+        index(st, root, "r", &Default::default()).unwrap();
+        st.snapshot("r").unwrap().unwrap()
+    };
+    let g = snap(&mut st);
+    assert_eq!(
+        callees(&g, "caller.ts", "run"),
+        [("api.ts".to_owned(), "bar".to_owned())]
+    );
+    assert_eq!(
+        callees(&g, "caller.ts", "finish"),
+        [("api.ts".to_owned(), "stop".to_owned())]
+    );
+    for n in ["shadow", "wrong", "arity", "narrow", "optional"] {
+        assert!(callees(&g, "caller.ts", n).is_empty(), "{n}");
+    }
+    for cmd in ["callers", "callees", "impact"] {
+        let res = st
+            .query(
+                Some("r"),
+                cmd,
+                &if cmd == "callees" {
+                    json!({"symbol":"finish","file":"caller.ts"})
+                } else {
+                    json!({"symbol":"Handle::stop","file":"api.ts"})
+                },
+            )
+            .unwrap();
+        assert!(
+            res.to_string().contains("declared-signature"),
+            "{cmd}: {res}"
+        );
+    }
+    let h = st
+        .query(
+            Some("r"),
+            "callers",
+            &json!({"symbol":"Foo::bar","file":"api.ts"}),
+        )
+        .unwrap();
+    assert!(!h.to_string().contains("declared-signature"));
+    // Same caller source; changing static → instance and callable → numeric
+    // must retract both edges rather than borrow the neighbor's declarations.
+    put(
+        root,
+        "api.ts",
+        "export class Foo { bar(x:number){return x;} }\nexport type Handle = { stop:number };",
+    );
+    let h = snap(&mut st);
+    assert!(callees(&h, "caller.ts", "run").is_empty());
+    assert!(callees(&h, "caller.ts", "finish").is_empty());
+    assert_eq!(h, snap(&mut Store::memory().unwrap()));
+}
+
+#[test]
+fn named_member_access_requires_ordinary_visible_and_literal_compatible_signature() {
+    let d = tempdir().unwrap();
+    let root = d.path();
+    let mut st = Store::memory().unwrap();
+    let base = "export class Foo { static go(n:number){return n;} }";
+    let c = "import { Foo } from './api';\nexport function run(){return Foo.go(2);}";
+    for (name,target,caller,ok) in [
+      ("valid",base,c,true),
+      ("type-only",base,"import type { Foo } from './api'; export function run(){return Foo.go(2)}",false),
+      ("private","export class Foo { private static go(n:number){return n;} }",c,false),
+      ("instance","export class Foo { go(n:number){return n;} }",c,false),
+      ("getter","export class Foo { static get go(){return (n:number)=>n;} }",c,false),
+      ("turbofish",base,"import {Foo} from './api';export function run(){return Foo.go<number>(2)}",false),
+      ("unsafe_this","export class Foo { static go(this:never,n:number){return n;} }",c,false),
+      ("overload","export class Foo { static go(x: string): string; static go(x: number):number; static go(x:unknown){return x;} }",c,false),
+      ("written member","export class Foo { static go(x:number){return x;} }\nFoo.go = (n:number) => n-1;",c,false),
+      ("contract","export type Foo={go:(n:number)=>void};","import type {Foo} from './api';export function run(x:Foo){return x.go(2)}",true),
+      ("generic shadow","export type Foo={go:(n:number)=>void};","import type {Foo} from './api';export function run<Foo>(x:Foo){return x.go(2)}",false),
+      ("optional signature","export type Foo={go?:(n:number)=>void};","import type {Foo} from './api';export function run(x:Foo){return x.go(2)}",false),
+      ("competing value import","import {Z as Foo} from './other';export class Foo { static go(n:number){return n;} }",c,false),
+      ("optional call","export type Foo={go:(n:number)=>void};","import type {Foo} from './api';export function run(x:Foo){return x.go?.(2)}",false),
+      ("reflection mutation","export class Foo {static go(n:number){return n} } export function mutate(){Object [\"defineProperty\"](Foo,'go',{value:null})}",c,false),
+      ("unresolved overload","export type Foo={go:((n:number)=>boolean)|((n:string)=>string)};","import type {Foo} from './api';export function run(x:Foo){return x.go(2)}",false),
+    ]{
+        put(root,"api.ts",target);put(root,"use.ts",caller);
+        index(&mut st,root,"r",&Default::default()).unwrap();
+        let g=st.snapshot("r").unwrap().unwrap();
+        assert_eq!(!callees(&g,"use.ts","run").is_empty(),ok,"{name}");
+    }
+}
+
+#[test]
+fn source_or_target_scip_coverage_supersedes_both_ts_member_bridges() {
+    use prost::Message;
+    #[derive(Clone, PartialEq, Message)]
+    struct Doc {
+        #[prost(string, tag = "1")]
+        path: String,
+        #[prost(string, tag = "5")]
+        text: String,
+        #[prost(int32, tag = "6")]
+        encoding: i32,
+    }
+    #[derive(Clone, PartialEq, Message)]
+    struct Artifact {
+        #[prost(message, repeated, tag = "2")]
+        docs: Vec<Doc>,
+    }
+    let d = tempdir().unwrap();
+    let root = d.path().join("repo");
+    fs::create_dir(&root).unwrap();
+    let files=[("api.ts","export class C { static work(){return 1} }\nexport type Handle={go:()=>number};"),("use.ts","import {C} from './api';import type {Handle} from './api';\nexport function concrete(){return C.work()}\nexport function contract(h:Handle){return h.go()}")];
+    for (p, s) in files {
+        put(&root, p, s);
+    }
+    for evidence in [None, Some(0), Some(1)] {
+        let mut st = Store::memory().unwrap();
+        let mut o = cg_indexer::IndexOptions::default();
+        if let Some(ix) = evidence {
+            let (path, text) = files[ix];
+            let dst = d.path().join("authority.scip");
+            fs::write(
+                &dst,
+                Artifact {
+                    docs: vec![Doc {
+                        path: path.into(),
+                        text: text.into(),
+                        encoding: 1,
+                    }],
+                }
+                .encode_to_vec(),
+            )
+            .unwrap();
+            o.scip = vec![dst];
+        }
+        index(&mut st, &root, "r", &o).unwrap();
+        let g = st.snapshot("r").unwrap().unwrap();
+        let got: Vec<_> = g
+            .files
+            .iter()
+            .flat_map(|f| &f.edges)
+            .filter(|e| {
+                matches!(
+                    e.metadata["basis"].as_str(),
+                    Some("ts-imported-static-method" | "ts-callable-type-property")
+                )
+            })
+            .collect();
+        assert_eq!(
+            got.len(),
+            if evidence.is_none() { 2 } else { 0 },
+            "{evidence:?}"
+        );
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn selective_sync_refuses_unrepresentable_static_declaration_on_a_previously_ordinary_repo() {
+    let d = tempdir().unwrap();
+    let root = d.path().canonicalize().unwrap();
+    let mut st = Store::memory().unwrap();
+    put(&root, "api.ts", "export class C {}\n");
+    put(
+        &root,
+        "use.ts",
+        "import { C } from './api';\nexport function run(){return C.go(7);}\n",
+    );
+    index(&mut st, &root, "r", &Default::default()).unwrap();
+    let before = st.snapshot("r").unwrap().unwrap();
+    let key = cg_indexer::checkout_identity(&root, &fs::File::open(&root).unwrap()).unwrap();
+    st.set_provenance(
+        "r",
+        &before.revision,
+        &serde_json::json!({"origin":"worktree","_localCliRoot":key}),
+    )
+    .unwrap();
+    put(
+        &root,
+        "api.ts",
+        "export class C { static go(n:number){return n;} }\n",
+    );
+    let err = cg_indexer::sync_paths(
+        &mut st,
+        fs::File::open(&root).unwrap(),
+        &root,
+        "r",
+        &before.revision,
+        &["api.ts".into()],
+    )
+    .unwrap_err();
+    assert!(err.to_string().contains("full"), "{err}");
+    assert_eq!(st.snapshot("r").unwrap().unwrap(), before);
+    index(&mut st, &root, "r", &Default::default()).unwrap();
+    let after = st.snapshot("r").unwrap().unwrap();
+    assert_eq!(
+        callees(&after, "use.ts", "run"),
+        [("api.ts".into(), "go".into())]
+    );
+}
+
+#[test]
+fn ambient_path_spelling_cannot_supply_an_implementation_body_or_executable_caller() {
+    let d = tempdir().unwrap();
+    let root = d.path();
+    put(
+        root,
+        "api.d.ts",
+        "export class Foo { static go() {return 1;} }",
+    );
+    put(
+        root,
+        "real.ts",
+        "export class Real { static go() {return 1;} }",
+    );
+    put(
+        root,
+        "use.ts",
+        "import {Foo} from './api.d';export function run(){return Foo.go();}",
+    );
+    put(
+        root,
+        "ambient.d.ts",
+        "import {Real} from './real';export function fake(){return Real.go();}",
+    );
+    let mut st = Store::memory().unwrap();
+    index(&mut st, root, "r", &Default::default()).unwrap();
+    let g = st.snapshot("r").unwrap().unwrap();
+    assert!(callees(&g, "use.ts", "run").is_empty());
+    assert!(callees(&g, "ambient.d.ts", "fake").is_empty());
+}

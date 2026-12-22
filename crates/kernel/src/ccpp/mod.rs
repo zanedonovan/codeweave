@@ -201,7 +201,7 @@ fn is_literal_receiver(kind: &str) -> bool {
 
 /// stripCppTemplateArgs (languages/c-cpp.ts): depth-counted removal of every
 /// balanced `<…>` group; `<` and `>` never reach the output.
-fn strip_cpp_template_args(name: &str) -> String {
+pub fn strip_cpp_template_args(name: &str) -> String {
     if !name.contains('<') {
         return name.to_string();
     }
@@ -221,7 +221,7 @@ fn strip_cpp_template_args(name: &str) -> String {
 
 /// recoverMangledCppName (languages/c-cpp.ts) — universal post-hoc salvage for
 /// a name still mangled by an unblanked macro ("Ret name" → "name").
-fn recover_mangled_cpp_name(name: String) -> String {
+pub fn recover_mangled_cpp_name(name: String) -> String {
     if !name.chars().any(|c| c.is_whitespace())
         || name.starts_with("operator")
         || name.starts_with('~')

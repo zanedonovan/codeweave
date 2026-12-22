@@ -67,6 +67,8 @@ pub(crate) enum Commands {
     Install(config::ConfigArgs),
     /// Remove only the exact matching Codeweave entry and preserve unrelated settings.
     Uninstall(config::ConfigArgs),
+    /// Update only a known old launch command in one explicit client config.
+    RefreshClient(config::RefreshArgs),
 }
 #[derive(Args)]
 pub(crate) struct WatchArgs {
@@ -172,6 +174,7 @@ pub(crate) fn run(cmd: Commands, db: &Path, repo: Option<&str>, compact: bool) -
         Commands::ClientList { select } => out(config::catalog(&select)?, compact),
         Commands::PrepareClientDir(a) => out(config::prepare(a)?, compact),
         Commands::ClientProfile(a) => out(config::discover(a, db, repo)?, compact),
+        Commands::RefreshClient(a) => out(config::refresh(a, db, repo)?, compact),
         Commands::Install(a) => out(config::edit(a, db, repo, true)?, compact),
         Commands::Uninstall(a) => out(config::edit(a, db, repo, false)?, compact),
         Commands::IndexCommit { index, commit } => {

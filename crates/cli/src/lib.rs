@@ -9,6 +9,12 @@ mod http_tests;
 mod lifecycle;
 mod rpc;
 pub mod watch_policy;
+mod watch_queue;
+#[cfg(feature = "verification-probes")]
+#[doc(hidden)]
+pub mod verification_watch_queue {
+    pub use crate::watch_queue::{Notice, Outcome, Queue};
+}
 use anyhow::{ensure, Context, Result};
 use cg_core::Store;
 use clap::{Args, Parser, Subcommand};

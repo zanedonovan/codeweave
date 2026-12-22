@@ -3,10 +3,10 @@
 //! Mask syntax, never a comment or literal. Leave unrecognized forms untouched.
 #[path = "cobol_format.rs"]
 mod cobol_format;
-#[path = "cpp_pure_virtual.rs"]
-mod cpp_pure_virtual;
 #[path = "cpp_decl_macros.rs"]
 mod cpp_decl_macros;
+#[path = "cpp_pure_virtual.rs"]
+mod cpp_pure_virtual;
 #[path = "cpp_raw_literal.rs"]
 mod cpp_raw_literal;
 use regex::Regex;
@@ -23,7 +23,7 @@ pub(super) fn prepare<'a>(path: &str, source: &'a str, language: &str) -> Cow<'a
         "vbnet" if !source.ends_with('\n') => Cow::Owned(format!("{source}\n")),
         "cobol" => cobol_format::prepare(source),
         "csharp" => csharp(source),
-        "cpp" | "c" => c_family(source, language == "cpp", path),
+        "cpp" | "c" => c_family(source, language == "cpp", path, None),
         _ => Cow::Borrowed(source),
     }
 }
@@ -102,9 +102,9 @@ fn tokenize(s: &str) -> Vec<Token<'_>> {
     let (mut last, mut line, mut bol) = (0, 0, 0);
     let mut directive = false;
     let mut ts = vec![];
-    while let Some(m) = re.find_at(s,last) {
-        let hi=cpp_raw_literal::end(s,m.as_str(),m.end()).unwrap_or(m.end());
-        let token=&s[m.start()..hi];
+    while let Some(m) = re.find_at(s, last) {
+        let hi = cpp_raw_literal::end(s, m.as_str(), m.end()).unwrap_or(m.end());
+        let token = &s[m.start()..hi];
         for (off, _) in s[last..m.start()].match_indices('\n') {
             line += 1;
             bol = last + off + 1;
@@ -138,36 +138,92 @@ fn tokenize(s: &str) -> Vec<Token<'_>> {
 }
 // The upstream C view ignores short C++-only header guards. Keep directive
 // lines; never assume the intended branch across nested defines/conditionals.
-fn cplusplus_guard_edits(s: &str, edits: &mut Vec<Edit>) {
+fn cplusplus_guard_edits(s: &str, ts: &[Token], edits: &mut Vec<Edit>) {
     if !s.contains("__cplusplus") {
         return;
     }
     static OPEN: OnceLock<Regex> = OnceLock::new();
     static END: OnceLock<Regex> = OnceLock::new();
-    let open=OPEN.get_or_init(||Regex::new(r"^[ \t]*#[ \t]*(?:ifdef[ \t]+__cplusplus\b|if[ \t]+defined[ \t]*\(?[ \t]*__cplusplus[ \t]*\)?)").unwrap());
+    let open=OPEN.get_or_init(||Regex::new(r"^[ \t]*#[ \t]*(?:ifdef[ \t]+__cplusplus|if[ \t]+defined(?:[ \t]*\([ \t]*__cplusplus[ \t]*\)|[ \t]+__cplusplus))[ \t]*(?://[^\r\n]*)?\r?\n?$").unwrap());
     let close = END.get_or_init(|| Regex::new(r"^[ \t]*#[ \t]*endif\b").unwrap());
     let mut offset = 0;
     let mut pending = None;
-    for line in s.split_inclusive('\n') {
+    let mut directives = ts
+        .iter()
+        .filter(|t| t.first && t.directive && t.s == "#")
+        .map(|t| t.line)
+        .peekable();
+    for (n, line) in s.split_inclusive('\n').enumerate() {
+        let directive = directives.next_if_eq(&n).is_some();
         if let Some((start, count)) = pending {
-            if count <= 40 && close.is_match(line) {
+            if count <= 40 && directive && close.is_match(line) {
                 if offset > start {
                     mask(edits, (start, offset))
                 }
                 pending = None
-            } else if count >= 40 || line.trim_start_matches([' ', '\t']).starts_with('#') {
+            } else if count >= 40 || directive {
                 pending = None
             } else {
                 pending = Some((start, count + 1))
             }
         }
-        if open.is_match(line) {
+        if directive && open.is_match(line) {
             pending = Some((offset + line.len(), 0));
         }
         offset += line.len();
     }
 }
-fn c_family<'a>(s: &'a str, cpp: bool, path: &str) -> Cow<'a, str> {
+/// A stand-alone C-family diagnostic operation. This is a source-shape rule,
+/// not a preprocessor: no defines are evaluated and no files or processes opened.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum CFamilyRule {
+    CppClassExport,
+    CppMemberExport,
+    CppInline,
+    CppReflection,
+    CppInlineAnnotation,
+    LoneMacroLine,
+    CLeadingAttribute,
+    CplusplusGuard,
+    CStatementMacro,
+    CTrailingParameter,
+    CKernelAnnotation,
+    CParameterizedAnnotation,
+    CTypeKeywordArguments,
+    CScopedDeclaration,
+    CInitializedDeclaration,
+    CVaArgType,
+    CNamedVariadic,
+    CSandwichedAnnotation,
+    CAutoInference,
+}
+impl CFamilyRule {
+    /// Apply just this rule, using the same token walk as the indexing pipeline.
+    pub fn normalize(self, source: &str) -> Cow<'_, str> {
+        use CFamilyRule::*;
+        if source.len() > 4 * 1024 * 1024 {
+            return Cow::Borrowed(source);
+        }
+        let cpp = matches!(
+            self,
+            CppClassExport
+                | CppMemberExport
+                | CppInline
+                | CppReflection
+                | CppInlineAnnotation
+                | LoneMacroLine
+        );
+        c_family(
+            source,
+            cpp,
+            if cpp { "subject.cpp" } else { "subject.c" },
+            Some(self),
+        )
+    }
+}
+fn c_family<'a>(s: &'a str, cpp: bool, path: &str, rule: Option<CFamilyRule>) -> Cow<'a, str> {
+    use CFamilyRule::*;
+    let runs = |r| rule.is_none_or(|which| which == r);
     // Ordinary source needs no normalization. Function-like macros and shader
     // attributes may be present even without uppercase declarations.
     let ts = tokenize(s);
@@ -186,11 +242,17 @@ fn c_family<'a>(s: &'a str, cpp: bool, path: &str) -> Cow<'a, str> {
         }
     }
     let mut edits = vec![];
-    if !cpp {
-        cplusplus_guard_edits(s, &mut edits);
-    } else {
+    if !cpp && runs(CplusplusGuard) {
+        cplusplus_guard_edits(s, &ts, &mut edits);
+    } else if cpp && rule.is_none() {
         cpp_pure_virtual::edits(&ts, &pairs, &mut edits);
         cpp_decl_macros::edits(s, &ts, &pairs, &mut edits);
+    } else if rule == Some(LoneMacroLine) {
+        for (i, t) in ts.iter().enumerate() {
+            if !t.directive && uppercase(t.s) && cpp_decl_macros::lone(&ts, i) {
+                mask(&mut edits, (t.lo, t.hi));
+            }
+        }
     }
     let metal = path.to_ascii_lowercase().ends_with(".metal");
     let cuda = path.to_ascii_lowercase().ends_with(".cu")
@@ -201,6 +263,7 @@ fn c_family<'a>(s: &'a str, cpp: bool, path: &str) -> Cow<'a, str> {
                 "__global__" | "__device__" | "__constant__" | "cudaStream_t"
             )
         });
+    let mut simple_class_scope = Vec::new();
     for (i, &t) in ts.iter().enumerate() {
         let text = |j: usize| ts.get(j).map_or("", |t| t.s);
         let prev = if i > 0 { text(i - 1) } else { "" };
@@ -208,7 +271,13 @@ fn c_family<'a>(s: &'a str, cpp: bool, path: &str) -> Cow<'a, str> {
         let close = if next == "(" { pairs[i + 1] } else { None };
         let same_end = |j: usize| ts.get(j + 1).is_none_or(|n| n.line != ts[j].line);
         if t.directive {
-            if !cpp && t.s == "..." && i > 0 && ts[i - 1].hi == t.lo && ident(prev) {
+            if runs(CNamedVariadic)
+                && !cpp
+                && t.s == "..."
+                && i > 0
+                && ts[i - 1].hi == t.lo
+                && ident(prev)
+            {
                 // GNU named variadics in a #define parameter list, not the body.
                 let lo = s[..t.lo].rfind('\n').map_or(0, |p| p + 1);
                 let before = s[lo..t.lo].trim_start();
@@ -224,27 +293,85 @@ fn c_family<'a>(s: &'a str, cpp: bool, path: &str) -> Cow<'a, str> {
             continue;
         }
         if cpp {
-            if uppercase(t.s)
-                && (matches!(prev, "class" | "struct")
-                    && ident(next)
-                    && matches!(text(i + 2), "final" | ":" | "{")
-                    || (cpp_inline(t.s)
-                        || ["_API", "_EXPORT", "_ABI"]
-                            .iter()
-                            .any(|suffix| t.s.ends_with(suffix)))
-                        && ident(next))
+            match t.s {
+                "{" => simple_class_scope
+                    .push(i >= 2 && matches!(text(i - 2), "class" | "struct") && ident(prev)),
+                "}" => {
+                    simple_class_scope.pop();
+                }
+                _ => {}
+            }
+            // Never repair a CV-qualified free function by merely stripping a
+            // vendor spelling. For leading-underscore inline macros accept the
+            // conservative form only inside a witnessed class/struct body.
+            let inline_scope = !t.s.starts_with('_') || simple_class_scope.last() == Some(&true);
+            let fence = t.first
+                || matches!(
+                    prev,
+                    "" | "{"
+                        | "}"
+                        | ";"
+                        | ":"
+                        | "static"
+                        | "extern"
+                        | "virtual"
+                        | "constexpr"
+                        | "inline"
+                        | "friend"
+                        | "explicit"
+                );
+            let type_then_name = ident(next)
+                && !matches!(
+                    next,
+                    "and"
+                        | "or"
+                        | "xor"
+                        | "not"
+                        | "bitand"
+                        | "bitor"
+                        | "and_eq"
+                        | "or_eq"
+                        | "xor_eq"
+                        | "not_eq"
+                        | "compl"
+                )
+                && (ident(text(i + 2)) || matches!(text(i + 2), "*" | "&" | ":" | "[[" | "<"));
+            let between_type_and_function = !fence
+                && (ident(prev) || matches!(prev, "*" | "&" | ">"))
+                && ident(next)
+                && text(i + 2) == "(";
+            let class_export = uppercase(t.s)
+                && matches!(prev, "class" | "struct")
+                && ident(next)
+                && !matches!(next, "final" | "override" | "alignas" | "requires")
+                && matches!(text(i + 2), "final" | ":" | "{");
+            let member_export = uppercase(t.s)
+                && ["_API", "_EXPORT", "_ABI"]
+                    .iter()
+                    .any(|suffix| t.s.ends_with(suffix))
+                && ident(next)
+                && fence
+                && type_then_name
+                && !matches!(prev, "struct" | "class")
+                && !matches!(next, "final" | "override");
+            if runs(CppClassExport) && class_export
+                || runs(CppInline)
+                    && cpp_inline(t.s)
+                    && inline_scope
+                    && (fence && type_then_name || between_type_and_function)
+                || runs(CppMemberExport) && member_export
             {
                 mask(&mut edits, (t.lo, t.hi));
                 continue;
             }
-            if metal && t.s == "[[" && ident(next) {
+            if rule.is_none() && metal && t.s == "[[" && ident(next) {
                 let end = (i + 2..ts.len().min(i + 64))
                     .find(|&j| matches!(text(j), "]]" | "[" | ";" | "{" | "}"));
                 if let Some(j) = end.filter(|j| text(*j) == "]]") {
                     mask(&mut edits, (t.lo, ts[j].hi));
                 }
             }
-            if cuda && t.s == "<<<" {
+            if rule.is_none() && cuda && t.s == "<<<" {
                 let end = (i + 1..ts.len())
                     .take_while(|&j| ts[j].hi - t.lo <= 400 && text(j) != ";")
                     .find(|&j| text(j) == ">>>");
@@ -253,7 +380,8 @@ fn c_family<'a>(s: &'a str, cpp: bool, path: &str) -> Cow<'a, str> {
                 }
             }
         }
-        if cuda
+        if rule.is_none()
+            && cuda
             && matches!(
                 t.s,
                 "__global__"
@@ -276,26 +404,92 @@ fn c_family<'a>(s: &'a str, cpp: bool, path: &str) -> Cow<'a, str> {
             mask(&mut edits, (t.lo, ts[j].hi));
             continue;
         }
-        if t.first && uppercase(t.s) && ident(next) && ident(text(i + 2)) && text(i + 3) == "(" {
+        // A leading annotation, return token, optional pointer/ref and a
+        // named function declarator are distinct. Never eat the return type
+        // immediately before a known calling convention, e.g. HRESULT WINAPI.
+        let mut name = i + 2;
+        while name < i + 5 && matches!(text(name), "*" | "&") {
+            name += 1
+        }
+        if (rule.is_none() || !cpp && runs(CLeadingAttribute))
+            && t.first
+            && uppercase(t.s)
+            && ident(next)
+            && !cpp_inline(next)
+            && !matches!(
+                next,
+                "struct" | "enum" | "union" | "class" | "const" | "volatile"
+            )
+            && ident(text(name))
+            && text(name + 1) == "("
+        {
             mask(&mut edits, (t.lo, t.hi));
             continue;
         }
         if !cpp
-            && (matches!(prev, "static" | "extern" | "inline")
+            && (runs(CSandwichedAnnotation)
+                && ident(next)
+                && matches!(prev, "static" | "extern" | "inline")
                 && matches!(
                     t.s,
                     "noinline_for_stack" | "nokprobe_inline" | "noinline" | "notrace" | "noinstr"
                 )
-                || t.s == "auto" && ident(next) && text(i + 2) == "="
-                || c_annotation(t.s) && next != "(")
+                || runs(CAutoInference) && t.s == "auto" && ident(next) && text(i + 2) == "="
+                || runs(CKernelAnnotation) && c_annotation(t.s) && next != "(")
+        {
+            mask(&mut edits, (t.lo, t.hi));
+            continue;
+        }
+        // An all-caps *name* in a normal parameter declaration is not
+        // itself an annotation. Support only known trailing attribute markers
+        // following a declared identifier, never calls/macros with arbitrary names.
+        if !cpp
+            && runs(CTrailingParameter)
+            && matches!(t.s, "UNUSED" | "MAYBE_UNUSED" | "G_GNUC_UNUSED")
+            && ident(prev)
+            && matches!(next, "," | ")")
+            && i >= 2
+            && (ident(text(i - 2)) || text(i - 2) == "*")
+            && !matches!(
+                text(i - 2),
+                "const"
+                    | "volatile"
+                    | "restrict"
+                    | "struct"
+                    | "union"
+                    | "enum"
+                    | "register"
+                    | "static"
+                    | "extern"
+                    | "typedef"
+                    | "inline"
+            )
+            && !matches!(
+                prev,
+                "const"
+                    | "struct"
+                    | "int"
+                    | "char"
+                    | "unsigned"
+                    | "long"
+                    | "short"
+                    | "double"
+                    | "float"
+                    | "void"
+            )
         {
             mask(&mut edits, (t.lo, t.hi));
             continue;
         }
         let Some(j) = close else { continue };
         let after = text(j + 1);
-        if t.first && uppercase(t.s) && (ident(after) || matches!(after, "~" | "#"))
-            || cpp && (matches!(t.s, "UMETA" | "UPARAM") || t.s.starts_with("UE_DEPRECATED"))
+        if runs(CppReflection)
+            && t.first
+            && uppercase(t.s)
+            && (ident(after) || matches!(after, "~" | "#"))
+            || cpp
+                && runs(CppInlineAnnotation)
+                && (matches!(t.s, "UMETA" | "UPARAM") || t.s.starts_with("UE_DEPRECATED"))
         {
             mask(&mut edits, (t.lo, ts[j].hi));
             continue;
@@ -303,25 +497,27 @@ fn c_family<'a>(s: &'a str, cpp: bool, path: &str) -> Cow<'a, str> {
         if cpp || !ident(t.s) {
             continue;
         }
-        if matches!(
-            t.s,
-            "__free"
-                | "__printf"
-                | "__scanf"
-                | "__counted_by"
-                | "__counted_by_le"
-                | "__counted_by_be"
-                | "__guarded_by"
-                | "__pt_guarded_by"
-                | "__acquires"
-                | "__releases"
-                | "__must_hold"
-                | "__cleanup"
-                | "__aligned"
-                | "__section"
-                | "__bpf_md_ptr"
-                | "__assume_aligned"
-        ) {
+        if runs(CParameterizedAnnotation)
+            && matches!(
+                t.s,
+                "__free"
+                    | "__printf"
+                    | "__scanf"
+                    | "__counted_by"
+                    | "__counted_by_le"
+                    | "__counted_by_be"
+                    | "__guarded_by"
+                    | "__pt_guarded_by"
+                    | "__acquires"
+                    | "__releases"
+                    | "__must_hold"
+                    | "__cleanup"
+                    | "__aligned"
+                    | "__section"
+                    | "__bpf_md_ptr"
+                    | "__assume_aligned"
+            )
+        {
             let end = if t.first && after == ";" { j + 1 } else { j };
             mask(&mut edits, (t.lo, ts[end].hi));
             continue;
@@ -332,11 +528,12 @@ fn c_family<'a>(s: &'a str, cpp: bool, path: &str) -> Cow<'a, str> {
             && matches!(prev, "static" | "extern")
             && ts[j].line == t.line
         {
-            if after == ";" && same_end(j + 1) {
+            if runs(CScopedDeclaration) && after == ";" && same_end(j + 1) {
                 mask(&mut edits, (ts[i - 1].lo, ts[j + 1].hi));
                 continue;
             }
-            if prev == "static"
+            if runs(CInitializedDeclaration)
+                && prev == "static"
                 && after == "="
                 && (same_end(j + 1) || (text(j + 2) == "{" && same_end(j + 2)))
                 && j >= i + 5
@@ -370,7 +567,8 @@ fn c_family<'a>(s: &'a str, cpp: bool, path: &str) -> Cow<'a, str> {
                 }
             }
         }
-        if t.indent
+        if runs(CStatementMacro)
+            && t.indent
             && t.s
                 .bytes()
                 .all(|c| c == b'_' || c.is_ascii_lowercase() || c.is_ascii_digit())
@@ -384,7 +582,7 @@ fn c_family<'a>(s: &'a str, cpp: bool, path: &str) -> Cow<'a, str> {
             mask(&mut edits, (t.lo, ts[j].hi));
             continue;
         }
-        if t.s == "va_arg" {
+        if runs(CVaArgType) && t.s == "va_arg" {
             if let Some(comma) = (i + 2..j).find(|&k| text(k) == ",") {
                 if j != comma + 2 || !ident(text(comma + 1)) {
                     mask(&mut edits, (ts[comma].lo, ts[j].lo));
@@ -392,22 +590,25 @@ fn c_family<'a>(s: &'a str, cpp: bool, path: &str) -> Cow<'a, str> {
             }
             continue;
         }
-        if matches!(
-            t.s,
-            "sizeof"
-                | "alignof"
-                | "_Alignof"
-                | "typeof"
-                | "__typeof__"
-                | "__typeof"
-                | "offsetof"
-                | "_Generic"
-                | "if"
-                | "while"
-                | "for"
-                | "switch"
-                | "case"
-        ) || (ident(prev) || prev == "*") && prev != "return"
+        if !(runs(CTypeKeywordArguments)
+            || rule == Some(CKernelAnnotation) && t.s == "container_of")
+            || matches!(
+                t.s,
+                "sizeof"
+                    | "alignof"
+                    | "_Alignof"
+                    | "typeof"
+                    | "__typeof__"
+                    | "__typeof"
+                    | "offsetof"
+                    | "_Generic"
+                    | "if"
+                    | "while"
+                    | "for"
+                    | "switch"
+                    | "case"
+            )
+            || (ident(prev) || prev == "*") && prev != "return"
         {
             continue;
         }
@@ -438,6 +639,9 @@ fn c_family<'a>(s: &'a str, cpp: bool, path: &str) -> Cow<'a, str> {
             k += 1;
         }
     }
+    // A non-ASCII span cannot be replaced with plain spaces preserving both
+    // UTF-8 byte lengths and UTF-16 columns. Abstain rather than shift source.
+    edits.retain(|e| s[e.span.0..e.span.1].is_ascii());
     apply(s, edits)
 }
 fn ident(s: &str) -> bool {

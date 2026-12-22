@@ -398,3 +398,189 @@ fn compiler_covered_java_or_mapper_is_authoritative() {
 
 #[path = "java_wiring/declared_dispatch.rs"]
 mod declared_dispatch;
+
+mod imported_field {
+    use super::*;
+    const S: &str = "service/src/main/java/svc/Service.java";
+    const D: &str = "dao/src/main/java/dao/Service.java";
+    const C: &str = "web/src/main/java/web/Caller.java";
+    const SERVICE: &str =
+        "package svc; public class Service { public String convert(String value){return value;} }";
+    const CALL:&str="package web; import svc.Service; public class Caller { private Service service; public String run(){return service.convert(\"x\");} }";
+    fn facts(s: &Snapshot) -> Vec<(String, String)> {
+        let ids: BTreeMap<_, _> = s
+            .files
+            .iter()
+            .flat_map(|f| &f.nodes)
+            .map(|n| (&n.id, &n.file_path))
+            .collect();
+        s.files
+            .iter()
+            .flat_map(|f| &f.edges)
+            .filter(|e| e.metadata["basis"] == "java-explicit-field-member")
+            .map(|e| {
+                assert_eq!(e.metadata["dispatch"], "possible-virtual");
+                (ids[&e.source].to_owned(), ids[&e.target].to_owned())
+            })
+            .collect()
+    }
+    #[test]
+    fn declared_type_scope_arity_visibility_and_shadow_controls() {
+        let d = tempfile::tempdir().unwrap();
+        let root = d.path();
+        let mut db = Store::memory().unwrap();
+        put(root, D, &SERVICE.replace("package svc", "package dao"));
+        for (label, api, caller, dest) in [
+            ("valid", SERVICE.into(), CALL.into(), Some(S)),
+            (
+                "changed import",
+                SERVICE.into(),
+                CALL.replace("import svc.Service", "import dao.Service"),
+                Some(D),
+            ),
+            (
+                "explicit this",
+                SERVICE.into(),
+                CALL.replace("return service", "return this.service"),
+                Some(S),
+            ),
+            (
+                "field instead static",
+                SERVICE.into(),
+                CALL.replace("private Service", "private static Service"),
+                None,
+            ),
+            (
+                "shadowed parameter",
+                SERVICE.into(),
+                CALL.replace("String run()", "String run(Service service)"),
+                None,
+            ),
+            (
+                "overloaded",
+                SERVICE.replace(
+                    "public String convert",
+                    "public String convert(int x){return \"i\";} public String convert",
+                ),
+                CALL.into(),
+                None,
+            ),
+            (
+                "wrong argument",
+                SERVICE.into(),
+                CALL.replace("\"x\"", "42"),
+                None,
+            ),
+            (
+                "marked private",
+                SERVICE.replace("public String convert", "private String convert"),
+                CALL.into(),
+                None,
+            ),
+            (
+                "different String",
+                SERVICE.replace("package svc;", "package svc; import custom.String;"),
+                CALL.into(),
+                None,
+            ),
+            (
+                "array declarator",
+                SERVICE.replace("String value", "String value[]"),
+                CALL.into(),
+                None,
+            ),
+            (
+                "wildcard",
+                SERVICE.into(),
+                CALL.replace("import svc.Service", "import svc.*"),
+                None,
+            ),
+            (
+                "unproven inheritance",
+                SERVICE.replace("class Service", "class Service extends Other"),
+                CALL.into(),
+                None,
+            ),
+        ] {
+            put(root, S, &api);
+            put(root, C, &caller);
+            let snapshot = run(&mut db, root);
+            assert_eq!(
+                facts(&snapshot),
+                dest.into_iter()
+                    .map(|p| (C.to_owned(), p.to_owned()))
+                    .collect::<Vec<_>>(),
+                "{label}"
+            );
+        }
+        put(root, S, SERVICE);
+        put(root, C, CALL);
+        put(root, "second/src/main/java/svc/Service.java", SERVICE);
+        assert!(facts(&run(&mut db, root)).is_empty());
+        fs::remove_file(root.join("second/src/main/java/svc/Service.java")).unwrap();
+        assert_eq!(facts(&run(&mut db, root)).len(), 1);
+        // Explicit build markers fence scopes even when all packages look compatible.
+        put(root, "service/pom.xml", "<project/>");
+        assert!(facts(&run(&mut db, root)).is_empty());
+        fs::remove_file(root.join("service/pom.xml")).unwrap();
+        put(root, "pom.xml", "<project/>");
+        let warm = run(&mut db, root);
+        assert_eq!(facts(&warm).len(), 1);
+        assert_eq!(warm, run(&mut Store::memory().unwrap(), root));
+        put(
+            root,
+            "service/src/main/java/svc/String.java",
+            "package svc; public class String {}",
+        );
+        assert!(facts(&run(&mut db, root)).is_empty());
+    }
+    #[test]
+    fn synthetic_scip_documents_override_inferred_field_dispatch_on_either_end() {
+        use prost::Message;
+        #[derive(Clone, PartialEq, Message)]
+        struct Doc {
+            #[prost(string, tag = "1")]
+            path: String,
+            #[prost(string, tag = "5")]
+            text: String,
+            #[prost(int32, tag = "6")]
+            encoding: i32,
+        }
+        #[derive(Clone, PartialEq, Message)]
+        struct Idx {
+            #[prost(message, repeated, tag = "2")]
+            docs: Vec<Doc>,
+        }
+        let d = tempfile::tempdir().unwrap();
+        let root = d.path().join("repo");
+        put(&root, C, CALL);
+        put(&root, S, SERVICE);
+        for (path, text) in [(C, CALL), (S, SERVICE)] {
+            let dst = d.path().join("a.scip");
+            fs::write(
+                &dst,
+                Idx {
+                    docs: vec![Doc {
+                        path: path.into(),
+                        text: text.into(),
+                        encoding: 1,
+                    }],
+                }
+                .encode_to_vec(),
+            )
+            .unwrap();
+            let mut store = Store::memory().unwrap();
+            cg_indexer::index(
+                &mut store,
+                &root,
+                "r",
+                &cg_indexer::IndexOptions {
+                    scip: vec![dst],
+                    ..Default::default()
+                },
+            )
+            .unwrap();
+            assert!(facts(&store.snapshot("r").unwrap().unwrap()).is_empty());
+        }
+    }
+}

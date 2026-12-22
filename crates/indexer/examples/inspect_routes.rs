@@ -18,6 +18,9 @@ fn main() -> Result<()> {
     ensure!(raw.len() <= 2 * 1024 * 1024, "request too large");
     let i: Input = serde_json::from_slice(&raw)?;
     let v = match i.framework.as_str() {
+        "declaresGoFrame" => {
+            serde_json::to_value(cg_indexer::route_candidates::declares_goframe(&i.source))?
+        }
         "isPlayRoutesFile" => serde_json::to_value(cg_extract::is_play_routes(&i.path))?,
         "isSourceFile" => {
             serde_json::to_value(cg_extract::detect_language(&i.path, &i.source).is_some())?

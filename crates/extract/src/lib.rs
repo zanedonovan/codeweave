@@ -5,6 +5,7 @@ mod delphi_forms;
 mod identity;
 mod language;
 mod preparse;
+pub use preparse::CFamilyRule;
 mod templates;
 pub mod swift_objc;
 use cg_core::GraphFile;
