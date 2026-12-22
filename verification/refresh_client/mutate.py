@@ -35,10 +35,10 @@ mod managed_toml;mod discovery;mod refresh;
         dep[k]=next(q['version'] for q in locked if q['name']==k and (k!='rustix' or q['version'].startswith('1.')))
     results=[]
     with tempfile.TemporaryDirectory() as w:
-        tmp=Path(w);src=tmp/'src';(src/'config/refresh').mkdir(parents=True)
+        tmp=Path(w);src=tmp/'src/lifecycle';(src/'config/refresh').mkdir(parents=True)
         for f,v in sources.items():
             dest=src/('config.rs' if f=='root.rs' else 'config/'+f);dest.write_text(v+(assertions if f=='refresh.rs' else ''))
-        (src/'lib.rs').write_text('#![allow(dead_code)]\nmod config;')
+        (src.parent/'lib.rs').write_text('#![allow(dead_code)]\nmod lifecycle;');(src/'mod.rs').write_text('mod config;')
         manifest='[package]\nname="codeweave-local-refresh-guard"\nversion="0.0.0"\nedition="2021"\n[dependencies]\n'
         for k in deps:
             manifest+=k+'={version="='+dep[k]+'"'+(', features='+json.dumps(features[k]) if k in features else '')+'}\n'
@@ -52,7 +52,7 @@ mod managed_toml;mod discovery;mod refresh;
         for label,f,old,new,name in faults:
             p=src/'config'/f;good=p.read_text()
             if good.count(old)!=1:raise ValueError('mutation site changed '+label)
-            p.write_text(good.replace(old,new));full='config::refresh::'+name
+            p.write_text(good.replace(old,new));full='lifecycle::config::refresh::'+name
             try:r=do('test','--offline','--locked','--lib',full,'--','--exact')
             finally:p.write_text(good)
             if r.returncode and ('test '+full+' ... FAILED') in r.stdout and 'panicked at' in r.stdout and '0 passed; 1 failed' in r.stdout:state='killed'

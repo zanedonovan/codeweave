@@ -1,0 +1,1513 @@
+{
+  "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "product_commit": "57dc01075d01a281a5e4d0f02d9111820c91816e",
+  "binary_sha256": "a2781c997815b3045f38df9b375537da93095c69ab6abc368b71ea3dfd03e121",
+  "baseline_sha256": "bf3073b71432afe321a732d05dccd53d08539e95e300fb42f2249b28d812b2a7",
+  "historical_census": 2915,
+  "platform_aliases_added": [
+    {
+      "file": "db-reopen-on-replace.test.ts",
+      "line": 56,
+      "form": "posixOnly"
+    },
+    {
+      "file": "db-reopen-on-replace.test.ts",
+      "line": 64,
+      "form": "posixOnly"
+    },
+    {
+      "file": "db-reopen-on-replace.test.ts",
+      "line": 70,
+      "form": "windowsOnly"
+    },
+    {
+      "file": "db-reopen-on-replace.test.ts",
+      "line": 88,
+      "form": "posixOnly"
+    },
+    {
+      "file": "db-reopen-on-replace.test.ts",
+      "line": 119,
+      "form": "posixOnly"
+    }
+  ],
+  "recognized_census": 2920,
+  "sites_whole_before": 672,
+  "sites_whole_after": 786,
+  "sites_any_before": 890,
+  "sites_any_after": 1000,
+  "sites_no_recorded_pair": 1920,
+  "new_runtime_counts": {
+    "paired": 114,
+    "native_raw_pass": 104,
+    "platform_unexecuted": 1
+  },
+  "per_profile": {
+    "swift": {
+      "paired": 47,
+      "native_raw_pass": 43
+    },
+    "swift-raw": {
+      "paired": 10,
+      "native_raw_pass": 9
+    },
+    "forms": {
+      "paired": 28,
+      "native_raw_pass": 28
+    },
+    "routes": {
+      "paired": 14,
+      "native_raw_pass": 14
+    },
+    "reverse": {
+      "paired": 4,
+      "native_raw_pass": 4
+    },
+    "reopen": {
+      "paired": 5,
+      "native_raw_pass": 5,
+      "platform_unexecuted": 1
+    },
+    "explore": {
+      "paired": 6,
+      "native_raw_pass": 1
+    }
+  },
+  "scope": "Source-pinned body/adapter replay. A passing spelling/inspection/mock fixture is not project/runtime parity. The prior static census did not count the five individually verified local platform aliases; one Windows-only declaration has no run. No assumptions about further unrecognized wrappers.",
+  "cases": {
+    "swift": [
+      {
+        "file": "swift-objc-bridge.test.ts",
+        "title": "Swift → ObjC selector bridging (auto-name rules) objcSelectorForSwiftMethod no parameters → bare base name",
+        "line": 21,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "swift-objc-bridge.test.ts",
+        "title": "Swift → ObjC selector bridging (auto-name rules) objcSelectorForSwiftMethod single _ param → base + \":\"",
+        "line": 25,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "swift-objc-bridge.test.ts",
+        "title": "Swift → ObjC selector bridging (auto-name rules) objcSelectorForSwiftMethod single labeled param → \"baseWithLabel:\"",
+        "line": 30,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "swift-objc-bridge.test.ts",
+        "title": "Swift → ObjC selector bridging (auto-name rules) objcSelectorForSwiftMethod multi-param with leading _ → \"base:label2:...\"",
+        "line": 34,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "swift-objc-bridge.test.ts",
+        "title": "Swift → ObjC selector bridging (auto-name rules) objcSelectorForSwiftMethod multi-param with leading explicit label → \"baseWithFirst:rest:\"",
+        "line": 41,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "swift-objc-bridge.test.ts",
+        "title": "Swift → ObjC selector bridging (auto-name rules) objcSelectorForSwiftMethod @objc(custom:) overrides the rule literally",
+        "line": 47,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "swift-objc-bridge.test.ts",
+        "title": "Swift → ObjC selector bridging (auto-name rules) objcSelectorForSwiftMethod returns null on empty base name",
+        "line": 53,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "swift-objc-bridge.test.ts",
+        "title": "Swift → ObjC selector bridging (auto-name rules) objcSelectorForSwiftInit init() → \"init\"",
+        "line": 59,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "swift-objc-bridge.test.ts",
+        "title": "Swift → ObjC selector bridging (auto-name rules) objcSelectorForSwiftInit init(name:) → \"initWithName:\"",
+        "line": 63,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "swift-objc-bridge.test.ts",
+        "title": "Swift → ObjC selector bridging (auto-name rules) objcSelectorForSwiftInit init(name:, age:) → \"initWithName:age:\"",
+        "line": 67,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "swift-objc-bridge.test.ts",
+        "title": "Swift → ObjC selector bridging (auto-name rules) objcSelectorForSwiftInit init(_ name:) uses internal name → \"initWithName:\"",
+        "line": 73,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "swift-objc-bridge.test.ts",
+        "title": "Swift → ObjC selector bridging (auto-name rules) objcSelectorForSwiftInit @objc(custom) override on init",
+        "line": 77,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "swift-objc-bridge.test.ts",
+        "title": "Swift → ObjC selector bridging (auto-name rules) objcAccessorsForSwiftProperty getter = name, setter = setName:",
+        "line": 85,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "swift-objc-bridge.test.ts",
+        "title": "Swift → ObjC selector bridging (auto-name rules) objcAccessorsForSwiftProperty camelCase → set capitalizes first",
+        "line": 92,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "swift-objc-bridge.test.ts",
+        "title": "Swift → ObjC selector bridging (auto-name rules) objcAccessorsForSwiftProperty explicit @objc(custom) overrides getter name",
+        "line": 99,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "swift-objc-bridge.test.ts",
+        "title": "ObjC selector → Swift base name candidates (reverse map) bare no-colon selector → itself",
+        "line": 109,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "swift-objc-bridge.test.ts",
+        "title": "ObjC selector → Swift base name candidates (reverse map) \"play:\" → [\"play\"]",
+        "line": 113,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "swift-objc-bridge.test.ts",
+        "title": "ObjC selector → Swift base name candidates (reverse map) \"playWithSong:\" → [\"playWithSong\", \"play\"]",
+        "line": 117,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "swift-objc-bridge.test.ts",
+        "title": "ObjC selector → Swift base name candidates (reverse map) Cocoa-style \"objectForKey:\" → includes \"object\"",
+        "line": 123,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "swift-objc-bridge.test.ts",
+        "title": "ObjC selector → Swift base name candidates (reverse map) Cocoa-style \"stringWithFormat:\" → includes \"string\"",
+        "line": 127,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "swift-objc-bridge.test.ts",
+        "title": "ObjC selector → Swift base name candidates (reverse map) Cocoa-style \"imageNamed:inBundle:\" → first keyword has no preposition, falls through",
+        "line": 131,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "swift-objc-bridge.test.ts",
+        "title": "ObjC selector → Swift base name candidates (reverse map) \"play:by:\" → [\"play\"]",
+        "line": 138,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "swift-objc-bridge.test.ts",
+        "title": "ObjC selector → Swift base name candidates (reverse map) \"playWithSong:by:\" → [\"playWithSong\", \"play\"]",
+        "line": 142,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "swift-objc-bridge.test.ts",
+        "title": "ObjC selector → Swift base name candidates (reverse map) \"initWithName:\" → includes \"init\"",
+        "line": 148,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "swift-objc-bridge.test.ts",
+        "title": "ObjC selector → Swift base name candidates (reverse map) \"initWithName:age:\" → includes \"init\"",
+        "line": 152,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "swift-objc-bridge.test.ts",
+        "title": "ObjC selector → Swift base name candidates (reverse map) \"setName:\" → includes the property name \"name\"",
+        "line": 156,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "swift-objc-bridge.test.ts",
+        "title": "ObjC selector → Swift base name candidates (reverse map) \"tableView:didSelectRowAtIndexPath:\" → [\"tableView\"]",
+        "line": 160,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "swift-objc-bridge.test.ts",
+        "title": "Source-window attribute detection detects literal @objc(custom)",
+        "line": 168,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "swift-objc-bridge.test.ts",
+        "title": "Source-window attribute detection returns null for plain @objc",
+        "line": 174,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "swift-objc-bridge.test.ts",
+        "title": "Source-window attribute detection returns null when no @objc at all",
+        "line": 178,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "swift-objc-bridge.test.ts",
+        "title": "Source-window attribute detection isObjcExposed true for @objc",
+        "line": 182,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "swift-objc-bridge.test.ts",
+        "title": "Source-window attribute detection isObjcExposed true for @objc(custom)",
+        "line": 186,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "swift-objc-bridge.test.ts",
+        "title": "Source-window attribute detection isObjcExposed false for no annotation",
+        "line": 190,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "swift-objc-bridge.test.ts",
+        "title": "Source-window attribute detection @nonobjc opts out even if @objc also present (e.g. inside @objcMembers class)",
+        "line": 194,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "swift-objc-bridge-resolver.test.ts",
+        "title": "swiftObjcBridgeResolver integration detect() returns true when both .swift and .m files exist",
+        "line": 71,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "swift-objc-bridge-resolver.test.ts",
+        "title": "swiftObjcBridgeResolver integration detect() returns false when only .swift files exist",
+        "line": 79,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "swift-objc-bridge-resolver.test.ts",
+        "title": "swiftObjcBridgeResolver integration detect() returns true when .swift and .mm exist (ObjC++)",
+        "line": 84,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "swift-objc-bridge-resolver.test.ts",
+        "title": "swiftObjcBridgeResolver integration claimsReference() claims selector-shape names (contain :)",
+        "line": 94,
+        "expect_sites": 3,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "swift-objc-bridge-resolver.test.ts",
+        "title": "swiftObjcBridgeResolver integration claimsReference() does not claim bare names (handled by normal name-matcher)",
+        "line": 100,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "swift-objc-bridge-resolver.test.ts",
+        "title": "swiftObjcBridgeResolver integration resolve() — Swift → ObjC direction resolves Swift call to Cocoa-style ObjC method (fetchEntry → fetchEntryForKey:)",
+        "line": 107,
+        "expect_sites": 4,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "failed",
+          "failure": "AssertionError: expected null not to be null"
+        }
+      },
+      {
+        "file": "swift-objc-bridge-resolver.test.ts",
+        "title": "swiftObjcBridgeResolver integration resolve() — Swift → ObjC direction does NOT bridge generic Cocoa names like \"init\" or \"description\"",
+        "line": 124,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "swift-objc-bridge-resolver.test.ts",
+        "title": "swiftObjcBridgeResolver integration resolve() — Swift → ObjC direction resolves bridged \"With\" form: Swift `play(song:)` → ObjC `playWithSong:`",
+        "line": 137,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "failed",
+          "failure": "AssertionError: expected undefined to be 'objc:Player.m:playWithSong::10' // Object.is equality"
+        }
+      },
+      {
+        "file": "swift-objc-bridge-resolver.test.ts",
+        "title": "swiftObjcBridgeResolver integration resolve() — Swift → ObjC direction returns null when no matching ObjC method exists",
+        "line": 147,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "swift-objc-bridge-resolver.test.ts",
+        "title": "swiftObjcBridgeResolver integration resolve() — ObjC → Swift direction resolves ObjC selector to @objc-exposed Swift method (exporter form)",
+        "line": 158,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "failed",
+          "failure": "AssertionError: expected undefined to be 'swift:Chart.swift:animate:10' // Object.is equality"
+        }
+      },
+      {
+        "file": "swift-objc-bridge-resolver.test.ts",
+        "title": "swiftObjcBridgeResolver integration resolve() — ObjC → Swift direction does NOT resolve if the Swift method is not @objc-exposed",
+        "line": 176,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "swift-objc-bridge-resolver.test.ts",
+        "title": "swiftObjcBridgeResolver integration resolve() — ObjC → Swift direction resolves init selectors to Swift init",
+        "line": 191,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "failed",
+          "failure": "AssertionError: expected undefined to be 'swift:MyClass.swift:init:10' // Object.is equality"
+        }
+      },
+      {
+        "file": "swift-objc-bridge-resolver.test.ts",
+        "title": "swiftObjcBridgeResolver integration resolve() — ObjC → Swift direction returns null for selectors with no derivable Swift candidates that exist",
+        "line": 204,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      }
+    ],
+    "swift-raw": [
+      {
+        "file": "extraction.test.ts",
+        "title": "Import Extraction Swift imports should extract simple import",
+        "line": 2402,
+        "expect_sites": 3,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "extraction.test.ts",
+        "title": "Import Extraction Swift imports should extract @testable import",
+        "line": 2412,
+        "expect_sites": 3,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "extraction.test.ts",
+        "title": "Import Extraction Swift imports should extract @preconcurrency import",
+        "line": 2422,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "extraction.test.ts",
+        "title": "Import Extraction Swift imports should extract multiple imports",
+        "line": 2431,
+        "expect_sites": 4,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "extraction.test.ts",
+        "title": "Import Extraction C++ macro-prefixed function names (#1093 follow-up) recovers the real name AND return type of a FORCEINLINE function",
+        "line": 3958,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "extraction.test.ts",
+        "title": "Import Extraction C++ macro-prefixed function names (#1093 follow-up) handles the templated UE helper shape (GetEnumerationToString)",
+        "line": 3964,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "extraction.test.ts",
+        "title": "Import Extraction C++ macro-prefixed function names (#1093 follow-up) handles FORCENOINLINE / FORCEINLINE_DEBUGGABLE, methods, void, and reference returns",
+        "line": 3971,
+        "expect_sites": 5,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "extraction.test.ts",
+        "title": "Import Extraction C++ macro-prefixed function names (#1093 follow-up) handles common third-party inline macros (pugixml, Godot, Boost, generic)",
+        "line": 3979,
+        "expect_sites": 7,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "failed",
+          "failure": "Error: NativeExtractionError: cannot extract file: parse tree contains syntax errors; no graph produced"
+        }
+      },
+      {
+        "file": "extraction.test.ts",
+        "title": "Import Extraction C++ macro-prefixed function names (#1093 follow-up) leaves ordinary functions and real all-caps return types untouched (controls)",
+        "line": 3992,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "extraction.test.ts",
+        "title": "Import Extraction C++ macro-prefixed function names (#1093 follow-up) blankCppInlineMacros preserves offsets and only touches specifier-position macros",
+        "line": 3998,
+        "expect_sites": 6,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      }
+    ],
+    "forms": [
+      {
+        "file": "frameworks.test.ts",
+        "title": "djangoResolver.extract extracts route node and reference for path() with CBV.as_view()",
+        "line": 52,
+        "expect_sites": 7,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "frameworks.test.ts",
+        "title": "djangoResolver.extract extracts route for path() with dotted module.Class.as_view()",
+        "line": 71,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "frameworks.test.ts",
+        "title": "djangoResolver.extract extracts route for path() with bare function view",
+        "line": 78,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "frameworks.test.ts",
+        "title": "djangoResolver.extract extracts route for path() with include()",
+        "line": 84,
+        "expect_sites": 4,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "frameworks.test.ts",
+        "title": "djangoResolver.extract extracts routes for re_path and url",
+        "line": 93,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "frameworks.test.ts",
+        "title": "djangoResolver.extract returns empty result for a non-urls.py python file",
+        "line": 100,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "frameworks.test.ts",
+        "title": "flaskResolver.extract extracts route and reference from @app.route",
+        "line": 111,
+        "expect_sites": 4,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "frameworks.test.ts",
+        "title": "flaskResolver.extract extracts blueprint routes",
+        "line": 124,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "frameworks.test.ts",
+        "title": "flaskResolver.extract resolves the handler across an intervening decorator (@login_required)",
+        "line": 135,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "frameworks.test.ts",
+        "title": "flaskResolver.extract extracts stacked @x.route decorators bound to one view",
+        "line": 147,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "frameworks.test.ts",
+        "title": "flaskResolver.extract extracts the method from a tuple methods=(...) (not just a list)",
+        "line": 160,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "frameworks.test.ts",
+        "title": "flaskResolver.extract extracts Flask-RESTful api.add_resource(Resource, paths) → the Resource class",
+        "line": 171,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "frameworks.test.ts",
+        "title": "fastapiResolver.extract extracts route and reference from @app.get",
+        "line": 183,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "frameworks.test.ts",
+        "title": "fastapiResolver.extract extracts route from router.post",
+        "line": 194,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "frameworks.test.ts",
+        "title": "fastapiResolver.extract extracts a route mounted at the router/prefix root (empty path)",
+        "line": 205,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "frameworks.test.ts",
+        "title": "fastapiResolver.extract extracts a multi-line decorator with an empty path",
+        "line": 216,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "frameworks.test.ts",
+        "title": "playResolver.extract (conf/routes) extracts METHOD /path Controller.action routes, dropping the package + args",
+        "line": 895,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "frameworks.test.ts",
+        "title": "playResolver.extract (conf/routes) only runs on Play routes files",
+        "line": 915,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "frameworks.test.ts",
+        "title": "Play routes file detection recognizes conf/routes (extensionless) and *.routes as source files",
+        "line": 921,
+        "expect_sites": 5,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "frameworks.test.ts",
+        "title": "astroResolver.extract — src/pages file-based routing maps index.astro to /",
+        "line": 1547,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "frameworks.test.ts",
+        "title": "astroResolver.extract — src/pages file-based routing maps nested index and plain pages",
+        "line": 1551,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "frameworks.test.ts",
+        "title": "astroResolver.extract — src/pages file-based routing converts [param] and [...rest] syntax",
+        "line": 1556,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "frameworks.test.ts",
+        "title": "astroResolver.extract — src/pages file-based routing maps .ts endpoints under src/pages to routes",
+        "line": 1561,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "frameworks.test.ts",
+        "title": "astroResolver.extract — src/pages file-based routing excludes underscore-prefixed segments and config files",
+        "line": 1566,
+        "expect_sites": 3,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "frameworks.test.ts",
+        "title": "astroResolver.extract — src/pages file-based routing ignores .astro files outside src/pages",
+        "line": 1572,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "frameworks.test.ts",
+        "title": "framework extractors ignore commented-out routes django: skips line-comment and docstring routes",
+        "line": 1618,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "frameworks.test.ts",
+        "title": "framework extractors ignore commented-out routes flask: skips commented-out @app.route",
+        "line": 1633,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "frameworks.test.ts",
+        "title": "framework extractors ignore commented-out routes fastapi: skips docstring example routes",
+        "line": 1648,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      }
+    ],
+    "routes": [
+      {
+        "file": "resolution.test.ts",
+        "title": "Resolution Module Integration Tests should create resolver from SpannerCG instance",
+        "line": 916,
+        "expect_sites": 3,
+        "reference": {
+          "status": "passed",
+          "phase": "body_asserted"
+        },
+        "native": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      },
+      {
+        "file": "resolution.test.ts",
+        "title": "Resolution Module Integration Tests should resolve references after indexing",
+        "line": 962,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed",
+          "phase": "body_asserted"
+        },
+        "native": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      },
+      {
+        "file": "resolution.test.ts",
+        "title": "Resolution Module Integration Tests promotes calls→instantiates when target resolves to a class (Python)",
+        "line": 992,
+        "expect_sites": 3,
+        "reference": {
+          "status": "passed",
+          "phase": "body_asserted"
+        },
+        "native": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      },
+      {
+        "file": "resolution.test.ts",
+        "title": "Resolution Module Integration Tests records instantiates for C++ stack/brace construction, targeting the class (#1035)",
+        "line": 1031,
+        "expect_sites": 4,
+        "reference": {
+          "status": "passed",
+          "phase": "body_asserted"
+        },
+        "native": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      },
+      {
+        "file": "resolution.test.ts",
+        "title": "Resolution Module Integration Tests resolves a cross-file static method call to the method, not the class (#825)",
+        "line": 1068,
+        "expect_sites": 6,
+        "reference": {
+          "status": "passed",
+          "phase": "body_asserted"
+        },
+        "native": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      },
+      {
+        "file": "resolution.test.ts",
+        "title": "Resolution Module Integration Tests resolves Go cross-package qualified calls via go.mod module path (#388)",
+        "line": 1108,
+        "expect_sites": 4,
+        "reference": {
+          "status": "passed",
+          "phase": "body_asserted"
+        },
+        "native": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      },
+      {
+        "file": "resolution.test.ts",
+        "title": "Resolution Module Integration Tests resolves Go aliased imports across packages (#388)",
+        "line": 1164,
+        "expect_sites": 4,
+        "reference": {
+          "status": "passed",
+          "phase": "body_asserted"
+        },
+        "native": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      },
+      {
+        "file": "resolution.test.ts",
+        "title": "Resolution Module Integration Tests resolves Python module-attribute calls after `from pkg import module` (#578)",
+        "line": 1204,
+        "expect_sites": 6,
+        "reference": {
+          "status": "passed",
+          "phase": "body_asserted"
+        },
+        "native": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      },
+      {
+        "file": "resolution.test.ts",
+        "title": "Resolution Module Integration Tests attaches Go methods to their receiver type across files (#583, cross-file half)",
+        "line": 1254,
+        "expect_sites": 4,
+        "reference": {
+          "status": "passed",
+          "phase": "body_asserted"
+        },
+        "native": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      },
+      {
+        "file": "resolution.test.ts",
+        "title": "Resolution Module Integration Tests TS type_alias object-shape members resolve method calls (#359)",
+        "line": 1312,
+        "expect_sites": 5,
+        "reference": {
+          "status": "passed",
+          "phase": "body_asserted"
+        },
+        "native": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      },
+      {
+        "file": "resolution.test.ts",
+        "title": "Resolution Module Integration Tests Java import disambiguates same-name classes across modules (#314)",
+        "line": 1372,
+        "expect_sites": 4,
+        "reference": {
+          "status": "passed",
+          "phase": "body_asserted"
+        },
+        "native": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      },
+      {
+        "file": "resolution.test.ts",
+        "title": "Resolution Module Integration Tests C# extracts references from method/property/field types (#381)",
+        "line": 1430,
+        "expect_sites": 4,
+        "reference": {
+          "status": "passed",
+          "phase": "body_asserted"
+        },
+        "native": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      },
+      {
+        "file": "resolution.test.ts",
+        "title": "Resolution Module Integration Tests C# primary-constructor parameters record their type dependencies (#237)",
+        "line": 1483,
+        "expect_sites": 3,
+        "reference": {
+          "status": "passed",
+          "phase": "body_asserted"
+        },
+        "native": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      },
+      {
+        "file": "resolution.test.ts",
+        "title": "Resolution Module Integration Tests Go: leaves stdlib calls (fmt.Println, etc.) external",
+        "line": 1518,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed",
+          "phase": "body_asserted"
+        },
+        "native": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      }
+    ],
+    "reverse": [
+      {
+        "file": "extraction.test.ts",
+        "title": "Rust cross-module recall extracts a struct literal `Foo { .. }` as an instantiation across modules",
+        "line": 8977,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "extraction.test.ts",
+        "title": "Rust cross-module recall extracts trait method declarations and bridges trait dispatch to the impl",
+        "line": 8992,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "extraction.test.ts",
+        "title": "Rust cross-module recall links `pub use` re-export hubs to the modules they re-export",
+        "line": 9009,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "extraction.test.ts",
+        "title": "Rust cross-module recall resolves a qualified path to the correct module when the leaf name collides",
+        "line": 9025,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      }
+    ],
+    "reopen": [
+      {
+        "file": "db-reopen-on-replace.test.ts",
+        "title": "DatabaseConnection.isReplacedOnDisk (issue #925) is false for the file it opened (any platform)",
+        "line": 52,
+        "expect_sites": 1,
+        "gate": "it",
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "db-reopen-on-replace.test.ts",
+        "title": "DatabaseConnection.isReplacedOnDisk (issue #925) becomes true once a DIFFERENT inode lives at the same path",
+        "line": 56,
+        "expect_sites": 1,
+        "gate": "posixOnly",
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "db-reopen-on-replace.test.ts",
+        "title": "DatabaseConnection.isReplacedOnDisk (issue #925) is false while the file is momentarily absent (mid-recreate)",
+        "line": 64,
+        "expect_sites": 1,
+        "gate": "posixOnly",
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "db-reopen-on-replace.test.ts",
+        "title": "DatabaseConnection.isReplacedOnDisk (issue #925) never fires on Windows (no usable inode / open files cannot be unlinked)",
+        "line": 70,
+        "expect_sites": 1,
+        "gate": "windowsOnly",
+        "reference": null,
+        "native": null
+      },
+      {
+        "file": "db-reopen-on-replace.test.ts",
+        "title": "CodeGraph.reopenIfReplaced (issue #925) heals a held connection after the index is removed and recreated at the same path",
+        "line": 88,
+        "expect_sites": 8,
+        "gate": "posixOnly",
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "db-reopen-on-replace.test.ts",
+        "title": "CodeGraph.reopenIfReplaced (issue #925) is a no-op (returns false) when the index has not been replaced",
+        "line": 119,
+        "expect_sites": 1,
+        "gate": "posixOnly",
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      }
+    ],
+    "explore": [
+      {
+        "file": "explore-blast-radius.test.ts",
+        "title": "spannercg_explore — blast radius lists dependents (locations only) and covering tests for an entry symbol",
+        "line": 84,
+        "expect_sites": 5,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "failed",
+          "failure": "AssertionError: expected '{\"blastRadius\":{\"groups\":[{\"directCal…' to contain '**Blast radius'"
+        }
+      },
+      {
+        "file": "explore-blast-radius.test.ts",
+        "title": "spannercg_explore — blast radius omits symbols that have no dependents from the blast radius",
+        "line": 117,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "passed"
+        }
+      },
+      {
+        "file": "explore-blast-radius.test.ts",
+        "title": "spannercg_explore — blast radius states only what was measured when no test exists up the caller chain",
+        "line": 108,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "failed",
+          "failure": "AssertionError: expected '{\"blastRadius\":{\"groups\":[{\"directCal…' to match /`untestedHelper`[^\\n]*no tests found …/"
+        }
+      },
+      {
+        "file": "explore-blast-radius.test.ts",
+        "title": "spannercg_explore — blast radius surfaces tests that cover a symbol transitively through its callers (#1475)",
+        "line": 97,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "failed",
+          "failure": "AssertionError: expected '{\"blastRadius\":{\"groups\":[{\"directCal…' to match /`deepHelper`[^\\n]*tested via callers:…/"
+        }
+      },
+      {
+        "file": "explore-corroboration-ranking.test.ts",
+        "title": "spannercg_explore — multi-term corroboration tier sources the corroborated backend file alongside a denser frontend cluster in a multi-layer repo",
+        "line": 110,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "failed",
+          "failure": "AssertionError: expected [] to include 'api/item/service.ts'"
+        }
+      },
+      {
+        "file": "explore-corroboration-ranking.test.ts",
+        "title": "spannercg_explore — multi-term corroboration tier still leads with the backend file when the query names its symbol directly",
+        "line": 120,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed"
+        },
+        "native": {
+          "status": "failed",
+          "failure": "AssertionError: expected [] to include 'api/item/service.ts'"
+        }
+      }
+    ]
+  }
+}

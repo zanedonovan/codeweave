@@ -1,0 +1,115 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "source_sha256": "79027c5840bf15256b88121157147e2b843067444c86617c0ac0fbce096ff335",
+  "probe_sha256": "dfa0b5bf56563f21d81152c8817114c9ffb4bccfdaa99de29aec8cebdab8facd",
+  "sources": {
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "verification/watch_storage/adapter.mjs": "9d84a241312543683a7312b1e83754dcc9bbe05fff922e9c80853df4e7dd356e",
+    "verification/portable_bodies/adapter.mjs": "afe26663124b8f4de706ea35df062e52c9923101d83539b1af3f752506b03ee5",
+    "verification/watch_storage/supervise.py": "114598a51245c6ea0207b50709ebb3c9d9203ea3d8ff31ab472b4ca34cfde13c",
+    "verification/watch_storage/sites.cjs": "2d611b45d5c432c36b2959436e0d9d9e9e69c779fd90b8e5d58e86a88e4e1659",
+    "verification/watch_pending/adapter.mjs": "4da6f4ef69a862e27f248df0c23484a3effcedc0dada9f115bf59820449eb681",
+    "verification/watch_pending/run.py": "f673d60f34dfbc88d599f67c482b3b44c3d1ab997fb3130eee661a77a3fbd1c9",
+    "crates/cli/src/watch_queue.rs": "c2a53ee77d624ddb58136bb974181aa27f431fff8b40c15710fc1d83ccd5a84c",
+    "crates/cli/examples/watch_queue_probe.rs": "3906b0fa3900df60d4691cb0f972b326763082ebbe470354aad93a54cc19ef69"
+  },
+  "scope": "Eight unchanged Vitest bodies. Injected event and callback outcomes at fixture boundary, genuine Rust async scheduling. No OS, selective indexing, upstream JS runtime or multi-batch WAL equivalence implied.",
+  "cases": [
+    {
+      "file": "watcher.test.ts",
+      "title": "FileWatcher debounced sync should trigger sync after file change",
+      "line": 403,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "watcher.test.ts",
+      "title": "FileWatcher debounced sync should debounce rapid changes into a single sync",
+      "line": 418,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "watcher.test.ts",
+      "title": "FileWatcher pending file tracking (#403) should expose edited paths via getPendingFiles before sync fires",
+      "line": 559,
+      "expect_sites": 5,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "watcher.test.ts",
+      "title": "FileWatcher pending file tracking (#403) should clear an entry only after a successful sync absorbing that edit",
+      "line": 583,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "watcher.test.ts",
+      "title": "FileWatcher pending file tracking (#403) should keep entries unchanged when sync fails (rescheduled work sees the same set)",
+      "line": 602,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "watcher.test.ts",
+      "title": "FileWatcher pending file tracking (#403) should retain pending files and retry when syncFn throws LockUnavailableError (#449)",
+      "line": 631,
+      "expect_sites": 6,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "watcher.test.ts",
+      "title": "FileWatcher callbacks should call onSyncComplete after successful sync",
+      "line": 673,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "watcher.test.ts",
+      "title": "FileWatcher callbacks should call onSyncError when sync throws",
+      "line": 691,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    }
+  ]
+}

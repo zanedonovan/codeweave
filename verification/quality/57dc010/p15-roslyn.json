@@ -1,0 +1,683 @@
+{
+  "compiler": "4.11.0-3.25569.22 (3fb752d4)",
+  "csc_sha256": "1b1253cf4fb6ba61db478c9aee3711d8941daec264e57243fae76f5e0465f293",
+  "cli_sha256": "a2781c997815b3045f38df9b375537da93095c69ab6abc368b71ea3dfd03e121",
+  "runner_sha256": "d06302562fbb5e0e8bd643d5dd8fc8885deed27af0e4a3263fccaf879f9014fd",
+  "roslyn_probe_sha256": "14f4c9227ac926501fa5abe66fc7c8c6589953a839d565266d8d6e8894f6105d",
+  "scope": "C# 12 compilation to memory + source symbol coordinates vs public local archive, no fixture executed. Marked conservative abstentions are not counted as recovered source anchors.",
+  "cases": [
+    {
+      "case": "literal-unresolved-attribute",
+      "roslyn": {
+        "emitted": false,
+        "diagnostics": [
+          "CS0246",
+          "CS0246"
+        ],
+        "slots": [
+          {
+            "source": "Service.cs",
+            "owner": "Build",
+            "line": 5,
+            "column": 9,
+            "target": "Dtos.cs",
+            "name": "SessionInfoDto",
+            "fq": "MyApp.SessionInfoDto",
+            "arity": 0,
+            "kind": "Class",
+            "assembly": "SlotProbeFixture"
+          },
+          {
+            "source": "Service.cs",
+            "owner": "Build",
+            "line": 5,
+            "column": 30,
+            "target": "Dtos.cs",
+            "name": "UserDto",
+            "fq": "MyApp.UserDto",
+            "arity": 0,
+            "kind": "Class",
+            "assembly": "SlotProbeFixture"
+          },
+          {
+            "source": "Service.cs",
+            "owner": "Build",
+            "line": 5,
+            "column": 44,
+            "target": "Dtos.cs",
+            "name": "SessionInfoDto",
+            "fq": "MyApp.SessionInfoDto",
+            "arity": 0,
+            "kind": "Class",
+            "assembly": "SlotProbeFixture"
+          },
+          {
+            "source": "Service.cs",
+            "owner": "BuildAsync",
+            "line": 6,
+            "column": 14,
+            "target": "Dtos.cs",
+            "name": "SessionInfoDto",
+            "fq": "MyApp.SessionInfoDto",
+            "arity": 0,
+            "kind": "Class",
+            "assembly": "SlotProbeFixture"
+          },
+          {
+            "source": "Service.cs",
+            "owner": "BuildAsync",
+            "line": 6,
+            "column": 41,
+            "target": "Dtos.cs",
+            "name": "UserDto",
+            "fq": "MyApp.UserDto",
+            "arity": 0,
+            "kind": "Class",
+            "assembly": "SlotProbeFixture"
+          },
+          {
+            "source": "Service.cs",
+            "owner": "Latest",
+            "line": 7,
+            "column": 9,
+            "target": "Dtos.cs",
+            "name": "SessionInfoDto",
+            "fq": "MyApp.SessionInfoDto",
+            "arity": 0,
+            "kind": "Class",
+            "assembly": "SlotProbeFixture"
+          },
+          {
+            "source": "Service.cs",
+            "owner": "_cached",
+            "line": 8,
+            "column": 10,
+            "target": "Dtos.cs",
+            "name": "UserDto",
+            "fq": "MyApp.UserDto",
+            "arity": 0,
+            "kind": "Class",
+            "assembly": "SlotProbeFixture"
+          },
+          {
+            "source": "OrderService.cs",
+            "owner": "OrderService",
+            "line": 2,
+            "column": 33,
+            "target": "Contracts.cs",
+            "name": "IRepo",
+            "fq": "App.IRepo",
+            "arity": 0,
+            "kind": "Interface",
+            "assembly": "SlotProbeFixture"
+          },
+          {
+            "source": "OrderService.cs",
+            "owner": "OrderService",
+            "line": 2,
+            "column": 76,
+            "target": "Contracts.cs",
+            "name": "ICache",
+            "fq": "App.ICache",
+            "arity": 0,
+            "kind": "Class",
+            "assembly": "SlotProbeFixture"
+          }
+        ]
+      },
+      "native_slots": [
+        [
+          "OrderService.cs",
+          "OrderService",
+          2,
+          33,
+          "Contracts.cs",
+          "IRepo",
+          "interface"
+        ],
+        [
+          "OrderService.cs",
+          "OrderService",
+          2,
+          76,
+          "Contracts.cs",
+          "ICache",
+          "class"
+        ],
+        [
+          "Service.cs",
+          "Build",
+          5,
+          9,
+          "Dtos.cs",
+          "SessionInfoDto",
+          "class"
+        ],
+        [
+          "Service.cs",
+          "Build",
+          5,
+          30,
+          "Dtos.cs",
+          "UserDto",
+          "class"
+        ],
+        [
+          "Service.cs",
+          "Build",
+          5,
+          44,
+          "Dtos.cs",
+          "SessionInfoDto",
+          "class"
+        ],
+        [
+          "Service.cs",
+          "BuildAsync",
+          6,
+          14,
+          "Dtos.cs",
+          "SessionInfoDto",
+          "class"
+        ],
+        [
+          "Service.cs",
+          "BuildAsync",
+          6,
+          41,
+          "Dtos.cs",
+          "UserDto",
+          "class"
+        ],
+        [
+          "Service.cs",
+          "Latest",
+          7,
+          9,
+          "Dtos.cs",
+          "SessionInfoDto",
+          "class"
+        ],
+        [
+          "Service.cs",
+          "_cached",
+          8,
+          10,
+          "Dtos.cs",
+          "UserDto",
+          "class"
+        ]
+      ],
+      "identical_slot_sets": true,
+      "published": true,
+      "sources": {
+        "Dtos.cs": "0f66e2ce62e88e3462b3482a3cccb9c1cdfffbaf5f4dd786e8e5210431d99c3d",
+        "Service.cs": "568fbd6df59790a7652d672df758e532fb0e4c415c2b0f831d0b480f85c3c712",
+        "Contracts.cs": "1f356f4d047025221aeedeb3cccbbf89c3e5bcc2846fa6d8ca9407a34cf83cdf",
+        "OrderService.cs": "b63d95c48c422415c8b33db99a338e552c3d78eb03f297c17f4ba1a4df235bdd"
+      }
+    },
+    {
+      "case": "inert-attribute-declared",
+      "roslyn": {
+        "emitted": true,
+        "diagnostics": [],
+        "slots": [
+          {
+            "source": "Service.cs",
+            "owner": "Build",
+            "line": 5,
+            "column": 9,
+            "target": "Dtos.cs",
+            "name": "SessionInfoDto",
+            "fq": "MyApp.SessionInfoDto",
+            "arity": 0,
+            "kind": "Class",
+            "assembly": "SlotProbeFixture"
+          },
+          {
+            "source": "Service.cs",
+            "owner": "Build",
+            "line": 5,
+            "column": 30,
+            "target": "Dtos.cs",
+            "name": "UserDto",
+            "fq": "MyApp.UserDto",
+            "arity": 0,
+            "kind": "Class",
+            "assembly": "SlotProbeFixture"
+          },
+          {
+            "source": "Service.cs",
+            "owner": "Build",
+            "line": 5,
+            "column": 44,
+            "target": "Dtos.cs",
+            "name": "SessionInfoDto",
+            "fq": "MyApp.SessionInfoDto",
+            "arity": 0,
+            "kind": "Class",
+            "assembly": "SlotProbeFixture"
+          },
+          {
+            "source": "Service.cs",
+            "owner": "BuildAsync",
+            "line": 6,
+            "column": 14,
+            "target": "Dtos.cs",
+            "name": "SessionInfoDto",
+            "fq": "MyApp.SessionInfoDto",
+            "arity": 0,
+            "kind": "Class",
+            "assembly": "SlotProbeFixture"
+          },
+          {
+            "source": "Service.cs",
+            "owner": "BuildAsync",
+            "line": 6,
+            "column": 41,
+            "target": "Dtos.cs",
+            "name": "UserDto",
+            "fq": "MyApp.UserDto",
+            "arity": 0,
+            "kind": "Class",
+            "assembly": "SlotProbeFixture"
+          },
+          {
+            "source": "Service.cs",
+            "owner": "Latest",
+            "line": 7,
+            "column": 9,
+            "target": "Dtos.cs",
+            "name": "SessionInfoDto",
+            "fq": "MyApp.SessionInfoDto",
+            "arity": 0,
+            "kind": "Class",
+            "assembly": "SlotProbeFixture"
+          },
+          {
+            "source": "Service.cs",
+            "owner": "_cached",
+            "line": 8,
+            "column": 10,
+            "target": "Dtos.cs",
+            "name": "UserDto",
+            "fq": "MyApp.UserDto",
+            "arity": 0,
+            "kind": "Class",
+            "assembly": "SlotProbeFixture"
+          },
+          {
+            "source": "OrderService.cs",
+            "owner": "OrderService",
+            "line": 2,
+            "column": 33,
+            "target": "Contracts.cs",
+            "name": "IRepo",
+            "fq": "App.IRepo",
+            "arity": 0,
+            "kind": "Interface",
+            "assembly": "SlotProbeFixture"
+          },
+          {
+            "source": "OrderService.cs",
+            "owner": "OrderService",
+            "line": 2,
+            "column": 76,
+            "target": "Contracts.cs",
+            "name": "ICache",
+            "fq": "App.ICache",
+            "arity": 0,
+            "kind": "Class",
+            "assembly": "SlotProbeFixture"
+          }
+        ]
+      },
+      "native_slots": [
+        [
+          "OrderService.cs",
+          "OrderService",
+          2,
+          33,
+          "Contracts.cs",
+          "IRepo",
+          "interface"
+        ],
+        [
+          "OrderService.cs",
+          "OrderService",
+          2,
+          76,
+          "Contracts.cs",
+          "ICache",
+          "class"
+        ],
+        [
+          "Service.cs",
+          "Build",
+          5,
+          9,
+          "Dtos.cs",
+          "SessionInfoDto",
+          "class"
+        ],
+        [
+          "Service.cs",
+          "Build",
+          5,
+          30,
+          "Dtos.cs",
+          "UserDto",
+          "class"
+        ],
+        [
+          "Service.cs",
+          "Build",
+          5,
+          44,
+          "Dtos.cs",
+          "SessionInfoDto",
+          "class"
+        ],
+        [
+          "Service.cs",
+          "BuildAsync",
+          6,
+          14,
+          "Dtos.cs",
+          "SessionInfoDto",
+          "class"
+        ],
+        [
+          "Service.cs",
+          "BuildAsync",
+          6,
+          41,
+          "Dtos.cs",
+          "UserDto",
+          "class"
+        ],
+        [
+          "Service.cs",
+          "Latest",
+          7,
+          9,
+          "Dtos.cs",
+          "SessionInfoDto",
+          "class"
+        ],
+        [
+          "Service.cs",
+          "_cached",
+          8,
+          10,
+          "Dtos.cs",
+          "UserDto",
+          "class"
+        ]
+      ],
+      "identical_slot_sets": true,
+      "published": true,
+      "sources": {
+        "Dtos.cs": "0f66e2ce62e88e3462b3482a3cccb9c1cdfffbaf5f4dd786e8e5210431d99c3d",
+        "Service.cs": "568fbd6df59790a7652d672df758e532fb0e4c415c2b0f831d0b480f85c3c712",
+        "Contracts.cs": "1f356f4d047025221aeedeb3cccbbf89c3e5bcc2846fa6d8ca9407a34cf83cdf",
+        "OrderService.cs": "b63d95c48c422415c8b33db99a338e552c3d78eb03f297c17f4ba1a4df235bdd",
+        "Attribute.cs": "61fcaeebebf5934e5228c5e8a6a5f2373bf3182cfad681d8fcef18562cca8eaf"
+      }
+    },
+    {
+      "case": "record-and-generic",
+      "roslyn": {
+        "emitted": true,
+        "diagnostics": [],
+        "slots": [
+          {
+            "source": "Use.cs",
+            "owner": "R",
+            "line": 1,
+            "column": 40,
+            "target": "Defs.cs",
+            "name": "Box",
+            "fq": "N.Box",
+            "arity": 0,
+            "kind": "Class",
+            "assembly": "SlotProbeFixture"
+          },
+          {
+            "source": "Use.cs",
+            "owner": "P",
+            "line": 1,
+            "column": 68,
+            "target": "Defs.cs",
+            "name": "IBox",
+            "fq": "N.IBox<T>",
+            "arity": 1,
+            "kind": "Interface",
+            "assembly": "SlotProbeFixture"
+          }
+        ]
+      },
+      "native_slots": [
+        [
+          "Use.cs",
+          "P",
+          1,
+          68,
+          "Defs.cs",
+          "IBox",
+          "interface"
+        ],
+        [
+          "Use.cs",
+          "R",
+          1,
+          40,
+          "Defs.cs",
+          "Box",
+          "class"
+        ]
+      ],
+      "identical_slot_sets": true,
+      "published": true,
+      "sources": {
+        "Defs.cs": "33ca25dadaeb8a8557d1bfd3129f49649d5ddd612c7e5fecee80a68e4baa02f2",
+        "Other.cs": "a9156af2330efe3e6c670eaac2589d0e747d6cde07708d115ee1dfd00ea6c7c1",
+        "Use.cs": "22c1bc6f2aab7f8490c507d88c05db9bac3fb237f950d9289bd9f5d696bd28bd"
+      }
+    },
+    {
+      "case": "same-file-decoy-qualified",
+      "roslyn": {
+        "emitted": true,
+        "diagnostics": [],
+        "slots": [
+          {
+            "source": "Use.cs",
+            "owner": "M",
+            "line": 1,
+            "column": 46,
+            "target": "Other.cs",
+            "name": "Box",
+            "fq": "Other.Box",
+            "arity": 0,
+            "kind": "Class",
+            "assembly": "SlotProbeFixture"
+          }
+        ]
+      },
+      "native_slots": [],
+      "identical_slot_sets": false,
+      "published": true,
+      "sources": {
+        "Defs.cs": "33ca25dadaeb8a8557d1bfd3129f49649d5ddd612c7e5fecee80a68e4baa02f2",
+        "Other.cs": "a9156af2330efe3e6c670eaac2589d0e747d6cde07708d115ee1dfd00ea6c7c1",
+        "Use.cs": "38f6c9f3aa9ff1ac2d90d2578583f386a4b5952412bb5d8df34d01f7885e48d1"
+      }
+    },
+    {
+      "case": "generic-shadow",
+      "roslyn": {
+        "emitted": true,
+        "diagnostics": [],
+        "slots": [
+          {
+            "source": "Use.cs",
+            "owner": "M",
+            "line": 1,
+            "column": 40,
+            "target": "Use.cs",
+            "name": "Box",
+            "fq": "Box",
+            "arity": 0,
+            "kind": "TypeParameter",
+            "assembly": "SlotProbeFixture"
+          }
+        ]
+      },
+      "native_slots": [],
+      "identical_slot_sets": false,
+      "published": true,
+      "sources": {
+        "Defs.cs": "33ca25dadaeb8a8557d1bfd3129f49649d5ddd612c7e5fecee80a68e4baa02f2",
+        "Other.cs": "a9156af2330efe3e6c670eaac2589d0e747d6cde07708d115ee1dfd00ea6c7c1",
+        "Use.cs": "62cf4d19a2e6360beed21233deeab9671f0a517542a51ed622af556d4178f2ff"
+      }
+    },
+    {
+      "case": "explicit-alias",
+      "roslyn": {
+        "emitted": true,
+        "diagnostics": [],
+        "slots": [
+          {
+            "source": "Use.cs",
+            "owner": "M",
+            "line": 1,
+            "column": 63,
+            "target": "Other.cs",
+            "name": "Box",
+            "fq": "Other.Box",
+            "arity": 0,
+            "kind": "Class",
+            "assembly": "SlotProbeFixture"
+          }
+        ]
+      },
+      "native_slots": [],
+      "identical_slot_sets": false,
+      "published": true,
+      "sources": {
+        "Defs.cs": "33ca25dadaeb8a8557d1bfd3129f49649d5ddd612c7e5fecee80a68e4baa02f2",
+        "Other.cs": "a9156af2330efe3e6c670eaac2589d0e747d6cde07708d115ee1dfd00ea6c7c1",
+        "Use.cs": "2e5dcb26830690cdf3a54f0cfc03387491d2b1f45ebb1bf864e99a731d2ea5b6"
+      }
+    },
+    {
+      "case": "wrong-arity",
+      "roslyn": {
+        "emitted": false,
+        "diagnostics": [
+          "CS0308"
+        ],
+        "slots": []
+      },
+      "native_slots": [],
+      "identical_slot_sets": true,
+      "published": true,
+      "sources": {
+        "Defs.cs": "33ca25dadaeb8a8557d1bfd3129f49649d5ddd612c7e5fecee80a68e4baa02f2",
+        "Other.cs": "a9156af2330efe3e6c670eaac2589d0e747d6cde07708d115ee1dfd00ea6c7c1",
+        "Use.cs": "f297848c3a68a4c18ac7f24e1a0c099e0edc1a69f435b278f900ad8ca54063f6"
+      }
+    },
+    {
+      "case": "restored-record",
+      "roslyn": {
+        "emitted": true,
+        "diagnostics": [],
+        "slots": [
+          {
+            "source": "Use.cs",
+            "owner": "M",
+            "line": 1,
+            "column": 40,
+            "target": "Defs.cs",
+            "name": "Box",
+            "fq": "N.Box",
+            "arity": 0,
+            "kind": "Class",
+            "assembly": "SlotProbeFixture"
+          }
+        ]
+      },
+      "native_slots": [
+        [
+          "Use.cs",
+          "M",
+          1,
+          40,
+          "Defs.cs",
+          "Box",
+          "class"
+        ]
+      ],
+      "identical_slot_sets": true,
+      "published": true,
+      "sources": {
+        "Defs.cs": "33ca25dadaeb8a8557d1bfd3129f49649d5ddd612c7e5fecee80a68e4baa02f2",
+        "Other.cs": "a9156af2330efe3e6c670eaac2589d0e747d6cde07708d115ee1dfd00ea6c7c1",
+        "Use.cs": "0816d925573455b8c522fc4670072338f2de04373a9338f75d0c987721b0a25a"
+      }
+    },
+    {
+      "case": "global-alias-independent-scope",
+      "roslyn": {
+        "emitted": true,
+        "diagnostics": [],
+        "slots": [
+          {
+            "source": "Use.cs",
+            "owner": "M",
+            "line": 1,
+            "column": 37,
+            "target": "Defs.cs",
+            "name": "Box",
+            "fq": "N.Box",
+            "arity": 0,
+            "kind": "Class",
+            "assembly": "SlotProbeFixture"
+          }
+        ]
+      },
+      "native_slots": [],
+      "identical_slot_sets": false,
+      "published": true,
+      "sources": {
+        "Defs.cs": "33ca25dadaeb8a8557d1bfd3129f49649d5ddd612c7e5fecee80a68e4baa02f2",
+        "Other.cs": "a9156af2330efe3e6c670eaac2589d0e747d6cde07708d115ee1dfd00ea6c7c1",
+        "Aliases.cs": "1434b918ad3bc276f4be86e4c18d942bb3e76ddcb4dcdf5d4e4788706d87f530",
+        "Use.cs": "6610e185cd191e9b4b3e3a0538a56c31d52261b67301dc95a37bb5003fcf855e"
+      }
+    },
+    {
+      "case": "global-alias-conflicts-with-global-type",
+      "roslyn": {
+        "emitted": false,
+        "diagnostics": [
+          "CS0576"
+        ],
+        "slots": []
+      },
+      "native_slots": [],
+      "identical_slot_sets": true,
+      "published": true,
+      "sources": {
+        "Aliases.cs": "1434b918ad3bc276f4be86e4c18d942bb3e76ddcb4dcdf5d4e4788706d87f530",
+        "Other.cs": "a9156af2330efe3e6c670eaac2589d0e747d6cde07708d115ee1dfd00ea6c7c1",
+        "Defs.cs": "14e3095fd6be3c304d42c3215efed4bce3a5465b89673e3d513e3a1d79bc704c",
+        "Use.cs": "312ff5013c9c951deeed7023d248a06f6e6995ac8b0e33f46b7fcb7ee1c0058b"
+      }
+    }
+  ]
+}

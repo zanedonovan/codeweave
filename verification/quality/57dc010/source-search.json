@@ -1,0 +1,14 @@
+{
+  "retained_source_files": 72,
+  "reference_scan_cases": 64,
+  "matched_lines_compared_across_cases": 915,
+  "literal_coordinates_and_context_match": true,
+  "caller_visible_limits": true,
+  "short_multiline_queries_rejected": true,
+  "no_canonical_unicode_normalization_assumed": true,
+  "retention_switch_clears_live_dashboard_results": true,
+  "metadata_file_has_no_content_rows": true,
+  "raw_cache_has_no_source": true,
+  "separate_database_and_bearer_isolation": true,
+  "secure_wipe_tested": false
+}

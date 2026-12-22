@@ -1,0 +1,85 @@
+{
+  "javac": "javac 21.0.13.1",
+  "binary_sha256": "a2781c997815b3045f38df9b375537da93095c69ab6abc368b71ea3dfd03e121",
+  "runner_sha256": "5f9a7a2b4daa6ea9c2ef885303aa0348c649d52770262e5881750f37766c0ea0",
+  "cases": [
+    {
+      "case": "literal-uninitialized-field",
+      "javac_accepted": true,
+      "javap_declared_target": "com/example/service/converter/FooConverter.convert:(Ljava/lang/String;)Ljava/lang/String;",
+      "graph_target": "service/src/main/java/com/example/service/converter/FooConverter.java",
+      "executed": false,
+      "source_sha256": {
+        "web/src/main/java/com/example/web/Handler.java": "86ba4bd8664098f5343366a401f0e025b724db8a012cf06ba2e4935ed02677ed",
+        "service/src/main/java/com/example/service/converter/FooConverter.java": "a90ecd93676838553dd6545ea89e951630bd6cd16b42ad158ae2335c11b32693",
+        "dao/src/main/java/com/example/dao/converter/FooConverter.java": "34ef41b8dd8103336dc315fad222dd805ed4123f419996d3eff16d39b1ad115c"
+      },
+      "published": true
+    },
+    {
+      "case": "explicitly-initialized",
+      "javac_accepted": true,
+      "javap_declared_target": "com/example/service/converter/FooConverter.convert:(Ljava/lang/String;)Ljava/lang/String;",
+      "graph_target": "service/src/main/java/com/example/service/converter/FooConverter.java",
+      "executed": false,
+      "source_sha256": {
+        "web/src/main/java/com/example/web/Handler.java": "5baf938902f2bb0fd46ea474262225f6b76c4a28991bfedd011769ea7c07adda",
+        "service/src/main/java/com/example/service/converter/FooConverter.java": "a90ecd93676838553dd6545ea89e951630bd6cd16b42ad158ae2335c11b32693",
+        "dao/src/main/java/com/example/dao/converter/FooConverter.java": "34ef41b8dd8103336dc315fad222dd805ed4123f419996d3eff16d39b1ad115c"
+      },
+      "published": true
+    },
+    {
+      "case": "retarget-import-to-decoy",
+      "javac_accepted": true,
+      "javap_declared_target": "com/example/dao/converter/FooConverter.convert:(Ljava/lang/String;)Ljava/lang/String;",
+      "graph_target": "dao/src/main/java/com/example/dao/converter/FooConverter.java",
+      "executed": false,
+      "source_sha256": {
+        "web/src/main/java/com/example/web/Handler.java": "1e0dd9e65da00035afe0216bcd71ba4ad580860e2cdacb99bc0d801fc64f9200",
+        "service/src/main/java/com/example/service/converter/FooConverter.java": "a90ecd93676838553dd6545ea89e951630bd6cd16b42ad158ae2335c11b32693",
+        "dao/src/main/java/com/example/dao/converter/FooConverter.java": "34ef41b8dd8103336dc315fad222dd805ed4123f419996d3eff16d39b1ad115c"
+      },
+      "published": true
+    },
+    {
+      "case": "incompatible-public-signature",
+      "javac_accepted": false,
+      "javap_declared_target": null,
+      "graph_target": null,
+      "executed": false,
+      "source_sha256": {
+        "web/src/main/java/com/example/web/Handler.java": "86ba4bd8664098f5343366a401f0e025b724db8a012cf06ba2e4935ed02677ed",
+        "service/src/main/java/com/example/service/converter/FooConverter.java": "ddf9ca1cdbd7dc8b2746f7895a5bc65cdcff03adb56b09a1366b474073844f58",
+        "dao/src/main/java/com/example/dao/converter/FooConverter.java": "34ef41b8dd8103336dc315fad222dd805ed4123f419996d3eff16d39b1ad115c"
+      },
+      "published": true
+    },
+    {
+      "case": "private-target",
+      "javac_accepted": false,
+      "javap_declared_target": null,
+      "graph_target": null,
+      "executed": false,
+      "source_sha256": {
+        "web/src/main/java/com/example/web/Handler.java": "86ba4bd8664098f5343366a401f0e025b724db8a012cf06ba2e4935ed02677ed",
+        "service/src/main/java/com/example/service/converter/FooConverter.java": "b68c9f203d86fe99d0c26b949c7e5f2021def0525ce0068711ec89fc3c4770fc",
+        "dao/src/main/java/com/example/dao/converter/FooConverter.java": "34ef41b8dd8103336dc315fad222dd805ed4123f419996d3eff16d39b1ad115c"
+      },
+      "published": true
+    },
+    {
+      "case": "restore",
+      "javac_accepted": true,
+      "javap_declared_target": "com/example/service/converter/FooConverter.convert:(Ljava/lang/String;)Ljava/lang/String;",
+      "graph_target": "service/src/main/java/com/example/service/converter/FooConverter.java",
+      "executed": false,
+      "source_sha256": {
+        "web/src/main/java/com/example/web/Handler.java": "86ba4bd8664098f5343366a401f0e025b724db8a012cf06ba2e4935ed02677ed",
+        "service/src/main/java/com/example/service/converter/FooConverter.java": "a90ecd93676838553dd6545ea89e951630bd6cd16b42ad158ae2335c11b32693",
+        "dao/src/main/java/com/example/dao/converter/FooConverter.java": "34ef41b8dd8103336dc315fad222dd805ed4123f419996d3eff16d39b1ad115c"
+      },
+      "published": true
+    }
+  ]
+}

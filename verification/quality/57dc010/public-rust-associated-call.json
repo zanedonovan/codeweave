@@ -1,0 +1,72 @@
+{
+  "project_commit": "f8a0bbff584dd5c055d02b44dff6852efa7d3f27",
+  "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "a2781c997815b3045f38df9b375537da93095c69ab6abc368b71ea3dfd03e121",
+  "input_hashes": {
+    "crates/core/examples/bench_text.rs": "5481226beb11d57d62a4504833863a5a6161e1c7c0acecc66ca783471a8dc667",
+    "crates/core/src/store.rs": "c23e351095e6bfff23d83355da59fbe4a8c50e15f361a4a6cda2b816ef69b5a6",
+    "crates/core/src/query_cancel.rs": "707cdc896e5e04bb49474e4e73787d6f7f13aab99a65e702bfaf538212f3e6b2",
+    "crates/core/src/lib.rs": "79844de24f196a7b29e06560391e691fb6fd5d96994776d89178912aa904ffa2"
+  },
+  "scope": "25-file unchanged public cg-core subtree. Declared direct associated calls in compiled source, not a measured runtime trace; Reset::drop does not belong to Store. This does not estimate full graph precision/recall.",
+  "cases": [
+    {
+      "caller": [
+        "crates/core/examples/bench_text.rs",
+        "main",
+        10
+      ],
+      "target": [
+        "crates/core/src/store.rs",
+        "open",
+        60
+      ],
+      "call_line": 38,
+      "call_column": 16,
+      "expected": true,
+      "reference_natural_call_site": true,
+      "reference_callees_lists_definition": true,
+      "port_natural_call_site": true,
+      "port_callees_includes_site": true
+    },
+    {
+      "caller": [
+        "crates/core/examples/bench_text.rs",
+        "main",
+        10
+      ],
+      "target": [
+        "crates/core/src/store.rs",
+        "open_read_only",
+        63
+      ],
+      "call_line": 47,
+      "call_column": 12,
+      "expected": true,
+      "reference_natural_call_site": true,
+      "reference_callees_lists_definition": true,
+      "port_natural_call_site": true,
+      "port_callees_includes_site": true
+    },
+    {
+      "caller": [
+        "crates/core/examples/bench_text.rs",
+        "main",
+        10
+      ],
+      "target": [
+        "crates/core/src/query_cancel.rs",
+        "drop",
+        25
+      ],
+      "call_line": 46,
+      "call_column": 4,
+      "expected": false,
+      "reference_natural_call_site": true,
+      "reference_callees_lists_definition": true,
+      "port_natural_call_site": false,
+      "port_callees_includes_site": false
+    }
+  ],
+  "source_requirement_pass": true
+}
