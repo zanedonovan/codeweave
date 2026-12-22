@@ -10,13 +10,14 @@ fn escape(s: &str) -> String {
         .replace('"', "&quot;")
         .replace('\'', "&#39;")
 }
-pub fn page(
+pub(crate) fn page(
+    access: &crate::archive_access::ReadAccess,
     s: &Service,
     repo: Option<String>,
     query: Option<String>,
     content: bool,
 ) -> Result<String> {
-    let data = s.query("list_repos", &json!({}))?;
+    let data = s.query_maybe_cancel("list_repos", &json!({}), None, access)?;
     let repos = data["repos"]
         .as_array()
         .context("unexpected registry schema")?;
@@ -48,13 +49,11 @@ pub fn page(
         }
         let v = if content {
             // Fixed server DB: a browser cannot choose another file or force a filesystem fallback.
-            cg_core::Store::open_read_only(&s.db)?.query(
-                repo.as_deref().or(s.repo.as_deref()),
-                "text_search",
-                &args,
-            )?
+            access.run(&s.db, |store| {
+                store.query(repo.as_deref().or(s.repo.as_deref()), "text_search", &args)
+            })?
         } else {
-            s.query("search", &args)?
+            s.query_maybe_cancel("search", &args, None, access)?
         };
         let heading = if content {
             "Matching indexed source lines"

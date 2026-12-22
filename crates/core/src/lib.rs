@@ -11,6 +11,7 @@ pub mod query_syntax;
 
 mod affected;
 mod explore_budget;
+mod explore_calls;
 
 mod file_window;
 /// Maximum number of distinct files in one explore response.
@@ -28,6 +29,8 @@ mod wal;
 pub use wal::{wal_heal_bytes, Checkpoint, CheckpointMode, WalRecovery, DEFAULT_WAL_HEAL_BYTES};
 
 mod wal_path;
+mod archive_reader;
+pub use archive_reader::{ArchivePathState, ReadOnlyArchive};
 
 mod retained_snapshot;
 

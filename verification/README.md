@@ -1,8 +1,8 @@
 # Verification
 
-See [active QA and remaining parity gaps](quality/README.md) for the later implementation, SDK, original-fixture comparisons and instrumented coverage. Counts below describe the **earlier 22-language snapshot**, not the current release.
+[Latest independent verification: 461 Rust tests, paired upstream cases, public-repository checks and coverage](quality/1703654/README.md). Full upstream parity and 100% Rust coverage are not established. See the [verification index](quality/README.md) for historical results.
 
-# Current verification against pinned SpannerCG
+## Historical 22-language snapshot
 
 **Release tested:** Codeweave through `0c83eb3`; original SpannerCG `0be8aa41994daa80a3f2262bed4c6ff12dc4494b`. Native Linux x86_64. This is a working subset with documented resolver differences, not proof of full upstream compatibility, production readiness, token savings or parity with Sourcegraph/Zoekt.
 

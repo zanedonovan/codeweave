@@ -19,6 +19,7 @@ use tokio::sync::Semaphore;
 #[derive(Clone)]
 struct HttpState {
     service: Service,
+    access: crate::archive_access::ReadAccess,
     secret: Arc<[u8]>,
     slots: Arc<Semaphore>,
 }
@@ -70,10 +71,8 @@ pub async fn serve(
     );
     service.root = None;
     let token = load_token(token_file)?;
-    drop(
-        cg_core::Store::open_read_only(&service.db)
-            .context("open configured graph before serving")?,
-    );
+    let pool = crate::archive_access::Pool::open(&service.db)
+        .context("open configured graph before serving")?;
     let listener = tokio::net::TcpListener::bind(addr).await?;
     eprintln!(
         "read-only MCP endpoint http://{}/mcp",
@@ -82,20 +81,32 @@ pub async fn serve(
     if dashboard {
         eprintln!("status dashboard at /dashboard (username reader; password from token file)");
     }
-    axum::serve(listener, router(service, token, dashboard))
+    axum::serve(listener, router_pinned(service, token, dashboard, pool))
         .with_graceful_shutdown(async {
             let _ = tokio::signal::ctrl_c().await;
         })
         .await?;
     Ok(())
 }
+#[cfg(test)]
 pub(crate) fn router(service: Service, token: Vec<u8>, dashboard: bool) -> Router {
+    let pool = crate::archive_access::Pool::open(&service.db).unwrap();
+    router_pinned(service, token, dashboard, pool)
+}
+pub(crate) fn router_pinned(
+    service: Service,
+    token: Vec<u8>,
+    dashboard: bool,
+    pool: Arc<crate::archive_access::Pool>,
+) -> Router {
+    let access = crate::archive_access::ReadAccess(Some(pool));
     let st = HttpState {
         service: service.clone(),
+        access: access.clone(),
         secret: token.into(),
         slots: Arc::new(Semaphore::new(SLOTS)),
     };
-    let graph = GraphHandler::new(service, st.slots.clone());
+    let graph = GraphHandler::new(service, st.slots.clone()).with_access(access);
     let endpoint = |json: bool| {
         let handler = graph.clone();
         let config = StreamableHttpServerConfig::default()
@@ -174,7 +185,7 @@ async fn dash(State(st): State<HttpState>, r: Request) -> Response {
         Ok(p) => p,
         Err(_) => return StatusCode::SERVICE_UNAVAILABLE.into_response(),
     };
-    match tokio::task::spawn_blocking(move||{let _p=permit;crate::dashboard::page(&st.service,repo,q,content)}).await{
+    match tokio::task::spawn_blocking(move||{let _p=permit;crate::dashboard::page(&st.access,&st.service,repo,q,content)}).await{
  Ok(Ok(page))=>([(header::CONTENT_TYPE,"text/html; charset=utf-8"),(header::CACHE_CONTROL,"no-store"),(header::X_CONTENT_TYPE_OPTIONS,"nosniff"),
  (header::REFERRER_POLICY,"no-referrer"),(header::CONTENT_SECURITY_POLICY,"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'")],page).into_response(),
  Ok(Err(_))=>(StatusCode::BAD_REQUEST,"query unavailable; check repository ID and search terms").into_response(),Err(_)=>StatusCode::INTERNAL_SERVER_ERROR.into_response()}
@@ -305,6 +316,7 @@ mod stream_tests {
         let d = tempfile::tempdir().unwrap();
         let db = d.path().join("not-created");
         let s = HttpState {
+            access: Default::default(),
             secret: b"test".as_slice().into(),
             slots: Arc::new(Semaphore::new(0)),
             service: Service {

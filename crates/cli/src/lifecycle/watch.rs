@@ -108,7 +108,9 @@ async fn serve(
     } else {
         None
     };
-    let (mut store, _lease) = writer(db)?;
+    let (mut store, lease) = writer(db)?;
+    let owner = crate::archive_access::Ownership::new(Some((super::lock_name(db)?, lease)));
+    owner.verify(|| store.supervise_writer())?;
     let db = db.canonicalize()?;
     let (wake, mut events) = mpsc::channel::<()>(1);
     let watch_root = root.clone();
@@ -137,7 +139,7 @@ async fn serve(
             eprintln!("initial sync failed; retaining last snapshot: {err:#}");
         }
     }
-    drop(store);
+    owner.verify(|| store.verify_writer_identity())?;
     let (stop, rx) = oneshot::channel::<()>();
     let service = if let Some((listener, token, dashboard)) = server {
         let service = crate::rpc::Service {
@@ -150,12 +152,16 @@ async fn serve(
             "read-only MCP endpoint http://{}/mcp",
             listener.local_addr()?
         );
+        let pool = crate::archive_access::Pool::for_writer(&store, owner.clone())?;
         Some(tokio::spawn(async move {
-            axum::serve(listener, crate::http::router(service, token, dashboard))
-                .with_graceful_shutdown(async {
-                    let _ = rx.await;
-                })
-                .await
+            axum::serve(
+                listener,
+                crate::http::router_pinned(service, token, dashboard, pool),
+            )
+            .with_graceful_shutdown(async {
+                let _ = rx.await;
+            })
+            .await
         }))
     } else {
         None
@@ -167,6 +173,7 @@ async fn serve(
     let mut due = None::<Instant>;
     let root = std::sync::Arc::new(root);
     let opts = std::sync::Arc::new(opts);
+    let store = std::sync::Arc::new(std::sync::Mutex::new(store));
     loop {
         let deadline = due.unwrap_or(next).min(next);
         tokio::select! {
@@ -174,11 +181,15 @@ async fn serve(
             r=&mut signal=>{r??;break;}
             _=tokio::time::sleep_until(deadline)=>{
                 due=None;
-                let db=db.clone();let root=root.clone();let id=id.clone();let opts=opts.clone();
+                let owner=owner.clone();let store=store.clone();let root=root.clone();let id=id.clone();let opts=opts.clone();
                 let result=tokio::task::spawn_blocking(move||->Result<Value>{
                     ensure!(root.canonicalize()?==*root,"checkout was replaced by a symlink");
                     #[cfg(unix)] ensure!(directory_identity(&root)?==identity,"checkout directory identity changed; restart after verifying the new checkout");
-                    index_report(&mut Store::open(db)?,&root,&id,&opts)
+                    let mut w=store.lock().map_err(|_|anyhow::anyhow!("writer unavailable"))?;
+                    owner.verify(||w.verify_writer_identity())?;
+                    let res=index_report(&mut w,&root,&id,&opts);
+                    owner.verify(||w.verify_writer_identity())?;
+                    res
                 }).await?;
                 match result{Ok(report)=>{if report["published"]==true{eprintln!("watch published repo={} revision={}",report["repo"],report["revision"]);}},Err(err)=>eprintln!("sync failed; prior snapshot retained on index failure: {err:#}")}
                 next=Instant::now()+interval;

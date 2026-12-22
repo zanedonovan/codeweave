@@ -1,5 +1,6 @@
 //! Conservative, non-executing Rust name resolution inside declared local Cargo targets.
 //! Cargo identity without a declared module path is not a dependency edge.
+mod associated;
 mod manifest;
 mod syntax;
 use super::resolution::ident;
@@ -38,6 +39,7 @@ struct Site {
     line: u32,
     col: u32,
     direct: bool,
+    argc: Option<usize>,
 }
 impl Site {
     fn from_ref(r: &Reference, path: Vec<String>, direct: bool) -> Self {
@@ -48,12 +50,14 @@ impl Site {
             line: r.line,
             col: r.column,
             direct,
+            argc: None,
         }
     }
 }
 #[derive(Default)]
 struct Unit {
     entries: BTreeMap<String, Vec<Entry>>,
+    members: Vec<associated::Member>,
     sites: Vec<Site>,
     opaque: bool,
 }
@@ -140,6 +144,7 @@ impl Bridge {
     }
     pub fn apply(&self, covered: &BTreeSet<&str>) -> BTreeMap<String, Vec<Edge>> {
         let map = Map::new(self, covered);
+        let methods = associated::Index::new(&map);
         let mut out = BTreeMap::<String, Vec<Edge>>::new();
         for (file, u) in &self.units {
             let Some([a]) = map.addresses.get(file).map(Vec::as_slice) else {
@@ -150,15 +155,28 @@ impl Bridge {
             }
             for site in &u.sites {
                 let mut examined = BTreeSet::new();
-                if let Some((dest, d)) = map.follow(a, &site.path, &mut examined, 0) {
-                    if !site.direct && d.kind != "function" {
-                        continue;
-                    }
+                let target = map
+                    .follow(a, &site.path, &mut examined, 0)
+                    .filter(|(_, d)| site.direct || d.kind == "function")
+                    .map(|(p, d)| (p, d, "rust-declared-binding"))
+                    .or_else(|| {
+                        methods
+                            .target(&map, a, site)
+                            .map(|(p, d)| (p, d, "rust-inherent-function"))
+                    });
+                if let Some((dest, d, basis)) = target {
                     if dest == file || covered.contains(dest) {
                         continue;
                     }
-                    out.entry(file.clone()).or_default().push(Edge{source:site.src.clone(),target:d.id.clone(),kind:site.kind.clone(),
-       line:Some(site.line),column:Some(site.col),provenance:"heuristic".into(),metadata:serde_json::json!({"basis":"rust-declared-binding","runtimeVerified":false})});
+                    out.entry(file.clone()).or_default().push(Edge {
+                        source: site.src.clone(),
+                        target: d.id.clone(),
+                        kind: site.kind.clone(),
+                        line: Some(site.line),
+                        column: Some(site.col),
+                        provenance: "heuristic".into(),
+                        metadata: serde_json::json!({"basis":basis,"runtimeVerified":false}),
+                    });
                 }
             }
         }

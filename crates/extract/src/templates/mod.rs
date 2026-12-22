@@ -21,8 +21,11 @@ macro_rules! re {
     }};
 }
 pub(super) use re;
+pub fn is_play_routes(path: &str) -> bool {
+    path == "conf/routes" || path.ends_with("/conf/routes") || path.ends_with(".routes")
+}
 pub(super) fn detect(path: &str, _source: &str) -> Option<&'static str> {
-    if path == "conf/routes" || path.ends_with("/conf/routes") || path.ends_with(".routes") {
+    if is_play_routes(path) {
         return Some("yaml");
     }
     let ext = Path::new(path).extension()?.to_str()?.to_ascii_lowercase();

@@ -17,7 +17,7 @@ pub(super) struct Package {
     pub package: String,
     blocked_external: BTreeSet<String>,
     pub roots: BTreeSet<String>,
-    pub tests: BTreeSet<String>,
+    pub dev_roots: BTreeSet<String>,
     pub deps: BTreeMap<String, Vec<Dep>>,
 }
 #[derive(Clone)]
@@ -116,6 +116,73 @@ fn workspace<'a>(
     }
     None
 }
+/// Cargo's ordinary example forms, without evaluating feature flags or asking Cargo to build.
+/// An explicit target of the same name replaces automatic discovery; ambiguous candidates and
+/// a disabled explicit target never silently fall back to another source file.
+fn example_roots(
+    dir: &str,
+    doc: &DocumentMut,
+    pkg: &Item,
+    paths: &BTreeSet<&str>,
+) -> BTreeSet<String> {
+    let mut automatic = BTreeMap::<String, BTreeSet<String>>::new();
+    for &file in paths {
+        let Some(rel) = in_dir(file, dir) else {
+            continue;
+        };
+        let parts: Vec<_> = rel.split('/').collect();
+        let name = match &parts[..] {
+            ["examples", f] => f.strip_suffix(".rs"),
+            ["examples", n, "main.rs"] => Some(*n),
+            _ => None,
+        };
+        if let Some(n) = name.filter(|n| !n.is_empty()) {
+            automatic.entry(n.into()).or_default().insert(file.into());
+        }
+    }
+    let mut explicit = BTreeMap::<String, Vec<Option<String>>>::new();
+    if let Some(rows) = doc.get("example") {
+        let Some(rows) = rows.as_array_of_tables() else {
+            return BTreeSet::new();
+        };
+        for row in rows.iter() {
+            let Some(name) = row.get("name").and_then(Item::as_str) else {
+                return BTreeSet::new();
+            };
+            let ungated = row
+                .get("required-features")
+                .is_none_or(|i| i.as_array().is_some_and(|a| a.is_empty()));
+            let target = if !ungated || row.contains_key("crate-type") {
+                None
+            } else if let Some(path) = row.get("path") {
+                path.as_str()
+                    .and_then(|s| root_opt(dir, s))
+                    .filter(|p| paths.contains(p.as_str()))
+            } else {
+                automatic
+                    .get(name)
+                    .filter(|v| v.len() == 1)
+                    .and_then(|v| v.first().cloned())
+            };
+            explicit.entry(name.into()).or_default().push(target);
+        }
+    }
+    let mut admitted = BTreeSet::new();
+    for (name, candidates) in explicit {
+        automatic.remove(&name);
+        if let [Some(root)] = &candidates[..] {
+            admitted.insert(root.clone());
+        }
+    }
+    if pkg
+        .get("autoexamples")
+        .is_none_or(|i| i.as_bool() == Some(true))
+    {
+        admitted.extend(automatic.into_values().filter(|v| v.len() == 1).flatten());
+    }
+    admitted
+}
+
 impl Projects {
     pub fn read(dir: &Dir, files: impl Iterator<Item = String>) -> Result<Self> {
         let files: Vec<_> = files.collect();
@@ -229,7 +296,7 @@ impl Projects {
                 {
                     p.roots.insert(f.to_string());
                     if default_test {
-                        p.tests.insert(f.to_string());
+                        p.dev_roots.insert(f.to_string());
                     }
                 }
             }
@@ -279,7 +346,7 @@ impl Projects {
                         {
                             p.roots.insert(r.clone());
                             if k == "test" {
-                                p.tests.insert(r);
+                                p.dev_roots.insert(r);
                             }
                         }
                     }
@@ -287,7 +354,13 @@ impl Projects {
             }
             for path in &gated {
                 p.roots.remove(path);
-                p.tests.remove(path);
+                p.dev_roots.remove(path);
+            }
+            for path in example_roots(d, doc, pkg, &paths) {
+                // A multiply-declared source is not proof dev dependencies are in scope.
+                if p.roots.insert(path.clone()) {
+                    p.dev_roots.insert(path);
+                }
             }
             if let Some(targets) = doc.get("target").and_then(Item::as_table_like) {
                 for (_, target) in targets.iter() {
@@ -343,7 +416,7 @@ impl Projects {
         }
         for (alias, poss) in &p.deps {
             for dep in poss {
-                if dep.dev && !p.tests.contains(root) {
+                if dep.dev && !p.dev_roots.contains(root) {
                     continue;
                 }
                 let Some(target) = self.manifests.get(&dep.dir) else {

@@ -122,3 +122,257 @@ fn explicit_filename_promotes_exported_entry_points_before_private_members() {
         assert_eq!(result["nodes"][1]["id"], "member_14");
     }
 }
+
+mod caller_sites {
+    use super::*;
+    use cg_core::Edge;
+
+    fn file(id: &str, path: &str, calls: &[(&str, u32)]) -> GraphFile {
+        GraphFile {
+            path: path.into(),
+            language: "typescript".into(),
+            nodes: vec![Node {
+                id: id.into(),
+                name: id.into(),
+                qualified_name: id.into(),
+                file_path: path.into(),
+                language: "typescript".into(),
+                kind: "function".into(),
+                start_line: 1,
+                end_line: 100,
+                ..Default::default()
+            }],
+            edges: calls
+                .iter()
+                .map(|(dst, c)| Edge {
+                    source: id.into(),
+                    target: (*dst).into(),
+                    kind: "calls".into(),
+                    line: Some(1),
+                    column: Some(*c),
+                    provenance: "tree-sitter".into(),
+                    ..Default::default()
+                })
+                .collect(),
+            ..Default::default()
+        }
+    }
+    fn index(s: &mut Store, repo: &str, files: Vec<GraphFile>) {
+        s.replace(&Snapshot {
+            repo: repo.into(),
+            revision: "snap".into(),
+            files,
+        })
+        .unwrap();
+    }
+    fn get(s: &Store, q: &str) -> Value {
+        s.query(Some("main"), "explore", &json!({"query":q}))
+            .unwrap()
+    }
+    fn groups(out: &Value) -> &Vec<Value> {
+        out["blastRadius"]["groups"].as_array().unwrap()
+    }
+
+    #[test]
+    fn exact_call_chains_exclude_virtual_noncall_missing_locations_cycles_and_other_projects() {
+        let mut s = Store::memory().unwrap();
+        let mut other = file(
+            "notCall",
+            "tests/decoy.ts",
+            &[
+                ("target", 0),
+                ("target", 1),
+                ("target", 2),
+                ("target", 3),
+                ("target", 4),
+            ],
+        );
+        other.edges[0].kind = "references".into();
+        other.edges[1].line = None;
+        other.edges[2].column = None;
+        other.edges[3].line = Some(101);
+        other.edges[4].provenance = "heuristic".into();
+        other.edges[4].metadata = json!({"dispatch":"possible-virtual"});
+        let mut notfn = file("classNode", "tests/receiver.ts", &[("target", 7)]);
+        notfn.nodes[0].kind = "class".into();
+        let mut files = vec![
+            file("target", "src/target.ts", &[("middle", 4)]),
+            file("middle", "src/middle.ts", &[("target", 9), ("target", 19)]),
+            file("directTest", "test/one.ts", &[("target", 7)]),
+            file("twoTest", "src/two.test.ts", &[("middle", 2)]),
+            file("more", "src/more.ts", &[("middle", 3)]),
+            file("thirdTest", "spec/more.ts", &[("more", 1)]),
+            file("lateTest", "tests/late.ts", &[("thirdTest", 1)]),
+            file("noCaller", "src/leaf.ts", &[]),
+            other,
+            notfn,
+        ];
+        index(
+            &mut s,
+            "foreign",
+            vec![
+                file("target", "foreign.ts", &[]),
+                file("foreignCheck", "tests/foreign.ts", &[("target", 1)]),
+            ],
+        );
+        index(&mut s, "main", std::mem::take(&mut files));
+        let out = get(&s, "target");
+        let gr = &groups(&out)[0];
+        assert_eq!(gr["rootId"], "target");
+        assert_eq!(gr["incomplete"], false);
+        assert_eq!(gr["directCallSites"].as_array().unwrap().len(), 3);
+        let tests = gr["testFileEvidence"].as_array().unwrap();
+        assert_eq!(
+            tests
+                .iter()
+                .map(|t| (t["file"].as_str().unwrap(), t["hops"].as_u64().unwrap()))
+                .collect::<Vec<_>>(),
+            vec![
+                ("spec/more.ts", 3),
+                ("src/two.test.ts", 2),
+                ("test/one.ts", 1)
+            ]
+        );
+        let calls = tests[1]["calls"].as_array().unwrap();
+        assert_eq!(calls[0]["callerId"], "twoTest");
+        assert_eq!(calls[0]["calleeId"], calls[1]["callerId"]);
+        assert_eq!(calls[1]["calleeId"], "target");
+        assert_eq!(calls[1]["column"], 9);
+        assert_eq!(out["blastRadius"]["truncated"], false);
+        assert!(groups(&get(&s, "noCaller")).is_empty());
+    }
+    #[test]
+    fn busy_root_partial_evidence_is_never_an_exhaustive_negative() {
+        let mut s = Store::memory().unwrap();
+        let mut files = vec![file("focal", "src/main.ts", &[])];
+        for i in 0..18 {
+            files.push(file(
+                &format!("x{i}"),
+                &format!("src/{i}.ts"),
+                &[("focal", 1)],
+            ));
+        }
+        files.push(file("hiddenTest", "test/later.ts", &[("focal", 1)]));
+        index(&mut s, "main", files);
+        let out = get(&s, "focal");
+        let g = &groups(&out)[0];
+        assert_eq!(out["blastRadius"]["truncated"], true);
+        assert_eq!(g["incomplete"], true);
+        assert!(g["directCallSites"].as_array().unwrap().len() <= 12);
+        assert!(g["testFileEvidence"].as_array().unwrap().is_empty());
+    }
+    #[test]
+    fn opening_writer_and_republishing_other_repo_never_certifies_old_heuristics() {
+        let d = tempfile::tempdir().unwrap();
+        let db = d.path().join("two.sqlite");
+        let facts = || {
+            let mut caller = file("helper", "tests/check.ts", &[("focal", 6)]);
+            caller.edges[0].provenance = "heuristic".into();
+            vec![file("focal", "src/main.ts", &[]), caller]
+        };
+        {
+            let mut store = Store::open(&db).unwrap();
+            index(&mut store, "main", facts());
+            index(&mut store, "other", facts());
+            assert_eq!(groups(&get(&store, "focal")).len(), 1);
+        }
+        // Equivalent old schema: it cannot attest whether a heuristic edge
+        // was direct or just a candidate from possible virtual dispatch.
+        let raw = rusqlite::Connection::open(&db).unwrap();
+        raw.execute_batch("DROP TABLE qualified_call_publication; DROP TABLE virtual_site;")
+            .unwrap();
+        drop(raw);
+        let old = Store::open_read_only(&db).unwrap();
+        let old_answer = get(&old, "focal");
+        assert_eq!(old_answer["blastRadius"]["heuristicSitesQualified"], false);
+        assert!(groups(&old_answer).is_empty());
+        drop(old);
+        let mut writer = Store::open(&db).unwrap();
+        index(&mut writer, "other", facts());
+        assert!(groups(&get(&writer, "focal")).is_empty());
+        index(&mut writer, "main", facts());
+        assert_eq!(groups(&get(&writer, "focal")).len(), 1);
+    }
+    #[test]
+    fn ambiguous_roots_and_a_wide_tree_share_finite_lookup_and_row_fuel() {
+        let mut store = Store::memory().unwrap();
+        let mut fs = vec![];
+        for i in 0..7 {
+            let id = format!("root{i}");
+            let mut root = file(&id, &format!("root/{i}.ts"), &[]);
+            root.nodes[0].name = "exactRoot".into();
+            fs.push(root);
+            fs.push(file(&format!("read{i}"), &format!("c/{i}.ts"), &[(&id, 3)]));
+        }
+        index(&mut store, "main", fs);
+        let many = store
+            .query(
+                Some("main"),
+                "explore",
+                &json!({"query":"exactRoot","maxFiles":50}),
+            )
+            .unwrap();
+        assert_eq!(groups(&many).len(), 4);
+        assert_eq!(many["blastRadius"]["truncated"], true);
+        for g in groups(&many) {
+            assert_eq!(g["incomplete"], false);
+            assert_eq!(g["directCallSites"][0]["calleeId"], g["rootId"]);
+        }
+        let mut tree = vec![file("needle", "src/root.ts", &[])];
+        for i in 0..10 {
+            let one = format!("first{i}");
+            tree.push(file(&one, &format!("src/{i}.ts"), &[("needle", 4)]));
+            for j in 0..8 {
+                let two = format!("node{i}_{j}");
+                tree.push(file(&two, &format!("l/{i}_{j}.ts"), &[(&one, 1)]));
+            }
+        }
+        index(&mut store, "main", tree);
+        let r = get(&store, "needle");
+        assert_eq!(r["blastRadius"]["truncated"], true);
+        assert_eq!(groups(&r)[0]["incomplete"], true);
+        assert!(groups(&r)[0]["testFileEvidence"]
+            .as_array()
+            .unwrap()
+            .is_empty());
+    }
+    #[test]
+    fn large_identity_is_omitted_not_truncated_into_another_symbol() {
+        let mut store = Store::memory().unwrap();
+        let awkward = "x".repeat(1100);
+        index(
+            &mut store,
+            "main",
+            vec![
+                file("focal", "src/f.ts", &[]),
+                file(&awkward, "tests/c.ts", &[("focal", 0)]),
+            ],
+        );
+        let out = get(&store, "focal");
+        assert_eq!(out["blastRadius"]["truncated"], true);
+        assert!(groups(&out).is_empty());
+    }
+    #[test]
+    fn optional_location_evidence_never_displaces_body_or_breaks_byte_cap() {
+        let mut s = Store::memory().unwrap();
+        let mut root = file("focal", "src/root.ts", &[]);
+        root.source = Some("return harmless;".into());
+        let mut files = vec![root];
+        for i in 0..8 {
+            files.push(file(
+                &format!("caller{}", i),
+                &format!("tests/{}_{}.ts", "雪".repeat(300), i),
+                &[("focal", 2)],
+            ));
+        }
+        index(&mut s, "main", files);
+        let out = get(&s, "focal");
+        assert!(serde_json::to_vec(&out).unwrap().len() <= 19500);
+        assert_eq!(out["blastRadius"]["truncated"], true);
+        assert!(groups(&out).is_empty());
+        assert!(out["nodes"][0]["code"]["text"]
+            .as_str()
+            .unwrap()
+            .contains("harmless"));
+    }
+}

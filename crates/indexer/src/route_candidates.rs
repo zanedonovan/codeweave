@@ -1,0 +1,68 @@
+//! Inspect an explicitly selected framework's **syntax**, without loading a
+//! project, resolving symbols, or promoting fragments to the published graph.
+use anyhow::{bail, ensure, Result};
+use cg_core::{Node, Reference};
+use serde::Serialize;
+
+mod astro;
+mod python;
+pub(crate) use astro::AstroPages;
+
+#[derive(Default, Serialize)]
+pub struct Candidates {
+    pub nodes: Vec<Node>,
+    pub references: Vec<Reference>,
+}
+
+const MAX_SITES: usize = 1024;
+
+/// Relative, forward-slash paths identify source only. No path is ever opened.
+pub fn inspect(framework: &str, path: &str, source: &str) -> Result<Candidates> {
+    ensure!(
+        source.len() <= 1024 * 1024,
+        "route inspection exceeds 1 MiB source budget"
+    );
+    ensure!(valid_path(path), "invalid repository-relative source path");
+    let mut result = Candidates::default();
+    match framework {
+        "django" | "flask" | "fastapi" => {
+            if cg_extract::detect_language(path, source) == Some("python") {
+                python::inspect(framework, path, source, &mut result)?;
+            }
+        }
+        "play" if cg_extract::is_play_routes(path) => {
+            let g = cg_extract::extract(path, source, "yaml")?;
+            for mut n in g.nodes.into_iter().filter(|n| n.kind == "route") {
+                ensure!(result.nodes.len() < MAX_SITES, "too many route candidates");
+                n.metadata = metadata("play");
+                result.nodes.push(n);
+            }
+            let ids: std::collections::BTreeSet<_> =
+                result.nodes.iter().map(|n| n.id.as_str()).collect();
+            result.references.extend(
+                g.references
+                    .into_iter()
+                    .filter(|r| ids.contains(r.from_node_id.as_str())),
+            );
+        }
+        "play" => (),
+        "astro" => {
+            if let Some((_, name)) = astro::convention(path) {
+                result.nodes.push(astro::node(path, name));
+            }
+        }
+        _ => bail!("unsupported route convention"),
+    }
+    Ok(result)
+}
+fn valid_path(path: &str) -> bool {
+    !path.is_empty()
+        && path.len() <= 4096
+        && !path
+            .chars()
+            .any(|c| c.is_control() || matches!(c, '\\' | ':'))
+        && path.split('/').all(|c| !matches!(c, "" | "." | ".."))
+}
+fn metadata(framework: &str) -> serde_json::Value {
+    serde_json::json!({"framework":framework,"scope":"syntaxCandidate","registrationVerified":false})
+}

@@ -161,6 +161,10 @@ impl Module {
             .flatten()
             .any(|(e, ty)| !*ty && matches!(e,Export::Local(n) if n==name))
     }
+    /// One actual named local value export with this exact public name (not a default or a star).
+    pub(super) fn exports_own_name(&self, name: &str) -> bool {
+        matches!(self.named.get(name).map(Vec::as_slice),Some([(Export::Local(local),false)]) if local==name)
+    }
     pub fn component_id(&self) -> Option<&str> {
         self.component_id.as_deref()
     }

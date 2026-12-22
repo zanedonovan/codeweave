@@ -110,9 +110,11 @@ fn lock_name(db: &Path) -> Result<PathBuf> {
     }))
 }
 pub(super) fn writer_lease(db: &Path) -> Result<File> {
-    let f = private_lock(&lock_name(db)?)?;
+    let path = lock_name(db)?;
+    let f = private_lock(&path)?;
     f.try_lock()
         .context("writer busy: another cooperating writer or daemon owns this graph")?;
+    crate::archive_access::check_lease(&path, &f)?;
     Ok(f)
 }
 /// The persistent sidecar has no PID or secrets and is never unlinked: kernel releases lock on exit.
@@ -188,12 +190,22 @@ pub(crate) fn run(cmd: Commands, db: &Path, repo: Option<&str>, compact: bool) -
         Commands::ArchiveInfo => out(Store::open_read_only(db)?.connection_info()?, compact),
         Commands::WriterStatus => {
             let path = lock_name(db)?;
-            let busy = match File::open(path) {
-                Ok(f) => match f.try_lock() {
-                    Ok(()) => false,
-                    Err(std::fs::TryLockError::WouldBlock) => true,
-                    Err(e) => return Err(e.into()),
-                },
+            let mut ro = OpenOptions::new();
+            ro.read(true);
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::OpenOptionsExt;
+                ro.custom_flags(libc::O_NONBLOCK | libc::O_NOFOLLOW);
+            }
+            let busy = match ro.open(&path) {
+                Ok(f) => {
+                    crate::archive_access::check_lease(&path, &f)?;
+                    match f.try_lock() {
+                        Ok(()) => false,
+                        Err(std::fs::TryLockError::WouldBlock) => true,
+                        Err(e) => return Err(e.into()),
+                    }
+                }
                 Err(e) if e.kind() == io::ErrorKind::NotFound => false,
                 Err(e) => return Err(e.into()),
             };

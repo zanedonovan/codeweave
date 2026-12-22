@@ -337,7 +337,7 @@ fn config(w: &mut Writer<'_>) {
         drupal(w);
         return;
     }
-    if w.path == "conf/routes" || w.path.ends_with("/conf/routes") || w.path.ends_with(".routes") {
+    if is_play_routes(w.path) {
         play(w);
         return;
     }

@@ -222,6 +222,21 @@ fn decorator_route<'s>(
     });
     Some((framework, methods, path))
 }
+/// Parse syntax selected by a caller, without granting a receiver a published binding.
+pub(super) fn fragment_decorator<'s>(
+    framework: &str,
+    method: &str,
+    args: Ast<'_>,
+    src: &'s str,
+) -> Option<(Vec<String>, &'s str)> {
+    let role = match framework {
+        "flask" => PyRole::FlaskRouter,
+        "fastapi" => PyRole::Instance,
+        _ => return None,
+    };
+    let (_, methods, path) = decorator_route(role, method, args, src)?;
+    Some((methods, path))
+}
 fn imported_decorator(deco: Ast<'_>, src: &str, names: &BTreeMap<&str, PyRole>) -> Option<usize> {
     let mut fun = kids(deco).next()?;
     if fun.kind() == "call" {

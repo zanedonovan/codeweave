@@ -32,3 +32,7 @@ required-features=["verification-probes"]
 [[example]]
 name="graph_query_probe"
 required-features=["verification-probes"]
+
+[[example]]
+name="reopen_probe"
+required-features=["verification-probes"]

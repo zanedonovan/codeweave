@@ -6,11 +6,12 @@ mod identity;
 mod language;
 mod preparse;
 mod templates;
+pub mod swift_objc;
 use cg_core::GraphFile;
 pub use cg_kernel::LANGUAGES as NATIVE_LANGUAGES;
 pub use language::detect_language;
 use std::fmt;
-pub use templates::{embedded_component_bindings, embedded_modules, mybatis_mapper_namespace};
+pub use templates::{embedded_component_bindings, embedded_modules, is_play_routes, mybatis_mapper_namespace};
 
 #[derive(Debug)]
 pub enum ExtractError {
@@ -65,5 +66,9 @@ fn extract_mode(
         cg_kernel::extract
     };
     let raw = extract(path, &prepared, language).map_err(ExtractError::Syntax)?;
-    decode::decode(raw, path, language, canonical)
+    let mut facts = decode::decode(raw, path, language, canonical)?;
+    if canonical && language == "swift" {
+        swift_objc::annotate(&mut facts, source);
+    }
+    Ok(facts)
 }

@@ -17,12 +17,12 @@ fn name(n: Node<'_>, s: &str) -> Option<String> {
 }
 fn parts(n: Node<'_>, s: &str) -> Option<Vec<String>> {
     match n.kind() {
-        "scoped_identifier" => {
+        "scoped_identifier" | "scoped_type_identifier" => {
             let mut p = parts(n.child_by_field_name("path")?, s)?;
             p.push(name(n.child_by_field_name("name")?, s)?);
             Some(p)
         }
-        "crate" | "self" | "super" | "identifier" => Some(vec![name(n, s)?]),
+        "crate" | "self" | "super" | "identifier" | "type_identifier" => Some(vec![name(n, s)?]),
         _ => None,
     }
 }
@@ -157,13 +157,18 @@ fn in_function(
     let mut shadow = BTreeSet::new();
     let mut calls = Vec::new();
     while let Some(n) = stack.pop() {
-        if n != root && has_attr(n, s) {
-            continue;
-        }
         if n != root
             && matches!(
                 n.kind(),
-                "function_item" | "const_item" | "static_item" | "mod_item"
+                "function_item"
+                    | "const_item"
+                    | "static_item"
+                    | "mod_item"
+                    | "type_item"
+                    | "struct_item"
+                    | "enum_item"
+                    | "trait_item"
+                    | "union_item"
             )
         {
             if let Some(name) = n.child_by_field_name("name") {
@@ -171,7 +176,17 @@ fn in_function(
             }
             continue;
         }
+        // An unknown conditional declaration can still shadow a type. We will not emit
+        // calls from conditional statements, but a conditional local import always vetoes.
+        if n != root && n.kind() != "use_declaration" && has_attr(n, s) {
+            continue;
+        }
         match n.kind() {
+            "type_parameter" | "const_parameter" => {
+                if let Some(id) = n.child_by_field_name("name") {
+                    shadow.insert(text(id, s).into());
+                }
+            }
             "closure_parameters" => pattern(n, s, &mut shadow),
             "let_declaration" | "let_condition" | "parameter" | "for_expression" | "match_arm" => {
                 if let Some(p) = n.child_by_field_name("pattern") {
@@ -191,7 +206,8 @@ fn in_function(
             }
             "call_expression" => {
                 if let Some(f) = n.child_by_field_name("function") {
-                    let f = if f.kind() == "generic_function" {
+                    let has_type_arguments = f.kind() == "generic_function";
+                    let f = if has_type_arguments {
                         f.child_by_field_name("function").unwrap_or(f)
                     } else {
                         f
@@ -200,7 +216,14 @@ fn in_function(
                         if let Some(rows) = sites.get(&point(s, f)) {
                             for i in rows {
                                 if refs[*i].reference_name == p.join("::") {
-                                    calls.push((*i, p.clone()))
+                                    let argc = n
+                                        .child_by_field_name("arguments")
+                                        .filter(|a| {
+                                            !has_type_arguments
+                                                && !kids(*a).any(|x| x.kind() == "attribute_item")
+                                        })
+                                        .map(|a| kids(a).count());
+                                    calls.push((*i, p.clone(), argc))
                                 }
                             }
                         }
@@ -212,12 +235,81 @@ fn in_function(
         }
         stack.extend(kids(n))
     }
-    for (i, p) in calls {
+    for (i, p, argc) in calls {
         if !shadow.contains(&p[0]) {
-            out.sites.push(Site::from_ref(&refs[i], p, false));
+            let mut site = Site::from_ref(&refs[i], p, false);
+            site.argc = argc;
+            out.sites.push(site);
         }
     }
 }
+fn members(
+    n: Node<'_>,
+    s: &str,
+    defs: &BTreeMap<(&str, u32), Vec<&cg_core::Node>>,
+    out: &mut Unit,
+) {
+    if n.child_by_field_name("trait").is_some() {
+        return;
+    }
+    let Some(body) = n.child_by_field_name("body") else {
+        return;
+    };
+    let owner = n.child_by_field_name("type").and_then(|x| parts(x, s));
+    let regular = owner.is_some()
+        && !has_attr(n, s)
+        && n.child_by_field_name("type_parameters").is_none()
+        && !kids(n).any(|x| x.kind() == "where_clause");
+    for method in kids(body).filter(|m| m.kind() == "function_item") {
+        let Some(name) = method.child_by_field_name("name").and_then(|x| name(x, s)) else {
+            continue;
+        };
+        let params = method.child_by_field_name("parameters");
+        let args = params
+            .map(|p| kids(p).collect::<Vec<_>>())
+            .unwrap_or_default();
+        let static_fn = regular
+            && !has_attr(method, s)
+            && params.is_some()
+            && method.child_by_field_name("type_parameters").is_none()
+            && !kids(method).any(|x| x.kind() == "where_clause")
+            && args.iter().all(|p| {
+                p.kind() == "parameter"
+                    && !kids(*p).any(|x| x.kind() == "attribute_item")
+                    && p.child_by_field_name("pattern")
+                        .is_some_and(|x| x.kind() != "self")
+            });
+        let (line, col) = point(s, method);
+        let target = static_fn
+            .then(|| {
+                let candidates = defs.get(&(name.as_str(), line))?;
+                let mut matched = candidates.iter().filter(|v| {
+                    v.kind == "method"
+                        && v.start_column == col
+                        && v.end_line == method.end_position().row as u32 + 1
+                });
+                let raw = matched.next()?;
+                if matched.next().is_some() {
+                    return None;
+                }
+                Some((
+                    Def {
+                        id: raw.id.clone(),
+                        kind: raw.kind.clone(),
+                    },
+                    args.len(),
+                ))
+            })
+            .flatten();
+        out.members.push(super::associated::Member {
+            owner: owner.clone(),
+            name,
+            vis: visibility(method, s),
+            target,
+        });
+    }
+}
+
 pub(super) fn scan(f: &GraphFile, s: &str, root: Node<'_>) -> Unit {
     let mut out = Unit::default();
     let mut defs = BTreeMap::<(&str, u32), Vec<_>>::new();
@@ -273,6 +365,7 @@ pub(super) fn scan(f: &GraphFile, s: &str, root: Node<'_>) -> Unit {
                                 line,
                                 col,
                                 direct: true,
+                                argc: None,
                             })
                         }
                         out.entries.entry(local).or_default().push(Entry {
@@ -309,7 +402,11 @@ pub(super) fn scan(f: &GraphFile, s: &str, root: Node<'_>) -> Unit {
                     },
                 )
             }
-            "impl_item" if !blocked => {
+            "impl_item" => {
+                members(n, s, &defs, &mut out);
+                if blocked || n.child_by_field_name("type_parameters").is_some() {
+                    continue;
+                }
                 if let Some(body) = n.child_by_field_name("body") {
                     for m in kids(body).filter(|m| m.kind() == "function_item" && !has_attr(*m, s))
                     {

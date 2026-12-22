@@ -20,7 +20,7 @@ WHERE target.repo=?1 AND target.path=?2 AND src.path!=?2 AND target.scip IS NOT 
 AND (SELECT count(*) FROM node t WHERE t.scip=target.scip)=1
 ORDER BY 1 LIMIT ?3"#;
 
-fn test_name(path: &str) -> bool {
+pub(crate) fn test_name(path: &str) -> bool {
     let name = path.rsplit('/').next().unwrap_or(path).to_ascii_lowercase();
     path.split('/')
         .any(|p| matches!(p, "tests" | "test" | "__tests__" | "e2e" | "spec"))

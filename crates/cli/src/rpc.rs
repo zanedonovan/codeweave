@@ -1,7 +1,6 @@
 //! Application handlers only. rmcp owns all wire parsing, lifecycle and cancellation.
 use crate::catalog::{self, Catalog};
 use anyhow::{ensure, Context, Result};
-use cg_core::Store;
 use rmcp::{
     model::{
         CallToolRequestParams, CallToolResponse, CallToolResult, ContentBlock, Implementation,
@@ -31,7 +30,7 @@ pub struct Service {
 }
 impl Service {
     pub fn query(&self, name: &str, args: &Value) -> Result<Value> {
-        self.query_maybe_cancel(name, args, None)
+        self.query_maybe_cancel(name, args, None, &Default::default())
     }
     pub fn with_surface(mut self, enabled: bool, shared: bool) -> Self {
         if enabled {
@@ -39,11 +38,12 @@ impl Service {
         }
         self
     }
-    fn query_maybe_cancel(
+    pub(crate) fn query_maybe_cancel(
         &self,
         name: &str,
         args: &Value,
         cancel: Option<CancellationToken>,
+        access: &crate::archive_access::ReadAccess,
     ) -> Result<Value> {
         catalog::validate(name, args)?;
         if let Some(path) = args["projectPath"].as_str() {
@@ -66,13 +66,12 @@ impl Service {
                 );
             }
         }
-        let store = Store::open_read_only(&self.db)
-            .context("cannot open the configured graph for reading")?;
+
         let repo = args["repo"].as_str().or(self.repo.as_deref());
-        match cancel {
+        access.run(&self.db, |store| match cancel {
             Some(ct) => store.query_cancellable(repo, name, args, move || ct.is_cancelled()),
             None => store.query(repo, name, args),
-        }
+        })
     }
 }
 
@@ -81,11 +80,20 @@ impl Service {
 #[derive(Clone)]
 pub struct GraphHandler {
     service: Service,
+    access: crate::archive_access::ReadAccess,
     slots: Arc<Semaphore>,
 }
 impl GraphHandler {
     pub fn new(service: Service, slots: Arc<Semaphore>) -> Self {
-        Self { service, slots }
+        Self {
+            service,
+            slots,
+            access: Default::default(),
+        }
+    }
+    pub(crate) fn with_access(mut self, access: crate::archive_access::ReadAccess) -> Self {
+        self.access = access;
+        self
     }
 }
 pub(crate) fn info() -> ServerConfig {
@@ -118,9 +126,12 @@ impl ServerHandler for GraphHandler {
             .needs_count(self.service.repo.as_deref())
         {
             let service = self.service.clone();
+            let access = self.access.clone();
             run_job(self.slots.clone(), ctx.ct, move |_| {
-                Store::open_read_only(&service.db)
-                    .and_then(|store| store.selected_file_count(service.repo.as_deref()))
+                access
+                    .run(&service.db, |store| {
+                        store.selected_file_count(service.repo.as_deref())
+                    })
                     .ok()
                     .flatten()
             })
@@ -142,8 +153,9 @@ impl ServerHandler for GraphHandler {
         let args = Value::Object(req.arguments.unwrap_or_default());
         catalog::validate(name, &args).map_err(invalid)?;
         let service = self.service.clone();
+        let access = self.access.clone();
         let reply = run_job(self.slots.clone(), ctx.ct, move |ct| {
-            let response = service.query_maybe_cancel(name, &args, Some(ct))?;
+            let response = service.query_maybe_cancel(name, &args, Some(ct), &access)?;
             bounded_json(&response)
         })
         .await?;

@@ -3,7 +3,14 @@
 The reference is SpannerCG [`0be8aa41`](https://github.com/cloudspannerecosystem/spannercg/tree/0be8aa41994daa80a3f2262bed4c6ff12dc4494b). Test inputs are small public examples or authored fixtures. The product never invokes the reference implementation.
 
 See [behavioral-test inventory and scope](BEHAVIOR-PARITY.md) for what has actually been compared with the reference, separately from Rust line coverage.
-## Latest: frozen `e75ebbb`
+
+## Latest measured snapshot: `1703654`
+
+[Full report and reproducible evidence](1703654/README.md). **461/461** Rust workspace tests passed. Of **688** paired runs of unchanged upstream test bodies, **632** passed on the port. The other 56 comprise **55** where the original passed an assertion and **one** installer case in which the original made no assertion. These are raw outcomes, not 55 proven product defects.
+
+The 55 include 23 installer cases, eight file/symbol queries, six legacy configuration cases and four same-name navigation cases. The [profile breakdown](1703654/whole-parity-summary.json) separates presentation and policy differences from graph errors. [2,025 of 2,915 upstream test declarations](1703654/vitest-inventory.json) have no case-linked evidence. Full parity, 100% code coverage and release qualification remain open.
+
+## Historical snapshot: `e75ebbb`
 
 [322 workspace tests, full public-repository E2E, source-corrected and raw parity, coverage and exact remaining relationships](e75ebbb/README.md). The measured real-project gate and explicit local CLI pass. Raw reference, adjudicated-source and 100% coverage gates still fail.
 

@@ -425,3 +425,206 @@ fn same_rust_member_in_two_manifest_roots_remains_ambiguous_until_file_hint() {
     assert_eq!(one["ambiguous"], false);
     assert_eq!(one["nodes"][0]["filePath"], "a/src/svc.rs");
 }
+
+mod examples {
+    use super::*;
+    const MANIFEST: &str = "[package]\nname='workspace-api'\nversion='1.0.0'\nedition='2021'\n";
+    const API:&str="pub struct Store { pub n:u8 }\nimpl Store {\n pub fn open(n:u8) -> Self {Store{n}}\n pub fn other(n:u8)->Self{Self{n}}\n pub(crate) fn restricted(){}\n pub(super) fn family(){}\n pub fn instance(&self){}\n pub fn gated(#[cfg(feature=\"x\")] n:u8){}\n}\n";
+    fn project(root: &Path) {
+        put(root, "Cargo.toml", MANIFEST);
+        put(
+            root,
+            "src/lib.rs",
+            "mod internal;\npub use internal::{Store as Catalog};\n",
+        );
+        put(root, "src/internal.rs", API);
+    }
+    fn calls(g: &Snapshot, src: &str) -> Vec<(String, String, u32)> {
+        let ids: BTreeMap<_, _> = g
+            .files
+            .iter()
+            .flat_map(|f| {
+                f.nodes
+                    .iter()
+                    .map(move |n| (&n.id, (f.path.clone(), n.qualified_name.clone())))
+            })
+            .collect();
+        let mut v = g
+            .files
+            .iter()
+            .filter(|f| f.path == src)
+            .flat_map(|f| &f.edges)
+            .filter(|e| e.kind == "calls")
+            .filter_map(|e| {
+                Some((
+                    ids.get(&e.target)?.0.clone(),
+                    ids.get(&e.target)?.1.clone(),
+                    e.line?,
+                ))
+            })
+            .collect::<Vec<_>>();
+        v.sort();
+        v
+    }
+    use std::collections::BTreeMap;
+    #[test]
+    fn file_and_directory_examples_bind_the_reexported_owner_not_a_namesake() {
+        let t = tempdir().unwrap();
+        let root = t.path();
+        project(root);
+        let src="use workspace_api::{Catalog as Api};\nfn main(){let x=Api::open(1); drop(x); Api::other(2);}\n";
+        put(root, "examples/work.rs", src);
+        put(root, "examples/folder/main.rs", src);
+        put(
+            root,
+            "src/decoy.rs",
+            "pub struct Other{n:u8}\nimpl Other{pub fn open(n:u8)->Self{Self{n}}}\n",
+        );
+        let g = publish(root, &mut Store::memory().unwrap());
+        for p in ["examples/work.rs", "examples/folder/main.rs"] {
+            assert_eq!(
+                calls(&g, p),
+                vec![
+                    ("src/internal.rs".into(), "Store::open".into(), 2),
+                    ("src/internal.rs".into(), "Store::other".into(), 2)
+                ]
+            );
+        }
+        let mut db = Store::memory().unwrap();
+        let _ = publish(root, &mut db);
+        put(root,"Cargo.toml",&format!("{MANIFEST}autoexamples=false\n[[example]]\nname='isolated'\npath='examples/folder/main.rs'\n"));
+        let rep = index(&mut db, root, "r", &Default::default()).unwrap();
+        assert!(rep.published);
+        assert!(rep.reused > 0);
+        let g = db.snapshot("r").unwrap().unwrap();
+        assert!(calls(&g, "examples/work.rs").is_empty());
+        assert_eq!(calls(&g, "examples/folder/main.rs").len(), 2);
+        assert_eq!(g.files, publish(root, &mut Store::memory().unwrap()).files);
+        put(root,"Cargo.toml",&format!("{MANIFEST}[[example]]\nname='work'\nrequired-features=['gated']\n[features]\ngated=[]\n"));
+        assert!(calls(&publish(root, &mut db), "examples/work.rs").is_empty());
+    }
+    #[test]
+    fn no_cross_crate_private_receiver_trait_shadow_arity_or_ambiguous_binding() {
+        let t = tempdir().unwrap();
+        let p = t.path();
+        project(p);
+        put(
+            p,
+            "src/lib.rs",
+            "mod internal;\npub use internal::Store as Catalog;\nmod repeated;\n",
+        );
+        put(p,"src/repeated.rs","use crate::Catalog;\nimpl Catalog { #[cfg(feature=\"x\")] pub fn other(n:u8)->Self{Self{n}} }\n");
+        put(p,"examples/names.rs","use workspace_api::Catalog as Api;\ntrait ViaTrait{fn some();}\nfn positive(){Api::open(1);}\nfn forbidden(){ Api::restricted(); Api::family(); Api::instance(); Api::some(); Api::open(); Api::open::<u16>(1); Api::gated(1); Api::other(1);}\nfn local(){ type Api=i32; Api::open(3); }\nfn generic<Api>(){ Api::open(4); }\nfn maybe(){ #[cfg(feature=\"x\")] type Api=i32; Api::open(1); }\n");
+        assert_eq!(
+            calls(
+                &publish(p, &mut Store::memory().unwrap()),
+                "examples/names.rs"
+            ),
+            vec![("src/internal.rs".into(), "Store::open".into(), 3)]
+        );
+    }
+    #[test]
+    fn dev_dependency_only_for_examples_and_tests_not_ordinary_binary() {
+        let t = tempdir().unwrap();
+        let p = t.path();
+        project(p);
+        put(
+            p,
+            "Cargo.toml",
+            &format!(
+                "{MANIFEST}[dev-dependencies]\nhelper={{path='helper',package='helper-lib'}}\n"
+            ),
+        );
+        put(
+            p,
+            "helper/Cargo.toml",
+            "[package]\nname='helper-lib'\nedition='2021'\nversion='0.1.0'\n",
+        );
+        put(p, "helper/src/lib.rs", API);
+        for f in ["src/bin/no.rs", "examples/yes.rs", "tests/yes.rs"] {
+            put(p, f, "use helper::Store;\nfn main(){Store::open(1);}\n");
+        }
+        let g = publish(p, &mut Store::memory().unwrap());
+        for f in ["examples/yes.rs", "tests/yes.rs"] {
+            assert_eq!(
+                calls(&g, f),
+                vec![("helper/src/lib.rs".into(), "Store::open".into(), 2)]
+            );
+        }
+        assert!(calls(&g, "src/bin/no.rs").is_empty());
+    }
+    #[test]
+    fn compiler_owned_example_reexport_type_or_implementation_blocks_native_member() {
+        use prost::Message;
+        #[derive(Clone, PartialEq, Message)]
+        struct Document {
+            #[prost(string, tag = "1")]
+            path: String,
+            #[prost(string, tag = "5")]
+            text: String,
+            #[prost(int32, tag = "6")]
+            encoding: i32,
+        }
+        #[derive(Clone, PartialEq, Message)]
+        struct Artifact {
+            #[prost(message, repeated, tag = "2")]
+            docs: Vec<Document>,
+        }
+        let t = tempdir().unwrap();
+        let p = t.path().join("repo");
+        put(&p, "Cargo.toml", MANIFEST);
+        let files = [
+            (
+                "src/lib.rs",
+                "mod types; mod impls; pub use types::Catalog;",
+            ),
+            ("src/types.rs", "pub struct Catalog{ pub n:u8 }"),
+            (
+                "src/impls/body.rs",
+                "use crate::Catalog;\nimpl Catalog { pub fn open(n:u8)->Self{Self{n}} }",
+            ),
+            (
+                "examples/use.rs",
+                "use workspace_api::Catalog;\nfn main(){Catalog::open(1);}",
+            ),
+            ("src/impls.rs", "mod body;"),
+        ];
+        for (f, s) in files {
+            put(&p, f, s);
+        }
+        assert_eq!(
+            calls(&publish(&p, &mut Store::memory().unwrap()), files[3].0).len(),
+            1
+        );
+        for (f, s) in files {
+            let path = t.path().join("authority.scip");
+            fs::write(
+                &path,
+                Artifact {
+                    docs: vec![Document {
+                        path: f.into(),
+                        text: s.into(),
+                        encoding: 1,
+                    }],
+                }
+                .encode_to_vec(),
+            )
+            .unwrap();
+            let mut store = Store::memory().unwrap();
+            index(
+                &mut store,
+                &p,
+                "r",
+                &IndexOptions {
+                    scip: vec![path],
+                    ..Default::default()
+                },
+            )
+            .unwrap();
+            assert!(
+                calls(&store.snapshot("r").unwrap().unwrap(), files[3].0).is_empty(),
+                "native edge across {f}"
+            );
+        }
+    }
+}

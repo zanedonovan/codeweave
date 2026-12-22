@@ -72,7 +72,7 @@ fn spelled(n: Ast<'_>, src: &str, names: &BTreeMap<String, Binding>) -> Option<B
         _ => None,
     }
 }
-fn py_string<'s>(n: Ast<'_>, src: &'s str) -> Option<&'s str> {
+pub(super) fn py_string<'s>(n: Ast<'_>, src: &'s str) -> Option<&'s str> {
     if n.kind() != "string" {
         return None;
     }

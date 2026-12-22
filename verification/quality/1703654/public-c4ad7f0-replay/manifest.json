@@ -1,0 +1,14 @@
+{
+  "purpose": "Independent new public-checkout replay after workspace reprovisioning. The earlier unmirrored local 1703654 mutation receipt is not reconstructed or claimed as the subject of these runs.",
+  "product_commit": "c4ad7f01c93b1ef50d1aeedd0d7f3847a4278496",
+  "git_tree": "96469981109d9e95531c57a3d71b36e5746a3aa9",
+  "counts": {
+    "workspace_named_killed": 19,
+    "adapter_named_killed": 3
+  },
+  "coverage_claim": "22 preselected faults, not the population of possible defects or all code.",
+  "sha256": {
+    "workspace.json": "db3e52b22c9ce81f390aedaecbe7e9da7d8f3b1fcb9364472fcef7b10a2412cf",
+    "adapter.json": "25e0ba14f4c0eca588be3e4f8490685a341269f7eb6b26e65ba60ceed9de4a65"
+  }
+}

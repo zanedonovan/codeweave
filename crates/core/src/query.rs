@@ -680,9 +680,9 @@ fn explore(db: &Connection, repo: &str, a: &Value, budget: Budget) -> Result<Val
     }
     let mut remaining = budget.source;
     let mut candidates: Vec<_> = hits
-        .into_iter()
+        .iter()
         .map(|n| (Key::of(repo, &n.id), n))
-        .chain(adjacent)
+        .chain(adjacent.iter().map(|(key, n)| (key.clone(), n)))
         .collect();
     // Public entry points in explicitly named files may have arrived through a
     // reference, not the initial symbol lookup. Keep them ahead of boilerplate.
@@ -702,9 +702,9 @@ fn explore(db: &Connection, repo: &str, a: &Value, budget: Budget) -> Result<Val
         }
         keys.insert(k.clone());
         files.insert(f);
-        let mut item = brief(&k.repo, &n);
+        let mut item = brief(&k.repo, n);
         if remaining > 16 {
-            let snippet = display_slice(db, &k.repo, &n, remaining.min(3200))?;
+            let snippet = display_slice(db, &k.repo, n, remaining.min(3200))?;
             remaining -= snippet["text"].as_str().map_or(0, str::len);
             truncated |= snippet["byteTruncated"] == true;
             item["code"] = snippet;
@@ -714,11 +714,18 @@ fn explore(db: &Connection, repo: &str, a: &Value, budget: Budget) -> Result<Val
         }
         selected.push(item);
     }
+    let blast = crate::explore_calls::collect(
+        db,
+        repo,
+        hits.iter().filter(|n| {
+            crate::explore_calls::callable(&n.kind) && keys.contains(&Key::of(repo, &n.id))
+        }),
+    )?;
     let links = edges
         .into_iter()
         .filter(|e| keys.contains(&e.from) && keys.contains(&e.to))
         .collect::<Vec<_>>();
     Ok(
-        json!({"nodes":selected,"edges":links,"sourceBytes":budget.source-remaining,"sourceByteBudget":budget.source,"truncated":truncated,"meaning":"ranked static code context from indexed revisions, not a proof of runtime behavior"}),
+        json!({"nodes":selected,"edges":links,"blastRadius":blast,"sourceBytes":budget.source-remaining,"sourceByteBudget":budget.source,"truncated":truncated,"meaning":"ranked static code context from indexed revisions, not a proof of runtime behavior"}),
     )
 }

@@ -20,9 +20,30 @@ pub(crate) fn prepare(db: &Connection) -> Result<()> {
         "CREATE TABLE IF NOT EXISTS virtual_site (
         repo TEXT NOT NULL REFERENCES repo(id) ON DELETE CASCADE,
         src TEXT NOT NULL, dst TEXT NOT NULL, line INTEGER NOT NULL, col INTEGER NOT NULL,
-        PRIMARY KEY(repo,src,dst,line,col)) WITHOUT ROWID",
+        PRIMARY KEY(repo,src,dst,line,col)) WITHOUT ROWID;
+        CREATE TABLE IF NOT EXISTS qualified_call_publication(
+          repo TEXT PRIMARY KEY REFERENCES repo(id) ON DELETE CASCADE,
+          revision TEXT NOT NULL) WITHOUT ROWID",
     )?;
     Ok(())
+}
+
+/// Written in the transaction that reconstructs *all* per-site qualifiers.
+/// A newer writer merely opening an old archive is not publication evidence.
+pub(crate) fn mark_published(db: &Connection, repo: &str, revision: &str) -> Result<()> {
+    db.execute(
+        "INSERT INTO qualified_call_publication VALUES(?,?)",
+        params![repo, revision],
+    )?;
+    Ok(())
+}
+
+pub(crate) fn has_published_qualifiers(db: &Connection, repo: &str) -> Result<bool> {
+    let has: bool=db.query_row("SELECT EXISTS(SELECT 1 FROM sqlite_schema WHERE type='table' AND name='qualified_call_publication')",[], |r|r.get(0))?;
+    if !has {
+        return Ok(false);
+    }
+    Ok(db.query_row("SELECT EXISTS(SELECT 1 FROM repo JOIN qualified_call_publication q ON q.repo=repo.id AND q.revision=repo.revision WHERE repo.id=?)",[repo],|r|r.get(0))?)
 }
 
 pub(crate) fn record(db: &Connection, repo: &str, e: &Edge) -> Result<()> {

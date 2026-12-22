@@ -1,0 +1,7 @@
+## Decisions
+
+Only same-repository materialized call edges qualify. Search roots are retained callable hits, not every nearby definition. Report direct caller locations and test-file paths reached through a recorded one-, two- or three-edge call chain; distinguish the caller declaration from an actual call site. A test-like filename classifies a caller reached by that chain, never creates one. Imports, other references, applies/overrides and same-name symbols are not substitutes. This does not cover every test naming convention or cross-repository compiler references. Both results and work use aggregate root/frontier/edge limits and a per-adjacency lookahead. Under truncation distinguish partial evidence from an exhaustive bounded lookup. Leaf roots do not emit entries. No extra source text is fetched. Discard low-priority evidence before breaking the existing serialized UTF-8 byte budget; avoid dangling root citations after pruning.
+
+## Verification
+
+Run the four original blast-radius declarations against their pinned source and the actual native stdio endpoint without changing Markdown expectations. Independently assert exact directions, source lines and endpoint identities in both CLI and negotiated MCP JSON including the positive test path, wrong module, non-call, cycle, >3 hops, leaf and cap. Compare same retained/non-retained source and explicit scope. Keep original input-validation policies distinct from native strict schema and routing. No model evaluation.

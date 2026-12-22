@@ -1,0 +1,50 @@
+{
+  "source": "582ad980cd4843be9537cf13792f1102eecaa77f",
+  "runner_sha256": "a14e279a5ca07bcc8c14a842d570802df1595218a683e5bc3a8a1b3bdb247881",
+  "dependency_subject_rlib_sha256": "ba34144fdb7e8a55fb32aacbe24869394ef5ed03757492dd1636e18e3f367711",
+  "scope": "Three exactly named static-navigation faults. Source, object files and test ELF isolated; shared dependency cache read-only. Reported allocation after linking, not transient linker peak.",
+  "results": [
+    {
+      "name": "unchanged private build",
+      "result": "passed",
+      "source_sha256": "6b4a2092936a3b92cd56223e04f4ba523996da950925b49fd6cc35d3b3ef720b",
+      "failing": [],
+      "expected": "",
+      "observed_allocated_bytes": 213323776,
+      "recompiled_exe_sha256": "b97f24c41227705e19a43028ed2ff5a8e743c824fdef9bc84e4f076fdc567f45"
+    },
+    {
+      "name": "leak private method",
+      "result": "killed_expected_assertion",
+      "source_sha256": "58784337320707b63489b52efc9c4efd96f9eb008e08525e111b4535a7a8fd85",
+      "failing": [
+        "examples::no_cross_crate_private_receiver_trait_shadow_arity_or_ambiguous_binding"
+      ],
+      "expected": "examples::no_cross_crate_private_receiver_trait_shadow_arity_or_ambiguous_binding",
+      "observed_allocated_bytes": 213323776,
+      "recompiled_exe_sha256": "60a991b2d19b436b5534287bab213843a332b518ba510d01ea41b3dbe34136f8"
+    },
+    {
+      "name": "ignore required example features",
+      "result": "killed_expected_assertion",
+      "source_sha256": "4cec1523169b6859c60be8c7f923759759a0fb8ba248a404fd93c253d97571cb",
+      "failing": [
+        "examples::file_and_directory_examples_bind_the_reexported_owner_not_a_namesake"
+      ],
+      "expected": "examples::file_and_directory_examples_bind_the_reexported_owner_not_a_namesake",
+      "observed_allocated_bytes": 213319680,
+      "recompiled_exe_sha256": "6b4d68bcced9cb4bd9c02e7071a0a4cc28ed3ade5c4fa83f4568bd15a9f02e80"
+    },
+    {
+      "name": "ignore compiler-owned implementation parent",
+      "result": "killed_expected_assertion",
+      "source_sha256": "4e92f9f514e372f42779fd3ae28354baa1c7fde3495df9d6bcd81d66ab81874e",
+      "failing": [
+        "examples::compiler_owned_example_reexport_type_or_implementation_blocks_native_member"
+      ],
+      "expected": "examples::compiler_owned_example_reexport_type_or_implementation_blocks_native_member",
+      "observed_allocated_bytes": 213323776,
+      "recompiled_exe_sha256": "e9891eee1b7f22efd65b351e98ace6d13ff19e8ea0cbe4815814096f4466df91"
+    }
+  ]
+}

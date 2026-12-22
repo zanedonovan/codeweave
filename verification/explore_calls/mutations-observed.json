@@ -1,0 +1,27 @@
+{
+  "revision": "cf89cca8f6b0dc206f9a7e1cb30da68d59ccaf6c",
+  "runner_sha256": "8c450e8b7c5b8bd9aff857ab40de61156fe7f22cc22233a5ee51a217ad23964b",
+  "baseline": "8 passed",
+  "cases": [
+    {
+      "fault": "assume-all-archives-qualified",
+      "failing_test": "caller_sites::opening_writer_and_republishing_other_repo_never_certifies_old_heuristics",
+      "outcome": "killed"
+    },
+    {
+      "fault": "traverse-a-fourth-hop",
+      "failing_test": "caller_sites::exact_call_chains_exclude_virtual_noncall_missing_locations_cycles_and_other_projects",
+      "outcome": "killed"
+    },
+    {
+      "fault": "promote-noncall-reference",
+      "failing_test": "caller_sites::exact_call_chains_exclude_virtual_noncall_missing_locations_cycles_and_other_projects",
+      "outcome": "killed"
+    },
+    {
+      "fault": "read-thirteenth-caller",
+      "failing_test": "caller_sites::busy_root_partial_evidence_is_never_an_exhaustive_negative",
+      "outcome": "killed"
+    }
+  ]
+}

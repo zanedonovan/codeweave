@@ -48,6 +48,18 @@ impl Budget {
         result["outputByteBudget"] = json!(self.total);
         while !fits(result, self.total) {
             result["truncated"] = json!(true);
+            // Optional call witnesses never displace a ranked source body. Once
+            // all groups are gone, pruning node entries cannot orphan a group.
+            if let Some(groups) = result
+                .get_mut("blastRadius")
+                .and_then(|b| b.get_mut("groups"))
+                .and_then(Value::as_array_mut)
+            {
+                if groups.pop().is_some() {
+                    result["blastRadius"]["truncated"] = json!(true);
+                    continue;
+                }
+            }
             // Keep the first three hits useful for reading. For lower-ranked hits
             // discard the body before discarding its identity and relationships.
             let nodes = result["nodes"]

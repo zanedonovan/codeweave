@@ -41,6 +41,7 @@ mod receivers;
 mod redux;
 mod registry_links;
 mod resolution;
+pub mod route_candidates;
 mod rust_modules;
 mod scala_factory;
 mod selective;
@@ -60,7 +61,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.53";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.54";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -354,6 +355,8 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     }
     frame(&mut hasher, &laravel_events.read_manifests(&corpus.dir)?);
     frame(&mut hasher, &scala_factory.dialect(&corpus.dir)?);
+    let astro_pages = route_candidates::AstroPages::load(&corpus.dir, &files)?;
+    frame(&mut hasher, &serde_json::to_vec(&astro_pages)?);
     let js_paths = project_paths::Paths::load(&corpus.dir, &files)?;
     frame(&mut hasher, &serde_json::to_vec(&js_paths)?); // config-only edits must republish
     let modules = resolution::GoModules::load(&corpus.dir, &files)?;
@@ -383,6 +386,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     }
     resolution::go_owners(&mut files, &go_packages);
     let covered = docs.keys().map(String::as_str).collect();
+    astro_pages.apply(&mut files, &covered, &es_modules);
     rust_modules.annotate_declarations(&covered, &mut files);
     let declared = selective::declared(&files, &ordinary, &es_modules, &js_paths, &covered);
     celery_apps.apply(&mut files, &covered);

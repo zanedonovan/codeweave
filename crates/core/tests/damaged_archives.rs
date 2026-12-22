@@ -252,3 +252,7 @@ fn explicit_filename_private_constants_rank_after_hidden_implementations_even_wi
     assert_eq!(v["nodes"][0]["code"]["available"], false);
     Ok(())
 }
+
+#[cfg(unix)]
+#[path = "support/archive_restore.rs"]
+mod archive_restore;

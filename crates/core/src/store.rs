@@ -80,7 +80,7 @@ impl Store {
     pub fn memory() -> Result<Self> {
         Self::init(Connection::open_in_memory()?, false, None)
     }
-    fn init(mut db: Connection, ro: bool, wal_file: Option<crate::wal_path::WalFile>) -> Result<Self> {
+    pub(crate) fn init(mut db: Connection, ro: bool, wal_file: Option<crate::wal_path::WalFile>) -> Result<Self> {
         // A rejected foreign/damaged archive must not run a SQLite last-close
         // checkpoint as a side effect of testing its schema.
         db.set_db_config(rusqlite::config::DbConfig::SQLITE_DBCONFIG_NO_CKPT_ON_CLOSE, true)?;
@@ -233,6 +233,7 @@ impl Store {
             "INSERT INTO repo VALUES(?,?,unixepoch())",
             params![s.repo, s.revision],
         )?;
+        crate::edge_semantics::mark_published(&tx, &s.repo, &s.revision)?;
         {
             let mut f = tx.prepare_cached("INSERT INTO file VALUES(?,?,?,?,?,?)")?;
             let mut n=tx.prepare_cached("INSERT INTO node(repo,id,path,name,qname,kind,language,start_line,end_line,scip,data) VALUES(?,?,?,?,?,?,?,?,?,?,?)")?;

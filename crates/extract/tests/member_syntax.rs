@@ -203,3 +203,157 @@ fn companion_const_requires_single_decimal_declaration_and_clean_surroundings() 
     }
     assert!(cg_kernel::certified_kotlin_member_tree(&format!("{source} val broken = (")).is_none());
 }
+
+#[test]
+fn swift_selector_candidates_are_source_attached_owner_qualified_and_readonly_aware() {
+    use cg_extract::swift_objc as s;
+    let src="import Foundation // 🙂\nclass Chart: NSObject {\r\n @objc(drawX:andY:) func animate(x: Double, y: Double) {}\r\n @objc static func play(song x:String) {}\n @objc var title: String { \"visible\" }\n @objc var label: String = \"\"\n // @objc(decoy:)\n func hidden(n:Int) {}\n @nonobjc func never() {}\n}\nclass Decoy: NSObject {\n @objc(drawX:andY:) func wrong(x:Double,y:Double) {}\n}\n";
+    let g = extract("Chart.swift", src, "swift").unwrap();
+    let raw = cg_extract::extract_raw("Chart.swift", src, "swift").unwrap();
+    assert!(raw
+        .nodes
+        .iter()
+        .all(|n| n.metadata.get("objcSelectorCandidate").is_none()));
+    let files = [g];
+    let id = |name: &str| {
+        files[0]
+            .nodes
+            .iter()
+            .find(|n| n.qualified_name == name)
+            .unwrap()
+            .id
+            .as_str()
+    };
+    let owner = Some(id("Chart"));
+    let find = |sel, cl| s::lookup(&files, owner, cl, sel).map(|n| n.qualified_name.as_str());
+    assert_eq!(find("drawX:andY:", false), Some("Chart::animate"));
+    assert_eq!(find("playWithSong:", true), Some("Chart::play"));
+    assert_eq!(find("playWithSong:", false), None);
+    assert_eq!(find("title", false), Some("Chart::title"));
+    assert_eq!(find("setTitle:", false), None);
+    assert_eq!(find("setLabel:", false), Some("Chart::label"));
+    assert_eq!(find("label", false), Some("Chart::label"));
+    for k in [
+        "decoy:",
+        "hiddenWithN:",
+        "never",
+        "animateWithX:y:",
+        "drawX:",
+        "",
+    ] {
+        assert_eq!(find(k, false), None, "{k}")
+    }
+    assert!(s::lookup(&files, None, false, "drawX:andY:").is_none());
+    assert_eq!(
+        s::lookup(&files, Some(id("Decoy")), false, "drawX:andY:")
+            .unwrap()
+            .name,
+        "wrong"
+    );
+    let a = files[0].nodes.iter().find(|n| n.name == "animate").unwrap();
+    assert_eq!((a.start_line, a.start_column), (3, 1));
+    assert!(!files[0]
+        .edges
+        .iter()
+        .any(|e| e.metadata.get("objcSelectorCandidate").is_some()));
+}
+#[test]
+fn swift_selector_refuses_invalid_or_colliding_attributes_and_competing_source() {
+    use cg_extract::swift_objc as s;
+    for src in [
+        "func a() { print(\"@objc(fake:)\") }",
+        "// @objc(fake)\nfunc a(){}",
+        "@objc func a(){}\nfunc b(){}",
+        "@nonobjc @objc func f(){}",
+        "@objc(\"bad\") func f(){}",
+        "/* @objc */func f( ",
+        "@objc @objc func f(){}",
+    ] {
+        assert!(s::exposure(src).is_none(), "{src}");
+    }
+    for (name, l, override_) in [
+        ("bad!", vec![None], None),
+        ("good", vec![Some("a"), None], None),
+        ("good", vec![None], Some("wrong")),
+        ("good", vec![], Some("wrong:")),
+        ("good", vec![Some("x")], Some(":")),
+    ] {
+        assert!(s::method(name, &l, override_).is_none())
+    }
+    assert!(s::initializer(&[None], &[], None).is_none());
+    assert!(s::initializer(&[None], &["_"], None).is_none());
+    assert!(s::accessors("", None, true).is_none());
+    assert!(s::accessors("safe", Some("bad:"), false).is_none());
+    assert!(s::swift_names("bad::").is_empty());
+    assert!(!s::selector_shaped("a::"));
+    assert_eq!(s::swift_names("set:"), vec!["set"]);
+    let src="class A {\n@objc(tick:) func a(_ x: Int){}\n@objc(tick:) func b(_ x: Int){}\n@objc(bad:) func wrong(){}\n}\n";
+    for input in [src.to_owned(), format!("#if DEBUG\n{src}\n#endif")] {
+        let g = extract("dups.swift", &input, "swift").unwrap();
+        assert!(g
+            .nodes
+            .iter()
+            .all(|n| n.metadata.get("objcSelectorCandidate").is_none()));
+    }
+}
+#[test]
+fn objective_c_actual_site_needs_explicit_scoped_owner_and_matching_selector() {
+    use cg_extract::swift_objc as s;
+    let swift = extract(
+        "Chart.swift",
+        "@objc(PublicChart) class Chart: NSObject {\n@objc(ping:) func foo(_ x:Int) {}\n}\n",
+        "swift",
+    )
+    .unwrap();
+    let input = "@implementation Caller\n- (void)go:(PublicChart*)c { [c ping:1]; }\n@end\n";
+    let mut objc = extract("Caller.m", input, "objc").unwrap();
+    objc.source = Some(input.into());
+    let owner = swift
+        .nodes
+        .iter()
+        .find(|n| n.name == "Chart")
+        .unwrap()
+        .id
+        .clone();
+    let site = objc
+        .references
+        .iter()
+        .find(|r| r.reference_name == "c.ping:")
+        .unwrap()
+        .clone();
+    let mut files = vec![swift, objc];
+    assert_eq!(
+        s::lookup_for_site(&files, "Caller.m", &site, Some(&owner), false)
+            .unwrap()
+            .name,
+        "foo"
+    );
+    assert!(s::lookup_for_site(&files, "Caller.m", &site, None, false).is_none());
+    assert!(s::lookup_for_site(&files, "Other.m", &site, Some(&owner), false).is_none());
+    assert!(s::lookup_for_site(&files, "Caller.m", &site, Some(&owner), true).is_none());
+    let mut fake = site.clone();
+    fake.column += 1;
+    assert!(s::lookup_for_site(&files, "Caller.m", &fake, Some(&owner), false).is_none());
+    for wrong in [
+        input.replace("PublicChart*", "Decoy*"),
+        input.replace("[c ping:1];", "c=nil; [c ping:1];"),
+    ] {
+        let mut f = extract("Caller.m", &wrong, "objc").unwrap();
+        let at = f
+            .references
+            .iter()
+            .find(|r| r.reference_name == "c.ping:")
+            .unwrap()
+            .clone();
+        f.source = Some(wrong);
+        assert!(
+            s::lookup_for_site(&[files[0].clone(), f], "Caller.m", &at, Some(&owner), false)
+                .is_none()
+        );
+    }
+    let text = files[1].source.take().unwrap();
+    assert!(s::lookup_for_site(&files, "Caller.m", &site, Some(&owner), false).is_none());
+    files[1].source = Some(text);
+    files[0].nodes[0].scip_symbol = Some("test marker".into());
+    assert!(s::lookup_for_site(&files, "Caller.m", &site, Some(&owner), false).is_none());
+}

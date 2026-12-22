@@ -1,0 +1,2 @@
+- [x] Implement and independently review bounded location-only call evidence (product `cf89cca`, `crates/core/tests/explore_budget.rs`).
+- [x] Run unchanged source predicates and typed CLI/SDK controls separately. See `verification/explore_calls/{original-observed,public-observed}.json`: 6/6 reference; 1/4 raw blast, 0/2 raw rank; confirmed direct and transitive site chains from both actual readers, and both requested backend-source behaviors. This is scoped acceptance, not full source/format or release parity.
