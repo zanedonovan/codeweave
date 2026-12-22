@@ -1,0 +1,13 @@
+{
+  "independent": "synthetic, valid Kotlin; static declarations, not compiled runtime targets",
+  "results": {
+    "14": "inferred qa::Debit::post",
+    "17": "inferred qa::Credit::post",
+    "19": "inferred qa::Debit::post",
+    "20": "inferred qa::Credit::post",
+    "22": "inferred qa::Debit::post",
+    "24": "abstained factory",
+    "27": "abstained mutable",
+    "28": "abstained lambda"
+  }
+}

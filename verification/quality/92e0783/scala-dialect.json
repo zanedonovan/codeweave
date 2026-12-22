@@ -1,0 +1,62 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "source_line": 4157,
+  "original_file_sha256": "ed1ba17aa8a0cf147176d820688ee300528272cd55a160c23a030c818884ec99",
+  "binary_sha256": "e66e24f102107637d6993967232c6e63c915e984c1207e7f5b2997ece6402231",
+  "scope": "Real CLI, index/read in a single warm repository; no sbt, compiler or source program execution in this probe.",
+  "scenarios": [
+    {
+      "scenario": "no-setting",
+      "source_sha256": "05da00d68bbdc1bc99f6e9f0e331ddf8832d0e6059fc116a81c4953f3cf26a1e",
+      "setting": null,
+      "revision": "cg1-ast:9c4904d8cc7c3f8eb474448fcd2cec607347066d8d89ef1117957bf40a1ca5e1",
+      "point_callers": [],
+      "other_callers": [],
+      "recorded_scala_version": []
+    },
+    {
+      "scenario": "scala3",
+      "source_sha256": "05da00d68bbdc1bc99f6e9f0e331ddf8832d0e6059fc116a81c4953f3cf26a1e",
+      "setting": "3.3.8",
+      "revision": "cg1-ast:5549ac82c0d9ca83decc416c493226ab6d51b7483487e3a30d0937bb73fc6a59",
+      "point_callers": [
+        "run"
+      ],
+      "other_callers": [],
+      "recorded_scala_version": [
+        "3.3.8"
+      ]
+    },
+    {
+      "scenario": "scala2",
+      "source_sha256": "05da00d68bbdc1bc99f6e9f0e331ddf8832d0e6059fc116a81c4953f3cf26a1e",
+      "setting": "2.13.16",
+      "revision": "cg1-ast:9c4904d8cc7c3f8eb474448fcd2cec607347066d8d89ef1117957bf40a1ca5e1",
+      "point_callers": [],
+      "other_callers": [],
+      "recorded_scala_version": []
+    },
+    {
+      "scenario": "removed",
+      "source_sha256": "05da00d68bbdc1bc99f6e9f0e331ddf8832d0e6059fc116a81c4953f3cf26a1e",
+      "setting": null,
+      "revision": "cg1-ast:9c4904d8cc7c3f8eb474448fcd2cec607347066d8d89ef1117957bf40a1ca5e1",
+      "point_callers": [],
+      "other_callers": [],
+      "recorded_scala_version": []
+    },
+    {
+      "scenario": "case-class-scala2",
+      "source_sha256": "df3d917f2cf054ee00549b9d3452f8fc5e4a8984c500af3735ba918d16f0a532",
+      "setting": "2.13.16",
+      "revision": "cg1-ast:b4a300792376c97a3b6ab49d4f6d4a9730eb26537a842b2639a06cf275a0239e",
+      "point_callers": [
+        "run"
+      ],
+      "other_callers": [],
+      "recorded_scala_version": [
+        null
+      ]
+    }
+  ]
+}

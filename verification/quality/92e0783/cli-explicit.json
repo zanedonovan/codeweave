@@ -1,0 +1,183 @@
+{
+  "port_profile": "upstream-local",
+  "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "e66e24f102107637d6993967232c6e63c915e984c1207e7f5b2997ece6402231",
+  "scope": "All eight static test cases, the original inputs and all asserted CLI output/exit predicates, manually transcribed against pinned file hashes. Run each engine's public index with defaults instead of the original TypeScript CodeGraph.initSync setup API. Select the index on Rust with --db/--repo. In upstream-local profile pass exactly the same explicit -p checkout option as upstream; in native profile preserve historical no -p. No output, path or score rewrites. A failure is an observed contract mismatch, not necessarily a desired CLI change.",
+  "cases": [
+    {
+      "file": "__tests__/cli-node-command.test.ts",
+      "test": "file mode via -f reads the file (was rejected as \"missing required argument\")",
+      "inputs_sha256": {
+        "src/util.ts": "32e6d46548671e6f09b5a2f9b33e42ab5bbc939f30bf401937ab01411d2c42e6"
+      },
+      "original_source_sha256": "859314406034bfeea793fa7543ddb595b7a4f01c8af52f7c73c023e8419165c1",
+      "reference_passed": true,
+      "reference_predicates": {
+        "exit0": true,
+        "file": true,
+        "source": true,
+        "line_number": true
+      },
+      "port_passed": true,
+      "port_predicates": {
+        "exit0": true,
+        "file": true,
+        "source": true,
+        "line_number": true
+      }
+    },
+    {
+      "file": "__tests__/cli-node-command.test.ts",
+      "test": "a path-like positional still routes to file mode",
+      "inputs_sha256": {
+        "src/util.ts": "32e6d46548671e6f09b5a2f9b33e42ab5bbc939f30bf401937ab01411d2c42e6"
+      },
+      "original_source_sha256": "859314406034bfeea793fa7543ddb595b7a4f01c8af52f7c73c023e8419165c1",
+      "reference_passed": true,
+      "reference_predicates": {
+        "exit0": true,
+        "file": true,
+        "source": true
+      },
+      "port_passed": true,
+      "port_predicates": {
+        "exit0": true,
+        "file": true,
+        "source": true
+      }
+    },
+    {
+      "file": "__tests__/cli-node-command.test.ts",
+      "test": "a bare symbol positional still routes to symbol mode",
+      "inputs_sha256": {
+        "src/util.ts": "32e6d46548671e6f09b5a2f9b33e42ab5bbc939f30bf401937ab01411d2c42e6"
+      },
+      "original_source_sha256": "859314406034bfeea793fa7543ddb595b7a4f01c8af52f7c73c023e8419165c1",
+      "reference_passed": true,
+      "reference_predicates": {
+        "exit0": true,
+        "symbol": true,
+        "location": true
+      },
+      "port_passed": true,
+      "port_predicates": {
+        "exit0": true,
+        "symbol": true,
+        "location": true
+      }
+    },
+    {
+      "file": "__tests__/cli-node-command.test.ts",
+      "test": "neither symbol nor file gives a usage error, not commander's cryptic one",
+      "inputs_sha256": {
+        "src/util.ts": "32e6d46548671e6f09b5a2f9b33e42ab5bbc939f30bf401937ab01411d2c42e6"
+      },
+      "original_source_sha256": "859314406034bfeea793fa7543ddb595b7a4f01c8af52f7c73c023e8419165c1",
+      "reference_passed": true,
+      "reference_predicates": {
+        "exit_nonzero": true,
+        "helps": true,
+        "not_commander": true
+      },
+      "port_passed": true,
+      "port_predicates": {
+        "exit_nonzero": true,
+        "helps": true,
+        "not_commander": true
+      }
+    },
+    {
+      "file": "__tests__/cli-node-command.test.ts",
+      "test": "`node <symbol> -f <file>` prints the pinned definition WITH its source body",
+      "inputs_sha256": {
+        "a/state.ts": "e06eecfa9dba26ef90f7ca36fe3dfd99950e65b218a106086020a26210bd6415",
+        "b/state.ts": "9557339c8e326a51287ee1f009d37ccb3883c6f1e7a9ca555aa17428523fd321"
+      },
+      "original_source_sha256": "859314406034bfeea793fa7543ddb595b7a4f01c8af52f7c73c023e8419165c1",
+      "reference_passed": true,
+      "reference_predicates": {
+        "exit0": true,
+        "file": true,
+        "line_number": true,
+        "first": true,
+        "not_second": true
+      },
+      "port_passed": true,
+      "port_predicates": {
+        "exit0": true,
+        "file": true,
+        "line_number": true,
+        "first": true,
+        "not_second": true
+      }
+    },
+    {
+      "file": "__tests__/cli-query-command.test.ts",
+      "test": "human output ranks results without rendering a raw score as a percentage",
+      "inputs_sha256": {
+        "src/auth.ts": "ac619c15603dbf43fa6ffd0930c2296dd382985304d3cf693de6a42a08fac3ab"
+      },
+      "original_source_sha256": "c8a7a07b91cc8ae0a15ee8c0db1031c2d687b5010bfd2e93d17f91b6a6610c23",
+      "reference_passed": true,
+      "reference_predicates": {
+        "exit0": true,
+        "symbol": true,
+        "no_score_pct": true,
+        "no_pct": true
+      },
+      "port_passed": true,
+      "port_predicates": {
+        "exit0": true,
+        "symbol": true,
+        "no_score_pct": true,
+        "no_pct": true
+      }
+    },
+    {
+      "file": "__tests__/cli-query-command.test.ts",
+      "test": "--json still carries the raw numeric score for programmatic use",
+      "inputs_sha256": {
+        "src/auth.ts": "ac619c15603dbf43fa6ffd0930c2296dd382985304d3cf693de6a42a08fac3ab"
+      },
+      "original_source_sha256": "c8a7a07b91cc8ae0a15ee8c0db1031c2d687b5010bfd2e93d17f91b6a6610c23",
+      "reference_passed": true,
+      "reference_predicates": {
+        "exit0": true,
+        "is_array": true,
+        "nonempty": true,
+        "numeric_raw_score": true
+      },
+      "port_passed": true,
+      "port_predicates": {
+        "exit0": true,
+        "is_array": true,
+        "nonempty": true,
+        "numeric_raw_score": true
+      }
+    },
+    {
+      "file": "__tests__/cli-affected-paths.test.ts",
+      "test": "bare-relative, ./-prefixed, and absolute paths all resolve the same affected test",
+      "inputs_sha256": {
+        "src/util.ts": "32e6d46548671e6f09b5a2f9b33e42ab5bbc939f30bf401937ab01411d2c42e6",
+        "src/helper.ts": "7196746993249d9cddbd9d6c556c609c728d50cfb4dcc31e34e017c9057dddbf",
+        "src/helper.test.ts": "7701a6e26ead9ea2008cebc061b65704a7a009f03ab2b11f95b74c7ecc5486e0"
+      },
+      "original_source_sha256": "311fee8dfeb6b5f26e937ccb8edf6721e0435e96d37a8adf9fcb44cd48572ef7",
+      "reference_passed": true,
+      "reference_predicates": {
+        "exit0": true,
+        "bare": true,
+        "dot_relative": true,
+        "absolute": true
+      },
+      "port_passed": true,
+      "port_predicates": {
+        "exit0": true,
+        "bare": true,
+        "dot_relative": true,
+        "absolute": true
+      }
+    }
+  ]
+}

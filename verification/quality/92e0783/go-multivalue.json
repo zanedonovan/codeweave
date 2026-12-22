@@ -1,0 +1,69 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "suite": "__tests__/resolution.test.ts:4043",
+  "binary_sha256": "e66e24f102107637d6993967232c6e63c915e984c1207e7f5b2997ece6402231",
+  "go": "go version go1.23.12 linux/amd64",
+  "cases": [
+    {
+      "name": "literal",
+      "source": "package main\ntype Config struct{}\ntype Foo struct{}\nfunc With(c Config) (*Foo, error) { return &Foo{}, nil }\nfunc (f *Foo) Build() {}\nfunc caller() { With(Config{}).Build() }\n",
+      "source_sha256": "17fbace42279bb4b2e8743556ab7ee3bc66f7a70ec96387faf1f369514ab3cc0",
+      "compiler_exit": 1,
+      "diagnostic": "main.go:6:17: multiple-value With(Config{}) (value of type (*Foo, error)) in single-value context",
+      "observed_calls": {
+        "port": [],
+        "reference": [
+          [
+            "main.go",
+            "function",
+            "caller",
+            6,
+            "main.go",
+            "method",
+            "Build",
+            5,
+            "calls",
+            6
+          ]
+        ]
+      }
+    },
+    {
+      "name": "checked_tuple",
+      "source": "package main\ntype Config struct{}\ntype Foo struct{}\nfunc With(c Config) (*Foo, error) { return &Foo{}, nil }\nfunc (f *Foo) Build() {}\nfunc caller() { f, err := With(Config{}); if err == nil { f.Build() } }\n",
+      "source_sha256": "b6e42700a49695b6fff8e7040392a28b7223cf7e4e4978d1089407c068ff5daa",
+      "compiler_exit": 0,
+      "diagnostic": "",
+      "observed_calls": {
+        "port": [
+          [
+            "main.go",
+            "function",
+            "caller",
+            6,
+            "main.go",
+            "method",
+            "Build",
+            5,
+            "calls",
+            6
+          ]
+        ],
+        "reference": [
+          [
+            "main.go",
+            "function",
+            "caller",
+            6,
+            "main.go",
+            "method",
+            "Build",
+            5,
+            "calls",
+            6
+          ]
+        ]
+      }
+    }
+  ]
+}

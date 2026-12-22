@@ -1,0 +1,106 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "e66e24f102107637d6993967232c6e63c915e984c1207e7f5b2997ece6402231",
+  "kotlin": {
+    "scope": "The four exact upstream files, not a general Kotlin or classpath score.",
+    "project_file_sha256": {
+      "AlphaBar.kt": "ef9c2e71d80154a9dc80060cb1108fafcb0665b248a42728bfa268c3d2e67bac",
+      "BetaBar.kt": "ab3828ff2fd5c89e9b8a9c2c5a9c24478f7bbe1369dc3cea14e0ef9270630e4f",
+      "CallerA.kt": "7d3d29db1ebe6eb59ba9885b1c769ffa1d322af5ef686464fac10932ebefc1cd",
+      "CallerB.kt": "bbafd6e16ab7647c16196f445d854c967191b05e9fb3720bf1a58696c26e2960"
+    },
+    "partial_files": [
+      "AlphaBar.kt",
+      "BetaBar.kt"
+    ],
+    "required_source_pairs": [
+      [
+        "CallerA.kt",
+        "a",
+        "calls",
+        "AlphaBar.kt",
+        "who"
+      ],
+      [
+        "CallerA.kt",
+        "a",
+        "instantiates",
+        "AlphaBar.kt",
+        "Bar"
+      ],
+      [
+        "CallerA.kt",
+        "app",
+        "imports",
+        "AlphaBar.kt",
+        "Bar"
+      ],
+      [
+        "CallerB.kt",
+        "app",
+        "imports",
+        "BetaBar.kt",
+        "Bar"
+      ],
+      [
+        "CallerB.kt",
+        "b",
+        "calls",
+        "BetaBar.kt",
+        "who"
+      ],
+      [
+        "CallerB.kt",
+        "b",
+        "instantiates",
+        "BetaBar.kt",
+        "Bar"
+      ]
+    ],
+    "matched": 6,
+    "port_only_vs_source": [],
+    "reference_only_vs_source": [
+      [
+        "CallerB.kt",
+        "b",
+        "calls",
+        "AlphaBar.kt",
+        "who"
+      ],
+      [
+        "CallerB.kt",
+        "b",
+        "instantiates",
+        "AlphaBar.kt",
+        "Bar"
+      ]
+    ],
+    "literal_reference_overlap": 4
+  },
+  "cargo": {
+    "input_commit": "f8a0bbff584dd5c055d02b44dff6852efa7d3f27",
+    "git_subtree": "crates/core",
+    "git_files": 25,
+    "path_and_sha256_manifest_digest": "69f6511fda3687df37663c313958302724fe3e477c0236ef81d3916eae7d17cf",
+    "indexed_files": 20,
+    "source_linked_import": [
+      [
+        "crates/core/tests/graph_store.rs",
+        "crates/core/src/store.rs",
+        "Store",
+        "imports",
+        1
+      ]
+    ],
+    "affected_tests": [
+      "crates/core/tests/contract_boundaries.rs",
+      "crates/core/tests/coverage_edges.rs",
+      "crates/core/tests/damaged_archives.rs",
+      "crates/core/tests/explore_budget.rs",
+      "crates/core/tests/graph_store.rs",
+      "crates/core/tests/navigation_contract.rs",
+      "crates/core/tests/source_search.rs"
+    ],
+    "scope": "Actual grouped use, real public re-export and user-facing reverse file impact; not a claim that every Rust import or test dependency is resolved."
+  }
+}

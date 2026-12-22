@@ -1,0 +1,577 @@
+{
+  "scope": "Two exact pinned TS literal inputs, a synthetic multi-package real protoc/gRPC project and two compiling runtime controls. No socket/listener. Original raw fallback calls are not equivalent to registered_implementation; we retain both independently. No coverage beyond unary generator 1.5.1 shapes, corpus module and explicit fresh server factory.",
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": {
+    "candidate": "e66e24f102107637d6993967232c6e63c915e984c1207e7f5b2997ece6402231",
+    "baseline": "b92ac48c482c58c99d8243657877ef37ff0afd6c00783fc81ab68ed316c53a54"
+  },
+  "versions": {
+    "go": "go version go1.23.12 linux/amd64",
+    "protoc": "libprotoc 28.3",
+    "protoc-gen-go": "protoc-gen-go v1.35.2",
+    "protoc-gen-go-grpc": "protoc-gen-go-grpc 1.5.1"
+  },
+  "go_dependency": "google.golang.org/grpc@v1.66.2",
+  "witness_sha256": "1cec4cf5b275706df5e9453862c2b050d2b0dae88d5056f5d959f5c3c25994ff",
+  "cases": {
+    "original": {
+      "source_sha256": {
+        "msg_server.go": "d7279f669b4cfb883fc535b4978e37afac1dfd3e9f5a61c3f92c6711b1a6fd69",
+        "tx_grpc.pb.go": "6a08d299472a9359165db6ade699228730f0d892ebfa26e6a49f6d36d017d982"
+      },
+      "observed": {
+        "candidate": {
+          "typed": [],
+          "upstream_fallback_tag": [],
+          "fallback_or_adapter_direct_calls": []
+        },
+        "baseline": {
+          "typed": [],
+          "upstream_fallback_tag": [],
+          "fallback_or_adapter_direct_calls": []
+        },
+        "original": {
+          "typed": [],
+          "upstream_fallback_tag": [
+            [
+              [
+                "tx_grpc.pb.go",
+                "method",
+                "MultiSend",
+                6,
+                6
+              ],
+              "calls",
+              [
+                "msg_server.go",
+                "method",
+                "MultiSend",
+                8,
+                10
+              ]
+            ],
+            [
+              [
+                "tx_grpc.pb.go",
+                "method",
+                "Send",
+                5,
+                5
+              ],
+              "calls",
+              [
+                "msg_server.go",
+                "method",
+                "Send",
+                5,
+                7
+              ]
+            ]
+          ],
+          "fallback_or_adapter_direct_calls": [
+            [
+              [
+                "tx_grpc.pb.go",
+                "method",
+                "MultiSend",
+                6,
+                6
+              ],
+              "calls",
+              [
+                "msg_server.go",
+                "method",
+                "MultiSend",
+                8,
+                10
+              ]
+            ],
+            [
+              [
+                "tx_grpc.pb.go",
+                "method",
+                "Send",
+                5,
+                5
+              ],
+              "calls",
+              [
+                "msg_server.go",
+                "method",
+                "Send",
+                5,
+                7
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "generated_only": {
+      "source_sha256": {
+        "tx_grpc.pb.go": "038e13e5eb135ee21936462b4c968521410e6da8890734dae2ef8201b5e08e91"
+      },
+      "observed": {
+        "candidate": {
+          "typed": [],
+          "upstream_fallback_tag": [],
+          "fallback_or_adapter_direct_calls": []
+        },
+        "baseline": {
+          "typed": [],
+          "upstream_fallback_tag": [],
+          "fallback_or_adapter_direct_calls": []
+        },
+        "original": {
+          "typed": [],
+          "upstream_fallback_tag": [],
+          "fallback_or_adapter_direct_calls": []
+        }
+      }
+    },
+    "registered": {
+      "source_sha256": {
+        "app/register.go": "e1c4f58a856e6a623baf6c24cc5e4062ebfaf7597cab3e6724f6ee57a2b5d6c9",
+        "bankpb/bank.pb.go": "8018bb4a954671f07b84ef0b2234ff6c62449f56d9bdcd5c3ea4ab21b92587cb",
+        "bankpb/bank.proto": "ec2b4e294817d992ac67e7f1b64731ec5828485ad91b1efb205600f82e72c8bb",
+        "bankpb/bank_grpc.pb.go": "c05cb40fd8f74c2bb48af2db2f94bcb71c3ba679c009762d7e1ca840ba89c603",
+        "go.mod": "521d590eb9976018fb3f90cf67a2b24dbd1f9f3c67a3dd12e603d8dd2a006922",
+        "go.sum": "38ad33dcf6d35d00ef79d7fe65db69d4cb58de1b891c1fb63513b782a852ed3f",
+        "keeper/server.go": "8ef0f89ae3ed76e986c8d955fa23f29926b881cf2ecc34d1d1c1818269a4f610"
+      },
+      "observed": {
+        "candidate": {
+          "typed": [
+            [
+              [
+                "bankpb/bank_grpc.pb.go",
+                "function",
+                "_Msg_MultiSend_Handler",
+                123,
+                139
+              ],
+              "registered_implementation",
+              [
+                "keeper/server.go",
+                "method",
+                "MultiSend",
+                14,
+                16
+              ]
+            ],
+            [
+              [
+                "bankpb/bank_grpc.pb.go",
+                "function",
+                "_Msg_Send_Handler",
+                105,
+                121
+              ],
+              "registered_implementation",
+              [
+                "keeper/server.go",
+                "method",
+                "Send",
+                10,
+                12
+              ]
+            ]
+          ],
+          "upstream_fallback_tag": [],
+          "fallback_or_adapter_direct_calls": []
+        },
+        "baseline": {
+          "typed": [],
+          "upstream_fallback_tag": [],
+          "fallback_or_adapter_direct_calls": []
+        },
+        "original": {
+          "typed": [],
+          "upstream_fallback_tag": [
+            [
+              [
+                "bankpb/bank_grpc.pb.go",
+                "method",
+                "MultiSend",
+                81,
+                83
+              ],
+              "calls",
+              [
+                "keeper/server.go",
+                "method",
+                "MultiSend",
+                14,
+                16
+              ]
+            ],
+            [
+              [
+                "bankpb/bank_grpc.pb.go",
+                "method",
+                "Send",
+                78,
+                80
+              ],
+              "calls",
+              [
+                "keeper/server.go",
+                "method",
+                "Send",
+                10,
+                12
+              ]
+            ]
+          ],
+          "fallback_or_adapter_direct_calls": [
+            [
+              [
+                "bankpb/bank_grpc.pb.go",
+                "method",
+                "MultiSend",
+                31,
+                31
+              ],
+              "calls",
+              [
+                "keeper/server.go",
+                "method",
+                "MultiSend",
+                14,
+                16
+              ]
+            ],
+            [
+              [
+                "bankpb/bank_grpc.pb.go",
+                "method",
+                "MultiSend",
+                81,
+                83
+              ],
+              "calls",
+              [
+                "keeper/server.go",
+                "method",
+                "MultiSend",
+                14,
+                16
+              ]
+            ],
+            [
+              [
+                "bankpb/bank_grpc.pb.go",
+                "method",
+                "Send",
+                30,
+                30
+              ],
+              "calls",
+              [
+                "keeper/server.go",
+                "method",
+                "Send",
+                10,
+                12
+              ]
+            ],
+            [
+              [
+                "bankpb/bank_grpc.pb.go",
+                "method",
+                "Send",
+                78,
+                80
+              ],
+              "calls",
+              [
+                "keeper/server.go",
+                "method",
+                "Send",
+                10,
+                12
+              ]
+            ]
+          ]
+        }
+      },
+      "http2_in_memory": [
+        "registered MultiSend multi:receipt",
+        "registered Send single:receipt"
+      ]
+    },
+    "deleted": {
+      "source_sha256": {
+        "app/register.go": "1a4a2e3b1b5590d744f5fca13de96507c87862d32080c65be36326a50f2c5ad7",
+        "bankpb/bank.pb.go": "8018bb4a954671f07b84ef0b2234ff6c62449f56d9bdcd5c3ea4ab21b92587cb",
+        "bankpb/bank.proto": "ec2b4e294817d992ac67e7f1b64731ec5828485ad91b1efb205600f82e72c8bb",
+        "bankpb/bank_grpc.pb.go": "c05cb40fd8f74c2bb48af2db2f94bcb71c3ba679c009762d7e1ca840ba89c603",
+        "go.mod": "521d590eb9976018fb3f90cf67a2b24dbd1f9f3c67a3dd12e603d8dd2a006922",
+        "go.sum": "38ad33dcf6d35d00ef79d7fe65db69d4cb58de1b891c1fb63513b782a852ed3f",
+        "keeper/server.go": "8ef0f89ae3ed76e986c8d955fa23f29926b881cf2ecc34d1d1c1818269a4f610"
+      },
+      "observed": {
+        "candidate": {
+          "typed": [],
+          "upstream_fallback_tag": [],
+          "fallback_or_adapter_direct_calls": []
+        },
+        "baseline": {
+          "typed": [],
+          "upstream_fallback_tag": [],
+          "fallback_or_adapter_direct_calls": []
+        },
+        "original": {
+          "typed": [],
+          "upstream_fallback_tag": [
+            [
+              [
+                "bankpb/bank_grpc.pb.go",
+                "method",
+                "MultiSend",
+                81,
+                83
+              ],
+              "calls",
+              [
+                "keeper/server.go",
+                "method",
+                "MultiSend",
+                14,
+                16
+              ]
+            ],
+            [
+              [
+                "bankpb/bank_grpc.pb.go",
+                "method",
+                "Send",
+                78,
+                80
+              ],
+              "calls",
+              [
+                "keeper/server.go",
+                "method",
+                "Send",
+                10,
+                12
+              ]
+            ]
+          ],
+          "fallback_or_adapter_direct_calls": [
+            [
+              [
+                "bankpb/bank_grpc.pb.go",
+                "method",
+                "MultiSend",
+                31,
+                31
+              ],
+              "calls",
+              [
+                "keeper/server.go",
+                "method",
+                "MultiSend",
+                14,
+                16
+              ]
+            ],
+            [
+              [
+                "bankpb/bank_grpc.pb.go",
+                "method",
+                "MultiSend",
+                81,
+                83
+              ],
+              "calls",
+              [
+                "keeper/server.go",
+                "method",
+                "MultiSend",
+                14,
+                16
+              ]
+            ],
+            [
+              [
+                "bankpb/bank_grpc.pb.go",
+                "method",
+                "Send",
+                30,
+                30
+              ],
+              "calls",
+              [
+                "keeper/server.go",
+                "method",
+                "Send",
+                10,
+                12
+              ]
+            ],
+            [
+              [
+                "bankpb/bank_grpc.pb.go",
+                "method",
+                "Send",
+                78,
+                80
+              ],
+              "calls",
+              [
+                "keeper/server.go",
+                "method",
+                "Send",
+                10,
+                12
+              ]
+            ]
+          ]
+        }
+      },
+      "http2_in_memory": [
+        "absent MultiSend Unimplemented",
+        "absent Send Unimplemented"
+      ]
+    },
+    "mutated": {
+      "source_sha256": {
+        "app/edit.go": "352e8618493f6e1de46bd329c82f5721337f8fad09aad848c5129b5b90307d87",
+        "app/register.go": "e1c4f58a856e6a623baf6c24cc5e4062ebfaf7597cab3e6724f6ee57a2b5d6c9",
+        "bankpb/bank.pb.go": "8018bb4a954671f07b84ef0b2234ff6c62449f56d9bdcd5c3ea4ab21b92587cb",
+        "bankpb/bank.proto": "ec2b4e294817d992ac67e7f1b64731ec5828485ad91b1efb205600f82e72c8bb",
+        "bankpb/bank_grpc.pb.go": "c05cb40fd8f74c2bb48af2db2f94bcb71c3ba679c009762d7e1ca840ba89c603",
+        "go.mod": "521d590eb9976018fb3f90cf67a2b24dbd1f9f3c67a3dd12e603d8dd2a006922",
+        "go.sum": "38ad33dcf6d35d00ef79d7fe65db69d4cb58de1b891c1fb63513b782a852ed3f",
+        "keeper/server.go": "8ef0f89ae3ed76e986c8d955fa23f29926b881cf2ecc34d1d1c1818269a4f610"
+      },
+      "observed": {
+        "candidate": {
+          "typed": [],
+          "upstream_fallback_tag": [],
+          "fallback_or_adapter_direct_calls": []
+        },
+        "baseline": {
+          "typed": [],
+          "upstream_fallback_tag": [],
+          "fallback_or_adapter_direct_calls": []
+        },
+        "original": {
+          "typed": [],
+          "upstream_fallback_tag": [
+            [
+              [
+                "bankpb/bank_grpc.pb.go",
+                "method",
+                "MultiSend",
+                81,
+                83
+              ],
+              "calls",
+              [
+                "keeper/server.go",
+                "method",
+                "MultiSend",
+                14,
+                16
+              ]
+            ],
+            [
+              [
+                "bankpb/bank_grpc.pb.go",
+                "method",
+                "Send",
+                78,
+                80
+              ],
+              "calls",
+              [
+                "keeper/server.go",
+                "method",
+                "Send",
+                10,
+                12
+              ]
+            ]
+          ],
+          "fallback_or_adapter_direct_calls": [
+            [
+              [
+                "bankpb/bank_grpc.pb.go",
+                "method",
+                "MultiSend",
+                31,
+                31
+              ],
+              "calls",
+              [
+                "keeper/server.go",
+                "method",
+                "MultiSend",
+                14,
+                16
+              ]
+            ],
+            [
+              [
+                "bankpb/bank_grpc.pb.go",
+                "method",
+                "MultiSend",
+                81,
+                83
+              ],
+              "calls",
+              [
+                "keeper/server.go",
+                "method",
+                "MultiSend",
+                14,
+                16
+              ]
+            ],
+            [
+              [
+                "bankpb/bank_grpc.pb.go",
+                "method",
+                "Send",
+                30,
+                30
+              ],
+              "calls",
+              [
+                "keeper/server.go",
+                "method",
+                "Send",
+                10,
+                12
+              ]
+            ],
+            [
+              [
+                "bankpb/bank_grpc.pb.go",
+                "method",
+                "Send",
+                78,
+                80
+              ],
+              "calls",
+              [
+                "keeper/server.go",
+                "method",
+                "Send",
+                10,
+                12
+              ]
+            ]
+          ]
+        }
+      },
+      "http2_in_memory": [
+        "mutated MultiSend Unimplemented",
+        "mutated Send Unimplemented"
+      ]
+    }
+  }
+}
