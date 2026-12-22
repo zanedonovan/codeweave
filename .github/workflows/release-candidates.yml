@@ -1,0 +1,138 @@
+name: Native release candidates
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      stage_draft:
+        description: Stage a draft release for the selected, matching vX.Y.Z tag (never publish)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+env:
+  CARGO_INCREMENTAL: '0'
+  CARGO_PROFILE_DEV_DEBUG: '0'
+  CARGO_PROFILE_TEST_DEBUG: '0'
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: macos-15, target: aarch64-apple-darwin}
+          - {runner: macos-15-intel, target: x86_64-apple-darwin}
+          - {runner: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu}
+          - {runner: ubuntu-24.04, target: x86_64-unknown-linux-gnu}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    env:
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Pin the Rust toolchain and verify native architecture
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.100.1 --profile minimal
+          echo 'RUSTUP_TOOLCHAIN=1.100.1' >> "$GITHUB_ENV"
+          test "$(rustc +1.100.1 -vV | sed -n 's/^host: //p')" = "$TARGET"
+          tag=$(python3 -c 'import tomllib; print("v"+tomllib.load(open("crates/cli/Cargo.toml","rb"))["package"]["version"])')
+          if [ "$GITHUB_REF_TYPE" = tag ]; then test "$GITHUB_REF_NAME" = "$tag"; fi
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+      - name: Test, build and run the native executable
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo test --locked --workspace
+          python3 -m unittest discover -s packaging -p 'test_*.py'
+          cargo clean --profile dev
+          cargo build --locked --release -p spannercg --bin codeweave
+          test "$(target/release/codeweave --version)" = "codeweave ${TAG#v}"
+          python3 crates/cli/tests/smoke_http.py target/release/codeweave
+          cargo metadata --format-version 1 --locked --filter-platform "$TARGET" > "$RUNNER_TEMP/cargo-metadata.json"
+          python3 packaging/release.py pack "$TAG" "$TARGET" target/release/codeweave dist --metadata "$RUNNER_TEMP/cargo-metadata.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: codeweave-${{ matrix.target }}
+          path: dist/*
+          if-no-files-found: error
+  brew-native:
+    # Exercise the actual HEAD formula without racing GitHub's moving main.
+    # Only the test source URL is replaced; fetch/install/test are unmodified.
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel, ubuntu-24.04-arm, ubuntu-24.04]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install and test the tap at the commit under review
+        shell: bash
+        env:
+          HOMEBREW_NO_ANALYTICS: '1'
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == Linux ]]; then eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"; fi
+          git clone --quiet --bare "$GITHUB_WORKSPACE" "$RUNNER_TEMP/candidate.git"
+          git --git-dir="$RUNNER_TEMP/candidate.git" update-ref refs/heads/main "$GITHUB_SHA"
+          git --git-dir="$RUNNER_TEMP/candidate.git" symbolic-ref HEAD refs/heads/main
+          mkdir -p "$RUNNER_TEMP/tap/Formula"
+          sed "s@head \"https://github.com/zanedonovan/codeweave.git\"@head \"file://$RUNNER_TEMP/candidate.git\"@" Formula/codeweave.rb > "$RUNNER_TEMP/tap/Formula/codeweave.rb"
+          grep -F "file://$RUNNER_TEMP/candidate.git" "$RUNNER_TEMP/tap/Formula/codeweave.rb"
+          git -C "$RUNNER_TEMP/tap" init -q -b main
+          git -C "$RUNNER_TEMP/tap" add Formula/codeweave.rb
+          git -C "$RUNNER_TEMP/tap" -c user.name=candidate-ci -c user.email=ci@localhost commit -q -m fixture
+          brew tap zanedonovan/codeweave "file://$RUNNER_TEMP/tap"
+          brew trust --formula zanedonovan/codeweave/codeweave
+          brew install --HEAD zanedonovan/codeweave/codeweave
+          brew test --HEAD zanedonovan/codeweave/codeweave
+  verify:
+    runs-on: ubuntu-24.04
+    needs: [native, brew-native]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: codeweave-*
+          path: dist
+          merge-multiple: true
+      - name: Verify native file headers, target names and all four SHA256 digests
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=$(python3 -c 'import tomllib; print("v"+tomllib.load(open("crates/cli/Cargo.toml","rb"))["package"]["version"])')
+          python3 packaging/release.py verify "$tag" dist > SHA256SUMS
+          cp SHA256SUMS dist/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verified-native-candidates
+          path: dist/*
+          if-no-files-found: error
+  draft:
+    if: github.event_name == 'workflow_dispatch' && inputs.stage_draft && github.ref_type == 'tag'
+    needs: verify
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: verified-native-candidates
+          path: dist
+      - name: Stage immutable candidate assets, do not publish or overwrite
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd dist && sha256sum --strict --check SHA256SUMS)
+          gh release create --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "$GITHUB_REF_NAME (candidate)" --notes 'Draft only. Maintainer acceptance, coverage and mutation gates are required before publishing.' "$GITHUB_REF_NAME" dist/*.tar.gz dist/SHA256SUMS
