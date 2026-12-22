@@ -1,0 +1,15 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TXPROG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-TRANID                PIC X(04) VALUE 'CB00'.
+       PROCEDURE DIVISION.
+       P1.
+           EXEC CICS RETURN TRANSID('CC00') COMMAREA(WS-X) END-EXEC
+           .
+       P2.
+           EXEC CICS RETURN TRANSID(WS-TRANID) END-EXEC
+           .
+       P3.
+           EXEC CICS XCTL PROGRAM(WS-UNKNOWN-VAR) END-EXEC
+           .

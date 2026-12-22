@@ -21,6 +21,7 @@ mod solidity;
 mod vbnet;
 mod objc;
 mod pascal;
+mod cobol;
 mod go;
 mod java;
 mod kotlin;
@@ -49,6 +50,7 @@ pub fn extract(path: &str, content: &str, language: &str) -> Result<EmitOut, Str
     if content.len() > 4 * 1024 * 1024 { return Err("file exceeds 4 MiB parser budget".into()); }
     match language {
         "terraform" | "nix" => iac::extract(path, content, language),
+        "cobol" => cobol::extract(path,content),
         "pascal" => pascal::extract(path,content),
         "objc" => objc::extract(path,content),
         "vbnet" => vbnet::extract(path,content),

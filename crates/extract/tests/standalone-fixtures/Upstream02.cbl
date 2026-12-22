@@ -1,0 +1,9 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SQLPROG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       EXEC SQL INCLUDE SQLCA END-EXEC.
+       01  WS-X                    PIC X.
+       PROCEDURE DIVISION.
+       P1.
+           GOBACK.

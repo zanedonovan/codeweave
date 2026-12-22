@@ -1,6 +1,8 @@
 //! Layout-preserving syntax normalization for dialects that share a grammar.
 //! This is not a C preprocessor: no includes, macro execution or shell commands.
 //! Mask syntax, never a comment or literal. Leave unrecognized forms untouched.
+#[path="cobol_format.rs"]
+mod cobol_format;
 use regex::Regex;
 use std::borrow::Cow;
 use std::sync::OnceLock;
@@ -13,6 +15,7 @@ struct Edit {
 pub(super) fn prepare<'a>(path: &str, source: &'a str, language: &str) -> Cow<'a, str> {
     match language {
         "vbnet" if !source.ends_with('\n') => Cow::Owned(format!("{source}\n")),
+        "cobol" => cobol_format::prepare(source),
         "csharp" => csharp(source),
         "cpp" | "c" => c_family(source, language == "cpp", path),
         _ => Cow::Borrowed(source),

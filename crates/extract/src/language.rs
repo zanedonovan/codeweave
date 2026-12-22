@@ -11,6 +11,7 @@ pub fn detect_language(path: &str, source: &str) -> Option<&'static str> {
         "ts" | "mts" | "cts" => "typescript",
         "m" | "mm" => "objc",
         "pas" | "dpr" | "dpk" | "lpr" => "pascal",
+        "cbl" | "cob" | "cobol" | "cpy" => "cobol",
         "vb" => "vbnet",
         "sol" => "solidity",
         "ets" => "arkts",
