@@ -443,7 +443,7 @@ impl<'a> Lookup<'a> {
         if matches!(k, "contains" | "exports") {
             return None;
         }
-        if ident(word) {
+        if ident(word) && !crate::project_paths::component_language(&f.language) {
             let local: Vec<_> = find(&self.files, &f.path, word, k)
                 .into_iter()
                 .filter(|n| self.visible(n, r, false))
@@ -477,7 +477,7 @@ impl<'a> Lookup<'a> {
         if import_blocked {
             return None;
         }
-        if es.0.contains_key(&f.path) {
+        if let Some(current) = es.0.get(&f.path) {
             if k == "imports" {
                 // A reference to the module itself is a dependency on its
                 // indexed file, regardless of how its declarations are named.
@@ -491,12 +491,24 @@ impl<'a> Lookup<'a> {
                         .map(|n| (n.id.clone(), "esm-file"));
                 }
             }
+            let component_use = current.template_use(r);
+            if component_use == Some(false) {
+                return None;
+            }
             if let Some((p, name)) = es.target(
                 paths,
                 &f.path,
-                word,
-                matches!(k, "calls" | "instantiates" | "function_ref"),
+                r,
+                component_use == Some(true)
+                    || matches!(k, "calls" | "instantiates" | "function_ref"),
             ) {
+                if let Some(id) = es.0.get(&p).and_then(|module| module.component_id()) {
+                    let component = self.nodes.get(id)?;
+                    if component.name == name && matches!(k, "references" | "instantiates") {
+                        return Some((id.into(), "esm-component-export"));
+                    }
+                    return None;
+                }
                 return unique(
                     self.imported(&p, &name, r)
                         .iter()

@@ -1,8 +1,10 @@
 //! ECMAScript static module graph. Only explicit exports are visible to other
 //! modules; multiple star exports may resolve to the *same* original binding,
 //! but two different declarations (or an unknown star) are not guessed.
-use crate::project_paths::{language, Paths};
+use crate::project_paths::{component_language, language, Paths};
+use cg_core::{GraphFile, Reference};
 use std::collections::{BTreeMap, BTreeSet};
+use std::path::Path;
 use tree_sitter::{Node, Parser};
 #[derive(Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 pub struct Binding {
@@ -20,6 +22,9 @@ pub struct Module {
     imports: BTreeMap<String, Vec<Binding>>, // "*" denotes namespace binding
     named: BTreeMap<String, Vec<(Export, bool)>>,
     stars: Vec<(String, bool)>,
+    component_id: Option<String>,
+    script_bindings: BTreeMap<(u32, u32, String), Binding>,
+    markup_binds_locals: bool,
 }
 fn text<'s>(n: Node<'_>, src: &'s str) -> &'s str {
     &src[n.byte_range()]
@@ -52,6 +57,104 @@ fn spec(n: Node<'_>, src: &str) -> Option<(String, String)> {
         .then(|| (orig.to_owned(), alias.to_owned()))
 }
 impl Module {
+    pub fn from_file(file: &GraphFile, src: &str) -> Option<Self> {
+        if !component_language(&file.language) {
+            return Self::parse(&file.language, src);
+        }
+        let stem = Path::new(&file.path).file_stem()?.to_str()?;
+        let fq = format!("{}::{stem}", file.path);
+        let mut roots = file.nodes.iter().filter(|n| {
+            n.kind == "component"
+                && n.qualified_name == fq
+                && n.metadata["isExported"].as_bool() == Some(true)
+        });
+        let root = roots.next()?;
+        if roots.next().is_some() {
+            return None;
+        }
+        let mut module = Self {
+            component_id: Some(root.id.clone()),
+            ..Self::default()
+        };
+        // An SFC has a generated default export; a script export default is
+        // not an additional symbol to be chosen by name.
+        module
+            .named
+            .insert("default".into(), vec![(Export::Local(stem.into()), false)]);
+        let visible = cg_extract::embedded_component_bindings(src, &file.language);
+        let mut positions =
+            crate::lexical::reference_positions(src, file.references.iter().enumerate());
+        positions.sort_by_key(|(_, off)| *off);
+        let mut lines = vec![0];
+        lines.extend(src.match_indices('\n').map(|(i, _)| i + 1));
+        for (lang, span) in cg_extract::embedded_modules(src, &file.language) {
+            let code = &src[span.clone()];
+            let block = Self::parse(lang, code)?;
+            let front = positions.partition_point(|(_, off)| *off < span.start);
+            let back = positions.partition_point(|(_, off)| *off < span.end);
+            let start_line = lines
+                .partition_point(|off| *off <= span.start)
+                .saturating_sub(1);
+            let start_col = src[lines[start_line]..span.start].encode_utf16().count() as u32;
+            let absolute = &positions[front..back];
+            let local = absolute
+                .iter()
+                .map(|(i, _)| {
+                    let mut r = file.references[*i].clone();
+                    r.line -= start_line as u32;
+                    if r.line == 1 {
+                        r.column -= start_col;
+                    }
+                    r
+                })
+                .collect::<Vec<_>>();
+            let vetoes = crate::lexical::blocked(lang, code, &local);
+            for (j, (ix, _)) in absolute.iter().enumerate() {
+                let r = &file.references[*ix];
+                let value = matches!(
+                    r.reference_kind.as_str(),
+                    "calls" | "instantiates" | "function_ref"
+                );
+                if !vetoes.contains(&j) {
+                    if let Some(b) = block.binding(&r.reference_name, value) {
+                        module
+                            .script_bindings
+                            .insert((r.line, r.column, r.reference_name.clone()), b);
+                    }
+                }
+            }
+            if visible.iter().any(|(l, r)| *l == lang && *r == span) {
+                for (name, bindings) in block.imports {
+                    module.imports.entry(name).or_default().extend(bindings);
+                }
+            }
+        }
+        // Template-local shadowing needs a framework scope graph. Abstain
+        // rather than binding tags in v-for/slots/each/snippets or JSX locals.
+        module.markup_binds_locals = match file.language.as_str() {
+            "vue" => ["v-for", "v-slot", "<template #", " #"]
+                .iter()
+                .any(|k| src.contains(k)),
+            "svelte" => ["{#", "{@", "let:"].iter().any(|k| src.contains(k)),
+            "astro" => src.contains("=>") || src.contains("function "),
+            _ => false,
+        };
+        Some(module)
+    }
+    pub fn template_use(&self, r: &Reference) -> Option<bool> {
+        if self
+            .script_bindings
+            .contains_key(&(r.line, r.column, r.reference_name.clone()))
+        {
+            return None;
+        }
+        self.component_id.as_ref().map(|id| {
+            !self.markup_binds_locals && id == &r.from_node_id && r.reference_kind == "references"
+        })
+    }
+    pub fn component_id(&self) -> Option<&str> {
+        self.component_id.as_deref()
+    }
     pub fn parse(lang: &str, src: &str) -> Option<Self> {
         if !language(lang) {
             return None;
@@ -200,10 +303,15 @@ impl Modules {
         &self,
         paths: &Paths,
         from: &str,
-        word: &str,
+        site: &Reference,
         value_use: bool,
     ) -> Option<(String, String)> {
-        let b = self.0.get(from)?.binding(word, value_use)?;
+        let module = self.0.get(from)?;
+        let b = module
+            .script_bindings
+            .get(&(site.line, site.column, site.reference_name.clone()))
+            .cloned()
+            .or_else(|| module.binding(&site.reference_name, value_use))?;
         let path = paths.module(from, &b.module)?;
         let mut found = BTreeSet::new();
         let mut visited = BTreeSet::new();
@@ -226,7 +334,9 @@ impl Modules {
                     let forward = match export {
                         Export::Remote(b) => Some(b.clone()),
                         Export::Local(n) => {
-                            if !m.imports.contains_key(n) {
+                            if (name == "default" && m.component_id().is_some())
+                                || !m.imports.contains_key(n)
+                            {
                                 found.insert((path.clone(), n.clone()));
                                 None
                             } else {

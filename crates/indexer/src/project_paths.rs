@@ -14,6 +14,9 @@ use std::path::{Component, Path};
 pub fn language(s: &str) -> bool {
     matches!(s, "typescript" | "tsx" | "javascript" | "jsx" | "arkts")
 }
+pub fn component_language(s: &str) -> bool {
+    matches!(s, "astro" | "svelte" | "vue")
+}
 fn portable(s: &str) -> bool {
     !s.starts_with('/') && !s.contains(['\\', '\0', ':'])
 }
@@ -119,7 +122,7 @@ impl Paths {
         let mut p = Self::default();
         p.known = files
             .iter()
-            .filter(|f| language(&f.language))
+            .filter(|f| language(&f.language) || component_language(&f.language))
             .map(|f| f.path.clone())
             .collect();
         if p.known.is_empty() {
