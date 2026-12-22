@@ -197,3 +197,7 @@ async fn serve(
     eprintln!("watch stopped");
     Ok(())
 }
+
+#[cfg(test)]
+#[path = "watch_events_test.rs"]
+mod events_test;

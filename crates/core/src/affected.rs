@@ -98,17 +98,27 @@ pub(crate) fn affected(db: &Connection, repo: &str, a: &Value) -> Result<Value> 
         if d >= depth {
             continue;
         }
-        for row in st.query_map(params![repo, path, FRONTIER_LIMIT + 1], |r| {
+        // A visited input or an edge traversed from another seed can consume SQL
+        // rows without consuming the global discovery budget. Keep a separate
+        // lookahead sentinel so omitted SQL rows can never look like completeness.
+        let scan_limit = FRONTIER_LIMIT + 1;
+        let rows = st.query_map(params![repo, path, scan_limit + 1], |r| {
             r.get::<_, String>(0)
-        })? {
+        })?;
+        for (index, row) in rows.enumerate() {
             let dep = row?;
-            if !found.contains(&dep) && found.len() >= FRONTIER_LIMIT {
+            if index == scan_limit {
                 truncated = true;
                 break;
             }
-            if !visited.insert(dep.clone()) {
+            if visited.contains(&dep) {
                 continue;
             }
+            if found.len() >= FRONTIER_LIMIT {
+                truncated = true;
+                break;
+            }
+            visited.insert(dep.clone());
             found.insert(dep.clone());
             if is_test(&dep) {
                 tests.insert(dep);
