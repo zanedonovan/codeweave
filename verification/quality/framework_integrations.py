@@ -60,10 +60,10 @@ def main():
                 row[name] = "indexed" if r.returncode==0 else f"failed ({r.returncode})"
                 if r.returncode:
                     row[name+"_error"] = r.stderr.decode(errors="replace").replace(str(w),"$TMP")[-360:]
-            if not (row["port"] == row["reference"] == "indexed"):
+            if row["reference"] != "indexed":
                 continue
             graph, synthesized, _ = read(fixture/".spannercg/spannercg.db", False)
-            port, _, _ = read(db, True)
+            port = read(db, True)[0] if row["port"] == "indexed" else set()
             cross = {e for e in graph if e[0][0] != e[2][0]}
             outgoing = {e for e in graph if e[0][1] == "route" and e[1] != "contains"}
             labelled = set().union(*synthesized.values())
@@ -71,7 +71,7 @@ def main():
                        reference_synthesis=measure(labelled, port),
                        port_only_cross_file=len({e for e in port-graph if e[0][0]!=e[2][0]}))
     output = {"reference": PIN, "binary_sha256": hashlib.file_digest(binary.open("rb"),"sha256").hexdigest(),
-              "scope": "22 of 23 tests in original frameworks-integration.test.ts have directly statically recoverable file writes. Original 23 test assertions are executed separately only under upstream. Literal writes (including unconditional try bodies and concatenated strings) reconstructed via TS syntax, without evaluating any fixture. For each workload independently measure cross-file pairs, outgoing route pairs and reference-labelled synthesis (overlapping, do not add). Exact = file/kind/name/declaration row range on both endpoints and edge kind; relaxed = omit endpoint ranges. No edge-site/multiplicity, no semantic correctness score. No equivalence asserted when count is zero or indexing fails.",
+              "scope": "22 of 23 tests in original frameworks-integration.test.ts have directly statically recoverable file writes. Original 23 test assertions are executed separately only under upstream. Literal writes (including unconditional try bodies and concatenated strings) reconstructed via TS syntax, without evaluating any fixture. For each workload independently measure cross-file pairs, outgoing route pairs and reference-labelled synthesis (overlapping, do not add). Exact = file/kind/name/declaration row range on both endpoints and edge kind; relaxed = omit endpoint ranges. Reference relationships in failed Rust indexes count as missing; no assertions about false positives there. No edge-site/multiplicity, no semantic correctness score, and no equivalence asserted for an empty set.",
               "cases": cases}
     opt.output.write_text(json.dumps(output,indent=2)+"\n")
     for group in ("cross_file","route_out","reference_synthesis"):

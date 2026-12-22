@@ -1,0 +1,217 @@
+{
+  "upstream_revision": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "rust_revision": "2487887e22b7ddb645492be8459d94c760689b3b",
+  "scope": "graph-and-db",
+  "corpus_files": [
+    "src/db/attach-resolver.ts",
+    "src/db/batch-budget.ts",
+    "src/db/batching-store.ts",
+    "src/db/connection-profile.ts",
+    "src/db/driver.ts",
+    "src/db/index.ts",
+    "src/db/memory-mirror.ts",
+    "src/db/migrations.ts",
+    "src/db/queries.ts",
+    "src/db/scip-guard.ts",
+    "src/db/search-shim.ts",
+    "src/db/spanner-client.ts",
+    "src/db/spanner-config.ts",
+    "src/db/spanner-hydrate.ts",
+    "src/db/spanner-preflight.ts",
+    "src/db/spanner-push-auto.ts",
+    "src/db/spanner-push-worker.ts",
+    "src/db/spanner-push.ts",
+    "src/db/spanner-store.ts",
+    "src/db/sqlite-adapter.ts",
+    "src/db/sqlite-store.ts",
+    "src/db/static-subgraph.ts",
+    "src/db/wal-valve.ts",
+    "src/graph/index.ts",
+    "src/graph/queries.ts",
+    "src/graph/traversal.ts",
+    "src/mcp/tools.ts"
+  ],
+  "corpus_file_count": 27,
+  "corpus_bytes": 896583,
+  "corpus_sha256": "0f69e58beb3c9e5fb11bd41a0529ff67e2eeab5eaa78cd61db457749160ce775",
+  "results": {
+    "upstream": [
+      {
+        "case": "exact-symbol",
+        "query": "getExploreOutputBudget",
+        "utf8_content_bytes": 13202,
+        "displayed_symbols": 76,
+        "displayed_paths": [
+          "src/db/batch-budget.ts",
+          "src/db/batching-store.ts",
+          "src/db/index.ts",
+          "src/mcp/tools.ts"
+        ],
+        "expected_file_returned": true,
+        "source_contains_expected_symbol": false,
+        "count_definition": "original renderer's Found N symbols; marker in any fenced source, not a relevance score"
+      },
+      {
+        "case": "class-and-neighbors",
+        "query": "GraphTraverser",
+        "utf8_content_bytes": 17613,
+        "displayed_symbols": 54,
+        "displayed_paths": [
+          "src/db/static-subgraph.ts",
+          "src/graph/queries.ts",
+          "src/graph/traversal.ts",
+          "src/mcp/tools.ts"
+        ],
+        "expected_file_returned": true,
+        "source_contains_expected_symbol": true,
+        "count_definition": "original renderer's Found N symbols; marker in any fenced source, not a relevance score"
+      },
+      {
+        "case": "filename",
+        "query": "sqlite-adapter.ts",
+        "utf8_content_bytes": 12850,
+        "displayed_symbols": 56,
+        "displayed_paths": [
+          "src/db/migrations.ts",
+          "src/db/spanner-push.ts",
+          "src/db/sqlite-adapter.ts",
+          "src/mcp/tools.ts"
+        ],
+        "expected_file_returned": true,
+        "source_contains_expected_symbol": true,
+        "count_definition": "original renderer's Found N symbols; marker in any fenced source, not a relevance score"
+      },
+      {
+        "case": "multi-term",
+        "query": "batch-budget.ts runBatchWriteChunkWithRetry",
+        "utf8_content_bytes": 11317,
+        "displayed_symbols": 66,
+        "displayed_paths": [
+          "src/db/batch-budget.ts",
+          "src/db/batching-store.ts",
+          "src/db/spanner-store.ts"
+        ],
+        "expected_file_returned": true,
+        "source_contains_expected_symbol": true,
+        "count_definition": "original renderer's Found N symbols; marker in any fenced source, not a relevance score"
+      },
+      {
+        "case": "broad",
+        "query": "store",
+        "utf8_content_bytes": 19123,
+        "displayed_symbols": 112,
+        "displayed_paths": [
+          "src/db/batching-store.ts",
+          "src/db/queries.ts",
+          "src/db/spanner-store.ts",
+          "src/db/sqlite-store.ts"
+        ],
+        "expected_file_returned": null,
+        "source_contains_expected_symbol": null,
+        "count_definition": "original renderer's Found N symbols; marker in any fenced source, not a relevance score"
+      },
+      {
+        "case": "negative",
+        "query": "unmatched_4ab7912a",
+        "utf8_content_bytes": 10382,
+        "displayed_symbols": 52,
+        "displayed_paths": [
+          "src/db/index.ts",
+          "src/db/queries.ts",
+          "src/db/spanner-hydrate.ts"
+        ],
+        "expected_file_returned": null,
+        "source_contains_expected_symbol": null,
+        "count_definition": "original renderer's Found N symbols; marker in any fenced source, not a relevance score"
+      }
+    ],
+    "rust": [
+      {
+        "case": "exact-symbol",
+        "query": "getExploreOutputBudget",
+        "utf8_content_bytes": 10606,
+        "displayed_symbols": 3,
+        "displayed_paths": [
+          "src/mcp/tools.ts"
+        ],
+        "expected_file_returned": true,
+        "source_contains_expected_symbol": true,
+        "count_definition": "JSON nodes; code is the per-node indexed snippet"
+      },
+      {
+        "case": "class-and-neighbors",
+        "query": "GraphTraverser",
+        "utf8_content_bytes": 19387,
+        "displayed_symbols": 29,
+        "displayed_paths": [
+          "src/db/driver.ts",
+          "src/graph/queries.ts",
+          "src/graph/traversal.ts",
+          "src/mcp/tools.ts"
+        ],
+        "expected_file_returned": true,
+        "source_contains_expected_symbol": true,
+        "count_definition": "JSON nodes; code is the per-node indexed snippet"
+      },
+      {
+        "case": "filename",
+        "query": "sqlite-adapter.ts",
+        "utf8_content_bytes": 15851,
+        "displayed_symbols": 22,
+        "displayed_paths": [
+          "src/db/index.ts",
+          "src/db/migrations.ts",
+          "src/db/queries.ts",
+          "src/db/sqlite-adapter.ts"
+        ],
+        "expected_file_returned": true,
+        "source_contains_expected_symbol": true,
+        "count_definition": "JSON nodes; code is the per-node indexed snippet"
+      },
+      {
+        "case": "multi-term",
+        "query": "batch-budget.ts runBatchWriteChunkWithRetry",
+        "utf8_content_bytes": 19463,
+        "displayed_symbols": 23,
+        "displayed_paths": [
+          "src/db/batch-budget.ts",
+          "src/db/spanner-store.ts",
+          "src/mcp/tools.ts"
+        ],
+        "expected_file_returned": true,
+        "source_contains_expected_symbol": true,
+        "count_definition": "JSON nodes; code is the per-node indexed snippet"
+      },
+      {
+        "case": "broad",
+        "query": "store",
+        "utf8_content_bytes": 16640,
+        "displayed_symbols": 15,
+        "displayed_paths": [
+          "src/db/queries.ts",
+          "src/db/spanner-store.ts",
+          "src/graph/queries.ts",
+          "src/graph/traversal.ts"
+        ],
+        "expected_file_returned": null,
+        "source_contains_expected_symbol": null,
+        "count_definition": "JSON nodes; code is the per-node indexed snippet"
+      },
+      {
+        "case": "negative",
+        "query": "unmatched_4ab7912a",
+        "utf8_content_bytes": 402,
+        "displayed_symbols": 0,
+        "displayed_paths": [],
+        "expected_file_returned": null,
+        "source_contains_expected_symbol": null,
+        "count_definition": "JSON nodes; code is the per-node indexed snippet"
+      }
+    ]
+  },
+  "limitations": [
+    "Only UTF-8 bytes of the returned text content, not wire bytes, tokens, model turns, quality or cost savings.",
+    "Different result formats: original Markdown vs Rust JSON text; symbol counts are not necessarily equivalent.",
+    "Files are real, pinned public code. Queries are chosen probes; not a representative end-user trial or full repository."
+  ]
+}

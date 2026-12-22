@@ -15,6 +15,35 @@ codeweave --version
 
 The initial formula builds the current development branch; it is not a stable release or a prebuilt bottle. The [Homebrew Rust build](https://docs.brew.sh/Language-Specific-Formulae#rust) fetches locked dependencies before an offline compile. It installs both `codeweave` and the compatibility executable `spannercg`. Upgrading HEAD requires `brew upgrade --fetch-HEAD zanedonovan/codeweave/codeweave`.
 
+## Matching client plugins and service templates
+
+The HEAD formula and native release archives install executables, **not** the [client plugin](../plugin/) or the [launchd/systemd examples](service/). A binary does not require either. If you want one, use the matching source revision and inspect it first; do not install plugins or start services merely by downloading a release.
+
+For a **published stable release**, substitute the exact tag of your archive (do not use this command to infer a stable release exists):
+
+```sh
+tag=vX.Y.Z
+git clone --depth 1 --branch "$tag" https://github.com/zanedonovan/codeweave.git codeweave-src
+git -C codeweave-src rev-parse HEAD
+```
+
+For a **development Homebrew HEAD install** as above, use the source commit in the installed HEAD keg name, not today's possibly newer branch tip. This fails rather than guessing if the keg name doesn't contain a commit:
+
+```sh
+(
+  set -eu
+  keg=$(cd "$(brew --prefix zanedonovan/codeweave/codeweave)" && pwd -P)
+  version=$(basename "$keg")
+  case "$version" in HEAD-*) rev=${version#HEAD-} ;; *) echo "not an identifiable HEAD keg" >&2; exit 1 ;; esac
+  case "$rev" in ''|*[!0-9a-fA-F]*) echo "unrecognized HEAD commit" >&2; exit 1 ;; esac
+  git clone --no-checkout https://github.com/zanedonovan/codeweave.git codeweave-src
+  commit=$(git -C codeweave-src rev-parse --verify "${rev}^{commit}")
+  git -C codeweave-src checkout --detach "$commit"
+)
+```
+
+Use `codeweave-src/plugin/` and `codeweave-src/docs/service/`. If your package manager does not expose a source commit, use a checkout pinned to a known commit and build the binary from that same checkout; a matching package-version string alone cannot identify a HEAD build.
+
 ## From a checkout
 
 ```sh
@@ -25,6 +54,8 @@ You need Rust, a C/C++ toolchain and CMake available during the build. No Google
 
 ## Release maintenance
 
-[Native release candidates](../.github/workflows/release-candidates.yml) builds on the four matching [GitHub-hosted runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners): macOS 15 arm64 and Intel, Ubuntu 24.04 arm64 and x86_64. Each runner checks its native target, runs the workspace tests and tests the actual release binary with the real stdio/HTTP bridge. A separate four-platform CI job installs and tests the HEAD formula using a local Git mirror fixed at the candidate commit, not a moving branch. The Linux artifacts target glibc on the build platform; they are not static musl builds. macOS binaries are not claimed signed or notarized. The compressed native downloads contain `codeweave`; the source formula installs both executable names.
+[Native release candidates](../.github/workflows/release-candidates.yml) builds on the four matching [GitHub-hosted runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners): macOS 15 arm64 and Intel, Ubuntu 24.04 arm64 and x86_64. Each runner checks its native target, runs the workspace tests and tests the actual release binary with the real stdio/HTTP bridge. A separate four-platform CI job installs and tests the HEAD formula using a local Git mirror fixed at the candidate commit, not a moving branch. The Linux artifacts target glibc on the build platform; they are not static musl builds. The runner labels do **not** establish minimum supported macOS or glibc versions. Check each release's published artifact: inspect Mach-O deployment target with `vtool -show-build` (or `otool -l`) and ELF interpreter/GLIBC symbol requirements with `readelf -l --version-info`; confirm by actually running on the oldest OS being claimed. macOS binaries are not claimed signed or notarized. The compressed native downloads contain `codeweave`; the source formula installs both executable names.
 
 A pushed version tag must match the CLI package version. Tags and manual validation produce CI artifacts, not public releases. The verification job requires **exactly one archive per target**, verifies its checksum and inspects the Mach-O/ELF architecture inside it. A checksum is an integrity check, not a publisher signature. Only a separate, explicit manual run on a matching tag with `stage_draft` enabled can create a **draft** release. No job publishes or overwrites a release. Before making a release public, require the requested parity, coverage, mutation and native acceptance gates, and review redistributed dependency notices. When publishing is approved and the release is public, download its four archives and the original `SHA256SUMS` to an empty directory, and run `python3 packaging/release.py formula vX.Y.Z DIRECTORY > /tmp/codeweave.rb` to reverify the actual bytes and generate the stable formula for review. Do not copy it into the tap until those exact URLs exist and macOS/Linux installs pass. Never publish placeholder checksums.
+
+The binary-backed stable formula still needs actual install and smoke tests against the published assets on each supported platform. A syntax-valid generated formula or a passing HEAD build does not verify stable installation.

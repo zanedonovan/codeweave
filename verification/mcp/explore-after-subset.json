@@ -1,0 +1,195 @@
+{
+  "upstream_revision": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "rust_revision": "2487887e22b7ddb645492be8459d94c760689b3b",
+  "scope": "local-query",
+  "corpus_files": [
+    "src/db/batch-budget.ts",
+    "src/db/queries.ts",
+    "src/db/sqlite-adapter.ts",
+    "src/db/sqlite-store.ts",
+    "src/db/static-subgraph.ts",
+    "src/graph/index.ts",
+    "src/graph/queries.ts",
+    "src/graph/traversal.ts",
+    "src/mcp/tools.ts"
+  ],
+  "corpus_file_count": 9,
+  "corpus_bytes": 482193,
+  "corpus_sha256": "cbfaf3ec7da91b930ae5e4496c9b5e7d1df73e87837c340bf5b1dceddddd3330",
+  "results": {
+    "upstream": [
+      {
+        "case": "exact-symbol",
+        "query": "getExploreOutputBudget",
+        "utf8_content_bytes": 15948,
+        "displayed_symbols": 90,
+        "displayed_paths": [
+          "src/db/batch-budget.ts",
+          "src/db/queries.ts",
+          "src/db/sqlite-store.ts",
+          "src/mcp/tools.ts"
+        ],
+        "expected_file_returned": true,
+        "source_contains_expected_symbol": false,
+        "count_definition": "original renderer's Found N symbols; marker in any fenced source, not a relevance score"
+      },
+      {
+        "case": "class-and-neighbors",
+        "query": "GraphTraverser",
+        "utf8_content_bytes": 11984,
+        "displayed_symbols": 34,
+        "displayed_paths": [
+          "src/db/queries.ts",
+          "src/db/static-subgraph.ts",
+          "src/graph/traversal.ts"
+        ],
+        "expected_file_returned": true,
+        "source_contains_expected_symbol": true,
+        "count_definition": "original renderer's Found N symbols; marker in any fenced source, not a relevance score"
+      },
+      {
+        "case": "filename",
+        "query": "sqlite-adapter.ts",
+        "utf8_content_bytes": 13648,
+        "displayed_symbols": 87,
+        "displayed_paths": [
+          "src/db/queries.ts",
+          "src/db/sqlite-adapter.ts",
+          "src/db/sqlite-store.ts",
+          "src/mcp/tools.ts"
+        ],
+        "expected_file_returned": true,
+        "source_contains_expected_symbol": true,
+        "count_definition": "original renderer's Found N symbols; marker in any fenced source, not a relevance score"
+      },
+      {
+        "case": "multi-term",
+        "query": "batch-budget.ts runBatchWriteChunkWithRetry",
+        "utf8_content_bytes": 11848,
+        "displayed_symbols": 64,
+        "displayed_paths": [
+          "src/db/batch-budget.ts",
+          "src/db/queries.ts",
+          "src/mcp/tools.ts"
+        ],
+        "expected_file_returned": true,
+        "source_contains_expected_symbol": false,
+        "count_definition": "original renderer's Found N symbols; marker in any fenced source, not a relevance score"
+      },
+      {
+        "case": "broad",
+        "query": "store",
+        "utf8_content_bytes": 15493,
+        "displayed_symbols": 100,
+        "displayed_paths": [
+          "src/db/queries.ts",
+          "src/db/sqlite-store.ts",
+          "src/graph/traversal.ts",
+          "src/mcp/tools.ts"
+        ],
+        "expected_file_returned": null,
+        "source_contains_expected_symbol": null,
+        "count_definition": "original renderer's Found N symbols; marker in any fenced source, not a relevance score"
+      },
+      {
+        "case": "negative",
+        "query": "unmatched_4ab7912a",
+        "utf8_content_bytes": 11471,
+        "displayed_symbols": 51,
+        "displayed_paths": [
+          "src/db/queries.ts",
+          "src/db/sqlite-adapter.ts"
+        ],
+        "expected_file_returned": null,
+        "source_contains_expected_symbol": null,
+        "count_definition": "original renderer's Found N symbols; marker in any fenced source, not a relevance score"
+      }
+    ],
+    "rust": [
+      {
+        "case": "exact-symbol",
+        "query": "getExploreOutputBudget",
+        "utf8_content_bytes": 10606,
+        "displayed_symbols": 3,
+        "displayed_paths": [
+          "src/mcp/tools.ts"
+        ],
+        "expected_file_returned": true,
+        "source_contains_expected_symbol": true,
+        "count_definition": "JSON nodes; code is the per-node indexed snippet"
+      },
+      {
+        "case": "class-and-neighbors",
+        "query": "GraphTraverser",
+        "utf8_content_bytes": 18660,
+        "displayed_symbols": 28,
+        "displayed_paths": [
+          "src/graph/queries.ts",
+          "src/graph/traversal.ts",
+          "src/mcp/tools.ts"
+        ],
+        "expected_file_returned": true,
+        "source_contains_expected_symbol": true,
+        "count_definition": "JSON nodes; code is the per-node indexed snippet"
+      },
+      {
+        "case": "filename",
+        "query": "sqlite-adapter.ts",
+        "utf8_content_bytes": 15160,
+        "displayed_symbols": 25,
+        "displayed_paths": [
+          "src/db/queries.ts",
+          "src/db/sqlite-adapter.ts",
+          "src/db/sqlite-store.ts"
+        ],
+        "expected_file_returned": true,
+        "source_contains_expected_symbol": true,
+        "count_definition": "JSON nodes; code is the per-node indexed snippet"
+      },
+      {
+        "case": "multi-term",
+        "query": "batch-budget.ts runBatchWriteChunkWithRetry",
+        "utf8_content_bytes": 19269,
+        "displayed_symbols": 23,
+        "displayed_paths": [
+          "src/db/batch-budget.ts",
+          "src/db/queries.ts",
+          "src/mcp/tools.ts"
+        ],
+        "expected_file_returned": true,
+        "source_contains_expected_symbol": true,
+        "count_definition": "JSON nodes; code is the per-node indexed snippet"
+      },
+      {
+        "case": "broad",
+        "query": "store",
+        "utf8_content_bytes": 19466,
+        "displayed_symbols": 28,
+        "displayed_paths": [
+          "src/db/queries.ts",
+          "src/db/sqlite-store.ts",
+          "src/graph/queries.ts",
+          "src/graph/traversal.ts"
+        ],
+        "expected_file_returned": null,
+        "source_contains_expected_symbol": null,
+        "count_definition": "JSON nodes; code is the per-node indexed snippet"
+      },
+      {
+        "case": "negative",
+        "query": "unmatched_4ab7912a",
+        "utf8_content_bytes": 402,
+        "displayed_symbols": 0,
+        "displayed_paths": [],
+        "expected_file_returned": null,
+        "source_contains_expected_symbol": null,
+        "count_definition": "JSON nodes; code is the per-node indexed snippet"
+      }
+    ]
+  },
+  "limitations": [
+    "Only UTF-8 bytes of the returned text content, not wire bytes, tokens, model turns, quality or cost savings.",
+    "Different result formats: original Markdown vs Rust JSON text; symbol counts are not necessarily equivalent.",
+    "Files are real, pinned public code. Queries are chosen probes; not a representative end-user trial or full repository."
+  ]
+}

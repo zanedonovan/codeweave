@@ -60,6 +60,7 @@ SYNTH.update({
  "nixOptionEdges":"Static visible option definitions and module config writes in returned attrsets. No Nix evaluation or module merge semantics.",
  "cFnPtrEdges":"Partial same-TU typed C struct slots. First sample is not representative; wider original macros, typedefs and cross-file cases can fail.",
  "erlangBehaviourEdges":"Static declared OTP behavior, exported callback, unique module identities and matching arity; heuristic candidates only.",
+ "thunkEdges":"Verified local/imported Redux Toolkit createAsyncThunk payload creator and its callback-dispatch parameter; alias/scope controls; not all Redux actions, middleware or RTK Query.",
  "registryEdges":"Partial literal named constructor registries, referenced from dynamic class lookup in the same class; not generic JS data flow.",
  "closureCollEdges":"Static typed Swift/Kotlin callback fields and dispatch; not arbitrary higher-order control flow.",
  "piniaEdges":"Authenticated options/setup stores and returned actions with static scoped receiver; no general Vue runtime state.",
@@ -74,11 +75,11 @@ def main():
   return set(re.findall(r"(?<![\w-])--[a-z][\w-]*",lines))
  commands={}
  for name,u in surface["cli"].items():
-  match=name in names; flags=set()
-  if match:
-   flags=flagset(subprocess.check_output([b,name,"--help"],text=True))
+  help_probe=subprocess.run([b,name,"--help"],text=True,capture_output=True,timeout=10)
+  match=help_probe.returncode==0 and f" {name}" in help_probe.stdout
+  flags=flagset(help_probe.stdout) if match else set()
   orig=flagset("\n".join(u["declared_options"]))
-  commands[name]={"notes":CLI[name],"same_spelling":match,"upstream_long_options_not_listed":sorted(orig-flags),
+  commands[name]={"notes":CLI[name],"same_spelling":match,"visible_in_root_help":name in names,"upstream_long_options_not_listed":sorted(orig-flags),
                   "upstream_long_options_listed":sorted(orig&flags)}
  # Per-extension synthetic census tests recognition only, with distinct filenames. No execution of fixture source.
  with tempfile.TemporaryDirectory() as tmp:
@@ -88,7 +89,7 @@ def main():
    r=json.loads(subprocess.check_output([b,"census",d],text=True))
    results[ext]={"upstream_default":label,"observed_rust":next(iter(r["byLanguage"]),None) if "byLanguage" in r else next(iter(r.get("languages",{})),None)}
    (d/("single"+ext)).unlink()
- data={"upstream_commit":surface["upstream"],"notes":"Snapshot of observed/hand-reviewed public contracts, NOT a total parity percentage. CLI matching is presence in real --help; identical option names and syntax IDs do not imply identical semantics.",
+ data={"upstream_commit":surface["upstream"],"notes":"Snapshot of observed/hand-reviewed public contracts, NOT a total parity percentage. CLI spelling is verified by requesting command --help (including hidden commands); visibility on root help is separate; identical option names and syntax IDs do not imply identical semantics.",
  "cli":commands,"additional_rust_commands":sorted(names-set(surface["cli"])-{"help"}),"extensions_on_empty_file":results,
  "registered_framework_resolvers":{k:FW.get(k,"No independent pass-level equivalence evidence; native declaration facts or SCIP are not a substitute.") for k in surface["registered_framework_resolvers"]},
  "synthesis_and_go_prepasses":{k:SYNTH.get(k,"Not independently demonstrated equivalent. A matching raw parser fixture cannot certify this project-wide pass.") for k in surface["callback_synthesis_passes"]+surface["pre_synthesis_go_steps"]},
