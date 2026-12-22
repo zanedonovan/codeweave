@@ -3,35 +3,123 @@
   "pinnedOriginalFixture": "__tests__/goframe.test.ts (first case)",
   "upstream": {
     "routes": [
-      "GET /dept/list",
-      "GET /orphan",
-      "POST /dept/add"
+      [
+        "api/system/dept.go",
+        "route",
+        "GET /dept/list",
+        5,
+        5
+      ],
+      [
+        "api/system/dept.go",
+        "route",
+        "GET /orphan",
+        21,
+        21
+      ],
+      [
+        "api/system/dept.go",
+        "route",
+        "POST /dept/add",
+        14,
+        14
+      ]
     ],
     "calls": [
       [
-        "GET /dept/list",
-        "List"
+        [
+          "api/system/dept.go",
+          "route",
+          "GET /dept/list",
+          5,
+          5
+        ],
+        "calls",
+        [
+          "internal/controller/dept.go",
+          "method",
+          "List",
+          13,
+          15
+        ]
       ],
       [
-        "POST /dept/add",
-        "Add"
+        [
+          "api/system/dept.go",
+          "route",
+          "POST /dept/add",
+          14,
+          14
+        ],
+        "calls",
+        [
+          "internal/controller/dept.go",
+          "method",
+          "Add",
+          17,
+          19
+        ]
       ]
     ]
   },
   "rust": {
     "routes": [
-      "GET /dept/list",
-      "GET /orphan",
-      "POST /dept/add"
+      [
+        "api/system/dept.go",
+        "route",
+        "GET /dept/list",
+        5,
+        5
+      ],
+      [
+        "api/system/dept.go",
+        "route",
+        "GET /orphan",
+        21,
+        21
+      ],
+      [
+        "api/system/dept.go",
+        "route",
+        "POST /dept/add",
+        14,
+        14
+      ]
     ],
     "calls": [
       [
-        "GET /dept/list",
-        "List"
+        [
+          "api/system/dept.go",
+          "route",
+          "GET /dept/list",
+          5,
+          5
+        ],
+        "calls",
+        [
+          "internal/controller/dept.go",
+          "method",
+          "List",
+          13,
+          15
+        ]
       ],
       [
-        "POST /dept/add",
-        "Add"
+        [
+          "api/system/dept.go",
+          "route",
+          "POST /dept/add",
+          14,
+          14
+        ],
+        "calls",
+        [
+          "internal/controller/dept.go",
+          "method",
+          "Add",
+          17,
+          19
+        ]
       ]
     ]
   },

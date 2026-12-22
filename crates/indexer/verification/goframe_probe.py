@@ -29,22 +29,20 @@ def prepare(upstream, dest):
 
 def outcomes(path, rust):
     with sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True) as db:
+        # Match natural endpoint identity, not engine-private ids or display name alone.
         if rust:
-            nodes = []
-            for (file,) in db.execute("SELECT data FROM file WHERE repo='goframe'"):
-                obj = json.loads(file)
-                nodes.extend(obj["nodes"])
-            edges=[]
-            for (file,) in db.execute("SELECT data FROM file WHERE repo='goframe'"):
-                edges.extend(json.loads(file)["edges"])
-            names={n["id"]:n for n in nodes}
-            routes=sorted(n["name"] for n in nodes if n["kind"]=="route")
-            pairs=sorted([names[e["source"]]["name"],names[e["target"]]["name"]]
-                         for e in edges if (e.get("metadata") or {}).get("synthesizedBy")=="goframe-route")
+            files = [json.loads(row[0]) for row in db.execute("SELECT data FROM file WHERE repo='goframe'")]
+            nodes = {n["id"]: (n["filePath"],n["kind"],n["name"],n["startLine"],n["endLine"])
+                     for file in files for n in file["nodes"]}
+            edges = [(e["source"],e["kind"],e["target"]) for file in files for e in file["edges"]
+                     if (e.get("metadata") or {}).get("synthesizedBy") == "goframe-route"]
         else:
-            routes = [r[0] for r in db.execute("SELECT name FROM nodes WHERE kind='route' ORDER BY name")]
-            pairs = [list(r) for r in db.execute("SELECT src.name,dst.name FROM edges e JOIN nodes src ON e.source=src.id JOIN nodes dst ON e.target=dst.id WHERE json_extract(e.metadata,'$.synthesizedBy')='goframe-route' ORDER BY src.name,dst.name")]
-        return {"routes":routes,"calls":pairs}
+            nodes = {id:tuple(key) for id,*key in db.execute("SELECT id,file_path,kind,name,start_line,end_line FROM nodes")}
+            edges = db.execute("SELECT source,kind,target FROM edges WHERE json_extract(metadata,'$.synthesizedBy')='goframe-route'")
+        return {
+            "routes": sorted(node for node in nodes.values() if node[1] == "route"),
+            "calls": sorted((nodes[src],kind,nodes[dst]) for src,kind,dst in edges),
+        }
 
 
 def main():
