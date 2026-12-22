@@ -347,6 +347,24 @@
     "synthesis-all-static.json": "1ff569ed20a7fbfbe9a0edd1558beda6120b7a3c9b2db1163fec712a2b1db773",
     "uncovered.json": "e7be7c1f5b4da96e02d5f15dca3fd263adeb4b178f918880de02eb996a81e204",
     "witness-delta.json": "771adb62efac1148ee291fe4de669e3b1fc192378f221433f02269bde2e3289b",
-    "witnesses.json": "b8786fde417e938bd454d40fc6d692caf17a3a12c6fba51070bc869a1596108c"
+    "witnesses.json": "b8786fde417e938bd454d40fc6d692caf17a3a12c6fba51070bc869a1596108c",
+    "mutations.json": "a5559e9c49ad6f3348f92759dd6cae95fba90addf9bb69d09eeb6fa86058fa65",
+    "adapter-mutations.json": "94a2c1519b212e1e103b7eaeeb464eec486fdf9489987d5f70eba93ed5f99e92"
+  },
+  "focused_mutations": {
+    "workspace": {
+      "killed": 19,
+      "survived": 0,
+      "timeout": 0,
+      "unviable": 0,
+      "not_applicable": 0
+    },
+    "adapter": {
+      "killed": 3,
+      "survived": 0,
+      "unviable": 0,
+      "timeout": 0
+    },
+    "note": "Preselected concrete mutants, not entire-code mutation adequacy. Each suite used an isolated fresh source tree and exclusive Cargo target; baseline green, mutations compiled, named test failures required."
   }
 }

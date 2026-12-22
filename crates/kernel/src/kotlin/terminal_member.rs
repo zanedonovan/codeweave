@@ -1,0 +1,151 @@
+//! Byte-preserving certificate for a hidden automatic-semicolon error in the
+//! pinned Kotlin grammar. Only a one-member, one-line class body is eligible.
+//! Never accept the raw erroneous tree as a general Kotlin program.
+use tree_sitter::{Node, Parser, Tree};
+
+const MAX_SITES: usize = 32;
+
+pub const KOTLIN_MEMBER_RECOVERY: &str = "kotlin_terminal_member_semicolon";
+
+pub(super) struct Control {
+    pub tree: Tree,
+    /// Original source positions: one-based line, zero-based UTF-16 column.
+    pub sites: Vec<(usize, usize)>,
+}
+
+/// Reproduce exactly the extraction certificate before using the repaired tree
+/// for another consumer (e.g. JVM import resolution). A clean or unrelated
+/// invalid source is **not** a terminal-member recovery.
+pub fn certified_kotlin_member_tree(source: &str) -> Option<Tree> {
+    if source.len() > 4 * 1024 * 1024 {
+        return None;
+    }
+    let mut p = Parser::new();
+    p.set_language(&crate::grammar_for("kotlin")?).ok()?;
+    let raw = p.parse(source, None)?;
+    crate::limits::validate_tree(&raw).ok()?;
+    certify(&mut p, &raw, source).map(|c| c.tree)
+}
+
+// Require all source-visible nodes (including punctuation/comments), their
+// parent/child topology, and their original byte ranges to remain unchanged.
+// The grammar's explicit/automatic semicolon is deliberately a hidden node.
+fn same_visible_tree(raw: &Tree, control: &Tree) -> bool {
+    let (mut a, mut b) = (raw.walk(), control.walk());
+    loop {
+        let (x, y) = (a.node(), b.node());
+        if x.kind_id() != y.kind_id()
+            || x.byte_range() != y.byte_range()
+            || a.field_name() != b.field_name()
+        {
+            return false;
+        }
+        let down = a.goto_first_child();
+        if down != b.goto_first_child() {
+            return false;
+        }
+        if down {
+            continue;
+        }
+        loop {
+            let right = a.goto_next_sibling();
+            if right != b.goto_next_sibling() {
+                return false;
+            }
+            if right {
+                break;
+            }
+            let up = a.goto_parent();
+            if up != b.goto_parent() {
+                return false;
+            }
+            if !up {
+                return true;
+            }
+        }
+    }
+}
+
+fn spare_byte(body: Node<'_>, source: &str) -> Option<(usize, (usize, usize))> {
+    if body.kind() != "class_body"
+        || body.parent()?.kind() != "class_declaration"
+        || body.child_count() != 3
+    {
+        return None;
+    }
+    let (open, fun, close) = (body.child(0)?, body.child(1)?, body.child(2)?);
+    if open.kind() != "{"
+        || close.kind() != "}"
+        || fun.kind() != "function_declaration"
+        || fun.has_error()
+        || open.start_position().row != close.start_position().row
+    {
+        return None;
+    }
+    let function_body = fun.named_child(fun.named_child_count().checked_sub(1)?)?;
+    if function_body.kind() != "function_body"
+        || function_body.child_count() != 2
+        || function_body.child(0)?.kind() != "="
+        || !function_body.child(1)?.is_named()
+    {
+        return None;
+    }
+    let at = close.start_byte().checked_sub(1)?;
+    let gap = source.as_bytes().get(fun.end_byte()..close.start_byte())?;
+    if gap.is_empty() || !gap.iter().all(|b| matches!(b, b' ' | b'\t')) {
+        return None;
+    }
+    let pos = close.start_position();
+    let line_start = close.start_byte().checked_sub(pos.column)?;
+    Some((
+        at,
+        (
+            pos.row + 1,
+            source.get(line_start..at)?.encode_utf16().count(),
+        ),
+    ))
+}
+
+/// Both callers validate the original tree budget before admission. A bounded
+/// number of edits must correct every error in the *whole* original file.
+pub(super) fn certify(parser: &mut Parser, raw: &Tree, source: &str) -> Option<Control> {
+    if !raw.root_node().has_error() {
+        return None;
+    }
+    let mut anchors = Vec::new();
+    let mut stack = vec![raw.root_node()];
+    while let Some(n) = stack.pop() {
+        if n.is_error() || n.is_missing() {
+            return None;
+        }
+        let mut cursor = n.walk();
+        let pending = stack.len();
+        for child in n.children(&mut cursor).filter(|c| c.has_error()) {
+            stack.push(child);
+            // Every disjoint pending subtree requires at least one certified site.
+            if stack.len() + anchors.len() > MAX_SITES {
+                return None;
+            }
+        }
+        if pending == stack.len() {
+            anchors.push(spare_byte(n, source)?);
+            if anchors.len() > MAX_SITES {
+                return None;
+            }
+        }
+    }
+    anchors.sort_unstable_by_key(|(at, _)| *at);
+    let mut bytes = source.as_bytes().to_owned();
+    for &(at, _) in &anchors {
+        bytes[at] = b';';
+    }
+    let tree = parser.parse(&bytes, None)?;
+    crate::limits::validate_tree(&tree).ok()?;
+    if tree.root_node().has_error() || !same_visible_tree(raw, &tree) {
+        return None;
+    }
+    Some(Control {
+        tree,
+        sites: anchors.into_iter().map(|(_, pos)| pos).collect(),
+    })
+}

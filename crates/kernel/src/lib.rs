@@ -45,6 +45,7 @@ pub use buffers::{EmitOut, KERNEL_ABI_VERSION, META_SIZE, NODE_ROW_SIZE, EDGE_RO
 pub use langs::{grammar_for, LANGUAGES};
 pub use ids::node_id;
 pub use tree_sitter as ts;
+pub use kotlin::{certified_kotlin_member_tree, KOTLIN_MEMBER_RECOVERY};
 
 
 /// Extract a single UTF-8 repository-relative source file, without reading disk.

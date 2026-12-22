@@ -145,9 +145,20 @@ impl Bridge {
         if !kotlin && f.language != "java" {
             return;
         }
-        let Some(tree) = parse(src, &f.language) else {
-            return;
-        };
+        // A recovery diagnostic is not itself proof. Recompute the same full-file,
+        // byte-aligned certificate as the extractor; unrelated malformed JVM files
+        // never enter import/type resolution through this path (including cache hits).
+        let repaired = kotlin && f.diagnostics.iter().any(|entry| {
+            serde_json::from_str::<serde_json::Value>(entry).is_ok_and(|d| {
+                d["code"] == "parse_recovery" && d["reason"] == cg_kernel::KOTLIN_MEMBER_RECOVERY
+                    && d["partial"] == true
+            })
+        });
+        let Some(tree) = (if repaired {
+            cg_kernel::certified_kotlin_member_tree(src)
+        } else {
+            parse(src, &f.language)
+        }) else { return };
         if tree.root_node().has_error() {
             return;
         }

@@ -27,6 +27,8 @@
 //! after an independent, clean, whole-file parse certifies every declaration.
 
 mod fun_interface;
+mod terminal_member;
+pub use terminal_member::{certified_kotlin_member_tree, KOTLIN_MEMBER_RECOVERY};
 
 use crate::buffers::{
     build_meta, edge_kind_index, node_kind_index, Arena, BoolFlags, EdgeRow, EmitOut, NodeRow,
@@ -161,10 +163,15 @@ pub fn extract(file_path: &str, source: &str) -> Result<EmitOut, String> {
         .parse(source, None)
         .ok_or_else(|| "parser returned null tree".to_string())?;
     crate::limits::validate_tree(&tree)?;
-    let recovered = if tree.root_node().has_error() {
-        fun_interface::certify(&mut parser,&tree,source)
-            .ok_or("parse tree contains syntax errors; no graph produced")?
-    } else { Vec::new() };
+    let (tree, reason, recovered) = if !tree.root_node().has_error() {
+        (tree, "", Vec::new())
+    } else if let Some(control) = terminal_member::certify(&mut parser, &tree, source) {
+        (control.tree, KOTLIN_MEMBER_RECOVERY, control.sites)
+    } else {
+        let sites = fun_interface::certify(&mut parser, &tree, source)
+            .ok_or("parse tree contains syntax errors; no graph produced")?;
+        (tree, "kotlin_fun_interface", sites)
+    };
 
     let mut w = Walker {
         src: source,
@@ -178,7 +185,7 @@ pub fn extract(file_path: &str, source: &str) -> Result<EmitOut, String> {
         defined_fn_names: HashSet::new(),
         imported_names: HashSet::new(),
         fn_ref_cands: Vec::new(),
-        recover_fun_interfaces: !recovered.is_empty(),
+        recover_fun_interfaces: reason == "kotlin_fun_interface",
         fs_values: HashMap::new(),
         fs_value_counts: HashMap::new(),
         value_scopes: Vec::new(),
@@ -249,7 +256,7 @@ pub fn extract(file_path: &str, source: &str) -> Result<EmitOut, String> {
     let duration_ms = t0.elapsed().as_secs_f64() * 1000.0;
     let diagnostics = if recovered.is_empty() { NONE_STR } else {
         let entries = recovered.into_iter().map(|(line,column)|
-            format!(r#"{{"code":"parse_recovery","reason":"kotlin_fun_interface","line":{line},"column":{column},"partial":true}}"#)
+            format!(r#"{{"code":"parse_recovery","reason":"{reason}","line":{line},"column":{column},"partial":true}}"#)
         ).collect::<Vec<_>>().join(",");
         w.arena.put(&format!("[{entries}]"))
     };
