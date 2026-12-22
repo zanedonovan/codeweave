@@ -30,7 +30,7 @@ def text(*args, **kwargs):
 
 
 def clone(root, work, revision):
-    subprocess.run(["git", "clone", "--quiet", "--local", "--no-checkout", root, work], check=True)
+    subprocess.run(["git", "clone", "--quiet", "--local", "--no-hardlinks", "--no-checkout", root, work], check=True)
     subprocess.run(["git", "-C", work, "checkout", "--quiet", "--detach", revision], check=True)
     return text("git", "-C", work, "rev-parse", "HEAD")
 

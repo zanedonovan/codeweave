@@ -412,6 +412,11 @@ fn configured_project_path_selects_only_its_named_repo_and_never_opens_client_pa
     }
     inputs
         .push(json!({"jsonrpc":"2.0","id":9,"method":"tools/list","params":{"cursor":"unknown"}}));
+    inputs.push(call(
+        10,
+        "search",
+        json!({"projectPath":root,"query":"refmarker"}),
+    ));
     let out = rpc(
         &db,
         &[
@@ -432,5 +437,23 @@ fn configured_project_path_selects_only_its_named_repo_and_never_opens_client_pa
         assert!(!resp.to_string().contains("refmarker"));
     }
     assert_eq!(out[7]["error"]["code"], -32602);
+    assert!(value(&out[8]).to_string().contains("refmarker"));
     assert!(!root.join("virtual-subfolder").exists());
+}
+
+#[test]
+fn eof_before_negotiation_is_a_failed_start_not_an_empty_success() {
+    let dir = tempdir().unwrap();
+    let db = dir.path().join("no-db");
+    let r = Command::new(env!("CARGO_BIN_EXE_codeweave"))
+        .arg("--db")
+        .arg(&db)
+        .arg("serve")
+        .stdin(Stdio::null())
+        .output()
+        .unwrap();
+    assert!(!r.status.success());
+    assert!(r.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&r.stderr).contains("MCP startup failed"));
+    assert!(!db.exists());
 }

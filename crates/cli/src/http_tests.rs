@@ -648,6 +648,24 @@ async fn dashboard_rejects_ambiguous_credentials_and_invalid_queries() {
             StatusCode::UNAUTHORIZED
         );
     }
+    for (raw, expected) in [
+        ("a+b", "a b"),
+        ("%26%2B", "&amp;+"),
+        ("%FF", "�"),
+        ("%zz", "%zz"),
+    ] {
+        let (status, html) = req(
+            &app,
+            "GET",
+            &format!("/dashboard?repo=alpha&q={raw}"),
+            Some(&auth),
+            Value::Null,
+            None,
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        assert!(html.contains(&format!("value=\"{expected}\"")), "{raw}");
+    }
     let (_, html) = req(
         &app,
         "GET",

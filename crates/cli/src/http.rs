@@ -159,12 +159,9 @@ async fn dash(State(st): State<HttpState>, r: Request) -> Response {
     if raw.len() > 4096 {
         return StatusCode::URI_TOO_LONG.into_response();
     }
-    let Ok(url) = reqwest::Url::parse(&format!("http://localhost/?{raw}")) else {
-        return StatusCode::BAD_REQUEST.into_response();
-    };
     let (mut repo, mut q) = (None, None);
     let mut content = false;
-    for (k, v) in url.query_pairs() {
+    for (k, v) in form_urlencoded::parse(raw.as_bytes()) {
         match &*k {
             "repo" => repo = Some(v.into_owned()),
             "q" => q = Some(v.into_owned()),

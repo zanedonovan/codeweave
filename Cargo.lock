@@ -2047,6 +2047,7 @@ dependencies = [
  "cg-core",
  "cg-indexer",
  "clap",
+ "form_urlencoded",
  "libc",
  "notify",
  "reqwest",

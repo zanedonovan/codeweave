@@ -1,0 +1,316 @@
+{
+  "scope": "Four first-party MCP modules (rpc, http, catalog, bridge); all compiled CLI source files reported separately. Rust tests in source files count. Not SDK internals or MC/DC.",
+  "revision": "924d76f2f0cc3ae948f303dd05ef2218116c5b07",
+  "instrumentation": "LLVM instrument-coverage + link-dead-code + coverage-options=branch; isolated checked-out revision, all CLI unit and integration targets, plus two-process JSON and SSE bridge",
+  "objects": 5,
+  "rust_test_executables": 8,
+  "totals_adapter": {
+    "lines": {
+      "covered": 888,
+      "count": 904
+    },
+    "branches": {
+      "covered": 90,
+      "count": 96
+    },
+    "regions": {
+      "covered": 1132,
+      "count": 1173
+    },
+    "functions": {
+      "covered": 111,
+      "count": 114
+    }
+  },
+  "totals_all_cli": {
+    "lines": {
+      "covered": 2745,
+      "count": 2816
+    },
+    "branches": {
+      "covered": 313,
+      "count": 368
+    },
+    "regions": {
+      "covered": 3428,
+      "count": 3699
+    },
+    "functions": {
+      "covered": 230,
+      "count": 237
+    }
+  },
+  "files_not_instrumented": [],
+  "files": {
+    "bin/codeweave.rs": {
+      "lines": {
+        "covered": 3,
+        "count": 3
+      },
+      "branches": {
+        "covered": 0,
+        "count": 0
+      },
+      "regions": {
+        "covered": 3,
+        "count": 3
+      },
+      "functions": {
+        "covered": 1,
+        "count": 1
+      }
+    },
+    "bridge.rs": {
+      "lines": {
+        "covered": 173,
+        "count": 174
+      },
+      "branches": {
+        "covered": 12,
+        "count": 12
+      },
+      "regions": {
+        "covered": 193,
+        "count": 199
+      },
+      "functions": {
+        "covered": 19,
+        "count": 19
+      }
+    },
+    "catalog.rs": {
+      "lines": {
+        "covered": 233,
+        "count": 235
+      },
+      "branches": {
+        "covered": 27,
+        "count": 28
+      },
+      "regions": {
+        "covered": 385,
+        "count": 388
+      },
+      "functions": {
+        "covered": 26,
+        "count": 26
+      }
+    },
+    "dashboard.rs": {
+      "lines": {
+        "covered": 60,
+        "count": 60
+      },
+      "branches": {
+        "covered": 16,
+        "count": 16
+      },
+      "regions": {
+        "covered": 77,
+        "count": 82
+      },
+      "functions": {
+        "covered": 2,
+        "count": 2
+      }
+    },
+    "http.rs": {
+      "lines": {
+        "covered": 268,
+        "count": 271
+      },
+      "branches": {
+        "covered": 34,
+        "count": 36
+      },
+      "regions": {
+        "covered": 289,
+        "count": 299
+      },
+      "functions": {
+        "covered": 30,
+        "count": 30
+      }
+    },
+    "http_tests.rs": {
+      "lines": {
+        "covered": 741,
+        "count": 749
+      },
+      "branches": {
+        "covered": 10,
+        "count": 10
+      },
+      "regions": {
+        "covered": 798,
+        "count": 809
+      },
+      "functions": {
+        "covered": 32,
+        "count": 34
+      }
+    },
+    "lib.rs": {
+      "lines": {
+        "covered": 186,
+        "count": 194
+      },
+      "branches": {
+        "covered": 23,
+        "count": 30
+      },
+      "regions": {
+        "covered": 299,
+        "count": 346
+      },
+      "functions": {
+        "covered": 11,
+        "count": 12
+      }
+    },
+    "lifecycle.rs": {
+      "lines": {
+        "covered": 92,
+        "count": 96
+      },
+      "branches": {
+        "covered": 1,
+        "count": 4
+      },
+      "regions": {
+        "covered": 142,
+        "count": 171
+      },
+      "functions": {
+        "covered": 7,
+        "count": 7
+      }
+    },
+    "lifecycle/config.rs": {
+      "lines": {
+        "covered": 232,
+        "count": 240
+      },
+      "branches": {
+        "covered": 64,
+        "count": 68
+      },
+      "regions": {
+        "covered": 327,
+        "count": 375
+      },
+      "functions": {
+        "covered": 22,
+        "count": 23
+      }
+    },
+    "lifecycle/git.rs": {
+      "lines": {
+        "covered": 187,
+        "count": 198
+      },
+      "branches": {
+        "covered": 31,
+        "count": 42
+      },
+      "regions": {
+        "covered": 228,
+        "count": 269
+      },
+      "functions": {
+        "covered": 18,
+        "count": 18
+      }
+    },
+    "lifecycle/prompt_hook.rs": {
+      "lines": {
+        "covered": 141,
+        "count": 150
+      },
+      "branches": {
+        "covered": 47,
+        "count": 66
+      },
+      "regions": {
+        "covered": 168,
+        "count": 183
+      },
+      "functions": {
+        "covered": 10,
+        "count": 10
+      }
+    },
+    "lifecycle/watch.rs": {
+      "lines": {
+        "covered": 146,
+        "count": 153
+      },
+      "branches": {
+        "covered": 31,
+        "count": 36
+      },
+      "regions": {
+        "covered": 192,
+        "count": 226
+      },
+      "functions": {
+        "covered": 14,
+        "count": 14
+      }
+    },
+    "lifecycle/watch_events_test.rs": {
+      "lines": {
+        "covered": 66,
+        "count": 66
+      },
+      "branches": {
+        "covered": 0,
+        "count": 0
+      },
+      "regions": {
+        "covered": 59,
+        "count": 59
+      },
+      "functions": {
+        "covered": 1,
+        "count": 1
+      }
+    },
+    "main.rs": {
+      "lines": {
+        "covered": 3,
+        "count": 3
+      },
+      "branches": {
+        "covered": 0,
+        "count": 0
+      },
+      "regions": {
+        "covered": 3,
+        "count": 3
+      },
+      "functions": {
+        "covered": 1,
+        "count": 1
+      }
+    },
+    "rpc.rs": {
+      "lines": {
+        "covered": 214,
+        "count": 224
+      },
+      "branches": {
+        "covered": 17,
+        "count": 20
+      },
+      "regions": {
+        "covered": 265,
+        "count": 287
+      },
+      "functions": {
+        "covered": 36,
+        "count": 39
+      }
+    }
+  }
+}

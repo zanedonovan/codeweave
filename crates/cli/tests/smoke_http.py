@@ -69,5 +69,21 @@ def run(binary):
             except subprocess.TimeoutExpired:
                 server.kill(); server.wait()
                 raise
+        # Default server really has no dashboard route (even with a valid token).
+        with subprocess.Popen([binary,"--db",db,"http","--listen","127.0.0.1:0","--token-file",token_file],
+                              stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,text=True) as private:
+            try:
+                line=private.stderr.readline()
+                endpoint=re.search(r"http://127\.0\.0\.1:\d+/mcp",line)
+                assert endpoint, "default server did not start"
+                request=urllib.request.Request(endpoint.group().replace("/mcp","/dashboard"),
+                    headers={"Authorization":"Bearer "+token})
+                try: urllib.request.urlopen(request,timeout=5)
+                except urllib.error.HTTPError as error: assert error.code==404
+                else: raise AssertionError("dashboard is unexpectedly enabled by default")
+            finally:
+                if private.poll() is None: private.send_signal(signal.SIGINT)
+                try: assert private.wait(timeout=5)==0
+                except subprocess.TimeoutExpired: private.kill(); private.wait(); raise
 if __name__=="__main__":run(str(pathlib.Path(sys.argv[1]).resolve()))
 
