@@ -253,6 +253,8 @@ pub fn apply(
             .split('\n')
             .map(|s| s.strip_suffix('\r').unwrap_or(s))
             .collect::<Vec<_>>();
+        let go_callees =
+            (f.language == "go").then(|| crate::go_invocations::Callees::from_source(src));
         let mut pins: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
         let mut refs = vec![];
         for o in &d.occurrences {
@@ -319,19 +321,23 @@ pub fn apply(
                     continue;
                 };
                 let spelled = if el == l { &line[byte..endbyte] } else { "" };
-                let matching_call_site = f.references.iter().any(|r| {
-                    r.from_node_id == caller.id
-                        && r.reference_kind == "calls"
-                        && r.line == at.0
-                        && (r.column == at.1
-                            || r.reference_name.rsplit(['.', ':']).next() == Some(spelled)
-                                && r.column <= at.1
-                                && at.1 - r.column
-                                    <= r.reference_name.encode_utf16().count() as u32)
-                });
-                let invoked = matching_call_site
-                    && el == l
-                    && endline[endbyte..].trim_start().starts_with('(');
+                let invoked = if let Some(callees) = &go_callees {
+                    l == el && callees.contains(&o.symbol, l as usize, byte, endbyte)
+                } else {
+                    let matching_call_site = f.references.iter().any(|r| {
+                        r.from_node_id == caller.id
+                            && r.reference_kind == "calls"
+                            && r.line == at.0
+                            && (r.column == at.1
+                                || r.reference_name.rsplit(['.', ':']).next() == Some(spelled)
+                                    && r.column <= at.1
+                                    && at.1 - r.column
+                                        <= r.reference_name.encode_utf16().count() as u32)
+                    });
+                    matching_call_site
+                        && el == l
+                        && endline[endbyte..].trim_start().starts_with('(')
+                };
                 let kind = if o.roles & 2 != 0 {
                     "imports"
                 } else if invoked {

@@ -1,0 +1,37 @@
+
+⁄µ
+scip-go0.2.10index--module-pathexample.invalid/invocations--module-versionv1.2.3--repository-remote#https://example.invalid/invocations--output
+graph.scip./...file:///tmp/cg-go-call-qa.qLo1 ò9
+calls.goYOscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/BgUscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Token#B
+RhVscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Wallet#BRbVscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Wallet#Bn\scip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Wallet#Pay().BR)local 0Blocal 0B&'iWscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Value().B
+R+local 1Blocal 2Blocal 1Blocal 1Blocal 2B()jXscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Scalar().BR+local 3Blocal 3B()hVscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Take().B		R	.local 4B	
+local 4B	()iWscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Typed().B
+RDcWscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Value().B*/aUscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Token#B05j^scip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Token#Number().B:@local 5BaUscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Token#Bp^scip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Token#Number().BR2local 5B./m[scip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Commented().BRIdXscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Scalar().B*0kYscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Wrapped().BR7dXscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Scalar().B+1jXscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Method().BR6local 6BbVscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Wallet#Blocal 6B+,h\scip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Wallet#Pay().B-0kYscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Capture().BR2dXscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Scalar().B*0o]scip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Instantiate().BR6cWscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Value().B*/hVscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Pass().B	R8bVscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Take().B*.dXscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Scalar().B/5kYscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Callbacks.BR'dXscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Scalar().B &jXscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Callback.BRdXscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Scalar().BlZscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Indirect().BR=eYscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Callbacks.B'dXscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Callback.B08kYscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Convert().BR(aUscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Token#BaUscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Token#B#~
+Vscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Wallet#(12Wallet:"go*type Wallet struct{}Ç
+Xscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Scalar().(2Scalar:"go*func Scalar(x int) intä
+Yscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Capture().(2Capture:""go*func Capture() func(int) intd
+]scip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Callbacks:int.2intä
+Xscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Callback.(=2Callback:""go*var Callback func(x int) intÉ
+Zscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Indirect().(2Indirect:"go*func Indirect() int{
+Oscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/(#2invocations:"go*package invocationsv
+Uscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Token#(62Token:"go*type Token intâ
+\scip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Wallet#Pay().(2Pay:""go*func (Wallet).Pay(x int) intÇ
+Wscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Value().(2Value:"go*func Value[T any](x T) TÜ
+Vscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Take().(2Take:$"go*func Take(f func(int) int) intz
+Wscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Typed().(2Typed:"go*func Typed() intÇ
+Yscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Convert().(2Convert:"go*func Convert() TokenÜ
+[scip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Commented().(2	Commented:"go*func Commented() intÄ
+Yscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Wrapped().(2Wrapped:"go*func Wrapped() intç
+Yscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Callbacks.(=2	Callbacks:#"go*var Callbacks []func(int) intw
+Vscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Pass().(2Pass:"go*func Pass() intã
+^scip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Token#Number().(2Number:"go*func (Token).Number() intÖ
+Xscip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Method().(2Method:"go*func Method(w Wallet) intñ
+]scip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Instantiate().(2Instantiate:&"go* func Instantiate() func(int) intd
+]scip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/Callbacks:int.2int
+local 0(=2x:"go*	var x int*
+local 1(2T:"go*type parameter T any
+local 2(=2x:"go*var x T
+local 3(=2x:"go*	var x int)
+local 4(=2f:"go*var f func(int) int!
+local 5(=2x:"go*var x Token"
+local 6(=2w:"go*var w Wallet"go0

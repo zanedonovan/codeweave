@@ -458,3 +458,62 @@ fun array(vararg args: Other) {
         ]
     );
 }
+
+#[test]
+fn go_compiler_call_sites_are_not_function_values_or_type_conversions() {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/go-compiler");
+    let mut store = Store::memory().unwrap();
+    let result = index(
+        &mut store,
+        &dir,
+        "go-scip",
+        &IndexOptions {
+            scip: vec![dir.join("graph.scip")],
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(result.scip.covered_files, 1);
+    let snap = store.snapshot("go-scip").unwrap().unwrap();
+    let file = &snap.files[0];
+    let refs = |owner: &str, kind: &str| {
+        let n = file.nodes.iter().find(|n| n.name == owner).unwrap();
+        let mut names = file
+            .references
+            .iter()
+            .filter(|r| {
+                r.from_node_id == n.id && r.reference_kind == kind && r.scip_symbol.is_some()
+            })
+            .map(|r| r.reference_name.as_str())
+            .collect::<Vec<_>>();
+        names.sort_unstable();
+        names
+    };
+    for (owner, mut wanted) in [
+        ("Typed", vec!["Value", "Number"]),
+        ("Commented", vec!["Scalar"]),
+        ("Wrapped", vec!["Scalar"]),
+        ("Method", vec!["Pay"]),
+        ("Pass", vec!["Take"]),
+        ("Capture", vec![]),
+        ("Instantiate", vec![]),
+        ("Indirect", vec![]),
+        ("Convert", vec![]),
+    ] {
+        wanted.sort_unstable();
+        assert_eq!(refs(owner, "calls"), wanted, "{owner}");
+    }
+    for (owner, value) in [
+        ("Typed", "Token"),
+        ("Pass", "Scalar"),
+        ("Capture", "Scalar"),
+        ("Instantiate", "Value"),
+        ("Indirect", "Callback"),
+        ("Convert", "Token"),
+    ] {
+        assert!(
+            refs(owner, "references").contains(&value),
+            "{owner} should reference (not call) {value}"
+        );
+    }
+}

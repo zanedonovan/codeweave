@@ -1,5 +1,6 @@
 //! Build and publish a coherent, repository-scoped code graph in one transaction.
 mod corpus;
+mod go_invocations;
 mod overlay;
 mod receivers;
 mod resolution;
@@ -13,7 +14,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.3";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.4";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
