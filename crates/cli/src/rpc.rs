@@ -33,6 +33,12 @@ impl Service {
     pub fn query(&self, name: &str, args: &Value) -> Result<Value> {
         self.query_maybe_cancel(name, args, None)
     }
+    pub fn with_surface(mut self, enabled: bool, shared: bool) -> Self {
+        if enabled {
+            self.catalog.enable_upstream_surface(shared)
+        }
+        self
+    }
     fn query_maybe_cancel(
         &self,
         name: &str,
@@ -101,12 +107,30 @@ impl ServerHandler for GraphHandler {
     async fn list_tools(
         &self,
         params: Option<PaginatedRequestParams>,
-        _: RequestContext<RoleServer>,
+        ctx: RequestContext<RoleServer>,
     ) -> Result<ListToolsResult, ErrorData> {
         if params.and_then(|p| p.cursor).is_some() {
             return Err(ErrorData::invalid_params("invalid cursor", None));
         }
-        Ok(ListToolsResult::with_all_items(self.service.catalog.list()))
+        let count = if self
+            .service
+            .catalog
+            .needs_count(self.service.repo.as_deref())
+        {
+            let service = self.service.clone();
+            run_job(self.slots.clone(), ctx.ct, move |_| {
+                Store::open_read_only(&service.db)
+                    .and_then(|store| store.selected_file_count(service.repo.as_deref()))
+                    .ok()
+                    .flatten()
+            })
+            .await?
+        } else {
+            None
+        };
+        Ok(ListToolsResult::with_all_items(
+            self.service.catalog.list(count),
+        ))
     }
     async fn call_tool(
         &self,

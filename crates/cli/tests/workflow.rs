@@ -346,3 +346,39 @@ fn codeweave_literal_search_respects_publication_and_keeps_mcp_contract() {
     run(&db, &["--repo", "sample", "sync", checkout]);
     assert_eq!(get(&["code-search", name])["matches"], json!([]));
 }
+
+#[test]
+fn explicit_upstream_discovery_hides_small_repo_tools_without_widening_access() {
+    let dir = tempdir().unwrap();
+    let db = dir.path().join("graph");
+    let src = dir.path().join("r");
+    fs::create_dir(&src).unwrap();
+    fs::write(src.join("one.py"), "def find_me(): pass").unwrap();
+    run(&db, &["--repo", "sample", "index", src.to_str().unwrap()]);
+    let inputs = [
+        init(),
+        json!({"jsonrpc":"2.0","method":"notifications/initialized"}),
+        json!({"jsonrpc":"2.0","id":9,"method":"tools/list"}),
+        call(10, "status", json!({})),
+    ];
+    let actual = rpc(&db, &["--tools", "all", "--upstream-surface"], &inputs);
+    let list = actual[1]["result"]["tools"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|t| t["name"].as_str().unwrap())
+        .collect::<Vec<_>>();
+    assert_eq!(
+        list,
+        [
+            "spannercg_explore",
+            "spannercg_node",
+            "spannercg_search",
+            "spannercg_list_repos"
+        ]
+    );
+    assert_eq!(actual[2]["result"]["isError"], false);
+    let denied = rpc(&db, &["--tools", "explore", "--upstream-surface"], &inputs);
+    assert_eq!(denied[1]["result"]["tools"].as_array().unwrap().len(), 1);
+    assert_eq!(denied[2]["error"]["code"], -32602);
+}

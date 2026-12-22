@@ -15,15 +15,27 @@ pub const NAMES: &[&str] = &[
     "list_repos",
 ];
 #[derive(Clone)]
-pub struct Catalog(BTreeSet<&'static str>);
+pub struct Catalog {
+    allowed: BTreeSet<&'static str>,
+    explicit: bool,
+    adaptive: bool,
+    shared: bool,
+}
 impl Catalog {
     pub fn new(list: Option<&str>) -> Result<Self> {
+        let explicit = list.is_some_and(|s| !s.trim().is_empty());
+        let build = |allowed| Self {
+            allowed,
+            explicit,
+            adaptive: false,
+            shared: false,
+        };
         let list = list
             .map(str::trim)
             .filter(|s| !s.is_empty())
             .unwrap_or("explore");
         if list == "all" {
-            return Ok(Self(NAMES.iter().copied().collect()));
+            return Ok(build(NAMES.iter().copied().collect()));
         }
         let mut out = BTreeSet::new();
         for t in list.split(',') {
@@ -36,20 +48,36 @@ impl Catalog {
                     .with_context(|| format!("unknown tool {t}"))?,
             );
         }
-        Ok(Self(out))
+        Ok(build(out))
     }
     pub fn authorize(&self, name: &str) -> Result<&'static str> {
         name.strip_prefix(PREFIX)
-            .and_then(|n| self.0.get(n).copied())
+            .and_then(|n| self.allowed.get(n).copied())
             .context("unknown or disabled tool")
     }
-    pub fn list(&self) -> Vec<rmcp::model::Tool> {
+    /// Compatibility affects discovery only. No configured allowlist is widened.
+    pub fn enable_upstream_surface(&mut self, shared: bool) {
+        self.adaptive = true;
+        self.shared = shared;
+        if shared && !self.explicit {
+            self.allowed.insert("list_repos");
+        }
+    }
+    pub fn needs_count(&self, repo: Option<&str>) -> bool {
+        self.adaptive && (!self.shared || repo.is_some())
+    }
+    pub fn list(&self, files: Option<u64>) -> Vec<rmcp::model::Tool> {
         use rmcp::model::{Tool, ToolAnnotations};
         NAMES
             .iter()
-            .filter(|n| self.0.contains(**n))
+            .filter(|n| self.allowed.contains(**n))
+            .filter(|n| !self.adaptive || files.is_none_or(|f| f>=500) || matches!(**n,"explore"|"node"|"search"|"list_repos"))
             .map(|&name| {
                 let (desc, properties, required) = schema(name);
+                let desc=match (self.adaptive,name,files) {
+                    (true,"explore",Some(f))=>format!("{desc} Budget: make at most {} call(s) for this project ({f} files indexed).",match f{0..500=>1,500..5000=>2,5000..15000=>3,15000..25000=>4,_=>5}),
+                    _=>desc.to_owned()
+                };
                 let shape = Map::from_iter([
                     ("type".into(), json!("object")),
                     ("properties".into(), Value::Object(properties)),
@@ -188,4 +216,43 @@ pub fn validate(n: &str, v: &Value) -> Result<()> {
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod surface_tests {
+    use super::*;
+    #[test]
+    fn opt_in_visibility_does_not_change_permissions_or_fixed_mode() {
+        let mut c = Catalog::new(Some("all")).unwrap();
+        assert_eq!(c.list(Some(1)).len(), 9);
+        c.enable_upstream_surface(false);
+        for (f, n, budget) in [
+            (0, 4, 1),
+            (499, 4, 1),
+            (500, 9, 2),
+            (4999, 9, 2),
+            (5000, 9, 3),
+            (14999, 9, 3),
+            (15000, 9, 4),
+            (24999, 9, 4),
+            (25000, 9, 5),
+        ] {
+            let tools = c.list(Some(f));
+            assert_eq!(tools.len(), n);
+            assert!(tools[0]
+                .description
+                .as_ref()
+                .unwrap()
+                .contains(&format!("at most {budget} call")));
+        }
+        let mut explicit = Catalog::new(Some("explore")).unwrap();
+        explicit.enable_upstream_surface(true);
+        assert!(explicit.authorize("spannercg_list_repos").is_err());
+        let mut default = Catalog::new(None).unwrap();
+        default.enable_upstream_surface(true);
+        assert_eq!(default.list(None).len(), 2);
+        assert!(default.authorize("spannercg_status").is_err());
+        assert!(!default.needs_count(None));
+        assert!(default.needs_count(Some("repo")));
+    }
 }

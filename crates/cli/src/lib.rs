@@ -148,6 +148,9 @@ enum Cmd {
         mcp: bool,
         #[arg(long, env = "SPANNERCG_MCP_TOOLS")]
         tools: Option<String>,
+        /// Mirror upstream's size-adaptive tool listing without weakening the allowlist.
+        #[arg(long)]
+        upstream_surface: bool,
         #[arg(long, visible_alias = "path")]
         project_root: Option<PathBuf>,
     },
@@ -161,6 +164,9 @@ enum Cmd {
         token_file: PathBuf,
         #[arg(long, env = "SPANNERCG_MCP_TOOLS")]
         tools: Option<String>,
+        /// Mirror upstream's size-adaptive tool listing without weakening the allowlist.
+        #[arg(long)]
+        upstream_surface: bool,
     },
     /// Stdio client for the shared service; never reads a local graph.
     Connect {
@@ -327,9 +333,10 @@ pub fn run() -> Result<()> {
             mcp: _,
             tools,
             project_root,
+            upstream_surface,
         } => {
             let handler = rpc::GraphHandler::new(
-                service(tools.as_deref(), project_root)?,
+                service(tools.as_deref(), project_root)?.with_surface(upstream_surface, false),
                 std::sync::Arc::new(tokio::sync::Semaphore::new(rpc::SLOTS)),
             );
             return runtime()?.block_on(rpc::stdio(handler));
@@ -355,13 +362,14 @@ pub fn run() -> Result<()> {
             token_file,
             tools,
             dashboard,
+            upstream_surface,
         } => {
             return tokio::runtime::Builder::new_multi_thread()
                 .worker_threads(2)
                 .enable_all()
                 .build()?
                 .block_on(http::serve(
-                    service(tools.as_deref(), None)?,
+                    service(tools.as_deref(), None)?.with_surface(upstream_surface, true),
                     listen,
                     &token_file,
                     dashboard,

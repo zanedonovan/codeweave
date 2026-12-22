@@ -17,3 +17,5 @@ pub use query::ReadView;
 mod source_text;
 
 mod query_cancel;
+
+mod inventory;

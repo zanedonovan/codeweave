@@ -544,3 +544,47 @@ async fn bridge_rejects_bad_credentials_and_does_not_follow_redirects() {
     );
     receiver.abort();
 }
+
+#[tokio::test]
+async fn compatibility_registry_respects_the_configured_db_and_allowlist() {
+    let dir = tempdir().unwrap();
+    let token = "r".repeat(32);
+    let auth = format!("Bearer {token}");
+    let db = dir.path().join("alpha.db");
+    let _unused = domain(&db, "team/private", "sample", &token);
+    let _other = domain(
+        &dir.path().join("other.db"),
+        "other/hidden",
+        "elsewhere",
+        &"s".repeat(32),
+    );
+    let svc = |tools: Option<&str>| {
+        Service {
+            db: db.clone(),
+            root: None,
+            repo: None,
+            catalog: Catalog::new(tools).unwrap(),
+        }
+        .with_surface(true, true)
+    };
+    let unrestricted = router(svc(None), token.as_bytes().into(), false);
+    let explicit = router(svc(Some("explore")), token.as_bytes().into(), false);
+    let call = call("list_repos", json!({}));
+    let (_, body) = req(
+        &unrestricted,
+        "POST",
+        "/mcp",
+        Some(&auth),
+        call.clone(),
+        None,
+    )
+    .await;
+    assert!(body.contains("team/private"));
+    assert!(!body.contains("other/hidden"));
+    let (_, body) = req(&explicit, "POST", "/mcp", Some(&auth), call, None).await;
+    assert_eq!(
+        serde_json::from_str::<Value>(&body).unwrap()["error"]["code"],
+        -32602
+    );
+    assert!(!body.contains("team/private"));
+}
