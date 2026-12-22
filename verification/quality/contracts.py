@@ -68,6 +68,26 @@ SYNTH.update({
  "rtkEdges":"Scoped genuine RTK Query createApi builder endpoints and destructured normal/lazy/mutation hooks. Five reference relationships reproduced; ambiguous hook spellings abstain.",
  "vuexEdges":"Bounded module actions/commits and known Vuex createStore registration. One of two pairs on original; refusing absent ./store is intentional. Both agree on a separately labelled corrected fixture.",
 })
+# Phase-5 validated shapes. Registry names are not claims of pass equivalence.
+FW.update({
+ "springResolver":"Scoped literal configuration-key and declared Java type/method relationships. No runtime bean discovery, qualifiers, profile resolution or classpath construction.",
+ "laravelResolver":"Source-grounded PHP event dispatch/listener slice; not Laravel's complete route/model/container resolver.",
+ "reactNativeBridgeResolver":"Scoped JS NativeModules and native source registrations on a small original+controls corpus. No app build, device or autolinking.",
+ "expoModulesResolver":"Source-marked Expo JS/native bindings per nearest package and platform. Logical alternatives, not cross-platform calls.",
+ "fabricViewResolver":"Static imported codegen spec and explicit provider registration only; no inferred native UIView from a name alone.",
+})
+SYNTH.update({
+ "cFnPtrEdges":"All 23 tagged pairs on fourteen literal reference C projects in phase 4; constrained header/typedef/macro and table shapes, not a C evaluator.",
+ "laravelEdges":"Six exact pairs on the literal reference case plus source, package-identity and stale-config controls; compiler/registration behavior not executed.",
+ "mediatrEdges":"Source-correct bounded static dispatch. Raw original 3/4; its ISender.Publish does not exist in scope. Correct IMediator receiver 4/4.",
+ "mybatisEdges":"Direct mapper method to unique namespace-qualified SQL statement, and visible fragment includes. Overloads, databaseId variants and duplicate candidates abstain.",
+ "cppEdges":"Bounded visible C++ declarations, typed receiver, matching overrides. Virtual dispatch a candidate, not an unconditional direct call.",
+ "ginEdges":"Static Gin registration candidates and terminal route relation; not proof of actual middleware execution.",
+ "expoXPlatEdges":"Authenticated platform definitions recorded as alternatives; not direct native-to-native calls.",
+ "rnXPlatEdges":"Source-backed NativeModules targets and platform alternatives; no indiscriminate same-name join.",
+ "fabricNativeEdges":"Requires explicit component provider mapping, manifest scope and unique native view. Plain UIView does not prove a spec implementation.",
+ "rnEventEdgesList":"No source-backed emitter/listener synthesis on the three measured event inputs; events remain unestablished there.",
+})
 def main():
  ap=argparse.ArgumentParser(description=__doc__);ap.add_argument("binary",type=Path);ap.add_argument("--output",type=Path,required=True);a=ap.parse_args();b=a.binary.resolve()
  surface=json.loads((HERE/"upstream-surface.json").read_text())

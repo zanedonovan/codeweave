@@ -18,6 +18,12 @@ Much is not covered. The original extraction suite alone has 606 declaration sit
 
 The 48-file independent polyglot corpus, real compiler-produced SCIP files, nine MCP tools, concurrent reader/writer, source retention, HTTP/stdio and mutation probes are complementary. They do not automatically satisfy an original assertion. Likewise three source-adjudicated reference edges are not counted as matches: see [paired original/repaired cases](20be570/adjudicated.json) and the raw reference reports.
 
+## Complete CLI assertion replays
+
+In a separate [paired replay on the public f8a0bbf snapshot](public-repo/f8a0bbf-cli-predicates.json), the original passed **8/8** and Rust **2/8**. We transcribed every output/exit assertion and used the exact file literals from all five `cli-node-command`, both `cli-query-command` and the one `cli-affected-paths` cases. Only the mechanism for selecting the local indexed repo is translated. Indexing uses each public CLI's defaults; no output normalization hides actual CLI format differences. An argument diagnostic and human search with no misleading score percentages pass. Source/fence/location formatting, the raw-score JSON array and absolute affected paths differ. Missing text is not a request to enable private-source retention by default. Run `python3 verification/quality/cli_assertions.py /path/to/reference /path/to/codeweave --out /tmp/cli.json`; strict exit is nonzero for a disagreement. These cases are separate from the 373-site historical projection above.
+
+See also [public-project E2E and source-adjudicated red controls](public-repo/README.md).
+
 ## Explicit contract boundary
 
 | Surface | Required behavior vs intentional exclusion |
