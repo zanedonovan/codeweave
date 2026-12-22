@@ -1,0 +1,2956 @@
+{
+  "strict_first_party_without_separate_test_modules": {
+    "lines": {
+      "hit": 14572,
+      "total": 15635
+    },
+    "branches": {
+      "hit": 4147,
+      "total": 5326
+    },
+    "regions": {
+      "hit": 19018,
+      "total": 20912
+    },
+    "functions": {
+      "hit": 1852,
+      "total": 1933
+    }
+  },
+  "test_only_modules_under_src": {
+    "crates/cli/src/http_tests.rs": {
+      "lines": {
+        "hit": 758,
+        "total": 766
+      },
+      "branches": {
+        "hit": 10,
+        "total": 10
+      },
+      "regions": {
+        "hit": 815,
+        "total": 826
+      },
+      "functions": {
+        "hit": 32,
+        "total": 34
+      }
+    },
+    "crates/cli/src/lifecycle/watch_events_test.rs": {
+      "lines": {
+        "hit": 66,
+        "total": 66
+      },
+      "branches": {
+        "hit": 0,
+        "total": 0
+      },
+      "regions": {
+        "hit": 59,
+        "total": 59
+      },
+      "functions": {
+        "hit": 1,
+        "total": 1
+      }
+    },
+    "crates/indexer/src/goframe/bounds.rs": {
+      "lines": {
+        "hit": 47,
+        "total": 47
+      },
+      "branches": {
+        "hit": 0,
+        "total": 0
+      },
+      "regions": {
+        "hit": 40,
+        "total": 40
+      },
+      "functions": {
+        "hit": 2,
+        "total": 2
+      }
+    },
+    "crates/indexer/src/overlay/tests.rs": {
+      "lines": {
+        "hit": 349,
+        "total": 349
+      },
+      "branches": {
+        "hit": 4,
+        "total": 4
+      },
+      "regions": {
+        "hit": 562,
+        "total": 562
+      },
+      "functions": {
+        "hit": 23,
+        "total": 23
+      }
+    },
+    "crates/indexer/src/resolution/bounds.rs": {
+      "lines": {
+        "hit": 105,
+        "total": 105
+      },
+      "branches": {
+        "hit": 0,
+        "total": 0
+      },
+      "regions": {
+        "hit": 96,
+        "total": 96
+      },
+      "functions": {
+        "hit": 4,
+        "total": 4
+      }
+    }
+  },
+  "commit": "baf15699b01fa67e612687c8a41fee62edae71e4",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "llvm": "LLVM version 23.1.5-rust-1.100.1-stable",
+  "method": "Rust workspace code (including Rust build scripts), LLVM source instrumentation, -Z coverage-options=branch/RUSTC_BOOTSTRAP=1, -C link-dead-code, debug with locked dependencies. Build plus cargo test --workspace; no denominator substitution for missing instrumentation. Includes embedded #[cfg(test)] blocks unless split out of production files. Branch counts are LLVM instrumentable branches, not MC/DC proof.",
+  "exclusions": "Registry dependencies, generated parser C/scanners and non-Rust support utilities are not part of this Rust coverage number. Tests/examples reported separately. Original-derived kernel shown separately, not silently discarded.",
+  "workspace_executables": 49,
+  "profile_process_files": 277,
+  "not_in_export": [
+    "crates/core/src/lib.rs",
+    "crates/core/src/model.rs",
+    "crates/extract/tests/fixtures/torture.rs",
+    "crates/indexer/tests/fixtures/rust-compiler/src/lib.rs",
+    "crates/indexer/tests/fixtures/rust-compiler/src/math.rs"
+  ],
+  "groups": {
+    "first_party_rust": {
+      "lines": {
+        "hit": 15897,
+        "total": 16968
+      },
+      "branches": {
+        "hit": 4161,
+        "total": 5340
+      },
+      "regions": {
+        "hit": 20590,
+        "total": 22495
+      },
+      "functions": {
+        "hit": 1914,
+        "total": 1997
+      }
+    },
+    "tests_and_examples": {
+      "lines": {
+        "hit": 7260,
+        "total": 7391
+      },
+      "branches": {
+        "hit": 172,
+        "total": 232
+      },
+      "regions": {
+        "hit": 10467,
+        "total": 10858
+      },
+      "functions": {
+        "hit": 656,
+        "total": 672
+      }
+    },
+    "upstream_derived_kernel": {
+      "lines": {
+        "hit": 15224,
+        "total": 17258
+      },
+      "branches": {
+        "hit": 4262,
+        "total": 6146
+      },
+      "regions": {
+        "hit": 18078,
+        "total": 20850
+      },
+      "functions": {
+        "hit": 1484,
+        "total": 1719
+      }
+    }
+  },
+  "per_file": {
+    "crates/cli/src/bin/codeweave.rs": {
+      "lines": {
+        "hit": 3,
+        "total": 3
+      },
+      "branches": {
+        "hit": 0,
+        "total": 0
+      },
+      "regions": {
+        "hit": 3,
+        "total": 3
+      },
+      "functions": {
+        "hit": 1,
+        "total": 1
+      }
+    },
+    "crates/cli/src/bridge.rs": {
+      "lines": {
+        "hit": 172,
+        "total": 185
+      },
+      "branches": {
+        "hit": 12,
+        "total": 12
+      },
+      "regions": {
+        "hit": 196,
+        "total": 213
+      },
+      "functions": {
+        "hit": 18,
+        "total": 19
+      }
+    },
+    "crates/cli/src/catalog.rs": {
+      "lines": {
+        "hit": 238,
+        "total": 240
+      },
+      "branches": {
+        "hit": 28,
+        "total": 28
+      },
+      "regions": {
+        "hit": 391,
+        "total": 394
+      },
+      "functions": {
+        "hit": 26,
+        "total": 26
+      }
+    },
+    "crates/cli/src/dashboard.rs": {
+      "lines": {
+        "hit": 60,
+        "total": 60
+      },
+      "branches": {
+        "hit": 16,
+        "total": 16
+      },
+      "regions": {
+        "hit": 77,
+        "total": 82
+      },
+      "functions": {
+        "hit": 2,
+        "total": 2
+      }
+    },
+    "crates/cli/src/http.rs": {
+      "lines": {
+        "hit": 258,
+        "total": 269
+      },
+      "branches": {
+        "hit": 32,
+        "total": 34
+      },
+      "regions": {
+        "hit": 274,
+        "total": 296
+      },
+      "functions": {
+        "hit": 29,
+        "total": 30
+      }
+    },
+    "crates/cli/src/http_tests.rs": {
+      "lines": {
+        "hit": 758,
+        "total": 766
+      },
+      "branches": {
+        "hit": 10,
+        "total": 10
+      },
+      "regions": {
+        "hit": 815,
+        "total": 826
+      },
+      "functions": {
+        "hit": 32,
+        "total": 34
+      }
+    },
+    "crates/cli/src/lib.rs": {
+      "lines": {
+        "hit": 176,
+        "total": 194
+      },
+      "branches": {
+        "hit": 23,
+        "total": 30
+      },
+      "regions": {
+        "hit": 287,
+        "total": 346
+      },
+      "functions": {
+        "hit": 11,
+        "total": 12
+      }
+    },
+    "crates/cli/src/lifecycle.rs": {
+      "lines": {
+        "hit": 92,
+        "total": 96
+      },
+      "branches": {
+        "hit": 1,
+        "total": 4
+      },
+      "regions": {
+        "hit": 142,
+        "total": 171
+      },
+      "functions": {
+        "hit": 7,
+        "total": 7
+      }
+    },
+    "crates/cli/src/lifecycle/config.rs": {
+      "lines": {
+        "hit": 232,
+        "total": 240
+      },
+      "branches": {
+        "hit": 64,
+        "total": 68
+      },
+      "regions": {
+        "hit": 327,
+        "total": 375
+      },
+      "functions": {
+        "hit": 22,
+        "total": 23
+      }
+    },
+    "crates/cli/src/lifecycle/git.rs": {
+      "lines": {
+        "hit": 187,
+        "total": 198
+      },
+      "branches": {
+        "hit": 31,
+        "total": 42
+      },
+      "regions": {
+        "hit": 228,
+        "total": 269
+      },
+      "functions": {
+        "hit": 18,
+        "total": 18
+      }
+    },
+    "crates/cli/src/lifecycle/prompt_hook.rs": {
+      "lines": {
+        "hit": 141,
+        "total": 150
+      },
+      "branches": {
+        "hit": 47,
+        "total": 66
+      },
+      "regions": {
+        "hit": 168,
+        "total": 183
+      },
+      "functions": {
+        "hit": 10,
+        "total": 10
+      }
+    },
+    "crates/cli/src/lifecycle/watch.rs": {
+      "lines": {
+        "hit": 150,
+        "total": 153
+      },
+      "branches": {
+        "hit": 34,
+        "total": 36
+      },
+      "regions": {
+        "hit": 198,
+        "total": 226
+      },
+      "functions": {
+        "hit": 14,
+        "total": 14
+      }
+    },
+    "crates/cli/src/lifecycle/watch_events_test.rs": {
+      "lines": {
+        "hit": 66,
+        "total": 66
+      },
+      "branches": {
+        "hit": 0,
+        "total": 0
+      },
+      "regions": {
+        "hit": 59,
+        "total": 59
+      },
+      "functions": {
+        "hit": 1,
+        "total": 1
+      }
+    },
+    "crates/cli/src/main.rs": {
+      "lines": {
+        "hit": 3,
+        "total": 3
+      },
+      "branches": {
+        "hit": 0,
+        "total": 0
+      },
+      "regions": {
+        "hit": 3,
+        "total": 3
+      },
+      "functions": {
+        "hit": 1,
+        "total": 1
+      }
+    },
+    "crates/cli/src/rpc.rs": {
+      "lines": {
+        "hit": 220,
+        "total": 224
+      },
+      "branches": {
+        "hit": 20,
+        "total": 20
+      },
+      "regions": {
+        "hit": 275,
+        "total": 287
+      },
+      "functions": {
+        "hit": 37,
+        "total": 39
+      }
+    },
+    "crates/cli/tests/lifecycle.rs": {
+      "lines": {
+        "hit": 371,
+        "total": 372
+      },
+      "branches": {
+        "hit": 9,
+        "total": 10
+      },
+      "regions": {
+        "hit": 552,
+        "total": 553
+      },
+      "functions": {
+        "hit": 27,
+        "total": 27
+      }
+    },
+    "crates/cli/tests/lifecycle_boundaries.rs": {
+      "lines": {
+        "hit": 254,
+        "total": 254
+      },
+      "branches": {
+        "hit": 6,
+        "total": 6
+      },
+      "regions": {
+        "hit": 326,
+        "total": 326
+      },
+      "functions": {
+        "hit": 9,
+        "total": 9
+      }
+    },
+    "crates/cli/tests/local_compatibility.rs": {
+      "lines": {
+        "hit": 182,
+        "total": 182
+      },
+      "branches": {
+        "hit": 2,
+        "total": 4
+      },
+      "regions": {
+        "hit": 286,
+        "total": 286
+      },
+      "functions": {
+        "hit": 14,
+        "total": 14
+      }
+    },
+    "crates/cli/tests/reader_cli.rs": {
+      "lines": {
+        "hit": 187,
+        "total": 187
+      },
+      "branches": {
+        "hit": 2,
+        "total": 2
+      },
+      "regions": {
+        "hit": 249,
+        "total": 249
+      },
+      "functions": {
+        "hit": 8,
+        "total": 8
+      }
+    },
+    "crates/cli/tests/workflow.rs": {
+      "lines": {
+        "hit": 416,
+        "total": 416
+      },
+      "branches": {
+        "hit": 2,
+        "total": 2
+      },
+      "regions": {
+        "hit": 651,
+        "total": 651
+      },
+      "functions": {
+        "hit": 22,
+        "total": 22
+      }
+    },
+    "crates/core/examples/bench_text.rs": {
+      "lines": {
+        "hit": 0,
+        "total": 89
+      },
+      "branches": {
+        "hit": 0,
+        "total": 12
+      },
+      "regions": {
+        "hit": 0,
+        "total": 163
+      },
+      "functions": {
+        "hit": 0,
+        "total": 7
+      }
+    },
+    "crates/core/src/affected.rs": {
+      "lines": {
+        "hit": 103,
+        "total": 104
+      },
+      "branches": {
+        "hit": 36,
+        "total": 36
+      },
+      "regions": {
+        "hit": 128,
+        "total": 131
+      },
+      "functions": {
+        "hit": 12,
+        "total": 12
+      }
+    },
+    "crates/core/src/explore_budget.rs": {
+      "lines": {
+        "hit": 116,
+        "total": 121
+      },
+      "branches": {
+        "hit": 10,
+        "total": 12
+      },
+      "regions": {
+        "hit": 204,
+        "total": 211
+      },
+      "functions": {
+        "hit": 18,
+        "total": 19
+      }
+    },
+    "crates/core/src/graph.rs": {
+      "lines": {
+        "hit": 117,
+        "total": 118
+      },
+      "branches": {
+        "hit": 34,
+        "total": 34
+      },
+      "regions": {
+        "hit": 124,
+        "total": 132
+      },
+      "functions": {
+        "hit": 5,
+        "total": 5
+      }
+    },
+    "crates/core/src/inventory.rs": {
+      "lines": {
+        "hit": 29,
+        "total": 29
+      },
+      "branches": {
+        "hit": 2,
+        "total": 2
+      },
+      "regions": {
+        "hit": 36,
+        "total": 36
+      },
+      "functions": {
+        "hit": 4,
+        "total": 4
+      }
+    },
+    "crates/core/src/query.rs": {
+      "lines": {
+        "hit": 441,
+        "total": 445
+      },
+      "branches": {
+        "hit": 74,
+        "total": 74
+      },
+      "regions": {
+        "hit": 749,
+        "total": 799
+      },
+      "functions": {
+        "hit": 57,
+        "total": 57
+      }
+    },
+    "crates/core/src/query_cancel.rs": {
+      "lines": {
+        "hit": 46,
+        "total": 47
+      },
+      "branches": {
+        "hit": 0,
+        "total": 0
+      },
+      "regions": {
+        "hit": 63,
+        "total": 65
+      },
+      "functions": {
+        "hit": 5,
+        "total": 5
+      }
+    },
+    "crates/core/src/search.rs": {
+      "lines": {
+        "hit": 179,
+        "total": 180
+      },
+      "branches": {
+        "hit": 56,
+        "total": 56
+      },
+      "regions": {
+        "hit": 210,
+        "total": 220
+      },
+      "functions": {
+        "hit": 15,
+        "total": 15
+      }
+    },
+    "crates/core/src/source_text.rs": {
+      "lines": {
+        "hit": 174,
+        "total": 177
+      },
+      "branches": {
+        "hit": 32,
+        "total": 32
+      },
+      "regions": {
+        "hit": 242,
+        "total": 263
+      },
+      "functions": {
+        "hit": 23,
+        "total": 23
+      }
+    },
+    "crates/core/src/store.rs": {
+      "lines": {
+        "hit": 279,
+        "total": 281
+      },
+      "branches": {
+        "hit": 44,
+        "total": 44
+      },
+      "regions": {
+        "hit": 348,
+        "total": 394
+      },
+      "functions": {
+        "hit": 33,
+        "total": 33
+      }
+    },
+    "crates/core/tests/contract_boundaries.rs": {
+      "lines": {
+        "hit": 244,
+        "total": 247
+      },
+      "branches": {
+        "hit": 0,
+        "total": 0
+      },
+      "regions": {
+        "hit": 404,
+        "total": 431
+      },
+      "functions": {
+        "hit": 13,
+        "total": 13
+      }
+    },
+    "crates/core/tests/coverage_edges.rs": {
+      "lines": {
+        "hit": 459,
+        "total": 460
+      },
+      "branches": {
+        "hit": 4,
+        "total": 4
+      },
+      "regions": {
+        "hit": 795,
+        "total": 836
+      },
+      "functions": {
+        "hit": 25,
+        "total": 25
+      }
+    },
+    "crates/core/tests/damaged_archives.rs": {
+      "lines": {
+        "hit": 218,
+        "total": 220
+      },
+      "branches": {
+        "hit": 0,
+        "total": 0
+      },
+      "regions": {
+        "hit": 350,
+        "total": 404
+      },
+      "functions": {
+        "hit": 15,
+        "total": 15
+      }
+    },
+    "crates/core/tests/explore_budget.rs": {
+      "lines": {
+        "hit": 103,
+        "total": 103
+      },
+      "branches": {
+        "hit": 8,
+        "total": 8
+      },
+      "regions": {
+        "hit": 133,
+        "total": 133
+      },
+      "functions": {
+        "hit": 4,
+        "total": 4
+      }
+    },
+    "crates/core/tests/graph_store.rs": {
+      "lines": {
+        "hit": 482,
+        "total": 482
+      },
+      "branches": {
+        "hit": 2,
+        "total": 2
+      },
+      "regions": {
+        "hit": 857,
+        "total": 857
+      },
+      "functions": {
+        "hit": 29,
+        "total": 29
+      }
+    },
+    "crates/core/tests/navigation_contract.rs": {
+      "lines": {
+        "hit": 249,
+        "total": 249
+      },
+      "branches": {
+        "hit": 2,
+        "total": 2
+      },
+      "regions": {
+        "hit": 427,
+        "total": 465
+      },
+      "functions": {
+        "hit": 16,
+        "total": 16
+      }
+    },
+    "crates/core/tests/source_search.rs": {
+      "lines": {
+        "hit": 158,
+        "total": 158
+      },
+      "branches": {
+        "hit": 0,
+        "total": 0
+      },
+      "regions": {
+        "hit": 283,
+        "total": 294
+      },
+      "functions": {
+        "hit": 10,
+        "total": 10
+      }
+    },
+    "crates/extract/tests/support/decode_contract.rs": {
+      "lines": {
+        "hit": 177,
+        "total": 177
+      },
+      "branches": {
+        "hit": 2,
+        "total": 2
+      },
+      "regions": {
+        "hit": 311,
+        "total": 311
+      },
+      "functions": {
+        "hit": 34,
+        "total": 34
+      }
+    },
+    "crates/extract/tests/support/preparse_cases.rs": {
+      "lines": {
+        "hit": 43,
+        "total": 49
+      },
+      "branches": {
+        "hit": 3,
+        "total": 4
+      },
+      "regions": {
+        "hit": 40,
+        "total": 45
+      },
+      "functions": {
+        "hit": 3,
+        "total": 3
+      }
+    },
+    "crates/extract/src/cobol_format.rs": {
+      "lines": {
+        "hit": 42,
+        "total": 43
+      },
+      "branches": {
+        "hit": 17,
+        "total": 18
+      },
+      "regions": {
+        "hit": 50,
+        "total": 51
+      },
+      "functions": {
+        "hit": 8,
+        "total": 8
+      }
+    },
+    "crates/extract/src/cpp_decl_macros.rs": {
+      "lines": {
+        "hit": 105,
+        "total": 117
+      },
+      "branches": {
+        "hit": 37,
+        "total": 54
+      },
+      "regions": {
+        "hit": 147,
+        "total": 160
+      },
+      "functions": {
+        "hit": 15,
+        "total": 18
+      }
+    },
+    "crates/extract/src/cpp_pure_virtual.rs": {
+      "lines": {
+        "hit": 56,
+        "total": 63
+      },
+      "branches": {
+        "hit": 24,
+        "total": 32
+      },
+      "regions": {
+        "hit": 71,
+        "total": 81
+      },
+      "functions": {
+        "hit": 10,
+        "total": 11
+      }
+    },
+    "crates/extract/src/cpp_raw_literal.rs": {
+      "lines": {
+        "hit": 23,
+        "total": 25
+      },
+      "branches": {
+        "hit": 7,
+        "total": 10
+      },
+      "regions": {
+        "hit": 28,
+        "total": 32
+      },
+      "functions": {
+        "hit": 2,
+        "total": 2
+      }
+    },
+    "crates/extract/src/decode.rs": {
+      "lines": {
+        "hit": 197,
+        "total": 202
+      },
+      "branches": {
+        "hit": 37,
+        "total": 42
+      },
+      "regions": {
+        "hit": 277,
+        "total": 325
+      },
+      "functions": {
+        "hit": 30,
+        "total": 32
+      }
+    },
+    "crates/extract/src/delphi_forms.rs": {
+      "lines": {
+        "hit": 84,
+        "total": 84
+      },
+      "branches": {
+        "hit": 18,
+        "total": 18
+      },
+      "regions": {
+        "hit": 85,
+        "total": 85
+      },
+      "functions": {
+        "hit": 7,
+        "total": 7
+      }
+    },
+    "crates/extract/src/identity.rs": {
+      "lines": {
+        "hit": 72,
+        "total": 73
+      },
+      "branches": {
+        "hit": 11,
+        "total": 12
+      },
+      "regions": {
+        "hit": 67,
+        "total": 68
+      },
+      "functions": {
+        "hit": 9,
+        "total": 9
+      }
+    },
+    "crates/extract/src/language.rs": {
+      "lines": {
+        "hit": 61,
+        "total": 62
+      },
+      "branches": {
+        "hit": 9,
+        "total": 10
+      },
+      "regions": {
+        "hit": 65,
+        "total": 67
+      },
+      "functions": {
+        "hit": 5,
+        "total": 5
+      }
+    },
+    "crates/extract/src/lib.rs": {
+      "lines": {
+        "hit": 31,
+        "total": 36
+      },
+      "branches": {
+        "hit": 9,
+        "total": 10
+      },
+      "regions": {
+        "hit": 48,
+        "total": 55
+      },
+      "functions": {
+        "hit": 4,
+        "total": 4
+      }
+    },
+    "crates/extract/src/preparse.rs": {
+      "lines": {
+        "hit": 327,
+        "total": 337
+      },
+      "branches": {
+        "hit": 193,
+        "total": 246
+      },
+      "regions": {
+        "hit": 510,
+        "total": 525
+      },
+      "functions": {
+        "hit": 37,
+        "total": 37
+      }
+    },
+    "crates/extract/tests/support/template_merge_contract.rs": {
+      "lines": {
+        "hit": 88,
+        "total": 88
+      },
+      "branches": {
+        "hit": 1,
+        "total": 2
+      },
+      "regions": {
+        "hit": 148,
+        "total": 148
+      },
+      "functions": {
+        "hit": 10,
+        "total": 10
+      }
+    },
+    "crates/extract/src/templates/coldfusion.rs": {
+      "lines": {
+        "hit": 198,
+        "total": 206
+      },
+      "branches": {
+        "hit": 56,
+        "total": 60
+      },
+      "regions": {
+        "hit": 250,
+        "total": 264
+      },
+      "functions": {
+        "hit": 18,
+        "total": 21
+      }
+    },
+    "crates/extract/src/templates/component.rs": {
+      "lines": {
+        "hit": 263,
+        "total": 265
+      },
+      "branches": {
+        "hit": 128,
+        "total": 132
+      },
+      "regions": {
+        "hit": 329,
+        "total": 335
+      },
+      "functions": {
+        "hit": 22,
+        "total": 22
+      }
+    },
+    "crates/extract/src/templates/data.rs": {
+      "lines": {
+        "hit": 396,
+        "total": 397
+      },
+      "branches": {
+        "hit": 177,
+        "total": 178
+      },
+      "regions": {
+        "hit": 496,
+        "total": 498
+      },
+      "functions": {
+        "hit": 24,
+        "total": 25
+      }
+    },
+    "crates/extract/src/templates/lex.rs": {
+      "lines": {
+        "hit": 180,
+        "total": 180
+      },
+      "branches": {
+        "hit": 94,
+        "total": 94
+      },
+      "regions": {
+        "hit": 218,
+        "total": 218
+      },
+      "functions": {
+        "hit": 17,
+        "total": 17
+      }
+    },
+    "crates/extract/src/templates/mod.rs": {
+      "lines": {
+        "hit": 248,
+        "total": 248
+      },
+      "branches": {
+        "hit": 59,
+        "total": 62
+      },
+      "regions": {
+        "hit": 297,
+        "total": 300
+      },
+      "functions": {
+        "hit": 22,
+        "total": 22
+      }
+    },
+    "crates/extract/tests/cpp_native_repairs.rs": {
+      "lines": {
+        "hit": 60,
+        "total": 60
+      },
+      "branches": {
+        "hit": 2,
+        "total": 4
+      },
+      "regions": {
+        "hit": 69,
+        "total": 69
+      },
+      "functions": {
+        "hit": 6,
+        "total": 6
+      }
+    },
+    "crates/extract/tests/extraction.rs": {
+      "lines": {
+        "hit": 198,
+        "total": 208
+      },
+      "branches": {
+        "hit": 6,
+        "total": 8
+      },
+      "regions": {
+        "hit": 277,
+        "total": 291
+      },
+      "functions": {
+        "hit": 28,
+        "total": 30
+      }
+    },
+    "crates/extract/tests/kotlin_sam_recovery.rs": {
+      "lines": {
+        "hit": 35,
+        "total": 35
+      },
+      "branches": {
+        "hit": 2,
+        "total": 2
+      },
+      "regions": {
+        "hit": 54,
+        "total": 54
+      },
+      "functions": {
+        "hit": 5,
+        "total": 5
+      }
+    },
+    "crates/extract/tests/template_boundaries.rs": {
+      "lines": {
+        "hit": 441,
+        "total": 443
+      },
+      "branches": {
+        "hit": 14,
+        "total": 16
+      },
+      "regions": {
+        "hit": 633,
+        "total": 637
+      },
+      "functions": {
+        "hit": 74,
+        "total": 76
+      }
+    },
+    "crates/extract/tests/template_oracle.rs": {
+      "lines": {
+        "hit": 72,
+        "total": 76
+      },
+      "branches": {
+        "hit": 9,
+        "total": 14
+      },
+      "regions": {
+        "hit": 81,
+        "total": 90
+      },
+      "functions": {
+        "hit": 7,
+        "total": 7
+      }
+    },
+    "crates/extract/tests/vitest_source_oracle.rs": {
+      "lines": {
+        "hit": 114,
+        "total": 122
+      },
+      "branches": {
+        "hit": 3,
+        "total": 8
+      },
+      "regions": {
+        "hit": 156,
+        "total": 172
+      },
+      "functions": {
+        "hit": 14,
+        "total": 15
+      }
+    },
+    "crates/indexer/src/corpus.rs": {
+      "lines": {
+        "hit": 230,
+        "total": 249
+      },
+      "branches": {
+        "hit": 73,
+        "total": 102
+      },
+      "regions": {
+        "hit": 257,
+        "total": 313
+      },
+      "functions": {
+        "hit": 23,
+        "total": 26
+      }
+    },
+    "crates/indexer/src/django_urls.rs": {
+      "lines": {
+        "hit": 244,
+        "total": 273
+      },
+      "branches": {
+        "hit": 81,
+        "total": 106
+      },
+      "regions": {
+        "hit": 327,
+        "total": 373
+      },
+      "functions": {
+        "hit": 34,
+        "total": 35
+      }
+    },
+    "crates/indexer/src/erlang_c_links.rs": {
+      "lines": {
+        "hit": 62,
+        "total": 69
+      },
+      "branches": {
+        "hit": 18,
+        "total": 26
+      },
+      "regions": {
+        "hit": 71,
+        "total": 78
+      },
+      "functions": {
+        "hit": 10,
+        "total": 10
+      }
+    },
+    "crates/indexer/src/erlang_c_links/c_tables.rs": {
+      "lines": {
+        "hit": 183,
+        "total": 217
+      },
+      "branches": {
+        "hit": 62,
+        "total": 96
+      },
+      "regions": {
+        "hit": 263,
+        "total": 311
+      },
+      "functions": {
+        "hit": 28,
+        "total": 31
+      }
+    },
+    "crates/indexer/src/erlang_c_links/erlang.rs": {
+      "lines": {
+        "hit": 120,
+        "total": 146
+      },
+      "branches": {
+        "hit": 36,
+        "total": 66
+      },
+      "regions": {
+        "hit": 179,
+        "total": 212
+      },
+      "functions": {
+        "hit": 20,
+        "total": 21
+      }
+    },
+    "crates/indexer/src/es_modules.rs": {
+      "lines": {
+        "hit": 285,
+        "total": 307
+      },
+      "branches": {
+        "hit": 88,
+        "total": 114
+      },
+      "regions": {
+        "hit": 357,
+        "total": 395
+      },
+      "functions": {
+        "hit": 42,
+        "total": 43
+      }
+    },
+    "crates/indexer/src/factories.rs": {
+      "lines": {
+        "hit": 233,
+        "total": 272
+      },
+      "branches": {
+        "hit": 94,
+        "total": 160
+      },
+      "regions": {
+        "hit": 293,
+        "total": 342
+      },
+      "functions": {
+        "hit": 31,
+        "total": 32
+      }
+    },
+    "crates/indexer/src/frontend_stores.rs": {
+      "lines": {
+        "hit": 161,
+        "total": 171
+      },
+      "branches": {
+        "hit": 39,
+        "total": 48
+      },
+      "regions": {
+        "hit": 201,
+        "total": 221
+      },
+      "functions": {
+        "hit": 35,
+        "total": 37
+      }
+    },
+    "crates/indexer/src/frontend_stores/rtk.rs": {
+      "lines": {
+        "hit": 96,
+        "total": 106
+      },
+      "branches": {
+        "hit": 35,
+        "total": 46
+      },
+      "regions": {
+        "hit": 131,
+        "total": 151
+      },
+      "functions": {
+        "hit": 12,
+        "total": 12
+      }
+    },
+    "crates/indexer/src/frontend_stores/vuex.rs": {
+      "lines": {
+        "hit": 316,
+        "total": 390
+      },
+      "branches": {
+        "hit": 91,
+        "total": 150
+      },
+      "regions": {
+        "hit": 410,
+        "total": 507
+      },
+      "functions": {
+        "hit": 43,
+        "total": 56
+      }
+    },
+    "crates/indexer/src/go_invocations.rs": {
+      "lines": {
+        "hit": 43,
+        "total": 49
+      },
+      "branches": {
+        "hit": 13,
+        "total": 16
+      },
+      "regions": {
+        "hit": 51,
+        "total": 62
+      },
+      "functions": {
+        "hit": 6,
+        "total": 6
+      }
+    },
+    "crates/indexer/src/goframe.rs": {
+      "lines": {
+        "hit": 277,
+        "total": 307
+      },
+      "branches": {
+        "hit": 97,
+        "total": 132
+      },
+      "regions": {
+        "hit": 368,
+        "total": 408
+      },
+      "functions": {
+        "hit": 42,
+        "total": 42
+      }
+    },
+    "crates/indexer/src/goframe/bounds.rs": {
+      "lines": {
+        "hit": 47,
+        "total": 47
+      },
+      "branches": {
+        "hit": 0,
+        "total": 0
+      },
+      "regions": {
+        "hit": 40,
+        "total": 40
+      },
+      "functions": {
+        "hit": 2,
+        "total": 2
+      }
+    },
+    "crates/indexer/src/iac_links.rs": {
+      "lines": {
+        "hit": 135,
+        "total": 182
+      },
+      "branches": {
+        "hit": 56,
+        "total": 92
+      },
+      "regions": {
+        "hit": 184,
+        "total": 245
+      },
+      "functions": {
+        "hit": 25,
+        "total": 30
+      }
+    },
+    "crates/indexer/src/lexical.rs": {
+      "lines": {
+        "hit": 119,
+        "total": 145
+      },
+      "branches": {
+        "hit": 45,
+        "total": 66
+      },
+      "regions": {
+        "hit": 137,
+        "total": 169
+      },
+      "functions": {
+        "hit": 10,
+        "total": 11
+      }
+    },
+    "crates/indexer/src/lib.rs": {
+      "lines": {
+        "hit": 255,
+        "total": 261
+      },
+      "branches": {
+        "hit": 66,
+        "total": 74
+      },
+      "regions": {
+        "hit": 338,
+        "total": 354
+      },
+      "functions": {
+        "hit": 24,
+        "total": 24
+      }
+    },
+    "crates/indexer/src/lua_tables.rs": {
+      "lines": {
+        "hit": 134,
+        "total": 149
+      },
+      "branches": {
+        "hit": 54,
+        "total": 76
+      },
+      "regions": {
+        "hit": 164,
+        "total": 179
+      },
+      "functions": {
+        "hit": 23,
+        "total": 23
+      }
+    },
+    "crates/indexer/src/nix_options.rs": {
+      "lines": {
+        "hit": 115,
+        "total": 131
+      },
+      "branches": {
+        "hit": 39,
+        "total": 54
+      },
+      "regions": {
+        "hit": 142,
+        "total": 162
+      },
+      "functions": {
+        "hit": 12,
+        "total": 14
+      }
+    },
+    "crates/indexer/src/overlay.rs": {
+      "lines": {
+        "hit": 323,
+        "total": 336
+      },
+      "branches": {
+        "hit": 124,
+        "total": 150
+      },
+      "regions": {
+        "hit": 362,
+        "total": 391
+      },
+      "functions": {
+        "hit": 27,
+        "total": 29
+      }
+    },
+    "crates/indexer/src/overlay/tests.rs": {
+      "lines": {
+        "hit": 349,
+        "total": 349
+      },
+      "branches": {
+        "hit": 4,
+        "total": 4
+      },
+      "regions": {
+        "hit": 562,
+        "total": 562
+      },
+      "functions": {
+        "hit": 23,
+        "total": 23
+      }
+    },
+    "crates/indexer/src/pinia.rs": {
+      "lines": {
+        "hit": 420,
+        "total": 446
+      },
+      "branches": {
+        "hit": 138,
+        "total": 174
+      },
+      "regions": {
+        "hit": 547,
+        "total": 580
+      },
+      "functions": {
+        "hit": 61,
+        "total": 62
+      }
+    },
+    "crates/indexer/src/project_paths.rs": {
+      "lines": {
+        "hit": 239,
+        "total": 258
+      },
+      "branches": {
+        "hit": 87,
+        "total": 106
+      },
+      "regions": {
+        "hit": 321,
+        "total": 351
+      },
+      "functions": {
+        "hit": 28,
+        "total": 28
+      }
+    },
+    "crates/indexer/src/receivers.rs": {
+      "lines": {
+        "hit": 150,
+        "total": 188
+      },
+      "branches": {
+        "hit": 44,
+        "total": 82
+      },
+      "regions": {
+        "hit": 201,
+        "total": 263
+      },
+      "functions": {
+        "hit": 33,
+        "total": 37
+      }
+    },
+    "crates/indexer/src/redux.rs": {
+      "lines": {
+        "hit": 228,
+        "total": 263
+      },
+      "branches": {
+        "hit": 87,
+        "total": 126
+      },
+      "regions": {
+        "hit": 311,
+        "total": 364
+      },
+      "functions": {
+        "hit": 30,
+        "total": 31
+      }
+    },
+    "crates/indexer/src/registry_links.rs": {
+      "lines": {
+        "hit": 93,
+        "total": 97
+      },
+      "branches": {
+        "hit": 15,
+        "total": 20
+      },
+      "regions": {
+        "hit": 102,
+        "total": 106
+      },
+      "functions": {
+        "hit": 17,
+        "total": 17
+      }
+    },
+    "crates/indexer/src/registry_links/collections.rs": {
+      "lines": {
+        "hit": 276,
+        "total": 306
+      },
+      "branches": {
+        "hit": 81,
+        "total": 120
+      },
+      "regions": {
+        "hit": 390,
+        "total": 442
+      },
+      "functions": {
+        "hit": 51,
+        "total": 53
+      }
+    },
+    "crates/indexer/src/registry_links/objects.rs": {
+      "lines": {
+        "hit": 261,
+        "total": 301
+      },
+      "branches": {
+        "hit": 84,
+        "total": 132
+      },
+      "regions": {
+        "hit": 381,
+        "total": 447
+      },
+      "functions": {
+        "hit": 27,
+        "total": 29
+      }
+    },
+    "crates/indexer/src/resolution.rs": {
+      "lines": {
+        "hit": 621,
+        "total": 666
+      },
+      "branches": {
+        "hit": 187,
+        "total": 246
+      },
+      "regions": {
+        "hit": 739,
+        "total": 807
+      },
+      "functions": {
+        "hit": 89,
+        "total": 92
+      }
+    },
+    "crates/indexer/src/resolution/bounds.rs": {
+      "lines": {
+        "hit": 105,
+        "total": 105
+      },
+      "branches": {
+        "hit": 0,
+        "total": 0
+      },
+      "regions": {
+        "hit": 96,
+        "total": 96
+      },
+      "functions": {
+        "hit": 4,
+        "total": 4
+      }
+    },
+    "crates/indexer/src/sidekiq.rs": {
+      "lines": {
+        "hit": 174,
+        "total": 184
+      },
+      "branches": {
+        "hit": 46,
+        "total": 64
+      },
+      "regions": {
+        "hit": 233,
+        "total": 251
+      },
+      "functions": {
+        "hit": 26,
+        "total": 26
+      }
+    },
+    "crates/indexer/src/spring_events.rs": {
+      "lines": {
+        "hit": 301,
+        "total": 321
+      },
+      "branches": {
+        "hit": 96,
+        "total": 128
+      },
+      "regions": {
+        "hit": 400,
+        "total": 436
+      },
+      "functions": {
+        "hit": 52,
+        "total": 53
+      }
+    },
+    "crates/indexer/src/web_routes.rs": {
+      "lines": {
+        "hit": 311,
+        "total": 350
+      },
+      "branches": {
+        "hit": 112,
+        "total": 152
+      },
+      "regions": {
+        "hit": 430,
+        "total": 481
+      },
+      "functions": {
+        "hit": 43,
+        "total": 43
+      }
+    },
+    "crates/indexer/src/wire.rs": {
+      "lines": {
+        "hit": 9,
+        "total": 9
+      },
+      "branches": {
+        "hit": 0,
+        "total": 0
+      },
+      "regions": {
+        "hit": 17,
+        "total": 17
+      },
+      "functions": {
+        "hit": 1,
+        "total": 1
+      }
+    },
+    "crates/indexer/tests/component_links.rs": {
+      "lines": {
+        "hit": 89,
+        "total": 89
+      },
+      "branches": {
+        "hit": 7,
+        "total": 8
+      },
+      "regions": {
+        "hit": 107,
+        "total": 107
+      },
+      "functions": {
+        "hit": 15,
+        "total": 15
+      }
+    },
+    "crates/indexer/tests/corpus_bounds.rs": {
+      "lines": {
+        "hit": 30,
+        "total": 30
+      },
+      "branches": {
+        "hit": 0,
+        "total": 0
+      },
+      "regions": {
+        "hit": 61,
+        "total": 61
+      },
+      "functions": {
+        "hit": 3,
+        "total": 3
+      }
+    },
+    "crates/indexer/tests/erlang_c_links.rs": {
+      "lines": {
+        "hit": 110,
+        "total": 110
+      },
+      "branches": {
+        "hit": 1,
+        "total": 2
+      },
+      "regions": {
+        "hit": 139,
+        "total": 139
+      },
+      "functions": {
+        "hit": 15,
+        "total": 15
+      }
+    },
+    "crates/indexer/tests/esm.rs": {
+      "lines": {
+        "hit": 91,
+        "total": 91
+      },
+      "branches": {
+        "hit": 2,
+        "total": 2
+      },
+      "regions": {
+        "hit": 126,
+        "total": 126
+      },
+      "functions": {
+        "hit": 11,
+        "total": 11
+      }
+    },
+    "crates/indexer/tests/factories.rs": {
+      "lines": {
+        "hit": 96,
+        "total": 96
+      },
+      "branches": {
+        "hit": 2,
+        "total": 2
+      },
+      "regions": {
+        "hit": 90,
+        "total": 90
+      },
+      "functions": {
+        "hit": 11,
+        "total": 11
+      }
+    },
+    "crates/indexer/tests/frontend_stores.rs": {
+      "lines": {
+        "hit": 194,
+        "total": 194
+      },
+      "branches": {
+        "hit": 3,
+        "total": 4
+      },
+      "regions": {
+        "hit": 240,
+        "total": 240
+      },
+      "functions": {
+        "hit": 20,
+        "total": 20
+      }
+    },
+    "crates/indexer/tests/goframe.rs": {
+      "lines": {
+        "hit": 66,
+        "total": 66
+      },
+      "branches": {
+        "hit": 11,
+        "total": 12
+      },
+      "regions": {
+        "hit": 75,
+        "total": 75
+      },
+      "functions": {
+        "hit": 9,
+        "total": 9
+      }
+    },
+    "crates/indexer/tests/infrastructure.rs": {
+      "lines": {
+        "hit": 64,
+        "total": 64
+      },
+      "branches": {
+        "hit": 0,
+        "total": 0
+      },
+      "regions": {
+        "hit": 90,
+        "total": 90
+      },
+      "functions": {
+        "hit": 12,
+        "total": 12
+      }
+    },
+    "crates/indexer/tests/lua_table.rs": {
+      "lines": {
+        "hit": 32,
+        "total": 32
+      },
+      "branches": {
+        "hit": 2,
+        "total": 2
+      },
+      "regions": {
+        "hit": 38,
+        "total": 38
+      },
+      "functions": {
+        "hit": 4,
+        "total": 4
+      }
+    },
+    "crates/indexer/tests/pinia_links.rs": {
+      "lines": {
+        "hit": 228,
+        "total": 228
+      },
+      "branches": {
+        "hit": 1,
+        "total": 2
+      },
+      "regions": {
+        "hit": 250,
+        "total": 250
+      },
+      "functions": {
+        "hit": 20,
+        "total": 20
+      }
+    },
+    "crates/indexer/tests/python_frameworks.rs": {
+      "lines": {
+        "hit": 211,
+        "total": 211
+      },
+      "branches": {
+        "hit": 6,
+        "total": 6
+      },
+      "regions": {
+        "hit": 234,
+        "total": 234
+      },
+      "functions": {
+        "hit": 14,
+        "total": 14
+      }
+    },
+    "crates/indexer/tests/quality_guards.rs": {
+      "lines": {
+        "hit": 108,
+        "total": 108
+      },
+      "branches": {
+        "hit": 2,
+        "total": 2
+      },
+      "regions": {
+        "hit": 155,
+        "total": 155
+      },
+      "functions": {
+        "hit": 13,
+        "total": 13
+      }
+    },
+    "crates/indexer/tests/recovery_report.rs": {
+      "lines": {
+        "hit": 64,
+        "total": 64
+      },
+      "branches": {
+        "hit": 7,
+        "total": 8
+      },
+      "regions": {
+        "hit": 106,
+        "total": 106
+      },
+      "functions": {
+        "hit": 5,
+        "total": 5
+      }
+    },
+    "crates/indexer/tests/redux_thunk.rs": {
+      "lines": {
+        "hit": 130,
+        "total": 130
+      },
+      "branches": {
+        "hit": 2,
+        "total": 4
+      },
+      "regions": {
+        "hit": 165,
+        "total": 165
+      },
+      "functions": {
+        "hit": 10,
+        "total": 10
+      }
+    },
+    "crates/indexer/tests/registry_dispatch.rs": {
+      "lines": {
+        "hit": 148,
+        "total": 148
+      },
+      "branches": {
+        "hit": 12,
+        "total": 20
+      },
+      "regions": {
+        "hit": 219,
+        "total": 219
+      },
+      "functions": {
+        "hit": 16,
+        "total": 16
+      }
+    },
+    "crates/indexer/tests/semantic_parity.rs": {
+      "lines": {
+        "hit": 158,
+        "total": 158
+      },
+      "branches": {
+        "hit": 2,
+        "total": 2
+      },
+      "regions": {
+        "hit": 206,
+        "total": 206
+      },
+      "functions": {
+        "hit": 20,
+        "total": 20
+      }
+    },
+    "crates/indexer/tests/sidekiq_nix.rs": {
+      "lines": {
+        "hit": 177,
+        "total": 177
+      },
+      "branches": {
+        "hit": 11,
+        "total": 16
+      },
+      "regions": {
+        "hit": 206,
+        "total": 206
+      },
+      "functions": {
+        "hit": 16,
+        "total": 16
+      }
+    },
+    "crates/indexer/tests/spring_events.rs": {
+      "lines": {
+        "hit": 153,
+        "total": 153
+      },
+      "branches": {
+        "hit": 0,
+        "total": 0
+      },
+      "regions": {
+        "hit": 189,
+        "total": 189
+      },
+      "functions": {
+        "hit": 14,
+        "total": 14
+      }
+    },
+    "crates/indexer/tests/web_routes.rs": {
+      "lines": {
+        "hit": 81,
+        "total": 85
+      },
+      "branches": {
+        "hit": 1,
+        "total": 2
+      },
+      "regions": {
+        "hit": 77,
+        "total": 84
+      },
+      "functions": {
+        "hit": 13,
+        "total": 17
+      }
+    },
+    "crates/indexer/tests/workflow.rs": {
+      "lines": {
+        "hit": 479,
+        "total": 480
+      },
+      "branches": {
+        "hit": 21,
+        "total": 26
+      },
+      "regions": {
+        "hit": 612,
+        "total": 613
+      },
+      "functions": {
+        "hit": 42,
+        "total": 42
+      }
+    },
+    "crates/kernel/build.rs": {
+      "lines": {
+        "hit": 49,
+        "total": 55
+      },
+      "branches": {
+        "hit": 5,
+        "total": 8
+      },
+      "regions": {
+        "hit": 51,
+        "total": 63
+      },
+      "functions": {
+        "hit": 2,
+        "total": 2
+      }
+    },
+    "crates/kernel/src/buffers.rs": {
+      "lines": {
+        "hit": 168,
+        "total": 168
+      },
+      "branches": {
+        "hit": 4,
+        "total": 4
+      },
+      "regions": {
+        "hit": 197,
+        "total": 197
+      },
+      "functions": {
+        "hit": 20,
+        "total": 20
+      }
+    },
+    "crates/kernel/src/ccpp/eof_include.rs": {
+      "lines": {
+        "hit": 26,
+        "total": 28
+      },
+      "branches": {
+        "hit": 12,
+        "total": 18
+      },
+      "regions": {
+        "hit": 36,
+        "total": 43
+      },
+      "functions": {
+        "hit": 2,
+        "total": 2
+      }
+    },
+    "crates/kernel/src/ccpp/mod.rs": {
+      "lines": {
+        "hit": 1235,
+        "total": 1447
+      },
+      "branches": {
+        "hit": 415,
+        "total": 608
+      },
+      "regions": {
+        "hit": 1426,
+        "total": 1707
+      },
+      "functions": {
+        "hit": 122,
+        "total": 148
+      }
+    },
+    "crates/kernel/src/cfnptr.rs": {
+      "lines": {
+        "hit": 822,
+        "total": 892
+      },
+      "branches": {
+        "hit": 336,
+        "total": 456
+      },
+      "regions": {
+        "hit": 1225,
+        "total": 1329
+      },
+      "functions": {
+        "hit": 60,
+        "total": 60
+      }
+    },
+    "crates/kernel/src/cobol.rs": {
+      "lines": {
+        "hit": 271,
+        "total": 288
+      },
+      "branches": {
+        "hit": 69,
+        "total": 84
+      },
+      "regions": {
+        "hit": 338,
+        "total": 362
+      },
+      "functions": {
+        "hit": 33,
+        "total": 33
+      }
+    },
+    "crates/kernel/src/csharp.rs": {
+      "lines": {
+        "hit": 948,
+        "total": 1149
+      },
+      "branches": {
+        "hit": 256,
+        "total": 400
+      },
+      "regions": {
+        "hit": 1117,
+        "total": 1392
+      },
+      "functions": {
+        "hit": 107,
+        "total": 141
+      }
+    },
+    "crates/kernel/src/dart.rs": {
+      "lines": {
+        "hit": 1056,
+        "total": 1172
+      },
+      "branches": {
+        "hit": 251,
+        "total": 352
+      },
+      "regions": {
+        "hit": 1208,
+        "total": 1358
+      },
+      "functions": {
+        "hit": 102,
+        "total": 115
+      }
+    },
+    "crates/kernel/src/docstring.rs": {
+      "lines": {
+        "hit": 106,
+        "total": 111
+      },
+      "branches": {
+        "hit": 23,
+        "total": 28
+      },
+      "regions": {
+        "hit": 135,
+        "total": 148
+      },
+      "functions": {
+        "hit": 11,
+        "total": 11
+      }
+    },
+    "crates/kernel/src/erlang.rs": {
+      "lines": {
+        "hit": 301,
+        "total": 324
+      },
+      "branches": {
+        "hit": 81,
+        "total": 106
+      },
+      "regions": {
+        "hit": 452,
+        "total": 480
+      },
+      "functions": {
+        "hit": 56,
+        "total": 57
+      }
+    },
+    "crates/kernel/src/go.rs": {
+      "lines": {
+        "hit": 793,
+        "total": 925
+      },
+      "branches": {
+        "hit": 183,
+        "total": 292
+      },
+      "regions": {
+        "hit": 915,
+        "total": 1084
+      },
+      "functions": {
+        "hit": 89,
+        "total": 105
+      }
+    },
+    "crates/kernel/src/iac/mod.rs": {
+      "lines": {
+        "hit": 11,
+        "total": 13
+      },
+      "branches": {
+        "hit": 1,
+        "total": 2
+      },
+      "regions": {
+        "hit": 15,
+        "total": 18
+      },
+      "functions": {
+        "hit": 1,
+        "total": 1
+      }
+    },
+    "crates/kernel/src/iac/nix.rs": {
+      "lines": {
+        "hit": 190,
+        "total": 208
+      },
+      "branches": {
+        "hit": 45,
+        "total": 58
+      },
+      "regions": {
+        "hit": 210,
+        "total": 236
+      },
+      "functions": {
+        "hit": 24,
+        "total": 31
+      }
+    },
+    "crates/kernel/src/iac/terraform.rs": {
+      "lines": {
+        "hit": 251,
+        "total": 274
+      },
+      "branches": {
+        "hit": 79,
+        "total": 102
+      },
+      "regions": {
+        "hit": 361,
+        "total": 390
+      },
+      "functions": {
+        "hit": 36,
+        "total": 36
+      }
+    },
+    "crates/kernel/src/ids.rs": {
+      "lines": {
+        "hit": 25,
+        "total": 25
+      },
+      "branches": {
+        "hit": 0,
+        "total": 0
+      },
+      "regions": {
+        "hit": 31,
+        "total": 31
+      },
+      "functions": {
+        "hit": 3,
+        "total": 3
+      }
+    },
+    "crates/kernel/src/java.rs": {
+      "lines": {
+        "hit": 1054,
+        "total": 1251
+      },
+      "branches": {
+        "hit": 309,
+        "total": 484
+      },
+      "regions": {
+        "hit": 1273,
+        "total": 1540
+      },
+      "functions": {
+        "hit": 107,
+        "total": 129
+      }
+    },
+    "crates/kernel/src/kotlin.rs": {
+      "lines": {
+        "hit": 1026,
+        "total": 1162
+      },
+      "branches": {
+        "hit": 286,
+        "total": 418
+      },
+      "regions": {
+        "hit": 1216,
+        "total": 1387
+      },
+      "functions": {
+        "hit": 119,
+        "total": 126
+      }
+    },
+    "crates/kernel/src/kotlin/fun_interface.rs": {
+      "lines": {
+        "hit": 120,
+        "total": 126
+      },
+      "branches": {
+        "hit": 43,
+        "total": 52
+      },
+      "regions": {
+        "hit": 146,
+        "total": 154
+      },
+      "functions": {
+        "hit": 25,
+        "total": 25
+      }
+    },
+    "crates/kernel/src/langs.rs": {
+      "lines": {
+        "hit": 34,
+        "total": 35
+      },
+      "branches": {
+        "hit": 0,
+        "total": 0
+      },
+      "regions": {
+        "hit": 34,
+        "total": 35
+      },
+      "functions": {
+        "hit": 1,
+        "total": 1
+      }
+    },
+    "crates/kernel/src/lib.rs": {
+      "lines": {
+        "hit": 26,
+        "total": 27
+      },
+      "branches": {
+        "hit": 1,
+        "total": 2
+      },
+      "regions": {
+        "hit": 54,
+        "total": 56
+      },
+      "functions": {
+        "hit": 1,
+        "total": 1
+      }
+    },
+    "crates/kernel/src/limits.rs": {
+      "lines": {
+        "hit": 15,
+        "total": 15
+      },
+      "branches": {
+        "hit": 9,
+        "total": 10
+      },
+      "regions": {
+        "hit": 16,
+        "total": 16
+      },
+      "functions": {
+        "hit": 1,
+        "total": 1
+      }
+    },
+    "crates/kernel/src/lua.rs": {
+      "lines": {
+        "hit": 543,
+        "total": 595
+      },
+      "branches": {
+        "hit": 125,
+        "total": 168
+      },
+      "regions": {
+        "hit": 606,
+        "total": 684
+      },
+      "functions": {
+        "hit": 47,
+        "total": 51
+      }
+    },
+    "crates/kernel/src/objc.rs": {
+      "lines": {
+        "hit": 244,
+        "total": 259
+      },
+      "branches": {
+        "hit": 70,
+        "total": 92
+      },
+      "regions": {
+        "hit": 335,
+        "total": 354
+      },
+      "functions": {
+        "hit": 36,
+        "total": 37
+      }
+    },
+    "crates/kernel/src/pascal.rs": {
+      "lines": {
+        "hit": 266,
+        "total": 284
+      },
+      "branches": {
+        "hit": 45,
+        "total": 66
+      },
+      "regions": {
+        "hit": 348,
+        "total": 372
+      },
+      "functions": {
+        "hit": 41,
+        "total": 41
+      }
+    },
+    "crates/kernel/src/php.rs": {
+      "lines": {
+        "hit": 975,
+        "total": 1107
+      },
+      "branches": {
+        "hit": 232,
+        "total": 358
+      },
+      "regions": {
+        "hit": 1157,
+        "total": 1348
+      },
+      "functions": {
+        "hit": 113,
+        "total": 126
+      }
+    },
+    "crates/kernel/src/python.rs": {
+      "lines": {
+        "hit": 666,
+        "total": 753
+      },
+      "branches": {
+        "hit": 182,
+        "total": 266
+      },
+      "regions": {
+        "hit": 748,
+        "total": 867
+      },
+      "functions": {
+        "hit": 47,
+        "total": 62
+      }
+    },
+    "crates/kernel/src/rlang.rs": {
+      "lines": {
+        "hit": 393,
+        "total": 422
+      },
+      "branches": {
+        "hit": 99,
+        "total": 124
+      },
+      "regions": {
+        "hit": 476,
+        "total": 512
+      },
+      "functions": {
+        "hit": 35,
+        "total": 38
+      }
+    },
+    "crates/kernel/src/ruby.rs": {
+      "lines": {
+        "hit": 736,
+        "total": 813
+      },
+      "branches": {
+        "hit": 204,
+        "total": 286
+      },
+      "regions": {
+        "hit": 854,
+        "total": 965
+      },
+      "functions": {
+        "hit": 56,
+        "total": 67
+      }
+    },
+    "crates/kernel/src/rustlang.rs": {
+      "lines": {
+        "hit": 909,
+        "total": 1024
+      },
+      "branches": {
+        "hit": 243,
+        "total": 342
+      },
+      "regions": {
+        "hit": 1085,
+        "total": 1237
+      },
+      "functions": {
+        "hit": 105,
+        "total": 123
+      }
+    },
+    "crates/kernel/src/scala.rs": {
+      "lines": {
+        "hit": 889,
+        "total": 1005
+      },
+      "branches": {
+        "hit": 205,
+        "total": 300
+      },
+      "regions": {
+        "hit": 1014,
+        "total": 1164
+      },
+      "functions": {
+        "hit": 79,
+        "total": 94
+      }
+    },
+    "crates/kernel/src/solidity.rs": {
+      "lines": {
+        "hit": 186,
+        "total": 193
+      },
+      "branches": {
+        "hit": 26,
+        "total": 34
+      },
+      "regions": {
+        "hit": 219,
+        "total": 229
+      },
+      "functions": {
+        "hit": 16,
+        "total": 16
+      }
+    },
+    "crates/kernel/src/swift.rs": {
+      "lines": {
+        "hit": 1052,
+        "total": 1197
+      },
+      "branches": {
+        "hit": 289,
+        "total": 424
+      },
+      "regions": {
+        "hit": 1220,
+        "total": 1415
+      },
+      "functions": {
+        "hit": 121,
+        "total": 136
+      }
+    },
+    "crates/kernel/src/syntax.rs": {
+      "lines": {
+        "hit": 171,
+        "total": 172
+      },
+      "branches": {
+        "hit": 10,
+        "total": 10
+      },
+      "regions": {
+        "hit": 161,
+        "total": 166
+      },
+      "functions": {
+        "hit": 15,
+        "total": 16
+      }
+    },
+    "crates/kernel/src/textutil.rs": {
+      "lines": {
+        "hit": 114,
+        "total": 117
+      },
+      "branches": {
+        "hit": 19,
+        "total": 26
+      },
+      "regions": {
+        "hit": 156,
+        "total": 159
+      },
+      "functions": {
+        "hit": 16,
+        "total": 16
+      }
+    },
+    "crates/kernel/src/tsjs/arkts.rs": {
+      "lines": {
+        "hit": 123,
+        "total": 143
+      },
+      "branches": {
+        "hit": 30,
+        "total": 46
+      },
+      "regions": {
+        "hit": 137,
+        "total": 159
+      },
+      "functions": {
+        "hit": 25,
+        "total": 28
+      }
+    },
+    "crates/kernel/src/tsjs/extractors.rs": {
+      "lines": {
+        "hit": 940,
+        "total": 1086
+      },
+      "branches": {
+        "hit": 353,
+        "total": 516
+      },
+      "regions": {
+        "hit": 1106,
+        "total": 1331
+      },
+      "functions": {
+        "hit": 63,
+        "total": 82
+      }
+    },
+    "crates/kernel/src/tsjs/fnref.rs": {
+      "lines": {
+        "hit": 72,
+        "total": 77
+      },
+      "branches": {
+        "hit": 16,
+        "total": 24
+      },
+      "regions": {
+        "hit": 74,
+        "total": 79
+      },
+      "functions": {
+        "hit": 8,
+        "total": 8
+      }
+    },
+    "crates/kernel/src/tsjs/mod.rs": {
+      "lines": {
+        "hit": 593,
+        "total": 643
+      },
+      "branches": {
+        "hit": 226,
+        "total": 260
+      },
+      "regions": {
+        "hit": 700,
+        "total": 762
+      },
+      "functions": {
+        "hit": 50,
+        "total": 54
+      }
+    },
+    "crates/kernel/src/tsjs/type_import_recovery.rs": {
+      "lines": {
+        "hit": 57,
+        "total": 63
+      },
+      "branches": {
+        "hit": 25,
+        "total": 38
+      },
+      "regions": {
+        "hit": 68,
+        "total": 74
+      },
+      "functions": {
+        "hit": 10,
+        "total": 10
+      }
+    },
+    "crates/kernel/src/vbnet.rs": {
+      "lines": {
+        "hit": 227,
+        "total": 241
+      },
+      "branches": {
+        "hit": 42,
+        "total": 60
+      },
+      "regions": {
+        "hit": 258,
+        "total": 278
+      },
+      "functions": {
+        "hit": 28,
+        "total": 30
+      }
+    }
+  }
+}

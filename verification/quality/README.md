@@ -2,7 +2,32 @@
 
 The reference is SpannerCG [`0be8aa41`](https://github.com/cloudspannerecosystem/spannercg/tree/0be8aa41994daa80a3f2262bed4c6ff12dc4494b). Test inputs are small public examples or authored fixtures. The product never invokes the reference implementation.
 
-## Latest: frozen `b9ab135`
+## Frozen `baf1569`: acceptance still fails
+
+[242/242 Linux tests and immutable binary hash](baf1569/manifest.json) · [contracts](baf1569/contracts.json) · [uncovered source locations](baf1569/uncovered.json). No tests failed or were ignored. The counts below are measurements of this commit, not a feature-completeness percentage.
+
+| Exact same-input check | Result |
+|---|---|
+| [45 original synthesis projects](baf1569/synthesis-all-static.json) | 43/45 indexed; 44/75 reference endpoint pairs recovered (previously 34/75). C function-pointer dispatch 4/23, Laravel 0/6, MediatR 0/4, Celery 2/3, Vuex 1/2. All ten remaining labelled families matched on these examples; two extra Nix pairs. Both C failures, the inline `#ifdef` command table (`cmds.h`) and Zend-style cast/typedef (`rc.c`), remain in the denominator. The smaller [15-suite first-file set](baf1569/synthesis-first.json) is 35/47, not additional evidence to sum. |
+| [22 framework integrations](baf1569/framework-integrations.json) | 21/22 indexed. 7/42 cross-file, 3/4 outgoing route, 0/9 specially-labelled pairs. The Kotlin cross-package name collision aborted on `AlphaBar.kt`. [14 additional mobile/app projects](baf1569/native-and-app.json) all indexed: 8/25 cross-file, 0/1 route, 0/14 specially labelled. Categories overlap. |
+| [48 files, 1,293 unique declaration spans](baf1569/polyglot.json) | All spans agree; 1,582 edges shared, 235 only upstream, 25 only here. Calls: 74/162 plus one port-only. Of the 88 missing calls, [source review](baf1569/call-triage.json) found 59 contradicted, 18 supported, 5 framework-level and 6 unverified. These are not 88 proven false negatives. The two graph implementations found 10/10 separate hand-labelled positive pairs; the port admitted 0/5 prohibited pairs versus 3/5 in the reference. |
+| [Parser source oracle](../../crates/extract/tests/VITEST-ORACLE.md) | 242/260 direct original examples match complete raw graph records, 18 parse refusals. Some are intentionally malformed (`broken.php`, `broken.ts`), others expose real native grammar limits (C++ operators, Metal shader, Kotlin class). Separate C function-pointer sweep: 31/31 intermediate records, not final caller-graph parity. These 242 inputs are distinct from the 242 test functions in the workspace. |
+| [HTTP/stdio and snapshots](baf1569/http-and-stdio.json) · [literal search](baf1569/source-search.json) · [MCP tool calls](baf1569/mcp.json) | The same executable exposed all nine opt-in tools, returned stored source to a reader without a checkout, and produced zero mixed-revision results during 24 publishes and 96 reads. 64 literal queries checked against a sequential scan. Not a matched-agent cost or latency benchmark. |
+
+| Rust lines / branch outcomes | [Workspace tests](baf1569/coverage-workspace.json) | [Workspace + external fixture processes](baf1569/coverage-workspace-and-external.json) |
+|---|---|---|
+| All port-owned source/build files | 15,897/16,968 · 4,161/5,340 | 16,019/16,968 (94.41%) · 4,265/5,340 (79.87%) |
+| Port-owned without five separate test-only source modules | 14,572/15,635 · 4,147/5,326 | 14,694/15,635 (93.98%) · 4,251/5,326 (79.82%) |
+| Original-derived native Rust kernel | 15,224/17,258 · 4,262/6,146 | 15,227/17,258 (88.23%) · 4,270/6,146 (69.48%) |
+
+49 executable objects, 277 workspace profiles; 593 profiles after public-CLI fixtures. Runtime-only coverage of [the exact linked CLI](baf1569/coverage-runtime-binary.json) has a different denominator: tests and unlinked library/build-script code are not represented. Missing instrumentation for two declaration-only src files and three raw test fixtures is reported, not assigned 100%. Compiler-generated C and third-party crates are not Rust workspace coverage. Both strict checks return nonzero:
+
+```sh
+python3 verification/quality/check_reference.py verification/quality/baf1569
+python3 verification/quality/check_coverage.py verification/quality/baf1569/coverage-workspace-and-external.json
+```
+
+## Previous: frozen `b9ab135`
 
 [Manifest, binary hash and 198 test names](b9ab135/manifest.json) · [command, language and framework matrix](b9ab135/contracts.json). The locked Linux workspace passed **198/198 tests**. Separately, the [original](upstream-integration-results.json) passed **69/69** tests in 16 original test files. Passing either suite is not [full graph parity](b9ab135/framework-integrations.json).
 

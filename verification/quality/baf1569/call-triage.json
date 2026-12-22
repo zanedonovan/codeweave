@@ -1,0 +1,18 @@
+{
+  "upstream_calls": 162,
+  "rust_calls": 75,
+  "both": 74,
+  "upstream_only": 88,
+  "rust_only": 1,
+  "triaged": 95,
+  "verdicts": {
+    "contradicted": 59,
+    "unverified": 6,
+    "supported": 25,
+    "framework-evidence": 5
+  },
+  "recovered_since_baseline": {
+    "supported": 7
+  },
+  "new_missing_since_baseline": 0
+}
