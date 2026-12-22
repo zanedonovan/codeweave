@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+"""Index pinned Vitest declaration sites and join them to identifiable paired measurements.
+
+This does not run or count all original assertions. A graph projection on the same
+source is different from executing the original Vitest suite against a Rust adapter.
+"""
+import argparse
+from collections import Counter
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+
+HERE = Path(__file__).resolve().parent
+PROJECT = HERE.parents[1]
+PIN = "0be8aa41994daa80a3f2262bed4c6ff12dc4494b"
+PROJECT_REPORTS = ["synthesis-all-static.json", "framework-integrations.json", "native-and-app.json"]
+
+
+def load(path):
+    return json.loads(path.read_text())
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def inventory(original, reports):
+    rev = subprocess.check_output(["git", "-C", original, "rev-parse", "HEAD"], text=True).strip()
+    if rev != PIN:
+        raise ValueError("unrecognized upstream reference")
+    subprocess.run(["git", "-C", original, "diff", "--quiet", "HEAD", "--", "__tests__", "vitest.config.ts"], check=True)
+    suites = json.loads(subprocess.check_output(["node", HERE/"test_declarations.cjs", original], text=True))
+    files = {f: {"source_sha256": sha(original/f), "cases": sites} for f,sites in suites.items()}
+    manifest = load(reports/"manifest.json")
+    binary = manifest["binary_sha256"]
+    fixtures = PROJECT/"crates/extract/tests"
+    totals = Counter()
+    unmapped = Counter()
+
+    def mark(row, code, info=None):
+        refs = row.setdefault("evidence", {})
+        if info is None:
+            refs[code] = True
+        else:
+            refs.setdefault(code, []).append(info)
+
+    def locate(source, title=None, line=None):
+        sites = suites.get(source, [])
+        if line is None:
+            found = [s for s in sites if s["title"] == title]
+        else:
+            found = [s for s in sites if s["line"] <= line <= s["end"]]
+        if len(found) != 1:
+            return None
+        return found[0]
+
+    for filename in PROJECT_REPORTS:
+        report = load(reports/filename)
+        if (report.get("upstream") or report.get("reference")) != PIN or report["binary_sha256"] != binary:
+            raise ValueError("unbound project measurement: "+filename)
+        groups = {}
+        for case in report["cases"]:
+            suite = case.get("suite") or "frameworks-integration.test.ts"
+            site = locate("__tests__/"+suite, title=case["test"])
+            if not site:
+                raise ValueError(f"{suite}: ambiguous/missing original declaration: {case['test']}")
+            if "observed" in case:
+                expected = sum(o["reference"] for o in case["observed"].values())
+                covered = sum(o["found_in_rust"] for o in case["observed"].values())
+                observed = {"tagged": [covered, expected]}
+                status = case["rust"]
+            else:
+                observed = {k:[case[k]["exact"],case[k]["reference"]]
+                            for k in ("cross_file","route_out","reference_synthesis")}
+                expected = max([v[1] for v in observed.values()], default=0)
+                status = case["port"]
+            quality = ("index-failed" if status != "indexed" else "no-positive-extracted" if not expected
+                       else "all-measured-positives-present" if all(a==b for a,b in observed.values())
+                       else "missing-measured-positive")
+            # An empty subset or all positives present cannot prove an original no-false-positive assertion.
+            mark(site, "paired_project", {"report": filename, "observed": observed, "scope": quality})
+            totals["project:"+quality] += 1
+
+    frozen_diff = load(fixtures/"vitest-known-differences.json")
+    for shard in sorted((fixtures/"vitest-corpus").glob("cases-*.jsonl")):
+        for record in map(json.loads, shard.read_text().splitlines()):
+            status = "tracked-difference" if record["id"] in frozen_diff else "normalized-exact"
+            site = locate(record["origin"], line=record["line"])
+            if site:
+                mark(site,"raw_parse",{"id":record["id"], "status":status})
+            else:
+                unmapped["raw_parse"] += 1
+            totals["raw_parse:"+status] += 1
+
+    for record in load(fixtures/"vitest-cfnptr-sweep.json")["fixtures"]:
+        site = locate(record["origin"], line=record["line"])
+        if site: mark(site,"intermediate_c_sweep",record["line"])
+        else: unmapped["intermediate_c_sweep"] += 1
+        totals["c_sweep_samples"] += 1
+    for record in load(fixtures/"standalone-origin.json")["fixtures"]:
+        site = locate(record["source"], line=record["firstLine"])
+        if site: mark(site,"specialist_parse", record["name"])
+        else: unmapped["specialist_parse"] += 1
+        totals["specialist_samples_with_explicit_origin"] += 1
+    previous=load(HERE/"upstream-integration-results.json")
+    for group in previous["files"]:
+        for record in group["tests"]:
+            site = locate("__tests__/"+group["file"],title=record["name"])
+            if site: mark(site,"reference_tests_run",record["status"])
+            else: unmapped["reference_tests_run"] += 1
+    # Some prior reports predate the optional whole-assertion CLI replay.
+    cli_report = reports / "cli-assertions.json"
+    if cli_report.exists():
+        cli = load(cli_report)
+        if cli["binary_sha256"] != binary or cli["reference"] != PIN:
+            raise ValueError("unbound original CLI assertions")
+        for c in cli["cases"]:
+            site = locate(c["file"], title=c["test"])
+            if not site: raise ValueError(f"unmatched original CLI case {c['test']}")
+            mark(site,"ported_cli_assertions",c["port_passed"])
+            totals["cli_assertion_cases"] += 1
+            totals["cli_assertion_cases_pass"] += int(c["port_passed"])
+
+    paired=("paired_project","raw_parse","intermediate_c_sweep","specialist_parse","ported_cli_assertions")
+    categories=Counter()
+    for f,obj in files.items():
+        by=Counter()
+        for row in obj["cases"]:
+            evidence=row.get("evidence",{})
+            for k in evidence: by[k] += 1
+            if any(k in evidence for k in paired): by["any_paired_observation"] += 1
+            else: by["no_case_linked_paired_evidence"] += 1
+        obj["counts"]=dict(by)
+        categories.update(by)
+        totals["files_with_any_case_linked_pair"] += int(bool(by["any_paired_observation"]))
+    pathnames = [reports/f for f in PROJECT_REPORTS]+[reports/"manifest.json",fixtures/"vitest-corpus/manifest.json",
+              fixtures/"vitest-known-differences.json",fixtures/"vitest-cfnptr-sweep.json",fixtures/"standalone-origin.json", HERE/"upstream-integration-results.json"]
+    if cli_report.exists(): pathnames.append(cli_report)
+    return {
+        "reference": PIN, "product_commit":manifest["product_commit"], "binary_sha256":binary,
+        "method":"Pinned original Vitest-config scope __tests__/**/*.test.ts. Static TS AST declaration sites; gated, parameterized and interpolated/loop-generated sites are not individual runtime parameter rows. Hashes identify actual compiled CLI measurements; selected project/parse probes do not execute the entire original Vitest body on Rust. Direct Rust-only tests, separate SCIP/transport/other corpora and historical original-only suites do not count as paired original assertions. No case-linked evidence here is not a proof a feature is missing.",
+        "inputs_sha256":{p.name if p.parent == reports else str(p.relative_to(PROJECT)):sha(p) for p in pathnames},
+        "original_test_files":len(suites), "static_declaration_sites":sum(map(len,suites.values())),
+        "forms":dict(Counter(r["form"] for ls in suites.values() for r in ls)),
+        "case_site_counts":dict(categories), "counts":dict(totals), "source_records_not_attributed_to_one_case":dict(unmapped),
+        "files":files,
+    }
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("upstream",type=Path);parser.add_argument("reports",type=Path);parser.add_argument("--out",type=Path,required=True)
+    a=parser.parse_args(); obj=inventory(a.upstream.resolve(),a.reports.resolve())
+    a.out.write_text(json.dumps(obj,ensure_ascii=False,separators=(",",":"))+"\n")
+    print(json.dumps({k:v for k,v in obj.items() if k not in ("files","inputs_sha256","method")},indent=2))
+
+
+if __name__=="__main__": main()

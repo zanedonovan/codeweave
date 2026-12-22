@@ -1,0 +1,236 @@
+//! Evidence-limited C++ method binding. Direct local includes define a
+//! translation unit's visible class identities; an unrelated duplicate class
+//! in another project is never a fallback for an unresolved receiver name.
+//! Deliberately excludes namespaces, templates, implicit conversions and
+//! overload selection by rank. Use compiler SCIP data for those.
+mod objc;
+mod scan;
+use cg_core::{Edge, GraphFile};
+use std::collections::{BTreeMap, BTreeSet};
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+struct Signature {
+    name: String,
+    params: Vec<String>,
+    result: String,
+    suffix: Vec<String>,
+}
+#[derive(Clone, Debug)]
+struct Declaration {
+    sig: Signature,
+    overridable: bool,
+    override_: bool,
+}
+#[derive(Clone, Debug)]
+struct Class {
+    name: String,
+    base: Option<String>,
+    final_: bool,
+    fields: Vec<(String, String)>,
+    unknown_overloads: BTreeSet<String>,
+    members: Vec<Declaration>,
+}
+#[derive(Clone, Debug)]
+struct Definition {
+    id: String,
+    class: String,
+    sig: Signature,
+    line: u32,
+    col: u32,
+}
+struct Call {
+    from: String,
+    owner: String,
+    field: String,
+    method: String,
+    arity: usize,
+    line: u32,
+    col: u32,
+}
+#[derive(Default)]
+struct Unit {
+    file_id: String,
+    includes: Vec<(String, u32, u32)>,
+    classes: Vec<Class>,
+    definitions: Vec<Definition>,
+    calls: Vec<Call>,
+}
+#[derive(Default)]
+pub(crate) struct Bridge {
+    units: BTreeMap<String, Unit>,
+    objc: objc::Messages,
+}
+impl Bridge {
+    pub(crate) fn scan(&mut self, g: &GraphFile, src: &str) {
+        if g.language == "objc" {
+            self.objc.scan(g, src);
+            return;
+        }
+        if g.language != "cpp" {
+            return;
+        }
+        if let Some(unit) = scan::unit(g, src) {
+            self.units.insert(g.path.clone(), unit);
+        }
+    }
+    pub(crate) fn apply(self, covered: &BTreeSet<&str>) -> BTreeMap<String, Vec<Edge>> {
+        let mut out = self.objc.apply(covered);
+        // Precompute visibility once; local lexical proofs never consult the filesystem.
+        let mut scopes = BTreeMap::new();
+        for (path, u) in self
+            .units
+            .iter()
+            .filter(|(p, _)| !covered.contains(p.as_str()))
+        {
+            let mut visible = BTreeSet::from([path.as_str()]);
+            for (p, line, col) in &u.includes {
+                let Some(t) = self.units.get(p).filter(|_| !covered.contains(p.as_str())) else {
+                    continue;
+                };
+                visible.insert(p);
+                if p != path {
+                    emit(
+                        &mut out,
+                        path,
+                        &u.file_id,
+                        &t.file_id,
+                        ("imports", *line, *col),
+                        serde_json::json!({"evidence":"quoted-header"}),
+                    );
+                }
+            }
+            scopes.insert(path.as_str(), visible);
+        }
+        let class = |path: &str, name: &str| {
+            let mut it = scopes
+                .get(path)?
+                .iter()
+                .flat_map(|p| self.units[*p].classes.iter().map(move |c| (*p, c)))
+                .filter(|(_, c)| c.name == name);
+            let one = it.next()?;
+            it.next().is_none().then_some(one)
+        };
+        // Map each accepted method body back to its one visible class declaration.
+        // Overlapping builds or multiple bodies for one declaration cause abstention.
+        let mut bodies: BTreeMap<(&str, &str, &str), Vec<(&str, &Definition)>> = BTreeMap::new();
+        for (p, u) in &self.units {
+            for d in &u.definitions {
+                let Some((decl, _)) = class(p, &d.class) else {
+                    continue;
+                };
+                bodies
+                    .entry((decl, &d.class, &d.sig.name))
+                    .or_default()
+                    .push((p, d));
+            }
+        }
+        let binding = |decl: &str, owner: &str, sig: &Signature| {
+            let mut it = bodies
+                .get(&(decl, owner, sig.name.as_str()))?
+                .iter()
+                .filter(|(_, d)| &d.sig == sig);
+            let first = it.next()?;
+            it.next().is_none().then_some(*first)
+        };
+        for (p, u) in &self.units {
+            if covered.contains(p.as_str()) {
+                continue;
+            }
+            for c in &u.calls {
+                let Some((_, owner)) = class(p, &c.owner) else {
+                    continue;
+                };
+                let mut fs = owner.fields.iter().filter(|(f, _)| f == &c.field);
+                let Some((_, ty)) = fs.next() else { continue };
+                if fs.next().is_some() {
+                    continue;
+                }
+                let Some((decl, target)) = class(p, ty) else {
+                    continue;
+                };
+                if target.unknown_overloads.contains(&c.method) {
+                    continue;
+                }
+                let mut methods = target
+                    .members
+                    .iter()
+                    .filter(|m| m.sig.name == c.method && m.sig.params.len() == c.arity);
+                let Some(m) = methods.next() else { continue };
+                if methods.next().is_some() {
+                    continue;
+                }
+                let Some((_, to)) = binding(decl, ty, &m.sig) else {
+                    continue;
+                };
+                emit(
+                    &mut out,
+                    p,
+                    &c.from,
+                    &to.id,
+                    ("calls", c.line, c.col),
+                    serde_json::json!({"evidence":"cpp-typed-member","receiverType":ty,"receiverField":c.field}),
+                );
+            }
+            for child in &u.classes {
+                let Some(base_name) = &child.base else {
+                    continue;
+                };
+                let Some((base_path, base)) = class(p, base_name) else {
+                    continue;
+                };
+                // Skip ambiguous class identities even when inline bodies happen to share a name.
+                if base.final_ || !class(p, &child.name).is_some_and(|(path, _)| path == p) {
+                    continue;
+                }
+                // C++ does not require the override specifier. A visible virtual
+                // base member and matching complete non-static signatures are the proof.
+                for d in &child.members {
+                    let mut bp = base
+                        .members
+                        .iter()
+                        .filter(|m| m.overridable && m.sig == d.sig);
+                    if bp.next().is_none() || bp.next().is_some() {
+                        continue;
+                    }
+                    let (Some((from_path, from)), Some((target_path, to))) = (
+                        binding(base_path, base_name, &d.sig),
+                        binding(p, &child.name, &d.sig),
+                    ) else {
+                        continue;
+                    };
+                    emit(
+                        &mut out,
+                        from_path,
+                        &from.id,
+                        &to.id,
+                        ("calls", from.line, from.col),
+                        serde_json::json!({"synthesizedBy":"cpp-override","dispatch":"possible-virtual","explicitOverride":d.override_,"via":d.sig.name,"registeredAt":format!("{target_path}:{}",to.line)}),
+                    );
+                }
+            }
+        }
+        out
+    }
+}
+fn emit(
+    out: &mut BTreeMap<String, Vec<Edge>>,
+    p: &str,
+    src: &str,
+    dst: &str,
+    site: (&str, u32, u32),
+    metadata: serde_json::Value,
+) {
+    let (kind, line, col) = site;
+    if src == dst {
+        return;
+    }
+    out.entry(p.into()).or_default().push(Edge {
+        source: src.into(),
+        target: dst.into(),
+        kind: kind.into(),
+        line: Some(line),
+        column: Some(col),
+        provenance: "heuristic".into(),
+        metadata,
+    });
+}

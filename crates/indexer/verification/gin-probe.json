@@ -1,0 +1,84 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "96e9186c8316e21b23343c8de1586f45bce0714b57d993fd69ef6936a3b035e2",
+  "registration_candidates": {
+    "reference": 3,
+    "matching": 3,
+    "port_only": 0
+  },
+  "route_references": {
+    "reference": 1,
+    "matching": 1,
+    "port_only": 0
+  },
+  "cross_file_pairs": {
+    "reference": 9,
+    "matching": 9,
+    "port_only": 0
+  },
+  "evidence": [
+    [
+      [
+        "gin.go",
+        "method",
+        "Next",
+        11,
+        17
+      ],
+      "calls",
+      [
+        "app.go",
+        "function",
+        "Logger",
+        3,
+        3
+      ],
+      "app.go:9",
+      "Logger"
+    ],
+    [
+      [
+        "gin.go",
+        "method",
+        "Next",
+        11,
+        17
+      ],
+      "calls",
+      [
+        "app.go",
+        "function",
+        "Recovery",
+        4,
+        4
+      ],
+      "app.go:9",
+      "Recovery"
+    ],
+    [
+      [
+        "gin.go",
+        "method",
+        "Next",
+        11,
+        17
+      ],
+      "calls",
+      [
+        "app.go",
+        "function",
+        "getUser",
+        5,
+        5
+      ],
+      "app.go:10",
+      "getUser"
+    ]
+  ],
+  "reference_only_cross_file_pairs": [],
+  "scope": "Single pinned static fixture, not runtime. GET is empty; Engine.Handlers is not assigned to Context.handlers. Natural source/target, rows, edge kind and registration-site evidence compared.",
+  "warm_update": {
+    "cache_reused": 1,
+    "stale_gin_candidates": 0
+  }
+}

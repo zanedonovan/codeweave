@@ -1,11 +1,13 @@
 //! Build and publish a coherent, repository-scoped code graph in one transaction.
 mod celery_apps;
 mod corpus;
+mod cpp_links;
 mod django_urls;
 mod erlang_c_links;
 mod es_modules;
 mod factories;
 mod frontend_stores;
+mod gin;
 mod go_invocations;
 mod goframe;
 mod iac_links;
@@ -37,7 +39,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.30";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.32";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -151,6 +153,8 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     let mut mediatr = mediatr::Bridge::default();
     let mut frontend_stores = frontend_stores::Bridge::default();
     let mut celery_apps = celery_apps::Apps::default();
+    let mut cpp_links = cpp_links::Bridge::default();
+    let mut gin = gin::Bridge::default();
     let mut java_wiring = java_wiring::Bridge::default();
     let mut go_packages = BTreeMap::<String, String>::new();
     for entry in corpus.files {
@@ -219,6 +223,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
                 factories.add(&graph, &text, pkg, tree.root_node());
                 if let Some(pkg) = pkg {
                     frameworks.scan(&graph, &text, tree.root_node(), pkg);
+                    gin.scan(&graph, &text, tree.root_node(), pkg);
                 }
             }
         }
@@ -227,6 +232,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         }
         spring_events.scan(&graph, &text);
         jvm_imports.scan(&graph, &text);
+        cpp_links.scan(&graph, &text);
         java_wiring.scan(&graph, &text);
         laravel_events.scan(&graph, &text);
         registry_links.scan(&graph, &text);
@@ -314,6 +320,8 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         .chain(django_urls.apply(&mut files, &covered))
         .chain(spring_events.apply(&covered))
         .chain(jvm_imports.apply(&covered))
+        .chain(cpp_links.apply(&covered))
+        .chain(gin.apply(&mut files, &modules, &covered))
         .chain(java_wiring.apply(&mut files, &covered))
         .chain(laravel_events.apply(&covered))
         .chain(mediatr.apply(&covered))
