@@ -1,0 +1,5 @@
+{
+  "package.json": "{\"dependencies\":{\"react-native\":\"^0.74.0\"}}",
+  "BatteryModule.java": "public class BatteryModule extends ReactContextBaseJavaModule {\n  @Override public String getName() { return \"BatteryModule\"; }\n  public void onBatteryChanged() {\n    sendEvent(getReactApplicationContext(),\n      \"myWrapperBatteryEvent\", null);\n  }\n  private void sendEvent(ReactContext ctx, String eventName, Object data) {\n    ctx.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter.class).emit(eventName, data);\n  }\n}\n",
+  "index.ts": "function onBattery() {}\nemitter.addListener('myWrapperBatteryEvent', onBattery);\n"
+}

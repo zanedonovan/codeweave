@@ -1,0 +1,5 @@
+{
+  "package.json": "{\"dependencies\":{\"react-native\":\"^0.73\"}}",
+  "Native.m": "\n@implementation MyEmitter\n- (void)pushMessage {\n    [[Shared shared] sendEventWithName:@\"messaging_message_received\" body:@{}];\n}\n@end\n",
+  "messaging.ts": "\nimport { NativeEventEmitter } from 'react-native';\nconst emitter = new NativeEventEmitter();\nexport function onMessage(listener: (m: any) => void) {\n    return emitter.addListener('messaging_message_received', listener);\n}\n"
+}

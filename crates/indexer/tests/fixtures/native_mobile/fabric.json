@@ -1,0 +1,6 @@
+{
+  "package.json": "{\"dependencies\":{\"react-native\":\"^0.73\"}}",
+  "spec/MyViewNativeComponent.ts": "import { codegenNativeComponent } from 'react-native';\nimport type { ViewProps } from 'react-native';\nexport interface NativeProps extends ViewProps { color?: string; }\nexport default codegenNativeComponent<NativeProps>('MyView');",
+  "ios/MyView.mm": "@interface MyViewView : UIView\n@end\n@implementation MyViewView\n- (void)setColor:(NSString *)c { /* \u2026 */ }\n@end",
+  "src/App.tsx": "import React from 'react';\nimport MyView from '../spec/MyViewNativeComponent';\nexport function App() {\n  return <MyView color=\"red\"/>;\n}"
+}

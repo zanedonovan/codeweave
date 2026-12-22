@@ -1,0 +1,441 @@
+use cg_core::{Snapshot, Store};
+use cg_indexer::{index, IndexOptions};
+use serde_json::json;
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    fs,
+    path::Path,
+};
+use tempfile::tempdir;
+const EXPO: &str = include_str!("fixtures/native_mobile/expo-ios.json");
+const PAIRED: &str = include_str!("fixtures/native_mobile/expo-platforms.json");
+const RN: &str = include_str!("fixtures/native_mobile/rn-legacy.json");
+const FABRIC: &str = include_str!("fixtures/native_mobile/fabric.json");
+fn put(p: &Path, f: &str, s: &str) {
+    let f = p.join(f);
+    fs::create_dir_all(f.parent().unwrap()).unwrap();
+    fs::write(f, s).unwrap()
+}
+fn seed(p: &Path, json: &str) {
+    for (f, s) in serde_json::from_str::<BTreeMap<String, String>>(json).unwrap() {
+        put(p, &f, &s)
+    }
+}
+fn edit(p: &Path, path: &str, change: impl FnOnce(String) -> String) {
+    put(p, path, &change(fs::read_to_string(p.join(path)).unwrap()))
+}
+fn snapshot(p: &Path, db: &mut Store) -> Snapshot {
+    index(db, p, "mobile", &Default::default()).unwrap();
+    db.snapshot("mobile").unwrap().unwrap()
+}
+type Pair = (String, String, String, String, String);
+fn pair(src: &str, kind: &str, file: &str, name: &str, label: &str) -> Pair {
+    (
+        src.into(),
+        kind.into(),
+        file.into(),
+        name.into(),
+        label.into(),
+    )
+}
+fn links(s: &Snapshot) -> BTreeSet<Pair> {
+    let ids = s
+        .files
+        .iter()
+        .flat_map(|f| &f.nodes)
+        .map(|n| (&n.id, n))
+        .collect::<BTreeMap<_, _>>();
+    s.files
+        .iter()
+        .flat_map(|f| &f.edges)
+        .filter(|e| {
+            matches!(
+                e.metadata["synthesizedBy"].as_str(),
+                Some(
+                    "jsx-render"
+                        | "fabric-component-provider"
+                        | "mobile-native-call"
+                        | "mobile-platform-alternative"
+                )
+            )
+        })
+        .map(|e| {
+            let (a, b) = (ids[&e.source], ids[&e.target]);
+            assert_eq!(e.provenance, "heuristic");
+            (
+                a.name.clone(),
+                e.kind.clone(),
+                b.file_path.clone(),
+                b.name.clone(),
+                e.metadata["synthesizedBy"].as_str().unwrap().into(),
+            )
+        })
+        .collect()
+}
+fn call(src: &str, file: &str, name: &str) -> Pair {
+    pair(src, "calls", file, name, "mobile-native-call")
+}
+fn alternatives(method: &str, a: &str, b: &str) -> BTreeSet<Pair> {
+    [a, b]
+        .into_iter()
+        .map(|p| {
+            pair(
+                method,
+                "platform_alternative",
+                p,
+                method,
+                "mobile-platform-alternative",
+            )
+        })
+        .collect()
+}
+fn assert_names_at_source_spans(s: &Snapshot, p: &Path) {
+    for file in &s.files {
+        let source = fs::read_to_string(p.join(&file.path)).unwrap();
+        for n in &file.nodes {
+            if !matches!(
+                n.metadata["synthesizedBy"].as_str(),
+                Some("expo-module" | "rn-export" | "fabric-spec")
+            ) {
+                continue;
+            }
+            assert_eq!(n.start_line, n.end_line);
+            let line = source
+                .lines()
+                .nth(n.start_line as usize - 1)
+                .unwrap()
+                .encode_utf16()
+                .collect::<Vec<_>>();
+            assert_eq!(
+                String::from_utf16(&line[n.start_column as usize..n.end_column as usize]).unwrap(),
+                n.name
+            );
+        }
+    }
+}
+fn add_rn_sdk(p: &Path) {
+    edit(p, "RNThing.java", |s| {
+        format!("import com.facebook.react.bridge.ReactContextBaseJavaModule;\nimport com.facebook.react.bridge.ReactMethod;\n{s}")
+    });
+    edit(p, "RNThing.m", |s| {
+        format!("#import <React/RCTBridgeModule.h>\n{s}")
+    });
+}
+#[test]
+fn actual_expo_factory_and_literal_native_registration_match_not_strings_or_same_method_names() {
+    let d = tempdir().unwrap();
+    let p = d.path();
+    seed(p, EXPO);
+    let mut db = Store::memory().unwrap();
+    let native = "ios/HapticsModule.swift";
+    let method = "uniqueExpoHapticCall";
+    let src = fs::read_to_string(p.join(native)).unwrap();
+    put(
+        p,
+        "ios/Spoof.swift",
+        &src.replace("import ExpoModulesCore", "import Imitation"),
+    );
+    put(
+        p,
+        "ios/Other.swift",
+        &src.replace("HapticsModule", "Other")
+            .replace("ExpoHaptics", "OtherModule"),
+    );
+    put(p,"src/fake.ts","import { requireNativeModule } from 'expo-modules-core-like';const a=requireNativeModule('ExpoHaptics');export function nope(){a.uniqueExpoHapticCall()}");
+    put(p,"src/shadow.ts","import {requireNativeModule} from 'expo-modules-core';const a=requireNativeModule('ExpoHaptics');export function fake(a:any){a.uniqueExpoHapticCall()}");
+    put(p,"src/dynamic.ts","import {requireNativeModule} from 'expo-modules-core';const a=requireNativeModule(someName);export function fake(){a.uniqueExpoHapticCall()}");
+    let initial = snapshot(p, &mut db);
+    let expected = BTreeSet::from([call("impactAsync", native, method)]);
+    assert_eq!(links(&initial), expected);
+    assert_names_at_source_spans(&initial, p);
+    put(p,"src/recovered.ts","import { requireNativeModule } from 'expo-modules-core';const a=requireNativeModule('ExpoHaptics');export function nope(){a.uniqueExpoHapticCall()}
+const broken=;");
+    assert!(index(&mut db, p, "mobile", &Default::default()).is_err());
+    let last = db.snapshot("mobile").unwrap().unwrap();
+    assert_eq!(last.revision, initial.revision);
+    assert_eq!(links(&last), expected);
+    fs::remove_file(p.join("src/recovered.ts")).unwrap();
+    put(
+        p,
+        "ios/Duplicate.swift",
+        &src.replace("HapticsModule", "Duplicate")
+            .replace(method, "anotherMethod"),
+    );
+    assert!(links(&snapshot(p, &mut db)).is_empty());
+    fs::remove_file(p.join("ios/Duplicate.swift")).unwrap();
+    put(p, "src/package.json", "{}");
+    let nested = snapshot(p, &mut db);
+    assert_ne!(initial.revision, nested.revision);
+    assert!(links(&nested).is_empty());
+    fs::remove_file(p.join("src/package.json")).unwrap();
+    assert_eq!(links(&snapshot(p, &mut db)), expected);
+    put(
+        p,
+        native,
+        &src.replace(
+            "    AsyncFunction",
+            "    Property(\"uniqueExpoHapticCall\") { return false }\n    AsyncFunction",
+        ),
+    );
+    assert!(links(&snapshot(p, &mut db)).is_empty());
+    fs::remove_file(p.join(native)).unwrap();
+    assert!(links(&snapshot(p, &mut db)).is_empty());
+}
+#[test]
+fn expo_closed_generic_function_can_have_distinct_platform_implementations_not_an_interplatform_call(
+) {
+    let d = tempdir().unwrap();
+    let p = d.path();
+    let mut db = Store::memory().unwrap();
+    seed(p, PAIRED);
+    let kt = "android/BatteryModule.kt";
+    let ios = "ios/BatteryModule.swift";
+    let method = "getBatteryLevelAsync";
+    put(p,"run.ts","import { requireNativeModule as load } from 'expo-modules-core';const station=load('ExpoBattery');export function read(){station.getBatteryLevelAsync()}");
+    assert_eq!(
+        links(&snapshot(p, &mut db)),
+        BTreeSet::from([call("read", ios, method)])
+    );
+    edit(p, kt, |s| {
+        format!("import expo.modules.kotlin.modules.ModuleDefinition\n{s}")
+    });
+    let s = snapshot(p, &mut db);
+    let mut expect = alternatives(method, kt, ios);
+    expect.extend([call("read", kt, method), call("read", ios, method)]);
+    assert_eq!(links(&s), expect);
+    assert_names_at_source_spans(&s, p);
+    let native_id = s
+        .files
+        .iter()
+        .find(|f| f.path == ios)
+        .unwrap()
+        .nodes
+        .iter()
+        .find(|r| r.name == method)
+        .unwrap()
+        .id
+        .clone();
+    for (query, expected) in [("callees", false), ("callers", true)] {
+        let v = db
+            .query(Some("mobile"), query, &json!({"symbol":method,"file":ios}))
+            .unwrap();
+        assert_eq!(v["root"]["id"], native_id);
+        let neighbours = v["nodes"].as_array().unwrap();
+        assert_eq!(
+            neighbours
+                .iter()
+                .any(|r| r["filePath"] == "run.ts" && r["name"] == "read"),
+            expected
+        );
+        assert!(neighbours.iter().all(|r| r["filePath"] != kt));
+    }
+}
+#[test]
+fn legacy_sdk_imports_and_export_macro_have_per_module_identity_and_suppress_unrelated_code() {
+    let d = tempdir().unwrap();
+    let p = d.path();
+    let mut db = Store::memory().unwrap();
+    seed(p, RN);
+    assert!(links(&snapshot(p, &mut db)).is_empty());
+    add_rn_sdk(p);
+    let a = "RNThing.java";
+    let b = "RNThing.m";
+    let m = "uniquePingMethod";
+    let mut expect = alternatives(m, a, b);
+    expect.extend([call("ping", a, m), call("ping", b, m)]);
+    let s = snapshot(p, &mut db);
+    assert_eq!(links(&s), expect);
+    assert_names_at_source_spans(&s, p);
+    let j = fs::read_to_string(p.join(a)).unwrap();
+    let objc = fs::read_to_string(p.join(b)).unwrap();
+    put(
+        p,
+        "Wrong.java",
+        &j.replace(
+            "com.facebook.react.bridge.ReactMethod",
+            "com.example.ReactMethod",
+        )
+        .replace("class RNThing", "class Wrong")
+        .replace("return \"RNThing\"", "return \"Different\""),
+    );
+    put(
+        p,
+        "Wrong.m",
+        &objc
+            .replace(
+                "#import <React/RCTBridgeModule.h>",
+                "#import <Fake/RCTBridgeModule.h>",
+            )
+            .replace("@implementation RNThing", "@implementation Wrong"),
+    );
+    put(
+        p,
+        "Inactive.m",
+        &objc.replace(
+            "RCT_EXPORT_MODULE()",
+            "#if 0\nRCT_EXPORT_MODULE(RNThing)\n#endif",
+        ),
+    );
+    put(p,"Shadow.ts","import {NativeModules} from 'react-native';export function spoof(NativeModules:any){return NativeModules.RNThing.uniquePingMethod()}");
+    assert_eq!(links(&snapshot(p, &mut db)), expect);
+    put(p, "Duplicate.java", "import com.facebook.react.bridge.ReactContextBaseJavaModule; public class Duplicate extends ReactContextBaseJavaModule { public String getName(){return \"RNThing\";} }");
+    assert_eq!(
+        links(&snapshot(p, &mut db)),
+        BTreeSet::from([call("ping", b, m)])
+    );
+    fs::remove_file(p.join("Duplicate.java")).unwrap();
+    put(
+        p,
+        b,
+        &objc.replace("RCT_EXPORT_MODULE()", "RCT_EXPORT_MODULE(Different)"),
+    );
+    assert_eq!(
+        links(&snapshot(p, &mut db)),
+        BTreeSet::from([call("ping", a, m)])
+    );
+}
+#[test]
+fn fabric_spec_is_not_its_native_implementation_require_exact_project_provider_class_and_spec_directory(
+) {
+    let d = tempdir().unwrap();
+    let p = d.path();
+    let mut db = Store::memory().unwrap();
+    seed(p, FABRIC);
+    let js = pair(
+        "App",
+        "calls",
+        "spec/MyViewNativeComponent.ts",
+        "MyView",
+        "jsx-render",
+    );
+    let native = pair(
+        "MyView",
+        "implements_native_view",
+        "ios/MyView.mm",
+        "MappedView",
+        "fabric-component-provider",
+    );
+    assert_eq!(links(&snapshot(p, &mut db)), BTreeSet::from([js.clone()]));
+    let cfg = json!({"name":"app","dependencies":{"react-native":"*"},"codegenConfig":{"name":"AppSpec","type":"components","jsSrcsDir":"spec","ios":{"componentProvider":{"MyView":"MappedView"}}}});
+    put(p, "package.json", &cfg.to_string());
+    edit(p, "ios/MyView.mm", |s| {
+        format!(
+            "#import <React/RCTViewComponentView.h>\n{}",
+            s.replace("MyViewView", "MappedView")
+                .replace("UIView", "RCTViewComponentView")
+        )
+    });
+    let final_ = snapshot(p, &mut db);
+    assert_eq!(links(&final_), BTreeSet::from([js.clone(), native]));
+    assert_names_at_source_spans(&final_, p);
+    for (k, v) in [
+        ("jsSrcsDir", json!("unrelated")),
+        ("type", json!("modules")),
+        ("ios", json!({"componentProvider":{"MyView":"MyViewView"}})),
+    ] {
+        let mut f = cfg.clone();
+        f["codegenConfig"][k] = v;
+        put(p, "package.json", &f.to_string());
+        assert_eq!(links(&snapshot(p, &mut db)), BTreeSet::from([js.clone()]));
+    }
+}
+#[test]
+fn three_unbound_reference_event_fixtures_never_become_receiver_proven_channel_dispatch() {
+    for raw in [
+        include_str!("fixtures/native_mobile/event-java.json"),
+        include_str!("fixtures/native_mobile/event-objc.json"),
+        include_str!("fixtures/native_mobile/event-wrapper.json"),
+    ] {
+        let d = tempdir().unwrap();
+        let p = d.path();
+        seed(p, raw);
+        let mut db = Store::memory().unwrap();
+        let s = snapshot(p, &mut db);
+        let ids = s
+            .files
+            .iter()
+            .flat_map(|f| &f.nodes)
+            .map(|n| (&n.id, &n.file_path))
+            .collect::<BTreeMap<_, _>>();
+        assert!(!s
+            .files
+            .iter()
+            .flat_map(|f| &f.edges)
+            .any(|e| e.kind == "calls" && ids[&e.source] != ids[&e.target]));
+    }
+}
+
+#[test]
+fn exact_scip_document_owns_js_or_native_source_and_cannot_create_uniqueness() {
+    use prost::Message;
+    #[derive(Clone, PartialEq, Message)]
+    struct Doc {
+        #[prost(string, tag = "1")]
+        path: String,
+        #[prost(string, tag = "5")]
+        text: String,
+        #[prost(int32, tag = "6")]
+        encoding: i32,
+    }
+    #[derive(Clone, PartialEq, Message)]
+    struct Idx {
+        #[prost(message, repeated, tag = "2")]
+        docs: Vec<Doc>,
+    }
+    for (covered, duplicate) in [
+        ("src/index.ts", false),
+        ("ios/HapticsModule.swift", false),
+        ("ios/Duplicate.swift", true),
+    ] {
+        let d = tempdir().unwrap();
+        let p = d.path().join("repo");
+        seed(&p, EXPO);
+        let mut st = Store::memory().unwrap();
+        assert_eq!(links(&snapshot(&p, &mut st)).len(), 1);
+        if duplicate {
+            let code = fs::read_to_string(p.join("ios/HapticsModule.swift")).unwrap();
+            put(
+                &p,
+                covered,
+                &code
+                    .replace("HapticsModule", "Duplicate")
+                    .replace("uniqueExpoHapticCall", "other"),
+            );
+            assert!(links(&snapshot(&p, &mut st)).is_empty());
+        }
+        let file = d.path().join("strict.scip");
+        fs::write(
+            &file,
+            Idx {
+                docs: vec![Doc {
+                    path: covered.into(),
+                    text: fs::read_to_string(p.join(covered)).unwrap(),
+                    encoding: 1,
+                }],
+            }
+            .encode_to_vec(),
+        )
+        .unwrap();
+        index(
+            &mut st,
+            &p,
+            "mobile",
+            &IndexOptions {
+                scip: vec![file],
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        let snapshot = st.snapshot("mobile").unwrap().unwrap();
+        assert!(links(&snapshot).is_empty());
+        let file = snapshot.files.iter().find(|f| f.path == covered).unwrap();
+        assert!(file
+            .nodes
+            .iter()
+            .any(|n| n.metadata.get("scipDocumentHash").is_some()));
+        assert!(!file
+            .nodes
+            .iter()
+            .any(|n| n.metadata["synthesizedBy"] == "expo-module"));
+    }
+}

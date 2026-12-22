@@ -1,0 +1,5 @@
+{
+  "package.json": "{\"name\":\"x\",\"dependencies\":{\"react-native\":\"^0.73\"}}",
+  "Emitter.m": "\n@implementation Emitter\n- (void)reportLocation {\n    [self sendEventWithName:@\"locationUpdate\" body:@{}];\n}\n@end\n",
+  "App.js": "\nfunction onLocation(payload) {\n    console.log(payload);\n}\nemitter.addListener('locationUpdate', onLocation);\n"
+}

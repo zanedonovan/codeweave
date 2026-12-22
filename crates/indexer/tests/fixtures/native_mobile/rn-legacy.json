@@ -1,0 +1,6 @@
+{
+  "package.json": "{\"dependencies\":{\"react-native\":\"^0.74.0\"}}",
+  "index.ts": "import { NativeModules } from 'react-native';\nexport function ping() { return NativeModules.RNThing.uniquePingMethod(); }\n",
+  "RNThing.java": "public class RNThing extends ReactContextBaseJavaModule {\n  @Override public String getName() { return \"RNThing\"; }\n  @ReactMethod public void uniquePingMethod(Callback cb) {}\n}\n",
+  "RNThing.m": "@implementation RNThing\nRCT_EXPORT_MODULE()\nRCT_EXPORT_METHOD(uniquePingMethod:(RCTResponseSenderBlock)cb) {}\n@end\n"
+}

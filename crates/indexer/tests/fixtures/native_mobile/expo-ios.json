@@ -1,0 +1,5 @@
+{
+  "package.json": "{\"dependencies\":{\"expo-modules-core\":\"^1.0.0\"}}",
+  "ios/HapticsModule.swift": "\nimport ExpoModulesCore\npublic class HapticsModule: Module {\n  public func definition() -> ModuleDefinition {\n    Name(\"ExpoHaptics\")\n    AsyncFunction(\"uniqueExpoHapticCall\") { in /* \u2026 */ }\n  }\n}\n",
+  "src/index.ts": "\nimport { requireNativeModule } from 'expo-modules-core';\nconst Haptics = requireNativeModule('ExpoHaptics');\nexport async function impactAsync() {\n  return await Haptics.uniqueExpoHapticCall();\n}\n"
+}

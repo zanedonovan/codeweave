@@ -1,0 +1,108 @@
+use super::*;
+use std::path::Path;
+#[derive(Clone, serde::Serialize)]
+pub(super) struct Package {
+    pub root: String,
+    pub expo: bool,
+    pub rn: bool,
+    pub spec_dir: Option<String>,
+    pub providers: BTreeMap<String, String>,
+}
+impl Package {
+    pub fn allowed(&self, f: Family) -> bool {
+        match f {
+            Family::Expo => self.expo,
+            Family::Legacy => self.rn,
+        }
+    }
+}
+pub(super) fn project_scopes<'a>(
+    d: &Dir,
+    files: impl Iterator<Item = &'a String>,
+) -> anyhow::Result<BTreeMap<String, Package>> {
+    let mut docs: BTreeMap<String, Option<Package>> = BTreeMap::new();
+    let mut out = BTreeMap::new();
+    let mut missing = BTreeSet::new();
+    for path in files {
+        let Some(parent) = Path::new(path).parent() else {
+            continue;
+        };
+        for dir in parent.ancestors() {
+            let name = dir.join("package.json");
+            let root = name.to_string_lossy().to_string();
+            if missing.contains(&root) {
+                continue;
+            }
+            if !docs.contains_key(&root) {
+                match d.symlink_metadata(&name) {
+                    Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                        missing.insert(root);
+                        continue;
+                    }
+                    Err(e) => return Err(e.into()),
+                    Ok(m) if !m.is_file() => {
+                        docs.insert(root.clone(), None);
+                    }
+                    Ok(_) => {
+                        let json = super::super::corpus::optional_text(d, &name)?
+                            .and_then(|v| serde_json::from_str::<serde_json::Value>(&v).ok());
+                        let pkg = json.filter(|x| x.is_object()).map(|doc| {
+                            let dep = |id: &str| {
+                                ["dependencies", "peerDependencies", "optionalDependencies"]
+                                    .iter()
+                                    .any(|k| doc[k][id].is_string())
+                            };
+                            let mut providers = BTreeMap::new();
+                            let cg = &doc["codegenConfig"];
+                            if cg["name"].as_str().is_some_and(ident)
+                                && matches!(cg["type"].as_str(), Some("components" | "all"))
+                            {
+                                if let Some(mp) = cg["ios"]["componentProvider"].as_object() {
+                                    for (k, v) in mp {
+                                        if let Some(s) = v.as_str().filter(|s| ident(s) && ident(k))
+                                        {
+                                            providers.insert(k.clone(), s.into());
+                                        }
+                                    }
+                                }
+                            }
+                            Package {
+                                root: root.clone(),
+                                expo: dep("expo-modules-core"),
+                                rn: dep("react-native"),
+                                spec_dir: cg["jsSrcsDir"]
+                                    .as_str()
+                                    .filter(|p| {
+                                        !p.is_empty()
+                                            && !p.contains(['\\', ':'])
+                                            && Path::new(p).components().all(|c| {
+                                                matches!(
+                                                    c,
+                                                    std::path::Component::Normal(_)
+                                                        | std::path::Component::CurDir
+                                                )
+                                            })
+                                    })
+                                    .map(|p| {
+                                        dir.join(p)
+                                            .components()
+                                            .filter(|c| !matches!(c, std::path::Component::CurDir))
+                                            .collect::<std::path::PathBuf>()
+                                            .to_string_lossy()
+                                            .to_string()
+                                    }),
+                                providers,
+                            }
+                        });
+                        docs.insert(root.clone(), pkg);
+                    }
+                }
+            }
+            if let Some(Some(cx)) = docs.get(&root) {
+                out.insert(path.clone(), cx.clone());
+            }
+            break;
+        }
+    }
+    Ok(out)
+}

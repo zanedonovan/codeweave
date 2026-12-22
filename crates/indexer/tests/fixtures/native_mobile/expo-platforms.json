@@ -1,0 +1,5 @@
+{
+  "package.json": "{\"dependencies\":{\"expo-modules-core\":\"^1.0.0\"}}",
+  "ios/BatteryModule.swift": "import ExpoModulesCore\npublic class BatteryModule: Module {\n  public func definition() -> ModuleDefinition {\n    Name(\"ExpoBattery\")\n    AsyncFunction(\"getBatteryLevelAsync\") { () -> Float in return 1.0 }\n  }\n}\n",
+  "android/BatteryModule.kt": "import expo.modules.kotlin.modules.Module\nclass BatteryModule : Module() {\n  override fun definition() = ModuleDefinition {\n    Name(\"ExpoBattery\")\n    AsyncFunction<Float>(\"getBatteryLevelAsync\") { 1.0f }\n  }\n}\n"
+}

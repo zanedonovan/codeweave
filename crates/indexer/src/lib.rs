@@ -17,6 +17,7 @@ mod laravel_events;
 mod lexical;
 mod lua_tables;
 mod mediatr;
+mod native_mobile;
 mod nix_options;
 mod overlay;
 mod pinia;
@@ -39,7 +40,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.32";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.33";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -156,6 +157,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     let mut cpp_links = cpp_links::Bridge::default();
     let mut gin = gin::Bridge::default();
     let mut java_wiring = java_wiring::Bridge::default();
+    let mut native_mobile = native_mobile::Bridge::default();
     let mut go_packages = BTreeMap::<String, String>::new();
     for entry in corpus.files {
         let path = entry.path;
@@ -234,6 +236,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         jvm_imports.scan(&graph, &text);
         cpp_links.scan(&graph, &text);
         java_wiring.scan(&graph, &text);
+        native_mobile.scan(&graph, &text);
         laravel_events.scan(&graph, &text);
         registry_links.scan(&graph, &text);
         match lang.as_str() {
@@ -274,6 +277,10 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     frame(
         &mut hasher,
         &serde_json::to_vec(java_wiring.scopes(&corpus.dir)?)?,
+    );
+    frame(
+        &mut hasher,
+        &serde_json::to_vec(&native_mobile.project_scopes(&corpus.dir)?)?,
     );
     let aux_digest = erlang_c.load_aux(&corpus.dir, &corpus.aux_paths)?;
     if !aux_digest.is_empty() {
@@ -323,6 +330,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         .chain(cpp_links.apply(&covered))
         .chain(gin.apply(&mut files, &modules, &covered))
         .chain(java_wiring.apply(&mut files, &covered))
+        .chain(native_mobile.apply(&mut files, &covered, &es_modules, &js_paths))
         .chain(laravel_events.apply(&covered))
         .chain(mediatr.apply(&covered))
         .chain(frontend_stores.apply(&mut files, &covered, &es_modules, &js_paths))
