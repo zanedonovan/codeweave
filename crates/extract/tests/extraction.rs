@@ -21,7 +21,7 @@ fn compare_pinned_iac_wasm_facts() {
 
 #[test]
 fn compare_pinned_specialized_source_modes() {
-    compare_oracle("standalone-oracle", "standalone-fixtures", 26, 6);
+    compare_oracle("standalone-oracle", "standalone-fixtures", 49, 6);
 }
 
 fn compare_oracle(oracle: &str, fixtures: &str, expected_files: usize, expected_langs: usize) {

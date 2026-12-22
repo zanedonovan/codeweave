@@ -156,7 +156,11 @@ impl<'a> Context<'a> {
         let (line, column) = self.position(n);
         self.tables.push_ref(&RefRow {
             from_idx: from,
-            kind: edge_kind_index(kind).unwrap(),
+            kind: if kind == "function_ref" {
+                FUNCTION_REF_CODE
+            } else {
+                edge_kind_index(kind).unwrap()
+            },
             line,
             column,
             reference_name: self.arena.put(name),

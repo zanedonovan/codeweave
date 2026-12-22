@@ -1,0 +1,3 @@
+program MyApp;
+begin
+end.

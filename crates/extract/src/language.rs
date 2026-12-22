@@ -10,6 +10,7 @@ pub fn detect_language(path: &str, source: &str) -> Option<&'static str> {
     Some(match ext.as_str() {
         "ts" | "mts" | "cts" => "typescript",
         "m" | "mm" => "objc",
+        "pas" | "dpr" | "dpk" | "lpr" => "pascal",
         "vb" => "vbnet",
         "sol" => "solidity",
         "ets" => "arkts",
