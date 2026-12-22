@@ -1,4 +1,5 @@
 use crate::{
+    explore_budget::Budget,
     graph::{walk, Key},
     search::{definitions, search},
     Node, Store,
@@ -9,7 +10,6 @@ use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 const SOURCE_BYTES: usize = 48 * 1024;
-const EXPLORE_BYTES: usize = 24 * 1024;
 fn string<'a>(a: &'a Value, k: &str) -> Result<Option<&'a str>> {
     match a.get(k) {
         None | Some(Value::Null) => Ok(None),
@@ -139,6 +139,7 @@ impl ReadView<'_> {
             .store
             .revision(&repo)?
             .ok_or_else(|| anyhow!("unknown repository: {repo}"))?;
+        let mut explore_budget = None;
         let mut res = match name {
             "search" => {
                 let limit = number(args, "limit", 10, 128)?;
@@ -159,7 +160,11 @@ impl ReadView<'_> {
             "status" => status(tx, &repo)?,
             "node" => node(tx, &repo, args)?,
             "callers" | "callees" | "impact" => traversal(tx, &repo, name, args)?,
-            "explore" => explore(tx, &repo, args)?,
+            "explore" => {
+                let b = Budget::for_repo(tx, &repo)?;
+                explore_budget = Some(b);
+                explore(tx, &repo, args, b)?
+            }
             _ => bail!("unknown graph tool: {tool}"),
         };
         res["repo"] = json!(repo);
@@ -171,6 +176,9 @@ impl ReadView<'_> {
             .map(|r| Ok((r.clone(), self.store.revision(&r)?)))
             .collect::<Result<BTreeMap<_, _>>>()?;
         res["revisions"] = json!(revisions);
+        if let Some(b) = explore_budget {
+            b.fit(&mut res)?;
+        }
         Ok(res)
     }
 }
@@ -400,9 +408,44 @@ fn node(db: &Connection, repo: &str, a: &Value) -> Result<Value> {
     v["dependentFilesTruncated"] = json!(d.len() > 64);
     Ok(v)
 }
-fn explore(db: &Connection, repo: &str, a: &Value) -> Result<Value> {
-    let max = number(a, "maxFiles", 12, crate::MAX_EXPLORE_FILES)?;
-    let mut hits = search(db, repo, req(a, "query")?, None, 25)?;
+fn explore(db: &Connection, repo: &str, a: &Value, budget: Budget) -> Result<Value> {
+    let max = number(a, "maxFiles", budget.files, crate::MAX_EXPLORE_FILES)?;
+    let query = req(a, "query")?;
+    let mut hits = search(db, repo, query, None, 25)?;
+    // A named definition in a multi-term query outranks a coincidental path or
+    // substring match, even if an alphabetically earlier file also matched.
+    // Preserve the established database ordering for ties.
+    let words: Vec<_> = query
+        .split_whitespace()
+        .map(|w| w.trim_matches('"'))
+        .collect();
+    let rank = |n: &Node| {
+        if words
+            .iter()
+            .any(|w| n.name.eq_ignore_ascii_case(w) || n.qualified_name.eq_ignore_ascii_case(w))
+        {
+            return 0;
+        }
+        let basename = n.file_path.rsplit('/').next().unwrap_or(&n.file_path);
+        if words
+            .iter()
+            .any(|w| *w == n.file_path || (w.contains('.') && *w == basename))
+        {
+            let public = n.metadata["isExported"] == true || n.metadata["visibility"] == "public";
+            let implementation = matches!(
+                n.kind.as_str(),
+                "function" | "class" | "struct" | "trait" | "enum"
+            );
+            return match (public, implementation) {
+                (true, true) => 1,
+                (true, false) => 2,
+                (false, true) => 3,
+                _ => 4,
+            };
+        }
+        5
+    };
+    hits.sort_by_key(&rank);
     let mut truncated = hits.len() > 24;
     hits.truncate(24);
     let mut keys = BTreeSet::new();
@@ -418,12 +461,16 @@ fn explore(db: &Connection, repo: &str, a: &Value) -> Result<Value> {
             adjacent.extend(w.nodes.into_iter().map(|(k, (n, _))| (k, n)));
         }
     }
-    let mut remaining = EXPLORE_BYTES;
-    for (k, n) in hits
-        .iter()
-        .map(|n| (Key::of(repo, &n.id), n.clone()))
+    let mut remaining = budget.source;
+    let mut candidates: Vec<_> = hits
+        .into_iter()
+        .map(|n| (Key::of(repo, &n.id), n))
         .chain(adjacent)
-    {
+        .collect();
+    // Public entry points in explicitly named files may have arrived through a
+    // reference, not the initial symbol lookup. Keep them ahead of boilerplate.
+    candidates.sort_by_key(|(_, n)| rank(n));
+    for (k, n) in candidates {
         if keys.contains(&k) {
             continue;
         }
@@ -460,6 +507,6 @@ fn explore(db: &Connection, repo: &str, a: &Value) -> Result<Value> {
         .filter(|e| keys.contains(&e.from) && keys.contains(&e.to))
         .collect::<Vec<_>>();
     Ok(
-        json!({"nodes":selected,"edges":links,"sourceBytes":EXPLORE_BYTES-remaining,"sourceByteBudget":EXPLORE_BYTES,"truncated":truncated,"meaning":"ranked static code context from indexed revisions, not a proof of runtime behavior"}),
+        json!({"nodes":selected,"edges":links,"sourceBytes":budget.source-remaining,"sourceByteBudget":budget.source,"truncated":truncated,"meaning":"ranked static code context from indexed revisions, not a proof of runtime behavior"}),
     )
 }

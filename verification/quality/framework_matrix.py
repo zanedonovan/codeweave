@@ -29,10 +29,10 @@ def read(path, rust):
                         synth.setdefault(k,set()).add((nodes[e["source"]],e["kind"],nodes[e["target"]]))
         return graph,synth,set(nodes.values())
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('upstream',type=Path);p.add_argument('--binary',type=Path,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('upstream',type=Path);p.add_argument('--binary',type=Path,required=True);p.add_argument('--all-static',action='store_true',help='Measure every statically decodable literal test, not only the first test per suite');p.add_argument('--output',type=Path,required=True);a=p.parse_args()
     up=a.upstream.resolve();b=a.binary.resolve()
     assert subprocess.check_output(['git','-C',up,'rev-parse','HEAD'],text=True).strip()==PIN
-    inputs=json.loads(subprocess.check_output(['node',HERE/'original_fixtures.cjs',up]))
+    inputs=json.loads(subprocess.check_output(['node',HERE/'original_fixtures.cjs',up]+(['--all-static'] if a.all_static else [])))
     cases=[]
     for case in inputs:
         with tempfile.TemporaryDirectory() as w:
@@ -45,12 +45,14 @@ def main():
                 try:r=subprocess.run(cmd,capture_output=True,env=env,timeout=60)
                 except subprocess.TimeoutExpired:row[name]='timeout';continue
                 row[name]='indexed' if r.returncode==0 else f'index failed ({r.returncode})'
-            if row['rust']!=row['upstream'] or row['upstream']!='indexed':continue
-            up_graph,s,_=read(root/'.spannercg/spannercg.db',False);g,port_synth,n=read(db,True)
+            if row['upstream']!='indexed':continue
+            up_graph,s,_=read(root/'.spannercg/spannercg.db',False)
+            # Missing output from a failed Rust index must not improve the match ratio.
+            g,port_synth,n=read(db,True) if row['rust']=='indexed' else (set(),{},set())
             relaxed=lambda e:(e[0][:3],e[1],e[2][:3]);rg={relaxed(e) for e in g};rn={q[:3] for q in n}
             row['port_labelled']={key:{'total':len(edges),'not_in_reference_graph':len(edges-up_graph),'one_extra':next(iter(sorted(edges-up_graph)),None)} for key,edges in sorted(port_synth.items())}
             row['observed']={name:{'reference':len(edges),'found_in_rust':len(edges & g),'found_ignoring_symbol_ranges':sum(relaxed(e) in rg for e in edges),'both_symbol_names_present':sum(e[0][:3] in rn and e[2][:3] in rn for e in edges),'one_missing':next(iter(sorted(edges-g)),None)}for name,edges in sorted(s.items())}
         print(row['suite'],row.get('observed',{}).keys(),flush=True)
-    data={'upstream':PIN,'binary_sha256':hashlib.file_digest(b.open('rb'),'sha256').hexdigest(),'scope':'First it() per selected *-synthesizer and goframe test file with decodable top-level literal writes; no code or original test assertions executed. No hooks, loops, helper-generated or subsequent fixture stages evaluated. Only edges actually tagged synthesizedBy by original on these exact bytes enter denominator. Match both natural node endpoints (file/kind/name/start/end) plus edge kind; ignore original ID, metadata and column/edge site. This is coverage of a static fixture subset, not production precision or feature completeness.', 'cases':cases}
+    data={'fixture_mode':'all decodable static tests' if a.all_static else 'first decodable test per suite','upstream':PIN,'binary_sha256':hashlib.file_digest(b.open('rb'),'sha256').hexdigest(),'scope':'Selected it() cases from *-synthesizer and goframe test files with decodable top-level literal writes; Rust index failures retain original edges in denominator and have no reportable precision; no code or original test assertions executed. No hooks, loops, helper-generated or subsequent fixture stages evaluated. Only edges actually tagged synthesizedBy by original on these exact bytes enter denominator. Match both natural node endpoints (file/kind/name/start/end) plus edge kind; ignore original ID, metadata and column/edge site. This is coverage of a static fixture subset, not production precision or feature completeness.', 'cases':cases}
     a.output.write_text(json.dumps(data,indent=2)+'\n')
 if __name__=='__main__':main()

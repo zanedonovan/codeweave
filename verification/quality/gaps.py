@@ -6,7 +6,7 @@ from pathlib import Path
 p=argparse.ArgumentParser(description=__doc__);p.add_argument('exported',type=Path);p.add_argument('root',type=Path);p.add_argument('dest',type=Path);a=p.parse_args()
 root=a.root.resolve();d=json.loads(a.exported.read_text())['data'][0];report={}
 def rel(n):
-    path=Path(n)
+    path=Path(n).resolve()
     return str(path.relative_to(root)) if path.is_relative_to(root) and 'crates' in path.relative_to(root).parts[:1] else None
 for f in d['files']:
     k=rel(f['filename'])

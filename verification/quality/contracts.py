@@ -46,6 +46,24 @@ SYNTH={"vueEdges":"Partial explicit SFC component-import binding, not equivalenc
 "cppEdges":"Some uniquely evidenced same-translation-unit scopes; not all dispatch cases.",
 "nixOptionEdges":"Static imports checked; no evidence of full upstream Nix option-synthesis parity.",
 "goCrossFileMethodContainsEdges":"Partial explicit Go receiver ownership; not a complete pass-equivalence measurement."}
+FW.update({
+ "goframeResolver":"Bounded original fixture: direct GoFrame request metadata + exact request-pointer handler; no proof of actual router registration.",
+ "fastapiResolver":"Static imported FastAPI/APIRouter instance decorators and literal HTTP verbs/paths only; mounted router prefixes/deployment are not inferred.",
+ "djangoResolver":"Framework integration: original route-to-view relationship absent in the pinned Django fixture.",
+ "flaskResolver":"Framework integration: original two stacked route-to-view relationships absent in the pinned Flask fixture.",
+ "reactResolver":"Native JSX spans do not imply route-to-component edges: original /home-to-Home relationship missing in the pinned React Router example.",
+})
+SYNTH.update({
+ "goframeEdges":"Scoped declared request type to unique canonical method; original small fixture checked with exact spans.",
+ "celeryEdges":"Genuine decorator/source binding, .delay/.apply_async and qualified aliases; skips unproven third-party decorator instances.",
+ "sidekiqEdges":"Unique scoped job class + instance perform; Ruby sources and deleted/ambiguous reindex controls.",
+ "nixOptionEdges":"Static visible option definitions and module config writes in returned attrsets. No Nix evaluation or module merge semantics.",
+ "cFnPtrEdges":"Partial same-TU typed C struct slots. First sample is not representative; wider original macros, typedefs and cross-file cases can fail.",
+ "erlangBehaviourEdges":"Static declared OTP behavior, exported callback, unique module identities and matching arity; heuristic candidates only.",
+ "registryEdges":"Partial literal named constructor registries, referenced from dynamic class lookup in the same class; not generic JS data flow.",
+ "closureCollEdges":"Static typed Swift/Kotlin callback fields and dispatch; not arbitrary higher-order control flow.",
+ "piniaEdges":"Authenticated options/setup stores and returned actions with static scoped receiver; no general Vue runtime state.",
+})
 def main():
  ap=argparse.ArgumentParser(description=__doc__);ap.add_argument("binary",type=Path);ap.add_argument("--output",type=Path,required=True);a=ap.parse_args();b=a.binary.resolve()
  surface=json.loads((HERE/"upstream-surface.json").read_text())

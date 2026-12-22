@@ -8,6 +8,7 @@ mod query;
 mod search;
 
 mod affected;
+mod explore_budget;
 
 /// Maximum number of distinct files in one explore response.
 pub const MAX_EXPLORE_FILES: usize = 50;
