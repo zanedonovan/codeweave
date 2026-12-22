@@ -1,0 +1,19 @@
+{
+  "subjects": {
+    "before_sha256": "c8087ab04d1b0c105708657f9572af64bbddccf8ae2122cf34dcce97a299dc6c",
+    "after_sha256": "06032f5a0208a90757821919b7276f32183ec8f71d47288d926cd417f2bad8aa"
+  },
+  "checks": [
+    "phase14 rejects inert static declaration; archive unchanged",
+    "new binary refuses stale proof; archive unchanged",
+    "explicit full reconciliation upgrades unchanged source",
+    "scoped inert static declaration admitted; instance call absent",
+    "instance method restored, publicly navigable",
+    "actual saved niladic static caller blocks selective update; graph and revision unchanged",
+    "explicit full sync publishes only correctly bound static call"
+  ],
+  "before_commit": "107b9ad109f3eefac886d6dea199b70d382177b2",
+  "after_commit": "10e5f3cdc4be782de10f8afd70a0b8ab820bccfc",
+  "runner_sha256": "5351f07cea692946dcc648d95fbc3a2218996d6691289f09d7434ca94fb29de0",
+  "scope": "Same local SQLite archive, public index/sync/callers/status. Synthetic fixtures, no project code execution. Source/Test commit; no new upstream body count."
+}

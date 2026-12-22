@@ -89,8 +89,14 @@ fn derive(
     mut files: Vec<GraphFile>,
     units: &BTreeMap<String, Unit>,
     report: &mut IndexReport,
-) -> Result<(Vec<GraphFile>, Health)> {
+) -> Result<Option<(Vec<GraphFile>, Health)>> {
     let paths = project_paths::Paths::relative(&files);
+    if units.iter().any(|(file, unit)| {
+        unit.statics
+            .requires_full(file, &paths, |p| units.get(p).map(|u| &u.statics))
+    }) {
+        return Ok(None);
+    }
     let modules = es_modules::Modules(
         units
             .iter()
@@ -121,7 +127,7 @@ fn derive(
         e.append(&mut declared.remove(&f.path).unwrap_or_default());
         super::attach_edges(f, e, report);
     }
-    Ok((files, health))
+    Ok(Some((files, health)))
 }
 /// Guarded adaptation: the saved profile must reproduce the real current full pipeline exactly.
 pub(super) fn matches(
@@ -134,7 +140,7 @@ pub(super) fn matches(
         units,
         &mut Default::default(),
     )?
-    .0 == full)
+    .is_some_and(|(graph, _)| graph == full))
 }
 /// The same descriptor-based origin key used by full index and local read-through.
 pub fn checkout_identity(root: &Path, fd: &File) -> Result<String> {
@@ -187,15 +193,15 @@ pub fn sync_paths(
     );
     drop(view);
     let provenance = serde_json::json!({"origin":"scopedWorktree","immutable":false,"gitState":"selectedPathsOnly","_localCliRoot":key});
-    let proof: Evidence = serde_json::from_value(
-        store
-            .derivation_evidence(repo, expected)?
-            .context("full sync required: no scoped proof")?,
-    )?;
+    let proof = store
+        .derivation_evidence(repo, expected)?
+        .context("full sync required: no scoped proof")?;
     ensure!(
-        proof.version == DERIVATION,
+        proof["version"].as_str() == Some(DERIVATION),
         "full sync required: stale proof version"
     );
+    let proof: Evidence =
+        serde_json::from_value(proof).context("full sync required: unsupported scoped proof")?;
     let mut units=proof.units.context("full sync required: retained source, SCIP, selection policy or language is outside the certified ordinary JS/TS profile")?;
     let old = store
         .snapshot(repo)?
@@ -255,7 +261,10 @@ pub fn sync_paths(
             .with_context(|| format!("failed to extract {p}; snapshot unchanged"))?;
         f.content_hash = hash;
         f.source = None;
-        let u = analyze(&f, &text).context(
+        let es = es_modules::Module::from_file(&f, &text)
+            .context("full sync required: unsupported source module")?;
+        let typed = ts_member_calls::Links::for_file(&f, &text, &es);
+        let u = analyze(&f, &text, &es, &typed).context(
             "full sync required: selected file uses syntax outside the ordinary-module proof",
         )?;
         units.insert(p.clone(), u);
@@ -272,7 +281,8 @@ pub fn sync_paths(
         raw.iter().map(|(_, f)| f.clone()).collect(),
         &units,
         &mut report,
-    )?;
+    )?
+    .context("full sync required: scoped edit binds an imported static method")?;
     report.files = files.len();
     report.source_changes = SourceChanges::published(Some(&old), &files);
     report.source_changes.files_checked = chosen.len();

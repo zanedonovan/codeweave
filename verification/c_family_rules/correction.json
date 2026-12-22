@@ -1,0 +1,268 @@
+{
+  "corrected_source": "d814196d2e098e65e5b5de0c36c83a5b04e50260",
+  "product_preparse_sha256": "08175851572aafc8c1b06c0f00d0bcc9d080094abe6fb8769f597bd9228381e0",
+  "raw_recovery_file_sha256": "0eef2ab32bbc9e72179356b423d24c66a52676a3f2e2bbf9406f5ee55f13d8d0",
+  "original_wasm_golden_inputs": 260,
+  "whole_body_groups": {
+    "46": {
+      "probe_sha256": "72c291aadfe2430f432b38eaea75b1233f044a09481c3da5f6322b6c442d5663",
+      "harness_sha256": {
+        "verification/c_family_rules/run.py": "8bb3cca90e9ff62aba7fbc1540e82af6bd659332803829cb9dc601c90a544f12",
+        "verification/extended_bodies/select.cjs": "1920c847a5cc1b14aad15503325e27bf9198bc44f7a650ca7633b902b3b36295",
+        "verification/extraction_bodies/run_extraction.py": "886596abe7256839645b46ba47541022aae3e6a655c842c7fc9e8d65d1a73ad0",
+        "verification/c_family_rules/adapter.mjs": "a05388bb41022964d314678504b560df92f4ece074e739d5cd9cf09f972d1a1d",
+        "verification/extraction_bodies/adapter.mjs": "be8ecd8f78cc6baf6839220d905a38c434edf773c653c3931dd74abcd1e3cb2a",
+        "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+        "crates/extract/examples/c_family_probe.rs": "d8900a6291b2aab795a3822a506d23b9dcebddfe146d16289450d6b8cc7eea66"
+      },
+      "passed_reference": 46,
+      "passed_native": 46,
+      "unchanged_case_identities_and_outcomes_as": "bodies.json",
+      "previous_receipt_sha256": "5c45d040f12e4671a4c8b42780db93125171725da41a66f0db654dedc2c9f2f2"
+    },
+    "prior10": {
+      "probe_sha256": "335ef3cf91abeee76297fdd596ed32ed078705fac1e70d40978eccb988bd9ae0",
+      "harness_sha256": {
+        "verification/swift_objc/extraction.py": "fbd9ba01a7f61acea9662fa4286ce28dbffba7e5c0ef260374483fad6798556c",
+        "verification/extended_bodies/select.cjs": "1920c847a5cc1b14aad15503325e27bf9198bc44f7a650ca7633b902b3b36295",
+        "verification/extraction_bodies/run_extraction.py": "886596abe7256839645b46ba47541022aae3e6a655c842c7fc9e8d65d1a73ad0",
+        "verification/extraction_bodies/adapter.mjs": "be8ecd8f78cc6baf6839220d905a38c434edf773c653c3931dd74abcd1e3cb2a",
+        "verification/swift_objc/extra-adapter.mjs": "28bf45e4c53edfcafab8cccf2d8249a8f1d45070d46a294aea3d67fbcc215354",
+        "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+        "crates/extract/examples/swift_objc_probe.rs": "0ca65a98d534e18651c416e803da79f8ad95dc287c88bbfbfef8e3d8d2d925e6"
+      },
+      "passed_reference": 10,
+      "passed_native": 9,
+      "groups": {
+        "Import Extraction Swift imports": {
+          "rust_pass": 4,
+          "total": 4
+        },
+        "Import Extraction C++ macro-prefixed function names (#1093 follow-up)": {
+          "rust_pass": 5,
+          "total": 6
+        }
+      },
+      "unchanged_case_identities_and_outcomes_as": "prior-ten.json",
+      "previous_receipt_sha256": "b9b0da157347173dc6d449a8238652db6373a9dded63fdc4e9a7263d047bf8a2",
+      "remaining_case": [
+        "extraction.test.ts:3979"
+      ]
+    }
+  },
+  "package_command": "cargo test --locked --offline -p cg-extract",
+  "passed": 70,
+  "named_tests": [
+    "decode::contract_tests::text_endpoint_and_lists_and_row_normalization",
+    "decode::contract_tests::rejects_partial_records_and_invalid_wire_version",
+    "decode::contract_tests::json_is_typed_and_provenance_and_diagnostics_are_retained",
+    "decode::contract_tests::ambiguous_explicit_edge_endpoint_and_reference_get_omitted_but_reported",
+    "decode::contract_tests::rejects_invalid_kind_ranges_and_non_utf8_aligned_offsets",
+    "preparse::cpp_decl_macros::tests::lone_capital_identifier_in_a_multiline_expression_is_not_a_macro",
+    "preparse::oracle::gnu_named_variadic_only_changes_the_contiguous_macro_parameter",
+    "preparse::cpp_decl_macros::tests::raw_and_quoted_decoys_and_directives_are_untouched",
+    "preparse::oracle::pure_virtual_scan_does_not_cross_a_directive_or_the_160_byte_suffix_budget",
+    "preparse::oracle::skips_duplicate_zero_width_and_overlapping_edits_in_utf16_units",
+    "preparse::oracle::cuda_launch_budget_language_scope_and_statement_boundary_are_observable",
+    "preparse::oracle::aggregate_unicode_mask_and_isolated_byte_preserving_rule_are_distinct",
+    "preparse::oracle::real_metal_attribute_masks_keep_line_endings_and_utf16_locations_but_not_lookalikes",
+    "templates::merge_contract::repeated_anchors_return_one_identity_and_metadata_never_leaks_to_the_last_row",
+    "templates::merge_contract::repeated_native_block_facts_do_not_create_duplicate_definition_rows",
+    "preparse::cpp_decl_macros::tests::declaration_arguments_are_bounded_and_keep_offsets",
+    "templates::merge_contract::rebase_block_validates_ownership_and_preserves_partial_coordinate_evidence",
+    "preparse::oracle::c_header_guard_requires_short_standalone_body_and_preserves_c_or_cpp_alternatives",
+    "preparse::oracle::matches_pinned_preparser_on_real_syntax_inputs",
+    "missing_newline_only_for_a_complete_quoted_or_system_include",
+    "virtual_methods_without_definitions_are_not_ordinary_member_initializers",
+    "iac_parser_node_fields_states_and_abi_match_pinned_wasm",
+    "bad_syntax_is_a_diagnostic_not_a_fabricated_graph",
+    "specialized_native_grammar_tables_match_original_wasm",
+    "unsupported_languages_and_nested_file_are_bounded",
+    "same_span_aliases_coalesce_distinct_declarations_survive",
+    "compare_pinned_visitor_boundary_cases",
+    "partial_typescript_import_type_array_matches_pinned_wasm_and_is_explicit",
+    "compare_pinned_specialized_source_modes",
+    "compare_pinned_iac_wasm_facts",
+    "compare_pinned_upstream_wasm_facts",
+    "original_offsets_node_identities_and_zero_based_utf16_columns_are_preserved",
+    "at_most_thirty_two_complete_single_member_class_bodies_per_file",
+    "refuses_other_error_shapes_and_never_rewrites_original_input",
+    "two_interfaces_and_unicode_positions_are_reported_without_source",
+    "whole_file_certificate_rejects_unrelated_or_imitated_syntax_errors",
+    "empty_kotlin_member_has_same_complete_graph_as_its_explicit_semicolon_control",
+    "objective_c_actual_site_needs_explicit_scoped_owner_and_matching_selector",
+    "only_simple_immutable_integer_kotlin_property_uses_terminal_member_certificate",
+    "swift_selector_refuses_invalid_or_colliding_attributes_and_competing_source",
+    "c_family_single_rule_requires_its_own_shape_and_preserves_literal_directive_coordinates",
+    "original_unscoped_friend_remains_refused_but_scoped_forward_declaration_is_not_a_class",
+    "c_guards_and_cpp_type_names_do_not_hide_independent_semantics",
+    "recover_only_explicit_simple_member_errors_and_never_let_an_unrelated_error_through",
+    "swift_selector_candidates_are_source_attached_owner_qualified_and_readonly_aware",
+    "explicit_operator_reference_uses_original_source_and_all_recovery_positions",
+    "companion_const_requires_single_decimal_declaration_and_clean_surroundings",
+    "explicit_operator_raw_refs_keep_inner_call_and_do_not_guess_a_complex_receiver",
+    "config_identity_comes_from_keys_not_multiline_values_or_unsafe_syntax",
+    "config_values_are_never_metadata_even_when_multiline_or_text_looks_like_a_key",
+    "html_raw_blocks_comments_and_dynamic_operands_do_not_invent_symbols",
+    "module_ranges_do_not_treat_data_styles_external_files_or_comments_as_code",
+    "no_cross_scope_imports_from_invisible_components",
+    "namespaced_mappers_do_not_interpret_either_sql_text_or_nonmapper_roots_as_calls",
+    "broken_liquid_and_shopify_inputs_do_not_turn_user_data_into_paths",
+    "embedded_utf16_columns_are_original_not_relative",
+    "explicit_cf_dialects_can_express_interfaces_functions_and_hash_calls",
+    "template_syntax_negatives_for_incomplete_markup_and_nondeclarations",
+    "rule_specific_config_and_route_malformed_shapes_fail_closed",
+    "incomplete_cf_components_still_keep_named_scopes_without_fabricated_targets",
+    "identical_blocks_remain_distinct_and_all_endpoints_exist",
+    "cross_scope_cf_query_literals_and_script_paths",
+    "nonstandard_markup_never_widens_tag_or_import_scope",
+    "invalid_inputs_are_bounded_and_do_not_create_phantom_links",
+    "static_routes_reject_missing_handlers_and_config_ignores_nonkeys",
+    "source_position_and_suppression_cover_directives_bare_names_and_malformed_attributes",
+    "compare_pinned_upstream_on_each_template_feature",
+    "actual_reference_c_function_pointer_sweep",
+    "authored_source_guards_match_independent_wasm_without_importing_decoys",
+    "actual_reference_vitest_sources"
+  ],
+  "cli": {
+    "scope": "authored local real CLI/SQLite observations, independent of 46 upstream tests",
+    "cli_sha256": "06032f5a0208a90757821919b7276f32183ec8f71d47288d926cd417f2bad8aa",
+    "runner_sha256": "e60739f5c6c6faf49fefcc8c320f5fb18f661d73518e4c7a93852f2c8e37154c",
+    "fixtures": {
+      "a.c": "2aa59811250202284e3584af8c05372cd1ce74fc0299354331843143839ae338",
+      "b.hpp": "3453909198c32d957dbb1626e77beb84f090cfe4860dcb46d92717791abadbaa"
+    },
+    "states": [
+      {
+        "phase": "cold",
+        "revision": "cg1-ast:39d51b8f4a886b91a2b624ee6d8e4c58c141a1ad90cad4e9fc861dc3320ae4b6",
+        "reused": 0,
+        "extracted": 2,
+        "read_item": true,
+        "present_named_final_types": [
+          "FOO",
+          "BAR",
+          "Public"
+        ],
+        "source_stored": false
+      },
+      {
+        "phase": "identical",
+        "revision": "cg1-ast:39d51b8f4a886b91a2b624ee6d8e4c58c141a1ad90cad4e9fc861dc3320ae4b6",
+        "reused": 2,
+        "extracted": 0,
+        "read_item": true,
+        "present_named_final_types": [
+          "FOO",
+          "BAR",
+          "Public"
+        ],
+        "source_stored": false
+      },
+      {
+        "phase": "rename",
+        "revision": "cg1-ast:9aa1926c5f0c95a5d76347014443d9e2970198d888b0702425082728d0af2587",
+        "reused": 1,
+        "extracted": 1,
+        "read_item": true,
+        "present_named_final_types": [
+          "FOO",
+          "BAR",
+          "Renamed"
+        ],
+        "source_stored": false
+      },
+      {
+        "phase": "broken",
+        "rollback_to": "cg1-ast:9aa1926c5f0c95a5d76347014443d9e2970198d888b0702425082728d0af2587"
+      }
+    ]
+  },
+  "compiler": {
+    "scope": "authored GCC/G++ syntax-only, no project, no runtime, no vendor/ABI proof; literal graph extraction does NOT receive the compiler prelude",
+    "pin": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+    "source_sha256": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a",
+    "runner_sha256": "ebff704ba46d25cbd86d19efac6d8d3e0a9ecd86076dabe364b650993f6579b4",
+    "probe_sha256": "72c291aadfe2430f432b38eaea75b1233f044a09481c3da5f6322b6c442d5663",
+    "compilers": {
+      "g++": "14.2.0",
+      "gcc": "14.2.0"
+    },
+    "historic_3979": [
+      {
+        "line": 3982,
+        "expected_name": "default_allocate",
+        "literal_sha256": "9c59158fcee25e5d9ce9284eea643b77b0bd22f0121f2dce8e0225a56f7f3c84",
+        "literal_graph_found": true,
+        "literal_graph_abstained": false,
+        "defined_free_compiles": true,
+        "defined_class_compiles": true,
+        "wrapped_graph_found": true
+      },
+      {
+        "line": 3983,
+        "expected_name": "strequal",
+        "literal_sha256": "bee950b12018348ca804c98492940f906482964a69f1c5f720946ec7b166c8a3",
+        "literal_graph_found": true,
+        "literal_graph_abstained": false,
+        "defined_free_compiles": true,
+        "defined_class_compiles": true,
+        "wrapped_graph_found": true
+      },
+      {
+        "line": 3984,
+        "expected_name": "as_utf8",
+        "literal_sha256": "639c51fc6da591e9c4369cdd8365f29da55f962f9ccc6ac64d58c2f477891a3e",
+        "literal_graph_found": true,
+        "literal_graph_abstained": false,
+        "defined_free_compiles": true,
+        "defined_class_compiles": true,
+        "wrapped_graph_found": true
+      },
+      {
+        "line": 3986,
+        "expected_name": "get_name",
+        "literal_sha256": "6f04a1bb54fcde91996d60df9addba4c5197f5a9b8dc81137e741a1c4d214344",
+        "literal_graph_found": false,
+        "literal_graph_abstained": true,
+        "defined_free_compiles": false,
+        "defined_class_compiles": true,
+        "wrapped_graph_found": true
+      },
+      {
+        "line": 3987,
+        "expected_name": "get_pos",
+        "literal_sha256": "a6ebdc68eb5b367d97d2a18ad9b69769fe0c52d702199ca1445f5756c7ec88c1",
+        "literal_graph_found": false,
+        "literal_graph_abstained": true,
+        "defined_free_compiles": true,
+        "defined_class_compiles": true,
+        "wrapped_graph_found": true
+      },
+      {
+        "line": 3988,
+        "expected_name": "call",
+        "literal_sha256": "287f60c0f878aaa33a8e96050afc2036051ac8c6fad25ac4848a5391ffb0ef7a",
+        "literal_graph_found": true,
+        "literal_graph_abstained": false,
+        "defined_free_compiles": true,
+        "defined_class_compiles": true,
+        "wrapped_graph_found": true
+      },
+      {
+        "line": 3989,
+        "expected_name": "compute",
+        "literal_sha256": "1a5120f754c600726e2b280f32d399bde356b93fd8ba580249c15e88d3315c93",
+        "literal_graph_found": true,
+        "literal_graph_abstained": false,
+        "defined_free_compiles": true,
+        "defined_class_compiles": true,
+        "wrapped_graph_found": true
+      }
+    ],
+    "ordinary_final_classes_compile": true,
+    "declared_type_pointer": true,
+    "undefined_attribute_compiler_fails": true,
+    "malformed_file_graph_refuses": true
+  }
+}

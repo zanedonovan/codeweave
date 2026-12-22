@@ -4,6 +4,7 @@ use crate::{
     es_modules::{Module, Modules},
     lexical,
     project_paths::Paths,
+    ts_member_calls::{Links, StaticGuard},
 };
 use cg_core::{Edge, GraphFile};
 use serde::{Deserialize, Serialize};
@@ -14,6 +15,7 @@ use tree_sitter::{Node, Parser};
 pub(crate) struct Unit {
     pub(super) module: Module,
     pub(super) blocked: BTreeSet<usize>,
+    pub(super) statics: StaticGuard,
     /// Source-certified local concrete class -> niladic ordinary public method -> declaration ID.
     members: BTreeMap<String, BTreeMap<String, String>>,
     /// Raw constructor occurrence and method occurrence share one lexical local declaration.
@@ -131,12 +133,6 @@ fn simple(root: Node, s: &str, from: &str) -> bool {
         }
         // Exclude dynamic or framework calls and shadow-changing writes. Declaration/function
         // bodies above are still constrained recursively. No objects, templates, JSX or lambdas.
-        // Static member calls require typed derivation on a full snapshot.
-        if kind == "method_definition"
-            && (0..n.child_count()).any(|i| n.child(i).is_some_and(|x| x.kind() == "static"))
-        {
-            return false;
-        }
         if kind == "expression_statement" {
             return false;
         }
@@ -181,7 +177,7 @@ fn simple(root: Node, s: &str, from: &str) -> bool {
         }
     }
 }
-pub(crate) fn analyze(f: &GraphFile, s: &str) -> Option<Unit> {
+pub(crate) fn analyze(f: &GraphFile, s: &str, module: &Module, typed: &Links) -> Option<Unit> {
     if !matches!(f.language.as_str(), "typescript" | "javascript") || !f.diagnostics.is_empty() {
         return None;
     }
@@ -194,7 +190,6 @@ pub(crate) fn analyze(f: &GraphFile, s: &str) -> Option<Unit> {
     if root.has_error() || !simple(root, s, &f.path) {
         return None;
     }
-    let module = Module::parse(&f.language, s)?;
     let blocked = lexical::blocked(&f.language, s, &f.references);
     let at = lexical::reference_positions(s, f.references.iter().enumerate())
         .into_iter()
@@ -339,7 +334,8 @@ pub(crate) fn analyze(f: &GraphFile, s: &str) -> Option<Unit> {
         .filter_map(|(k, mut v)| (v.len() == 1).then(|| (k, v.pop().unwrap())))
         .collect();
     Some(Unit {
-        module,
+        statics: typed.static_guard(module),
+        module: module.clone(),
         blocked,
         members,
         uses,

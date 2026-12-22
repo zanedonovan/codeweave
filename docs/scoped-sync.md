@@ -12,4 +12,13 @@ Use a normal full index first. `--path` means a canonical relative *file*, not a
 
 For a simple `const h = new Imported(); return h.method();` in a niladic function, navigation can identify the unique declared public instance method when constructor, import, alias/reexport and target evidence agree. It is not a runtime dispatch claim or general TypeScript type inference.
 
+A static declaration alone does not force a full sync. For example, changing
+`Helper.greet` to a static method removes it as a target for `new Helper().greet()`.
+If the selected edit instead binds a direct named import such as
+`import {Helper as H} from './provider'; … return H.greet(7)` to a compatible
+public static declaration, the ordinary replay stops before publication. Run
+an explicit full sync to index that static call. Unselected call sites use the
+published snapshot, not any pending editor or disk changes. The private check
+records parameter/argument kinds (for example number), not the value `7`.
+
 `status.resolutionHealth` measures eligible native reference rows, rows actually visited by resolution, and rows left pending. It is scoped to the atomically published revision, not a monitor of a writer in flight. Unknown/legacy has no receipt. Attempted references may remain unresolved; published graph facts and binding evidence retain symbol and path names but no additional source bodies. These are not guarantees that an identifier or a docstring can never contain sensitive text.

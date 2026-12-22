@@ -62,7 +62,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.55";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.56";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -234,13 +234,14 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         if lang == "terraform" && !docs.contains_key(&path) {
             iac_attrs.add(&path, &text);
         }
-        if let Some(unit) = selective::analyze(&graph, &text) {
-            ordinary.insert(path.clone(), unit);
-        }
         if let Some(es) = es_modules::Module::from_file(&graph, &text) {
+            let typed = ts_member_calls::Links::for_file(&graph, &text, &es);
+            if let Some(unit) = selective::analyze(&graph, &text, &es, &typed) {
+                ordinary.insert(path.clone(), unit);
+            }
+            ts_member_calls.merge(typed);
             frontend_stores.scan(&graph, &text, &es);
             jsx_render.scan(&graph, &text, &es);
-            ts_member_calls.scan(&graph, &text, &es);
             react_routes.scan(&graph, &text, &es);
             redux.scan(&graph, &text, &es);
             pinia.scan(&graph, &text, &es);

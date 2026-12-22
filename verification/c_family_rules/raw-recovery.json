@@ -1,0 +1,70 @@
+{
+  "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "faceted_scope": "All canonical raw graph record fields including multiplicities. Not C compiler or whole-project parity.",
+  "script_sha256": "b7fe726f5c56311a56621fe6f7b21365a8e4bf516739105db87446917ecb70c3",
+  "corpus_sha256": {
+    "cases-000.jsonl": "80a39b805f1b08cf12afbcabae6c9571e6fb413cd86b6da84d6ab2a078b2715b",
+    "cases-001.jsonl": "b6a414bc5be5bc6af6943315b49548af86f697ac372685a39c280336a6cd60a8",
+    "cases-002.jsonl": "e60156b699eb76db691a26d084c034a9e28566540fdaa5f7b4d699688a5dae1a",
+    "cases-003.jsonl": "43dbac407ed1fd97c024ca96e01a7159a4bf575f022e649072830ac327c7c450",
+    "cases-004.jsonl": "11a1225c40531e4912009f1f4369e415709b82eb95ef4c1f6a80555af7b338a2",
+    "cases-005.jsonl": "e06eb6cba80dfce7ff419285b00274f549743472650468d36dced06237958afc",
+    "manifest.json": "6330288409fb61db1fb56f82ea0ceeb138b316cb5d2a11db55ef0b76367740b1"
+  },
+  "cases": 260,
+  "previous_subject": "582ad98",
+  "pre_correction_subject": "107b9ad",
+  "recovered": {
+    "id": "extraction.test.ts:4145",
+    "test": "recovers the issue's full isolation table under their real names",
+    "path": "attrs.c",
+    "lang": "c",
+    "sha256": "965129f29732658a7f92eb1cd332f266defd3fbf903e6ad4878563f175c80234"
+  },
+  "probes": {
+    "previous": {
+      "binary_sha256": "56f3e1c261d896b4440dad93e38b02153acc969f1b8a8af51b975a7c7b5807b8",
+      "exact": 244,
+      "signed_delta_sha256": "ccdafd68d472820e4d61061db9176c6b8a283e69dec6af19f4ca46f8b2830f27",
+      "recovered_fixture": {}
+    },
+    "before_unicode_fix": {
+      "binary_sha256": "830317248d009c990b5d076cd3c677dfcffcddccb30e1a66e36886cfd1f23ac2",
+      "exact": 245,
+      "signed_delta_sha256": "4b39bb55bd0a3e9b5ff8f6323b4d170f837e4544b5efe8bf7def58c1fab07b25",
+      "recovered_fixture": {
+        "nodes": {
+          "count": 9,
+          "sorted_multiset_sha256": "0e0ae683a1cd2e43689b29cb80947d35da38081a2d6376cc2592e9d7578f915f"
+        },
+        "edges": {
+          "count": 8,
+          "sorted_multiset_sha256": "c42214c4c2100956dcec6bf45c2516022c293c11a5b009255ccd6aea0fb04f6f"
+        },
+        "refs": {
+          "count": 0,
+          "sorted_multiset_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      }
+    },
+    "corrected": {
+      "binary_sha256": "9fa1bd6064737708b4489a355a12ba356f922ed08234e9144bf336dfab052166",
+      "exact": 245,
+      "signed_delta_sha256": "4b39bb55bd0a3e9b5ff8f6323b4d170f837e4544b5efe8bf7def58c1fab07b25",
+      "recovered_fixture": {
+        "nodes": {
+          "count": 9,
+          "sorted_multiset_sha256": "0e0ae683a1cd2e43689b29cb80947d35da38081a2d6376cc2592e9d7578f915f"
+        },
+        "edges": {
+          "count": 8,
+          "sorted_multiset_sha256": "c42214c4c2100956dcec6bf45c2516022c293c11a5b009255ccd6aea0fb04f6f"
+        },
+        "refs": {
+          "count": 0,
+          "sorted_multiset_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      }
+    }
+  }
+}

@@ -6,6 +6,7 @@ use crate::{
     project_paths::Paths,
 };
 use cg_core::{Edge, GraphFile};
+use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use tree_sitter::{Node, Parser};
 
@@ -14,7 +15,7 @@ enum Kind {
     Static,
     Contract,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Deserialize, Serialize)]
 enum Primitive {
     Number,
     String,
@@ -221,8 +222,75 @@ fn admissible(root: Node<'_>, s: &str) -> bool {
         }
     }
 }
+/// Minimal certificate for scoped replay. These are resolved import spellings,
+/// declared names and primitive *kinds*, never source, arguments or literal values.
+#[derive(Clone, Default, Deserialize, Serialize)]
+pub(crate) struct StaticGuard {
+    provides: BTreeSet<MemberSignature>,
+    needs: BTreeSet<(String, MemberSignature)>,
+}
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Deserialize, Serialize)]
+struct MemberSignature(String, String, Vec<Primitive>);
+
+impl StaticGuard {
+    pub(crate) fn requires_full<'a>(
+        &self,
+        from: &str,
+        paths: &Paths,
+        get: impl Fn(&str) -> Option<&'a Self>,
+    ) -> bool {
+        self.needs.iter().any(|(specifier, signature)| {
+            paths
+                .module(from, specifier)
+                .as_deref()
+                .and_then(&get)
+                .is_some_and(|provider| provider.provides.contains(signature))
+        })
+    }
+}
+/// Full publication and scoped admission must agree on named, direct module bindings.
+fn imported(site: &Site, module: &Module) -> Option<crate::es_modules::Binding> {
+    let b = module.binding(&site.ty, site.kind == Kind::Static)?;
+    ((b.module.starts_with("./") || b.module.starts_with("../"))
+        && !matches!(b.name.as_str(), "default" | "*"))
+    .then_some(b)
+}
 impl Links {
-    pub(super) fn scan(&mut self, f: &GraphFile, s: &str, module: &Module) {
+    pub(super) fn for_file(f: &GraphFile, s: &str, module: &Module) -> Self {
+        let mut out = Self::default();
+        out.scan(f, s, module);
+        out
+    }
+    pub(super) fn merge(&mut self, local: Self) {
+        self.targets.extend(local.targets);
+        self.sites.extend(local.sites);
+    }
+    /// Ordinary replay excludes type aliases. Capture exactly the static subset
+    /// of the already-scanned local facts, independent of which files exist now.
+    pub(super) fn static_guard(&self, module: &Module) -> StaticGuard {
+        let provides = self
+            .targets
+            .iter()
+            .filter(|((_, _, kind, _), _)| *kind == Kind::Static)
+            .map(|((_, class, _, member), (_, args))| {
+                MemberSignature(class.clone(), member.clone(), args.clone())
+            })
+            .collect();
+        let needs = self
+            .sites
+            .iter()
+            .filter(|s| s.kind == Kind::Static)
+            .filter_map(|s| {
+                let b = imported(s, module)?;
+                Some((
+                    b.module,
+                    MemberSignature(b.name, s.member.clone(), s.args.clone()),
+                ))
+            })
+            .collect();
+        StaticGuard { provides, needs }
+    }
+    fn scan(&mut self, f: &GraphFile, s: &str, module: &Module) {
         if [".d.ts", ".d.mts", ".d.cts"]
             .iter()
             .any(|suffix| f.path.ends_with(suffix))
@@ -322,18 +390,9 @@ impl Links {
             if covered.contains(s.file.as_str()) {
                 continue;
             }
-            let Some(b) = modules
-                .0
-                .get(&s.file)
-                .and_then(|m| m.binding(&s.ty, s.kind == Kind::Static))
-            else {
+            let Some(b) = modules.0.get(&s.file).and_then(|m| imported(&s, m)) else {
                 continue;
             };
-            if !b.module.starts_with("./") && !b.module.starts_with("../")
-                || matches!(b.name.as_str(), "default" | "*")
-            {
-                continue;
-            }
             let Some(target_file) = paths.module(&s.file, &b.module) else {
                 continue;
             };

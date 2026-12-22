@@ -2,3 +2,4 @@
 - [x] 2. Implement separately selectable real normalization and kernel name operations, boundary/negative tests and an integrated C/C++ indexing path.
 - [x] 3. Replay genuine baseline/candidate bodies, compiler-defined/counterexample controls, read-only review and selected mutations.
 - [ ] 4. Record exact coverage after independent final audit before archival.
+- [x] 5. Restore and verify aggregate UTF-16 masks independently from isolated-rule byte layout; recheck all 260 original raw extraction cases and remove only a proven obsolete known difference.

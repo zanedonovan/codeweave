@@ -325,3 +325,83 @@ fn scoped_proof_declines_resource_queries_and_escaping_module_names() {
     index(&d);
     assert_eq!(selected(&d, &["src/a.ts"])["published"], false);
 }
+
+#[test]
+fn scoped_static_admission_joins_saved_alias_target_and_signature_not_dirty_source() {
+    const EMPTY: &str = "export class Service {}";
+    const STRING: &str = "export class Service { static go(x:string){return x;} }";
+    const NUMBER: &str = "export class Service { static go(x:number){return x;} }";
+    const NILADIC: &str = "export class Service { static go(){return 2;} }";
+    const OLD: &str = "import {Service as S} from './a'; export function run(){return S.go('PRIVATE_STATIC_ARG_7E91');}";
+    const B_STRING: &str =
+        "import {Service as S} from './b'; export function run(){return S.go('b');}";
+    const B_NILADIC: &str =
+        "import {Service as S} from './b'; export function run(){return S.go();}";
+    let d = empty();
+    let fresh = empty();
+    for t in [&d, &fresh] {
+        put(t, "a.ts", EMPTY);
+        put(t, "b.ts", EMPTY);
+        put(t, "use.ts", OLD);
+        index(t);
+    }
+    let proof = Store::open_read_only(&d.db)
+        .unwrap()
+        .derivation_evidence("r", &rev(&d))
+        .unwrap()
+        .unwrap();
+    assert!(proof["units"]["use.ts"]["statics"]["needs"]
+        .as_array()
+        .is_some_and(|v| !v.is_empty()));
+    assert!(!proof.to_string().contains("PRIVATE_STATIC_ARG_7E91"));
+    // The dirty live caller targets b. The published one targets a.
+    put(&d, "use.ts", B_STRING);
+    for (path, body) in [("b.ts", STRING), ("a.ts", NUMBER)] {
+        put(&d, path, body);
+        put(&fresh, path, body);
+        assert_eq!(selected(&d, &[path])["published"], true);
+        index(&fresh);
+        assert_eq!(files(&d), files(&fresh));
+        assert_eq!(rev(&d), rev(&fresh));
+        assert!(caller(&d, "go", path).is_empty());
+    }
+    let before = files(&d);
+    let at = rev(&d);
+    let unchanged = || {
+        assert_eq!(files(&d), before);
+        assert_eq!(rev(&d), at);
+    };
+    // True match via *saved* caller; the unselected live edit does not disarm it.
+    put(&d, "a.ts", STRING);
+    d.fails(
+        &["--repo", "r", "sync", d.root(), "--path", "a.ts"],
+        "binds an imported static",
+    );
+    unchanged();
+    // True match via selected alias rebinding to b; untouched a.ts stays logically NUMBER.
+    d.fails(
+        &["--repo", "r", "sync", d.root(), "--path", "use.ts"],
+        "binds an imported static",
+    );
+    unchanged();
+    // A formerly incompatible signature and its call change in the same selection.
+    put(&d, "b.ts", NILADIC);
+    put(&d, "use.ts", B_NILADIC);
+    d.fails(
+        &[
+            "--repo",
+            "r",
+            "sync",
+            d.root(),
+            "--path",
+            "use.ts",
+            "--path",
+            "b.ts",
+        ],
+        "binds an imported static",
+    );
+    unchanged();
+    index(&d);
+    assert_eq!(caller(&d, "go", "b.ts"), ["run"]);
+    assert!(caller(&d, "go", "a.ts").is_empty());
+}

@@ -147,3 +147,23 @@ fn pure_virtual_scan_does_not_cross_a_directive_or_the_160_byte_suffix_budget() 
         assert_eq!(prepare("x.cpp", code, "cpp").as_ref(), code);
     }
 }
+
+#[test]
+fn aggregate_unicode_mask_and_isolated_byte_preserving_rule_are_distinct() {
+    let source = "#ifdef __cplusplus\r\nextern \"C\" { /* 💡 */\r\n#endif\r\nint after;\r\n";
+    let aggregate = prepare("api.h", source, "c");
+    assert!(!aggregate.contains("extern"));
+    assert!(aggregate.ends_with("#endif\r\nint after;\r\n"));
+    let columns = |s: &str| {
+        s.split("\r\n")
+            .map(|line| line.encode_utf16().count())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(columns(&aggregate), columns(source));
+    assert_ne!(aggregate.find("int after"), source.find("int after"));
+    assert_eq!(CFamilyRule::CplusplusGuard.normalize(source), source);
+    let ascii = source.replace("💡", "ok");
+    let single = CFamilyRule::CplusplusGuard.normalize(&ascii);
+    assert!(!single.contains("extern"));
+    assert_eq!(single.find("int after"), ascii.find("int after"));
+}

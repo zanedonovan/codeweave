@@ -639,9 +639,11 @@ fn c_family<'a>(s: &'a str, cpp: bool, path: &str, rule: Option<CFamilyRule>) ->
             k += 1;
         }
     }
-    // A non-ASCII span cannot be replaced with plain spaces preserving both
-    // UTF-8 byte lengths and UTF-16 columns. Abstain rather than shift source.
-    edits.retain(|e| s[e.span.0..e.span.1].is_ascii());
+    if rule.is_some() {
+        // The isolated SDK promises both byte and UTF-16 offsets. Indexing
+        // instead follows the original parser's UTF-16/newline masking.
+        edits.retain(|e| s[e.span.0..e.span.1].is_ascii());
+    }
     apply(s, edits)
 }
 fn ident(s: &str) -> bool {
