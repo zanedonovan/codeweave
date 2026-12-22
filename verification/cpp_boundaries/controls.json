@@ -1,0 +1,26 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "compiler": "c++ (Debian 14.2.0-19) 14.2.0",
+  "scope": "C++17 syntax-only. No templates or test code are executed. This is not a waiver for the two original red Rust bodies. No external macro definitions were provided.",
+  "original_global_friend": {
+    "sha256": "1848f45fb4deb83562ea80163d0c54ab8fcdeff09a2b5978571a7486a02570c4",
+    "returncode": 1,
+    "diagnostic": [
+      "<stdin>:4:1: error: \u2018friend\u2019 used outside of class"
+    ]
+  },
+  "corrected_scoped_friend": {
+    "sha256": "653d0006ef866b35105b1f6629fca6a4702286e5a3e2dea69d888e768d445fcd",
+    "returncode": 0,
+    "diagnostic": []
+  },
+  "original_unbound_macros": {
+    "sha256": "e20efa81830fb36c59c45e818e23ce773f3736658d27c51689df1667910ed895",
+    "returncode": 1,
+    "diagnostic": [
+      "<stdin>:1:17: error: \u2018enable_foo\u2019 has not been declared",
+      "<stdin>:1:29: error: expected identifier before \u2018false\u2019",
+      "<stdin>:1:29: error: expected \u2018,\u2019 or \u2018...\u2019 before \u2018false\u2019"
+    ]
+  }
+}

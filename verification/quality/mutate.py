@@ -22,7 +22,8 @@ MUT=[
 ]
 def current_cases():
     # Keep the original suite reproducible; new versions' guards have different shapes.
-    return MUT[:-2]+[
+    return MUT[:9]+[
+        ('config/embedded-repo-whitelist',I+'corpus.rs',r'discovery\.configured = !cfg\.include_ignored\.is_empty\(\);','discovery.configured = false;','cg-indexer'),
         ('http/invalid-bearer',S+'http.rs',r'\|\| !token\.is_some_and\(\|s\| bool::from\(s\.as_bytes\(\)\.ct_eq\(&secret\)\)\)','|| token.is_some_and(|_| true)','spannercg'),
         MUT[-1],
         ('lifecycle/foreign-client-entry',S+'lifecycle/config.rs',r'serde_json::from_str::<Value>\(old.get\(\)\)\? == entry','true','spannercg'),

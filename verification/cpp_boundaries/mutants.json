@@ -1,0 +1,51 @@
+{
+  "scope": "Source-module probes with real prebuilt grammars and production helpers. No CLI, full mutation score, or new linked LLVM coverage claim.",
+  "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "sources_sha256": {
+    "member_operator.rs": "a6c9deb49e1c884f10a5c138c17f6f6387ac2ef44aa52c2ea8ffbd03a07830ee",
+    "terminal_member.rs": "4e5a85958e8bfd589237d17064c3f0257e52fe6b3af441f4dc84cd68de81ed9e",
+    "limits.rs": "d621110125ae5e2514857d107e67b7a1295dfef2def3cdc76c3d8abe850d1950",
+    "textutil.rs": "5ce95fd7f674a36684994d6d2f0ff8e6127c6b2d4ae07665d2e240480bb97473",
+    "main.rs": "a828cab95c05ac8d00c02497d38ffe9f244b6256228e1fddeb578219d4e0dc4f"
+  },
+  "mutation_runner_sha256": "4df49fa69b304c4393783eb458d015462aba235df6eed35d027e6697977b5a61",
+  "kernel_grammar_rlib_sha256": "984ba1a1fc0ae36321b53ea9a2908bf89847331739b93cee484d0adffd32ae14",
+  "results": [
+    {
+      "name": "unchanged production source",
+      "binary_sha256": "55f34e17fd5274ca0d2465d532e1ee6ef2a58467efbbcc3f8b847388e4e5a7b5",
+      "result": "passed",
+      "assertion": null
+    },
+    {
+      "name": "disable explicit equality",
+      "binary_sha256": "9cdc8da46130b92fc8406394fa7a5aeb43f33f8010c3623a748c959f8c0d33e3",
+      "result": "killed_expected_assertion",
+      "assertion": "EQ spelling"
+    },
+    {
+      "name": "increase gap cap",
+      "binary_sha256": "f7e39eb0962ab7bdc196823d9cc0978b11197aa864f26eab1d985158756627c5",
+      "result": "killed_expected_assertion",
+      "assertion": "gap cap"
+    },
+    {
+      "name": "admit nonempty receiver argument",
+      "binary_sha256": "120ae9a9c1a2136f1498970a2a4d7f451518eb47af8a7b806b46033e8310053f",
+      "result": "killed_expected_assertion",
+      "assertion": "nonempty inner call"
+    },
+    {
+      "name": "ignore immutable binding kind",
+      "binary_sha256": "2ea853760414428a5273fad126aae3006652964fc0c57376117856db92a978c5",
+      "result": "killed_expected_assertion",
+      "assertion": "mutable property refusal"
+    },
+    {
+      "name": "disable wrapped property",
+      "binary_sha256": "13080a63c6412fb8e33226e477ecd2ee1905b2a3a4238b66c4e7e38c83ecaa9e",
+      "result": "killed_expected_assertion",
+      "assertion": "valid val wrapper"
+    }
+  ]
+}

@@ -1,3 +1,4 @@
-- [ ] 1. Run and preserve a 38-body paired baseline against the frozen phase-9 library.
-- [ ] 2. Confirm any real extraction defect with a relevant original body, diagnose the source and reject near misses.
-- [ ] 3. Replay the originals against corrected native code, run independent review, selected mutation and complete instrumented measurement; keep active for release acceptance.
+- [x] 1. Run and preserve a 38-body paired baseline against the frozen phase-9 library.
+- [x] 2. Confirm any real extraction defect with a relevant original body, diagnose the source and reject near misses.
+- [x] 3. Replay all 38 originals (36 native pass, two refusals remain), record independent read-only review and selected mutations. See `verification/cpp_boundaries/`.
+- [ ] 4. Record the independent release-level instrumented measurement; active until final acceptance.

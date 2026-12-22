@@ -8,8 +8,11 @@
     "cpp-preparse-defusal": "005ca650d3669cc01b7fe0ed8287e2860402105da86970a6ecefd4dcc288ea44"
   },
   "adapters_sha256": {
-    "extract-adapter.mjs": "d0d1c77ee4d4a8c29760c0827574f15e4f5326b168db403b7aa9bd3965060807",
-    "adapter.mjs": "be8ecd8f78cc6baf6839220d905a38c434edf773c653c3931dd74abcd1e3cb2a"
+    "cpp_boundaries/run.py": "f0561713becf586b6f44e1243b5324c465c999d9409b4aa1a4ef2d581706d503",
+    "portable_bodies/run.py": "4daf2dd8d9b02ced83328e2f032a9824bec43b73e41d51b8f198ced74b01971e",
+    "extended_bodies/select.cjs": "1920c847a5cc1b14aad15503325e27bf9198bc44f7a650ca7633b902b3b36295",
+    "extended_bodies/extract-adapter.mjs": "d0d1c77ee4d4a8c29760c0827574f15e4f5326b168db403b7aa9bd3965060807",
+    "extraction_bodies/adapter.mjs": "be8ecd8f78cc6baf6839220d905a38c434edf773c653c3931dd74abcd1e3cb2a"
   },
   "describes": {
     "extraction": [

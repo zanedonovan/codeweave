@@ -224,7 +224,14 @@ def inventory(original, reports):
         totals[name + "_cases"] = sum(outcomes.values())
         totals[name + "_pass"] = outcomes["passed"]
 
-    paired=(*extra,"unchanged_extraction_body","unchanged_vitest_body","paired_project","raw_parse","intermediate_c_sweep","specialist_parse","ported_cli_assertions")
+    import local_body_inventory
+    local, local_paths = local_body_inventory.join(reports, files, original, manifest)
+    extra_paths.extend(local_paths)
+    for name, outcomes in local.items():
+        for status, n in outcomes.items(): totals[f"local_{name}_{status}_runtime"] = n
+    local_markers = tuple("unchanged_local_" + name for name in local)
+
+    paired=(*local_markers,*extra,"unchanged_extraction_body","unchanged_vitest_body","paired_project","raw_parse","intermediate_c_sweep","specialist_parse","ported_cli_assertions")
     categories=Counter()
     for f,obj in files.items():
         by=Counter()

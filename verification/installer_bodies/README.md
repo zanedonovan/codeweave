@@ -1,0 +1,18 @@
+# Installer contracts: measured, not normalized
+
+Pinned upstream `0be8aa41994daa80a3f2262bed4c6ff12dc4494b`. [Full original fixture](https://github.com/cloudspannerecosystem/spannercg/blob/0be8aa41994daa80a3f2262bed4c6ff12dc4494b/__tests__/installer-targets.test.ts), SHA-256 `5da01499…`. 105 static `it` / `it.each` declarations are **not** 105 executed test cases. This probe selects 23 declaration sites, including the same five parameterized contract sites for two global targets: **28 runtime cases**. Others remain outside this slice.
+
+[Actual Linux Vitest report](observed.json) for working binary `836f1f6d…`: reference **27/28**, direct Codeweave operation **4/28**, explicit directory preparation followed by install **11/28**. Outcomes use actual Vitest assertion bodies and isolated project/home directories. The two Codeweave sequences are different tests of the same assertions, not 15 unique successes. The unasserted Codex JSON-sibling case is explicitly red even for the reference (its TOML target triggers a bare return). The `uninstall` check at line 635 only verifies removal of the brand-specific name; that pass alone cannot show Codeweave removed its own entry. See the separate exact-name controls below.
+
+The selected source contains the complete 5-case global Codex and Antigravity contracts, 3 registry cases and 15 supplementary cases covering partial config/migrations, managed fields and ownership. The native adapter runs real public commands and reads no test expectations to synthesize results. Upstream installs create missing directories, write the `spannercg` key and may edit AGENTS.md or remove old managed blocks. Codeweave uses `codeweave`, binds to an explicit executable/DB, refuses to replace conflicting entries, does not scan or sweep other paths, does not write instructions and has Pi rather than Hermes in its explicit-file registry. These are visible raw differences, not generic exceptions. A passing negative assertion about the old key is not enough for ownership.
+
+[Direct native controls](native-profiles.json) on the same binary: each of the three fresh temporary profiles went through discovery, preview, scoped directory preparation, real config installation, byte-identical repeat, conflicting-entry refusal, removal and sibling/instruction checks. For every configured executable and argument array, the test started the process and checked initialize, tool discovery and `spannercg_explore` against indexed demo source. Actual Pi CLI **1.11.0** loaded its generated `~/.pi/agent/mcp.json`, reported the connected MCP tool and installed/listed/removed the local plugin, with no login or model. That is not an upstream body, nor a new live Codex/Antigravity client validation. See [Pi's MCP configuration docs](https://docs.earendil.com/pi/latest/mcp). [Three isolated production Rust authority mutations](mutations.json) are supplemental, not product-wide mutation coverage.
+
+Reproduce with a built clean upstream checkout and the candidate `codeweave` binary:
+```sh
+python3 -B verification/installer_bodies/run.py ../upstream /absolute/codeweave raw.json
+python3 -B verification/installer_bodies/profile_smoke.py /absolute/codeweave /absolute/pi profiles.json
+python3 -B verification/installer_bodies/mutate.py guards.json
+cargo test --locked -p spannercg --test lifecycle_boundaries
+```
+`run.py --strict` requires all selected original and direct native rows to be asserted passes and therefore fails today. Mac/Windows, a packaged candidate or full installer parity are not claimed. A new exempted or expected assertionless body is never silently counted as success.

@@ -12,6 +12,20 @@ Ask the client to trace a known symbol and report the graph revision. The tool n
 
 For writes, use an existing directory owned by the operator. Edits use a cooperating lock and a same-directory atomic rename; new files are private on Unix and existing file mode is preserved. Unrelated JSON values stay intact, but formatting/key order may change. TOML comments outside the managed entry survive. Conflicting external edits are checked immediately before rename; unrelated tools ignoring the lock can still race. The persistent sibling `.codeweave.lock` avoids a split lock during concurrent edits.
 
+## Inspect a specific client profile
+
+On Unix, use an explicitly chosen absolute, symlink-free profile root (the directory serving as HOME for this client), and the same executable, `--db` and `--repo` that will be used to install. No host scan or client launch occurs:
+
+```sh
+codeweave client-list --select codex,antigravity,pi
+codeweave --db /absolute/graph.sqlite --repo billing client-profile --client pi --profile-root /absolute/profile
+codeweave prepare-client-dir --client pi --profile-root /absolute/profile          # preview only
+codeweave prepare-client-dir --client pi --profile-root /absolute/profile --apply # create missing parent directories only
+codeweave --db /absolute/graph.sqlite --repo billing install --client pi --target /absolute/profile/.pi/agent/mcp.json --apply
+```
+
+Discovery reports the exact path, whether an entry is absent, matching or conflicting/invalid, and a fresh template **without unrelated settings**. For Antigravity it prefers the unified path if the migration marker or unified config exists; it never migrates or deletes old entries. Preparation refuses symlink components, uses private permissions when creating directories and never creates the configuration file. Supply a real path on macOS, where `/tmp` can itself be a symlink. An explicit `install --target` remains a separate action in a trusted configuration directory; it does not create missing parents. For portable preview-only snippets, the existing `client-config --client codex --all-tools` is unchanged.
+
 ## Remove a plugin
 
 Use `pi remove /absolute/path/to/plugin/pi`, `agy plugin uninstall codeweave`, or `codex plugin remove codeweave@codeweave-local`. Removing the Codex marketplace itself is a separate action. These client commands remove the integration, not the database. [Native client smoke tests](../verification/clients/linux.json) record the exact tested versions and checks; no LLM inference or account login is part of that test.

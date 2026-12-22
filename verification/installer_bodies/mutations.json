@@ -1,0 +1,22 @@
+{
+  "linux_scope": "Two actual Rust directory/file authority functions compiled in an isolated crate, not the entire CLI.",
+  "full_source_sha256": "b2cfc9b8d0f14b56ecca7ffca615267d92606dc8c0afab6538ee599fc331967f",
+  "selected_functions_sha256": "1f4d7d05f5599df8520013d5e8916b37c57fa52b598ab2c14431e47a4f47bb2f",
+  "results": [
+    {
+      "name": "root-prefix-link",
+      "baseline": "passed",
+      "mutation": "killed"
+    },
+    {
+      "name": "nested-file-link",
+      "baseline": "passed",
+      "mutation": "killed"
+    },
+    {
+      "name": "foreign-hardlink",
+      "baseline": "passed",
+      "mutation": "killed"
+    }
+  ]
+}
