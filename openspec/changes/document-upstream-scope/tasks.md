@@ -1,0 +1,2 @@
+- [x] Verify and independently review exact original files, bytes, declared-site inventory, witness references and conservative classification. See [ledger and reproduction](../../../verification/scope_audit/README.md); real pinned baseline accepted and six altered ledgers rejected.
+- [x] Publish reproduction and remaining-priority guidance; confirm the [planning audit](../../../verification/scope_audit/) is not consumed as a release waiver. Read-only review separately replayed the 227-file inventory.

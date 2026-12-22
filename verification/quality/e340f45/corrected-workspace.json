@@ -1,0 +1,30 @@
+{
+  "commit": "e5d7798c8e2fc58630e787feab1e46764c0b4948",
+  "original_commit": "e340f45da54f9c1c6636118b89df9e516c64ce91",
+  "tested_crate_or_manifest_diff": [
+    "crates/extract/tests/vitest-known-differences.json"
+  ],
+  "changed_test_only_ledger": "crates/extract/tests/vitest-known-differences.json",
+  "original_ledger_sha256": "377b9babdf8c7828c5378bbc97f72ffdcf68874712f1dcba524f40d219850d01",
+  "corrected_ledger_sha256": "97e41300ac49c0e0edda8f3f11f902ecd3688cedf5c11e4ddc812c6cc10d3f16",
+  "original_workspace": {
+    "passed": 416,
+    "failed": 1,
+    "ignored": 0,
+    "error_test": "actual_reference_vitest_sources"
+  },
+  "passed": 417,
+  "failed": 0,
+  "ignored": 0,
+  "recovered_reference_cases": [
+    "extraction.test.ts:3798",
+    "extraction.test.ts:3931"
+  ],
+  "all_raw_cases": 260,
+  "remaining_differences": 16,
+  "exact_raw_matches": 244,
+  "corrected_oracle_executable_sha256": "efd9ff4eec2de13b72c1e55623c3a56b5b7808dac3e1d4a76aa4d85478928a7f",
+  "original_oracle_executable_sha256": "506596801a06ac6eb37a73e895d7d5aa6fa8524773b2ac1b6390e32af3c96b01",
+  "cli_sha256": "c95081c9cb455bebb125ad2c44ecd047ec821b09894dbe5f8b5078092cdee493",
+  "build": "cargo test --locked --offline --workspace --no-fail-fast in a detached clean e5d7798 tree. Verified unchanged crates, manifests and lock except the expected-error ledger. Isolated corrected LLVM profiles are not merged into original-run coverage."
+}

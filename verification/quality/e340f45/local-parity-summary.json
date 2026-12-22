@@ -1,0 +1,480 @@
+{
+  "attempted_runtime_rows": 494,
+  "upstream_passed_asserted": 493,
+  "native_direct_passed": 463,
+  "unique_original_declaration_sites_with_genuine_whole_body_pair": 489,
+  "new_local_unique_whole_body_sites": 154,
+  "scope": "Counts above include a conditional original installer body that executed no assertions, which is not credited as a genuine passed case. The same 5 installer source lines run twice; the alternate explicit preparation sequence is NOT added to the total. Original-only 17 renderer cases are NOT in 494. Remaining original tests and unsupported equivalence not waived.",
+  "new_profiles": {
+    "local-cpp": {
+      "runtime_attempts": 38,
+      "reference_asserted_pass": 38,
+      "port_passed": 36
+    },
+    "local-query": {
+      "runtime_attempts": 26,
+      "reference_asserted_pass": 26,
+      "port_passed": 26
+    },
+    "local-sync": {
+      "runtime_attempts": 47,
+      "reference_asserted_pass": 47,
+      "port_passed": 47
+    },
+    "local-storage": {
+      "runtime_attempts": 20,
+      "reference_asserted_pass": 20,
+      "port_passed": 19
+    },
+    "local-install": {
+      "runtime_attempts": 28,
+      "reference_asserted_pass": 27,
+      "port_passed": 4
+    }
+  },
+  "new_raw_failures": [
+    {
+      "profile": "local-cpp",
+      "file": "extraction.test.ts",
+      "line": 3765,
+      "title": "Import Extraction C++ forward declarations do not mint phantom class nodes (#1093) keeps only the real definition, dropping repeated forward decls",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: NativeExtractionError: cannot extract file: parse tree contains syntax errors; no graph produced",
+        "phase": "native_extraction_refused"
+      }
+    },
+    {
+      "profile": "local-cpp",
+      "file": "cpp-preparse-defusal.test.ts",
+      "line": 175,
+      "title": "defuseDeclArgMacroCalls (declaration-argument macro statements) leaves non-declaration macro arguments untouched",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: NativeExtractionError: cannot extract file: parse tree contains syntax errors; no graph produced",
+        "phase": "native_extraction_refused"
+      }
+    },
+    {
+      "profile": "local-storage",
+      "file": "node-sqlite-backend.test.ts",
+      "line": 53,
+      "title": "node:sqlite backend — real index + queries uses the node:sqlite backend",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'rusqlite' to be 'node-sqlite' // Object.is equality"
+      }
+    },
+    {
+      "profile": "local-install",
+      "file": "installer-targets.test.ts",
+      "line": 107,
+      "title": "Installer targets — contract codex location=global install writes files; detect.alreadyConfigured becomes true",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: Error: No such file or directory (os error 2)"
+      },
+      "explicit_preparation": {
+        "status": "passed"
+      }
+    },
+    {
+      "profile": "local-install",
+      "file": "installer-targets.test.ts",
+      "line": 121,
+      "title": "Installer targets — contract codex location=global re-running install is idempotent (no actions other than unchanged)",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: Error: No such file or directory (os error 2)"
+      },
+      "explicit_preparation": {
+        "status": "passed"
+      }
+    },
+    {
+      "profile": "local-install",
+      "file": "installer-targets.test.ts",
+      "line": 129,
+      "title": "Installer targets — contract codex location=global install preserves a pre-existing sibling MCP server (where applicable)",
+      "reference": {
+        "status": "failed",
+        "failure": "Error: expected any number of assertion, but got none"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: expected any number of assertion, but got none"
+      },
+      "explicit_preparation": {
+        "status": "failed",
+        "failure": "Error: expected any number of assertion, but got none"
+      }
+    },
+    {
+      "profile": "local-install",
+      "file": "installer-targets.test.ts",
+      "line": 161,
+      "title": "Installer targets — contract codex location=global uninstall reverses install (alreadyConfigured returns to false)",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: Error: No such file or directory (os error 2)"
+      },
+      "explicit_preparation": {
+        "status": "passed"
+      }
+    },
+    {
+      "profile": "local-install",
+      "file": "installer-targets.test.ts",
+      "line": 107,
+      "title": "Installer targets — contract antigravity location=global install writes files; detect.alreadyConfigured becomes true",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: Error: No such file or directory (os error 2)"
+      },
+      "explicit_preparation": {
+        "status": "passed"
+      }
+    },
+    {
+      "profile": "local-install",
+      "file": "installer-targets.test.ts",
+      "line": 121,
+      "title": "Installer targets — contract antigravity location=global re-running install is idempotent (no actions other than unchanged)",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: Error: No such file or directory (os error 2)"
+      },
+      "explicit_preparation": {
+        "status": "passed"
+      }
+    },
+    {
+      "profile": "local-install",
+      "file": "installer-targets.test.ts",
+      "line": 129,
+      "title": "Installer targets — contract antigravity location=global install preserves a pre-existing sibling MCP server (where applicable)",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      },
+      "explicit_preparation": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      }
+    },
+    {
+      "profile": "local-install",
+      "file": "installer-targets.test.ts",
+      "line": 161,
+      "title": "Installer targets — contract antigravity location=global uninstall reverses install (alreadyConfigured returns to false)",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: Error: No such file or directory (os error 2)"
+      },
+      "explicit_preparation": {
+        "status": "passed"
+      }
+    },
+    {
+      "profile": "local-install",
+      "file": "installer-targets.test.ts",
+      "line": 1270,
+      "title": "Installer targets — registry getTarget returns the right target for each id",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be 'hermes' // Object.is equality"
+      },
+      "explicit_preparation": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be 'hermes' // Object.is equality"
+      }
+    },
+    {
+      "profile": "local-install",
+      "file": "installer-targets.test.ts",
+      "line": 1289,
+      "title": "Installer targets — registry resolveTargetFlag throws on unknown id",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [Function] to throw error matching /Unknown --target/ but got 'NATIVE_ACTION_REFUSED: Error: Unknown…'"
+      },
+      "explicit_preparation": {
+        "status": "failed",
+        "failure": "AssertionError: expected [Function] to throw error matching /Unknown --target/ but got 'NATIVE_ACTION_REFUSED: Error: Unknown…'"
+      }
+    },
+    {
+      "profile": "local-install",
+      "file": "installer-targets.test.ts",
+      "line": 203,
+      "title": "Installer targets — partial-state idempotency codex: install writes config.toml AND the AGENTS.md spannercg block (#704)",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: Error: No such file or directory (os error 2)"
+      },
+      "explicit_preparation": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "profile": "local-install",
+      "file": "installer-targets.test.ts",
+      "line": 219,
+      "title": "Installer targets — partial-state idempotency codex: install replaces a legacy AGENTS.md spannercg block with the current one, keeping user content",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '# My codex notes\\n\\nBe terse.\\n\\n<!--…' not to contain 'Prefer `spannercg_search`'"
+      },
+      "explicit_preparation": {
+        "status": "failed",
+        "failure": "AssertionError: expected '# My codex notes\\n\\nBe terse.\\n\\n<!--…' not to contain 'Prefer `spannercg_search`'"
+      }
+    },
+    {
+      "profile": "local-install",
+      "file": "installer-targets.test.ts",
+      "line": 512,
+      "title": "Installer targets — partial-state idempotency antigravity: install writes to LEGACY ~/.gemini/antigravity/mcp_config.json when no migration marker",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: Error: No such file or directory (os error 2)"
+      },
+      "explicit_preparation": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      }
+    },
+    {
+      "profile": "local-install",
+      "file": "installer-targets.test.ts",
+      "line": 524,
+      "title": "Installer targets — partial-state idempotency antigravity: install writes to UNIFIED ~/.gemini/config/mcp_config.json when .migrated marker present",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      },
+      "explicit_preparation": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      }
+    },
+    {
+      "profile": "local-install",
+      "file": "installer-targets.test.ts",
+      "line": 542,
+      "title": "Installer targets — partial-state idempotency antigravity: install writes to UNIFIED path when ~/.gemini/config/mcp_config.json already exists (even without marker)",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      },
+      "explicit_preparation": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      }
+    },
+    {
+      "profile": "local-install",
+      "file": "installer-targets.test.ts",
+      "line": 557,
+      "title": "Installer targets — partial-state idempotency antigravity: entry has NO `type` field (Antigravity rejects entries with it)",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "TypeError: Cannot read properties of undefined (reading 'type')"
+      },
+      "explicit_preparation": {
+        "status": "failed",
+        "failure": "TypeError: Cannot read properties of undefined (reading 'type')"
+      }
+    },
+    {
+      "profile": "local-install",
+      "file": "installer-targets.test.ts",
+      "line": 573,
+      "title": "Installer targets — partial-state idempotency antigravity: install migrates a legacy spannercg entry to the unified path when marker appears",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      },
+      "explicit_preparation": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      }
+    },
+    {
+      "profile": "local-install",
+      "file": "installer-targets.test.ts",
+      "line": 598,
+      "title": "Installer targets — partial-state idempotency antigravity: install preserves a sibling MCP server in mcp_config.json (legacy path)",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      },
+      "explicit_preparation": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      }
+    },
+    {
+      "profile": "local-install",
+      "file": "installer-targets.test.ts",
+      "line": 613,
+      "title": "Installer targets — partial-state idempotency antigravity: install preserves Antigravity-managed fields on sibling servers (e.g. disabled flag)",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      },
+      "explicit_preparation": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      }
+    },
+    {
+      "profile": "local-install",
+      "file": "installer-targets.test.ts",
+      "line": 651,
+      "title": "Installer targets — partial-state idempotency antigravity: uninstall sweeps BOTH legacy and unified paths (handles migration half-state)",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected { spannercg: { …(2) } } to be undefined"
+      },
+      "explicit_preparation": {
+        "status": "failed",
+        "failure": "AssertionError: expected { spannercg: { …(2) } } to be undefined"
+      }
+    },
+    {
+      "profile": "local-install",
+      "file": "installer-targets.test.ts",
+      "line": 676,
+      "title": "Installer targets — partial-state idempotency antigravity: rejects --location=local with a clear note (global-only IDE)",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: no documented profile discovery for this client/location"
+      },
+      "explicit_preparation": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: no documented profile discovery for this client/location"
+      }
+    },
+    {
+      "profile": "local-install",
+      "file": "installer-targets.test.ts",
+      "line": 684,
+      "title": "Installer targets — partial-state idempotency antigravity: does not write GEMINI.md (only gemini target owns instructions)",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: Error: No such file or directory (os error 2)"
+      },
+      "explicit_preparation": {
+        "status": "passed"
+      }
+    },
+    {
+      "profile": "local-install",
+      "file": "installer-targets.test.ts",
+      "line": 865,
+      "title": "Installer targets — partial-state idempotency codex: user-added key inside [mcp_servers.spannercg] survives idempotent re-install",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: Error: No such file or directory (os error 2)"
+      },
+      "explicit_preparation": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'unchanged' to be 'updated' // Object.is equality"
+      }
+    },
+    {
+      "profile": "local-install",
+      "file": "installer-targets.test.ts",
+      "line": 887,
+      "title": "Installer targets — partial-state idempotency codex: install, re-install, and uninstall preserve trailing array-of-tables siblings",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '[mcp_servers.spannercg]\\ncommand = \"o…' to contain 'command = \"spannercg\"'"
+      },
+      "explicit_preparation": {
+        "status": "failed",
+        "failure": "AssertionError: expected '[mcp_servers.spannercg]\\ncommand = \"o…' to contain 'command = \"spannercg\"'"
+      }
+    }
+  ]
+}
