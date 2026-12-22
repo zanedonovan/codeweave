@@ -1,0 +1,73 @@
+{
+  "source_commit": "e340f45da54f9c1c6636118b89df9e516c64ce91",
+  "product_probe_sha256": "bf910c869602ddd84bdb06a4a91dbfd2a00d3fe2a987d266418c882603ee6a68",
+  "oracle_commit": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "scope": "Same frozen Rust extract_raw probe vs all 260 original WASM raw snapshots (19 modes). Signed record multisets include all canonical fields and preserve duplicate count. No raw cases or positive expectations removed; explicit parse-recovery diagnostics retained.",
+  "exact": 244,
+  "total": 260,
+  "original_known_discrepancies": 18,
+  "remaining_known_discrepancies": 16,
+  "remaining_unchanged": true,
+  "fixtures": {
+    "extraction.test.ts:3798": {
+      "path": "Empty.kt",
+      "language": "kotlin",
+      "source_sha256": "472f249557dc71694ae51563c18f35c4fdc2762444e3a40ed94be066d8e7505c",
+      "shard": "cases-003.jsonl",
+      "test": "does NOT affect languages where a bodiless class is complete",
+      "facts": {
+        "nodes": {
+          "records": 4,
+          "sorted_multiset_sha256": "d9e8bc16faae87ac1c70106e52f12d520186cbbd1dcf6d3181596d3610d414b8"
+        },
+        "edges": {
+          "records": 3,
+          "sorted_multiset_sha256": "968ae4c8e4e1f3ce5e70b6ebc698d540f42c4c9f80271d6fd759e7b2fa30d8f9"
+        },
+        "refs": {
+          "records": 0,
+          "sorted_multiset_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      },
+      "diagnostics": [
+        "{\"code\":\"parse_recovery\",\"column\":22,\"line\":2,\"partial\":true,\"reason\":\"kotlin_terminal_member_semicolon\"}"
+      ]
+    },
+    "extraction.test.ts:3931": {
+      "path": "op.cpp",
+      "language": "cpp",
+      "source_sha256": "835fda9cee23952ee1e2eec24f87632d02f1024cc14f91fb760ecec653f3e26d",
+      "shard": "cases-003.jsonl",
+      "test": "emits the bare operator name for a this-> receiver",
+      "facts": {
+        "nodes": {
+          "records": 3,
+          "sorted_multiset_sha256": "3a37e70806ce4c560eb57dbb4bc50a035054a4b603d6e8bc3644549b71872abc"
+        },
+        "edges": {
+          "records": 2,
+          "sorted_multiset_sha256": "8bc6a428e34036d60fa42271b602898330dc546280e6c8ef1187fe21d1cb950c"
+        },
+        "refs": {
+          "records": 2,
+          "sorted_multiset_sha256": "bfb85bf802a457b08fbdeca4256adfaeca7f33a583d9554b83439895ab379f9a"
+        }
+      },
+      "diagnostics": [
+        "{\"code\":\"parse_recovery\",\"column\":33,\"line\":3,\"partial\":true,\"reason\":\"cpp_explicit_member_operator\"}"
+      ]
+    }
+  },
+  "recomputed_reference": {
+    "method": "node crates/extract/tools/vitest-extraction-corpus.cjs ../upstream <empty-temp-dir>; diff -qr crates/extract/tests/vitest-corpus <empty-temp-dir> (no differences on six original WASM golden shards and manifest)",
+    "sha256": {
+      "cases-000.jsonl": "80a39b805f1b08cf12afbcabae6c9571e6fb413cd86b6da84d6ab2a078b2715b",
+      "cases-001.jsonl": "b6a414bc5be5bc6af6943315b49548af86f697ac372685a39c280336a6cd60a8",
+      "manifest.json": "6330288409fb61db1fb56f82ea0ceeb138b316cb5d2a11db55ef0b76367740b1",
+      "cases-002.jsonl": "e60156b699eb76db691a26d084c034a9e28566540fdaa5f7b4d699688a5dae1a",
+      "cases-005.jsonl": "e06eb6cba80dfce7ff419285b00274f549743472650468d36dced06237958afc",
+      "cases-003.jsonl": "43dbac407ed1fd97c024ca96e01a7159a4bf575f022e649072830ac327c7c450",
+      "cases-004.jsonl": "11a1225c40531e4912009f1f4369e415709b82eb95ef4c1f6a80555af7b338a2"
+    }
+  }
+}

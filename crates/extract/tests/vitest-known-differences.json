@@ -5,12 +5,6 @@
   "extraction.test.ts:3776": {
     "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
   },
-  "extraction.test.ts:3798": {
-    "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
-  },
-  "extraction.test.ts:3931": {
-    "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
-  },
   "extraction.test.ts:4145": {
     "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
   },
