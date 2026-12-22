@@ -81,6 +81,15 @@ fn slice(source: Option<&str>, offset: usize, limit: usize, bytes: usize) -> Val
     }
     json!({"available":true,"text":out,"startLine":offset,"endLine":end,"byteTruncated":shortened,"origin":"indexedSnapshot"})
 }
+/// Line-numbered, bounded text for the local CLI's already digest-verified bytes.
+pub fn numbered_source(text: &str, offset: u64, limit: u64) -> Value {
+    slice(
+        Some(text),
+        usize::try_from(offset).unwrap_or(usize::MAX),
+        usize::try_from(limit).unwrap_or(usize::MAX),
+        SOURCE_BYTES,
+    )
+}
 fn source(db: &Connection, repo: &str, path: &str) -> Result<Option<String>> {
     Ok(db
         .query_row(
@@ -113,6 +122,41 @@ impl Store {
     }
 }
 impl ReadView<'_> {
+    /// Local CLI only: return the one repository bound to this checkout, at this same WAL snapshot.
+    /// No filesystem paths or read-through flags are accepted through the graph query surface.
+    pub fn checkout_repo(&self, requested: Option<&str>, binding: &str) -> Result<String> {
+        let mut q = self.transaction.prepare("SELECT repo FROM provenance WHERE json_extract(data,'$._localCliRoot')=?1 AND (?2 IS NULL OR repo=?2) ORDER BY repo LIMIT 2")?;
+        let ids = q
+            .query_map(params![binding, requested], |r| r.get::<_, String>(0))?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        ensure!(ids.len()==1,"checkout is not uniquely bound to this indexed repository; sync the requested checkout first or select --repo");
+        Ok(ids.into_iter().next().unwrap())
+    }
+    /// Indexed raw-file digest, not a local filepath. Consumers must read only from an explicitly bound checkout.
+    pub fn file_digest(&self, repo: &str, path: &str) -> Result<String> {
+        Ok(self.transaction.query_row(
+            "SELECT json_extract(data,'$.contentHash') FROM file WHERE repo=? AND path=?",
+            [repo, path],
+            |r| r.get(0),
+        )?)
+    }
+    /// Original CLI result shape. The Rust searcher's own raw scores are not calibrated probabilities.
+    pub fn scored_hits(
+        &self,
+        repo: &str,
+        query: &str,
+        kind: Option<&str>,
+        limit: usize,
+    ) -> Result<Value> {
+        ensure!(limit <= 128, "search limit exceeds 128");
+        let hits = crate::search::search_scored(&self.transaction, repo, query, kind, limit)?;
+        Ok(Value::Array(
+            hits.into_iter()
+                .map(|(n, score)| json!({"node":brief(repo,&n),"score":score}))
+                .collect(),
+        ))
+    }
+
     pub fn query(&self, repo: Option<&str>, tool: &str, args: &Value) -> Result<Value> {
         ensure!(args.is_object(), "tool arguments must be an object");
         let tx: &Connection = &self.transaction;
@@ -215,9 +259,11 @@ fn status(db: &Connection, repo: &str) -> Result<Value> {
         r.get(0)
     })?;
     let provenance: Option<Value> = db
-        .query_row("SELECT data FROM provenance WHERE repo=?", [repo], |r| {
-            crate::store::decode(r.get(0)?)
-        })
+        .query_row(
+            "SELECT json_remove(data, '$._localCliRoot') FROM provenance WHERE repo=?",
+            [repo],
+            |r| crate::store::decode(r.get(0)?),
+        )
         .optional()?;
     Ok(
         json!({"counts":c,"indexedAtUnix":ts,"provenance":provenance,"sourceState":"indexed snapshot; current checkout not inspected"}),

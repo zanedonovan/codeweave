@@ -123,6 +123,7 @@ pub(super) fn index_report(
     id: &str,
     o: &cg_indexer::IndexOptions,
 ) -> Result<Value> {
+    let binding = crate::compat::index_binding(root);
     let before = git::observe(root);
     let r = cg_indexer::index(store, root, id, o)?;
     let after = git::observe(root);
@@ -131,7 +132,13 @@ pub(super) fn index_report(
     } else {
         json!({"origin":"worktree","immutable":false,"gitState":"changedDuringIndex"})
     };
-    store.set_provenance(id, &r.revision, &prov)?;
+    let mut local = prov.clone();
+    if let Some(binding) =
+        binding.filter(|b| crate::compat::index_binding(root).as_ref() == Some(b))
+    {
+        local["_localCliRoot"] = json!(binding);
+    }
+    store.set_provenance(id, &r.revision, &local)?;
     let mut v = serde_json::to_value(r)?;
     v["provenance"] = prov;
     Ok(v)

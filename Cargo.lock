@@ -322,6 +322,7 @@ dependencies = [
  "serde_json",
  "sha2",
  "tempfile",
+ "toml_edit",
  "tree-sitter",
  "walkdir",
 ]
@@ -2053,8 +2054,10 @@ dependencies = [
  "notify",
  "reqwest",
  "rmcp",
+ "rustix",
  "serde",
  "serde_json",
+ "sha2",
  "subtle",
  "tempfile",
  "tokio",

@@ -2,6 +2,7 @@
 mod celery_apps;
 mod corpus;
 mod cpp_links;
+mod dispatch_evidence;
 mod django_urls;
 mod erlang_c_links;
 mod es_modules;
@@ -27,6 +28,7 @@ mod receivers;
 mod redux;
 mod registry_links;
 mod resolution;
+mod rust_modules;
 mod sidekiq;
 mod spring_events;
 mod web_routes;
@@ -40,7 +42,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.34";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.36";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -155,6 +157,8 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     let mut frontend_stores = frontend_stores::Bridge::default();
     let mut celery_apps = celery_apps::Apps::default();
     let mut cpp_links = cpp_links::Bridge::default();
+    let mut rust_modules = rust_modules::Bridge::default();
+    let mut dispatch = dispatch_evidence::Bridge::default();
     let mut gin = gin::Bridge::default();
     let mut java_wiring = java_wiring::Bridge::default();
     let mut native_mobile = native_mobile::Bridge::default();
@@ -222,6 +226,9 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
                 .filter(|tree| !tree.root_node().has_error())
             {
                 let pkg = go_packages.get(&path).map(String::as_str);
+                if lang == "rust" {
+                    rust_modules.scan(&graph, &text, tree.root_node());
+                }
                 factories.add(&graph, &text, pkg, tree.root_node());
                 if let Some(pkg) = pkg {
                     frameworks.scan(&graph, &text, tree.root_node(), pkg);
@@ -234,6 +241,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         }
         spring_events.scan(&graph, &text);
         jvm_imports.scan(&graph, &text);
+        dispatch.scan(&graph, &text);
         cpp_links.scan(&graph, &text);
         java_wiring.scan(&graph, &text);
         native_mobile.scan(&graph, &text);
@@ -282,6 +290,10 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         &mut hasher,
         &serde_json::to_vec(&native_mobile.project_scopes(&corpus.dir)?)?,
     );
+    frame(
+        &mut hasher,
+        &serde_json::to_vec(rust_modules.manifests(&corpus.dir)?)?,
+    );
     let aux_digest = erlang_c.load_aux(&corpus.dir, &corpus.aux_paths)?;
     if !aux_digest.is_empty() {
         frame(&mut hasher, b"c-aux");
@@ -327,6 +339,8 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         .chain(django_urls.apply(&mut files, &covered))
         .chain(spring_events.apply(&covered))
         .chain(jvm_imports.apply(&covered))
+        .chain(rust_modules.apply(&covered))
+        .chain(dispatch.apply(&covered))
         .chain(cpp_links.apply(&covered))
         .chain(gin.apply(&mut files, &modules, &covered))
         .chain(java_wiring.apply(&mut files, &covered))
@@ -349,6 +363,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         &js_paths,
         &iac_attrs,
         &factories,
+        &rust_modules.managed(),
     );
     for (f, mut e) in files.iter_mut().zip(edges) {
         if let Some(mut links) = local_links.remove(&f.path) {

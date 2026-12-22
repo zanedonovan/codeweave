@@ -1,0 +1,57 @@
+{
+  "scope": "Seven selected tests of semantic dispatch boundaries; not exhaustive.",
+  "command": "cargo test --offline --locked -p cg-indexer-dispatch-evidence-mutant --test dispatch_evidence",
+  "baseline": "passed",
+  "mutations": [
+    {
+      "mutant": "accept-imitation-sdk",
+      "state": "killed",
+      "failingTests": [
+        "flutter_wrong_type_shadowed_origin_unbound_or_async_callback_and_other_receiver_abstain"
+      ]
+    },
+    {
+      "mutant": "accept-wrong-state-receiver",
+      "state": "killed",
+      "failingTests": [
+        "flutter_wrong_type_shadowed_origin_unbound_or_async_callback_and_other_receiver_abstain"
+      ]
+    },
+    {
+      "mutant": "ignore-local-call-shadow",
+      "state": "killed",
+      "failingTests": [
+        "flutter_wrong_type_shadowed_origin_unbound_or_async_callback_and_other_receiver_abstain"
+      ]
+    },
+    {
+      "mutant": "same-method-spelling-not-signature",
+      "state": "killed",
+      "failingTests": [
+        "java_wrong_overload_result_access_annotation_and_unproven_type_never_define_a_virtual_target",
+        "java_actual_anonymous_overrides_are_typed_possible_dispatch_not_a_global_name_join"
+      ]
+    },
+    {
+      "mutant": "weaker-access-is-an-override",
+      "state": "killed",
+      "failingTests": [
+        "java_wrong_overload_result_access_annotation_and_unproven_type_never_define_a_virtual_target"
+      ]
+    },
+    {
+      "mutant": "fake-override-annotation",
+      "state": "killed",
+      "failingTests": [
+        "java_wrong_overload_result_access_annotation_and_unproven_type_never_define_a_virtual_target"
+      ]
+    },
+    {
+      "mutant": "compiler-coverage-ignored",
+      "state": "killed",
+      "failingTests": [
+        "compiler_covered_files_do_not_gain_source_inferred_dispatch_even_when_types_match"
+      ]
+    }
+  ]
+}

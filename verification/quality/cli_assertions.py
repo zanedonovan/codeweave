@@ -41,7 +41,7 @@ def examine(idx,r):
             c,v,_=r[i];checks[k]=c==0 and [s.strip() for s in v.splitlines() if s.strip()]==["src/helper.test.ts"]
     return {k:bool(v) for k,v in checks.items()}
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument("upstream",type=Path);p.add_argument("binary",type=Path);p.add_argument("--out",type=Path,required=True);a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("upstream",type=Path);p.add_argument("binary",type=Path);p.add_argument("--out",type=Path,required=True);p.add_argument("--port-profile",choices=("native","upstream-local"),default="native",help="Pass the same explicit -p checkout as the original; native stays unchanged.");a=p.parse_args()
     up=a.upstream.resolve();b=a.binary.resolve()
     if subprocess.check_output(["git","-C",up,"rev-parse","HEAD"],text=True).strip()!=PIN:raise ValueError("unexpected upstream")
     cases=[]
@@ -62,12 +62,12 @@ def main():
                 row={"file":f"__tests__/cli-{suite}.test.ts","test":title,"inputs_sha256":{k:sha(v.encode()) for k,v in fs.items()}}
                 row["original_source_sha256"]=sha((up/row["file"]).read_bytes())
                 for name,cmd in cmds.items():
-                    opts=["-p",roots[name]] if name=="reference" else []
+                    opts=["-p",roots[name]] if name=="reference" or a.port_profile=="upstream-local" else []
                     variants=[args] if i!=7 else [["affected",path,"--quiet"] for path in ("src/util.ts","./src/util.ts",roots[name]/"src/util.ts")]
                     checks=examine(i,[run([*cmd,*v,*opts],env) for v in variants])
                     row[name+"_passed"]=all(checks.values());row[name+"_predicates"]=checks
                 cases.append(row)
-    report={"reference":PIN,"binary_sha256":sha(b.read_bytes()),"scope":"All eight static test cases, the original inputs and all asserted CLI output/exit predicates, manually transcribed against pinned file hashes. Run each engine's public index with defaults instead of the original TypeScript CodeGraph.initSync setup API. Only translate selection of the indexed root to Rust --db/--repo; no output, option, normalization or score rewrites. A failure is an observed contract mismatch, not necessarily a desired CLI change.","cases":cases}
+    report={"port_profile":a.port_profile,"reference":PIN,"binary_sha256":sha(b.read_bytes()),"scope":"All eight static test cases, the original inputs and all asserted CLI output/exit predicates, manually transcribed against pinned file hashes. Run each engine's public index with defaults instead of the original TypeScript CodeGraph.initSync setup API. Select the index on Rust with --db/--repo. In upstream-local profile pass exactly the same explicit -p checkout option as upstream; in native profile preserve historical no -p. No output, path or score rewrites. A failure is an observed contract mismatch, not necessarily a desired CLI change.","cases":cases}
     a.out.write_text(json.dumps(report,indent=2)+"\n")
     print("original",sum(c["reference_passed"] for c in cases),"port",sum(c["port_passed"] for c in cases),"of",len(cases))
     if not all(c["reference_passed"] for c in cases):return 2

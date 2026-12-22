@@ -10,6 +10,21 @@ pub(crate) fn search(
     kind: Option<&str>,
     limit: usize,
 ) -> Result<Vec<Node>> {
+    Ok(search_scored(db, repo, q, kind, limit)?
+        .into_iter()
+        .map(|(n, _)| n)
+        .collect())
+}
+
+/// Search policy: exact identity, FTS5, substring fallback; generated files are stably downranked.
+/// Scores express evidence within a stage, not probabilities or a total order across stages.
+pub(crate) fn search_scored(
+    db: &Connection,
+    repo: &str,
+    q: &str,
+    kind: Option<&str>,
+    limit: usize,
+) -> Result<Vec<(Node, f64)>> {
     ensure!(q.len() <= 4096, "query exceeds 4096 bytes");
     let mut words = Vec::new();
     let mut token = String::new();
@@ -69,24 +84,26 @@ pub(crate) fn search(
     }
     let filters = clauses.concat();
     let text = terms.join(" ");
-    let mut out: Vec<Node> = Vec::new();
+    let mut out = Vec::new();
     let mut seen = HashSet::new();
     fn run(
         db: &Connection,
         sql: String,
         bind: Vec<String>,
         limit: usize,
-        out: &mut Vec<Node>,
+        out: &mut Vec<(Node, f64)>,
         seen: &mut HashSet<String>,
     ) -> Result<()> {
         if out.len() >= limit {
             return Ok(());
         }
         let mut s = db.prepare(&sql)?;
-        for row in s.query_map(params_from_iter(bind.iter()), |r| decode::<Node>(r.get(0)?))? {
-            let n = row?;
+        for row in s.query_map(params_from_iter(bind.iter()), |r| {
+            Ok((decode::<Node>(r.get(0)?)?, r.get::<_, f64>(1)?))
+        })? {
+            let (n, score) = row?;
             if seen.insert(n.id.clone()) {
-                out.push(n);
+                out.push((n, score));
                 if out.len() >= limit {
                     break;
                 }
@@ -94,14 +111,14 @@ pub(crate) fn search(
         }
         Ok(())
     }
-    let sql = format!("SELECT n.data FROM node n WHERE n.repo=?{filters}");
+    let plain = format!("FROM node n WHERE n.repo=?{filters}");
     let order = format!(" ORDER BY n.path,n.start_line,n.id LIMIT {limit}");
     if !text.is_empty() {
         let mut a = bind.clone();
         a.extend([text.clone(), text.clone()]);
         run(
             db,
-            format!("{sql} AND (n.name=? COLLATE NOCASE OR n.qname=?) {order}"),
+            format!("SELECT n.data,1.0 {plain} AND (n.name=? COLLATE NOCASE OR n.qname=?) {order}"),
             a,
             limit,
             &mut out,
@@ -122,12 +139,13 @@ pub(crate) fn search(
                 .collect::<Vec<_>>()
                 .join(" OR "),
         );
-        run(db,format!("SELECT n.data FROM names JOIN node n ON n.rowid=names.rowid WHERE n.repo=?{filters} AND names MATCH ? ORDER BY bm25(names,8,2,1,6),n.path,n.start_line,n.id LIMIT {limit}"),a,limit,&mut out,&mut seen)?;
+        run(db,format!("SELECT n.data,-bm25(names,8,2,1,6) AS relevance FROM names JOIN node n ON n.rowid=names.rowid WHERE n.repo=?{filters} AND names MATCH ? ORDER BY relevance DESC,n.path,n.start_line,n.id LIMIT {limit}"),a,limit,&mut out,&mut seen)?;
         if tokens.len() == 1 && out.len() < limit {
+            bind.insert(0, tokens[0].to_owned());
             bind.push(format!("%{}%", tokens[0]));
             run(
                 db,
-                format!("{sql} AND n.name LIKE ? {order}"),
+                format!("SELECT n.data,CASE WHEN instr(lower(n.name),lower(?))=1 THEN 0.9 ELSE 0.8 END {plain} AND n.name LIKE ? {order}"),
                 bind,
                 limit,
                 &mut out,
@@ -137,14 +155,14 @@ pub(crate) fn search(
     } else if !filters.is_empty() {
         run(
             db,
-            format!("{sql} {order}"),
+            format!("SELECT n.data,0.0 {plain} {order}"),
             bind,
             limit,
             &mut out,
             &mut seen,
         )?;
     }
-    out.sort_by_key(|n| looks_generated(&n.file_path));
+    out.sort_by_key(|(n, _)| looks_generated(&n.file_path));
     Ok(out)
 }
 fn looks_generated(path: &str) -> bool {

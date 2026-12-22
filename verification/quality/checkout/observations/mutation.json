@@ -1,0 +1,34 @@
+{
+  "scope": "Exact production checkout.rs and safe_root compiled in an isolated small crate. Tests target filesystem guards; separate evidence exercises both full binaries and actual MCP.",
+  "inputs": {
+    "crates/cli/src/compat/checkout.rs": "8b461b35c3e90f7e4fa522e513a5d8e7113d082e3a622bf20e421e52faaafd3b",
+    "verification/quality/checkout/authority.rs": "6d61cb1b94fbbdd016e1a03ce1a5395f9487b44ef9f10eff9285f271a43bb586",
+    "crates/cli/src/lib.rs:safe_root": "e73f4dc1bed321cfe3a49c0fd9aeff5ff47e920302e527159f9749b9bb35c61d"
+  },
+  "dependencies": {
+    "anyhow": "1.0.105",
+    "tempfile": "3.27.0",
+    "rustix": "1.1.7",
+    "sha2": "0.10.9"
+  },
+  "results": [
+    {
+      "name": "same_file_bytes",
+      "test": "changed_bytes_are_rejected_after_open",
+      "unmodified": "passed",
+      "outcome": "killed"
+    },
+    {
+      "name": "no_symlink_component",
+      "test": "link_to_matching_bytes_is_not_a_file_entitlement",
+      "unmodified": "passed",
+      "outcome": "killed"
+    },
+    {
+      "name": "directory_identity",
+      "test": "replacement_is_a_different_checkout",
+      "unmodified": "passed",
+      "outcome": "killed"
+    }
+  ]
+}

@@ -13,7 +13,7 @@ mod explore_budget;
 /// Maximum number of distinct files in one explore response.
 pub const MAX_EXPLORE_FILES: usize = 50;
 
-pub use query::ReadView;
+pub use query::{numbered_source, ReadView};
 
 mod source_text;
 

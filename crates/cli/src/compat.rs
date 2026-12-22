@@ -1,0 +1,189 @@
+//! Local upstream-facing CLI profile. Neither the MCP catalog nor HTTP uses this module.
+mod checkout;
+use anyhow::{ensure, Context, Result};
+use cg_core::{ReadView, Store};
+use checkout::Checkout;
+use serde_json::{json, Value};
+use std::path::Path;
+
+/// A binding is a private revision-local digest. No absolute host path is published.
+/// Unsupported platforms still get a fully usable source-retention-only index.
+pub(super) fn index_binding(root: &Path) -> Option<String> {
+    Checkout::open(root).ok()?.binding().ok()
+}
+
+pub(super) struct Local<'a> {
+    checkout: Checkout,
+    view: ReadView<'a>,
+    pub repo: String,
+}
+impl<'a> Local<'a> {
+    pub(super) fn new(store: &'a Store, requested: Option<&str>, root: &Path) -> Result<Self> {
+        let checkout = Checkout::open(root)?;
+        let view = store.read_view()?;
+        let repo = view.checkout_repo(requested, &checkout.binding()?)?;
+        Ok(Self {
+            checkout,
+            view,
+            repo,
+        })
+    }
+    pub(super) fn affected(&self, files: &[String], args: &mut Value) -> Result<Value> {
+        args["files"] = json!(files
+            .iter()
+            .map(|p| self.checkout.relative(p))
+            .collect::<Result<Vec<_>>>()?);
+        self.view.query(Some(&self.repo), "affected", args)
+    }
+    pub(super) fn query(
+        &self,
+        q: &str,
+        kind: Option<&str>,
+        limit: Option<u32>,
+        machine: bool,
+    ) -> Result<()> {
+        let hits = self
+            .view
+            .scored_hits(&self.repo, q, kind, limit.unwrap_or(10) as usize)?;
+        if machine {
+            return crate::out(hits, false);
+        }
+        let rows = hits.as_array().context("expected ranked results")?;
+        if rows.is_empty() {
+            println!("No results found");
+        }
+        for row in rows {
+            let n = &row["node"];
+            println!(
+                "{} {}\n  {}:{}",
+                s(n, "kind")?,
+                s(n, "name")?,
+                s(n, "filePath")?,
+                n["startLine"]
+            );
+        }
+        Ok(())
+    }
+    pub(super) fn node(
+        &self,
+        symbol: Option<&str>,
+        file: Option<&str>,
+        mut a: Value,
+    ) -> Result<String> {
+        let (symbol, file) = match (symbol, file) {
+            (Some(s), Some(f)) if s == f => (None, Some(f)),
+            (Some(s), None) if s.contains('/') || s.contains('\\') => (None, Some(s)),
+            other => other,
+        };
+        ensure!(
+            symbol.is_some() || file.is_some(),
+            "pass a symbol name or a file"
+        );
+        let file = file.map(|p| self.checkout.relative(p)).transpose()?;
+        if let Some(s) = symbol {
+            a["symbol"] = json!(s);
+            a["includeCode"] = json!(true);
+        }
+        if let Some(f) = &file {
+            a["file"] = json!(f);
+        }
+        a.as_object_mut().unwrap().retain(|_, v| !v.is_null());
+        let res = self.view.query(Some(&self.repo), "node", &a)?;
+        let symbols_only = a["symbolsOnly"] == true;
+        if symbol.is_some() {
+            let mut nodes: Vec<_> = res["nodes"]
+                .as_array()
+                .context("expected symbol matches")?
+                .iter()
+                .collect();
+            if let Some(f) = file.as_deref() {
+                if f.contains('/') || nodes.iter().any(|n| n["filePath"] == f) {
+                    nodes.retain(|n| n["filePath"] == f);
+                }
+            }
+            ensure!(
+                !nodes.is_empty(),
+                "symbol not found in the selected file or repository"
+            );
+            let mut out = String::new();
+            let unique = nodes.len() == 1 && res["truncated"] != true;
+            for n in nodes {
+                let path = s(n, "filePath")?;
+                let start = line(n, "startLine")?;
+                out.push_str(&format!(
+                    "{} ({})\nLocation: {path}:{start}\n",
+                    s(n, "name")?,
+                    s(n, "kind")?
+                ));
+                if unique && !symbols_only {
+                    let end = line(n, "endLine")?;
+                    out += &self.code(
+                        path,
+                        &n["code"],
+                        start,
+                        end.saturating_sub(start).saturating_add(1),
+                    )?;
+                }
+                if unique {
+                    for (k, label) in [("callers", "Called by"), ("callees", "Calls / references")]
+                    {
+                        for related in n[k]["nodes"].as_array().into_iter().flatten() {
+                            out.push_str(&format!(
+                                "{label}: {} ({}:{})\n",
+                                s(related, "name")?,
+                                s(related, "filePath")?,
+                                line(related, "startLine")?
+                            ));
+                        }
+                    }
+                }
+            }
+            if !unique {
+                out.push_str("Ambiguous: specify an indexed file; no body displayed.\n");
+            }
+            return Ok(out);
+        }
+        let path = res["file"]
+            .as_str()
+            .context("file not found or ambiguous; use its indexed relative path")?;
+        ensure!(
+            file.as_ref().is_some_and(|s| !s.contains('/') || s == path),
+            "the exact file was not indexed"
+        );
+        let mut out = format!("File: {path}\n");
+        if !symbols_only {
+            out += &self.code(
+                path,
+                &res["code"],
+                a["offset"].as_u64().unwrap_or(1).max(1),
+                a["limit"].as_u64().unwrap_or(2000).min(2000),
+            )?;
+        } else {
+            for n in res["nodes"].as_array().into_iter().flatten() {
+                out += &format!("{} {}:{}\n", s(n, "name")?, path, line(n, "startLine")?);
+            }
+        }
+        for f in res["localDependentFiles"].as_array().into_iter().flatten() {
+            out += &format!("Dependent: {}\n", f.as_str().context("invalid dependent")?);
+        }
+        Ok(out)
+    }
+    fn code(&self, path: &str, stored: &Value, offset: u64, limit: u64) -> Result<String> {
+        if let Some(text) = stored["text"].as_str() {
+            return Ok(format!("Source: indexed snapshot\n{text}"));
+        }
+        let expected = self.view.file_digest(&self.repo, path)?;
+        let text = self.checkout.read_verified(path, &expected)?;
+        let body = cg_core::numbered_source(&text, offset, limit);
+        Ok(format!(
+            "Source: verified checkout\n{}",
+            body["text"].as_str().context("invalid source slice")?
+        ))
+    }
+}
+fn s<'a>(v: &'a Value, k: &str) -> Result<&'a str> {
+    v[k].as_str().context("invalid symbol field")
+}
+fn line(v: &Value, k: &str) -> Result<u64> {
+    v[k].as_u64().context("invalid source line")
+}

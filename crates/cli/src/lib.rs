@@ -1,5 +1,6 @@
 mod bridge;
 mod catalog;
+mod compat;
 mod dashboard;
 mod http;
 #[cfg(test)]
@@ -73,6 +74,9 @@ enum Cmd {
     },
     /// Discover tests reachable through static indexed file dependencies.
     Affected {
+        /// Use the original local CLI output contract with this explicitly indexed checkout.
+        #[arg(short = 'p', long = "path")]
+        checkout: Option<PathBuf>,
         files: Vec<String>,
         #[arg(long)]
         stdin: bool,
@@ -96,6 +100,9 @@ enum Cmd {
     },
     #[command(visible_alias = "search")]
     Query {
+        /// Use the original local CLI output contract with this explicitly indexed checkout.
+        #[arg(short = 'p', long = "path")]
+        checkout: Option<PathBuf>,
         query: String,
         #[arg(long, short)]
         kind: Option<String>,
@@ -118,6 +125,9 @@ enum Cmd {
         file: Option<String>,
     },
     Node {
+        /// Use the original local CLI output contract with this explicitly indexed checkout.
+        #[arg(short = 'p', long = "path")]
+        checkout: Option<PathBuf>,
         symbol: Option<String>,
         #[arg(long, short)]
         file: Option<String>,
@@ -419,6 +429,7 @@ pub fn run() -> Result<()> {
             }
         }
         Cmd::Affected {
+            checkout,
             mut files,
             stdin,
             depth,
@@ -443,7 +454,12 @@ pub fn run() -> Result<()> {
             if let Some(glob) = filter {
                 args["filter"] = glob.into();
             }
-            let result = Store::open_read_only(&db)?.query(repo.as_deref(), "affected", &args)?;
+            let store = Store::open_read_only(&db)?;
+            let result = if let Some(root) = checkout {
+                compat::Local::new(&store, repo.as_deref(), &root)?.affected(&files, &mut args)?
+            } else {
+                store.query(repo.as_deref(), "affected", &args)?
+            };
             if quiet {
                 for item in result["affectedTests"]
                     .as_array()
@@ -477,7 +493,21 @@ pub fn run() -> Result<()> {
             "explore",
             json!({"query":query.join(" "),"maxFiles":max_files}),
         ),
-        Cmd::Query { query, kind, limit } => {
+        Cmd::Query {
+            checkout,
+            query,
+            kind,
+            limit,
+        } => {
+            if let Some(root) = checkout {
+                let store = Store::open_read_only(&db)?;
+                return compat::Local::new(&store, repo.as_deref(), &root)?.query(
+                    &query,
+                    kind.as_deref(),
+                    limit,
+                    compact,
+                );
+            }
             ("search", json!({"query":query,"kind":kind,"limit":limit}))
         }
         Cmd::Callers(a) => (
@@ -494,6 +524,7 @@ pub fn run() -> Result<()> {
             depth,
         } => ("impact", json!({"symbol":symbol,"file":file,"depth":depth})),
         Cmd::Node {
+            checkout,
             symbol,
             file,
             line,
@@ -501,10 +532,24 @@ pub fn run() -> Result<()> {
             limit,
             include_code,
             symbols_only,
-        } => (
-            "node",
-            json!({"symbol":symbol,"file":file,"line":line,"offset":offset,"limit":limit,"includeCode":include_code,"symbolsOnly":symbols_only}),
-        ),
+        } => {
+            let mut args =
+                json!({"line":line,"offset":offset,"limit":limit,"symbolsOnly":symbols_only});
+            if let Some(root) = checkout {
+                let store = Store::open_read_only(&db)?;
+                let answer = compat::Local::new(&store, repo.as_deref(), &root)?.node(
+                    symbol.as_deref(),
+                    file.as_deref(),
+                    args,
+                )?;
+                print!("{answer}");
+                return Ok(());
+            }
+            args["symbol"] = json!(symbol);
+            args["file"] = json!(file);
+            args["includeCode"] = json!(include_code);
+            ("node", args)
+        }
         Cmd::Files {
             filter,
             pattern,

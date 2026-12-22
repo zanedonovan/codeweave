@@ -1,0 +1,40 @@
+{
+  "scope": "Three selected parser-module mutations and one real indexer graph route; not exhaustive.",
+  "sourceSha256": {
+    "crates/kernel/src/kotlin/terminal_member.rs": "f0f2687eafe059ed9109a5bf101b4aebf30e0dce725f7ff4e870d091154570a2",
+    "crates/indexer/src/jvm_imports.rs": "be52f0369f3e2e1a1adc97affe6b38e96df2ca4ad515b5948afabbc49855a9a7",
+    "verification/kotlin_member/guard_tests.rs": "228c37c4728ca8b6cc68a71c4a3d41e90a71f4f4bc902f35c9e3e1862e3e061e"
+  },
+  "baseline": "passed",
+  "mutations": [
+    {
+      "mutant": "allow-33-class-edits",
+      "state": "killed",
+      "failingTests": [
+        "tests::thirty_third_class_is_not_certified"
+      ]
+    },
+    {
+      "mutant": "count-utf8-bytes-as-utf16-columns",
+      "state": "killed",
+      "failingTests": [
+        "tests::supplementary_scalar_counts_as_two_utf16_units"
+      ]
+    },
+    {
+      "mutant": "admit-unsupported-block-method",
+      "state": "killed",
+      "failingTests": [
+        "tests::unsupported_block_body_is_not_an_expression_body"
+      ]
+    },
+    {
+      "mutant": "ignore-certified-JVM-class",
+      "state": "killed",
+      "failingTests": [
+        "reviewed_one_line_declarations_remain_visible_without_retained_source_and_ambiguous_fqn_is_not_guessed",
+        "literal_four_file_project_keeps_each_import_and_does_not_invent_the_originals_crossed_calls"
+      ]
+    }
+  ]
+}

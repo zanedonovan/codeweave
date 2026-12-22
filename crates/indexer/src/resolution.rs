@@ -488,6 +488,7 @@ impl<'a> Lookup<'a> {
         bs: &[Binding],
         pkgs: &BTreeMap<String, String>,
         import_blocked: bool,
+        rust_managed: bool,
         es: &crate::es_modules::Modules,
         paths: &crate::project_paths::Paths,
     ) -> Option<(String, &'static str)> {
@@ -527,7 +528,7 @@ impl<'a> Lookup<'a> {
                 }
             }
         }
-        if import_blocked {
+        if import_blocked || (rust_managed && matches!(k, "imports" | "calls")) {
             return None;
         }
         if let Some(current) = es.0.get(&f.path) {
@@ -718,6 +719,7 @@ pub fn resolve(
     paths: &crate::project_paths::Paths,
     iac_attrs: &crate::iac_links::Attrs,
     factories: &crate::factories::Groups,
+    rust_managed: &BTreeSet<&str>,
 ) -> Vec<Vec<Edge>> {
     let infrastructure = crate::iac_links::Context::new(fs);
     let lookup = Lookup::new(fs, pkgs, mods);
@@ -747,7 +749,7 @@ pub fn resolve(
                         reference_name: recv.to_string(),
                         ..r.clone()
                     };
-                    let (id, _) = lookup.target(f, &task, &bs, pkgs, false, es, paths)?;
+                    let (id, _) = lookup.target(f, &task, &bs, pkgs, false, false, es, paths)?;
                     let n = lookup.nodes.get(id.as_str())?;
                     (n.kind == "function" && n.metadata["celeryTask"] == true)
                         .then_some((id, "celery-dispatch"))
@@ -771,7 +773,18 @@ pub fn resolve(
                                 .and_then(|ty| lookup.typed_member(f, r, ty))
                                 .map(|t| (t, "local-static-receiver"))
                         })
-                        .or_else(|| lookup.target(f, r, &bs, pkgs, import_blocked, es, paths))
+                        .or_else(|| {
+                            lookup.target(
+                                f,
+                                r,
+                                &bs,
+                                pkgs,
+                                import_blocked,
+                                rust_managed.contains(f.path.as_str()),
+                                es,
+                                paths,
+                            )
+                        })
                 };
                 if let Some((target, basis)) = target {
                     let kind = if r.reference_kind == "function_ref" {

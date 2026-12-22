@@ -1,0 +1,203 @@
+{
+  "scope": "Selected static edge sets grouped by metadata.synthesizedBy; compare complete natural endpoint ranges+kind. Decoys are parser inputs, not assumed compiling applications. No Dart SDK or Flutter event loop was exercised.",
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": {
+    "baseline": "ff0e62cc3d52983a57098cf3326f34c4094bafba535c69e464a7af36d49eb5f2",
+    "candidate": "575d800c3a8864e3c9bb3069acf30fb99db9326e634c71bc43c00e95ddada624"
+  },
+  "java_runtime": {
+    "source_sha256": "42be4a4a350bfacff8906332304ac617fd54f92eb7ec6d620d62e1817b53a1e2",
+    "compiler": "javac 21.0.13.1",
+    "probe_sha256": "9831f02f51e6380f04be3d2b4b322566b05dd96b72693fc6f2831d52bf86e786",
+    "dispatch": "new Splitter().make().separatorStart(2)",
+    "observed": "3"
+  },
+  "cases": {
+    "flutter": {
+      "sha256": "2a14a28f6d386f12cefeac6b205cd0ee04619d5b332c9bc28566e6c2dfcb913e",
+      "literal": true,
+      "tag": "flutter-build",
+      "observed": {
+        "baseline": [],
+        "candidate": [
+          [
+            [
+              "main.dart",
+              "method",
+              "_increment",
+              8,
+              12
+            ],
+            "calls",
+            [
+              "main.dart",
+              "method",
+              "build",
+              14,
+              16
+            ]
+          ]
+        ],
+        "original": [
+          [
+            [
+              "main.dart",
+              "method",
+              "_increment",
+              8,
+              12
+            ],
+            "calls",
+            [
+              "main.dart",
+              "method",
+              "build",
+              14,
+              16
+            ]
+          ]
+        ]
+      }
+    },
+    "java": {
+      "sha256": "42be4a4a350bfacff8906332304ac617fd54f92eb7ec6d620d62e1817b53a1e2",
+      "literal": true,
+      "tag": "interface-impl",
+      "observed": {
+        "baseline": [],
+        "candidate": [
+          [
+            [
+              "Splitter.java",
+              "method",
+              "separatorStart",
+              4,
+              4
+            ],
+            "calls",
+            [
+              "Splitter.java",
+              "method",
+              "separatorStart",
+              10,
+              11
+            ]
+          ]
+        ],
+        "original": [
+          [
+            [
+              "Splitter.java",
+              "method",
+              "separatorStart",
+              4,
+              4
+            ],
+            "calls",
+            [
+              "Splitter.java",
+              "method",
+              "separatorStart",
+              10,
+              11
+            ]
+          ]
+        ]
+      }
+    },
+    "foreign-sdk": {
+      "sha256": "ced199fdcb87c11dfdaf050c40a8b92ea1006b7ad8a5dbd166295caef2594c71",
+      "literal": false,
+      "tag": "flutter-build",
+      "observed": {
+        "baseline": [],
+        "candidate": [],
+        "original": [
+          [
+            [
+              "main.dart",
+              "method",
+              "_increment",
+              8,
+              12
+            ],
+            "calls",
+            [
+              "main.dart",
+              "method",
+              "build",
+              14,
+              16
+            ]
+          ]
+        ]
+      }
+    },
+    "other-receiver": {
+      "sha256": "ebcba57b6dce06e641170434fa2260a4cf4ae82e91323b9e08e019928539827c",
+      "literal": false,
+      "tag": "flutter-build",
+      "observed": {
+        "baseline": [],
+        "candidate": [],
+        "original": [
+          [
+            [
+              "main.dart",
+              "method",
+              "_increment",
+              8,
+              12
+            ],
+            "calls",
+            [
+              "main.dart",
+              "method",
+              "build",
+              14,
+              16
+            ]
+          ]
+        ]
+      }
+    },
+    "different-base": {
+      "sha256": "ec9831ffad76209da68ee623ecdcf2a32bb856bc7e7d5ab5e2c3c57b57a4f05f",
+      "literal": false,
+      "tag": "interface-impl",
+      "observed": {
+        "baseline": [],
+        "candidate": [],
+        "original": []
+      }
+    },
+    "wrong-signature": {
+      "sha256": "2ebf3493a01d39575ecd8876b303a5e5500ff10e589fb5785cca1f8b6a691250",
+      "literal": false,
+      "tag": "interface-impl",
+      "observed": {
+        "baseline": [],
+        "candidate": [],
+        "original": [
+          [
+            [
+              "Splitter.java",
+              "method",
+              "separatorStart",
+              4,
+              4
+            ],
+            "calls",
+            [
+              "Splitter.java",
+              "method",
+              "separatorStart",
+              10,
+              11
+            ]
+          ]
+        ]
+      }
+    }
+  }
+}

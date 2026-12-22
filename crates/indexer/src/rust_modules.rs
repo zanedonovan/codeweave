@@ -1,0 +1,284 @@
+//! Conservative, non-executing Rust name resolution inside declared local Cargo targets.
+//! Cargo identity without a declared module path is not a dependency edge.
+mod manifest;
+mod syntax;
+use super::resolution::ident;
+use cap_std::fs::Dir;
+use cg_core::{Edge, GraphFile, Reference};
+use manifest::{join, Projects};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Vis {
+    Private,
+    Parent,
+    Crate,
+    Public,
+    Unknown,
+}
+#[derive(Clone)]
+struct Def {
+    id: String,
+    kind: String,
+}
+enum Item {
+    Decl(Def),
+    Use(Vec<String>),
+    Module,
+    Opaque,
+}
+struct Entry {
+    vis: Vis,
+    item: Item,
+}
+struct Site {
+    kind: String,
+    src: String,
+    path: Vec<String>,
+    line: u32,
+    col: u32,
+    direct: bool,
+}
+impl Site {
+    fn from_ref(r: &Reference, path: Vec<String>, direct: bool) -> Self {
+        Self {
+            kind: r.reference_kind.clone(),
+            src: r.from_node_id.clone(),
+            path,
+            line: r.line,
+            col: r.column,
+            direct,
+        }
+    }
+}
+#[derive(Default)]
+struct Unit {
+    entries: BTreeMap<String, Vec<Entry>>,
+    sites: Vec<Site>,
+    opaque: bool,
+}
+#[derive(Default)]
+pub(super) struct Bridge {
+    units: BTreeMap<String, Unit>,
+    projects: Projects,
+}
+type Addr = (String, Vec<String>);
+struct Map<'a> {
+    bridge: &'a Bridge,
+    at: BTreeMap<Addr, &'a str>,
+    addresses: BTreeMap<String, Vec<Addr>>,
+    covered: &'a BTreeSet<&'a str>,
+}
+fn parent(p: &str) -> &str {
+    p.rsplit_once('/').map_or("", |t| t.0)
+}
+fn allowed(v: Vis, owner: &Addr, request: &Addr) -> bool {
+    match v {
+        Vis::Public => true,
+        Vis::Unknown => false,
+        Vis::Crate => owner.0 == request.0,
+        Vis::Private | Vis::Parent => {
+            let n = owner.1.len().saturating_sub(usize::from(v == Vis::Parent));
+            owner.0 == request.0 && request.1.starts_with(&owner.1[..n])
+        }
+    }
+}
+impl Bridge {
+    pub fn scan(&mut self, graph: &GraphFile, src: &str, tree: tree_sitter::Node) {
+        self.units
+            .insert(graph.path.clone(), syntax::scan(graph, src, tree));
+    }
+    pub fn manifests(&mut self, dir: &Dir) -> anyhow::Result<&BTreeMap<String, String>> {
+        self.projects = Projects::read(dir, self.units.keys().cloned())?;
+        Ok(&self.projects.hashes)
+    }
+    pub fn managed(&self) -> BTreeSet<&str> {
+        self.projects.owner.keys().map(String::as_str).collect()
+    }
+    pub fn apply(&self, covered: &BTreeSet<&str>) -> BTreeMap<String, Vec<Edge>> {
+        let map = Map::new(self, covered);
+        let mut out = BTreeMap::<String, Vec<Edge>>::new();
+        for (file, u) in &self.units {
+            let Some([a]) = map.addresses.get(file).map(Vec::as_slice) else {
+                continue;
+            };
+            if covered.contains(file.as_str()) {
+                continue;
+            }
+            for site in &u.sites {
+                let mut examined = BTreeSet::new();
+                if let Some((dest, d)) = map.follow(a, &site.path, &mut examined, 0) {
+                    if !site.direct && d.kind != "function" {
+                        continue;
+                    }
+                    if dest == file || covered.contains(dest) {
+                        continue;
+                    }
+                    out.entry(file.clone()).or_default().push(Edge{source:site.src.clone(),target:d.id.clone(),kind:site.kind.clone(),
+       line:Some(site.line),column:Some(site.col),provenance:"heuristic".into(),metadata:serde_json::json!({"basis":"rust-declared-binding","runtimeVerified":false})});
+                }
+            }
+        }
+        out
+    }
+}
+impl<'a> Map<'a> {
+    fn new(bridge: &'a Bridge, covered: &'a BTreeSet<&'a str>) -> Self {
+        let mut m = Self {
+            bridge,
+            at: BTreeMap::new(),
+            addresses: BTreeMap::new(),
+            covered,
+        };
+        let mut q = VecDeque::new();
+        for (dir, p) in &bridge.projects.manifests {
+            for root in &p.roots {
+                if bridge.units.contains_key(root) {
+                    q.push_back((
+                        dir.as_str(),
+                        (root.clone(), vec![]),
+                        root.clone(),
+                        parent(root).to_string(),
+                    ))
+                }
+            }
+        }
+        while let Some((pkg, a, path, child_dir)) = q.pop_front() {
+            let Some((p, u)) = bridge.units.get_key_value(&path) else {
+                continue;
+            };
+            if u.opaque
+                || bridge.projects.owner.get(&path).map(String::as_str) != Some(pkg)
+                || m.at.contains_key(&a)
+                || a.1.len() > 64
+            {
+                continue;
+            }
+            m.at.insert(a.clone(), p);
+            m.addresses.entry(path).or_default().push(a.clone());
+            for (name, entries) in &u.entries {
+                if !matches!(
+                    entries.as_slice(),
+                    [Entry {
+                        item: Item::Module,
+                        ..
+                    }]
+                ) {
+                    continue;
+                }
+                let Some(base) = join(&child_dir, name) else {
+                    continue;
+                };
+                let cands = [format!("{base}.rs"), format!("{base}/mod.rs")];
+                let found: Vec<_> = cands
+                    .iter()
+                    .filter(|p| bridge.units.contains_key(*p))
+                    .collect();
+                if let [target] = found.as_slice() {
+                    let mut next = a.clone();
+                    next.1.push(name.clone());
+                    q.push_back((pkg, next, target.to_string(), base));
+                }
+            }
+        }
+        m
+    }
+    fn follow(
+        &self,
+        context: &Addr,
+        path: &[String],
+        seen: &mut BTreeSet<(Addr, Vec<String>)>,
+        n: usize,
+    ) -> Option<(&'a str, &'a Def)> {
+        if n >= 32
+            || path.is_empty()
+            || path.len() > 64
+            || !seen.insert((context.clone(), path.to_vec()))
+        {
+            return None;
+        }
+        let mut at = context.clone();
+        let mut rest = path;
+        match rest[0].as_str() {
+            "crate" => {
+                at.1.clear();
+                rest = &rest[1..]
+            }
+            "self" => rest = &rest[1..],
+            "super" => {
+                while rest.first().is_some_and(|s| s == "super") {
+                    at.1.pop()?;
+                    rest = &rest[1..];
+                }
+            }
+            name => {
+                let p = *self.at.get(&at)?;
+                let u = self.bridge.units.get(p)?;
+                if !u.entries.contains_key(name) {
+                    let pkg = self.bridge.projects.owner.get(p)?;
+                    let r = self.bridge.projects.external(pkg, &at.0, name)?;
+                    at = (r, vec![]);
+                    rest = &rest[1..]
+                }
+            }
+        }
+        self.walk(&at, rest, context, seen, n)
+    }
+    fn walk(
+        &self,
+        at: &Addr,
+        rest: &[String],
+        access: &Addr,
+        seen: &mut BTreeSet<(Addr, Vec<String>)>,
+        n: usize,
+    ) -> Option<(&'a str, &'a Def)> {
+        if n > 64 {
+            return None;
+        }
+        let (head, tail) = rest.split_first()?;
+        let p = *self.at.get(at)?;
+        if self.covered.contains(p) {
+            return None;
+        }
+        let unit = self.bridge.units.get(p)?;
+        let [entry] = unit.entries.get(head)?.as_slice() else {
+            return None;
+        };
+        if !allowed(entry.vis, at, access) {
+            return None;
+        }
+        match &entry.item {
+            Item::Opaque => None,
+            Item::Decl(d) if tail.is_empty() => Some((p, d)),
+            Item::Decl(_) => None,
+            Item::Module => {
+                let mut a = at.clone();
+                a.1.push(head.clone());
+                self.walk(&a, tail, access, seen, n + 1)
+            }
+            Item::Use(binding) => {
+                if at.0 != access.0 && !tail.is_empty() {
+                    // A re-export of a namespace needs visibility proof for the namespace
+                    // itself, not just for a public function that happens to be beneath it.
+                    return None;
+                }
+                let mut dest = binding.clone();
+                dest.extend(tail.iter().cloned());
+                let (p, target) = self.follow(at, &dest, seen, n + 1)?;
+                // Public re-exports may cross private intermediary modules, never a private final declaration.
+                if at.0 != access.0 {
+                    let unit = self.bridge.units.get(p)?;
+                    let kind = target.kind.as_str();
+                    let public = unit.entries.values().flatten().any(|e| {
+                        matches!(&e.item,Item::Decl(d) if d.id==target.id && d.kind==kind)
+                            && e.vis == Vis::Public
+                    });
+                    if !public {
+                        return None;
+                    }
+                }
+                Some((p, target))
+            }
+        }
+    }
+}

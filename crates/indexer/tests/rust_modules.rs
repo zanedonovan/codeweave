@@ -1,0 +1,283 @@
+//! Exercise public snapshot publication rather than private parser shapes.
+use cg_core::{GraphFile, Snapshot, Store};
+use cg_indexer::{index, IndexOptions};
+use std::collections::{BTreeMap, BTreeSet};
+use std::fs;
+use std::path::Path;
+use tempfile::tempdir;
+fn put(root: &Path, p: &str, s: &str) {
+    let p = root.join(p);
+    fs::create_dir_all(p.parent().unwrap()).unwrap();
+    fs::write(p, s).unwrap()
+}
+fn publish(root: &Path, store: &mut Store) -> Snapshot {
+    index(store, root, "r", &Default::default()).unwrap();
+    store.snapshot("r").unwrap().unwrap()
+}
+fn links(g: &Snapshot, src: &str, kind: &str) -> BTreeSet<(String, String, String)> {
+    let ids: BTreeMap<_, _> = g
+        .files
+        .iter()
+        .flat_map(|f: &GraphFile| &f.nodes)
+        .map(|n| (n.id.as_str(), n))
+        .collect();
+    g.files
+        .iter()
+        .filter(|f| f.path == src)
+        .flat_map(|f| &f.edges)
+        .filter(|e| e.kind == kind && e.metadata["basis"] == "rust-declared-binding")
+        .map(|e| {
+            let (a, b) = (ids[&*e.source], ids[&*e.target]);
+            (a.name.clone(), b.file_path.clone(), b.name.clone())
+        })
+        .collect()
+}
+fn row(a: &str, p: &str, b: &str) -> (String, String, String) {
+    (a.into(), p.into(), b.into())
+}
+const PKG: &str = "[package]\nname='workspace-api'\nversion='1.0.0'\nedition='2021'\n";
+#[test]
+fn nested_use_leaves_namespace_self_aliases_and_concrete_callers() {
+    let t = tempdir().unwrap();
+    let p = t.path();
+    put(p, "Cargo.toml", PKG);
+    put(p, "src/lib.rs", "mod logic;\nmod caller;\n");
+    put(
+        p,
+        "src/logic.rs",
+        "mod nested;\npub(crate) use nested::work as renamed;\n",
+    );
+    put(p, "src/logic/nested.rs", "pub fn work() {}\n");
+    put(p,"src/caller.rs","use crate::{logic::{self as ns, renamed as run}};\nfn direct(){run();}\nfn via_module(){ns::renamed();}\nfn relative(){super::logic::renamed();}\nfn shadow(run:fn()){run();}\nfn other(){let run = || ();run();}\nfn local_use(){use crate::decoy::run;run();}\nmod hidden { fn other(){ run(); } }\n");
+    let g = publish(p, &mut Store::memory().unwrap());
+    let edges = links(&g, "src/caller.rs", "calls");
+    assert_eq!(
+        edges,
+        BTreeSet::from(["direct", "via_module", "relative"].map(|s| row(
+            s,
+            "src/logic/nested.rs",
+            "work"
+        )))
+    );
+    assert!(links(&g, "src/caller.rs", "imports")
+        .iter()
+        .any(|e| e.1 == "src/logic/nested.rs" && e.2 == "work"));
+}
+#[test]
+fn explicit_workspace_path_dependency_alias_not_a_global_package_name() {
+    let t = tempdir().unwrap();
+    let p = t.path();
+    put(p,"Cargo.toml","[workspace]\nmembers=['crates/*']\n[workspace.dependencies]\nprovided={path='crates/lib',package='id-lib'}\n");
+    put(p,"crates/lib/Cargo.toml","[package]\nname='id-lib'\nversion='1.0.0'\nedition='2021'\n[lib]\nname='different'\npath='code/api.rs'\n");
+    put(
+        p,
+        "crates/lib/code/api.rs",
+        "mod internal;\npub use internal::{go as run, hidden};\n",
+    );
+    put(
+        p,
+        "crates/lib/code/internal.rs",
+        "pub fn go() {}\nfn hidden() {}\n",
+    );
+    put(
+        p,
+        "crates/c/Cargo.toml",
+        &format!("{PKG}[dependencies]\nprovided.workspace=true\n"),
+    );
+    put(p,"crates/c/src/lib.rs","use provided::{run, hidden};\nfn correct(){run();}\nfn private(){hidden();}\nfn original_name(){id_lib::run();}\nfn unexposed(){different::run();}\n");
+    put(p,"bad/Cargo.toml","[package]\nname='other-target'\nversion='1.0.0'\nedition='2021'\n[dependencies]\nprovided.workspace=true\n");
+    put(
+        p,
+        "bad/src/lib.rs",
+        "use provided::run;\nfn wrong(){run();}\n",
+    );
+    let mut db = Store::memory().unwrap();
+    let g = publish(p, &mut db);
+    assert_eq!(
+        links(&g, "crates/c/src/lib.rs", "calls"),
+        BTreeSet::from([row("correct", "crates/lib/code/internal.rs", "go")])
+    );
+    assert!(links(&g, "bad/src/lib.rs", "calls").is_empty());
+    put(p,"Cargo.toml","[workspace]\nmembers=['crates/lib']\n[workspace.dependencies]\nprovided={path='crates/lib',package='id-lib'}\n");
+    let rep = index(&mut db, p, "r", &Default::default()).unwrap();
+    assert!(rep.published);
+    assert!(rep.reused > 0);
+    assert!(links(
+        &db.snapshot("r").unwrap().unwrap(),
+        "crates/c/src/lib.rs",
+        "calls"
+    )
+    .is_empty());
+}
+#[test]
+fn ambiguous_or_conditional_modules_and_private_reexports_do_not_link() {
+    let t = tempdir().unwrap();
+    let p = t.path();
+    put(p, "Cargo.toml", PKG);
+    put(p,"src/lib.rs","# [cfg(feature=\"x\")]\nmod alt;\nmod ambiguous;\nmod outer;\npub use outer::private as exposed;\npub use outer::unique;\n");
+    put(p, "src/alt.rs", "pub fn go(){}\n");
+    put(p, "src/ambiguous.rs", "pub fn work(){}\n");
+    put(p, "src/ambiguous/mod.rs", "pub fn work(){}\n");
+    put(p, "src/outer.rs", "pub fn unique(){}\nfn private(){}\n");
+    put(
+        p,
+        "tests/external.rs",
+        "use workspace_api::{exposed,unique};\nfn a(){exposed(); unique();}\n",
+    );
+    put(
+        p,
+        "src/bin/test.rs",
+        "use workspace_api::{alt::go,ambiguous::work};\nfn a(){go();work();}\n",
+    );
+    let g = publish(p, &mut Store::memory().unwrap());
+    assert_eq!(
+        links(&g, "tests/external.rs", "calls"),
+        BTreeSet::from([row("a", "src/outer.rs", "unique")])
+    );
+    assert!(links(&g, "src/bin/test.rs", "calls").is_empty());
+}
+#[test]
+fn own_live_query_module_tree_recovers_all_three_imported_walk_callers() {
+    let t = tempdir().unwrap();
+    let p = t.path();
+    put(p, "Cargo.toml", PKG);
+    put(p, "src/lib.rs", include_str!("../../core/src/lib.rs"));
+    put(p, "src/query.rs", include_str!("../../core/src/query.rs"));
+    put(p, "src/graph.rs", include_str!("../../core/src/graph.rs"));
+    let g = publish(p, &mut Store::memory().unwrap());
+    let got: Vec<_> = links(&g, "src/query.rs", "calls")
+        .into_iter()
+        .filter(|(_, path, name)| path == "src/graph.rs" && name == "walk")
+        .collect();
+    assert_eq!(got.len(), 3, "{got:?}");
+}
+#[test]
+fn unknown_attributes_and_disabled_cargo_targets_are_not_unconditional_evidence() {
+    let t = tempdir().unwrap();
+    let p = t.path();
+    put(
+        p,
+        "Cargo.toml",
+        &format!("{PKG}\n[[test]]\nname='controlled'\nrequired-features=['special']\n"),
+    );
+    put(p,"src/lib.rs","pub fn accepted(){}\n#[inline]\npub fn ordinary(){}\n#[inline_transform]\npub fn generated(){}\n#[inline::transform]\npub fn other(){}\n");
+    let items="use workspace_api::{accepted,ordinary,generated,other};\nfn run(){accepted();ordinary();generated();other();}\n";
+    put(p, "tests/control.rs", items);
+    put(p, "tests/controlled.rs", items);
+    let g = publish(p, &mut Store::memory().unwrap());
+    assert_eq!(
+        links(&g, "tests/control.rs", "calls"),
+        BTreeSet::from(["accepted", "ordinary"].map(|s| row("run", "src/lib.rs", s)))
+    );
+    assert!(links(&g, "tests/controlled.rs", "calls").is_empty());
+}
+#[test]
+fn synthetic_scip_owned_endpoint_and_intermediate_reexport_remain_authoritative() {
+    use prost::Message;
+    #[derive(Clone, PartialEq, Message)]
+    struct Doc {
+        #[prost(string, tag = "1")]
+        path: String,
+        #[prost(string, tag = "5")]
+        text: String,
+        #[prost(int32, tag = "6")]
+        encoding: i32,
+    }
+    #[derive(Clone, PartialEq, Message)]
+    struct Idx {
+        #[prost(message, repeated, tag = "2")]
+        docs: Vec<Doc>,
+    }
+    let t = tempdir().unwrap();
+    let p = t.path().join("repo");
+    put(&p, "Cargo.toml", PKG);
+    let files = [
+        ("src/lib.rs", "mod declared;\npub use declared::call;"),
+        ("src/declared.rs", "pub fn call(){}"),
+        (
+            "tests/calls.rs",
+            "use workspace_api::call;\nfn entry(){call();}",
+        ),
+    ];
+    for (path, src) in files {
+        put(&p, path, src)
+    }
+    let base = publish(&p, &mut Store::memory().unwrap());
+    assert_eq!(links(&base, "tests/calls.rs", "calls").len(), 1);
+    for (path, src) in files {
+        let artifact = t.path().join("checked.scip");
+        fs::write(
+            &artifact,
+            Idx {
+                docs: vec![Doc {
+                    path: path.into(),
+                    text: src.into(),
+                    encoding: 1,
+                }],
+            }
+            .encode_to_vec(),
+        )
+        .unwrap();
+        let mut db = Store::memory().unwrap();
+        index(
+            &mut db,
+            &p,
+            "r",
+            &IndexOptions {
+                scip: vec![artifact],
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert!(
+            links(
+                &db.snapshot("r").unwrap().unwrap(),
+                "tests/calls.rs",
+                "calls"
+            )
+            .is_empty(),
+            "{path}"
+        );
+    }
+}
+#[test]
+fn conditional_or_unproven_external_package_never_wins_on_a_matching_leaf() {
+    let t = tempdir().unwrap();
+    let p = t.path();
+    put(
+        p,
+        "lib/Cargo.toml",
+        "[package]\nname='target'\nversion='1.0.0'\nedition='2021'\n",
+    );
+    put(p, "lib/src/lib.rs", "pub fn chosen() {}");
+    let pathdep = "{path='../lib',package='target'}";
+    for(name,manifest)in [
+      ("ok",format!("{PKG}[dependencies]\nneedle={pathdep}\n")),
+      ("optional",format!("{PKG}[dependencies.needle]\npath='../lib'\npackage='target'\noptional=true\n")),
+      ("conditional",format!("{PKG}[dependencies]\nneedle={pathdep}\n[target.'cfg(windows)'.dependencies]\nneedle={pathdep}\n")),
+      ("edition15",format!("{}[dependencies]\nneedle={pathdep}\n",PKG.replace("edition='2021'","edition='2015'"))),
+      ("missing",format!("{PKG}[dependencies]\nneedle='1'\n")),
+      ("dev",format!("{PKG}[dev-dependencies]\nneedle={pathdep}\n"))] {
+        put(p,&format!("{name}/Cargo.toml"),&manifest);put(p,&format!("{name}/src/lib.rs"),"use needle::chosen;\nfn run(){chosen();}");
+    }
+    put(
+        p,
+        "dev/tests/ok.rs",
+        "use needle::chosen;\nfn check(){chosen();}",
+    );
+    let g = publish(p, &mut Store::memory().unwrap());
+    assert_eq!(
+        links(&g, "ok/src/lib.rs", "calls"),
+        BTreeSet::from([row("run", "lib/src/lib.rs", "chosen")])
+    );
+    assert_eq!(
+        links(&g, "dev/tests/ok.rs", "calls"),
+        BTreeSet::from([row("check", "lib/src/lib.rs", "chosen")])
+    );
+    for name in ["optional", "conditional", "edition15", "missing", "dev"] {
+        assert!(
+            links(&g, &format!("{name}/src/lib.rs"), "calls").is_empty(),
+            "{name}"
+        );
+    }
+}

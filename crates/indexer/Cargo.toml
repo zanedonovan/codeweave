@@ -10,6 +10,7 @@ cg-core={path="../core"}
 cg-extract={path="../extract"}
 cg-kernel={path="../kernel"}
 tree-sitter="=0.25.10"
+toml_edit="0.23"
 ignore="0.4"
 globset="0.4"
 prost="0.13"
