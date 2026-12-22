@@ -1,6 +1,6 @@
 # React Native / Expo: source-bound mobile navigation
 
-These are **static links**, not proof of an installed native package, a successful build or an actual runtime dispatch. Source: seven byte-identical [pinned upstream project](https://github.com/cloudspannerecosystem/spannercg/tree/0be8aa41994daa80a3f2262bed4c6ff12dc4494b) test inputs (Apache-2.0), identified by suite, test title and per-file SHA-256 in `observed.json`. Three controls add missing declarations explicitly. They do not prove full language or framework parity.
+These are **static links**, not proof of an installed native package, a successful build or an actual runtime dispatch. Source: seven byte-identical [pinned upstream project](https://github.com/cloudspannerecosystem/spannercg/tree/0be8aa41994daa80a3f2262bed4c6ff12dc4494b) test inputs (MIT), identified by suite, test title and per-file SHA-256 in `observed.json`. Three controls add missing declarations explicitly. They do not prove full language or framework parity.
 
 **What appears in the graph:**
 

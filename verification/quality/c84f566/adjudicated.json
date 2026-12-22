@@ -1,0 +1,487 @@
+{
+  "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "ff0e62cc3d52983a57098cf3326f34c4094bafba535c69e464a7af36d49eb5f2",
+  "scope": "Six static reference fixtures, including explicitly marked counterfactuals; exact graph endpoint file/kind/name/declaration row range and edge kind, not executed framework applications. A reference pair is not assumed correct. Unestablished origins should abstain. Controlled API contract: https://github.com/LuckyPennySoftware/MediatR/tree/v12.4.1/src/MediatR .",
+  "cases": [
+    {
+      "case": "mediatr-dispatch",
+      "input_sha256": {
+        "Handlers.cs": "e203f05859ad62adf74eab6a45d71143be2368c510608ce431ea8f980fc84ba6",
+        "Requests.cs": "e450f1329c686bb21009f33a5f67230b1bc5b5fd80dda2697c857e3977851136",
+        "ThingsController.cs": "41a49f2055aeeda3f25eefcd2a284920b66cab440fc6276ecb605f3d38b27549"
+      },
+      "reason": "ISender in the fixture implements Send but not Publish; no local extension supplies Publish. Replacing both declared types with IMediator supplies both capabilities.",
+      "controls": [
+        {
+          "pair": [
+            [
+              "ThingsController.cs",
+              "method",
+              "Create",
+              11,
+              13
+            ],
+            "calls",
+            [
+              "Handlers.cs",
+              "method",
+              "Handle",
+              9,
+              9
+            ]
+          ],
+          "truth": "supported",
+          "reference_emits": true,
+          "port_emits": true
+        },
+        {
+          "pair": [
+            [
+              "ThingsController.cs",
+              "method",
+              "Delete",
+              14,
+              17
+            ],
+            "calls",
+            [
+              "Handlers.cs",
+              "method",
+              "Handle",
+              12,
+              12
+            ]
+          ],
+          "truth": "supported",
+          "reference_emits": true,
+          "port_emits": true
+        },
+        {
+          "pair": [
+            [
+              "ThingsController.cs",
+              "method",
+              "GetThings",
+              8,
+              10
+            ],
+            "calls",
+            [
+              "Handlers.cs",
+              "method",
+              "Handle",
+              6,
+              6
+            ]
+          ],
+          "truth": "supported",
+          "reference_emits": true,
+          "port_emits": true
+        },
+        {
+          "pair": [
+            [
+              "ThingsController.cs",
+              "method",
+              "Notify",
+              18,
+              20
+            ],
+            "calls",
+            [
+              "Handlers.cs",
+              "method",
+              "Handle",
+              15,
+              15
+            ]
+          ],
+          "truth": "contradicted",
+          "reference_emits": true,
+          "port_emits": false
+        }
+      ],
+      "reference_tagged_pairs_outside_controls": 0,
+      "port_tagged_pairs_outside_controls": []
+    },
+    {
+      "case": "mediatr-dispatch/repaired",
+      "input_sha256": {
+        "Handlers.cs": "e203f05859ad62adf74eab6a45d71143be2368c510608ce431ea8f980fc84ba6",
+        "Requests.cs": "e450f1329c686bb21009f33a5f67230b1bc5b5fd80dda2697c857e3977851136",
+        "ThingsController.cs": "f874a952cfb7c5a5885798ba7a40d174ac7ed57c34342fa529476dd77626b514"
+      },
+      "reason": "ISender in the fixture implements Send but not Publish; no local extension supplies Publish. Replacing both declared types with IMediator supplies both capabilities.",
+      "controls": [
+        {
+          "pair": [
+            [
+              "ThingsController.cs",
+              "method",
+              "Create",
+              11,
+              13
+            ],
+            "calls",
+            [
+              "Handlers.cs",
+              "method",
+              "Handle",
+              9,
+              9
+            ]
+          ],
+          "truth": "supported",
+          "reference_emits": true,
+          "port_emits": true
+        },
+        {
+          "pair": [
+            [
+              "ThingsController.cs",
+              "method",
+              "Delete",
+              14,
+              17
+            ],
+            "calls",
+            [
+              "Handlers.cs",
+              "method",
+              "Handle",
+              12,
+              12
+            ]
+          ],
+          "truth": "supported",
+          "reference_emits": true,
+          "port_emits": true
+        },
+        {
+          "pair": [
+            [
+              "ThingsController.cs",
+              "method",
+              "GetThings",
+              8,
+              10
+            ],
+            "calls",
+            [
+              "Handlers.cs",
+              "method",
+              "Handle",
+              6,
+              6
+            ]
+          ],
+          "truth": "supported",
+          "reference_emits": true,
+          "port_emits": true
+        },
+        {
+          "pair": [
+            [
+              "ThingsController.cs",
+              "method",
+              "Notify",
+              18,
+              20
+            ],
+            "calls",
+            [
+              "Handlers.cs",
+              "method",
+              "Handle",
+              15,
+              15
+            ]
+          ],
+          "truth": "supported",
+          "reference_emits": true,
+          "port_emits": true
+        }
+      ],
+      "reference_tagged_pairs_outside_controls": 0,
+      "port_tagged_pairs_outside_controls": []
+    },
+    {
+      "case": "vuex-dispatch",
+      "input_sha256": {
+        "api/user.js": "f9ffa40b13c40af3aaa942fbbad202bcdefb28e531b108cf5a91fd3d064cc996",
+        "app.js": "b53a6b5b1459307387296996df8184f244d019feb26dac39a340a9c2758d6e68",
+        "reduxy.js": "28a4057da8507c296ba61ec7e16bfcecd78952aba4773f38f30f7d4238c433ec",
+        "store/modules/user.js": "2489c8b340fec25f0d75b39e6e61ad1d159f4db38be4faf589166da016bfa52b"
+      },
+      "reason": "The original imports ./store, absent from its entire fixture. Registration as user is unknown; supplying that module establishes it.",
+      "controls": [
+        {
+          "pair": [
+            [
+              "app.js",
+              "function",
+              "bootstrap",
+              2,
+              4
+            ],
+            "calls",
+            [
+              "store/modules/user.js",
+              "function",
+              "login",
+              9,
+              12
+            ]
+          ],
+          "truth": "unestablished",
+          "reference_emits": true,
+          "port_emits": false
+        },
+        {
+          "pair": [
+            [
+              "store/modules/user.js",
+              "function",
+              "login",
+              9,
+              12
+            ],
+            "calls",
+            [
+              "store/modules/user.js",
+              "function",
+              "SET_TOKEN",
+              6,
+              6
+            ]
+          ],
+          "truth": "supported",
+          "reference_emits": true,
+          "port_emits": true
+        }
+      ],
+      "reference_tagged_pairs_outside_controls": 0,
+      "port_tagged_pairs_outside_controls": []
+    },
+    {
+      "case": "vuex-dispatch/repaired",
+      "input_sha256": {
+        "api/user.js": "f9ffa40b13c40af3aaa942fbbad202bcdefb28e531b108cf5a91fd3d064cc996",
+        "app.js": "b53a6b5b1459307387296996df8184f244d019feb26dac39a340a9c2758d6e68",
+        "reduxy.js": "28a4057da8507c296ba61ec7e16bfcecd78952aba4773f38f30f7d4238c433ec",
+        "store/index.js": "f90c249ba1d7624a100a624e46c5cb2f516c05a7d9b4776da3b5fe225ef9298c",
+        "store/modules/user.js": "2489c8b340fec25f0d75b39e6e61ad1d159f4db38be4faf589166da016bfa52b"
+      },
+      "reason": "The original imports ./store, absent from its entire fixture. Registration as user is unknown; supplying that module establishes it.",
+      "controls": [
+        {
+          "pair": [
+            [
+              "app.js",
+              "function",
+              "bootstrap",
+              2,
+              4
+            ],
+            "calls",
+            [
+              "store/modules/user.js",
+              "function",
+              "login",
+              9,
+              12
+            ]
+          ],
+          "truth": "supported",
+          "reference_emits": true,
+          "port_emits": true
+        },
+        {
+          "pair": [
+            [
+              "store/modules/user.js",
+              "function",
+              "login",
+              9,
+              12
+            ],
+            "calls",
+            [
+              "store/modules/user.js",
+              "function",
+              "SET_TOKEN",
+              6,
+              6
+            ]
+          ],
+          "truth": "supported",
+          "reference_emits": true,
+          "port_emits": true
+        }
+      ],
+      "reference_tagged_pairs_outside_controls": 0,
+      "port_tagged_pairs_outside_controls": []
+    },
+    {
+      "case": "celery-dispatch",
+      "input_sha256": {
+        "services/tickets.py": "29b461f671b6585d73770aeddc59ad94c580e2ba095479971ddd4aebbc03537d",
+        "tasks.py": "398f09ea6f1c9d40eb8dedd17cecc46069b5e6fad7e5993329da8cfcfab18429",
+        "utils.py": "b739b490edd88f41efdc1c40670947beaf06bf5ba39461a752e864cc47910bfb",
+        "views.py": "51bf44e3c6750f4eb02c865eed90dff03e55597677a639851e59784c95cd7ee8"
+      },
+      "reason": "crunch is decorated with app.task, but the original fixture does not contain myapp.celery.app. A new source file constructing a real Celery() supplies that static evidence.",
+      "controls": [
+        {
+          "pair": [
+            [
+              "views.py",
+              "function",
+              "handle_request",
+              7,
+              12
+            ],
+            "calls",
+            [
+              "services/tickets.py",
+              "function",
+              "invalidate_cache",
+              5,
+              6
+            ]
+          ],
+          "truth": "supported",
+          "reference_emits": true,
+          "port_emits": true
+        },
+        {
+          "pair": [
+            [
+              "views.py",
+              "function",
+              "handle_request",
+              7,
+              12
+            ],
+            "calls",
+            [
+              "tasks.py",
+              "function",
+              "crunch",
+              11,
+              12
+            ]
+          ],
+          "truth": "unestablished",
+          "reference_emits": true,
+          "port_emits": false
+        },
+        {
+          "pair": [
+            [
+              "views.py",
+              "function",
+              "handle_request",
+              7,
+              12
+            ],
+            "calls",
+            [
+              "tasks.py",
+              "function",
+              "send_email",
+              6,
+              7
+            ]
+          ],
+          "truth": "supported",
+          "reference_emits": true,
+          "port_emits": true
+        }
+      ],
+      "reference_tagged_pairs_outside_controls": 0,
+      "port_tagged_pairs_outside_controls": []
+    },
+    {
+      "case": "celery-dispatch/repaired",
+      "input_sha256": {
+        "myapp/celery.py": "99076f095e489aa2d2cb96907ecb74b1858ed6de61e1adce8c16a989efdf54f5",
+        "services/tickets.py": "29b461f671b6585d73770aeddc59ad94c580e2ba095479971ddd4aebbc03537d",
+        "tasks.py": "398f09ea6f1c9d40eb8dedd17cecc46069b5e6fad7e5993329da8cfcfab18429",
+        "utils.py": "b739b490edd88f41efdc1c40670947beaf06bf5ba39461a752e864cc47910bfb",
+        "views.py": "51bf44e3c6750f4eb02c865eed90dff03e55597677a639851e59784c95cd7ee8"
+      },
+      "reason": "crunch is decorated with app.task, but the original fixture does not contain myapp.celery.app. A new source file constructing a real Celery() supplies that static evidence.",
+      "controls": [
+        {
+          "pair": [
+            [
+              "views.py",
+              "function",
+              "handle_request",
+              7,
+              12
+            ],
+            "calls",
+            [
+              "services/tickets.py",
+              "function",
+              "invalidate_cache",
+              5,
+              6
+            ]
+          ],
+          "truth": "supported",
+          "reference_emits": true,
+          "port_emits": true
+        },
+        {
+          "pair": [
+            [
+              "views.py",
+              "function",
+              "handle_request",
+              7,
+              12
+            ],
+            "calls",
+            [
+              "tasks.py",
+              "function",
+              "crunch",
+              11,
+              12
+            ]
+          ],
+          "truth": "supported",
+          "reference_emits": true,
+          "port_emits": true
+        },
+        {
+          "pair": [
+            [
+              "views.py",
+              "function",
+              "handle_request",
+              7,
+              12
+            ],
+            "calls",
+            [
+              "tasks.py",
+              "function",
+              "send_email",
+              6,
+              7
+            ]
+          ],
+          "truth": "supported",
+          "reference_emits": true,
+          "port_emits": true
+        }
+      ],
+      "reference_tagged_pairs_outside_controls": 0,
+      "port_tagged_pairs_outside_controls": []
+    }
+  ]
+}

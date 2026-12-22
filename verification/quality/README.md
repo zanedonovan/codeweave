@@ -3,6 +3,10 @@
 The reference is SpannerCG [`0be8aa41`](https://github.com/cloudspannerecosystem/spannercg/tree/0be8aa41994daa80a3f2262bed4c6ff12dc4494b). Test inputs are small public examples or authored fixtures. The product never invokes the reference implementation.
 
 See [behavioral-test inventory and scope](BEHAVIOR-PARITY.md) for what has actually been compared with the reference, separately from Rust line coverage.
+## Latest: frozen `c84f566`
+
+[Independent workspace, source-level parity, real-repository E2E, actual CLI assertions and coverage](c84f566/README.md). **297/297** Rust workspace tests pass; the real-project semantic, original-reference, adjudicated-source and 100% coverage gates still fail.
+
 ## Frozen `20be570`: local execution works; full parity and coverage do not
 
 The [locked Linux workspace](20be570/manifest.json) passed **272/272 tests**, with none skipped. On the [same executable](20be570/local-only.json), the CLI indexed a new Python project under a Linux socket-denying filter, with an empty home, no credentials and no usable programs on PATH. After removing the source checkout, two new CLI processes found the stored source line and the exact `total → cents` call. This establishes that these operations do not require Google, a server, or a daemon. The verifier, not the product, needs libseccomp.
