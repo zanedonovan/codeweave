@@ -31,6 +31,7 @@ function file(n,sf){
  throw 0;
 }
 const integration=process.argv[3]==='--framework-integration';
+const allStatic=process.argv[3]==='--all-static';
 function fixtureText(n,sf){
  if(integration && ts.isBinaryExpression(n)&&n.operatorToken.kind===ts.SyntaxKind.PlusToken)return fixtureText(n.left,sf)+fixtureText(n.right,sf);
  return body(n,sf);
@@ -40,7 +41,7 @@ for(const basename of fs.readdirSync(dir).filter(x=>integration ? x==='framework
  const sf=ts.createSourceFile(basename,fs.readFileSync(path.join(dir,basename),'utf8'),ts.ScriptTarget.Latest,true);
  let chosen=false;
  function visit(n){
-  if(chosen&&!integration)return;
+  if(chosen&&!integration&&!allStatic)return;
   if(ts.isCallExpression(n)&&n.expression.getText(sf)==='it'&&ts.isStringLiteralLike(n.arguments[0])){
    const fn=n.arguments[1];if(!fn?.body||!ts.isBlock(fn.body))return;
    const files=Object.create(null);let unsupported=false;
