@@ -1,0 +1,3 @@
+- [ ] Share exact checked static-site and declaration facts, fail closed for unsupported graph shapes.
+- [ ] Run the previously failing public CLI lifecycle, true static call control, aliases and dirty/unselected source controls against independent fresh state.
+- [ ] Obtain independent source review, advance cache epoch, verify the integrated fixture and record observations.

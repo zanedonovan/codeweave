@@ -1,0 +1,60 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "c8087ab04d1b0c105708657f9572af64bbddccf8ae2122cf34dcce97a299dc6c",
+  "profile": "java-dispatch-full-sync",
+  "total": 3,
+  "reference_passed": 3,
+  "native_passed": 3,
+  "describes": [
+    "sync bridge re-synthesis"
+  ],
+  "inputs_sha256": {
+    "sync-bridge-resynthesis": "639a6849a9f6691bb0114116d0318eb051fe4b59dde2b26a9f4c3cd46c4a46d9"
+  },
+  "manifest_sha256": "42aff4c0731e33ba98da7cf9b0e2f7ca5013722d1470e67937d7b9809f207161",
+  "transport_sha256": {
+    "extended_bodies/select.cjs": "1920c847a5cc1b14aad15503325e27bf9198bc44f7a650ca7633b902b3b36295",
+    "portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "java_dispatch_sync/adapter.mjs": "9ca57b29b5d62f020b3e65b5913df9eda53cfb670a78679412067839e169d247",
+    "java_dispatch_sync/run.py": "ff37462ff0f22448020c9ac9d8dcb416fe99e5fc1741fb341616f4de9067163e"
+  },
+  "scope": "Actual complete unchanged group; CLI index/full sync and repo-local read-only SQLite columns, checking every persisted node/edge projection against fresh; original does not test runtime dispatch.",
+  "cases": [
+    {
+      "file": "sync-bridge-resynthesis.test.ts",
+      "title": "sync bridge re-synthesis bridges a NEW implementation added by sync (case 1)",
+      "line": 120,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "sync-bridge-resynthesis.test.ts",
+      "title": "sync bridge re-synthesis removes stale bridges when a class drops its implements (case 3)",
+      "line": 158,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "sync-bridge-resynthesis.test.ts",
+      "title": "sync bridge re-synthesis restores bridges lost when the supertype file itself changes (case 2)",
+      "line": 137,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    }
+  ]
+}

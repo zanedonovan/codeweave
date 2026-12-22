@@ -1,0 +1,191 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "c8087ab04d1b0c105708657f9572af64bbddccf8ae2122cf34dcce97a299dc6c",
+  "source_sha256": "c11a9fcbf1ae3f130f0654e5fc7b755d544aa551129bc546155ac05c1b85014b",
+  "fixture_writer_sha256": {
+    "node-file-view": "4c43b59c419f97bf2cc4907f27be81041fd9fe73904ff122135b45e295b4d430",
+    "symbol-lookup Rust": "5477a4740ffec0d8fed87306f6956fe51279ff04ecd9064f27d58c762af0a5ff",
+    "symbol-lookup TS": "adad42f7ff1b25f48b08dc247c4a7206f3164ef063fd16da81a97fab947e32d9"
+  },
+  "scope": "Same pinned source setups, native semantic assertions. These are not 20 passing unchanged Markdown assertions; see raw lane independently. No arbitrary values or production secrets accessed.",
+  "cases": [
+    {
+      "file": "node-file-view.test.ts",
+      "title": "spannercg_node file-view (Read replacement) reads a whole file like Read by default — `<n>\\t<line>` lines (no pad), imports + gaps included",
+      "line": 66,
+      "expect_sites": 5,
+      "evidence": "Entire numbered content is byte-identical to source including import, comment, top-level constant and trailing line",
+      "status": "passed"
+    },
+    {
+      "file": "node-file-view.test.ts",
+      "title": "spannercg_node file-view (Read replacement) leads with a one-line blast-radius header (the value-add over Read)",
+      "line": 76,
+      "expect_sites": 2,
+      "evidence": "One actual dependent path and function body, not a prose header",
+      "status": "passed"
+    },
+    {
+      "file": "node-file-view.test.ts",
+      "title": "spannercg_node file-view (Read replacement) offset/limit narrow the window exactly like Read",
+      "line": 82,
+      "expect_sites": 3,
+      "evidence": "Exact three source lines, total and selected bounds",
+      "status": "passed"
+    },
+    {
+      "file": "node-file-view.test.ts",
+      "title": "spannercg_node file-view (Read replacement) an offset past EOF is reported, not a crash",
+      "line": 90,
+      "expect_sites": 1,
+      "evidence": "Past-end retained source is distinguished from a missing file",
+      "status": "passed"
+    },
+    {
+      "file": "node-file-view.test.ts",
+      "title": "spannercg_node file-view (Read replacement) paginates a large file honestly by default — \"lines 1–N of TOTAL\", never a silent truncate",
+      "line": 95,
+      "expect_sites": 3,
+      "evidence": "Large default page is explicitly incomplete, retains source and real total",
+      "status": "passed"
+    },
+    {
+      "file": "node-file-view.test.ts",
+      "title": "spannercg_node file-view (Read replacement) does NOT dump a config/data file (yaml/properties) — #383 secret safety",
+      "line": 102,
+      "expect_sites": 2,
+      "evidence": "Actual original config sentinel absent, indexed key and explicit withheld reason present",
+      "status": "passed"
+    },
+    {
+      "file": "node-file-view.test.ts",
+      "title": "spannercg_node file-view (Read replacement) symbolsOnly returns the structural map, not the source",
+      "line": 108,
+      "expect_sites": 4,
+      "evidence": "Structured symbol map returns actual declarations, no bodies",
+      "status": "passed"
+    },
+    {
+      "file": "node-file-view.test.ts",
+      "title": "spannercg_node file-view (Read replacement) still works as a normal symbol lookup (no regression)",
+      "line": 116,
+      "expect_sites": 2,
+      "evidence": "Exact ordinary symbol yields corresponding retained implementation",
+      "status": "passed"
+    },
+    {
+      "file": "node-file-view.test.ts",
+      "title": "spannercg_node file-view (Read replacement) a miss returns a helpful message, not a crash",
+      "line": 122,
+      "expect_sites": 1,
+      "evidence": "Explicit found=false and no source, not a synthetic error sentence",
+      "status": "passed"
+    },
+    {
+      "file": "symbol-lookup.test.ts",
+      "title": "matchesSymbol — module-qualified lookups (#173) resolves `stage_apply::run` to the run in stage_apply.rs (not stage_detect.rs)",
+      "line": 109,
+      "expect_sites": 3,
+      "evidence": "Real exact declared module; no same-name stage_detect or unrelated file",
+      "status": "passed"
+    },
+    {
+      "file": "symbol-lookup.test.ts",
+      "title": "matchesSymbol — module-qualified lookups (#173) rejects `stage_apply::run` for the same-named function in a different module",
+      "line": 117,
+      "expect_sites": 2,
+      "evidence": "Real exact declared module; no same-name stage_detect or unrelated file",
+      "status": "passed"
+    },
+    {
+      "file": "symbol-lookup.test.ts",
+      "title": "matchesSymbol — module-qualified lookups (#173) resolves `configurator::stage_apply::run` (multi-level qualifier)",
+      "line": 126,
+      "expect_sites": 3,
+      "evidence": "Real exact declared module; no same-name stage_detect or unrelated file",
+      "status": "passed"
+    },
+    {
+      "file": "symbol-lookup.test.ts",
+      "title": "matchesSymbol — module-qualified lookups (#173) resolves `crate::configurator::stage_apply::run` (Rust path prefix stripped)",
+      "line": 133,
+      "expect_sites": 2,
+      "evidence": "Real exact declared module; no same-name stage_detect or unrelated file",
+      "status": "passed"
+    },
+    {
+      "file": "symbol-lookup.test.ts",
+      "title": "matchesSymbol — module-qualified lookups (#173) resolves `configurator/stage_apply` (slash qualifier)",
+      "line": 139,
+      "expect_sites": 2,
+      "evidence": "Real exact declared module; no same-name stage_detect or unrelated file",
+      "status": "passed"
+    },
+    {
+      "file": "symbol-lookup.test.ts",
+      "title": "matchesSymbol — module-qualified lookups (#173) does not silently collide bare `run` with `run_due_tasks`",
+      "line": 145,
+      "expect_sites": 2,
+      "evidence": "Bare run excludes other names like run_due_tasks",
+      "status": "passed"
+    },
+    {
+      "file": "symbol-lookup.test.ts",
+      "title": "matchesSymbol — module-qualified lookups (#173) aggregates all bare-name `run` matches across modules",
+      "line": 152,
+      "expect_sites": 3,
+      "evidence": "Both actual exact-name declarations with explicit ambiguity",
+      "status": "passed"
+    },
+    {
+      "file": "symbol-lookup.test.ts",
+      "title": "matchesSymbol — module-qualified lookups (#173) still returns nothing for genuinely unknown qualified lookups",
+      "line": 161,
+      "expect_sites": 1,
+      "evidence": "Unknown qualified symbol does not fall back to another name",
+      "status": "passed"
+    },
+    {
+      "file": "symbol-lookup.test.ts",
+      "title": "matchesSymbol — module-qualified lookups (#173) spannercg_node with a `file` hint pins an overloaded name to that file",
+      "line": 166,
+      "expect_sites": 2,
+      "evidence": "File hint narrows overloads and returns the selected declaration source",
+      "status": "passed"
+    },
+    {
+      "file": "symbol-lookup.test.ts",
+      "title": "matchesSymbol — dotted lookups (regression for #173 fix) `Session.request` resolves to the method, not the bare function",
+      "line": 211,
+      "expect_sites": 3,
+      "evidence": "Dotted name targets the class method, not unrelated free function",
+      "status": "passed"
+    },
+    {
+      "file": "symbol-lookup.test.ts",
+      "title": "matchesSymbol — dotted lookups (regression for #173 fix) spannercg_node on an ambiguous bare name returns ALL overloads with bodies (no guess)",
+      "line": 218,
+      "expect_sites": 4,
+      "evidence": "Both overloads have real file coordinates and bodies, no fabricated Markdown",
+      "status": "passed"
+    }
+  ],
+  "extra": {
+    "file_window": {
+      "expected_file_lines": 2004,
+      "returned_last_default_line": 1944,
+      "default_source_content_bytes": 49152,
+      "protected_keys": [
+        "server.port",
+        "spring.datasource.password"
+      ],
+      "expected_retained_source_origin": "indexedSnapshot"
+    },
+    "public_cli": {
+      "canonical_slash_qualified": true,
+      "retained_three_line_window": true,
+      "nonretained_normal_file_verified": true,
+      "nonretained_config_withheld": true
+    }
+  }
+}

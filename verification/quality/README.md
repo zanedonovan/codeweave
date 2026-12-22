@@ -4,7 +4,11 @@ The reference is SpannerCG [`0be8aa41`](https://github.com/cloudspannerecosystem
 
 See [behavioral-test inventory and scope](BEHAVIOR-PARITY.md) for what has actually been compared with the reference, separately from Rust line coverage.
 
-## Latest measured snapshot: `582ad98`
+## Latest measured snapshot: `107b9ad` (workspace red)
+
+[Phase 14 independent report](107b9ad/README.md). **497 passed, four failed** in the Rust workspace. **815/883** paired unchanged upstream invocations passed, including 81/81 in the four newly measured cohorts. The 81-project and 335-body source-qualified gates do not cover the whole product; 1,854 of the 2,920 identified original declarations still have no case-linked paired evidence and Rust coverage remains below 100%. The old failed assertions have not been removed.
+
+## Previous snapshot: `582ad98`
 
 [Full report and reproducible evidence](582ad98/README.md). **478/478** Rust workspace tests passed. **729/802** raw paired runs passed on the port: 72 substantive mismatches plus one unasserted original installer. The 81-case and 335-case source-qualified gates passed on their finite scopes; neither full parity nor 100% Rust coverage is established.
 

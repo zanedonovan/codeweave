@@ -1,0 +1,11 @@
+{
+  "product": "107b9ad109f3eefac886d6dea199b70d382177b2",
+  "failed": 4,
+  "failure_output": {
+    "preparse::oracle::real_metal_attribute_masks_keep_line_endings_and_utf16_locations_but_not_lookalikes": "thread 'preparse::oracle::real_metal_attribute_masks_keep_line_endings_and_utf16_locations_but_not_lookalikes' (19513) panicked at crates/extract/src/../tests/support/preparse_cases.rs:84:5:\nassertion failed: !p.contains(\"buffer\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+    "preparse::oracle::matches_pinned_preparser_on_real_syntax_inputs": "thread 'preparse::oracle::matches_pinned_preparser_on_real_syntax_inputs' (19511) panicked at crates/extract/src/../tests/support/preparse_cases.rs:31:5:\nguard-crlf:\nactual:   \"#if defined(__cplusplus)\\r\\nextern \\\"C\\\" { /* 💡 */\\r\\n#endif\\r\\nint api(void);\\r\\n#ifdef __cplusplus\\r\\n \\r\\n#endif\\r\\n\"\nexpected: \"#if defined(__cplusplus)\\r\\n                     \\r\\n#endif\\r\\nint api(void);\\r\\n#ifdef __cplusplus\\r\\n \\r\\n#endif\\r\\n\"",
+    "actual_reference_vitest_sources": "thread 'actual_reference_vitest_sources' (19575) panicked at crates/extract/tests/vitest_source_oracle.rs:132:9:\nsource oracle: 15 current discrepancies, 16 recorded; regenerate only from reviewed evidence\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+    "selective::authenticated_constructor_retries_only_the_declared_public_instance_member": "thread 'selective::authenticated_constructor_retries_only_the_declared_public_instance_member' (20262) panicked at crates/cli/tests/local_compatibility.rs:44:9:\n[\"--repo\", \"r\", \"--json\", \"sync\", \"<test-temp>/repo\", \"--path\", \"provider.ts\"]: Error: full sync required: selected file uses syntax outside the ordinary-module proof\n\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+  },
+  "method": "Rust workspace stdout assertion excerpts; ephemeral checkout/fixture paths redacted. Original test exit remains nonzero."
+}

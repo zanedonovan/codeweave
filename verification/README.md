@@ -1,6 +1,6 @@
 # Verification
 
-[Latest independent verification: 478 Rust tests, 802 paired upstream runs, public-repository checks and coverage](quality/582ad98/README.md). Full upstream parity and 100% Rust coverage are not established. See the [verification index](quality/README.md) for historical results.
+[Latest independent verification: 497 Rust tests passed, four failed; 815/883 paired upstream invocations passed](quality/107b9ad/README.md). Full parity and 100% Rust coverage remain open. See the [verification index](quality/README.md) for historical results.
 
 ## Historical 22-language snapshot
 

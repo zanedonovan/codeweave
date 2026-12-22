@@ -1,0 +1,63 @@
+{
+  "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "previous_product": "582ad980cd4843be9537cf13792f1102eecaa77f",
+  "current_product": "107b9ad109f3eefac886d6dea199b70d382177b2",
+  "counts": {
+    "existing_executed_pairs": 802,
+    "previous_native_pass": 729,
+    "current_native_pass": 734
+  },
+  "gains": [
+    {
+      "profile": "p13-routes",
+      "file": "resolution.test.ts",
+      "line": 916,
+      "case": "Resolution Module Integration Tests should create resolver from SpannerCG instance",
+      "previous": "failed",
+      "current": "passed"
+    },
+    {
+      "profile": "p13-routes",
+      "file": "resolution.test.ts",
+      "line": 992,
+      "case": "Resolution Module Integration Tests promotes calls→instantiates when target resolves to a class (Python)",
+      "previous": "failed",
+      "current": "passed"
+    },
+    {
+      "profile": "p13-routes",
+      "file": "resolution.test.ts",
+      "line": 1068,
+      "case": "Resolution Module Integration Tests resolves a cross-file static method call to the method, not the class (#825)",
+      "previous": "failed",
+      "current": "passed"
+    },
+    {
+      "profile": "p13-routes",
+      "file": "resolution.test.ts",
+      "line": 1312,
+      "case": "Resolution Module Integration Tests TS type_alias object-shape members resolve method calls (#359)",
+      "previous": "failed",
+      "current": "passed"
+    },
+    {
+      "profile": "p13-routes",
+      "file": "resolution.test.ts",
+      "line": 1372,
+      "case": "Resolution Module Integration Tests Java import disambiguates same-name classes across modules (#314)",
+      "previous": "failed",
+      "current": "passed"
+    }
+  ],
+  "losses": [],
+  "reference_outcome_changes": [],
+  "overlap_cases_without_passing_current_original": [
+    {
+      "profile": "local-install",
+      "file": null,
+      "line": 129,
+      "case": "Installer targets — contract codex location=global install preserves a pre-existing sibling MCP server (where applicable)"
+    }
+  ],
+  "scope": "Only the same unchanged original test identities in the previous paired profiles; excludes new profiles, not a proof of global nonregression."
+}
