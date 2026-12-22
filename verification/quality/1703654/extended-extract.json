@@ -1,0 +1,1442 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "scope": "Library cg_extract::extract_raw/detect_language, not stored graph.",
+  "profile": "extract",
+  "binary_sha256": "aaff20bf3a25dcf2dd0a08628c6e1563e4b62d1b49820b8931a707b9a747d5c0",
+  "describes": {
+    "extraction": [
+      "Vue Extraction",
+      "Astro Extraction",
+      "DFM/FMX Extraction",
+      "COBOL Extraction",
+      "VB.NET Extraction",
+      "VB.NET Extraction — scanner-backed constructs",
+      "Instantiates + Decorates edge extraction",
+      "Pascal / Delphi Extraction Unit extraction",
+      "Pascal / Delphi Extraction Uses clause (imports)",
+      "Pascal / Delphi Extraction Class extraction",
+      "Pascal / Delphi Extraction Record extraction",
+      "Pascal / Delphi Extraction Interface extraction",
+      "Pascal / Delphi Extraction Method extraction",
+      "Pascal / Delphi Extraction Enum extraction",
+      "Pascal / Delphi Extraction Property extraction",
+      "Pascal / Delphi Extraction Constant extraction",
+      "Pascal / Delphi Extraction Type alias extraction",
+      "Pascal / Delphi Extraction Call extraction",
+      "Pascal / Delphi Extraction Containment edges",
+      "Pascal / Delphi Extraction Full fixture: UAuth.pas",
+      "Pascal / Delphi Extraction Full fixture: UTypes.pas",
+      "Erlang Extraction Function extraction",
+      "Erlang Extraction Record and type extraction",
+      "Erlang Extraction Import extraction",
+      "Erlang Extraction Call extraction",
+      "Erlang Extraction escript and app resource files",
+      "Erlang Extraction Macro linkage",
+      "Erlang Extraction Behaviour extraction"
+    ]
+  },
+  "inputs_sha256": {
+    "extraction": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a"
+  },
+  "adapters_sha256": {
+    "extract-adapter.mjs": "d0d1c77ee4d4a8c29760c0827574f15e4f5326b168db403b7aa9bd3965060807",
+    "adapter.mjs": "be8ecd8f78cc6baf6839220d905a38c434edf773c653c3931dd74abcd1e3cb2a"
+  },
+  "reference_passed": 116,
+  "native_passed": 116,
+  "total": 116,
+  "cases": [
+    {
+      "file": "extraction.test.ts",
+      "title": "Astro Extraction should create component node for a frontmatter-less template-only file",
+      "line": 7967,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Astro Extraction should create containment edges from component to frontmatter nodes",
+      "line": 7992,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Astro Extraction should detect Astro files",
+      "line": 7799,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Astro Extraction should extract <script> block symbols with correct line numbers",
+      "line": 7948,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Astro Extraction should extract PascalCase component usages from the template",
+      "line": 7898,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Astro Extraction should extract calls from a multiline expression opening line",
+      "line": 7876,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Astro Extraction should extract calls from template expressions",
+      "line": 7861,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Astro Extraction should extract component node from an .astro file",
+      "line": 7805,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Astro Extraction should extract exported getStaticPaths from frontmatter",
+      "line": 7845,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Astro Extraction should extract frontmatter symbols with correct line numbers (#768)",
+      "line": 7820,
+      "expect_sites": 5,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Astro Extraction should not extract template patterns from frontmatter, script, or style content",
+      "line": 7920,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Astro Extraction should treat an unclosed frontmatter fence as no frontmatter",
+      "line": 7978,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "COBOL Extraction should detect .cbl/.cob/.cpy as cobol (case-insensitive)",
+      "line": 9545,
+      "expect_sites": 5,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "COBOL Extraction should emit cics-transid references for RETURN TRANSID, literal and via same-file VALUE",
+      "line": 9715,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "COBOL Extraction should emit write-site references for MOVE/ADD/COMPUTE targets",
+      "line": 9691,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "COBOL Extraction should extract COPY as an import node and imports reference",
+      "line": 9624,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "COBOL Extraction should extract EXEC SQL INCLUDE as an import",
+      "line": 9646,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "COBOL Extraction should extract PERFORM, PERFORM THRU, GO TO, and CALL literal as calls references",
+      "line": 9610,
+      "expect_sites": 7,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "COBOL Extraction should extract a procedure copybook (.cpy fragment with paragraphs)",
+      "line": 9676,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "COBOL Extraction should extract a standalone data copybook (.cpy fragment)",
+      "line": 9664,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "COBOL Extraction should extract data items as variables, fields, and 88-level constants",
+      "line": 9633,
+      "expect_sites": 5,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "COBOL Extraction should extract sections and paragraphs as functions with reconstructed extents",
+      "line": 9595,
+      "expect_sites": 6,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "COBOL Extraction should extract the program as a module node",
+      "line": 9588,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "COBOL Extraction should shift free-format source so it still extracts (preParse)",
+      "line": 9741,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "DFM/FMX Extraction Full fixture: MainForm.dfm should extract all components",
+      "line": 5152,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "DFM/FMX Extraction Full fixture: MainForm.dfm should extract all event handlers",
+      "line": 5165,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "DFM/FMX Extraction should extract components from DFM",
+      "line": 4983,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "DFM/FMX Extraction should extract event handler references",
+      "line": 5027,
+      "expect_sites": 5,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "DFM/FMX Extraction should extract nested component hierarchy",
+      "line": 5005,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "DFM/FMX Extraction should handle inherited keyword",
+      "line": 5064,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "DFM/FMX Extraction should handle item collection properties",
+      "line": 5078,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "DFM/FMX Extraction should handle multi-line properties",
+      "line": 5045,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Erlang Extraction Behaviour extraction should emit an implements reference for -behaviour",
+      "line": 10470,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Erlang Extraction Behaviour extraction should not create symbols from -callback declarations",
+      "line": 10481,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Erlang Extraction Call extraction should attribute calls from every clause of a multi-clause function",
+      "line": 10324,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Erlang Extraction Call extraction should capture fun name/arity values as function references",
+      "line": 10292,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Erlang Extraction Call extraction should connect gen_server calls to a registered-name module, directly or via an atom macro",
+      "line": 10203,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Erlang Extraction Call extraction should connect gen_server self-calls to the module handlers",
+      "line": 10173,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Erlang Extraction Call extraction should lift static MFA arguments of the spawn/apply family into call refs",
+      "line": 10238,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Erlang Extraction Call extraction should not connect gen_server calls with dynamic targets",
+      "line": 10224,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Erlang Extraction Call extraction should not emit calls for dynamic dispatch (var module / var fun)",
+      "line": 10158,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Erlang Extraction Call extraction should record local calls bare and remote calls module-qualified",
+      "line": 10139,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Erlang Extraction Call extraction should reference records used in bodies and argument patterns",
+      "line": 10308,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Erlang Extraction Call extraction should stay silent on dynamic spawn/apply (var module, fun value, or plain fun)",
+      "line": 10260,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Erlang Extraction Call extraction should treat ?MODULE:fn calls as local calls",
+      "line": 10278,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Erlang Extraction Function extraction should fall back to the clause header as the signature",
+      "line": 10056,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Erlang Extraction Function extraction should flag exported functions and honor -compile(export_all)",
+      "line": 10019,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Erlang Extraction Function extraction should merge multi-clause functions into one node spanning all clauses",
+      "line": 9986,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Erlang Extraction Function extraction should qualify functions with the module namespace",
+      "line": 10005,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Erlang Extraction Function extraction should use the preceding -spec as the signature and capture doc comments",
+      "line": 10040,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Erlang Extraction Import extraction should extract -include/-include_lib and -import",
+      "line": 10119,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Erlang Extraction Macro linkage should attribute macro-body calls to the macro and link function-like uses into the chain",
+      "line": 10395,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Erlang Extraction Macro linkage should chain macro-to-macro uses",
+      "line": 10453,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Erlang Extraction Macro linkage should reference bare macro reads without polluting call chains",
+      "line": 10416,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Erlang Extraction Macro linkage should skip compiler-predefined macros and keep walking macro-use arguments",
+      "line": 10431,
+      "expect_sites": 5,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Erlang Extraction Record and type extraction should extract -define macros as constants",
+      "line": 10105,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Erlang Extraction Record and type extraction should extract -type and -opaque as type aliases, without bogus type-call refs",
+      "line": 10085,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Erlang Extraction Record and type extraction should extract records as structs with fields",
+      "line": 10069,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Erlang Extraction escript and app resource files should extract functions and calls from an escript behind a shebang",
+      "line": 10347,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Erlang Extraction escript and app resource files should link an app resource file to its callback module and dependency apps",
+      "line": 10368,
+      "expect_sites": 6,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Instantiates + Decorates edge extraction does NOT attribute a prior class's decorator to the next class",
+      "line": 8065,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Instantiates + Decorates edge extraction emits a decorates ref for `@Foo class X {}`",
+      "line": 8052,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Instantiates + Decorates edge extraction emits a decorates ref for `@Foo method() {}`",
+      "line": 8090,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Instantiates + Decorates edge extraction emits an instantiates ref for `new Foo()`",
+      "line": 8011,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Instantiates + Decorates edge extraction keeps trailing identifier from qualified `new ns.Foo()`",
+      "line": 8038,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Instantiates + Decorates edge extraction strips type-argument suffix from generic constructors",
+      "line": 8023,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Pascal / Delphi Extraction Call extraction should extract calls from implementation bodies",
+      "line": 4686,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Pascal / Delphi Extraction Class extraction should extract class declarations",
+      "line": 4544,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Pascal / Delphi Extraction Class extraction should extract class with inheritance",
+      "line": 4553,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Pascal / Delphi Extraction Class extraction should extract class with interface implementation",
+      "line": 4564,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Pascal / Delphi Extraction Constant extraction should extract constants",
+      "line": 4663,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Pascal / Delphi Extraction Containment edges should create contains edges for class members",
+      "line": 4699,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Pascal / Delphi Extraction Enum extraction should extract enums with members",
+      "line": 4636,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Pascal / Delphi Extraction Full fixture: UAuth.pas should extract all expected nodes",
+      "line": 4790,
+      "expect_sites": 14,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Pascal / Delphi Extraction Full fixture: UAuth.pas should extract calls from implementation",
+      "line": 4844,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Pascal / Delphi Extraction Full fixture: UAuth.pas should extract inheritance and interface implementation",
+      "line": 4830,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Pascal / Delphi Extraction Full fixture: UTypes.pas should extract constants",
+      "line": 4932,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Pascal / Delphi Extraction Full fixture: UTypes.pas should extract enums with members",
+      "line": 4921,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Pascal / Delphi Extraction Full fixture: UTypes.pas should extract nested types",
+      "line": 4969,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Pascal / Delphi Extraction Full fixture: UTypes.pas should extract records as classes with fields",
+      "line": 4948,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Pascal / Delphi Extraction Full fixture: UTypes.pas should extract static class methods",
+      "line": 4960,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Pascal / Delphi Extraction Full fixture: UTypes.pas should extract type aliases",
+      "line": 4941,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Pascal / Delphi Extraction Interface extraction should extract interface declarations",
+      "line": 4596,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Pascal / Delphi Extraction Method extraction should detect static methods (class methods)",
+      "line": 4625,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Pascal / Delphi Extraction Method extraction should extract methods with visibility",
+      "line": 4607,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Pascal / Delphi Extraction Property extraction should extract properties",
+      "line": 4651,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Pascal / Delphi Extraction Record extraction should extract records as class nodes",
+      "line": 4580,
+      "expect_sites": 5,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Pascal / Delphi Extraction Type alias extraction should extract type aliases",
+      "line": 4675,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Pascal / Delphi Extraction Unit extraction should extract program as module",
+      "line": 4500,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Pascal / Delphi Extraction Unit extraction should extract unit as module",
+      "line": 4490,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Pascal / Delphi Extraction Unit extraction should fallback to filename when module name is empty",
+      "line": 4509,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Pascal / Delphi Extraction Uses clause (imports) should create unresolved references for imports",
+      "line": 4531,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Pascal / Delphi Extraction Uses clause (imports) should extract uses as individual imports",
+      "line": 4521,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "VB.NET Extraction should detect .vb as vbnet",
+      "line": 9759,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "VB.NET Extraction should emit Inherits as extends and Implements as implements references",
+      "line": 9860,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "VB.NET Extraction should emit instantiates for New, with VB generic syntax stripped",
+      "line": 9879,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "VB.NET Extraction should extract Imports as import nodes",
+      "line": 9887,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "VB.NET Extraction should extract calls through both invocation and index-shaped parens",
+      "line": 9868,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "VB.NET Extraction should extract classes, modules, interfaces, structures, and enums",
+      "line": 9832,
+      "expect_sites": 5,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "VB.NET Extraction should extract methods, constructors, properties, fields, and events (case-insensitive keywords)",
+      "line": 9842,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "VB.NET Extraction should parse a file without a trailing newline (preParse guard)",
+      "line": 9893,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "VB.NET Extraction should qualify types with their namespace",
+      "line": 9854,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "VB.NET Extraction — scanner-backed constructs should extract MustOverride members without derailing following members",
+      "line": 9937,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "VB.NET Extraction — scanner-backed constructs should parse XML literals as opaque literals without breaking siblings",
+      "line": 9902,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "VB.NET Extraction — scanner-backed constructs should parse multi-line LINQ query clauses",
+      "line": 9921,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "VB.NET Extraction — scanner-backed constructs should parse nullable declarator shorthand (Dim x? = expr)",
+      "line": 9957,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Vue Extraction should create component node for template-only Vue file",
+      "line": 7760,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Vue Extraction should create containment edges from component to script nodes",
+      "line": 7776,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Vue Extraction should detect Vue files",
+      "line": 7576,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Vue Extraction should extract calls from Vue Options API object methods",
+      "line": 7678,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Vue Extraction should extract calls from top-level <script setup> initializers",
+      "line": 7659,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Vue Extraction should extract component node from a Vue SFC",
+      "line": 7582,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Vue Extraction should extract component usages from the Vue template (PascalCase + kebab, skipping built-ins) (#629)",
+      "line": 7706,
+      "expect_sites": 5,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Vue Extraction should extract from <script setup lang=\"ts\"> block",
+      "line": 7628,
+      "expect_sites": 5,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Vue Extraction should extract from both <script> and <script setup> blocks",
+      "line": 7732,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Vue Extraction should extract functions from <script> block",
+      "line": 7604,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    }
+  ]
+}

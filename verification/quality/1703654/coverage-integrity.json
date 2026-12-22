@@ -1,0 +1,313 @@
+{
+  "product_commit": "170365436dbbdbf2e9143792271c756013b5a3f3",
+  "workspace_llvm_objects": 84,
+  "llvm_unique_source_paths": 285,
+  "test_only_split_module_paths": [
+    "crates/cli/src/http_tests.rs",
+    "crates/cli/src/lifecycle/watch_events_test.rs",
+    "crates/indexer/src/goframe/bounds.rs",
+    "crates/indexer/src/overlay/tests.rs",
+    "crates/indexer/src/resolution/bounds.rs"
+  ],
+  "verified_identical_workspace_and_combined_file_and_metric_denominators": true,
+  "unreported_tracked_paths": [
+    "crates/core/examples/edge_identity_probe.rs",
+    "crates/core/examples/graph_query_probe.rs",
+    "crates/core/examples/wal_recovery_probe.rs",
+    "crates/core/examples/watch_storage_probe.rs",
+    "crates/core/src/lib.rs",
+    "crates/core/src/model.rs",
+    "crates/extract/tests/fixtures/torture.rs",
+    "crates/indexer/tests/fixtures/rust-compiler/src/lib.rs",
+    "crates/indexer/tests/fixtures/rust-compiler/src/math.rs"
+  ],
+  "missing_branch_conditions_in_changed_product_files": [
+    {
+      "source": "crates/indexer/src/ts_parameter_props.rs",
+      "lines": {
+        "hit": 225,
+        "total": 246
+      },
+      "branches": {
+        "hit": 91,
+        "total": 132
+      },
+      "unhit_line_count": 21,
+      "unhit_branch_count": 41
+    },
+    {
+      "source": "crates/indexer/src/resolution.rs",
+      "lines": {
+        "hit": 684,
+        "total": 708
+      },
+      "branches": {
+        "hit": 214,
+        "total": 252
+      },
+      "unhit_line_count": 24,
+      "unhit_branch_count": 38
+    },
+    {
+      "source": "crates/indexer/src/java_wiring/java.rs",
+      "lines": {
+        "hit": 309,
+        "total": 335
+      },
+      "branches": {
+        "hit": 74,
+        "total": 110
+      },
+      "unhit_line_count": 26,
+      "unhit_branch_count": 36
+    },
+    {
+      "source": "crates/kernel/src/kotlin/terminal_member.rs",
+      "lines": {
+        "hit": 177,
+        "total": 189
+      },
+      "branches": {
+        "hit": 104,
+        "total": 138
+      },
+      "unhit_line_count": 12,
+      "unhit_branch_count": 34
+    },
+    {
+      "source": "crates/indexer/src/java_wiring.rs",
+      "lines": {
+        "hit": 263,
+        "total": 276
+      },
+      "branches": {
+        "hit": 84,
+        "total": 114
+      },
+      "unhit_line_count": 13,
+      "unhit_branch_count": 30
+    },
+    {
+      "source": "crates/indexer/src/corpus.rs",
+      "lines": {
+        "hit": 321,
+        "total": 340
+      },
+      "branches": {
+        "hit": 112,
+        "total": 136
+      },
+      "unhit_line_count": 19,
+      "unhit_branch_count": 24
+    },
+    {
+      "source": "crates/indexer/src/lexical.rs",
+      "lines": {
+        "hit": 132,
+        "total": 153
+      },
+      "branches": {
+        "hit": 50,
+        "total": 70
+      },
+      "unhit_line_count": 21,
+      "unhit_branch_count": 20
+    },
+    {
+      "source": "crates/indexer/src/java_wiring/dispatch.rs",
+      "lines": {
+        "hit": 226,
+        "total": 235
+      },
+      "branches": {
+        "hit": 82,
+        "total": 100
+      },
+      "unhit_line_count": 9,
+      "unhit_branch_count": 18
+    },
+    {
+      "source": "crates/core/src/graph_algorithms.rs",
+      "lines": {
+        "hit": 257,
+        "total": 273
+      },
+      "branches": {
+        "hit": 79,
+        "total": 92
+      },
+      "unhit_line_count": 16,
+      "unhit_branch_count": 13
+    },
+    {
+      "source": "crates/indexer/src/resolution/callbacks.rs",
+      "lines": {
+        "hit": 183,
+        "total": 191
+      },
+      "branches": {
+        "hit": 61,
+        "total": 74
+      },
+      "unhit_line_count": 8,
+      "unhit_branch_count": 13
+    },
+    {
+      "source": "crates/indexer/src/resolution/pascal_constants.rs",
+      "lines": {
+        "hit": 103,
+        "total": 110
+      },
+      "branches": {
+        "hit": 50,
+        "total": 62
+      },
+      "unhit_line_count": 7,
+      "unhit_branch_count": 12
+    },
+    {
+      "source": "crates/core/src/query.rs",
+      "lines": {
+        "hit": 616,
+        "total": 629
+      },
+      "branches": {
+        "hit": 105,
+        "total": 114
+      },
+      "unhit_line_count": 13,
+      "unhit_branch_count": 9
+    },
+    {
+      "source": "crates/indexer/src/lib.rs",
+      "lines": {
+        "hit": 376,
+        "total": 382
+      },
+      "branches": {
+        "hit": 95,
+        "total": 102
+      },
+      "unhit_line_count": 6,
+      "unhit_branch_count": 7
+    },
+    {
+      "source": "crates/indexer/src/selective.rs",
+      "lines": {
+        "hit": 244,
+        "total": 255
+      },
+      "branches": {
+        "hit": 22,
+        "total": 28
+      },
+      "unhit_line_count": 11,
+      "unhit_branch_count": 6
+    },
+    {
+      "source": "crates/core/src/local_graph/load.rs",
+      "lines": {
+        "hit": 92,
+        "total": 95
+      },
+      "branches": {
+        "hit": 11,
+        "total": 16
+      },
+      "unhit_line_count": 3,
+      "unhit_branch_count": 5
+    },
+    {
+      "source": "crates/cli/src/catalog.rs",
+      "lines": {
+        "hit": 239,
+        "total": 241
+      },
+      "branches": {
+        "hit": 29,
+        "total": 34
+      },
+      "unhit_line_count": 2,
+      "unhit_branch_count": 5
+    },
+    {
+      "source": "crates/core/src/local_graph/inspect.rs",
+      "lines": {
+        "hit": 162,
+        "total": 176
+      },
+      "branches": {
+        "hit": 27,
+        "total": 30
+      },
+      "unhit_line_count": 14,
+      "unhit_branch_count": 3
+    },
+    {
+      "source": "crates/core/src/store.rs",
+      "lines": {
+        "hit": 349,
+        "total": 355
+      },
+      "branches": {
+        "hit": 53,
+        "total": 56
+      },
+      "unhit_line_count": 6,
+      "unhit_branch_count": 3
+    },
+    {
+      "source": "crates/core/src/local_graph.rs",
+      "lines": {
+        "hit": 57,
+        "total": 61
+      },
+      "branches": {
+        "hit": 4,
+        "total": 4
+      },
+      "unhit_line_count": 4,
+      "unhit_branch_count": 0
+    },
+    {
+      "source": "crates/core/src/edge_semantics.rs",
+      "lines": {
+        "hit": 36,
+        "total": 38
+      },
+      "branches": {
+        "hit": 8,
+        "total": 8
+      },
+      "unhit_line_count": 2,
+      "unhit_branch_count": 0
+    },
+    {
+      "source": "crates/core/src/affected.rs",
+      "lines": {
+        "hit": 103,
+        "total": 104
+      },
+      "branches": {
+        "hit": 36,
+        "total": 36
+      },
+      "unhit_line_count": 1,
+      "unhit_branch_count": 0
+    },
+    {
+      "source": "crates/core/src/graph.rs",
+      "lines": {
+        "hit": 120,
+        "total": 121
+      },
+      "branches": {
+        "hit": 34,
+        "total": 34
+      },
+      "unhit_line_count": 1,
+      "unhit_branch_count": 0
+    }
+  ],
+  "note": "This is not coverage of changed lines only: for a touched file the full current file is counted. Test-only native SDK probes are independent; only the instrumented universe is reported. The previous published denominator is not substituted."
+}

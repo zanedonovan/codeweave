@@ -1,0 +1,52 @@
+{
+  "cli_sha256": "d4f741d30a53e198bca467f987b54053a7d81467da68620ec7e3b4c06c4dd104",
+  "pi_version": "1.11.0",
+  "pi_native_config_discovery": true,
+  "pi_local_plugin_install_list_remove": true,
+  "managed_user_profile": false,
+  "used_model": false,
+  "scenarios": [
+    {
+      "client": "codex",
+      "profile": ".codex/config.toml",
+      "explicit_directory_only": true,
+      "dry_run_no_write": true,
+      "byte_idempotent": true,
+      "owned_entry_only": true,
+      "foreign_config_preserved": true,
+      "mcp": [
+        "initialize",
+        "tools/list",
+        "tools/call:spannercg_explore"
+      ]
+    },
+    {
+      "client": "antigravity",
+      "profile": ".gemini/antigravity/mcp_config.json",
+      "explicit_directory_only": true,
+      "dry_run_no_write": true,
+      "byte_idempotent": true,
+      "owned_entry_only": true,
+      "foreign_config_preserved": true,
+      "mcp": [
+        "initialize",
+        "tools/list",
+        "tools/call:spannercg_explore"
+      ]
+    },
+    {
+      "client": "pi",
+      "profile": ".pi/agent/mcp.json",
+      "explicit_directory_only": true,
+      "dry_run_no_write": true,
+      "byte_idempotent": true,
+      "owned_entry_only": true,
+      "foreign_config_preserved": true,
+      "mcp": [
+        "initialize",
+        "tools/list",
+        "tools/call:spannercg_explore"
+      ]
+    }
+  ]
+}

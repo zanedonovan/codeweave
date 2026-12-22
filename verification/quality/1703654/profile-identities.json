@@ -1,0 +1,13 @@
+{
+  "current_cli_probe_signature": "9517795734180387053_0.profraw",
+  "prior_d8374bd_probe_signature": "6261122912166615228_0.profraw",
+  "excluded_before_combined_export": [
+    "6261122912166615228_0.profraw"
+  ],
+  "method": "Each exact executable wrote its own separate LLVM %m control. The historical d8374bd process used to seed Java migration writes instrumentation; its signature is quarantined outside the CLI sample. All workspace test processes retain their independent original build artifacts. Successful functional migration evidence is separate.",
+  "actual_external_profile_files": [
+    "9517795734180387053_0.profraw",
+    "assoc-9517795734180387053_0.profraw",
+    "whole-9517795734180387053_0.profraw"
+  ]
+}
