@@ -108,6 +108,7 @@ pub(crate) struct Entry {
 }
 pub(crate) struct Corpus {
     pub dir: Dir,
+    pub aux_paths: BTreeMap<String, AuxIdentity>,
     pub files: Vec<Entry>,
     pub report: Census,
 }
@@ -173,12 +174,14 @@ pub(crate) fn scan(root: &Path, extra: &[String]) -> Result<Corpus> {
             .map(|(k, v)| (k.trim_start_matches('.').to_ascii_lowercase(), v))
             .collect(),
         files: vec![],
+        aux_paths: BTreeMap::new(),
         report,
         recommend: BTreeSet::new(),
     };
     s.walk(Path::new(""), &mut vec![], false, 0)?;
     let Scanner {
         mut files,
+        aux_paths,
         mut report,
         recommend,
         ..
@@ -186,7 +189,12 @@ pub(crate) fn scan(root: &Path, extra: &[String]) -> Result<Corpus> {
     files.sort_by(|a, b| a.path.cmp(&b.path));
     report.recommended_excludes = recommend.into_iter().collect();
     report.indexable_files = files.len();
-    Ok(Corpus { dir, files, report })
+    Ok(Corpus {
+        dir,
+        files,
+        report,
+        aux_paths,
+    })
 }
 struct Scanner<'a> {
     root: &'a Path,
@@ -197,6 +205,7 @@ struct Scanner<'a> {
     embedded: Gitignore,
     extensions: BTreeMap<String, String>,
     files: Vec<Entry>,
+    aux_paths: BTreeMap<String, AuxIdentity>,
     report: Census,
     recommend: BTreeSet<String>,
 }
@@ -342,6 +351,21 @@ impl Scanner<'_> {
                 .map(String::as_str)
                 .or_else(|| cg_extract::detect_language(&s, &sample))
             else {
+                #[cfg(unix)]
+                if ext == "def" && self.aux_paths.len() < 16_384 {
+                    use cap_std::fs::MetadataExt;
+                    let m = e.metadata()?;
+                    if m.is_file() && m.len() <= AUX_LIMIT {
+                        self.aux_paths.insert(
+                            s,
+                            AuxIdentity {
+                                dev: m.dev(),
+                                ino: m.ino(),
+                                len: m.len(),
+                            },
+                        );
+                    }
+                }
                 self.report.skipped_unsupported += 1;
                 continue;
             };
@@ -411,4 +435,63 @@ pub fn repo_id(root: &Path) -> Result<Option<String>> {
         .transpose()
         .context("invalid spannercg.json")
         .map(|v| v.and_then(|i| i.repo_id))
+}
+
+/// Non-source initializer fragments are never indexed themselves. The (device,
+/// inode) snapshot gates the opened handle; a swap after admission cannot
+/// expose a previously ignored file. Non-Unix currently abstains.
+pub(crate) const AUX_LIMIT: u64 = 512 * 1024;
+#[derive(Clone, Copy)]
+pub(crate) struct AuxIdentity {
+    #[cfg(unix)]
+    dev: u64,
+    #[cfg(unix)]
+    ino: u64,
+    #[cfg(unix)]
+    len: u64,
+}
+impl AuxIdentity {
+    pub(crate) fn len(self) -> u64 {
+        #[cfg(unix)]
+        {
+            self.len
+        }
+        #[cfg(not(unix))]
+        {
+            0
+        }
+    }
+    pub(crate) fn read(self, dir: &Dir, path: &Path) -> Result<Option<Vec<u8>>> {
+        #[cfg(not(unix))]
+        {
+            let _ = (self, dir, path);
+            Ok(None)
+        }
+        #[cfg(unix)]
+        {
+            use cap_std::fs::{MetadataExt, OpenOptions, OpenOptionsExt};
+            if !dir.symlink_metadata(path)?.is_file() {
+                return Ok(None);
+            }
+            let mut opts = OpenOptions::new();
+            opts.read(true)
+                .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK);
+            let f = dir.open_with(path, &opts)?;
+            let m = f.metadata()?;
+            if !m.is_file()
+                || m.dev() != self.dev
+                || m.ino() != self.ino
+                || m.len() != self.len
+                || m.len() > AUX_LIMIT
+            {
+                return Ok(None);
+            }
+            let mut bytes = Vec::new();
+            f.take(AUX_LIMIT + 1).read_to_end(&mut bytes)?;
+            if bytes.len() as u64 != self.len {
+                return Ok(None);
+            }
+            Ok(Some(bytes))
+        }
+    }
 }

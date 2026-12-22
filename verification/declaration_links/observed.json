@@ -1,0 +1,249 @@
+{
+  "pinnedOriginal": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "41e35909dc0eb31dc442a7e32be6c95e68d4a8839c4e4bcc5d203c9bca3eac29",
+  "scope": "Five raw-source upstream fixtures, exact distinct cross-file relationships by natural identifiers, start and end line on both ends plus relation. An edge is not runtime dispatch proof. Preserve unknown/missing even on a failed index.",
+  "cases": [
+    {
+      "case": "kotlin-class",
+      "source": "resolves a Kotlin import when the file name differs from the class name",
+      "sha256Files": {
+        "Models.kt": "ffbe40e5380312214c5976f0dc7d87fa1dd7c59fa7b6075f1c927384b6b777b1",
+        "Caller.kt": "6fd28aba215efde70f7b07d1ce55f59dd4ba2f19f525777758475e0c4f04831b"
+      },
+      "indexed": true,
+      "original": 3,
+      "matched": 3,
+      "missing": [],
+      "portOnly": []
+    },
+    {
+      "case": "kotlin-function",
+      "source": "resolves a Kotlin top-level function import",
+      "sha256Files": {
+        "Utils.kt": "f0324dddc44adb163a28c2caea10b88118896441f998ddab54bf75e009e4bce8",
+        "Caller.kt": "610e952a22495733bfb71f3adc2149fd47742306f1dac14dcfc9d45e8c7f70df"
+      },
+      "indexed": true,
+      "original": 2,
+      "matched": 2,
+      "missing": [],
+      "portOnly": []
+    },
+    {
+      "case": "kotlin-java",
+      "source": "resolves cross-language: Kotlin importing a Java class",
+      "sha256Files": {
+        "JavaBar.java": "b2ed4c9c51548566dedd63d7958f1513d9c4e6c70bdca796f7730da4cd35107d",
+        "Caller.kt": "582ae500d3573c6f0d1cbede3e511f1e992f5709e218dc1d9319dcb7996b7ddc"
+      },
+      "indexed": true,
+      "original": 2,
+      "matched": 2,
+      "missing": [],
+      "portOnly": [
+        [
+          [
+            "Caller.kt",
+            "function",
+            "main",
+            5,
+            5
+          ],
+          "calls",
+          [
+            "JavaBar.java",
+            "method",
+            "greet",
+            4,
+            4
+          ]
+        ]
+      ]
+    },
+    {
+      "case": "kotlin-packages",
+      "source": "disambiguates a class-name collision across packages",
+      "sha256Files": {
+        "AlphaBar.kt": "ef9c2e71d80154a9dc80060cb1108fafcb0665b248a42728bfa268c3d2e67bac",
+        "BetaBar.kt": "ab3828ff2fd5c89e9b8a9c2c5a9c24478f7bbe1369dc3cea14e0ef9270630e4f",
+        "CallerA.kt": "7d3d29db1ebe6eb59ba9885b1c769ffa1d322af5ef686464fac10932ebefc1cd",
+        "CallerB.kt": "bbafd6e16ab7647c16196f445d854c967191b05e9fb3720bf1a58696c26e2960"
+      },
+      "indexed": false,
+      "original": 6,
+      "matched": 0,
+      "missing": [
+        [
+          [
+            "CallerA.kt",
+            "function",
+            "a",
+            5,
+            5
+          ],
+          "calls",
+          [
+            "AlphaBar.kt",
+            "method",
+            "who",
+            3,
+            3
+          ]
+        ],
+        [
+          [
+            "CallerA.kt",
+            "function",
+            "a",
+            5,
+            5
+          ],
+          "instantiates",
+          [
+            "AlphaBar.kt",
+            "class",
+            "Bar",
+            3,
+            3
+          ]
+        ],
+        [
+          [
+            "CallerA.kt",
+            "namespace",
+            "app",
+            1,
+            1
+          ],
+          "imports",
+          [
+            "AlphaBar.kt",
+            "class",
+            "Bar",
+            3,
+            3
+          ]
+        ],
+        [
+          [
+            "CallerB.kt",
+            "function",
+            "b",
+            5,
+            5
+          ],
+          "calls",
+          [
+            "AlphaBar.kt",
+            "method",
+            "who",
+            3,
+            3
+          ]
+        ],
+        [
+          [
+            "CallerB.kt",
+            "function",
+            "b",
+            5,
+            5
+          ],
+          "instantiates",
+          [
+            "AlphaBar.kt",
+            "class",
+            "Bar",
+            3,
+            3
+          ]
+        ],
+        [
+          [
+            "CallerB.kt",
+            "namespace",
+            "app",
+            1,
+            1
+          ],
+          "imports",
+          [
+            "BetaBar.kt",
+            "class",
+            "Bar",
+            3,
+            3
+          ]
+        ]
+      ],
+      "portOnly": []
+    },
+    {
+      "case": "jsx-element",
+      "source": "indexes <Route element={<X/>}> routes from a .tsx file and links them to the component",
+      "sha256Files": {
+        "package.json": "c431ea2b24b45c10d6cd1d1254905a748235ae3de1850b29bea8e355731f7eaa",
+        "Home.tsx": "05f89cc059d18b3b91bd44ae95fea959bd7477b33953b18f59edd5df422b6c38",
+        "routes.tsx": "9c74804c914e745f015fd245c87902978e4d6f6d2558009168fdebe9bf4d0835"
+      },
+      "indexed": true,
+      "original": 3,
+      "matched": 2,
+      "missing": [
+        [
+          [
+            "routes.tsx",
+            "function",
+            "AppRoutes",
+            3,
+            9
+          ],
+          "calls",
+          [
+            "Home.tsx",
+            "function",
+            "Home",
+            1,
+            1
+          ]
+        ]
+      ],
+      "portOnly": [
+        [
+          [
+            "routes.tsx",
+            "file",
+            "routes.tsx",
+            1,
+            10
+          ],
+          "imports",
+          [
+            "Home.tsx",
+            "file",
+            "Home.tsx",
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            "routes.tsx",
+            "function",
+            "AppRoutes",
+            3,
+            9
+          ],
+          "references",
+          [
+            "Home.tsx",
+            "function",
+            "Home",
+            1,
+            1
+          ]
+        ]
+      ]
+    }
+  ]
+}

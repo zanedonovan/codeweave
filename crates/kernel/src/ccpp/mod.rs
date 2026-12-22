@@ -374,6 +374,9 @@ pub fn extract(file_path: &str, source: &str, language: &str) -> Result<EmitOut,
     crate::limits::validate_tree(&tree)?;
     let recovered = if tree.root_node().has_error() {
         Some(eof_include::certify(&mut parser,&tree,source)
+            .map(|(line,col)|("cpp_include_eof_newline",line,col))
+            .or_else(|| if language!="c" {None} else {crate::c_typedef_control::certify(&mut parser,&tree,source).map(|(_,line,col)|("c_empty_typedef_macro",line,col))})
+            .or_else(|| if language!="c" || !file_path.ends_with(".h") {None} else {crate::c_conditional_table::certify(&mut parser,source).map(|p|("c_conditional_xmacro_header",p.line,p.column))})
             .ok_or("parse tree contains syntax errors; no graph produced")?)
     } else { None };
 
@@ -432,8 +435,8 @@ pub fn extract(file_path: &str, source: &str, language: &str) -> Result<EmitOut,
     w.stack.pop();
 
     let duration_ms = t0.elapsed().as_secs_f64() * 1000.0;
-    let diagnostics = if let Some((line,column)) = recovered {
-        w.arena.put(&format!(r#"[{{"code":"parse_recovery","reason":"cpp_include_eof_newline","line":{line},"column":{column},"partial":true}}]"#))
+    let diagnostics = if let Some((reason,line,column)) = recovered {
+        w.arena.put(&format!(r#"[{{"code":"parse_recovery","reason":"{reason}","line":{line},"column":{column},"partial":true}}]"#))
     } else { NONE_STR };
     let meta = build_meta(&w.tables, w.arena.len(), diagnostics, duration_ms);
     Ok(EmitOut {

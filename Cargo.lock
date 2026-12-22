@@ -316,6 +316,7 @@ dependencies = [
  "cg-kernel",
  "globset",
  "ignore",
+ "libc",
  "prost",
  "serde",
  "serde_json",

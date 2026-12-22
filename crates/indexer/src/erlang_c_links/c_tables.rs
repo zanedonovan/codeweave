@@ -3,10 +3,13 @@
 // unknown/multiply-declared table or receiver types rather than guess.
 use super::*;
 type Layout = Vec<(String, bool)>;
-fn declarator(n: Node) -> Option<Node> {
+pub(super) fn declarator(n: Node) -> Option<Node> {
     let mut c = n;
     for _ in 0..96 {
-        if matches!(c.kind(), "field_identifier" | "identifier") {
+        if matches!(
+            c.kind(),
+            "field_identifier" | "identifier" | "type_identifier"
+        ) {
             return Some(c);
         }
         c = field(c, "declarator").or_else(|| {
@@ -19,7 +22,7 @@ fn declarator(n: Node) -> Option<Node> {
     }
     None
 }
-fn layout(n: Node, s: &str) -> Option<Layout> {
+fn layout(n: Node, s: &str, aliases: &super::c_arrays::Typedefs) -> Option<Layout> {
     let b = field(n, "body")?;
     let mut slots = vec![];
     for d in children(b) {
@@ -38,7 +41,14 @@ fn layout(n: Node, s: &str) -> Option<Layout> {
                     .filter(|p| p.kind() == "parenthesized_declarator")
                     .and_then(|p| p.named_child(0))
                     .is_some_and(|p| p.kind() == "pointer_declarator");
-            slots.push((text(s, id).into(), ptr));
+            let alias = field(d, "type")
+                .filter(|t| t.kind() == "type_identifier")
+                .and_then(|t| aliases.get(text(s, t)))
+                .is_some_and(|&p| {
+                    p && decl.kind() == "field_identifier"
+                        || !p && decl.kind() == "pointer_declarator"
+                });
+            slots.push((text(s, id).into(), ptr || alias));
             seen = true;
         }
         if !seen {
@@ -107,7 +117,12 @@ fn registration(
     }
 }
 pub(super) fn edges(g: &GraphFile, s: &str, root: Node) -> Option<Vec<Edge>> {
-    if !s.contains("struct") {
+    let wants_array = s.contains('[');
+    if !s.contains("struct") && !wants_array {
+        return None;
+    }
+    let facts = cg_kernel::cfnptr::scan_file(s, &[]);
+    if facts.dispatch_fields.is_empty() && facts.array_dispatch_names.is_empty() {
         return None;
     }
     let mut layouts: BTreeMap<String, Option<Layout>> = BTreeMap::new();
@@ -121,6 +136,8 @@ pub(super) fn edges(g: &GraphFile, s: &str, root: Node) -> Option<Vec<Edge>> {
         }
     }
     let top = children(root);
+    let defs = super::c_arrays::typedefs(&top, s, &facts);
+    let arrays = super::c_arrays::Arrays::collect(&top, s, &defs, &facts);
     for &n in &top {
         let t = if n.kind() == "struct_specifier" {
             Some(n)
@@ -134,7 +151,7 @@ pub(super) fn edges(g: &GraphFile, s: &str, root: Node) -> Option<Vec<Edge>> {
                 layouts
                     .entry(text(s, name).into())
                     .and_modify(|t| *t = None)
-                    .or_insert_with(|| layout(t, s));
+                    .or_insert_with(|| layout(t, s, &defs));
             }
         }
     }
@@ -170,9 +187,7 @@ pub(super) fn edges(g: &GraphFile, s: &str, root: Node) -> Option<Vec<Edge>> {
             }
         }
     }
-    if table.is_empty() {
-        return None;
-    }
+
     let mut out = vec![];
     let mut seen = BTreeSet::new();
     for f in top
@@ -195,6 +210,7 @@ pub(super) fn edges(g: &GraphFile, s: &str, root: Node) -> Option<Vec<Edge>> {
             continue;
         };
         let mut receivers: BTreeMap<String, Option<&str>> = BTreeMap::new();
+        let mut shadowed = BTreeSet::new();
         for p in children(args)
             .into_iter()
             .filter(|p| p.kind() == "parameter_declaration")
@@ -204,6 +220,7 @@ pub(super) fn edges(g: &GraphFile, s: &str, root: Node) -> Option<Vec<Edge>> {
             };
             let Some(id) = declarator(d) else { continue };
             let ty = tag(p, s).filter(|_| matches!(d.kind(), "pointer_declarator" | "identifier"));
+            shadowed.insert(text(s, id).to_owned());
             receivers.insert(text(s, id).into(), ty);
         }
         // Dropping shadowed parameter names is safer than unqualified name matching.
@@ -212,38 +229,97 @@ pub(super) fn edges(g: &GraphFile, s: &str, root: Node) -> Option<Vec<Edge>> {
                 let mut c = n.walk();
                 for d in n.children_by_field_name("declarator", &mut c) {
                     if let Some(id) = declarator(d) {
+                        shadowed.insert(text(s, id).to_owned());
                         receivers.remove(text(s, id));
                     }
                 }
             }
         });
+        let key_for = |m: Node| -> Option<(String, String)> {
+            if m.kind() != "field_expression" {
+                return None;
+            }
+            let recv = field(m, "argument").filter(|n| n.kind() == "identifier")?;
+            let st = receivers.get(text(s, recv))?.as_ref()?;
+            let member = text(s, field(m, "field")?);
+            layouts
+                .get(*st)?
+                .as_ref()?
+                .iter()
+                .any(|(f, ptr)| *ptr && f == member)
+                .then(|| (st.to_string(), member.to_owned()))
+        };
+        // Flow is deliberately confined to a proven LHS object in this function.
+        // Set replacement (not a global type union) and source order prevent a
+        // later registration from rewriting an earlier dispatch in the same scope.
+        let mut assigned = BTreeMap::<(String, String), BTreeSet<String>>::new();
         traverse(body, |call| {
+            if call.kind() == "assignment_expression" {
+                let Some(left) = field(call, "left") else {
+                    return;
+                };
+                let Some(key) = key_for(left) else { return };
+                let Some(recv) = field(left, "argument") else {
+                    return;
+                };
+                let slot = (text(s, recv).to_string(), key.1.clone());
+                let Some(right) = field(call, "right") else {
+                    return;
+                };
+                let allowed = call.parent().is_some_and(|p| {
+                    p.kind() == "expression_statement" && p.parent() == Some(body)
+                }) && field(call, "operator").is_some_and(|op| text(s, op) == "=");
+                let candidates = if !allowed {
+                    BTreeSet::new()
+                } else if let Some(from) = key_for(right) {
+                    let obj = text(s, field(right, "argument").unwrap()).to_owned();
+                    assigned
+                        .get(&(obj, from.1.clone()))
+                        .or_else(|| table.get(&from))
+                        .cloned()
+                        .unwrap_or_default()
+                } else {
+                    reg_value(right, s).into_iter().collect()
+                };
+                assigned.insert(slot, candidates);
+                return;
+            }
             if call.kind() != "call_expression" {
                 return;
             }
-            let Some(m) = field(call, "function").filter(|n| n.kind() == "field_expression") else {
+            let Some(mut m) = field(call, "function") else {
                 return;
             };
-            let Some(recv) = field(m, "argument").filter(|n| n.kind() == "identifier") else {
-                return;
-            };
-            let Some(Some(st)) = receivers.get(text(s, recv)) else {
-                return;
-            };
-            let Some(id) = field(m, "field") else { return };
-            let member = text(s, id);
-            let Some(regs) = table.get(&(st.to_string(), member.to_string())) else {
-                return;
-            };
+            if m.kind() == "parenthesized_expression" && m.named_child_count() == 1 {
+                m = m.named_child(0).unwrap();
+            }
+            let (via, regs): (String, Vec<&str>) =
+                if let Some((name, targets)) = arrays.lookup(m, s, &shadowed) {
+                    (format!("{name}[]"), targets)
+                } else if let Some(key) = key_for(m) {
+                    let obj = text(s, field(m, "argument").unwrap()).to_owned();
+                    let Some(regs) = assigned
+                        .get(&(obj, key.1.clone()))
+                        .or_else(|| table.get(&key))
+                    else {
+                        return;
+                    };
+                    (
+                        format!("{}.{}", key.0, key.1),
+                        regs.iter().map(String::as_str).collect(),
+                    )
+                } else {
+                    return;
+                };
             if regs.len() > 300 {
                 return;
             }
             let (line, col) = position(call, s);
             for f in regs {
-                if let Some(Some(target)) = funcs.get(f.as_str()) {
+                if let Some(Some(target)) = funcs.get(f) {
                     if target != owner && seen.insert((*owner, *target)) {
                         out.push(Edge{source:(*owner).into(),target:(*target).into(),kind:"calls".into(),line:Some(line),column:Some(col),provenance:"heuristic".into(),
-            metadata:serde_json::json!({"synthesizedBy":"fn-pointer-dispatch","via":format!("{st}.{member}"),"registeredAt":format!("{}:{line}",g.path),"dispatchAt":format!("{}:{line}",g.path)})});
+                            metadata:serde_json::json!({"synthesizedBy":"fn-pointer-dispatch","via":via,"registeredAt":format!("{}:{line}",g.path),"dispatchAt":format!("{}:{line}",g.path)})});
                     }
                 }
             }

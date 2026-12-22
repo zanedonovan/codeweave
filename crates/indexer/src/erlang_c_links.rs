@@ -4,9 +4,12 @@
 //! Edges use the original's `registeredAt` (which points to the call site,
 //! **not** to the registration). The explicit `dispatchAt` alias is preferred.
 //! Erlang requires a unique callback Behaviour/arity and unambiguous,
-//! explicitly implementing module identity. C support is limited to
-//! named structs with directly-declared pointer fields, same-TU static
-//! registrations and a receiver whose parameter type is known and unshadowed.
+//! explicitly implementing module identity. C support certifies typed local arrays,
+//! callback fields, and literal row projections from a directly included header.
+//! A dynamic-index edge is a possible handler, not evidence that it ran.
+//! No global bare-name fallback, general preprocessor or runtime execution.
+mod c_arrays;
+mod c_macros;
 mod c_tables;
 mod erlang;
 use cg_core::{Edge, GraphFile};
@@ -15,6 +18,7 @@ use tree_sitter::{Node, Parser};
 #[derive(Default)]
 pub(crate) struct Bridge {
     erlang: erlang::Behaviours,
+    macros: c_macros::Macros,
     c_edges: BTreeMap<String, Vec<Edge>>,
 }
 impl Bridge {
@@ -29,11 +33,33 @@ impl Bridge {
         if parser.set_language(&grammar).is_err() {
             return;
         }
-        let Some(tree) = parser.parse(source, None) else {
+        let Some(mut tree) = parser.parse(source, None) else {
             return;
         };
+        let mut guard = None;
         if tree.root_node().has_error() {
-            return;
+            if g.language != "c" {
+                return;
+            }
+            if let Some((control, _, _)) =
+                cg_kernel::c_typedef_control::certify(&mut parser, &tree, source)
+            {
+                tree = control;
+            } else if let Some(ctrl) = g
+                .path
+                .ends_with(".h")
+                .then(|| cg_kernel::c_conditional_table::certify(&mut parser, source))
+                .flatten()
+            {
+                tree = ctrl.layout;
+                guard = Some(ctrl.switch);
+            } else {
+                return;
+            }
+        }
+        if g.language == "c" {
+            self.macros
+                .scan(&g.path, Some(g), source, tree.root_node(), guard);
         }
         if g.language == "erlang" {
             self.erlang.scan(g, source, tree.root_node())
@@ -41,8 +67,68 @@ impl Bridge {
             self.c_edges.insert(g.path.clone(), edges);
         }
     }
+    /// Only read fragments requested by actual quoted includes that survived
+    /// the authorized corpus census. No network, fallback paths, globbing or
+    /// recursive reads. Hash path+content so derived edges change the revision.
+    pub(crate) fn load_aux(
+        &mut self,
+        dir: &cap_std::fs::Dir,
+        admitted: &BTreeMap<String, crate::corpus::AuxIdentity>,
+    ) -> anyhow::Result<Vec<u8>> {
+        use sha2::{Digest, Sha256};
+        let wanted = self
+            .macros
+            .aux_requested()
+            .into_iter()
+            .map(str::to_owned)
+            .collect::<Vec<_>>();
+        let mut budget = 8 * 1024 * 1024usize;
+        let mut digest = Sha256::new();
+        let mut seen = false;
+        for path in wanted.into_iter().take(512) {
+            let Some(&identity) = admitted.get(&path) else {
+                continue;
+            };
+            if identity.len() > budget as u64 {
+                continue;
+            }
+            let Some(bytes) = identity.read(dir, std::path::Path::new(&path))? else {
+                continue;
+            };
+            let Some(remaining) = budget.checked_sub(bytes.len()) else {
+                break;
+            };
+            budget = remaining;
+            let Ok(s) = std::str::from_utf8(&bytes) else {
+                continue;
+            };
+            if s.contains('\0') {
+                continue;
+            }
+            let mut parser = Parser::new();
+            let Some(lang) = cg_kernel::grammar_for("c") else {
+                continue;
+            };
+            parser.set_language(&lang)?;
+            let Some(t) = parser.parse(s, None) else {
+                continue;
+            };
+            self.macros.scan(&path, None, s, t.root_node(), None);
+            digest.update((path.len() as u64).to_le_bytes());
+            digest.update(path.as_bytes());
+            digest.update((bytes.len() as u64).to_le_bytes());
+            digest.update(bytes);
+            seen = true;
+        }
+        Ok(if seen {
+            digest.finalize().to_vec()
+        } else {
+            vec![]
+        })
+    }
     pub(crate) fn apply(self, covered: &BTreeSet<&str>) -> BTreeMap<String, Vec<Edge>> {
         let mut links = self.erlang.apply(covered);
+        links.extend(self.macros.edges(covered));
         for (path, edges) in self.c_edges {
             if !covered.contains(path.as_str()) {
                 links.entry(path).or_default().extend(edges)

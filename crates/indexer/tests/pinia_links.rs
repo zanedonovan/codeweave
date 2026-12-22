@@ -267,3 +267,49 @@ fn compiler_covered_source_or_target_vetoes_heuristic_graph_augmentation() {
             .any(|n| n.metadata["synthesizedBy"] == "pinia-store-action"));
     }
 }
+
+#[test]
+fn accessors_are_not_action_methods_and_opaque_shapes_do_not_leak_public_actions() {
+    let d = tempdir().unwrap();
+    let p = d.path();
+    put(
+        p,
+        "state.ts",
+        r#"import {defineStore} from 'pinia';
+export const visible=defineStore('v',{actions:{
+    get label(){return 'state';},
+    set value(v){this.raw=v;},
+    get(){return 1;},
+    ok(){return 2;},
+}});
+export const spread=defineStore('x',{...base,actions:{run(){}}});
+export const repeated=defineStore('d',{actions:{run(){}},actions:{run(){}}});
+export const missing=defineStore('m',{state(){return {}}});
+export const conditional=defineStore('c',()=>{const run=()=>1; if(enabled){return {run};}});
+export const empty=defineStore('e',()=>{return;});
+export const shorthand=defineStore('s',()=>{const local=()=>1;return {run:local, unknown:other.method};});
+export const nonobject=defineStore('n',()=>{return makeAtRuntime();});
+"#,
+    );
+    put(
+        p,
+        "site.ts",
+        r#"import {visible,spread,repeated,missing,conditional,empty,shorthand,nonobject} from './state';
+export function main(){
+ const a=visible();a.label();a.value();a.get();a.ok();
+ const b=spread();b.run(); const c=repeated();c.run(); const d=missing();d.run();
+ const e=conditional();e.run(); const f=empty();f.run(); const g=shorthand();g.run();
+ const h=nonobject();h.run();
+}
+"#,
+    );
+    let mut db = Store::memory().unwrap();
+    index(&mut db, p, "state", &Default::default()).unwrap();
+    assert_eq!(
+        links(&db.snapshot("state").unwrap().unwrap()),
+        BTreeSet::from([
+            row("main", "state.ts", "get"),
+            row("main", "state.ts", "ok")
+        ])
+    );
+}

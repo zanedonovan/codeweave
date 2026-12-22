@@ -98,7 +98,13 @@ fn opts<'t>(
     for v in kids(block) {
         let Some(name) = prop(v, src) else { continue };
         let method = if v.kind() == "method_definition" {
-            Some(v)
+            // Accessor syntax produces a method_definition too. A getter's
+            // result or a setter is not a statically witnessed Pinia action.
+            // A plain method named get()/set() has an identifier, not this token.
+            let accessor = (0..v.child_count())
+                .filter_map(|i| v.child(i))
+                .any(|c| matches!(c.kind(), "get" | "set"));
+            (!accessor).then_some(v)
         } else {
             v.child_by_field_name("value").filter(|n| code(*n))
         };

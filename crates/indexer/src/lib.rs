@@ -1,4 +1,5 @@
 //! Build and publish a coherent, repository-scoped code graph in one transaction.
+mod celery_apps;
 mod corpus;
 mod django_urls;
 mod erlang_c_links;
@@ -8,9 +9,11 @@ mod frontend_stores;
 mod go_invocations;
 mod goframe;
 mod iac_links;
+mod jvm_imports;
 mod laravel_events;
 mod lexical;
 mod lua_tables;
+mod mediatr;
 mod nix_options;
 mod overlay;
 mod pinia;
@@ -33,7 +36,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.25";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.29";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -142,8 +145,11 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         .any(|e| e.path.rsplit('/').next() == Some("urls.py"));
     let mut django_urls = django_urls::Bridge::default();
     let mut spring_events = spring_events::Bridge::default();
+    let mut jvm_imports = jvm_imports::Bridge::default();
     let mut laravel_events = laravel_events::Bridge::default();
+    let mut mediatr = mediatr::Bridge::default();
     let mut frontend_stores = frontend_stores::Bridge::default();
+    let mut celery_apps = celery_apps::Apps::default();
     let mut go_packages = BTreeMap::<String, String>::new();
     for entry in corpus.files {
         let path = entry.path;
@@ -218,18 +224,20 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
             django_urls.scan(&graph, &text);
         }
         spring_events.scan(&graph, &text);
+        jvm_imports.scan(&graph, &text);
         laravel_events.scan(&graph, &text);
         registry_links.scan(&graph, &text);
         match lang.as_str() {
             "c" | "cpp" | "erlang" => erlang_c.scan(&graph, &text),
             "ruby" => sidekiq.scan(&graph, &text),
+            "csharp" => mediatr.scan(&graph, &text),
             "nix" => nix_options.scan(&graph, &text),
             _ => (),
         }
         raw.push((key, graph.clone()));
         if !docs.contains_key(&path) {
             let mut edges = lua_tables::edges(&graph, &text);
-            edges.extend(web_routes::extract(&mut graph, &text));
+            edges.extend(web_routes::extract(&mut graph, &text, &mut celery_apps));
             if !edges.is_empty() {
                 local_links.insert(path.clone(), edges);
             }
@@ -254,6 +262,11 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         .flat_map(|s| &s.files)
         .filter(|f| !indexed.contains(f.path.as_str()))
         .count();
+    let aux_digest = erlang_c.load_aux(&corpus.dir, &corpus.aux_paths)?;
+    if !aux_digest.is_empty() {
+        frame(&mut hasher, b"c-aux");
+        frame(&mut hasher, &aux_digest);
+    }
     frame(&mut hasher, &laravel_events.read_manifests(&corpus.dir)?);
     let js_paths = project_paths::Paths::load(&corpus.dir, &files)?;
     frame(&mut hasher, &serde_json::to_vec(&js_paths)?); // config-only edits must republish
@@ -266,6 +279,10 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         frame(&mut hasher, &d.encode_to_vec());
     }
     let flavor = if docs.is_empty() { "ast" } else { "scip" };
+    frame(
+        &mut hasher,
+        &serde_json::to_vec(&mediatr.project_scopes(&corpus.dir)?)?,
+    );
     let rev = format!("cg1-{flavor}:{:x}", hasher.finalize());
     report.revision = rev.clone();
     report.files = files.len();
@@ -277,6 +294,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     }
     resolution::go_owners(&mut files, &go_packages);
     let covered = docs.keys().map(String::as_str).collect();
+    celery_apps.apply(&mut files, &covered);
     for (p, mut edges) in frameworks
         .apply(&mut files, &modules, &covered)
         .into_iter()
@@ -288,7 +306,9 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         .chain(react_routes.apply(&mut files, &covered, &es_modules, &js_paths))
         .chain(django_urls.apply(&mut files, &covered))
         .chain(spring_events.apply(&covered))
+        .chain(jvm_imports.apply(&covered))
         .chain(laravel_events.apply(&covered))
+        .chain(mediatr.apply(&covered))
         .chain(frontend_stores.apply(&mut files, &covered, &es_modules, &js_paths))
         .chain(pinia.apply(&mut files, &covered, &es_modules, &js_paths))
     {

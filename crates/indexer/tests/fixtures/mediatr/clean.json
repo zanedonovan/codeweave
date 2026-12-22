@@ -1,0 +1,3 @@
+{
+  "Service.cs": "namespace Shop;\npublic class Service {\n    private readonly IRepo _repo;\n    public Service(IRepo repo) { _repo = repo; }\n    public string Find(string id) => _repo.Get(id);\n}\n"
+}

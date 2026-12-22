@@ -94,6 +94,8 @@ enum PyRole {
     CeleryModule,
     CeleryFactory,
     CeleryApp,
+    ConstructedApp,
+    Imported(usize),
     TaskDecorator,
     TaskBody,
 }
@@ -110,7 +112,7 @@ fn py_ctor(c: Ast<'_>, src: &str, names: &BTreeMap<&str, PyRole>) -> Option<PyRo
         "identifier" => match names.get(text(fun, src)) {
             Some(PyRole::Factory) => Some(PyRole::Instance),
             Some(PyRole::FlaskFactory) => Some(PyRole::FlaskRouter),
-            Some(PyRole::CeleryFactory) => Some(PyRole::CeleryApp),
+            Some(PyRole::CeleryFactory) => Some(PyRole::ConstructedApp),
             _ => None,
         },
         "attribute" => match (
@@ -119,7 +121,7 @@ fn py_ctor(c: Ast<'_>, src: &str, names: &BTreeMap<&str, PyRole>) -> Option<PyRo
         ) {
             (Some(PyRole::Module), "APIRouter" | "FastAPI") => Some(PyRole::Instance),
             (Some(PyRole::FlaskModule), "Flask" | "Blueprint") => Some(PyRole::FlaskRouter),
-            (Some(PyRole::CeleryModule), "Celery") => Some(PyRole::CeleryApp),
+            (Some(PyRole::CeleryModule), "Celery") => Some(PyRole::ConstructedApp),
             _ => None,
         },
         _ => None,
@@ -143,7 +145,10 @@ fn celery_decorator(deco: Ast<'_>, src: &str, bindings: &BTreeMap<&str, PyRole>)
                 field(f, "attribute", src)
             ),
             (Some(PyRole::CeleryModule), Some("shared_task" | "task"))
-                | (Some(PyRole::CeleryApp), Some("task"))
+                | (
+                    Some(PyRole::CeleryApp | PyRole::ConstructedApp),
+                    Some("task")
+                )
         ),
         _ => false,
     }
@@ -217,7 +222,26 @@ fn decorator_route<'s>(
     });
     Some((framework, methods, path))
 }
-fn py(f: &mut GraphFile, src: &str, root: Ast<'_>) -> Vec<Edge> {
+fn imported_decorator(deco: Ast<'_>, src: &str, names: &BTreeMap<&str, PyRole>) -> Option<usize> {
+    let mut fun = kids(deco).next()?;
+    if fun.kind() == "call" {
+        fun = fun.child_by_field_name("function")?
+    }
+    if fun.kind() != "attribute" || field(fun, "attribute", src)? != "task" {
+        return None;
+    }
+    match names.get(field(fun, "object", src)?)? {
+        PyRole::Imported(id) => Some(*id),
+        _ => None,
+    }
+}
+fn py(
+    f: &mut GraphFile,
+    src: &str,
+    root: Ast<'_>,
+    apps: &mut crate::celery_apps::Apps,
+) -> Vec<Edge> {
+    let mut imports = Vec::new();
     let mut names = BTreeMap::new();
     let mut tasks = BTreeMap::new();
     let mut out = vec![];
@@ -261,6 +285,18 @@ fn py(f: &mut GraphFile, src: &str, root: Ast<'_>) -> Vec<Edge> {
                             "Celery" => Some(PyRole::CeleryFactory),
                             "current_app" => Some(PyRole::CeleryApp),
                             _ => None,
+                        }
+                    } else if let Some(module) = m.map(|n| text(n, src)).filter(|m| {
+                        !m.is_empty()
+                            && m.trim_start_matches('.')
+                                .split('.')
+                                .all(crate::resolution::ident)
+                    }) {
+                        if crate::resolution::ident(origin) {
+                            imports.push((module, origin));
+                            Some(PyRole::Imported(imports.len() - 1))
+                        } else {
+                            None
                         }
                     } else {
                         None
@@ -312,7 +348,13 @@ fn py(f: &mut GraphFile, src: &str, root: Ast<'_>) -> Vec<Edge> {
                             .is_some_and(|d| celery_decorator(d, src, &names))
                         {
                             role = Some(PyRole::TaskBody);
-                            tasks.insert(name, id.clone());
+                            tasks.insert(name, (id.clone(), None));
+                        } else if let Some(i) = kids(stmt)
+                            .find(|n| n.kind() == "decorator")
+                            .and_then(|d| imported_decorator(d, src, &names))
+                        {
+                            role = Some(PyRole::TaskBody);
+                            tasks.insert(name, (id.clone(), Some(i)));
                         }
                         for deco in kids(stmt).filter(|n| n.kind() == "decorator") {
                             let Some(call) = kids(deco).find(|n| n.kind() == "call") else {
@@ -361,8 +403,25 @@ fn py(f: &mut GraphFile, src: &str, root: Ast<'_>) -> Vec<Edge> {
             _ => (),
         }
     }
-    for (name, id) in tasks {
+    for (&name, role) in &names {
+        if *role == PyRole::ConstructedApp {
+            apps.constructed
+                .entry(f.path.clone())
+                .or_default()
+                .insert(name.to_string());
+        }
+    }
+    for (name, (id, origin)) in tasks {
         if names.get(name) == Some(&PyRole::TaskBody) {
+            if let Some(i) = origin {
+                let (module, binding) = imports[i];
+                apps.candidates.entry(f.path.clone()).or_default().push((
+                    id,
+                    module.into(),
+                    binding.into(),
+                ));
+                continue;
+            }
             if let Some(n) = f.nodes.iter_mut().find(|n| n.id == id) {
                 n.metadata["celeryTask"] = true.into();
             }
@@ -418,14 +477,15 @@ fn qualify_python_dispatch(f: &mut GraphFile, src: &str, root: Ast<'_>) {
         }
     }
 }
-pub fn extract(f: &mut GraphFile, s: &str) -> Vec<Edge> {
+pub fn extract(f: &mut GraphFile, s: &str, apps: &mut crate::celery_apps::Apps) -> Vec<Edge> {
     if f.language != "python" {
         return vec![];
     }
     let decorated =
         s.contains('@') && (s.contains("fastapi") || s.contains("celery") || s.contains("flask"));
     let dispatch = s.contains("delay") || s.contains("apply_async");
-    if !decorated && !dispatch {
+    let celery_app = s.contains("celery") || (s.contains('@') && s.contains(".task"));
+    if !decorated && !dispatch && !celery_app {
         return vec![];
     }
     let mut p = Parser::new();
@@ -439,8 +499,8 @@ pub fn extract(f: &mut GraphFile, s: &str) -> Vec<Edge> {
     if dispatch {
         qualify_python_dispatch(f, s, tree.root_node())
     }
-    if decorated {
-        py(f, s, tree.root_node())
+    if decorated || celery_app {
+        py(f, s, tree.root_node(), apps)
     } else {
         vec![]
     }

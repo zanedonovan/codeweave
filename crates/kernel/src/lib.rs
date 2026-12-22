@@ -10,6 +10,8 @@
 mod buffers;
 mod ccpp;
 pub mod cfnptr;
+pub mod c_typedef_control;
+pub mod c_conditional_table;
 mod csharp;
 mod dart;
 mod docstring;
