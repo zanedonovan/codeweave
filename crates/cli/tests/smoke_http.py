@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+"""Real loopback HTTP + stdio remote bridge; no Internet, no credentials required.
+Usage: python3 crates/cli/tests/smoke_http.py target/debug/spannercg
+"""
+import json
+import os
+import pathlib
+import re
+import secrets
+import subprocess
+import sys
+import tempfile
+import urllib.error
+import urllib.request
+
+def run(binary):
+    with tempfile.TemporaryDirectory() as tmp:
+        base=pathlib.Path(tmp)
+        checkout=base/"repo"; checkout.mkdir()
+        (checkout/"calc.py").write_text("def calculate_total():\n    return 'shared fixture source'\n")
+        db=base/"graph.db"; token=secrets.token_urlsafe(32)
+        token_file=base/"reader.token"
+        fd=os.open(token_file,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
+        with os.fdopen(fd,"w") as f: f.write(token+"\n")
+        subprocess.run([binary,"--db",db,"--repo","sample","index",checkout,"--store-source"],check=True,capture_output=True,timeout=60)
+        server=subprocess.Popen([binary,"--db",db,"http","--dashboard","--listen","127.0.0.1:0","--token-file",token_file,"--tools","all"],stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,text=True)
+        try:
+            line=server.stderr.readline()
+            m=re.search(r"http://127\.0\.0\.1:\d+/mcp",line)
+            if not m: raise RuntimeError(f"server did not start: {line}{server.stderr.read(1024)}")
+            url=m.group()
+            reqs=[{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"fixture","version":"1"}}},
+                  {"jsonrpc":"2.0","method":"notifications/initialized"},{"jsonrpc":"2.0","id":2,"method":"tools/list"},
+                  {"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"spannercg_explore","arguments":{"repo":"sample","query":"calculate_total"}}}]
+            def post(msg,auth):
+                q=urllib.request.Request(url,data=json.dumps(msg).encode(),headers={"Content-Type":"application/json","Authorization":"Bearer "+auth,"Accept":"application/json, text/event-stream"})
+                with urllib.request.urlopen(q,timeout=5) as r: return r.status,r.read()
+            try: post(reqs[0],"wrong")
+            except urllib.error.HTTPError as err: assert err.code==401
+            else: raise AssertionError("unauthorized request succeeded")
+            assert post(reqs[1],token)==(202,b"")
+            bridge=subprocess.run([binary,"connect","--url",url,"--token-file",token_file],input="".join(json.dumps(r)+"\n" for r in reqs),capture_output=True,check=True,timeout=15,text=True)
+            out=[json.loads(line) for line in bridge.stdout.splitlines()]
+            assert len(out)==3 and out[0]["result"]["protocolVersion"]=="2025-06-18", out
+            assert len(out[1]["result"]["tools"])==9
+            assert out[2]["result"]["isError"] is False and "shared fixture source" in out[2]["result"]["content"][0]["text"]
+            req=urllib.request.Request(url.replace("/mcp","/dashboard?q=calculate_total&repo=sample"),headers={"Authorization":"Bearer "+token})
+            with urllib.request.urlopen(req,timeout=5) as r: assert b"calculate_total" in r.read()
+            assert token not in bridge.stdout+bridge.stderr
+            print("PASS: real CLI index → authenticated loopback HTTP MCP → second-process stdio bridge → explore. Dashboard and rejected wrong token verified.")
+        finally:
+            server.terminate()
+            try: server.wait(timeout=5)
+            except subprocess.TimeoutExpired:server.kill();server.wait()
+if __name__=="__main__":run(str(pathlib.Path(sys.argv[1]).resolve()))
+
