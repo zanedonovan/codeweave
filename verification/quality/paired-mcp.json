@@ -17,6 +17,12 @@
       "node",
       "search",
       "status"
+    ],
+    "rust_upstream_surface": [
+      "explore",
+      "list_repos",
+      "node",
+      "search"
     ]
   },
   "scenario": "same 500-file local SQLite fixture (billing.py + 499 unrelated functions); all nine opted in. Search string presence is not output or graph parity.",
@@ -311,5 +317,16 @@
         "text_repr": "JSON"
       }
     }
-  }
+  },
+  "large_checkout_rust_upstream_surface": [
+    "callees",
+    "callers",
+    "explore",
+    "files",
+    "impact",
+    "list_repos",
+    "node",
+    "search",
+    "status"
+  ]
 }

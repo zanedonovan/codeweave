@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""Compare the pinned upstream inventory to a real binary. 'Recognized' is not semantic parity."""
+import argparse, json, re, subprocess, tempfile
+from pathlib import Path
+HERE=Path(__file__).resolve().parent
+CLI={
+ "connect":"Different command: stdio bridge to authenticated MCP, not onboarding to an upstream instance.",
+ "setup":"Sets up the selected SQLite DB. No GCP provisioning, registry database or emulator.",
+ "uninit":"No same-named checkout uninitialization; drop-repo explicitly deletes only a named local graph.",
+ "census":"Read-only corpus report; no upstream interactive approve/write of proposed exclusions.",
+ "drop-repo":"Local exact repo ID + affirmative deletion, not a remote deletion command.",
+ "index":"Full repository publication with raw extraction cache + optional SCIP. No cloud push modes.",
+ "sync":"Same local snapshot semantics; reuses extraction, rebuilds links, not Spanner row-level changes.",
+ "status":"Graph status plus authenticated dashboard. Counts/schema/output differ; not upstream HTML export.",
+ "query":"Symbol lookup. Rust emits JSON, ranking/filters and paths differ.",
+ "explore":"Indexed static context; no runtime proof or equivalent ranking/token budgets.",
+ "repos":"Lists repos in this local/shared file, not the upstream registry.",
+ "prompt-hook":"No upstream hook injecting advice automatically.",
+ "node":"Snapshot symbol/file lookup, with opt-in stored code; not live checkout fallback.",
+ "files":"Snapshot file listing; literal CLI option names may differ.",
+ "daemon":"Explicit foreground supervised writer/HTTP; no transparent per-project upstream daemon/proxy registry.",
+ "serve":"Read-only stdio, official rmcp; no indexing as a side effect of discovery.",
+ "unlock":"No manual stale-PID unlink needed; cooperative file locks released by OS. writer-status inspects.",
+ "callers":"Typed incoming graph edges; references are labeled, not all calls; non-identical graph.",
+ "callees":"Typed outgoing graph edges; non-identical graph.",
+ "impact":"Bounded static reverse graph reachability.",
+ "affected":"Finds statically reachable test-shaped files, not proof which tests suffice.",
+ "install":"Explicit client/profile install with preview/compare; no mutation of discovered profiles or permissions.",
+ "uninstall":"Only removes matching managed entry; independent from uninstalling the binary.",
+ "upgrade":"No in-process npm upgrade; follows installation method.",
+ "version":"Normally --version (not the same upstream subcommand)."
+}
+FW={
+ "astroResolver":"Partial: native frontmatter and evidenced imports/components only.",
+ "svelteResolver":"Partial: visible component bindings; not complete SvelteKit routes and layouts.",
+ "vueResolver":"Partial: documented SFC binding rules and aliases; not plugin or runtime registration.",
+ "playResolver":"Partial: static Play conf/routes declaration/reference facts; not full method binding.",
+ "springResolver":"Partial: static Spring config key facts; not Java DI/application wiring.",
+ "drupalResolver":"Partial: routing YAML declarations; not a full Drupal container/router.",
+ "terraformResolver":"Six-file .tf/.tfvars/OpenTofu/Nix corpus: matched 26/26 edge sites. No remote resource evaluation; not all resolver behaviors.",
+ "goResolver":"Some package-local/static/import cases and real SCIP Go call sites; not exhaustive framework semantics.",
+ "rustResolver":"Rust native extraction + real rust-analyzer SCIP, not a like-for-like framework-resolver test.",
+}
+SYNTH={"vueEdges":"Partial explicit SFC component-import binding, not equivalence to upstream global Vue synthesis.",
+"mybatisEdges":"Namespace-qualified references to local SQL fragments at extraction time; not complete cross-file mapper proxy synthesis.",
+"cppEdges":"Some uniquely evidenced same-translation-unit scopes; not all dispatch cases.",
+"nixOptionEdges":"Static imports checked; no evidence of full upstream Nix option-synthesis parity.",
+"goCrossFileMethodContainsEdges":"Partial explicit Go receiver ownership; not a complete pass-equivalence measurement."}
+def main():
+ ap=argparse.ArgumentParser(description=__doc__);ap.add_argument("binary",type=Path);ap.add_argument("--output",type=Path,required=True);a=ap.parse_args();b=a.binary.resolve()
+ surface=json.loads((HERE/"upstream-surface.json").read_text())
+ assert set(CLI)==set(surface["cli"])
+ v=subprocess.check_output([b,"--help"],text=True)
+ names=set(re.findall(r"^  ([a-z][a-z-]+) +",v,re.M))
+ def flagset(lines):
+  return set(re.findall(r"(?<![\w-])--[a-z][\w-]*",lines))
+ commands={}
+ for name,u in surface["cli"].items():
+  match=name in names; flags=set()
+  if match:
+   flags=flagset(subprocess.check_output([b,name,"--help"],text=True))
+  orig=flagset("\n".join(u["declared_options"]))
+  commands[name]={"notes":CLI[name],"same_spelling":match,"upstream_long_options_not_listed":sorted(orig-flags),
+                  "upstream_long_options_listed":sorted(orig&flags)}
+ # Per-extension synthetic census tests recognition only, with distinct filenames. No execution of fixture source.
+ with tempfile.TemporaryDirectory() as tmp:
+  d=Path(tmp); results={}
+  for ext,label in surface["extension_defaults"].items():
+   (d/("single"+ext)).write_text("\n")
+   r=json.loads(subprocess.check_output([b,"census",d],text=True))
+   results[ext]={"upstream_default":label,"observed_rust":next(iter(r["byLanguage"]),None) if "byLanguage" in r else next(iter(r.get("languages",{})),None)}
+   (d/("single"+ext)).unlink()
+ data={"upstream_commit":surface["upstream"],"notes":"Snapshot of observed/hand-reviewed public contracts, NOT a total parity percentage. CLI matching is presence in real --help; identical option names and syntax IDs do not imply identical semantics.",
+ "cli":commands,"additional_rust_commands":sorted(names-set(surface["cli"])-{"help"}),"extensions_on_empty_file":results,
+ "registered_framework_resolvers":{k:FW.get(k,"No independent pass-level equivalence evidence; native declaration facts or SCIP are not a substitute.") for k in surface["registered_framework_resolvers"]},
+ "synthesis_and_go_prepasses":{k:SYNTH.get(k,"Not independently demonstrated equivalent. A matching raw parser fixture cannot certify this project-wide pass.") for k in surface["callback_synthesis_passes"]+surface["pre_synthesis_go_steps"]},
+ "config":{"extensions":"Explicit language override on recognized parser. Not full fuzzy inference.","exclude":"gitignore-style filtering; tested.","include":"explicit inclusion; tested","includeIgnored":"explicit ignored-file override; tested","storeSource":"CLI choice every publication; do not assume project JSON auto-enables sensitive source storage."},
+ "mcp":"See paired-mcp.json: nine actual calls per implementation; successful content is textual in upstream vs JSON text in Rust. Real negotiated protocols can differ.",
+ "api":"The Rust crates are not drop-in npm/TypeScript imports. No original cloud schema/IAM/migrations; no GCP or Spanner expected under this project's scope.",
+ "further_scopes":"No matched-agent token-saving or tool-call benchmark, vulnerability study, or production workload test."}
+ a.output.write_text(json.dumps(data,indent=2)+"\n")
+if __name__=="__main__":main()

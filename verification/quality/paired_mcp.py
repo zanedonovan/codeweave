@@ -62,7 +62,8 @@ def inspect(cmd, env, cwd, schema_only=False):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument("upstream",type=Path);parser.add_argument("binary",type=Path)
-    a=parser.parse_args();up=a.upstream.resolve();binary=a.binary.resolve()
+    parser.add_argument("--adaptive", action="store_true",help="also verify the Rust upstream-surface compatibility mode")
+    a=parser.parse_args();adaptive=a.adaptive;up=a.upstream.resolve();binary=a.binary.resolve()
     assert subprocess.check_output(["git","-C",up,"rev-parse","HEAD"],text=True).strip()==UPSTREAM
     with tempfile.TemporaryDirectory() as work:
         d=Path(work);root=d/"billing";root.mkdir();(d/"home").mkdir()
@@ -79,12 +80,19 @@ def main():
         orig_cmd=[*original,"serve","--mcp","--no-watch","--path",str(root)]
         rust_cmd=[*rust,"serve","--tools","all"]
         small={"upstream":inspect(orig_cmd,env,root,True),"rust":inspect(rust_cmd,env,root,True)}
+        if adaptive:
+            small["rust_upstream_surface"]=inspect(rust_cmd+["--upstream-surface"],env,root,True)
+            assert small["rust_upstream_surface"]==small["upstream"]
         pad=root/"padding";pad.mkdir()
         for i in range(499): (pad/f"pad{i}.py").write_text(f"def pad{i}():\n    return {i}\n")
         index()
         a=inspect([*original,"serve","--mcp","--no-watch","--path",str(root)],env,root)
         b=inspect([*rust,"serve","--tools","all"],env,root)
         result={"upstream_commit":UPSTREAM,"small_checkout_advertised_with_all_opted_in":small,"scenario":"same 500-file local SQLite fixture (billing.py + 499 unrelated functions); all nine opted in. Search string presence is not output or graph parity.","upstream":a,"rust":b}
+        if adaptive:
+            large=inspect(rust_cmd+["--upstream-surface"],env,root,True)
+            assert set(large)==set(QUERIES)
+            result["large_checkout_rust_upstream_surface"]=large
         print(json.dumps(result,indent=2))
         for tool,t in b["tools"].items():
             assert t["nonempty"] and not t["is_error"] and t["expected_present"] is not False,(tool,t)
