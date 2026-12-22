@@ -20,7 +20,7 @@ def digest(p):
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
-def pinned_tests(upstream, revision):
+def pinned_tests(upstream, revision, files=FILES):
     def git(*args):
         return subprocess.check_output(["git", "-C", upstream, *args])
     if git("rev-parse","HEAD").decode().strip() != revision:
@@ -29,10 +29,10 @@ def pinned_tests(upstream, revision):
         raise ValueError("reference checkout has tracked modifications")
     if git("ls-files","--others","--exclude-standard","--","src","__tests__"):
         raise ValueError("reference source tree has untracked inputs")
-    return {f: git("cat-file","blob",f"{revision}:__tests__/{f}.test.ts") for f in FILES}
+    return {f: git("cat-file","blob",f"{revision}:__tests__/{f}.test.ts") for f in files}
 
 
-def checked_cases(result, code, stderr, base, expected_count=14):
+def checked_cases(result, code, stderr, base, expected_count=14, files=FILES):
     cases = {}
     seen = set()
     for suite in result["testResults"]:
@@ -53,11 +53,14 @@ def checked_cases(result, code, stderr, base, expected_count=14):
             if status == "failed":
                 messages = item.get("failureMessages")
                 if not messages: raise ValueError("missing assertion failure")
+                if any(marker in m for m in messages for marker in
+                       ("UNSUPPORTED_PORTABLE_ADAPTER_OPERATION","BROKEN_PORTABLE_ADAPTER_TRANSPORT")):
+                    raise ValueError(f"unavailable native transport operation for {key}")
                 line = next((s.strip() for s in messages[0].splitlines() if s.strip()), "unknown")
                 cases[key]["failure"] = line.replace(str(base),"$TMP")[:360]
         if suite.get("status") != ("failed" if suite_failed else "passed"):
             raise ValueError(f"suite and assertion results disagree: {file}")
-    if len(cases) != expected_count or seen != {f"{f}.test.ts" for f in FILES}:
+    if len(cases) != expected_count or seen != {f"{f}.test.ts" for f in files}:
         raise ValueError(f"incorrect test/suite selection: {len(cases)} cases, {seen}")
     failed = sum(c["status"] == "failed" for c in cases.values())
     if (result.get("success") is not (failed == 0) or code != (1 if failed else 0)
@@ -69,7 +72,9 @@ def checked_cases(result, code, stderr, base, expected_count=14):
     return cases
 
 
-def lane(base, upstream, exe, port, pinned):
+def lane(base, upstream, exe, port, pinned, *, pattern=PATTERN, expected_count=14,
+         adapter_path=HERE/"adapter.mjs",
+         alias_names=("../src/extraction/grammars","../src/project-config","../src/extraction","../src/index","../src")):
     root=base/("native" if port else "reference")
     tests=root/"__tests__";tests.mkdir(parents=True)
     (root/"node_modules").symlink_to(upstream/"node_modules")
@@ -78,10 +83,10 @@ def lane(base, upstream, exe, port, pinned):
         (tests/f"{x}.test.ts").write_bytes(body)
     adapter=root/"adapter.mjs"
     if port:
-        shutil.copyfile(HERE/"adapter.mjs",adapter)
-    bodies=[str((tests/f"{x}.test.ts").relative_to(root)) for x in FILES]
+        shutil.copyfile(adapter_path,adapter)
+    bodies=[str((tests/f"{x}.test.ts").relative_to(root)) for x in pinned]
     # Source-level aliases apply only for the port lane and only to selected graph/discovery APIs.
-    aliases=[{"find":x,"replacement":str(adapter)} for x in ("../src/extraction/grammars","../src/project-config","../src/extraction","../src/index","../src")] if port else []
+    aliases=[{"find":x,"replacement":str(adapter)} for x in alias_names] if port else []
     (root/"vitest.config.mjs").write_text("export default "+json.dumps({"resolve":{"alias":aliases},
         "test":{"include":bodies,"testTimeout":45000,"hookTimeout":90000,"cache":False,
                 "maxWorkers":1,"minWorkers":1,"fileParallelism":False}}))
@@ -95,10 +100,10 @@ def lane(base, upstream, exe, port, pinned):
     out=root/"result.json"
     r=subprocess.run(["node",upstream/"node_modules/vitest/vitest.mjs","run","--root",root,
                       "--config",root/"vitest.config.mjs","--reporter=json","--outputFile",out,
-                      "--testNamePattern",PATTERN,*bodies],env=env,cwd=root,capture_output=True,timeout=240)
+                      "--testNamePattern",pattern,*bodies],env=env,cwd=root,capture_output=True,timeout=240)
     if not out.exists():raise RuntimeError(r.stderr.decode()[-1500:])
     return checked_cases(json.loads(out.read_text()),r.returncode,
-                         (r.stderr + r.stdout).decode(errors="replace"),base)
+                         (r.stderr + r.stdout).decode(errors="replace"),base,expected_count,tuple(pinned))
 
 
 def main():

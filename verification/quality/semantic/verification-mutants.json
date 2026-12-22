@@ -1,0 +1,30 @@
+[
+  {
+    "name": "require_literal_endpoints",
+    "test": "test_public_repair_and_literal_endpoints_are_mandatory",
+    "source_sha256": "020f013ee1b67281db5bca100d5c2513d02e40a0cc9c3c933f0812e70048dc3d",
+    "baseline": "pass",
+    "status": "killed"
+  },
+  {
+    "name": "require_public_navigation",
+    "test": "test_public_repair_and_literal_endpoints_are_mandatory",
+    "source_sha256": "020f013ee1b67281db5bca100d5c2513d02e40a0cc9c3c933f0812e70048dc3d",
+    "baseline": "pass",
+    "status": "killed"
+  },
+  {
+    "name": "compare_missing_sample",
+    "test": "test_raw_sample_swap_at_fixed_count_fails",
+    "source_sha256": "b909bfb30a02ded657341d6f0a35de27fea0ca6186c388ae21be26a25503bcff",
+    "baseline": "pass",
+    "status": "killed"
+  },
+  {
+    "name": "preserve_unreviewed_miss",
+    "test": "test_ordinary_new_miss_is_not_consumed_with_a_reviewed_pair",
+    "source_sha256": "b909bfb30a02ded657341d6f0a35de27fea0ca6186c388ae21be26a25503bcff",
+    "baseline": "pass",
+    "status": "killed"
+  }
+]

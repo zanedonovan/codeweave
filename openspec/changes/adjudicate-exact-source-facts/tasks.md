@@ -1,0 +1,5 @@
+- [x] Pin five individually reviewed relationships in four exact projects with complete original domains: [policy](../../../verification/quality/semantic/policy-v1.json).
+- [x] Record 19 fresh graph and public impact checks on eight literal/changed fixtures: [frozen e75 evidence](../../../verification/quality/semantic/e75-observed.json).
+- [x] Verify rejection of forged samples, lost repair, stale identity and additional missing relationships: [seven guard tests](../../../verification/quality/test_semantic_policy.py) and [four detected verifier mutations](../../../verification/quality/semantic/verification-mutants.json).
+- [x] Obtain independent read-only review and record the actual [red e75 gate decision](../../../verification/quality/semantic/e75-decision.json), without changing the literal gate.
+- [ ] Rerun and independently accept the entire shipping candidate, including all remaining open cases and other gates. Do not archive this change as evidence of overall parity or stable readiness.

@@ -1,0 +1,269 @@
+[
+  {
+    "suite": "expo-modules.test.ts",
+    "test": "extracts GENERIC-typed Kotlin AsyncFunction<T> and pairs the iOS + Android impls",
+    "controls": [
+      {
+        "pair": [
+          [
+            "android/BatteryModule.kt",
+            "method",
+            "getBatteryLevelAsync",
+            5,
+            5
+          ],
+          "calls",
+          [
+            "ios/BatteryModule.swift",
+            "method",
+            "getBatteryLevelAsync",
+            5,
+            5
+          ]
+        ],
+        "source_exists": false,
+        "destination_exists": true,
+        "same_file_nearby": [
+          [
+            "android/BatteryModule.kt",
+            "class",
+            "BatteryModule",
+            2,
+            7
+          ],
+          [
+            "android/BatteryModule.kt",
+            "method",
+            "definition",
+            3,
+            6
+          ],
+          [
+            "ios/BatteryModule.swift",
+            "class",
+            "BatteryModule",
+            2,
+            7
+          ],
+          [
+            "ios/BatteryModule.swift",
+            "method",
+            "definition",
+            3,
+            6
+          ],
+          [
+            "ios/BatteryModule.swift",
+            "method",
+            "getBatteryLevelAsync",
+            5,
+            5
+          ]
+        ]
+      },
+      {
+        "pair": [
+          [
+            "ios/BatteryModule.swift",
+            "method",
+            "getBatteryLevelAsync",
+            5,
+            5
+          ],
+          "calls",
+          [
+            "android/BatteryModule.kt",
+            "method",
+            "getBatteryLevelAsync",
+            5,
+            5
+          ]
+        ],
+        "source_exists": true,
+        "destination_exists": false,
+        "same_file_nearby": [
+          [
+            "android/BatteryModule.kt",
+            "class",
+            "BatteryModule",
+            2,
+            7
+          ],
+          [
+            "android/BatteryModule.kt",
+            "method",
+            "definition",
+            3,
+            6
+          ],
+          [
+            "ios/BatteryModule.swift",
+            "class",
+            "BatteryModule",
+            2,
+            7
+          ],
+          [
+            "ios/BatteryModule.swift",
+            "method",
+            "definition",
+            3,
+            6
+          ],
+          [
+            "ios/BatteryModule.swift",
+            "method",
+            "getBatteryLevelAsync",
+            5,
+            5
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "suite": "react-native-bridge.test.ts",
+    "test": "links the Android (@ReactMethod) and iOS (RCT_EXPORT_METHOD) impls of a JS-called method",
+    "controls": [
+      {
+        "pair": [
+          [
+            "RNThing.java",
+            "method",
+            "uniquePingMethod",
+            3,
+            3
+          ],
+          "calls",
+          [
+            "RNThing.m",
+            "method",
+            "uniquePingMethod",
+            3,
+            3
+          ]
+        ],
+        "source_exists": true,
+        "destination_exists": false,
+        "same_file_nearby": [
+          [
+            "RNThing.java",
+            "class",
+            "RNThing",
+            1,
+            4
+          ],
+          [
+            "RNThing.java",
+            "method",
+            "getName",
+            2,
+            2
+          ],
+          [
+            "RNThing.java",
+            "method",
+            "uniquePingMethod",
+            3,
+            3
+          ],
+          [
+            "RNThing.m",
+            "class",
+            "RNThing",
+            1,
+            4
+          ]
+        ]
+      },
+      {
+        "pair": [
+          [
+            "RNThing.m",
+            "method",
+            "uniquePingMethod",
+            3,
+            3
+          ],
+          "calls",
+          [
+            "RNThing.java",
+            "method",
+            "uniquePingMethod",
+            3,
+            3
+          ]
+        ],
+        "source_exists": false,
+        "destination_exists": true,
+        "same_file_nearby": [
+          [
+            "RNThing.java",
+            "class",
+            "RNThing",
+            1,
+            4
+          ],
+          [
+            "RNThing.java",
+            "method",
+            "getName",
+            2,
+            2
+          ],
+          [
+            "RNThing.java",
+            "method",
+            "uniquePingMethod",
+            3,
+            3
+          ],
+          [
+            "RNThing.m",
+            "class",
+            "RNThing",
+            1,
+            4
+          ]
+        ]
+      },
+      {
+        "pair": [
+          [
+            "index.ts",
+            "function",
+            "ping",
+            2,
+            2
+          ],
+          "calls",
+          [
+            "RNThing.m",
+            "method",
+            "uniquePingMethod",
+            3,
+            3
+          ]
+        ],
+        "source_exists": true,
+        "destination_exists": false,
+        "same_file_nearby": [
+          [
+            "RNThing.m",
+            "class",
+            "RNThing",
+            1,
+            4
+          ],
+          [
+            "index.ts",
+            "function",
+            "ping",
+            2,
+            2
+          ]
+        ]
+      }
+    ]
+  }
+]

@@ -1,5 +1,5 @@
 ## 1. Freeze input and measure
-- [ ] Bind complete describe selections, expected runtime titles and both source files to pinned Git bytes.
-- [ ] Add and verify thin native detection/extraction probe, explicit schema bridge and isolated paired runner; keep CLI-only receipt separate.
-- [ ] Execute both lanes with fixed selection, preserve any failures, get independent review, record actual replay and denominators.
+- [x] Bind 20 complete describe blocks, 130 exact titles (348 static expectation sites) and both suite hashes to pinned Git blobs: `verification/extraction_bodies/{sites.cjs,run_extraction.py,phase7.json}`.
+- [x] Use `crates/extract/examples/portable_body_probe.rs` with `verification/extraction_bodies/adapter.mjs`: 130/130 reference, 130/130 native library. In `transport-control.json`, deliberately perturbing Go and XML observations caused 14 unchanged cases to fail and strict verification to exit nonzero. This is separate from the 14 CLI integration bodies.
+- [x] Independently reviewed and replayed both lanes on the frozen probe (`074ed986ba9c90…`), byte-identical to `verification/extraction_bodies/phase7.json`: 130/130 in each; strict OpenSpec validator accepted the active change. Native core/kernel/extraction product inputs matched product commit `1d543ae`.
 - [ ] Integrate with independent final quality receipts and obtain reviewer acceptance before considering archival.

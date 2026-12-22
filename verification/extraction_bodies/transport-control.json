@@ -1,0 +1,25 @@
+{
+  "real_probe_sha256": "074ed986ba9c90c05dce12bb6af85aae4d32fb68dae5e1dea242c0fdac090293",
+  "wrapper_sha256": "794ab3dafd0c09b409bc8c1026400412f930a879e246881dd652531f8881a2c8",
+  "scope": "Transport sensitivity control only: original extractor still runs; this wrapper changes its returned Go detection and drops XML method nodes. Not a source mutation or a candidate result.",
+  "reference_passed": 130,
+  "native_control_passed": 116,
+  "total": 130,
+  "strict_failed": true,
+  "affected_titles": [
+    "Language Detection should detect Go files",
+    "MyBatis extractor — XML comments does not crash on an unterminated comment (blanks to end of file)",
+    "MyBatis extractor — XML comments does not emit a node for a statement inside a comment",
+    "MyBatis extractor — XML comments keeps the correct startLine for a statement after a multi-line comment",
+    "MyBatis extractor — XML comments treats <!-- and --> inside CDATA as data, not comment delimiters",
+    "MyBatis extractor — attribute quoting accepts a single-quoted namespace",
+    "MyBatis extractor — attribute quoting accepts a single-quoted statement id",
+    "MyBatis extractor — attribute quoting handles mixed single- and double-quoted attributes in one file",
+    "MyBatis extractor — attribute quoting reads single-quoted resultType / parameterType into the signature",
+    "MyBatis extractor — attribute quoting still accepts double-quoted attributes (regression guard)",
+    "MyBatis extractor — duplicate-id collision (#1182 gap 4) keeps both statements of a same-line vendor-split databaseId pair",
+    "iBatis 2 <sqlMap> coverage (#1182 gap 3) extracts statements from a namespaced <sqlMap>",
+    "iBatis 2 <sqlMap> coverage (#1182 gap 3) recognizes iBatis <statement> and <procedure> verbs",
+    "iBatis 2 <sqlMap> coverage (#1182 gap 3) splits a namespace-less DAO.method id on the last dot"
+  ]
+}

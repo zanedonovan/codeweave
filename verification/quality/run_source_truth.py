@@ -10,6 +10,7 @@ import sys
 import tempfile
 
 import adjudicated
+import run_semantic_pairs
 from check_reference import PIN, SETS
 from run_reference import digest
 from source_truth import HERE, evaluate, reviewed_controls, require
@@ -81,12 +82,15 @@ def main():
     (out/"public-cli.json").write_text(json.dumps(live,indent=2)+"\n")
     reports={name:read(raw/name) for name in SETS}
     historical={name:read(HERE/"b9ab135"/name) for name in SETS}
-    result=evaluate(reports,historical,read(out/"static.json"),live,sha)
+    semantic=run_semantic_pairs.run(binary,original)
+    (out/"additional-source-controls.json").write_text(json.dumps(semantic,indent=2)+"\n")
+    result=evaluate(reports,historical,read(out/"static.json"),live,sha,semantic)
     require(result["raw_inclusion_pass"]==(raw_rc=="0"),"raw exit contradicts source-truth report")
     require(sha==digest(binary),"candidate executable changed while measuring")
     (out/"decision.json").write_text(json.dumps(result,indent=2)+"\n")
     print(f"Raw inclusion: {'PASS' if result['raw_inclusion_pass'] else 'FAIL'}.",
           f"Reviewed source omissions: {len(result['reviewed_source_omissions'])}.",
+          f"Additional exact source relationships: {len(result['additional_verified_source_relationships'])}.",
           f"Additional failures: {len(result['other_failures'])}. Source adjudication: {'PASS' if result['source_truth_pass'] else 'FAIL'}.")
     for failure in result["other_failures"]: print(failure)
     return int(bool(cross.returncode) or not result["source_truth_pass"])

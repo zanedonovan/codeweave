@@ -282,7 +282,9 @@ jobs:
         run: |
           set -euo pipefail
           python3 -B -m unittest discover -s verification/quality -p test_source_truth.py
+          python3 -B -m unittest discover -s verification/quality -p test_semantic_policy.py
           python3 -B verification/quality/mutate_source_truth.py --out "$RUNNER_TEMP/reference-evidence/source-decision-mutations.json"
+          python3 -B verification/quality/mutate_semantic_policy.py --out "$RUNNER_TEMP/reference-evidence/individual-source-mutations.json"
       - name: Require independent source truth and every other exact reference inclusion
         shell: bash
         run: |

@@ -37,7 +37,7 @@ def reviewed_controls():
     return gold["cases"]
 
 
-def evaluate(inputs, historical, static, cli, digest):
+def evaluate(inputs, historical, static, cli, digest, semantic=None):
     require(re.fullmatch(r"[a-f0-9]{64}", digest), "invalid candidate executable digest")
     reference = reviewed_controls()
     indexed = {r["case"]:r for r in reference}
@@ -56,6 +56,14 @@ def evaluate(inputs, historical, static, cli, digest):
     # A row's first-missing witness is sufficient ONLY when precisely one relationship is absent.
     # All other identities, categories and denominators are required without exceptions.
     explained, failures, metrics = [], [], {}
+    # Prior three-control evaluator stays independently usable for historical receipts.
+    # Release runner always supplies freshly measured additional controls.
+    domains={};additional=[];semantic_gaps=[]
+    if semantic is not None:
+        from semantic_policy import assess
+        domains,additional,semantic_gaps=assess(semantic,digest)
+        failures.extend(semantic_gaps)
+    consumed=set()
     raw_pass = True
     require(set(inputs)==set(historical)==set(SETS),"missing or unexpected raw fixture bundle")
     for name,(count,groups) in SETS.items():
@@ -73,6 +81,13 @@ def evaluate(inputs, historical, static, cli, digest):
             facts=row["observed"] if name==SYNTHESIS else {k:row[k] for k in groups}
             for category,obs in facts.items():
                 missing=obs["reference"]-obs["found_in_rust" if name==SYNTHESIS else "exact"]
+                identity=(name,row.get("suite") or "frameworks-integration.test.ts",row["test"],category)
+                if identity in domains:
+                    fresh,missing_pairs,admitted=domains[identity]; consumed.add(identity)
+                    require(canonical(fresh)==canonical(obs) and len(missing_pairs)==missing,"fresh natural-pair measurements contradict raw counts, relaxed match, or missing witness")
+                    for unknown in sorted(missing_pairs-admitted):
+                        failures.append(f"{row['suite']}: {row['test']} [{category}]: unadmitted {unknown}")
+                    continue
                 if not missing:
                     continue
                 if (name!=SYNTHESIS or category not in TESTS or row["suite"]!=category+"-synthesizer.test.ts"
@@ -86,11 +101,13 @@ def evaluate(inputs, historical, static, cli, digest):
                     failures.append(f"{category}: unreviewed relationship or more than one omission")
                     continue
                 explained.append({"case":category,"pair":forbidden[0],"reason":fixture["reason"]})
+    if consumed!=set(domains):
+        failures.append("a required semantic domain was not independently measured")
     if Counter(r["case"] for r in explained)!=Counter(TESTS.keys()):
         failures.append("did not observe exactly one reviewed omission per exact source fixture")
     return {
         "reference":PIN,"binary_sha256":digest,"raw_reference_metrics":metrics,
-        "reviewed_source_omissions":explained,"other_failures":failures,
+        "reviewed_source_omissions":explained,"additional_verified_source_relationships":additional,"other_failures":failures,
         "source_truth_pass":not failures,"raw_inclusion_pass":raw_pass,
         "scope":"Exact known source controls plus all other reference inclusions on these 81 fixtures. "
                 "Not all port-only edges, deployed framework execution, whole-program accuracy or overall parity.",
