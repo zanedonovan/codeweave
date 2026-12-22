@@ -152,6 +152,14 @@ impl Module {
             !self.markup_binds_locals && id == &r.from_node_id && r.reference_kind == "references"
         })
     }
+    /// True only when a value declaration in this source is explicitly exported
+    /// (directly, renamed or as default), not because a similarly named symbol exists.
+    pub(super) fn exports_local_value(&self, name: &str) -> bool {
+        self.named
+            .values()
+            .flatten()
+            .any(|(e, ty)| !*ty && matches!(e,Export::Local(n) if n==name))
+    }
     pub fn component_id(&self) -> Option<&str> {
         self.component_id.as_deref()
     }
@@ -306,6 +314,19 @@ impl Modules {
         site: &Reference,
         value_use: bool,
     ) -> Option<(String, String)> {
+        self.target_with_default(paths, from, site, value_use, |_| false)
+    }
+    /// Some frameworks prove an anonymous default object directly from their
+    /// AST. Only this consumer may supply that fact: `export *` still never
+    /// grants access to a default, and genuine ambiguous reexports stay unresolved.
+    pub(super) fn target_with_default(
+        &self,
+        paths: &Paths,
+        from: &str,
+        site: &Reference,
+        value_use: bool,
+        direct: impl Fn(&str) -> bool,
+    ) -> Option<(String, String)> {
         let module = self.0.get(from)?;
         let b = module
             .script_bindings
@@ -348,6 +369,8 @@ impl Modules {
                         queue.push((paths.module(&path, &b.module)?, b.name));
                     }
                 }
+            } else if name == "default" && direct(&path) {
+                found.insert((path, "default".into()));
             } else if name != "default" {
                 for (module, ty) in &m.stars {
                     if !*ty || !value_use {

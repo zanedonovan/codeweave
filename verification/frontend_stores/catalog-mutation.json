@@ -1,0 +1,14 @@
+{
+  "scope": "isolate the Vuex catalog eligibility boundary on original JavaScript with/without an explicit value re-export; no fake symbols",
+  "command": "cargo test --offline --locked -p cg-indexer-frontend-store-catalog-mutation --lib",
+  "baseline": "passed",
+  "mutations": [
+    {
+      "mutant": "vuex-not-a-published-module",
+      "state": "killed",
+      "failingTests": [
+        "frontend_stores::vuex::tests::only_a_published_local_value_can_enter_the_module_catalog"
+      ]
+    }
+  ]
+}

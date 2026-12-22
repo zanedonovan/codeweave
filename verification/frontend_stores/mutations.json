@@ -1,0 +1,70 @@
+{
+  "scope": "nine selected frontend, ESM, receiver, action and declaration-order faults; not exhaustive",
+  "command": "cargo test --offline --locked -p cg-indexer-frontend-store-mutation --test frontend_stores",
+  "baseline": "passed",
+  "mutations": [
+    {
+      "mutant": "rtk-authentic-package",
+      "state": "killed",
+      "failingTests": [
+        "rtk_generated_hook_binds_its_react_api_builder_and_endpoint_kind"
+      ]
+    },
+    {
+      "mutant": "rtk-builder-identity",
+      "state": "killed",
+      "failingTests": [
+        "rtk_generated_hook_binds_its_react_api_builder_and_endpoint_kind"
+      ]
+    },
+    {
+      "mutant": "rtk-declaration-order",
+      "state": "killed",
+      "failingTests": [
+        "rtk_lazy_word_can_be_a_real_name_and_hook_generation_respects_ambiguity_and_order"
+      ]
+    },
+    {
+      "mutant": "rtk-ambiguous-hook",
+      "state": "killed",
+      "failingTests": [
+        "rtk_lazy_word_can_be_a_real_name_and_hook_generation_respects_ambiguity_and_order"
+      ]
+    },
+    {
+      "mutant": "vuex-authentic-package",
+      "state": "killed",
+      "failingTests": [
+        "vuex_missing_store_does_not_authorize_cross_file_dispatch_alias_and_actual_registration_do"
+      ]
+    },
+    {
+      "mutant": "vuex-local-dispatch-evidence",
+      "state": "killed",
+      "failingTests": [
+        "vuex_missing_store_does_not_authorize_cross_file_dispatch_alias_and_actual_registration_do",
+        "vuex_star_never_forwards_a_default_and_two_named_reexports_never_guess"
+      ]
+    },
+    {
+      "mutant": "rtk-overridden-endpoint",
+      "state": "killed",
+      "failingTests": [
+        "rtk_lazy_word_can_be_a_real_name_and_hook_generation_respects_ambiguity_and_order"
+      ]
+    },
+    {
+      "mutant": "vuex-not-a-published-module",
+      "state": "survived",
+      "failingTests": []
+    },
+    {
+      "mutant": "es-default-proof",
+      "state": "killed",
+      "failingTests": [
+        "vuex_star_never_forwards_a_default_and_two_named_reexports_never_guess",
+        "vuex_missing_store_does_not_authorize_cross_file_dispatch_alias_and_actual_registration_do"
+      ]
+    }
+  ]
+}

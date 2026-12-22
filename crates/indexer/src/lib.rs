@@ -4,6 +4,7 @@ mod django_urls;
 mod erlang_c_links;
 mod es_modules;
 mod factories;
+mod frontend_stores;
 mod go_invocations;
 mod goframe;
 mod iac_links;
@@ -30,7 +31,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.22";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.23";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -138,6 +139,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         .any(|e| e.path.rsplit('/').next() == Some("urls.py"));
     let mut django_urls = django_urls::Bridge::default();
     let mut spring_events = spring_events::Bridge::default();
+    let mut frontend_stores = frontend_stores::Bridge::default();
     let mut go_packages = BTreeMap::<String, String>::new();
     for entry in corpus.files {
         let path = entry.path;
@@ -180,6 +182,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
             iac_attrs.add(&path, &text);
         }
         if let Some(es) = es_modules::Module::from_file(&graph, &text) {
+            frontend_stores.scan(&graph, &text, &es);
             redux.scan(&graph, &text, &es);
             pinia.scan(&graph, &text, &es);
             es_modules.0.insert(path.clone(), es);
@@ -277,6 +280,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         .chain(redux.apply(&covered, &es_modules, &js_paths))
         .chain(django_urls.apply(&mut files, &covered))
         .chain(spring_events.apply(&covered))
+        .chain(frontend_stores.apply(&mut files, &covered, &es_modules, &js_paths))
         .chain(pinia.apply(&mut files, &covered, &es_modules, &js_paths))
     {
         local_links.entry(p).or_default().append(&mut edges);

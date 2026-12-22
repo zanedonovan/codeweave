@@ -1,0 +1,6 @@
+{
+  "store/modules/user.js": "import { login as apiLogin } from '../../api/user';\nexport default {\n  namespaced: true,\n  state: { token: '' },\n  mutations: {\n    SET_TOKEN(state, t) { state.token = t; },\n  },\n  actions: {\n    login({ commit }, info) {\n      apiLogin(info);\n      commit('SET_TOKEN', info.token);   // root/local key \u2192 SET_TOKEN in THIS module\n    },\n  },\n};\n",
+  "api/user.js": "export function login(info) { return info; }\n",
+  "app.js": "import store from './store';\nexport function bootstrap() {\n  store.dispatch('user/login', { token: 'x' });\n}\n",
+  "reduxy.js": "export function reduxy(dispatch) {\n  dispatch(someAction());\n}\n"
+}

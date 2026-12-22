@@ -1,0 +1,21 @@
+{
+  "scope": "Two targeted Python dependency identity faults; not exhaustive.",
+  "command": "cargo test --offline --locked -p cg-indexer-py-import-mutation --test semantic_parity",
+  "baseline": "passed",
+  "mutations": [
+    {
+      "mutant": "from-import-collapses-member-at-same-line",
+      "state": "killed",
+      "failingTests": [
+        "python_imported_module_and_member_are_distinct_and_external_modules_do_not_fall_through"
+      ]
+    },
+    {
+      "mutant": "module-import-picks-first-ambiguous-path",
+      "state": "killed",
+      "failingTests": [
+        "python_imported_module_and_member_are_distinct_and_external_modules_do_not_fall_through"
+      ]
+    }
+  ]
+}
