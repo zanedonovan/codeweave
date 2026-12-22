@@ -320,7 +320,7 @@ impl Bridge {
                     };
                     let paths = crate::resolution::module_paths(f, &m)
                         .into_iter()
-                        .filter(|p| file_ids.contains_key(p))
+                        .filter(|p| p.ends_with(".py") && file_ids.contains_key(p))
                         .collect::<BTreeSet<_>>();
                     if paths.len() != 1 {
                         return None;

@@ -1,0 +1,42 @@
+{
+  "scope": "Five selected repository/type/domain boundary faults, isolated copies and real named failing tests.",
+  "command": "cargo test --offline --locked -p cg-indexer-bounds-mutation --lib",
+  "baseline": "passed",
+  "mutations": [
+    {
+      "mutant": "rust-receiver-parent-crosses-crate",
+      "state": "killed",
+      "failingTests": [
+        "resolution::bounds::candidate_module_paths_do_not_escape_crate_roots_or_invent_python_source_roots"
+      ]
+    },
+    {
+      "mutant": "goframe-empty-http-item",
+      "state": "killed",
+      "failingTests": [
+        "goframe::bounds::route_tags_reject_duplicate_malformed_or_dynamic_values_without_guessing_http_methods"
+      ]
+    },
+    {
+      "mutant": "scip-conflicting-kinds-guessed",
+      "state": "killed",
+      "failingTests": [
+        "overlay::tests::compiler_relationship_distinguishes_known_interface_from_ambiguous_descriptor_kind"
+      ]
+    },
+    {
+      "mutant": "scip-conflicting-definitions-first-wins",
+      "state": "killed",
+      "failingTests": [
+        "overlay::tests::conflicting_compiler_identities_do_not_pin_nodes_and_roles_do_not_invent_calls"
+      ]
+    },
+    {
+      "mutant": "scip-ignore-artifact-staleness",
+      "state": "killed",
+      "failingTests": [
+        "overlay::tests::changed_body_with_identical_unembedded_occurrences_refuses_stale_orphaned_identity"
+      ]
+    }
+  ]
+}

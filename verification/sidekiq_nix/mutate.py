@@ -10,9 +10,9 @@ MUTANTS=[
     ('nix-no-fallback-on-ambiguous','nix_options','if let [def] = candidates.as_slice()', 'if candidates.len()!=1 {continue;} if let [def] = candidates.as_slice()'),
     ('nix-opaque-quoted-atom','nix_options','a.kind() == "string_expression"','a.kind() == "not_a_string"'),
 ]
-def main(faults=MUTANTS,suite='sidekiq_nix',package='cg-indexer-domain-mutation',scope='six precisely targeted source-level mutations, not exhaustive'):
+def main(faults=MUTANTS,suite='sidekiq_nix',package='cg-indexer-domain-mutation',scope='six precisely targeted source-level mutations, not exhaustive',lib_tests=False):
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',type=Path,required=True);p.add_argument('--target',type=Path,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args()
-    root=a.root.resolve();env=dict(os.environ,CARGO_TARGET_DIR=str(a.target.resolve()));cmd=['cargo','test','--offline','--locked','-p',package,'--test',suite]
+    root=a.root.resolve();env=dict(os.environ,CARGO_TARGET_DIR=str(a.target.resolve()));cmd=['cargo','test','--offline','--locked','-p',package]+(['--lib'] if lib_tests else ['--test',suite])
     with tempfile.TemporaryDirectory() as work:
         w=Path(work);d=w/'crates';d.mkdir()
         shutil.copytree(root/'crates/indexer',d/'indexer')

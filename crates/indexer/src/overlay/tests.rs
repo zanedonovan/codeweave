@@ -270,3 +270,119 @@ fn overrides_vs_extends_and_ignored_nonimplementation_relationships() {
         .collect::<BTreeSet<_>>();
     assert_eq!(rels, ["extends", "overrides"].into_iter().collect());
 }
+
+#[test]
+fn conflicting_compiler_identities_do_not_pin_nodes_and_roles_do_not_invent_calls() {
+    let source = "def f():\n    obj.f()\n    return f\n";
+    let mut files = vec![all(source)];
+    let mut d = doc("x.py");
+    d.encoding = 2;
+    let other = "scip-test repo another v1 f().";
+    d.occurrences = vec![
+        occ(F, 0, 4, 5, 1),
+        occ(other, 0, 4, 5, 1),
+        occ(F, 1, 8, 9, 2),
+        occ(F, 2, 11, 12, 0),
+    ];
+    let stats = apply(
+        &mut files,
+        &[("x.py".into(), d)].into_iter().collect(),
+        None,
+        0,
+    )
+    .unwrap();
+    assert_eq!(
+        (stats.definitions, stats.unmatched, stats.references),
+        (0, 2, 2)
+    );
+    assert!(files[0].nodes.iter().all(|n| n.scip_symbol.is_none()));
+    assert_eq!(
+        files[0]
+            .references
+            .iter()
+            .map(|r| (r.line, r.column, &r.reference_kind[..]))
+            .collect::<Vec<_>>(),
+        [(2, 8, "imports"), (3, 11, "references")]
+    );
+}
+#[test]
+fn compiler_relationship_distinguishes_known_interface_from_ambiguous_descriptor_kind() {
+    let source = "interface A {}\nclass B {}\n";
+    let mut f = cg_extract::extract("shape.ts", source, "typescript").unwrap();
+    f.source = Some(source.into());
+    let mut d = doc("shape.ts");
+    d.text = source.into();
+    d.encoding = 2;
+    d.occurrences = vec![occ(A, 0, 10, 11, 1), occ(B, 1, 6, 7, 1)];
+    d.symbols = vec![Symbol {
+        symbol: B.into(),
+        relations: vec![Relation {
+            symbol: A.into(),
+            implementation: true,
+        }],
+    }];
+    let docs: Docs = [("shape.ts".into(), d)].into_iter().collect();
+    for with_ambiguous_kind in [false, true] {
+        let mut group_docs = docs.clone();
+        let mut files = vec![f.clone()];
+        if with_ambiguous_kind {
+            let mut other = all("class A: pass\n");
+            other.path = "other.py".into();
+            let mut other_doc = doc("other.py");
+            other_doc.encoding = 2;
+            other_doc.occurrences = vec![occ(A, 0, 6, 7, 1)];
+            group_docs.insert("other.py".into(), other_doc);
+            files.push(other);
+        }
+        let r = apply(&mut files, &group_docs, None, 0).unwrap();
+        if with_ambiguous_kind {
+            assert_eq!((r.definitions, r.relationships, r.unmatched), (3, 0, 1));
+            assert!(files[0].references.is_empty());
+            continue;
+        }
+        assert_eq!((r.definitions, r.relationships), (2, 1));
+        let rel = &files[0].references[0];
+        assert_eq!(rel.reference_kind, "implements");
+        assert_eq!(rel.scip_symbol.as_deref(), Some(A));
+        assert_eq!(
+            files[0]
+                .nodes
+                .iter()
+                .find(|n| n.id == rel.from_node_id)
+                .unwrap()
+                .name,
+            "B"
+        );
+    }
+}
+#[test]
+fn changed_body_with_identical_unembedded_occurrences_refuses_stale_orphaned_identity() {
+    let source = "def f(): return 'one'\n";
+    let changed = "def f(): return 'two'\n";
+    let mut original = all(source);
+    original.content_hash = "version-one".into();
+    let mut d = doc("x.py");
+    d.encoding = 2;
+    d.occurrences = vec![occ(F, 0, 4, 5, 1)];
+    let docs = [("x.py".into(), d.clone())].into_iter().collect();
+    let mut files = vec![original];
+    apply(&mut files, &docs, None, 0).unwrap();
+    let prior = Snapshot {
+        repo: "r".into(),
+        files,
+        ..Default::default()
+    };
+    let mut edited = all(changed);
+    edited.content_hash = "version-two".into();
+    let mut next = vec![edited.clone()];
+    assert!(apply(&mut next, &docs, Some(&prior), 0).is_err());
+    d.text = changed.into();
+    let fresh = [("x.py".into(), d)].into_iter().collect();
+    let mut next = vec![edited];
+    assert_eq!(
+        apply(&mut next, &fresh, Some(&prior), 0)
+            .unwrap()
+            .definitions,
+        1
+    );
+}

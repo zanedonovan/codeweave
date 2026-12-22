@@ -400,6 +400,12 @@ pub fn apply(
                 let Some(name) = bare(&rel.symbol) else {
                     continue;
                 };
+                // A duplicate compiler key carrying incompatible kinds cannot
+                // justify classifying an inheritance relationship as extends or implements.
+                if types.get(&rel.symbol).is_some_and(|kinds| kinds.len() > 1) {
+                    stats.unmatched += 1;
+                    continue;
+                }
                 let k = if info.symbol.ends_with(").") && rel.symbol.ends_with(").") {
                     "overrides"
                 } else if types.get(&rel.symbol).is_some_and(|set| {

@@ -195,3 +195,39 @@ fn django_unknown_url_list_or_rebound_path_never_attaches_to_an_earlier_declarat
         }
     }
 }
+
+#[test]
+fn django_conflicting_file_package_and_pyi_bindings_never_pick_a_global_namesake() {
+    let d = tempfile::tempdir().unwrap();
+    let root = d.path();
+    let mut st = Store::memory().unwrap();
+    put(root,"pkg/urls.py","from .views import show\nfrom django.urls import path, include\nurlpatterns=[path('show',show),path('child',include('pkg.other'))]\n");
+    put(root, "pkg/views.py", "def show(r): pass\n");
+    put(root, "somewhere/views.py", "def show(r): pass\n");
+    put(root, "pkg/other.py", "# local urlconf\n");
+    let first = rows(&scan(&mut st, root), "django");
+    assert_eq!(first["show"], ["references:pkg/views.py:show"]);
+    assert_eq!(first["child"], ["imports:pkg/other.py:other.py"]);
+    put(root, "pkg/views/__init__.py", "def show(r): pass\n");
+    put(root, "pkg/other/__init__.py", "# competing module\n");
+    let ambiguous = rows(&scan(&mut st, root), "django");
+    assert!(ambiguous["show"].is_empty());
+    assert!(ambiguous["child"].is_empty());
+    fs::remove_file(root.join("pkg/views.py")).unwrap();
+    let only_package = rows(&scan(&mut st, root), "django");
+    assert_eq!(
+        only_package["show"],
+        ["references:pkg/views/__init__.py:show"]
+    );
+    // Explicit config opts stubs into indexing; they are declarations, not runnable views.
+    put(root, "spannercg.json", r#"{"extensions":{"pyi":"python"}}"#);
+    put(root, "pkg/views.pyi", "def show(r): ...\n");
+    let with_stub = scan(&mut st, root);
+    assert!(with_stub.files.iter().any(|f| f.path == "pkg/views.pyi"));
+    assert_eq!(
+        rows(&with_stub, "django")["show"],
+        ["references:pkg/views/__init__.py:show"]
+    );
+    fs::remove_file(root.join("pkg/views/__init__.py")).unwrap();
+    assert!(rows(&scan(&mut st, root), "django")["show"].is_empty());
+}
