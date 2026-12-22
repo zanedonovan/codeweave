@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "codeweave": {
+      "command": "codeweave",
+      "args": [
+        "serve",
+        "--mcp"
+      ],
+      "tools": {
+        "spannercg_explore": {
+          "eager": true
+        }
+      }
+    }
+  }
+}

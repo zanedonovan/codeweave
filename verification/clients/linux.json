@@ -1,0 +1,18 @@
+{
+  "versions": {
+    "pi": "1.11.0",
+    "codex": "codex-cli 0.172.0-alpha.2",
+    "agy": "1.6.2"
+  },
+  "os": "Linux",
+  "codexMarketplaceInstallRemove": true,
+  "agyPluginValidateInstallListRemove": true,
+  "agyDedicatedStrictValidation": true,
+  "piPackageInstallList": true,
+  "piExtensionNativeRegistry": true,
+  "piNativeStdioToolDiscovery": [
+    "spannercg_explore"
+  ],
+  "usedModel": false,
+  "userProfileModified": false
+}

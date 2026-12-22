@@ -1,0 +1,17 @@
+{
+  "name": "codeweave-pi",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Register the local read-only Codeweave MCP through Pi's native extension API.",
+  "type": "module",
+  "license": "MIT",
+  "pi": {
+    "extensions": [
+      "./index.js"
+    ]
+  },
+  "files": [
+    "index.js",
+    "README.md"
+  ]
+}

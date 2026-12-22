@@ -1,0 +1,20 @@
+{
+  "name": "codeweave-local",
+  "interface": {
+    "displayName": "Codeweave local"
+  },
+  "plugins": [
+    {
+      "name": "codeweave",
+      "source": {
+        "source": "local",
+        "path": "./plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

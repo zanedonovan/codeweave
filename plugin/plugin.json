@@ -1,0 +1,10 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "codeweave",
+  "version": "0.1.0",
+  "description": "Read-only, local-first code graphs for repository exploration, source context, call paths and change impact.",
+  "license": "MIT",
+  "author": {
+    "name": "Codeweave contributors"
+  }
+}

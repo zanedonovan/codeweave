@@ -67,7 +67,7 @@ pub(crate) fn ident(s: &str) -> bool {
         && s.chars()
             .all(|c| c == '_' || c == '$' || c.is_alphanumeric())
 }
-fn norm(path: &Path) -> Option<String> {
+pub(crate) fn norm(path: &Path) -> Option<String> {
     let mut out = vec![];
     for c in path.components() {
         match c {
@@ -435,6 +435,8 @@ impl<'a> Lookup<'a> {
         bs: &[Binding],
         pkgs: &BTreeMap<String, String>,
         import_blocked: bool,
+        es: &crate::es_modules::Modules,
+        paths: &crate::project_paths::Paths,
     ) -> Option<(String, &'static str)> {
         let k = r.reference_kind.as_str();
         let word = r.reference_name.as_str();
@@ -473,6 +475,37 @@ impl<'a> Lookup<'a> {
             }
         }
         if import_blocked {
+            return None;
+        }
+        if es.0.contains_key(&f.path) {
+            if k == "imports" {
+                // A reference to the module itself is a dependency on its
+                // indexed file, regardless of how its declarations are named.
+                if let Some(path) = paths.module(&f.path, word) {
+                    return self
+                        .files
+                        .get(path.as_str())?
+                        .values()
+                        .flatten()
+                        .find(|n| n.kind == "file")
+                        .map(|n| (n.id.clone(), "esm-file"));
+                }
+            }
+            if let Some((p, name)) = es.target(
+                paths,
+                &f.path,
+                word,
+                matches!(k, "calls" | "instantiates" | "function_ref"),
+            ) {
+                return unique(
+                    self.imported(&p, &name, r)
+                        .iter()
+                        .map(|n| n.id.clone())
+                        .collect(),
+                )
+                .map(|id| (id, "esm-export"));
+            }
+            // Do not fall back to treating an unexported ES module binding as public.
             return None;
         }
         let mut matches = vec![];
@@ -616,7 +649,11 @@ pub fn resolve(
     mods: &GoModules,
     receiver_hints: &BTreeMap<String, super::receivers::Hints>,
     shadowed: &BTreeMap<String, BTreeSet<usize>>,
+    es: &crate::es_modules::Modules,
+    paths: &crate::project_paths::Paths,
+    iac_attrs: &crate::iac_links::Attrs,
 ) -> Vec<Vec<Edge>> {
+    let infrastructure = crate::iac_links::Context::new(fs);
     let lookup = Lookup::new(fs, pkgs, mods);
     fs.iter()
         .map(|f| {
@@ -627,11 +664,16 @@ pub fn resolve(
             let mut out = vec![];
             let mut dedup = BTreeSet::new();
             for (i, r) in f.references.iter().enumerate() {
-                let target = receiver_hints
-                    .get(&f.path)
-                    .and_then(|h| h.get(&i))
-                    .and_then(|ty| lookup.typed_member(f, r, ty))
-                    .map(|t| (t, "local-static-receiver"))
+                let target = infrastructure
+                    .target(f, r, iac_attrs)
+                    .map(|id| (id, "infrastructure-scope"))
+                    .or_else(|| {
+                        receiver_hints
+                            .get(&f.path)
+                            .and_then(|h| h.get(&i))
+                            .and_then(|ty| lookup.typed_member(f, r, ty))
+                            .map(|t| (t, "local-static-receiver"))
+                    })
                     .or_else(|| {
                         lookup.target(
                             f,
@@ -639,6 +681,8 @@ pub fn resolve(
                             &bs,
                             pkgs,
                             shadowed.get(&f.path).is_some_and(|v| v.contains(&i)),
+                            es,
+                            paths,
                         )
                     });
                 if let Some((target, basis)) = target {

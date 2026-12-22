@@ -9,6 +9,9 @@ pub fn detect_language(path: &str, source: &str) -> Option<&'static str> {
     let ext = Path::new(path).extension()?.to_str()?.to_ascii_lowercase();
     Some(match ext.as_str() {
         "ts" | "mts" | "cts" => "typescript",
+        "m" | "mm" => "objc",
+        "vb" => "vbnet",
+        "sol" => "solidity",
         "ets" => "arkts",
         "tsx" => "tsx",
         "js" | "mjs" | "cjs" | "xsjs" | "xsjslib" => "javascript",
@@ -53,7 +56,7 @@ fn header_language(source: &str) -> Option<&'static str> {
         .get_or_init(|| Regex::new(r"@(?:interface|implementation|protocol|synthesize)\b").unwrap())
         .is_match(sample)
     {
-        None
+        Some("objc")
     } else {
         Some("c")
     }

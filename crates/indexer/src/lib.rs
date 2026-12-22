@@ -1,8 +1,11 @@
 //! Build and publish a coherent, repository-scoped code graph in one transaction.
 mod corpus;
+mod es_modules;
 mod go_invocations;
+mod iac_links;
 mod lexical;
 mod overlay;
+mod project_paths;
 mod receivers;
 mod resolution;
 mod wire;
@@ -15,7 +18,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.5";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.7";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -100,6 +103,8 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     let mut hasher = Sha256::new();
     frame(&mut hasher, DERIVATION.as_bytes());
     frame(&mut hasher, &[o.store_source as u8]);
+    let mut iac_attrs = iac_links::Attrs::default();
+    let mut es_modules = es_modules::Modules::default();
     let mut shadowed = BTreeMap::new();
     let mut receiver_hints = BTreeMap::new();
     let mut go_packages = BTreeMap::<String, String>::new();
@@ -128,6 +133,12 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
             report.extracted += 1;
             g
         };
+        if lang == "terraform" && !docs.contains_key(&path) {
+            iac_attrs.add(&path, &text);
+        }
+        if let Some(es) = es_modules::Module::parse(&lang, &text) {
+            es_modules.0.insert(path.clone(), es);
+        }
         if !docs.contains_key(&path) {
             let vetoes = lexical::blocked(&lang, &text, &graph.references);
             if !vetoes.is_empty() {
@@ -157,6 +168,8 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         .flat_map(|s| &s.files)
         .filter(|f| !indexed.contains(f.path.as_str()))
         .count();
+    let js_paths = project_paths::Paths::load(&corpus.dir, &files)?;
+    frame(&mut hasher, &serde_json::to_vec(&js_paths)?); // config-only edits must republish
     let modules = resolution::GoModules::load(&corpus.dir, &files)?;
     for (k, v) in &modules.0 {
         frame(&mut hasher, k.as_bytes());
@@ -184,6 +197,9 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         &modules,
         &receiver_hints,
         &shadowed,
+        &es_modules,
+        &js_paths,
+        &iac_attrs,
     );
     for (f, e) in files.iter_mut().zip(edges) {
         report.nodes += f.nodes.len();

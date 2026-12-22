@@ -12,6 +12,7 @@ struct Edit {
 
 pub(super) fn prepare<'a>(path: &str, source: &'a str, language: &str) -> Cow<'a, str> {
     match language {
+        "vbnet" if !source.ends_with('\n') => Cow::Owned(format!("{source}\n")),
         "csharp" => csharp(source),
         "cpp" | "c" => c_family(source, language == "cpp", path),
         _ => Cow::Borrowed(source),

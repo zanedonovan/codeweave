@@ -1,7 +1,7 @@
 use serde_json::{json, Value};
 use std::{
     fs,
-    io::Write,
+    io::{BufRead, BufReader, Write},
     path::Path,
     process::{Command, Stdio},
 };
@@ -39,17 +39,69 @@ fn rpc(db: &Path, extra: &[&str], input: &[Value]) -> Vec<Value> {
         .spawn()
         .unwrap();
     let mut stdin = child.stdin.take().unwrap();
-    for v in input {
-        writeln!(stdin, "{v}").unwrap();
+    let mut stdout = BufReader::new(child.stdout.take().unwrap());
+    let mut replies = Vec::new();
+    for req in input {
+        writeln!(stdin, "{req}").unwrap();
+        stdin.flush().unwrap();
+        if req.get("id").is_some_and(|id| !id.is_null()) {
+            let mut line = String::new();
+            assert!(
+                stdout.read_line(&mut line).unwrap() > 0,
+                "EOF awaiting {req}"
+            );
+            let reply: Value = serde_json::from_str(&line).unwrap();
+            assert_eq!(reply["id"], req["id"]);
+            replies.push(reply);
+        }
     }
     drop(stdin);
-    let out = child.wait_with_output().unwrap();
-    assert!(out.status.success(), "{:?}", out.stderr);
-    String::from_utf8(out.stdout)
-        .unwrap()
-        .lines()
-        .map(|s| serde_json::from_str(s).unwrap())
-        .collect()
+    let status = child.wait().unwrap();
+    assert!(status.success(), "{status}");
+    replies
+}
+#[test]
+fn sdk_recovers_from_unparseable_and_overlong_stdio_frames() {
+    let dir = tempdir().unwrap();
+    let mut child = Command::new(env!("CARGO_BIN_EXE_codeweave"))
+        .arg("--db")
+        .arg(dir.path().join("unused.db"))
+        .arg("serve")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let mut input = child.stdin.take().unwrap();
+    let mut output = BufReader::new(child.stdout.take().unwrap());
+    let read = |r: &mut BufReader<std::process::ChildStdout>| {
+        let mut line = String::new();
+        assert!(r.read_line(&mut line).unwrap() > 0);
+        serde_json::from_str::<Value>(&line).unwrap()
+    };
+    writeln!(input, "{}", init()).unwrap();
+    assert_eq!(read(&mut output)["id"], 11);
+    writeln!(
+        input,
+        "{}",
+        json!({"jsonrpc":"2.0","method":"notifications/initialized"})
+    )
+    .unwrap();
+    input.write_all(b"\xff\xfb\n{bad-json\n").unwrap();
+    // ID and method precede the large property so the SDK can correlate this rejection.
+    write!(input,"{{\"jsonrpc\":\"2.0\",\"id\":17,\"method\":\"tools/list\",\"params\":{{\"padding\":\"{}\"}}}}\n","x".repeat(65536)).unwrap();
+    let over = read(&mut output);
+    assert_eq!(over["id"], 17);
+    assert_eq!(over["error"]["code"], -32600);
+    writeln!(
+        input,
+        "{}",
+        json!({"jsonrpc":"2.0","id":18,"method":"tools/list"})
+    )
+    .unwrap();
+    let healthy = read(&mut output);
+    assert_eq!(healthy["result"]["tools"].as_array().unwrap().len(), 1);
+    drop(input);
+    assert!(child.wait().unwrap().success());
 }
 fn call(id: i64, name: &str, args: Value) -> Value {
     json!({"jsonrpc":"2.0","id":id,"method":"tools/call","params":{"name":format!("spannercg_{name}"),"arguments":args}})
@@ -130,18 +182,16 @@ fn read_only_stdio_never_creates_a_db_and_rejects_bad_requests() {
             call(5, "node", json!({})),
             call(6, "impact", json!({"symbol":"x","depth":1000})),
             call(7, "status", json!({})),
-            json!({"jsonrpc":"2.0","id":null,"method":"tools/list"}),
             json!({"jsonrpc":"2.0","method":"notifications/unknown"}),
         ],
     );
-    assert_eq!(msgs.len(), 8);
-    assert_eq!(msgs[0]["error"]["code"], -32002);
+    assert_eq!(msgs.len(), 7);
+    assert_eq!(msgs[0]["error"]["code"], -32602);
     assert_eq!(msgs[2]["result"]["tools"].as_array().unwrap().len(), 9);
     assert_eq!(msgs[3]["result"]["isError"], true);
     assert_eq!(msgs[4]["error"]["code"], -32602);
     assert_eq!(msgs[5]["error"]["code"], -32602);
     assert_eq!(msgs[6]["result"]["isError"], true);
-    assert_eq!(msgs[7]["error"]["code"], -32600);
     assert!(!db.exists());
 }
 #[test]

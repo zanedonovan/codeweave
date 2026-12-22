@@ -51,8 +51,8 @@ fn validate(db: &Connection) -> Result<()> {
     let v: i64 = db.pragma_query_value(None, "user_version", |r| r.get(0))?;
     ensure!(app == 0x43475253, "not a code graph database");
     ensure!(
-        v == 3,
-        "unsupported graph schema version: {v}; open once with the writer (setup) to migrate v2"
+        v == 4,
+        "unsupported graph schema version: {v}; open once with the writer (setup) to migrate v2/v3"
     );
     Ok(())
 }
@@ -97,6 +97,9 @@ impl Store {
             if v == 2 {
                 crate::source_text::migrate(&tx)?;
                 tx.pragma_update(None, "user_version", 3)?;
+            }
+            if (2..=3).contains(&v) {
+                tx.execute_batch("CREATE TABLE provenance (repo TEXT PRIMARY KEY REFERENCES repo(id) ON DELETE CASCADE, data TEXT NOT NULL); PRAGMA user_version=4;")?;
             }
             validate(&tx)?;
             tx.commit()?;
@@ -262,6 +265,18 @@ impl Store {
             }
         }
         tx.commit()?;
+        Ok(())
+    }
+    /// Attach local origin information only if it still describes this published revision.
+    /// On concurrent replacement the caller must retry; unknown provenance is never inherited.
+    pub fn set_provenance(
+        &mut self,
+        repo: &str,
+        rev: &str,
+        data: &serde_json::Value,
+    ) -> Result<()> {
+        let n=self.db.execute("INSERT INTO provenance(repo,data) SELECT id,?3 FROM repo WHERE id=?1 AND revision=?2 ON CONFLICT(repo) DO UPDATE SET data=excluded.data",params![repo,rev,serde_json::to_string(data)?])?;
+        ensure!(n == 1, "publication conflict while recording provenance");
         Ok(())
     }
     pub fn raw_cache(&self, repo: &str) -> Result<Vec<(String, GraphFile)>> {

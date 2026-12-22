@@ -1,0 +1,13 @@
+[Unit]
+Description=Codeweave local read-only code graph
+
+[Service]
+Type=simple
+UMask=0077
+ExecStart=/absolute/bin/codeweave --db /absolute/state/graph.sqlite --repo billing daemon /absolute/checkout --listen 127.0.0.1:7317 --token-file /absolute/token
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target

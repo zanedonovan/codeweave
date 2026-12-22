@@ -206,8 +206,13 @@ fn status(db: &Connection, repo: &str) -> Result<Value> {
     let ts: i64 = db.query_row("SELECT indexed_at FROM repo WHERE id=?", [repo], |r| {
         r.get(0)
     })?;
+    let provenance: Option<Value> = db
+        .query_row("SELECT data FROM provenance WHERE repo=?", [repo], |r| {
+            crate::store::decode(r.get(0)?)
+        })
+        .optional()?;
     Ok(
-        json!({"counts":c,"indexedAtUnix":ts,"sourceState":"indexed snapshot; current checkout not inspected"}),
+        json!({"counts":c,"indexedAtUnix":ts,"provenance":provenance,"sourceState":"indexed snapshot; current checkout not inspected"}),
     )
 }
 fn file_list(db: &Connection, repo: &str, a: &Value) -> Result<Value> {

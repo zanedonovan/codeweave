@@ -1,0 +1,570 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "cli": {
+    "connect": {
+      "upstream_usage": "connect",
+      "hidden": false,
+      "declared_options": [
+        "--reconfigure",
+        "--project <id>",
+        "--instance <id>",
+        "--registry-db <name>"
+      ],
+      "declared_aliases": [],
+      "source": "src/bin/codegraph.ts:824"
+    },
+    "setup": {
+      "upstream_usage": "setup",
+      "hidden": false,
+      "declared_options": [
+        "--reconfigure",
+        "--backend <backend>",
+        "--endpoint <host:port>",
+        "--project <id>",
+        "--instance <id>",
+        "--registry-db <name>",
+        "--provision"
+      ],
+      "declared_aliases": [],
+      "source": "src/bin/codegraph.ts:846"
+    },
+    "uninit": {
+      "upstream_usage": "uninit [path]",
+      "hidden": false,
+      "declared_options": [
+        "-f, --force"
+      ],
+      "declared_aliases": [],
+      "source": "src/bin/codegraph.ts:980"
+    },
+    "census": {
+      "upstream_usage": "census [path]",
+      "hidden": false,
+      "declared_options": [
+        "-y, --yes",
+        "--write"
+      ],
+      "declared_aliases": [],
+      "source": "src/bin/codegraph.ts:1034"
+    },
+    "drop-repo": {
+      "upstream_usage": "drop-repo <repoId> [path]",
+      "hidden": false,
+      "declared_options": [
+        "-y, --yes"
+      ],
+      "declared_aliases": [],
+      "source": "src/bin/codegraph.ts:1175"
+    },
+    "index": {
+      "upstream_usage": "index [path]",
+      "hidden": false,
+      "declared_options": [
+        "-f, --force",
+        "-q, --quiet",
+        "-v, --verbose",
+        "--scip <paths...>",
+        "--no-scip-guard",
+        "--store-source",
+        "--no-store-source",
+        "--no-local-state",
+        "--ephemeral"
+      ],
+      "declared_aliases": [],
+      "source": "src/bin/codegraph.ts:1455"
+    },
+    "sync": {
+      "upstream_usage": "sync [path]",
+      "hidden": false,
+      "declared_options": [
+        "-q, --quiet",
+        "--scip <paths...>",
+        "--no-local-state",
+        "--ephemeral",
+        "--no-scip-guard",
+        "--store-source",
+        "--no-store-source",
+        "-v, --verbose"
+      ],
+      "declared_aliases": [],
+      "source": "src/bin/codegraph.ts:1620"
+    },
+    "status": {
+      "upstream_usage": "status [path]",
+      "hidden": false,
+      "declared_options": [
+        "-j, --json",
+        "--repo <name>",
+        "--html [file]",
+        "--dashboard",
+        "--port <n>"
+      ],
+      "declared_aliases": [],
+      "source": "src/bin/codegraph.ts:1900"
+    },
+    "query": {
+      "upstream_usage": "query <search>",
+      "hidden": false,
+      "declared_options": [
+        "-p, --path <path>",
+        "--repo <name>",
+        "-l, --limit <number>",
+        "-k, --kind <kind>",
+        "-j, --json"
+      ],
+      "declared_aliases": [],
+      "source": "src/bin/codegraph.ts:2201"
+    },
+    "explore": {
+      "upstream_usage": "explore <query...>",
+      "hidden": false,
+      "declared_options": [
+        "-p, --path <path>",
+        "--repo <name>",
+        "--max-files <number>",
+        "--no-daemon"
+      ],
+      "declared_aliases": [],
+      "source": "src/bin/codegraph.ts:2297"
+    },
+    "repos": {
+      "upstream_usage": "repos",
+      "hidden": false,
+      "declared_options": [
+        "-j, --json"
+      ],
+      "declared_aliases": [],
+      "source": "src/bin/codegraph.ts:2439"
+    },
+    "prompt-hook": {
+      "upstream_usage": "prompt-hook",
+      "hidden": true,
+      "declared_options": [],
+      "declared_aliases": [],
+      "source": "src/bin/codegraph.ts:2485"
+    },
+    "node": {
+      "upstream_usage": "node [name]",
+      "hidden": false,
+      "declared_options": [
+        "-p, --path <path>",
+        "--repo <name>",
+        "-f, --file <file>",
+        "--offset <number>",
+        "--limit <number>",
+        "--symbols-only"
+      ],
+      "declared_aliases": [],
+      "source": "src/bin/codegraph.ts:2643"
+    },
+    "files": {
+      "upstream_usage": "files",
+      "hidden": false,
+      "declared_options": [
+        "-p, --path <path>",
+        "--repo <name>",
+        "--filter <dir>",
+        "--pattern <glob>",
+        "--format <format>",
+        "--max-depth <number>",
+        "--no-metadata",
+        "-j, --json"
+      ],
+      "declared_aliases": [],
+      "source": "src/bin/codegraph.ts:2729"
+    },
+    "daemon": {
+      "upstream_usage": "daemon",
+      "hidden": false,
+      "declared_options": [],
+      "declared_aliases": [],
+      "source": "src/bin/codegraph.ts:2961"
+    },
+    "serve": {
+      "upstream_usage": "serve",
+      "hidden": true,
+      "declared_options": [
+        "-p, --path <path>",
+        "--mcp",
+        "--no-watch"
+      ],
+      "declared_aliases": [],
+      "source": "src/bin/codegraph.ts:3012"
+    },
+    "unlock": {
+      "upstream_usage": "unlock [path]",
+      "hidden": false,
+      "declared_options": [],
+      "declared_aliases": [],
+      "source": "src/bin/codegraph.ts:3085"
+    },
+    "callers": {
+      "upstream_usage": "callers <symbol>",
+      "hidden": false,
+      "declared_options": [
+        "-p, --path <path>",
+        "--repo <name>",
+        "-l, --limit <number>",
+        "-j, --json"
+      ],
+      "declared_aliases": [],
+      "source": "src/bin/codegraph.ts:3119"
+    },
+    "callees": {
+      "upstream_usage": "callees <symbol>",
+      "hidden": false,
+      "declared_options": [
+        "-p, --path <path>",
+        "--repo <name>",
+        "-l, --limit <number>",
+        "-j, --json"
+      ],
+      "declared_aliases": [],
+      "source": "src/bin/codegraph.ts:3203"
+    },
+    "impact": {
+      "upstream_usage": "impact <symbol>",
+      "hidden": false,
+      "declared_options": [
+        "-p, --path <path>",
+        "--repo <name>",
+        "-d, --depth <number>",
+        "-j, --json"
+      ],
+      "declared_aliases": [],
+      "source": "src/bin/codegraph.ts:3286"
+    },
+    "affected": {
+      "upstream_usage": "affected [files...]",
+      "hidden": false,
+      "declared_options": [
+        "-p, --path <path>",
+        "--repo <name>",
+        "--stdin",
+        "-d, --depth <number>",
+        "-f, --filter <glob>",
+        "-j, --json",
+        "-q, --quiet"
+      ],
+      "declared_aliases": [],
+      "source": "src/bin/codegraph.ts:3411"
+    },
+    "install": {
+      "upstream_usage": "install",
+      "hidden": false,
+      "declared_options": [
+        "-t, --target <ids>",
+        "-l, --location <where>",
+        "-y, --yes",
+        "--no-permissions",
+        "--print-config <id>",
+        "--refresh"
+      ],
+      "declared_aliases": [],
+      "source": "src/bin/codegraph.ts:3562"
+    },
+    "uninstall": {
+      "upstream_usage": "uninstall",
+      "hidden": false,
+      "declared_options": [
+        "-t, --target <ids>",
+        "-l, --location <where>",
+        "-y, --yes",
+        "--keep-cli"
+      ],
+      "declared_aliases": [],
+      "source": "src/bin/codegraph.ts:3662"
+    },
+    "upgrade": {
+      "upstream_usage": "upgrade [version]",
+      "hidden": false,
+      "declared_options": [
+        "--check",
+        "-f, --force"
+      ],
+      "declared_aliases": [],
+      "source": "src/bin/codegraph.ts:3694"
+    },
+    "version": {
+      "upstream_usage": "version",
+      "hidden": false,
+      "declared_options": [],
+      "declared_aliases": [],
+      "source": "src/bin/codegraph.ts:3733"
+    }
+  },
+  "program_or_precommand_options": [
+    "--color",
+    "--no-color"
+  ],
+  "mcp": [
+    "spannercg_callees",
+    "spannercg_callers",
+    "spannercg_explore",
+    "spannercg_files",
+    "spannercg_impact",
+    "spannercg_list_repos",
+    "spannercg_node",
+    "spannercg_search",
+    "spannercg_status"
+  ],
+  "wasm_grammars": [
+    "arkts",
+    "c",
+    "cfml",
+    "cfquery",
+    "cfscript",
+    "cobol",
+    "cpp",
+    "csharp",
+    "dart",
+    "erlang",
+    "go",
+    "java",
+    "javascript",
+    "jsx",
+    "kotlin",
+    "lua",
+    "luau",
+    "nix",
+    "objc",
+    "pascal",
+    "php",
+    "python",
+    "r",
+    "ruby",
+    "rust",
+    "scala",
+    "solidity",
+    "swift",
+    "terraform",
+    "tsx",
+    "typescript",
+    "vbnet"
+  ],
+  "registered_visitor_languages": [
+    "arkts",
+    "c",
+    "cfquery",
+    "cfscript",
+    "cobol",
+    "cpp",
+    "csharp",
+    "dart",
+    "erlang",
+    "go",
+    "java",
+    "javascript",
+    "jsx",
+    "kotlin",
+    "lua",
+    "luau",
+    "nix",
+    "objc",
+    "pascal",
+    "php",
+    "python",
+    "r",
+    "ruby",
+    "rust",
+    "scala",
+    "solidity",
+    "swift",
+    "terraform",
+    "tsx",
+    "typescript",
+    "vbnet"
+  ],
+  "extension_defaults": {
+    ".astro": "astro",
+    ".c": "c",
+    ".cbl": "cobol",
+    ".cc": "cpp",
+    ".cfc": "cfml",
+    ".cfm": "cfml",
+    ".cfs": "cfscript",
+    ".cjs": "javascript",
+    ".cob": "cobol",
+    ".cobol": "cobol",
+    ".cpp": "cpp",
+    ".cpy": "cobol",
+    ".cs": "csharp",
+    ".cshtml": "razor",
+    ".cts": "typescript",
+    ".cu": "cpp",
+    ".cuh": "cpp",
+    ".cxx": "cpp",
+    ".dart": "dart",
+    ".dfm": "pascal",
+    ".dpk": "pascal",
+    ".dpr": "pascal",
+    ".erl": "erlang",
+    ".escript": "erlang",
+    ".ets": "arkts",
+    ".fmx": "pascal",
+    ".go": "go",
+    ".h": "c",
+    ".hpp": "cpp",
+    ".hrl": "erlang",
+    ".hxx": "cpp",
+    ".inc": "php",
+    ".install": "php",
+    ".java": "java",
+    ".js": "javascript",
+    ".jsx": "jsx",
+    ".kt": "kotlin",
+    ".kts": "kotlin",
+    ".liquid": "liquid",
+    ".lpr": "pascal",
+    ".lua": "lua",
+    ".luau": "luau",
+    ".m": "objc",
+    ".metal": "cpp",
+    ".mjs": "javascript",
+    ".mm": "objc",
+    ".module": "php",
+    ".mts": "typescript",
+    ".nix": "nix",
+    ".pas": "pascal",
+    ".php": "php",
+    ".properties": "properties",
+    ".py": "python",
+    ".pyw": "python",
+    ".r": "r",
+    ".rake": "ruby",
+    ".razor": "razor",
+    ".rb": "ruby",
+    ".rs": "rust",
+    ".sc": "scala",
+    ".scala": "scala",
+    ".sol": "solidity",
+    ".svelte": "svelte",
+    ".swift": "swift",
+    ".tf": "terraform",
+    ".tfvars": "terraform",
+    ".theme": "php",
+    ".tofu": "terraform",
+    ".ts": "typescript",
+    ".tsx": "tsx",
+    ".twig": "twig",
+    ".vb": "vbnet",
+    ".vue": "vue",
+    ".xml": "xml",
+    ".xsjs": "javascript",
+    ".xsjslib": "javascript",
+    ".yaml": "yaml",
+    ".yml": "yaml"
+  },
+  "special_extraction_sources": [
+    "src/extraction/astro-extractor.ts",
+    "src/extraction/cfml-extractor.ts",
+    "src/extraction/dfm-extractor.ts",
+    "src/extraction/liquid-extractor.ts",
+    "src/extraction/mybatis-extractor.ts",
+    "src/extraction/razor-extractor.ts",
+    "src/extraction/svelte-extractor.ts",
+    "src/extraction/vue-extractor.ts"
+  ],
+  "registered_framework_resolvers": [
+    "laravelResolver",
+    "drupalResolver",
+    "expressResolver",
+    "nestjsResolver",
+    "reactResolver",
+    "svelteResolver",
+    "vueResolver",
+    "astroResolver",
+    "djangoResolver",
+    "flaskResolver",
+    "fastapiResolver",
+    "railsResolver",
+    "springResolver",
+    "playResolver",
+    "goResolver",
+    "goframeResolver",
+    "rustResolver",
+    "aspnetResolver",
+    "swiftUIResolver",
+    "uikitResolver",
+    "vaporResolver",
+    "swiftObjcBridgeResolver",
+    "reactNativeBridgeResolver",
+    "expoModulesResolver",
+    "fabricViewResolver",
+    "cicsResolver",
+    "terraformResolver"
+  ],
+  "callback_synthesis_passes": [
+    "fieldEdges",
+    "closureCollEdges",
+    "emitterEdges",
+    "renderEdges",
+    "jsxEdges",
+    "vueEdges",
+    "svelteKitEdges",
+    "pascalEdges",
+    "flutterEdges",
+    "arkuiStateEdges",
+    "arkuiEmitter",
+    "arkuiRoutes",
+    "cppEdges",
+    "ifaceEdges",
+    "kotlinExpectActual",
+    "goGrpcEdges",
+    "rnEventEdgesList",
+    "fabricNativeEdges",
+    "expoXPlatEdges",
+    "rnXPlatEdges",
+    "mybatisEdges",
+    "ginEdges",
+    "thunkEdges",
+    "registryEdges",
+    "rtkEdges",
+    "piniaEdges",
+    "vuexEdges",
+    "celeryEdges",
+    "springEdges",
+    "mediatrEdges",
+    "sidekiqEdges",
+    "erlangBehaviourEdges",
+    "laravelEdges",
+    "cFnPtrEdges",
+    "goframeEdges",
+    "nixOptionEdges"
+  ],
+  "pre_synthesis_go_steps": [
+    "goCrossFileMethodContainsEdges",
+    "goImplementsEdges"
+  ],
+  "installer_targets": [
+    "claude",
+    "cursor",
+    "codex",
+    "opencode",
+    "hermes",
+    "gemini",
+    "antigravity",
+    "kiro"
+  ],
+  "project_config_keys": [
+    "extensions",
+    "includeIgnored",
+    "exclude",
+    "include",
+    "storeSource"
+  ],
+  "source_components": [
+    "src/context",
+    "src/db",
+    "src/graph",
+    "src/index.ts",
+    "src/installer",
+    "src/mcp",
+    "src/portal",
+    "src/registry",
+    "src/search",
+    "src/setup",
+    "src/sync",
+    "src/upgrade"
+  ]
+}

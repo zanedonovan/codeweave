@@ -209,6 +209,14 @@ fn exact_cross_repo_scip_not_conflated_by_names_versions_or_forks() {
     fork.repo = "fork".into();
     db.replace(&fork).unwrap();
     assert!(!contains_external(&db));
+    for r in ["lib", "fork"] {
+        let v = q(&db, r, "callers", json!({"symbol":"alpha"}));
+        assert!(!v["edges"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|e| e["from"]["repo"] == "client"));
+    }
     db.drop_repo("fork").unwrap();
     assert!(contains_external(&db));
     a.files[0].nodes[0].scip_symbol = Some(key.replace("1.0", "2.0"));
@@ -367,4 +375,156 @@ fn search_type_alias_and_handwritten_before_generated() {
     let v = q(&db, "one", "search", json!({"query":"Data","kind":"type"}));
     assert_eq!(v["nodes"][0]["id"], "h");
     assert_eq!(v["nodes"][1]["id"], "g");
+}
+
+#[test]
+fn provenance_never_crosses_repo_or_revision_and_replacement_clears_it() {
+    let mut store = Store::memory().unwrap();
+    for repo in ["left", "right"] {
+        store
+            .replace(&Snapshot {
+                repo: repo.into(),
+                revision: "one".into(),
+                ..Default::default()
+            })
+            .unwrap();
+    }
+    let p = serde_json::json!({"origin":"gitObject","commit":"marker"});
+    assert!(store.set_provenance("missing", "one", &p).is_err());
+    assert!(store.set_provenance("left", "past", &p).is_err());
+    store.set_provenance("left", "one", &p).unwrap();
+    let q = |s: &Store, r| {
+        s.query(Some(r), "status", &serde_json::json!({})).unwrap()["provenance"].clone()
+    };
+    assert_eq!(q(&store, "left"), p);
+    assert_eq!(q(&store, "right"), serde_json::Value::Null);
+    store
+        .replace(&Snapshot {
+            repo: "left".into(),
+            revision: "two".into(),
+            ..Default::default()
+        })
+        .unwrap();
+    assert_eq!(q(&store, "left"), serde_json::Value::Null);
+    assert!(store.set_provenance("left", "one", &p).is_err());
+}
+
+#[test]
+fn typed_tool_arguments_paths_and_limits_are_rejected_or_truncated_explicitly() {
+    let mut store = Store::memory().unwrap();
+    let mut snap = fixture("one", "1");
+    snap.files.push(GraphFile {
+        path: "test/alpha_spec.py".into(),
+        language: "python".into(),
+        nodes: vec![node("test", "smoke_test", "test/alpha_spec.py", 1)],
+        ..Default::default()
+    });
+    store.replace(&snap).unwrap();
+    let q = |name, params| store.query(Some("one"), name, &params);
+    for (name, args) in [
+        ("other", json!({})),
+        ("status", json!([])),
+        ("node", json!({})),
+        ("search", json!({"query":7})),
+        ("search", json!({"query":"x".repeat(4097)})),
+        ("search", json!({"query":"  "})),
+        ("search", json!({"query":"abc","limit":-1})),
+        ("node", json!({"file":"lib.rs","symbolsOnly":"yes"})),
+        ("files", json!({"format":"yaml"})),
+        ("files", json!({"pattern":"["})),
+        ("affected", json!({})),
+        ("affected", json!({"files":[null]})),
+        ("affected", json!({"files":["../x"]})),
+        ("affected", json!({"files":[],"depth":11})),
+        ("affected", json!({"files":[],"depth":"1"})),
+        ("affected", json!({"files":[],"filter":7})),
+    ] {
+        assert!(
+            q(name, args.clone()).is_err(),
+            "unexpected acceptance: {name} {args}"
+        );
+    }
+    let flat = q(
+        "files",
+        json!({"format":"flat","includeMetadata":false,"limit":1}),
+    )
+    .unwrap();
+    assert_eq!(flat["files"], json!(["src/lib.rs"]));
+    assert_eq!(flat["truncated"], true);
+    let grouped = q(
+        "files",
+        json!({"format":"grouped","pattern":"*.py","maxDepth":2}),
+    )
+    .unwrap();
+    assert_eq!(grouped["groups"]["python"][0]["path"], "test/alpha_spec.py");
+    assert!(grouped["groups"]["rust"].is_null());
+    let tree = q("files", json!({"path":"src","maxDepth":0})).unwrap();
+    assert_eq!(tree["directories"]["src"][0]["path"], "src/lib.rs");
+    assert_eq!(
+        q("files", json!({"maxDepth":0})).unwrap()["files"],
+        json!([])
+    );
+    let syms = q("node", json!({"file":"./src/lib.rs","symbolsOnly":true})).unwrap();
+    assert_eq!(syms["nodes"].as_array().unwrap().len(), 3);
+    assert!(syms.get("code").is_none());
+    let a=q("affected",json!({"files":["./test/alpha_spec.py","test/alpha_spec.py","not-here"],"filter":"**/*spec.py"})).unwrap();
+    assert_eq!(a["affectedTests"], json!(["test/alpha_spec.py"]));
+    assert_eq!(a["missingFiles"], json!(["not-here"]));
+    let empty = q("explore", json!({"query":"alpha","maxFiles":0})).unwrap();
+    assert_eq!(empty["nodes"], json!([]));
+    assert_eq!(empty["truncated"], true);
+}
+#[test]
+fn malformed_snapshot_is_rolled_back_at_every_persistence_layer() {
+    let mut store = Store::memory().unwrap();
+    let good = fixture("one", "a");
+    store.replace(&good).unwrap();
+    for variant in 0..7 {
+        let mut bad = fixture("one", "b");
+        match variant {
+            0 => bad.files[0].path = "../outside".into(),
+            1 => bad.files[0].nodes[0].id.clear(),
+            2 => bad.files[0].nodes[0].start_line = 0,
+            3 => bad.files[0].nodes[1].end_line = 1,
+            4 => bad.files[0].nodes[1].id = "a".into(),
+            5 => bad.files[0].references.push(Reference {
+                from_node_id: "no-such-source".into(),
+                ..Default::default()
+            }),
+            _ => bad.files[0].edges.push(edge("a", "unstored")),
+        }
+        assert!(store.replace_if_revision(&bad, Some("a")).is_err());
+        assert_eq!(store.snapshot("one").unwrap(), Some(good.clone()));
+    }
+    let raw = vec![
+        ("repeated".into(), good.files[0].clone()),
+        ("repeated".into(), good.files[0].clone()),
+    ];
+    assert!(store
+        .replace_with_cache(&fixture("one", "b"), Some("a"), &raw)
+        .is_err());
+    assert!(store.raw_cache("one").unwrap().is_empty());
+    assert_eq!(store.revision("one").unwrap().as_deref(), Some("a"));
+}
+#[test]
+fn reader_cannot_mutate_v4_and_v3_migrates_without_fabricated_revision() {
+    let d = tempfile::tempdir().unwrap();
+    let path = d.path().join("graph");
+    let mut db = Store::open(&path).unwrap();
+    db.replace(&fixture("one", "1")).unwrap();
+    drop(db);
+    let v = rusqlite::Connection::open(&path).unwrap();
+    v.execute_batch("DROP TABLE provenance; PRAGMA user_version=3;")
+        .unwrap();
+    drop(v);
+    assert!(Store::open_read_only(&path).is_err());
+    drop(Store::open(&path).unwrap());
+    let mut reader = Store::open_read_only(&path).unwrap();
+    assert!(reader.drop_repo("one").is_err());
+    assert!(reader.replace(&fixture("one", "2")).is_err());
+    assert!(reader.set_provenance("one", "1", &json!({})).is_err());
+    assert_eq!(
+        q(&reader, "one", "status", json!({}))["provenance"],
+        Value::Null
+    );
 }

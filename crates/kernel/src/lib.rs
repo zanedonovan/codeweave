@@ -17,6 +17,9 @@ mod ids;
 mod iac;
 mod syntax;
 mod erlang;
+mod solidity;
+mod vbnet;
+mod objc;
 mod go;
 mod java;
 mod kotlin;
@@ -45,6 +48,9 @@ pub fn extract(path: &str, content: &str, language: &str) -> Result<EmitOut, Str
     if content.len() > 4 * 1024 * 1024 { return Err("file exceeds 4 MiB parser budget".into()); }
     match language {
         "terraform" | "nix" => iac::extract(path, content, language),
+        "objc" => objc::extract(path,content),
+        "vbnet" => vbnet::extract(path,content),
+        "solidity" => solidity::extract(path,content),
         "erlang" => erlang::extract(path,content),
         "java" => java::extract(path, content),
         "python" => python::extract(path, content),

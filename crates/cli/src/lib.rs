@@ -4,6 +4,7 @@ mod dashboard;
 mod http;
 #[cfg(test)]
 mod http_tests;
+mod lifecycle;
 mod rpc;
 use anyhow::{ensure, Context, Result};
 use cg_core::Store;
@@ -40,6 +41,8 @@ struct Cli {
 }
 #[derive(Subcommand)]
 enum Cmd {
+    #[command(flatten)]
+    Lifecycle(lifecycle::Commands),
     /// Create the local graph without provisioning infrastructure.
     Setup,
     Census {
@@ -211,7 +214,7 @@ fn out(v: Value, compact: bool) -> Result<()> {
     std::io::Write::write_all(&mut w, b"\n")?;
     Ok(())
 }
-fn writer(path: &Path) -> Result<Store> {
+fn writer(path: &Path) -> Result<(Store, fs::File)> {
     if let Some(p) = path.parent().filter(|p| !p.as_os_str().is_empty()) {
         let mut b = fs::DirBuilder::new();
         b.recursive(true);
@@ -234,7 +237,8 @@ fn writer(path: &Path) -> Result<Store> {
         Err(e) if e.kind() == io::ErrorKind::AlreadyExists => (),
         Err(e) => return Err(e.into()),
     };
-    Store::open(path)
+    let lease = lifecycle::writer_lease(path)?;
+    Ok((Store::open(path)?, lease))
 }
 fn selected_repo(root: &Path, explicit: Option<&str>) -> Result<String> {
     let id = if let Some(r) = explicit {
@@ -284,6 +288,7 @@ pub fn run() -> Result<()> {
         })
     };
     let (tool, mut args) = match cmd {
+        Cmd::Lifecycle(cmd) => return lifecycle::run(cmd, &db, repo.as_deref(), compact),
         Cmd::Setup => {
             drop(writer(&db)?);
             return out(json!({"database":db,"backend":"sqlite"}), compact);
@@ -297,6 +302,7 @@ pub fn run() -> Result<()> {
         Cmd::Index(o) | Cmd::Sync(o) => {
             let root = safe_root(&o.path)?;
             let id = selected_repo(&root, repo.as_deref())?;
+            let (mut store, _lease) = writer(&db)?;
             let options = cg_indexer::IndexOptions {
                 excludes: o.exclude,
                 scip: o.scip,
@@ -304,13 +310,14 @@ pub fn run() -> Result<()> {
                 no_scip_guard: o.no_scip_guard,
             };
             return out(
-                serde_json::to_value(cg_indexer::index(&mut writer(&db)?, &root, &id, &options)?)?,
+                lifecycle::index_report(&mut store, &root, &id, &options)?,
                 compact,
             );
         }
         Cmd::DropRepo { id, yes } => {
             ensure!(yes, "deletion requires the exact repo ID and --yes");
             ensure!(db.is_file(), "graph file does not exist");
+            let _lease = lifecycle::writer_lease(&db)?;
             return out(
                 json!({"repo":id,"removed":Store::open(&db)?.drop_repo(&id)?}),
                 compact,
@@ -321,11 +328,11 @@ pub fn run() -> Result<()> {
             tools,
             project_root,
         } => {
-            return rpc::stdio(
-                &service(tools.as_deref(), project_root)?,
-                &mut io::stdin().lock(),
-                &mut io::stdout().lock(),
-            )
+            let handler = rpc::GraphHandler::new(
+                service(tools.as_deref(), project_root)?,
+                std::sync::Arc::new(tokio::sync::Semaphore::new(rpc::SLOTS)),
+            );
+            return runtime()?.block_on(rpc::stdio(handler));
         }
         Cmd::Status {
             dashboard: true,
@@ -361,12 +368,7 @@ pub fn run() -> Result<()> {
                 ))
         }
         Cmd::Connect { url, token_file } => {
-            return bridge::run(
-                &url,
-                &token_file,
-                &mut io::stdin().lock(),
-                &mut io::stdout().lock(),
-            )
+            return runtime()?.block_on(bridge::run(&url, &token_file));
         }
         Cmd::ClientConfig { client, all_tools } => {
             let db = std::path::absolute(db)?
@@ -502,4 +504,11 @@ pub fn run() -> Result<()> {
     };
     args.as_object_mut().unwrap().retain(|_, v| !v.is_null());
     out(service(Some("all"), None)?.query(tool, &args)?, compact)
+}
+
+fn runtime() -> Result<tokio::runtime::Runtime> {
+    Ok(tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(2)
+        .enable_all()
+        .build()?)
 }

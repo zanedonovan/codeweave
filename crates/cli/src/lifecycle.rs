@@ -1,0 +1,169 @@
+//! Explicit, local-only lifecycle. Agent-side MCP remains read-only.
+mod config;
+mod git;
+mod watch;
+
+use crate::{out, safe_root, selected_repo, writer, IndexArgs};
+use anyhow::{ensure, Context, Result};
+use cg_core::Store;
+use clap::{Args, Subcommand};
+use serde_json::{json, Value};
+use std::{
+    fs::{File, OpenOptions},
+    io,
+    net::SocketAddr,
+    path::{Path, PathBuf},
+};
+
+#[derive(Subcommand)]
+pub(crate) enum Commands {
+    /// Watch an explicit checkout, debounce changes and sync atomically. Remains in foreground.
+    Watch(WatchArgs),
+    /// Optional supervised watcher with a single writer and authenticated read-only MCP.
+    Daemon {
+        #[command(flatten)]
+        watch: WatchArgs,
+        #[arg(long, default_value = "127.0.0.1:7317")]
+        listen: SocketAddr,
+        #[arg(long, env = "SPANNERCG_TOKEN_FILE")]
+        token_file: PathBuf,
+        #[arg(long)]
+        dashboard: bool,
+    },
+    /// Report whether a cooperating process owns this graph's writer lease.
+    WriterStatus,
+    /// Index a specific local Git commit from object bytes, not the current working tree.
+    IndexCommit {
+        #[command(flatten)]
+        index: IndexArgs,
+        /// Full 40- or 64-digit commit object ID, not a mutable branch name.
+        #[arg(long)]
+        commit: String,
+    },
+    /// Preview or explicitly apply one MCP configuration entry; no client profile discovery.
+    Install(config::ConfigArgs),
+    /// Remove only the exact matching Codeweave entry and preserve unrelated settings.
+    Uninstall(config::ConfigArgs),
+}
+#[derive(Args)]
+pub(crate) struct WatchArgs {
+    #[command(flatten)]
+    index: IndexArgs,
+    #[arg(long,default_value_t=400,value_parser=clap::value_parser!(u64).range(25..=30_000))]
+    debounce_ms: u64,
+    /// Periodic recovery scan for missed OS events, lost notifications, or replaced directories.
+    #[arg(long,default_value_t=300,value_parser=clap::value_parser!(u64).range(1..=86400))]
+    reconcile_secs: u64,
+}
+fn options(o: &IndexArgs) -> cg_indexer::IndexOptions {
+    cg_indexer::IndexOptions {
+        excludes: o.exclude.clone(),
+        scip: o.scip.clone(),
+        store_source: o.store_source,
+        no_scip_guard: o.no_scip_guard,
+    }
+}
+fn lock_name(db: &Path) -> Result<PathBuf> {
+    let m = db
+        .symlink_metadata()
+        .context("open the graph first (setup)")?;
+    ensure!(
+        m.is_file(),
+        "graph path must reference a local regular file, not a symlink"
+    );
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        ensure!(
+            m.nlink() == 1,
+            "refusing hard-linked graph path: writer lease would be ambiguous"
+        );
+    }
+    let p = db.canonicalize()?;
+    Ok(p.with_file_name({
+        let mut n = p.file_name().context("expected graph file")?.to_owned();
+        n.push(".writer.lock");
+        n
+    }))
+}
+pub(super) fn writer_lease(db: &Path) -> Result<File> {
+    let f = private_lock(&lock_name(db)?)?;
+    f.try_lock()
+        .context("writer busy: another cooperating writer or daemon owns this graph")?;
+    Ok(f)
+}
+/// The persistent sidecar has no PID or secrets and is never unlinked: kernel releases lock on exit.
+fn private_lock(path: &Path) -> Result<File> {
+    let mut op = OpenOptions::new();
+    op.read(true).write(true).create(true).truncate(false);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        op.mode(0o600)
+            .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK);
+    }
+    let f = op.open(path)?;
+    ensure!(f.metadata()?.is_file(), "lock must be a regular file");
+    Ok(f)
+}
+pub(super) fn index_report(
+    store: &mut Store,
+    root: &Path,
+    id: &str,
+    o: &cg_indexer::IndexOptions,
+) -> Result<Value> {
+    let before = git::observe(root);
+    let r = cg_indexer::index(store, root, id, o)?;
+    let after = git::observe(root);
+    let prov = if before == after {
+        after
+    } else {
+        json!({"origin":"worktree","immutable":false,"gitState":"changedDuringIndex"})
+    };
+    store.set_provenance(id, &r.revision, &prov)?;
+    let mut v = serde_json::to_value(r)?;
+    v["provenance"] = prov;
+    Ok(v)
+}
+pub(crate) fn run(cmd: Commands, db: &Path, repo: Option<&str>, compact: bool) -> Result<()> {
+    match cmd {
+        Commands::Install(a) => out(config::edit(a, db, repo, true)?, compact),
+        Commands::Uninstall(a) => out(config::edit(a, db, repo, false)?, compact),
+        Commands::IndexCommit { index, commit } => {
+            let root = safe_root(&index.path)?;
+            let (mut store, _lease) = writer(db)?;
+            ensure!(index.scip.is_empty(),"external SCIP artifacts are not pinned to this commit; use a working-tree sync for overlays");
+            let tmp = git::materialize(&root, &commit)?;
+            let id = selected_repo(tmp.path(), repo)?;
+            let r = cg_indexer::index(&mut store, tmp.path(), &id, &options(&index))?;
+            let p = json!({"origin":"gitObject","commit":commit.to_ascii_lowercase(),"immutable":true,"gitState":"immutable","excluded":"symlinks and submodules"});
+            store.set_provenance(&id, &r.revision, &p)?;
+            let mut v = serde_json::to_value(r)?;
+            v["provenance"] = p;
+            out(v, compact)
+        }
+        Commands::WriterStatus => {
+            let path = lock_name(db)?;
+            let busy = match File::open(path) {
+                Ok(f) => match f.try_lock() {
+                    Ok(()) => false,
+                    Err(std::fs::TryLockError::WouldBlock) => true,
+                    Err(e) => return Err(e.into()),
+                },
+                Err(e) if e.kind() == io::ErrorKind::NotFound => false,
+                Err(e) => return Err(e.into()),
+            };
+            out(
+                json!({"writerActive":busy,"scope":"cooperating local writers","repos":Store::open_read_only(db)?.repos()?}),
+                compact,
+            )
+        }
+        Commands::Watch(args) => watch::supervise(db, repo, args, None),
+        Commands::Daemon {
+            watch,
+            listen,
+            token_file,
+            dashboard,
+        } => watch::supervise(db, repo, watch, Some((listen, token_file, dashboard))),
+    }
+}

@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "codeweave": {
+      "command": "codeweave",
+      "args": [
+        "serve",
+        "--mcp"
+      ],
+      "env_vars": [
+        "SPANNERCG_DB",
+        "SPANNERCG_REPO"
+      ]
+    }
+  }
+}

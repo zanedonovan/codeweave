@@ -1,0 +1,251 @@
+//! ECMAScript static module graph. Only explicit exports are visible to other
+//! modules; multiple star exports may resolve to the *same* original binding,
+//! but two different declarations (or an unknown star) are not guessed.
+use crate::project_paths::{language, Paths};
+use std::collections::{BTreeMap, BTreeSet};
+use tree_sitter::{Node, Parser};
+#[derive(Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+pub struct Binding {
+    pub module: String,
+    pub name: String,
+    pub type_only: bool,
+}
+#[derive(Clone, Debug)]
+enum Export {
+    Local(String),
+    Remote(Binding),
+}
+#[derive(Default, Debug)]
+pub struct Module {
+    imports: BTreeMap<String, Vec<Binding>>, // "*" denotes namespace binding
+    named: BTreeMap<String, Vec<(Export, bool)>>,
+    stars: Vec<(String, bool)>,
+}
+fn text<'s>(n: Node<'_>, src: &'s str) -> &'s str {
+    &src[n.byte_range()]
+}
+fn children(n: Node<'_>) -> impl Iterator<Item = Node<'_>> {
+    (0..n.named_child_count())
+        .filter_map(move |i| n.named_child(i))
+        .filter(|n| !n.is_extra())
+}
+fn tok(n: Node<'_>, s: &str) -> bool {
+    (0..n.child_count())
+        .filter_map(|i| n.child(i))
+        .any(|x| x.kind() == s)
+}
+fn source<'s>(n: Node<'_>, src: &'s str) -> Option<&'s str> {
+    let value = text(n.child_by_field_name("source")?, src);
+    let inner = value
+        .strip_prefix('\'')
+        .and_then(|v| v.strip_suffix('\''))
+        .or_else(|| value.strip_prefix('"')?.strip_suffix('"'))?;
+    (!inner.contains(['\\', '\0'])).then_some(inner)
+}
+fn spec(n: Node<'_>, src: &str) -> Option<(String, String)> {
+    let orig = text(n.child_by_field_name("name")?, src);
+    let alias = n
+        .child_by_field_name("alias")
+        .map(|v| text(v, src))
+        .unwrap_or(orig);
+    (super::resolution::ident(orig) && super::resolution::ident(alias))
+        .then(|| (orig.to_owned(), alias.to_owned()))
+}
+impl Module {
+    pub fn parse(lang: &str, src: &str) -> Option<Self> {
+        if !language(lang) {
+            return None;
+        }
+        let mut m = Self::default();
+        if !src.contains("import") && !src.contains("export") {
+            return Some(m);
+        }
+        let mut p = Parser::new();
+        p.set_language(&cg_kernel::grammar_for(lang)?).ok()?;
+        let tree = p.parse(src, None)?;
+        for item in children(tree.root_node()) {
+            match item.kind() {
+                "import_statement" => {
+                    let Some(module) = source(item, src) else {
+                        continue;
+                    };
+                    let Some(clause) = children(item).find(|n| n.kind() == "import_clause") else {
+                        continue;
+                    };
+                    let mut bind = |local: &str, name: &str, type_only: bool| {
+                        m.imports.entry(local.into()).or_default().push(Binding {
+                            module: module.into(),
+                            name: name.into(),
+                            type_only,
+                        })
+                    };
+                    let ty = tok(item, "type");
+                    for part in children(clause) {
+                        match part.kind() {
+                            "identifier" => bind(text(part, src), "default", ty),
+                            "namespace_import" => {
+                                if let Some(id) = children(part).find(|n| n.kind() == "identifier")
+                                {
+                                    bind(text(id, src), "*", ty)
+                                }
+                            }
+                            "named_imports" => {
+                                for s in children(part) {
+                                    if let Some((orig, alias)) = spec(s, src) {
+                                        bind(&alias, &orig, ty || tok(s, "type"))
+                                    }
+                                }
+                            }
+                            _ => (),
+                        }
+                    }
+                }
+                "export_statement" => {
+                    let ty = tok(item, "type");
+                    let default = tok(item, "default");
+                    if let Some(decl) = item.child_by_field_name("declaration") {
+                        let declaration_type = matches!(
+                            decl.kind(),
+                            "type_alias_declaration" | "interface_declaration"
+                        );
+                        let mut add = |id: Node| {
+                            let n = text(id, src);
+                            if super::resolution::ident(n) {
+                                m.named
+                                    .entry(if default { "default".into() } else { n.into() })
+                                    .or_default()
+                                    .push((Export::Local(n.into()), ty || declaration_type));
+                            }
+                        };
+                        if let Some(id) = decl.child_by_field_name("name") {
+                            add(id)
+                        } else {
+                            for n in children(decl).filter(|n| n.kind() == "variable_declarator") {
+                                if let Some(id) = n.child_by_field_name("name") {
+                                    add(id)
+                                }
+                            }
+                        }
+                        continue;
+                    }
+                    if default {
+                        if let Some(v) = item
+                            .child_by_field_name("value")
+                            .filter(|v| v.kind() == "identifier")
+                        {
+                            m.named
+                                .entry("default".into())
+                                .or_default()
+                                .push((Export::Local(text(v, src).into()), ty));
+                        }
+                        continue;
+                    }
+                    let module = source(item, src);
+                    if let Some(clause) = children(item).find(|n| n.kind() == "export_clause") {
+                        for sp in children(clause) {
+                            if let Some((orig, alias)) = spec(sp, src) {
+                                let export = if let Some(module) = module {
+                                    Export::Remote(Binding {
+                                        module: module.into(),
+                                        name: orig,
+                                        type_only: false,
+                                    })
+                                } else {
+                                    Export::Local(orig)
+                                };
+                                m.named
+                                    .entry(alias)
+                                    .or_default()
+                                    .push((export, ty || tok(sp, "type")));
+                            }
+                        }
+                    } else if tok(item, "*") {
+                        if let Some(module) = module {
+                            m.stars.push((module.into(), ty));
+                        }
+                    }
+                }
+                _ => (),
+            }
+        }
+        Some(m)
+    }
+    pub fn binding(&self, word: &str, value_use: bool) -> Option<Binding> {
+        let (head, member) = word
+            .split_once('.')
+            .map_or((word, None), |(a, b)| (a, Some(b)));
+        let [b] = self.imports.get(head)?.as_slice() else {
+            return None;
+        };
+        if b.type_only && value_use {
+            return None;
+        }
+        match (b.name.as_str(), member) {
+            ("*", Some(n)) if super::resolution::ident(n) => Some(Binding {
+                name: n.into(),
+                ..b.clone()
+            }),
+            ("*", _) => None,
+            (_, None) => Some(b.clone()),
+            _ => None,
+        }
+    }
+}
+#[derive(Default)]
+pub struct Modules(pub BTreeMap<String, Module>);
+impl Modules {
+    /// Returns canonical (path, local-name) pairs. None signals unresolved
+    /// evidence even when another wildcard branch happens to resolve.
+    pub fn target(
+        &self,
+        paths: &Paths,
+        from: &str,
+        word: &str,
+        value_use: bool,
+    ) -> Option<(String, String)> {
+        let b = self.0.get(from)?.binding(word, value_use)?;
+        let path = paths.module(from, &b.module)?;
+        let mut found = BTreeSet::new();
+        let mut visited = BTreeSet::new();
+        let mut queue = vec![(path, b.name)];
+        while let Some((path, name)) = queue.pop() {
+            // Cycles are allowed (ESM ResolveExport's resolveSet). Count states,
+            // not recursion depth, to bound a diamond-shaped wildcard graph.
+            if !visited.insert((path.clone(), name.clone())) {
+                continue;
+            }
+            if visited.len() > 1024 {
+                return None;
+            }
+            let m = self.0.get(&path)?;
+            if let Some(exports) = m.named.get(&name) {
+                for (export, ty) in exports {
+                    if *ty && value_use {
+                        continue;
+                    }
+                    let forward = match export {
+                        Export::Remote(b) => Some(b.clone()),
+                        Export::Local(n) => {
+                            if !m.imports.contains_key(n) {
+                                found.insert((path.clone(), n.clone()));
+                                None
+                            } else {
+                                Some(m.binding(n, value_use)?)
+                            }
+                        }
+                    };
+                    if let Some(b) = forward {
+                        queue.push((paths.module(&path, &b.module)?, b.name));
+                    }
+                }
+            } else if name != "default" {
+                for (module, ty) in &m.stars {
+                    if !*ty || !value_use {
+                        queue.push((paths.module(&path, module)?, name.clone()));
+                    }
+                }
+            }
+        }
+        (found.len() == 1).then(|| found.pop_first().unwrap())
+    }
+}

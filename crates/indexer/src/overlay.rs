@@ -427,3 +427,6 @@ pub fn apply(
     }
     Ok(stats)
 }
+
+#[cfg(test)]
+mod tests;

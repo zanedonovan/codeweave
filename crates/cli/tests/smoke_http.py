@@ -39,14 +39,26 @@ def run(binary):
             except urllib.error.HTTPError as err: assert err.code==401
             else: raise AssertionError("unauthorized request succeeded")
             assert post(reqs[1],token)==(202,b"")
-            bridge=subprocess.run([binary,"connect","--url",url,"--token-file",token_file],input="".join(json.dumps(r)+"\n" for r in reqs),capture_output=True,check=True,timeout=15,text=True)
-            out=[json.loads(line) for line in bridge.stdout.splitlines()]
-            assert len(out)==3 and out[0]["result"]["protocolVersion"]=="2025-06-18", out
-            assert len(out[1]["result"]["tools"])==9
-            assert out[2]["result"]["isError"] is False and "shared fixture source" in out[2]["result"]["content"][0]["text"]
+            for transport_url in [url, url+"/sse"]:
+                with subprocess.Popen([binary,"connect","--url",transport_url,"--token-file",token_file],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True) as bridge:
+                    out=[]
+                    try:
+                        for msg in reqs:
+                            bridge.stdin.write(json.dumps(msg)+"\n"); bridge.stdin.flush()
+                            if "id" in msg:
+                                line=bridge.stdout.readline()
+                                assert line, "SDK bridge closed"
+                                out.append(json.loads(line))
+                        assert [m["id"] for m in out]==[1,2,3], out
+                        assert out[0]["result"]["protocolVersion"]=="2025-06-18", out
+                        assert len(out[1]["result"]["tools"])==9
+                        assert out[2]["result"]["isError"] is False and "shared fixture source" in out[2]["result"]["content"][0]["text"]
+                    finally:
+                        bridge.stdin.close()
+                        if bridge.poll() is None: bridge.wait(timeout=10)
+                        assert token not in json.dumps(out)+bridge.stderr.read()
             req=urllib.request.Request(url.replace("/mcp","/dashboard?q=calculate_total&repo=sample"),headers={"Authorization":"Bearer "+token})
             with urllib.request.urlopen(req,timeout=5) as r: assert b"calculate_total" in r.read()
-            assert token not in bridge.stdout+bridge.stderr
             print("PASS: real CLI index → authenticated loopback HTTP MCP → second-process stdio bridge → explore. Dashboard and rejected wrong token verified.")
         finally:
             server.terminate()

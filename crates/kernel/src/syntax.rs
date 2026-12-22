@@ -22,6 +22,11 @@ pub(crate) struct Context<'a> {
 }
 #[derive(Default)]
 pub(crate) struct Attributes<'a> {
+    pub(crate) visibility: u8,
+    pub(crate) static_: Option<bool>,
+    pub(crate) abstract_: Option<bool>,
+    pub(crate) async_: Option<bool>,
+    pub(crate) return_type: Option<&'a str>,
     pub(crate) qualified: Option<&'a str>,
     pub(crate) signature: Option<&'a str>,
     pub(crate) exported: Option<bool>,
@@ -90,6 +95,15 @@ impl<'a> Context<'a> {
         if let Some(exported) = attrs.exported {
             flags.set(FLAG_IS_EXPORTED, exported)
         }
+        for (flag, val) in [
+            (FLAG_IS_STATIC, attrs.static_),
+            (FLAG_IS_ABSTRACT, attrs.abstract_),
+            (FLAG_IS_ASYNC, attrs.async_),
+        ] {
+            if let Some(v) = val {
+                flags.set(flag, v);
+            }
+        }
         let qualified = match attrs.qualified {
             Some(q) => q.into(),
             None => self
@@ -102,7 +116,7 @@ impl<'a> Context<'a> {
         };
         let row = self.tables.push_node(&NodeRow {
             kind: node_kind_index(kind).unwrap(),
-            visibility: 0,
+            visibility: attrs.visibility,
             flags,
             start_line,
             end_line: n.end_position().row as u32 + 1,
@@ -122,7 +136,7 @@ impl<'a> Context<'a> {
             signature: self.arena.put_opt(attrs.signature),
             decorators: NONE_STR,
             type_parameters: NONE_STR,
-            return_type: NONE_STR,
+            return_type: self.arena.put_opt(attrs.return_type),
             extra_json: NONE_STR,
         });
         self.tables.push_edge(&EdgeRow {

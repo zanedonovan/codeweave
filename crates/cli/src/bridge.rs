@@ -1,23 +1,26 @@
-//! Stdio-to-self-hosted-MCP adapter, for agents without HTTP transport.
-use crate::{
-    http::load_token,
-    rpc::{parse_error, read_frame, VERSIONS},
-};
+//! SDK client over authenticated Streamable HTTP, SDK server towards stdio.
+//! The bridge advertises only the tool operations this read-only client can
+//! actually relay. It never follows redirects or forwards unrelated credentials.
+use crate::{http::load_token, rpc};
 use anyhow::{ensure, Context, Result};
-use reqwest::{blocking::Client, redirect::Policy, StatusCode, Url};
-use serde_json::{json, Value};
-use std::{
-    io::{BufRead, Read, Write},
-    net::IpAddr,
-    path::Path,
-    time::Duration,
+use reqwest::{redirect::Policy, Client, Url};
+use rmcp::{
+    model::{
+        CallToolRequestParams, CallToolResponse, ClientConfig, Implementation, ListToolsResult,
+        PaginatedRequestParams, ProtocolVersion, ServerConfig,
+    },
+    service::{Peer, RequestContext},
+    transport::{
+        streamable_http_client::StreamableHttpClientTransportConfig, StreamableHttpClientTransport,
+    },
+    ClientLifecycleMode, ClientServiceExt, ErrorData, RoleClient, RoleServer, ServerHandler,
+    ServiceError,
 };
-pub fn run(
-    endpoint: &str,
-    token_file: &Path,
-    r: &mut impl BufRead,
-    w: &mut impl Write,
-) -> Result<()> {
+use std::{net::IpAddr, path::Path, sync::Arc, time::Duration};
+use tokio::sync::Semaphore;
+
+const WIRE_LIMIT: usize = 3 * 1024 * 1024;
+fn checked_url(endpoint: &str) -> Result<Url> {
     let url = Url::parse(endpoint)?;
     let loopback = url
         .host_str()
@@ -34,84 +37,108 @@ pub fn run(
         url.scheme() == "https" || (url.scheme() == "http" && loopback),
         "use https:// with valid TLS (http:// only for loopback IPs)"
     );
+    Ok(url)
+}
+fn translate(e: ServiceError) -> ErrorData {
+    match e {
+        ServiceError::McpError(e) => e,
+        // Do not echo remote transport messages or authentication diagnostics.
+        _ => ErrorData::internal_error("shared MCP request failed", None),
+    }
+}
+#[derive(Clone)]
+struct ForwardTools {
+    remote: Peer<RoleClient>,
+    slots: Arc<Semaphore>,
+}
+impl ServerHandler for ForwardTools {
+    fn get_info(&self) -> ServerConfig {
+        rpc::info()
+    }
+    async fn list_tools(
+        &self,
+        params: Option<PaginatedRequestParams>,
+        ctx: RequestContext<RoleServer>,
+    ) -> Result<ListToolsResult, ErrorData> {
+        let _slot = self.slots.try_acquire().map_err(|_| rpc::busy())?;
+        tokio::select! {biased; _=ctx.ct.cancelled()=>Err(rpc::cancelled()), r=self.remote.list_tools(params)=>r.map_err(translate)}
+    }
+    async fn call_tool(
+        &self,
+        params: CallToolRequestParams,
+        ctx: RequestContext<RoleServer>,
+    ) -> Result<CallToolResponse, ErrorData> {
+        let _slot = self.slots.try_acquire().map_err(|_| rpc::busy())?;
+        tokio::select! {biased; _=ctx.ct.cancelled()=>Err(rpc::cancelled()),r=self.remote.call_tool(params)=>r.map(Into::into).map_err(translate)}
+    }
+}
+pub async fn run(endpoint: &str, token_file: &Path) -> Result<()> {
+    let url = checked_url(endpoint)?;
     let token = String::from_utf8(load_token(token_file)?)?;
     let client = Client::builder()
         .redirect(Policy::none())
         .no_proxy()
         .timeout(Duration::from_secs(30))
         .build()?;
-    let mut version: Option<String> = None;
-    let mut buf = Vec::new();
-    while let Some(valid) = read_frame(r, &mut buf)? {
-        if valid && buf.iter().all(u8::is_ascii_whitespace) {
-            continue;
+    let cfg = StreamableHttpClientTransportConfig::with_uri(url.to_string())
+        .auth_header(token)
+        .max_sse_event_size(WIRE_LIMIT)
+        .max_json_response_size(WIRE_LIMIT)
+        .max_error_response_size(1024)
+        .max_concurrent_requests(rpc::SLOTS)
+        .reinit_on_expired_session(false);
+    let transport = StreamableHttpClientTransport::with_client(client, cfg);
+    let config = ClientConfig::new(
+        Default::default(),
+        Implementation::new("codeweave-bridge", env!("CARGO_PKG_VERSION")),
+    );
+    let mode = ClientLifecycleMode::Auto {
+        preferred_versions: vec![ProtocolVersion::LATEST],
+        legacy_version: Some(ProtocolVersion::LATEST_WITH_INITIALIZE),
+    };
+    let running = config
+        .serve_with_lifecycle(transport, mode)
+        .await
+        .map_err(|_| anyhow::anyhow!("could not initialize authenticated MCP endpoint"))?;
+    let handler = ForwardTools {
+        remote: running.peer().clone(),
+        slots: Arc::new(Semaphore::new(rpc::SLOTS)),
+    };
+    let local = rpc::stdio(handler).await;
+    running
+        .cancel()
+        .await
+        .context("could not shut down MCP client")?;
+    local
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn endpoint_credentials_redirect_targets_and_plain_lan_rejected() {
+        for u in [
+            "http://10.8.0.1/mcp",
+            "file:///tmp/graph",
+            "ftp://127.0.0.1/a",
+            "https://user@secure.invalid",
+            "https://user:password@secure.invalid",
+            "https://ok.invalid/?q=token",
+            "https://ok.invalid/#secret",
+            "invalid",
+        ] {
+            assert!(checked_url(u).is_err(), "{u}");
         }
-        let req: Value = if valid {
-            serde_json::from_slice(&buf).unwrap_or(Value::Null)
-        } else {
-            Value::Null
-        };
-        let reply = if !req.is_object() {
-            Some(parse_error())
-        } else {
-            let mut call = client
-                .post(url.clone())
-                .bearer_auth(&token)
-                .header("content-type", "application/json")
-                .header("accept", "application/json, text/event-stream");
-            if let Some(v) = &version {
-                call = call.header("mcp-protocol-version", v);
-            }
-            let notification = req.get("id").is_none();
-            let id = req.get("id").cloned().unwrap_or(Value::Null);
-            match (|| -> Result<Option<Value>> {
-                let resp = call
-                    .body(buf.clone())
-                    .send()
-                    .context("shared MCP transport failed")?;
-                if resp.status() == StatusCode::ACCEPTED && notification {
-                    return Ok(None);
-                }
-                ensure!(
-                    resp.status().is_success(),
-                    "shared MCP responded HTTP {}",
-                    resp.status().as_u16()
-                );
-                const CAP: u64 = 3 * 1024 * 1024;
-                let mut bytes = Vec::new();
-                resp.take(CAP + 1).read_to_end(&mut bytes)?;
-                ensure!(bytes.len() as u64 <= CAP, "shared response too large");
-                let reply: Value = serde_json::from_slice(&bytes)?;
-                ensure!(
-                    !notification
-                        && reply["jsonrpc"] == "2.0"
-                        && reply["id"] == id
-                        && (reply.get("result").is_some() ^ reply.get("error").is_some()),
-                    "shared response did not match request"
-                );
-                if req["method"] == "initialize" {
-                    version = reply["result"]["protocolVersion"]
-                        .as_str()
-                        .filter(|v| VERSIONS.contains(v))
-                        .map(str::to_owned);
-                }
-                Ok(Some(reply))
-            })() {
-                Ok(v) => v,
-                Err(e) if notification => {
-                    eprintln!("notification delivery failed: {e}");
-                    None
-                }
-                Err(e) => Some(
-                    json!({"jsonrpc":"2.0","id":id,"error":{"code":-32000,"message":e.to_string()}}),
-                ),
-            }
-        };
-        if let Some(v) = reply {
-            serde_json::to_writer(&mut *w, &v)?;
-            w.write_all(b"\n")?;
-            w.flush()?;
+        for u in [
+            "http://127.0.0.1:80/mcp",
+            "http://[::1]:7317/mcp",
+            "https://private.example/mcp",
+        ] {
+            assert!(checked_url(u).is_ok(), "{u}")
         }
+        let e = translate(ServiceError::TransportClosed);
+        assert_eq!(e.message, "shared MCP request failed");
+        let e = translate(ServiceError::McpError(ErrorData::invalid_params("x", None)));
+        assert_eq!(e.message, "x");
     }
-    Ok(())
 }

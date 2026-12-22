@@ -43,12 +43,28 @@ impl Catalog {
             .and_then(|n| self.0.get(n).copied())
             .context("unknown or disabled tool")
     }
-    pub fn list(&self) -> Vec<Value> {
-        NAMES.iter().filter(|n|self.0.contains(**n)).map(|&name|{
-  let (desc,properties,required)=schema(name);json!({"name":format!("{PREFIX}{name}"),"description":desc,
-  "inputSchema":{"type":"object","properties":properties,"required":required,"additionalProperties":false},
-  "annotations":{"readOnlyHint":true,"destructiveHint":false,"idempotentHint":true,"openWorldHint":false}})
- }).collect()
+    pub fn list(&self) -> Vec<rmcp::model::Tool> {
+        use rmcp::model::{Tool, ToolAnnotations};
+        NAMES
+            .iter()
+            .filter(|n| self.0.contains(**n))
+            .map(|&name| {
+                let (desc, properties, required) = schema(name);
+                let shape = Map::from_iter([
+                    ("type".into(), json!("object")),
+                    ("properties".into(), Value::Object(properties)),
+                    ("required".into(), json!(required)),
+                    ("additionalProperties".into(), Value::Bool(false)),
+                ]);
+                Tool::new(format!("{PREFIX}{name}"), desc, shape).with_annotations(
+                    ToolAnnotations::new()
+                        .read_only(true)
+                        .destructive(false)
+                        .idempotent(true)
+                        .open_world(false),
+                )
+            })
+            .collect()
     }
 }
 fn s() -> Value {

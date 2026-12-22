@@ -1,0 +1,30 @@
+# Optional daemon, local writers and Git identity
+
+**No daemon is required.** A one-shot `index`/`sync` and many read-only stdio MCP services are sufficient. Enable the foreground daemon only for continuous refresh plus shared MCP; the background OS service is the operator's choice.
+
+```sh
+# Private high-entropy token file, mode 0600. Keep it outside the checkout.
+codeweave --db /absolute/graph.sqlite --repo billing daemon /absolute/checkout \
+  --listen 127.0.0.1:7317 --token-file /absolute/token --dashboard
+codeweave --db /absolute/graph.sqlite writer-status
+codeweave connect --url http://127.0.0.1:7317/mcp --token-file /absolute/token
+```
+
+* For a watcher **without networking**, use `watch /absolute/checkout` instead. Neither mode self-installs or rewrites Git hooks. Each foreground process watches one checkout per graph DB (one single-writer queue for that database). Other indexed repos in the same DB remain readable but are not automatically watched.
+* Kernel notifications (inotify on Linux, notify's macOS backend) do not follow symlinks. Bursts coalesce after `--debounce-ms` (400 ms). `--reconcile-secs` (300 s) ensures recovery after overflows/missed notifications, ignored events and out-of-tree SCIP artifact updates. Files inaccessible or broken settings/overlays cause an error; an existing good revision is not replaced on indexing failure. If the root directory identity changes, validate the checkout and restart the watcher to restore prompt notifications. Unsupported remote filesystems may not deliver reliable notifications.
+* Participating CLI writers take an OS advisory lock on `<db>.writer.lock`, never a PID-only test. Keep that small file in place, including between runs/crashes. Do not copy/move live DB files or run with hard-linked alternate DB filenames. SQLite WAL supplies atomic replacement and repeatable read transactions even for library callers not participating in the advisory lock.
+* SIGINT/SIGTERM stop new work; any current synchronous index finishes, HTTP gets a bounded graceful-shutdown window. A hard kill releases the lease. A restart always rescans the checkout. Remote MCP and the optional status dashboard are read-only and bearer-protected. The shared token can read **all indexed repos**; use separate DBs/services for tenants. Plain HTTP binds only on loopback.
+* Linux example is [systemd user unit](service/codeweave.service.example); macOS [launchd user agent](service/local.codeweave.plist.example). Replace **every** placeholder; use absolute binary/config paths. They are templates, not an installer. Pick only one supervisor. Do not put secret contents in unit/plist or argv.
+
+## Working copies versus immutable objects
+
+Every graph has a revision derived from indexed input bytes and settings. `status.provenance` separately records origin. A regular `index`/`sync` reads working files; `observedClean` means Git status was clean immediately before and after the scan, **not** that graph content is an atomic Git checkout. Dirty is reported separately. Unknown, unsupported worktrees, unborn HEAD, or configured Git filters do not manufacture a clean result. Ignored files/submodule changes are outside the observation. No remote URL, usernames, filename list, or absolute checkout path is written to the provenance record. If provenance was unavailable or a crash occurs between graph and revision-guarded metadata writes, readers see unavailable/missing provenance, never metadata from an older revision.
+
+For a reproducible source snapshot, use a local object:
+
+```sh
+codeweave --db /absolute/graph.sqlite --repo billing index-commit /absolute/checkout \
+  --commit "$(git -C /absolute/checkout rev-parse HEAD)" --store-source
+```
+
+Only full 40-/64-character **commit** OIDs (not branches/tags/blob OIDs) are accepted. Bytes come from local Git objects through read-only plumbing, not checkout files. Regular files only; symlinks/submodules excluded, UTF-8 paths, bounded listing, at most 200,000 entries/512 MiB extracted into a private temporary directory. No hooks, remote fetching, Git LFS/smudge filters, or unpinned external SCIP inputs. `immutable:true` applies to this input tree, not to the forever-latest DB: a later explicit sync can replace it.

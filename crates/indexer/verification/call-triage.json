@@ -1,0 +1,1933 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "corpus": "verification/corpus-manifest.json",
+  "point_in_time": "Rust indexer through 787ea74, 48-file corpus, matched natural identities (see verification/compare_graphs.py); not a compiler oracle or production estimate.",
+  "unit": "unique upstream-only calls site, keyed by source/destination path,kind,name,start/end and line",
+  "verdicts": {
+    "contradicted": 59,
+    "unverified": 6,
+    "supported": 25,
+    "framework-evidence": 5
+  },
+  "by_family": {
+    "wrong-owner": 18,
+    "cross-file-name": 5,
+    "cross-language-collision": 34,
+    "extension-receiver": 3,
+    "factory-result": 4,
+    "named-constructor": 1,
+    "framework-dispatch": 3,
+    "cross-module-name": 1,
+    "static-member": 4,
+    "escaped-identifier": 1,
+    "typed-receiver": 4,
+    "conformance-not-call": 5,
+    "table-member": 7,
+    "implicit-self": 1,
+    "not-a-method": 1,
+    "JSX-component": 2,
+    "unimported-name": 1
+  },
+  "sites": [
+    {
+      "from": [
+        "kernel-parity/Torture.cs",
+        "method",
+        "WithLocal",
+        140,
+        144
+      ],
+      "to": [
+        "kernel-parity/Torture.cs",
+        "method",
+        "Compute",
+        168,
+        168
+      ],
+      "line": 142,
+      "verdict": "contradicted",
+      "family": "wrong-owner",
+      "evidence": "TortureClass declares its own private static Compute; the reported method belongs to an unrelated interface."
+    },
+    {
+      "from": [
+        "kernel-parity/Torture.java",
+        "method",
+        "shadowed",
+        65,
+        68
+      ],
+      "to": [
+        "kernel-parity/Torture.java",
+        "field",
+        "log",
+        98,
+        98
+      ],
+      "line": 67,
+      "verdict": "contradicted",
+      "family": "wrong-owner",
+      "evidence": "Destination log is a Lombok-generated field on a different Java class; the source does not name that object."
+    },
+    {
+      "from": [
+        "kernel-parity/TortureCtors.dart",
+        "method",
+        "caller",
+        27,
+        32
+      ],
+      "to": [
+        "kernel-parity/torture.dart",
+        "function",
+        "generic",
+        58,
+        58
+      ],
+      "line": 30,
+      "verdict": "unverified",
+      "family": "cross-file-name",
+      "evidence": "The Dart fixture does not import the reported destination library. No matching explicit binding establishes this target."
+    },
+    {
+      "from": [
+        "kernel-parity/TortureDoubleWalk.dart",
+        "function",
+        "hostFn",
+        15,
+        25
+      ],
+      "to": [
+        "kernel-parity/torture.lua",
+        "function",
+        "inner",
+        49,
+        51
+      ],
+      "line": 17,
+      "verdict": "contradicted",
+      "family": "cross-language-collision",
+      "evidence": "Different standalone language fixtures; no import/foreign-function bridge connects this call spelling with the reported target."
+    },
+    {
+      "from": [
+        "kernel-parity/TortureDoubleWalk.dart",
+        "function",
+        "localFn",
+        16,
+        18
+      ],
+      "to": [
+        "kernel-parity/torture.lua",
+        "function",
+        "inner",
+        49,
+        51
+      ],
+      "line": 17,
+      "verdict": "contradicted",
+      "family": "cross-language-collision",
+      "evidence": "Different standalone language fixtures; no import/foreign-function bridge connects this call spelling with the reported target."
+    },
+    {
+      "from": [
+        "kernel-parity/TortureDoubleWalk.dart",
+        "function",
+        "takeConst",
+        43,
+        46
+      ],
+      "to": [
+        "kernel-parity/TortureMini.dart",
+        "method",
+        "make",
+        53,
+        53
+      ],
+      "line": 45,
+      "verdict": "unverified",
+      "family": "cross-file-name",
+      "evidence": "The Dart fixture does not import the reported destination library. No matching explicit binding establishes this target."
+    },
+    {
+      "from": [
+        "kernel-parity/TortureGiven.scala",
+        "method",
+        "sink",
+        23,
+        26
+      ],
+      "to": [
+        "kernel-parity/TortureFnref.scala",
+        "method",
+        "wire",
+        4,
+        11
+      ],
+      "line": 24,
+      "verdict": "unverified",
+      "family": "cross-file-name",
+      "evidence": "The Scala spelling matches; the reported method/package is not explicitly bound by the caller fixture."
+    },
+    {
+      "from": [
+        "kernel-parity/TortureIndent.scala",
+        "function",
+        "topI",
+        24,
+        26
+      ],
+      "to": [
+        "kernel-parity/torture.lua",
+        "variable",
+        "one",
+        89,
+        89
+      ],
+      "line": 25,
+      "verdict": "contradicted",
+      "family": "cross-language-collision",
+      "evidence": "Different standalone language fixtures; no import/foreign-function bridge connects this call spelling with the reported target."
+    },
+    {
+      "from": [
+        "kernel-parity/TortureIndent.scala",
+        "function",
+        "topI",
+        24,
+        26
+      ],
+      "to": [
+        "kernel-parity/torture.lua",
+        "variable",
+        "two",
+        89,
+        89
+      ],
+      "line": 25,
+      "verdict": "contradicted",
+      "family": "cross-language-collision",
+      "evidence": "Different standalone language fixtures; no import/foreign-function bridge connects this call spelling with the reported target."
+    },
+    {
+      "from": [
+        "kernel-parity/TortureMini.dart",
+        "method",
+        "extMethod",
+        65,
+        65
+      ],
+      "to": [
+        "kernel-parity/TortureMini.dart",
+        "method",
+        "render",
+        52,
+        52
+      ],
+      "line": 65,
+      "verdict": "supported",
+      "family": "extension-receiver",
+      "evidence": "The enclosing Dart extension is declared on the exact class that defines render."
+    },
+    {
+      "from": [
+        "kernel-parity/TortureMisc.scala",
+        "method",
+        "run",
+        16,
+        21
+      ],
+      "to": [
+        "kernel-parity/torture.scala",
+        "function",
+        "curried",
+        16,
+        16
+      ],
+      "line": 17,
+      "verdict": "unverified",
+      "family": "cross-file-name",
+      "evidence": "The Scala spelling matches; the reported method/package is not explicitly bound by the caller fixture."
+    },
+    {
+      "from": [
+        "kernel-parity/TortureSigs.dart",
+        "function",
+        "lambdas",
+        27,
+        34
+      ],
+      "to": [
+        "kernel-parity/torture.R",
+        "function",
+        "f",
+        186,
+        189
+      ],
+      "line": 32,
+      "verdict": "contradicted",
+      "family": "cross-language-collision",
+      "evidence": "Different standalone language fixtures; no import/foreign-function bridge connects this call spelling with the reported target."
+    },
+    {
+      "from": [
+        "kernel-parity/TortureTopLevel.cs",
+        "file",
+        "TortureTopLevel.cs",
+        1,
+        20
+      ],
+      "to": [
+        "kernel-parity/Torture.cs",
+        "method",
+        "Compute",
+        77,
+        77
+      ],
+      "line": 13,
+      "verdict": "contradicted",
+      "family": "wrong-owner",
+      "evidence": "A top-level helper cannot directly call a private static member of this unrelated class by bare name."
+    },
+    {
+      "from": [
+        "kernel-parity/TortureVrefDart.dart",
+        "function",
+        "prefixedCalls",
+        42,
+        46
+      ],
+      "to": [
+        "kernel-parity/TortureMini.dart",
+        "method",
+        "load",
+        56,
+        56
+      ],
+      "line": 44,
+      "verdict": "contradicted",
+      "family": "wrong-owner",
+      "evidence": "util names package:foo/util.dart; util.Config.load is not Widget.load in the sibling fixture."
+    },
+    {
+      "from": [
+        "kernel-parity/TortureVrefDart.dart",
+        "function",
+        "prefixedCalls",
+        42,
+        46
+      ],
+      "to": [
+        "kernel-parity/TortureMini.dart",
+        "method",
+        "named",
+        48,
+        48
+      ],
+      "line": 45,
+      "verdict": "unverified",
+      "family": "cross-file-name",
+      "evidence": "The Dart fixture does not import the reported destination library. No matching explicit binding establishes this target."
+    },
+    {
+      "from": [
+        "kernel-parity/TortureVrefDart.dart",
+        "method",
+        "reads",
+        17,
+        21
+      ],
+      "to": [
+        "kernel-parity/Torture.java",
+        "field",
+        "log",
+        98,
+        98
+      ],
+      "line": 20,
+      "verdict": "contradicted",
+      "family": "cross-language-collision",
+      "evidence": "Different standalone language fixtures; no import/foreign-function bridge connects this call spelling with the reported target."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.R",
+        "file",
+        "torture.R",
+        1,
+        211
+      ],
+      "to": [
+        "kernel-parity/Torture.java",
+        "field",
+        "names",
+        29,
+        29
+      ],
+      "line": 152,
+      "verdict": "contradicted",
+      "family": "cross-language-collision",
+      "evidence": "Different standalone language fixtures; no import/foreign-function bridge connects this call spelling with the reported target."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.R",
+        "file",
+        "torture.R",
+        1,
+        211
+      ],
+      "to": [
+        "kernel-parity/TortureGiven.scala",
+        "method",
+        "local",
+        19,
+        19
+      ],
+      "line": 171,
+      "verdict": "contradicted",
+      "family": "cross-language-collision",
+      "evidence": "Different standalone language fixtures; no import/foreign-function bridge connects this call spelling with the reported target."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.R",
+        "file",
+        "torture.R",
+        1,
+        211
+      ],
+      "to": [
+        "kernel-parity/torture.tsx",
+        "method",
+        "list",
+        44,
+        48
+      ],
+      "line": 178,
+      "verdict": "contradicted",
+      "family": "cross-language-collision",
+      "evidence": "Different standalone language fixtures; no import/foreign-function bridge connects this call spelling with the reported target."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.R",
+        "file",
+        "torture.R",
+        1,
+        211
+      ],
+      "to": [
+        "kernel-parity/torture.tsx",
+        "method",
+        "list",
+        44,
+        48
+      ],
+      "line": 179,
+      "verdict": "contradicted",
+      "family": "cross-language-collision",
+      "evidence": "Different standalone language fixtures; no import/foreign-function bridge connects this call spelling with the reported target."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.R",
+        "function",
+        "describe",
+        86,
+        88
+      ],
+      "to": [
+        "kernel-parity/torture.rs",
+        "method",
+        "fmt",
+        69,
+        71
+      ],
+      "line": 87,
+      "verdict": "contradicted",
+      "family": "cross-language-collision",
+      "evidence": "Different standalone language fixtures; no import/foreign-function bridge connects this call spelling with the reported target."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.cpp",
+        "function",
+        "drive",
+        124,
+        146
+      ],
+      "to": [
+        "kernel-parity/torture.cpp",
+        "method",
+        "Tick",
+        110,
+        110
+      ],
+      "line": 131,
+      "verdict": "supported",
+      "family": "factory-result",
+      "evidence": "The same-file make_widget explicitly returns Widget*; Widget::Tick has the matching definition."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.dart",
+        "function",
+        "bodyShapes",
+        66,
+        102
+      ],
+      "to": [
+        "kernel-parity/torture.R",
+        "function",
+        "lam",
+        22,
+        22
+      ],
+      "line": 91,
+      "verdict": "contradicted",
+      "family": "cross-language-collision",
+      "evidence": "Different standalone language fixtures; no import/foreign-function bridge connects this call spelling with the reported target."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.dart",
+        "function",
+        "bodyShapes",
+        66,
+        102
+      ],
+      "to": [
+        "kernel-parity/torture.dart",
+        "method",
+        "named",
+        129,
+        131
+      ],
+      "line": 85,
+      "verdict": "supported",
+      "family": "named-constructor",
+      "evidence": "The explicit WidgetT.named receiver and constructor identify the same-file declaration."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.dart",
+        "function",
+        "bodyShapes",
+        66,
+        102
+      ],
+      "to": [
+        "kernel-parity/torture.lua",
+        "function",
+        "inner",
+        49,
+        51
+      ],
+      "line": 93,
+      "verdict": "contradicted",
+      "family": "cross-language-collision",
+      "evidence": "Different standalone language fixtures; no import/foreign-function bridge connects this call spelling with the reported target."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.dart",
+        "function",
+        "interpolation",
+        104,
+        106
+      ],
+      "to": [
+        "kernel-parity/Torture.java",
+        "field",
+        "log",
+        98,
+        98
+      ],
+      "line": 105,
+      "verdict": "contradicted",
+      "family": "cross-language-collision",
+      "evidence": "Different standalone language fixtures; no import/foreign-function bridge connects this call spelling with the reported target."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.dart",
+        "function",
+        "interpolation",
+        104,
+        106
+      ],
+      "to": [
+        "kernel-parity/torture.tsx",
+        "method",
+        "refresh",
+        87,
+        87
+      ],
+      "line": 105,
+      "verdict": "contradicted",
+      "family": "cross-language-collision",
+      "evidence": "Different standalone language fixtures; no import/foreign-function bridge connects this call spelling with the reported target."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.dart",
+        "function",
+        "localFn",
+        92,
+        94
+      ],
+      "to": [
+        "kernel-parity/torture.lua",
+        "function",
+        "inner",
+        49,
+        51
+      ],
+      "line": 93,
+      "verdict": "contradicted",
+      "family": "cross-language-collision",
+      "evidence": "Different standalone language fixtures; no import/foreign-function bridge connects this call spelling with the reported target."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.dart",
+        "method",
+        "extMethod",
+        190,
+        192
+      ],
+      "to": [
+        "kernel-parity/torture.dart",
+        "method",
+        "render",
+        136,
+        138
+      ],
+      "line": 191,
+      "verdict": "supported",
+      "family": "extension-receiver",
+      "evidence": "The enclosing Dart extension is declared on the exact class that defines render."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.js",
+        "function",
+        "loadUser",
+        66,
+        69
+      ],
+      "to": [
+        "kernel-parity/torture.js",
+        "function",
+        "SET_USER",
+        61,
+        63
+      ],
+      "line": 68,
+      "verdict": "framework-evidence",
+      "family": "framework-dispatch",
+      "evidence": "Vuex module exports this action/mutations table and literal SET_USER key. This is dispatch, not a direct language call."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.js",
+        "function",
+        "loadUser",
+        66,
+        69
+      ],
+      "to": [
+        "kernel-parity/torture.tsx",
+        "function",
+        "fetchUser",
+        164,
+        167
+      ],
+      "line": 67,
+      "verdict": "unverified",
+      "family": "cross-module-name",
+      "evidence": "The JS file has no import for the TSX fetchUser binding; external glue/runtime injection was not evaluated."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.js",
+        "function",
+        "makeWidget",
+        55,
+        57
+      ],
+      "to": [
+        "kernel-parity/torture.js",
+        "method",
+        "create",
+        42,
+        44
+      ],
+      "line": 56,
+      "verdict": "supported",
+      "family": "static-member",
+      "evidence": "Widget.create names a static member declared on Widget in the same file."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.js",
+        "method",
+        "wrapped",
+        28,
+        30
+      ],
+      "to": [
+        "kernel-parity/torture.swift",
+        "field",
+        "expensive",
+        17,
+        17
+      ],
+      "line": 29,
+      "verdict": "contradicted",
+      "family": "cross-language-collision",
+      "evidence": "Different standalone language fixtures; no import/foreign-function bridge connects this call spelling with the reported target."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.kt",
+        "class",
+        "WidgetK",
+        60,
+        88
+      ],
+      "to": [
+        "kernel-parity/Torture.java",
+        "field",
+        "log",
+        98,
+        98
+      ],
+      "line": 72,
+      "verdict": "contradicted",
+      "family": "wrong-owner",
+      "evidence": "Destination log is a Lombok-generated field on a different Java class; the source does not name that object."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.kt",
+        "class",
+        "WidgetK",
+        60,
+        88
+      ],
+      "to": [
+        "kernel-parity/torture.kt",
+        "method",
+        "register",
+        146,
+        146
+      ],
+      "line": 68,
+      "verdict": "contradicted",
+      "family": "wrong-owner",
+      "evidence": "An unqualified call has no binding to the reported instance/object method; receiver, signature or lexical scope conflicts."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.kt",
+        "function",
+        "caller",
+        179,
+        235
+      ],
+      "to": [
+        "kernel-parity/Torture.java",
+        "method",
+        "hashCode",
+        85,
+        85
+      ],
+      "line": 183,
+      "verdict": "contradicted",
+      "family": "wrong-owner",
+      "evidence": "Object operations on this/super cannot identify an unrelated LombokBean as the receiver."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.kt",
+        "function",
+        "caller",
+        179,
+        235
+      ],
+      "to": [
+        "kernel-parity/Torture.java",
+        "method",
+        "toString",
+        85,
+        85
+      ],
+      "line": 182,
+      "verdict": "contradicted",
+      "family": "wrong-owner",
+      "evidence": "Object operations on this/super cannot identify an unrelated LombokBean as the receiver."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.kt",
+        "function",
+        "caller",
+        179,
+        235
+      ],
+      "to": [
+        "kernel-parity/torture.dart",
+        "function",
+        "generic",
+        58,
+        58
+      ],
+      "line": 205,
+      "verdict": "contradicted",
+      "family": "cross-language-collision",
+      "evidence": "Different standalone language fixtures; no import/foreign-function bridge connects this call spelling with the reported target."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.kt",
+        "function",
+        "caller",
+        179,
+        235
+      ],
+      "to": [
+        "kernel-parity/torture.kt",
+        "function",
+        "`weird name`",
+        237,
+        237
+      ],
+      "line": 234,
+      "verdict": "supported",
+      "family": "escaped-identifier",
+      "evidence": "Call and same-file declaration use the same backquoted Kotlin name."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.kt",
+        "function",
+        "caller",
+        179,
+        235
+      ],
+      "to": [
+        "kernel-parity/torture.kt",
+        "method",
+        "create",
+        84,
+        84
+      ],
+      "line": 188,
+      "verdict": "supported",
+      "family": "static-member",
+      "evidence": "The class companion/object explicitly declares the selected member."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.kt",
+        "function",
+        "caller",
+        179,
+        235
+      ],
+      "to": [
+        "kernel-parity/torture.kt",
+        "method",
+        "register",
+        146,
+        146
+      ],
+      "line": 184,
+      "verdict": "supported",
+      "family": "static-member",
+      "evidence": "The class companion/object explicitly declares the selected member."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.kt",
+        "function",
+        "caller",
+        179,
+        235
+      ],
+      "to": [
+        "kernel-parity/torture.kt",
+        "method",
+        "register",
+        146,
+        146
+      ],
+      "line": 206,
+      "verdict": "contradicted",
+      "family": "wrong-owner",
+      "evidence": "An unqualified call has no binding to the reported instance/object method; receiver, signature or lexical scope conflicts."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.kt",
+        "function",
+        "caller",
+        179,
+        235
+      ],
+      "to": [
+        "kernel-parity/torture.kt",
+        "method",
+        "register",
+        146,
+        146
+      ],
+      "line": 207,
+      "verdict": "contradicted",
+      "family": "wrong-owner",
+      "evidence": "An unqualified call has no binding to the reported instance/object method; receiver, signature or lexical scope conflicts."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.kt",
+        "function",
+        "caller",
+        179,
+        235
+      ],
+      "to": [
+        "kernel-parity/torture.kt",
+        "method",
+        "register",
+        146,
+        146
+      ],
+      "line": 208,
+      "verdict": "contradicted",
+      "family": "wrong-owner",
+      "evidence": "An unqualified call has no binding to the reported instance/object method; receiver, signature or lexical scope conflicts."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.kt",
+        "function",
+        "caller",
+        179,
+        235
+      ],
+      "to": [
+        "kernel-parity/torture.kt",
+        "method",
+        "register",
+        146,
+        146
+      ],
+      "line": 209,
+      "verdict": "contradicted",
+      "family": "wrong-owner",
+      "evidence": "An unqualified call has no binding to the reported instance/object method; receiver, signature or lexical scope conflicts."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.kt",
+        "function",
+        "caller",
+        179,
+        235
+      ],
+      "to": [
+        "kernel-parity/torture.kt",
+        "method",
+        "render",
+        75,
+        77
+      ],
+      "line": 188,
+      "verdict": "supported",
+      "family": "factory-result",
+      "evidence": "The inner factory/method explicitly returns the class that defines the outer render method."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.kt",
+        "function",
+        "caller",
+        179,
+        235
+      ],
+      "to": [
+        "kernel-parity/torture.kt",
+        "method",
+        "render",
+        75,
+        77
+      ],
+      "line": 191,
+      "verdict": "supported",
+      "family": "factory-result",
+      "evidence": "The inner factory/method explicitly returns the class that defines the outer render method."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.kt",
+        "function",
+        "caller",
+        179,
+        235
+      ],
+      "to": [
+        "kernel-parity/torture.kt",
+        "method",
+        "render",
+        75,
+        77
+      ],
+      "line": 204,
+      "verdict": "supported",
+      "family": "typed-receiver",
+      "evidence": "Declared type or local constructor plus Kotlin let/safe call or Scala interpolation selects this class."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.kt",
+        "function",
+        "destructuringBody",
+        250,
+        253
+      ],
+      "to": [
+        "kernel-parity/torture.kt",
+        "method",
+        "draw",
+        111,
+        111
+      ],
+      "line": 252,
+      "verdict": "contradicted",
+      "family": "wrong-owner",
+      "evidence": "An unqualified call has no binding to the reported instance/object method; receiver, signature or lexical scope conflicts."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.kt",
+        "function",
+        "nullish",
+        260,
+        263
+      ],
+      "to": [
+        "kernel-parity/torture.kt",
+        "method",
+        "render",
+        75,
+        77
+      ],
+      "line": 261,
+      "verdict": "supported",
+      "family": "typed-receiver",
+      "evidence": "Declared type or local constructor plus Kotlin let/safe call or Scala interpolation selects this class."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.kt",
+        "method",
+        "draw",
+        111,
+        111
+      ],
+      "to": [
+        "kernel-parity/torture.kt",
+        "method",
+        "draw",
+        103,
+        103
+      ],
+      "line": 111,
+      "verdict": "contradicted",
+      "family": "conformance-not-call",
+      "evidence": "This is a method declaration/empty method, not an invocation. An implements/overrides relation is not a calls edge."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.kt",
+        "method",
+        "extend",
+        23,
+        26
+      ],
+      "to": [
+        "kernel-parity/torture.kt",
+        "method",
+        "render",
+        75,
+        77
+      ],
+      "line": 24,
+      "verdict": "supported",
+      "family": "extension-receiver",
+      "evidence": "The Kotlin extension explicitly declares WidgetK as its receiver."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.kt",
+        "method",
+        "over",
+        97,
+        97
+      ],
+      "to": [
+        "kernel-parity/torture.kt",
+        "method",
+        "over",
+        101,
+        101
+      ],
+      "line": 97,
+      "verdict": "contradicted",
+      "family": "conformance-not-call",
+      "evidence": "This is a method declaration/empty method, not an invocation. An implements/overrides relation is not a calls edge."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.kt",
+        "method",
+        "render",
+        75,
+        77
+      ],
+      "to": [
+        "kernel-parity/torture.kt",
+        "method",
+        "draw",
+        103,
+        103
+      ],
+      "line": 76,
+      "verdict": "contradicted",
+      "family": "wrong-owner",
+      "evidence": "An unqualified call has no binding to the reported instance/object method; receiver, signature or lexical scope conflicts."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.lua",
+        "file",
+        "torture.lua",
+        1,
+        100
+      ],
+      "to": [
+        "kernel-parity/torture.lua",
+        "method",
+        "chained",
+        60,
+        62
+      ],
+      "line": 80,
+      "verdict": "supported",
+      "family": "table-member",
+      "evidence": "The matching same-file table member is assigned via a function declaration; this is static source evidence, not proof against runtime mutation."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.lua",
+        "file",
+        "torture.lua",
+        1,
+        100
+      ],
+      "to": [
+        "kernel-parity/torture.lua",
+        "method",
+        "create",
+        35,
+        38
+      ],
+      "line": 78,
+      "verdict": "supported",
+      "family": "table-member",
+      "evidence": "The matching same-file table member is assigned via a function declaration; this is static source evidence, not proof against runtime mutation."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.lua",
+        "file",
+        "torture.lua",
+        1,
+        100
+      ],
+      "to": [
+        "kernel-parity/torture.lua",
+        "method",
+        "render",
+        40,
+        58
+      ],
+      "line": 79,
+      "verdict": "supported",
+      "family": "table-member",
+      "evidence": "The matching same-file table member is assigned via a function declaration; this is static source evidence, not proof against runtime mutation."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.lua",
+        "method",
+        "render",
+        40,
+        58
+      ],
+      "to": [
+        "kernel-parity/torture.lua",
+        "method",
+        "create",
+        35,
+        38
+      ],
+      "line": 45,
+      "verdict": "supported",
+      "family": "table-member",
+      "evidence": "The matching same-file table member is assigned via a function declaration; this is static source evidence, not proof against runtime mutation."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.luau",
+        "file",
+        "torture.luau",
+        1,
+        62
+      ],
+      "to": [
+        "kernel-parity/torture.luau",
+        "method",
+        "make",
+        31,
+        33
+      ],
+      "line": 56,
+      "verdict": "supported",
+      "family": "table-member",
+      "evidence": "The matching same-file table member is assigned via a function declaration; this is static source evidence, not proof against runtime mutation."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.luau",
+        "file",
+        "torture.luau",
+        1,
+        62
+      ],
+      "to": [
+        "kernel-parity/torture.luau",
+        "method",
+        "update",
+        35,
+        51
+      ],
+      "line": 57,
+      "verdict": "supported",
+      "family": "table-member",
+      "evidence": "The matching same-file table member is assigned via a function declaration; this is static source evidence, not proof against runtime mutation."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.luau",
+        "method",
+        "update",
+        35,
+        51
+      ],
+      "to": [
+        "kernel-parity/TortureFnref.scala",
+        "variable",
+        "cb",
+        13,
+        13
+      ],
+      "line": 39,
+      "verdict": "contradicted",
+      "family": "cross-language-collision",
+      "evidence": "Different standalone language fixtures; no import/foreign-function bridge connects this call spelling with the reported target."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.luau",
+        "method",
+        "update",
+        35,
+        51
+      ],
+      "to": [
+        "kernel-parity/torture.luau",
+        "method",
+        "make",
+        31,
+        33
+      ],
+      "line": 42,
+      "verdict": "supported",
+      "family": "table-member",
+      "evidence": "The matching same-file table member is assigned via a function declaration; this is static source evidence, not proof against runtime mutation."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.luau",
+        "method",
+        "update",
+        35,
+        51
+      ],
+      "to": [
+        "kernel-parity/torture.swift",
+        "method",
+        "bump",
+        78,
+        78
+      ],
+      "line": 43,
+      "verdict": "contradicted",
+      "family": "cross-language-collision",
+      "evidence": "Different standalone language fixtures; no import/foreign-function bridge connects this call spelling with the reported target."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.php",
+        "method",
+        "callsZoo",
+        79,
+        138
+      ],
+      "to": [
+        "kernel-parity/torture.R",
+        "function",
+        "factory",
+        129,
+        132
+      ],
+      "line": 96,
+      "verdict": "contradicted",
+      "family": "cross-language-collision",
+      "evidence": "Different standalone language fixtures; no import/foreign-function bridge connects this call spelling with the reported target."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.rb",
+        "method",
+        "calls_zoo",
+        131,
+        166
+      ],
+      "to": [
+        "kernel-parity/torture.rb",
+        "method",
+        "done?",
+        95,
+        95
+      ],
+      "line": 135,
+      "verdict": "supported",
+      "family": "implicit-self",
+      "evidence": "Ruby caller and done? are instance methods of the same class; the bare call uses implicit self."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.rb",
+        "method",
+        "calls_zoo",
+        131,
+        166
+      ],
+      "to": [
+        "kernel-parity/torture.tsx",
+        "function",
+        "reset",
+        168,
+        168
+      ],
+      "line": 132,
+      "verdict": "contradicted",
+      "family": "cross-language-collision",
+      "evidence": "Different standalone language fixtures; no import/foreign-function bridge connects this call spelling with the reported target."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.rb",
+        "method",
+        "reader_two",
+        208,
+        212
+      ],
+      "to": [
+        "kernel-parity/torture.rb",
+        "variable",
+        "lower_conf",
+        18,
+        18
+      ],
+      "line": 211,
+      "verdict": "contradicted",
+      "family": "not-a-method",
+      "evidence": "lower_conf in the target row is a top-level Ruby local assignment, not a callable method visible there."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.rs",
+        "function",
+        "register",
+        170,
+        172
+      ],
+      "to": [
+        "kernel-parity/torture.R",
+        "function",
+        "f",
+        186,
+        189
+      ],
+      "line": 171,
+      "verdict": "contradicted",
+      "family": "cross-language-collision",
+      "evidence": "Different standalone language fixtures; no import/foreign-function bridge connects this call spelling with the reported target."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.rs",
+        "method",
+        "render",
+        48,
+        48
+      ],
+      "to": [
+        "kernel-parity/torture.rs",
+        "method",
+        "render",
+        63,
+        65
+      ],
+      "line": 48,
+      "verdict": "contradicted",
+      "family": "conformance-not-call",
+      "evidence": "This is a method declaration/empty method, not an invocation. An implements/overrides relation is not a calls edge."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.rs",
+        "method",
+        "render",
+        113,
+        113
+      ],
+      "to": [
+        "kernel-parity/torture.rs",
+        "method",
+        "render",
+        63,
+        65
+      ],
+      "line": 113,
+      "verdict": "contradicted",
+      "family": "conformance-not-call",
+      "evidence": "This is a method declaration/empty method, not an invocation. An implements/overrides relation is not a calls edge."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.scala",
+        "method",
+        "draw",
+        81,
+        81
+      ],
+      "to": [
+        "kernel-parity/torture.scala",
+        "method",
+        "draw",
+        93,
+        93
+      ],
+      "line": 81,
+      "verdict": "contradicted",
+      "family": "conformance-not-call",
+      "evidence": "This is a method declaration/empty method, not an invocation. An implements/overrides relation is not a calls edge."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.scala",
+        "method",
+        "localHost",
+        154,
+        160
+      ],
+      "to": [
+        "kernel-parity/torture.R",
+        "function",
+        "lam",
+        22,
+        22
+      ],
+      "line": 159,
+      "verdict": "contradicted",
+      "family": "cross-language-collision",
+      "evidence": "Different standalone language fixtures; no import/foreign-function bridge connects this call spelling with the reported target."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.scala",
+        "method",
+        "run",
+        127,
+        151
+      ],
+      "to": [
+        "kernel-parity/Torture.java",
+        "method",
+        "hashCode",
+        85,
+        85
+      ],
+      "line": 135,
+      "verdict": "contradicted",
+      "family": "wrong-owner",
+      "evidence": "Object operations on this/super cannot identify an unrelated LombokBean as the receiver."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.scala",
+        "method",
+        "run",
+        127,
+        151
+      ],
+      "to": [
+        "kernel-parity/torture.scala",
+        "method",
+        "create",
+        67,
+        67
+      ],
+      "line": 131,
+      "verdict": "supported",
+      "family": "static-member",
+      "evidence": "The class companion/object explicitly declares the selected member."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.scala",
+        "method",
+        "run",
+        127,
+        151
+      ],
+      "to": [
+        "kernel-parity/torture.scala",
+        "method",
+        "render",
+        50,
+        54
+      ],
+      "line": 129,
+      "verdict": "supported",
+      "family": "typed-receiver",
+      "evidence": "Declared type or local constructor plus Kotlin let/safe call or Scala interpolation selects this class."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.scala",
+        "method",
+        "run",
+        127,
+        151
+      ],
+      "to": [
+        "kernel-parity/torture.scala",
+        "method",
+        "render",
+        50,
+        54
+      ],
+      "line": 131,
+      "verdict": "supported",
+      "family": "factory-result",
+      "evidence": "The inner factory/method explicitly returns the class that defines the outer render method."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.scala",
+        "method",
+        "run",
+        127,
+        151
+      ],
+      "to": [
+        "kernel-parity/torture.scala",
+        "method",
+        "render",
+        50,
+        54
+      ],
+      "line": 140,
+      "verdict": "supported",
+      "family": "typed-receiver",
+      "evidence": "Declared type or local constructor plus Kotlin let/safe call or Scala interpolation selects this class."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.swift",
+        "function",
+        "callZooExtra",
+        160,
+        174
+      ],
+      "to": [
+        "kernel-parity/torture.R",
+        "function",
+        "f",
+        186,
+        189
+      ],
+      "line": 166,
+      "verdict": "contradicted",
+      "family": "cross-language-collision",
+      "evidence": "Different standalone language fixtures; no import/foreign-function bridge connects this call spelling with the reported target."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.swift",
+        "function",
+        "callZooExtra",
+        160,
+        174
+      ],
+      "to": [
+        "kernel-parity/torture.swift",
+        "method",
+        "make",
+        55,
+        55
+      ],
+      "line": 168,
+      "verdict": "contradicted",
+      "family": "wrong-owner",
+      "evidence": "Subscripting or calling make on a different explicit receiver does not invoke AFError.make."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.swift",
+        "function",
+        "freeFn",
+        87,
+        106
+      ],
+      "to": [
+        "kernel-parity/torture.swift",
+        "method",
+        "make",
+        55,
+        55
+      ],
+      "line": 94,
+      "verdict": "contradicted",
+      "family": "wrong-owner",
+      "evidence": "Subscripting or calling make on a different explicit receiver does not invoke AFError.make."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.swift",
+        "method",
+        "request",
+        28,
+        36
+      ],
+      "to": [
+        "kernel-parity/torture.swift",
+        "method",
+        "make",
+        55,
+        55
+      ],
+      "line": 29,
+      "verdict": "contradicted",
+      "family": "wrong-owner",
+      "evidence": "Subscripting or calling make on a different explicit receiver does not invoke AFError.make."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.tsx",
+        "class",
+        "BaseService",
+        30,
+        61
+      ],
+      "to": [
+        "kernel-parity/Torture.cs",
+        "method",
+        "Get",
+        166,
+        166
+      ],
+      "line": 43,
+      "verdict": "contradicted",
+      "family": "cross-language-collision",
+      "evidence": "Different standalone language fixtures; no import/foreign-function bridge connects this call spelling with the reported target."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.tsx",
+        "function",
+        "App",
+        137,
+        148
+      ],
+      "to": [
+        "kernel-parity/torture.tsx",
+        "component",
+        "Button",
+        119,
+        125
+      ],
+      "line": 137,
+      "verdict": "framework-evidence",
+      "family": "JSX-component",
+      "evidence": "App body contains the exact component JSX tag. The upstream edge is at the enclosing component line and models rendering, not an explicit JS invocation."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.tsx",
+        "function",
+        "App",
+        137,
+        148
+      ],
+      "to": [
+        "kernel-parity/torture.tsx",
+        "component",
+        "MemoRow",
+        127,
+        129
+      ],
+      "line": 137,
+      "verdict": "framework-evidence",
+      "family": "JSX-component",
+      "evidence": "App body contains the exact component JSX tag. The upstream edge is at the enclosing component line and models rendering, not an explicit JS invocation."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.tsx",
+        "function",
+        "namedInner",
+        99,
+        101
+      ],
+      "to": [
+        "kernel-parity/torture.lua",
+        "method",
+        "chained",
+        60,
+        62
+      ],
+      "line": 100,
+      "verdict": "contradicted",
+      "family": "cross-language-collision",
+      "evidence": "Different standalone language fixtures; no import/foreign-function bridge connects this call spelling with the reported target."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.tsx",
+        "function",
+        "useGetWidgetQuery",
+        190,
+        190
+      ],
+      "to": [
+        "kernel-parity/torture.tsx",
+        "function",
+        "getWidget",
+        179,
+        179
+      ],
+      "line": 190,
+      "verdict": "framework-evidence",
+      "family": "framework-dispatch",
+      "evidence": "Explicit createApi endpoint and generated RTK hook names agree. Dependency inference, not a direct call in the destructuring expression."
+    },
+    {
+      "from": [
+        "kernel-parity/torture.tsx",
+        "function",
+        "useUpdateWidgetMutation",
+        190,
+        190
+      ],
+      "to": [
+        "kernel-parity/torture.tsx",
+        "function",
+        "updateWidget",
+        182,
+        184
+      ],
+      "line": 190,
+      "verdict": "framework-evidence",
+      "family": "framework-dispatch",
+      "evidence": "Explicit createApi endpoint and generated RTK hook names agree. Dependency inference, not a direct call in the destructuring expression."
+    },
+    {
+      "from": [
+        "other/caller.py",
+        "function",
+        "missing_binding",
+        1,
+        2
+      ],
+      "to": [
+        "other/isolated.py",
+        "function",
+        "duplicate_name",
+        1,
+        2
+      ],
+      "line": 2,
+      "verdict": "contradicted",
+      "family": "unimported-name",
+      "evidence": "The synthetic negative control deliberately defines same-named functions in other Python files and imports neither."
+    },
+    {
+      "from": [
+        "src/search/query-parser.ts",
+        "function",
+        "parseQuery",
+        74,
+        155
+      ],
+      "to": [
+        "kernel-parity/torture.R",
+        "method",
+        "push",
+        105,
+        108
+      ],
+      "line": 126,
+      "verdict": "contradicted",
+      "family": "cross-language-collision",
+      "evidence": "This is TS array.push; the R Stack::push symbol in another fixture is not its implementation."
+    },
+    {
+      "from": [
+        "src/search/query-parser.ts",
+        "function",
+        "parseQuery",
+        74,
+        155
+      ],
+      "to": [
+        "kernel-parity/torture.R",
+        "method",
+        "push",
+        105,
+        108
+      ],
+      "line": 136,
+      "verdict": "contradicted",
+      "family": "cross-language-collision",
+      "evidence": "This is TS array.push; the R Stack::push symbol in another fixture is not its implementation."
+    },
+    {
+      "from": [
+        "src/search/query-parser.ts",
+        "function",
+        "parseQuery",
+        74,
+        155
+      ],
+      "to": [
+        "kernel-parity/torture.R",
+        "method",
+        "push",
+        105,
+        108
+      ],
+      "line": 143,
+      "verdict": "contradicted",
+      "family": "cross-language-collision",
+      "evidence": "This is TS array.push; the R Stack::push symbol in another fixture is not its implementation."
+    },
+    {
+      "from": [
+        "src/search/query-parser.ts",
+        "function",
+        "parseQuery",
+        74,
+        155
+      ],
+      "to": [
+        "kernel-parity/torture.R",
+        "method",
+        "push",
+        105,
+        108
+      ],
+      "line": 146,
+      "verdict": "contradicted",
+      "family": "cross-language-collision",
+      "evidence": "This is TS array.push; the R Stack::push symbol in another fixture is not its implementation."
+    },
+    {
+      "from": [
+        "src/search/query-utils.ts",
+        "function",
+        "deriveProjectNameTokens",
+        37,
+        62
+      ],
+      "to": [
+        "kernel-parity/torture.c",
+        "function",
+        "add",
+        53,
+        53
+      ],
+      "line": 49,
+      "verdict": "contradicted",
+      "family": "cross-language-collision",
+      "evidence": "add is a local TypeScript binding. It is not a call to the unrelated C function in the extractor fixture."
+    },
+    {
+      "from": [
+        "src/search/query-utils.ts",
+        "function",
+        "deriveProjectNameTokens",
+        37,
+        62
+      ],
+      "to": [
+        "kernel-parity/torture.c",
+        "function",
+        "add",
+        53,
+        53
+      ],
+      "line": 55,
+      "verdict": "contradicted",
+      "family": "cross-language-collision",
+      "evidence": "add is a local TypeScript binding. It is not a call to the unrelated C function in the extractor fixture."
+    },
+    {
+      "from": [
+        "src/search/query-utils.ts",
+        "function",
+        "deriveProjectNameTokens",
+        37,
+        62
+      ],
+      "to": [
+        "kernel-parity/torture.c",
+        "function",
+        "add",
+        53,
+        53
+      ],
+      "line": 59,
+      "verdict": "contradicted",
+      "family": "cross-language-collision",
+      "evidence": "add is a local TypeScript binding. It is not a call to the unrelated C function in the extractor fixture."
+    }
+  ]
+}

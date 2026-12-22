@@ -21,7 +21,7 @@ fn compare_pinned_iac_wasm_facts() {
 
 #[test]
 fn compare_pinned_specialized_source_modes() {
-    compare_oracle("standalone-oracle", "standalone-fixtures", 10, 3);
+    compare_oracle("standalone-oracle", "standalone-fixtures", 26, 6);
 }
 
 fn compare_oracle(oracle: &str, fixtures: &str, expected_files: usize, expected_langs: usize) {
@@ -147,7 +147,7 @@ fn bad_syntax_is_a_diagnostic_not_a_fabricated_graph() {
 #[test]
 fn unsupported_languages_and_nested_file_are_bounded() {
     assert!(detect_language("image.png", "").is_none());
-    assert!(detect_language("a.h", "@interface X").is_none());
+    assert_eq!(detect_language("a.h", "@interface X"), Some("objc"));
     assert_eq!(detect_language("a.H", "class C { };"), Some("cpp"));
     assert!(extract("a", "", "unlisted").is_err());
     let nested = format!(

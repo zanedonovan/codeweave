@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Real compiled CLI, stdio process, stateless HTTP, transport bridge and concurrent revisions."""
-import argparse,concurrent.futures as cf,json,os,re,secrets,subprocess,tempfile,urllib.error,urllib.request
+import argparse,concurrent.futures as cf,json,os,re,secrets,select,subprocess,tempfile,urllib.error,urllib.request
 from pathlib import Path
 P=argparse.ArgumentParser(description=__doc__);P.add_argument('binary',type=Path);a=P.parse_args();b=a.binary.resolve()
 def request(method,i=None,params=None):
@@ -13,11 +13,24 @@ ready=request('notifications/initialized')
 tools=request('tools/list',2)
 def use(name,args):return request('tools/call',3,dict(name='spannercg_'+name,arguments=args))
 def session(command,frames):
-    data=''.join(json.dumps(x)+'\n' for x in frames)
-    r=subprocess.run(command,input=data,text=True,capture_output=True,check=True,timeout=20)
-    return [json.loads(x) for x in r.stdout.splitlines()]
+    # Real SDKs require negotiation before calls and may stop pending work on EOF.
+    with subprocess.Popen(command,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,bufsize=0) as proc:
+        replies=[]
+        try:
+            for frame in frames:
+                proc.stdin.write((json.dumps(frame)+'\n').encode());proc.stdin.flush()
+                if 'id' not in frame:continue
+                if not select.select([proc.stdout],[],[],20)[0]:raise TimeoutError(frame['method'])
+                response=json.loads(proc.stdout.readline())
+                assert response['id']==frame['id'],response
+                replies.append(response)
+        finally:
+            proc.stdin.close()
+            try:proc.wait(3)
+            except subprocess.TimeoutExpired:proc.terminate()
+        return replies
 def content(r):
-    assert not r['result']['isError'],r
+    assert not r['result'].get('isError',False),r
     return json.loads(r['result']['content'][0]['text'])
 def run(w):
     src=w/'source';src.mkdir();db=w/'graph.db';token=w/'token';secret=secrets.token_urlsafe(36)
@@ -50,7 +63,7 @@ def run(w):
         url=url.group(0)
         opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
         def rpc(frame,auth=True):
-            headers={'Content-Type':'application/json','MCP-Protocol-Version':'2025-11-25'}
+            headers={'Accept':'application/json, text/event-stream','Content-Type':'application/json','MCP-Protocol-Version':'2025-11-25'}
             if auth:headers['Authorization']='Bearer '+secret
             req=urllib.request.Request(url,method='POST',data=json.dumps(frame).encode(),headers=headers)
             with opener.open(req,timeout=15) as result:

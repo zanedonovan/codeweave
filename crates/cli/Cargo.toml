@@ -10,16 +10,23 @@ default-run = "codeweave"
 [lib]
 name = "codeweave_cli"
 [dependencies]
+notify = "8.2"
+toml_edit = "0.23"
+tempfile = "3"
+libc = "0.2"
 anyhow = "1"
 axum = "0.8"
 base64="0.22"
 clap = {version="4.5",features=["derive","env"]}
 cg-core = {path="../core"}
 cg-indexer = {path="../indexer"}
-serde_json = "1"
+serde = "1"
+serde_json = {version="1",features=["raw_value"]}
 subtle = "2.6"
 tokio = {version="1",features=["macros","rt-multi-thread","net","signal","sync","time"]}
-reqwest = {version="0.12",default-features=false,features=["blocking","rustls-tls-native-roots"]}
+reqwest = {version="0.13",default-features=false,features=["rustls"]}
+rmcp = {version="=3.16.0",default-features=false,features=["server","client","transport-io","transport-streamable-http-client-reqwest","transport-streamable-http-server"]}
+tokio-util = "0.7"
 [dev-dependencies]
 tempfile="3"
 tower = {version="0.5",features=["util"]}

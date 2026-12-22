@@ -1,15 +1,19 @@
 //! Self-hosted, read-only MCP. No network publisher route or path-based source reads.
-use crate::rpc::{dispatch, parse_error, Phase, Service, REQUEST_LIMIT, VERSIONS};
+use crate::rpc::{GraphHandler, Service, REQUEST_LIMIT, SLOTS};
 use anyhow::{ensure, Context, Result};
+use axum::middleware::{self, Next};
 use axum::{
-    body::to_bytes,
+    body::{to_bytes, Body},
     extract::{Request, State},
     http::{header, StatusCode},
     response::{IntoResponse, Response},
-    routing::{get, post},
-    Json, Router,
+    routing::get,
+    Router,
 };
-use std::{fs::File, io::Read, net::SocketAddr, path::Path, sync::Arc, time::Duration};
+use rmcp::transport::streamable_http_server::{
+    session::never::NeverSessionManager, StreamableHttpServerConfig, StreamableHttpService,
+};
+use std::{fs::OpenOptions, io::Read, net::SocketAddr, path::Path, sync::Arc, time::Duration};
 use subtle::ConstantTimeEq;
 use tokio::sync::Semaphore;
 #[derive(Clone)]
@@ -19,7 +23,14 @@ struct HttpState {
     slots: Arc<Semaphore>,
 }
 pub(crate) fn load_token(path: &Path) -> Result<Vec<u8>> {
-    let f = File::open(path).context("could not open read-token file")?;
+    let mut op = OpenOptions::new();
+    op.read(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        op.custom_flags(libc::O_NONBLOCK | libc::O_NOFOLLOW);
+    }
+    let f = op.open(path).context("could not open read-token file")?;
     let m = f.metadata()?;
     ensure!(
         m.is_file() && m.len() <= 1024,
@@ -79,17 +90,39 @@ pub async fn serve(
     Ok(())
 }
 pub(crate) fn router(service: Service, token: Vec<u8>, dashboard: bool) -> Router {
-    let app = Router::new().route("/mcp", post(handle));
-    let app = if dashboard {
-        app.route("/dashboard", get(dash))
-    } else {
-        app
-    };
-    app.with_state(HttpState {
-        service,
+    let st = HttpState {
+        service: service.clone(),
         secret: token.into(),
-        slots: Arc::new(Semaphore::new(8)),
-    })
+        slots: Arc::new(Semaphore::new(SLOTS)),
+    };
+    let graph = GraphHandler::new(service, st.slots.clone());
+    let endpoint = |json: bool| {
+        let handler = graph.clone();
+        let config = StreamableHttpServerConfig::default()
+            .with_legacy_session_mode(false)
+            .with_json_response(json)
+            .with_max_request_body_bytes(REQUEST_LIMIT)
+            .enforce_origin_validation();
+        StreamableHttpService::<_, NeverSessionManager>::new(
+            move || Ok(handler.clone()),
+            Default::default(),
+            config,
+        )
+    };
+    // These are two encodings of the same authenticated, stateless service;
+    // a modern client accepts both. No stateful session is issued or required.
+    let mcp = Router::new()
+        .route_service("/mcp", endpoint(true))
+        .route_service("/mcp/sse", endpoint(false))
+        .layer(middleware::from_fn_with_state(
+            (st.secret.clone(), Arc::new(Semaphore::new(SLOTS))),
+            guard,
+        ));
+    if dashboard {
+        mcp.merge(Router::new().route("/dashboard", get(dash)).with_state(st))
+    } else {
+        mcp
+    }
 }
 async fn dash(State(st): State<HttpState>, r: Request) -> Response {
     use base64::{engine::general_purpose::STANDARD, Engine};
@@ -149,7 +182,13 @@ async fn dash(State(st): State<HttpState>, r: Request) -> Response {
  (header::REFERRER_POLICY,"no-referrer"),(header::CONTENT_SECURITY_POLICY,"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'")],page).into_response(),
  Ok(Err(_))=>(StatusCode::BAD_REQUEST,"query unavailable; check repository ID and search terms").into_response(),Err(_)=>StatusCode::INTERNAL_SERVER_ERROR.into_response()}
 }
-async fn handle(State(st): State<HttpState>, r: Request) -> Response {
+/// Verify identity and bound the incoming body *before* handing it to the SDK.
+/// Its endpoint performs host, version, method & Accept negotiation itself.
+async fn guard(
+    State((secret, read_slots)): State<(Arc<[u8]>, Arc<Semaphore>)>,
+    r: Request,
+    next: Next,
+) -> Response {
     let h = r.headers();
     if h.contains_key(header::ORIGIN) {
         return (StatusCode::FORBIDDEN, "browser origins not accepted").into_response();
@@ -157,8 +196,10 @@ async fn handle(State(st): State<HttpState>, r: Request) -> Response {
     let token = h
         .get(header::AUTHORIZATION)
         .and_then(|v| v.to_str().ok())
-        .and_then(|s| s.strip_prefix("Bearer "));
-    if !token.is_some_and(|s| bool::from(s.as_bytes().ct_eq(&st.secret))) {
+        .and_then(|v| v.strip_prefix("Bearer "));
+    if h.get_all(header::AUTHORIZATION).iter().count() != 1
+        || !token.is_some_and(|s| bool::from(s.as_bytes().ct_eq(&secret)))
+    {
         return (
             StatusCode::UNAUTHORIZED,
             [(header::WWW_AUTHENTICATE, "Bearer realm=\"codegraph\"")],
@@ -166,59 +207,20 @@ async fn handle(State(st): State<HttpState>, r: Request) -> Response {
         )
             .into_response();
     }
-    if !h
-        .get(header::CONTENT_TYPE)
-        .and_then(|v| v.to_str().ok())
-        .is_some_and(|s| {
-            s.split(';')
-                .next()
-                .is_some_and(|v| v.trim().eq_ignore_ascii_case("application/json"))
-        })
-    {
+    let Ok(_permit) = read_slots.try_acquire_owned() else {
         return (
-            StatusCode::UNSUPPORTED_MEDIA_TYPE,
-            "expected application/json",
+            StatusCode::SERVICE_UNAVAILABLE,
+            [(header::RETRY_AFTER, "1")],
+            "busy",
         )
             .into_response();
-    }
-    if let Some(v) = h.get("mcp-protocol-version") {
-        if !v.to_str().is_ok_and(|v| VERSIONS.contains(&v)) {
-            return (StatusCode::BAD_REQUEST, "unsupported MCP protocol version").into_response();
-        }
-    }
-    let permit = match st.slots.try_acquire_owned() {
-        Ok(p) => p,
-        Err(_) => {
-            return (
-                StatusCode::SERVICE_UNAVAILABLE,
-                [(header::RETRY_AFTER, "1")],
-                "busy",
-            )
-                .into_response()
-        }
     };
-    let data = match tokio::time::timeout(
-        Duration::from_secs(8),
-        to_bytes(r.into_body(), REQUEST_LIMIT),
-    )
-    .await
-    {
-        Err(_) => return StatusCode::REQUEST_TIMEOUT.into_response(),
-        Ok(Err(_)) => return StatusCode::PAYLOAD_TOO_LARGE.into_response(),
-        Ok(Ok(b)) => b,
-    };
-    let v = match serde_json::from_slice(&data) {
-        Ok(v) => v,
-        Err(_) => return (StatusCode::BAD_REQUEST, Json(parse_error())).into_response(),
-    };
-    match tokio::task::spawn_blocking(move || {
-        let _p = permit;
-        dispatch(&st.service, &mut Phase::Stateless, v)
-    })
-    .await
-    {
-        Ok(Some(v)) => Json(v).into_response(),
-        Ok(None) => StatusCode::ACCEPTED.into_response(),
-        Err(_) => StatusCode::INTERNAL_SERVER_ERROR.into_response(),
-    }
+    let (parts, body) = r.into_parts();
+    let data =
+        match tokio::time::timeout(Duration::from_secs(8), to_bytes(body, REQUEST_LIMIT)).await {
+            Err(_) => return StatusCode::REQUEST_TIMEOUT.into_response(),
+            Ok(Err(_)) => return StatusCode::PAYLOAD_TOO_LARGE.into_response(),
+            Ok(Ok(bytes)) => bytes,
+        };
+    next.run(Request::from_parts(parts, Body::from(data))).await
 }
