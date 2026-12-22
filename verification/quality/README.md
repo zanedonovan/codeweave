@@ -5,6 +5,7 @@ The reference is SpannerCG [`0be8aa41`](https://github.com/cloudspannerecosystem
 ## What was measured
 
 - [Pinned upstream surface](upstream-surface.json): 25 explicit commands, 95 per-command option declarations, two global options, nine MCP tools, 32 grammar mappings, 31 visitor registrations, eight dedicated mixed/file extractors, 27 registered framework resolvers, 36 callback synthesis passes and two ordered Go prepasses. A parser registration or CLI spelling is not evidence that the upstream application behavior is reproduced.
+- [15 upstream synthesis suites](framework-matrix-b458fdf.json): 56 literal fixture files, indexed independently. The unmodified reference at its pin produced **47 synthesized edge endpoint pairs** on these examples; Codeweave `b458fdf` matched **0/47**, including after ignoring declaration line ranges. Both named endpoint symbols already existed in the Rust graph in **45/47** cases. This isolates a project-wide resolution gap, not a syntax-support count. Fixtures, source hashes and a missing endpoint example per pass are included; not all original test assertions are rerun.
 - [Measured cross-file counterexamples](framework-examples-baseline.json): the reference produced a Sidekiq enqueue-to-worker call, a Celery delay-to-task call, and a Nix option-write-to-declaration reference. At the measured stage Codeweave produced none of these three edges. Matching syntax or a complete-looking file inventory did not recover them. Regenerate on newer commits before treating them as current.
 - [Real paired sessions](paired-mcp.json): two local SQLite graphs built from the same Python source. Seven semantic requests return the expected literal, and two inventory requests return nonempty responses on each server. On a 500-file graph, nine opted-in tools are callable in both. The original negotiates 2024-11-05 and emits explanatory text; in the same experiment the SDK port negotiates 2025-11-25 and emits JSON text. Neither identical response formats nor equivalent ranking are claimed.
 - [Live service](sdk-live.json): real SDK stdio and authenticated HTTP bridge, missing-token denial, disabled tool, source read after moving the checkout, and 96 reads during 24 alternating publications. Every read returned matching source, symbol and revision. This tests one loopback Linux service, not an enterprise deployment.
@@ -31,6 +32,7 @@ python3 verification/quality/contracts.py target/debug/codeweave --output /tmp/c
 python3 verification/service_smoke.py target/debug/codeweave
 python3 verification/quality/paired_mcp.py /path/to/built-pinned-original target/debug/codeweave --adaptive
 python3 verification/quality/framework_examples.py /path/to/built-pinned-original target/debug/codeweave
+python3 verification/quality/framework_matrix.py /path/to/built-pinned-original --binary target/debug/codeweave --output /tmp/synthesis.json
 rustup component add llvm-tools-preview
 python3 verification/quality/coverage.py run --root "$PWD" --upstream /path/to/pinned-original \
   --work /absolute/new-test-directory --output /tmp/coverage.json --full-export /tmp/llvm.json

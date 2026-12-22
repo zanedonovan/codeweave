@@ -1,0 +1,558 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "58f1ac9ef6818de6f644d7b328e175ab77e722062407fbde4871fa45fe51c0bb",
+  "scope": "First it() per selected *-synthesizer and goframe test file with decodable top-level literal writes; no code or original test assertions executed. No hooks, loops, helper-generated or subsequent fixture stages evaluated. Only edges actually tagged synthesizedBy by original on these exact bytes enter denominator. Match both natural node endpoints (file/kind/name/start/end) plus edge kind; ignore original ID, metadata and column/edge site. This is coverage of a static fixture subset, not production precision or feature completeness.",
+  "cases": [
+    {
+      "suite": "c-fnptr-synthesizer.test.ts",
+      "test": "bridges a {name, fn} command table dispatched through p->fn() (the git shape)",
+      "files": {
+        "cmd.c": "6622e35a05ff743c2dd2f33228235f5ccd7e280e3edc75a99f982b0dd00662aa"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "observed": {
+        "fn-pointer-dispatch": {
+          "reference": 2,
+          "found_in_rust": 0,
+          "found_ignoring_symbol_ranges": 0,
+          "both_symbol_names_present": 2,
+          "one_missing": [
+            [
+              "cmd.c",
+              "function",
+              "run_builtin",
+              12,
+              14
+            ],
+            "calls",
+            [
+              "cmd.c",
+              "function",
+              "cmd_add",
+              3,
+              3
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "suite": "celery-dispatch-synthesizer.test.ts",
+      "test": "bridges .delay()/.apply_async() to decorated tasks, ignoring non-task and canvas dispatch",
+      "files": {
+        "tasks.py": "398f09ea6f1c9d40eb8dedd17cecc46069b5e6fad7e5993329da8cfcfab18429",
+        "services/tickets.py": "29b461f671b6585d73770aeddc59ad94c580e2ba095479971ddd4aebbc03537d",
+        "utils.py": "b739b490edd88f41efdc1c40670947beaf06bf5ba39461a752e864cc47910bfb",
+        "views.py": "51bf44e3c6750f4eb02c865eed90dff03e55597677a639851e59784c95cd7ee8"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "observed": {
+        "celery-dispatch": {
+          "reference": 3,
+          "found_in_rust": 0,
+          "found_ignoring_symbol_ranges": 0,
+          "both_symbol_names_present": 3,
+          "one_missing": [
+            [
+              "views.py",
+              "function",
+              "handle_request",
+              7,
+              12
+            ],
+            "calls",
+            [
+              "services/tickets.py",
+              "function",
+              "invalidate_cache",
+              5,
+              6
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "suite": "closure-collection-synthesizer.test.ts",
+      "test": "links dispatcher \u2192 registrars across files, both append forms, and skips non-invoked collections",
+      "files": {
+        "Request.swift": "9fe34a2ac83945958dcc555011f0e3bd4d4bfb990a9bffdfa2c1d22422927848",
+        "DataRequest.swift": "d215119668ffbd4a7a4f1faa1ab2bb1fedd0f766f5472b9d8198c3640bafd05f"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "observed": {
+        "closure-collection": {
+          "reference": 2,
+          "found_in_rust": 0,
+          "found_ignoring_symbol_ranges": 0,
+          "both_symbol_names_present": 2,
+          "one_missing": [
+            [
+              "Request.swift",
+              "method",
+              "didCompleteTask",
+              6,
+              9
+            ],
+            "calls",
+            [
+              "DataRequest.swift",
+              "method",
+              "validate",
+              2,
+              6
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "suite": "erlang-behaviour-synthesizer.test.ts",
+      "test": "bridges Var:fn(...) dispatch to every implementer, gated on behaviour + export + arity",
+      "files": {
+        "src/worker_behaviour.erl": "ef631e709b8e56543e78c1f5a6e000db47cd349ad1bc05dfab37a8c02dea50e7",
+        "src/worker_a.erl": "5d973fb5b3eb1793d1f6e7d4093a67a826032a7275826c112a0eec4c20e7edab",
+        "src/worker_b.erl": "8d7538005f20221f1b2bf975c11ee13b70b75907fffe63102ba767fd83714cf1",
+        "src/freeloader.erl": "bc3137af2188f7263c5b5786888cd998a665d8e7297243af56bd8ba5dd40a2b1",
+        "src/runner.erl": "0e4b9bc476e354b305a92c89bb546234e578d0394641858c60ec6a2e8fde95a9"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "observed": {
+        "erlang-behaviour": {
+          "reference": 4,
+          "found_in_rust": 0,
+          "found_ignoring_symbol_ranges": 0,
+          "both_symbol_names_present": 4,
+          "one_missing": [
+            [
+              "src/runner.erl",
+              "function",
+              "run",
+              4,
+              5
+            ],
+            "calls",
+            [
+              "src/worker_a.erl",
+              "function",
+              "handle_thing",
+              5,
+              5
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "suite": "goframe.test.ts",
+      "test": "joins each g.Meta route to its controller method by the request-type signature",
+      "files": {
+        "go.mod": "f62ff19a29a8b80310235603a451978385ea4666ca21d55d010fa46ee35c7a9c",
+        "api/system/dept.go": "61cf2d04fa1f42ce9675f17781816d608ea5b2893db4cba9e5eca3d686f6ed9a",
+        "internal/controller/dept.go": "547deba20e41ccf1168c3ec3cf7a090ceaaf8f5ee82fbd127c51df38f9ab2319"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "observed": {
+        "goframe-route": {
+          "reference": 2,
+          "found_in_rust": 0,
+          "found_ignoring_symbol_ranges": 0,
+          "both_symbol_names_present": 0,
+          "one_missing": [
+            [
+              "api/system/dept.go",
+              "route",
+              "GET /dept/list",
+              5,
+              5
+            ],
+            "calls",
+            [
+              "internal/controller/dept.go",
+              "method",
+              "List",
+              13,
+              15
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "suite": "laravel-event-synthesizer.test.ts",
+      "test": "bridges event(new X) to listener handles via typed handles, the $listen map, unions, and fan-out; excludes jobs",
+      "files": {
+        "app/Listeners/LoveTrack.php": "afe8817df4055bce7579007556a2469598991cedd98a431409ddcdf156b7683b",
+        "app/Listeners/PruneLibrary.php": "2e497edd128115c65d248b20cad565962dda1de967a8f82fcbf1f844e0075443",
+        "app/Listeners/WriteScanLog.php": "a6c063e630b1a05c0f3099fb6269c58729fffabc7de56748fd5e03470026fa9f",
+        "app/Listeners/DeleteStale.php": "f0bb6b3094e4364d45b65db535b485c190b36e09bc2f50968600697bbc64472c",
+        "app/Listeners/SendsTestNotification.php": "ad2cfab01a6106263ad9d8eba2253e07a2f85909fdb7058282225ae73cce87f4",
+        "app/Jobs/ProcessAudio.php": "4b16d375634dcacb86f31beb21c816308661a99580bbd9862cc2507131679033",
+        "app/Providers/EventServiceProvider.php": "2fd09439ae86b22d6f3038338cb2928adff45cd811bb4c2d4f5d21a77ac663c0",
+        "app/Services/SongService.php": "1730071d19870343bc4915a83bfb9331cd4b2715115ae1edee9817f2ed8b0a81"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "observed": {
+        "laravel-event": {
+          "reference": 6,
+          "found_in_rust": 0,
+          "found_ignoring_symbol_ranges": 0,
+          "both_symbol_names_present": 6,
+          "one_missing": [
+            [
+              "app/Services/SongService.php",
+              "method",
+              "deleteSongs",
+              11,
+              11
+            ],
+            "calls",
+            [
+              "app/Listeners/PruneLibrary.php",
+              "method",
+              "handle",
+              4,
+              4
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "suite": "mediatr-dispatch-synthesizer.test.ts",
+      "test": "bridges Send/Publish to the matching Handle across inline, local, and param arg forms",
+      "files": {
+        "Requests.cs": "e450f1329c686bb21009f33a5f67230b1bc5b5fd80dda2697c857e3977851136",
+        "Handlers.cs": "e203f05859ad62adf74eab6a45d71143be2368c510608ce431ea8f980fc84ba6",
+        "ThingsController.cs": "41a49f2055aeeda3f25eefcd2a284920b66cab440fc6276ecb605f3d38b27549"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "observed": {
+        "mediatr-dispatch": {
+          "reference": 4,
+          "found_in_rust": 0,
+          "found_ignoring_symbol_ranges": 0,
+          "both_symbol_names_present": 4,
+          "one_missing": [
+            [
+              "ThingsController.cs",
+              "method",
+              "Create",
+              11,
+              13
+            ],
+            "calls",
+            [
+              "Handlers.cs",
+              "method",
+              "Handle",
+              9,
+              9
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "suite": "nix-option-synthesizer.test.ts",
+      "test": "links a cross-file config write to its flat option declaration",
+      "files": {
+        "modules/launchd.nix": "4cff85ca35fb598447a29e8d0d4b18dbdc636ce517cdd9338775a11a68744566",
+        "modules/yabai.nix": "fe0abde0e1114fde13613fe92736272cdabe71be6c032e51968629a0b37511fe"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "observed": {
+        "nix-option-path": {
+          "reference": 1,
+          "found_in_rust": 0,
+          "found_ignoring_symbol_ranges": 0,
+          "both_symbol_names_present": 1,
+          "one_missing": [
+            [
+              "modules/yabai.nix",
+              "variable",
+              "launchd.user.agents.yabai",
+              4,
+              7
+            ],
+            "references",
+            [
+              "modules/launchd.nix",
+              "variable",
+              "options.launchd.user.agents",
+              3,
+              7
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "suite": "object-registry-synthesizer.test.ts",
+      "test": "links a dispatcher to each registered command class\u2019s execute method, gated on dynamic dispatch",
+      "files": {
+        "commands.ts": "085d59f19ffd353fdf64c187695bd159d4a43da985c29ca108c03f14f1991c35",
+        "manager.ts": "5d11f7b94d04ed4d5beccb667b7115adbfdf55aaea4daf351a4972e1b8a56a9b",
+        "static.ts": "9da68ac77e9f5192b42fab0bcb2af0e7cd7480e9095dbf105627fdb4a0eca09f"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "observed": {
+        "object-registry": {
+          "reference": 3,
+          "found_in_rust": 0,
+          "found_ignoring_symbol_ranges": 0,
+          "both_symbol_names_present": 3,
+          "one_missing": [
+            [
+              "manager.ts",
+              "method",
+              "executeCommand",
+              12,
+              14
+            ],
+            "calls",
+            [
+              "commands.ts",
+              "method",
+              "execute",
+              1,
+              1
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "suite": "pinia-store-synthesizer.test.ts",
+      "test": "bridges `const s = useXStore(); s.action()` to the action, across options + setup forms",
+      "files": {
+        "authStore.ts": "06b5b4a2926f6bfff51f34ebb0b7f82bd95ec31d021b9392c3a55757637cf869",
+        "chatStore.ts": "e66466eb185b1415a0d08c654c3bc3a98e3092fcc7c068af3bc328f94468683e",
+        "init.ts": "cd7d69bd19fba4d71b368c9fc76234633ab663dc828d2672b3daface8eccc674"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "observed": {
+        "pinia-store": {
+          "reference": 3,
+          "found_in_rust": 0,
+          "found_ignoring_symbol_ranges": 0,
+          "both_symbol_names_present": 3,
+          "one_missing": [
+            [
+              "init.ts",
+              "function",
+              "init",
+              3,
+              10
+            ],
+            "calls",
+            [
+              "authStore.ts",
+              "function",
+              "getMenu",
+              6,
+              6
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "suite": "redux-thunk-synthesizer.test.ts",
+      "test": "links each thunk constant to the thunks it dispatches, and skips non-thunks",
+      "files": {
+        "package.json": "02408791631cd9dcd3654cfbbcc9da13b513626b82dbdc3b224dab3b0d40f6a6",
+        "thunks.ts": "c365359a1b2972dabf9e41714bb0f79e4d046c8e20c1d40d63c5471999c7d5ec"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "observed": {
+        "redux-thunk": {
+          "reference": 2,
+          "found_in_rust": 0,
+          "found_ignoring_symbol_ranges": 0,
+          "both_symbol_names_present": 2,
+          "one_missing": [
+            [
+              "thunks.ts",
+              "constant",
+              "innerThunk",
+              7,
+              9
+            ],
+            "calls",
+            [
+              "thunks.ts",
+              "constant",
+              "deepThunk",
+              3,
+              5
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "suite": "rtk-query-synthesizer.test.ts",
+      "test": "extracts endpoints + generated hooks and bridges hook\u2192endpoint (arrow + method + lazy + factory forms)",
+      "files": {
+        "fiatRampApi.ts": "61494cd6dcea553dbbb03e0fb43f1693f117a11ea40f8a3bd5c2297385ec7eae",
+        "dashApi.ts": "d6a2954cf4b7350298b011fcd3e9d405c62ef711d3b5f649314a4e8232606a9c",
+        "Views.tsx": "720deaf5aca2187e1abad98f9e0b681047b1b5ab8788b49f4d70a38deb7626cd"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "observed": {
+        "rtk-query": {
+          "reference": 5,
+          "found_in_rust": 0,
+          "found_ignoring_symbol_ranges": 0,
+          "both_symbol_names_present": 5,
+          "one_missing": [
+            [
+              "dashApi.ts",
+              "function",
+              "useCheckConnectionMutation",
+              21,
+              21
+            ],
+            "calls",
+            [
+              "dashApi.ts",
+              "function",
+              "checkConnection",
+              14,
+              16
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "suite": "sidekiq-dispatch-synthesizer.test.ts",
+      "test": "bridges perform_async/_in to #perform, disambiguates namespaces, ignores non-workers and ActiveJob",
+      "files": {
+        "app/workers/destroy_user_worker.rb": "c02472e395d26453a948ebdfb0ce99264fea68e6d445fcbb254ab304925efbc1",
+        "app/workers/send_email_worker.rb": "92bd06f9f3e054859dcd86657e9cd40320faf44d897cfe83948791e85897b51d",
+        "app/workers/comments/notify_worker.rb": "a957b9f770c1eea6fad12c02a72be1939c0b7fdc581b0dd190866377305d1781",
+        "app/workers/articles/notify_worker.rb": "3ff842cc515e15220270e3d12f5d292b5407cda8f1b118f6e17163c70eeb742c",
+        "app/services/report.rb": "28885ae591dfb50732c2e21ea607ddfecf55dbeedb119bfc6826f87a579e2171",
+        "app/jobs/cleanup_job.rb": "0b4ff73d9c85117d9578cc73237109edbb260b20d328acaabfd1799edfc6dfb6",
+        "app/services/user_service.rb": "07150515b4b4f4fde7dcdb932b46696b4d75679af19429cc4aa9222b286b4a07"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "observed": {
+        "sidekiq-dispatch": {
+          "reference": 4,
+          "found_in_rust": 0,
+          "found_ignoring_symbol_ranges": 0,
+          "both_symbol_names_present": 4,
+          "one_missing": [
+            [
+              "app/services/user_service.rb",
+              "method",
+              "deactivate",
+              2,
+              9
+            ],
+            "calls",
+            [
+              "app/workers/articles/notify_worker.rb",
+              "method",
+              "perform",
+              4,
+              5
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "suite": "spring-event-synthesizer.test.ts",
+      "test": "bridges publishEvent(new X) to every listener form of X, ignoring unheard events and non-listeners",
+      "files": {
+        "shop/OrderEvents.java": "04c7e9c71e6976325587dbce8c3e5ef50795ac3516b8b896a00bb9b5852cc166",
+        "shop/OrderService.java": "85e6607f037688540ec7bd535484fb9bef7f2fa196380538a1b9194fc8946923",
+        "shop/ShippingListener.java": "d5ca8fe8d2ad86aab852ff211227f103db5311bfa67048d9f056113403b8d3cb",
+        "shop/AuditListener.java": "a149e346a11917ad6f819cb873b567b1b44b8fab1a631f8b87470b3556d46653",
+        "shop/TxListener.java": "dc653b3e34a2af28f129e77f3ffe6ca4fe4e64ae887a41abd7546bd92f21eb24",
+        "shop/LegacyListener.java": "73a4878ae2bf27c4e04ce7dc73a741c536171ca7e4a1215def1b58ee544b00ed"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "observed": {
+        "spring-event": {
+          "reference": 4,
+          "found_in_rust": 0,
+          "found_ignoring_symbol_ranges": 0,
+          "both_symbol_names_present": 4,
+          "one_missing": [
+            [
+              "shop/OrderService.java",
+              "method",
+              "cancel",
+              9,
+              11
+            ],
+            "calls",
+            [
+              "shop/LegacyListener.java",
+              "method",
+              "onApplicationEvent",
+              4,
+              5
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "suite": "vuex-dispatch-synthesizer.test.ts",
+      "test": "bridges namespaced dispatch + local commit to the right store handler, excluding an api collision",
+      "files": {
+        "store/modules/user.js": "2489c8b340fec25f0d75b39e6e61ad1d159f4db38be4faf589166da016bfa52b",
+        "api/user.js": "f9ffa40b13c40af3aaa942fbbad202bcdefb28e531b108cf5a91fd3d064cc996",
+        "app.js": "b53a6b5b1459307387296996df8184f244d019feb26dac39a340a9c2758d6e68",
+        "reduxy.js": "28a4057da8507c296ba61ec7e16bfcecd78952aba4773f38f30f7d4238c433ec"
+      },
+      "rust": "indexed",
+      "upstream": "indexed",
+      "observed": {
+        "vuex-dispatch": {
+          "reference": 2,
+          "found_in_rust": 0,
+          "found_ignoring_symbol_ranges": 0,
+          "both_symbol_names_present": 2,
+          "one_missing": [
+            [
+              "app.js",
+              "function",
+              "bootstrap",
+              2,
+              4
+            ],
+            "calls",
+            [
+              "store/modules/user.js",
+              "function",
+              "login",
+              9,
+              12
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}
