@@ -1,0 +1,207 @@
+//! Narrow, source-only navigation. File dependence and static type use do not
+//! imply runtime invocation, import-path configuration, or compiler validity.
+mod go;
+mod java;
+mod python;
+
+use cg_core::{Edge, GraphFile, Reference};
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::Path;
+use tree_sitter::{Node, Parser};
+
+type Links = BTreeMap<String, Vec<Edge>>;
+type Covered<'a> = BTreeSet<&'a str>;
+#[derive(Default)]
+pub(super) struct Bridge {
+    py: python::Evidence,
+    java: java::Evidence,
+    go: go::Evidence,
+}
+impl Bridge {
+    pub fn scan(&mut self, f: &GraphFile, src: &str) {
+        let needed = match f.language.as_str() {
+            "python" => self.py.file(f),
+            "java" | "go" => true,
+            _ => false,
+        };
+        if !needed {
+            return;
+        }
+        let mut p = Parser::new();
+        let Some(tree) = cg_kernel::grammar_for(&f.language)
+            .and_then(|l| p.set_language(&l).ok())
+            .and_then(|()| p.parse(src, None))
+        else {
+            return;
+        };
+        let root = tree.root_node();
+        // Extraction can publish diagnostic-bearing partial files, never use
+        // their incomplete scopes as evidence for one of these paths.
+        if root.has_error() || !f.diagnostics.is_empty() {
+            return;
+        }
+        match f.language.as_str() {
+            "python" => self.py.scan(f, root, src),
+            "java" => self.java.scan(f, root, src),
+            "go" => self.go.scan(f, root, src),
+            _ => unreachable!(),
+        }
+    }
+    pub fn apply(self, covered: &Covered<'_>) -> Links {
+        let mut out = Links::new();
+        self.py.link(covered, &mut out);
+        self.java.link(covered, &mut out);
+        self.go.link(covered, &mut out);
+        out
+    }
+}
+fn children(n: Node<'_>) -> impl Iterator<Item = Node<'_>> {
+    (0..n.named_child_count())
+        .filter_map(move |i| n.named_child(i))
+        .filter(|n| !n.is_extra())
+}
+fn walk(n: Node<'_>, mut visit: impl FnMut(Node<'_>)) {
+    let mut c = n.walk();
+    loop {
+        visit(c.node());
+        if c.goto_first_child() {
+            continue;
+        }
+        while !c.goto_next_sibling() {
+            if !c.goto_parent() {
+                return;
+            }
+        }
+    }
+}
+fn text<'s>(n: Node<'_>, s: &'s str) -> &'s str {
+    &s[n.byte_range()]
+}
+fn ident(s: &str) -> bool {
+    crate::resolution::ident(s)
+}
+fn dir(p: &str) -> &str {
+    p.rsplit_once('/').map_or("", |(parent, _)| parent)
+}
+fn file_name(p: &str) -> &str {
+    Path::new(p)
+        .file_name()
+        .and_then(|f| f.to_str())
+        .unwrap_or("")
+}
+/// UTF-16 columns are part of our public graph. Build a sparse conversion
+/// index once rather than walking a long/minified line once per reference.
+struct References<'a> {
+    sites: BTreeMap<(u32, u32, &'a str), Vec<&'a Reference>>,
+    offsets: BTreeMap<usize, Vec<(usize, usize)>>,
+}
+impl<'a> References<'a> {
+    fn of(f: &'a GraphFile, kind: &str, src: &str) -> Self {
+        let mut sites = BTreeMap::<_, Vec<_>>::new();
+        for r in f.references.iter().filter(|r| r.reference_kind == kind) {
+            sites
+                .entry((r.line, r.column, r.reference_name.as_str()))
+                .or_default()
+                .push(r);
+        }
+        let mut offsets = BTreeMap::<_, Vec<_>>::new();
+        if !sites.is_empty() && !src.is_ascii() {
+            for (row, line) in src.split('\n').enumerate() {
+                let mut excess = 0;
+                for (i, c) in line.char_indices().filter(|(_, c)| !c.is_ascii()) {
+                    excess += c.len_utf8() - c.len_utf16();
+                    offsets
+                        .entry(row)
+                        .or_default()
+                        .push((i + c.len_utf8(), excess));
+                }
+            }
+        }
+        Self { sites, offsets }
+    }
+    fn at(&self, n: Node<'_>, name: &str) -> Option<&Reference> {
+        let p = n.start_position();
+        let delta = self
+            .offsets
+            .get(&p.row)
+            .and_then(|v| {
+                let past = v.partition_point(|(end, _)| *end <= p.column);
+                past.checked_sub(1).map(|i| v[i].1)
+            })
+            .unwrap_or(0);
+        let [r] = self
+            .sites
+            .get(&(p.row as u32 + 1, (p.column - delta) as u32, name))?
+            .as_slice()
+        else {
+            return None;
+        };
+        Some(r)
+    }
+}
+/// Lookup by line and spelling while retaining duplicates as ambiguity vetoes.
+struct Declared<'a>(BTreeMap<(u32, &'a str), Vec<&'a cg_core::Node>>);
+impl<'a> Declared<'a> {
+    fn of(f: &'a GraphFile, kinds: &[&str]) -> Self {
+        let mut map = BTreeMap::<_, Vec<_>>::new();
+        for n in f.nodes.iter().filter(|n| kinds.contains(&n.kind.as_str())) {
+            map.entry((n.start_line, n.name.as_str()))
+                .or_default()
+                .push(n);
+        }
+        Self(map)
+    }
+    fn single(&self, row: usize, name: &str) -> Option<&cg_core::Node> {
+        let [n] = self.0.get(&(row as u32 + 1, name))?.as_slice() else {
+            return None;
+        };
+        Some(n)
+    }
+}
+struct Site {
+    path: String,
+    owner: String,
+    line: u32,
+    col: u32,
+}
+impl Site {
+    fn new(f: &GraphFile, r: &Reference) -> Self {
+        Self {
+            path: f.path.clone(),
+            owner: r.from_node_id.clone(),
+            line: r.line,
+            col: r.column,
+        }
+    }
+    fn emit(
+        &self,
+        target: &Target,
+        relation: &str,
+        basis: &str,
+        covered: &Covered<'_>,
+        out: &mut Links,
+    ) {
+        if target.path == self.path
+            || covered.contains(target.path.as_str())
+            || covered.contains(self.path.as_str())
+        {
+            return;
+        }
+        out.entry(self.path.clone()).or_default().push(Edge {
+            source: self.owner.clone(),
+            target: target.id.clone(),
+            kind: relation.into(),
+            line: Some(self.line),
+            column: Some(self.col),
+            provenance: "heuristic".into(),
+            metadata: serde_json::json!({"basis":basis,"runtimeVerified":false}),
+        });
+    }
+}
+struct Target {
+    path: String,
+    id: String,
+}
+
+#[cfg(test)]
+mod tests;

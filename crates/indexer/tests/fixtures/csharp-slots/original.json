@@ -1,0 +1,6 @@
+{
+  "Dtos.cs": "namespace MyApp;\npublic class SessionInfoDto { public string Id { get; set; } = \"\"; }\npublic class UserDto { public string Name { get; set; } = \"\"; }\n",
+  "Service.cs": "using System.Threading.Tasks;\nnamespace MyApp;\npublic class DataExporter\n{\n  public SessionInfoDto Build(UserDto user, SessionInfoDto session) { return session; }\n  public Task<SessionInfoDto> BuildAsync(UserDto user) { return Task.FromResult(new SessionInfoDto()); }\n  public SessionInfoDto Latest { get; set; } = new();\n  private UserDto _cached;\n}\n",
+  "Contracts.cs": "namespace App;\npublic interface IRepo { }\npublic class ICache { }\n",
+  "OrderService.cs": "namespace App;\npublic sealed class OrderService(IRepo repo, [FromKeyedServices(\"primary\")] ICache cache)\n{\n  public void Run() { }\n}\n"
+}

@@ -167,3 +167,39 @@ fn aggregate_unicode_mask_and_isolated_byte_preserving_rule_are_distinct() {
     assert!(!single.contains("extern"));
     assert_eq!(single.find("int after"), ascii.find("int after"));
 }
+
+#[test]
+fn plain_free_cpp_inline_is_scoped_complete_and_does_not_shift_names() {
+    let source = "/* 💡 */\r\n_ALWAYS_INLINE_ Vector2 get_pos(int x) { if (x) { return H(); } return {}; }\r\n";
+    let view = CFamilyRule::CppInline.normalize(source);
+    assert!(!view.contains("_ALWAYS_INLINE_"));
+    assert_eq!(view.find("get_pos"), source.find("get_pos"));
+    assert_eq!(view.matches("\r\n").count(), 2);
+    let graph = crate::extract("subject.cpp", source, "cpp").unwrap();
+    let node = graph.nodes.iter().find(|n| n.name == "get_pos").unwrap();
+    assert_eq!(node.kind, "function");
+    assert_eq!(node.start_line, 2);
+    let member = "struct M { _FORCE_INLINE_ String getter() const { return H(); } };";
+    assert!(!CFamilyRule::CppInline
+        .normalize(member)
+        .contains("_FORCE_INLINE_"));
+    for input in [
+        "_FORCE_INLINE_ String getter() const { return H(); }",
+        "_ALWAYS_INLINE_ Vector2 get_pos() volatile {}",
+        "_ALWAYS_INLINE_ Vector2 get_pos() ;",
+        "_ALWAYS_INLINE_ Vector2 get_pos() {",
+        "_ALWAYS_INLINE_ Vector2 get_pos( {}",
+        "_ALWAYS_INLINE_ Vector2* get_pos() { return nullptr; }",
+        "_ALWAYS_INLINE_ int value;",
+        "void f(){ _ALWAYS_INLINE_ Vector2 get_pos() { return H(); } }",
+        "x =\n_ALWAYS_INLINE_ Vector2 get_pos() {}",
+        "#define S _ALWAYS_INLINE_ Vector2 get_pos() {}\n",
+        "/* _ALWAYS_INLINE_ Vector2 get_pos() {} */",
+        "const char* text=R\"raw(_ALWAYS_INLINE_ Vector2 get_pos() {})raw\";",
+        "_ALWAYS_INLINE_ Vector2 get_pos() {\n#if FLAG\n return H();\n#endif\n}",
+    ] {
+        assert_eq!(CFamilyRule::CppInline.normalize(input), input, "{input}");
+    }
+    let too_large = format!("_ALWAYS_INLINE_ Vector2 get_pos() {{{}}}", ";".repeat(256));
+    assert_eq!(CFamilyRule::CppInline.normalize(&too_large), too_large);
+}

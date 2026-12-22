@@ -1,0 +1,150 @@
+{
+  "level": "unchanged full-body native library replay, not graph or compiler proof",
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "sources_sha256": {
+    "extraction.test.ts": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a"
+  },
+  "runner_sha256": {
+    "verification/swift_objc/extraction.py": "fbd9ba01a7f61acea9662fa4286ce28dbffba7e5c0ef260374483fad6798556c",
+    "verification/extended_bodies/select.cjs": "1920c847a5cc1b14aad15503325e27bf9198bc44f7a650ca7633b902b3b36295",
+    "verification/extraction_bodies/run_extraction.py": "886596abe7256839645b46ba47541022aae3e6a655c842c7fc9e8d65d1a73ad0",
+    "verification/extraction_bodies/adapter.mjs": "be8ecd8f78cc6baf6839220d905a38c434edf773c653c3931dd74abcd1e3cb2a",
+    "verification/swift_objc/extra-adapter.mjs": "28bf45e4c53edfcafab8cccf2d8249a8f1d45070d46a294aea3d67fbcc215354",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "crates/extract/examples/swift_objc_probe.rs": "0ca65a98d534e18651c416e803da79f8ad95dc287c88bbfbfef8e3d8d2d925e6"
+  },
+  "probe_sha256": "b9ad21a7faf404b48e92df459d0e75f11ac65ce43b7159e55e8c2cf3ec855556",
+  "groups": {
+    "Import Extraction Swift imports": {
+      "rust_pass": 4,
+      "total": 4
+    },
+    "Import Extraction C++ macro-prefixed function names (#1093 follow-up)": {
+      "rust_pass": 5,
+      "total": 6
+    }
+  },
+  "cases": [
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction Swift imports should extract simple import",
+      "line": 2402,
+      "expect_sites": 3,
+      "original": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction Swift imports should extract @testable import",
+      "line": 2412,
+      "expect_sites": 3,
+      "original": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction Swift imports should extract @preconcurrency import",
+      "line": 2422,
+      "expect_sites": 2,
+      "original": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction Swift imports should extract multiple imports",
+      "line": 2431,
+      "expect_sites": 4,
+      "original": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction C++ macro-prefixed function names (#1093 follow-up) recovers the real name AND return type of a FORCEINLINE function",
+      "line": 3958,
+      "expect_sites": 1,
+      "original": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction C++ macro-prefixed function names (#1093 follow-up) handles the templated UE helper shape (GetEnumerationToString)",
+      "line": 3964,
+      "expect_sites": 1,
+      "original": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction C++ macro-prefixed function names (#1093 follow-up) handles FORCENOINLINE / FORCEINLINE_DEBUGGABLE, methods, void, and reference returns",
+      "line": 3971,
+      "expect_sites": 5,
+      "original": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction C++ macro-prefixed function names (#1093 follow-up) handles common third-party inline macros (pugixml, Godot, Boost, generic)",
+      "line": 3979,
+      "expect_sites": 7,
+      "original": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeExtractionError: cannot extract file: parse tree contains syntax errors; no graph produced"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction C++ macro-prefixed function names (#1093 follow-up) leaves ordinary functions and real all-caps return types untouched (controls)",
+      "line": 3992,
+      "expect_sites": 2,
+      "original": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction C++ macro-prefixed function names (#1093 follow-up) blankCppInlineMacros preserves offsets and only touches specifier-position macros",
+      "line": 3998,
+      "expect_sites": 6,
+      "original": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    }
+  ]
+}

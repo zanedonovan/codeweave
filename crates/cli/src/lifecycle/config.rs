@@ -239,12 +239,14 @@ fn launch(db: &Path, repo: Option<&str>) -> Result<(String, Vec<String>)> {
 }
 
 pub(super) fn edit(a: ConfigArgs, db: &Path, repo: Option<&str>, install: bool) -> Result<Value> {
-    let file = a.target.file_name().context("supply a config file path")?;
-    let parent = std::path::absolute(&a.target)?
-        .parent()
-        .context("expected config directory")?
-        .canonicalize()?;
-    let path = parent.join(file);
+    let path = std::path::absolute(&a.target)?;
+    ensure!(
+        path.file_name().is_some()
+            && !path
+                .components()
+                .any(|c| matches!(c, std::path::Component::ParentDir)),
+        "require an explicit config target without parent components"
+    );
     let toml = matches!(a.client, Client::Codex);
     ensure!(
         path.extension()
@@ -252,13 +254,33 @@ pub(super) fn edit(a: ConfigArgs, db: &Path, repo: Option<&str>, install: bool) 
         "expected explicit client config with matching .toml or .json extension"
     );
     let (exe, args) = launch(db, repo)?;
-    let changed = edit_file(&path, a.apply, if toml { "" } else { "{}" }, |s| {
-        if toml {
-            toml_edit(s, &exe, &args, install)
+    #[cfg(unix)]
+    let changed = {
+        let initial = if !install {
+            None
+        } else if toml {
+            Some("")
         } else {
-            json_edit(s, a.client, &exe, &args, install)
-        }
-    })?;
+            Some("{}")
+        };
+        let outcome = refresh::unix::transaction(&path, a.apply, initial, |text| {
+            let edit = if toml {
+                toml_edit(text, &exe, &args, install)?
+            } else {
+                json_edit(text, a.client, &exe, &args, install)?
+            };
+            Ok(match edit {
+                Edit::Same => refresh::Plan::Current,
+                Edit::Changed(body) => refresh::Plan::Change(body),
+            })
+        })?;
+        outcome.changed()
+    };
+    #[cfg(not(unix))]
+    let changed: bool = {
+        let _ = (exe, args, install);
+        anyhow::bail!("confined client configuration writes require Unix")
+    };
     Ok(
         json!({"entry":"codeweave","target":path,"operation":if install{"install"}else{"uninstall"},"mode":if a.apply{"apply"}else{"dryRun"},"changeNeeded":changed,"written":a.apply&&changed}),
     )

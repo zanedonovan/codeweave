@@ -32,3 +32,25 @@ python3 verification/framework_route_bodies/go_mutations.py --root . --target ta
 ```
 
 The phase-13 resolution receipt is historical. The phase-14 replay measures the **same 14** cases, not additional corpus coverage. The offline source controls need Python 3 and an installed Go toolchain; no application packages need installing.
+
+## TS/JS routing (phase 15)
+
+`js.py` selects 22 further **complete** pinned Vitest bodies (4 Express, 13 Nest, 5 React), 45 static expectation sites, disjoint from the previous 28+14. The explicitly selected SDK reads source *syntax*, with original UTF-16 coordinates: Express's last handler spelling, Nest HTTP/GraphQL/messages/gateways, JSX/data routes and simple Next-style default-exported pages. No unbound snippet is evidence of a deployed endpoint or a reliable call target.
+
+Public indexing adds only direct, imported `@nestjs/common` controller + method decorations and explicitly imported React Router `createBrowserRouter` calls with direct literal arrays/objects, preserving existing JSX handling. These are source *references*. Same-name decoys, type-only/shadowed imports, spread/getter/computed/duplicate or competing component values, missing component exports and compiler-owned endpoints do not gain a guessed target. Nest publication requires a single supported class decorator and one supported method decorator: an additional decorator can replace a class, method, or metadata. GraphQL, messaging, WebSockets, and Express in this tranche are fragment candidates only. This is not a full Nest router/module/container or Next.js deployment interpreter. Nested data routes, loaders, index routes, custom config and route matching precedence are not inferred.
+
+```sh
+cargo build --locked --offline -p spannercg --bin codeweave
+cargo build --locked --offline -p cg-indexer --example inspect_routes
+cargo test --locked --offline -p cg-indexer --test react_routes
+D=verification/framework_route_bodies
+python3 "$D/js.py" ../upstream target/debug/examples/inspect_routes /tmp/js22.json
+# Optional reproducible runtime verification, developer-only npm packages outside index root:
+mkdir -p /tmp/codeweave-router-deps
+cp "$D/phase15/runtime/"package*.json /tmp/codeweave-router-deps/
+npm ci --prefix /tmp/codeweave-router-deps --ignore-scripts --no-audit --no-fund
+python3 "$D/phase15/public.py" target/debug/codeweave ../upstream/node_modules/.bin/tsc /tmp/codeweave-router-deps /tmp/js-source.json
+python3 "$D/js_mutations.py" --root . --target target --output /tmp/js-mutations.json
+```
+
+The independent public control invokes TypeScript on actual pinned framework type definitions, Nest decorator metadata, React Router browser history in jsdom, and the local Codeweave CLI on the same source. No listener, arbitrary indexed application execution by Codeweave, or live deployment. Only the test runner executes this specific committed fixture. A missing route returns the router's in-process 404. Removing the imports must remove all three published references, including after a warm reindex.

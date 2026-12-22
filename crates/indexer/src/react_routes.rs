@@ -15,6 +15,7 @@ pub(super) struct Bridge {
 struct Site {
     route: Node,
     component: Reference,
+    basis: &'static str,
     owner: Option<String>,
 }
 fn children(n: Ast<'_>) -> impl Iterator<Item = Ast<'_>> {
@@ -34,7 +35,7 @@ fn point(n: Ast<'_>, src: &str) -> (u32, u32) {
             .count() as u32,
     )
 }
-fn reference(n: Ast<'_>, src: &str) -> Reference {
+pub(super) fn reference(n: Ast<'_>, src: &str) -> Reference {
     let (line, column) = point(n, src);
     Reference {
         reference_name: text(n, src).into(),
@@ -106,6 +107,118 @@ fn attrs<'a>(n: Ast<'a>, src: &str) -> Option<(String, Ast<'a>)> {
     }
     Some((path?, component?))
 }
+pub(super) struct Declaration<'a> {
+    pub mark: Ast<'a>,
+    pub router: Ast<'a>,
+    pub component: Ast<'a>,
+    pub path: String,
+    pub basis: &'static str,
+}
+fn object_route<'a>(item: Ast<'a>, src: &str) -> Option<(String, Ast<'a>)> {
+    let mut path = None;
+    let mut component = None;
+    for pair in children(item) {
+        if pair.kind() != "pair" {
+            return None;
+        }
+        let k = pair
+            .child_by_field_name("key")
+            .filter(|n| n.kind() == "property_identifier")?;
+        let v = pair.child_by_field_name("value")?;
+        match (text(k, src), v.kind()) {
+            ("path", "string") if path.is_none() => {
+                let raw = text(v, src);
+                let name = raw.get(1..raw.len().checked_sub(1)?)?;
+                if name.is_empty()
+                    || name.len() > 1024
+                    || name.contains('\\')
+                    || name.chars().any(char::is_control)
+                {
+                    return None;
+                }
+                path = Some(name.into())
+            }
+            ("element", "jsx_self_closing_element") if component.is_none() => {
+                component = Some(tag(v)?)
+            }
+            ("element", "jsx_element") if component.is_none() => {
+                component = Some(tag(v.child_by_field_name("open_tag")?)?)
+            }
+            ("Component", "identifier" | "member_expression") if component.is_none() => {
+                component = Some(v)
+            }
+            _ => return None,
+        }
+    }
+    let component = component?;
+    if !text(component, src)
+        .as_bytes()
+        .first()?
+        .is_ascii_uppercase()
+    {
+        return None;
+    }
+    Some((path?, component))
+}
+/// Return literal declarations from *one* AST node. The caller chooses between
+/// a lexical candidate convention and a proven ES module value binding.
+pub(super) fn declarations<'a>(
+    n: Ast<'a>,
+    src: &str,
+    accept: impl Fn(Ast<'a>, &str) -> bool,
+) -> Vec<Declaration<'a>> {
+    match n.kind() {
+        "jsx_opening_element" | "jsx_self_closing_element" => {
+            let Some(router) = tag(n).filter(|r| accept(*r, "Route")) else {
+                return vec![];
+            };
+            attrs(n, src)
+                .map(|(path, component)| Declaration {
+                    mark: n,
+                    router,
+                    component,
+                    path,
+                    basis: "react-router-jsx",
+                })
+                .into_iter()
+                .collect()
+        }
+        "call_expression" => {
+            let Some(router) = n.child_by_field_name("function").filter(|x| {
+                matches!(x.kind(), "identifier" | "member_expression")
+                    && accept(*x, "createBrowserRouter")
+            }) else {
+                return vec![];
+            };
+            let Some(args) = n.child_by_field_name("arguments") else {
+                return vec![];
+            };
+            let mut a = children(args);
+            let Some(array) = a.next().filter(|v| v.kind() == "array") else {
+                return vec![];
+            };
+            if a.next().is_some()
+                || array.named_child_count() > 1024
+                || children(array).any(|n| n.kind() != "object")
+            {
+                return vec![];
+            }
+            children(array)
+                .filter_map(|mark| {
+                    let (path, component) = object_route(mark, src)?;
+                    Some(Declaration {
+                        mark,
+                        router,
+                        component,
+                        path,
+                        basis: "react-router-data-object",
+                    })
+                })
+                .collect()
+        }
+        _ => vec![],
+    }
+}
 fn owner(n: Ast<'_>, src: &str, f: &GraphFile) -> Option<String> {
     let mut p = n.parent();
     while let Some(a) = p {
@@ -140,7 +253,11 @@ fn owner(n: Ast<'_>, src: &str, f: &GraphFile) -> Option<String> {
 }
 impl Bridge {
     pub fn scan(&mut self, f: &GraphFile, src: &str, module: &Module) {
-        if !matches!(f.language.as_str(), "tsx" | "jsx") || !src.contains("react-router") {
+        if !matches!(
+            f.language.as_str(),
+            "tsx" | "jsx" | "typescript" | "javascript"
+        ) || !src.contains("react-router")
+        {
             return;
         }
         let mut parser = Parser::new();
@@ -155,7 +272,7 @@ impl Bridge {
         }
         let mut pending = Vec::new();
         let mut refs = Vec::new();
-        let mut declarations = BTreeMap::<(usize, &str), ()>::new();
+        let mut shadow_decls = BTreeMap::<(usize, &str), ()>::new();
         let mut cursor = tree.walk();
         loop {
             let n = cursor.node();
@@ -169,7 +286,7 @@ impl Bridge {
                     let mut a = n.parent();
                     while let Some(scope) = a {
                         if scope.kind() == "statement_block" {
-                            declarations.insert((scope.id(), text(name, src)), ());
+                            shadow_decls.insert((scope.id(), text(name, src)), ());
                             break;
                         }
                         if scope.kind() == "program" {
@@ -179,41 +296,40 @@ impl Bridge {
                     }
                 }
             }
-            if matches!(n.kind(), "jsx_opening_element" | "jsx_self_closing_element") {
-                if let Some((name, path, target)) = tag(n).and_then(|t| {
-                    let b = module.binding(text(t, src), true)?;
-                    if !matches!(b.module.as_str(), "react-router" | "react-router-dom")
-                        || b.name != "Route"
-                    {
-                        return None;
-                    }
-                    let (path, target) = attrs(n, src)?;
-                    Some((t, path, target))
-                }) {
-                    let (line, col) = point(n, src);
-                    let route = Node {
-                        id: cg_kernel::node_id(
-                            &f.path,
-                            "route",
-                            &format!("react-router:{col}:{path}"),
-                            line,
-                        ),
-                        kind: "route".into(),
-                        name: path.clone(),
-                        qualified_name: format!("{}::route:{path}", f.path),
-                        file_path: f.path.clone(),
-                        language: f.language.clone(),
-                        start_line: line,
-                        end_line: line,
-                        start_column: col,
-                        end_column: col + 1,
-                        metadata: serde_json::json!({"framework":"react-router","registrationVerified":false}),
-                        ..Default::default()
-                    };
-                    refs.push(reference(name, src));
-                    refs.push(reference(target, src));
-                    pending.push((route, owner(n, src, f)))
-                }
+            for d in declarations(n, src, |t, expected| {
+                module.binding(text(t, src), true).is_some_and(|b| {
+                    matches!(b.module.as_str(), "react-router" | "react-router-dom")
+                        && b.name == expected
+                })
+            }) {
+                let (line, col) = point(d.mark, src);
+                let path = d.path;
+                let end = d.mark.end_position();
+                let ec = src[d.mark.end_byte() - end.column..d.mark.end_byte()]
+                    .encode_utf16()
+                    .count() as u32;
+                let route = Node {
+                    id: cg_kernel::node_id(
+                        &f.path,
+                        "route",
+                        &format!("react-router:{col}:{path}"),
+                        line,
+                    ),
+                    kind: "route".into(),
+                    name: path.clone(),
+                    qualified_name: format!("{}::route:{path}", f.path),
+                    file_path: f.path.clone(),
+                    language: f.language.clone(),
+                    start_line: line,
+                    end_line: end.row as u32 + 1,
+                    start_column: col,
+                    end_column: ec,
+                    metadata: serde_json::json!({"framework":"react-router","registrationVerified":false}),
+                    ..Default::default()
+                };
+                refs.push(reference(d.router, src));
+                refs.push(reference(d.component, src));
+                pending.push((route, owner(n, src, f), d.basis))
             }
             if cursor.goto_first_child() {
                 continue;
@@ -235,14 +351,14 @@ impl Bridge {
             let head = refs[i].reference_name.split('.').next().unwrap_or("");
             let mut a = tree.root_node().descendant_for_byte_range(off, off + 1);
             while let Some(scope) = a {
-                if declarations.contains_key(&(scope.id(), head)) {
+                if shadow_decls.contains_key(&(scope.id(), head)) {
                     blocked.insert(i);
                     break;
                 }
                 a = scope.parent();
             }
         }
-        for (i, (route, owner)) in pending.into_iter().enumerate() {
+        for (i, (route, owner, basis)) in pending.into_iter().enumerate() {
             if blocked.contains(&(2 * i)) {
                 continue;
             }
@@ -253,6 +369,7 @@ impl Bridge {
             self.routes.entry(f.path.clone()).or_default().push(Site {
                 route,
                 component,
+                basis,
                 owner,
             });
         }
@@ -313,7 +430,7 @@ impl Bridge {
                         )) {
                             continue;
                         }
-                        published.push(Edge{source:id.clone(),target:target.clone(),kind:"references".into(),line:Some(r.line),column:Some(r.column),provenance:"heuristic".into(),metadata:serde_json::json!({"basis":"react-router-jsx","role":"element-reference"})});
+                        published.push(Edge{source:id.clone(),target:target.clone(),kind:"references".into(),line:Some(r.line),column:Some(r.column),provenance:"heuristic".into(),metadata:serde_json::json!({"basis":site.basis,"role":"element-reference"})});
                     }
                 }
                 f.nodes.push(site.route.clone());

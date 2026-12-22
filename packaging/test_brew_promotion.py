@@ -35,7 +35,7 @@ def gates(meta):
     run=dict(id=17,run_attempt=1,workflow_id=321,path=wf["path"],event="workflow_dispatch",head_sha=meta["sha"],
              head_branch=TAG,status="completed",conclusion="success",repository={"full_name":promotion.REPO},
              head_repository={"full_name":promotion.REPO})
-    names=["coverage","source-truth","whole-bodies","mutation","verify","draft"]+[f"{s} ({r})" for s in ("native","brew-native") for r in TARGETS]
+    names=["coverage","source-truth","whole-bodies","full-local-parity","mutation","verify","draft"]+[f"{s} ({r})" for s in ("native","brew-native") for r in TARGETS]
     jobs=dict(total_count=len(names),jobs=[dict(name=n,conclusion="success") for n in names])
     return wf,run,jobs
 
@@ -62,10 +62,24 @@ class StableGate(unittest.TestCase):
         for key,val in [("head_sha","b"*40),("event","push"),("head_branch","main"),("run_attempt",2),
                         ("path","different.yml"),("conclusion","failure"),("head_repository",{"full_name":"another/fork"})]:
             with self.assertRaises(ValueError):promotion.check_run(meta,{**run,key:val},jobs,wf)
-        for gate in ["coverage","mutation","draft","native (", "brew-native ("]:
+        for gate in ["coverage","mutation","full-local-parity","draft","native (", "brew-native ("]:
             bad=copy.deepcopy(jobs)
             row=next(x for x in bad["jobs"] if x["name"].startswith(gate))
             row["conclusion"]="skipped"
+            with self.assertRaises(ValueError):promotion.check_run(meta,run,bad,wf)
+    def test_native_matrices_require_exact_targets_not_four_similar_names(self):
+        meta=self.meta();wf,run,jobs=gates(meta)
+        for prefix in ("native (","brew-native ("):
+            bad=copy.deepcopy(jobs)
+            row=next(j for j in bad["jobs"] if j["name"].startswith(prefix))
+            row["name"]=prefix+"unrecognized-runner)"
+            with self.assertRaisesRegex(ValueError,"incomplete native acceptance"):
+                promotion.check_run(meta,run,bad,wf)
+    def test_full_scope_cannot_be_substituted_by_old_success(self):
+        meta=self.meta();wf,run,jobs=gates(meta)
+        for stale in ("old-full-local-parity","whole-bodies"):
+            bad=copy.deepcopy(jobs)
+            next(j for j in bad["jobs"] if j["name"]=="full-local-parity")["name"]=stale
             with self.assertRaises(ValueError):promotion.check_run(meta,run,bad,wf)
     def test_no_downgrade_and_only_initial_head_only_or_known_formula(self):
         generated='  version "0.1.0"\n...\n'

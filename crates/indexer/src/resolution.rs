@@ -501,7 +501,9 @@ impl<'a> Lookup<'a> {
     ) -> Option<(String, &'static str)> {
         let k = r.reference_kind.as_str();
         let word = r.reference_name.as_str();
-        if matches!(k, "contains" | "exports") {
+        if matches!(k, "contains" | "exports")
+            || (import_blocked && f.language == "csharp" && k == "references")
+        {
             return None;
         }
         if ident(word) && !crate::project_paths::component_language(&f.language) {

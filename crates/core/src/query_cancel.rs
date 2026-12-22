@@ -1,5 +1,5 @@
 //! Cooperative cancellation on the current reader connection only.
-use crate::Store;
+use crate::{ReadView, Store};
 use anyhow::{ensure, Result};
 use serde_json::Value;
 
@@ -15,6 +15,34 @@ impl Store {
         args: &Value,
         stop: impl Fn() -> bool + Send + 'static,
     ) -> Result<Value> {
+        self.cancellable_read_view(tool, stop, |view| view.query(repo, tool, args))
+    }
+
+    /// Authorize an operator-selected local checkout and read its graph in a single WAL snapshot.
+    pub fn query_checkout_cancellable(
+        &self,
+        repo: &str,
+        binding: &str,
+        tool: &str,
+        args: &Value,
+        stop: impl Fn() -> bool + Send + 'static,
+    ) -> Result<Value> {
+        ensure!(
+            !matches!(tool, "list_repos" | "spannercg_list_repos"),
+            "checkout binding is repository scoped"
+        );
+        self.cancellable_read_view(tool, stop, |view| {
+            view.checkout_repo(Some(repo), binding)?;
+            view.query(Some(repo), tool, args)
+        })
+    }
+
+    fn cancellable_read_view<T>(
+        &self,
+        tool: &str,
+        stop: impl Fn() -> bool + Send + 'static,
+        read: impl FnOnce(&ReadView<'_>) -> Result<T>,
+    ) -> Result<T> {
         ensure!(!stop(), "request cancelled");
         ensure!(
             !matches!(tool, "text_search" | "spannercg_text_search"),
@@ -28,7 +56,7 @@ impl Store {
         }
         self.db.progress_handler(512, Some(stop));
         let _reset = Reset(&self.db);
-        self.query(repo, tool, args)
+        read(&self.read_view()?)
     }
 }
 
@@ -38,6 +66,41 @@ mod tests {
     use crate::{GraphFile, Snapshot};
     use serde_json::json;
     use std::sync::atomic::{AtomicUsize, Ordering};
+    #[test]
+    fn checkout_scoped_queries_do_not_inherit_bindings_or_cancel_later_reads() {
+        let mut store = Store::memory().unwrap();
+        let mut snapshot = Snapshot {
+            repo: "first".into(),
+            revision: "one".into(),
+            files: vec![],
+        };
+        store.replace(&snapshot).unwrap();
+        store
+            .set_provenance("first", "one", &json!({"_localCliRoot":"root-A"}))
+            .unwrap();
+        let ask = |store: &Store, tool: &str, stop: bool| {
+            store.query_checkout_cancellable("first", "root-A", tool, &json!({}), move || stop)
+        };
+        assert!(ask(&store, "status", true)
+            .unwrap_err()
+            .to_string()
+            .contains("cancelled"));
+        assert!(ask(&store, "list_repos", false).is_err());
+        assert_eq!(ask(&store, "status", false).unwrap()["revision"], "one");
+        snapshot.revision = "two".into();
+        store.replace(&snapshot).unwrap();
+        assert!(ask(&store, "status", false).is_err());
+        store
+            .set_provenance("first", "two", &json!({"_localCliRoot":"root-B"}))
+            .unwrap();
+        assert!(ask(&store, "status", false).is_err());
+        assert_eq!(
+            store
+                .query_checkout_cancellable("first", "root-B", "status", &json!({}), || false)
+                .unwrap()["revision"],
+            "two"
+        );
+    }
     #[test]
     fn cancel_interrupts_reads_and_clears_the_vm_hook() {
         let mut s = Store::memory().unwrap();

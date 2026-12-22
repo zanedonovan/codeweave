@@ -50,25 +50,40 @@ pub(crate) fn discover(a: DiscoveryArgs, db: &Path, repo: Option<&str>) -> Resul
         }
     };
     let empty = if toml { "" } else { "{}" };
-    let file = scoped_file(&handle, rel)?;
-    let exists = file.is_some();
-    let state = match file {
-        None => "absent",
-        Some(f) => {
-            let (raw, _) = super::read_regular(f)?;
-            match edit(&raw) {
-                Ok(Edit::Same) => "matching",
-                Ok(Edit::Changed(_)) => "absent",
-                Err(_) => "conflict-or-invalid",
+    let inspect = |path| -> Result<_> {
+        let file = scoped_file(&handle, path)?;
+        let exists = file.is_some();
+        let state = match file {
+            None => "absent",
+            Some(f) => {
+                let (raw, _) = super::read_regular(f)?;
+                match edit(&raw) {
+                    Ok(Edit::Same) => "matching",
+                    Ok(Edit::Changed(_)) => "absent",
+                    Err(_) => "conflict-or-invalid",
+                }
             }
-        }
+        };
+        Ok((exists, state))
     };
+    let (exists, state) = inspect(rel)?;
     let Edit::Changed(template) = edit(empty)? else {
         anyhow::bail!("no new entry generated");
     };
-    Ok(
-        json!({"target":absolute.join(rel),"exists":exists,"entryState":state,"template":template,"writes":false}),
-    )
+    let mut result = json!({"target":absolute.join(rel),"exists":exists,"entryState":state,"template":template,"writes":false});
+    if matches!(a.client, Client::Antigravity) {
+        let mut locations = Vec::new();
+        for (id, path) in [("legacy", LEGACY), ("unified", UNIFIED)] {
+            let (found, status) = if path == rel {
+                (exists, state)
+            } else {
+                inspect(path)?
+            };
+            locations.push(json!({"location":id,"target":absolute.join(path),"preferred":path==rel,"exists":found,"entryState":status}));
+        }
+        result["locations"] = locations.into();
+    }
+    Ok(result)
 }
 
 #[derive(Args)]
@@ -81,17 +96,20 @@ pub(crate) struct PrepareArgs {
 }
 
 #[cfg(unix)]
+const LEGACY: &str = ".gemini/antigravity/mcp_config.json";
+#[cfg(unix)]
+const UNIFIED: &str = ".gemini/config/mcp_config.json";
+#[cfg(unix)]
 fn preferred(client: Client, root: &std::fs::File) -> Result<&'static str> {
     match client {
         Client::Codex => Ok(".codex/config.toml"),
         Client::Pi => Ok(".pi/agent/mcp.json"),
         Client::Antigravity => {
-            const UNIFIED: &str = ".gemini/config/mcp_config.json";
             if scoped_file(root, ".gemini/config/.migrated")?.is_some()
                 || scoped_file(root, UNIFIED)?.is_some() {
                 Ok(UNIFIED)
             } else {
-                Ok(".gemini/antigravity/mcp_config.json")
+                Ok(LEGACY)
             }
         }
         _ => bail!("profile discovery supports codex, antigravity (agy) and pi; use an explicit --target for other clients"),

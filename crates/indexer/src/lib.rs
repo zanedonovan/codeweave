@@ -19,6 +19,7 @@ mod go_unpack;
 mod goframe;
 mod grpc_registration;
 mod iac_links;
+mod import_evidence;
 mod java_factory;
 mod java_wiring;
 mod jsx_render;
@@ -62,7 +63,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.56";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.57";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -184,6 +185,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     let mut jvm_imports = jvm_imports::Bridge::default();
     let mut laravel_events = laravel_events::Bridge::default();
     let mut mediatr = mediatr::Bridge::default();
+    let mut import_evidence = import_evidence::Bridge::default();
     let mut frontend_stores = frontend_stores::Bridge::default();
     let mut celery_apps = celery_apps::Apps::default();
     let mut cpp_factory = cpp_factory::Bridge::default();
@@ -231,6 +233,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
                     .push(path.chars().take(512).collect());
             }
         }
+        import_evidence.scan(&graph, &text);
         if lang == "terraform" && !docs.contains_key(&path) {
             iac_attrs.add(&path, &text);
         }
@@ -325,7 +328,10 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
             }
         }
         if !docs.contains_key(&path) {
-            let vetoes = lexical::blocked(&lang, &text, &graph.references);
+            let mut vetoes = lexical::blocked(&lang, &text, &graph.references);
+            if lang == "csharp" {
+                vetoes.extend(mediatr.managed_slots(&path));
+            }
             if !vetoes.is_empty() {
                 shadowed.insert(path.clone(), vetoes);
             }
@@ -428,6 +434,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         .chain(native_mobile.apply(&mut files, &covered, &es_modules, &js_paths))
         .chain(laravel_events.apply(&covered))
         .chain(mediatr.apply(&covered))
+        .chain(import_evidence.apply(&covered))
         .chain(frontend_stores.apply(&mut files, &covered, &es_modules, &js_paths))
         .chain(pinia.apply(&mut files, &covered, &es_modules, &js_paths))
     {

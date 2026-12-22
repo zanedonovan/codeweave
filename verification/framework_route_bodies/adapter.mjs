@@ -7,3 +7,4 @@ export const djangoResolver=extractor('django'), flaskResolver=extractor('flask'
 export const isPlayRoutesFile=p=>inspect('isPlayRoutesFile',p),isSourceFile=p=>inspect('isSourceFile',p);
 
 export const goResolver=extractor('go'),goframeResolver={...extractor('goframe'),detect:ctx=>inspect('declaresGoFrame','go.mod',ctx.readFile('go.mod')??'')};
+export const expressResolver=extractor('express'),nestjsResolver=extractor('nestjs'),reactResolver=extractor('react');

@@ -19,3 +19,22 @@ codeweave --db graph.sqlite --repo demo affected -p ./repo --quiet "$(cd repo &&
 The private checkout binding is not emitted by `status`, shared through MCP, or inherited by an `index-commit` snapshot. Older databases, copies of a project at a different location, and snapshots replaced by another producer need a working-tree `sync` before using this profile. A read by MCP (even with a configured `projectPath`), HTTP, or native JSON reads only the stored index; `-p` is not a switch for those services to read local source. `--store-source` is still off by default.
 
 This model assumes a trusted local index writer and database: an attacker who can rewrite the SQLite database can forge its evidence. A successful verified-checkout result means the bytes displayed matched the file hash at the pinned SQLite read revision. It does not mean every file is up to date, or that a native/MCP read will inspect the worktree.
+
+## Which checkout does this graph represent?
+
+On macOS or Linux, compare two local directories without opening a graph:
+
+```sh
+codeweave worktree-check --start ./feature --index-root ./main
+```
+
+A mismatch means **different working-tree roots, same Git common directory**. The commit can be identical. A null result does not say that the graph includes the files or is up to date. Conventional linked worktrees and the default nested submodule layout are recognized; incomplete, unsupported or forged pointers are not followed. An external main repository must be identifiable under the explicit roots or their ancestors. No Git process is started.
+
+To annotate reads by one **local stdio** agent, opt in at startup:
+
+```sh
+codeweave --db graph.sqlite --repo main serve --mcp --tools all \
+  --project-root ./main --worktree-start ./feature
+```
+
+The normal result still comes from the archive. For a confirmed mismatch, its JSON includes `worktreeNotice` with both operator-selected paths. If this repository is republished from a different checkout, the scoped read refuses it. Stop and start stdio with the newly intended checkout and archive. Other repo IDs and global listings do not carry the notice. This option is absent from HTTP and does not discover, update or switch an index.

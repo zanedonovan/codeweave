@@ -40,11 +40,15 @@ class Evidence(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"inventory differs"):module.verify_inventory(data)
     def test_declaration_only_body_must_be_identical_to_reviewed_bytes(self):
         rel="crates/core/src/model.rs";data=report();data["per_file"].pop(rel);data["not_in_export"]=[rel]
-        module.verify(data,SHA)
         with tempfile.TemporaryDirectory() as work:
             root=Path(work)
             with self.assertRaisesRegex(ValueError,"without counters"):module.verify(data,SHA,root)
-            entry=root/rel;entry.parent.mkdir(parents=True);entry.write_text("fn logic() { panic!() }")
+            entry=root/rel;entry.parent.mkdir(parents=True)
+            # Exercise the actual reviewed digest on its frozen fixture. Production
+            # model evolution is not permission to extend the coverage exception.
+            entry.write_bytes((ENTRY.parent/"fixtures/model-declarations-v1.rs.txt").read_bytes())
+            module.verify(data,SHA,root)
+            entry.write_text("fn logic() { panic!() }")
             with self.assertRaisesRegex(ValueError,"without counters"):module.verify(data,SHA,root)
     def test_stale_missing_or_absent_input_never_passes(self):
         with self.assertRaises(ValueError):module.verify(report(), "2"*40)

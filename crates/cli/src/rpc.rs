@@ -45,6 +45,16 @@ impl Service {
         cancel: Option<CancellationToken>,
         access: &crate::archive_access::ReadAccess,
     ) -> Result<Value> {
+        self.query_from_local(name, args, cancel, access, None)
+    }
+    fn query_from_local(
+        &self,
+        name: &str,
+        args: &Value,
+        cancel: Option<CancellationToken>,
+        access: &crate::archive_access::ReadAccess,
+        working: Option<&crate::worktree::LocalRoots>,
+    ) -> Result<Value> {
         catalog::validate(name, args)?;
         if let Some(path) = args["projectPath"].as_str() {
             let root = self
@@ -68,6 +78,18 @@ impl Service {
         }
 
         let repo = args["repo"].as_str().or(self.repo.as_deref());
+        // This path is configured only by the local stdio operator. projectPath is never
+        // a filesystem read, and a cross-repo or global query cannot inherit a notice.
+        if let (Some(working), Some(selected)) = (working, self.repo.as_deref()) {
+            if repo == Some(selected) && name != "list_repos" {
+                let check = working.inspect()?;
+                return access.run(&self.db, |s| {
+                    check.query(s, selected, name, args, move || {
+                        cancel.as_ref().is_some_and(|c| c.is_cancelled())
+                    })
+                });
+            }
+        }
         access.run(&self.db, |store| match cancel {
             Some(ct) => store.query_cancellable(repo, name, args, move || ct.is_cancelled()),
             None => store.query(repo, name, args),
@@ -82,6 +104,7 @@ pub struct GraphHandler {
     service: Service,
     access: crate::archive_access::ReadAccess,
     slots: Arc<Semaphore>,
+    local_worktree: Option<Arc<crate::worktree::LocalRoots>>,
 }
 impl GraphHandler {
     pub fn new(service: Service, slots: Arc<Semaphore>) -> Self {
@@ -89,7 +112,20 @@ impl GraphHandler {
             service,
             slots,
             access: Default::default(),
+            local_worktree: None,
         }
+    }
+    pub(crate) fn with_local_worktree(mut self, path: Option<PathBuf>) -> Result<Self> {
+        if let Some(start) = path {
+            self.local_worktree = Some(Arc::new(crate::worktree::LocalRoots::new(
+                &start,
+                self.service
+                    .root
+                    .as_deref()
+                    .context("--project-root required")?,
+            )?));
+        }
+        Ok(self)
     }
     pub(crate) fn with_access(mut self, access: crate::archive_access::ReadAccess) -> Self {
         self.access = access;
@@ -154,8 +190,10 @@ impl ServerHandler for GraphHandler {
         catalog::validate(name, &args).map_err(invalid)?;
         let service = self.service.clone();
         let access = self.access.clone();
+        let working = self.local_worktree.clone();
         let reply = run_job(self.slots.clone(), ctx.ct, move |ct| {
-            let response = service.query_maybe_cancel(name, &args, Some(ct), &access)?;
+            let response =
+                service.query_from_local(name, &args, Some(ct), &access, working.as_deref())?;
             bounded_json(&response)
         })
         .await?;

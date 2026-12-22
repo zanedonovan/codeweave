@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 use std::path::{Component, Path, PathBuf};
 
 #[cfg(unix)]
-mod unix;
+pub(super) mod unix;
 #[derive(Clone, Copy, ValueEnum)]
 enum Client {
     Codex,
@@ -40,7 +40,7 @@ fn regular_absolute(p: &Path) -> bool {
         && p.to_str()
             .is_some_and(|s| s.len() <= 4096 && !s.chars().any(char::is_control))
 }
-pub(super) enum Plan {
+pub(in crate::lifecycle::config) enum Plan {
     Missing,
     Current,
     Change(String),

@@ -24,6 +24,7 @@ env:
   CARGO_PROFILE_TEST_DEBUG: '0'
 jobs:
   native:
+    name: native (${{ matrix.target }})
     # Scoped diagnostics never alter tag/manual candidate qualification.
     if: github.event_name != 'push' || !startsWith(github.ref, 'refs/heads/qa/head-brew-')
     strategy:
@@ -72,6 +73,7 @@ jobs:
           path: dist/*
           if-no-files-found: error
   brew-native:
+    name: brew-native (${{ matrix.target }})
     if: github.event_name != 'push' || !startsWith(github.ref, 'refs/heads/qa/binaries-')
     # Exercise the actual HEAD formula without racing GitHub's moving main.
     # Only the test source URL is replaced; fetch/install/test are unmodified.
@@ -79,10 +81,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {runner: macos-15, host: Darwin-arm64}
-          - {runner: macos-15-intel, host: Darwin-x86_64}
-          - {runner: ubuntu-24.04-arm, host: Linux-aarch64}
-          - {runner: ubuntu-24.04, host: Linux-x86_64}
+          - {runner: macos-15, host: Darwin-arm64, target: aarch64-apple-darwin}
+          - {runner: macos-15-intel, host: Darwin-x86_64, target: x86_64-apple-darwin}
+          - {runner: ubuntu-24.04-arm, host: Linux-aarch64, target: aarch64-unknown-linux-gnu}
+          - {runner: ubuntu-24.04, host: Linux-x86_64, target: x86_64-unknown-linux-gnu}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: ${{ matrix.host == 'Darwin-x86_64' && 240 || 90 }}
     env:
@@ -381,15 +383,72 @@ jobs:
           python3 -B verification/quality/run_whole_bodies.py --upstream "$PWD/.body-reference" --candidate "$PWD" --commit "$GITHUB_SHA" \
             --archive "$BODY_ARCHIVE" --checksums "$RUNNER_TEMP/body-checksums" --binary "$RUNNER_TEMP/body-cli" --scala-jars "$RUNNER_TEMP/scala-compilers" \
             --probe "$RUNNER_TEMP/body-build/release/examples/portable_body_probe" --cargo-log "$RUNNER_TEMP/body-cargo.jsonl" --out "$RUNNER_TEMP/body-evidence"
+      - name: Bind raw evidence to this candidate workflow attempt
+        if: always()
+        shell: bash
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/body-evidence"
+          python3 -c 'import json,os,pathlib; p=pathlib.Path(os.environ["RUNNER_TEMP"])/"body-evidence/candidate-run.json"; p.write_text(json.dumps(dict(repository=os.environ["GITHUB_REPOSITORY"],commit=os.environ["GITHUB_SHA"],upstream="0be8aa41994daa80a3f2262bed4c6ff12dc4494b",run_id=os.environ["GITHUB_RUN_ID"],run_attempt=os.environ["GITHUB_RUN_ATTEMPT"])))'
       - name: Preserve all raw and individual-assertion outcomes, including failures
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: candidate-original-body-evidence
+          name: candidate-original-body-evidence-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/body-evidence
             ${{ runner.temp }}/whole-body-mutations.json
           if-no-files-found: warn
+  full-local-parity:
+    # Not an aggregate of green finite subsets. Currently reports uncovered sites and fails closed.
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && (inputs.strict_acceptance || inputs.stage_draft) && needs.verify.result == 'success' }}
+    needs: [verify, whole-bodies]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: cloudspannerecosystem/spannercg
+          ref: 0be8aa41994daa80a3f2262bed4c6ff12dc4494b
+          path: .full-reference
+          persist-credentials: false
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: verified-native-candidates
+          path: ${{ runner.temp }}/full-assets
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: candidate-original-body-evidence-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/full-subset
+      - name: Inventory actual current-run evidence; no stable release from a 335-case subset
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd .full-reference && npm ci --ignore-scripts --no-audit --no-fund)
+          assets="$RUNNER_TEMP/full-assets"
+          tag=$(python3 -c 'import tomllib; print("v"+tomllib.load(open("crates/cli/Cargo.toml","rb"))["package"]["version"])')
+          python3 packaging/release.py verify "$tag" "$assets" > "$RUNNER_TEMP/full-sums"
+          cmp "$assets/SHA256SUMS" "$RUNNER_TEMP/full-sums"
+          archive="$assets/codeweave-$tag-x86_64-unknown-linux-gnu.tar.gz"
+          tar -xOzf "$archive" codeweave > "$RUNNER_TEMP/full-cli"
+          python3 -B -m unittest discover -s verification/quality -p test_full_local_parity.py
+          python3 -B verification/quality/full_local_parity.py --upstream .full-reference --archive "$archive" --checksums "$RUNNER_TEMP/full-sums" \
+            --binary "$RUNNER_TEMP/full-cli" --commit "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" \
+            --subset "$RUNNER_TEMP/full-subset/body-evidence" --out "$RUNNER_TEMP/full-local-parity.json"
+      - name: Preserve complete recognized scope and current-run blockers
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: candidate-full-local-parity-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/full-local-parity.json
+          if-no-files-found: error
   mutation:
     if: github.event_name == 'workflow_dispatch' && (inputs.strict_acceptance || inputs.stage_draft)
     runs-on: ubuntu-24.04
@@ -433,7 +492,7 @@ jobs:
           if-no-files-found: warn
   draft:
     if: github.event_name == 'workflow_dispatch' && inputs.stage_draft && github.ref_type == 'tag'
-    needs: [verify, brew-native, coverage, source-truth, whole-bodies, mutation]
+    needs: [verify, brew-native, coverage, source-truth, whole-bodies, full-local-parity, mutation]
     runs-on: ubuntu-24.04
     permissions:
       contents: write

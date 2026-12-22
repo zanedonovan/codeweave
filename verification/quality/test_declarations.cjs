@@ -21,6 +21,7 @@ function fullName(node, title) {
   return [...groups,title].join(' ');
 }
 const portable = process.argv.includes('--portable-titles');
+const allTitles = process.argv.includes('--all-static-titles');
 const portableSuites = new Set(['include-config','exclude-config','extension-mapping','android-res-exclusion']
   .map(name=>'__tests__/'+name+'.test.ts'));
 const suites = {};
@@ -39,7 +40,7 @@ for (const name of cp.execFileSync('git',['-C',root,'ls-files','-z','--','__test
              /\.(todo|skip)$/.test(form) || (n.arguments.length===2 && ts.isIdentifier(n.arguments[1])))) {
         const first=n.arguments[0], staticTitle=ts.isStringLiteralLike(first);
         rows.push({line:lineno(n.getStart(sf)),end:lineno(n.getEnd()),title:staticTitle?first.text:first.getText(sf),form,
-          ...(portable && portableSuites.has(name) && staticTitle ? {full_title:fullName(n,first.text)} : {}),
+          ...((allTitles || portable && portableSuites.has(name)) && staticTitle ? {full_title:fullName(n,first.text)} : {}),
           ...(staticTitle?{}:{dynamic:true})});
       }
     }

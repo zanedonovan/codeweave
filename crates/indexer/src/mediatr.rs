@@ -2,6 +2,7 @@
 //! message contract, handler interface and its concrete Handle parameter.
 mod scopes;
 mod sites;
+mod type_slots;
 mod types;
 use cap_std::fs::Dir;
 use cg_core::{Edge, GraphFile};
@@ -93,6 +94,7 @@ struct Handle {
 }
 #[derive(Default)]
 struct Unit {
+    slots: type_slots::TypeSlots,
     unmodeled_global_using: bool,
     decls: Vec<Decl>,
     sites: Vec<Site>,
@@ -270,11 +272,18 @@ impl Bridge {
                     .any(|t| t.kind() == "global")
             });
         let mut unit = Unit {
+            slots: type_slots::TypeSlots::from(gr, src, root),
             unmodeled_global_using: global,
             ..Default::default()
         };
         content(&mut unit, gr, src, tree.root_node(), &Names::default(), 0);
         self.units.insert(gr.path.clone(), unit);
+    }
+    pub(crate) fn managed_slots(&self, path: &str) -> impl Iterator<Item = usize> + '_ {
+        self.units
+            .get(path)
+            .into_iter()
+            .flat_map(|u| u.slots.managed.iter().copied())
     }
     pub(crate) fn project_scopes(&mut self, dir: &Dir) -> anyhow::Result<BTreeMap<String, String>> {
         self.scopes = scopes::discover(dir, self.units.keys())?;
@@ -367,7 +376,7 @@ impl Bridge {
                 }
             }
         }
-        let mut out = BTreeMap::<String, Vec<Edge>>::new();
+        let mut out = type_slots::edges(&self.units, &self.scopes, covered);
         for (path, u) in &self.units {
             if covered.contains(path.as_str()) {
                 continue;

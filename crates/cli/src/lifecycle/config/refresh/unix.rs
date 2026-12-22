@@ -4,7 +4,7 @@ use super::{
     Plan,
 };
 use anyhow::{bail, ensure, Context, Result};
-use rustix::fs::{openat, renameat, unlinkat, AtFlags, Mode, OFlags};
+use rustix::fs::{linkat, openat, renameat, unlinkat, AtFlags, Mode, OFlags};
 use rustix::io::Errno;
 use std::{
     ffi::{OsStr, OsString},
@@ -37,7 +37,7 @@ fn observe(dir: &File, name: &OsStr) -> Result<Option<Observed>> {
     // SAFETY: geteuid has no inputs or preconditions.
     ensure!(
         md.uid() == unsafe { libc::geteuid() } && md.mode() & 0o7000 == 0,
-        "refresh accepts only ordinary, same-user config files"
+        "edits accept only ordinary, same-user config files"
     );
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     ensure!(
@@ -67,7 +67,14 @@ fn lock(dir: &File, name: &OsStr) -> Result<File> {
     )?;
     let f = File::from(fd);
     let m = f.metadata()?;
-    ensure!(m.is_file() && m.nlink() == 1, "invalid config writer lock");
+    // This descriptor is a private cooperation primitive, never project content.
+    ensure!(
+        m.is_file()
+            && m.nlink() == 1
+            && m.uid() == unsafe { libc::geteuid() }
+            && m.mode() & 0o7022 == 0,
+        "invalid config writer lock"
+    );
     f.try_lock().context("config edit already active")?;
     Ok(f)
 }
@@ -84,7 +91,7 @@ impl Drop for Staged<'_> {
         }
     }
 }
-fn stage<'a>(dir: &'a File, owner: &Observed, body: &str) -> Result<Staged<'a>> {
+fn stage<'a>(dir: &'a File, owner: Option<&Observed>, body: &str) -> Result<Staged<'a>> {
     for _ in 0..16 {
         let name = OsString::from(format!(
             ".codeweave-refresh-{}-{}",
@@ -106,41 +113,74 @@ fn stage<'a>(dir: &'a File, owner: &Observed, body: &str) -> Result<Staged<'a>> 
             live: true,
         };
         let mut f = f;
-        ensure!(
-            f.metadata()?.gid() == owner.gid,
-            "replacement would change config group; unmodified"
-        );
+        if let Some(owner) = owner {
+            ensure!(
+                owner.gid == f.metadata()?.gid(),
+                "replacement would change config group; unmodified"
+            );
+        }
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         ensure!(
             rustix::fs::flistxattr_query(&f)? == 0,
             "temporary file inherited unsupported attributes; unmodified"
         );
         f.write_all(body.as_bytes())?;
-        f.set_permissions(owner.mode.clone())?;
+        if let Some(owner) = owner {
+            f.set_permissions(owner.mode.clone())?;
+        }
         f.sync_all()?;
         return Ok(staged);
     }
     bail!("cannot allocate private temporary config")
+}
+#[derive(Debug, PartialEq, Eq)]
+pub(in crate::lifecycle::config) enum Outcome {
+    Missing,
+    Unchanged,
+    Proposed,
+    Applied,
+}
+impl Outcome {
+    pub(in crate::lifecycle::config) fn changed(self) -> bool {
+        matches!(self, Self::Proposed | Self::Applied)
+    }
 }
 pub(super) fn refresh(
     path: &Path,
     apply: bool,
     plan: impl FnOnce(&str) -> Result<Plan>,
 ) -> Result<&'static str> {
+    Ok(match transaction(path, apply, None, plan)? {
+        Outcome::Missing => "notConfigured",
+        Outcome::Unchanged => "unchanged",
+        Outcome::Proposed => "wouldRefresh",
+        Outcome::Applied => "refreshed",
+    })
+}
+
+pub(in crate::lifecycle::config) fn transaction(
+    path: &Path,
+    apply: bool,
+    initial: Option<&str>,
+    plan: impl FnOnce(&str) -> Result<Plan>,
+) -> Result<Outcome> {
     let parent = path.parent().context("missing config directory")?;
     let name = path.file_name().context("missing config name")?;
     let dir = match confined_directory(parent) {
         Ok(f) => f,
-        Err(e) if e.downcast_ref::<Errno>() == Some(&Errno::NOENT) => return Ok("notConfigured"),
+        Err(e) if initial.is_none() && e.downcast_ref::<Errno>() == Some(&Errno::NOENT) => {
+            return Ok(Outcome::Missing)
+        }
         Err(e) => return Err(e),
     };
-    let Some(before) = observe(&dir, name)? else {
-        return Ok("notConfigured");
+    let before = observe(&dir, name)?;
+    let Some(text) = before.as_ref().map(|v| v.text.as_str()).or(initial) else {
+        return Ok(Outcome::Missing);
     };
-    let body = match plan(&before.text)? {
-        Plan::Missing => return Ok("notConfigured"),
-        Plan::Current => return Ok("unchanged"),
-        Plan::Change(_) if !apply => return Ok("wouldRefresh"),
+    let body = match plan(text)? {
+        Plan::Missing => return Ok(Outcome::Missing),
+        Plan::Current => return Ok(Outcome::Unchanged),
+        Plan::Change(_) if !apply => return Ok(Outcome::Proposed),
         Plan::Change(s) => s,
     };
     ensure!(
@@ -148,22 +188,28 @@ pub(super) fn refresh(
         "updated config would exceed size limit"
     );
     let _hold = lock(&dir, name)?;
-    let mut staged = stage(&dir, &before, &body)?;
+    let mut staged = stage(&dir, before.as_ref(), &body)?;
     let pinned = dir.metadata()?;
     let now = confined_directory(parent)?.metadata()?;
     ensure!(
         pinned.dev() == now.dev() && pinned.ino() == now.ino(),
         "config directory changed; retry"
     );
-    let final_read = observe(&dir, name)?.context("config disappeared; retry")?;
-    ensure!(
-        same(&before, &final_read),
-        "config changed while preparing edit; retry"
-    );
-    renameat(&dir, &staged.name, &dir, name)?;
-    staged.live = false;
+    match (before, observe(&dir, name)?) {
+        (Some(old), Some(now)) if same(&old, &now) => {
+            renameat(&dir, &staged.name, &dir, name)?;
+            staged.live = false;
+        }
+        (None, None) => {
+            // Publish the private, fully written file without replacing a concurrent creator.
+            linkat(&dir, &staged.name, &dir, name, AtFlags::empty())?;
+            unlinkat(&dir, &staged.name, AtFlags::empty())?;
+            staged.live = false;
+        }
+        _ => bail!("config changed while preparing edit; retry"),
+    }
     dir.sync_all()?;
-    Ok("refreshed")
+    Ok(Outcome::Applied)
 }
 
 #[cfg(test)]

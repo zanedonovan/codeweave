@@ -334,3 +334,6 @@ fn dotted_framework_name_can_be_shadowed_and_global_qualifier_is_distinct() {
     );
     assert_eq!(orig_counts(&snap(p, &mut db)), expected(&["Fire"]));
 }
+
+#[path = "csharp_slots/cases.rs"]
+mod declared_slots;

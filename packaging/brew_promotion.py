@@ -61,7 +61,7 @@ def check_run(meta, run, jobs, workflow):
           and run.get("repository",{}).get("full_name") == REPO
           and run.get("head_repository",{}).get("full_name") == REPO,
           "candidate does not come from the successful tagged workflow on this repository")
-    required = {"coverage","source-truth","whole-bodies","mutation","verify","draft"}
+    required = {"coverage","source-truth","whole-bodies","full-local-parity","mutation","verify","draft"}
     rows = jobs.get("jobs", [])
     check(len(rows) == jobs.get("total_count") and 0 < len(rows) <= 100,
           "incomplete workflow job inventory")
@@ -71,7 +71,7 @@ def check_run(meta, run, jobs, workflow):
               f"candidate gate {gate} did not succeed")
     for prefix in ("native (","brew-native ("):
         native = [j for j in rows if j["name"].startswith(prefix)]
-        check(len(native) == len({j["name"] for j in native}) == 4
+        check(len(native) == len(TARGETS) and {j["name"] for j in native} == {prefix + t + ")" for t in TARGETS}
               and all(j.get("conclusion") == "success" for j in native), "incomplete native acceptance")
 
 

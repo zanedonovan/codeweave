@@ -1,0 +1,4 @@
+- [x] 1. Capture exact original/baseline identities and assertions and verify previous raw vs whole coverage.
+- [x] 2. Implement only proven missing navigation/normalization, guard ambiguity, and test actual CLI/SDK plus compiler counterexamples.
+- [x] 3. Independently review and re-run complete groups, retaining actual unsupported cases and future work.
+- [ ] 4. Await independently measured integrated workspace coverage; do not infer coverage or full language parity from these 53 bodies.

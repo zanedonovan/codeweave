@@ -1,0 +1,129 @@
+"""Recompute the bounded candidate measurements, inventory the rest, and block stable.
+
+There is deliberately no "allow" input. A complete independently reviewed runner
+for remaining declarations, parameter rows, target conditions and assertionless
+tests does not exist. Source audit flags are never credited as executions.
+"""
+import argparse
+from collections import Counter
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+import body_controls
+import body_dialect
+import whole_body as Q
+
+HERE=Path(__file__).resolve().parent
+AUDIT=HERE.parent/'scope_audit'
+sys.path.insert(0,str(AUDIT))
+import verify as scope_audit
+
+def read(path):
+    def unique(pairs):
+        obj={}
+        for k,v in pairs:
+            Q.need(k not in obj,'duplicate JSON field: '+k)
+            obj[k]=v
+        return obj
+    Q.need(path.is_file() and not path.is_symlink(),'missing regular evidence file: '+path.name)
+    return json.loads(path.read_bytes(),object_pairs_hook=unique)
+
+def census(up):
+    ledger=AUDIT/'ledger.json'
+    scope_audit.verify(up,ledger)
+    data=read(ledger)['files']
+    sites=json.loads(subprocess.check_output(['node',HERE/'test_declarations.cjs',up,'--all-static-titles']))
+    filename='__tests__/db-reopen-on-replace.test.ts'
+    extras=json.loads(subprocess.check_output(['node',HERE.parent/'reopen_bodies/sites.cjs',up],input=(up/filename).read_bytes()))
+    bysite={}
+    for path,rows in sites.items():
+        for r in rows:
+            key=path,r['line']
+            Q.need(key not in bysite,'duplicate ordinary source identity')
+            bysite[key]={**r,'bucket':data[path]['bucket'],'source_sha256':data[path]['source_sha256']}
+    Q.need(len(bysite)==2915,'original source inventory drifted')
+    aliases={(r['line'],r['gate']) for r in extras if r['gate']!='it'}
+    Q.need(aliases=={(56,'posixOnly'),(64,'posixOnly'),(70,'windowsOnly'),(88,'posixOnly'),(119,'posixOnly')},'changed platform alias set')
+    for r in extras:
+        if r['gate']=='it':continue
+        key=filename,r['line'];Q.need(key not in bysite,'repeated platform alias')
+        bysite[key]={**r,'bucket':data[filename]['bucket'],'source_sha256':data[filename]['source_sha256']}
+    Q.need(len(bysite)==2920 and len(data)==227,'changed recognized universe')
+    return bysite
+
+def verify_stamp(stamp,commit,run,attempt):
+    Q.need(re.fullmatch(r'[0-9a-f]{40}',commit) and all(re.fullmatch(r'[1-9][0-9]*',str(i)) for i in [run,attempt]),'invalid immutable candidate identity')
+    Q.need(stamp=={'repository':'zanedonovan/codeweave','commit':commit,'upstream':Q.PIN,
+                   'run_id':str(run),'run_attempt':str(attempt)},'not the same exact candidate workflow attempt')
+
+def partial(folder,up,commit,member,run,attempt):
+    verify_stamp(read(folder/'candidate-run.json'),commit,run,attempt)
+    prov=read(folder/'provenance.json')
+    Q.need('qualification' not in prov and prov['candidate_commit']==commit and prov['release_member']==member and
+           prov['cli_sha256']==member['member_sha256'],'subset not measured on exact packaged executable')
+    Q.need(prov['cargo_lock_sha256']==Q.digest(Q.ROOT/'Cargo.lock') and prov['probe_source_sha256']==Q.digest(Q.ROOT/'crates/extract/examples/portable_body_probe.rs') and
+           prov['runners_sha256']==Q.runner_hashes(),'probe source, dependencies or adapter mismatch')
+    Q.need(prov['candidate_source_objects']=={p:Q.git(Q.ROOT,'rev-parse',commit+':'+p).decode() for p in ('Cargo.toml','Cargo.lock','crates/extract','crates/kernel','crates/core')},'wrong source object for native probe')
+    reports={k:read(folder/(k+'.json')) for k in Q.COUNTS}
+    raw=Q.decide(reports,read(folder/'runner-exits.json'),prov)
+    Q.need(raw==read(folder/'raw.json'),'raw 335 observations do not reproduce the submitted decision')
+    qualified=body_dialect.apply(body_controls.apply(raw,read(folder/'compiler-public-controls.json')),read(folder/'scala-dialect-controls.json'))
+    qualified['selected_source_semantics_pass']=qualified['release_gate_pass']
+    Q.need(qualified==read(folder/'decision.json'),'mismatched subset adjudication')
+    return reports,qualified
+
+def link(sites,reports):
+    observed={}
+    for mode,report in reports.items():
+        for row in report['cases']:
+            path='__tests__/'+row['file'].removeprefix('__tests__/')
+            title=row.get('title',row.get('test'))
+            if 'line' in row:
+                key=path,row['line']
+                Q.need(key in sites and title==sites[key].get('full_title'),'unknown declaration or wrong source title')
+            else:
+                ids=[k for k,v in sites.items() if k[0]==path and v.get('full_title')==title]
+                Q.need(len(ids)==1,'ambiguous original runtime title');key=ids[0]
+            Q.need(key not in observed,'cannot credit the same site twice')
+            observed[key]={'profile':mode,'runtime_title':title,'reference':row['reference']['status'],'native_raw':row['rust']['status']}
+    return observed
+
+def report(sites,observed):
+    rows=[];histogram=Counter()
+    for (path,line),site in sorted(sites.items()):
+        linked=observed.get((path,line))
+        if linked: state='bounded-paired-body'
+        elif site['bucket']=='provider-operation':state='provider-outside-local-no-credit'
+        else:state='no-current-accepted-pair-in-release-runner'
+        histogram[state]+=1
+        rows.append(dict(file=path,line=line,source_sha256=site['source_sha256'],title=site['title'],bucket=site['bucket'],status=state,measurement=linked))
+    # Do NOT turn an empty remainder into approval: per-declaration equality cannot
+    # certify unenumerated parameter values, platform branches or source-only bodies.
+    return dict(release_gate_pass=False,counts=dict(histogram),declared_sites=len(rows),sites=rows,
+                blockers=['Complete current-run local invocation matrix, assertion execution and independently reviewed disposition for every remaining applicable case are not implemented.',
+                'Missing, skipped, unasserted, unknown, mixed, source-only or presentation-only observations cannot be used as evidence of full local parity.'])
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    for k in ['upstream','archive','checksums','binary','subset','out']:p.add_argument('--'+k,type=Path,required=True)
+    for k in ['commit','run-id','attempt']:p.add_argument('--'+k,required=True)
+    a=p.parse_args();result={'release_gate_pass':False,'candidate':a.commit,'upstream':Q.PIN,'run_id':a.run_id,'attempt':a.attempt}
+    try:
+        Q.clean_revision(Q.ROOT,a.commit);Q.clean_revision(a.upstream,Q.PIN);Q.source_hashes(a.upstream)
+        sites=census(a.upstream)
+        result.update(report(sites,{}))
+        binding=Q.bind_archive(a.archive,a.checksums,a.binary);result['packaged_member']=binding
+        reports,selected=partial(a.subset,a.upstream,a.commit,binding,a.run_id,a.attempt)
+        pairs=link(sites,reports)
+        Q.need(len(pairs)==335,'unexpected represented subset size')
+        result.update(report(sites,pairs))
+        result['bounded_subset']=dict(raw=selected['raw_pass'],qualified=selected['release_gate_pass'],counts=selected['counts'])
+        result['receipt_sha256']={f.name:Q.digest(f) for f in a.subset.glob('*.json')}
+    except (ValueError,TypeError,KeyError,OSError,subprocess.CalledProcessError) as err:
+        result['error']=str(err)
+    a.out.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
+    print(json.dumps({k:v for k,v in result.items() if k not in ('sites','receipt_sha256')},ensure_ascii=False))
+    return 1
+if __name__=='__main__':raise SystemExit(main())

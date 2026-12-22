@@ -540,3 +540,126 @@ fn explicit_preparation_creates_only_selected_private_directories_and_never_conf
     assert_eq!(fs::read_dir(foreign).unwrap().count(), 0);
     assert!(!db.exists());
 }
+
+#[test]
+fn explicit_removal_is_side_effect_free_when_absent_and_never_uses_symlink_ancestors() {
+    let tmp = tempdir().unwrap();
+    let t = tmp.path().canonicalize().unwrap();
+    let db = t.join("graph");
+    let file = t.join("missing.json");
+    for target in [&file, &t.join("absent-dir/mcp.json")] {
+        assert_eq!(
+            go(
+                &db,
+                &[
+                    "uninstall",
+                    "--client",
+                    "pi",
+                    "--target",
+                    target.to_str().unwrap(),
+                    "--apply"
+                ]
+            )["written"],
+            false
+        );
+    }
+    assert_eq!(fs::read_dir(&t).unwrap().count(), 0);
+    let home = t.join("real");
+    fs::create_dir(&home).unwrap();
+    symlink(&home, t.join("alias")).unwrap();
+    let alias = t.join("alias/test.json");
+    for op in ["install", "uninstall"] {
+        let o = cli(
+            &db,
+            &[
+                op,
+                "--client",
+                "pi",
+                "--target",
+                alias.to_str().unwrap(),
+                "--apply",
+            ],
+        );
+        assert!(!o.status.success());
+        assert_eq!(fs::read_dir(&home).unwrap().count(), 0);
+    }
+    let file = home.join("test.json");
+    fs::write(&file, "{}").unwrap();
+    fs::set_permissions(&file, fs::Permissions::from_mode(0o4600)).unwrap();
+    for op in ["install", "uninstall"] {
+        assert!(!cli(
+            &db,
+            &[
+                op,
+                "--client",
+                "pi",
+                "--target",
+                file.to_str().unwrap(),
+                "--apply"
+            ]
+        )
+        .status
+        .success());
+        assert_eq!(fs::read_to_string(&file).unwrap(), "{}");
+    }
+}
+#[test]
+fn agy_lists_both_fixed_profiles_without_migrating_or_reporting_private_settings() {
+    let tmp = tempdir().unwrap();
+    let t = tmp.path().canonicalize().unwrap();
+    let db = t.join("db");
+    let legacy = t.join(".gemini/antigravity/mcp_config.json");
+    let unified = t.join(".gemini/config/mcp_config.json");
+    for file in [&legacy, &unified] {
+        fs::create_dir_all(file.parent().unwrap()).unwrap();
+    }
+    let arg = [
+        "client-profile",
+        "--client",
+        "agy",
+        "--profile-root",
+        t.to_str().unwrap(),
+    ];
+    assert_eq!(go(&db, &arg)["target"], legacy.to_str().unwrap());
+    go(
+        &db,
+        &[
+            "install",
+            "--client",
+            "agy",
+            "--target",
+            legacy.to_str().unwrap(),
+            "--apply",
+        ],
+    );
+    let b = fs::read(&legacy).unwrap();
+    fs::write(
+        &unified,
+        r#"{"mcpServers":{"codeweave":{"env":{"secret":"PRIVATE_SENTINEL_NOT_ECHOED"}}}}"#,
+    )
+    .unwrap();
+    let result = go(&db, &arg);
+    assert_eq!(result["target"], unified.to_str().unwrap());
+    assert_eq!(result["locations"][0]["entryState"], "matching");
+    assert_eq!(result["locations"][1]["entryState"], "conflict-or-invalid");
+    assert!(!result.to_string().contains("PRIVATE_SENTINEL"));
+    assert_eq!(fs::read(&legacy).unwrap(), b);
+    go(
+        &db,
+        &[
+            "uninstall",
+            "--client",
+            "agy",
+            "--target",
+            legacy.to_str().unwrap(),
+            "--apply",
+        ],
+    );
+    let result = go(&db, &arg);
+    assert_eq!(result["locations"][0]["entryState"], "absent");
+    assert_eq!(result["locations"][1]["entryState"], "conflict-or-invalid");
+    assert!(fs::read_to_string(&unified)
+        .unwrap()
+        .contains("PRIVATE_SENTINEL"));
+    assert!(!db.exists());
+}

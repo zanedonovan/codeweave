@@ -50,7 +50,7 @@ class NativeLanes(unittest.TestCase):
     def test_no_qa_promotion(self):
         draft=job(CANDIDATE,"draft")
         self.assertRegex(draft,r"if: github.event_name == 'workflow_dispatch' && inputs.stage_draft && github.ref_type == 'tag'\n")
-        self.assertIn("needs: [verify, brew-native, coverage, source-truth, whole-bodies, mutation]",draft)
+        self.assertIn("needs: [verify, brew-native, coverage, source-truth, whole-bodies, full-local-parity, mutation]",draft)
         self.assertNotIn("always()",draft)
         self.assertIn("needs: [native]",job(CANDIDATE,"verify"))
         self.assertEqual(CANDIDATE.count("contents: write"),1)

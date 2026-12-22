@@ -10,6 +10,7 @@ mod lifecycle;
 mod rpc;
 pub mod watch_policy;
 mod watch_queue;
+mod worktree;
 #[cfg(feature = "verification-probes")]
 #[doc(hidden)]
 pub mod verification_watch_queue {
@@ -73,6 +74,13 @@ enum Cmd {
         hints: bool,
         #[arg(long)]
         exclude: Vec<String>,
+    },
+    /// Compare two explicitly selected local Git working trees. Does not open or select any database.
+    WorktreeCheck {
+        #[arg(long)]
+        start: PathBuf,
+        #[arg(long)]
+        index_root: PathBuf,
     },
     /// Compare live source to the graph bound to this checkout. Does not reindex.
     Changes {
@@ -198,6 +206,9 @@ enum Cmd {
         upstream_surface: bool,
         #[arg(long, visible_alias = "path")]
         project_root: Option<PathBuf>,
+        /// Diagnose a different local working tree. Requires a revision-bound --repo and --project-root.
+        #[arg(long, requires = "project_root")]
+        worktree_start: Option<PathBuf>,
     },
     /// Bearer-authenticated, loopback-only read-only MCP server at POST /mcp.
     Http {
@@ -369,6 +380,9 @@ pub fn run() -> Result<()> {
                 compact,
             );
         }
+        Cmd::WorktreeCheck { start, index_root } => {
+            return out(worktree::check(&start, &index_root)?.show()?, compact)
+        }
         Cmd::Changes { path, exclude } => {
             return out(
                 compat::changes(
@@ -427,13 +441,14 @@ pub fn run() -> Result<()> {
             mcp: _,
             tools,
             project_root,
+            worktree_start,
             upstream_surface,
         } => {
             let handler = rpc::GraphHandler::new(
                 service(tools.as_deref(), project_root)?.with_surface(upstream_surface, false),
                 std::sync::Arc::new(tokio::sync::Semaphore::new(rpc::SLOTS)),
             );
-            return runtime()?.block_on(rpc::stdio(handler));
+            return runtime()?.block_on(rpc::stdio(handler.with_local_worktree(worktree_start)?));
         }
         Cmd::Status {
             dashboard: true,

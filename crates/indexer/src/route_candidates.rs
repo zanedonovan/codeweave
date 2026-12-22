@@ -8,12 +8,16 @@ mod astro;
 mod constructor;
 mod go;
 mod manifest;
+mod web;
 pub use go::declares_goframe;
 pub(crate) use manifest::{declared_frameworks, DeclaredFramework};
 pub(crate) fn local_bindings(f: &mut cg_core::GraphFile, src: &str) -> Vec<cg_core::Edge> {
     match f.language.as_str() {
         "python" => constructor::edges(f, src),
         "go" => go::bound(f, src),
+        "typescript" | "tsx" | "javascript" | "jsx" if src.contains("@nestjs/common") => {
+            web::nest_bound(f, src)
+        }
         _ => vec![],
     }
 }
@@ -46,6 +50,7 @@ pub fn inspect(framework: &str, path: &str, source: &str) -> Result<Candidates> 
             go::inspect(framework, path, source, &mut result)?
         }
         "go" | "goframe" => (),
+        "express" | "nestjs" | "react" => web::inspect(framework, path, source, &mut result)?,
         "play" if cg_extract::is_play_routes(path) => {
             let g = cg_extract::extract(path, source, "yaml")?;
             for mut n in g.nodes.into_iter().filter(|n| n.kind == "route") {

@@ -1,0 +1,2 @@
+- [x] Implement confined normal installs/removals and read-only dual-path discovery (d525a69); real Linux CLI lifecycle boundaries 11/11, guarded source 3/3.
+- [x] Independent read-only review and actual 50 checks (`verification/confined_clients/public-observed.json`); existing unchanged 28-case installer report preserved, not reclassified. Separate native Codex package A/B fixture, no real user profile.

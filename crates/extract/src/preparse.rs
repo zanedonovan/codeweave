@@ -301,10 +301,14 @@ fn c_family<'a>(s: &'a str, cpp: bool, path: &str, rule: Option<CFamilyRule>) ->
                 }
                 _ => {}
             }
-            // Never repair a CV-qualified free function by merely stripping a
-            // vendor spelling. For leading-underscore inline macros accept the
-            // conservative form only inside a witnessed class/struct body.
-            let inline_scope = !t.s.starts_with('_') || simple_class_scope.last() == Some(&true);
+            // A cv-qualified method is valid in a class, not at translation-unit
+            // scope. Keep unusual underscore-prefixed dialect spellings unless
+            // the enclosing class or a complete plain free definition is clear.
+            let inline_scope = !t.s.starts_with('_')
+                || simple_class_scope.last() == Some(&true)
+                || (simple_class_scope.is_empty()
+                    && matches!(t.s, "_ALWAYS_INLINE_" | "_FORCE_INLINE_")
+                    && plain_free_inline(&ts, &pairs, i));
             let fence = t.first
                 || matches!(
                     prev,
@@ -645,6 +649,50 @@ fn c_family<'a>(s: &'a str, cpp: bool, path: &str, rule: Option<CFamilyRule>) ->
         edits.retain(|e| s[e.span.0..e.span.1].is_ascii());
     }
     apply(s, edits)
+}
+/// A syntax hint, not proof of an SDK macro's definition. Require a direct
+/// translation-unit declaration, not just a token at the start of some line.
+fn plain_free_inline(ts: &[Token<'_>], pairs: &[Option<usize>], i: usize) -> bool {
+    const MAX_TOKENS: usize = 256;
+    let previous = ts[..i]
+        .iter()
+        .rev()
+        .find(|t| !t.s.starts_with("//") && !t.s.starts_with("/*"));
+    if previous.is_some_and(|t| !t.directive && !matches!(t.s, ";" | "}")) {
+        return false;
+    }
+    let Some([result, name, open]) = ts.get(i + 1..i + 4) else {
+        return false;
+    };
+    if !ident(result.s) || !ident(name.s) || open.s != "(" {
+        return false;
+    }
+    let Some(close) = pairs[i + 3] else {
+        return false;
+    };
+    // A qualified, declared-only or otherwise affected definition is outside
+    // this repair. Never bridge preprocessor directives in either region.
+    let end = ts.len().min(i + MAX_TOKENS);
+    if close + 1 >= end || ts[close + 1].s != "{" || ts[i..=close].iter().any(|t| t.directive) {
+        return false;
+    }
+    let mut depth = 1;
+    for t in &ts[close + 2..end] {
+        if t.directive {
+            return false;
+        }
+        match t.s {
+            "{" => depth += 1,
+            "}" => {
+                depth -= 1;
+                if depth == 0 {
+                    return true;
+                }
+            }
+            _ => {}
+        }
+    }
+    false
 }
 fn ident(s: &str) -> bool {
     s.as_bytes()
