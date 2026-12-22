@@ -374,7 +374,7 @@ fn wide_affected_projection_distinguishes_direct_input_duplicates_from_omitted_r
     let mut store = Store::memory()?;
     let p = "src/production.rs";
     let mut filenames = vec![file(p, vec![node(p, "target", "target", "function", 1)])];
-    for i in 0..2050 {
+    for i in 0..2051 {
         let n = format!("n{i:04}");
         let p = format!("tests/{n}.rs");
         let mut f = file(&p, vec![node(&p, &n, "exercise", "function", 1)]);
@@ -392,6 +392,22 @@ fn wide_affected_projection_distinguishes_direct_input_duplicates_from_omitted_r
     assert_eq!(a["truncated"], true);
     assert_eq!(a["totalDependentsTraversed"], 2048);
     assert_eq!(a["affectedTests"].as_array().unwrap().len(), 2049);
+    // Three already-known earliest files consume SQL rows, not discovery budget.
+    // Even the sentinel row would not fill the global capacity; there is a
+    // real further row outside the SQL LIMIT that must never appear "complete".
+    let lookahead = q(
+        &store,
+        "repo",
+        "affected",
+        json!({"files":[p,"tests/n0000.rs","tests/n0001.rs","tests/n0002.rs"]}),
+    );
+    assert_eq!(lookahead["truncated"], true);
+    assert_eq!(lookahead["totalDependentsTraversed"], 2046);
+    assert!(!lookahead["affectedTests"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|f| f == "tests/n2050.rs"));
     // Without a duplicate direct input the global discovery budget, not the
     // raw SQL sentinel, must still record overflow.
     let full = q(&store, "repo", "affected", json!({"files":[p]}));
@@ -399,7 +415,7 @@ fn wide_affected_projection_distinguishes_direct_input_duplicates_from_omitted_r
     assert_eq!(full["truncated"], true);
     let mut exact = store.snapshot("repo")?.unwrap();
     exact.revision = "v2".into();
-    exact.files.pop();
+    exact.files.truncate(2050); // target plus precisely 2049 dependents
     store.replace(&exact)?;
     let cap = q(
         &store,

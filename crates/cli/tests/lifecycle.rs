@@ -345,3 +345,55 @@ fn linked_worktree_git_commit_works_but_an_unverified_gitdir_pointer_is_rejected
         ],
     );
 }
+
+#[test]
+fn watcher_restarts_with_bad_config_preserves_snapshot_then_recovers_and_honors_sigint() {
+    let t = tempdir().unwrap();
+    let p = t.path().join("checkout");
+    fs::create_dir(&p).unwrap();
+    let db = t.path().join("graph");
+    let src = p.join("main.py");
+    let cfg = p.join("spannercg.json");
+    let log = t.path().join("watch.log");
+    fs::write(&src, "def previous(): pass\n").unwrap();
+    go(&db, &["--repo", "sample", "index", p.to_str().unwrap()]);
+    fs::write(&cfg, "{not-json").unwrap();
+    fs::write(&src, "def recovered(): pass\n").unwrap();
+    let mut child = Process(
+        Command::new(BIN)
+            .arg("--db")
+            .arg(&db)
+            .args([
+                "--repo",
+                "sample",
+                "watch",
+                p.to_str().unwrap(),
+                "--debounce-ms",
+                "25",
+                "--reconcile-secs",
+                "1",
+            ])
+            .stdout(Stdio::null())
+            .stderr(fs::File::create(&log).unwrap())
+            .spawn()
+            .unwrap(),
+    );
+    condition(|| {
+        fs::read_to_string(&log)
+            .is_ok_and(|s| s.contains("initial sync failed; retaining last snapshot"))
+    });
+    assert!(contains(&db, "previous"));
+    assert!(!contains(&db, "recovered"));
+    assert_eq!(go(&db, &["writer-status"])["writerActive"], true);
+    fs::write(&cfg, "{}").unwrap();
+    condition(|| contains(&db, "recovered"));
+    assert!(!contains(&db, "previous"));
+    let ok = Command::new("kill")
+        .args(["-INT", &child.0.id().to_string()])
+        .status()
+        .unwrap();
+    assert!(ok.success());
+    condition(|| child.0.try_wait().unwrap().is_some_and(|s| s.success()));
+    assert_eq!(go(&db, &["writer-status"])["writerActive"], false);
+    assert!(fs::read_to_string(log).unwrap().contains("watch stopped"));
+}
