@@ -153,50 +153,16 @@ fn vetoes<'s>(root: Node<'_>, s: &'s str) -> Option<(BTreeSet<&'s str>, BTreeSet
     }
     None
 }
-/// Convert only requested UTF-16 columns to bytes in one pass per source line.
-fn positions(s: &str, rs: &[Reference]) -> Vec<(usize, usize)> {
-    let mut by_line: BTreeMap<u32, Vec<(usize, usize)>> = BTreeMap::new();
-    for (i, r) in rs.iter().enumerate() {
-        if r.reference_kind == "calls"
-            && r.reference_name
-                .split_once('.')
-                .is_some_and(|(a, b)| super::resolution::ident(a) && super::resolution::ident(b))
-        {
-            by_line
-                .entry(r.line)
-                .or_default()
-                .push((r.column as usize, i));
-        }
-    }
-    let mut result = vec![];
-    let mut start = 0;
-    for (l, line) in s.split_inclusive('\n').enumerate() {
-        if let Some(cols) = by_line.get_mut(&(l as u32 + 1)) {
-            cols.sort_unstable();
-            let mut next = cols.iter().peekable();
-            let mut units = 0;
-            for (off, ch) in line.char_indices() {
-                while let Some(&&(want, i)) = next.peek() {
-                    if want > units {
-                        break;
-                    }
-                    if want == units {
-                        result.push((i, start + off))
-                    }
-                    next.next();
-                }
-                if next.peek().is_none() {
-                    break;
-                }
-                units += ch.len_utf16();
-            }
-        }
-        start += line.len();
-    }
-    result
-}
 pub fn kotlin(s: &str, rs: &[Reference]) -> Hints {
-    let sites = positions(s, rs);
+    let sites = crate::lexical::reference_positions(
+        s,
+        rs.iter().enumerate().filter(|(_, r)| {
+            r.reference_kind == "calls"
+                && r.reference_name.split_once('.').is_some_and(|(a, b)| {
+                    super::resolution::ident(a) && super::resolution::ident(b)
+                })
+        }),
+    );
     if sites.is_empty() {
         return Hints::new();
     }

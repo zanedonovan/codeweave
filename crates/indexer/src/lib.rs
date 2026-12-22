@@ -1,6 +1,7 @@
 //! Build and publish a coherent, repository-scoped code graph in one transaction.
 mod corpus;
 mod go_invocations;
+mod lexical;
 mod overlay;
 mod receivers;
 mod resolution;
@@ -14,7 +15,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.4";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.5";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -99,6 +100,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     let mut hasher = Sha256::new();
     frame(&mut hasher, DERIVATION.as_bytes());
     frame(&mut hasher, &[o.store_source as u8]);
+    let mut shadowed = BTreeMap::new();
     let mut receiver_hints = BTreeMap::new();
     let mut go_packages = BTreeMap::<String, String>::new();
     for entry in corpus.files {
@@ -126,6 +128,12 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
             report.extracted += 1;
             g
         };
+        if !docs.contains_key(&path) {
+            let vetoes = lexical::blocked(&lang, &text, &graph.references);
+            if !vetoes.is_empty() {
+                shadowed.insert(path.clone(), vetoes);
+            }
+        }
         if lang == "kotlin" && !docs.contains_key(&path) {
             receiver_hints.insert(path.clone(), receivers::kotlin(&text, &graph.references));
         }
@@ -167,8 +175,16 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
             f.source = None
         }
     }
+    resolution::go_owners(&mut files, &go_packages);
     let covered = docs.keys().map(String::as_str).collect();
-    let edges = resolution::resolve(&files, &covered, &go_packages, &modules, &receiver_hints);
+    let edges = resolution::resolve(
+        &files,
+        &covered,
+        &go_packages,
+        &modules,
+        &receiver_hints,
+        &shadowed,
+    );
     for (f, e) in files.iter_mut().zip(edges) {
         report.nodes += f.nodes.len();
         report.structural_edges += f.edges.len();

@@ -8,13 +8,30 @@ use serde_json::json;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Component, Path};
 pub fn go_package(src: &str) -> Option<&str> {
-    src.lines()
-        .find_map(|s| {
-            let mut t = s.trim_start().split_whitespace();
-            (t.next() == Some("package")).then(|| t.next()).flatten()
-        })
-        .map(|s| s.trim_end_matches(';'))
-        .filter(|s| ident(s))
+    // Build tags and package comments precede the declaration. Never select
+    // a line that only looks like "package decoy" inside a multiline comment.
+    let mut code = src.trim_start_matches('\u{feff}');
+    loop {
+        code = code.trim_start();
+        if let Some(comment) = code.strip_prefix("//") {
+            code = comment.split_once('\n')?.1;
+            continue;
+        }
+        if let Some(comment) = code.strip_prefix("/*") {
+            code = comment.split_once("*/")?.1;
+            continue;
+        }
+        break;
+    }
+    let rest = code.strip_prefix("package")?;
+    if !rest.starts_with(char::is_whitespace) {
+        return None;
+    }
+    let rest = rest.trim_start();
+    let end = rest
+        .find(|c: char| c != '_' && !c.is_alphanumeric())
+        .unwrap_or(rest.len());
+    (end > 0).then_some(&rest[..end])
 }
 pub struct GoModules(pub BTreeMap<String, String>);
 impl GoModules {
@@ -417,6 +434,7 @@ impl<'a> Lookup<'a> {
         r: &Reference,
         bs: &[Binding],
         pkgs: &BTreeMap<String, String>,
+        import_blocked: bool,
     ) -> Option<(String, &'static str)> {
         let k = r.reference_kind.as_str();
         let word = r.reference_name.as_str();
@@ -433,8 +451,58 @@ impl<'a> Lookup<'a> {
                     .map(|t| (t, "same-file"));
             }
         }
+        // A C++ namespace-qualified free function is distinct from a
+        // class method. Only resolve a literal qualified identity in this TU;
+        // never compare its trailing name across translation units.
+        if f.language == "cpp" && k == "calls" && word.contains("::") {
+            let from = self.nodes.get(r.from_node_id.as_str())?;
+            if !from.qualified_name.contains("::") || word.starts_with("::") {
+                let qualified = word.trim_start_matches("::");
+                if qualified.split("::").all(ident) {
+                    if let Some((_, leaf)) = qualified.rsplit_once("::") {
+                        return unique(
+                            find(&self.files, &f.path, leaf, k)
+                                .into_iter()
+                                .filter(|n| n.kind == "function" && n.qualified_name == qualified)
+                                .map(|n| n.id.clone())
+                                .collect(),
+                        )
+                        .map(|id| (id, "qualified-free-function"));
+                    }
+                }
+            }
+        }
+        if import_blocked {
+            return None;
+        }
         let mut matches = vec![];
         for b in bs {
+            if f.language == "python" {
+                // In `from pkg import module as m; m.f()`, "module"
+                // names a file only if no conflicting package attribute is
+                // present. Resolve relative members in their own package root.
+                if let (Some(item), Some(rest)) =
+                    (&b.exported, word.strip_prefix(&format!("{}.", b.local)))
+                {
+                    if ident(rest)
+                        && !module_paths(f, &b.module).iter().any(|p| {
+                            self.files
+                                .get(p.as_str())
+                                .is_some_and(|m| m.contains_key(item.as_str()))
+                        })
+                    {
+                        let sep = if b.module.ends_with('.') { "" } else { "." };
+                        let sub = format!("{}{sep}{item}", b.module);
+                        for path in module_paths(f, &sub) {
+                            matches.extend(
+                                self.imported(&path, rest, r)
+                                    .into_iter()
+                                    .map(|n| n.id.clone()),
+                            );
+                        }
+                    }
+                }
+            }
             let exported = match &b.exported {
                 Some(name) if b.local == word => name.as_str(),
                 None => match word.strip_prefix(&format!("{}.", b.local)) {
@@ -494,12 +562,60 @@ impl<'a> Lookup<'a> {
         unique(matches).map(|id| (id, "import-or-package"))
     }
 }
+/// Attach Go methods declared outside their owner's file without reusing a
+/// same-named type from another directory/package or choosing a build variant.
+pub fn go_owners(fs: &mut [GraphFile], pkgs: &BTreeMap<String, String>) {
+    type Key = (String, String, String);
+    let mut owners: BTreeMap<Key, Vec<(usize, String)>> = BTreeMap::new();
+    let mut methods = Vec::new();
+    for (i, f) in fs.iter().enumerate() {
+        let Some(pkg) = pkgs.get(&f.path) else {
+            continue;
+        };
+        let key = |name: &str| (parent(&f.path).to_owned(), pkg.clone(), name.to_owned());
+        for n in &f.nodes {
+            if matches!(n.kind.as_str(), "struct" | "type_alias") && n.qualified_name == n.name {
+                owners
+                    .entry(key(&n.name))
+                    .or_default()
+                    .push((i, n.id.clone()));
+            }
+            if n.kind == "method" {
+                if let Some((ty, name)) = n.qualified_name.split_once("::") {
+                    if name == n.name && ident(ty) {
+                        methods.push((i, key(ty), n.id.clone()));
+                    }
+                }
+            }
+        }
+    }
+    for (i, k, m) in methods {
+        let Some(candidates) = owners.get(&k) else {
+            continue;
+        };
+        let [(owner_file, owner)] = candidates.as_slice() else {
+            continue;
+        };
+        if *owner_file == i {
+            continue;
+        }
+        fs[*owner_file].edges.push(Edge {
+            source: owner.clone(),
+            target: m,
+            kind: "contains".into(),
+            provenance: "heuristic".into(),
+            metadata: json!({"basis":"go-package-receiver"}),
+            ..Default::default()
+        });
+    }
+}
 pub fn resolve(
     fs: &[GraphFile],
     covered: &BTreeSet<&str>,
     pkgs: &BTreeMap<String, String>,
     mods: &GoModules,
     receiver_hints: &BTreeMap<String, super::receivers::Hints>,
+    shadowed: &BTreeMap<String, BTreeSet<usize>>,
 ) -> Vec<Vec<Edge>> {
     let lookup = Lookup::new(fs, pkgs, mods);
     fs.iter()
@@ -516,7 +632,15 @@ pub fn resolve(
                     .and_then(|h| h.get(&i))
                     .and_then(|ty| lookup.typed_member(f, r, ty))
                     .map(|t| (t, "local-static-receiver"))
-                    .or_else(|| lookup.target(f, r, &bs, pkgs));
+                    .or_else(|| {
+                        lookup.target(
+                            f,
+                            r,
+                            &bs,
+                            pkgs,
+                            shadowed.get(&f.path).is_some_and(|v| v.contains(&i)),
+                        )
+                    });
                 if let Some((target, basis)) = target {
                     let kind = if r.reference_kind == "function_ref" {
                         "references"
