@@ -1,0 +1,21 @@
+{
+  "scope": "Precisely selected behavioural faults for celery_apps, not comprehensive.",
+  "command": "cargo test --offline --locked -p cg-indexer-domain-celery-apps --test celery_apps",
+  "baseline": "passed",
+  "mutations": [
+    {
+      "mutant": "select-first-ambiguous-provider",
+      "state": "killed",
+      "failingTests": [
+        "actual_imported_app_binding_is_required_and_refreshed_on_provider_edits"
+      ]
+    },
+    {
+      "mutant": "accept-repo-shadow-of-celery-distribution",
+      "state": "killed",
+      "failingTests": [
+        "actual_imported_app_binding_is_required_and_refreshed_on_provider_edits"
+      ]
+    }
+  ]
+}

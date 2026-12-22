@@ -1,0 +1,79 @@
+{
+  "scope": "ten targeted public graph outcomes for MediatR; not exhaustive",
+  "command": "cargo test --offline --locked -p cg-indexer-mediatr-mutation --test mediatr",
+  "baseline": "passed",
+  "mutations": [
+    {
+      "mutant": "receiver-operation",
+      "state": "killed",
+      "failingTests": [
+        "source_message_and_target_scip_coverage_each_veto_derived_edges",
+        "aliases_closed_generic_actual_message_and_source_scope_not_filename_or_global_name",
+        "original_fixture_respects_vendor_receiver_then_recovers_four_with_imediator"
+      ]
+    },
+    {
+      "mutant": "request-one-handler",
+      "state": "killed",
+      "failingTests": [
+        "wrong_handler_contract_duplicates_and_response_type_are_not_authority"
+      ]
+    },
+    {
+      "mutant": "actual-handle-response",
+      "state": "killed",
+      "failingTests": [
+        "return_response_must_match_local_task_does_not_imply_system_task_and_project_global_usings_abstain"
+      ]
+    },
+    {
+      "mutant": "abstract-owner",
+      "state": "killed",
+      "failingTests": [
+        "return_response_must_match_local_task_does_not_imply_system_task_and_project_global_usings_abstain"
+      ]
+    },
+    {
+      "mutant": "compiler-covered-message",
+      "state": "killed",
+      "failingTests": [
+        "source_message_and_target_scip_coverage_each_veto_derived_edges"
+      ]
+    },
+    {
+      "mutant": "shadowing-global-using",
+      "state": "killed",
+      "failingTests": [
+        "return_response_must_match_local_task_does_not_imply_system_task_and_project_global_usings_abstain"
+      ]
+    },
+    {
+      "mutant": "projects-must-not-collapse",
+      "state": "killed",
+      "failingTests": [
+        "aliases_closed_generic_actual_message_and_source_scope_not_filename_or_global_name"
+      ]
+    },
+    {
+      "mutant": "enclosing-namespace-shadow",
+      "state": "killed",
+      "failingTests": [
+        "dotted_framework_name_can_be_shadowed_and_global_qualifier_is_distinct"
+      ]
+    },
+    {
+      "mutant": "reassigned-value",
+      "state": "killed",
+      "failingTests": [
+        "aliases_closed_generic_actual_message_and_source_scope_not_filename_or_global_name"
+      ]
+    },
+    {
+      "mutant": "local-type-spoof",
+      "state": "killed",
+      "failingTests": [
+        "wrong_handler_contract_duplicates_and_response_type_are_not_authority"
+      ]
+    }
+  ]
+}

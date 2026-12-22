@@ -1,5 +1,5 @@
 {
-  "scope": "five selected ESM and store-ownership mutations; not exhaustive",
+  "scope": "six selected ESM, store-ownership and accessor mutations; not exhaustive",
   "command": "cargo test --offline --locked -p cg-indexer-pinia-mutation --test pinia_links",
   "baseline": "passed",
   "mutations": [
@@ -25,9 +25,17 @@
       ]
     },
     {
+      "mutant": "accessor-is-not-callable",
+      "state": "killed",
+      "failingTests": [
+        "accessors_are_not_action_methods_and_opaque_shapes_do_not_leak_public_actions"
+      ]
+    },
+    {
       "mutant": "alias-only-as-action-name",
       "state": "killed",
       "failingTests": [
+        "explicit_setup_function_named_alias_and_direct_const_only_conserve_runtime_scope",
         "pinia_requires_imported_factory_specific_store_public_action_and_scoped_receiver"
       ]
     },
@@ -35,7 +43,12 @@
       "mutant": "first-enqueue-before-binding",
       "state": "killed",
       "failingTests": [
-        "pinia_requires_imported_factory_specific_store_public_action_and_scoped_receiver"
+        "compiler_covered_source_or_target_vetoes_heuristic_graph_augmentation",
+        "explicit_setup_function_named_alias_and_direct_const_only_conserve_runtime_scope",
+        "pinned_upstream_store_pair_contains_three_exact_action_owners",
+        "accessors_are_not_action_methods_and_opaque_shapes_do_not_leak_public_actions",
+        "pinia_requires_imported_factory_specific_store_public_action_and_scoped_receiver",
+        "fanout_limit_is_per_source_unique_targets_not_number_of_rows_in_the_store"
       ]
     }
   ]

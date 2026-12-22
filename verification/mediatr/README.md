@@ -1,0 +1,24 @@
+# MediatR source-level dispatch, not DI registration
+
+[Paired observation](observed.json) from two real indexer executables over identical source bytes. We compare source and target paths, symbol kinds/names, line ranges, dispatch line, edge kind, provenance and via. The [MIT upstream fixture at 0be8aa41](https://github.com/cloudspannerecosystem/spannercg/blob/0be8aa41994daa80a3f2262bed4c6ff12dc4494b/__tests__/mediatr-dispatch-synthesizer.test.ts) supplied the original C# source. Its clean control produces 0 edges in either index.
+
+| Fixture | Reference | Rust | Why |
+| --- | ---: | ---: | --- |
+| Original request/notification test | 4 | 3 | The fourth site calls `Publish` on a field declared **ISender**. The official [ISender](https://github.com/LuckyPennySoftware/MediatR/blob/main/src/MediatR/ISender.cs) supplies Send, not Publish. The fixture contains no extension authorizing that call. |
+| Same source except the field and its constructor parameter are typed **IMediator** | 4 | 4 | [IMediator](https://github.com/LuckyPennySoftware/MediatR/blob/main/src/MediatR/IMediator.cs) inherits both ISender and [IPublisher](https://github.com/LuckyPennySoftware/MediatR/blob/main/src/MediatR/IPublisher.cs). All projected rows match. This fixture still omits unrelated types such as `ThingsVm`; it is not a successful dotnet compilation report. |
+
+**What authorizes an edge.** A tree-sitter C# invocation must call the actual `Send`/`Publish` member spelling on a parameter, field or local whose declared interface permits that operation. Source witnesses the message type via a typed binding, inline construction, or a `var` initialized with an explicit constructor. A matching message declaration and framework marker, generic handler interface, concrete public instance `Handle` with that message type and canonical cancellation token, and the expected `System.Threading.Tasks.Task` / `Task<TResponse>` return must agree. See the [request](https://github.com/LuckyPennySoftware/MediatR/blob/main/src/MediatR/IRequestHandler.cs) and [notification](https://github.com/LuckyPennySoftware/MediatR/blob/main/src/MediatR/INotificationHandler.cs) contracts. Non-framework user types named ISender, Task, etc. must not authorize dispatch. When a response DTO is absent, only the identical simple unaliased spelling in the same lexical namespace is admitted, and never as an inferred message type.
+
+**Scope and ambiguity.** Namespace, qualified names, explicit using aliases and fully closed concrete generic message arguments contribute to type identity. A request requires exactly one found candidate; a notification can reach multiple distinct observed implementations. Links never cross distinct project markers. We look only at the names of ancestor `*.csproj` entries; without a project marker we limit a join to one directory. Two competing project files, checked-in global using directives, open generics, nested owner classes, dynamically computed arguments, reassigned bindings and ambiguous descriptions may result in missing links. A project is re-indexed when ownership changes even if the C# source does not. No heuristic link is added when the source, message declaration or handler file has a SCIP document. Each source file is limited to 80 unique caller/target pairs.
+
+The resulting edge is a **possible** dispatch inferred from source with `heuristic` provenance; it does not prove a NuGet package was restored, that a DI container registered a handler, or that a call actually ran. `dispatchAt` is the call location; `registeredAt` has the same value only for upstream display compatibility. This does not execute MSBuild, load NuGet, evaluate conditional compilation, generic variance, runtime handler registrations, extension methods, explicit interface implementations or inter-project references. For example, an unregistered but well-typed handler can still appear; a runtime-registered handler in another project can be absent.
+
+Reproduce with locked Rust dependencies and a separately built pinned original:
+```sh
+cargo test --locked --offline -p cg-indexer --test mediatr
+python3 verification/mediatr/observe.py /path/to/built-original target/debug/codeweave --output /tmp/mediatr-pair.json
+cmp verification/mediatr/observed.json /tmp/mediatr-pair.json
+python3 verification/mediatr/mutate.py --root . --target target --output /tmp/mediatr-faults.json
+```
+
+The [targeted mutation report](mutations.json) records **10/10** selected, compiling faults killed by running the public indexer: receiver operation, Send cardinality, actual method return, abstract owner, compiler-owned message, global using, project separation, enclosing namespace shadowing, reassignment, and a user-defined MediatR impersonator. This is not a 100% code-coverage claim. The SCIP veto tests deliberately use synthetic documents, not a C# compiler run.

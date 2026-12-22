@@ -1,0 +1,260 @@
+{
+  "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "daf62eb49f8df612cc38c8f58435880f70da629f96dd1289e5723d182e326d20",
+  "method": "Both real local CLIs on separate temporary projects, using the exact literal file writes in 17 pinned original test cases. Compare same-family synthesized edges by both natural endpoints (path, kind, name, start/end line) and edge kind; not location/evidence metadata, syntax coverage, or production performance. Reference edges on a failed port index remain in the denominator; no claims about false positives on a failed index. No fixture/test code executed.",
+  "not_hydrated": [
+    "c-fnptr reports a monotonic within-pass progress fraction over its file sweeps: fixture names/content generated in a runtime loop, not a literal project or graph assertion."
+  ],
+  "summary": {
+    "erlang-behaviour-synthesizer.test.ts": {
+      "fixtures": 3,
+      "port_indexed": 3,
+      "expected": 5,
+      "exact": 5,
+      "extras_across_indexed": 0
+    },
+    "c-fnptr-synthesizer.test.ts": {
+      "fixtures": 14,
+      "port_indexed": 14,
+      "expected": 23,
+      "exact": 23,
+      "extras_across_indexed": 0
+    }
+  },
+  "cases": [
+    {
+      "suite": "c-fnptr-synthesizer.test.ts",
+      "test": "bridges a {name, fn} command table dispatched through p->fn() (the git shape)",
+      "inputs": {
+        "cmd.c": "6622e35a05ff743c2dd2f33228235f5ccd7e280e3edc75a99f982b0dd00662aa"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "expected": 2,
+      "exact": 2,
+      "missing": [],
+      "extras": []
+    },
+    {
+      "suite": "c-fnptr-synthesizer.test.ts",
+      "test": "bridges designated-init (.handler = fn) and by-value c.fn() dispatch",
+      "inputs": {
+        "ops.c": "97963fe4c105c802c49ba128d369677be8826a588696a10d80a543f7b3530857"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "expected": 1,
+      "exact": 1,
+      "missing": [],
+      "extras": []
+    },
+    {
+      "suite": "c-fnptr-synthesizer.test.ts",
+      "test": "bridges the typedef-field + field\u2190field double-hop (the hook_demo.c shape)",
+      "inputs": {
+        "hook.c": "a2273f7e0528b4b05415c28e4dea84eab0ae7efd1d357e2024bb84eb8a4c3982"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "expected": 2,
+      "exact": 2,
+      "missing": [],
+      "extras": []
+    },
+    {
+      "suite": "c-fnptr-synthesizer.test.ts",
+      "test": "keys by (struct, field): distinct fn-pointer fields do not cross-bleed",
+      "inputs": {
+        "vtable.c": "677cf3ed5b20efa38a0b763dc1f60b00a1322696d35002533a756961901cec7e"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "expected": 1,
+      "exact": 1,
+      "missing": [],
+      "extras": []
+    },
+    {
+      "suite": "c-fnptr-synthesizer.test.ts",
+      "test": "does not bridge a plain data field, and no-ops on a struct with no dispatch",
+      "inputs": {
+        "data.c": "30e578039492d4ac8aa1cdd1d3077fa4ca5adb77bc7e3a9371be50bd66ab2433"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "expected": 0,
+      "exact": 0,
+      "missing": [],
+      "extras": []
+    },
+    {
+      "suite": "c-fnptr-synthesizer.test.ts",
+      "test": "is a no-op on a project with no C/C++ (clean control)",
+      "inputs": {
+        "app.js": "ae94023d98c24af3ccea291a1b21ad20098c75e8f7b79729d5b6c1deb142c8d6"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "expected": 0,
+      "exact": 0,
+      "missing": [],
+      "extras": []
+    },
+    {
+      "suite": "c-fnptr-synthesizer.test.ts",
+      "test": "bridges a macro-built table with a typedef field, type-alias macro, and chained dispatch",
+      "inputs": {
+        "reg.h": "7bb1b9f74161c4cf8b3281dfca03eabff054e6f20629acecdec0a19ff3649fbf",
+        "reg.c": "26ef3517cebe54a5380bd66c5129fa744eff3ba6355669a21e76d10a2d5c346b"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "expected": 2,
+      "exact": 2,
+      "missing": [],
+      "extras": []
+    },
+    {
+      "suite": "c-fnptr-synthesizer.test.ts",
+      "test": "reads a macro-built table from a non-indexed #included file",
+      "inputs": {
+        "inc.h": "a616f45fa4835ea0488fa3061207a8c7329e24d724176d6526397ad4cb7faf12",
+        "inc.c": "a243f73efde1196c3855eccc41ec182e7eb00ba46b852de9c60b1e844ff2d7b2",
+        "ops.def": "fe99ba148a46f1236ece1a3126d913dc3615ce96d1e2c3e5f52b84debc9ea7f8"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "expected": 2,
+      "exact": 2,
+      "missing": [],
+      "extras": []
+    },
+    {
+      "suite": "c-fnptr-synthesizer.test.ts",
+      "test": "expands a header-defined macro that produces a brace-wrapped element",
+      "inputs": {
+        "fn.h": "033b8ff6e5eb727f439f30b6686648a6855a92a6c933b1ec2afaa4a8b91decaa",
+        "fn.c": "46179b843b9d89c45a203d793817d137df46486528436ea1175a22f057d8b3c5"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "expected": 2,
+      "exact": 2,
+      "missing": [],
+      "extras": []
+    },
+    {
+      "suite": "c-fnptr-synthesizer.test.ts",
+      "test": "bridges an #ifdef-guarded inline-struct table dispatched by array subscript",
+      "inputs": {
+        "cmds.h": "aee3ffd9f02728b884b5056cebd7075ae96eb1ba817f1335642e36b45bbd640c",
+        "main.c": "088b8d4282aef84af99d140bcbdf703646a4c8aaea8eaa8f9add20472b9d4d0e"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "expected": 2,
+      "exact": 2,
+      "missing": [],
+      "extras": []
+    },
+    {
+      "suite": "c-fnptr-synthesizer.test.ts",
+      "test": "bridges a bare array of function pointers dispatched by subscript (the opcode-table shape)",
+      "inputs": {
+        "cpu.c": "19d5e7192876313676ad7f1028af8528413d4fef0bf00708313f145607cbb3e8"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "expected": 2,
+      "exact": 2,
+      "missing": [],
+      "extras": []
+    },
+    {
+      "suite": "c-fnptr-synthesizer.test.ts",
+      "test": "bridges a designated + cast-wrapped array with a calling-convention typedef (the Zend dtor shape)",
+      "inputs": {
+        "rc.c": "25d0f7c7f83eafba22c4d4bce763b7fc4f4deb12894b1cc84ecaa615f33f522d"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "expected": 3,
+      "exact": 3,
+      "missing": [],
+      "extras": []
+    },
+    {
+      "suite": "c-fnptr-synthesizer.test.ts",
+      "test": "resolves same-named file-local arrays to their own file (no cross-file leak)",
+      "inputs": {
+        "a.c": "2166c5ee73d505c46cc35ce6af707db895a16e6991bc37ae414a00ead769d53e",
+        "b.c": "1cd0cd192a32343ea0a89e446ef3a5cfb60a5781dfbcea8953a63a298f31d0a8"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "expected": 4,
+      "exact": 4,
+      "missing": [],
+      "extras": []
+    },
+    {
+      "suite": "c-fnptr-synthesizer.test.ts",
+      "test": "does not bridge a fn-pointer array that is registered, not dispatched (the searchers control)",
+      "inputs": {
+        "pkg.c": "d6355663fd060b93e9f94e935f8220bb11245d2c86ba8409b345bb0ce0c328f3"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "expected": 0,
+      "exact": 0,
+      "missing": [],
+      "extras": []
+    },
+    {
+      "suite": "erlang-behaviour-synthesizer.test.ts",
+      "test": "bridges Var:fn(...) dispatch to every implementer, gated on behaviour + export + arity",
+      "inputs": {
+        "src/worker_behaviour.erl": "ef631e709b8e56543e78c1f5a6e000db47cd349ad1bc05dfab37a8c02dea50e7",
+        "src/worker_a.erl": "5d973fb5b3eb1793d1f6e7d4093a67a826032a7275826c112a0eec4c20e7edab",
+        "src/worker_b.erl": "8d7538005f20221f1b2bf975c11ee13b70b75907fffe63102ba767fd83714cf1",
+        "src/freeloader.erl": "bc3137af2188f7263c5b5786888cd998a665d8e7297243af56bd8ba5dd40a2b1",
+        "src/runner.erl": "0e4b9bc476e354b305a92c89bb546234e578d0394641858c60ec6a2e8fde95a9"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "expected": 4,
+      "exact": 4,
+      "missing": [],
+      "extras": []
+    },
+    {
+      "suite": "erlang-behaviour-synthesizer.test.ts",
+      "test": "bails when two behaviours declare the same callback name and arity",
+      "inputs": {
+        "src/impl_left.erl": "06a0fed8b63857e87ba53e8e7350f2e11978be65c36074c7611d65e24f1c47ff",
+        "src/caller.erl": "48f4bf07fecf39fb8a1799abc143550a3369dff6f627fd2659b099be28b960c0"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "expected": 0,
+      "exact": 0,
+      "missing": [],
+      "extras": []
+    },
+    {
+      "suite": "erlang-behaviour-synthesizer.test.ts",
+      "test": "does not link an implementer whose callback is not exported",
+      "inputs": {
+        "src/hook_behaviour.erl": "2610b0dde4b03c136a3f4de8334c620d953304d6939db04810681bd66333af59",
+        "src/private_impl.erl": "f2d81f38626924daf4cc81224ae399877ab85da9a1794e508b7784ce0afdc5f8",
+        "src/public_impl.erl": "985809a48b58e3d1ce5e0d76435927c917af66f894f925b9976d9b2680c558bc"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "expected": 1,
+      "exact": 1,
+      "missing": [],
+      "extras": []
+    }
+  ]
+}

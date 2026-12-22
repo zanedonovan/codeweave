@@ -10,7 +10,8 @@ faults=[
  ('non-pinia-lookalike','pinia','b.module == "pinia" && b.name == "defineStore"','b.name == "defineStore"'),
  ('wrong-receiver-after-assignment','pinia','if blocked.contains(&(lex, object))','if false && blocked.contains(&(lex, object))'),
  ('missing-import-shadow-veto','pinia','Some((r, true)) = calls.get','Some((r, _)) = calls.get'),
+ ('accessor-is-not-callable','pinia','(!accessor).then_some(v)','Some(v)'),
  ('alias-only-as-action-name','pinia','local.get(internal)','local.get(public)'),
  ('first-enqueue-before-binding','pinia','if binding.end > at','if binding.end <= at'),
 ]
-if __name__=='__main__':runner.main(faults,'pinia_links','cg-indexer-pinia-mutation','five selected ESM and store-ownership mutations; not exhaustive')
+if __name__=='__main__':runner.main(faults,'pinia_links','cg-indexer-pinia-mutation','six selected ESM, store-ownership and accessor mutations; not exhaustive')

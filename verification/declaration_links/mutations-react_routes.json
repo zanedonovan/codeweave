@@ -1,0 +1,21 @@
+{
+  "scope": "Precisely selected behavioural faults for react_routes, not comprehensive.",
+  "command": "cargo test --offline --locked -p cg-indexer-domain-react-routes --test react_routes",
+  "baseline": "passed",
+  "mutations": [
+    {
+      "mutant": "accept-lookalike-react-router-package",
+      "state": "killed",
+      "failingTests": [
+        "actual_router_symbol_lexical_owner_and_component_export_define_the_route"
+      ]
+    },
+    {
+      "mutant": "attribute-shadowed-component-to-import",
+      "state": "killed",
+      "failingTests": [
+        "actual_router_symbol_lexical_owner_and_component_export_define_the_route"
+      ]
+    }
+  ]
+}

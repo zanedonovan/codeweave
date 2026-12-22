@@ -1,0 +1,28 @@
+{
+  "scope": "Precisely selected behavioural faults for jvm_imports, not comprehensive.",
+  "command": "cargo test --offline --locked -p cg-indexer-domain-jvm-imports --test jvm_imports",
+  "baseline": "passed",
+  "mutations": [
+    {
+      "mutant": "ignore-kotlin-lexical-value-shadow",
+      "state": "killed",
+      "failingTests": [
+        "locals_overloads_and_nonconstructible_types_do_not_claim_dispatch"
+      ]
+    },
+    {
+      "mutant": "import-an-instance-member-as-top-level",
+      "state": "killed",
+      "failingTests": [
+        "nested_classes_and_instance_members_are_not_top_level_value_imports"
+      ]
+    },
+    {
+      "mutant": "treat-nonconstructible-class-as-default",
+      "state": "killed",
+      "failingTests": [
+        "locals_overloads_and_nonconstructible_types_do_not_claim_dispatch"
+      ]
+    }
+  ]
+}

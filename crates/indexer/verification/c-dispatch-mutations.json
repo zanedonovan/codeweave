@@ -1,0 +1,42 @@
+{
+  "scope": "Five selected real mutations on 11+ integration tests; not an overall mutation score.",
+  "command": "cargo test --offline --locked -p cg-indexer-c-dispatch-mutation --test erlang_c_links",
+  "baseline": "passed",
+  "mutations": [
+    {
+      "mutant": "literal-slot-is-any-handler",
+      "state": "killed",
+      "failingTests": [
+        "literal_slots_do_not_union_and_mutation_or_escape_disables_an_array"
+      ]
+    },
+    {
+      "mutant": "writable-table-still-eligible",
+      "state": "killed",
+      "failingTests": [
+        "literal_slots_do_not_union_and_mutation_or_escape_disables_an_array"
+      ]
+    },
+    {
+      "mutant": "cross-object-field-transfer",
+      "state": "killed",
+      "failingTests": [
+        "callback_assignment_uses_receiver_identity_and_source_order"
+      ]
+    },
+    {
+      "mutant": "macro-receiver-loses-table-identity",
+      "state": "killed",
+      "failingTests": [
+        "same_type_macro_tables_keep_object_identity_and_reject_escaped_or_written_tables"
+      ]
+    },
+    {
+      "mutant": "misinterpret-layout-conditional",
+      "state": "killed",
+      "failingTests": [
+        "conditional_header_requires_both_complete_projections_and_an_includer_flag"
+      ]
+    }
+  ]
+}
