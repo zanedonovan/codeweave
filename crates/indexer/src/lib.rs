@@ -1,6 +1,7 @@
 //! Build and publish a coherent, repository-scoped code graph in one transaction.
 mod corpus;
 mod overlay;
+mod receivers;
 mod resolution;
 mod wire;
 use anyhow::{bail, Context, Result};
@@ -12,7 +13,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.2";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.3";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -97,6 +98,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     let mut hasher = Sha256::new();
     frame(&mut hasher, DERIVATION.as_bytes());
     frame(&mut hasher, &[o.store_source as u8]);
+    let mut receiver_hints = BTreeMap::new();
     let mut go_packages = BTreeMap::<String, String>::new();
     for entry in corpus.files {
         let path = entry.path;
@@ -123,6 +125,9 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
             report.extracted += 1;
             g
         };
+        if lang == "kotlin" && !docs.contains_key(&path) {
+            receiver_hints.insert(path.clone(), receivers::kotlin(&text, &graph.references));
+        }
         if lang == "go" {
             if let Some(pkg) = resolution::go_package(&text) {
                 go_packages.insert(path.clone(), pkg.into());
@@ -162,7 +167,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         }
     }
     let covered = docs.keys().map(String::as_str).collect();
-    let edges = resolution::resolve(&files, &covered, &go_packages, &modules);
+    let edges = resolution::resolve(&files, &covered, &go_packages, &modules, &receiver_hints);
     for (f, e) in files.iter_mut().zip(edges) {
         report.nodes += f.nodes.len();
         report.structural_edges += f.edges.len();

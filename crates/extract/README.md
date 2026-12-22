@@ -46,3 +46,33 @@ does not run a real C compiler/preprocessor. Dynamic runtime dispatch,
 framework-specific synthetic edges, WASM-only grammars and other language
 frontends are not inferred by these syntax walkers. Treat extraction,
 heuristic resolution and compiler-backed SCIP links as separate layers.
+
+## Additional native infrastructure/configuration support
+
+Two standalone Rust visitors port the original JS/WASM extractors: Nix
+(`.nix`) and Terraform/OpenTofu (`.tf`, `.tofu`, `.tfvars`). This makes **22
+language IDs**. The first 20 use the original Rust engine. Nix tracks curried
+bindings, inheritance, static import/callPackage and module-list paths.
+Terraform emits qualified resources, data, provider aliases, locals, inputs,
+outputs, module references, and tfvars assignments. Dynamic paths and provider
+expressions are not evaluated. Registry modules, options evaluated by the Nix
+module system, and cross-directory Terraform input/output resolution need a
+separate resolver; syntax facts alone do not prove those relationships.
+
+`tests/iac-oracle` was produced by the same pinned upstream on ten new source
+files. All 193 nodes, 183 syntax containment edges, and 263 unresolved
+references (including scope, UTF-16 locations and signatures) are compared;
+this is source-local extraction, not full-project graph parity. The inputs
+include three real Nix files from nix-community/tree-sitter-nix at 3d0173d
+(MIT, retained at ../kernel/third_party/grammars/nix/LICENSE), five verbatim
+Terraform examples from the pinned SpannerCG/terraform package, and two
+purpose-built controls. Fixtures are parsed, **never evaluated or deployed**.
+
+Rebuild both independent upstream oracles from the workspace:
+```sh
+node crates/extract/tools/record-upstream.cjs /path/to/built/original crates/extract/tests/iac-oracle crates/extract/tests/iac-fixtures
+node crates/extract/tools/record-iac-tables.cjs /path/to/built/original crates/extract/tests/iac-tables.json
+cargo test --locked --offline -p cg-extract -p cg-kernel
+```
+The second check compares every native grammar symbol and field name by ID,
+grammar ABI and parse-state count directly with the pinned WASM grammars.

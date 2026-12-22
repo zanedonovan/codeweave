@@ -11,10 +11,21 @@ fn sorted(values: Vec<Value>) -> Vec<String> {
 
 #[test]
 fn compare_pinned_upstream_wasm_facts() {
+    compare_oracle("upstream-oracle", "fixtures", 41, 20);
+}
+
+#[test]
+fn compare_pinned_iac_wasm_facts() {
+    compare_oracle("iac-oracle", "iac-fixtures", 10, 2);
+}
+
+fn compare_oracle(oracle: &str, fixtures: &str, expected_files: usize, expected_langs: usize) {
     // Committed oracle was produced by real upstream JS/WASM extractFromSource.
     // Normalize only runtime timestamp, missing metadata/default provenance and
     // implicit reference path/language (known from the parent file).
-    let expected = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/upstream-oracle");
+    let expected = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("tests")
+        .join(oracle);
     let mut files = std::fs::read_dir(expected)
         .unwrap()
         .collect::<Result<Vec<_>, _>>()
@@ -24,8 +35,10 @@ fn compare_pinned_upstream_wasm_facts() {
         .into_iter()
         .map(|e| serde_json::from_slice(&std::fs::read(e.path()).unwrap()).unwrap())
         .collect();
-    assert_eq!(corpus.len(), 41);
-    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
+    assert_eq!(corpus.len(), expected_files);
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("tests")
+        .join(fixtures);
     let mut mismatches = Vec::new();
     let mut langs = BTreeSet::new();
     for case in corpus {
@@ -111,7 +124,7 @@ fn compare_pinned_upstream_wasm_facts() {
     }
     assert_eq!(
         langs.len(),
-        20,
+        expected_langs,
         "at least one real input for each native language"
     );
     assert!(mismatches.is_empty(), "{}", mismatches.join("\n"));
@@ -172,5 +185,17 @@ fn same_span_aliases_coalesce_distinct_declarations_survive() {
                 assert!(graph.edges.iter().any(|e| e.target == n.id));
             }
         }
+    }
+}
+
+#[test]
+fn iac_parser_node_fields_states_and_abi_match_pinned_wasm() {
+    let tables: Value = serde_json::from_str(include_str!("iac-tables.json")).unwrap();
+    for lang in ["nix", "terraform"] {
+        let g = cg_kernel::grammar_for(lang).unwrap();
+        let info = json!({"abi":g.abi_version(),"states":g.parse_state_count(),
+        "kinds":(0..g.node_kind_count()).map(|i|g.node_kind_for_id(i as u16)).collect::<Vec<_>>(),
+        "fields":(1..=g.field_count()).map(|i|g.field_name_for_id(i as u16)).collect::<Vec<_>>()});
+        assert_eq!(tables[lang], info, "{lang} grammar revision mismatch");
     }
 }

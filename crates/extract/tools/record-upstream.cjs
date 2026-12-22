@@ -1,6 +1,6 @@
 // Dev-only oracle, not used at build or runtime. Pass the built pinned upstream checkout.
 const fs=require('node:fs'),path=require('node:path');
-const root=path.resolve(process.argv[2]),dir=path.join(__dirname,'..','tests','fixtures');
+const root=path.resolve(process.argv[2]),dir=process.argv[4] ? path.resolve(process.argv[4]) : path.join(__dirname,'..','tests','fixtures');
 const {initGrammars,loadGrammarsForLanguages,detectLanguage}=require(path.join(root,'dist/extraction/grammars'));
 const {extractFromSource}=require(path.join(root,'dist/extraction'));
 process.env.SPANNERCG_KERNEL='0';

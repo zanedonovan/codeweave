@@ -38,13 +38,15 @@ extern "C" {
 // crates.io crate is a different-lineage fork; see grammars/dart).
 extern "C" {
     fn tree_sitter_dart() -> *const ();
+    fn tree_sitter_nix() -> *const ();
+    fn tree_sitter_terraform() -> *const ();
 }
 
 /// Languages this kernel binary can extract (reported by contractInfo;
 /// TS-side routing policy decides what actually routes).
-pub const LANGUAGES: [&str; 20] = [
+pub const LANGUAGES: [&str; 22] = [
     "typescript", "tsx", "javascript", "jsx", "java", "python", "go", "c", "cpp", "rust",
-    "csharp", "ruby", "php", "swift", "kotlin", "r", "lua", "luau", "scala", "dart",
+    "csharp", "ruby", "php", "swift", "kotlin", "r", "lua", "luau", "scala", "dart", "nix", "terraform",
 ];
 
 pub fn grammar_for(language: &str) -> Option<Language> {
@@ -99,6 +101,8 @@ pub fn grammar_for(language: &str) -> Option<Language> {
         "dart" => {
             Some(unsafe { tree_sitter_language::LanguageFn::from_raw(tree_sitter_dart) }.into())
         }
+        "nix" => Some(unsafe { tree_sitter_language::LanguageFn::from_raw(tree_sitter_nix) }.into()),
+        "terraform" => Some(unsafe { tree_sitter_language::LanguageFn::from_raw(tree_sitter_terraform) }.into()),
         _ => None,
     }
 }

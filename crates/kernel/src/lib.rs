@@ -14,6 +14,7 @@ mod csharp;
 mod dart;
 mod docstring;
 mod ids;
+mod iac;
 mod go;
 mod java;
 mod kotlin;
@@ -32,13 +33,14 @@ mod tsjs;
 
 
 pub use buffers::{EmitOut, KERNEL_ABI_VERSION, META_SIZE, NODE_ROW_SIZE, EDGE_ROW_SIZE, REF_ROW_SIZE, EDGE_KINDS, NODE_KINDS, NONE, FUNCTION_REF_CODE};
-pub use langs::LANGUAGES;
+pub use langs::{grammar_for, LANGUAGES};
 
 
 /// Extract a single UTF-8 repository-relative source file, without reading disk.
 pub fn extract(path: &str, content: &str, language: &str) -> Result<EmitOut, String> {
     if content.len() > 4 * 1024 * 1024 { return Err("file exceeds 4 MiB parser budget".into()); }
     match language {
+        "terraform" | "nix" => iac::extract(path, content, language),
         "java" => java::extract(path, content),
         "python" => python::extract(path, content),
         "go" => go::extract(path, content),

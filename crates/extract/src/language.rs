@@ -26,6 +26,8 @@ pub fn detect_language(path: &str, source: &str) -> Option<&'static str> {
         "r" => "r",
         "lua" => "lua",
         "luau" => "luau",
+        "nix" => "nix",
+        "tf" | "tfvars" | "tofu" => "terraform",
         _ => return None,
     })
 }

@@ -383,3 +383,78 @@ fn explicit_embedded_repo_opt_in_never_resurfaces_worktree_or_dependencies() {
     );
     assert_eq!(census(d.path(), &[]).unwrap().total_files, 1);
 }
+
+#[test]
+fn kotlin_receiver_needs_a_lexical_binding_and_unique_member() {
+    let dir = tempdir().unwrap();
+    // Two unrelated classes with the same method. Sources are not persisted.
+    put(
+        dir.path(),
+        "sample.kt",
+        r#"package demo
+class WidgetK {
+    fun render() {}
+}
+class Other {
+    fun render() {}
+}
+class Overloaded {
+    fun render() {}
+    fun render(n: Int) {}
+}
+fun inspect(arg: Other) {
+    val w = WidgetK()
+    w.render()
+    if (true) {
+        val w = Other()
+        w.render()
+    }
+    arg.render()
+    val guessed = factory()
+    guessed.render()
+    var mutable = WidgetK()
+    mutable.render()
+    run { w -> w.render() }
+    val twice = Overloaded()
+    twice.render()
+}
+fun second() {
+    w.render()
+}
+fun explicit() {
+    val result: Other = produce()
+    result.render()
+}
+fun array(vararg args: Other) {
+    args.render()
+}
+"#,
+    );
+    let mut store = Store::memory().unwrap();
+    index(&mut store, dir.path(), "k", &Default::default()).unwrap();
+    let f = store.snapshot("k").unwrap().unwrap().files.remove(0);
+    assert!(f.source.is_none());
+    let mut got = f
+        .edges
+        .iter()
+        .filter(|e| e.kind == "calls")
+        .filter_map(|e| {
+            let target = f
+                .nodes
+                .iter()
+                .find(|n| n.id == e.target && n.name == "render")?;
+            assert_eq!(e.metadata["basis"], "local-static-receiver");
+            Some((e.line.unwrap(), target.qualified_name.as_str()))
+        })
+        .collect::<Vec<_>>();
+    got.sort_unstable();
+    assert_eq!(
+        got,
+        vec![
+            (14, "demo::WidgetK::render"),
+            (17, "demo::Other::render"),
+            (19, "demo::Other::render"),
+            (33, "demo::Other::render")
+        ]
+    );
+}

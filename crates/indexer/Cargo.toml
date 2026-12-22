@@ -8,6 +8,8 @@ anyhow="1"
 cap-std="3"
 cg-core={path="../core"}
 cg-extract={path="../extract"}
+cg-kernel={path="../kernel"}
+tree-sitter="=0.25.10"
 ignore="0.4"
 prost="0.13"
 serde={version="1",features=["derive"]}

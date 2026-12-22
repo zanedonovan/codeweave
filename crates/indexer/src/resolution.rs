@@ -45,7 +45,7 @@ impl GoModules {
         Ok(Self(modules))
     }
 }
-fn ident(s: &str) -> bool {
+pub(crate) fn ident(s: &str) -> bool {
     !s.is_empty()
         && s.chars()
             .all(|c| c == '_' || c == '$' || c.is_alphanumeric())
@@ -380,6 +380,37 @@ impl<'a> Lookup<'a> {
             .filter(|n| self.visible(n, r, true))
             .collect()
     }
+    fn typed_member(&self, file: &GraphFile, r: &Reference, type_name: &str) -> Option<String> {
+        let (_, member) = r.reference_name.split_once('.')?;
+        let file_symbols = self.files.get(file.path.as_str())?;
+        let classes: Vec<_> = file_symbols
+            .get(type_name)?
+            .iter()
+            .copied()
+            .filter(|n| n.kind == "class")
+            .collect();
+        let [class] = classes.as_slice() else {
+            return None;
+        };
+        if !self.visible(class, r, false) {
+            return None;
+        }
+        unique(
+            file_symbols
+                .get(member)?
+                .iter()
+                .copied()
+                .filter(|n| {
+                    n.kind=="method" && self.parents.get(n.id.as_str())==Some(&class.id.as_str())
+                // A synthetic contains edge for an extension outside the class
+                // is not evidence that the class actually declares this method.
+                && (class.start_line,class.start_column)<(n.start_line,n.start_column)
+                && (n.end_line,n.end_column)<=(class.end_line,class.end_column)
+                })
+                .map(|n| n.id.clone())
+                .collect(),
+        )
+    }
     fn target(
         &self,
         f: &GraphFile,
@@ -468,6 +499,7 @@ pub fn resolve(
     covered: &BTreeSet<&str>,
     pkgs: &BTreeMap<String, String>,
     mods: &GoModules,
+    receiver_hints: &BTreeMap<String, super::receivers::Hints>,
 ) -> Vec<Vec<Edge>> {
     let lookup = Lookup::new(fs, pkgs, mods);
     fs.iter()
@@ -478,8 +510,14 @@ pub fn resolve(
             let bs = bindings(f);
             let mut out = vec![];
             let mut dedup = BTreeSet::new();
-            for r in &f.references {
-                if let Some((target, basis)) = lookup.target(f, r, &bs, pkgs) {
+            for (i, r) in f.references.iter().enumerate() {
+                let target = receiver_hints
+                    .get(&f.path)
+                    .and_then(|h| h.get(&i))
+                    .and_then(|ty| lookup.typed_member(f, r, ty))
+                    .map(|t| (t, "local-static-receiver"))
+                    .or_else(|| lookup.target(f, r, &bs, pkgs));
+                if let Some((target, basis)) = target {
                     let kind = if r.reference_kind == "function_ref" {
                         "references"
                     } else {
