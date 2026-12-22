@@ -1,0 +1,18 @@
+[package]
+name = "cg-indexer"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+[dependencies]
+anyhow="1"
+cap-std="3"
+cg-core={path="../core"}
+cg-extract={path="../extract"}
+ignore="0.4"
+prost="0.13"
+serde={version="1",features=["derive"]}
+serde_json="1"
+sha2="0.10"
+walkdir="2"
+[dev-dependencies]
+tempfile="3"

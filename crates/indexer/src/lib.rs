@@ -1,0 +1,200 @@
+//! Build and publish a coherent, repository-scoped code graph in one transaction.
+mod corpus;
+mod overlay;
+mod resolution;
+mod wire;
+use anyhow::{bail, Context, Result};
+use cg_core::{Snapshot, Store};
+pub use corpus::{census, repo_id, Census};
+pub use overlay::OverlayStats;
+use prost::Message;
+use serde::Serialize;
+use sha2::{Digest, Sha256};
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::{Path, PathBuf};
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.2";
+#[derive(Default, Debug)]
+pub struct IndexOptions {
+    pub excludes: Vec<String>,
+    pub scip: Vec<PathBuf>,
+    pub store_source: bool,
+    pub no_scip_guard: bool,
+}
+#[derive(Default, Serialize, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct IndexReport {
+    pub repo: String,
+    pub revision: String,
+    pub published: bool,
+    pub files: usize,
+    pub extracted: usize,
+    pub reused: usize,
+    pub deleted: usize,
+    pub skipped_binary: usize,
+    pub skipped_unsupported: usize,
+    pub skipped_oversized: usize,
+    pub nodes: usize,
+    pub structural_edges: usize,
+    pub heuristic_edges: usize,
+    pub unresolved_references: usize,
+    pub scip: OverlayStats,
+    pub warnings: Vec<String>,
+}
+fn frame(h: &mut Sha256, b: &[u8]) {
+    h.update((b.len() as u64).to_le_bytes());
+    h.update(b);
+}
+fn cache_key(path: &str, lang: &str, content_hash: &str) -> String {
+    let mut h = Sha256::new();
+    for v in [DERIVATION, path, lang, content_hash] {
+        frame(&mut h, v.as_bytes());
+    }
+    format!("{:x}", h.finalize())
+}
+pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Result<IndexReport> {
+    let previous = store.snapshot(repo)?;
+    if o.scip.is_empty()
+        && !o.no_scip_guard
+        && previous
+            .as_ref()
+            .is_some_and(|s| s.revision.starts_with("cg1-scip:"))
+    {
+        bail!("previous snapshot has SCIP; supply --scip or explicitly --no-scip-guard; unchanged")
+    }
+    let corpus = corpus::scan(root, &o.excludes)?;
+    let paths = corpus.files.iter().map(|f| f.path.as_str()).collect();
+    let (docs, outside) = overlay::align(overlay::load(&o.scip)?, &paths)?;
+    if !o.scip.is_empty() && docs.is_empty() {
+        bail!("SCIP artifacts match no indexed files; snapshot unchanged");
+    }
+    if !o.no_scip_guard {
+        let retained: BTreeSet<_> = corpus.files.iter().map(|f| f.path.as_str()).collect();
+        let lost = previous
+            .iter()
+            .flat_map(|s| &s.files)
+            .filter(|f| {
+                retained.contains(f.path.as_str())
+                    && !docs.contains_key(&f.path)
+                    && f.nodes
+                        .iter()
+                        .any(|n| n.kind == "file" && n.metadata.get("scipDocumentHash").is_some())
+            })
+            .count();
+        if lost != 0 {
+            bail!("{lost} previously SCIP-covered source files have no matching document in the new artifacts; pass complete --scip inputs or explicitly --no-scip-guard; unchanged")
+        }
+    }
+    let mut cache: BTreeMap<_, _> = store.raw_cache(repo)?.into_iter().collect();
+    let mut report = IndexReport {
+        repo: repo.into(),
+        skipped_unsupported: corpus.report.skipped_unsupported,
+        skipped_oversized: corpus.report.skipped_oversized,
+        warnings: corpus.report.warnings,
+        ..Default::default()
+    };
+    let mut raw = vec![];
+    let mut files = vec![];
+    let mut hasher = Sha256::new();
+    frame(&mut hasher, DERIVATION.as_bytes());
+    frame(&mut hasher, &[o.store_source as u8]);
+    let mut go_packages = BTreeMap::<String, String>::new();
+    for entry in corpus.files {
+        let path = entry.path;
+        let bytes = corpus::read(&corpus.dir, Path::new(&path), corpus::SOURCE_LIMIT)?;
+        let text = match String::from_utf8(bytes) {
+            Ok(s) if !s.contains('\0') => s,
+            _ => {
+                report.skipped_binary += 1;
+                continue;
+            }
+        };
+        let lang = entry.language;
+        let hash = format!("{:x}", Sha256::digest(text.as_bytes()));
+        let key = cache_key(&path, &lang, &hash);
+        frame(&mut hasher, key.as_bytes());
+        let mut graph = if let Some(cached) = cache.remove(&key) {
+            report.reused += 1;
+            cached
+        } else {
+            let mut g = cg_extract::extract(&path, &text, &lang)
+                .with_context(|| format!("extract {path} (snapshot unchanged on error)"))?;
+            g.content_hash = hash;
+            g.source = None;
+            report.extracted += 1;
+            g
+        };
+        if lang == "go" {
+            if let Some(pkg) = resolution::go_package(&text) {
+                go_packages.insert(path.clone(), pkg.into());
+            }
+        }
+        raw.push((key, graph.clone()));
+        if o.store_source || docs.contains_key(&path) {
+            graph.source = Some(text);
+        }
+        files.push(graph);
+    }
+    let indexed: BTreeSet<_> = files.iter().map(|f| f.path.as_str()).collect();
+    if docs.keys().any(|p| !indexed.contains(p.as_str())) {
+        bail!("SCIP covers a file we could not read as UTF-8 source; snapshot unchanged");
+    }
+    report.deleted = previous
+        .iter()
+        .flat_map(|s| &s.files)
+        .filter(|f| !indexed.contains(f.path.as_str()))
+        .count();
+    let modules = resolution::GoModules::load(&corpus.dir, &files)?;
+    for (k, v) in &modules.0 {
+        frame(&mut hasher, k.as_bytes());
+        frame(&mut hasher, v.as_bytes());
+    }
+    for d in docs.values() {
+        frame(&mut hasher, &d.encode_to_vec());
+    }
+    let flavor = if docs.is_empty() { "ast" } else { "scip" };
+    let rev = format!("cg1-{flavor}:{:x}", hasher.finalize());
+    report.revision = rev.clone();
+    report.files = files.len();
+    report.scip = overlay::apply(&mut files, &docs, previous.as_ref(), outside)?;
+    for f in &mut files {
+        if !o.store_source {
+            f.source = None
+        }
+    }
+    let covered = docs.keys().map(String::as_str).collect();
+    let edges = resolution::resolve(&files, &covered, &go_packages, &modules);
+    for (f, e) in files.iter_mut().zip(edges) {
+        report.nodes += f.nodes.len();
+        report.structural_edges += f.edges.len();
+        report.heuristic_edges += e.len();
+        let resolved: BTreeSet<_> = e.iter().map(|e| (&e.source, e.line, e.column)).collect();
+        report.unresolved_references += f
+            .references
+            .iter()
+            .filter(|r| {
+                r.scip_symbol.is_none()
+                    && !resolved.contains(&(&r.from_node_id, Some(r.line), Some(r.column)))
+            })
+            .count();
+        f.edges.extend(e);
+    }
+    if previous.as_ref().is_some_and(|s| s.revision == rev) {
+        anyhow::ensure!(
+            store.revision(repo)?.as_deref() == Some(rev.as_str()),
+            "publication conflict: repository changed while checking unchanged files"
+        );
+        return Ok(report);
+    }
+    let snapshot = Snapshot {
+        repo: repo.into(),
+        revision: rev,
+        files,
+    };
+    store.replace_with_cache(
+        &snapshot,
+        previous.as_ref().map(|s| s.revision.as_str()),
+        &raw,
+    )?;
+    report.published = true;
+    Ok(report)
+}

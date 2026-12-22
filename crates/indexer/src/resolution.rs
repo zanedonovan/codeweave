@@ -1,0 +1,511 @@
+//! Evidence-based fallback resolution (deliberately less aggressive than
+//! upstream's name matcher). No graph-wide lookup by unqualified name.
+use crate::corpus::optional_text;
+use anyhow::Result;
+use cap_std::fs::Dir;
+use cg_core::{Edge, GraphFile, Node, Reference};
+use serde_json::json;
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::{Component, Path};
+pub fn go_package(src: &str) -> Option<&str> {
+    src.lines()
+        .find_map(|s| {
+            let mut t = s.trim_start().split_whitespace();
+            (t.next() == Some("package")).then(|| t.next()).flatten()
+        })
+        .map(|s| s.trim_end_matches(';'))
+        .filter(|s| ident(s))
+}
+pub struct GoModules(pub BTreeMap<String, String>);
+impl GoModules {
+    pub fn load(dir: &Dir, fs: &[GraphFile]) -> Result<Self> {
+        let mut seen = BTreeSet::new();
+        let mut modules = BTreeMap::new();
+        for f in fs.iter().filter(|f| f.language == "go") {
+            for root in Path::new(&f.path).ancestors().skip(1) {
+                if !seen.insert(root.to_owned()) {
+                    continue;
+                }
+                if let Some(text) = optional_text(dir, &root.join("go.mod"))? {
+                    if let Some(m) = text
+                        .lines()
+                        .find_map(|s| s.trim_start().strip_prefix("module ").map(str::trim))
+                        .and_then(|s| s.split_whitespace().next())
+                    {
+                        modules.insert(
+                            root.to_str()
+                                .unwrap_or("")
+                                .replace(std::path::MAIN_SEPARATOR, "/"),
+                            m.trim_matches('"').into(),
+                        );
+                    }
+                }
+            }
+        }
+        Ok(Self(modules))
+    }
+}
+fn ident(s: &str) -> bool {
+    !s.is_empty()
+        && s.chars()
+            .all(|c| c == '_' || c == '$' || c.is_alphanumeric())
+}
+fn norm(path: &Path) -> Option<String> {
+    let mut out = vec![];
+    for c in path.components() {
+        match c {
+            Component::Normal(s) => out.push(s.to_str()?),
+            Component::CurDir => {}
+            Component::ParentDir => {
+                out.pop()?;
+            }
+            _ => return None,
+        }
+    }
+    Some(out.join("/"))
+}
+fn parent(s: &str) -> &str {
+    s.rsplit_once('/').map_or("", |(d, _)| d)
+}
+fn any_name(n: &Node, r: &str) -> bool {
+    if matches!(n.kind.as_str(), "import" | "export" | "file" | "parameter") {
+        return false;
+    }
+    match r {
+        "calls" | "function_ref" => matches!(n.kind.as_str(), "function" | "method"),
+        "instantiates" => matches!(n.kind.as_str(), "class" | "struct" | "enum" | "component"),
+        _ => true,
+    }
+}
+#[derive(Clone, Debug)]
+struct Binding {
+    module: String,
+    local: String,
+    exported: Option<String>,
+}
+fn named(module: &str, items: &str, out: &mut Vec<Binding>) {
+    for pair in items.trim_matches(['(', ')', '{', '}']).split(',') {
+        let p: Vec<_> = pair.split_whitespace().collect();
+        let p = if p.first() == Some(&"type") {
+            &p[1..]
+        } else {
+            &p[..]
+        };
+        let (origin, alias) = match p {
+            [a] => (*a, *a),
+            [a, "as", b] => (*a, *b),
+            _ => continue,
+        };
+        if ident(origin) && ident(alias) {
+            out.push(Binding {
+                module: module.into(),
+                local: alias.into(),
+                exported: Some(origin.into()),
+            })
+        }
+    }
+}
+fn bindings(f: &GraphFile) -> Vec<Binding> {
+    let mut out = vec![];
+    for n in f.nodes.iter().filter(|n| n.kind == "import") {
+        let sig = n
+            .signature
+            .as_deref()
+            .unwrap_or("")
+            .trim()
+            .trim_end_matches(';');
+        match f.language.as_str() {
+            "python" => {
+                if let Some((module, items)) = sig
+                    .strip_prefix("from ")
+                    .and_then(|s| s.split_once(" import "))
+                {
+                    named(module, items.trim(), &mut out)
+                } else if let Some(items) = sig.strip_prefix("import ") {
+                    for item in items.split(',') {
+                        let v: Vec<_> = item.split_whitespace().collect();
+                        match v.as_slice() {
+                            [module] => out.push(Binding {
+                                module: module.to_string(),
+                                local: module.to_string(),
+                                exported: None,
+                            }),
+                            [module, "as", name] => out.push(Binding {
+                                module: module.to_string(),
+                                local: name.to_string(),
+                                exported: None,
+                            }),
+                            _ => {}
+                        }
+                    }
+                }
+            }
+            "typescript" | "javascript" | "tsx" | "jsx" | "arkts" => {
+                if let Some((_, tail)) = sig.split_once('{') {
+                    if let Some((items, _)) = tail.split_once('}') {
+                        named(&n.name, items, &mut out);
+                    }
+                }
+                if let Some((_, t)) = sig.split_once("* as ") {
+                    if let Some(a) = t.split_whitespace().next().filter(|a| ident(a)) {
+                        out.push(Binding {
+                            module: n.name.clone(),
+                            local: a.into(),
+                            exported: None,
+                        });
+                    }
+                }
+            }
+            "rust" => {
+                if let Some(p) = sig.strip_prefix("pub ").unwrap_or(sig).strip_prefix("use ") {
+                    if let Some((m, t)) = p.split_once("::{") {
+                        if let Some(items) = t.strip_suffix('}') {
+                            named(m, items, &mut out);
+                        }
+                    } else if let Some((m, i)) = p.rsplit_once("::") {
+                        named(m, i, &mut out);
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    out
+}
+fn module_paths(file: &GraphFile, module: &str) -> Vec<String> {
+    let here = Path::new(parent(&file.path));
+    let mut roots = vec![];
+    let exts: &[&str];
+    let entries: &[&str];
+    match file.language.as_str() {
+        "typescript" | "javascript" | "tsx" | "jsx" | "arkts" => {
+            if !module.starts_with('.') {
+                return vec![];
+            }
+            roots.push(here.join(module));
+            exts = &["ts", "tsx", "js", "jsx", "mts", "mjs", "cts", "cjs"];
+            entries = &["index.ts", "index.tsx", "index.js", "index.jsx"];
+        }
+        "python" => {
+            let dots = module.bytes().take_while(|c| *c == b'.').count();
+            let suffix = module[dots..].replace('.', "/");
+            if dots > 0 {
+                let mut r = here.to_owned();
+                for _ in 1..dots {
+                    if !r.pop() {
+                        return vec![];
+                    }
+                }
+                roots.push(r.join(&suffix));
+            } else {
+                roots.push(Path::new("").join(&suffix));
+                if let Some((base, _)) = file.path.rsplit_once("src/") {
+                    roots.push(Path::new(base).join("src").join(&suffix));
+                }
+            }
+            exts = &["py", "pyi"];
+            entries = &["__init__.py"];
+        }
+        "rust" => {
+            let mut seg = module.split("::");
+            let first = seg.next().unwrap_or("");
+            let mut base;
+            match first {
+                "crate" => {
+                    let head = if let Some(i) = file.path.rfind("/src/") {
+                        &file.path[..i + 4]
+                    } else if file.path.starts_with("src/") {
+                        "src"
+                    } else {
+                        ""
+                    };
+                    base = Path::new(head).to_owned();
+                }
+                "self" | "super" => {
+                    base = here.to_owned();
+                    if !matches!(
+                        Path::new(&file.path).file_name().and_then(|s| s.to_str()),
+                        Some("lib.rs" | "main.rs" | "mod.rs")
+                    ) {
+                        if let Some(stem) = Path::new(&file.path).file_stem() {
+                            base.push(stem);
+                        }
+                    }
+                    if first == "super" && !base.pop() {
+                        return vec![];
+                    }
+                }
+                _ => return vec![],
+            }
+            for part in seg {
+                if part == "super" {
+                    if !base.pop() {
+                        return vec![];
+                    }
+                } else if ident(part) {
+                    base.push(part);
+                } else {
+                    return vec![];
+                }
+            }
+            roots.push(base);
+            exts = &["rs"];
+            entries = &["mod.rs"];
+        }
+        _ => return vec![],
+    }
+    let mut paths = BTreeSet::new();
+    for root in roots {
+        if let Some(base) = norm(&root) {
+            paths.insert(base.clone());
+            if matches!(file.language.as_str(), "typescript" | "tsx") && base.ends_with(".js") {
+                let stem = base.trim_end_matches(".js");
+                paths.insert(format!("{stem}.ts"));
+                paths.insert(format!("{stem}.tsx"));
+            }
+            for ext in exts {
+                paths.insert(format!("{base}.{ext}"));
+            }
+            for entry in entries {
+                paths.insert(if base.is_empty() {
+                    entry.to_string()
+                } else {
+                    format!("{base}/{entry}")
+                });
+            }
+        }
+    }
+    paths.into_iter().collect()
+}
+type Directory<'a> = BTreeMap<&'a str, BTreeMap<&'a str, Vec<&'a Node>>>;
+fn find<'a>(lookup: &Directory<'a>, p: &str, name: &str, kind: &str) -> Vec<&'a Node> {
+    lookup
+        .get(p)
+        .and_then(|m| m.get(name))
+        .into_iter()
+        .flatten()
+        .copied()
+        .filter(|n| any_name(n, kind))
+        .collect()
+}
+fn unique<T: Ord>(mut v: Vec<T>) -> Option<T> {
+    v.sort();
+    v.dedup();
+    (v.len() == 1).then(|| v.pop().unwrap())
+}
+struct Lookup<'a> {
+    files: Directory<'a>,
+    parents: BTreeMap<&'a str, &'a str>,
+    nodes: BTreeMap<&'a str, &'a Node>,
+    go: BTreeMap<(String, String), Vec<String>>,
+    pkg_dirs: BTreeMap<(String, String), Vec<String>>,
+}
+impl<'a> Lookup<'a> {
+    fn new(files: &'a [GraphFile], pkgs: &BTreeMap<String, String>, mods: &GoModules) -> Self {
+        let mut lookup = Self {
+            files: BTreeMap::new(),
+            parents: BTreeMap::new(),
+            nodes: BTreeMap::new(),
+            go: BTreeMap::new(),
+            pkg_dirs: BTreeMap::new(),
+        };
+        for f in files {
+            let names = lookup.files.entry(&f.path).or_default();
+            for e in f.edges.iter().filter(|e| e.kind == "contains") {
+                lookup.parents.insert(&e.target, &e.source);
+            }
+            for n in &f.nodes {
+                lookup.nodes.insert(&n.id, n);
+                names.entry(n.name.as_str()).or_default().push(n);
+            }
+            if let Some(pkg) = pkgs.get(&f.path) {
+                let d = parent(&f.path);
+                lookup
+                    .pkg_dirs
+                    .entry((d.into(), pkg.clone()))
+                    .or_default()
+                    .push(f.path.clone());
+                if let Some((root, m)) = mods
+                    .0
+                    .iter()
+                    .filter(|(root, _)| {
+                        root.is_empty()
+                            || d == *root
+                            || d.strip_prefix(root.as_str())
+                                .is_some_and(|p| p.starts_with('/'))
+                    })
+                    .max_by_key(|(r, _)| r.len())
+                {
+                    let rel = d.strip_prefix(root).unwrap_or("").trim_start_matches('/');
+                    let key = if rel.is_empty() {
+                        m.clone()
+                    } else {
+                        format!("{m}/{rel}")
+                    };
+                    lookup
+                        .go
+                        .entry((key, pkg.clone()))
+                        .or_default()
+                        .push(f.path.clone());
+                }
+            }
+        }
+        lookup
+    }
+    fn visible(&self, target: &Node, from: &Reference, external: bool) -> bool {
+        let Some(&parent) = self.parents.get(target.id.as_str()) else {
+            return false;
+        };
+        if self.nodes.get(parent).is_some_and(|n| n.kind == "file") {
+            return true;
+        }
+        if external {
+            return false;
+        }
+        let mut current = from.from_node_id.as_str();
+        for _ in 0..96 {
+            if current == parent {
+                return true;
+            }
+            let Some(&up) = self.parents.get(current) else {
+                break;
+            };
+            current = up;
+        }
+        false
+    }
+    fn imported(&self, path: &str, name: &str, r: &Reference) -> Vec<&'a Node> {
+        find(&self.files, path, name, &r.reference_kind)
+            .into_iter()
+            .filter(|n| self.visible(n, r, true))
+            .collect()
+    }
+    fn target(
+        &self,
+        f: &GraphFile,
+        r: &Reference,
+        bs: &[Binding],
+        pkgs: &BTreeMap<String, String>,
+    ) -> Option<(String, &'static str)> {
+        let k = r.reference_kind.as_str();
+        let word = r.reference_name.as_str();
+        if matches!(k, "contains" | "exports") {
+            return None;
+        }
+        if ident(word) {
+            let local: Vec<_> = find(&self.files, &f.path, word, k)
+                .into_iter()
+                .filter(|n| self.visible(n, r, false))
+                .collect();
+            if !local.is_empty() {
+                return unique(local.into_iter().map(|n| n.id.clone()).collect())
+                    .map(|t| (t, "same-file"));
+            }
+        }
+        let mut matches = vec![];
+        for b in bs {
+            let exported = match &b.exported {
+                Some(name) if b.local == word => name.as_str(),
+                None => match word.strip_prefix(&format!("{}.", b.local)) {
+                    Some(x) if ident(x) => x,
+                    _ => continue,
+                },
+                _ => continue,
+            };
+            for p in module_paths(f, &b.module) {
+                matches.extend(self.imported(&p, exported, r).iter().map(|n| n.id.clone()));
+            }
+        }
+        if f.language == "rust" && word.contains("::") {
+            let (m, name) = word.rsplit_once("::")?;
+            for p in module_paths(f, m) {
+                matches.extend(self.imported(&p, name, r).iter().map(|n| n.id.clone()));
+            }
+        }
+        if f.language == "go" {
+            if let Some((qual, name)) = word.split_once('.') {
+                if ident(name) {
+                    for n in f.nodes.iter().filter(|n| n.kind == "import") {
+                        let alias = n
+                            .signature
+                            .as_deref()
+                            .and_then(|s| s.split_once('"'))
+                            .map(|(a, _)| a.trim())
+                            .unwrap_or("");
+                        for ((module, pkg), paths) in self
+                            .go
+                            .range((n.name.clone(), String::new())..)
+                            .take_while(|((m, _), _)| m == &n.name)
+                        {
+                            let _ = module;
+                            if (alias.is_empty() && pkg == qual)
+                                || (!alias.is_empty() && alias == qual)
+                            {
+                                for p in paths {
+                                    matches.extend(
+                                        self.imported(p, name, r).iter().map(|n| n.id.clone()),
+                                    );
+                                }
+                            }
+                        }
+                    }
+                }
+            } else if ident(word) {
+                if let Some(pkg) = pkgs.get(&f.path) {
+                    if let Some(paths) = self.pkg_dirs.get(&(parent(&f.path).into(), pkg.clone())) {
+                        for p in paths {
+                            matches.extend(self.imported(p, word, r).iter().map(|n| n.id.clone()));
+                        }
+                    }
+                }
+            }
+        }
+        unique(matches).map(|id| (id, "import-or-package"))
+    }
+}
+pub fn resolve(
+    fs: &[GraphFile],
+    covered: &BTreeSet<&str>,
+    pkgs: &BTreeMap<String, String>,
+    mods: &GoModules,
+) -> Vec<Vec<Edge>> {
+    let lookup = Lookup::new(fs, pkgs, mods);
+    fs.iter()
+        .map(|f| {
+            if covered.contains(f.path.as_str()) {
+                return vec![];
+            }
+            let bs = bindings(f);
+            let mut out = vec![];
+            let mut dedup = BTreeSet::new();
+            for r in &f.references {
+                if let Some((target, basis)) = lookup.target(f, r, &bs, pkgs) {
+                    let kind = if r.reference_kind == "function_ref" {
+                        "references"
+                    } else {
+                        &r.reference_kind
+                    };
+                    if !dedup.insert((
+                        r.from_node_id.clone(),
+                        target.clone(),
+                        kind.to_string(),
+                        r.line,
+                        r.column,
+                    )) {
+                        continue;
+                    }
+                    out.push(Edge {
+                        source: r.from_node_id.clone(),
+                        target,
+                        kind: kind.into(),
+                        line: Some(r.line),
+                        column: Some(r.column),
+                        provenance: "heuristic".into(),
+                        metadata: json!({"basis":basis}),
+                    });
+                }
+            }
+            out
+        })
+        .collect()
+}

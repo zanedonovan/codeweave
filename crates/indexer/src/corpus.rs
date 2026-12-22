@@ -1,0 +1,414 @@
+//! Root-confined source discovery. Ignore files are data, never executed.
+use anyhow::{bail, Context, Result};
+use cap_std::{ambient_authority, fs::Dir};
+use ignore::gitignore::{Gitignore, GitignoreBuilder};
+use serde::{Deserialize, Serialize};
+use std::collections::{BTreeMap, BTreeSet};
+use std::io::Read;
+use std::path::Path;
+pub(crate) const SOURCE_LIMIT: u64 = 4 * 1024 * 1024;
+const SETTINGS: u64 = 1024 * 1024;
+const BUILTIN: &[&str] = &[
+    ".angular",
+    ".bloop",
+    ".build",
+    ".cache",
+    ".codegraph",
+    ".cxx",
+    ".dart_tool",
+    ".docusaurus",
+    ".eggs",
+    ".externalNativeBuild",
+    ".git",
+    ".gradle",
+    ".hg",
+    ".hypothesis",
+    ".idea",
+    ".ipynb_checkpoints",
+    ".luarocks",
+    ".metals",
+    ".mypy_cache",
+    ".netlify",
+    ".next",
+    ".nitro",
+    ".nox",
+    ".nuxt",
+    ".nyc_output",
+    ".output",
+    ".parcel-cache",
+    ".pdm-build",
+    ".pixi",
+    ".pnpm-store",
+    ".pub-cache",
+    ".pytest_cache",
+    ".ruff_cache",
+    ".spannercg",
+    ".svelte-kit",
+    ".svn",
+    ".swiftpm",
+    ".tox",
+    ".turbo",
+    ".venv",
+    ".vercel",
+    ".vinxi",
+    ".vite",
+    ".wrangler",
+    ".yarn",
+    "Carthage",
+    "DerivedData",
+    "Pods",
+    "__history",
+    "__pycache__",
+    "__pypackages__",
+    "__recovery",
+    "bower_components",
+    "build",
+    "coverage",
+    "dist",
+    "jspm_packages",
+    "lua_modules",
+    "node_modules",
+    "obj",
+    "out",
+    "out-tsc",
+    "storybook-static",
+    "target",
+    "vcpkg_installed",
+    "vendor",
+    "venv",
+    "web_modules",
+];
+#[derive(Default, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+struct Config {
+    exclude: Vec<String>,
+    include: Vec<String>,
+    extensions: BTreeMap<String, String>,
+    include_ignored: Vec<String>,
+}
+#[derive(Default, Serialize, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct Census {
+    pub total_files: usize,
+    pub indexable_files: usize,
+    pub total_code: usize,
+    pub total_fixture: usize,
+    pub total_generated: usize,
+    pub total_test: usize,
+    pub languages: BTreeMap<String, usize>,
+    pub recommended_excludes: Vec<String>,
+    pub existing_excludes: Vec<String>,
+    pub skipped_unsupported: usize,
+    pub skipped_oversized: usize,
+    pub warnings: Vec<String>,
+}
+pub(crate) struct Entry {
+    pub path: String,
+    pub language: String,
+}
+pub(crate) struct Corpus {
+    pub dir: Dir,
+    pub files: Vec<Entry>,
+    pub report: Census,
+}
+fn matcher(root: &Path, lines: &[String]) -> Result<Gitignore> {
+    let mut b = GitignoreBuilder::new(root);
+    for l in lines {
+        b.add_line(None, l)?;
+    }
+    Ok(b.build()?)
+}
+pub(crate) fn read(dir: &Dir, path: &Path, limit: u64) -> Result<Vec<u8>> {
+    let f = dir
+        .open(path)
+        .with_context(|| format!("open {}", path.display()))?;
+    let m = f.metadata()?;
+    if !m.is_file() || m.len() > limit {
+        bail!("not a regular file within size limit: {}", path.display());
+    }
+    let mut bytes = Vec::new();
+    f.take(limit + 1).read_to_end(&mut bytes)?;
+    if bytes.len() as u64 > limit {
+        bail!("file grew beyond limit: {}", path.display());
+    }
+    Ok(bytes)
+}
+pub(crate) fn optional_text(dir: &Dir, path: &Path) -> Result<Option<String>> {
+    match dir.symlink_metadata(path) {
+        Ok(m) if m.is_file() => Ok(Some(String::from_utf8(read(dir, path, SETTINGS)?)?)),
+        Ok(_) => Ok(None),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(e.into()),
+    }
+}
+pub(crate) fn scan(root: &Path, extra: &[String]) -> Result<Corpus> {
+    let root = root
+        .canonicalize()
+        .with_context(|| format!("open repository {}", root.display()))?;
+    let dir = Dir::open_ambient_dir(&root, ambient_authority())?;
+    let cfg = optional_text(&dir, Path::new("spannercg.json"))?
+        .map(|t| serde_json::from_str::<Config>(&t))
+        .transpose()
+        .context("invalid spannercg.json; no changes published")?
+        .unwrap_or_default();
+    let patterns: Vec<_> = cfg
+        .exclude
+        .into_iter()
+        .chain(extra.iter().cloned())
+        .collect();
+    let report = Census {
+        existing_excludes: patterns.clone(),
+        ..Default::default()
+    };
+    let mut s = Scanner {
+        root: &root,
+        dir: &dir,
+        exclude: matcher(&root, &patterns)?,
+        include: matcher(&root, &cfg.include)?,
+        has_includes: !cfg.include.is_empty() || !cfg.include_ignored.is_empty(),
+        embedded: matcher(&root, &cfg.include_ignored)?,
+        extensions: cfg
+            .extensions
+            .into_iter()
+            .map(|(k, v)| (k.trim_start_matches('.').to_ascii_lowercase(), v))
+            .collect(),
+        files: vec![],
+        report,
+        recommend: BTreeSet::new(),
+    };
+    s.walk(Path::new(""), &mut vec![], false, 0)?;
+    let Scanner {
+        mut files,
+        mut report,
+        recommend,
+        ..
+    } = s;
+    files.sort_by(|a, b| a.path.cmp(&b.path));
+    report.recommended_excludes = recommend.into_iter().collect();
+    report.indexable_files = files.len();
+    Ok(Corpus { dir, files, report })
+}
+struct Scanner<'a> {
+    root: &'a Path,
+    dir: &'a Dir,
+    exclude: Gitignore,
+    include: Gitignore,
+    has_includes: bool,
+    embedded: Gitignore,
+    extensions: BTreeMap<String, String>,
+    files: Vec<Entry>,
+    report: Census,
+    recommend: BTreeSet<String>,
+}
+/// Inspect only the marker entry. Never resolve a gitdir pointer or invoke git.
+enum GitRoot {
+    Embedded,
+    Worktree,
+    Plain,
+}
+fn classify_repo(dir: &Dir, path: &Path) -> Result<GitRoot> {
+    let marker = path.join(".git");
+    match dir.symlink_metadata(&marker) {
+        Ok(m) if m.is_dir() => Ok(GitRoot::Embedded),
+        Ok(m) if m.is_file() => {
+            let text = optional_text(dir, &marker)?.unwrap_or_default();
+            let Some(pointer) = text.lines().find_map(|s| s.strip_prefix("gitdir:")) else {
+                return Ok(GitRoot::Plain);
+            };
+            let clean = pointer.trim().replace('\\', "/");
+            let parts: Vec<_> = clean.split('/').collect();
+            if parts.windows(2).any(|p| p == [".git", "worktrees"])
+                || parts
+                    .windows(4)
+                    .any(|p| p[0] == ".git" && p[1] == "modules" && p[3] == "worktrees")
+            {
+                Ok(GitRoot::Worktree)
+            } else {
+                Ok(GitRoot::Embedded)
+            }
+        }
+        Ok(_) => Ok(GitRoot::Plain),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(GitRoot::Plain),
+        Err(e) => Err(e.into()),
+    }
+}
+impl Scanner<'_> {
+    fn walk(
+        &mut self,
+        rel: &Path,
+        stack: &mut Vec<Gitignore>,
+        inherited: bool,
+        depth: usize,
+    ) -> Result<()> {
+        if depth > 256 {
+            bail!("directory nesting limit exceeded; snapshot unchanged");
+        }
+        let before = stack.len();
+        let absolute = self.root.join(rel);
+        for ign in [".gitignore", ".ignore"] {
+            if let Some(t) = optional_text(self.dir, &rel.join(ign))? {
+                let mut b = GitignoreBuilder::new(&absolute);
+                for l in t.lines() {
+                    b.add_line(None, l)?;
+                }
+                stack.push(b.build()?);
+            }
+        }
+        for e in self.dir.read_dir(if rel.as_os_str().is_empty() {
+            Path::new(".")
+        } else {
+            rel
+        })? {
+            let e = e?;
+            let ft = e.file_type()?;
+            if ft.is_symlink() || !(ft.is_dir() || ft.is_file()) {
+                continue;
+            }
+            let name = e.file_name();
+            let p = rel.join(&name);
+            let abs = self.root.join(&p);
+            if ft.is_dir()
+                && (BUILTIN.iter().any(|k| name == *k)
+                    || name.to_str().is_some_and(|s| {
+                        s.ends_with(".egg-info")
+                            || s.starts_with("cmake-build-")
+                            || s.starts_with("bazel-")
+                    }))
+            {
+                continue;
+            }
+            if self
+                .exclude
+                .matched_path_or_any_parents(&abs, ft.is_dir())
+                .is_ignore()
+            {
+                continue;
+            }
+            let mut ignored = inherited;
+            for g in stack.iter() {
+                let m = g.matched(&abs, ft.is_dir());
+                if m.is_ignore() {
+                    ignored = true
+                } else if m.is_whitelist() && !inherited {
+                    ignored = false
+                }
+            }
+            let force = self
+                .include
+                .matched_path_or_any_parents(&abs, ft.is_dir())
+                .is_ignore();
+            if ft.is_dir() {
+                if !ignored || self.has_includes {
+                    match classify_repo(self.dir, &p)? {
+                        GitRoot::Worktree => (),
+                        GitRoot::Embedded
+                            if !ignored
+                                || self
+                                    .embedded
+                                    .matched_path_or_any_parents(&abs, true)
+                                    .is_ignore() =>
+                        {
+                            self.walk(&p, &mut vec![], false, depth + 1)?
+                        }
+                        _ => self.walk(&p, stack, ignored, depth + 1)?,
+                    }
+                }
+                continue;
+            }
+            if ignored && !force {
+                continue;
+            }
+            let s = p
+                .to_str()
+                .context("non-UTF8 source path")?
+                .replace(std::path::MAIN_SEPARATOR, "/");
+            let ext = p
+                .extension()
+                .and_then(|e| e.to_str())
+                .unwrap_or("")
+                .to_ascii_lowercase();
+            if e.metadata()?.len() > SOURCE_LIMIT {
+                self.report.skipped_oversized += 1;
+                continue;
+            }
+            let mut head = Vec::new();
+            if ext == "h" && !self.extensions.contains_key("h") {
+                self.dir.open(&p)?.take(32768).read_to_end(&mut head)?;
+            }
+            let sample = String::from_utf8_lossy(&head);
+            let Some(lang) = self
+                .extensions
+                .get(&ext)
+                .map(String::as_str)
+                .or_else(|| cg_extract::detect_language(&s, &sample))
+            else {
+                self.report.skipped_unsupported += 1;
+                continue;
+            };
+            self.report.total_files += 1;
+            *self.report.languages.entry(lang.into()).or_default() += 1;
+            let mut parts = s.rsplit('/');
+            let file = parts.next().unwrap();
+            if let Some(d) = parts.clone().find(|d| {
+                matches!(
+                    *d,
+                    "__fixtures__" | "__snapshots__" | "__mocks__" | "fixtures"
+                ) || d.eq_ignore_ascii_case("testdata")
+                    || d.eq_ignore_ascii_case("testfixtures")
+            }) {
+                self.report.total_fixture += 1;
+                self.recommend.insert(format!("**/{d}/"));
+            } else if [
+                ".pb.go",
+                "_pb2.py",
+                "_grpc.pb.go",
+                ".generated.rs",
+                ".g.dart",
+                ".g.cs",
+                ".min.js",
+                ".pb.ts",
+                "_mocks.go",
+                "Grpc.java",
+            ]
+            .iter()
+            .any(|x| file.ends_with(x))
+                || file.contains(".generated.")
+            {
+                self.report.total_generated += 1;
+            } else if file.contains(".test.")
+                || file.contains(".spec.")
+                || file.ends_with("_test.go")
+                || file.starts_with("test_")
+                || file.ends_with("_test.py")
+                || file.ends_with("Test.java")
+                || parts.any(|d| matches!(d, "tests" | "__tests__"))
+            {
+                self.report.total_test += 1;
+            } else {
+                self.report.total_code += 1;
+            }
+            self.files.push(Entry {
+                path: s,
+                language: lang.into(),
+            });
+        }
+        stack.truncate(before);
+        Ok(())
+    }
+}
+pub fn census(root: &Path, excludes: &[String]) -> Result<Census> {
+    Ok(scan(root, excludes)?.report)
+}
+pub fn repo_id(root: &Path) -> Result<Option<String>> {
+    let dir = Dir::open_ambient_dir(root, ambient_authority())?;
+    let data = optional_text(&dir, Path::new("spannercg.json"))?;
+    #[derive(Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    struct Identity {
+        repo_id: Option<String>,
+    }
+    data.map(|s| serde_json::from_str::<Identity>(&s))
+        .transpose()
+        .context("invalid spannercg.json")
+        .map(|v| v.and_then(|i| i.repo_id))
+}

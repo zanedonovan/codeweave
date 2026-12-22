@@ -1,0 +1,423 @@
+//! Match compiler symbol identities to extracted declarations. Never treat
+//! every mention of a callable as an invocation; SCIP roles aren't call roles.
+use crate::wire::{Document, Index};
+use anyhow::{bail, ensure, Context, Result};
+use cg_core::{GraphFile, Node, Reference, Snapshot};
+use prost::Message;
+use serde::Serialize;
+use serde_json::json;
+use sha2::{Digest, Sha256};
+use std::collections::{BTreeMap, BTreeSet};
+use std::fs;
+use std::io::Read;
+use std::path::PathBuf;
+use walkdir::WalkDir;
+const MAX: u64 = 256 * 1024 * 1024;
+#[derive(Default, Serialize, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct OverlayStats {
+    pub documents: usize,
+    pub covered_files: usize,
+    pub definitions: usize,
+    pub references: usize,
+    pub unmatched: usize,
+    pub outside_corpus: usize,
+    pub relationships: usize,
+}
+pub type Docs = BTreeMap<String, Document>;
+pub fn load(paths: &[PathBuf]) -> Result<Docs> {
+    let mut files = BTreeSet::new();
+    for p in paths {
+        let meta = fs::symlink_metadata(p).with_context(|| format!("--scip: {}", p.display()))?;
+        if meta.is_file() {
+            files.insert(p.clone());
+            continue;
+        }
+        ensure!(
+            meta.is_dir(),
+            "--scip: not a real regular file/directory: {}",
+            p.display()
+        );
+        let mut found = false;
+        for e in WalkDir::new(p).follow_links(false) {
+            let e = e?;
+            if e.file_type().is_file() && e.path().extension().is_some_and(|x| x == "scip") {
+                found = true;
+                files.insert(e.into_path());
+            }
+        }
+        ensure!(found, "--scip: no .scip artifacts in {}", p.display());
+    }
+    let mut docs = Docs::new();
+    let mut budget = MAX;
+    for p in files {
+        let f = fs::File::open(&p)?;
+        let n = f.metadata()?.len();
+        ensure!(
+            n > 0 && n <= budget,
+            "SCIP corpus empty or over {MAX} byte limit"
+        );
+        let mut bytes = Vec::new();
+        f.take(budget + 1).read_to_end(&mut bytes)?;
+        let n = bytes.len() as u64;
+        ensure!(
+            n > 0 && n <= budget,
+            "SCIP corpus size changed or exceeds limit"
+        );
+        budget -= n;
+        let index = Index::decode(bytes.as_slice())
+            .with_context(|| format!("invalid SCIP protobuf: {}", p.display()))?;
+        ensure!(
+            !index.docs.is_empty(),
+            "--scip: no documents in {}",
+            p.display()
+        );
+        for d in index.docs {
+            check_path(&d.path)?;
+            match docs.entry(d.path.clone()) {
+                std::collections::btree_map::Entry::Vacant(e) => {
+                    e.insert(d);
+                }
+                std::collections::btree_map::Entry::Occupied(e) => {
+                    ensure!(e.get() == &d, "conflicting SCIP documents for {}", d.path)
+                }
+            }
+        }
+    }
+    Ok(docs)
+}
+fn check_path(p: &str) -> Result<()> {
+    ensure!(
+        !p.is_empty()
+            && p.len() <= 4096
+            && !p.contains(['\\', '\0'])
+            && p.as_bytes().get(1) != Some(&b':')
+            && !p.split('/').any(|p| matches!(p, "" | "." | "..")),
+        "noncanonical SCIP document path: {p:?}"
+    );
+    Ok(())
+}
+pub fn align(docs: Docs, paths: &BTreeSet<&str>) -> Result<(Docs, usize)> {
+    let mut out = Docs::new();
+    let mut misses = 0;
+    let mut suffixes: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+    for &p in paths {
+        suffixes
+            .entry(p.rsplit('/').next().unwrap())
+            .or_default()
+            .push(p);
+    }
+    for (rel, d) in docs {
+        let p = if let Some(&p) = paths.get(rel.as_str()) {
+            Some(p)
+        } else {
+            let suffix = format!("/{rel}");
+            let mut hits = suffixes
+                .get(rel.rsplit('/').next().unwrap())
+                .into_iter()
+                .flatten()
+                .copied()
+                .filter(|p| p.ends_with(&suffix));
+            let first = hits.next();
+            if hits.next().is_none() {
+                first
+            } else {
+                None
+            }
+        };
+        if let Some(p) = p {
+            ensure!(
+                out.insert(p.into(), d).is_none(),
+                "overlapping SCIP paths for {p}"
+            );
+        } else {
+            misses += 1
+        }
+    }
+    Ok((out, misses))
+}
+fn bare(s: &str) -> Option<&str> {
+    if s.starts_with("local ") || s.split_whitespace().count() < 5 {
+        return None;
+    }
+    let end = if s.ends_with(").") {
+        s.rfind('(')?
+    } else if s.ends_with(['.', '#']) {
+        s.len() - 1
+    } else {
+        return None;
+    };
+    let t = &s[..end];
+    let quote = char::from(96);
+    let name = if let Some(q) = t.strip_suffix(quote) {
+        q.rsplit_once(quote)?.1
+    } else {
+        t.rsplit([' ', '/', '#', '.', quote]).next()?
+    };
+    (!name.is_empty()).then_some(name)
+}
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+struct Pos(u32, u32);
+fn byte_column(text: &str, col: i32, enc: i32) -> Result<Option<usize>> {
+    let col = usize::try_from(col).context("negative SCIP column")?;
+    if enc == 1 || (enc == 0 && text.is_ascii()) {
+        ensure!(text.is_char_boundary(col), "invalid SCIP byte column");
+        return Ok(Some(col));
+    }
+    if enc == 0 {
+        return Ok(None);
+    } // no trustworthy encoding for this Unicode line
+    ensure!(enc == 2 || enc == 3, "unknown SCIP position encoding");
+    let mut offset = 0;
+    for (i, c) in text.char_indices() {
+        if offset == col {
+            return Ok(Some(i));
+        }
+        offset += if enc == 2 { c.len_utf16() } else { 1 };
+    }
+    ensure!(
+        offset == col,
+        "SCIP column outside text or splits a surrogate pair"
+    );
+    Ok(Some(text.len()))
+}
+fn inner<'a>(nodes: impl Iterator<Item = &'a Node>, at: Pos) -> Option<&'a Node> {
+    let mut best = None;
+    let mut unique = true;
+    for n in nodes {
+        let (s, e) = (
+            Pos(n.start_line, n.start_column),
+            Pos(n.end_line, n.end_column),
+        );
+        if !(s <= at && at < e) {
+            continue;
+        }
+        let key = (std::cmp::Reverse(s), e);
+        match best {
+            None => {
+                best = Some((n, key));
+                unique = true
+            }
+            Some((_, k)) if key < k => {
+                best = Some((n, key));
+                unique = true
+            }
+            Some((_, k)) if k == key => unique = false,
+            _ => {}
+        }
+    }
+    if unique {
+        best.map(|(n, _)| n)
+    } else {
+        None
+    }
+}
+pub fn apply(
+    files: &mut [GraphFile],
+    docs: &Docs,
+    prior: Option<&Snapshot>,
+    outside: usize,
+) -> Result<OverlayStats> {
+    let mut stats = OverlayStats {
+        documents: docs.len() + outside,
+        outside_corpus: outside,
+        ..Default::default()
+    };
+    let old: BTreeMap<_, _> = prior
+        .into_iter()
+        .flat_map(|s| &s.files)
+        .map(|f| (f.path.as_str(), f))
+        .collect();
+    for f in files.iter_mut() {
+        let Some(d) = docs.get(&f.path) else { continue };
+        let src = f
+            .source
+            .as_deref()
+            .context("missing source for SCIP overlay")?;
+        if !d.text.is_empty() {
+            ensure!(d.text == src, "stale SCIP embedded text for {}", f.path);
+        }
+        let dh = format!("{:x}", Sha256::digest(d.encode_to_vec()));
+        if let Some(last) = old.get(f.path.as_str()) {
+            if d.text.is_empty()
+                && last.content_hash != f.content_hash
+                && last.nodes.iter().any(|n| {
+                    n.kind == "file"
+                        && n.metadata.get("scipDocumentHash").and_then(|v| v.as_str()) == Some(&dh)
+                })
+            {
+                bail!("changed source with unchanged SCIP document {}; regenerate matching SCIP or explicitly drop coverage",f.path)
+            }
+        }
+        let lines = src
+            .split('\n')
+            .map(|s| s.strip_suffix('\r').unwrap_or(s))
+            .collect::<Vec<_>>();
+        let mut pins: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+        let mut refs = vec![];
+        for o in &d.occurrences {
+            let Some(name) = bare(&o.symbol) else {
+                continue;
+            };
+            let (l, c, el, ec) = o.span().context("missing SCIP symbol range")?;
+            ensure!(
+                l >= 0 && c >= 0 && ec >= 0 && (l, c) <= (el, ec),
+                "invalid SCIP range"
+            );
+            let line = *lines
+                .get(l as usize)
+                .with_context(|| format!("SCIP location outside {}:{}", f.path, l as i64 + 1))?;
+            let endline = *lines
+                .get(el as usize)
+                .context("SCIP range end outside source")?;
+            let Some(byte) = byte_column(line, c, d.encoding)? else {
+                stats.unmatched += 1;
+                continue;
+            };
+            let Some(endbyte) = byte_column(endline, ec, d.encoding)? else {
+                stats.unmatched += 1;
+                continue;
+            };
+            let at = Pos(l as u32 + 1, line[..byte].encode_utf16().count() as u32);
+            if o.roles & 1 != 0 {
+                if let Some(n) = inner(
+                    f.nodes
+                        .iter()
+                        .filter(|n| n.name == name && n.kind != "file" && n.kind != "import"),
+                    at,
+                ) {
+                    pins.entry(n.id.clone())
+                        .or_default()
+                        .insert(o.symbol.clone());
+                } else {
+                    stats.unmatched += 1;
+                }
+            } else {
+                let caller = inner(
+                    f.nodes.iter().filter(|n| {
+                        matches!(
+                            n.kind.as_str(),
+                            "function"
+                                | "method"
+                                | "class"
+                                | "struct"
+                                | "trait"
+                                | "enum"
+                                | "component"
+                                | "variable"
+                                | "constant"
+                                | "property"
+                                | "interface"
+                                | "protocol"
+                        )
+                    }),
+                    at,
+                )
+                .or_else(|| f.nodes.iter().find(|n| n.kind == "file"));
+                let Some(caller) = caller else {
+                    stats.unmatched += 1;
+                    continue;
+                };
+                let spelled = if el == l { &line[byte..endbyte] } else { "" };
+                let matching_call_site = f.references.iter().any(|r| {
+                    r.from_node_id == caller.id
+                        && r.reference_kind == "calls"
+                        && r.line == at.0
+                        && (r.column == at.1
+                            || r.reference_name.rsplit(['.', ':']).next() == Some(spelled)
+                                && r.column <= at.1
+                                && at.1 - r.column
+                                    <= r.reference_name.encode_utf16().count() as u32)
+                });
+                let invoked = matching_call_site
+                    && el == l
+                    && endline[endbyte..].trim_start().starts_with('(');
+                let kind = if o.roles & 2 != 0 {
+                    "imports"
+                } else if invoked {
+                    "calls"
+                } else {
+                    "references"
+                };
+                refs.push(Reference {
+                    from_node_id: caller.id.clone(),
+                    reference_name: name.into(),
+                    reference_kind: kind.into(),
+                    line: at.0,
+                    column: at.1,
+                    scip_symbol: Some(o.symbol.clone()),
+                    ..Default::default()
+                });
+            }
+        }
+        for n in &mut f.nodes {
+            if n.kind == "file" {
+                if !n.metadata.is_object() {
+                    n.metadata = json!({});
+                }
+                n.metadata["scipDocumentHash"] = json!(dh);
+            }
+            if let Some(set) = pins.get(&n.id) {
+                if set.len() == 1 {
+                    n.scip_symbol = set.first().cloned();
+                    stats.definitions += 1
+                } else {
+                    stats.unmatched += set.len();
+                }
+            }
+        }
+        f.references = refs;
+        stats.references += f.references.len();
+        stats.covered_files += 1;
+    }
+    let mut types: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    for n in files.iter().flat_map(|f| &f.nodes) {
+        if let Some(k) = &n.scip_symbol {
+            types.entry(k.clone()).or_default().insert(n.kind.clone());
+        }
+    }
+    for f in files {
+        let Some(d) = docs.get(&f.path) else { continue };
+        for info in &d.symbols {
+            let mut defs = f
+                .nodes
+                .iter()
+                .filter(|n| n.scip_symbol.as_deref() == Some(&info.symbol));
+            let Some(owner) = defs.next() else { continue };
+            if defs.next().is_some() {
+                continue;
+            }
+            for rel in &info.relations {
+                if !rel.implementation {
+                    continue;
+                }
+                let Some(name) = bare(&rel.symbol) else {
+                    continue;
+                };
+                let k = if info.symbol.ends_with(").") && rel.symbol.ends_with(").") {
+                    "overrides"
+                } else if types.get(&rel.symbol).is_some_and(|set| {
+                    set.len() == 1
+                        && set
+                            .iter()
+                            .any(|s| matches!(s.as_str(), "interface" | "trait" | "protocol"))
+                }) {
+                    "implements"
+                } else {
+                    "extends"
+                };
+                f.references.push(Reference {
+                    from_node_id: owner.id.clone(),
+                    reference_name: name.into(),
+                    reference_kind: k.into(),
+                    line: owner.start_line,
+                    column: owner.start_column,
+                    scip_symbol: Some(rel.symbol.clone()),
+                    ..Default::default()
+                });
+                stats.relationships += 1;
+            }
+        }
+    }
+    Ok(stats)
+}
