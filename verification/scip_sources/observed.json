@@ -1,0 +1,65 @@
+{
+  "fixture_origin": "original synthetic source; real compiler-produced indexes",
+  "go": {
+    "producer": "scip-go 0.2.10",
+    "sdk": "go version go1.27.5 linux/amd64",
+    "scip": {
+      "consumer": {
+        "coveredFiles": 2,
+        "definitions": 8,
+        "documents": 2,
+        "outsideCorpus": 0,
+        "references": 6,
+        "relationships": 0,
+        "unmatched": 0
+      },
+      "other-version": {
+        "coveredFiles": 1,
+        "definitions": 1,
+        "documents": 1,
+        "outsideCorpus": 0,
+        "references": 0,
+        "relationships": 0,
+        "unmatched": 0
+      },
+      "supplier": {
+        "coveredFiles": 1,
+        "definitions": 1,
+        "documents": 1,
+        "outsideCorpus": 0,
+        "references": 0,
+        "relationships": 0,
+        "unmatched": 0
+      }
+    },
+    "consumer_before_supplier": true,
+    "different_module_version_not_linked": true,
+    "consumer_call_to_supplier": true,
+    "function_value_reference_not_call": true,
+    "reverse_call_and_reference": true,
+    "both_snapshots_identified": true,
+    "absent_source_by_default_available_only_when_opted_in": true,
+    "checked_after_checkout_removal": true,
+    "duplicate_package_version_suppresses_link": true,
+    "syntax_observations": {
+      "TypedCall": "calls",
+      "CommentCall": "calls",
+      "WrappedCall": "calls",
+      "Capture": "references"
+    }
+  },
+  "python": {
+    "producer": "@sourcegraph/scip-python@0.6.8",
+    "scip": {
+      "coveredFiles": 2,
+      "definitions": 3,
+      "documents": 2,
+      "outsideCorpus": 0,
+      "references": 7,
+      "relationships": 0,
+      "unmatched": 0
+    },
+    "cross_file_call_and_reference": true,
+    "checked_after_checkout_removal": true
+  }
+}
