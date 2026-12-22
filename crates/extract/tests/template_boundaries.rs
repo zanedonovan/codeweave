@@ -300,3 +300,170 @@ fn static_routes_reject_missing_handlers_and_config_ignores_nonkeys() {
     .unwrap();
     assert_eq!(p.nodes.len(), 1);
 }
+#[test]
+fn broken_liquid_and_shopify_inputs_do_not_turn_user_data_into_paths() {
+    for s in [
+        "{% partial",
+        "{% comment %}{%",
+        "{% render 'missing %}",
+        "{% include '' %}",
+        "{% render %}",
+        "{% assign missing %}",
+        "{% if discount %}",
+        "{% schema %}{bad",
+    ] {
+        let f = extract("a.liquid", s, "liquid").unwrap();
+        assert_eq!(f.nodes.len(), 1, "{s}");
+        assert!(f.references.is_empty(), "{s}");
+    }
+    for json in [
+        "{}",
+        "{\"sections\":null}",
+        "{\"sections\":{\"ghost\":{\"type\":3},\"missing\":{},\"other\":42}}",
+    ] {
+        let f = extract("sections/group.json", json, "liquid").unwrap();
+        assert_eq!(f.nodes.len(), 1);
+        assert!(f.references.is_empty());
+    }
+    assert_eq!(
+        detect_language("sections/deep/group.json", ""),
+        Some("liquid")
+    );
+    let f = extract(
+        "r.liquid",
+        "{% include 'tile' %}{% include 'tile' %}{% render 'tile' %}",
+        "liquid",
+    )
+    .unwrap();
+    let imports: Vec<_> = f
+        .nodes
+        .iter()
+        .filter(|n| n.kind == "import" && n.name == "tile")
+        .collect();
+    assert_eq!(imports.len(), 3);
+    assert_eq!(
+        imports
+            .iter()
+            .map(|n| &n.id)
+            .collect::<std::collections::BTreeSet<_>>()
+            .len(),
+        3
+    );
+    assert_eq!(f.references.len(), 3);
+}
+#[test]
+fn rule_specific_config_and_route_malformed_shapes_fail_closed() {
+    assert_eq!(detect_language("foo/billing.routes", ""), Some("yaml"));
+    for p in ["nested/conf/routes", "foo/billing.routes"] {
+        let f = extract(p, "# unused\nGET /ok p.Billing.list()", "yaml").unwrap();
+        assert_eq!(f.references[0].reference_name, "Billing.list");
+    }
+    let xml="<sqlMap><unknown><ignored/></unknown><select>skip</select><select id='ok'><where>x</where><include/><include refid='shared'/></select></sqlMap>";
+    let f = extract("route.xml", xml, "xml").unwrap();
+    assert_eq!(f.nodes.iter().filter(|n| n.kind == "method").count(), 1);
+    assert_eq!(f.references.len(), 1);
+    let yaml="\n# example\nempty: # header\n  real: true\nblock: >\n\n  code: is-not-a-key\nother: ok\n\"a\\\"b:c\": leaf\n";
+    let p = extract("application.yml", yaml, "yaml").unwrap();
+    assert!(p.nodes.iter().any(|n| n.qualified_name == "empty.real"));
+    assert!(p.nodes.iter().any(|n| n.qualified_name == "a\\\"b:c"));
+    assert!(!p.nodes.iter().any(|n| n.name == "code"));
+    let d="not-a-key\n# comment:\nshop:\n path: '/entity'\n _entity_form: x.a\n _entity_list: x.b\n _entity_view: x.c\n _form: x.d\n _controller: x.e\n _form: ''\n _entity_form: ''\n _entity_list: ''\n _entity_view: ''\n _controller: ''\n methods: PUT\n methods: [GET\n";
+    let f = extract("shop.routing.yml", d, "yaml").unwrap();
+    assert_eq!(f.nodes.len(), 1);
+    assert_eq!(f.references.len(), 5);
+    assert!(f.references.iter().all(|r| !r.reference_name.is_empty()));
+}
+#[test]
+fn source_position_and_suppression_cover_directives_bare_names_and_malformed_attributes() {
+    let s="@inherits List<Shop.Row>\n@typeof(Billing.Rate)\n@typeof(lowercase)\n<Grid TItem='Shop.Entry' TModel='RowModel' />\n@code { public int Get() { return Fetch(); } }\n";
+    let f = extract("Rate.razor", s, "razor").unwrap();
+    let names = f
+        .references
+        .iter()
+        .map(|r| r.reference_name.as_str())
+        .collect::<Vec<_>>();
+    for typ in ["Rate", "List", "Row", "Entry", "RowModel", "Grid", "Fetch"] {
+        assert!(names.contains(&typ), "{names:?}");
+    }
+    assert!(!names.contains(&"lowercase"));
+    let rr = f
+        .references
+        .iter()
+        .find(|r| r.reference_name == "Fetch")
+        .unwrap();
+    assert_eq!((rr.line, rr.column), at(s, "Fetch()"));
+    let s="before <3 <abc<Good/> <script lang=>notModule</script><script/>\n{_root .value} {foo  (1)} { // bogus()\n real() } {notify(/* block */ 2)} {missing";
+    let p = extract("Scope.svelte", s, "svelte").unwrap();
+    let names = p
+        .references
+        .iter()
+        .map(|r| r.reference_name.as_str())
+        .collect::<Vec<_>>();
+    for n in ["Good", "foo", "real", "notify"] {
+        assert!(names.contains(&n), "{names:?}")
+    }
+    for n in ["bogus", "missing", "notModule"] {
+        assert!(!names.contains(&n), "{names:?}")
+    }
+    let strange = "<script>let x='</scriptPrefix>'; let y='</style>';\n</script >\n<Good/>";
+    let f = extract("X.svelte", strange, "svelte").unwrap();
+    assert!(f.references.iter().any(|r| r.reference_name == "Good"));
+    let q = extract(
+        "NoFront.astro",
+        "<X/> {name} { // unfinished comment without newline",
+        "astro",
+    )
+    .unwrap();
+    assert!(q.references.iter().any(|r| r.reference_name == "X"));
+    let s = "<Thing attr={unfinished\"";
+    let f = extract("b.svelte", s, "svelte").unwrap();
+    assert!(f.references.is_empty());
+}
+#[test]
+fn incomplete_cf_components_still_keep_named_scopes_without_fabricated_targets() {
+    let src="<cfcomponent><cffunction returntype='string'></cffunction><cffunction name access='private'></cffunction><cfscript>missing(); arr[0]();</cfscript>";
+    let p = extract("broken.cfc", src, "cfml").unwrap();
+    assert_eq!(p.nodes.iter().filter(|n| n.kind == "method").count(), 0);
+    assert!(p
+        .nodes
+        .iter()
+        .any(|n| n.name == "broken" && n.kind == "class"));
+    assert!(p.references.iter().any(|r| r.reference_name == "missing"));
+    assert!(p.references.iter().all(|r| r.reference_name != "arr"));
+}
+#[test]
+fn nonstandard_markup_never_widens_tag_or_import_scope() {
+    let s="<script =random / title ='x' setup >visible</script> <script lang='coffee'>ignored</script><script lang='ts'/>";
+    let b = cg_extract::embedded_component_bindings(s, "vue");
+    assert_eq!(b.len(), 1);
+    assert_eq!(&s[b[0].1.clone()], "visible");
+    let r=extract("Generic.razor","<script>t()</script><Grid TKey='x + y' TView_='Wrong' Attr='TPhantom=\"WrongAgain\"' TEntry='ok.Entry'/>","razor").unwrap();
+    let names = r
+        .references
+        .iter()
+        .map(|r| r.reference_name.as_str())
+        .collect::<Vec<_>>();
+    assert!(names.contains(&"Entry"));
+    assert!(!names.contains(&"Wrong"));
+    assert!(!names.contains(&"WrongAgain"));
+    let f = extract("x.astro", "---\nimport Broken from './x'\n<Almost", "astro").unwrap();
+    assert!(!f.nodes.iter().any(|n| n.kind == "import"));
+    assert!(!f.references.iter().any(|r| r.reference_name == "Almost"));
+    let f = extract(
+        "x.svelte",
+        "{ $effect(foo) } { if(ok) } { price$ (1) } { group.mark(6) }",
+        "svelte",
+    )
+    .unwrap();
+    let names = f
+        .references
+        .iter()
+        .map(|r| r.reference_name.as_str())
+        .collect::<Vec<_>>();
+    assert!(!names.contains(&"$effect"));
+    assert!(!names.contains(&"if"));
+    assert!(names.contains(&"price$"));
+    assert!(names.contains(&"group.mark"));
+    let f=extract("x.xml","<mapper namespace='T'><procedure id='skip'>x</procedure><select id='ok'>x</select></mapper>","xml").unwrap();
+    assert_eq!(f.nodes.len(), 2);
+}

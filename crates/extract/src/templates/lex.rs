@@ -8,48 +8,58 @@ pub(super) struct Tag<'s> {
     pub closing: bool,
     pub empty: bool,
 }
-impl Tag<'_> {
-    pub fn attr(&self, wanted: &str) -> Option<&str> {
-        let s = self.attrs.as_bytes();
+impl<'s> Tag<'s> {
+    /// Iterate actual attribute boundaries: a token inside another attribute's
+    /// quoted value is not a new attribute. Keys and values borrow original UTF-8.
+    pub fn attributes(&self) -> impl Iterator<Item = (&'s str, &'s str)> {
+        let text = self
+            .attrs
+            .trim_end()
+            .strip_suffix('/')
+            .unwrap_or(self.attrs);
+        let s = text.as_bytes();
         let mut i = 0;
-        while i < s.len() {
+        std::iter::from_fn(move || loop {
             while i < s.len() && (s[i].is_ascii_whitespace() || s[i] == b'/') {
-                i += 1;
+                i += 1
+            }
+            if i >= s.len() {
+                return None;
             }
             let start = i;
             while i < s.len() && !s[i].is_ascii_whitespace() && !b"/='\"".contains(&s[i]) {
-                i += 1;
+                i += 1
             }
-            if start == i {
+            if i == start {
                 i += 1;
                 continue;
             }
-            let key = &self.attrs[start..i];
+            let key = &text[start..i];
             while i < s.len() && s[i].is_ascii_whitespace() {
-                i += 1;
+                i += 1
             }
-            if i >= s.len() || s[i] != b'=' {
-                if key.eq_ignore_ascii_case(wanted) {
-                    return Some("");
-                }
-                continue;
+            if s.get(i) != Some(&b'=') {
+                return Some((key, ""));
             }
             i += 1;
             while i < s.len() && s[i].is_ascii_whitespace() {
-                i += 1;
+                i += 1
             }
-            let quote = s.get(i).copied().filter(|c| matches!(c, b'\'' | b'"'));
+            let quote = s.get(i).copied().filter(|b| matches!(b, b'\'' | b'"'));
             i += usize::from(quote.is_some());
             let start = i;
             while i < s.len() && quote.map_or(!s[i].is_ascii_whitespace(), |q| s[i] != q) {
-                i += 1;
+                i += 1
             }
-            if key.eq_ignore_ascii_case(wanted) {
-                return Some(&self.attrs[start..i]);
-            }
+            let value = &text[start..i];
             i += usize::from(quote.is_some() && i < s.len());
-        }
-        None
+            return Some((key, value));
+        })
+    }
+    pub fn attr(&self, wanted: &str) -> Option<&'s str> {
+        self.attributes()
+            .find(|(k, _)| k.eq_ignore_ascii_case(wanted))
+            .map(|(_, v)| v)
     }
 }
 #[derive(Default)]

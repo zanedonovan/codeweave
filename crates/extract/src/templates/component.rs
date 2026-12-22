@@ -127,13 +127,24 @@ pub(super) fn build(w: &mut Writer<'_>, canonical: bool) -> Result<(), ExtractEr
         } else {
             t.name.to_string()
         };
-        if name.as_bytes().first().is_some_and(u8::is_ascii_uppercase) && !builtin(w.lang, &name) {
-            w.reference(&id, &name, "references", t.span.start + 1)
-        }
-        if w.lang == "razor" {
-            for attr in ["TItem", "TValue", "TModel", "TEntity", "T"] {
-                if let Some(ty) = t.attr(attr) {
-                    type_names(w, &id, ty, t.span.start)
+        let tag_is_component = name.as_bytes().first().is_some_and(u8::is_ascii_uppercase)
+            && !builtin(w.lang, &name)
+            && (w.lang != "razor"
+                || Path::new(w.path)
+                    .extension()
+                    .and_then(|e| e.to_str())
+                    .is_some_and(|e| e.eq_ignore_ascii_case("razor")));
+        if tag_is_component {
+            w.reference(&id, &name, "references", t.span.start + 1);
+            if w.lang == "razor" {
+                for (key, value) in t.attributes() {
+                    if key
+                        .strip_prefix('T')
+                        .is_some_and(|rest| rest.bytes().all(|b| b.is_ascii_alphabetic()))
+                        && re!(r"^[A-Za-z_][A-Za-z0-9_.]*$").is_match(value)
+                    {
+                        type_names(w, &id, value, t.span.start);
+                    }
                 }
             }
         }

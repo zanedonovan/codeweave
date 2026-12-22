@@ -1,7 +1,7 @@
 {
-  "scope": "seven chosen logic faults, not a population-wide score",
+  "scope": "selected logic faults, not a population-wide score",
   "baseline": "passed",
-  "command": "cargo test --offline --locked -p cg-extract --test template_oracle --test template_boundaries",
+  "command": "cargo test --offline --locked -p cg-extract --lib --test template_oracle --test template_boundaries",
   "mutations": [
     {
       "mutant": "vue-kebab-component",
@@ -36,6 +36,7 @@
       "state": "killed",
       "failing_tests": [
         "config_values_are_never_metadata_even_when_multiline_or_text_looks_like_a_key",
+        "rule_specific_config_and_route_malformed_shapes_fail_closed",
         "static_routes_reject_missing_handlers_and_config_ignores_nonkeys"
       ]
     },
@@ -43,17 +44,41 @@
       "mutant": "utf16-source-column",
       "state": "killed",
       "failing_tests": [
-        "embedded_utf16_columns_are_original_not_relative"
+        "templates::merge_contract::rebase_block_validates_ownership_and_preserves_partial_coordinate_evidence"
       ]
     },
     {
       "mutant": "skip-raw-script-delegation",
       "state": "killed",
       "failing_tests": [
-        "embedded_utf16_columns_are_original_not_relative",
-        "module_ranges_do_not_treat_data_styles_external_files_or_comments_as_code",
         "identical_blocks_remain_distinct_and_all_endpoints_exist",
-        "no_cross_scope_imports_from_invisible_components"
+        "module_ranges_do_not_treat_data_styles_external_files_or_comments_as_code",
+        "no_cross_scope_imports_from_invisible_components",
+        "nonstandard_markup_never_widens_tag_or_import_scope",
+        "embedded_utf16_columns_are_original_not_relative"
+      ]
+    },
+    {
+      "mutant": "razor-view-vs-blazor",
+      "state": "killed",
+      "failing_tests": [
+        "nonstandard_markup_never_widens_tag_or_import_scope",
+        "source_position_and_suppression_cover_directives_bare_names_and_malformed_attributes"
+      ]
+    },
+    {
+      "mutant": "arbitrary-blazor-generic",
+      "state": "killed",
+      "failing_tests": [
+        "nonstandard_markup_never_widens_tag_or_import_scope",
+        "source_position_and_suppression_cover_directives_bare_names_and_malformed_attributes"
+      ]
+    },
+    {
+      "mutant": "preserve-missing-column",
+      "state": "killed",
+      "failing_tests": [
+        "templates::merge_contract::rebase_block_validates_ownership_and_preserves_partial_coordinate_evidence"
       ]
     }
   ]

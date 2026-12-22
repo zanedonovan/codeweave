@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Seven targeted negative controls for mixed-language extraction, in an isolated crate copy."""
+"""Targeted negative controls for mixed-language extraction, in an isolated crate copy."""
 import argparse, json, os, shutil, subprocess, tempfile
 from pathlib import Path
 F = [
@@ -10,6 +10,10 @@ F = [
  ("spring-empty-key-stack","data.rs",'value.is_empty() || value.starts_with', '!value.is_empty() || value.starts_with'),
  ("utf16-source-column","mod.rs", '(self.u16off(i) - self.u16off(self.lines[n - 1])) as u32','(i - self.lines[n - 1]) as u32'),
  ("skip-raw-script-delegation","component.rs",'!t.name.eq_ignore_ascii_case("script")', '!t.name.eq_ignore_ascii_case("disabled")'),
+ ("razor-view-vs-blazor", "component.rs",'e.eq_ignore_ascii_case("razor")','e.eq_ignore_ascii_case("cshtml")'),
+ ("arbitrary-blazor-generic", "component.rs",".strip_prefix('T')", ".strip_prefix('Z')"),
+ ("preserve-missing-column", "mod.rs", "if e.column.is_some() {", "if e.column.is_none() {"),
+
 ]
 def run(root, work, target):
     folder=work/'crates';folder.mkdir()
@@ -19,7 +23,7 @@ def run(root, work, target):
     (work/'verification').symlink_to(root/'verification',target_is_directory=True)
     for name in ['Cargo.toml','Cargo.lock']:shutil.copy2(root/name,work/name)
     env={**os.environ,'CARGO_TARGET_DIR':str(target)}
-    args=['cargo','test','--offline','--locked','-p','cg-extract','--test','template_oracle','--test','template_boundaries']
+    args=['cargo','test','--offline','--locked','-p','cg-extract','--lib','--test','template_oracle','--test','template_boundaries']
     def check():
         try:p=subprocess.run(args,cwd=work,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=600)
         except subprocess.TimeoutExpired:return 'timeout',[]
@@ -39,7 +43,7 @@ def run(root, work, target):
         try: state,tests=check()
         finally:p.write_text(source)
         results.append({'mutant':name,'state':{'red':'killed','green':'survived'}.get(state,state),'failing_tests':tests})
-    return {'scope':'seven chosen logic faults, not a population-wide score','baseline':'passed','command':' '.join(args),'mutations':results}
+    return {'scope':'selected logic faults, not a population-wide score','baseline':'passed','command':' '.join(args),'mutations':results}
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',type=Path,required=True);p.add_argument('--target',type=Path,required=True,help='Cargo target dir; only dependency build cache is shared, no source changes');p.add_argument('--output',type=Path,required=True);a=p.parse_args()
     with tempfile.TemporaryDirectory(prefix='template-mutation-') as tmp:

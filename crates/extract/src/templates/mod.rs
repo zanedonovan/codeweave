@@ -196,7 +196,13 @@ impl<'s> Writer<'s> {
             return Ok(());
         }
         let raw = crate::extract_mode(self.path, content, language, canonical)?;
-        let (line, col) = self.pos(span.start);
+        self.merge_block(parent, span.start, raw);
+        Ok(())
+    }
+    /// Rebase a compiler-emitted block by byte location. Unowned endpoints are
+    /// ignored rather than attributed to an unrelated component or another script.
+    fn merge_block(&mut self, parent: &str, start: usize, raw: GraphFile) {
+        let (line, col) = self.pos(start);
         let offset = |l: u32, c: u32| (l + line - 1, c + if l == 1 { col } else { 0 });
         let mut ids = BTreeMap::new();
         for mut n in raw.nodes {
@@ -218,7 +224,7 @@ impl<'s> Writer<'s> {
             (n.start_line, n.start_column) = offset(n.start_line, n.start_column);
             (n.end_line, n.end_column) = offset(n.end_line, n.end_column);
             if !self.ids.insert(n.id.clone()) {
-                n.id = format!("{}@{}", n.id, span.start);
+                n.id = format!("{}@{}", n.id, start);
                 self.ids.insert(n.id.clone());
             }
             n.language = self.lang.into();
@@ -253,7 +259,6 @@ impl<'s> Writer<'s> {
             self.g.references.push(r)
         }
         self.g.diagnostics.extend(raw.diagnostics);
-        Ok(())
     }
 }
 pub(super) fn extract(
@@ -291,3 +296,7 @@ pub(super) fn extract(
     };
     Some(status.map(|()| w.g))
 }
+
+#[cfg(test)]
+#[path = "../../tests/support/template_merge_contract.rs"]
+mod merge_contract;

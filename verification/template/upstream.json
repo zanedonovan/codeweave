@@ -236,6 +236,74 @@
     ],
     "errors": []
   },
+  "InvoiceGrid.razor": {
+    "language": "razor",
+    "nodes": [
+      [
+        "component",
+        "InvoiceGrid",
+        "InvoiceGrid.razor::InvoiceGrid",
+        1,
+        4
+      ]
+    ],
+    "references": [
+      [
+        "InvoiceGrid",
+        "DataGrid",
+        "references",
+        1
+      ],
+      [
+        "InvoiceGrid",
+        "Receipt",
+        "references",
+        1
+      ],
+      [
+        "InvoiceGrid",
+        "Row",
+        "references",
+        1
+      ]
+    ],
+    "contains": [],
+    "errors": []
+  },
+  "Receipt.cshtml": {
+    "language": "razor",
+    "nodes": [
+      [
+        "component",
+        "Receipt",
+        "Receipt.cshtml::Receipt",
+        1,
+        5
+      ]
+    ],
+    "references": [
+      [
+        "Receipt",
+        "IData",
+        "references",
+        2
+      ],
+      [
+        "Receipt",
+        "Price",
+        "references",
+        4
+      ],
+      [
+        "Receipt",
+        "Receipt",
+        "references",
+        1
+      ]
+    ],
+    "contains": [],
+    "errors": []
+  },
   "View.astro": {
     "language": "astro",
     "nodes": [

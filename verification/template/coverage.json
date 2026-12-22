@@ -1,32 +1,33 @@
 {
-  "scope": "only the five Rust template adapter source files, instrumented by two named integration suites; excludes native grammars, other project crates and dependencies",
+  "scope": "only the five Rust template adapter source files, instrumented by two named integration suites and the full crate library-test target (including the template block-merger contract); excludes native grammars, other project crates and dependencies",
   "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
   "test_targets": [
+    "cg-extract --lib (includes the block-merger contract)",
     "template_boundaries",
     "template_oracle"
   ],
   "totals": {
     "lines": {
-      "covered": 1211,
-      "count": 1272
+      "covered": 1275,
+      "count": 1294
     },
     "functions": {
-      "covered": 88,
-      "count": 94
+      "covered": 98,
+      "count": 102
     },
     "branches": {
-      "covered": 443,
+      "covered": 509,
       "count": 528
     },
     "regions": {
-      "covered": 1490,
-      "count": 1579
+      "covered": 1558,
+      "count": 1594
     }
   },
   "files": {
     "coldfusion.rs": {
       "lines": {
-        "covered": 191,
+        "covered": 194,
         "count": 204
       },
       "functions": {
@@ -34,35 +35,35 @@
         "count": 19
       },
       "branches": {
-        "covered": 54,
+        "covered": 58,
         "count": 64
       },
       "regions": {
-        "covered": 243,
+        "covered": 246,
         "count": 262
       }
     },
     "component.rs": {
       "lines": {
-        "covered": 244,
-        "count": 254
+        "covered": 263,
+        "count": 265
       },
       "functions": {
-        "covered": 18,
-        "count": 18
+        "covered": 22,
+        "count": 22
       },
       "branches": {
-        "covered": 111,
-        "count": 126
+        "covered": 127,
+        "count": 132
       },
       "regions": {
-        "covered": 307,
-        "count": 329
+        "covered": 329,
+        "count": 335
       }
     },
     "data.rs": {
       "lines": {
-        "covered": 378,
+        "covered": 394,
         "count": 396
       },
       "functions": {
@@ -70,48 +71,48 @@
         "count": 25
       },
       "branches": {
-        "covered": 143,
+        "covered": 178,
         "count": 180
       },
       "regions": {
-        "covered": 479,
+        "covered": 495,
         "count": 498
       }
     },
     "lex.rs": {
       "lines": {
-        "covered": 165,
-        "count": 172
+        "covered": 180,
+        "count": 180
       },
       "functions": {
-        "covered": 12,
-        "count": 14
+        "covered": 17,
+        "count": 17
       },
       "branches": {
-        "covered": 91,
-        "count": 100
+        "covered": 94,
+        "count": 94
       },
       "regions": {
-        "covered": 206,
-        "count": 214
+        "covered": 218,
+        "count": 218
       }
     },
     "mod.rs": {
       "lines": {
-        "covered": 233,
-        "count": 246
+        "covered": 244,
+        "count": 249
       },
       "functions": {
-        "covered": 18,
-        "count": 18
+        "covered": 19,
+        "count": 19
       },
       "branches": {
-        "covered": 44,
+        "covered": 52,
         "count": 58
       },
       "regions": {
-        "covered": 255,
-        "count": 276
+        "covered": 270,
+        "count": 281
       }
     }
   }
