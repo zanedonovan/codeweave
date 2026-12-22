@@ -1,0 +1,54 @@
+{
+  "binary_sha256": "fc585d1f8ad2320ad651f77e39f66fd6ad1d23b5a7aadffbbcc230b2a244a622",
+  "scope": "Isolated CLI processes, one TS source, graph/raw SQLite readback, no source retention; no global test env mutation.",
+  "observations": [
+    {
+      "step": "default",
+      "revision": "cg1-ast:b94177ab87c931ae6e817c3680b20ef1d8fd9463d90f850e8285230d6b22c8db",
+      "published": 1,
+      "raw": 1,
+      "reused": 0
+    },
+    {
+      "step": "portable env disabled",
+      "revision": "cg1-ast:689ed3b7b1bf305f54a0a0b5ae37174bb280d6aa127b0c0b6632fad07912383f",
+      "published": 0,
+      "raw": 1,
+      "reused": 1
+    },
+    {
+      "step": "restored",
+      "revision": "cg1-ast:b94177ab87c931ae6e817c3680b20ef1d8fd9463d90f850e8285230d6b22c8db",
+      "published": 1,
+      "raw": 1,
+      "reused": 1
+    },
+    {
+      "step": "repository policy disabled",
+      "revision": "cg1-ast:689ed3b7b1bf305f54a0a0b5ae37174bb280d6aa127b0c0b6632fad07912383f",
+      "published": 0,
+      "raw": 1,
+      "reused": 1
+    },
+    {
+      "step": "legacy env disabled",
+      "revision": "cg1-ast:689ed3b7b1bf305f54a0a0b5ae37174bb280d6aa127b0c0b6632fad07912383f",
+      "published": 0,
+      "raw": 1,
+      "reused": 1
+    },
+    {
+      "step": "restored by both policies",
+      "revision": "cg1-ast:b94177ab87c931ae6e817c3680b20ef1d8fd9463d90f850e8285230d6b22c8db",
+      "published": 1,
+      "raw": 1,
+      "reused": 1
+    }
+  ],
+  "checks": [
+    "scoped env off rejects before publication",
+    "scoped env on cannot enable disabled full-snapshot evidence",
+    "raw complete at each step",
+    "full changes policy without reparsing"
+  ]
+}

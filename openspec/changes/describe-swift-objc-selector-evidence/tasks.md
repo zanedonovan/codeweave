@@ -1,4 +1,4 @@
-- [ ] 1. Freeze exact original 34 helper + 13 resolver input identities and run both real lanes.
-- [ ] 2. Implement bounded Rust selector API and source-attached metadata, cache epoch and counterexamples.
-- [ ] 3. Test real CLI/SDK and unchanged bodies, source changes, scoped/unknown receivers, selected production mutations; independent read-only review.
+- [x] 1. Freeze exact original 34 helper + 13 resolver input identities and run both real lanes.
+- [x] 2. Implement bounded Rust selector API and source-attached metadata, cache epoch and counterexamples.
+- [x] 3. Test real CLI/SDK and unchanged bodies, source changes, scoped/unknown receivers, selected production mutations; independent read-only review.
 - [ ] 4. Publish raw and source-grounded results separately, link exact independent LLVM measurement before archival.

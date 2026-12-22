@@ -1,0 +1,14 @@
+{
+  "cli_sha256": "fc585d1f8ad2320ad651f77e39f66fd6ad1d23b5a7aadffbbcc230b2a244a622",
+  "signals": [
+    "SIGKILL",
+    "SIGKILL"
+  ],
+  "threshold_bytes": 1048576,
+  "read_only_archive_and_node_lifetime_wal_bytes_unchanged": true,
+  "writer_reclaims_wal_while_another_idle_connection_remains": true,
+  "committed_rows": 8,
+  "uncommitted_rows_visible": 0,
+  "retained_source_and_revision_intact": true,
+  "foreign_main_and_wal_bytes_unchanged": true
+}

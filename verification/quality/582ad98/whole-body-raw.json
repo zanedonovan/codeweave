@@ -1,0 +1,223 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "provenance": {
+    "qualification": "local diagnostic only; no authenticated relation to a release archive or matching probe build",
+    "diagnostic_source_reference_not_binary_attestation": "582ad980cd4843be9537cf13792f1102eecaa77f",
+    "cli_sha256": "fc585d1f8ad2320ad651f77e39f66fd6ad1d23b5a7aadffbbcc230b2a244a622",
+    "probe_sha256": "56f3e1c261d896b4440dad93e38b02153acc969f1b8a8af51b975a7c7b5807b8",
+    "probe_source_sha256": "05e725a23ad975f5e5e5660cbc2e3d8376c628c5a19df8981cf6925fd07d9df5",
+    "runners_sha256": {
+      "portable_bodies/adapter.mjs": "afe26663124b8f4de706ea35df062e52c9923101d83539b1af3f752506b03ee5",
+      "portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+      "extraction_bodies/adapter.mjs": "be8ecd8f78cc6baf6839220d905a38c434edf773c653c3931dd74abcd1e3cb2a",
+      "extraction_bodies/run_extraction.py": "886596abe7256839645b46ba47541022aae3e6a655c842c7fc9e8d65d1a73ad0",
+      "extraction_bodies/sites.cjs": "e319a76822c4a58f9357f98bdcae84cabfea628578a0754ba4fb48da99816818",
+      "extended_bodies/extract-adapter.mjs": "d0d1c77ee4d4a8c29760c0827574f15e4f5326b168db403b7aa9bd3965060807",
+      "extended_bodies/graph-adapter.mjs": "5f6063200974337d31c180381eb30485ccf326d1281ddecff70eeb3c61316b97",
+      "extended_bodies/select.cjs": "1920c847a5cc1b14aad15503325e27bf9198bc44f7a650ca7633b902b3b36295",
+      "extended_bodies/run_phase8.py": "aecd84446d550cd1a9d3743743e226ff193b9728e9b3d47b62c2cdf513c119ac",
+      "resolution_bodies/adapter.mjs": "36e868bef9ee7e2f127b7f9c4b4912fe4fd245ab8d7f313ea78c786ad596b378",
+      "resolution_bodies/run.py": "6d938af1951fb04cde9659f0f355158058233878a6ee8a01d6818f5ea15886bc",
+      "resolution_bodies/body_manifest.json": "6033012677cd2973923472cbd86802228cc01627f2356a768287df0eda883afb",
+      "resolution_bodies/sites.cjs": "d2780536b0ac15b19f59e09c16e13ea69df0d92254586f50a010a8dc263feec4"
+    }
+  },
+  "raw_pass": false,
+  "counts": {
+    "portable-bodies": {
+      "attempted": 14,
+      "upstream_passed": 14,
+      "native_passed": 14,
+      "subject": "local-cli"
+    },
+    "extraction-bodies": {
+      "attempted": 130,
+      "upstream_passed": 130,
+      "native_passed": 130,
+      "subject": "library"
+    },
+    "extended-extract": {
+      "attempted": 116,
+      "upstream_passed": 116,
+      "native_passed": 116,
+      "subject": "library"
+    },
+    "extended-graph": {
+      "attempted": 5,
+      "upstream_passed": 5,
+      "native_passed": 5,
+      "subject": "local-cli"
+    },
+    "resolution-bodies": {
+      "attempted": 70,
+      "upstream_passed": 70,
+      "native_passed": 66,
+      "subject": "local-cli"
+    }
+  },
+  "strict_runner_exit": {
+    "portable-bodies": 0,
+    "extraction-bodies": 0,
+    "extended-extract": 0,
+    "extended-graph": 0,
+    "resolution-bodies": 1
+  },
+  "raw_failures": [
+    {
+      "profile": "resolution-bodies",
+      "group": "C# chained static-factory call resolution (#645/#608 mechanism)",
+      "test": "resolves Foo.Create().Bar() via the factory return type, never a same-named decoy",
+      "title": "Resolution Module C# chained static-factory call resolution (#645/#608 mechanism) resolves Foo.Create().Bar() via the factory return type, never a same-named decoy",
+      "file": "resolution.test.ts",
+      "line": 3753,
+      "outcome": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'Run' ]",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 3768,
+          "column": 47
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "profile": "resolution-bodies",
+      "group": "C# chained static-factory call resolution (#645/#608 mechanism)",
+      "test": "resolves a factory chain that passes arguments \u2014 Foo.Make(cfg).Build()",
+      "title": "Resolution Module C# chained static-factory call resolution (#645/#608 mechanism) resolves a factory chain that passes arguments \u2014 Foo.Make(cfg).Build()",
+      "file": "resolution.test.ts",
+      "line": 3772,
+      "outcome": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'Run' ]",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 3786,
+          "column": 49
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "profile": "resolution-bodies",
+      "group": "Go chained factory-function call resolution (#645/#608 mechanism)",
+      "test": "resolves an args chain and a multi-return factory \u2014 With(c).Build(), (*Foo, error)",
+      "title": "Resolution Module Go chained factory-function call resolution (#645/#608 mechanism) resolves an args chain and a multi-return factory \u2014 With(c).Build(), (*Foo, error)",
+      "file": "resolution.test.ts",
+      "line": 4043,
+      "outcome": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'caller' ]",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 4055,
+          "column": 49
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "profile": "resolution-bodies",
+      "group": "Scala chained static-factory call resolution (#645/#608 mechanism)",
+      "test": "resolves a case-class apply construction Point(x).dist() on the constructed class",
+      "title": "Resolution Module Scala chained static-factory call resolution (#645/#608 mechanism) resolves a case-class apply construction Point(x).dist() on the constructed class",
+      "file": "resolution.test.ts",
+      "line": 4157,
+      "outcome": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'run' ]",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 4172,
+          "column": 50
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    }
+  ],
+  "release_gate_pass": false,
+  "semantic_qualifications": [],
+  "remaining": [
+    {
+      "profile": "resolution-bodies",
+      "group": "C# chained static-factory call resolution (#645/#608 mechanism)",
+      "test": "resolves Foo.Create().Bar() via the factory return type, never a same-named decoy",
+      "title": "Resolution Module C# chained static-factory call resolution (#645/#608 mechanism) resolves Foo.Create().Bar() via the factory return type, never a same-named decoy",
+      "file": "resolution.test.ts",
+      "line": 3753,
+      "outcome": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'Run' ]",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 3768,
+          "column": 47
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "profile": "resolution-bodies",
+      "group": "C# chained static-factory call resolution (#645/#608 mechanism)",
+      "test": "resolves a factory chain that passes arguments \u2014 Foo.Make(cfg).Build()",
+      "title": "Resolution Module C# chained static-factory call resolution (#645/#608 mechanism) resolves a factory chain that passes arguments \u2014 Foo.Make(cfg).Build()",
+      "file": "resolution.test.ts",
+      "line": 3772,
+      "outcome": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'Run' ]",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 3786,
+          "column": 49
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "profile": "resolution-bodies",
+      "group": "Go chained factory-function call resolution (#645/#608 mechanism)",
+      "test": "resolves an args chain and a multi-return factory \u2014 With(c).Build(), (*Foo, error)",
+      "title": "Resolution Module Go chained factory-function call resolution (#645/#608 mechanism) resolves an args chain and a multi-return factory \u2014 With(c).Build(), (*Foo, error)",
+      "file": "resolution.test.ts",
+      "line": 4043,
+      "outcome": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'caller' ]",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 4055,
+          "column": 49
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "profile": "resolution-bodies",
+      "group": "Scala chained static-factory call resolution (#645/#608 mechanism)",
+      "test": "resolves a case-class apply construction Point(x).dist() on the constructed class",
+      "title": "Resolution Module Scala chained static-factory call resolution (#645/#608 mechanism) resolves a case-class apply construction Point(x).dist() on the constructed class",
+      "file": "resolution.test.ts",
+      "line": 4157,
+      "outcome": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'run' ]",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 4172,
+          "column": 50
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    }
+  ]
+}

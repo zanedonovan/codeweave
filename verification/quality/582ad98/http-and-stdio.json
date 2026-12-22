@@ -1,0 +1,13 @@
+{
+  "stdio_lifecycle_and_advertised_tool": true,
+  "unauthenticated_http_status": 401,
+  "unlisted_tool_rejected": true,
+  "http_notification_status": 202,
+  "actual_stdio_to_http_bridge": true,
+  "read_snapshot_without_checkout": true,
+  "related_test_found_and_disappears_after_delete_sync": true,
+  "concurrent_writes": 24,
+  "concurrent_http_reads": 96,
+  "both_revisions_observed": true,
+  "mixed_revision_source_or_symbol_reads": 0
+}

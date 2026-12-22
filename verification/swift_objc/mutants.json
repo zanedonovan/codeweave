@@ -1,0 +1,34 @@
+{
+  "scope": "3 selected separately compiled SDK mutations, not full-workspace score. Unchanged Cargo build captures only; all mutations compiled with rustc into a fresh private destination. No shared managed target contains a changed-source artifact.",
+  "runner_sha256": "5a999f4393b5bd21c580fad3143dd897f25dcc6d76d7139ce2623953f3595cd7",
+  "results": [
+    {
+      "name": "unchanged compiled SDK",
+      "assertion": "",
+      "result": "passed",
+      "mutated_source_sha256": "ba1a6e8aff42a55d84ac498b6316024e5ca77d97253fd4caf3efeedc3254dd3b",
+      "binary_sha256": "1aa98f8a515c23002a00349d94fa280b7468382355930b8444deebbc6115ee3c"
+    },
+    {
+      "name": "claim getter-only var has implicit setter",
+      "assertion": "swift_selector_candidates_are_source_attached_owner_qualified_and_readonly_aware",
+      "result": "killed_expected_assertion",
+      "mutated_source_sha256": "a33ee2f82d949bd28978284b6d73beb87060e1292a1935df51a4b3c0a2393614",
+      "binary_sha256": "c9befc1a5b0c01788bd78f14823667436762b564e15fe9bdb39b90e4321e0317"
+    },
+    {
+      "name": "ignore typed Objective-C parameter identity",
+      "assertion": "objective_c_actual_site_needs_explicit_scoped_owner_and_matching_selector",
+      "result": "killed_expected_assertion",
+      "mutated_source_sha256": "62f8e1ff0f1d55ee7e74a79f752370782509433e8bfd135d841637b44d947447",
+      "binary_sha256": "12ada9c99ddb65818c76e1986ee500fafe7775138a4902ea30db80c7b3d66bcd"
+    },
+    {
+      "name": "allow @objc arity mismatch",
+      "assertion": "swift_selector_refuses_invalid_or_colliding_attributes_and_competing_source",
+      "result": "killed_expected_assertion",
+      "mutated_source_sha256": "f92a2f33650411513488982c173159ec5b3d0273f4b2f6607d8578be43b9c154",
+      "binary_sha256": "d1a1cd37adfcfb30b9b5d3b0c30bd937952af200f96ac8d8027f696cb1ba1b7c"
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "binary_sha256": "fc585d1f8ad2320ad651f77e39f66fd6ad1d23b5a7aadffbbcc230b2a244a622",
+  "source_sha256": "38a7729ef6fe77fc20de728c7ede87846970fa4b56d863e9035b63289fec0810",
+  "files_sha256": {
+    "pages/package.json": "5b42042d5c993e03a517f7a25be56e0d92763c0cbfb416e4ba6f52561033a666",
+    "pages/src/pages/forecast/[city].astro": "6354d9454198f2f87665f7406001a06d8bb94713abb75eba0e3046aade4a45fa",
+    "pages/src/pages/news.xml.ts": "4eda3bfec4d78dc7ad0beb7190a37fbab9d6eadb3bf43c3a4e357316b85ae3ec",
+    "pages/src/pages/private.ts": "505ce11715e23c0d51d00a4d7d06672fa8c9e0bf1ccf458e291a99272ce02b96",
+    "sibling/package.json": "45817fb0d969e5392e02a09bbb322293f9d0744f62c570169dfaacd42e95e9ea",
+    "sibling/src/pages/forecast/[city].astro": "4c7a3d63598ec62d238605d58449501bd301389ee38d6c962c49c9863fea1c89",
+    "fragment.py": "729973bf4efdb30ba24de9760b4e3ab411d6aefc6a26420682c2ed846acd42bb",
+    "real.py": "5c58ccff10db0ae77324ff3411b0855c3e24f85a50af0f916e3e1fcb5aa20290",
+    "conf/routes": "ff0f2ae76ca1b7f29f9b3c55060043affb00c6a23faf1f4abc99456e1b89ece7"
+  },
+  "scope": "Actual index/query on local fixture; SQL used only for typed internal evidence and declaration-level metadata. No runtime framework invoked.",
+  "cold": {
+    "forecast": [
+      [
+        "/forecast/:city",
+        "pages/src/pages/forecast/[city].astro"
+      ]
+    ],
+    "news": [
+      [
+        "/news.xml",
+        "pages/src/pages/news.xml.ts"
+      ]
+    ],
+    "unbound": [],
+    "weather": [
+      [
+        "GET /weather",
+        "real.py"
+      ]
+    ],
+    "commute": [
+      [
+        "GET /commute",
+        "conf/routes"
+      ]
+    ],
+    "private": [],
+    "outside": []
+  },
+  "warm_same_revision": true,
+  "package_removed": {
+    "forecast": [],
+    "news": [],
+    "unbound": [],
+    "weather": [
+      [
+        "GET /weather",
+        "real.py"
+      ]
+    ],
+    "commute": [
+      [
+        "GET /commute",
+        "conf/routes"
+      ]
+    ],
+    "private": [],
+    "outside": []
+  },
+  "typed": [
+    [
+      "GET /weather",
+      "references",
+      "report_weather"
+    ]
+  ],
+  "astro_metadata": [
+    {
+      "framework": "astro",
+      "packageManifest": "pages/package.json",
+      "registrationVerified": false,
+      "scope": "defaultFileConvention"
+    },
+    {
+      "framework": "astro",
+      "packageManifest": "pages/package.json",
+      "registrationVerified": false,
+      "scope": "defaultFileConvention"
+    }
+  ]
+}

@@ -1,0 +1,229 @@
+{
+  "binary_sha256": "fc585d1f8ad2320ad651f77e39f66fd6ad1d23b5a7aadffbbcc230b2a244a622",
+  "harness_sha256": {
+    "explore_calls/public.py": "c89b799aee8c9557cb56d00aa127492882f27298e408ebac8df00cdc1a4a80e1",
+    "quality/public_mcp.py": "6b57fe7e7054a0139d2f51dd0a20f571c99febbbd0b8ebdbbb788c3fc8cdb14c"
+  },
+  "fixture_sha256": {
+    "blast/src/feature.test.ts": "efbdf492538cd66d747af521080e1b0f92e3bafcc81e90e437e67a696c3f668a",
+    "blast/src/feature.ts": "6f3e8333c4e9d8fd96735282b8070ba6eb2bc5a022a6d26d518070983974fb88",
+    "blast/src/leaf.ts": "8cd22480f15e76c74daa2815766828c1a38d0009df2dcbf4b77aaea0ef5fdf92",
+    "blast/src/mid.test.ts": "3a1899b1a21e4ee8bffbf2d39e190e1016c9f6cef11b0093f3c5a169addc937d",
+    "blast/src/mid.ts": "6202942552181bab0d7eb0b9cb229826e82664d73e593da3f11d9dcaebf6ea35",
+    "blast/src/untested.ts": "00af17d060284600d6bcd97a6b6f36066ee6a086ac84be7398a60b9a7c4ccdba",
+    "blast/src/util.ts": "15151f429767ecc188303befda5615db482e67e9436dcc8388a6990aefe5d5b3",
+    "ranking/api/item/service.ts": "d209057248adbeea42913913d7973be197eb8f3cf23173d660ab0b862a47b41f",
+    "ranking/app/item/view0.ts": "9bc188a86760e3f9795814a1518cc0f9511ce8f3a601a02114fe8528451309eb",
+    "ranking/app/item/view1.ts": "87916c728018cce3af256649de550efdeb2139d8207561769d0541871b4f4e01",
+    "ranking/app/item/view10.ts": "8b85be27b6fab36b4f6fa7aff7374bf3e959666f691879295b4b34b723cd6c5e",
+    "ranking/app/item/view11.ts": "8543999e36f7be5180184361cddd721b8eab9f1bf0b56aebc2b2b5aa473b9e02",
+    "ranking/app/item/view12.ts": "4c595f981ea1b96eb0e47fb47b8ba0e360fff3e832fc513cc5837ddc8543752c",
+    "ranking/app/item/view13.ts": "1a53198e09d5ba978d157115f73d93a132d99e6765b766c5674dfe929be675be",
+    "ranking/app/item/view14.ts": "172c9eba5a4d03035892b464f4d6e1834ab871b831371a687609453673f392e6",
+    "ranking/app/item/view15.ts": "13825da07c9692fc5dc1ea53c86f53773cf342acb3053775cd2a5dd87babbd19",
+    "ranking/app/item/view16.ts": "ebf0208cbbf336a81d06824f91512cb74cddeb83094f8195b8161cef27db5999",
+    "ranking/app/item/view17.ts": "216454cdeec7921a1eed2fa9ce641373a12d6a15d3e61f23e16001a95fd35100",
+    "ranking/app/item/view18.ts": "089c56dc52aecb1574a8dabd15ac06c291d46056378a5ed3d0c554d6c139e027",
+    "ranking/app/item/view19.ts": "2da848b261e1dde06827e65cc039c41e460ed99066067c98d015aa783615d074",
+    "ranking/app/item/view2.ts": "85c82051cb6a7a9d79829f47e46c65f5c40d0ec8abb6aa0da8ac7f4d0c7c3230",
+    "ranking/app/item/view20.ts": "a68f87990c77fab873d0f3444d624f51680c9e294310bbb3e0949d088918cf75",
+    "ranking/app/item/view21.ts": "02fee280bb567ae7e930e38a31ddd610bd83d0b3c87c6b075bae4304a599ef0b",
+    "ranking/app/item/view22.ts": "878cc1a1e62e094348d236a4e05abdf979be1b586759f9d0c84397ab2b08f3c6",
+    "ranking/app/item/view23.ts": "707128084f1f4d1be52e8b8f9150cabfd3dfb571ab9bcd3fcfd26618523e6d29",
+    "ranking/app/item/view24.ts": "612c9c1fa5a0f7f0708ef0418d4083b816e58fb8ddb669ef7ecebe5f28d0ff91",
+    "ranking/app/item/view25.ts": "8d89869b3ae631aaf79cfbaf25f98ee8b9898f454803d0e205550908eccd1316",
+    "ranking/app/item/view26.ts": "56b8a6edcf3596dfd0722e076e691f0ca868e3da80fc4bb04e4010518798e805",
+    "ranking/app/item/view27.ts": "0369aa4b1ccc98ba0765a2298197406e21f937bc7ee8af6cdcad79bddb5b879b",
+    "ranking/app/item/view28.ts": "9b403d89f8b2866f5104a89be574f961cb5e321738a16c68c465997bb4fff425",
+    "ranking/app/item/view29.ts": "1f3410a610fe59a87f16aacadef29e88fbb9a92b5a0d53339c7a1d57cf06cc41",
+    "ranking/app/item/view3.ts": "19135448310c8e82806bc5552821d975effff7745bd1108b4ecd60fe9472a07e",
+    "ranking/app/item/view4.ts": "9860d19874d3be50792e7ab07b8c8e33d08e80092d140bd2404df2d4c3eb9fe1",
+    "ranking/app/item/view5.ts": "3261300da291ac64ba0ecac872c971eba4019440ad9ac29c01abf3ee700d4fae",
+    "ranking/app/item/view6.ts": "502ddaad2630c3a3146983eba56e99bb977d610b562646d9d30f63fa3d9cd693",
+    "ranking/app/item/view7.ts": "4373417fc5e8cd36f1ad37b023cea06f1d06d02585c2c2ad97bb44df7b29d0af",
+    "ranking/app/item/view8.ts": "dd7255392a151610050e0bfea0b0d8292d5470a4b09c06eb8e49100260960ee8",
+    "ranking/app/item/view9.ts": "81c9a4067fd60d210196b59183d38000c4143ee82219b3b945c498f49b6bc422"
+  },
+  "checks": [
+    "blast:target CLI=MCP and decoded text within byte budget",
+    "blast:target bounded 3-hop snapshot",
+    "blast:target complete actual incoming sites",
+    "blast:target no excerpt in location evidence",
+    "blast:target exact test-like paths",
+    "blast:target continuous directed calls from nested test",
+    "blast:deepHelper CLI=MCP and decoded text within byte budget",
+    "blast:deepHelper bounded 3-hop snapshot",
+    "blast:deepHelper complete actual incoming sites",
+    "blast:deepHelper no excerpt in location evidence",
+    "blast:deepHelper exact test-like paths",
+    "blast:deepHelper continuous directed calls from nested test",
+    "blast:untestedHelper CLI=MCP and decoded text within byte budget",
+    "blast:untestedHelper bounded 3-hop snapshot",
+    "blast:untestedHelper complete actual incoming sites",
+    "blast:untestedHelper no excerpt in location evidence",
+    "blast:untestedHelper exact test-like paths",
+    "blast:lonelyLeaf CLI=MCP and decoded text within byte budget",
+    "blast:lonelyLeaf bounded 3-hop snapshot",
+    "blast: isolated has no incident call entry",
+    "blast: search declined {'query': None}",
+    "blast: search declined {'query': 'target', 'limit': 'abc'}",
+    "blast: search declined {'query': 'target', 'limit': 999999}",
+    "blast: impact declined {'symbol': []}",
+    "blast: SDK does not open arbitrary checkout",
+    "no-source:target CLI=MCP and decoded text within byte budget",
+    "no-source:target bounded 3-hop snapshot",
+    "no-source:target complete actual incoming sites",
+    "no-source:target no excerpt in location evidence",
+    "no-source:target exact test-like paths",
+    "no-source:target continuous directed calls from nested test",
+    "sans-source:target same call-site proof",
+    "no-source:deepHelper CLI=MCP and decoded text within byte budget",
+    "no-source:deepHelper bounded 3-hop snapshot",
+    "no-source:deepHelper complete actual incoming sites",
+    "no-source:deepHelper no excerpt in location evidence",
+    "no-source:deepHelper exact test-like paths",
+    "no-source:deepHelper continuous directed calls from nested test",
+    "sans-source:deepHelper same call-site proof",
+    "no-source:untestedHelper CLI=MCP and decoded text within byte budget",
+    "no-source:untestedHelper bounded 3-hop snapshot",
+    "no-source:untestedHelper complete actual incoming sites",
+    "no-source:untestedHelper no excerpt in location evidence",
+    "no-source:untestedHelper exact test-like paths",
+    "sans-source:untestedHelper same call-site proof",
+    "no-source:lonelyLeaf CLI=MCP and decoded text within byte budget",
+    "no-source:lonelyLeaf bounded 3-hop snapshot",
+    "no-source: isolated has no incident call entry",
+    "no-source: search declined {'query': None}",
+    "no-source: search declined {'query': 'target', 'limit': 'abc'}",
+    "no-source: search declined {'query': 'target', 'limit': 999999}",
+    "no-source: impact declined {'symbol': []}",
+    "no-source: SDK does not open arbitrary checkout",
+    "ranking:item service CLI=MCP and decoded text within byte budget",
+    "ranking:DataService read load CLI=MCP and decoded text within byte budget"
+  ],
+  "observed": {
+    "target": {
+      "directCallSites": [
+        {
+          "calleeId": "function:68558c82de281f65b6886ee95347460b",
+          "callerFile": "src/feature.test.ts",
+          "callerId": "function:251152eae58a1cf11581321b7a5caa5b",
+          "callerName": "checkTarget",
+          "column": 39,
+          "line": 2,
+          "provenance": "heuristic"
+        },
+        {
+          "calleeId": "function:68558c82de281f65b6886ee95347460b",
+          "callerFile": "src/feature.ts",
+          "callerId": "function:9aa959102d37897eabe0306020f4f1b6",
+          "callerName": "caller",
+          "column": 34,
+          "line": 2,
+          "provenance": "heuristic"
+        }
+      ],
+      "file": "src/feature.ts",
+      "incomplete": false,
+      "name": "target",
+      "rootId": "function:68558c82de281f65b6886ee95347460b",
+      "testFileEvidence": [
+        {
+          "calls": [
+            {
+              "calleeId": "function:68558c82de281f65b6886ee95347460b",
+              "callerFile": "src/feature.test.ts",
+              "callerId": "function:251152eae58a1cf11581321b7a5caa5b",
+              "callerName": "checkTarget",
+              "column": 39,
+              "line": 2,
+              "provenance": "heuristic"
+            }
+          ],
+          "file": "src/feature.test.ts",
+          "hops": 1
+        }
+      ]
+    },
+    "deepHelper": {
+      "directCallSites": [
+        {
+          "calleeId": "function:2c211173c56ba8ae22faae6bb74ee3d2",
+          "callerFile": "src/mid.ts",
+          "callerId": "function:7c7fc497d909fe98b2e3cad9c1f90e24",
+          "callerName": "midCaller",
+          "column": 37,
+          "line": 2,
+          "provenance": "heuristic"
+        }
+      ],
+      "file": "src/util.ts",
+      "incomplete": false,
+      "name": "deepHelper",
+      "rootId": "function:2c211173c56ba8ae22faae6bb74ee3d2",
+      "testFileEvidence": [
+        {
+          "calls": [
+            {
+              "calleeId": "function:7c7fc497d909fe98b2e3cad9c1f90e24",
+              "callerFile": "src/mid.test.ts",
+              "callerId": "function:04bdb41de8b24cdc23eee1768e1ed77d",
+              "callerName": "checkMid",
+              "column": 36,
+              "line": 2,
+              "provenance": "heuristic"
+            },
+            {
+              "calleeId": "function:2c211173c56ba8ae22faae6bb74ee3d2",
+              "callerFile": "src/mid.ts",
+              "callerId": "function:7c7fc497d909fe98b2e3cad9c1f90e24",
+              "callerName": "midCaller",
+              "column": 37,
+              "line": 2,
+              "provenance": "heuristic"
+            }
+          ],
+          "file": "src/mid.test.ts",
+          "hops": 2
+        }
+      ]
+    },
+    "untestedHelper": {
+      "directCallSites": [
+        {
+          "calleeId": "function:0919643d5954e734ca710596f352b2a6",
+          "callerFile": "src/untested.ts",
+          "callerId": "function:e63399a1a5d4653e6d7de7cdca9c0e01",
+          "callerName": "untestedCaller",
+          "column": 42,
+          "line": 2,
+          "provenance": "heuristic"
+        }
+      ],
+      "file": "src/untested.ts",
+      "incomplete": false,
+      "name": "untestedHelper",
+      "rootId": "function:0919643d5954e734ca710596f352b2a6",
+      "testFileEvidence": []
+    }
+  },
+  "ranking": [
+    {
+      "query": "item service",
+      "sourced_files": [
+        "api/item/service.ts",
+        "app/item/view0.ts",
+        "app/item/view1.ts",
+        "app/item/view10.ts"
+      ],
+      "pass": true
+    },
+    {
+      "query": "DataService read load",
+      "sourced_files": [
+        "api/item/service.ts"
+      ],
+      "pass": true
+    }
+  ]
+}
