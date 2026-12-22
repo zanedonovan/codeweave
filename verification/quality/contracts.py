@@ -49,8 +49,8 @@ SYNTH={"vueEdges":"Partial explicit SFC component-import binding, not equivalenc
 FW.update({
  "goframeResolver":"Bounded original fixture: direct GoFrame request metadata + exact request-pointer handler; no proof of actual router registration.",
  "fastapiResolver":"Static imported FastAPI/APIRouter instance decorators and literal HTTP verbs/paths only; mounted router prefixes/deployment are not inferred.",
- "djangoResolver":"Framework integration: original route-to-view relationship absent in the pinned Django fixture.",
- "flaskResolver":"Framework integration: original two stacked route-to-view relationships absent in the pinned Flask fixture.",
+ "djangoResolver":"Static URL patterns with an imported path function and uniquely bound views in this repository. A paired Django fixture exercises route-to-class and file imports; arbitrary URLConf evaluation is unsupported.",
+ "flaskResolver":"Directly bound Flask/Blueprint decorators with known literal methods and paths. Both stacked route edges recovered on the original fixture; dynamic app registration is not verified.",
  "reactResolver":"Native JSX spans do not imply route-to-component edges: original /home-to-Home relationship missing in the pinned React Router example.",
 })
 SYNTH.update({
@@ -64,6 +64,9 @@ SYNTH.update({
  "registryEdges":"Partial literal named constructor registries, referenced from dynamic class lookup in the same class; not generic JS data flow.",
  "closureCollEdges":"Static typed Swift/Kotlin callback fields and dispatch; not arbitrary higher-order control flow.",
  "piniaEdges":"Authenticated options/setup stores and returned actions with static scoped receiver; no general Vue runtime state.",
+ "springEdges":"Bounded Spring event publication to annotated listener methods using uniquely declared types and static publisher bindings. Four original pairs reproduced; not general DI or runtime registration.",
+ "rtkEdges":"Scoped genuine RTK Query createApi builder endpoints and destructured normal/lazy/mutation hooks. Five reference relationships reproduced; ambiguous hook spellings abstain.",
+ "vuexEdges":"Bounded module actions/commits and known Vuex createStore registration. One of two pairs on original; refusing absent ./store is intentional. Both agree on a separately labelled corrected fixture.",
 })
 def main():
  ap=argparse.ArgumentParser(description=__doc__);ap.add_argument("binary",type=Path);ap.add_argument("--output",type=Path,required=True);a=ap.parse_args();b=a.binary.resolve()

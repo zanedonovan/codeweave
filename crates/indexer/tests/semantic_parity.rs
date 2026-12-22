@@ -115,3 +115,64 @@ fn qualified_free_function_not_just_trailing_name() {
     );
     assert!(links(&graph, "app.cpp", "unknown", "calls").is_empty());
 }
+
+#[test]
+fn python_imported_module_and_member_are_distinct_and_external_modules_do_not_fall_through() {
+    let d = tempfile::tempdir().unwrap();
+    let root = d.path();
+    std::fs::create_dir_all(root.join("pkg")).unwrap();
+    for (p, s) in [
+        (
+            "pkg/app.py",
+            "from .view import view\nimport pkg.other as use\nimport absent\ndef absent(): pass\nfrom mirror import mirror\n",
+        ),
+        ("pkg/view.py", "def view(): pass\n"),
+        ("pkg/other.py", "# other\n"),
+        ("view.py", "def view(): pass\n"),
+        ("mirror.py", "def mirror(): pass\n"),
+    ] {
+        std::fs::write(root.join(p), s).unwrap();
+    }
+    let mut st = cg_core::Store::memory().unwrap();
+    let get = |st: &mut cg_core::Store| {
+        cg_indexer::index(st, root, "r", &Default::default()).unwrap();
+        let snap = st.snapshot("r").unwrap().unwrap();
+        let ids = snap
+            .files
+            .iter()
+            .flat_map(|f| &f.nodes)
+            .map(|n| (&n.id, n))
+            .collect::<std::collections::BTreeMap<_, _>>();
+        let f = snap.files.iter().find(|f| f.path == "pkg/app.py").unwrap();
+        let mut result = f
+            .edges
+            .iter()
+            .filter(|e| e.kind == "imports")
+            .map(|e| {
+                (
+                    e.line.unwrap(),
+                    ids[&e.target].file_path.clone(),
+                    ids[&e.target].kind.clone(),
+                )
+            })
+            .collect::<Vec<_>>();
+        result.sort();
+        result
+    };
+    assert_eq!(
+        get(&mut st),
+        [
+            (1, "pkg/view.py".into(), "file".into()),
+            (1, "pkg/view.py".into(), "function".into()),
+            (2, "pkg/other.py".into(), "file".into()),
+            (5, "mirror.py".into(), "file".into()),
+            (5, "mirror.py".into(), "function".into())
+        ]
+    );
+    std::fs::create_dir_all(root.join("pkg/other")).unwrap();
+    std::fs::write(root.join("pkg/other/__init__.py"), "# ambiguous\n").unwrap();
+    assert_eq!(get(&mut st).len(), 4);
+    std::fs::remove_file(root.join("pkg/view.py")).unwrap();
+    std::fs::remove_file(root.join("mirror.py")).unwrap();
+    assert!(get(&mut st).is_empty());
+}

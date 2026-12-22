@@ -129,6 +129,34 @@ fn named(module: &str, items: &str, out: &mut Vec<Binding>) {
         }
     }
 }
+/// `from m import m` produces two imports with the same spelling: the module
+/// occupies the statement origin, the explicit member its actual name site.
+/// Preserve those distinct dependencies. An unindexed external module must not
+/// fall through to a same-named local function or a file in a different package.
+fn module_import_sites(f: &GraphFile) -> BTreeMap<&str, Vec<&Node>> {
+    let mut sites = BTreeMap::<&str, Vec<&Node>>::new();
+    if f.language == "python" {
+        for n in f.nodes.iter().filter(|n| n.kind == "import") {
+            sites.entry(n.name.as_str()).or_default().push(n);
+        }
+    }
+    sites
+}
+fn is_module_site(r: &Reference, sites: &BTreeMap<&str, Vec<&Node>>) -> bool {
+    r.reference_kind == "imports"
+        && sites.get(r.reference_name.as_str()).is_some_and(|nodes| {
+            nodes.iter().any(|n| match n.signature.as_deref() {
+                Some(sig) if sig.starts_with("from ") => {
+                    (r.line, r.column) == (n.start_line, n.start_column)
+                }
+                Some(sig) if sig.starts_with("import ") => {
+                    (n.start_line, n.start_column) <= (r.line, r.column)
+                        && (r.line, r.column) < (n.end_line, n.end_column)
+                }
+                _ => false,
+            })
+        })
+}
 fn bindings(f: &GraphFile) -> Vec<Binding> {
     let mut out = vec![];
     for n in f.nodes.iter().filter(|n| n.kind == "import") {
@@ -375,6 +403,24 @@ impl<'a> Lookup<'a> {
             }
         }
         lookup
+    }
+    fn python_import_file(&self, f: &GraphFile, module: &str) -> Option<(String, &'static str)> {
+        let package_only = module.trim_matches('.').is_empty();
+        let candidates: Vec<String> = module_paths(f, module)
+            .into_iter()
+            .filter(|p| {
+                p.ends_with(".py") && (!package_only || p.rsplit('/').next() == Some("__init__.py"))
+            })
+            .filter_map(|path| {
+                self.files
+                    .get(path.as_str())?
+                    .values()
+                    .flatten()
+                    .find(|n| n.kind == "file")
+                    .map(|n| n.id.clone())
+            })
+            .collect();
+        unique(candidates).map(|id| (id, "python-import-file"))
     }
     fn visible(&self, target: &Node, from: &Reference, external: bool) -> bool {
         let Some(&parent) = self.parents.get(target.id.as_str()) else {
@@ -681,6 +727,7 @@ pub fn resolve(
                 return vec![];
             }
             let bs = bindings(f);
+            let python_modules = module_import_sites(f);
             let mut out = vec![];
             let mut dedup = BTreeSet::new();
             for (i, r) in f.references.iter().enumerate() {
@@ -705,23 +752,27 @@ pub fn resolve(
                     (n.kind == "function" && n.metadata["celeryTask"] == true)
                         .then_some((id, "celery-dispatch"))
                 };
-                let target = infrastructure
-                    .target(f, r, iac_attrs)
-                    .map(|id| (id, "infrastructure-scope"))
-                    .or_else(celery)
-                    .or_else(|| {
-                        factories
-                            .target(f, r)
-                            .map(|id| (id, "scoped-factory-result"))
-                    })
-                    .or_else(|| {
-                        receiver_hints
-                            .get(&f.path)
-                            .and_then(|h| h.get(&i))
-                            .and_then(|ty| lookup.typed_member(f, r, ty))
-                            .map(|t| (t, "local-static-receiver"))
-                    })
-                    .or_else(|| lookup.target(f, r, &bs, pkgs, import_blocked, es, paths));
+                let target = if is_module_site(r, &python_modules) {
+                    lookup.python_import_file(f, &r.reference_name)
+                } else {
+                    infrastructure
+                        .target(f, r, iac_attrs)
+                        .map(|id| (id, "infrastructure-scope"))
+                        .or_else(celery)
+                        .or_else(|| {
+                            factories
+                                .target(f, r)
+                                .map(|id| (id, "scoped-factory-result"))
+                        })
+                        .or_else(|| {
+                            receiver_hints
+                                .get(&f.path)
+                                .and_then(|h| h.get(&i))
+                                .and_then(|ty| lookup.typed_member(f, r, ty))
+                                .map(|t| (t, "local-static-receiver"))
+                        })
+                        .or_else(|| lookup.target(f, r, &bs, pkgs, import_blocked, es, paths))
+                };
                 if let Some((target, basis)) = target {
                     let kind = if r.reference_kind == "function_ref" {
                         "references"

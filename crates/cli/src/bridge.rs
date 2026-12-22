@@ -2,19 +2,19 @@
 //! The bridge advertises only the tool operations this read-only client can
 //! actually relay. It never follows redirects or forwards unrelated credentials.
 use crate::{http::load_token, rpc};
-use anyhow::{ensure, Context, Result};
-use reqwest::{redirect::Policy, Client, Url};
+use anyhow::{Context, Result, ensure};
+use reqwest::{Client, Url, redirect::Policy};
 use rmcp::{
+    ClientLifecycleMode, ClientServiceExt, ErrorData, RoleClient, RoleServer, ServerHandler,
+    ServiceError,
     model::{
         CallToolRequestParams, CallToolResponse, ClientConfig, Implementation, ListToolsResult,
         PaginatedRequestParams, ProtocolVersion, ServerConfig,
     },
     service::{Peer, RequestContext},
     transport::{
-        streamable_http_client::StreamableHttpClientTransportConfig, StreamableHttpClientTransport,
+        StreamableHttpClientTransport, streamable_http_client::StreamableHttpClientTransportConfig,
     },
-    ClientLifecycleMode, ClientServiceExt, ErrorData, RoleClient, RoleServer, ServerHandler,
-    ServiceError,
 };
 use std::{net::IpAddr, path::Path, sync::Arc, time::Duration};
 use tokio::sync::Semaphore;
@@ -148,7 +148,7 @@ mod tests {
 mod forward_tests {
     use super::*;
     use crate::{catalog::Catalog, rpc::GraphHandler};
-    use rmcp::{model::RequestId, ServiceExt};
+    use rmcp::{ServiceExt, model::RequestId};
     #[tokio::test]
     async fn cancelled_busy_and_unknown_requests_do_not_break_later_forwarding() {
         let dir = tempfile::tempdir().unwrap();
@@ -163,6 +163,7 @@ mod forward_tests {
             },
             Arc::new(Semaphore::new(1)),
         );
+        let direct = graph.clone();
         let (a, b) = tokio::io::duplex(32768);
         let (s, c) = tokio::join!(graph.serve(a), ClientConfig::default().serve(b));
         let (server, client) = (s.unwrap(), c.unwrap());
@@ -179,6 +180,23 @@ mod forward_tests {
             c
         };
         let call = || CallToolRequestParams::new("spannercg_list_repos");
+        // The same server operation, unlike two unrelated worker closures:
+        // cancellation before dispatch must not poison the subsequent normal read.
+        assert_eq!(
+            direct
+                .call_tool(call(), ctx(true))
+                .await
+                .unwrap_err()
+                .message,
+            rpc::cancelled().message
+        );
+        let recovered = direct.call_tool(call(), ctx(false)).await.unwrap();
+        assert!(
+            serde_json::to_string(&rmcp::model::ServerResult::from(recovered))
+                .unwrap()
+                .contains("repos")
+        );
+
         let held = slots.acquire().await.unwrap();
         assert_eq!(
             bridge

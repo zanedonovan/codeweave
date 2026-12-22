@@ -1,0 +1,5 @@
+{
+  "authStore.ts": "import { defineStore } from 'pinia';\nexport const useAuthStore = defineStore({\n  id: 'auth',\n  state: () => ({ token: '' }),\n  actions: {\n    async getMenu() { return loadMenu(); },\n    setToken(t: string) { this.token = t; },\n  },\n});\n",
+  "chatStore.ts": "import { defineStore } from 'pinia';\nexport const useChatStore = defineStore('chat', () => {\n  const getList = async () => { return fetchList(); };\n  return { getList };\n});\n",
+  "init.ts": "import { useAuthStore } from './authStore';\nimport { useChatStore } from './chatStore';\nexport function init() {\n  const authStore = useAuthStore();\n  const chatStore = useChatStore();\n  authStore.getMenu();\n  authStore.setToken('x');\n  authStore.$patch({});        // Pinia built-in \u2014 must not bridge\n  chatStore.getList();\n}\n"
+}

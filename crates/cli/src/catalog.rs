@@ -225,7 +225,16 @@ mod surface_tests {
     fn opt_in_visibility_does_not_change_permissions_or_fixed_mode() {
         let mut c = Catalog::new(Some("all")).unwrap();
         assert_eq!(c.list(Some(1)).len(), 9);
+        assert!(
+            !c.needs_count(None),
+            "fixed catalogs never open a graph just to list tools"
+        );
         c.enable_upstream_surface(false);
+        assert!(
+            c.needs_count(None),
+            "one local graph may infer its repository"
+        );
+        assert!(c.needs_count(Some("repo")));
         for (f, n, budget) in [
             (0, 4, 1),
             (499, 4, 1),

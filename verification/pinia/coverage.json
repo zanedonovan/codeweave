@@ -1,0 +1,33 @@
+{
+  "inputSha256": {
+    "crates/indexer/src/pinia.rs": "44d82b5ad97efdfdca371b3737eeebdb6eab7931a0617d67719fc427d4824986",
+    "crates/indexer/tests/pinia_links.rs": "64122b8fb872234c08390656b9c86d251aa3db83f3d428c7b1a845e7514301da",
+    "crates/indexer/tests/fixtures/frontend_stores/pinia-store.json": "c723ecd7ee660702fdf367c25a5c89dea4040738c02823c007c328cff0c58a0f"
+  },
+  "scope": "only crates/indexer/src/pinia.rs, using the public pinia_links integration tests, including a labelled synthetic compiler-document precedence control; not whole project, no excluded code from this source",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "counts": {
+    "lines": {
+      "count": 446,
+      "covered": 418,
+      "percent": 93.72197309417041
+    },
+    "functions": {
+      "count": 62,
+      "covered": 61,
+      "percent": 98.38709677419355
+    },
+    "branches": {
+      "count": 174,
+      "covered": 135,
+      "notcovered": 39,
+      "percent": 77.58620689655173
+    },
+    "regions": {
+      "count": 580,
+      "covered": 544,
+      "notcovered": 36,
+      "percent": 93.79310344827586
+    }
+  }
+}

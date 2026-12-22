@@ -70,6 +70,8 @@
 //! Files with parse errors defer to wasm (`defer:`) — error recovery is
 //! encoding-dependent and the wasm recovery is canonical.
 
+mod eof_include;
+
 use crate::buffers::{
     build_meta, edge_kind_index, node_kind_index, Arena, BoolFlags, EdgeRow, EmitOut, NodeRow,
     RefRow, StrRef, Tables, FLAG_IS_EXPORTED, FUNCTION_REF_CODE, NONE, NONE_STR,
@@ -370,9 +372,10 @@ pub fn extract(file_path: &str, source: &str, language: &str) -> Result<EmitOut,
         .parse(source, None)
         .ok_or_else(|| "parser returned null tree".to_string())?;
     crate::limits::validate_tree(&tree)?;
-    if tree.root_node().has_error() {
-        return Err("parse tree contains syntax errors; no graph produced".to_string());
-    }
+    let recovered = if tree.root_node().has_error() {
+        Some(eof_include::certify(&mut parser,&tree,source)
+            .ok_or("parse tree contains syntax errors; no graph produced")?)
+    } else { None };
 
     let mut w = Walker {
         src: source,
@@ -429,7 +432,10 @@ pub fn extract(file_path: &str, source: &str, language: &str) -> Result<EmitOut,
     w.stack.pop();
 
     let duration_ms = t0.elapsed().as_secs_f64() * 1000.0;
-    let meta = build_meta(&w.tables, w.arena.len(), NONE_STR, duration_ms);
+    let diagnostics = if let Some((line,column)) = recovered {
+        w.arena.put(&format!(r#"[{{"code":"parse_recovery","reason":"cpp_include_eof_newline","line":{line},"column":{column},"partial":true}}]"#))
+    } else { NONE_STR };
+    let meta = build_meta(&w.tables, w.arena.len(), diagnostics, duration_ms);
     Ok(EmitOut {
         meta,
         nodes: w.tables.nodes,

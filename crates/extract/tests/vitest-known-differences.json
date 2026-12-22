@@ -11,44 +11,6 @@
   "cpp-preparse-defusal.test.ts:226": {
     "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
   },
-  "extraction.test.ts:2920": {
-    "edges": [
-      [
-        -1,
-        [
-          "class:fbfbbbb5c8c3ddce1fe5820783762b59",
-          "method:d5b9ab34d7282761d9c0ca1b506c205a",
-          "contains",
-          null,
-          null,
-          "tree-sitter",
-          null
-        ]
-      ]
-    ],
-    "nodes": [
-      [
-        -1,
-        [
-          "method:d5b9ab34d7282761d9c0ca1b506c205a",
-          "method",
-          "Request",
-          "DataProvider::Request",
-          "provider.h",
-          "cpp",
-          6,
-          6,
-          4,
-          41,
-          null,
-          null,
-          {
-            "visibility": "public"
-          }
-        ]
-      ]
-    ]
-  },
   "extraction.test.ts:3088": {
     "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
   },
@@ -62,18 +24,6 @@
     "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
   },
   "extraction.test.ts:4145": {
-    "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
-  },
-  "extraction.test.ts:4278": {
-    "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
-  },
-  "extraction.test.ts:4288": {
-    "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
-  },
-  "extraction.test.ts:4297": {
-    "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
-  },
-  "extraction.test.ts:4306": {
     "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
   },
   "kernel-ccpp-parity.test.ts:173": {

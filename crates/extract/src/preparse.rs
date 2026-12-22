@@ -3,6 +3,8 @@
 //! Mask syntax, never a comment or literal. Leave unrecognized forms untouched.
 #[path = "cobol_format.rs"]
 mod cobol_format;
+#[path = "cpp_pure_virtual.rs"]
+mod cpp_pure_virtual;
 use regex::Regex;
 use std::borrow::Cow;
 use std::sync::OnceLock;
@@ -170,7 +172,8 @@ fn c_family<'a>(s: &'a str, cpp: bool, path: &str) -> Cow<'a, str> {
             "(" => stack.push(i),
             ")" => {
                 if let Some(open) = stack.pop() {
-                    pairs[open] = Some(i)
+                    pairs[open] = Some(i);
+                    pairs[i] = Some(open);
                 }
             }
             _ => (),
@@ -179,6 +182,8 @@ fn c_family<'a>(s: &'a str, cpp: bool, path: &str) -> Cow<'a, str> {
     let mut edits = vec![];
     if !cpp {
         cplusplus_guard_edits(s, &mut edits);
+    } else {
+        cpp_pure_virtual::edits(&ts,&pairs,&mut edits);
     }
     let metal = path.to_ascii_lowercase().ends_with(".metal");
     let cuda = path.to_ascii_lowercase().ends_with(".cu")
