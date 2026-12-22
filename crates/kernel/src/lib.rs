@@ -1,0 +1,59 @@
+// Copyright 2026 Google LLC
+//
+// Use of this source code is governed by an MIT-style
+// license that can be found in the LICENSE file or at
+// https://opensource.org/licenses/MIT.
+
+//! Native syntax walkers from the pinned SpannerCG revision.
+#![deny(clippy::all)]
+
+mod buffers;
+mod ccpp;
+pub mod cfnptr;
+mod csharp;
+mod dart;
+mod docstring;
+mod ids;
+mod go;
+mod java;
+mod kotlin;
+mod langs;
+mod limits;
+mod lua;
+mod php;
+mod rlang;
+mod ruby;
+mod rustlang;
+mod scala;
+mod swift;
+mod textutil;
+mod python;
+mod tsjs;
+
+
+pub use buffers::{EmitOut, KERNEL_ABI_VERSION, META_SIZE, NODE_ROW_SIZE, EDGE_ROW_SIZE, REF_ROW_SIZE, EDGE_KINDS, NODE_KINDS, NONE, FUNCTION_REF_CODE};
+pub use langs::LANGUAGES;
+
+
+/// Extract a single UTF-8 repository-relative source file, without reading disk.
+pub fn extract(path: &str, content: &str, language: &str) -> Result<EmitOut, String> {
+    if content.len() > 4 * 1024 * 1024 { return Err("file exceeds 4 MiB parser budget".into()); }
+    match language {
+        "java" => java::extract(path, content),
+        "python" => python::extract(path, content),
+        "go" => go::extract(path, content),
+        "rust" => rustlang::extract(path, content),
+        "csharp" => csharp::extract(path, content),
+        "ruby" => ruby::extract(path, content),
+        "php" => php::extract(path, content),
+        "swift" => swift::extract(path, content),
+        "kotlin" => kotlin::extract(path, content),
+        "r" => rlang::extract(path, content),
+        "scala" => scala::extract(path, content),
+        "dart" => dart::extract(path, content),
+        "lua" | "luau" => lua::extract(path, content, language),
+        "c" | "cpp" => ccpp::extract(path, content, language),
+        "typescript" | "tsx" | "javascript" | "jsx" => tsjs::extract(path, content, language),
+        _ => Err(format!("no native grammar for {language}")),
+    }
+}

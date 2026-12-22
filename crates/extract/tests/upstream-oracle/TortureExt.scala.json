@@ -1,0 +1,1 @@
+{"name":"TortureExt.scala","lang":"scala","nodes":[["file:fixtures/TortureExt.scala","file","TortureExt.scala","fixtures/TortureExt.scala","fixtures/TortureExt.scala","scala",1,18,0,0,null,null,{"isExported":false}]],"edges":[],"refs":[["file:fixtures/TortureExt.scala","concat","calls",2,25,[]],["file:fixtures/TortureExt.scala","xs.drop","calls",10,54,[]]]}

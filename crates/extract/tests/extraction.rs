@@ -1,0 +1,176 @@
+use cg_extract::{detect_language, extract};
+use serde_json::{json, Value};
+use std::collections::BTreeSet;
+use std::path::PathBuf;
+
+fn sorted(values: Vec<Value>) -> Vec<String> {
+    let mut out: Vec<_> = values.into_iter().map(|v| v.to_string()).collect();
+    out.sort();
+    out
+}
+
+#[test]
+fn compare_pinned_upstream_wasm_facts() {
+    // Committed oracle was produced by real upstream JS/WASM extractFromSource.
+    // Normalize only runtime timestamp, missing metadata/default provenance and
+    // implicit reference path/language (known from the parent file).
+    let expected = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/upstream-oracle");
+    let mut files = std::fs::read_dir(expected)
+        .unwrap()
+        .collect::<Result<Vec<_>, _>>()
+        .unwrap();
+    files.sort_by_key(|e| e.file_name());
+    let corpus: Vec<Value> = files
+        .into_iter()
+        .map(|e| serde_json::from_slice(&std::fs::read(e.path()).unwrap()).unwrap())
+        .collect();
+    assert_eq!(corpus.len(), 41);
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
+    let mut mismatches = Vec::new();
+    let mut langs = BTreeSet::new();
+    for case in corpus {
+        let name = case["name"].as_str().unwrap();
+        let data = std::fs::read_to_string(dir.join(name)).unwrap();
+        let path = format!("fixtures/{name}");
+        let lang = detect_language(&path, &data).unwrap();
+        langs.insert(lang);
+        assert_eq!(case["lang"], lang);
+        let got = match cg_extract::extract_raw(&path, &data, lang) {
+            Ok(v) => v,
+            Err(e) => {
+                mismatches.push(format!("{name}: {e}"));
+                continue;
+            }
+        };
+        let nodes = sorted(
+            got.nodes
+                .iter()
+                .map(|n| {
+                    json!([
+                        n.id,
+                        n.kind,
+                        n.name,
+                        n.qualified_name,
+                        n.file_path,
+                        n.language,
+                        n.start_line,
+                        n.end_line,
+                        n.start_column,
+                        n.end_column,
+                        n.signature,
+                        n.docstring,
+                        n.metadata
+                    ])
+                })
+                .collect(),
+        );
+        let edges = sorted(
+            got.edges
+                .iter()
+                .map(|e| {
+                    json!([
+                        e.source,
+                        e.target,
+                        e.kind,
+                        e.line,
+                        e.column,
+                        e.provenance,
+                        e.metadata
+                    ])
+                })
+                .collect(),
+        );
+        let refs = sorted(
+            got.references
+                .iter()
+                .map(|r| {
+                    json!([
+                        r.from_node_id,
+                        r.reference_name,
+                        r.reference_kind,
+                        r.line,
+                        r.column,
+                        r.candidates
+                    ])
+                })
+                .collect(),
+        );
+        for (k, v) in [("nodes", nodes), ("edges", edges), ("refs", refs)] {
+            let exp = sorted(case[k].as_array().unwrap().clone());
+            if exp != v {
+                mismatches.push(format!(
+                    "{name} {k} {} expected, {} actual; first missing: {:?}; first extra: {:?}",
+                    exp.len(),
+                    v.len(),
+                    exp.iter().find(|x| !v.contains(x)),
+                    v.iter().find(|x| !exp.contains(x))
+                ));
+            }
+        }
+        assert!(got.diagnostics.is_empty(), "{name}");
+    }
+    assert_eq!(
+        langs.len(),
+        20,
+        "at least one real input for each native language"
+    );
+    assert!(mismatches.is_empty(), "{}", mismatches.join("\n"));
+}
+#[test]
+fn bad_syntax_is_a_diagnostic_not_a_fabricated_graph() {
+    assert!(extract("broken.rs", "fn broken( { }}", "rust")
+        .unwrap_err()
+        .to_string()
+        .contains("parse tree"));
+    let empty = extract("empty.py", "", "python").unwrap();
+    assert!(empty.references.is_empty());
+    assert!(empty.nodes.iter().all(|n| n.kind == "file"));
+}
+#[test]
+fn unsupported_languages_and_nested_file_are_bounded() {
+    assert!(detect_language("image.png", "").is_none());
+    assert!(detect_language("a.h", "@interface X").is_none());
+    assert_eq!(detect_language("a.H", "class C { };"), Some("cpp"));
+    assert!(extract("a", "", "unlisted").is_err());
+    let nested = format!(
+        "def f():\n    return {}0{}\n",
+        "(".repeat(110),
+        ")".repeat(110)
+    );
+    assert!(extract("deep.py", &nested, "python")
+        .unwrap_err()
+        .to_string()
+        .contains("budget"));
+}
+
+#[test]
+fn same_span_aliases_coalesce_distinct_declarations_survive() {
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
+    for name in ["TortureDoubleWalk.dart", "torture.R"] {
+        let path = format!("fixtures/{name}");
+        let data = std::fs::read_to_string(dir.join(name)).unwrap();
+        let graph = extract(&path, &data, detect_language(name, &data).unwrap()).unwrap();
+        let ids: BTreeSet<_> = graph.nodes.iter().map(|n| &n.id).collect();
+        assert_eq!(ids.len(), graph.nodes.len());
+        assert!(graph
+            .edges
+            .iter()
+            .all(|e| ids.contains(&e.source) && ids.contains(&e.target)));
+        assert!(graph
+            .references
+            .iter()
+            .all(|r| ids.contains(&r.from_node_id)));
+        if name.ends_with("dart") {
+            let local: Vec<_> = graph.nodes.iter().filter(|n| n.name == "localFn").collect();
+            assert_eq!(local.len(), 1);
+            assert_eq!(local[0].qualified_name, "hostFn::localFn");
+        } else {
+            let dup: Vec<_> = graph.nodes.iter().filter(|n| n.name == "dupline").collect();
+            assert_eq!(dup.len(), 2);
+            assert_ne!(dup[0].id, dup[1].id);
+            for n in dup {
+                assert!(graph.edges.iter().any(|e| e.target == n.id));
+            }
+        }
+    }
+}

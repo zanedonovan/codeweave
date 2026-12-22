@@ -1,0 +1,55 @@
+//! Runtime-free adapter around the pinned upstream tree-sitter walkers.
+//! Parsing source does not execute it or access the filesystem/network.
+mod decode;
+mod identity;
+mod language;
+mod preparse;
+use cg_core::GraphFile;
+pub use cg_kernel::LANGUAGES as NATIVE_LANGUAGES;
+pub use language::detect_language;
+use std::fmt;
+
+#[derive(Debug)]
+pub enum ExtractError {
+    Unsupported(String),
+    Syntax(String),
+    Contract(String),
+}
+impl fmt::Display for ExtractError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Unsupported(lang) => write!(f, "no native grammar for {lang}"),
+            Self::Syntax(msg) => write!(f, "cannot extract file: {msg}"),
+            Self::Contract(msg) => write!(f, "invalid native kernel output: {msg}"),
+        }
+    }
+}
+impl std::error::Error for ExtractError {}
+/// Parse source-local facts. Resolution, hashing, storage policy and repo path
+/// validation belong to the indexing layer. Lines are 1-based, columns UTF-16.
+pub fn extract(path: &str, source: &str, language: &str) -> Result<GraphFile, ExtractError> {
+    extract_mode(path, source, language, true)
+}
+/// Original walker facts, before publication-time duplicate normalization.
+/// Useful for differential testing; do not insert raw rows into a unique-ID store.
+pub fn extract_raw(path: &str, source: &str, language: &str) -> Result<GraphFile, ExtractError> {
+    extract_mode(path, source, language, false)
+}
+fn extract_mode(
+    path: &str,
+    source: &str,
+    language: &str,
+    canonical: bool,
+) -> Result<GraphFile, ExtractError> {
+    if source.len() > 4 * 1024 * 1024 {
+        return Err(ExtractError::Syntax(
+            "file exceeds 4 MiB parser budget".into(),
+        ));
+    }
+    if !NATIVE_LANGUAGES.contains(&language) {
+        return Err(ExtractError::Unsupported(language.into()));
+    }
+    let prepared = preparse::prepare(path, source, language);
+    let raw = cg_kernel::extract(path, &prepared, language).map_err(ExtractError::Syntax)?;
+    decode::decode(raw, path, language, canonical)
+}
