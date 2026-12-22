@@ -1,0 +1,91 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "851c0ec207153c0931a490d5969e44cccc18428c0fc60c5eaed7def360de8f3d",
+  "scope": "Selected original source fixtures only. Compare tagged exact natural endpoints (file/kind/name/start/end), edge kind, registration path/line and dispatch metadata field/via. This is not semantic completeness.",
+  "suites": {
+    "spring-event": {
+      "reference": 4,
+      "matching": 4,
+      "extra": 0,
+      "missing": [],
+      "edges": [
+        [
+          [
+            "shop/OrderService.java",
+            "method",
+            "cancel",
+            9,
+            11
+          ],
+          "calls",
+          [
+            "shop/LegacyListener.java",
+            "method",
+            "onApplicationEvent",
+            4,
+            5
+          ],
+          "shop/OrderService.java:10",
+          "OrderCancelledEvent"
+        ],
+        [
+          [
+            "shop/OrderService.java",
+            "method",
+            "ship",
+            5,
+            8
+          ],
+          "calls",
+          [
+            "shop/AuditListener.java",
+            "method",
+            "audit",
+            4,
+            5
+          ],
+          "shop/OrderService.java:6",
+          "OrderShippedEvent"
+        ],
+        [
+          [
+            "shop/OrderService.java",
+            "method",
+            "ship",
+            5,
+            8
+          ],
+          "calls",
+          [
+            "shop/ShippingListener.java",
+            "method",
+            "onShipped",
+            4,
+            5
+          ],
+          "shop/OrderService.java:6",
+          "OrderShippedEvent"
+        ],
+        [
+          [
+            "shop/OrderService.java",
+            "method",
+            "ship",
+            5,
+            8
+          ],
+          "calls",
+          [
+            "shop/TxListener.java",
+            "method",
+            "afterShipped",
+            4,
+            5
+          ],
+          "shop/OrderService.java:6",
+          "OrderShippedEvent"
+        ]
+      ]
+    }
+  }
+}

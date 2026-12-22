@@ -4,7 +4,7 @@ import argparse, hashlib, json, os, shutil, sqlite3, subprocess, tempfile
 from pathlib import Path
 PIN="0be8aa41994daa80a3f2262bed4c6ff12dc4494b"
 FIX=Path(__file__).resolve().parents[1]/"tests/registry_fixtures"
-CASES={"object-registry":["manager.ts","commands.ts","static.ts"],"closure-collection":["DataRequest.swift","Request.swift","queue.js"],"redux-thunk":["thunks.ts"]}
+CASES={"object-registry":["manager.ts","commands.ts","static.ts"],"closure-collection":["DataRequest.swift","Request.swift","queue.js"],"redux-thunk":["thunks.ts"],"spring-event":["shop/"+f+".java" for f in ["OrderEvents","OrderService","ShippingListener","AuditListener","TxListener","LegacyListener"]]}
 def tagged(path,rust,fam):
     with sqlite3.connect(path.resolve().as_uri()+'?mode=ro',uri=True) as db:
         ns={row[0]:row[1:] for row in db.execute('SELECT id,path,kind,name,start_line,end_line FROM node' if rust else
@@ -26,7 +26,8 @@ def main():
         if a.family and a.family!=fam:continue
         with tempfile.TemporaryDirectory() as work:
             w=Path(work);d=w/'src';d.mkdir();home=w/'home';home.mkdir()
-            for f in files:shutil.copyfile(FIX/f,d/f)
+            for f in files:
+                (d/f).parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(FIX/f,d/f)
             if fam=="redux-thunk":(d/"package.json").write_text(json.dumps({"name":"app","dependencies":{"@reduxjs/toolkit":"^2"}}))
             env=dict(PATH=os.environ['PATH'],HOME=str(home),XDG_CONFIG_HOME=str(home),SPANNERCG_NO_DAEMON='1',SPANNERCG_KERNEL='0',SPANNERCG_WORKERS='1')
             subprocess.run([binary,'--db',w/'local.sqlite','--repo','r','index',d],capture_output=True,check=True,env=env,timeout=60)

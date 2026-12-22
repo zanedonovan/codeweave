@@ -17,6 +17,7 @@ mod redux;
 mod registry_links;
 mod resolution;
 mod sidekiq;
+mod spring_events;
 mod web_routes;
 mod wire;
 use anyhow::{bail, Context, Result};
@@ -28,7 +29,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.18";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.19";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -130,6 +131,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     let mut nix_options = nix_options::Bridge::default();
     let mut frameworks = goframe::Bridge::default();
     let mut factories = factories::Groups::default();
+    let mut spring_events = spring_events::Bridge::default();
     let mut go_packages = BTreeMap::<String, String>::new();
     for entry in corpus.files {
         let path = entry.path;
@@ -198,6 +200,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
                 }
             }
         }
+        spring_events.scan(&graph, &text);
         registry_links.scan(&graph, &text);
         match lang.as_str() {
             "c" | "cpp" | "erlang" => erlang_c.scan(&graph, &text),
@@ -263,6 +266,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         .chain(erlang_c.apply(&covered))
         .chain(registry_links.apply(&covered))
         .chain(redux.apply(&covered, &es_modules, &js_paths))
+        .chain(spring_events.apply(&covered))
         .chain(pinia.apply(&mut files, &covered, &es_modules, &js_paths))
     {
         local_links.entry(p).or_default().append(&mut edges);
