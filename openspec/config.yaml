@@ -1,0 +1,14 @@
+schema: spec-driven
+context: |
+  Codeweave is a provider-independent Rust source graph, SQLite-backed, for local CLI and agents via MCP.
+  Source of truth: capability specs plus linked public evidence. Open changes are proposed behavior, not shipped claims.
+  Stable release requires independent source-grounded parity, full measured coverage, mutations and real native acceptance.
+rules:
+  proposal:
+    - Name existing and new capability folders, motivating user behavior, and exclusions.
+  specs:
+    - Include a source-grounded positive and abstention or failure scenario for an inference change.
+  design:
+    - State privacy boundaries and what evidence can and cannot prove.
+  tasks:
+    - Run the user entry point, record evidence, and require independent read-only review before completion.

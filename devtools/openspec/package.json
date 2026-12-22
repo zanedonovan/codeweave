@@ -1,0 +1,8 @@
+{
+  "name": "codeweave-openspec-tooling",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Development-only OpenSpec validator; not part of the Codeweave runtime",
+  "engines": { "node": ">=22.20.0" },
+  "devDependencies": { "@fission-ai/openspec": "2.4.2" }
+}
