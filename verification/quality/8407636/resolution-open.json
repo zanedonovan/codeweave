@@ -1,0 +1,346 @@
+{
+  "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "301eb91c86c621bbbc7e556c31792f517a7713ac6da6fd0c35dab72a94371720",
+  "method": "Every nonpassing case of the 70 unchanged bodies. Assertion mismatch shows a behavioral difference, not by itself a verified semantic error; refusal is separate. Line 4043 has an independently evidenced incorrect reference assumption (see go-multivalue.json). All cases remain in the raw gate.",
+  "newly_passing_vs_1d543ae": [
+    3616,
+    3635,
+    3881,
+    3900,
+    4092,
+    4885
+  ],
+  "formerly_passing_now_failed": [],
+  "remaining": [
+    {
+      "group": "C++ chained-call receiver resolution (#645)",
+      "test": "resolves singleton chains and auto locals to the right class, never the first-sorted one",
+      "file": "resolution.test.ts",
+      "line": 3414,
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'a', 'b', 'c' ]",
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "group": "C++ chained-call receiver resolution (#645)",
+      "test": "resolves factories, free-function factories, and member chains via the inner call return type",
+      "file": "resolution.test.ts",
+      "line": 3440,
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'factory', 'makeUnique' ]",
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "group": "C++ explicit operator-call resolution (#1247)",
+      "test": "resolves explicit operator calls to the receiver type, never a same-named decoy",
+      "file": "resolution.test.ts",
+      "line": 3526,
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NATIVE_INDEX_REFUSED: Error: extract optest.cpp (snapshot unchanged on error)",
+        "phase": "native_index_refused_before_assertions"
+      }
+    },
+    {
+      "group": "C++ explicit operator-call resolution (#1247)",
+      "test": "resolves an out-of-line operator definition (declaration in header)",
+      "file": "resolution.test.ts",
+      "line": 3554,
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NATIVE_INDEX_REFUSED: Error: extract app.cpp (snapshot unchanged on error)",
+        "phase": "native_index_refused_before_assertions"
+      }
+    },
+    {
+      "group": "PHP chained static-factory call resolution (#608)",
+      "test": "resolves Cls::for($x)->method() via the factory's `: self` return (#608)",
+      "file": "resolution.test.ts",
+      "line": 3581,
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to include 'handle'",
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "group": "Kotlin chained companion-factory call resolution (#645/#608 mechanism)",
+      "test": "resolves Foo.getInstance().bar() via the companion return type, never a same-named decoy",
+      "file": "resolution.test.ts",
+      "line": 3682,
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NATIVE_INDEX_REFUSED: Error: extract Main.kt (snapshot unchanged on error)",
+        "phase": "native_index_refused_before_assertions"
+      }
+    },
+    {
+      "group": "Kotlin chained companion-factory call resolution (#645/#608 mechanism)",
+      "test": "resolves a companion factory chain that passes arguments — Foo.create(cfg).build()",
+      "file": "resolution.test.ts",
+      "line": 3704,
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'run' ]",
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "group": "Kotlin chained companion-factory call resolution (#645/#608 mechanism)",
+      "test": "creates NO edge when the companion return type lacks the method (silent miss, not a wrong edge)",
+      "file": "resolution.test.ts",
+      "line": 3723,
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NATIVE_INDEX_REFUSED: Error: extract Main.kt (snapshot unchanged on error)",
+        "phase": "native_index_refused_before_assertions"
+      }
+    },
+    {
+      "group": "C# chained static-factory call resolution (#645/#608 mechanism)",
+      "test": "resolves Foo.Create().Bar() via the factory return type, never a same-named decoy",
+      "file": "resolution.test.ts",
+      "line": 3753,
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'Run' ]",
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "group": "C# chained static-factory call resolution (#645/#608 mechanism)",
+      "test": "resolves a factory chain that passes arguments — Foo.Make(cfg).Build()",
+      "file": "resolution.test.ts",
+      "line": 3772,
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'Run' ]",
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "group": "Swift chained static-factory call resolution (#645/#608 mechanism)",
+      "test": "resolves Foo.make().draw() via the factory return type, never a same-named decoy",
+      "file": "resolution.test.ts",
+      "line": 3817,
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'runCaller' ]",
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "group": "Swift chained static-factory call resolution (#645/#608 mechanism)",
+      "test": "resolves a constructor chain Foo().draw() and an args factory chain Foo.build(c).render()",
+      "file": "resolution.test.ts",
+      "line": 3835,
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'runCaller' ]",
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "group": "Go chained factory-function call resolution (#645/#608 mechanism)",
+      "test": "resolves an args chain and a multi-return factory — With(c).Build(), (*Foo, error)",
+      "file": "resolution.test.ts",
+      "line": 4043,
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'caller' ]",
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "group": "Scala chained static-factory call resolution (#645/#608 mechanism)",
+      "test": "resolves a companion-factory chain Foo.create().doIt() to the return type, never a same-named decoy",
+      "file": "resolution.test.ts",
+      "line": 4135,
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'run' ]",
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "group": "Scala chained static-factory call resolution (#645/#608 mechanism)",
+      "test": "resolves a case-class apply construction Point(x).dist() on the constructed class",
+      "file": "resolution.test.ts",
+      "line": 4157,
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'run' ]",
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "group": "Scala chained static-factory call resolution (#645/#608 mechanism)",
+      "test": "resolves a chained method provided by a trait the return type extends (via conformance)",
+      "file": "resolution.test.ts",
+      "line": 4176,
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'run' ]",
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "group": "Dart chained static-factory / factory-constructor call resolution (#645/#608 mechanism)",
+      "test": "resolves a static-factory chain Foo.makeBar().doIt() to the return type, never a same-named decoy",
+      "file": "resolution.test.ts",
+      "line": 4231,
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'run' ]",
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "group": "Dart chained static-factory / factory-constructor call resolution (#645/#608 mechanism)",
+      "test": "resolves a named factory-constructor chain Foo.create().ship() on the constructed class",
+      "file": "resolution.test.ts",
+      "line": 4253,
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'run' ]",
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "group": "Dart chained static-factory / factory-constructor call resolution (#645/#608 mechanism)",
+      "test": "resolves a constructor-receiver chain Bar().doIt() on the constructed class",
+      "file": "resolution.test.ts",
+      "line": 4276,
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'run' ]",
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "group": "Dart chained static-factory / factory-constructor call resolution (#645/#608 mechanism)",
+      "test": "resolves a chained method inherited from a superclass the return type extends (via conformance)",
+      "file": "resolution.test.ts",
+      "line": 4295,
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'run' ]",
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "group": "Dart chained static-factory / factory-constructor call resolution (#645/#608 mechanism)",
+      "test": "keeps plain construction Foo() as instantiation, not a Foo::Foo method call",
+      "file": "resolution.test.ts",
+      "line": 4362,
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality",
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "group": "Objective-C chained message-send call resolution (#645/#608 mechanism)",
+      "test": "resolves a chained message send [[Foo create] doIt] via the return type, never a same-named decoy",
+      "file": "resolution.test.ts",
+      "line": 4397,
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'run' ]",
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "group": "Objective-C chained message-send call resolution (#645/#608 mechanism)",
+      "test": "resolves a chained message whose method is inherited from a superclass (via conformance)",
+      "file": "resolution.test.ts",
+      "line": 4426,
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'run' ]",
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "group": "Objective-C chained message-send call resolution (#645/#608 mechanism)",
+      "test": "resolves a singleton chain [[Cache shared] clearAll] whose factory returns nonnull instancetype",
+      "file": "resolution.test.ts",
+      "line": 4486,
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'run' ]",
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "group": "Pascal/Delphi chained static-factory call resolution (#645/#608 mechanism)",
+      "test": "resolves a chained factory call TFoo.GetInstance().DoIt() via the return type, never a same-named decoy",
+      "file": "resolution.test.ts",
+      "line": 4536,
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality",
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "group": "Pascal/Delphi chained static-factory call resolution (#645/#608 mechanism)",
+      "test": "resolves a constructor chain TFoo.Create().Configure() on the constructed class",
+      "file": "resolution.test.ts",
+      "line": 4567,
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality",
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "group": "Pascal/Delphi chained static-factory call resolution (#645/#608 mechanism)",
+      "test": "resolves a typecast chain TFoo(x).DoIt() on the cast type",
+      "file": "resolution.test.ts",
+      "line": 4598,
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality",
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "group": "Pascal/Delphi chained static-factory call resolution (#645/#608 mechanism)",
+      "test": "extracts paren-less method calls (Pascal lets a no-arg method drop its parens)",
+      "file": "resolution.test.ts",
+      "line": 4654,
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality",
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "group": "Pascal/Delphi chained static-factory call resolution (#645/#608 mechanism)",
+      "test": "resolves a PAREN-LESS chained factory call TFoo.GetInstance.DoIt via the return type",
+      "file": "resolution.test.ts",
+      "line": 4680,
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality",
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "group": "Pascal/Delphi chained static-factory call resolution (#645/#608 mechanism)",
+      "test": "attributes an implementation-only free procedure's calls to the procedure, not the file",
+      "file": "resolution.test.ts",
+      "line": 4741,
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'DoStuff', 'Helper' ]",
+        "phase": "body_assertion_failed"
+      }
+    }
+  ]
+}

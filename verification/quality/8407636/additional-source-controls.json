@@ -1,0 +1,1310 @@
+{
+  "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "301eb91c86c621bbbc7e556c31792f517a7713ac6da6fd0c35dab72a94371720",
+  "policy_sha256": "71358349ff74f3766286b703aa9d3bf1b6d36e0995e481dfe701452e27e5c9e8",
+  "cases": [
+    {
+      "id": "spring-override",
+      "suite": "frameworks-integration.test.ts",
+      "test": "connects controller -> @Resource bean -> interface -> impl end-to-end",
+      "source_sha256": {
+        "action/UserAction.java": "82b70b82fd3c162e12831f9d3993b9944e28ad24f6538ae0ae1d00b37c9267b5",
+        "bo/UserBO.java": "1656b3d3887add65ee89286711e4fe1af62fd768286f6da9c4febceef1fa1c35",
+        "pom.xml": "e727a37683532a35082a3ea9f07c7daf1fa22a639a410da0c592dd878639fdca",
+        "service/UserService.java": "5187f9b28fe4facadbffd23b026239e04ecc1bf638d89862389b363a3aad1df6",
+        "service/impl/UserServiceImpl.java": "0ae8b005d7113c233a4320a2a8ababc54131fe98463ad7cc0acf61f3749ecba1"
+      },
+      "variants": [
+        {
+          "name": "literal",
+          "inputs": {
+            "action/UserAction.java": "82b70b82fd3c162e12831f9d3993b9944e28ad24f6538ae0ae1d00b37c9267b5",
+            "bo/UserBO.java": "1656b3d3887add65ee89286711e4fe1af62fd768286f6da9c4febceef1fa1c35",
+            "pom.xml": "e727a37683532a35082a3ea9f07c7daf1fa22a639a410da0c592dd878639fdca",
+            "service/UserService.java": "5187f9b28fe4facadbffd23b026239e04ecc1bf638d89862389b363a3aad1df6",
+            "service/impl/UserServiceImpl.java": "0ae8b005d7113c233a4320a2a8ababc54131fe98463ad7cc0acf61f3749ecba1"
+          },
+          "checks": [
+            {
+              "edge": [
+                [
+                  "service/UserService.java",
+                  "method",
+                  "toLogin",
+                  2,
+                  2
+                ],
+                "calls",
+                [
+                  "service/impl/UserServiceImpl.java",
+                  "method",
+                  "toLogin",
+                  5,
+                  5
+                ]
+              ],
+              "endpoints_present": true,
+              "graph": false,
+              "public_root_exact": true,
+              "public": false
+            },
+            {
+              "edge": [
+                [
+                  "service/impl/UserServiceImpl.java",
+                  "method",
+                  "toLogin",
+                  5,
+                  5
+                ],
+                "overrides",
+                [
+                  "service/UserService.java",
+                  "method",
+                  "toLogin",
+                  2,
+                  2
+                ]
+              ],
+              "endpoints_present": true,
+              "graph": true,
+              "public_root_exact": true,
+              "public": true
+            },
+            {
+              "edge": [
+                [
+                  "bo/UserBO.java",
+                  "method",
+                  "toLogin2",
+                  7,
+                  7
+                ],
+                "calls",
+                [
+                  "service/UserService.java",
+                  "method",
+                  "toLogin",
+                  2,
+                  2
+                ]
+              ],
+              "endpoints_present": true,
+              "graph": true,
+              "public_root_exact": true,
+              "public": true
+            }
+          ]
+        },
+        {
+          "name": "no-implements",
+          "inputs": {
+            "action/UserAction.java": "82b70b82fd3c162e12831f9d3993b9944e28ad24f6538ae0ae1d00b37c9267b5",
+            "bo/UserBO.java": "1656b3d3887add65ee89286711e4fe1af62fd768286f6da9c4febceef1fa1c35",
+            "pom.xml": "e727a37683532a35082a3ea9f07c7daf1fa22a639a410da0c592dd878639fdca",
+            "service/UserService.java": "5187f9b28fe4facadbffd23b026239e04ecc1bf638d89862389b363a3aad1df6",
+            "service/impl/UserServiceImpl.java": "4207376939e7fed67f4f2fe82f5dd1d99657046a2fb0256c3f61e247425b31b9"
+          },
+          "checks": [
+            {
+              "edge": [
+                [
+                  "service/impl/UserServiceImpl.java",
+                  "method",
+                  "toLogin",
+                  5,
+                  5
+                ],
+                "overrides",
+                [
+                  "service/UserService.java",
+                  "method",
+                  "toLogin",
+                  2,
+                  2
+                ]
+              ],
+              "endpoints_present": true,
+              "graph": false,
+              "public_root_exact": true,
+              "public": false
+            },
+            {
+              "edge": [
+                [
+                  "service/UserService.java",
+                  "method",
+                  "toLogin",
+                  2,
+                  2
+                ],
+                "calls",
+                [
+                  "service/impl/UserServiceImpl.java",
+                  "method",
+                  "toLogin",
+                  5,
+                  5
+                ]
+              ],
+              "endpoints_present": true,
+              "graph": false,
+              "public_root_exact": true,
+              "public": false
+            },
+            {
+              "edge": [
+                [
+                  "bo/UserBO.java",
+                  "method",
+                  "toLogin2",
+                  7,
+                  7
+                ],
+                "calls",
+                [
+                  "service/UserService.java",
+                  "method",
+                  "toLogin",
+                  2,
+                  2
+                ]
+              ],
+              "endpoints_present": true,
+              "graph": true,
+              "public_root_exact": true,
+              "public": true
+            }
+          ]
+        }
+      ],
+      "domains": {
+        "cross_file": {
+          "reference": [
+            [
+              [
+                "action/UserAction.java",
+                "field",
+                "userbo",
+                6,
+                6
+              ],
+              "references",
+              [
+                "bo/UserBO.java",
+                "class",
+                "UserBO",
+                4,
+                8
+              ]
+            ],
+            [
+              [
+                "action/UserAction.java",
+                "method",
+                "toLogin2",
+                7,
+                7
+              ],
+              "calls",
+              [
+                "bo/UserBO.java",
+                "method",
+                "toLogin2",
+                7,
+                7
+              ]
+            ],
+            [
+              [
+                "action/UserAction.java",
+                "namespace",
+                "com.example.user.action",
+                1,
+                1
+              ],
+              "imports",
+              [
+                "bo/UserBO.java",
+                "class",
+                "UserBO",
+                4,
+                8
+              ]
+            ],
+            [
+              [
+                "bo/UserBO.java",
+                "field",
+                "userService",
+                6,
+                6
+              ],
+              "references",
+              [
+                "service/UserService.java",
+                "interface",
+                "UserService",
+                2,
+                2
+              ]
+            ],
+            [
+              [
+                "bo/UserBO.java",
+                "method",
+                "toLogin2",
+                7,
+                7
+              ],
+              "calls",
+              [
+                "service/UserService.java",
+                "method",
+                "toLogin",
+                2,
+                2
+              ]
+            ],
+            [
+              [
+                "bo/UserBO.java",
+                "namespace",
+                "com.example.user.bo",
+                1,
+                1
+              ],
+              "imports",
+              [
+                "service/UserService.java",
+                "interface",
+                "UserService",
+                2,
+                2
+              ]
+            ],
+            [
+              [
+                "service/UserService.java",
+                "method",
+                "toLogin",
+                2,
+                2
+              ],
+              "calls",
+              [
+                "service/impl/UserServiceImpl.java",
+                "method",
+                "toLogin",
+                5,
+                5
+              ]
+            ],
+            [
+              [
+                "service/impl/UserServiceImpl.java",
+                "class",
+                "UserServiceImpl",
+                3,
+                6
+              ],
+              "implements",
+              [
+                "service/UserService.java",
+                "interface",
+                "UserService",
+                2,
+                2
+              ]
+            ],
+            [
+              [
+                "service/impl/UserServiceImpl.java",
+                "namespace",
+                "com.example.user.service.impl",
+                1,
+                1
+              ],
+              "imports",
+              [
+                "service/UserService.java",
+                "interface",
+                "UserService",
+                2,
+                2
+              ]
+            ]
+          ],
+          "missing": [
+            [
+              [
+                "service/UserService.java",
+                "method",
+                "toLogin",
+                2,
+                2
+              ],
+              "calls",
+              [
+                "service/impl/UserServiceImpl.java",
+                "method",
+                "toLogin",
+                5,
+                5
+              ]
+            ]
+          ],
+          "raw_facts": {
+            "reference": 9,
+            "exact": 8,
+            "relaxed": 8,
+            "example_not_found": [
+              [
+                "service/UserService.java",
+                "method",
+                "toLogin",
+                2,
+                2
+              ],
+              "calls",
+              [
+                "service/impl/UserServiceImpl.java",
+                "method",
+                "toLogin",
+                5,
+                5
+              ]
+            ]
+          }
+        },
+        "reference_synthesis": {
+          "reference": [
+            [
+              [
+                "service/UserService.java",
+                "method",
+                "toLogin",
+                2,
+                2
+              ],
+              "calls",
+              [
+                "service/impl/UserServiceImpl.java",
+                "method",
+                "toLogin",
+                5,
+                5
+              ]
+            ]
+          ],
+          "missing": [
+            [
+              [
+                "service/UserService.java",
+                "method",
+                "toLogin",
+                2,
+                2
+              ],
+              "calls",
+              [
+                "service/impl/UserServiceImpl.java",
+                "method",
+                "toLogin",
+                5,
+                5
+              ]
+            ]
+          ],
+          "raw_facts": {
+            "reference": 1,
+            "exact": 0,
+            "relaxed": 0,
+            "example_not_found": [
+              [
+                "service/UserService.java",
+                "method",
+                "toLogin",
+                2,
+                2
+              ],
+              "calls",
+              [
+                "service/impl/UserServiceImpl.java",
+                "method",
+                "toLogin",
+                5,
+                5
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "spring-value-spelling",
+      "suite": "frameworks-integration.test.ts",
+      "test": "binds @Value / @ConfigurationProperties to YAML + .properties keys (incl. relaxed binding)",
+      "source_sha256": {
+        "CacheConfig.java": "bcc4163311c1d1cba2abacc2c54dfb9ee20f548d783828b0c21104c8a06e3c31",
+        "CacheProperties.java": "d0910995444b8de28ff3c07ea9c41d792df60f28816807fe807309370dce1630",
+        "application.properties": "8f5ad748117d514dca2b7155c7dcf9968741741e16652cd502449978dc31552a",
+        "application.yml": "3ca481551e1711835488596f5722d38aac66d7619980d02b32f0e088a9752907",
+        "pom.xml": "5f8b006cfab63b6d615a2a9ce6245df9167fe1eccdcad519a45c433512caeea8"
+      },
+      "variants": [
+        {
+          "name": "literal",
+          "inputs": {
+            "CacheConfig.java": "bcc4163311c1d1cba2abacc2c54dfb9ee20f548d783828b0c21104c8a06e3c31",
+            "CacheProperties.java": "d0910995444b8de28ff3c07ea9c41d792df60f28816807fe807309370dce1630",
+            "application.properties": "8f5ad748117d514dca2b7155c7dcf9968741741e16652cd502449978dc31552a",
+            "application.yml": "3ca481551e1711835488596f5722d38aac66d7619980d02b32f0e088a9752907",
+            "pom.xml": "5f8b006cfab63b6d615a2a9ce6245df9167fe1eccdcad519a45c433512caeea8"
+          },
+          "checks": [
+            {
+              "edge": [
+                [
+                  "CacheConfig.java",
+                  "constant",
+                  "app.retryCount",
+                  7,
+                  7
+                ],
+                "references",
+                [
+                  "application.properties",
+                  "constant",
+                  "retry-count",
+                  1,
+                  1
+                ]
+              ],
+              "endpoints_present": true,
+              "graph": false,
+              "public_root_exact": true,
+              "public": false
+            }
+          ]
+        },
+        {
+          "name": "canonical-placeholder",
+          "inputs": {
+            "CacheConfig.java": "19b68557ad3cb2d2a7991336cc3a6d5c5c69a295401a89b1f7a80ce85e1079b3",
+            "CacheProperties.java": "d0910995444b8de28ff3c07ea9c41d792df60f28816807fe807309370dce1630",
+            "application.properties": "8f5ad748117d514dca2b7155c7dcf9968741741e16652cd502449978dc31552a",
+            "application.yml": "3ca481551e1711835488596f5722d38aac66d7619980d02b32f0e088a9752907",
+            "pom.xml": "5f8b006cfab63b6d615a2a9ce6245df9167fe1eccdcad519a45c433512caeea8"
+          },
+          "checks": [
+            {
+              "edge": [
+                [
+                  "CacheConfig.java",
+                  "constant",
+                  "app.retry-count",
+                  7,
+                  7
+                ],
+                "references",
+                [
+                  "application.properties",
+                  "constant",
+                  "retry-count",
+                  1,
+                  1
+                ]
+              ],
+              "endpoints_present": true,
+              "graph": true,
+              "public_root_exact": true,
+              "public": true
+            }
+          ]
+        }
+      ],
+      "domains": {
+        "cross_file": {
+          "reference": [
+            [
+              [
+                "CacheConfig.java",
+                "constant",
+                "app.cache.enabled",
+                5,
+                5
+              ],
+              "references",
+              [
+                "application.yml",
+                "constant",
+                "enabled",
+                5,
+                5
+              ]
+            ],
+            [
+              [
+                "CacheConfig.java",
+                "constant",
+                "app.cache.name.user-token",
+                4,
+                4
+              ],
+              "references",
+              [
+                "application.yml",
+                "constant",
+                "user-token",
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                "CacheConfig.java",
+                "constant",
+                "app.retryCount",
+                7,
+                7
+              ],
+              "references",
+              [
+                "application.properties",
+                "constant",
+                "retry-count",
+                1,
+                1
+              ]
+            ],
+            [
+              [
+                "CacheProperties.java",
+                "constant",
+                "app.cache",
+                3,
+                3
+              ],
+              "references",
+              [
+                "application.yml",
+                "constant",
+                "enabled",
+                5,
+                5
+              ]
+            ]
+          ],
+          "missing": [
+            [
+              [
+                "CacheConfig.java",
+                "constant",
+                "app.retryCount",
+                7,
+                7
+              ],
+              "references",
+              [
+                "application.properties",
+                "constant",
+                "retry-count",
+                1,
+                1
+              ]
+            ]
+          ],
+          "raw_facts": {
+            "reference": 4,
+            "exact": 3,
+            "relaxed": 3,
+            "example_not_found": [
+              [
+                "CacheConfig.java",
+                "constant",
+                "app.retryCount",
+                7,
+                7
+              ],
+              "references",
+              [
+                "application.properties",
+                "constant",
+                "retry-count",
+                1,
+                1
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "kotlin-import",
+      "suite": "frameworks-integration.test.ts",
+      "test": "disambiguates a class-name collision across packages",
+      "source_sha256": {
+        "AlphaBar.kt": "ef9c2e71d80154a9dc80060cb1108fafcb0665b248a42728bfa268c3d2e67bac",
+        "BetaBar.kt": "ab3828ff2fd5c89e9b8a9c2c5a9c24478f7bbe1369dc3cea14e0ef9270630e4f",
+        "CallerA.kt": "7d3d29db1ebe6eb59ba9885b1c769ffa1d322af5ef686464fac10932ebefc1cd",
+        "CallerB.kt": "bbafd6e16ab7647c16196f445d854c967191b05e9fb3720bf1a58696c26e2960"
+      },
+      "variants": [
+        {
+          "name": "literal",
+          "inputs": {
+            "AlphaBar.kt": "ef9c2e71d80154a9dc80060cb1108fafcb0665b248a42728bfa268c3d2e67bac",
+            "BetaBar.kt": "ab3828ff2fd5c89e9b8a9c2c5a9c24478f7bbe1369dc3cea14e0ef9270630e4f",
+            "CallerA.kt": "7d3d29db1ebe6eb59ba9885b1c769ffa1d322af5ef686464fac10932ebefc1cd",
+            "CallerB.kt": "bbafd6e16ab7647c16196f445d854c967191b05e9fb3720bf1a58696c26e2960"
+          },
+          "checks": [
+            {
+              "edge": [
+                [
+                  "CallerB.kt",
+                  "function",
+                  "b",
+                  5,
+                  5
+                ],
+                "calls",
+                [
+                  "AlphaBar.kt",
+                  "method",
+                  "who",
+                  3,
+                  3
+                ]
+              ],
+              "endpoints_present": true,
+              "graph": false,
+              "public_root_exact": true,
+              "public": false
+            },
+            {
+              "edge": [
+                [
+                  "CallerB.kt",
+                  "function",
+                  "b",
+                  5,
+                  5
+                ],
+                "instantiates",
+                [
+                  "AlphaBar.kt",
+                  "class",
+                  "Bar",
+                  3,
+                  3
+                ]
+              ],
+              "endpoints_present": true,
+              "graph": false,
+              "public_root_exact": true,
+              "public": false
+            },
+            {
+              "edge": [
+                [
+                  "CallerB.kt",
+                  "function",
+                  "b",
+                  5,
+                  5
+                ],
+                "calls",
+                [
+                  "BetaBar.kt",
+                  "method",
+                  "who",
+                  3,
+                  3
+                ]
+              ],
+              "endpoints_present": true,
+              "graph": true,
+              "public_root_exact": true,
+              "public": true
+            },
+            {
+              "edge": [
+                [
+                  "CallerB.kt",
+                  "function",
+                  "b",
+                  5,
+                  5
+                ],
+                "instantiates",
+                [
+                  "BetaBar.kt",
+                  "class",
+                  "Bar",
+                  3,
+                  3
+                ]
+              ],
+              "endpoints_present": true,
+              "graph": true,
+              "public_root_exact": true,
+              "public": true
+            }
+          ]
+        },
+        {
+          "name": "swap-import",
+          "inputs": {
+            "AlphaBar.kt": "ef9c2e71d80154a9dc80060cb1108fafcb0665b248a42728bfa268c3d2e67bac",
+            "BetaBar.kt": "ab3828ff2fd5c89e9b8a9c2c5a9c24478f7bbe1369dc3cea14e0ef9270630e4f",
+            "CallerA.kt": "7d3d29db1ebe6eb59ba9885b1c769ffa1d322af5ef686464fac10932ebefc1cd",
+            "CallerB.kt": "d5f6b136cf946b1812db3221fcf7e25c1bb07d365ecdeb298201a77d224b8b79"
+          },
+          "checks": [
+            {
+              "edge": [
+                [
+                  "CallerB.kt",
+                  "function",
+                  "b",
+                  5,
+                  5
+                ],
+                "calls",
+                [
+                  "BetaBar.kt",
+                  "method",
+                  "who",
+                  3,
+                  3
+                ]
+              ],
+              "endpoints_present": true,
+              "graph": false,
+              "public_root_exact": true,
+              "public": false
+            },
+            {
+              "edge": [
+                [
+                  "CallerB.kt",
+                  "function",
+                  "b",
+                  5,
+                  5
+                ],
+                "instantiates",
+                [
+                  "BetaBar.kt",
+                  "class",
+                  "Bar",
+                  3,
+                  3
+                ]
+              ],
+              "endpoints_present": true,
+              "graph": false,
+              "public_root_exact": true,
+              "public": false
+            },
+            {
+              "edge": [
+                [
+                  "CallerB.kt",
+                  "function",
+                  "b",
+                  5,
+                  5
+                ],
+                "calls",
+                [
+                  "AlphaBar.kt",
+                  "method",
+                  "who",
+                  3,
+                  3
+                ]
+              ],
+              "endpoints_present": true,
+              "graph": true,
+              "public_root_exact": true,
+              "public": true
+            },
+            {
+              "edge": [
+                [
+                  "CallerB.kt",
+                  "function",
+                  "b",
+                  5,
+                  5
+                ],
+                "instantiates",
+                [
+                  "AlphaBar.kt",
+                  "class",
+                  "Bar",
+                  3,
+                  3
+                ]
+              ],
+              "endpoints_present": true,
+              "graph": true,
+              "public_root_exact": true,
+              "public": true
+            }
+          ]
+        }
+      ],
+      "domains": {
+        "cross_file": {
+          "reference": [
+            [
+              [
+                "CallerA.kt",
+                "function",
+                "a",
+                5,
+                5
+              ],
+              "calls",
+              [
+                "AlphaBar.kt",
+                "method",
+                "who",
+                3,
+                3
+              ]
+            ],
+            [
+              [
+                "CallerA.kt",
+                "function",
+                "a",
+                5,
+                5
+              ],
+              "instantiates",
+              [
+                "AlphaBar.kt",
+                "class",
+                "Bar",
+                3,
+                3
+              ]
+            ],
+            [
+              [
+                "CallerA.kt",
+                "namespace",
+                "app",
+                1,
+                1
+              ],
+              "imports",
+              [
+                "AlphaBar.kt",
+                "class",
+                "Bar",
+                3,
+                3
+              ]
+            ],
+            [
+              [
+                "CallerB.kt",
+                "function",
+                "b",
+                5,
+                5
+              ],
+              "calls",
+              [
+                "AlphaBar.kt",
+                "method",
+                "who",
+                3,
+                3
+              ]
+            ],
+            [
+              [
+                "CallerB.kt",
+                "function",
+                "b",
+                5,
+                5
+              ],
+              "instantiates",
+              [
+                "AlphaBar.kt",
+                "class",
+                "Bar",
+                3,
+                3
+              ]
+            ],
+            [
+              [
+                "CallerB.kt",
+                "namespace",
+                "app",
+                1,
+                1
+              ],
+              "imports",
+              [
+                "BetaBar.kt",
+                "class",
+                "Bar",
+                3,
+                3
+              ]
+            ]
+          ],
+          "missing": [
+            [
+              [
+                "CallerB.kt",
+                "function",
+                "b",
+                5,
+                5
+              ],
+              "calls",
+              [
+                "AlphaBar.kt",
+                "method",
+                "who",
+                3,
+                3
+              ]
+            ],
+            [
+              [
+                "CallerB.kt",
+                "function",
+                "b",
+                5,
+                5
+              ],
+              "instantiates",
+              [
+                "AlphaBar.kt",
+                "class",
+                "Bar",
+                3,
+                3
+              ]
+            ]
+          ],
+          "raw_facts": {
+            "reference": 6,
+            "exact": 4,
+            "relaxed": 4,
+            "example_not_found": [
+              [
+                "CallerB.kt",
+                "function",
+                "b",
+                5,
+                5
+              ],
+              "calls",
+              [
+                "AlphaBar.kt",
+                "method",
+                "who",
+                3,
+                3
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "fabric",
+      "suite": "fabric-view.test.ts",
+      "test": "connects <MyView/> JSX to the native ObjC class via Fabric synthesizer",
+      "source_sha256": {
+        "ios/MyView.mm": "1d5096500106b2f97309b315134a60b58cd741737e3b447e5f10b74382f39cb7",
+        "package.json": "747af0865f99d9017a1cac8e35d784d504af69ba2b7d804c8ff828994c68111e",
+        "spec/MyViewNativeComponent.ts": "b7319261f7f616ca3d8b8b9a43cb793659803183e70fc2dc2a39ac111d5de821",
+        "src/App.tsx": "736f150341cfdaa6b79570c129869fb7595c9a2f06a05cff36fc47692bf2a73d"
+      },
+      "variants": [
+        {
+          "name": "literal",
+          "inputs": {
+            "ios/MyView.mm": "1d5096500106b2f97309b315134a60b58cd741737e3b447e5f10b74382f39cb7",
+            "package.json": "747af0865f99d9017a1cac8e35d784d504af69ba2b7d804c8ff828994c68111e",
+            "spec/MyViewNativeComponent.ts": "b7319261f7f616ca3d8b8b9a43cb793659803183e70fc2dc2a39ac111d5de821",
+            "src/App.tsx": "736f150341cfdaa6b79570c129869fb7595c9a2f06a05cff36fc47692bf2a73d"
+          },
+          "checks": [
+            {
+              "edge": [
+                [
+                  "spec/MyViewNativeComponent.ts",
+                  "component",
+                  "MyView",
+                  4,
+                  4
+                ],
+                "calls",
+                [
+                  "ios/MyView.mm",
+                  "class",
+                  "MyViewView",
+                  1,
+                  2
+                ]
+              ],
+              "endpoints_present": true,
+              "graph": false,
+              "public_root_exact": true,
+              "public": false
+            }
+          ]
+        },
+        {
+          "name": "registered-control",
+          "inputs": {
+            "ios/MyView.mm": "4abc1a421afd9050dff7946b30da20cff0e16d6b24ab60906e57e031513adf1f",
+            "package.json": "bde1059915e2a7e81ed495791e7dfefe0a5983681729a9be38566e86b3958a15",
+            "spec/MyViewNativeComponent.ts": "b7319261f7f616ca3d8b8b9a43cb793659803183e70fc2dc2a39ac111d5de821",
+            "src/App.tsx": "736f150341cfdaa6b79570c129869fb7595c9a2f06a05cff36fc47692bf2a73d"
+          },
+          "checks": [
+            {
+              "edge": [
+                [
+                  "spec/MyViewNativeComponent.ts",
+                  "component",
+                  "MyView",
+                  4,
+                  4
+                ],
+                "calls",
+                [
+                  "ios/MyView.mm",
+                  "class",
+                  "MappedView",
+                  2,
+                  3
+                ]
+              ],
+              "endpoints_present": true,
+              "graph": false,
+              "public_root_exact": true,
+              "public": false
+            },
+            {
+              "edge": [
+                [
+                  "spec/MyViewNativeComponent.ts",
+                  "component",
+                  "MyView",
+                  4,
+                  4
+                ],
+                "implements_native_view",
+                [
+                  "ios/MyView.mm",
+                  "class",
+                  "MappedView",
+                  2,
+                  3
+                ]
+              ],
+              "endpoints_present": true,
+              "graph": true,
+              "public_root_exact": true,
+              "public": true
+            }
+          ]
+        }
+      ],
+      "domains": {
+        "cross_file": {
+          "reference": [
+            [
+              [
+                "spec/MyViewNativeComponent.ts",
+                "component",
+                "MyView",
+                4,
+                4
+              ],
+              "calls",
+              [
+                "ios/MyView.mm",
+                "class",
+                "MyViewView",
+                1,
+                2
+              ]
+            ],
+            [
+              [
+                "src/App.tsx",
+                "file",
+                "App.tsx",
+                1,
+                5
+              ],
+              "imports",
+              [
+                "spec/MyViewNativeComponent.ts",
+                "file",
+                "MyViewNativeComponent.ts",
+                1,
+                4
+              ]
+            ],
+            [
+              [
+                "src/App.tsx",
+                "function",
+                "App",
+                3,
+                5
+              ],
+              "calls",
+              [
+                "spec/MyViewNativeComponent.ts",
+                "component",
+                "MyView",
+                4,
+                4
+              ]
+            ]
+          ],
+          "missing": [
+            [
+              [
+                "spec/MyViewNativeComponent.ts",
+                "component",
+                "MyView",
+                4,
+                4
+              ],
+              "calls",
+              [
+                "ios/MyView.mm",
+                "class",
+                "MyViewView",
+                1,
+                2
+              ]
+            ]
+          ],
+          "raw_facts": {
+            "reference": 3,
+            "exact": 2,
+            "relaxed": 2,
+            "example_not_found": [
+              [
+                "spec/MyViewNativeComponent.ts",
+                "component",
+                "MyView",
+                4,
+                4
+              ],
+              "calls",
+              [
+                "ios/MyView.mm",
+                "class",
+                "MyViewView",
+                1,
+                2
+              ]
+            ]
+          }
+        },
+        "reference_synthesis": {
+          "reference": [
+            [
+              [
+                "spec/MyViewNativeComponent.ts",
+                "component",
+                "MyView",
+                4,
+                4
+              ],
+              "calls",
+              [
+                "ios/MyView.mm",
+                "class",
+                "MyViewView",
+                1,
+                2
+              ]
+            ],
+            [
+              [
+                "src/App.tsx",
+                "function",
+                "App",
+                3,
+                5
+              ],
+              "calls",
+              [
+                "spec/MyViewNativeComponent.ts",
+                "component",
+                "MyView",
+                4,
+                4
+              ]
+            ]
+          ],
+          "missing": [
+            [
+              [
+                "spec/MyViewNativeComponent.ts",
+                "component",
+                "MyView",
+                4,
+                4
+              ],
+              "calls",
+              [
+                "ios/MyView.mm",
+                "class",
+                "MyViewView",
+                1,
+                2
+              ]
+            ]
+          ],
+          "raw_facts": {
+            "reference": 2,
+            "exact": 1,
+            "relaxed": 1,
+            "example_not_found": [
+              [
+                "spec/MyViewNativeComponent.ts",
+                "component",
+                "MyView",
+                4,
+                4
+              ],
+              "calls",
+              [
+                "ios/MyView.mm",
+                "class",
+                "MyViewView",
+                1,
+                2
+              ]
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
