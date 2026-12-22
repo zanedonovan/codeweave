@@ -1,0 +1,67 @@
+{
+  "scope": "Eight targeted mobile framework identity, authority, and relation faults; not exhaustive.",
+  "command": "cargo test --offline --locked -p cg-indexer-native-mobile-mutants --test native_mobile",
+  "baseline": "passed",
+  "mutations": [
+    {
+      "mutant": "sdk-import-name-only",
+      "state": "killed",
+      "failingTests": [
+        "actual_expo_factory_and_literal_native_registration_match_not_strings_or_same_method_names"
+      ]
+    },
+    {
+      "mutant": "js-shadow-ignored",
+      "state": "killed",
+      "failingTests": [
+        "legacy_sdk_imports_and_export_macro_have_per_module_identity_and_suppress_unrelated_code",
+        "actual_expo_factory_and_literal_native_registration_match_not_strings_or_same_method_names"
+      ]
+    },
+    {
+      "mutant": "native-module-ambiguity-ignored",
+      "state": "killed",
+      "failingTests": [
+        "legacy_sdk_imports_and_export_macro_have_per_module_identity_and_suppress_unrelated_code",
+        "actual_expo_factory_and_literal_native_registration_match_not_strings_or_same_method_names",
+        "exact_scip_document_owns_js_or_native_source_and_cannot_create_uniqueness"
+      ]
+    },
+    {
+      "mutant": "objective-c-header-unchecked",
+      "state": "killed",
+      "failingTests": [
+        "legacy_sdk_imports_and_export_macro_have_per_module_identity_and_suppress_unrelated_code"
+      ]
+    },
+    {
+      "mutant": "platform-alternative-becomes-call",
+      "state": "killed",
+      "failingTests": [
+        "legacy_sdk_imports_and_export_macro_have_per_module_identity_and_suppress_unrelated_code",
+        "expo_closed_generic_function_can_have_distinct_platform_implementations_not_an_interplatform_call"
+      ]
+    },
+    {
+      "mutant": "compiler-owned-native-definition-published",
+      "state": "killed",
+      "failingTests": [
+        "exact_scip_document_owns_js_or_native_source_and_cannot_create_uniqueness"
+      ]
+    },
+    {
+      "mutant": "expo-property-collision-ignored",
+      "state": "killed",
+      "failingTests": [
+        "actual_expo_factory_and_literal_native_registration_match_not_strings_or_same_method_names"
+      ]
+    },
+    {
+      "mutant": "unmapped-fabric-provider-selected",
+      "state": "killed",
+      "failingTests": [
+        "fabric_spec_is_not_its_native_implementation_require_exact_project_provider_class_and_spec_directory"
+      ]
+    }
+  ]
+}
