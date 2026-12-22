@@ -1,0 +1,13 @@
+{
+  "workers/accounts.rb": "module Accounts\n  class BillJob\n    include Sidekiq::Worker\n    def perform(invoice)\n      invoice\n    end\n  end\nend\n",
+  "workers/audit.rb": "module Audit\n  class BillJob\n    include ::Sidekiq::Job\n    def perform(invoice)\n      invoice\n    end\n  end\nend\n",
+  "workers/top.rb": "class SettlementJob\n  include Sidekiq::Job\n  def perform(x)\n    x\n  end\nend\n",
+  "workers/pretend.rb": "class Pretend\n  # include Sidekiq::Job\n  def perform(x); end\nend\nclass SingletonOnly\n  include Sidekiq::Job\n  def self.perform(x); end\nend\nclass Holder\n  class Inner\n    include Sidekiq::Job\n    def perform(x); end\n  end\n  def perform(x); end\nend\n",
+  "app/submit.rb": "class Billing\n  def submit(invoice)\n    SettlementJob.perform_async(invoice)\n    Accounts::BillJob.perform_in(15, invoice)\n    Accounts::BillJob.perform_async(invoice)\n    Audit::BillJob.perform_at(Time.now, invoice)\n  end\n  def inert(x)\n    \"SettlementJob.perform_async(1)\"\n    # SettlementJob.perform_async(x)\n    BillJob.perform_async(x)\n    Other::BillJob.perform_async(x)\n    Pretend.perform_async(x)\n    SingletonOnly.perform_async(x)\n    Holder.perform_async(x)\n    SettlementJob.perform_later(x)\n    x.perform_async(x)\n  end\nend\n",
+  "app/lexical.rb": "module Accounts\n  class Publisher\n    def later(x)\n      BillJob.perform_at(123,x)\n    end\n  end\nend\n",
+  "modules/options.nix": "{ lib, ... }: {\n  options = {\n    company.billing = {\n      jobs = lib.mkOption { default = {}; };\n      enabled = lib.mkEnableOption \"billing\";\n    };\n    system.defaults.\"com.example.a\" = lib.mkOption {};\n    system.defaults.\"com.example.b\" = lib.mkOption {};\n    routes.workers = lib.mkOption {\n      type = lib.types.submodule { options = { secret.internal = lib.mkOption {}; }; };\n    };\n    meta = lib.mkOption {};\n  };\n}\n",
+  "modules/app.nix": "{ config, lib, name, ... }: {\n  config = lib.mkIf config.services.pay.enable {\n    company.billing.jobs.invoice = { enabled = true; };\n    company.billing.enabled = true;\n    system.defaults.\"com.example.b\" = 1;\n    system.defaults.\"com.example.c\" = 2;\n    routes.workers.${name}.state = true;\n    secret.internal = 1;\n    meta.description = \"no single-segment option\";\n  };\n}\n",
+  "modules/ambiguous-a.nix": "{ lib, ... }: { options.company.billing.jobs.contested = lib.mkOption {}; }\n",
+  "modules/ambiguous-b.nix": "{ lib, ... }: { options.company.billing.jobs.contested = lib.mkOption {}; }\n",
+  "modules/controls.nix": "{ name, ... }: let junk = { company.billing.enabled = false; }; in {\n  config.company.billing.jobs.contested.key = 1;\n  services.${name}.enable = true;\n  config.company.billing.enabled = true;\n}\n"
+}

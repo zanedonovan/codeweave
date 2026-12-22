@@ -7,10 +7,12 @@ mod goframe;
 mod iac_links;
 mod lexical;
 mod lua_tables;
+mod nix_options;
 mod overlay;
 mod project_paths;
 mod receivers;
 mod resolution;
+mod sidekiq;
 mod web_routes;
 mod wire;
 use anyhow::{bail, Context, Result};
@@ -22,7 +24,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.13";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.14";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -116,6 +118,8 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     let mut local_links = BTreeMap::new();
     let mut shadowed = BTreeMap::new();
     let mut receiver_hints = BTreeMap::new();
+    let mut sidekiq = sidekiq::Bridge::default();
+    let mut nix_options = nix_options::Bridge::default();
     let mut frameworks = goframe::Bridge::default();
     let mut factories = factories::Groups::default();
     let mut go_packages = BTreeMap::<String, String>::new();
@@ -184,6 +188,11 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
                 }
             }
         }
+        match lang.as_str() {
+            "ruby" => sidekiq.scan(&graph, &text),
+            "nix" => nix_options.scan(&graph, &text),
+            _ => (),
+        }
         raw.push((key, graph.clone()));
         if !docs.contains_key(&path) {
             let mut edges = lua_tables::edges(&graph, &text);
@@ -234,7 +243,12 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     }
     resolution::go_owners(&mut files, &go_packages);
     let covered = docs.keys().map(String::as_str).collect();
-    for (p, mut edges) in frameworks.apply(&mut files, &modules, &covered) {
+    for (p, mut edges) in frameworks
+        .apply(&mut files, &modules, &covered)
+        .into_iter()
+        .chain(sidekiq.apply(&covered))
+        .chain(nix_options.apply(&covered))
+    {
         local_links.entry(p).or_default().append(&mut edges);
     }
     let edges = resolution::resolve(

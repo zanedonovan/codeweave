@@ -30,21 +30,31 @@ function file(n,sf){
  }
  throw 0;
 }
+const integration=process.argv[3]==='--framework-integration';
+function fixtureText(n,sf){
+ if(integration && ts.isBinaryExpression(n)&&n.operatorToken.kind===ts.SyntaxKind.PlusToken)return fixtureText(n.left,sf)+fixtureText(n.right,sf);
+ return body(n,sf);
+}
 const entries=[],dir=path.join(root,'__tests__');
-for(const basename of fs.readdirSync(dir).filter(x=>x.endsWith('-synthesizer.test.ts')||x==='goframe.test.ts').sort()){
+for(const basename of fs.readdirSync(dir).filter(x=>integration ? x==='frameworks-integration.test.ts' : x.endsWith('-synthesizer.test.ts')||x==='goframe.test.ts').sort()){
  const sf=ts.createSourceFile(basename,fs.readFileSync(path.join(dir,basename),'utf8'),ts.ScriptTarget.Latest,true);
  let chosen=false;
  function visit(n){
-  if(chosen)return;
+  if(chosen&&!integration)return;
   if(ts.isCallExpression(n)&&n.expression.getText(sf)==='it'&&ts.isStringLiteralLike(n.arguments[0])){
    const fn=n.arguments[1];if(!fn?.body||!ts.isBlock(fn.body))return;
    const files=Object.create(null);let unsupported=false;
-   for(const stmt of fn.body.statements){
+   const statements=[];
+   function collect(b){for(const stmt of b.statements){
+     if(integration&&ts.isTryStatement(stmt))collect(stmt.tryBlock);else statements.push(stmt);
+   }}
+   collect(fn.body);
+   for(const stmt of statements){
     if(!ts.isExpressionStatement(stmt)||!ts.isCallExpression(stmt.expression))continue;
     const c=stmt.expression,callee=c.expression.getText(sf);
     if(!['write','fs.writeFileSync'].includes(callee))continue;
     try{
-      const k=file(c.arguments[0],sf),s=body(c.arguments[1],sf);
+      const k=file(c.arguments[0],sf),s=fixtureText(c.arguments[1],sf);
       if(k in files||k.startsWith('/')||k.includes('\\')||k.includes('\0')||k.split('/').some(x=>['','.','..','.git'].includes(x)))throw 0;
       files[k]=s;
     } catch {unsupported=true;break}

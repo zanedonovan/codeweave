@@ -1,0 +1,365 @@
+{
+  "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "method": "isolated offline Vitest, SPANNERCG_KERNEL=0 SPANNERCG_NO_DAEMON=1 SPANNERCG_WORKERS=1; cross-language integration with original SQLite/WASM, no cloud services. Does not test Codeweave.",
+  "command": "node_modules/.bin/vitest run --maxWorkers=1 --no-file-parallelism __tests__/*-synthesizer.test.ts __tests__/goframe.test.ts __tests__/frameworks-integration.test.ts --reporter=json",
+  "passed": 69,
+  "failed": 0,
+  "files": [
+    {
+      "file": "c-fnptr-synthesizer.test.ts",
+      "tests": [
+        {
+          "name": "bridges a {name, fn} command table dispatched through p->fn() (the git shape)",
+          "status": "passed"
+        },
+        {
+          "name": "bridges designated-init (.handler = fn) and by-value c.fn() dispatch",
+          "status": "passed"
+        },
+        {
+          "name": "bridges the typedef-field + field\u2190field double-hop (the hook_demo.c shape)",
+          "status": "passed"
+        },
+        {
+          "name": "keys by (struct, field): distinct fn-pointer fields do not cross-bleed",
+          "status": "passed"
+        },
+        {
+          "name": "does not bridge a plain data field, and no-ops on a struct with no dispatch",
+          "status": "passed"
+        },
+        {
+          "name": "is a no-op on a project with no C/C++ (clean control)",
+          "status": "passed"
+        },
+        {
+          "name": "bridges a macro-built table with a typedef field, type-alias macro, and chained dispatch",
+          "status": "passed"
+        },
+        {
+          "name": "reads a macro-built table from a non-indexed #included file",
+          "status": "passed"
+        },
+        {
+          "name": "expands a header-defined macro that produces a brace-wrapped element",
+          "status": "passed"
+        },
+        {
+          "name": "bridges an #ifdef-guarded inline-struct table dispatched by array subscript",
+          "status": "passed"
+        },
+        {
+          "name": "bridges a bare array of function pointers dispatched by subscript (the opcode-table shape)",
+          "status": "passed"
+        },
+        {
+          "name": "bridges a designated + cast-wrapped array with a calling-convention typedef (the Zend dtor shape)",
+          "status": "passed"
+        },
+        {
+          "name": "resolves same-named file-local arrays to their own file (no cross-file leak)",
+          "status": "passed"
+        },
+        {
+          "name": "does not bridge a fn-pointer array that is registered, not dispatched (the searchers control)",
+          "status": "passed"
+        },
+        {
+          "name": "reports a monotonic within-pass progress fraction over its file sweeps",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "celery-dispatch-synthesizer.test.ts",
+      "tests": [
+        {
+          "name": "bridges .delay()/.apply_async() to decorated tasks, ignoring non-task and canvas dispatch",
+          "status": "passed"
+        },
+        {
+          "name": "produces no edges in a Celery-free project (clean control)",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "closure-collection-synthesizer.test.ts",
+      "tests": [
+        {
+          "name": "links dispatcher \u2192 registrars across files, both append forms, and skips non-invoked collections",
+          "status": "passed"
+        },
+        {
+          "name": "is a no-op on non-Swift/Kotlin code even when the text patterns occur (#1235)",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "erlang-behaviour-synthesizer.test.ts",
+      "tests": [
+        {
+          "name": "bridges Var:fn(...) dispatch to every implementer, gated on behaviour + export + arity",
+          "status": "passed"
+        },
+        {
+          "name": "bails when two behaviours declare the same callback name and arity",
+          "status": "passed"
+        },
+        {
+          "name": "does not link an implementer whose callback is not exported",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "frameworks-integration.test.ts",
+      "tests": [
+        {
+          "name": "creates a route->view edge from urls.py to view class",
+          "status": "passed"
+        },
+        {
+          "name": "resolves stacked routes across @login_required to a view named after a builtin (index)",
+          "status": "passed"
+        },
+        {
+          "name": "synthesizes a handler\u2192build edge when a State method calls setState",
+          "status": "passed"
+        },
+        {
+          "name": "resolves callers through typed object pointers",
+          "status": "passed"
+        },
+        {
+          "name": "resolves typed pointer callers when the method name is ambiguous and the call sits inside a return/declaration",
+          "status": "passed"
+        },
+        {
+          "name": "bridges a base virtual method to the subclass override",
+          "status": "passed"
+        },
+        {
+          "name": "connects controller -> @Resource bean -> interface -> impl end-to-end",
+          "status": "passed"
+        },
+        {
+          "name": "bridges a Java mapper interface method to its MyBatis XML statement (incl. SQL fragments)",
+          "status": "passed"
+        },
+        {
+          "name": "covers legacy iBatis <sqlMap> statements and keeps same-line vendor-split pairs (#1182)",
+          "status": "passed"
+        },
+        {
+          "name": "binds @Value / @ConfigurationProperties to YAML + .properties keys (incl. relaxed binding)",
+          "status": "passed"
+        },
+        {
+          "name": "binds a config key only for `references` refs, never a same-named method call (#1180)",
+          "status": "passed"
+        },
+        {
+          "name": "emits only a file node for non-MyBatis XML (pom.xml, beans.xml, log4j.xml)",
+          "status": "passed"
+        },
+        {
+          "name": "resolves a `this.field.method()` call to a unique implementation class",
+          "status": "passed"
+        },
+        {
+          "name": "resolves a Kotlin import when the file name differs from the class name",
+          "status": "passed"
+        },
+        {
+          "name": "resolves a Kotlin top-level function import",
+          "status": "passed"
+        },
+        {
+          "name": "resolves cross-language: Kotlin importing a Java class",
+          "status": "passed"
+        },
+        {
+          "name": "disambiguates a class-name collision across packages",
+          "status": "passed"
+        },
+        {
+          "name": "bridges an abstract base method to overrides inside `new Base() { ... }`",
+          "status": "passed"
+        },
+        {
+          "name": "bridges UnimplementedMsgServer methods to the hand-written keeper impl",
+          "status": "passed"
+        },
+        {
+          "name": "does not bridge to candidates living in another generated file",
+          "status": "passed"
+        },
+        {
+          "name": "indexes <Route element={<X/>}> routes from a .tsx file and links them to the component",
+          "status": "passed"
+        },
+        {
+          "name": "bridges module inputs/outputs/source and enforces directory scoping",
+          "status": "passed"
+        },
+        {
+          "name": "bridges atmos remote-state to the target component, resolves provider aliases up the tree, links moved blocks",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "goframe.test.ts",
+      "tests": [
+        {
+          "name": "joins each g.Meta route to its controller method by the request-type signature",
+          "status": "passed"
+        },
+        {
+          "name": "disambiguates identical bare request types across modules by package qualifier",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "laravel-event-synthesizer.test.ts",
+      "tests": [
+        {
+          "name": "bridges event(new X) to listener handles via typed handles, the $listen map, unions, and fan-out; excludes jobs",
+          "status": "passed"
+        },
+        {
+          "name": "produces no edges in a PHP project with no Laravel events (clean control)",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "mediatr-dispatch-synthesizer.test.ts",
+      "tests": [
+        {
+          "name": "bridges Send/Publish to the matching Handle across inline, local, and param arg forms",
+          "status": "passed"
+        },
+        {
+          "name": "produces no edges in a C# project with no MediatR (clean control)",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "nix-option-synthesizer.test.ts",
+      "tests": [
+        {
+          "name": "links a cross-file config write to its flat option declaration",
+          "status": "passed"
+        },
+        {
+          "name": "composes nested declaration spellings and prefers the longest declared prefix",
+          "status": "passed"
+        },
+        {
+          "name": "matches through a quoted segment only up to the static prefix",
+          "status": "passed"
+        },
+        {
+          "name": "anchors quoted writes to their own quoted declaration, never a sibling",
+          "status": "passed"
+        },
+        {
+          "name": "bails on ambiguous declarations and dynamic path heads; never registers 1-segment paths",
+          "status": "passed"
+        },
+        {
+          "name": "quarantines submodule-internal options blocks",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "object-registry-synthesizer.test.ts",
+      "tests": [
+        {
+          "name": "links a dispatcher to each registered command class\u2019s execute method, gated on dynamic dispatch",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "pinia-store-synthesizer.test.ts",
+      "tests": [
+        {
+          "name": "bridges `const s = useXStore(); s.action()` to the action, across options + setup forms",
+          "status": "passed"
+        },
+        {
+          "name": "produces nothing when there is no defineStore factory (not a Pinia store)",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "redux-thunk-synthesizer.test.ts",
+      "tests": [
+        {
+          "name": "links each thunk constant to the thunks it dispatches, and skips non-thunks",
+          "status": "passed"
+        },
+        {
+          "name": "on a name collision, a dispatch resolves to the THUNK, not a same-named service function",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "rtk-query-synthesizer.test.ts",
+      "tests": [
+        {
+          "name": "extracts endpoints + generated hooks and bridges hook\u2192endpoint (arrow + method + lazy + factory forms)",
+          "status": "passed"
+        },
+        {
+          "name": "does not bridge a hand-written use*Query hook (no createApi, no sentinel) \u2014 0 synth edges",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "sidekiq-dispatch-synthesizer.test.ts",
+      "tests": [
+        {
+          "name": "bridges perform_async/_in to #perform, disambiguates namespaces, ignores non-workers and ActiveJob",
+          "status": "passed"
+        },
+        {
+          "name": "produces no edges in a Ruby project with no Sidekiq (clean control)",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "spring-event-synthesizer.test.ts",
+      "tests": [
+        {
+          "name": "bridges publishEvent(new X) to every listener form of X, ignoring unheard events and non-listeners",
+          "status": "passed"
+        },
+        {
+          "name": "produces no edges in a Spring app with no event bus (clean control)",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "vuex-dispatch-synthesizer.test.ts",
+      "tests": [
+        {
+          "name": "bridges namespaced dispatch + local commit to the right store handler, excluding an api collision",
+          "status": "passed"
+        }
+      ]
+    }
+  ]
+}

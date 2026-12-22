@@ -1,0 +1,49 @@
+{
+  "scope": "six precisely targeted source-level mutations, not exhaustive",
+  "command": "cargo test --offline --locked -p cg-indexer-domain-mutation --test sidekiq_nix",
+  "baseline": "passed",
+  "mutations": [
+    {
+      "mutant": "ruby-mixin-required",
+      "state": "killed",
+      "failingTests": [
+        "ruby_job_dispatch_uses_real_mixins_and_lexical_constants_and_revalidates"
+      ]
+    },
+    {
+      "mutant": "ruby-instance-not-singleton",
+      "state": "killed",
+      "failingTests": [
+        "ruby_job_dispatch_uses_real_mixins_and_lexical_constants_and_revalidates"
+      ]
+    },
+    {
+      "mutant": "ruby-first-enqueue-site",
+      "state": "killed",
+      "failingTests": [
+        "ruby_job_dispatch_uses_real_mixins_and_lexical_constants_and_revalidates"
+      ]
+    },
+    {
+      "mutant": "nix-longest-prefix",
+      "state": "killed",
+      "failingTests": [
+        "nix_binds_static_paths_not_option_metadata_local_bindings_or_ambiguous_names"
+      ]
+    },
+    {
+      "mutant": "nix-no-fallback-on-ambiguous",
+      "state": "killed",
+      "failingTests": [
+        "nix_binds_static_paths_not_option_metadata_local_bindings_or_ambiguous_names"
+      ]
+    },
+    {
+      "mutant": "nix-opaque-quoted-atom",
+      "state": "killed",
+      "failingTests": [
+        "nix_binds_static_paths_not_option_metadata_local_bindings_or_ambiguous_names"
+      ]
+    }
+  ]
+}

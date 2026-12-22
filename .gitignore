@@ -11,3 +11,5 @@
 *.token
 __pycache__/
 .DS_Store
+*.profraw
+*.profdata

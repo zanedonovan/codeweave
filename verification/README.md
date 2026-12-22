@@ -1,3 +1,7 @@
+# Verification
+
+See [active QA and remaining parity gaps](quality/README.md) for the later implementation, SDK, original-fixture comparisons and instrumented coverage. Counts below describe the **earlier 22-language snapshot**, not the current release.
+
 # Current verification against pinned SpannerCG
 
 **Release tested:** Codeweave through `0c83eb3`; original SpannerCG `0be8aa41994daa80a3f2262bed4c6ff12dc4494b`. Native Linux x86_64. This is a working subset with documented resolver differences, not proof of full upstream compatibility, production readiness, token savings or parity with Sourcegraph/Zoekt.
