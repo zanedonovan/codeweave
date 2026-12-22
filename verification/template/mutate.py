@@ -13,17 +13,24 @@ F = [
  ("razor-view-vs-blazor", "component.rs",'e.eq_ignore_ascii_case("razor")','e.eq_ignore_ascii_case("cshtml")'),
  ("arbitrary-blazor-generic", "component.rs",".strip_prefix('T')", ".strip_prefix('Z')"),
  ("preserve-missing-column", "mod.rs", "if e.column.is_some() {", "if e.column.is_none() {"),
+ ("repeat-anchor-identity","mod.rs","(existing.start_line, existing.start_column) == (sl, sc)","(existing.start_line, existing.start_column) != (sl, sc)"),
+ ("touch-metadata-by-id","mod.rs","&mut self.g.nodes[self.ids[id]]","self.g.nodes.last_mut().unwrap()"),
+ ("block-anchor-idempotence","mod.rs","(old.start_line, old.start_column) != (n.start_line, n.start_column)","(old.start_line, old.start_column) == (n.start_line, n.start_column)"),
 
 ]
 def run(root, work, target):
     folder=work/'crates';folder.mkdir()
     shutil.copytree(root/'crates'/'extract', folder/'extract')
-    for d in (root/'crates').iterdir():
-        if d.is_dir() and d.name!='extract': (folder/d.name).symlink_to(d,target_is_directory=True)
+    package='cg-extract-template-mutation'
+    manifest=folder/'extract/Cargo.toml'
+    manifest.write_text(manifest.read_text().replace('name = "cg-extract"',f'name = "{package}"')+'\n[lib]\nname="cg_extract"\n')
+    for n in ('core','kernel'):(folder/n).symlink_to(root/'crates'/n,target_is_directory=True)
     (work/'verification').symlink_to(root/'verification',target_is_directory=True)
-    for name in ['Cargo.toml','Cargo.lock']:shutil.copy2(root/name,work/name)
+    (work/'Cargo.toml').write_text('[workspace]\nmembers=["crates/*"]\nresolver="2"\n')
+    shutil.copy2(root/'Cargo.lock',work/'Cargo.lock')
     env={**os.environ,'CARGO_TARGET_DIR':str(target)}
-    args=['cargo','test','--offline','--locked','-p','cg-extract','--lib','--test','template_oracle','--test','template_boundaries']
+    args=['cargo','test','--offline','--locked','-p',package,'--lib','--test','template_oracle','--test','template_boundaries']
+    subprocess.run([x for x in args if x!='--locked']+['--no-run'],cwd=work,env=env,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,check=True)
     def check():
         try:p=subprocess.run(args,cwd=work,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=600)
         except subprocess.TimeoutExpired:return 'timeout',[]

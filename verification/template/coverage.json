@@ -8,39 +8,39 @@
   ],
   "totals": {
     "lines": {
-      "covered": 1275,
-      "count": 1294
+      "covered": 1285,
+      "count": 1296
     },
     "functions": {
-      "covered": 98,
-      "count": 102
+      "covered": 103,
+      "count": 107
     },
     "branches": {
-      "covered": 509,
-      "count": 528
+      "covered": 513,
+      "count": 526
     },
     "regions": {
-      "covered": 1558,
-      "count": 1594
+      "covered": 1589,
+      "count": 1615
     }
   },
   "files": {
     "coldfusion.rs": {
       "lines": {
-        "covered": 194,
-        "count": 204
+        "covered": 198,
+        "count": 206
       },
       "functions": {
-        "covered": 16,
-        "count": 19
+        "covered": 18,
+        "count": 21
       },
       "branches": {
-        "covered": 58,
-        "count": 64
+        "covered": 56,
+        "count": 60
       },
       "regions": {
-        "covered": 246,
-        "count": 262
+        "covered": 250,
+        "count": 264
       }
     },
     "component.rs": {
@@ -63,19 +63,19 @@
     },
     "data.rs": {
       "lines": {
-        "covered": 394,
-        "count": 396
+        "covered": 396,
+        "count": 397
       },
       "functions": {
         "covered": 24,
         "count": 25
       },
       "branches": {
-        "covered": 178,
-        "count": 180
+        "covered": 177,
+        "count": 178
       },
       "regions": {
-        "covered": 495,
+        "covered": 496,
         "count": 498
       }
     },
@@ -99,20 +99,20 @@
     },
     "mod.rs": {
       "lines": {
-        "covered": 244,
-        "count": 249
+        "covered": 248,
+        "count": 248
       },
       "functions": {
-        "covered": 19,
-        "count": 19
+        "covered": 22,
+        "count": 22
       },
       "branches": {
-        "covered": 52,
-        "count": 58
+        "covered": 59,
+        "count": 62
       },
       "regions": {
-        "covered": 270,
-        "count": 281
+        "covered": 296,
+        "count": 300
       }
     }
   }

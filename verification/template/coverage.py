@@ -11,10 +11,15 @@ with tempfile.TemporaryDirectory(prefix='template-cov-') as tmp:
     # reuse a previously instrumented binary containing another removed temporary path.
     for src in [w/'crates/extract/src/lib.rs',*(w/'crates/extract/src/templates').glob('*.rs'),*(w/'crates/extract/tests').glob('template*.rs')]:
         with src.open('a') as f:f.write('\n// coverage invocation '+w.name+'\n')
-    for d in (root/'crates').iterdir():
-        if d.is_dir() and d.name!='extract':(w/'crates'/d.name).symlink_to(d, target_is_directory=True)
+    # Different package identity: the shared warm dependency cache must never
+    # swap a test/subject binary with the package under normal development.
+    package='cg-extract-template-coverage'
+    manifest=w/'crates/extract/Cargo.toml'
+    manifest.write_text(manifest.read_text().replace('name = "cg-extract"',f'name = "{package}"')+'\n[lib]\nname="cg_extract"\n')
+    for n in ('core','kernel'):(w/'crates'/n).symlink_to(root/'crates'/n,target_is_directory=True)
     (w/'verification').symlink_to(root/'verification',target_is_directory=True)
-    for n in ('Cargo.toml','Cargo.lock'):shutil.copy2(root/n,w/n)
+    (w/'Cargo.toml').write_text('[workspace]\nmembers=["crates/*"]\nresolver="2"\n')
+    shutil.copy2(root/'Cargo.lock',w/'Cargo.lock')
     wrap=w/'compiler';wrap.write_text("""#!/bin/sh
 compiler=$1; shift
 case " $* " in
@@ -24,7 +29,10 @@ esac
 """)
     wrap.chmod(0o700)
     env={**os.environ,'RUSTC_WRAPPER':str(wrap),'CARGO_TARGET_DIR':str(a.target.resolve()),'RUSTC_BOOTSTRAP':'1','LLVM_PROFILE_FILE':str(w/'%m-%p.profraw')}
-    cmd=['cargo','test','--offline','--locked','-p','cg-extract','--lib','--test','template_boundaries','--test','template_oracle','--no-run','--message-format=json']
+    cmd=['cargo','test','--offline','--locked','-p',package,'--lib','--test','template_boundaries','--test','template_oracle','--no-run','--message-format=json']
+    # Renaming the test crate is the sole intentional package change. Cargo
+    # prunes other workspace members on this no-network preparation pass.
+    subprocess.run([x for x in cmd if x!='--locked'],cwd=w,env=env,check=True,stdout=subprocess.DEVNULL)
     build=subprocess.run(cmd,cwd=w,env=env,check=True,stdout=subprocess.PIPE,text=True)
     binaries=[]
     for line in build.stdout.splitlines():

@@ -53,7 +53,7 @@ struct Writer<'s> {
     g: GraphFile,
     lines: Vec<usize>,
     unicode: Vec<(usize, usize)>,
-    ids: BTreeSet<String>,
+    ids: BTreeMap<String, usize>,
     refs: BTreeSet<(String, String, String, usize)>,
 }
 impl<'s> Writer<'s> {
@@ -81,7 +81,7 @@ impl<'s> Writer<'s> {
             },
             lines,
             unicode,
-            ids: BTreeSet::new(),
+            ids: BTreeMap::new(),
             refs: BTreeSet::new(),
         }
     }
@@ -100,12 +100,17 @@ impl<'s> Writer<'s> {
         let (sl, sc) = self.pos(r.start);
         let (el, ec) = self.pos(r.end);
         let mut id = id;
-        if !self.ids.insert(id.clone()) {
+        if let Some(&row) = self.ids.get(&id) {
+            let existing = &self.g.nodes[row];
+            if (existing.start_line, existing.start_column) == (sl, sc) {
+                return id;
+            }
             id = format!("{id}@{}", r.start);
-            if !self.ids.insert(id.clone()) {
+            if self.ids.contains_key(&id) {
                 return id;
             }
         }
+        self.ids.insert(id.clone(), self.g.nodes.len());
         self.g.nodes.push(Node {
             id: id.clone(),
             kind: kind.into(),
@@ -121,6 +126,11 @@ impl<'s> Writer<'s> {
             ..Default::default()
         });
         id
+    }
+    /// Metadata belongs to the identity returned by an adapter. Repeated visits
+    /// can return a prior row, not necessarily the most recently inserted one.
+    fn stored(&mut self, id: &str) -> &mut Node {
+        &mut self.g.nodes[self.ids[id]]
     }
     fn root(&mut self, component: bool) -> String {
         let path = Path::new(self.path);
@@ -140,7 +150,7 @@ impl<'s> Writer<'s> {
         };
         let id = self.node(key, name, q, id, 0..self.src.len());
         if component {
-            self.g.nodes.last_mut().unwrap().metadata["isExported"] = true.into()
+            self.stored(&id).metadata["isExported"] = true.into()
         }
         id
     }
@@ -207,7 +217,7 @@ impl<'s> Writer<'s> {
         let mut ids = BTreeMap::new();
         for mut n in raw.nodes {
             if n.kind == "file" {
-                if !self.ids.contains(&n.id) {
+                if !self.ids.contains_key(&n.id) {
                     let file_id = self.node(
                         "file",
                         &n.name,
@@ -223,12 +233,18 @@ impl<'s> Writer<'s> {
             let prior = n.id.clone();
             (n.start_line, n.start_column) = offset(n.start_line, n.start_column);
             (n.end_line, n.end_column) = offset(n.end_line, n.end_column);
-            if !self.ids.insert(n.id.clone()) {
-                n.id = format!("{}@{}", n.id, start);
-                self.ids.insert(n.id.clone());
+            if let Some(&row) = self.ids.get(&n.id) {
+                let old = &self.g.nodes[row];
+                if (old.start_line, old.start_column) != (n.start_line, n.start_column) {
+                    n.id = format!("{}@{}", n.id, start);
+                }
             }
-            n.language = self.lang.into();
             ids.insert(prior, n.id.clone());
+            if self.ids.contains_key(&n.id) {
+                continue;
+            }
+            self.ids.insert(n.id.clone(), self.g.nodes.len());
+            n.language = self.lang.into();
             self.contains(parent, &n.id);
             self.g.nodes.push(n);
         }
@@ -267,34 +283,17 @@ pub(super) fn extract(
     lang: &str,
     canonical: bool,
 ) -> Option<Result<GraphFile, ExtractError>> {
-    if !matches!(
-        lang,
-        "cfml"
-            | "cfscript"
-            | "cfquery"
-            | "svelte"
-            | "vue"
-            | "astro"
-            | "razor"
-            | "liquid"
-            | "twig"
-            | "yaml"
-            | "properties"
-            | "xml"
-    ) {
-        return None;
-    }
-    let mut w = Writer::new(path, src, lang);
-    let status = match lang {
-        "cfml" | "cfscript" | "cfquery" => coldfusion::build(&mut w),
-        "svelte" | "vue" | "astro" | "razor" => component::build(&mut w, canonical),
-        "liquid" | "yaml" | "properties" | "twig" | "xml" => {
-            data::build(&mut w);
+    let adapter: fn(&mut Writer<'_>, bool) -> Result<(), ExtractError> = match lang {
+        "cfml" | "cfscript" | "cfquery" => |w, _| coldfusion::build(w),
+        "svelte" | "vue" | "astro" | "razor" => component::build,
+        "liquid" | "yaml" | "properties" | "twig" | "xml" => |w, _| {
+            data::build(w);
             Ok(())
-        }
-        _ => unreachable!(),
+        },
+        _ => return None,
     };
-    Some(status.map(|()| w.g))
+    let mut w = Writer::new(path, src, lang);
+    Some(adapter(&mut w, canonical).map(|()| w.g))
 }
 
 #[cfg(test)]

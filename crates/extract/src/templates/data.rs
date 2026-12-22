@@ -55,7 +55,7 @@ fn xml(w: &mut Writer<'_>) {
                         }
                     }
                 }
-                w.g.nodes.last_mut().unwrap().signature = Some(sig);
+                w.stored(&node).signature = Some(sig);
                 // Do not retain arbitrary SQL bodies or literals as default node metadata.
                 w.contains(&file, &node);
                 for (target, at) in inc {
@@ -330,18 +330,18 @@ fn config(w: &mut Writer<'_>) {
             .chain([key])
             .collect::<Vec<_>>()
             .join(".");
-        let Some(n) = dotted.rsplit('.').next() else {
-            continue;
-        };
+        let n = dotted
+            .rsplit_once('.')
+            .map_or(dotted.as_str(), |(_, tail)| tail);
         let id = cg_kernel::node_id(w.path, "constant", &dotted, w.pos(start).0);
-        w.node(
+        let row = w.node(
             "constant",
             n,
             dotted.clone(),
             id,
             start..start + ln.trim_end_matches(['\n', '\r']).len(),
         );
-        w.g.nodes.last_mut().unwrap().signature = Some(dotted);
+        w.stored(&row).signature = Some(dotted);
     }
 }
 fn play(w: &mut Writer<'_>) {

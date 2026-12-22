@@ -70,3 +70,35 @@ fn rebase_block_validates_ownership_and_preserves_partial_coordinate_evidence() 
         .iter()
         .any(|r| r.reference_name == "beta" && r.from_node_id == a));
 }
+
+#[test]
+fn repeated_anchors_return_one_identity_and_metadata_never_leaks_to_the_last_row() {
+    let mut w = Writer::new("Rows.xml", "a 🚀 b", "xml");
+    let a = w.node("method", "same", "same".into(), "m".into(), 0..1);
+    let b = w.node("method", "same", "same".into(), "m".into(), 7..8);
+    assert_ne!(a, b);
+    let a2 = w.node("method", "same", "same".into(), "m".into(), 0..1);
+    let b2 = w.node("method", "same", "same".into(), "m".into(), 7..8);
+    assert_eq!((&a2, &b2), (&a, &b));
+    w.stored(&a2).signature = Some("first".into());
+    assert_eq!(w.g.nodes.len(), 2);
+    assert_eq!(w.stored(&a).signature.as_deref(), Some("first"));
+    assert!(w.stored(&b).signature.is_none());
+}
+
+#[test]
+fn repeated_native_block_facts_do_not_create_duplicate_definition_rows() {
+    let source = "<script>function run(){}</script>\n<script>function run(){}</script>";
+    let mut w = Writer::new("x.svelte", source, "svelte");
+    let root = w.root(true);
+    let code = "function run(){}";
+    let raw = crate::extract("x.svelte", code, "javascript").unwrap();
+    let starts: Vec<_> = source.match_indices(code).map(|p| p.0).collect();
+    for at in [starts[0], starts[0], starts[1], starts[1]] {
+        w.merge_block(&root, at, raw.clone());
+    }
+    let defs: Vec<_> = w.g.nodes.iter().filter(|n| n.name == "run").collect();
+    assert_eq!(defs.len(), 2);
+    assert_ne!(defs[0].id, defs[1].id);
+    assert_eq!((defs[0].start_line, defs[1].start_line), (1, 2));
+}

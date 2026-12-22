@@ -1,7 +1,7 @@
 {
   "scope": "selected logic faults, not a population-wide score",
   "baseline": "passed",
-  "command": "cargo test --offline --locked -p cg-extract --lib --test template_oracle --test template_boundaries",
+  "command": "cargo test --offline --locked -p cg-extract-template-mutation --lib --test template_oracle --test template_boundaries",
   "mutations": [
     {
       "mutant": "vue-kebab-component",
@@ -51,11 +51,11 @@
       "mutant": "skip-raw-script-delegation",
       "state": "killed",
       "failing_tests": [
+        "embedded_utf16_columns_are_original_not_relative",
         "identical_blocks_remain_distinct_and_all_endpoints_exist",
         "module_ranges_do_not_treat_data_styles_external_files_or_comments_as_code",
         "no_cross_scope_imports_from_invisible_components",
-        "nonstandard_markup_never_widens_tag_or_import_scope",
-        "embedded_utf16_columns_are_original_not_relative"
+        "nonstandard_markup_never_widens_tag_or_import_scope"
       ]
     },
     {
@@ -79,6 +79,27 @@
       "state": "killed",
       "failing_tests": [
         "templates::merge_contract::rebase_block_validates_ownership_and_preserves_partial_coordinate_evidence"
+      ]
+    },
+    {
+      "mutant": "repeat-anchor-identity",
+      "state": "killed",
+      "failing_tests": [
+        "templates::merge_contract::repeated_anchors_return_one_identity_and_metadata_never_leaks_to_the_last_row"
+      ]
+    },
+    {
+      "mutant": "touch-metadata-by-id",
+      "state": "killed",
+      "failing_tests": [
+        "templates::merge_contract::repeated_anchors_return_one_identity_and_metadata_never_leaks_to_the_last_row"
+      ]
+    },
+    {
+      "mutant": "block-anchor-idempotence",
+      "state": "killed",
+      "failing_tests": [
+        "templates::merge_contract::repeated_native_block_facts_do_not_create_duplicate_definition_rows"
       ]
     }
   ]

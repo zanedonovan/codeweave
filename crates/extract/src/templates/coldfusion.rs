@@ -151,11 +151,9 @@ pub(super) fn build(w: &mut Writer<'_>) -> Result<(), ExtractError> {
                 }
                 _ => {}
             }
-            for i in (0..x.named_child_count()).rev() {
-                if let Some(child) = x.named_child(i) {
-                    todo.push((child, id.clone()))
-                }
-            }
+            let mut cursor = x.walk();
+            let children = x.named_children(&mut cursor).collect::<Vec<_>>();
+            todo.extend(children.into_iter().rev().map(|child| (child, id.clone())));
         }
     }
     Ok(())
@@ -213,8 +211,7 @@ fn script(
                         .unwrap_or_else(|| name.to_string());
                     id = w.child(&id, kind, name, name, q, span.clone());
                     if let Some(params) = n.child_by_field_name("parameters") {
-                        w.g.nodes.last_mut().unwrap().signature =
-                            Some(text(params, src).to_string())
+                        w.stored(&id).signature = Some(text(params, src).to_string())
                     }
                 }
             }
@@ -230,11 +227,14 @@ fn script(
             }
             _ => {}
         }
-        for i in (0..n.named_child_count()).rev() {
-            if let Some(t) = n.named_child(i) {
-                pending.push((t, id.clone(), class.clone()))
-            }
-        }
+        let mut cursor = n.walk();
+        let children = n.named_children(&mut cursor).collect::<Vec<_>>();
+        pending.extend(
+            children
+                .into_iter()
+                .rev()
+                .map(|child| (child, id.clone(), class.clone())),
+        );
     }
     Ok(())
 }
