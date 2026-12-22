@@ -69,6 +69,36 @@ def mark_portable(report, files, binary, adapter_hash):
     return statuses
 
 
+def mark_extraction(report, files, manifest, selected, adapter_hash, helper_hash):
+    """Match unconditional extraction bodies to all pinned AST sites in their selected groups."""
+    if (report["upstream"] != PIN or report["probe_sha256"] != manifest["extraction_probe_sha256"]
+            or report["adapter_sha256"] != adapter_hash or report["probe_source_sha256"] != helper_hash):
+        raise ValueError("unbound source-local probe, helper or adapter")
+    suites = {name[:-8]: files["__tests__/" + name]["source_sha256"]
+              for name, title in selected}
+    if report["test_sha256"] != suites:
+        raise ValueError("source-local upstream test bytes changed")
+    outcomes, seen = Counter(), set()
+    for case in report["cases"]:
+        key = case["file"], case["title"]
+        expected = selected.get(key)
+        if key in seen or expected is None or any(case[k] != expected[k] for k in ("line", "expect_sites")):
+            raise ValueError("unmatched or repeated extraction body")
+        seen.add(key)
+        sites = [s for s in files["__tests__/"+key[0]]["cases"]
+                 if s["line"] == case["line"] and key[1].endswith(" "+s["title"])]
+        if len(sites) != 1:
+            raise ValueError("ambiguous extraction body in declaration census")
+        first, second = case["reference"]["status"], case["rust"]["status"]
+        if first != "passed" or second not in ("passed","failed"):
+            raise ValueError("invalid source-local test outcome")
+        sites[0].setdefault("evidence", {})["unchanged_extraction_body"] = {"reference":first,"port":second}
+        outcomes[second] += 1
+    if seen != set(selected) or (report["total"],report["reference_passed"],report["native_passed"]) != (len(seen),len(seen),outcomes["passed"]):
+        raise ValueError("incomplete or inconsistent source-local body outcomes")
+    return outcomes
+
+
 def inventory(original, reports):
     rev = subprocess.check_output(["git", "-C", original, "rev-parse", "HEAD"], text=True).strip()
     if rev != PIN:
@@ -173,7 +203,22 @@ def inventory(original, reports):
         totals["unchanged_vitest_body_cases"] = sum(statuses.values())
         totals["unchanged_vitest_body_pass"] = statuses["passed"]
 
-    paired=("unchanged_vitest_body","paired_project","raw_parse","intermediate_c_sweep","specialist_parse","ported_cli_assertions")
+    extraction = reports/"extraction-bodies.json"
+    if extraction.exists():
+        # This separate helper calls the source-local Rust library, not the public CLI.
+        import sys
+        sys.path.insert(0,str(PROJECT/"verification/extraction_bodies"))
+        import run_extraction
+        selected = run_extraction.select(original,run_extraction.pinned_tests(original,PIN,tuple(run_extraction.GROUPS)))
+        report = load(extraction)
+        if report["describes"] != {k:list(v) for k,v in run_extraction.GROUPS.items()}:
+            raise ValueError("extraction group inventory changed")
+        counts = mark_extraction(report,files,manifest,selected,
+            sha(PROJECT/"verification/extraction_bodies/adapter.mjs"),sha(PROJECT/"crates/extract/examples/portable_body_probe.rs"))
+        totals["unchanged_extraction_body_cases"] = sum(counts.values())
+        totals["unchanged_extraction_body_pass"] = counts["passed"]
+
+    paired=("unchanged_extraction_body","unchanged_vitest_body","paired_project","raw_parse","intermediate_c_sweep","specialist_parse","ported_cli_assertions")
     categories=Counter()
     for f,obj in files.items():
         by=Counter()
@@ -187,6 +232,7 @@ def inventory(original, reports):
         totals["files_with_any_case_linked_pair"] += int(bool(by["any_paired_observation"]))
     pathnames = [reports/f for f in PROJECT_REPORTS]+[reports/"manifest.json",fixtures/"vitest-corpus/manifest.json",
               fixtures/"vitest-known-differences.json",fixtures/"vitest-cfnptr-sweep.json",fixtures/"standalone-origin.json", HERE/"upstream-integration-results.json"]
+    if extraction.exists(): pathnames += [extraction,PROJECT/"verification/extraction_bodies/adapter.mjs",PROJECT/"crates/extract/examples/portable_body_probe.rs"]
     if cli_report.exists(): pathnames.append(cli_report)
     if portable.exists(): pathnames += [portable, PROJECT/"verification/portable_bodies/adapter.mjs"]
     return {

@@ -1,0 +1,122 @@
+{
+  "items": [
+    {
+      "id": "adjudicate-exact-source-facts",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 64
+    },
+    {
+      "id": "agent-evaluation",
+      "type": "spec",
+      "valid": true,
+      "issues": [],
+      "durationMs": 3
+    },
+    {
+      "id": "agent-runtime",
+      "type": "spec",
+      "valid": true,
+      "issues": [],
+      "durationMs": 1
+    },
+    {
+      "id": "cli-mcp",
+      "type": "spec",
+      "valid": true,
+      "issues": [],
+      "durationMs": 1
+    },
+    {
+      "id": "close-jsx-navigation-parity",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 48
+    },
+    {
+      "id": "corpus-selection",
+      "type": "spec",
+      "valid": true,
+      "issues": [],
+      "durationMs": 0
+    },
+    {
+      "id": "expand-actual-compatibility-tests",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 69
+    },
+    {
+      "id": "graph-semantics",
+      "type": "spec",
+      "valid": true,
+      "issues": [],
+      "durationMs": 0
+    },
+    {
+      "id": "graph-storage",
+      "type": "spec",
+      "valid": true,
+      "issues": [],
+      "durationMs": 0
+    },
+    {
+      "id": "ground-native-event-links",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 59
+    },
+    {
+      "id": "measure-native-extraction-bodies",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 55
+    },
+    {
+      "id": "qualify-vuex-local-dispatch",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 57
+    },
+    {
+      "id": "quality-parity",
+      "type": "spec",
+      "valid": true,
+      "issues": [],
+      "durationMs": 0
+    },
+    {
+      "id": "release-distribution",
+      "type": "spec",
+      "valid": true,
+      "issues": [],
+      "durationMs": 1
+    }
+  ],
+  "summary": {
+    "totals": {
+      "items": 14,
+      "passed": 14,
+      "failed": 0
+    },
+    "byType": {
+      "change": {
+        "items": 6,
+        "passed": 6,
+        "failed": 0
+      },
+      "spec": {
+        "items": 8,
+        "passed": 8,
+        "failed": 0
+      }
+    }
+  },
+  "version": "1.0"
+}

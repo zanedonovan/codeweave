@@ -1,0 +1,250 @@
+{
+  "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "b92ac48c482c58c99d8243657877ef37ff0afd6c00783fc81ab68ed316c53a54",
+  "raw_reference_metrics": {
+    "synthesis-all-static.json": {
+      "reference-tagged": [
+        72,
+        75
+      ]
+    },
+    "framework-integrations.json": {
+      "cross_file": [
+        35,
+        42
+      ],
+      "route_out": [
+        4,
+        4
+      ],
+      "reference_synthesis": [
+        5,
+        9
+      ]
+    },
+    "native-and-app.json": {
+      "cross_file": [
+        15,
+        25
+      ],
+      "route_out": [
+        1,
+        1
+      ],
+      "reference_synthesis": [
+        5,
+        14
+      ]
+    }
+  },
+  "reviewed_source_omissions": [
+    {
+      "case": "celery-dispatch",
+      "pair": [
+        [
+          "views.py",
+          "function",
+          "handle_request",
+          7,
+          12
+        ],
+        "calls",
+        [
+          "tasks.py",
+          "function",
+          "crunch",
+          11,
+          12
+        ]
+      ],
+      "reason": "crunch is decorated with app.task, but the original fixture does not contain myapp.celery.app. A new source file constructing a real Celery() supplies that static evidence."
+    },
+    {
+      "case": "mediatr-dispatch",
+      "pair": [
+        [
+          "ThingsController.cs",
+          "method",
+          "Notify",
+          18,
+          20
+        ],
+        "calls",
+        [
+          "Handlers.cs",
+          "method",
+          "Handle",
+          15,
+          15
+        ]
+      ],
+      "reason": "ISender in the fixture implements Send but not Publish; no local extension supplies Publish. Replacing both declared types with IMediator supplies both capabilities."
+    },
+    {
+      "case": "vuex-dispatch",
+      "pair": [
+        [
+          "app.js",
+          "function",
+          "bootstrap",
+          2,
+          4
+        ],
+        "calls",
+        [
+          "store/modules/user.js",
+          "function",
+          "login",
+          9,
+          12
+        ]
+      ],
+      "reason": "The original imports ./store, absent from its entire fixture. Registration as user is unknown; supplying that module establishes it."
+    }
+  ],
+  "additional_verified_source_relationships": [
+    {
+      "case": "spring-override",
+      "pair": [
+        [
+          "service/UserService.java",
+          "method",
+          "toLogin",
+          2,
+          2
+        ],
+        "calls",
+        [
+          "service/impl/UserServiceImpl.java",
+          "method",
+          "toLogin",
+          5,
+          5
+        ]
+      ],
+      "domains": [
+        "cross_file",
+        "reference_synthesis"
+      ],
+      "reason": "The interface method has no body calling the implementation. A separately represented implementation-to-interface override is source-supported. Runtime bean selection is not demonstrated."
+    },
+    {
+      "case": "spring-value-spelling",
+      "pair": [
+        [
+          "CacheConfig.java",
+          "constant",
+          "app.retryCount",
+          7,
+          7
+        ],
+        "references",
+        [
+          "application.properties",
+          "constant",
+          "retry-count",
+          1,
+          1
+        ]
+      ],
+      "domains": [
+        "cross_file"
+      ],
+      "reason": "A camelCase @Value placeholder is not relaxed into the kebab-case properties key in this direction; canonical placeholder and explicit-key controls are separate."
+    },
+    {
+      "case": "kotlin-import",
+      "pair": [
+        [
+          "CallerB.kt",
+          "function",
+          "b",
+          5,
+          5
+        ],
+        "calls",
+        [
+          "AlphaBar.kt",
+          "method",
+          "who",
+          3,
+          3
+        ]
+      ],
+      "domains": [
+        "cross_file"
+      ],
+      "reason": "CallerB imports beta.Bar, not alpha.Bar. Both constructor and receiver targets are in BetaBar.kt. All six source-level package witnesses pass in the port."
+    },
+    {
+      "case": "kotlin-import",
+      "pair": [
+        [
+          "CallerB.kt",
+          "function",
+          "b",
+          5,
+          5
+        ],
+        "instantiates",
+        [
+          "AlphaBar.kt",
+          "class",
+          "Bar",
+          3,
+          3
+        ]
+      ],
+      "domains": [
+        "cross_file"
+      ],
+      "reason": "CallerB imports beta.Bar, not alpha.Bar. Both constructor and receiver targets are in BetaBar.kt. All six source-level package witnesses pass in the port."
+    },
+    {
+      "case": "fabric",
+      "pair": [
+        [
+          "spec/MyViewNativeComponent.ts",
+          "component",
+          "MyView",
+          4,
+          4
+        ],
+        "calls",
+        [
+          "ios/MyView.mm",
+          "class",
+          "MyViewView",
+          1,
+          2
+        ]
+      ],
+      "domains": [
+        "cross_file",
+        "reference_synthesis"
+      ],
+      "reason": "The plain matching-name UIView proves no RN Fabric provider registration. In a separate positive control an explicit provider produces implements_native_view, not calls."
+    }
+  ],
+  "other_failures": [
+    "frameworks-integration.test.ts: bridges UnimplementedMsgServer methods to the hand-written keeper impl [cross_file]: 2 unmatched",
+    "frameworks-integration.test.ts: bridges UnimplementedMsgServer methods to the hand-written keeper impl [reference_synthesis]: 2 unmatched",
+    "frameworks-integration.test.ts: indexes <Route element={<X/>}> routes from a .tsx file and links them to the component [cross_file]: 1 unmatched",
+    "frameworks-integration.test.ts: indexes <Route element={<X/>}> routes from a .tsx file and links them to the component [reference_synthesis]: 1 unmatched",
+    "expo-modules.test.ts: extracts GENERIC-typed Kotlin AsyncFunction<T> and pairs the iOS + Android impls [cross_file]: 2 unmatched",
+    "expo-modules.test.ts: extracts GENERIC-typed Kotlin AsyncFunction<T> and pairs the iOS + Android impls [reference_synthesis]: 2 unmatched",
+    "react-hoc-component.test.ts: emits jsx-render edges so getCallers/getImpactRadius resolve a forwardRef component [cross_file]: 1 unmatched",
+    "react-hoc-component.test.ts: emits jsx-render edges so getCallers/getImpactRadius resolve a forwardRef component [reference_synthesis]: 1 unmatched",
+    "react-native-bridge.test.ts: links the Android (@ReactMethod) and iOS (RCT_EXPORT_METHOD) impls of a JS-called method [cross_file]: 3 unmatched",
+    "react-native-bridge.test.ts: links the Android (@ReactMethod) and iOS (RCT_EXPORT_METHOD) impls of a JS-called method [reference_synthesis]: 2 unmatched",
+    "rn-event-channel.test.ts: synthesizes an edge from ObjC sendEventWithName: to JS addListener handler [cross_file]: 1 unmatched",
+    "rn-event-channel.test.ts: synthesizes an edge from ObjC sendEventWithName: to JS addListener handler [reference_synthesis]: 1 unmatched",
+    "rn-event-channel.test.ts: falls back to enclosing JS function when addListener handler is a parameter (wrapper-API pattern) [cross_file]: 1 unmatched",
+    "rn-event-channel.test.ts: falls back to enclosing JS function when addListener handler is a parameter (wrapper-API pattern) [reference_synthesis]: 1 unmatched",
+    "rn-event-channel.test.ts: synthesizes an edge from a Java sendEvent(ctx, \"X\", body) wrapper to a JS handler [cross_file]: 1 unmatched",
+    "rn-event-channel.test.ts: synthesizes an edge from a Java sendEvent(ctx, \"X\", body) wrapper to a JS handler [reference_synthesis]: 1 unmatched"
+  ],
+  "source_truth_pass": false,
+  "raw_inclusion_pass": false,
+  "scope": "Exact known source controls plus all other reference inclusions on these 81 fixtures. Not all port-only edges, deployed framework execution, whole-program accuracy or overall parity."
+}

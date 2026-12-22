@@ -1,0 +1,8 @@
+## Context
+[Expo SDK 49 Module.kt](https://github.com/expo/expo/blob/sdk-49/packages/expo-modules-core/android/src/main/java/expo/modules/kotlin/modules/Module.kt#L32-L38) defines ModuleDefinition as a top-level extension on Module, not an inherited class member. A lone import of Module does not establish that extension in another package. [React Native 0.74 RCTBridgeModule.h](https://github.com/facebook/react-native/blob/v0.74.0/packages/react-native/React/Base/RCTBridgeModule.h#L191-L193) implements RCT_EXPORT_METHOD via a macro. Its spelling in a file without a known definition is not proof of its expansion. Neither citation pins the actual fixture dependencies or excludes indirect availability.
+
+## Decision and Alternatives
+Reuse the structural checks and source offsets of the current native indexer; emit a distinguishable candidate node only for an unambiguous directly written spelling, not a purported method. A raw string search would accept comments and examples. A registration graph edge would make absence of bindings look like a verified callable target. A syntax site may be reachable for navigation by a structural contains link only, not by calls or platform_alternative. Proven SDK bindings retain current behavior without redundant candidates.
+
+## Boundaries
+No preprocessing, imports from arbitrary paths, package installation, unbounded file discovery or unverified runtime dispatch. Source-free mode retains a narrow name/range and provenance but not a body. New output is published under the corresponding package-manifest scope and omitted on exact compiler-covered paths. Do not waive strict node-kind or edge comparisons to make a score improve.

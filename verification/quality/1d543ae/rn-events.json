@@ -1,0 +1,289 @@
+{
+  "scope": "Pinned literal false links are distinct from authored related positive/negative controls. Natural cross-file endpoints include original ranges. No source was compiled or run; no React Native host or delivery was exercised.",
+  "originalRevision": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binarySha256": {
+    "before": "cbe5fcaa796f0d1b691ca5d52a047c18d0272bca1d549a373e46593ad1311f6f",
+    "after": "b92ac48c482c58c99d8243657877ef37ff0afd6c00783fc81ab68ed316c53a54"
+  },
+  "cases": {
+    "event-java": {
+      "originalTest": "synthesizes an edge from a Java sendEvent(ctx, \"X\", body) wrapper to a JS handler",
+      "filesSha256": {
+        "package.json": "72c764eaa71c65e50b197f041f416df3f7b65e825134c7418d0c40f39002b66f",
+        "BatteryModule.java": "ea2536b533e0dcebd35e380c05715cbb92dd91650ead18f8c59606e5d4a0e623",
+        "index.ts": "6fde2f5e59632cc430d9c9800ede2c527d2e7199a2f3f293ddd64d81600cd40a"
+      },
+      "crossFileEdges": {
+        "before": [],
+        "after": [],
+        "upstream": [
+          [
+            [
+              "BatteryModule.java",
+              "method",
+              "onBatteryChanged",
+              3,
+              6
+            ],
+            "calls",
+            [
+              "index.ts",
+              "function",
+              "onBattery",
+              1,
+              1
+            ]
+          ]
+        ]
+      }
+    },
+    "event-objc": {
+      "originalTest": "synthesizes an edge from ObjC sendEventWithName: to JS addListener handler",
+      "filesSha256": {
+        "package.json": "9802c69fcf20f24d2237cddf82cfb0dfadb9a13ff4b85d874a4fc9ea71b18879",
+        "Emitter.m": "63403f4d0043c9932227515cf041f9869708b997c47df14d35d5137bc9989855",
+        "App.js": "f0322831ba2edbe6f144cc00f6559ec69266cddb9d9d1b5f001deb0f2bd94033"
+      },
+      "crossFileEdges": {
+        "before": [],
+        "after": [],
+        "upstream": [
+          [
+            [
+              "Emitter.m",
+              "method",
+              "reportLocation",
+              3,
+              5
+            ],
+            "calls",
+            [
+              "App.js",
+              "function",
+              "onLocation",
+              2,
+              4
+            ]
+          ]
+        ]
+      }
+    },
+    "event-wrapper": {
+      "originalTest": "falls back to enclosing JS function when addListener handler is a parameter (wrapper-API pattern)",
+      "filesSha256": {
+        "package.json": "747af0865f99d9017a1cac8e35d784d504af69ba2b7d804c8ff828994c68111e",
+        "Native.m": "514c8a2773d85b9b4bf7ee5daec93374bae98f30f1464be8f01608fc582930b7",
+        "messaging.ts": "8d56edab4462c746a26bc45b28cd6764327e1e621432184bebbe65fa5b49b684"
+      },
+      "crossFileEdges": {
+        "before": [],
+        "after": [],
+        "upstream": [
+          [
+            [
+              "Native.m",
+              "method",
+              "pushMessage",
+              3,
+              5
+            ],
+            "calls",
+            [
+              "messaging.ts",
+              "function",
+              "onMessage",
+              4,
+              6
+            ]
+          ]
+        ]
+      }
+    },
+    "authored-positive": {
+      "originalTest": null,
+      "filesSha256": {
+        "Place.m": "d5c4ba2bbe5a0867f5090b20bdfd82942298c21903cfa375a1d12d459b36de74",
+        "BatteryPackage.java": "3e5367c7e7ed36cb3910f87bcdfc844dc9d768197730537c7844b286bc873649",
+        "App.ts": "6822293a7af338ad9a5d1dc93153c9b3699770e8d82d0529f72f599d1184ccaf",
+        "package.json": "509cb445e5d2dffae0d09ef1a39d10ec974bda3238908f5dfa63cfee501411ce",
+        "BatteryModule.java": "6f7315ebdaf973184aae500dff4c1cc23e6f044f6744abcbb8e7ac8a1283101f"
+      },
+      "crossFileEdges": {
+        "before": [],
+        "after": [
+          [
+            [
+              "BatteryModule.java",
+              "method",
+              "report",
+              9,
+              11
+            ],
+            "possible_event_callback",
+            [
+              "App.ts",
+              "function",
+              "onBattery",
+              4,
+              4
+            ]
+          ],
+          [
+            [
+              "Place.m",
+              "method",
+              "reportLocation",
+              8,
+              8
+            ],
+            "possible_event_subscription",
+            [
+              "App.ts",
+              "function",
+              "subscribePlace",
+              6,
+              8
+            ]
+          ]
+        ],
+        "upstream": [
+          [
+            [
+              "BatteryModule.java",
+              "method",
+              "report",
+              9,
+              11
+            ],
+            "calls",
+            [
+              "App.ts",
+              "function",
+              "onBattery",
+              4,
+              4
+            ]
+          ],
+          [
+            [
+              "BatteryPackage.java",
+              "method",
+              "createNativeModules",
+              9,
+              11
+            ],
+            "instantiates",
+            [
+              "BatteryModule.java",
+              "class",
+              "BatteryModule",
+              6,
+              14
+            ]
+          ],
+          [
+            [
+              "BatteryPackage.java",
+              "namespace",
+              "com.example",
+              1,
+              1
+            ],
+            "imports",
+            [
+              "BatteryModule.java",
+              "import",
+              "com.facebook.react.bridge.ReactApplicationContext",
+              2,
+              2
+            ]
+          ],
+          [
+            [
+              "Place.m",
+              "method",
+              "reportLocation",
+              8,
+              8
+            ],
+            "calls",
+            [
+              "App.ts",
+              "function",
+              "subscribePlace",
+              6,
+              8
+            ]
+          ]
+        ]
+      }
+    },
+    "authored-negative-no-registration": {
+      "originalTest": null,
+      "filesSha256": {
+        "Place.m": "f2ec1a9ccbcda148a811e4ecaa3e47dba5c012836adb5905a7e98edc7f327d62",
+        "BatteryPackage.java": "eb44eb5bb17fa5ee54dbe82593fef2689d8df8529f2a6b6a390cbb8cf08c721d",
+        "App.ts": "6822293a7af338ad9a5d1dc93153c9b3699770e8d82d0529f72f599d1184ccaf",
+        "package.json": "509cb445e5d2dffae0d09ef1a39d10ec974bda3238908f5dfa63cfee501411ce",
+        "BatteryModule.java": "6f7315ebdaf973184aae500dff4c1cc23e6f044f6744abcbb8e7ac8a1283101f"
+      },
+      "crossFileEdges": {
+        "before": [],
+        "after": [],
+        "upstream": [
+          [
+            [
+              "BatteryModule.java",
+              "method",
+              "report",
+              9,
+              11
+            ],
+            "calls",
+            [
+              "App.ts",
+              "function",
+              "onBattery",
+              4,
+              4
+            ]
+          ],
+          [
+            [
+              "BatteryPackage.java",
+              "namespace",
+              "com.example",
+              1,
+              1
+            ],
+            "imports",
+            [
+              "BatteryModule.java",
+              "import",
+              "com.facebook.react.bridge.ReactApplicationContext",
+              2,
+              2
+            ]
+          ],
+          [
+            [
+              "Place.m",
+              "method",
+              "reportLocation",
+              8,
+              8
+            ],
+            "calls",
+            [
+              "App.ts",
+              "function",
+              "subscribePlace",
+              6,
+              8
+            ]
+          ]
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "binary_sha256": "b92ac48c482c58c99d8243657877ef37ff0afd6c00783fc81ab68ed316c53a54",
+  "platform": "Linux x86_64",
+  "validation": "Linux public CLI processes with empty HOME and no cloud credentials or external programs on PATH. Kernel denies listed calls; independent control gets EACCES on socket(AF_INET). Local checkout removed before both queries. Not an HTTP, agent-network, or all-subcommand assertion.",
+  "blocked_syscalls": [
+    "socket",
+    "socketpair",
+    "connect",
+    "io_uring_setup"
+  ],
+  "inherited_environment_names": [
+    "HOME",
+    "LC_ALL",
+    "PATH",
+    "XDG_CONFIG_HOME"
+  ],
+  "positive_control_errno": 13,
+  "graph_files": 1,
+  "durable_call_query": {
+    "edges": [
+      {
+        "column": 11,
+        "from": {
+          "id": "function:c70772321fc7da8686ed62f335d0bfa0",
+          "repo": "isolated"
+        },
+        "kind": "calls",
+        "line": 5,
+        "provenance": "heuristic",
+        "to": {
+          "id": "function:f1f73f2b06a2bcf616a50b0e85d35221",
+          "repo": "isolated"
+        }
+      }
+    ],
+    "meaning": "static indexed evidence; absence is not proof of no runtime dependency",
+    "nodes": [
+      {
+        "depth": 1,
+        "endLine": 2,
+        "filePath": "calc.py",
+        "id": "function:f1f73f2b06a2bcf616a50b0e85d35221",
+        "kind": "function",
+        "language": "python",
+        "name": "cents",
+        "qualifiedName": "cents",
+        "repo": "isolated",
+        "signature": "()",
+        "startLine": 1
+      }
+    ],
+    "repo": "isolated",
+    "revision": "cg1-ast:0e8b56062d77809da999ce3234a9b964dc60ddd4bc626a0093c51077c686d6d0",
+    "revisions": {
+      "isolated": "cg1-ast:0e8b56062d77809da999ce3234a9b964dc60ddd4bc626a0093c51077c686d6d0"
+    },
+    "root": {
+      "endLine": 5,
+      "filePath": "calc.py",
+      "id": "function:c70772321fc7da8686ed62f335d0bfa0",
+      "kind": "function",
+      "language": "python",
+      "name": "total",
+      "qualifiedName": "total",
+      "repo": "isolated",
+      "signature": "()",
+      "startLine": 4
+    },
+    "truncated": false
+  },
+  "source_search_after_checkout_removed": [
+    {
+      "columnBytes": 4,
+      "endColumnBytes": 18,
+      "file": "calc.py",
+      "kind": "literal",
+      "line": 5,
+      "snippet": "    return cents()",
+      "snippetStartColumnBytes": 0
+    }
+  ]
+}

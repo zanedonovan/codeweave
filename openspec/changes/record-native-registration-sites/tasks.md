@@ -1,0 +1,4 @@
+- [ ] 1. Ground both literal syntax facts and existing registered positive controls.
+- [ ] 2. Implement distinct unverified sites, package/SCIP scope, and publication without promoting to callable identity.
+- [ ] 3. Test comments, wrong scopes, dynamic names, registrations on/off, source coordinates, cold/warm output and all five original strict residuals; reconfirm event controls on the real CLI.
+- [ ] 4. Validate OpenSpec, scoped semantic mutations, independent read-only review and final acceptance. Leave active until release.
