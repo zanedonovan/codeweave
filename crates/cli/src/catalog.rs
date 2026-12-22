@@ -256,3 +256,48 @@ mod surface_tests {
         assert!(default.needs_count(Some("repo")));
     }
 }
+
+#[cfg(test)]
+mod validation_tests {
+    use super::*;
+    #[test]
+    fn published_arguments_enforce_type_bounds_required_keys_and_enums() {
+        let c = Catalog::new(Some("spannercg_search, search, node,files")).unwrap();
+        assert_eq!(c.list(None).len(), 3);
+        assert!(c.authorize("search").is_err());
+        assert!(c.authorize("spannercg_callers").is_err());
+        assert_eq!(c.authorize("spannercg_search").unwrap(), "search");
+        assert!(Catalog::new(Some("all,unlisted")).is_err());
+        assert!(Catalog::new(Some("search,")).is_err());
+        assert_eq!(Catalog::new(Some("  ")).unwrap().list(None).len(), 1);
+        for (name, args) in [
+            ("node", json!({})),
+            ("node", json!([])),
+            ("node", json!({"file":"f","symbolsOnly":1})),
+            ("search", json!({"query":"  "})),
+            ("search", json!({"query":9})),
+            ("search", json!({"limit":3})),
+            ("search", json!({"query":"x".repeat(4097)})),
+            ("search", json!({"query":"x","extra":false})),
+            ("search", json!({"query":"x","limit":0})),
+            ("search", json!({"query":"x","limit":-1})),
+            ("search", json!({"query":"x","limit":0.5})),
+            ("search", json!({"query":"x","limit":101})),
+            ("files", json!({"format":"json"})),
+        ] {
+            assert!(validate(name, &args).is_err(), "{name} {args}");
+        }
+        for (name, args) in [
+            ("search", json!({"query":"x".repeat(4096),"limit":1})),
+            ("search", json!({"query":"x","limit":100})),
+            ("files", json!({"format":"flat","maxDepth":0})),
+            ("files", json!({"format":"grouped","maxDepth":128})),
+            (
+                "node",
+                json!({"symbol":"func","symbolsOnly":false,"includeCode":true}),
+            ),
+        ] {
+            assert!(validate(name, &args).is_ok(), "{name} {args}");
+        }
+    }
+}

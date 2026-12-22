@@ -382,3 +382,55 @@ fn explicit_upstream_discovery_hides_small_repo_tools_without_widening_access() 
     assert_eq!(denied[1]["result"]["tools"].as_array().unwrap().len(), 1);
     assert_eq!(denied[2]["error"]["code"], -32602);
 }
+
+#[test]
+fn configured_project_path_selects_only_its_named_repo_and_never_opens_client_path() {
+    let dir = tempdir().unwrap();
+    let db = dir.path().join("graph");
+    let root = dir.path().join("root");
+    fs::create_dir(&root).unwrap();
+    fs::write(root.join("a.py"), "def refmarker(): pass\n").unwrap();
+    let root = root.canonicalize().unwrap();
+    run(&db, &["--repo", "sample", "index", root.to_str().unwrap()]);
+    let mut inputs = vec![
+        init(),
+        json!({"jsonrpc":"2.0","method":"notifications/initialized"}),
+    ];
+    for (i, p, repo) in [
+        (1, root.clone(), "sample"),
+        (2, root.join("virtual-subfolder"), "sample"),
+        (3, root.join("../elsewhere"), "sample"),
+        (4, dir.path().join("elsewhere"), "sample"),
+        (5, std::path::PathBuf::from("relative"), "sample"),
+        (6, root.clone(), "wrong"),
+    ] {
+        inputs.push(call(
+            i,
+            "search",
+            json!({"query":"refmarker","repo":repo,"projectPath":p}),
+        ))
+    }
+    inputs
+        .push(json!({"jsonrpc":"2.0","id":9,"method":"tools/list","params":{"cursor":"unknown"}}));
+    let out = rpc(
+        &db,
+        &[
+            "--tools",
+            "search",
+            "--repo",
+            "sample",
+            "--project-root",
+            root.to_str().unwrap(),
+        ],
+        &inputs,
+    );
+    for resp in &out[1..3] {
+        assert!(value(resp).to_string().contains("refmarker"));
+    }
+    for resp in &out[3..7] {
+        assert_eq!(resp["result"]["isError"], true, "{resp}");
+        assert!(!resp.to_string().contains("refmarker"));
+    }
+    assert_eq!(out[7]["error"]["code"], -32602);
+    assert!(!root.join("virtual-subfolder").exists());
+}

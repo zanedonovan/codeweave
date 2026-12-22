@@ -348,6 +348,19 @@ async fn body_budget_and_transport_contract_apply_even_to_alternate_encoding() {
     let token = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
     let app = domain(&dir.path().join("graph"), "repo", "m", token);
     for route in ["/mcp", "/mcp/sse"] {
+        assert_eq!(
+            req(
+                &app,
+                "POST",
+                route,
+                Some(&format!("Bearer {token}")),
+                call("list_repos", json!({})),
+                Some(("origin", "http://127.0.0.1"))
+            )
+            .await
+            .0,
+            StatusCode::FORBIDDEN
+        );
         let request = |body: Body, host: &str, accept: &str| {
             Request::builder()
                 .method("POST")
@@ -587,4 +600,106 @@ async fn compatibility_registry_respects_the_configured_db_and_allowlist() {
         -32602
     );
     assert!(!body.contains("team/private"));
+}
+
+#[tokio::test]
+async fn dashboard_rejects_ambiguous_credentials_and_invalid_queries() {
+    use base64::{engine::general_purpose::STANDARD, Engine};
+    let d = tempdir().unwrap();
+    let token = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    let auth = format!("Bearer {token}");
+    let app = domain(&d.path().join("db"), "alpha", "needle", token);
+    let long = format!("/dashboard?q={}", "x".repeat(4095));
+    for (url, code, extra) in [
+        (
+            "/dashboard",
+            StatusCode::UNAUTHORIZED,
+            Some(("authorization", "Bearer other")),
+        ),
+        (
+            "/dashboard",
+            StatusCode::FORBIDDEN,
+            Some(("origin", "null")),
+        ),
+        (&long, StatusCode::URI_TOO_LONG, None),
+        ("/dashboard?unexpected=q", StatusCode::BAD_REQUEST, None),
+        ("/dashboard?mode=bad", StatusCode::BAD_REQUEST, None),
+        (
+            "/dashboard?mode=symbol&repo=alpha&q=needle",
+            StatusCode::OK,
+            None,
+        ),
+    ] {
+        let (actual, body) = req(&app, "GET", url, Some(&auth), Value::Null, extra).await;
+        assert_eq!(actual, code);
+        if !actual.is_success() {
+            assert!(!body.contains("needle"));
+        }
+    }
+    for bad in [
+        "Basic not_base64".into(),
+        format!("Basic {}", STANDARD.encode(format!("admin:{token}"))),
+        format!("Basic {}", STANDARD.encode("reader:wrong")),
+    ] {
+        assert_eq!(
+            req(&app, "GET", "/dashboard", Some(&bad), Value::Null, None)
+                .await
+                .0,
+            StatusCode::UNAUTHORIZED
+        );
+    }
+    let (_, html) = req(
+        &app,
+        "GET",
+        "/dashboard?q=needle",
+        Some(&auth),
+        Value::Null,
+        None,
+    )
+    .await;
+    assert!(!html.contains("<td>needle</td>"));
+}
+
+#[tokio::test]
+async fn private_token_file_contract_and_listener_errors() {
+    use crate::http::{load_token, serve};
+    use std::{
+        fs,
+        net::{IpAddr, Ipv4Addr, SocketAddr},
+    };
+    let d = tempdir().unwrap();
+    let token = d.path().join("key");
+    let graph = d.path().join("db");
+    let service = Service {
+        db: graph.clone(),
+        repo: None,
+        root: None,
+        catalog: Catalog::new(None).unwrap(),
+    };
+    fs::write(&token, b"").unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(&token, fs::Permissions::from_mode(0o600)).unwrap();
+    }
+    for (length, end) in [(32, ""), (64, "\r\n"), (256, "\n")] {
+        let s = "~".repeat(length);
+        fs::write(&token, format!("{s}{end}")).unwrap();
+        assert_eq!(load_token(&token).unwrap(), s.as_bytes());
+    }
+    let any = SocketAddr::new(IpAddr::V4(Ipv4Addr::UNSPECIFIED), 0);
+    assert!(serve(service.clone(), any, &token, false)
+        .await
+        .unwrap_err()
+        .to_string()
+        .contains("loopback"));
+    let taken = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = taken.local_addr().unwrap();
+    assert!(serve(service.clone(), addr, &token, false)
+        .await
+        .unwrap_err()
+        .to_string()
+        .contains("graph"));
+    drop(Store::open(&graph).unwrap());
+    assert!(serve(service, addr, &token, false).await.is_err());
 }

@@ -141,7 +141,7 @@ async fn dash(State(st): State<HttpState>, r: Request) -> Response {
                 v.strip_prefix(b"reader:")
                     .is_some_and(|v| bool::from(v.ct_eq(&st.secret)))
             });
-    if !ok {
+    if hdr.get_all(header::AUTHORIZATION).iter().count() != 1 || !ok {
         return (
             StatusCode::UNAUTHORIZED,
             [(
@@ -223,4 +223,109 @@ async fn guard(
             Ok(Ok(bytes)) => bytes,
         };
     next.run(Request::from_parts(parts, Body::from(data))).await
+}
+
+#[cfg(test)]
+mod stream_tests {
+    use super::*;
+    use axum::{body::Bytes, routing::post};
+    use tokio_util::codec::{BytesCodec, FramedRead};
+    use tower::ServiceExt;
+
+    #[tokio::test]
+    async fn stalled_body_cannot_monopolize_reads_and_drain_releases_capacity() {
+        let slots = Arc::new(Semaphore::new(1));
+        let secret: Arc<[u8]> = Arc::from(&b"test-token"[..]);
+        let app = Router::new()
+            .route("/", post(|body: Bytes| async move { body }))
+            .layer(middleware::from_fn_with_state(
+                (secret, slots.clone()),
+                guard,
+            ));
+        let request = |body| {
+            Request::builder()
+                .method("POST")
+                .uri("/")
+                .header(header::AUTHORIZATION, "Bearer test-token")
+                .body(body)
+                .unwrap()
+        };
+        // A syntactically valid, same-origin loopback request is still a browser call.
+        // This is the product policy, independent of the SDK's own origin checks.
+        let mut browser = request(Body::empty());
+        browser
+            .headers_mut()
+            .insert(header::HOST, "127.0.0.1".parse().unwrap());
+        browser
+            .headers_mut()
+            .insert(header::ORIGIN, "http://127.0.0.1".parse().unwrap());
+        assert_eq!(
+            app.clone().oneshot(browser).await.unwrap().status(),
+            StatusCode::FORBIDDEN
+        );
+        let (_hold, reader) = tokio::io::duplex(16);
+        let pending = tokio::spawn(app.clone().oneshot(request(Body::from_stream(
+            FramedRead::new(reader, BytesCodec::new()),
+        ))));
+        tokio::time::timeout(Duration::from_secs(2), async {
+            while slots.available_permits() != 0 {
+                tokio::task::yield_now().await;
+            }
+        })
+        .await
+        .unwrap();
+        let busy = app.clone().oneshot(request(Body::empty())).await.unwrap();
+        assert_eq!(busy.status(), StatusCode::SERVICE_UNAVAILABLE);
+        assert_eq!(busy.headers()[header::RETRY_AFTER], "1");
+        assert_eq!(
+            pending.await.unwrap().unwrap().status(),
+            StatusCode::REQUEST_TIMEOUT
+        );
+        assert_eq!(slots.available_permits(), 1);
+        let bytes = vec![b'a'; REQUEST_LIMIT];
+        let response = app
+            .clone()
+            .oneshot(request(Body::from(bytes.clone())))
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+        assert_eq!(
+            &to_bytes(response.into_body(), REQUEST_LIMIT).await.unwrap()[..],
+            bytes
+        );
+        let mut too_big = bytes;
+        too_big.push(b'b');
+        assert_eq!(
+            app.oneshot(request(Body::from(too_big)))
+                .await
+                .unwrap()
+                .status(),
+            StatusCode::PAYLOAD_TOO_LARGE
+        );
+    }
+    #[tokio::test]
+    async fn busy_dashboard_never_opens_unconfigured_database() {
+        let d = tempfile::tempdir().unwrap();
+        let db = d.path().join("not-created");
+        let s = HttpState {
+            secret: b"test".as_slice().into(),
+            slots: Arc::new(Semaphore::new(0)),
+            service: Service {
+                db: db.clone(),
+                repo: None,
+                root: None,
+                catalog: crate::catalog::Catalog::new(None).unwrap(),
+            },
+        };
+        let r = Request::builder()
+            .uri("/dashboard")
+            .header(header::AUTHORIZATION, "Bearer test")
+            .body(Body::empty())
+            .unwrap();
+        assert_eq!(
+            dash(State(s), r).await.status(),
+            StatusCode::SERVICE_UNAVAILABLE
+        );
+        assert!(!db.exists());
+    }
 }

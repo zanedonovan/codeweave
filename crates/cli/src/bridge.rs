@@ -123,6 +123,7 @@ mod tests {
             "ftp://127.0.0.1/a",
             "https://user@secure.invalid",
             "https://user:password@secure.invalid",
+            "https://:password@secure.invalid",
             "https://ok.invalid/?q=token",
             "https://ok.invalid/#secret",
             "invalid",
@@ -140,5 +141,88 @@ mod tests {
         assert_eq!(e.message, "shared MCP request failed");
         let e = translate(ServiceError::McpError(ErrorData::invalid_params("x", None)));
         assert_eq!(e.message, "x");
+    }
+}
+
+#[cfg(test)]
+mod forward_tests {
+    use super::*;
+    use crate::{catalog::Catalog, rpc::GraphHandler};
+    use rmcp::{model::RequestId, ServiceExt};
+    #[tokio::test]
+    async fn cancelled_busy_and_unknown_requests_do_not_break_later_forwarding() {
+        let dir = tempfile::tempdir().unwrap();
+        let db = dir.path().join("graph");
+        drop(cg_core::Store::open(&db).unwrap());
+        let graph = GraphHandler::new(
+            rpc::Service {
+                db,
+                repo: None,
+                root: None,
+                catalog: Catalog::new(Some("list_repos")).unwrap(),
+            },
+            Arc::new(Semaphore::new(1)),
+        );
+        let (a, b) = tokio::io::duplex(32768);
+        let (s, c) = tokio::join!(graph.serve(a), ClientConfig::default().serve(b));
+        let (server, client) = (s.unwrap(), c.unwrap());
+        let slots = Arc::new(Semaphore::new(1));
+        let bridge = ForwardTools {
+            remote: client.peer().clone(),
+            slots: slots.clone(),
+        };
+        let ctx = |cancelled: bool| {
+            let c = RequestContext::new(RequestId::Number(1), server.peer().clone());
+            if cancelled {
+                c.ct.cancel();
+            }
+            c
+        };
+        let call = || CallToolRequestParams::new("spannercg_list_repos");
+        let held = slots.acquire().await.unwrap();
+        assert_eq!(
+            bridge
+                .list_tools(None, ctx(false))
+                .await
+                .unwrap_err()
+                .message,
+            rpc::busy().message
+        );
+        assert_eq!(
+            bridge
+                .call_tool(call(), ctx(false))
+                .await
+                .unwrap_err()
+                .message,
+            rpc::busy().message
+        );
+        drop(held);
+        assert_eq!(
+            bridge
+                .list_tools(None, ctx(true))
+                .await
+                .unwrap_err()
+                .message,
+            rpc::cancelled().message
+        );
+        assert_eq!(
+            bridge
+                .call_tool(call(), ctx(true))
+                .await
+                .unwrap_err()
+                .message,
+            rpc::cancelled().message
+        );
+        let names = bridge.list_tools(None, ctx(false)).await.unwrap();
+        assert_eq!(names.tools[0].name, "spannercg_list_repos");
+        assert_eq!(names.tools.len(), 1);
+        let bad = bridge
+            .call_tool(CallToolRequestParams::new("spannercg_node"), ctx(false))
+            .await
+            .unwrap_err();
+        assert!(bad.message.contains("disabled"));
+        assert!(bridge.call_tool(call(), ctx(false)).await.is_ok());
+        client.cancel().await.unwrap();
+        server.waiting().await.unwrap();
     }
 }

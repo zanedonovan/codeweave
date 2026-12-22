@@ -7,6 +7,7 @@ import os
 import pathlib
 import re
 import secrets
+import signal
 import subprocess
 import sys
 import tempfile
@@ -61,8 +62,12 @@ def run(binary):
             with urllib.request.urlopen(req,timeout=5) as r: assert b"calculate_total" in r.read()
             print("PASS: real CLI index → authenticated loopback HTTP MCP → second-process stdio bridge → explore. Dashboard and rejected wrong token verified.")
         finally:
-            server.terminate()
-            try: server.wait(timeout=5)
-            except subprocess.TimeoutExpired:server.kill();server.wait()
+            if server.poll() is None:
+                server.send_signal(signal.SIGINT)
+            try:
+                assert server.wait(timeout=5) == 0, "server did not stop gracefully"
+            except subprocess.TimeoutExpired:
+                server.kill(); server.wait()
+                raise
 if __name__=="__main__":run(str(pathlib.Path(sys.argv[1]).resolve()))
 
