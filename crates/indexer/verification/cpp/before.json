@@ -1,0 +1,290 @@
+{
+  "originalRevision": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binarySha256": "daf62eb49f8df612cc38c8f58435880f70da629f96dd1289e5723d182e326d20",
+  "scope": "All calls/imports and cross-file references in three statically hydrated original C++ tests plus one pure Objective-C test, keyed by complete qualified/file/kind/line-range identities. Not runtime dispatch proof or whole-program parity. No fixture execution.",
+  "cases": [
+    {
+      "test": "resolves callers through typed object pointers",
+      "inputs": {
+        "detect.hpp": "7ccd06b760633364ad33bcdc7b75c7366416314ccad5bff6014371699c206228",
+        "detect.cpp": "5e671656d688a80df012217aa57e02a7eafcd0b9c001d22a8cbd0cd73bd52145"
+      },
+      "matched": [],
+      "missing": [
+        [
+          [
+            "detect.cpp",
+            "file",
+            "detect.cpp",
+            1,
+            5
+          ],
+          "imports",
+          [
+            "detect.hpp",
+            "file",
+            "detect.hpp",
+            1,
+            12
+          ]
+        ],
+        [
+          [
+            "detect.cpp",
+            "method",
+            "CDetector::Flush",
+            3,
+            3
+          ],
+          "calls",
+          [
+            "detect.cpp",
+            "method",
+            "CDetect::Processing",
+            4,
+            4
+          ]
+        ],
+        [
+          [
+            "detect.cpp",
+            "method",
+            "CDetector::Run",
+            2,
+            2
+          ],
+          "calls",
+          [
+            "detect.cpp",
+            "method",
+            "CDetect::Processing",
+            4,
+            4
+          ]
+        ]
+      ],
+      "portOnly": []
+    },
+    {
+      "test": "resolves typed pointer callers when the method name is ambiguous and the call sits inside a return/declaration",
+      "inputs": {
+        "detect.hpp": "62c68d6f20378655a1061054401c8f746e90bf3e34f9586a9af92aab91a635e8",
+        "detect.cpp": "5672f06703bb2c4c95fca1c8a1995f701f8fa41ba16b980876113ff8a0e4b4c1"
+      },
+      "matched": [],
+      "missing": [
+        [
+          [
+            "detect.cpp",
+            "file",
+            "detect.cpp",
+            1,
+            6
+          ],
+          "imports",
+          [
+            "detect.hpp",
+            "file",
+            "detect.hpp",
+            1,
+            10
+          ]
+        ],
+        [
+          [
+            "detect.cpp",
+            "method",
+            "CDetector::RunAssign",
+            3,
+            3
+          ],
+          "calls",
+          [
+            "detect.cpp",
+            "method",
+            "CDetect::Processing",
+            4,
+            4
+          ]
+        ],
+        [
+          [
+            "detect.cpp",
+            "method",
+            "CDetector::RunReturn",
+            2,
+            2
+          ],
+          "calls",
+          [
+            "detect.cpp",
+            "method",
+            "CDetect::Processing",
+            4,
+            4
+          ]
+        ]
+      ],
+      "portOnly": []
+    },
+    {
+      "test": "bridges a base virtual method to the subclass override",
+      "inputs": {
+        "iter.cpp": "705a0e9bf7a3fb44b5953f82eaa74a3a4ba3b6e7b0da08945b856d2016917fc2"
+      },
+      "matched": [
+        [
+          [
+            "iter.cpp",
+            "method",
+            "DBIter::Next",
+            7,
+            7
+          ],
+          "calls",
+          [
+            "iter.cpp",
+            "method",
+            "DBIter::advance",
+            8,
+            8
+          ]
+        ]
+      ],
+      "missing": [
+        [
+          [
+            "iter.cpp",
+            "method",
+            "Iterator::Next",
+            3,
+            3
+          ],
+          "calls",
+          [
+            "iter.cpp",
+            "method",
+            "DBIter::Next",
+            7,
+            7
+          ]
+        ]
+      ],
+      "portOnly": []
+    },
+    {
+      "test": "resolves single-arg selectors, class-message receivers, and #import headers",
+      "inputs": {
+        "SDImageCache.h": "a379d9921f0cea09f87f55d48e8ca00cb4019f67c6f9f87f6961f75bad376c24",
+        "SDImageCache.m": "c31d5d1b02ec725645b31df9b30541df8f7b25c1f391e550555c42d4cabcd26e",
+        "SDManager.m": "a3d5483f872f403a2eb42ea071b4b7d4a1106feb1ef1d1023461f1d0f0208442"
+      },
+      "matched": [],
+      "missing": [
+        [
+          [
+            "SDImageCache.h",
+            "file",
+            "SDImageCache.h",
+            1,
+            6
+          ],
+          "imports",
+          [
+            "SDImageCache.h",
+            "import",
+            "Foundation/Foundation.h",
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            "SDImageCache.m",
+            "file",
+            "SDImageCache.m",
+            1,
+            6
+          ],
+          "imports",
+          [
+            "SDImageCache.h",
+            "file",
+            "SDImageCache.h",
+            1,
+            6
+          ]
+        ],
+        [
+          [
+            "SDManager.m",
+            "file",
+            "SDManager.m",
+            1,
+            10
+          ],
+          "imports",
+          [
+            "SDImageCache.h",
+            "file",
+            "SDImageCache.h",
+            1,
+            6
+          ]
+        ],
+        [
+          [
+            "SDManager.m",
+            "method",
+            "SDManager::run",
+            5,
+            8
+          ],
+          "calls",
+          [
+            "SDImageCache.m",
+            "method",
+            "SDImageCache::sharedCache",
+            3,
+            3
+          ]
+        ],
+        [
+          [
+            "SDManager.m",
+            "method",
+            "SDManager::run",
+            5,
+            8
+          ],
+          "calls",
+          [
+            "SDImageCache.m",
+            "method",
+            "SDImageCache::storeImage:",
+            4,
+            4
+          ]
+        ],
+        [
+          [
+            "SDManager.m",
+            "method",
+            "SDManager::run",
+            5,
+            8
+          ],
+          "references",
+          [
+            "SDImageCache.h",
+            "class",
+            "SDImageCache",
+            2,
+            5
+          ]
+        ]
+      ],
+      "portOnly": []
+    }
+  ]
+}

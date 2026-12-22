@@ -1,0 +1,41 @@
+{
+  "scope": "Four selected dispatch-identity and scope faults; not an exhaustive score.",
+  "command": "cargo test --offline --locked -p cg-indexer-cpp-objc-mutation-6a7f29a18d --test cpp_links",
+  "baseline": "passed",
+  "mutations": [
+    {
+      "mutant": "hidden-nonvirtual-base",
+      "state": "killed",
+      "failingTests": [
+        "virtual_dispatch_requires_real_base_and_matching_signature_not_name_only"
+      ]
+    },
+    {
+      "mutant": "ignore-default-variadic-overloads",
+      "state": "killed",
+      "failingTests": [
+        "unmodeled_default_and_variadic_overloads_are_not_unique_by_arity"
+      ]
+    },
+    {
+      "mutant": "resolve-shadowed-objc-receiver",
+      "state": "killed",
+      "failingTests": [
+        "objective_c_abstains_for_shadowed_reassigned_unknown_or_ambiguous_receivers"
+      ]
+    },
+    {
+      "mutant": "collapse-objc-instance-and-class-selector",
+      "state": "killed",
+      "failingTests": [
+        "objective_c_uses_receiver_type_dispatch_sign_and_complete_selector"
+      ]
+    }
+  ],
+  "sourceSha256": {
+    "src/cpp_links.rs": "16db1a62eccee2cf674fc2cf7405ba4f86fbaaf7ec76f6a83f96655697d78573",
+    "src/cpp_links/objc.rs": "009773274a69e5ae87e9eeb1bac5e76a74781feba5c5cd1c94aff12157367c0f",
+    "src/cpp_links/scan.rs": "67db78a782afc10e0a987b5b60363d2055525159e2627b809eeb6509c40d030d",
+    "tests/cpp_links.rs": "98b483ba2c1a1929dfd2093aa4fff6196da8fc7ed5c49fc7137feb1cff24904e"
+  }
+}
