@@ -1,0 +1,31 @@
+{
+  "producer": "@sourcegraph/scip-typescript@0.6.2",
+  "fixtures": "two local TypeScript packages, independent compiler-produced files",
+  "documents": {
+    "supplier": {
+      "coveredFiles": 1,
+      "definitions": 1,
+      "documents": 1,
+      "outsideCorpus": 0,
+      "references": 0,
+      "relationships": 0,
+      "unmatched": 0
+    },
+    "consumer": {
+      "coveredFiles": 1,
+      "definitions": 2,
+      "documents": 1,
+      "outsideCorpus": 0,
+      "references": 3,
+      "relationships": 0,
+      "unmatched": 0
+    }
+  },
+  "same_named_repo_files": "both named index.ts",
+  "consumer_call_crosses_to_supplier": true,
+  "bare_function_read_is_reference_not_invocation": true,
+  "incoming_preserves_call_and_read": true,
+  "query_reports_both_snapshot_revisions": true,
+  "source_read_after_both_roots_moved": true,
+  "second_definition_same_package_and_version_suppresses_ambiguous_cross_repo_link": true
+}

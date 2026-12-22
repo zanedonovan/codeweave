@@ -1,0 +1,50 @@
+{
+  "metric": "node=(path,kind,name,startLine,endLine); edge=(sourceNode,kind,targetNode,line-or-zero), sets. Columns, docs, IDs, multiplicity, ranking and metadata NOT compared. No token benchmark.",
+  "upstream": {
+    "files": 48,
+    "node_rows": 1293,
+    "edge_rows": 1826,
+    "unique_natural_nodes": 1293,
+    "unique_edge_sites": 1817,
+    "nodes_sha256": "35b68b196278d0072fee7ba49c9999c7bd91c45a9ed7d1ff46c2c32236e77e26",
+    "edge_sites_sha256": "9fab528f766c4b699e9979f2919b1794cf0f5132a0142cdb42cee6a4511e2b45",
+    "edge_sites_by_kind": {
+      "calls": 162,
+      "contains": 1265,
+      "decorates": 5,
+      "extends": 28,
+      "implements": 14,
+      "imports": 48,
+      "instantiates": 48,
+      "references": 247
+    }
+  },
+  "hand_labels_upstream": {
+    "unit": "hand-labelled source,destination pair (not repeated sites)",
+    "positives": 10,
+    "recovered_positives": 10,
+    "misses": [],
+    "negatives": 5,
+    "false_positives": [
+      [
+        "other/caller.py",
+        "missing_binding",
+        "other/isolated.py",
+        "duplicate_name"
+      ],
+      [
+        "src/search/query-parser.ts",
+        "parseQuery",
+        "kernel-parity/torture.R",
+        "push"
+      ],
+      [
+        "src/search/query-utils.ts",
+        "deriveProjectNameTokens",
+        "kernel-parity/torture.c",
+        "add"
+      ]
+    ],
+    "ignored_file_excluded": true
+  }
+}
