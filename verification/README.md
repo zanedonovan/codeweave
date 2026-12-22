@@ -1,4 +1,35 @@
-# Independent verification: Rust code graph vs pinned SpannerCG
+# Current verification against pinned SpannerCG
+
+**Release tested:** Codeweave through `0c83eb3`; original SpannerCG `0be8aa41994daa80a3f2262bed4c6ff12dc4494b`. Native Linux x86_64. This is a working subset with documented resolver differences, not proof of full upstream compatibility, production readiness, token savings or parity with Sourcegraph/Zoekt.
+
+| Independent check | Observed result |
+|---|---|
+| Locked Rust workspace | **59 passed, 0 failed**; 55/55 selected tests on the original engine. These are different test sets, not comparative scores. |
+| Same original + authored 48-file corpus (syntax-only index, no SCIP) | Both have **1,293 unique symbol spans**. **1,574** edge sites in both, 243 only in upstream, 20 only in Rust. Of 162 upstream `calls` sites, **66** occur in both, plus 1 unique Rust site. [Full per-kind results](extended-differential.json) · [Rust index report](extended-rust-index.json). |
+| Human labels and counterexamples | Both engines recover the preselected 10 true pairs; Rust emits 0/5 prohibited pairs vs upstream 3/5. Not a general precision/recall score. The original C++ `app::detail_probe` miss still exists. The previously missing Kotlin `WidgetK.render` is now found: immutable, local receiver + unique target. A separate [receiver test](kotlin-receivers.json) checks 5 target owners and 3 deliberate abstentions (mutable, factory and lambda). |
+| Raw syntax and languages | **51** input files compared to real upstream WASM: 41 original examples for 20 native language IDs, plus 10 for Nix/Terraform. ABI, grammar kind/field tables and state counts checked for both additions. The 22-language count is not evidence that every program parses. The pinned Kotlin parser can reject compact single-line declarations with closing braces; failing extraction does not publish an incorrect partial snapshot. |
+| New independent Nix / Terraform fixture | A different 6-file input (`.nix`, `.tf`, `.tofu`, `.tfvars`) produced 6/6 files, 21/21 unique nodes and **16 of 26** upstream edge sites; zero Rust-only edges. These source snippets contain declarations and expressions, never executed, evaluated or provisioned. [Full comparisons](iac-differential.json). Same-file syntax is not complete Terraform module/variable wiring. |
+| Optional literal source search | The public CLI agreed with a simple Python full scan on **64 queries over 72 files, 915 returned lines compared** (including Unicode case folding, expanded ß, punctuation, directory boundaries, offsets and truncation). Both authenticated dashboards protected their own database/bearer; switching an already-indexed repo to metadata-only immediately removed searchable content from the live service, mappings and source fields. No claim of physical secure erase. [Search oracle](code-search-oracle.json). Most callers using file-backed grep do not need to turn on storage. |
+| Shared service and compiler identities | On the new schema the [96 concurrent HTTP reads / 24 alternating publishes](service-smoke.json) and actual stdio bridge passed again. [TypeScript two-package run](typescript-scip.json); [fresh Go + Python emitter runs](scip_sources/observed.json); real rust-analyzer fixture in cg-indexer. Go generic/parenthesized/comment-separated true invocations verified as calls, and passing a function as a value as a reference. No SCIP deployment or Node dependency for the product runtime; compiler integration is optional. |
+| Search benchmark scope | Independently reran `bench_text`, confirming same file and exact line as the sequential scan (one rare literal, 256 files, 24,577 source lines, 1,179,677 bytes; one candidate / 4,637 source bytes verified). [Owner's release timings and fixture size](../crates/core/benchmarks/text-local.json) are specific to warm local SQLite and that selective query. This is **not** a test of Sourcegraph/Zoekt, ripgrep, Google, agent token consumption, concurrent throughput, common-query latency or enterprise scale. |
+
+### Reproduce current additions
+
+```sh
+cargo build --locked -p spannercg --bin codeweave --bin spannercg
+cargo test --locked --workspace
+python3 verification/kotlin_receivers.py target/debug/codeweave
+python3 verification/code_search_oracle.py target/debug/codeweave
+python3 crates/kernel/packaging/grammar_pack.py verify
+cargo run --release --locked -p cg-core --example bench_text
+```
+
+With a built checkout of the pinned SpannerCG (instructions below), run `python3 verification/iac_e2e.py "$W/original" --binary target/debug/codeweave`. It reads both engines' published SQLite graphs and matches natural nodes/edges on identical bytes. To regenerate or compare compiler indexes follow [Go/Python producer setup](scip_sources/README.md) and the TypeScript command below. No private code or external production resources were used. `--offline` may be added when Cargo dependencies are cached. After opt-out, old SQLite pages, WAL or backups may still contain past content; even without source retention, declarations/docstrings/names are code metadata. Treat the graph as sensitive. The source-search CLI/dashboard is **not an extra MCP tool** (there are still nine; default discovery only exposes explore).
+
+## Historical baseline (before syntax/search additions)
+
+The remainder of this report preserves the measured **`d56060e`** baseline for comparison. Where its language counts, wire/schema capabilities or Kotlin/Rust edge results differ from the table above, the table is current. The old baseline remains reproducible by checking out that commit; running on the current checkout should match `extended-differential.json` instead.
+
 
 **Scope:** an offline-capable native indexer, one or more local repositories, SQLite publishing and read-only MCP. This is a working subset with measured behavior differences, not a feature-complete drop-in, Google-operated service, or validated token-saving percentage. The upstream codebase is MIT; the independent comparison used [0be8aa41](https://github.com/cloudspannerecosystem/spannercg/tree/0be8aa41994daa80a3f2262bed4c6ff12dc4494b), unmodified. No private code or credentials were used.
 
@@ -70,7 +101,9 @@ HOME="$W/home" XDG_CONFIG_HOME="$W/home" SPANNERCG_NO_DAEMON=1 SPANNERCG_KERNEL=
   node "$W/original/dist/bin/codegraph.js" index "$W/node-input" --quiet
 target/debug/spannercg --db "$W/rust.sqlite" --repo corpus index "$W/rust-input" --store-source
 python3 verification/compare_graphs.py "$W/node-input/.spannercg/spannercg.db" --rust-db "$W/rust.sqlite" --repo corpus --samples
-python3 crates/kernel/packaging/grammar_pack.py verify --raw-dir "$W/original/codegraph-kernel/third_party/grammars"
+python3 crates/kernel/packaging/grammar_pack.py verify
+python3 crates/kernel/packaging/grammar_pack.py unpack --raw-dir "$W/reconstructed"
+for language in kotlin lua scala dart; do cmp "$W/reconstructed/$language/parser.c" "$W/original/codegraph-kernel/third_party/grammars/$language/parser.c"; done
 (cd "$W/original" && HOME="$W/home" XDG_CONFIG_HOME="$W/home" SPANNERCG_NO_DAEMON=1 SPANNERCG_KERNEL=0 SPANNERCG_WORKERS=2 npm test -- --maxWorkers=1 --minWorkers=1 __tests__/cli-node-command.test.ts __tests__/cli-query-command.test.ts __tests__/graph.test.ts __tests__/identifier-segments.test.ts)
 ```
 

@@ -1,0 +1,26 @@
+{
+  "deleted": 0,
+  "extracted": 48,
+  "files": 48,
+  "heuristicEdges": 280,
+  "nodes": 1295,
+  "published": true,
+  "repo": "corpus",
+  "reused": 0,
+  "revision": "cg1-ast:45546a0f66813ed9f074bbfb223fd4d8811dbf6198c3b8eb387df4be5b8620b7",
+  "scip": {
+    "coveredFiles": 0,
+    "definitions": 0,
+    "documents": 0,
+    "outsideCorpus": 0,
+    "references": 0,
+    "relationships": 0,
+    "unmatched": 0
+  },
+  "skippedBinary": 0,
+  "skippedOversized": 0,
+  "skippedUnsupported": 1,
+  "structuralEdges": 1319,
+  "unresolvedReferences": 1374,
+  "warnings": []
+}
