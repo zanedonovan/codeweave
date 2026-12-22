@@ -130,11 +130,11 @@ fn compare_oracle(oracle: &str, fixtures: &str, expected_files: usize, expected_
                 ));
             }
         }
-        if oracle=="recovery-oracle" {
-            assert_eq!(got.diagnostics.len(),1,"{name}");
-            let diagnostic:Value=serde_json::from_str(&got.diagnostics[0]).unwrap();
-            assert_eq!(diagnostic["code"],"parse_recovery","{name}");
-            assert_eq!(diagnostic["partial"],true,"{name}");
+        if oracle == "recovery-oracle" {
+            assert_eq!(got.diagnostics.len(), 1, "{name}");
+            let diagnostic: Value = serde_json::from_str(&got.diagnostics[0]).unwrap();
+            assert_eq!(diagnostic["code"], "parse_recovery", "{name}");
+            assert_eq!(diagnostic["partial"], true, "{name}");
         } else {
             assert!(got.diagnostics.is_empty(), "{name}");
         }
@@ -229,11 +229,24 @@ fn verify_tables(tables: &Value) {
 
 #[test]
 fn partial_typescript_import_type_array_matches_pinned_wasm_and_is_explicit() {
-    compare_oracle("recovery-oracle","recovery-fixtures",2,1);
-    let g=extract("s.ts",include_str!("recovery-fixtures/type-import.ts"),"typescript").unwrap();
-    assert_eq!(g.diagnostics.len(),1);
-    let d:serde_json::Value=serde_json::from_str(&g.diagnostics[0]).unwrap();
-    assert_eq!(d["code"],"parse_recovery");assert_eq!(d["partial"],true);assert_eq!(d["line"],4);
+    compare_oracle("recovery-oracle", "recovery-fixtures", 2, 1);
+    let g = extract(
+        "s.ts",
+        include_str!("recovery-fixtures/type-import.ts"),
+        "typescript",
+    )
+    .unwrap();
+    assert_eq!(g.diagnostics.len(), 1);
+    let d: serde_json::Value = serde_json::from_str(&g.diagnostics[0]).unwrap();
+    assert_eq!(d["code"], "parse_recovery");
+    assert_eq!(d["partial"], true);
+    assert_eq!(d["line"], 4);
     assert!(!g.diagnostics[0].contains("metadata"));
-    for src in ["const a=x[];", "const a=x as Foo[]; const bad=;", "const v: = 3;"]{assert!(extract("invalid.ts",src,"typescript").is_err(),"{src}");}
+    for src in [
+        "const a=x[];",
+        "const a=x as Foo[]; const bad=;",
+        "const v: = 3;",
+    ] {
+        assert!(extract("invalid.ts", src, "typescript").is_err(), "{src}");
+    }
 }

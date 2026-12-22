@@ -13,6 +13,7 @@ mod overlay;
 mod pinia;
 mod project_paths;
 mod receivers;
+mod redux;
 mod registry_links;
 mod resolution;
 mod sidekiq;
@@ -27,7 +28,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.17";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.18";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -121,6 +122,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
     let mut local_links = BTreeMap::new();
     let mut shadowed = BTreeMap::new();
     let mut receiver_hints = BTreeMap::new();
+    let mut redux = redux::Bridge::default();
     let mut pinia = pinia::Bridge::default();
     let mut registry_links = registry_links::Bridge::default();
     let mut erlang_c = erlang_c_links::Bridge::default();
@@ -170,6 +172,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
             iac_attrs.add(&path, &text);
         }
         if let Some(es) = es_modules::Module::from_file(&graph, &text) {
+            redux.scan(&graph, &text, &es);
             pinia.scan(&graph, &text, &es);
             es_modules.0.insert(path.clone(), es);
         }
@@ -259,6 +262,7 @@ pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Re
         .chain(nix_options.apply(&covered))
         .chain(erlang_c.apply(&covered))
         .chain(registry_links.apply(&covered))
+        .chain(redux.apply(&covered, &es_modules, &js_paths))
         .chain(pinia.apply(&mut files, &covered, &es_modules, &js_paths))
     {
         local_links.entry(p).or_default().append(&mut edges);

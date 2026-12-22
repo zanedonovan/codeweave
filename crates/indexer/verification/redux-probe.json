@@ -1,0 +1,53 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "7d89255e858ff83fd4cefb6feae47993cb3d383816aa9b97fcd037e8f8ad56f3",
+  "scope": "Selected original source fixtures only. Compare tagged exact natural endpoints (file/kind/name/start/end), edge kind, registration path/line and dispatch metadata field/via. This is not semantic completeness.",
+  "suites": {
+    "redux-thunk": {
+      "reference": 2,
+      "matching": 2,
+      "extra": 0,
+      "missing": [],
+      "edges": [
+        [
+          [
+            "thunks.ts",
+            "constant",
+            "innerThunk",
+            7,
+            9
+          ],
+          "calls",
+          [
+            "thunks.ts",
+            "constant",
+            "deepThunk",
+            3,
+            5
+          ],
+          "thunks.ts:8",
+          "deepThunk"
+        ],
+        [
+          [
+            "thunks.ts",
+            "constant",
+            "outerThunk",
+            11,
+            13
+          ],
+          "calls",
+          [
+            "thunks.ts",
+            "constant",
+            "innerThunk",
+            7,
+            9
+          ],
+          "thunks.ts:12",
+          "innerThunk"
+        ]
+      ]
+    }
+  }
+}
