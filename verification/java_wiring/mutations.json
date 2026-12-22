@@ -1,0 +1,56 @@
+{
+  "scope": "Seven chosen assertion-level source guards; not all branches or a framework accuracy rate.",
+  "command": "cargo test --offline --locked -p cg-indexer-java-wiring-mutation --test java_wiring",
+  "baseline": "passed",
+  "mutations": [
+    {
+      "mutant": "accept-shadowed-local-as-injected-field",
+      "state": "killed",
+      "failingTests": [
+        "literal_module_scoped_resource_chain_and_interface_contract_have_different_relations"
+      ]
+    },
+    {
+      "mutant": "ignore-declarations-with-unsupported-imports",
+      "state": "killed",
+      "failingTests": [
+        "literal_module_scoped_resource_chain_and_interface_contract_have_different_relations"
+      ]
+    },
+    {
+      "mutant": "treat-noncanonical-value-as-relaxed",
+      "state": "killed",
+      "failingTests": [
+        "annotation_properties_respect_placeholder_direction_and_literal_segments_not_runtime_sources"
+      ]
+    },
+    {
+      "mutant": "prefer-one-profile-without-evidence",
+      "state": "killed",
+      "failingTests": [
+        "annotation_properties_respect_placeholder_direction_and_literal_segments_not_runtime_sources"
+      ]
+    },
+    {
+      "mutant": "allow-annotated-sql-to-silently-coexist-with-xml",
+      "state": "killed",
+      "failingTests": [
+        "source_set_and_shadowed_annotation_or_alternative_mapper_cannot_crosswire"
+      ]
+    },
+    {
+      "mutant": "ignore-scip-on-mapper-target",
+      "state": "killed",
+      "failingTests": [
+        "compiler_covered_java_or_mapper_is_authoritative"
+      ]
+    },
+    {
+      "mutant": "allow-main-to-bind-test-configuration",
+      "state": "killed",
+      "failingTests": [
+        "source_set_and_shadowed_annotation_or_alternative_mapper_cannot_crosswire"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "scope": "Three hand-selected behavior mutations; not exhaustive mutation coverage.",
+  "source_sha256": {
+    "src/gin.rs": "7edf2ae8d43d1205e1ecddb988d665bf422846972f710d4fb228d1132eab6685",
+    "src/gin/syntax.rs": "2e7beaa1c6b4a0109934c8f90cce0d96f0bfca99db5a32f09ba634c03895b70d",
+    "tests/gin_chain.rs": "ae926b1d656a5cacf3173f1b4b5993c8601b7127b465151b5070df2942f4b2f2"
+  },
+  "results": [
+    {
+      "mutant": "accept-wrong-context-type",
+      "case": "external_canonical_routes_group_prefix_terminal_handler_scope_and_unknown_mount",
+      "baseline": "passed",
+      "result": "killed"
+    },
+    {
+      "mutant": "ignore-local-method-ambiguity",
+      "case": "pinned_structural_registration_and_route_are_retracted_on_warm_source_change",
+      "baseline": "passed",
+      "result": "killed"
+    },
+    {
+      "mutant": "invent-dispatch-from-other-module",
+      "case": "known_library_in_same_go_module_links_group_middleware_but_adjacent_module_does_not",
+      "baseline": "passed",
+      "result": "killed"
+    }
+  ]
+}

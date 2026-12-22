@@ -1,0 +1,122 @@
+{
+  "scope": "Four pinned source-only workloads through both CLIs, distinct natural source and destination path, kind, name, start/end line and relation. Not method-count, ranking, holder-of-a-live-bean or executed SQL.",
+  "pinnedOriginal": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "72609d71a5771a7f392b6061d4057278645e03f2ab777bb686e7fe3eb9883cd2",
+  "cases": [
+    {
+      "case": "typed-injection",
+      "test": "connects controller -> @Resource bean -> interface -> impl end-to-end",
+      "source_sha256": {
+        "pom.xml": "e727a37683532a35082a3ea9f07c7daf1fa22a639a410da0c592dd878639fdca",
+        "action/UserAction.java": "82b70b82fd3c162e12831f9d3993b9944e28ad24f6538ae0ae1d00b37c9267b5",
+        "bo/UserBO.java": "1656b3d3887add65ee89286711e4fe1af62fd768286f6da9c4febceef1fa1c35",
+        "service/UserService.java": "5187f9b28fe4facadbffd23b026239e04ecc1bf638d89862389b363a3aad1df6",
+        "service/impl/UserServiceImpl.java": "0ae8b005d7113c233a4320a2a8ababc54131fe98463ad7cc0acf61f3749ecba1"
+      },
+      "original": 9,
+      "exact": 8,
+      "missing": [
+        [
+          [
+            "service/UserService.java",
+            "method",
+            "toLogin",
+            2,
+            2
+          ],
+          "calls",
+          [
+            "service/impl/UserServiceImpl.java",
+            "method",
+            "toLogin",
+            5,
+            5
+          ]
+        ]
+      ],
+      "port_only": [
+        [
+          [
+            "service/impl/UserServiceImpl.java",
+            "method",
+            "toLogin",
+            5,
+            5
+          ],
+          "overrides",
+          [
+            "service/UserService.java",
+            "method",
+            "toLogin",
+            2,
+            2
+          ]
+        ]
+      ],
+      "baseline_exact": 0
+    },
+    {
+      "case": "mapper",
+      "test": "bridges a Java mapper interface method to its MyBatis XML statement (incl. SQL fragments)",
+      "source_sha256": {
+        "pom.xml": "37aec2cb0694105587b5b494b2dfae24712ed2994220785a28439b4ed4b9df4d",
+        "UserDAOMapper.java": "4a5b14f88d539535a5d5e1330ea3e3ed3453df2150843c2541a7292a5a0a5ee8",
+        "UserDAOMapper.xml": "9b38ac09cc49e49075bcda42e6c2ec603ca1f893c3aeb653d72a0019956d6dde"
+      },
+      "original": 2,
+      "exact": 2,
+      "missing": [],
+      "port_only": [],
+      "baseline_exact": 0
+    },
+    {
+      "case": "property-keys",
+      "test": "binds @Value / @ConfigurationProperties to YAML + .properties keys (incl. relaxed binding)",
+      "source_sha256": {
+        "pom.xml": "5f8b006cfab63b6d615a2a9ce6245df9167fe1eccdcad519a45c433512caeea8",
+        "application.yml": "3ca481551e1711835488596f5722d38aac66d7619980d02b32f0e088a9752907",
+        "application.properties": "8f5ad748117d514dca2b7155c7dcf9968741741e16652cd502449978dc31552a",
+        "CacheConfig.java": "bcc4163311c1d1cba2abacc2c54dfb9ee20f548d783828b0c21104c8a06e3c31",
+        "CacheProperties.java": "d0910995444b8de28ff3c07ea9c41d792df60f28816807fe807309370dce1630"
+      },
+      "original": 4,
+      "exact": 3,
+      "missing": [
+        [
+          [
+            "CacheConfig.java",
+            "constant",
+            "app.retryCount",
+            7,
+            7
+          ],
+          "references",
+          [
+            "application.properties",
+            "constant",
+            "retry-count",
+            1,
+            1
+          ]
+        ]
+      ],
+      "port_only": [],
+      "baseline_exact": 0
+    },
+    {
+      "case": "key-vs-method",
+      "test": "binds a config key only for `references` refs, never a same-named method call (#1180)",
+      "source_sha256": {
+        "pom.xml": "5f8b006cfab63b6d615a2a9ce6245df9167fe1eccdcad519a45c433512caeea8",
+        "application.yml": "4d3e62cde060dc9ac5916671c3ad140c9f188c372f8b755854e8c157049571ae",
+        "Worker.java": "e4b92b032ce25474c2e9cfae93dfb702c2c5fc816da1c4ba706abedd9db67481"
+      },
+      "original": 1,
+      "exact": 1,
+      "missing": [],
+      "port_only": [],
+      "baseline_exact": 0
+    }
+  ],
+  "baseline_binary_sha256": "daf62eb49f8df612cc38c8f58435880f70da629f96dd1289e5723d182e326d20"
+}

@@ -1,0 +1,28 @@
+{
+  "gin": {
+    "tag": "v1.10.1",
+    "commit": "b5af7796535d97d9c7af42539af01d787fcb3b4d",
+    "zip_sha256": "9dacb88b9d0f4b9e92b24344bcbb4e8646acaaa13182cbad491063e33061d11b"
+  },
+  "synthetic_application": "examples/codeweave/main.go",
+  "binary_sha256": "52eb3fca670455335faeabc5f91158bbdb9097352772008318793e4c2089fdd8",
+  "indexed_files": 55,
+  "indexed_nodes": 944,
+  "parse_recovery_files": 0,
+  "named_candidates": [
+    [
+      "context.go",
+      "Next",
+      "examples/codeweave/main.go",
+      "Auth"
+    ],
+    [
+      "context.go",
+      "Next",
+      "examples/codeweave/main.go",
+      "Show"
+    ]
+  ],
+  "terminal_route": "GET /v1/users \u2192 Show",
+  "scope": "Real module non-test sources plus synthetic app within that module; no Go server, runtime request or traffic executed."
+}

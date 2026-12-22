@@ -23,12 +23,12 @@ def main():
             w=Path(work);d=w/"project";d.mkdir();home=w/"home";home.mkdir()
             env=dict(os.environ,HOME=str(home),XDG_CONFIG_HOME=str(home),SPANNERCG_KERNEL="0",SPANNERCG_NO_DAEMON="1",SPANNERCG_WORKERS="1")
             for name,text in row["files"].items():f=d/name;f.parent.mkdir(exist_ok=True,parents=True);f.write_text(text)
-            def port(binary):
-                db=w/(binary.name+"-candidate.db")
+            def port(binary,label):
+                db=w/(label+".sqlite")
                 subprocess.run([binary,"--db",db,"--repo","case","index",d],check=True,capture_output=True,env=env,timeout=60)
                 return cross(db,True)
-            actual=port(b)
-            base=port(opt.baseline_binary.resolve()) if opt.baseline_binary else None
+            actual=port(b,"candidate")
+            base=port(opt.baseline_binary.resolve(),"baseline") if opt.baseline_binary else None
             subprocess.run(["node",up/"dist/bin/codegraph.js","index",d,"--quiet"],check=True,capture_output=True,env=env,timeout=60)
             orig=cross(d/".spannercg/spannercg.db",False)
             row={"case":tag,"test":row["test"],"source_sha256":{k:hashlib.sha256(v.encode()).hexdigest() for k,v in row["files"].items()},

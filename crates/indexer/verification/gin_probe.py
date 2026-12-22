@@ -22,10 +22,14 @@ def run(cmd, env):
 
 
 def compare(upstream, binary):
-    result = {"upstream": PIN, "binary_sha256": hashlib.sha256(binary.read_bytes()).hexdigest()}
+    result = {"upstream": PIN}
     label = "gin-middleware-chain"
     with tempfile.TemporaryDirectory() as work:
         base = Path(work)
+        frozen = base / "codeweave"
+        shutil.copy2(binary, frozen)
+        with frozen.open("rb") as f:
+            result["binary_sha256"] = hashlib.file_digest(f, "sha256").hexdigest()
         home = base / "home"
         home.mkdir()
         env = dict(os.environ, HOME=str(home), XDG_CONFIG_HOME=str(home),
@@ -38,7 +42,7 @@ def compare(upstream, binary):
         assert one["files"] == {p.name:p.read_text() for p in fixture.iterdir()}
         db = base / "port.db"
         reference = fixture / ".spannercg/spannercg.db"
-        cli = [binary, "--db", db, "--repo", "sample"]
+        cli = [frozen, "--db", db, "--repo", "sample"]
         run(cli + ["index", fixture], env)
         run(["node", upstream / "dist/bin/codegraph.js", "index", fixture, "--quiet"], env)
         a, b = tagged(reference, False, label), tagged(db, True, label)
