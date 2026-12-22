@@ -35,7 +35,7 @@ def gates(meta):
     run=dict(id=17,run_attempt=1,workflow_id=321,path=wf["path"],event="workflow_dispatch",head_sha=meta["sha"],
              head_branch=TAG,status="completed",conclusion="success",repository={"full_name":promotion.REPO},
              head_repository={"full_name":promotion.REPO})
-    names=["coverage","reference","mutation","verify","draft"]+[f"{s} ({r})" for s in ("native","brew-native") for r in TARGETS]
+    names=["coverage","source-truth","mutation","verify","draft"]+[f"{s} ({r})" for s in ("native","brew-native") for r in TARGETS]
     jobs=dict(total_count=len(names),jobs=[dict(name=n,conclusion="success") for n in names])
     return wf,run,jobs
 
