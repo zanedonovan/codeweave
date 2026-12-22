@@ -1,0 +1,8 @@
+catalog.order:
+  path: '/order'
+  defaults:
+    _controller: '\Drupal\catalog\Order::show'
+  methods: [get, POST]
+catalog.empty:
+  defaults:
+    _form: MissingPath

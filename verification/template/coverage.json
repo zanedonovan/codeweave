@@ -1,0 +1,118 @@
+{
+  "scope": "only the five Rust template adapter source files, instrumented by two named integration suites; excludes native grammars, other project crates and dependencies",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "test_targets": [
+    "template_boundaries",
+    "template_oracle"
+  ],
+  "totals": {
+    "lines": {
+      "covered": 1211,
+      "count": 1272
+    },
+    "functions": {
+      "covered": 88,
+      "count": 94
+    },
+    "branches": {
+      "covered": 443,
+      "count": 528
+    },
+    "regions": {
+      "covered": 1490,
+      "count": 1579
+    }
+  },
+  "files": {
+    "coldfusion.rs": {
+      "lines": {
+        "covered": 191,
+        "count": 204
+      },
+      "functions": {
+        "covered": 16,
+        "count": 19
+      },
+      "branches": {
+        "covered": 54,
+        "count": 64
+      },
+      "regions": {
+        "covered": 243,
+        "count": 262
+      }
+    },
+    "component.rs": {
+      "lines": {
+        "covered": 244,
+        "count": 254
+      },
+      "functions": {
+        "covered": 18,
+        "count": 18
+      },
+      "branches": {
+        "covered": 111,
+        "count": 126
+      },
+      "regions": {
+        "covered": 307,
+        "count": 329
+      }
+    },
+    "data.rs": {
+      "lines": {
+        "covered": 378,
+        "count": 396
+      },
+      "functions": {
+        "covered": 24,
+        "count": 25
+      },
+      "branches": {
+        "covered": 143,
+        "count": 180
+      },
+      "regions": {
+        "covered": 479,
+        "count": 498
+      }
+    },
+    "lex.rs": {
+      "lines": {
+        "covered": 165,
+        "count": 172
+      },
+      "functions": {
+        "covered": 12,
+        "count": 14
+      },
+      "branches": {
+        "covered": 91,
+        "count": 100
+      },
+      "regions": {
+        "covered": 206,
+        "count": 214
+      }
+    },
+    "mod.rs": {
+      "lines": {
+        "covered": 233,
+        "count": 246
+      },
+      "functions": {
+        "covered": 18,
+        "count": 18
+      },
+      "branches": {
+        "covered": 44,
+        "count": 58
+      },
+      "regions": {
+        "covered": 255,
+        "count": 276
+      }
+    }
+  }
+}

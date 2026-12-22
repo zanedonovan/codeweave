@@ -1,0 +1,4 @@
+billing:
+  db:
+    host: private-value
+  currency: EUR

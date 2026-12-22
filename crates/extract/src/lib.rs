@@ -6,6 +6,7 @@ mod identity;
 mod language;
 mod preparse;
 mod templates;
+pub use templates::{embedded_component_bindings, embedded_modules};
 use cg_core::GraphFile;
 pub use cg_kernel::LANGUAGES as NATIVE_LANGUAGES;
 pub use language::detect_language;

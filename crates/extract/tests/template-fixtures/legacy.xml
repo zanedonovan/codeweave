@@ -1,0 +1,4 @@
+<sqlMap>
+ <sql id="Account.cols">id</sql>
+ <procedure id="Account.read"><include refid="Account.cols"/></procedure>
+</sqlMap>

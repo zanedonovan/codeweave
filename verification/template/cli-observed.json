@@ -1,0 +1,14 @@
+{
+  "visible": [
+    [
+      [
+        "Child",
+        "Child.vue"
+      ],
+      "references",
+      "heuristic"
+    ]
+  ],
+  "ordinary": [],
+  "unbound": []
+}

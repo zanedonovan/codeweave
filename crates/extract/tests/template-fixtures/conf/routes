@@ -1,0 +1,3 @@
+GET  /pay/:id controllers.Payment.get(id: Int)
+-> /ignored lib.Routes
+# GET /no Controllers.bad

@@ -1,0 +1,672 @@
+{
+  "Card.razor": {
+    "language": "razor",
+    "nodes": [
+      [
+        "component",
+        "Card",
+        "Card.razor::Card",
+        1,
+        8
+      ]
+    ],
+    "references": [
+      [
+        "Card",
+        "Cart",
+        "references",
+        1
+      ],
+      [
+        "Card",
+        "IData",
+        "references",
+        2
+      ],
+      [
+        "Card",
+        "Panel",
+        "references",
+        3
+      ],
+      [
+        "Card",
+        "data.Fetch",
+        "calls",
+        6
+      ]
+    ],
+    "contains": [],
+    "errors": []
+  },
+  "Cart.svelte": {
+    "language": "svelte",
+    "nodes": [
+      [
+        "component",
+        "Cart",
+        "Cart.svelte::Cart",
+        1,
+        6
+      ],
+      [
+        "function",
+        "checkout",
+        "checkout",
+        2,
+        2
+      ]
+    ],
+    "references": [
+      [
+        "Cart",
+        "Panel",
+        "references",
+        4
+      ],
+      [
+        "Cart",
+        "formatMoney",
+        "calls",
+        4
+      ],
+      [
+        "checkout",
+        "pay",
+        "calls",
+        2
+      ]
+    ],
+    "contains": [
+      [
+        "Cart",
+        "checkout"
+      ],
+      [
+        "Cart",
+        "file"
+      ],
+      [
+        "file",
+        "checkout"
+      ]
+    ],
+    "errors": []
+  },
+  "Dialog.vue": {
+    "language": "vue",
+    "nodes": [
+      [
+        "component",
+        "Dialog",
+        "Dialog.vue::Dialog",
+        1,
+        8
+      ],
+      [
+        "function",
+        "amount",
+        "amount",
+        3,
+        3
+      ],
+      [
+        "import",
+        "./money",
+        "./money",
+        2,
+        2
+      ]
+    ],
+    "references": [
+      [
+        "Dialog",
+        "PriceCard",
+        "references",
+        6
+      ],
+      [
+        "Dialog",
+        "TotalRow",
+        "references",
+        6
+      ],
+      [
+        "amount",
+        "formatMoney",
+        "calls",
+        3
+      ],
+      [
+        "file",
+        "./money",
+        "imports",
+        2
+      ],
+      [
+        "file",
+        "formatMoney",
+        "imports",
+        2
+      ]
+    ],
+    "contains": [
+      [
+        "Dialog",
+        "./money"
+      ],
+      [
+        "Dialog",
+        "amount"
+      ],
+      [
+        "Dialog",
+        "file"
+      ],
+      [
+        "file",
+        "./money"
+      ],
+      [
+        "file",
+        "amount"
+      ]
+    ],
+    "errors": []
+  },
+  "Invoice.cfc": {
+    "language": "cfml",
+    "nodes": [
+      [
+        "class",
+        "Invoice",
+        "Invoice.cfc::Invoice",
+        1,
+        8
+      ],
+      [
+        "method",
+        "total",
+        "Invoice::total",
+        2,
+        7
+      ]
+    ],
+    "references": [
+      [
+        "Invoice",
+        "BaseInvoice",
+        "extends",
+        1
+      ],
+      [
+        "Invoice",
+        "Payable",
+        "implements",
+        1
+      ],
+      [
+        "Invoice",
+        "Refundable",
+        "implements",
+        1
+      ],
+      [
+        "total",
+        "audit",
+        "calls",
+        6
+      ],
+      [
+        "total",
+        "getId",
+        "calls",
+        5
+      ]
+    ],
+    "contains": [
+      [
+        "Invoice",
+        "total"
+      ],
+      [
+        "file",
+        "Invoice"
+      ]
+    ],
+    "errors": []
+  },
+  "View.astro": {
+    "language": "astro",
+    "nodes": [
+      [
+        "component",
+        "View",
+        "View.astro::View",
+        1,
+        9
+      ],
+      [
+        "function",
+        "ready",
+        "ready",
+        8,
+        8
+      ],
+      [
+        "function",
+        "title",
+        "title",
+        2,
+        2
+      ]
+    ],
+    "references": [
+      [
+        "View",
+        "Layout",
+        "references",
+        4
+      ],
+      [
+        "View",
+        "formatDate",
+        "calls",
+        5
+      ],
+      [
+        "ready",
+        "boot",
+        "calls",
+        8
+      ],
+      [
+        "title",
+        "label",
+        "calls",
+        2
+      ]
+    ],
+    "contains": [
+      [
+        "View",
+        "file"
+      ],
+      [
+        "View",
+        "file"
+      ],
+      [
+        "View",
+        "ready"
+      ],
+      [
+        "View",
+        "title"
+      ],
+      [
+        "file",
+        "ready"
+      ],
+      [
+        "file",
+        "title"
+      ]
+    ],
+    "errors": []
+  },
+  "Wallet.cfs": {
+    "language": "cfscript",
+    "nodes": [
+      [
+        "class",
+        "Wallet",
+        "Wallet.cfs::Wallet",
+        1,
+        4
+      ],
+      [
+        "method",
+        "pay",
+        "Wallet::pay",
+        3,
+        3
+      ]
+    ],
+    "references": [
+      [
+        "Wallet",
+        "BaseWallet",
+        "extends",
+        1
+      ],
+      [
+        "Wallet",
+        "Payable",
+        "implements",
+        1
+      ],
+      [
+        "pay",
+        "calculate",
+        "calls",
+        3
+      ]
+    ],
+    "contains": [
+      [
+        "Wallet",
+        "pay"
+      ],
+      [
+        "file",
+        "Wallet"
+      ]
+    ],
+    "errors": []
+  },
+  "application-dev.yml": {
+    "language": "yaml",
+    "nodes": [
+      [
+        "constant",
+        "currency",
+        "billing.currency",
+        4,
+        4
+      ],
+      [
+        "constant",
+        "host",
+        "billing.db.host",
+        3,
+        3
+      ]
+    ],
+    "references": [],
+    "contains": [],
+    "errors": []
+  },
+  "application.properties": {
+    "language": "properties",
+    "nodes": [
+      [
+        "constant",
+        "mode",
+        "billing.mode",
+        3,
+        3
+      ],
+      [
+        "constant",
+        "state",
+        "billing.state",
+        1,
+        1
+      ]
+    ],
+    "references": [],
+    "contains": [],
+    "errors": []
+  },
+  "block.liquid": {
+    "language": "liquid",
+    "nodes": [
+      [
+        "component",
+        "card",
+        "block.liquid::render:card",
+        2,
+        2
+      ],
+      [
+        "component",
+        "checkout",
+        "block.liquid::section:checkout",
+        3,
+        3
+      ],
+      [
+        "constant",
+        "Card",
+        "block.liquid::schema:Card",
+        4,
+        4
+      ],
+      [
+        "import",
+        "card",
+        "block.liquid::import:card",
+        2,
+        2
+      ],
+      [
+        "import",
+        "checkout",
+        "block.liquid::import:checkout",
+        3,
+        3
+      ],
+      [
+        "variable",
+        "current",
+        "block.liquid::current",
+        1,
+        1
+      ]
+    ],
+    "references": [
+      [
+        "file",
+        "sections/checkout.liquid",
+        "references",
+        3
+      ],
+      [
+        "file",
+        "snippets/card.liquid",
+        "references",
+        2
+      ]
+    ],
+    "contains": [
+      [
+        "file",
+        "Card"
+      ],
+      [
+        "file",
+        "card"
+      ],
+      [
+        "file",
+        "card"
+      ],
+      [
+        "file",
+        "checkout"
+      ],
+      [
+        "file",
+        "checkout"
+      ],
+      [
+        "file",
+        "current"
+      ]
+    ],
+    "errors": []
+  },
+  "catalog.routing.yml": {
+    "language": "yaml",
+    "nodes": [
+      [
+        "route",
+        "/order [GET,POST]",
+        "catalog.routing.yml::catalog.order",
+        1,
+        1
+      ]
+    ],
+    "references": [
+      [
+        "/order [GET,POST]",
+        "\\Drupal\\catalog\\Order::show",
+        "references",
+        1
+      ]
+    ],
+    "contains": [],
+    "errors": []
+  },
+  "conf/routes": {
+    "language": "yaml",
+    "nodes": [
+      [
+        "route",
+        "GET /pay/:id",
+        "conf/routes::GET:/pay/:id",
+        1,
+        1
+      ]
+    ],
+    "references": [
+      [
+        "GET /pay/:id",
+        "Payment.get",
+        "references",
+        1
+      ]
+    ],
+    "contains": [],
+    "errors": []
+  },
+  "legacy.xml": {
+    "language": "xml",
+    "nodes": [
+      [
+        "method",
+        "cols",
+        "Account::cols",
+        2,
+        2
+      ],
+      [
+        "method",
+        "read",
+        "Account::read",
+        3,
+        3
+      ]
+    ],
+    "references": [
+      [
+        "read",
+        "Account::cols",
+        "references",
+        3
+      ]
+    ],
+    "contains": [
+      [
+        "file",
+        "cols"
+      ],
+      [
+        "file",
+        "read"
+      ]
+    ],
+    "errors": []
+  },
+  "mapper.xml": {
+    "language": "xml",
+    "nodes": [
+      [
+        "method",
+        "cols",
+        "app.Invoice::cols",
+        3,
+        3
+      ],
+      [
+        "method",
+        "get",
+        "app.Invoice::get",
+        4,
+        4
+      ],
+      [
+        "method",
+        "get",
+        "app.Invoice::get",
+        5,
+        5
+      ]
+    ],
+    "references": [
+      [
+        "get",
+        "app.Invoice::cols",
+        "references",
+        4
+      ]
+    ],
+    "contains": [
+      [
+        "file",
+        "cols"
+      ],
+      [
+        "file",
+        "get"
+      ],
+      [
+        "file",
+        "get"
+      ]
+    ],
+    "errors": []
+  },
+  "ordinary.yaml": {
+    "language": "yaml",
+    "nodes": [],
+    "references": [],
+    "contains": [],
+    "errors": []
+  },
+  "other.xml": {
+    "language": "xml",
+    "nodes": [],
+    "references": [],
+    "contains": [],
+    "errors": []
+  },
+  "plain.twig": {
+    "language": "twig",
+    "nodes": [],
+    "references": [],
+    "contains": [],
+    "errors": []
+  },
+  "templates/index.json": {
+    "language": "liquid",
+    "nodes": [],
+    "references": [
+      [
+        "file",
+        "sections/banner.liquid",
+        "references",
+        1
+      ],
+      [
+        "file",
+        "sections/cart.liquid",
+        "references",
+        1
+      ]
+    ],
+    "contains": [],
+    "errors": []
+  }
+}

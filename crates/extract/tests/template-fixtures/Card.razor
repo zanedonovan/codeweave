@@ -1,0 +1,7 @@
+@model Shop.Cart
+@inject IData data
+<Panel/>
+<Router/>
+@code {
+    public void Load() { data.Fetch(); }
+}

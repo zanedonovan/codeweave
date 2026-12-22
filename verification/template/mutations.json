@@ -1,0 +1,60 @@
+{
+  "scope": "seven chosen logic faults, not a population-wide score",
+  "baseline": "passed",
+  "command": "cargo test --offline --locked -p cg-extract --test template_oracle --test template_boundaries",
+  "mutations": [
+    {
+      "mutant": "vue-kebab-component",
+      "state": "killed",
+      "failing_tests": [
+        "embedded_utf16_columns_are_original_not_relative"
+      ]
+    },
+    {
+      "mutant": "liquid-snippet-path",
+      "state": "killed",
+      "failing_tests": [
+        "html_raw_blocks_comments_and_dynamic_operands_do_not_invent_symbols"
+      ]
+    },
+    {
+      "mutant": "mybatis-qualified-include",
+      "state": "killed",
+      "failing_tests": [
+        "namespaced_mappers_do_not_interpret_either_sql_text_or_nonmapper_roots_as_calls"
+      ]
+    },
+    {
+      "mutant": "coldfusion-query-injection",
+      "state": "killed",
+      "failing_tests": [
+        "cross_scope_cf_query_literals_and_script_paths"
+      ]
+    },
+    {
+      "mutant": "spring-empty-key-stack",
+      "state": "killed",
+      "failing_tests": [
+        "config_values_are_never_metadata_even_when_multiline_or_text_looks_like_a_key",
+        "static_routes_reject_missing_handlers_and_config_ignores_nonkeys"
+      ]
+    },
+    {
+      "mutant": "utf16-source-column",
+      "state": "killed",
+      "failing_tests": [
+        "embedded_utf16_columns_are_original_not_relative"
+      ]
+    },
+    {
+      "mutant": "skip-raw-script-delegation",
+      "state": "killed",
+      "failing_tests": [
+        "embedded_utf16_columns_are_original_not_relative",
+        "module_ranges_do_not_treat_data_styles_external_files_or_comments_as_code",
+        "identical_blocks_remain_distinct_and_all_endpoints_exist",
+        "no_cross_scope_imports_from_invisible_components"
+      ]
+    }
+  ]
+}
