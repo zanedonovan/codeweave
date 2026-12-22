@@ -221,6 +221,9 @@
     "source-search.json": "c021fa95dbc3b2c3854dc6b66120fce4275e1b56088d4e7f81e77d580f4aed43",
     "synthesis-all-static.json": "2b84470ad5ab8845f23cb4e893e5fca1f6e303f35af472ff16cd38bface6c8e7",
     "synthesis-first.json": "ef6051c76fb0a165471e1f08d6dae0ab40fffdceb60698371290f112eb7e6722",
-    "uncovered.json": "63cd79e2ee7d73ab1ef829a6c803ad18ce6d14c59366564c043f8c2260f54565"
+    "uncovered.json": "63cd79e2ee7d73ab1ef829a6c803ad18ce6d14c59366564c043f8c2260f54565",
+    "native-and-app.json": "59d90319f2084968913336e1ce3c23f54ba5530dbb9e821dfda7e08fde7b0cb8",
+    "mutations.json": "2070bee72514a4d406bc34853febdc4b212fa4a10aedeee3436b2938d50b9cff",
+    "coverage-runtime-binary.json": "11c45dd7bd457f6027017d43db77cbe7105939d1ac3f7285ebe21b3e5d3bf3fb"
   }
 }
