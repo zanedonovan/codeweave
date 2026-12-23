@@ -50,3 +50,5 @@ Existing source families with outstanding LLVM branches (counts are per file; su
 - `crates/indexer/src/route_candidates/rest/dsl.rs`: 48/76 branch outcomes unhit. Exercise PHP resource-class and Rails controller/action validation using the indexed SDK, with valid and malformed neighboring cases.
 - `crates/indexer/src/gin/syntax.rs`: 73/200 branch outcomes unhit. Compare a grouped formal accepted as more than one argument with a single parameter and an imported-type alias that must not publish the same route.
 - `crates/indexer/src/rust_modules/manifest.rs`: 48/152 branch outcomes unhit. Pair an explicit Cargo target path with an out-of-root or ambiguous target; verify the compiler-selected source and the actual public graph.
+
+On this exact product, [19/19 selected workspace faults](workspace-mutations.json) and [3/3 selected adapter faults](adapter-mutations.json) compiled and were killed by named failing tests. No survivor, timeout, unbuildable or unmatched workspace fault was credited. [Scope and checksums](mutation-manifest.json); not a whole-program mutation score.
