@@ -1,0 +1,20 @@
+{
+  "scope": "Local census and bounded-pair attribution on the frozen Linux CLI, not a hosted workflow attempt or archive-member certification. No workflow stamp/remote run manufactured. Full release gate remains closed.",
+  "diagnostic": true,
+  "release_gate_pass": false,
+  "candidate": "14659ce3999ff220598faefe8cf6c478f54721bf",
+  "verifier": "14659ce3999ff220598faefe8cf6c478f54721bf",
+  "cli_sha256": "341129af86bcba3d9137640b72226d21682f86809aac6d388cc3445973bd0d60",
+  "pinned_upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "recognized_sites": 2920,
+  "release_runner_counts": {
+    "no-current-accepted-pair-in-release-runner": 2521,
+    "bounded-paired-body": 335,
+    "provider-outside-local-no-credit": 64
+  },
+  "subset_raw_sha256": "22755decb0a35b8b1303e63edb7c3a263214ec38eeae51b8dd31fe512a32add5",
+  "blockers": [
+    "Complete current-run local invocation matrix, assertion execution and independently reviewed disposition for every remaining applicable case are not implemented.",
+    "Missing, skipped, unasserted, unknown, mixed, source-only or presentation-only observations cannot be used as evidence of full local parity."
+  ]
+}

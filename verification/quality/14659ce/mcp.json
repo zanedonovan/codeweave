@@ -1,0 +1,332 @@
+{
+  "upstream_commit": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "small_checkout_advertised_with_all_opted_in": {
+    "upstream": [
+      "explore",
+      "list_repos",
+      "node",
+      "search"
+    ],
+    "rust": [
+      "callees",
+      "callers",
+      "explore",
+      "files",
+      "impact",
+      "list_repos",
+      "node",
+      "search",
+      "status"
+    ],
+    "rust_upstream_surface": [
+      "explore",
+      "list_repos",
+      "node",
+      "search"
+    ]
+  },
+  "scenario": "same 500-file local SQLite fixture (billing.py + 499 unrelated functions); all nine opted in. Search string presence is not output or graph parity.",
+  "upstream": {
+    "protocolVersion": "2024-11-05",
+    "tools": {
+      "explore": {
+        "param_types": {
+          "maxFiles": "number",
+          "projectPath": "string",
+          "query": "string",
+          "repo": "string"
+        },
+        "required": [
+          "query"
+        ],
+        "nonempty": true,
+        "is_error": false,
+        "expected_string": "subtotal",
+        "expected_present": true,
+        "text_repr": "text"
+      },
+      "search": {
+        "param_types": {
+          "kind": "string",
+          "limit": "number",
+          "projectPath": "string",
+          "query": "string",
+          "repo": "string"
+        },
+        "required": [
+          "query"
+        ],
+        "nonempty": true,
+        "is_error": false,
+        "expected_string": "subtotal",
+        "expected_present": true,
+        "text_repr": "text"
+      },
+      "node": {
+        "param_types": {
+          "file": "string",
+          "includeCode": "boolean",
+          "limit": "number",
+          "line": "number",
+          "offset": "number",
+          "projectPath": "string",
+          "repo": "string",
+          "symbol": "string",
+          "symbolsOnly": "boolean"
+        },
+        "required": [],
+        "nonempty": true,
+        "is_error": false,
+        "expected_string": "subtotal",
+        "expected_present": true,
+        "text_repr": "text"
+      },
+      "callers": {
+        "param_types": {
+          "file": "string",
+          "limit": "number",
+          "projectPath": "string",
+          "repo": "string",
+          "symbol": "string"
+        },
+        "required": [
+          "symbol"
+        ],
+        "nonempty": true,
+        "is_error": false,
+        "expected_string": "invoice",
+        "expected_present": true,
+        "text_repr": "text"
+      },
+      "callees": {
+        "param_types": {
+          "file": "string",
+          "limit": "number",
+          "projectPath": "string",
+          "repo": "string",
+          "symbol": "string"
+        },
+        "required": [
+          "symbol"
+        ],
+        "nonempty": true,
+        "is_error": false,
+        "expected_string": "subtotal",
+        "expected_present": true,
+        "text_repr": "text"
+      },
+      "impact": {
+        "param_types": {
+          "depth": "number",
+          "file": "string",
+          "projectPath": "string",
+          "repo": "string",
+          "symbol": "string"
+        },
+        "required": [
+          "symbol"
+        ],
+        "nonempty": true,
+        "is_error": false,
+        "expected_string": "invoice",
+        "expected_present": true,
+        "text_repr": "text"
+      },
+      "files": {
+        "param_types": {
+          "format": "string",
+          "includeMetadata": "boolean",
+          "maxDepth": "number",
+          "path": "string",
+          "pattern": "string",
+          "projectPath": "string",
+          "repo": "string"
+        },
+        "required": [],
+        "nonempty": true,
+        "is_error": false,
+        "expected_string": "billing.py",
+        "expected_present": true,
+        "text_repr": "text"
+      },
+      "status": {
+        "param_types": {
+          "projectPath": "string",
+          "repo": "string"
+        },
+        "required": [],
+        "nonempty": true,
+        "is_error": false,
+        "expected_string": null,
+        "expected_present": null,
+        "text_repr": "text"
+      },
+      "list_repos": {
+        "param_types": {},
+        "required": [],
+        "nonempty": true,
+        "is_error": false,
+        "expected_string": null,
+        "expected_present": null,
+        "text_repr": "text"
+      }
+    }
+  },
+  "rust": {
+    "protocolVersion": "2025-11-25",
+    "tools": {
+      "explore": {
+        "param_types": {
+          "maxFiles": "integer",
+          "projectPath": "string",
+          "query": "string",
+          "repo": "string"
+        },
+        "required": [
+          "query"
+        ],
+        "nonempty": true,
+        "is_error": false,
+        "expected_string": "subtotal",
+        "expected_present": true,
+        "text_repr": "JSON"
+      },
+      "search": {
+        "param_types": {
+          "kind": "string",
+          "limit": "integer",
+          "projectPath": "string",
+          "query": "string",
+          "repo": "string"
+        },
+        "required": [
+          "query"
+        ],
+        "nonempty": true,
+        "is_error": false,
+        "expected_string": "subtotal",
+        "expected_present": true,
+        "text_repr": "JSON"
+      },
+      "node": {
+        "param_types": {
+          "file": "string",
+          "includeCode": "boolean",
+          "limit": "integer",
+          "line": "integer",
+          "offset": "integer",
+          "projectPath": "string",
+          "repo": "string",
+          "symbol": "string",
+          "symbolsOnly": "boolean"
+        },
+        "required": [],
+        "nonempty": true,
+        "is_error": false,
+        "expected_string": "subtotal",
+        "expected_present": true,
+        "text_repr": "JSON"
+      },
+      "callers": {
+        "param_types": {
+          "file": "string",
+          "limit": "integer",
+          "projectPath": "string",
+          "repo": "string",
+          "symbol": "string"
+        },
+        "required": [
+          "symbol"
+        ],
+        "nonempty": true,
+        "is_error": false,
+        "expected_string": "invoice",
+        "expected_present": true,
+        "text_repr": "JSON"
+      },
+      "callees": {
+        "param_types": {
+          "file": "string",
+          "limit": "integer",
+          "projectPath": "string",
+          "repo": "string",
+          "symbol": "string"
+        },
+        "required": [
+          "symbol"
+        ],
+        "nonempty": true,
+        "is_error": false,
+        "expected_string": "subtotal",
+        "expected_present": true,
+        "text_repr": "JSON"
+      },
+      "impact": {
+        "param_types": {
+          "depth": "integer",
+          "file": "string",
+          "projectPath": "string",
+          "repo": "string",
+          "symbol": "string"
+        },
+        "required": [
+          "symbol"
+        ],
+        "nonempty": true,
+        "is_error": false,
+        "expected_string": "invoice",
+        "expected_present": true,
+        "text_repr": "JSON"
+      },
+      "files": {
+        "param_types": {
+          "format": "string",
+          "includeMetadata": "boolean",
+          "maxDepth": "integer",
+          "path": "string",
+          "pattern": "string",
+          "projectPath": "string",
+          "repo": "string"
+        },
+        "required": [],
+        "nonempty": true,
+        "is_error": false,
+        "expected_string": "billing.py",
+        "expected_present": true,
+        "text_repr": "JSON"
+      },
+      "status": {
+        "param_types": {
+          "projectPath": "string",
+          "repo": "string"
+        },
+        "required": [],
+        "nonempty": true,
+        "is_error": false,
+        "expected_string": null,
+        "expected_present": null,
+        "text_repr": "JSON"
+      },
+      "list_repos": {
+        "param_types": {},
+        "required": [],
+        "nonempty": true,
+        "is_error": false,
+        "expected_string": null,
+        "expected_present": null,
+        "text_repr": "JSON"
+      }
+    }
+  },
+  "large_checkout_rust_upstream_surface": [
+    "callees",
+    "callers",
+    "explore",
+    "files",
+    "impact",
+    "list_repos",
+    "node",
+    "search",
+    "status"
+  ]
+}

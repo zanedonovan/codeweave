@@ -1,0 +1,443 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "scope": "Untouched Vitest bodies. Graph: actual CLI and scoped SQLite facts (14), genuine native read-only second C dispatch pass when present (one). Extract: 16 actual Rust library comparisons. No full coverage or whole language guarantee.",
+  "graph": {
+    "binary_sha256": "341129af86bcba3d9137640b72226d21682f86809aac6d388cc3445973bd0d60",
+    "observer_sha256": "4cebf5f1cea77cd0bd1aecff0a6b85bd3441b5212c413e5d3f675c3b9e751384",
+    "pinned_sources": {
+      "c-fnptr-synthesizer": "0d9e79874d62afe663246cc0b7bce6f28fee3db912332b884e7a30d465644d37"
+    },
+    "harness_sha256": {
+      "native_dispatch_bodies/run.py": "0eabc323f32eeb03dffaa4f250022c49cf7b722f235f79715f5d5a606f86da36",
+      "portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+      "extended_bodies/select.cjs": "1920c847a5cc1b14aad15503325e27bf9198bc44f7a650ca7633b902b3b36295",
+      "native_dispatch_bodies/graph-adapter.mjs": "ade2698256612a3579139190ea6d59a27895efca068aad004022b36a9003e68a",
+      "portable_bodies/adapter.mjs": "afe26663124b8f4de706ea35df062e52c9923101d83539b1af3f752506b03ee5"
+    },
+    "reference_passed": 15,
+    "native_passed": 15,
+    "cases": [
+      {
+        "file": "c-fnptr-synthesizer.test.ts",
+        "title": "c-fnptr dispatch synthesizer bridges a {name, fn} command table dispatched through p->fn() (the git shape)",
+        "line": 60,
+        "expect_sites": 4,
+        "reference": {
+          "status": "passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      },
+      {
+        "file": "c-fnptr-synthesizer.test.ts",
+        "title": "c-fnptr dispatch synthesizer bridges designated-init (.handler = fn) and by-value c.fn() dispatch",
+        "line": 84,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      },
+      {
+        "file": "c-fnptr-synthesizer.test.ts",
+        "title": "c-fnptr dispatch synthesizer bridges the typedef-field + field←field double-hop (the hook_demo.c shape)",
+        "line": 97,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      },
+      {
+        "file": "c-fnptr-synthesizer.test.ts",
+        "title": "c-fnptr dispatch synthesizer keys by (struct, field): distinct fn-pointer fields do not cross-bleed",
+        "line": 122,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      },
+      {
+        "file": "c-fnptr-synthesizer.test.ts",
+        "title": "c-fnptr dispatch synthesizer does not bridge a plain data field, and no-ops on a struct with no dispatch",
+        "line": 137,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      },
+      {
+        "file": "c-fnptr-synthesizer.test.ts",
+        "title": "c-fnptr dispatch synthesizer is a no-op on a project with no C/C++ (clean control)",
+        "line": 151,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      },
+      {
+        "file": "c-fnptr-synthesizer.test.ts",
+        "title": "c-fnptr dispatch synthesizer bridges a macro-built table with a typedef field, type-alias macro, and chained dispatch",
+        "line": 164,
+        "expect_sites": 4,
+        "reference": {
+          "status": "passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      },
+      {
+        "file": "c-fnptr-synthesizer.test.ts",
+        "title": "c-fnptr dispatch synthesizer reads a macro-built table from a non-indexed #included file",
+        "line": 194,
+        "expect_sites": 3,
+        "reference": {
+          "status": "passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      },
+      {
+        "file": "c-fnptr-synthesizer.test.ts",
+        "title": "c-fnptr dispatch synthesizer expands a header-defined macro that produces a brace-wrapped element",
+        "line": 225,
+        "expect_sites": 3,
+        "reference": {
+          "status": "passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      },
+      {
+        "file": "c-fnptr-synthesizer.test.ts",
+        "title": "c-fnptr dispatch synthesizer bridges an #ifdef-guarded inline-struct table dispatched by array subscript",
+        "line": 253,
+        "expect_sites": 4,
+        "reference": {
+          "status": "passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      },
+      {
+        "file": "c-fnptr-synthesizer.test.ts",
+        "title": "c-fnptr dispatch synthesizer bridges a bare array of function pointers dispatched by subscript (the opcode-table shape)",
+        "line": 287,
+        "expect_sites": 4,
+        "reference": {
+          "status": "passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      },
+      {
+        "file": "c-fnptr-synthesizer.test.ts",
+        "title": "c-fnptr dispatch synthesizer bridges a designated + cast-wrapped array with a calling-convention typedef (the Zend dtor shape)",
+        "line": 311,
+        "expect_sites": 4,
+        "reference": {
+          "status": "passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      },
+      {
+        "file": "c-fnptr-synthesizer.test.ts",
+        "title": "c-fnptr dispatch synthesizer resolves same-named file-local arrays to their own file (no cross-file leak)",
+        "line": 336,
+        "expect_sites": 5,
+        "reference": {
+          "status": "passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      },
+      {
+        "file": "c-fnptr-synthesizer.test.ts",
+        "title": "c-fnptr dispatch synthesizer does not bridge a fn-pointer array that is registered, not dispatched (the searchers control)",
+        "line": 363,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      },
+      {
+        "file": "c-fnptr-synthesizer.test.ts",
+        "title": "c-fnptr dispatch synthesizer reports a monotonic within-pass progress fraction over its file sweeps",
+        "line": 381,
+        "expect_sites": 4,
+        "reference": {
+          "status": "passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      }
+    ]
+  },
+  "extract": {
+    "binary_sha256": "8083947cc83fa4ad8eb67bd4375d0b365b906e8c80aa1b6d3c3f50d64475ef42",
+    "observer_sha256": null,
+    "pinned_sources": {
+      "extraction": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a"
+    },
+    "harness_sha256": {
+      "native_dispatch_bodies/run.py": "0eabc323f32eeb03dffaa4f250022c49cf7b722f235f79715f5d5a606f86da36",
+      "portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+      "extended_bodies/select.cjs": "1920c847a5cc1b14aad15503325e27bf9198bc44f7a650ca7633b902b3b36295",
+      "extended_bodies/extract-adapter.mjs": "d0d1c77ee4d4a8c29760c0827574f15e4f5326b168db403b7aa9bd3965060807",
+      "extraction_bodies/adapter.mjs": "be8ecd8f78cc6baf6839220d905a38c434edf773c653c3931dd74abcd1e3cb2a"
+    },
+    "reference_passed": 16,
+    "native_passed": 16,
+    "cases": [
+      {
+        "file": "extraction.test.ts",
+        "title": "Import Extraction TypeScript/JavaScript imports should extract default imports",
+        "line": 2092,
+        "expect_sites": 3,
+        "reference": {
+          "status": "passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      },
+      {
+        "file": "extraction.test.ts",
+        "title": "Import Extraction TypeScript/JavaScript imports should extract named imports",
+        "line": 2102,
+        "expect_sites": 4,
+        "reference": {
+          "status": "passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      },
+      {
+        "file": "extraction.test.ts",
+        "title": "Import Extraction TypeScript/JavaScript imports should extract namespace imports",
+        "line": 2113,
+        "expect_sites": 3,
+        "reference": {
+          "status": "passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      },
+      {
+        "file": "extraction.test.ts",
+        "title": "Import Extraction TypeScript/JavaScript imports should extract side-effect imports",
+        "line": 2123,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      },
+      {
+        "file": "extraction.test.ts",
+        "title": "Import Extraction TypeScript/JavaScript imports should extract mixed imports (default + named)",
+        "line": 2132,
+        "expect_sites": 5,
+        "reference": {
+          "status": "passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      },
+      {
+        "file": "extraction.test.ts",
+        "title": "Import Extraction TypeScript/JavaScript imports should extract multiple import statements",
+        "line": 2144,
+        "expect_sites": 4,
+        "reference": {
+          "status": "passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      },
+      {
+        "file": "extraction.test.ts",
+        "title": "Import Extraction TypeScript/JavaScript imports should extract type imports",
+        "line": 2161,
+        "expect_sites": 4,
+        "reference": {
+          "status": "passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      },
+      {
+        "file": "extraction.test.ts",
+        "title": "Import Extraction TypeScript/JavaScript imports should extract aliased named imports",
+        "line": 2172,
+        "expect_sites": 4,
+        "reference": {
+          "status": "passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      },
+      {
+        "file": "extraction.test.ts",
+        "title": "Import Extraction TypeScript/JavaScript imports should extract relative path imports",
+        "line": 2183,
+        "expect_sites": 3,
+        "reference": {
+          "status": "passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      },
+      {
+        "file": "extraction.test.ts",
+        "title": "Import Extraction Java imports should extract simple import",
+        "line": 2499,
+        "expect_sites": 3,
+        "reference": {
+          "status": "passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      },
+      {
+        "file": "extraction.test.ts",
+        "title": "Import Extraction Java imports should extract static import",
+        "line": 2509,
+        "expect_sites": 3,
+        "reference": {
+          "status": "passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      },
+      {
+        "file": "extraction.test.ts",
+        "title": "Import Extraction Java imports should extract wildcard import",
+        "line": 2519,
+        "expect_sites": 3,
+        "reference": {
+          "status": "passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      },
+      {
+        "file": "extraction.test.ts",
+        "title": "Import Extraction Java imports should extract nested class import",
+        "line": 2529,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      },
+      {
+        "file": "extraction.test.ts",
+        "title": "Import Extraction Java imports should extract multiple imports",
+        "line": 2538,
+        "expect_sites": 4,
+        "reference": {
+          "status": "passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      },
+      {
+        "file": "extraction.test.ts",
+        "title": "Import Extraction C++ out-of-line template method receivers (#1286) strips the template parameter list from the receiver qualifier",
+        "line": 4185,
+        "expect_sites": 5,
+        "reference": {
+          "status": "passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      },
+      {
+        "file": "extraction.test.ts",
+        "title": "Import Extraction C++ out-of-line template method receivers (#1286) multi-line template parameter lists cannot leak into qualified_name (NAME_MAX overflow shape)",
+        "line": 4210,
+        "expect_sites": 4,
+        "reference": {
+          "status": "passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "body_asserted"
+        }
+      }
+    ]
+  }
+}

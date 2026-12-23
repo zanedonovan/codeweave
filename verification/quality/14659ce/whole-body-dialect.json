@@ -1,0 +1,445 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "cli_sha256": "341129af86bcba3d9137640b72226d21682f86809aac6d388cc3445973bd0d60",
+  "suite_sha256": "ed1ba17aa8a0cf147176d820688ee300528272cd55a160c23a030c818884ec99",
+  "compiler": {
+    "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+    "resolution_test_sha256": "ed1ba17aa8a0cf147176d820688ee300528272cd55a160c23a030c818884ec99",
+    "scala3_rules": "https://docs.scala-lang.org/scala3/reference/other-new-features/creator-applications.html",
+    "source_line": 4157,
+    "jar_manifest_sha256": "5602f0a18471665d95b26f9cea61298fadba12c1f3dec09655a3073e020a0f81",
+    "scope": "Compiler acceptance witnesses on an unchanged upstream literal plus a one-keyword case-class control; no JVM code executed from the fixture. The original does not specify a Scala dialect.",
+    "outcomes": [
+      {
+        "scala": "2.13.16",
+        "fixture": "original",
+        "fixture_sha256": "05da00d68bbdc1bc99f6e9f0e331ddf8832d0e6059fc116a81c4953f3cf26a1e",
+        "compiled": false,
+        "observation": "not found: value Point"
+      },
+      {
+        "scala": "2.13.16",
+        "fixture": "case-control",
+        "fixture_sha256": "df3d917f2cf054ee00549b9d3452f8fc5e4a8984c500af3735ba918d16f0a532",
+        "compiled": true,
+        "observation": "compiler emitted Main$, Point and Other class files"
+      },
+      {
+        "scala": "3.3.8",
+        "fixture": "original",
+        "fixture_sha256": "05da00d68bbdc1bc99f6e9f0e331ddf8832d0e6059fc116a81c4953f3cf26a1e",
+        "compiled": true,
+        "observation": "compiler emitted Main$, Point and Other class files"
+      },
+      {
+        "scala": "3.3.8",
+        "fixture": "case-control",
+        "fixture_sha256": "df3d917f2cf054ee00549b9d3452f8fc5e4a8984c500af3735ba918d16f0a532",
+        "compiled": true,
+        "observation": "compiler emitted Main$, Point and Other class files"
+      }
+    ]
+  },
+  "warm": [
+    {
+      "scenario": "unversioned",
+      "source_sha256": "05da00d68bbdc1bc99f6e9f0e331ddf8832d0e6059fc116a81c4953f3cf26a1e",
+      "setting_sha256": null,
+      "links": [
+        {
+          "owner": [
+            "Main.scala",
+            "method",
+            "run",
+            8,
+            "Main::run"
+          ],
+          "target": [
+            "Main.scala",
+            "method",
+            "dist",
+            2,
+            "Point::dist"
+          ],
+          "graph": false,
+          "callees": false,
+          "callers": false
+        },
+        {
+          "owner": [
+            "Main.scala",
+            "method",
+            "run",
+            8,
+            "Main::run"
+          ],
+          "target": [
+            "Main.scala",
+            "method",
+            "dist",
+            5,
+            "Other::dist"
+          ],
+          "graph": false,
+          "callees": false,
+          "callers": false
+        }
+      ],
+      "stored_basis": []
+    },
+    {
+      "scenario": "scala3",
+      "source_sha256": "05da00d68bbdc1bc99f6e9f0e331ddf8832d0e6059fc116a81c4953f3cf26a1e",
+      "setting_sha256": "edf368ab75ef76ba504909924fc5fdff15955e87846ab821d2861e63cda3702c",
+      "links": [
+        {
+          "owner": [
+            "Main.scala",
+            "method",
+            "run",
+            8,
+            "Main::run"
+          ],
+          "target": [
+            "Main.scala",
+            "method",
+            "dist",
+            2,
+            "Point::dist"
+          ],
+          "graph": true,
+          "callees": true,
+          "callers": true
+        },
+        {
+          "owner": [
+            "Main.scala",
+            "method",
+            "run",
+            8,
+            "Main::run"
+          ],
+          "target": [
+            "Main.scala",
+            "method",
+            "dist",
+            5,
+            "Other::dist"
+          ],
+          "graph": false,
+          "callees": false,
+          "callers": false
+        }
+      ],
+      "stored_basis": [
+        {
+          "basis": "scala-local-declared-factory-result",
+          "scalaVersion": "3.3.8",
+          "sourceSetting": "build.sbt:scalaVersion"
+        }
+      ]
+    },
+    {
+      "scenario": "scala2",
+      "source_sha256": "05da00d68bbdc1bc99f6e9f0e331ddf8832d0e6059fc116a81c4953f3cf26a1e",
+      "setting_sha256": "272fcbc6686d3589dae86a61e969eda17371afca0f1f46edf75955b1200ad49b",
+      "links": [
+        {
+          "owner": [
+            "Main.scala",
+            "method",
+            "run",
+            8,
+            "Main::run"
+          ],
+          "target": [
+            "Main.scala",
+            "method",
+            "dist",
+            2,
+            "Point::dist"
+          ],
+          "graph": false,
+          "callees": false,
+          "callers": false
+        },
+        {
+          "owner": [
+            "Main.scala",
+            "method",
+            "run",
+            8,
+            "Main::run"
+          ],
+          "target": [
+            "Main.scala",
+            "method",
+            "dist",
+            5,
+            "Other::dist"
+          ],
+          "graph": false,
+          "callees": false,
+          "callers": false
+        }
+      ],
+      "stored_basis": []
+    },
+    {
+      "scenario": "before-ambiguity",
+      "source_sha256": "05da00d68bbdc1bc99f6e9f0e331ddf8832d0e6059fc116a81c4953f3cf26a1e",
+      "setting_sha256": "edf368ab75ef76ba504909924fc5fdff15955e87846ab821d2861e63cda3702c",
+      "links": [
+        {
+          "owner": [
+            "Main.scala",
+            "method",
+            "run",
+            8,
+            "Main::run"
+          ],
+          "target": [
+            "Main.scala",
+            "method",
+            "dist",
+            2,
+            "Point::dist"
+          ],
+          "graph": true,
+          "callees": true,
+          "callers": true
+        },
+        {
+          "owner": [
+            "Main.scala",
+            "method",
+            "run",
+            8,
+            "Main::run"
+          ],
+          "target": [
+            "Main.scala",
+            "method",
+            "dist",
+            5,
+            "Other::dist"
+          ],
+          "graph": false,
+          "callees": false,
+          "callers": false
+        }
+      ],
+      "stored_basis": [
+        {
+          "basis": "scala-local-declared-factory-result",
+          "scalaVersion": "3.3.8",
+          "sourceSetting": "build.sbt:scalaVersion"
+        }
+      ]
+    },
+    {
+      "scenario": "ambiguous",
+      "source_sha256": "05da00d68bbdc1bc99f6e9f0e331ddf8832d0e6059fc116a81c4953f3cf26a1e",
+      "setting_sha256": "ac57e7955b1d8ccbb9822a4245c5042edcf9ee2e080498cf5e96786174f18d60",
+      "links": [
+        {
+          "owner": [
+            "Main.scala",
+            "method",
+            "run",
+            8,
+            "Main::run"
+          ],
+          "target": [
+            "Main.scala",
+            "method",
+            "dist",
+            2,
+            "Point::dist"
+          ],
+          "graph": false,
+          "callees": false,
+          "callers": false
+        },
+        {
+          "owner": [
+            "Main.scala",
+            "method",
+            "run",
+            8,
+            "Main::run"
+          ],
+          "target": [
+            "Main.scala",
+            "method",
+            "dist",
+            5,
+            "Other::dist"
+          ],
+          "graph": false,
+          "callees": false,
+          "callers": false
+        }
+      ],
+      "stored_basis": []
+    },
+    {
+      "scenario": "before-removal",
+      "source_sha256": "05da00d68bbdc1bc99f6e9f0e331ddf8832d0e6059fc116a81c4953f3cf26a1e",
+      "setting_sha256": "edf368ab75ef76ba504909924fc5fdff15955e87846ab821d2861e63cda3702c",
+      "links": [
+        {
+          "owner": [
+            "Main.scala",
+            "method",
+            "run",
+            8,
+            "Main::run"
+          ],
+          "target": [
+            "Main.scala",
+            "method",
+            "dist",
+            2,
+            "Point::dist"
+          ],
+          "graph": true,
+          "callees": true,
+          "callers": true
+        },
+        {
+          "owner": [
+            "Main.scala",
+            "method",
+            "run",
+            8,
+            "Main::run"
+          ],
+          "target": [
+            "Main.scala",
+            "method",
+            "dist",
+            5,
+            "Other::dist"
+          ],
+          "graph": false,
+          "callees": false,
+          "callers": false
+        }
+      ],
+      "stored_basis": [
+        {
+          "basis": "scala-local-declared-factory-result",
+          "scalaVersion": "3.3.8",
+          "sourceSetting": "build.sbt:scalaVersion"
+        }
+      ]
+    },
+    {
+      "scenario": "removed",
+      "source_sha256": "05da00d68bbdc1bc99f6e9f0e331ddf8832d0e6059fc116a81c4953f3cf26a1e",
+      "setting_sha256": null,
+      "links": [
+        {
+          "owner": [
+            "Main.scala",
+            "method",
+            "run",
+            8,
+            "Main::run"
+          ],
+          "target": [
+            "Main.scala",
+            "method",
+            "dist",
+            2,
+            "Point::dist"
+          ],
+          "graph": false,
+          "callees": false,
+          "callers": false
+        },
+        {
+          "owner": [
+            "Main.scala",
+            "method",
+            "run",
+            8,
+            "Main::run"
+          ],
+          "target": [
+            "Main.scala",
+            "method",
+            "dist",
+            5,
+            "Other::dist"
+          ],
+          "graph": false,
+          "callees": false,
+          "callers": false
+        }
+      ],
+      "stored_basis": []
+    },
+    {
+      "scenario": "case-class-scala2",
+      "source_sha256": "df3d917f2cf054ee00549b9d3452f8fc5e4a8984c500af3735ba918d16f0a532",
+      "setting_sha256": "272fcbc6686d3589dae86a61e969eda17371afca0f1f46edf75955b1200ad49b",
+      "links": [
+        {
+          "owner": [
+            "Main.scala",
+            "method",
+            "run",
+            8,
+            "Main::run"
+          ],
+          "target": [
+            "Main.scala",
+            "method",
+            "dist",
+            2,
+            "Point::dist"
+          ],
+          "graph": true,
+          "callees": true,
+          "callers": true
+        },
+        {
+          "owner": [
+            "Main.scala",
+            "method",
+            "run",
+            8,
+            "Main::run"
+          ],
+          "target": [
+            "Main.scala",
+            "method",
+            "dist",
+            5,
+            "Other::dist"
+          ],
+          "graph": false,
+          "callees": false,
+          "callers": false
+        }
+      ],
+      "stored_basis": [
+        {
+          "basis": "scala-local-declared-factory-result",
+          "scalaVersion": null,
+          "sourceSetting": null
+        }
+      ]
+    }
+  ],
+  "corrected_bodies": {
+    "scala3": {
+      "status": "passed"
+    },
+    "case-class-scala2": {
+      "status": "passed"
+    }
+  }
+}

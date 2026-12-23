@@ -1,0 +1,77 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "341129af86bcba3d9137640b72226d21682f86809aac6d388cc3445973bd0d60",
+  "source_sha256": "547eb61956ea662af44eb3147f1d5d1f8559b96b653b2bbe0255a0e642906513",
+  "fixture_generator_sha256": "e6b4ec0fe91058a0320d34cb538c5c8adca444e42faf36792afb04871b49abc0",
+  "scope": "Actual local MCP text content; UTF-8 bytes exclude wire envelope. Compact JSON vs original Markdown; no token/performance claim. Original six-file synthetic fixture; Erlang qualified control is independent. Environment line-number toggle not implemented.",
+  "observed": {
+    "original_six_file_mcp": [
+      {
+        "line_numbers_setting": "1",
+        "utf8_content_bytes": 6266,
+        "utf16_content_units": 6250,
+        "fenced_sections": 1,
+        "numbered_source_observed": true,
+        "method_return_observed": true,
+        "relationship_heading_observed": false
+      },
+      {
+        "line_numbers_setting": "0",
+        "utf8_content_bytes": 5646,
+        "utf16_content_units": 5630,
+        "fenced_sections": 1,
+        "numbered_source_observed": false,
+        "method_return_observed": true,
+        "relationship_heading_observed": false
+      }
+    ],
+    "six_files": {
+      "file_sha256": {
+        "src/session.ts": "264503f322b9665c424511c349e5c0aaa8596eefc5c8d3ec87124074f7d5e6ce",
+        "src/support0.ts": "cbe5273cd51aef6381b854a1de9dac4a3920bf0cf18d449641a0701d70bf8244",
+        "src/support1.ts": "5d1bca5a6863081aac3c7e9cd83ff3771859f518222c4a33eb19108cbab31981",
+        "src/support2.ts": "ee1073c61466e3fcea3b08f0af4135b6b7a0814362fd31fe5c4508c55a0bc40c",
+        "src/support3.ts": "9492239403b9d9465a08ecf05397333233f95696efb30305601d9b184837a8ab",
+        "src/support4.ts": "d0c0029a776e0f29d2919a106dd5ff71c7525a163ef78d3c401af57f7c7e86d8"
+      },
+      "wire_content_utf8_bytes": 12806,
+      "ceiling": 19500,
+      "source_bytes": 1947,
+      "truncated": true,
+      "nodes": 24,
+      "closed_edges": 4,
+      "checked_snippets_per_file": {
+        "src/session.ts": 24
+      },
+      "partial_lines_checked": 0,
+      "verified_method_body_line_numbers": [
+        3,
+        9,
+        15,
+        21,
+        27,
+        33,
+        39,
+        45,
+        51,
+        57,
+        63,
+        69
+      ],
+      "upstream_line_number_toggle_supported": false
+    },
+    "qualified": {
+      "top": "z::request_process",
+      "file": "z.erl",
+      "scoped_typo_matches": [
+        "z::request_process"
+      ],
+      "absent_path_results": 0
+    },
+    "not_retained": {
+      "nodes": 4,
+      "source_bytes": 0,
+      "reason": "source was not retained when indexing"
+    }
+  }
+}

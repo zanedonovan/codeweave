@@ -1,0 +1,183 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "original_sha256": "2b6550c7537f3d3f763bef460f6a925ac81836d64eda3796c4815cea8cec4c2a",
+  "sdk_sha256": "13cf452e2ad6c2dfcfd629e7eb673a8cbd977f6cf15ac94534b3b49cb9fabc68",
+  "sources": {
+    "verification/framework_route_bodies/run.py": "e528a6e69d030f28c1ffa787e12580c992a579d43695a73b097934f712a077ae",
+    "verification/framework_route_bodies/adapter.mjs": "ebad252998405930b144a6ae70dbb128625ebbf473dbc5e0fcd446e3798fda31",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "verification/file_views/sites.cjs": "62cfdaf6049b773612782ea4f511d892d925cde64e736576ce45b9d8c3a3f559",
+    "verification/framework_route_bodies/go.py": "92999aa4810862efd2d992d8aaad5f1bae8f06bee9f8b9d272512db2163797be"
+  },
+  "scope": "14 of 113 original declaration sites with original assertions, using the explicitly selected native Rust framework inspection of the literal path/snippet/dependency declaration. Not project graph, package/runtime registration, HTTP serving, or complete framework parity.",
+  "cases": [
+    {
+      "file": "frameworks.test.ts",
+      "title": "goResolver.extract extracts route from r.GET",
+      "line": 933,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "goResolver.extract extracts route from router.HandleFunc",
+      "line": 940,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "goResolver.extract extracts gorilla/mux HandleFunc on a subrouter var, ignoring chained .Methods()",
+      "line": 946,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "goResolver.extract does NOT treat verb-named method calls with non-path args as routes (#1259)",
+      "line": 954,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "goResolver.extract keeps real registrations whose paths start with \"/\" for every router style",
+      "line": 968,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "goResolver.extract recognizes Go 1.22 \"METHOD /path\" patterns on HandleFunc and extracts the method",
+      "line": 978,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "goframeResolver detects GoFrame from a gogf/gf dependency in go.mod",
+      "line": 989,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "goframeResolver extracts a route node from a g.Meta request struct (method upper-cased)",
+      "line": 999,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "goframeResolver is independent of g.Meta tag attribute order",
+      "line": 1016,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "goframeResolver skips a response g.Meta that has no path (mime-only) and other non-route metadata",
+      "line": 1025,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "goframeResolver defaults method to ANY when method: is omitted",
+      "line": 1034,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "goframeResolver extracts every request struct in a multi-route api file",
+      "line": 1042,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "goframeResolver returns nothing for a non-go file or a file without g.Meta",
+      "line": 1052,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "framework extractors ignore commented-out routes go: skips // and /* */ commented router.METHOD calls",
+      "line": 1717,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    }
+  ]
+}

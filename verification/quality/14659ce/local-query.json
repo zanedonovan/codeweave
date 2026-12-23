@@ -1,0 +1,504 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "probe_binary_sha256": "fdc2dec90a60f007dcfda179ddf2569f82a8ca1b1ffe44d15b4a8573a0f22bd7",
+  "total": 26,
+  "reference_passed": 26,
+  "native_passed": 26,
+  "source_sha256": {
+    "verification/query_explore/adapter.mjs": "586a024cf7e8352df9c1a9efaa1ca52062f5c578bf303f6de341594a2916ac3c",
+    "verification/query_explore/original_bodies.py": "65231b537317f66cd0ce40c8d0cfde4e2be4c047978d3cd3e08e269a819cd5d0",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "verification/extended_bodies/select.cjs": "1920c847a5cc1b14aad15503325e27bf9198bc44f7a650ca7633b902b3b36295",
+    "crates/core/src/query_syntax.rs": "e45178ec3f0fea1b460f78a0cc2e3681833ce91d1f222b9d8d7862641208f24a",
+    "crates/core/examples/query_syntax.rs": "2c0d3f3d635cb49758f47aa8cd8faf752c5c6dd084013d39158a412272c15556"
+  },
+  "original_test_sha256": {
+    "search-query-parser": "69a0ebd7b0787c074226dc779dfe7fccc4d35b645c1797448f65432a1a833ca6",
+    "explore-output-budget": "a9a7911ec121fe955b68f3ac2e7af221238f4d3c5f3013e0097a82b7f31b38e7"
+  },
+  "scope": "Frozen real UTF-16/parser and explore spelling operations. 17 renderer-specific assertions run only on original; no native passes awarded. See separate six-file public MCP probe.",
+  "cases": [
+    {
+      "file": "explore-output-budget.test.ts",
+      "title": "getExploreOutputBudget caps medium-large projects at the inline tool-result ceiling (~24k) so the result is never externalized",
+      "line": 38,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": null
+    },
+    {
+      "file": "explore-output-budget.test.ts",
+      "title": "getExploreOutputBudget caps the per-file header symbol list more tightly on small projects",
+      "line": 104,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": null
+    },
+    {
+      "file": "explore-output-budget.test.ts",
+      "title": "getExploreOutputBudget caps total output well under 8000 tokens (~32k chars) on small projects",
+      "line": 33,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": null
+    },
+    {
+      "file": "explore-output-budget.test.ts",
+      "title": "getExploreOutputBudget gates off \"Additional relevant files\", completeness signal, and budget note on small projects",
+      "line": 79,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": null
+    },
+    {
+      "file": "explore-output-budget.test.ts",
+      "title": "getExploreOutputBudget handles the boundary file counts exactly (off-by-one regression guard)",
+      "line": 120,
+      "expect_sites": 8,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": null
+    },
+    {
+      "file": "explore-output-budget.test.ts",
+      "title": "getExploreOutputBudget keeps all meta-text on for projects that earn the breadth signal (>=500 files)",
+      "line": 86,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": null
+    },
+    {
+      "file": "explore-output-budget.test.ts",
+      "title": "getExploreOutputBudget keeps the Relationships section on for medium+ tiers — small tiers drop it to maximize body density",
+      "line": 93,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": null
+    },
+    {
+      "file": "explore-output-budget.test.ts",
+      "title": "getExploreOutputBudget returns a strictly smaller total cap for small projects than for huge ones",
+      "line": 25,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": null
+    },
+    {
+      "file": "explore-output-budget.test.ts",
+      "title": "getExploreOutputBudget uses a tighter clustering gap threshold on small projects to break runaway single clusters",
+      "line": 114,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": null
+    },
+    {
+      "file": "explore-output-budget.test.ts",
+      "title": "getExploreOutputBudget uses tier breakpoints matching getExploreBudget so call-count and output-budget agree on a project",
+      "line": 48,
+      "expect_sites": 10,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": null
+    },
+    {
+      "file": "explore-output-budget.test.ts",
+      "title": "normalizeQuerySpelling (Erlang mod:fn/arity) leaves query-language field prefixes and other spellings alone",
+      "line": 275,
+      "expect_sites": 6,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "explore-output-budget.test.ts",
+      "title": "normalizeQuerySpelling (Erlang mod:fn/arity) maps Lua colon-method spelling onto the qualified form",
+      "line": 285,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "explore-output-budget.test.ts",
+      "title": "normalizeQuerySpelling (Erlang mod:fn/arity) rewrites Erlang-native symbol spellings to pipeline shapes",
+      "line": 267,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "explore-output-budget.test.ts",
+      "title": "spannercg_explore output respects the adaptive budget does not collapse a whole-file class into just its header (envelope filter)",
+      "line": 252,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": null
+    },
+    {
+      "file": "explore-output-budget.test.ts",
+      "title": "spannercg_explore output respects the adaptive budget keeps total output under the small-project cap",
+      "line": 195,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": null
+    },
+    {
+      "file": "explore-output-budget.test.ts",
+      "title": "spannercg_explore output respects the adaptive budget omits line numbers when SPANNERCG_EXPLORE_LINENUMS=0",
+      "line": 230,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": null
+    },
+    {
+      "file": "explore-output-budget.test.ts",
+      "title": "spannercg_explore output respects the adaptive budget omits the meta-text gated off for small projects",
+      "line": 204,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": null
+    },
+    {
+      "file": "explore-output-budget.test.ts",
+      "title": "spannercg_explore output respects the adaptive budget prefixes source lines with line numbers by default (cat -n style)",
+      "line": 222,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": null
+    },
+    {
+      "file": "explore-output-budget.test.ts",
+      "title": "spannercg_explore output respects the adaptive budget still includes the Relationships section — it is the cheapest structural signal",
+      "line": 212,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": null
+    },
+    {
+      "file": "explore-output-budget.test.ts",
+      "title": "spannercg_explore output respects the adaptive budget uses language-neutral omission markers (no C-style // in the output)",
+      "line": 243,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": null
+    },
+    {
+      "file": "search-query-parser.test.ts",
+      "title": "boundedEditDistance early-exits when row min exceeds budget (correctness, not just perf)",
+      "line": 146,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "search-query-parser.test.ts",
+      "title": "boundedEditDistance handles empty inputs",
+      "line": 136,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "search-query-parser.test.ts",
+      "title": "boundedEditDistance is case-sensitive — caller must lowercase if case-insensitive match wanted",
+      "line": 142,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "search-query-parser.test.ts",
+      "title": "boundedEditDistance respects length-difference shortcut",
+      "line": 131,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "search-query-parser.test.ts",
+      "title": "boundedEditDistance returns 0 for identical strings",
+      "line": 105,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "search-query-parser.test.ts",
+      "title": "boundedEditDistance returns 1 for a single deletion",
+      "line": 117,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "search-query-parser.test.ts",
+      "title": "boundedEditDistance returns 1 for a single insertion",
+      "line": 113,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "search-query-parser.test.ts",
+      "title": "boundedEditDistance returns 1 for a single substitution",
+      "line": 109,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "search-query-parser.test.ts",
+      "title": "boundedEditDistance returns 2 for a transposition (two edits in basic Levenshtein)",
+      "line": 121,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "search-query-parser.test.ts",
+      "title": "boundedEditDistance returns maxDist+1 when distance clearly exceeds budget",
+      "line": 127,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "search-query-parser.test.ts",
+      "title": "parseQuery extracts kind: filter and removes it from text",
+      "line": 28,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "search-query-parser.test.ts",
+      "title": "parseQuery extracts lang: and language: as the same filter family",
+      "line": 34,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "search-query-parser.test.ts",
+      "title": "parseQuery extracts path: and name: as substring filters (kept verbatim)",
+      "line": 46,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "search-query-parser.test.ts",
+      "title": "parseQuery handles all-filters-no-text query",
+      "line": 84,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "search-query-parser.test.ts",
+      "title": "parseQuery handles multiple kind: filters as an OR set",
+      "line": 41,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "search-query-parser.test.ts",
+      "title": "parseQuery passes URL-like tokens through to text (does not match http: as a field)",
+      "line": 58,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "search-query-parser.test.ts",
+      "title": "parseQuery passes empty-value tokens through as text (kind: → \"kind:\")",
+      "line": 64,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "search-query-parser.test.ts",
+      "title": "parseQuery passes unknown field prefixes through as text (TODO: keeps the colon)",
+      "line": 71,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "search-query-parser.test.ts",
+      "title": "parseQuery preserves quoted spans as a single token (whitespace in path:)",
+      "line": 52,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "search-query-parser.test.ts",
+      "title": "parseQuery rejects unknown values for kind: (passes the whole token to text)",
+      "line": 77,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "search-query-parser.test.ts",
+      "title": "parseQuery returns plain text for a query with no field prefixes",
+      "line": 19,
+      "expect_sites": 5,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "search-query-parser.test.ts",
+      "title": "parseQuery survives a very long input (no allocation explosion)",
+      "line": 97,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "search-query-parser.test.ts",
+      "title": "parseQuery survives empty input",
+      "line": 91,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    }
+  ]
+}

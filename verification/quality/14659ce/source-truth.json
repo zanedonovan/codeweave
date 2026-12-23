@@ -1,0 +1,532 @@
+{
+  "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "341129af86bcba3d9137640b72226d21682f86809aac6d388cc3445973bd0d60",
+  "raw_reference_metrics": {
+    "synthesis-all-static.json": {
+      "reference-tagged": [
+        72,
+        75
+      ]
+    },
+    "framework-integrations.json": {
+      "cross_file": [
+        35,
+        42
+      ],
+      "route_out": [
+        4,
+        4
+      ],
+      "reference_synthesis": [
+        5,
+        9
+      ]
+    },
+    "native-and-app.json": {
+      "cross_file": [
+        15,
+        25
+      ],
+      "route_out": [
+        1,
+        1
+      ],
+      "reference_synthesis": [
+        5,
+        14
+      ]
+    }
+  },
+  "reviewed_source_omissions": [
+    {
+      "case": "celery-dispatch",
+      "pair": [
+        [
+          "views.py",
+          "function",
+          "handle_request",
+          7,
+          12
+        ],
+        "calls",
+        [
+          "tasks.py",
+          "function",
+          "crunch",
+          11,
+          12
+        ]
+      ],
+      "reason": "crunch is decorated with app.task, but the original fixture does not contain myapp.celery.app. A new source file constructing a real Celery() supplies that static evidence."
+    },
+    {
+      "case": "mediatr-dispatch",
+      "pair": [
+        [
+          "ThingsController.cs",
+          "method",
+          "Notify",
+          18,
+          20
+        ],
+        "calls",
+        [
+          "Handlers.cs",
+          "method",
+          "Handle",
+          15,
+          15
+        ]
+      ],
+      "reason": "ISender in the fixture implements Send but not Publish; no local extension supplies Publish. Replacing both declared types with IMediator supplies both capabilities."
+    },
+    {
+      "case": "vuex-dispatch",
+      "pair": [
+        [
+          "app.js",
+          "function",
+          "bootstrap",
+          2,
+          4
+        ],
+        "calls",
+        [
+          "store/modules/user.js",
+          "function",
+          "login",
+          9,
+          12
+        ]
+      ],
+      "reason": "The original imports ./store, absent from its entire fixture. Registration as user is unknown; supplying that module establishes it."
+    }
+  ],
+  "additional_verified_source_relationships": [
+    {
+      "case": "spring-override",
+      "pair": [
+        [
+          "service/UserService.java",
+          "method",
+          "toLogin",
+          2,
+          2
+        ],
+        "calls",
+        [
+          "service/impl/UserServiceImpl.java",
+          "method",
+          "toLogin",
+          5,
+          5
+        ]
+      ],
+      "domains": [
+        "cross_file",
+        "reference_synthesis"
+      ],
+      "reason": "The interface method has no body calling the implementation. A separately represented implementation-to-interface override is source-supported. Runtime bean selection is not demonstrated."
+    },
+    {
+      "case": "spring-value-spelling",
+      "pair": [
+        [
+          "CacheConfig.java",
+          "constant",
+          "app.retryCount",
+          7,
+          7
+        ],
+        "references",
+        [
+          "application.properties",
+          "constant",
+          "retry-count",
+          1,
+          1
+        ]
+      ],
+      "domains": [
+        "cross_file"
+      ],
+      "reason": "A camelCase @Value placeholder is not relaxed into the kebab-case properties key in this direction; canonical placeholder and explicit-key controls are separate."
+    },
+    {
+      "case": "kotlin-import",
+      "pair": [
+        [
+          "CallerB.kt",
+          "function",
+          "b",
+          5,
+          5
+        ],
+        "calls",
+        [
+          "AlphaBar.kt",
+          "method",
+          "who",
+          3,
+          3
+        ]
+      ],
+      "domains": [
+        "cross_file"
+      ],
+      "reason": "CallerB imports beta.Bar, not alpha.Bar. Both constructor and receiver targets are in BetaBar.kt. All six source-level package witnesses pass in the port."
+    },
+    {
+      "case": "kotlin-import",
+      "pair": [
+        [
+          "CallerB.kt",
+          "function",
+          "b",
+          5,
+          5
+        ],
+        "instantiates",
+        [
+          "AlphaBar.kt",
+          "class",
+          "Bar",
+          3,
+          3
+        ]
+      ],
+      "domains": [
+        "cross_file"
+      ],
+      "reason": "CallerB imports beta.Bar, not alpha.Bar. Both constructor and receiver targets are in BetaBar.kt. All six source-level package witnesses pass in the port."
+    },
+    {
+      "case": "fabric",
+      "pair": [
+        [
+          "spec/MyViewNativeComponent.ts",
+          "component",
+          "MyView",
+          4,
+          4
+        ],
+        "calls",
+        [
+          "ios/MyView.mm",
+          "class",
+          "MyViewView",
+          1,
+          2
+        ]
+      ],
+      "domains": [
+        "cross_file",
+        "reference_synthesis"
+      ],
+      "reason": "The plain matching-name UIView proves no RN Fabric provider registration. In a separate positive control an explicit provider produces implements_native_view, not calls."
+    },
+    {
+      "case": "router-jsx",
+      "pair": [
+        [
+          "routes.tsx",
+          "function",
+          "AppRoutes",
+          3,
+          9
+        ],
+        "calls",
+        [
+          "Home.tsx",
+          "function",
+          "Home",
+          1,
+          1
+        ]
+      ],
+      "domains": [
+        "cross_file",
+        "reference_synthesis"
+      ],
+      "reason": "JSX creates a Home element. Route-to-component and owner reference are useful; direct JS execution by AppRoutes is not shown. Decide whether to additionally expose labelled jsx-render to existing call navigation."
+    },
+    {
+      "case": "hoc-jsx",
+      "pair": [
+        [
+          "page.tsx",
+          "function",
+          "Page",
+          2,
+          4
+        ],
+        "calls",
+        [
+          "button.tsx",
+          "component",
+          "Button",
+          2,
+          2
+        ]
+      ],
+      "domains": [
+        "cross_file",
+        "reference_synthesis"
+      ],
+      "reason": "Page imports Button and explicitly uses <Button>. Button is a React.forwardRef value. A labelled JSX render relation and caller/impact navigation are source-backed; not an ordinary direct call expression."
+    },
+    {
+      "case": "rn-objc-event",
+      "pair": [
+        [
+          "Emitter.m",
+          "method",
+          "reportLocation",
+          3,
+          5
+        ],
+        "calls",
+        [
+          "App.js",
+          "function",
+          "onLocation",
+          2,
+          4
+        ]
+      ],
+      "domains": [
+        "cross_file",
+        "reference_synthesis"
+      ],
+      "reason": "Native emission and literal JS listener name occur, but JS emitter is unbound. The actual producer/receiver pair is unknown; exercise a real scoped emitter and a same-string disjoint bus instead."
+    },
+    {
+      "case": "rn-wrapper-event",
+      "pair": [
+        [
+          "Native.m",
+          "method",
+          "pushMessage",
+          3,
+          5
+        ],
+        "calls",
+        [
+          "messaging.ts",
+          "function",
+          "onMessage",
+          4,
+          6
+        ]
+      ],
+      "domains": [
+        "cross_file",
+        "reference_synthesis"
+      ],
+      "reason": "onMessage registers its listener argument; it is not the callback invoked by pushMessage. Native singleton identity is also unproved. A navigation link must distinguish subscriber registration from target callback."
+    },
+    {
+      "case": "rn-android-event",
+      "pair": [
+        [
+          "BatteryModule.java",
+          "method",
+          "onBatteryChanged",
+          3,
+          6
+        ],
+        "calls",
+        [
+          "index.ts",
+          "function",
+          "onBattery",
+          1,
+          1
+        ]
+      ],
+      "domains": [
+        "cross_file",
+        "reference_synthesis"
+      ],
+      "reason": "Native emission and literal JS listener name occur, but JS emitter is unbound. The actual producer/receiver pair is unknown; exercise a real scoped emitter and a same-string disjoint bus instead."
+    },
+    {
+      "case": "expo-platforms",
+      "pair": [
+        [
+          "android/BatteryModule.kt",
+          "method",
+          "getBatteryLevelAsync",
+          5,
+          5
+        ],
+        "calls",
+        [
+          "ios/BatteryModule.swift",
+          "method",
+          "getBatteryLevelAsync",
+          5,
+          5
+        ]
+      ],
+      "domains": [
+        "cross_file",
+        "reference_synthesis"
+      ],
+      "reason": "These are alternative iOS/Android implementations, not invocations of each other. Check separate platform_alternative on SDK-complete controls; no installed runtime asserted."
+    },
+    {
+      "case": "expo-platforms",
+      "pair": [
+        [
+          "ios/BatteryModule.swift",
+          "method",
+          "getBatteryLevelAsync",
+          5,
+          5
+        ],
+        "calls",
+        [
+          "android/BatteryModule.kt",
+          "method",
+          "getBatteryLevelAsync",
+          5,
+          5
+        ]
+      ],
+      "domains": [
+        "cross_file",
+        "reference_synthesis"
+      ],
+      "reason": "These are alternative iOS/Android implementations, not invocations of each other. Check separate platform_alternative on SDK-complete controls; no installed runtime asserted."
+    },
+    {
+      "case": "rn-legacy",
+      "pair": [
+        [
+          "RNThing.java",
+          "method",
+          "uniquePingMethod",
+          3,
+          3
+        ],
+        "calls",
+        [
+          "RNThing.m",
+          "method",
+          "uniquePingMethod",
+          3,
+          3
+        ]
+      ],
+      "domains": [
+        "cross_file",
+        "reference_synthesis"
+      ],
+      "reason": "Two distinct platform implementations have empty bodies: neither calls the other. Known module registration supports platform alternatives in a separate SDK-complete control."
+    },
+    {
+      "case": "rn-legacy",
+      "pair": [
+        [
+          "RNThing.m",
+          "method",
+          "uniquePingMethod",
+          3,
+          3
+        ],
+        "calls",
+        [
+          "RNThing.java",
+          "method",
+          "uniquePingMethod",
+          3,
+          3
+        ]
+      ],
+      "domains": [
+        "cross_file",
+        "reference_synthesis"
+      ],
+      "reason": "Two distinct platform implementations have empty bodies: neither calls the other. Known module registration supports platform alternatives in a separate SDK-complete control."
+    },
+    {
+      "case": "rn-legacy",
+      "pair": [
+        [
+          "index.ts",
+          "function",
+          "ping",
+          2,
+          2
+        ],
+        "calls",
+        [
+          "RNThing.m",
+          "method",
+          "uniquePingMethod",
+          3,
+          3
+        ]
+      ],
+      "domains": [
+        "cross_file"
+      ],
+      "reason": "A JS call is present and the iOS file spells the exported method, but it contains no authoritative bridge header or registration context and JS passes no callback for the declared iOS signature. A possible JS-to-native registration witness on an SDK-complete manifest is a separate positive."
+    },
+    {
+      "case": "grpc-stubs",
+      "pair": [
+        [
+          "tx_grpc.pb.go",
+          "method",
+          "MultiSend",
+          6,
+          6
+        ],
+        "calls",
+        [
+          "msg_server.go",
+          "method",
+          "MultiSend",
+          8,
+          10
+        ]
+      ],
+      "domains": [
+        "cross_file",
+        "reference_synthesis"
+      ],
+      "reason": "Both generated stub bodies return nil,nil and never call keeper. Both files occupy one directory with different package clauses and no registration, service interface, or shared imported request identity. A navigational possible-handler feature needs a corrected typed registered service + same-named decoy."
+    },
+    {
+      "case": "grpc-stubs",
+      "pair": [
+        [
+          "tx_grpc.pb.go",
+          "method",
+          "Send",
+          5,
+          5
+        ],
+        "calls",
+        [
+          "msg_server.go",
+          "method",
+          "Send",
+          5,
+          7
+        ]
+      ],
+      "domains": [
+        "cross_file",
+        "reference_synthesis"
+      ],
+      "reason": "Both generated stub bodies return nil,nil and never call keeper. Both files occupy one directory with different package clauses and no registration, service interface, or shared imported request identity. A navigational possible-handler feature needs a corrected typed registered service + same-named decoy."
+    }
+  ],
+  "other_failures": [],
+  "source_truth_pass": true,
+  "raw_inclusion_pass": false,
+  "scope": "Exact known source controls plus all other reference inclusions on these 81 fixtures. Not all port-only edges, deployed framework execution, whole-program accuracy or overall parity."
+}
