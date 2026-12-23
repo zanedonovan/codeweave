@@ -1,0 +1,21 @@
+{
+  "product_commit": "5322e00c007f032464a4f9f633b98ff9dd9f481c",
+  "prior_public_replay": "../3ca6d50/mutation-manifest.json",
+  "mutation_verifier_commit": "a6d02db3cc564464c2c58cbc361fbeb870b638b4",
+  "workspace_driver_sha256": "b82a28c0b037bfce7cf5cc880b5cb546d0c9eabe30d168a7404f4c36059ff270",
+  "equivalent_anchor_change": "The same selected ambiguous-suffix fault now removes the second-match uniqueness check in overlay/suffix.rs. A missing former anchor did not count.",
+  "selected_workspace_faults": {
+    "killed": 19,
+    "survived": 0,
+    "timeout": 0,
+    "unviable": 0,
+    "not_applicable": 0
+  },
+  "adapter_baselines_passed": 3,
+  "selected_adapter_faults_killed": 3,
+  "witnesses_sha256": {
+    "workspace-mutations.json": "edaeb2ccd32089598097fa72f3647bfb7c95e9e28ea2faf36bae043017ca6945",
+    "adapter-mutations.json": "1bb9eac6b8385704aa9686ac4ed6cdb6317223514dd6e8ff97728f087a069109"
+  },
+  "scope": "Two separate mutable scratch trees/targets, never the product or its LLVM target. 22 named faults selected in advance; this is not a whole-program mutation score, release certification, or proof of 100% branch coverage."
+}

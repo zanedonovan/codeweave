@@ -53,3 +53,5 @@ Existing source families with outstanding LLVM branches (counts are per file; su
 
 REST DSL branch outcomes on the full mapper file: 28/76 previously, 47/76 now. Only counts meeting the exact source-and-denominator requirements above belong to the unchanged-file comparison.
 On the [unchanged production prefix, matched by exact branch span and side](p19-rest-production-branches.json), coverage was **28 → 47 of 76 outcomes** (19 gained; 0 lost). The appended test module is excluded from that comparison.
+
+On this exact product, [19/19 selected workspace faults](workspace-mutations.json) and [3/3 selected adapter faults](adapter-mutations.json) compiled and were killed by named failing tests. No survivor, timeout, unbuildable or unmatched workspace fault was credited. [Scope and checksums](mutation-manifest.json); not a whole-program mutation score.
