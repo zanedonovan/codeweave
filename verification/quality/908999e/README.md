@@ -71,3 +71,5 @@ The Spring mismatch is specifically `OrderService.cancel → LegacyListener.onAp
 The [local verifier setup recovery](storage-witness.json) records five original path-initialization errors followed by a successful repeat with the same pinned original checkout and unchanged assertions. The already completed Rust workspace, source evidence and original/current profile inputs were not replaced.
 
 One unchanged branch-side witness was lost: `crates/core/src/explore_calls.rs:140` false side of `qualifier != "NULL"`. A focused next control is a genuine older read-only database with all supplemental qualifier tables absent, checking that unqualified heuristic caller rows remain withheld; this is a measured coverage opportunity, not a proven behavior regression.
+
+On this exact product, [19/19 selected workspace faults](workspace-mutations.json) and [3/3 selected adapter faults](adapter-mutations.json) compiled and were killed by named failing tests. No survivor, timeout, unbuildable or unmatched workspace fault was credited. [Scope and checksums](mutation-manifest.json); not a whole-program mutation score.
