@@ -16,6 +16,8 @@ use tree_sitter::{Node, Parser};
 pub(crate) struct Unit {
     pub(super) module: Module,
     pub(super) blocked: BTreeSet<usize>,
+    #[serde(default)]
+    pub(super) local_call_vetoes: lexical::local_calls::Guard,
     pub(super) statics: StaticGuard,
     /// Source-certified local concrete class -> niladic ordinary public method -> declaration ID.
     pub(super) scoped: bool,
@@ -358,6 +360,7 @@ pub(crate) fn analyze(f: &GraphFile, s: &str, module: &Module, typed: &Links) ->
         statics: typed.static_guard(module),
         module: module.clone(),
         blocked,
+        local_call_vetoes: lexical::local_calls::from_parsed(f, s, root),
         members,
         uses,
     })

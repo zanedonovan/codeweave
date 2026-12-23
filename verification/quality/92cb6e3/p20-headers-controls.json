@@ -1,0 +1,252 @@
+{
+  "binary_sha256": "0df3f945caed6bd975e5e50df0b4d7ea887de62cda0a44d62e6bfe0efaa8ddfe",
+  "driver_sha256": "1e5dcd54914e5b0a69fac22f6280b3072ff4fa67eb40ecccee03329a0ee7a201",
+  "fixture_reader_sha256": "a560381c65d10fe710c206ee70b4dcb71b01c8ae87111ec49b7f09a35f666900",
+  "clang": "Debian clang version 19.1.7 (3+b1)",
+  "gcc": "14.2.0",
+  "rows": [
+    {
+      "case": "ordered-per-tu",
+      "revision": "cg1-ast:835403d7e527906335704072f6c3403093d44c73b75fa733569cbfbb5f003b18",
+      "edges": [
+        [
+          "src/a.cpp",
+          "first/lib/y.hpp",
+          2,
+          0
+        ],
+        [
+          "src/a.cpp",
+          "quoted/lib/x.h",
+          1,
+          0
+        ],
+        [
+          "src/b.cpp",
+          "second/lib/x.h",
+          1,
+          0
+        ]
+      ],
+      "toolchains": {
+        "src/a.cpp": {
+          "headers": [
+            "first/lib/y.hpp",
+            "quoted/lib/x.h"
+          ],
+          "compiler_missing": false
+        },
+        "src/b.cpp": {
+          "headers": [
+            "second/lib/x.h"
+          ],
+          "compiler_missing": false
+        }
+      }
+    },
+    {
+      "case": "unchanged",
+      "revision": "cg1-ast:835403d7e527906335704072f6c3403093d44c73b75fa733569cbfbb5f003b18",
+      "edges": [
+        [
+          "src/a.cpp",
+          "first/lib/y.hpp",
+          2,
+          0
+        ],
+        [
+          "src/a.cpp",
+          "quoted/lib/x.h",
+          1,
+          0
+        ],
+        [
+          "src/b.cpp",
+          "second/lib/x.h",
+          1,
+          0
+        ]
+      ],
+      "toolchains": {
+        "src/a.cpp": {
+          "headers": [
+            "first/lib/y.hpp",
+            "quoted/lib/x.h"
+          ],
+          "compiler_missing": false
+        },
+        "src/b.cpp": {
+          "headers": [
+            "second/lib/x.h"
+          ],
+          "compiler_missing": false
+        }
+      }
+    },
+    {
+      "case": "ignored-first-header",
+      "revision": "cg1-ast:aa096b61cd5277b4d8b449c613463d2cc53392151ae8086535526cc50bbffdfb",
+      "edges": [
+        [
+          "src/a.cpp",
+          "first/lib/y.hpp",
+          2,
+          0
+        ]
+      ],
+      "toolchains": {
+        "src/a.cpp": {
+          "headers": [
+            "first/lib/y.hpp",
+            "src/lib/x.h"
+          ],
+          "compiler_missing": false
+        },
+        "src/b.cpp": {
+          "headers": [
+            "src/lib/x.h"
+          ],
+          "compiler_missing": false
+        }
+      }
+    },
+    {
+      "case": "config-only-retarget",
+      "revision": "cg1-ast:5856e239729c976b1712d220edf14e5402438fde764e97acd2ce9cc22c6a8a46",
+      "edges": [
+        [
+          "src/a.cpp",
+          "second/lib/x.h",
+          1,
+          0
+        ],
+        [
+          "src/a.cpp",
+          "second/lib/y.hpp",
+          2,
+          0
+        ],
+        [
+          "src/b.cpp",
+          "second/lib/x.h",
+          1,
+          0
+        ]
+      ],
+      "toolchains": {
+        "src/a.cpp": {
+          "headers": [
+            "second/lib/x.h",
+            "second/lib/y.hpp"
+          ],
+          "compiler_missing": false
+        },
+        "src/b.cpp": {
+          "headers": [
+            "second/lib/x.h"
+          ],
+          "compiler_missing": false
+        }
+      }
+    },
+    {
+      "case": "uncertain-duplicate",
+      "revision": "cg1-ast:2a509296028028dae282afa007a87cd49e7050b69d312bdb6680897f273cfbec",
+      "edges": [
+        [
+          "src/b.cpp",
+          "second/lib/x.h",
+          1,
+          0
+        ]
+      ],
+      "toolchains": {}
+    },
+    {
+      "case": "inert-command",
+      "revision": "cg1-ast:2a509296028028dae282afa007a87cd49e7050b69d312bdb6680897f273cfbec",
+      "edges": [
+        [
+          "src/b.cpp",
+          "second/lib/x.h",
+          1,
+          0
+        ]
+      ],
+      "toolchains": {}
+    },
+    {
+      "case": "no-flags-missing-include",
+      "revision": "cg1-ast:cd977d6d5c419edb071692107156c82513316b1e37b570caeeebc3f9de04f879",
+      "edges": [],
+      "toolchains": {
+        "src/a.cpp": {
+          "headers": [],
+          "compiler_missing": true
+        },
+        "src/b.cpp": {
+          "headers": [],
+          "compiler_missing": true
+        }
+      }
+    },
+    {
+      "case": "restore",
+      "revision": "cg1-ast:835403d7e527906335704072f6c3403093d44c73b75fa733569cbfbb5f003b18",
+      "edges": [
+        [
+          "src/a.cpp",
+          "first/lib/y.hpp",
+          2,
+          0
+        ],
+        [
+          "src/a.cpp",
+          "quoted/lib/x.h",
+          1,
+          0
+        ],
+        [
+          "src/b.cpp",
+          "second/lib/x.h",
+          1,
+          0
+        ]
+      ],
+      "toolchains": {
+        "src/a.cpp": {
+          "headers": [
+            "first/lib/y.hpp",
+            "quoted/lib/x.h"
+          ],
+          "compiler_missing": false
+        },
+        "src/b.cpp": {
+          "headers": [
+            "second/lib/x.h"
+          ],
+          "compiler_missing": false
+        }
+      }
+    },
+    {
+      "case": "pinned-3171-unflagged-and-explicit-I",
+      "original_headers": [],
+      "corrected": [
+        [
+          "src/main.cpp",
+          "include/utils.h",
+          1,
+          0
+        ]
+      ],
+      "upstream_source_sha256": "ed1ba17aa8a0cf147176d820688ee300528272cd55a160c23a030c818884ec99",
+      "file_sha256": {
+        "include/utils.h": "6eb2fca2a8f7d7148c7f8b8d185ada2f1da78607d33697b46a92b4ea2df71bda",
+        "src/main.cpp": "71a259b210e2e79343aad35f12e2f3ca50e16698fc15d098224229fc9948a80e"
+      },
+      "compiler_original": "missing utils.h",
+      "compiler_corrected": "include/utils.h"
+    }
+  ]
+}

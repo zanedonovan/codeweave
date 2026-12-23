@@ -1,0 +1,4 @@
+- [x] Reproduce the frozen source defect with real source and compiler checks: ten nearer binding sites, four noncallable runtime declarations and one long-line shadow.
+- [x] Implement and independently review the bounded local binding veto and selective publication guard at `16fb2e0`.
+- [x] Run all 23 unchanged original bodies with 42 observed assertions. Retain all as reference-only; native source observations do not fabricate mock scores or helper APIs.
+- [x] Run warm/fresh, negative/SCIP, compiler and three selected mutation controls. Receipts and limits: `verification/local_binding_guards/README.md`.

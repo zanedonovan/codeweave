@@ -1,0 +1,9 @@
+## Design
+
+`symbol-uses --graph NAME` returns separate exact-spelling declaration groups, each with a bounded list of incoming recorded source locations grouped by exact caller identity and edge kind/qualifier, a recursion count, and a partial flag. Do not select a single type vs function root by ranking or collapse a call's destination into another same-name node. Preserve the actual site's coordinates and provenance; repeated exact sites count once, not as evidence of repeated execution. Walk only one repository in one read view. `--expand ID --at-revision REV` uses an exact ID, never a name lookup, and refuses a missing or stale revision. Limit work per root, aggregate sites, metadata sizes and full response bytes; never claim an exhaustive graph from a limited window.
+
+Expose JSON via the existing `/dashboard?mode=graph|expand|suggest|viewer&format=json`, with explicit repo and revision/path where applicable. Keep existing auth including duplicate credentials and Origin rejection; no novel HTTP privilege, no new default MCP grant, no live file reads. Errors must not include untrusted archive data or checkout paths. The old HTML routes and equivalent symbol-use behavior remain. A bounded optional hint uses observed call-shaped evidence only, not a population-wide ranking; a truncated sample reports its incompleteness.
+
+## Compatibility
+
+Preserve historical writer schema 4. A genuinely pre-qualifier archive can return recorded heuristic navigation, but not qualified heuristic blast-radius witnesses. Opening a writer or republishing a sibling is not source proof for another repository. Test the SHA-bound actual P11 producer without editing its archive schema. Compare original mock collector/renderer APIs separately; no replication of Spanner registry, detached daemon protocol, raw error leaks, unsafe fallbacks, or synthetic GUI parity.

@@ -1,0 +1,146 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "source_sha256": "ed1ba17aa8a0cf147176d820688ee300528272cd55a160c23a030c818884ec99",
+  "origins": {
+    "Kotlin (val x = T())": 1943,
+    "Lua (x = T.new(); x:log())": 1959,
+    "Lua": 2108
+  },
+  "driver_sha256": "19fa4d6c5d6a6b5d90da2a0ba419cb819d7d97aa5c9484bbfc645c26dbd35cfd",
+  "fixture_sha256": "bdd23b6b3c42ea618f21043e809a180a70e4fa8e79ed9d0e82f3069ec201a214",
+  "previous_sha256": "71cfb6ac7212c9d372a9898cfcd62dcbb4479912579b72a274915e9e372b3159",
+  "candidate_sha256": "0df3f945caed6bd975e5e50df0b4d7ea887de62cda0a44d62e6bfe0efaa8ddfe",
+  "sdk_sha256": "6d72600331b07bdeee207751481cb408e82ae9b600094649cfcba97bf2dd34b0",
+  "lua": "liblua5.4 version API 504; authored fixtures only",
+  "kotlin_jar_sha256": "0885d5546e3a18d8509ae99aaf735decc7b88e0c33fc0287b5f74bc085a7cff5",
+  "cases": [
+    {
+      "case": "literal-lua",
+      "source_sha256": "009aeac2091825480c2e93824153f6a47bad9bf6db298db99af0ccded86b2ce4",
+      "runtime": [
+        1
+      ],
+      "edges": [
+        [
+          "Logger::log",
+          "possible-virtual"
+        ]
+      ]
+    },
+    {
+      "case": "literal-lua-two-owners",
+      "source_sha256": "bbe1d8162a690d248322d542cf3132d5a2319555a97fba26cf84e0b7fe97ceed",
+      "runtime": [
+        1,
+        2
+      ],
+      "edges": {
+        "useLogger": [
+          [
+            "Logger::Log",
+            "possible-virtual"
+          ]
+        ],
+        "useOther": [
+          [
+            "Other::Log",
+            "possible-virtual"
+          ]
+        ]
+      }
+    },
+    {
+      "case": "swapped",
+      "source_sha256": "05f2b9c692ff4dba1b6d1e63bb631327db049c2d42daab01fea0194374e0d9f0",
+      "runtime": [
+        2,
+        2
+      ],
+      "edges": [
+        [
+          "Other::Log",
+          "possible-virtual"
+        ]
+      ]
+    },
+    {
+      "case": "rebound",
+      "source_sha256": "dab4c020f2349e09ac9b021653608997995becd3a0d57d935d2be2c09317b565",
+      "runtime": [
+        2,
+        2
+      ],
+      "edges": []
+    },
+    {
+      "case": "factory-returns-other",
+      "source_sha256": "e5937329da3a88e0d18cf82bc4ccf2ae18cacbe87ef558c08ed772d6dba9bf43",
+      "runtime": "nil-method",
+      "edges": []
+    },
+    {
+      "case": "member-replacement",
+      "source_sha256": "37a4bb87b36536d87b8ade23b7ffbbb4b942c6ab36e84b2fa24c15753a33f46c",
+      "runtime": [
+        2,
+        2
+      ],
+      "edges": []
+    },
+    {
+      "case": "literal-kotlin",
+      "source_sha256": "85bcb3aa20954280646a95ba4226b280edeec0dce350e00e36ef33d279083a92",
+      "javap": "Logger.log:()I",
+      "edges": [
+        [
+          "Logger::log",
+          null
+        ]
+      ]
+    },
+    {
+      "case": "other",
+      "source_sha256": "48a9d67ce9b13bfd05b6eae9e96946edbe2dd66a59adf8de0c7f87a8545b4e1d",
+      "javap": "Other.log:()I",
+      "edges": [
+        [
+          "Other::log",
+          null
+        ]
+      ]
+    },
+    {
+      "case": "mutable",
+      "source_sha256": "84c9c9765c493097b8d072f89d33e69b6249185760421b1f98fbe488f54b2094",
+      "javap": "Logger.log:()I",
+      "edges": []
+    },
+    {
+      "case": "private",
+      "source_sha256": "eb7d336d8f6838e952a984c7847c5aa53bce63732def2dca8bfda7704d7a5dab",
+      "javap": "compiler rejected",
+      "edges": []
+    },
+    {
+      "case": "wrong-call-arity",
+      "source_sha256": "4293fdd19df27eedfc66c80e1185b125304cde162f85999d737c05191fa76f27",
+      "javap": "compiler rejected",
+      "edges": []
+    },
+    {
+      "case": "restored-kotlin",
+      "source_sha256": "85bcb3aa20954280646a95ba4226b280edeec0dce350e00e36ef33d279083a92",
+      "javap": "Logger.log:()I",
+      "edges": [
+        [
+          "Logger::log",
+          null
+        ]
+      ]
+    }
+  ],
+  "scip_authority_synthetic": true,
+  "warm_fresh_equal": true,
+  "invalid_preserves_previous": true,
+  "preflight": false
+}

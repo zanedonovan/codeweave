@@ -1,0 +1,391 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "0df3f945caed6bd975e5e50df0b4d7ea887de62cda0a44d62e6bfe0efaa8ddfe",
+  "graph_probe_sha256": "6d72600331b07bdeee207751481cb408e82ae9b600094649cfcba97bf2dd34b0",
+  "sources": {
+    "verification/foundation_pipeline/run.py": "3078377b1190160b0071a10919a9ec1f2fa2d9b6324a7846da624337f7d4f787",
+    "verification/foundation_pipeline/adapter.mjs": "5f13dd061e9dd2f7bca083d2a27d77f7c493491b7e33f323bfaeb61747f60e4d",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "verification/quality/phase16_sites.cjs": "5f3690f4a6fd4a3a2343c658f3fe89db397208e3c8f391b55ada9beeaae321f2"
+  },
+  "suites": {
+    "foundation.test.ts": "b356f18b1112b49a220d02bba6757c16c34a56d0f016f513cd145ce414cd1040",
+    "integration/full-pipeline.test.ts": "e19c5316846fddf119d0d48d0634ff9e4cc170c31a8017ba1d68eac76b1e8cb3",
+    "unparseable-file-tracking.test.ts": "0800902c5f9c17a5a61dbfff41817d917fd27696b6d15f8b30a7a1208e125b76"
+  },
+  "cases": [
+    {
+      "file": "foundation.test.ts",
+      "line": 55,
+      "title": "SpannerCG Foundation Initialization should initialize a new project",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 65,
+      "title": "SpannerCG Foundation Initialization should create .gitignore in .CodeGraph directory",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected '/index.sqlite3\\n/index.sqlite3-wal\\n/…' to contain '*'"
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 80,
+      "title": "SpannerCG Foundation Initialization should throw if already initialized",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [Function] to throw an error"
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 89,
+      "title": "SpannerCG Foundation Opening Projects should open an existing project",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 100,
+      "title": "SpannerCG Foundation Opening Projects should throw if not initialized",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [Function] to throw error matching /not initialized/i but got 'Error: unable to open database file: …'"
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 106,
+      "title": "SpannerCG Foundation Static Methods isInitialized should return false for new directory",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 110,
+      "title": "SpannerCG Foundation Static Methods isInitialized should return true after init",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 244,
+      "title": "SpannerCG Foundation Directory Management should validate directory structure",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 253,
+      "title": "SpannerCG Foundation Directory Management should detect invalid directory",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 259,
+      "title": "SpannerCG Foundation Directory Management upgrades a stale pre-wildcard .gitignore in place (issue #788)",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected '# SpannerCG data files\\n# These are l…' to contain '\\n*\\n'"
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 284,
+      "title": "SpannerCG Foundation Directory Management leaves a user-customized .spannercg/.gitignore untouched",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 312,
+      "title": "SpannerCG Foundation Close/Destroy should close database but keep .CodeGraph directory",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 323,
+      "title": "SpannerCG Foundation Graph Query Methods should throw \"Node not found\" for non-existent nodes",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [Function] to throw error matching /not found/i but got 'Error: Query returned no rows'"
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 332,
+      "title": "SpannerCG Foundation Graph Query Methods should return empty results for non-existent nodes",
+      "expect_sites": 4,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: Error: Query returned no rows"
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 420,
+      "title": "Query Builder should return null for non-existent node",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: Error: unknown repository: r"
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 425,
+      "title": "Query Builder should return empty array for nodes in non-existent file",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: Error: unknown repository: r"
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 430,
+      "title": "Query Builder should return empty array for edges from non-existent node",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: Error: unknown repository: r"
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 435,
+      "title": "Query Builder should return null for non-existent file",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: Error: unknown repository: r"
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 440,
+      "title": "Query Builder should return empty array for files when none tracked",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: Error: unknown repository: r"
+      }
+    },
+    {
+      "file": "integration/full-pipeline.test.ts",
+      "line": 93,
+      "title": "Integration: full pipeline runs init → index → resolve → search → callers → context → sync",
+      "expect_sites": 19,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "integration/full-pipeline.test.ts",
+      "line": 187,
+      "title": "Integration: full pipeline keeps indexing files when one file has a parse error",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: Error: extract src/broken.ts (snapshot unchanged on error)"
+      }
+    },
+    {
+      "file": "integration/full-pipeline.test.ts",
+      "line": 227,
+      "title": "Integration: full pipeline handles repeated sync calls when nothing has changed",
+      "expect_sites": 4,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "integration/full-pipeline.test.ts",
+      "line": 253,
+      "title": "Integration: full pipeline reports edgesCreated including resolution + synthesizer phases",
+      "expect_sites": 4,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "unparseable-file-tracking.test.ts",
+      "line": 36,
+      "title": "unindexable-file tracking (perpetual re-add fix) tracks scanner-admitted but unindexable files; later syncs see no changes",
+      "expect_sites": 8,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 1 to be +0 // Object.is equality"
+      }
+    }
+  ]
+}

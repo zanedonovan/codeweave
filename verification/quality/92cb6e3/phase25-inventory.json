@@ -1,0 +1,1185 @@
+{
+  "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "product_commit": "92cb6e3f60ccd3f5a3e9ec2e7ee0f3ff440a0703",
+  "binary_sha256": "0df3f945caed6bd975e5e50df0b4d7ea887de62cda0a44d62e6bfe0efaa8ddfe",
+  "prior_ledger_sha256": "3dd86bad99ad6b6eefaa0afffa05b577abd487741cc6d443ada2851658bff272",
+  "recognized_census": 2920,
+  "whole_before": 1873,
+  "whole_after": 1893,
+  "any_before": 1900,
+  "any_after": 1917,
+  "unlinked": 1003,
+  "distinct_source_sites": 68,
+  "static_expect_sites": 195,
+  "planned_runtime_rows": 68,
+  "new_runtime_counts": {
+    "observed_original_assertion_calls": 208,
+    "original_asserted_pass": 68,
+    "reference_only": 48,
+    "observed_native_assertion_calls": 50,
+    "paired": 20,
+    "native_raw_pass": 19
+  },
+  "profiles": {
+    "extract": {
+      "source_sha256": {
+        "resolution.test.ts": "ed1ba17aa8a0cf147176d820688ee300528272cd55a160c23a030c818884ec99",
+        "php-property-receiver-resolution.test.ts": "64b3d8d68664af000f1748ee1d8bfc3989cb063ac36b7ea7794450e8c5ba30a3",
+        "extraction.test.ts": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a"
+      },
+      "report_sha256": "fe46afb5b9324d0a6e80a6dde3fe3485b452aab5324e151bc2cd54c80fc44212",
+      "counts": {
+        "observed_original_assertion_calls": 42,
+        "original_asserted_pass": 23,
+        "reference_only": 23
+      },
+      "cases": [
+        {
+          "file": "extraction.test.ts",
+          "line": 6857,
+          "title": "Path Normalization should convert backslashes to forward slashes",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "Lexical-only reference helper; public native indexed-path admission is a different contract"
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 6862,
+          "title": "Path Normalization should leave forward-slash paths unchanged",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "Lexical-only reference helper; public native indexed-path admission is a different contract"
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 6866,
+          "title": "Path Normalization should handle empty string",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "Lexical-only reference helper; public native indexed-path admission is a different contract"
+        },
+        {
+          "file": "php-property-receiver-resolution.test.ts",
+          "line": 313,
+          "title": "PHP property-receiver resolution matchMethodCall resolves `this->prop.method` at confidence 0.9",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 3,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "No native injected matcher/context/confidence/memo API"
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 48,
+          "title": "Resolution Module Name Matcher should match exact name references",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 3,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "No native injected matcher/context/confidence/memo API"
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 184,
+          "title": "Resolution Module Name Matcher should prefer same-module candidates over cross-module matches",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 3,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "No native injected matcher/context/confidence/memo API"
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 245,
+          "title": "Resolution Module Name Matcher should lower confidence for cross-module exact matches",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "No native injected matcher/context/confidence/memo API"
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 307,
+          "title": "Resolution Module Name Matcher should match qualified name references",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "No native injected matcher/context/confidence/memo API"
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 419,
+          "title": "Resolution Module Ubiquitous-name ceiling (#999) declines a method call (`obj.init`) above the ceiling instead of scoring K candidates",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "No native injected matcher/context/confidence/memo API"
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 433,
+          "title": "Resolution Module Ubiquitous-name ceiling (#999) declines a bare exact-name ref above the ceiling",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "No native injected matcher/context/confidence/memo API"
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 447,
+          "title": "Resolution Module Ubiquitous-name ceiling (#999) still resolves a SAME-FILE definition when one exists (precise path unaffected)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "No native injected matcher/context/confidence/memo API"
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 496,
+          "title": "Resolution Module Ubiquitous-name ceiling (#999) still scores normally JUST below the ceiling (no behavior change for normal repos)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "No native injected matcher/context/confidence/memo API"
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 1576,
+          "title": "Resolution Module Same-name method disambiguation (#1079) prefers the definition in the call site's own file (#1079)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "No native injected matcher/context/confidence/memo API"
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 1587,
+          "title": "Resolution Module Same-name method disambiguation (#1079) lets an import FQN pin a cross-file target over the same-file preference (#314)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "No native injected matcher/context/confidence/memo API"
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 1600,
+          "title": "Resolution Module Same-name method disambiguation (#1079) falls back to the first match when nothing disambiguates",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "No native injected matcher/context/confidence/memo API"
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 1648,
+          "title": "Resolution Module Same-name method disambiguation (#1079) preferCallSiteFile puts same-file candidates first and is otherwise a no-op",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 4,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "No native injected matcher/context/confidence/memo API"
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 1659,
+          "title": "Resolution Module Same-name method disambiguation (#1079) matchByQualifiedName prefers the same-file target when a qualified name is ambiguous (#1079)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "No native injected matcher/context/confidence/memo API"
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 1772,
+          "title": "Resolution Module Watchdog-safe resolution on collision-heavy repos (#1122) resolveMethodOnType consults the method-match memo and still disambiguates per call site",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 4,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "No native injected matcher/context/confidence/memo API"
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 1804,
+          "title": "Resolution Module Watchdog-safe resolution on collision-heavy repos (#1122) the production resolver context memoizes method matches per (language, type, method)",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 4,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "No native injected matcher/context/confidence/memo API"
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 1863,
+          "title": "Resolution Module Watchdog-safe resolution on collision-heavy repos (#1122) receiver inference reads lines through getFileLines when the context provides it",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "No native injected matcher/context/confidence/memo API"
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 1891,
+          "title": "Resolution Module Watchdog-safe resolution on collision-heavy repos (#1122) receiver inference skips generated/minified lines instead of regex-scanning them",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "No native injected matcher/context/confidence/memo API"
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 2153,
+          "title": "Resolution Module Name Matcher: kind bias for new ref kinds prefers a class candidate over a function for `instantiates` refs",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "No native injected matcher/context/confidence/memo API"
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 2180,
+          "title": "Resolution Module Name Matcher: kind bias for new ref kinds prefers a function candidate over a non-function for `decorates` refs",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "No native injected matcher/context/confidence/memo API"
+        }
+      ]
+    },
+    "mcp": {
+      "source_sha256": {
+        "portal-code-search.test.ts": "c1d5c74c5a1680432e1f49490e87b92d8c46bf07e4ac3cbc353994800143fda6",
+        "portal-dashboard.test.ts": "c98ad46b5814dd1ad6bdf5e9f81c0bee62ef60a6f0c044f0eab7eda990710576"
+      },
+      "report_sha256": "669e28cf78fbc70ee1c7dec9d6a5ba2b22a1437a8406e695833b6d55d80ddd1f",
+      "counts": {
+        "observed_original_assertion_calls": 76,
+        "original_asserted_pass": 20,
+        "reference_only": 20
+      },
+      "cases": [
+        {
+          "file": "portal-code-search.test.ts",
+          "line": 222,
+          "title": "buildSymbolGraph function symbol → calls mode with callers grouped by node (count + call-site line)",
+          "expect_sites": 6,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 6,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "Existing native portal uses a bounded explicit SQLite site projection, with separate roots and origin coordinates, not this injected JS store."
+        },
+        {
+          "file": "portal-code-search.test.ts",
+          "line": 250,
+          "title": "buildSymbolGraph type symbol → refs mode: referencing FILES aggregated across all same-name defs; type outranks function",
+          "expect_sites": 8,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 9,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "Existing native portal uses a bounded explicit SQLite site projection, with separate roots and origin coordinates, not this injected JS store."
+        },
+        {
+          "file": "portal-code-search.test.ts",
+          "line": 283,
+          "title": "buildSymbolGraph unions callers across every same-name definition (the twin-implementation trap)",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 4,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "Existing native portal uses a bounded explicit SQLite site projection, with separate roots and origin coordinates, not this injected JS store."
+        },
+        {
+          "file": "portal-code-search.test.ts",
+          "line": 306,
+          "title": "buildSymbolGraph answers a plain error for an unknown symbol",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "Existing native portal uses a bounded explicit SQLite site projection, with separate roots and origin coordinates, not this injected JS store."
+        },
+        {
+          "file": "portal-code-search.test.ts",
+          "line": 313,
+          "title": "expandCallers expands strictly by node id — never touches name lookups",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 3,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "Existing native portal uses a bounded explicit SQLite site projection, with separate roots and origin coordinates, not this injected JS store."
+        },
+        {
+          "file": "portal-code-search.test.ts",
+          "line": 327,
+          "title": "expandCallers reports a vanished node plainly",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "Existing native portal uses a bounded explicit SQLite site projection, with separate roots and origin coordinates, not this injected JS store."
+        },
+        {
+          "file": "portal-code-search.test.ts",
+          "line": 334,
+          "title": "popularSymbolHint picks the most-called plainly-named function, preferring the repo's own code over vendored",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "Existing native portal uses a bounded explicit SQLite site projection, with separate roots and origin coordinates, not this injected JS store."
+        },
+        {
+          "file": "portal-dashboard.test.ts",
+          "line": 37,
+          "title": "startDashboard serves the live HTML page at / and JSON at /api/state.json",
+          "expect_sites": 8,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 8,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "Injected collector/runner, raw template markers, route layout/cache/error behavior differs from authenticated snapshot dashboard. Actual local reader contracts measured separately."
+        },
+        {
+          "file": "portal-dashboard.test.ts",
+          "line": 54,
+          "title": "startDashboard 404s unknown paths",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "Injected collector/runner, raw template markers, route layout/cache/error behavior differs from authenticated snapshot dashboard. Actual local reader contracts measured separately."
+        },
+        {
+          "file": "portal-dashboard.test.ts",
+          "line": 60,
+          "title": "startDashboard shares one collection across rapid requests (snapshot cache)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "Injected collector/runner, raw template markers, route layout/cache/error behavior differs from authenticated snapshot dashboard. Actual local reader contracts measured separately."
+        },
+        {
+          "file": "portal-dashboard.test.ts",
+          "line": 73,
+          "title": "startDashboard re-collects after the cache window elapses",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "Injected collector/runner, raw template markers, route layout/cache/error behavior differs from authenticated snapshot dashboard. Actual local reader contracts measured separately."
+        },
+        {
+          "file": "portal-dashboard.test.ts",
+          "line": 85,
+          "title": "startDashboard returns 503 with a plain message when collection fails",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "Injected collector/runner, raw template markers, route layout/cache/error behavior differs from authenticated snapshot dashboard. Actual local reader contracts measured separately."
+        },
+        {
+          "file": "portal-dashboard.test.ts",
+          "line": 136,
+          "title": "GET /api/search + /api/suggest search runs the injected runner with the repo GRAPH DATABASE; the page shows the bar",
+          "expect_sites": 7,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 7,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "Injected collector/runner, raw template markers, route layout/cache/error behavior differs from authenticated snapshot dashboard. Actual local reader contracts measured separately."
+        },
+        {
+          "file": "portal-dashboard.test.ts",
+          "line": 155,
+          "title": "GET /api/search + /api/suggest file view runs the injected runner; 400s a missing path; 501s when absent",
+          "expect_sites": 6,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 6,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "Injected collector/runner, raw template markers, route layout/cache/error behavior differs from authenticated snapshot dashboard. Actual local reader contracts measured separately."
+        },
+        {
+          "file": "portal-dashboard.test.ts",
+          "line": 176,
+          "title": "GET /api/search + /api/suggest 501s when no runner is configured, and the page hides the search bar",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 3,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "Injected collector/runner, raw template markers, route layout/cache/error behavior differs from authenticated snapshot dashboard. Actual local reader contracts measured separately."
+        },
+        {
+          "file": "portal-dashboard.test.ts",
+          "line": 184,
+          "title": "GET /api/search + /api/suggest 400s an unknown repo and an empty query",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "Injected collector/runner, raw template markers, route layout/cache/error behavior differs from authenticated snapshot dashboard. Actual local reader contracts measured separately."
+        },
+        {
+          "file": "portal-dashboard.test.ts",
+          "line": 190,
+          "title": "GET /api/search + /api/suggest 429s the seventh concurrent search",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 7,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "Injected collector/runner, raw template markers, route layout/cache/error behavior differs from authenticated snapshot dashboard. Actual local reader contracts measured separately."
+        },
+        {
+          "file": "portal-dashboard.test.ts",
+          "line": 202,
+          "title": "GET /api/search + /api/suggest graph dispatches q vs id to the runner; 400s neither; 501s when absent",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 4,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "Injected collector/runner, raw template markers, route layout/cache/error behavior differs from authenticated snapshot dashboard. Actual local reader contracts measured separately."
+        },
+        {
+          "file": "portal-dashboard.test.ts",
+          "line": 222,
+          "title": "GET /api/search + /api/suggest hint answers the repo graph database; failures fold to symbol:null; 501 when absent",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 4,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "Injected collector/runner, raw template markers, route layout/cache/error behavior differs from authenticated snapshot dashboard. Actual local reader contracts measured separately."
+        },
+        {
+          "file": "portal-dashboard.test.ts",
+          "line": 237,
+          "title": "GET /api/search + /api/suggest suggest returns items, and folds a runner failure into an empty list",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 4,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "Injected collector/runner, raw template markers, route layout/cache/error behavior differs from authenticated snapshot dashboard. Actual local reader contracts measured separately."
+        }
+      ]
+    },
+    "store": {
+      "source_sha256": {
+        "wal-deferral.test.ts": "4958b9342865ee4c1f3ff7ade272744cb68311798fbd5c2d48edb79f689fd796",
+        "bulk-window-heal.test.ts": "11b193598098cc67cf0766a2292da892761e5b3128c7f2f945587e8c52f4e515",
+        "mcp-debounce-env.test.ts": "189051f7ec07152e9938afdea132184113419d89edea7b4b5eb62a4d37d06657"
+      },
+      "report_sha256": "429008753272da7fb83c84dfd4df3ff5584113dc7ea54550d39cbe7ac963534d",
+      "counts": {
+        "observed_original_assertion_calls": 90,
+        "observed_native_assertion_calls": 50,
+        "original_asserted_pass": 22,
+        "paired": 17,
+        "native_raw_pass": 16,
+        "reference_only": 5
+      },
+      "cases": [
+        {
+          "file": "wal-deferral.test.ts",
+          "line": 51,
+          "title": "resolveWalValveMb honors a positive numeric override and falls back otherwise",
+          "expect_sites": 7,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 7
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 7
+          }
+        },
+        {
+          "file": "wal-deferral.test.ts",
+          "line": 101,
+          "title": "WalCheckpointValve check() fires an off-thread checkpoint once growth passes the soft threshold",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 1
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 1
+          }
+        },
+        {
+          "file": "wal-deferral.test.ts",
+          "line": 114,
+          "title": "WalCheckpointValve advances its baseline on a full backfill — no infinite retrigger (at most one truncate park)",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 3
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 3
+          }
+        },
+        {
+          "file": "wal-deferral.test.ts",
+          "line": 138,
+          "title": "WalCheckpointValve does not fire below the soft threshold",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 1
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 1
+          }
+        },
+        {
+          "file": "wal-deferral.test.ts",
+          "line": 151,
+          "title": "WalCheckpointValve backpressure() is null under the hard cap and a promise above it",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 2
+          },
+          "native": null,
+          "native_exclusion": "Original backpressure returns a JS Promise; the native writer makes a synchronous bounded maintenance attempt."
+        },
+        {
+          "file": "wal-deferral.test.ts",
+          "line": 165,
+          "title": "WalCheckpointValve foldNow() backfills everything at a phase boundary and resets growth",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 2
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 2
+          }
+        },
+        {
+          "file": "wal-deferral.test.ts",
+          "line": 179,
+          "title": "WalCheckpointValve dedupes concurrent fires into one in-flight checkpoint",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 1
+          },
+          "native": null,
+          "native_exclusion": "Original compares an in-flight Promise object identity; native has no asynchronous checkpoint worker."
+        },
+        {
+          "file": "wal-deferral.test.ts",
+          "line": 206,
+          "title": "indexAll WAL deferral end-to-end produces the same graph with and without deferral, and restores the interval",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 4
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 4
+          }
+        },
+        {
+          "file": "wal-deferral.test.ts",
+          "line": 239,
+          "title": "sync WAL deferral end-to-end (#1248) defers the autocheckpoint interval DURING sync and restores it after",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 4
+          },
+          "native": null,
+          "native_exclusion": "Original samples a callback inside a staged resolver run; native has one atomic publication and no JS progress callback."
+        },
+        {
+          "file": "wal-deferral.test.ts",
+          "line": 267,
+          "title": "sync WAL deferral end-to-end (#1248) restores the interval on a no-change sync too",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 2
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 2
+          }
+        },
+        {
+          "file": "wal-deferral.test.ts",
+          "line": 278,
+          "title": "sync WAL deferral end-to-end (#1248) produces the same sync result with and without deferral",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 1
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 1
+          }
+        },
+        {
+          "file": "wal-deferral.test.ts",
+          "line": 332,
+          "title": "resolution-phase WAL backpressure plumbing (§7a.1) calls the backpressure hook once per settled batch",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 3
+          },
+          "native": null,
+          "native_exclusion": "Original seeds partial unresolved-reference batches and counts a callback; native has no partially committed resolver stage."
+        },
+        {
+          "file": "wal-deferral.test.ts",
+          "line": 348,
+          "title": "resolution-phase WAL backpressure plumbing (§7a.1) parks the batch loop on a backpressure promise until it resolves",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 4
+          },
+          "native": null,
+          "native_exclusion": "Original pauses partially committed batches on a JS Promise; native commits a whole graph atomically."
+        },
+        {
+          "file": "wal-deferral.test.ts",
+          "line": 392,
+          "title": "valve file-size trigger (§7a.1: backfilled WAL still grows the file) backpressure trips on file size alone once past the file cap, even with zero backlog",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 1
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 1
+          }
+        },
+        {
+          "file": "wal-deferral.test.ts",
+          "line": 404,
+          "title": "valve file-size trigger (§7a.1: backfilled WAL still grows the file) a fully-backfilled but oversized file is chopped at the barrier",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 5
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 5
+          }
+        },
+        {
+          "file": "wal-deferral.test.ts",
+          "line": 429,
+          "title": "resolveWalValveMb DB-size scaling (§7a.2 fold-tax reduction) scales soft cap ~dbSize/4 within [256, 2048]MB; env always wins",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 5
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 5
+          }
+        },
+        {
+          "file": "bulk-window-heal.test.ts",
+          "line": 39,
+          "title": "bulk-load window self-heal on open() recreates indexes a killed bulk window left dropped",
+          "expect_sites": 6,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 27
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected [] to include 'idx_unresolved_file_path'",
+            "assertion_calls": 1
+          }
+        },
+        {
+          "file": "mcp-debounce-env.test.ts",
+          "line": 22,
+          "title": "parseDebounceEnv returns undefined for unset / empty values",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 3
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 3
+          }
+        },
+        {
+          "file": "mcp-debounce-env.test.ts",
+          "line": 28,
+          "title": "parseDebounceEnv accepts integer values inside [100, 60000]",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 4
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 4
+          }
+        },
+        {
+          "file": "mcp-debounce-env.test.ts",
+          "line": 35,
+          "title": "parseDebounceEnv rejects out-of-range values (returns undefined, lets default win)",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 5
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 5
+          }
+        },
+        {
+          "file": "mcp-debounce-env.test.ts",
+          "line": 43,
+          "title": "parseDebounceEnv rejects non-integer / non-numeric values",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 4
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 4
+          }
+        },
+        {
+          "file": "mcp-debounce-env.test.ts",
+          "line": 50,
+          "title": "parseDebounceEnv accepts scientific notation that resolves to an in-range integer",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 1
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 1
+          }
+        }
+      ]
+    },
+    "framework": {
+      "source_sha256": {
+        "gin-middleware-chain.test.ts": "b23868bcf3dcdb86a97b4eed389b486aca35ffc6b7179fdd1686c193a21a3b53",
+        "goframe.test.ts": "e2ac9f9031df0e90a9b77dd5c57e30617bc40fb4f027beb7dffdf631ce89d7c7"
+      },
+      "report_sha256": "d6b06c9487182b0987375d646a9f53c33ffbfd52cb42cdfc386d74584b477291",
+      "counts": {
+        "original_asserted_pass": 3,
+        "paired": 3,
+        "native_raw_pass": 3
+      },
+      "cases": [
+        {
+          "file": "gin-middleware-chain.test.ts",
+          "line": 36,
+          "title": "gin middleware-chain synthesizer links Context.Next to handlers registered via Use/GET and skips inline closures",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "goframe.test.ts",
+          "line": 33,
+          "title": "GoFrame route synthesizer joins each g.Meta route to its controller method by the request-type signature",
+          "expect_sites": 8,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "goframe.test.ts",
+          "line": 130,
+          "title": "GoFrame route synthesizer disambiguates identical bare request types across modules by package qualifier",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        }
+      ]
+    }
+  },
+  "scope": "68 selected original declarations, including three prior weaker source observations. 48 explicit original-only cases (injected JavaScript scorer, renderer, collector and Promise hooks) are not paired. The fixed 24 receiver variants and 14 Go framework extraction invocations are genuine historical replays, not new declarations or invocations."
+}

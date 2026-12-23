@@ -1,0 +1,39 @@
+{
+  "scope": "Local installation inventories and dependency provenance are omitted from this public report. Complete exact evidence is retained locally; no dependency contents or per-file inventory transferred. Data below are digest commitments and aggregate sizes/counts only.",
+  "inventories": {
+    "p25-pi-installation.json": {
+      "entries": 17784,
+      "original_bytes": 3602863,
+      "original_sha256": "cdf3fee3e2ac58dcb25d8af160fbd8e02dbc664847fce6870e9378ebe8657694",
+      "archive_bytes": 21692769,
+      "archive_sha256": "c9cd0f06fc129d018b30adf6a1fd4003fc1fc2f005e905fdcd3e4e80438a437b",
+      "verified_lossless": true
+    },
+    "p25-pi16-installation.json": {
+      "entries": 17784,
+      "original_bytes": 3602895,
+      "original_sha256": "68920d2eef973e301ff29250f1eeaa887e1181c0159e75efc65b00eb5248a981",
+      "archive_bytes": 21688440,
+      "archive_sha256": "2c0d59d55d703da1153337468c698b575fa5af345044dee4768b6ffefa6d0509",
+      "verified_lossless": true
+    },
+    "p25-go-installation.json": {
+      "entries": 14755,
+      "original_bytes": 2759014,
+      "original_sha256": "1227ad047fef8f57ac03911635c6ee49db9b48ecc996a801e97c89ca9938e1d0",
+      "archive_bytes": 69974901,
+      "archive_sha256": "31bab33832c29e2e887ce502623615093339d48e842664410998e4905f6073d4",
+      "verified_lossless": true
+    }
+  },
+  "packing_summaries": {
+    "p25-bundle-preflight.json": {
+      "original_sha256": "db8b4bb5731983548e6cf2e4fadf145a396bc6357272b5c261bd5f6d90897d2a",
+      "original_bytes": 2323
+    },
+    "p25-export-dependency-packing.json": {
+      "original_sha256": "d8a3c70c3760342effdd427e968ee2656d71d036f385ad61ad6b089bce434fbb",
+      "original_bytes": 56853
+    }
+  }
+}

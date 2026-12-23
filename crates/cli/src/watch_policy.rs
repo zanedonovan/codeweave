@@ -71,3 +71,29 @@ mod tests {
         }
     }
 }
+
+/// Original local debounce override syntax. Explicit command-line selection
+/// takes precedence; malformed values never change the established default.
+pub fn parse_debounce_env(raw: Option<&str>) -> Option<u64> {
+    let number = raw?.trim().parse::<f64>().ok()?;
+    ((100.0..=60_000.0).contains(&number) && number.fract() == 0.0).then_some(number as u64)
+}
+pub(crate) fn effective_debounce(explicit: Option<u64>, raw: Option<&str>) -> u64 {
+    explicit.or_else(|| parse_debounce_env(raw)).unwrap_or(400)
+}
+
+#[cfg(test)]
+#[test]
+fn debounce_override_is_bounded_and_never_supersedes_cli() {
+    for s in [
+        "0", "99", "-5", "60001", "500.5", "  ", "abc", "NaN", "Infinity",
+    ] {
+        assert_eq!(parse_debounce_env(Some(s)), None);
+        assert_eq!(effective_debounce(None, Some(s)), 400);
+    }
+    assert_eq!(parse_debounce_env(Some("1e3")), Some(1000));
+    assert_eq!(parse_debounce_env(Some("100")), Some(100));
+    assert_eq!(effective_debounce(None, Some("60000")), 60000);
+    assert_eq!(effective_debounce(Some(25), Some("60000")), 25);
+    assert_eq!(effective_debounce(None, None), 400);
+}

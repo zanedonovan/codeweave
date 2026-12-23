@@ -65,3 +65,6 @@ pub mod dynamic_sites;
 
 mod archive_observation;
 pub use archive_observation::{IndexedSource, ScanEnd, MAX_OBSERVED_SOURCE_BYTES};
+
+mod maintenance;
+pub use maintenance::wal_soft_mib;

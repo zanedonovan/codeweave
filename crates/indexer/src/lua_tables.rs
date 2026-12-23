@@ -1,6 +1,7 @@
 //! Same-file Lua/Luau table members are not global function names. Bind only
 //! syntactically static paths on a module-local literal table; obvious writes,
 //! duplicate methods and shadowing make the reference unresolved.
+mod constructed;
 use cg_core::{Edge, GraphFile};
 use std::collections::{BTreeMap, BTreeSet};
 use tree_sitter::{Node, Parser};
@@ -179,5 +180,6 @@ pub fn edges(file: &GraphFile, src: &str) -> Vec<Edge> {
             ..Default::default()
         });
     }
+    out.extend(constructed::edges(file, src, tree.root_node()));
     out
 }

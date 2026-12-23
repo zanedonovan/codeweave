@@ -1,0 +1,526 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "0df3f945caed6bd975e5e50df0b4d7ea887de62cda0a44d62e6bfe0efaa8ddfe",
+  "census_probe_sha256": "ffebab24370d89c3afb030da0cf29f558d896d0c101682d99935f19dfdd93b94",
+  "sources": {
+    "verification/corpus22/run.py": "abd7e0b083eaebd15a530fae7863f0f539703d907dcd1a605506999338e606f3",
+    "verification/corpus22/adapter.mjs": "44ab77a35b1a1105185e26111e420024420e852dcdeea1ee98375e5845b237bf",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "verification/quality/phase16_sites.cjs": "5f3690f4a6fd4a3a2343c658f3fe89db397208e3c8f391b55ada9beeaae321f2",
+    "verification/quality/phase22_parameters.cjs": "985ca19820ad6cea94df80ae12227bf0d5de22e9e4d30120f7bf7d68e542ca31",
+    "crates/indexer/examples/inspect_census.rs": "83f2ffa93ccd0db17fc740c14c0d72658d557e4540892ae840f65f22488756aa"
+  },
+  "suites": {
+    "census.test.ts": "d98eee5fd362eaf3234f43304b0eafaea9170f1f1c88dd78de30ab571ea80b6d",
+    "generated-detection.test.ts": "794e69238a8eda0ebf60b7bb2ff9efa2718005c7afc1fb972ea1b54e8944bc19",
+    "include-config.test.ts": "0ee9520f1ff692b05a455b4f7218b687a41048413034049da2a1f51c5c5c1e4a",
+    "extension-mapping.test.ts": "eee552cf6a46ed12d0b2b9fd0feed6fa4e87da560d82b010f7c328f9374c25ea",
+    "foundation.test.ts": "b356f18b1112b49a220d02bba6757c16c34a56d0f016f513cd145ce414cd1040"
+  },
+  "cases": [
+    {
+      "file": "census.test.ts",
+      "line": 28,
+      "title": "census classification flags fixture directories (case-insensitive testData), keeps test code IN",
+      "expect_sites": 6,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'test' to be 'code' // Object.is equality"
+      }
+    },
+    {
+      "file": "census.test.ts",
+      "line": 38,
+      "title": "census classification generated detection takes precedence over plain code",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "census.test.ts",
+      "line": 44,
+      "title": "census classification scip advice distinguishes compiler-verified from heuristic-only",
+      "expect_sites": 4,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: native census does not publish per-language SCIP producer advice"
+      }
+    },
+    {
+      "file": "census.test.ts",
+      "line": 54,
+      "title": "census report folds counts, breaks out roles, recommends only un-excluded fixtures, previews indexed dirs",
+      "expect_sites": 11,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 6 to be 7 // Object.is equality"
+      }
+    },
+    {
+      "file": "census.test.ts",
+      "line": 88,
+      "title": "census report clean corpus reports no recommendations",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\\n  \"existingExcludes\": [],\\n  \"inde…' to match /corpus looks clean/"
+      }
+    },
+    {
+      "file": "census.test.ts",
+      "line": 94,
+      "title": "census report majorDir rolls up to two segments",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "census.test.ts",
+      "line": 100,
+      "title": "census report previewIndexed recomputes the peek per chosen exclude set (the wizard heart)",
+      "expect_sites": 7,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "census.test.ts",
+      "line": 128,
+      "title": "census scan + --write integration scans a tree, recommends the fixture dir, and --write merges preserving keys",
+      "expect_sites": 6,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "generated-detection.test.ts",
+      "line": 21,
+      "title": "isGeneratedFile classifies Go protobuf / gRPC / pulsar / mock outputs as generated",
+      "expect_sites": 6,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "generated-detection.test.ts",
+      "line": 32,
+      "title": "isGeneratedFile does not flag the hand-written keeper as generated",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "generated-detection.test.ts",
+      "line": 37,
+      "title": "isGeneratedFile catches common cross-language codegen suffixes",
+      "expect_sites": 8,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "generated-detection.test.ts",
+      "line": 48,
+      "title": "isGeneratedFile leaves ordinary source files alone",
+      "expect_sites": 5,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "include-config.test.ts",
+      "line": 253,
+      "title": "include scope — buildScopeIgnore keeps included paths watchable does not ignore an included file, nor the gitignored dir leading to it",
+      "expect_sites": 4,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "include-config.test.ts",
+      "line": 263,
+      "title": "include scope — buildScopeIgnore keeps included paths watchable still ignores everything when no include is configured",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extension-mapping.test.ts",
+      "line": 30,
+      "title": "custom extension → language mapping (#906) detectLanguage / isSourceFile overrides argument maps a custom extension only when present in the overrides",
+      "expect_sites": 4,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extension-mapping.test.ts",
+      "line": 38,
+      "title": "custom extension → language mapping (#906) detectLanguage / isSourceFile overrides argument lets a user mapping take precedence over a built-in extension",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extension-mapping.test.ts",
+      "line": 43,
+      "title": "custom extension → language mapping (#906) detectLanguage / isSourceFile overrides argument is byte-identical to zero-config behavior when no overrides are passed",
+      "expect_sites": 4,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 463,
+      "title": "SPANNERCG_DIR override (#636) codeGraphDirName() defaults to .spannercg when unset",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 468,
+      "title": "SPANNERCG_DIR override (#636) codeGraphDirName() honors a valid override",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected '.spannercg' to be '.spannercg-win' // Object.is equality"
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 485,
+      "title": "SPANNERCG_DIR override (#636) isCodeGraphDataDir() matches the default, the active override, and .spannercg-* siblings",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 492,
+      "title": "SPANNERCG_DIR override (#636) isCodeGraphDataDir() does not match unrelated directories",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 500,
+      "title": "SPANNERCG_DIR override (#636) init writes the index under the overridden directory, not .spannercg",
+      "expect_sites": 4,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 513,
+      "title": "SPANNERCG_DIR override (#636) two index dirs coexist in one tree and the override side skips the sibling",
+      "expect_sites": 4,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 475,
+      "title": "SPANNERCG_DIR override (#636) codeGraphDirName() falls back to .spannercg for invalid value \"foo/bar\"",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": "foo/bar",
+      "parameter_origin": {
+        "binding": "it.each",
+        "index": 0,
+        "line": 475
+      },
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 475,
+      "title": "SPANNERCG_DIR override (#636) codeGraphDirName() falls back to .spannercg for invalid value \"a\\\\b\"",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": "a\\b",
+      "parameter_origin": {
+        "binding": "it.each",
+        "index": 1,
+        "line": 475
+      },
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 475,
+      "title": "SPANNERCG_DIR override (#636) codeGraphDirName() falls back to .spannercg for invalid value \"..\"",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": "..",
+      "parameter_origin": {
+        "binding": "it.each",
+        "index": 2,
+        "line": 475
+      },
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 475,
+      "title": "SPANNERCG_DIR override (#636) codeGraphDirName() falls back to .spannercg for invalid value \"../x\"",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": "../x",
+      "parameter_origin": {
+        "binding": "it.each",
+        "index": 3,
+        "line": 475
+      },
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 475,
+      "title": "SPANNERCG_DIR override (#636) codeGraphDirName() falls back to .spannercg for invalid value \".\"",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": ".",
+      "parameter_origin": {
+        "binding": "it.each",
+        "index": 4,
+        "line": 475
+      },
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 475,
+      "title": "SPANNERCG_DIR override (#636) codeGraphDirName() falls back to .spannercg for invalid value \"/abs/path\"",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": "/abs/path",
+      "parameter_origin": {
+        "binding": "it.each",
+        "index": 5,
+        "line": 475
+      },
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 475,
+      "title": "SPANNERCG_DIR override (#636) codeGraphDirName() falls back to .spannercg for invalid value \"   \"",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": "   ",
+      "parameter_origin": {
+        "binding": "it.each",
+        "index": 6,
+        "line": 475
+      },
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 475,
+      "title": "SPANNERCG_DIR override (#636) codeGraphDirName() falls back to .spannercg for invalid value \"\"",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": "",
+      "parameter_origin": {
+        "binding": "it.each",
+        "index": 7,
+        "line": 475
+      },
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    }
+  ]
+}

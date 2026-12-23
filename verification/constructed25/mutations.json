@@ -1,0 +1,49 @@
+{
+  "subject": "867334854214f0d98180d396c3936d841fb01d51",
+  "verification_sha256": "6d0582af75e9713d5a0bd2e91ef3ed0a229c41d5d4f55fa6296137b3f0bb9130",
+  "dependencies_from_rlib_sha256_last_suite": "c0cf7cffb677f1d4b98bf9c78676726ddf353da2aa18049cc75864d0a0102474",
+  "scope": "Three selected receiver guards, not whole-project mutation coverage. The shared normal artifacts are opened read-only; transient linker peak not measured.",
+  "rows": [
+    {
+      "name": "unchanged lua_table",
+      "result": "passed",
+      "failed": [],
+      "binary_sha256": "7a41bfba3de4d596acee002554f2aa226e58fdbb88f07d70b7a1be89679c8281",
+      "measured_private_bytes": 236994560
+    },
+    {
+      "name": "ignore-lua-factory-metatable",
+      "result": "killed_expected_assertion",
+      "failed": [
+        "constructed_local_prototypes_use_exact_module_and_receiver_sites"
+      ],
+      "binary_sha256": "6f989aa7b8afe166307ca9300fc6a7deda3540ce6a6ae10b87594c66ac905968",
+      "measured_private_bytes": 237088768
+    },
+    {
+      "name": "unchanged kotlin_package_collision",
+      "result": "passed",
+      "failed": [],
+      "binary_sha256": "a920b770fdbc12ab28e4632df321b0674effc13718ad171d996a137b252676e4",
+      "measured_private_bytes": 238989312
+    },
+    {
+      "name": "ignore-kotlin-call-arity",
+      "result": "killed_expected_assertion",
+      "failed": [
+        "same_line_recovered_block_preserves_receiver_binding_and_rolls_back"
+      ],
+      "binary_sha256": "7f9be29e17c44e7321e5a2be027af2c8ce9eb71df3660440eee6b65258f745e2",
+      "measured_private_bytes": 239030272
+    },
+    {
+      "name": "ignore-kotlin-adjacent-binding",
+      "result": "killed_expected_assertion",
+      "failed": [
+        "same_line_recovered_block_preserves_receiver_binding_and_rolls_back"
+      ],
+      "binary_sha256": "878833d1b79291f42397e8589b3e1a964e1997c91820bc7502716d38c77cd947",
+      "measured_private_bytes": 239026176
+    }
+  ]
+}

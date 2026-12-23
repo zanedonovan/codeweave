@@ -1,0 +1,97 @@
+{
+  "previous_sha256": "b567b8af3beaa8ad9d1827aa2e0234b42b4940cbbafbb8fe480376c54859a214",
+  "candidate_sha256": "0df3f945caed6bd975e5e50df0b4d7ea887de62cda0a44d62e6bfe0efaa8ddfe",
+  "driver_sha256": "ba0fd955ce085b380e93cfc0532a4828c73e239e609b135725f3d3513202b964",
+  "old_revision": "cg1-ast:8885887cc879a5488f6c3471cfdd984ccc171b89dfa451a476c27340277095ab",
+  "stages": [
+    {
+      "case": "upgrade",
+      "revision": "cg1-ast:cc6fe6272960939dc7b1fa87fa0c5250aa49b082856e6bd80a2f6eeaf6dbd298",
+      "published": true,
+      "extracted": 4,
+      "reused": 0,
+      "edges": [
+        [
+          "Pages/List.razor",
+          "Models/CatalogBrand.cs",
+          "references",
+          3,
+          10,
+          "heuristic"
+        ]
+      ]
+    },
+    {
+      "case": "repeat",
+      "revision": "cg1-ast:cc6fe6272960939dc7b1fa87fa0c5250aa49b082856e6bd80a2f6eeaf6dbd298",
+      "published": false,
+      "extracted": 0,
+      "reused": 4,
+      "edges": [
+        [
+          "Pages/List.razor",
+          "Models/CatalogBrand.cs",
+          "references",
+          3,
+          10,
+          "heuristic"
+        ]
+      ]
+    },
+    {
+      "case": "retarget",
+      "revision": "cg1-ast:d4e507fa8f383af2006a439566cb6a282a3f9782bc7a8110a53c9df033502cbc",
+      "published": true,
+      "extracted": 1,
+      "reused": 3,
+      "edges": [
+        [
+          "Pages/List.razor",
+          "Entities/CatalogBrand.cs",
+          "references",
+          3,
+          10,
+          "heuristic"
+        ]
+      ]
+    },
+    {
+      "case": "ambiguous",
+      "revision": "cg1-ast:8d3c2afc234a18b5c55eef34f51e46440cbe3b0877760e969b1b9b1d7367b90c",
+      "published": true,
+      "extracted": 1,
+      "reused": 3,
+      "edges": []
+    },
+    {
+      "case": "removed",
+      "revision": "cg1-ast:0a9dd50f01de487e6020aa1f9991e3171d324559d4d43837a90e5d20a33aeb3b",
+      "published": true,
+      "extracted": 0,
+      "reused": 3,
+      "edges": []
+    },
+    {
+      "case": "restored",
+      "revision": "cg1-ast:cc6fe6272960939dc7b1fa87fa0c5250aa49b082856e6bd80a2f6eeaf6dbd298",
+      "published": true,
+      "extracted": 1,
+      "reused": 3,
+      "edges": [
+        [
+          "Pages/List.razor",
+          "Models/CatalogBrand.cs",
+          "references",
+          3,
+          10,
+          "heuristic"
+        ]
+      ]
+    }
+  ],
+  "unsafe_policy": {
+    "refused": "non-UTF8-policy",
+    "code": 1
+  },
+  "published_after_refusal": false
+}

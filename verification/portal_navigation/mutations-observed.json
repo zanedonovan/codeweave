@@ -1,0 +1,41 @@
+{
+  "revision": "531a091f1b726ba324b9606f12bf99c85a083b4f",
+  "source_archive_sha256": "15a457e537a4f479c2e49461c4111984c73c0b1a76a20a5161bd4a6c64b780cb",
+  "runner_sha256": "9d76ebd8755ad73cc9e111cb80c2e976d5bdc244d4c6b6084a91f5c40a33b7c3",
+  "linked_dependencies": {
+    "serde_json": "libserde_json-326b5046548cabca.rlib",
+    "unicode_general_category": "libunicode_general_category-d07afc51ddc5d893.rlib",
+    "tempfile": "libtempfile-b2a56645f8787708.rlib",
+    "sha2": "libsha2-13ab97ea41bb8fb5.rlib",
+    "serde": "libserde-88f99ac194ea8f5c.rlib",
+    "rusqlite": "librusqlite-ebcf7246cace44c7.rlib",
+    "regex": "libregex-978d045478220633.rlib",
+    "unicode_normalization": "libunicode_normalization-44f3acee9622d255.rlib",
+    "anyhow": "libanyhow-f557bd60b5afbe98.rlib",
+    "unicode_casefold": "libunicode_casefold-ca9ce27b4fb1fc9a.rlib",
+    "globset": "libglobset-3d983ad63e230741.rlib"
+  },
+  "baseline": "4 passed",
+  "outcomes": [
+    {
+      "fault": "collapse-separated-roots",
+      "failing_test": "portal::navigation::tests::exact_roots_group_observed_sites_and_pin_expansion",
+      "outcome": "killed"
+    },
+    {
+      "fault": "count-provenance-twice",
+      "failing_test": "portal::navigation::tests::exact_roots_group_observed_sites_and_pin_expansion",
+      "outcome": "killed"
+    },
+    {
+      "fault": "exclude-before-bounded-window",
+      "failing_test": "portal::navigation::tests::damaged_source_id_refuses_read_and_containment_rows_consume_window",
+      "outcome": "killed"
+    },
+    {
+      "fault": "allow-unpinned-expansion",
+      "failing_test": "portal::navigation::tests::exact_roots_group_observed_sites_and_pin_expansion",
+      "outcome": "killed"
+    }
+  ]
+}

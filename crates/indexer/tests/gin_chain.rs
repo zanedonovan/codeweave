@@ -249,7 +249,13 @@ fn known_library_in_same_go_module_links_group_middleware_but_adjacent_module_do
     let p = t.path();
     let mut s = Store::memory().unwrap();
     put(p, "go.mod", "module github.com/gin-gonic/gin\ngo 1.21\n");
-    put(p,"gin.go",&format!("{CORE}\nfunc New() *Engine {{ return &Engine{{}} }}\ntype RouterGroup struct{{}}\nfunc(e *Engine) Group(s string,h ...HandlerFunc) *RouterGroup {{ return &RouterGroup{{}} }}\nfunc(r *RouterGroup) GET(s string,h ...HandlerFunc) {{}}\n"));
+    put(
+        p,
+        "gin.go",
+        &format!(
+            "{CORE}\nfunc New() *Engine {{ return &Engine{{}} }}\ntype RouterGroup struct{{}}\nfunc(e *Engine) Group(s string,h ...HandlerFunc) *RouterGroup {{ return &RouterGroup{{}} }}\nfunc(r *RouterGroup) GET(s string,h ...HandlerFunc) {{}}\n"
+        ),
+    );
     let app = r#"package main
 import g "github.com/gin-gonic/gin"
 func Auth(c *g.Context){}
@@ -305,7 +311,49 @@ fn two_grouped_string_names_do_not_make_a_gin_verb() {
     assert!(f.routes.is_empty());
     assert!(!f.dispatch.iter().any(|(_, _, h)| h == "getUser"));
 }
-#[path = "rest_evidence/mod.rs"]
-mod rest_evidence;
 #[path = "drupal_cases/mod.rs"]
 mod drupal_cases;
+#[path = "rest_evidence/mod.rs"]
+mod rest_evidence;
+
+#[test]
+fn initialized_external_engine_and_local_composite_are_distinct() {
+    let dir = tempdir().unwrap();
+    let p = dir.path();
+    put(p, "go.mod", "module example.com/ginapp");
+    let source = r#"package main
+import g "github.com/gin-gonic/gin"
+func Show(c *g.Context){}
+func setup() {
+    r:=g.Default()
+    r.GET("/valid", Show)
+    z:=&g.Engine{}
+    z.GET("/uninitialized",Show)
+    group:=r.Group("/v2")
+    group.Handle("HEAD","/ready",Show)
+}
+"#;
+    put(p, "main.go", source);
+    let mut store = Store::memory().unwrap();
+    let f = facts(&mut store, p);
+    assert_eq!(
+        f.route,
+        triples(&[
+            ("GET /valid", "main.go", "Show"),
+            ("HEAD /v2/ready", "main.go", "Show")
+        ])
+    );
+    assert!(!f.routes.contains_key("GET /uninitialized"));
+    put(p, "main.go", &source.replace("&g.Engine{}", "g.New()"));
+    assert!(
+        facts(&mut store, p)
+            .routes
+            .contains_key("GET /uninitialized")
+    );
+    put(p, "main.go", source);
+    assert!(
+        !facts(&mut store, p)
+            .routes
+            .contains_key("GET /uninitialized")
+    );
+}

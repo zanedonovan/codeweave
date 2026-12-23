@@ -1,0 +1,387 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "source_sha256": {
+    "rn-event-channel.test.ts": "2042b1dfa9356c5f83615bd515fffd27e4a02452acbcf5b08e30370e92805c7a",
+    "expo-modules.test.ts": "f085c184e41741fd451eebea660bf10b4cf8fe6e98072aa85176d4245b1a4666",
+    "fabric-view.test.ts": "7b130f5b13129d22c29c33d90df668791bcf52db594d1aa7fb9e8a83ce8a4101",
+    "react-native-bridge.test.ts": "5bc606f2630351929f0895569726a54c073a4352a2582a17659235a736b3f67c",
+    "vue-store-extraction.test.ts": "d9a2b8d795cc63ad72970e15eb75f3ec2655816f2828051c915a684f1dc20455",
+    "vuex-dispatch-synthesizer.test.ts": "9857238be1676a2fcda34181243019b7bb1e905c73c39d37caab94f07a798884",
+    "pinia-store-synthesizer.test.ts": "2b8aa00721caa641bfecdbbda4b09de8a50968cf3130b172d3f45fbc086a9884",
+    "redux-thunk-synthesizer.test.ts": "00d1584d75493e39f9954820e450859dcf3254d96c4dd4134de52ed62c70ed3a",
+    "rtk-query-synthesizer.test.ts": "1408de73cb85c34c764fa2670218e7326b6046c55b20db1f7af57bdad9071e30",
+    "extraction.test.ts": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a",
+    "bounded-framework-ids.test.ts": "2949262bdc9efd5ed70d2402ade5f627e28272ecb6da135ad2d275702ff33f88",
+    "frameworks-integration.test.ts": "0d0c1e3e000cdfac19a0ed9a2527d7fa58d200c78b7ca403b84373f482e0d117"
+  },
+  "cli_sha256": "0df3f945caed6bd975e5e50df0b4d7ea887de62cda0a44d62e6bfe0efaa8ddfe",
+  "sdk_sha256": "0a4aabb06ea029f38821c443ea78b16fa48ee6ec1ce401a1fa6a51587e6ec987",
+  "cases": [
+    {
+      "file": "rn-event-channel.test.ts",
+      "line": 31,
+      "title": "RN event channel synthesizer synthesizes an edge from ObjC sendEventWithName: to JS addListener handler",
+      "expect_sites": 5,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 0 to be greater than or equal to 1"
+      }
+    },
+    {
+      "file": "rn-event-channel.test.ts",
+      "line": 81,
+      "title": "RN event channel synthesizer falls back to enclosing JS function when addListener handler is a parameter (wrapper-API pattern)",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      }
+    },
+    {
+      "file": "rn-event-channel.test.ts",
+      "line": 134,
+      "title": "RN event channel synthesizer synthesizes an edge from a Java sendEvent(ctx, \"X\", body) wrapper to a JS handler",
+      "expect_sites": 4,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 0 to be greater than or equal to 1"
+      }
+    },
+    {
+      "file": "expo-modules.test.ts",
+      "line": 104,
+      "title": "Expo Modules end-to-end \u2014 JS caller \u2192 native AsyncFunction JS callsite of a literal AsyncFunction(\"name\") resolves to the native impl node",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+      }
+    },
+    {
+      "file": "expo-modules.test.ts",
+      "line": 163,
+      "title": "Expo Modules end-to-end \u2014 JS caller \u2192 native AsyncFunction extracts GENERIC-typed Kotlin AsyncFunction<T> and pairs the iOS + Android impls",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+      }
+    },
+    {
+      "file": "fabric-view.test.ts",
+      "line": 74,
+      "title": "Fabric end-to-end: JSX consumer \u2192 Fabric component \u2192 native class connects <MyView/> JSX to the native ObjC class via Fabric synthesizer",
+      "expect_sites": 5,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+      }
+    },
+    {
+      "file": "react-native-bridge.test.ts",
+      "line": 313,
+      "title": "React Native cross-platform pairing \u2014 end to end links the Android (@ReactMethod) and iOS (RCT_EXPORT_METHOD) impls of a JS-called method",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+      }
+    },
+    {
+      "file": "vue-store-extraction.test.ts",
+      "line": 34,
+      "title": "vue store extraction extracts Vuex module + Pinia options + Pinia setup store members as function nodes",
+      "expect_sites": 9,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "vue-store-extraction.test.ts",
+      "line": 122,
+      "title": "vue store extraction does not extract a non-exported `const actions = {\u2026}` outside a Vue store file",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "vuex-dispatch-synthesizer.test.ts",
+      "line": 36,
+      "title": "vuex-dispatch synthesizer bridges namespaced dispatch + local commit to the right store handler, excluding an api collision",
+      "expect_sites": 6,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be truthy"
+      }
+    },
+    {
+      "file": "pinia-store-synthesizer.test.ts",
+      "line": 32,
+      "title": "pinia-store synthesizer bridges `const s = useXStore(); s.action()` to the action, across options + setup forms",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "pinia-store-synthesizer.test.ts",
+      "line": 95,
+      "title": "pinia-store synthesizer produces nothing when there is no defineStore factory (not a Pinia store)",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "redux-thunk-synthesizer.test.ts",
+      "line": 33,
+      "title": "redux-thunk synthesizer links each thunk constant to the thunks it dispatches, and skips non-thunks",
+      "expect_sites": 6,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "redux-thunk-synthesizer.test.ts",
+      "line": 91,
+      "title": "redux-thunk synthesizer on a name collision, a dispatch resolves to the THUNK, not a same-named service function",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "rtk-query-synthesizer.test.ts",
+      "line": 37,
+      "title": "rtk-query synthesizer extracts endpoints + generated hooks and bridges hook\u2192endpoint (arrow + method + lazy + factory forms)",
+      "expect_sites": 6,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 0 to be greater than 0"
+      }
+    },
+    {
+      "file": "rtk-query-synthesizer.test.ts",
+      "line": 168,
+      "title": "rtk-query synthesizer does not bridge a hand-written use*Query hook (no createApi, no sentinel) \u2014 0 synth edges",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 6480,
+      "title": "SvelteKit load \u2192 page synthesizer links a +page.svelte to its OWN directory's +page.server.js load, not another route's",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: load links to its own page: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 6523,
+      "title": "Nuxt nested auto-imported component resolution links a `<MediaCard/>` usage to components/media/Card.vue (Nuxt dir-prefixed auto-import)",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: <MediaCard> links Grid to media/Card.vue: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "file": "bounded-framework-ids.test.ts",
+      "line": 25,
+      "title": "boundedSyntheticId is short, prefix-preserving, deterministic, and collision-safe",
+      "expect_sites": 6,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "bounded-framework-ids.test.ts",
+      "line": 37,
+      "title": "boundedSyntheticId stays bounded no matter how large an input part is",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "bounded-framework-ids.test.ts",
+      "line": 45,
+      "title": "framework extractor end-to-end (the crash reproducer) a pathological route literal no longer produces an oversized node id",
+      "expect_sites": 4,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 0 to be greater than 0"
+      }
+    },
+    {
+      "file": "frameworks-integration.test.ts",
+      "line": 123,
+      "title": "Flutter end-to-end \u2014 setState\u2192build synthesis synthesizes a handler\u2192build edge when a State method calls setState",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks-integration.test.ts",
+      "line": 1055,
+      "title": "React Router end-to-end route extraction (.tsx/.jsx) indexes <Route element={<X/>}> routes from a .tsx file and links them to the component",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    }
+  ],
+  "transport_sha256": {
+    "verification/quality/phase16_sites.cjs": "5f3690f4a6fd4a3a2343c658f3fe89db397208e3c8f391b55ada9beeaae321f2",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "verification/framework22/adapter.mjs": "a7edea5a12884a8f05128f2447de152dee2cd664bc1b6b251b13929b4569a555",
+    "verification/framework22/run.py": "1cb417cf0112dca41cfb310384b4204128724eff534e0e8560f22cf116cd7e48",
+    "verification/portable_bodies/adapter.mjs": "afe26663124b8f4de706ea35df062e52c9923101d83539b1af3f752506b03ee5",
+    "verification/extended_bodies/graph-adapter.mjs": "5f6063200974337d31c180381eb30485ccf326d1281ddecff70eeb3c61316b97"
+  },
+  "scope": "Full unchanged framework and mobile test bodies, with readonly projections of actual native fields. Raw edge kind, IDs and metadata preserved. No deployed application or mobile runtime."
+}

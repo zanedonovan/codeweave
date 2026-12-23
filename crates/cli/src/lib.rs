@@ -10,6 +10,7 @@ mod http;
 mod http_tests;
 mod lifecycle;
 mod local_status;
+mod local_maintenance;
 mod managed_archive;
 mod root_guard;
 use root_guard::safe_root;
@@ -133,6 +134,9 @@ enum Cmd {
         /// Suppress the successful report, not errors. The same atomic publication runs.
         #[arg(long, short = 'q', conflicts_with = "json")]
         quiet: bool,
+        /// Defer this writer connection's automatic checkpoint until publication completes.
+        #[arg(long)]
+        defer_wal: bool,
     },
     Sync {
         #[command(flatten)]
@@ -140,6 +144,14 @@ enum Cmd {
         /// Read only these source files; unsupported profiles require a separate full sync.
         #[arg(long = "path", value_name = "RELATIVE_FILE")]
         selected: Vec<String>,
+        /// Defer this writer connection's automatic checkpoint until publication completes.
+        #[arg(long)]
+        defer_wal: bool,
+    },
+    /// Rebuild missing built-in indexes in this existing local archive.
+    RepairIndexes {
+        #[arg(long)]
+        yes: bool,
     },
     /// Delete one named repository from the local graph. No remote deletion route.
     DropRepo {
@@ -173,13 +185,20 @@ enum Cmd {
     },
     /// Find matching lines in graph-related, retained source (not a semantic call count).
     SymbolUses {
-        query: String,
-        #[arg(long, conflicts_with_all = ["file","offset"])]
+        #[arg(required_unless_present = "hint", conflicts_with = "hint")]
+        query: Option<String>,
+        #[arg(long, conflicts_with_all = ["file","offset","graph","expand","hint"])]
         suggest: bool,
-        #[arg(long, conflicts_with = "offset")]
+        #[arg(long, conflicts_with_all = ["offset","graph","expand","hint"])]
         file: Option<String>,
-        #[arg(long)]
+        #[arg(long, conflicts_with_all = ["graph","expand","hint"])]
         offset: Option<u32>,
+        #[arg(long, conflicts_with_all = ["expand","hint"])]
+        graph: bool,
+        #[arg(long, requires = "at_revision", conflicts_with = "hint")]
+        expand: bool,
+        #[arg(long)]
+        hint: bool,
         #[arg(long)]
         at_revision: Option<String>,
     },
@@ -478,7 +497,7 @@ pub fn run() -> Result<()> {
                 compact,
             );
         }
-        Cmd::Sync { index, selected } if !selected.is_empty() => {
+        Cmd::Sync { index, selected, defer_wal } if !selected.is_empty() => {
             ensure!(
                 db.is_file(),
                 "full sync required: graph database does not exist"
@@ -492,11 +511,13 @@ pub fn run() -> Result<()> {
                 "full sync required to change retention, selection or SCIP policy"
             );
             let (mut store, _lease, managed) = writer(&db)?;
-            let report = compat::scoped(&mut store, repo.as_deref(), &index.path, &selected)?;
+            let report = local_maintenance::publish(&mut store, defer_wal, |s| {
+                compat::scoped(s, repo.as_deref(), &index.path, &selected)
+            })?;
             managed.finish(&store)?;
             return out(report, compact);
         }
-        Cmd::Index { options: o, .. } | Cmd::Sync { index: o, .. } => {
+        Cmd::Index { options: o, defer_wal, .. } | Cmd::Sync { index: o, defer_wal, .. } => {
             let root = safe_root(&o.path)?;
             let id = selected_repo(&root, repo.as_deref())?;
             let (mut store, _lease, managed) = writer(&db)?;
@@ -506,12 +527,27 @@ pub fn run() -> Result<()> {
                 store_source: o.store_source,
                 no_scip_guard: o.no_scip_guard,
             };
-            let report = lifecycle::index_report(&mut store, &root, &id, &options)?;
+            let report = local_maintenance::publish(&mut store, defer_wal, |s| {
+                lifecycle::index_report(s, &root, &id, &options)
+            })?;
             managed.finish(&store)?;
             if quiet_index {
                 return Ok(());
             }
             return out(report, compact);
+        }
+        Cmd::RepairIndexes { yes } => {
+            ensure!(yes, "index repair requires --yes");
+            #[cfg(unix)]
+            {
+                let initial = cg_core::ReadOnlyArchive::open(&db)?;
+                let _lease = lifecycle::writer_lease(&db)?;
+                let mut store = Store::open_for_index_repair(&db)?;
+                ensure!(initial.same_archive(&store.pinned_reader()?), "archive replaced before repair");
+                return out(json!({"repaired":store.repair_builtin_indexes()?}), compact);
+            }
+            #[cfg(not(unix))]
+            anyhow::bail!("identity-bound index repair requires Unix");
         }
         Cmd::DropRepo { id, yes } => {
             ensure!(yes, "deletion requires the exact repo ID and --yes");
@@ -671,8 +707,9 @@ pub fn run() -> Result<()> {
             }
             return out(report, compact);
         }
-        Cmd::SymbolUses { query, suggest, file, offset, at_revision } => {
-            let mut args = json!({"query":query});
+        Cmd::SymbolUses { query, suggest, file, offset, at_revision, graph, expand, hint } => {
+            let mut args = json!({"query":query.unwrap_or_default()});
+            for (key, active) in [("graph",graph),("expand",expand),("hint",hint)] { if active {args[key]=true.into();} }
             if suggest { args["suggest"] = true.into(); }
             if let Some(f) = file { args["file"] = f.into(); }
             if let Some(n) = offset { args["offset"] = n.into(); }

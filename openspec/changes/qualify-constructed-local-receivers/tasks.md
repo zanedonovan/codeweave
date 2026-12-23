@@ -1,0 +1,3 @@
+- [x] Bind the 24 exact prior runtime cases and distinguish literal failures, corrected controls, and source-grounded gains.
+- [x] Implement and independently review each admitted local receiver shape, with exact CLI/SDK, compiler/runtime, rollback/warm-fresh, ambiguity and negative controls.
+- [x] Re-run the broader 32-case cohort, focused native tests and selected compiling mutants; retain remaining differences and old coverage measurements.

@@ -1,0 +1,415 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "source_sha256": "ed1ba17aa8a0cf147176d820688ee300528272cd55a160c23a030c818884ec99",
+  "cli_sha256": "0df3f945caed6bd975e5e50df0b4d7ea887de62cda0a44d62e6bfe0efaa8ddfe",
+  "sdk_sha256": "6d72600331b07bdeee207751481cb408e82ae9b600094649cfcba97bf2dd34b0",
+  "frontend": "Debian clang version 19.1.7 (3+b1)",
+  "gcc": "14.2.0",
+  "scope": "Each literal is checked per translation unit; distinct definitions are intentionally NOT presented as compliant with the whole-program ODR.",
+  "rows": [
+    {
+      "line": 1610,
+      "file": "a/svc.cpp",
+      "case": "literal-unlinked",
+      "source_sha256": "7248b6944451863fcf4672173d05dedc7e69238028202ea4bdbdcbe69e45f42b",
+      "errors": 0,
+      "observed_frontend_target": [
+        [
+          [
+            2,
+            25
+          ],
+          [
+            1,
+            23
+          ],
+          false
+        ]
+      ],
+      "public": {
+        "useA": [
+          [
+            "a/svc.cpp:Logger::log",
+            null,
+            2,
+            25
+          ]
+        ]
+      }
+    },
+    {
+      "line": 1610,
+      "file": "b/svc.cpp",
+      "case": "literal-unlinked",
+      "source_sha256": "7714d951943ab3a9a7a1b3069a11bb848686c6943adace460fdfdce8deff3411",
+      "errors": 0,
+      "observed_frontend_target": [
+        [
+          [
+            2,
+            25
+          ],
+          [
+            1,
+            23
+          ],
+          false
+        ]
+      ],
+      "public": {
+        "useB": [
+          [
+            "b/svc.cpp:Logger::log",
+            null,
+            2,
+            25
+          ]
+        ]
+      }
+    },
+    {
+      "line": 1610,
+      "file": "a/svc.cpp",
+      "case": "distinct-class-names",
+      "source_sha256": "edf93d1f3ac5c66efc60efb0b958a3df4ae6c763264c285c196ffb1456479e88",
+      "errors": 0,
+      "observed_frontend_target": [
+        [
+          [
+            2,
+            25
+          ],
+          [
+            1,
+            23
+          ],
+          false
+        ]
+      ],
+      "public": {
+        "useA": [
+          [
+            "a/svc.cpp:LocalA::log",
+            null,
+            2,
+            25
+          ]
+        ]
+      }
+    },
+    {
+      "line": 1610,
+      "file": "b/svc.cpp",
+      "case": "distinct-class-names",
+      "source_sha256": "3d6b3a2f840a3e1f2f6923fc27967c2976c44e7e02d6a267f218c6d34e0d29c1",
+      "errors": 0,
+      "observed_frontend_target": [
+        [
+          [
+            2,
+            25
+          ],
+          [
+            1,
+            23
+          ],
+          false
+        ]
+      ],
+      "public": {
+        "useB": [
+          [
+            "b/svc.cpp:LocalB::log",
+            null,
+            2,
+            25
+          ]
+        ]
+      }
+    },
+    {
+      "line": 1610,
+      "file": "a/svc.cpp",
+      "case": "private-control",
+      "source_sha256": "dc4c5a1cd0b019d5100883f90c1051a4a08a2d849e0c6deaebf7d39248747edb",
+      "errors": 1,
+      "observed_frontend_target": null,
+      "public": {
+        "useA": []
+      }
+    },
+    {
+      "line": 1610,
+      "file": "b/svc.cpp",
+      "case": "private-control",
+      "source_sha256": "41d4d0193fa4d5890daeb71733c8b489d266670c947a03c4ef2054c817ee3322",
+      "errors": 1,
+      "observed_frontend_target": null,
+      "public": {
+        "useB": []
+      }
+    },
+    {
+      "line": 1610,
+      "file": "a/svc.cpp",
+      "case": "restored",
+      "source_sha256": "7248b6944451863fcf4672173d05dedc7e69238028202ea4bdbdcbe69e45f42b",
+      "errors": 0,
+      "observed_frontend_target": [
+        [
+          [
+            2,
+            25
+          ],
+          [
+            1,
+            23
+          ],
+          false
+        ]
+      ],
+      "public": {
+        "useA": [
+          [
+            "a/svc.cpp:Logger::log",
+            null,
+            2,
+            25
+          ]
+        ]
+      }
+    },
+    {
+      "line": 1610,
+      "file": "b/svc.cpp",
+      "case": "restored",
+      "source_sha256": "7714d951943ab3a9a7a1b3069a11bb848686c6943adace460fdfdce8deff3411",
+      "errors": 0,
+      "observed_frontend_target": [
+        [
+          [
+            2,
+            25
+          ],
+          [
+            1,
+            23
+          ],
+          false
+        ]
+      ],
+      "public": {
+        "useB": [
+          [
+            "b/svc.cpp:Logger::log",
+            null,
+            2,
+            25
+          ]
+        ]
+      }
+    },
+    {
+      "line": 1716,
+      "file": "a/svc.cpp",
+      "case": "literal-unlinked",
+      "source_sha256": "1f1e11bd2e56c382e3f6c679c472e44500aa72133f38e4a7da55f95beedd066e",
+      "errors": 0,
+      "observed_frontend_target": [
+        [
+          [
+            2,
+            14
+          ],
+          [
+            1,
+            23
+          ],
+          true
+        ]
+      ],
+      "public": {
+        "useA": [
+          [
+            "a/svc.cpp:Logger::log",
+            null,
+            2,
+            14
+          ]
+        ]
+      }
+    },
+    {
+      "line": 1716,
+      "file": "b/svc.cpp",
+      "case": "literal-unlinked",
+      "source_sha256": "5aa5f911eed02b5854aeaa3d0e0152a0e8c80d35b47b8bf07d59444dd3d768ac",
+      "errors": 0,
+      "observed_frontend_target": [
+        [
+          [
+            2,
+            14
+          ],
+          [
+            1,
+            23
+          ],
+          true
+        ]
+      ],
+      "public": {
+        "useB": [
+          [
+            "b/svc.cpp:Logger::log",
+            null,
+            2,
+            14
+          ]
+        ]
+      }
+    },
+    {
+      "line": 1716,
+      "file": "a/svc.cpp",
+      "case": "distinct-class-names",
+      "source_sha256": "650f85177de257a724d926d49b6a4e2cb6a8cceafbd9723de8d27e59ae16548c",
+      "errors": 0,
+      "observed_frontend_target": [
+        [
+          [
+            2,
+            14
+          ],
+          [
+            1,
+            23
+          ],
+          true
+        ]
+      ],
+      "public": {
+        "useA": [
+          [
+            "a/svc.cpp:LocalA::log",
+            null,
+            2,
+            14
+          ]
+        ]
+      }
+    },
+    {
+      "line": 1716,
+      "file": "b/svc.cpp",
+      "case": "distinct-class-names",
+      "source_sha256": "877192e1324e83afadda4be423f727ba8b4b1168a5844503742ca31c3cfe7817",
+      "errors": 0,
+      "observed_frontend_target": [
+        [
+          [
+            2,
+            14
+          ],
+          [
+            1,
+            23
+          ],
+          true
+        ]
+      ],
+      "public": {
+        "useB": [
+          [
+            "b/svc.cpp:LocalB::log",
+            null,
+            2,
+            14
+          ]
+        ]
+      }
+    },
+    {
+      "line": 1716,
+      "file": "a/svc.cpp",
+      "case": "private-control",
+      "source_sha256": "e9c519d2acc5e4163c45d683d0ca41788567e415c657db3aa615f1a3a897b371",
+      "errors": 1,
+      "observed_frontend_target": null,
+      "public": {
+        "useA": []
+      }
+    },
+    {
+      "line": 1716,
+      "file": "b/svc.cpp",
+      "case": "private-control",
+      "source_sha256": "8f992739bd3c847b62da7a277aeffe9e774ae4e7f60be7bcf91b68b0a285c714",
+      "errors": 1,
+      "observed_frontend_target": null,
+      "public": {
+        "useB": []
+      }
+    },
+    {
+      "line": 1716,
+      "file": "a/svc.cpp",
+      "case": "restored",
+      "source_sha256": "1f1e11bd2e56c382e3f6c679c472e44500aa72133f38e4a7da55f95beedd066e",
+      "errors": 0,
+      "observed_frontend_target": [
+        [
+          [
+            2,
+            14
+          ],
+          [
+            1,
+            23
+          ],
+          true
+        ]
+      ],
+      "public": {
+        "useA": [
+          [
+            "a/svc.cpp:Logger::log",
+            null,
+            2,
+            14
+          ]
+        ]
+      }
+    },
+    {
+      "line": 1716,
+      "file": "b/svc.cpp",
+      "case": "restored",
+      "source_sha256": "5aa5f911eed02b5854aeaa3d0e0152a0e8c80d35b47b8bf07d59444dd3d768ac",
+      "errors": 0,
+      "observed_frontend_target": [
+        [
+          [
+            2,
+            14
+          ],
+          [
+            1,
+            23
+          ],
+          true
+        ]
+      ],
+      "public": {
+        "useB": [
+          [
+            "b/svc.cpp:Logger::log",
+            null,
+            2,
+            14
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -48,6 +48,10 @@ fn nested_go_module_root_must_be_a_whole_directory() {
         ("apps/api/billing2/a.go", Some("host/api/billing2")),
         ("apps/apiextra/a.go", None),
     ] {
-        assert_eq!(package_path(&mods, p).as_deref(), want, "{p}");
+        assert_eq!(
+            package_scope(&mods, p).map(|(_, m)| m).as_deref(),
+            want,
+            "{p}"
+        );
     }
 }

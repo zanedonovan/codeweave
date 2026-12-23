@@ -1,0 +1,62 @@
+{
+  "binary_sha256": "0df3f945caed6bd975e5e50df0b4d7ea887de62cda0a44d62e6bfe0efaa8ddfe",
+  "probe_sha256": "62b37bc5d7f8eeea8be24f9aa0f298804f72d7a3815d0f9f1757cbd7454fab6c",
+  "verifier_sha256": "907f5b276296488d91d51ec57206e5ce87c59c96e5da77971b35e3dcacd5b39b",
+  "legacy": false,
+  "original_wasm": {
+    "a/widget.rb": [
+      [
+        "implements",
+        "Comparable",
+        "a/widget.rb",
+        2,
+        2
+      ],
+      [
+        "calls",
+        "ping",
+        null,
+        3,
+        13
+      ]
+    ],
+    "b/W.php": [
+      [
+        "implements",
+        "SoftDeletes",
+        "b/W.php",
+        3,
+        2
+      ],
+      [
+        "calls",
+        "ping",
+        null,
+        4,
+        17
+      ]
+    ],
+    "op.cpp": [
+      [
+        "calls",
+        "it.operator*",
+        null,
+        2,
+        44
+      ]
+    ]
+  },
+  "fresh_warm": {
+    "positive": "d5c5cb09f460b5e00f5ff6c2eabd3b1030fbc55144c254c56193d64664d0d09c",
+    "untouched": "d5c5cb09f460b5e00f5ff6c2eabd3b1030fbc55144c254c56193d64664d0d09c",
+    "changed_mixin": "e7854ff0237d9fb5625fc35036580363b96c78038ca61ed36421efe25e1a1d03",
+    "source_renamed": "55f12eb1a2e333f26c0a6908d57da67a4b594126d743aa69603ffe6679a8d964",
+    "restored": "d5c5cb09f460b5e00f5ff6c2eabd3b1030fbc55144c254c56193d64664d0d09c",
+    "valid_operator": "3551b91f26e7927253ba3da9d9a7031ce97456e5367723061c90ff9253033f91",
+    "source_removed": "d5c5cb09f460b5e00f5ff6c2eabd3b1030fbc55144c254c56193d64664d0d09c"
+  },
+  "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+  "compiler_only": true,
+  "rollback_verified": true,
+  "source_retained": false
+}

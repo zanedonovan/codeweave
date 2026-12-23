@@ -1,0 +1,13 @@
+{
+  "scope": "The actual completed coverage/export was not rejected by any test. The first collector supplied the .66 receipt path with actual .67 full export, correctly refused by digest guard. Only the previous report directory was corrected. Raw profiles, current export, product and verifier unchanged; no Cargo or external rerun.",
+  "rejected_collector_log_sha256": "db43f3d362be43c215ffcdcd55e51853a298fe6f3fc94f5630dbf075b35c1cc1",
+  "exit": 1,
+  "rejected_partial_old_source_stable_sha256": "e5e1dd5bc41d68dce4d6f966b222e75fee3b02562901c0374c418588fb27bea0",
+  "prior_manifest_sha256": "b4074460c837579ac1d27f81333f3c7b4c44daf7ab8893a7a22f0e48dc9e0bcb",
+  "prior_full_export_sha256": "3fb7e6126f343579ac3152eed1fbfee62aa64b08859a7b2f8ed0014b723c10db",
+  "current_full_export_sha256": "21504c20bf3e3a6cb13eab0a94774c79b585a84c59089d218f4cd2e68c80783d",
+  "collector_before_sha256": "0935fc246c472cac53cc3df56af4d8334a421e960601d3a293eda2a000b3463b",
+  "collector_after_sha256": "09dd308ba2e2656a924e684965f772f18b6bb8f712cd72e65c6114a3f1dd91e4",
+  "rejected_input": "7163ae0 receipt paired to 908999e export",
+  "correct_previous_report": "908999e"
+}

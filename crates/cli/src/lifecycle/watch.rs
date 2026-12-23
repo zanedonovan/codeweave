@@ -62,10 +62,13 @@ fn observations(
         {
             continue;
         }
-        if !rel.components().any(|c| crate::watch_scope::ignored_component(c.as_os_str())) && (!rel.starts_with(".git")
-            || rel == Path::new(".git/HEAD")
-            || rel == Path::new(".git/index")
-            || rel.starts_with(".git/refs"))
+        if !rel
+            .components()
+            .any(|c| crate::watch_scope::ignored_component(c.as_os_str()))
+            && (!rel.starts_with(".git")
+                || rel == Path::new(".git/HEAD")
+                || rel == Path::new(".git/index")
+                || rel.starts_with(".git/refs"))
         {
             add(Some(rel));
         }
@@ -177,10 +180,19 @@ async fn serve(
     let owner = crate::archive_access::Ownership::new(Some((super::lock_name(db)?, lease)));
     owner.verify(|| store.supervise_writer())?;
     let db = db.canonicalize()?;
-    let queue = std::sync::Arc::new(Queue::new(
-        Duration::from_millis(args.debounce_ms),
-        Duration::from_secs(args.reconcile_secs),
+    let raw = std::env::var("SPANNERCG_WATCH_DEBOUNCE_MS").ok();
+    let explicit = args.debounce_ms.is_some()
+        || crate::watch_policy::parse_debounce_env(raw.as_deref()).is_some();
+    let quiet = Duration::from_millis(crate::watch_policy::effective_debounce(
+        args.debounce_ms,
+        raw.as_deref(),
     ));
+    let periodic = Duration::from_secs(args.reconcile_secs);
+    let queue = std::sync::Arc::new(if explicit {
+        Queue::with_small_batch_policy(quiet, periodic, false)
+    } else {
+        Queue::new(quiet, periodic)
+    });
     let queued = queue.clone();
     let watch_root = root.clone();
     let watch_db = db.clone();

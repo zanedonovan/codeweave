@@ -1,0 +1,120 @@
+{
+  "binary_sha256": "0df3f945caed6bd975e5e50df0b4d7ea887de62cda0a44d62e6bfe0efaa8ddfe",
+  "historical_writer_sha256": "5005f6afd41a32b3d9da119b464f6dc4597d1366439c3e5107e1e05f82112889",
+  "historical_writer_commit": "005fa3a715700146c9ded7c9fd9336d6899115a9",
+  "harness_sha256": {
+    "portal_navigation/legacy.py": "0c19be50b8b9cbfd0ff3f080c65465eae1ae7b5f3e4913ed4e313dc532cb0913",
+    "quality/public_mcp.py": "6b57fe7e7054a0139d2f51dd0a20f571c99febbbd0b8ebdbbb788c3fc8cdb14c"
+  },
+  "initial_source_sha256": {
+    "first/feature.test.ts": "7fcc5ec4056b5e13dceefdaaba876333610f35a9687fda0e350ea6d7f6c9be0e",
+    "first/focal.ts": "7bedad8514aace8139fd9b2186435213facf5a1a6cf363244e5d03b22dee82a8",
+    "second/feature.test.ts": "7fcc5ec4056b5e13dceefdaaba876333610f35a9687fda0e350ea6d7f6c9be0e",
+    "second/focal.ts": "7bedad8514aace8139fd9b2186435213facf5a1a6cf363244e5d03b22dee82a8"
+  },
+  "final_source_sha256": {
+    "first/feature.test.ts": "7fcc5ec4056b5e13dceefdaaba876333610f35a9687fda0e350ea6d7f6c9be0e",
+    "first/focal.ts": "5ed982fc92aec163778102802db491e050d19051ac7aac1be0f14937c7af94ea",
+    "second/feature.test.ts": "7fcc5ec4056b5e13dceefdaaba876333610f35a9687fda0e350ea6d7f6c9be0e",
+    "second/focal.ts": "7bedad8514aace8139fd9b2186435213facf5a1a6cf363244e5d03b22dee82a8"
+  },
+  "old_actual_rows": [
+    [
+      "first",
+      "verify",
+      "focal",
+      "calls",
+      "heuristic",
+      2,
+      34
+    ],
+    [
+      "second",
+      "verify",
+      "focal",
+      "calls",
+      "heuristic",
+      2,
+      34
+    ]
+  ],
+  "initial_qualifier_tables": [],
+  "checks": {
+    "actual historical producer schema version four": true,
+    "actual schema-four old writer absent qualifier tables": true,
+    "actual old heuristic rows in both named repos": true,
+    "cold first actual CLI matches native MCP snapshot": true,
+    "cold first normal heuristic navigation preserved": true,
+    "missing supplemental table branch withholds unqualified heuristic caller sites": true,
+    "cold second actual CLI matches native MCP snapshot": true,
+    "cold second normal heuristic navigation preserved": true,
+    "second historical repo also unqualified": true,
+    "cold reads did not change archive bytes or schema/revisions": true,
+    "only selected repo changed and qualifiers newly installed": true,
+    "warm first actual CLI matches native MCP snapshot": true,
+    "warm first normal heuristic navigation preserved": true,
+    "current real republish permits call-site witness": true,
+    "warm untouched second actual CLI matches native MCP snapshot": true,
+    "warm untouched second normal heuristic navigation preserved": true,
+    "writer + sibling publication cannot certify old rows": true,
+    "both historical and current binaries unchanged": true
+  },
+  "observed": {
+    "cold first": {
+      "revision": "cg1-ast:d60a53de14888879b0cc74a17972ede3e23e7663b794abf6313846074a0defca",
+      "qualified": false,
+      "groups": []
+    },
+    "cold second": {
+      "revision": "cg1-ast:d60a53de14888879b0cc74a17972ede3e23e7663b794abf6313846074a0defca",
+      "qualified": false,
+      "groups": []
+    },
+    "warm first": {
+      "revision": "cg1-ast:3b6a154821b97cd5052859ddb13e775ca2c9041496d89379890f9e69b4bd05c8",
+      "qualified": true,
+      "groups": [
+        {
+          "directCallSites": [
+            {
+              "calleeId": "function:85407816e61804f6e0c874fcccfa9599",
+              "callerFile": "feature.test.ts",
+              "callerId": "function:0e8a50afd2acaec71040a31ac82b28b1",
+              "callerName": "verify",
+              "column": 34,
+              "line": 2,
+              "provenance": "heuristic"
+            }
+          ],
+          "file": "focal.ts",
+          "incomplete": false,
+          "name": "focal",
+          "rootId": "function:85407816e61804f6e0c874fcccfa9599",
+          "testFileEvidence": [
+            {
+              "calls": [
+                {
+                  "calleeId": "function:85407816e61804f6e0c874fcccfa9599",
+                  "callerFile": "feature.test.ts",
+                  "callerId": "function:0e8a50afd2acaec71040a31ac82b28b1",
+                  "callerName": "verify",
+                  "column": 34,
+                  "line": 2,
+                  "provenance": "heuristic"
+                }
+              ],
+              "file": "feature.test.ts",
+              "hops": 1
+            }
+          ]
+        }
+      ]
+    },
+    "warm untouched second": {
+      "revision": "cg1-ast:d60a53de14888879b0cc74a17972ede3e23e7663b794abf6313846074a0defca",
+      "qualified": false,
+      "groups": []
+    }
+  },
+  "scope": "Actual P11 writer-created archive, no DROP TABLE or schema edits. Current CLI and negotiated rmcp reads on the same local indexed archive."
+}

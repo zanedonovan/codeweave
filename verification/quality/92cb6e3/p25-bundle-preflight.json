@@ -1,0 +1,38 @@
+{
+  "bundles": {
+    "go": {
+      "inventory_entries": 14755,
+      "inventory_sha256": "4020bb98bbe52afe35ba73bdfb29adf5d4bbfb15c231e8c18a35dfeb20e7d95f",
+      "packed_manifest_sha256": "d69e6bb1d391dd3bf35ac9c5069b4aaa64c4959bc77ab47bb89847b84e3ecbaa",
+      "archive_sha256": "31bab33832c29e2e887ce502623615093339d48e842664410998e4905f6073d4",
+      "archive_bytes": 69974901,
+      "workspace_before": 10870525952,
+      "workspace_after": 11079200768,
+      "provenance_entries": 2,
+      "provenance_digest": "422484af0aea9012085a1448b737b52a5647230b1f1bb88ef07632c76ef30b0e"
+    },
+    "pi": {
+      "inventory_entries": 17784,
+      "inventory_sha256": "5bba17891f94bd4cc1a4a6368dea707328c487722c6fbdc6cb6980cb9fe1048b",
+      "packed_manifest_sha256": "4bbd1d9233ba8893474b5531b73e858e693993325380c94e00d7e7218bfd3796",
+      "archive_sha256": "c9cd0f06fc129d018b30adf6a1fd4003fc1fc2f005e905fdcd3e4e80438a437b",
+      "archive_bytes": 21692769,
+      "workspace_before": 11079200768,
+      "workspace_after": 11232518144,
+      "provenance_entries": 2,
+      "provenance_digest": "bfb729c5c5f29f77f0de855f00660b3ebcee7163983fa3ffca17f60c4cd89e5c"
+    },
+    "pi16": {
+      "inventory_entries": 17784,
+      "inventory_sha256": "6f8ab662032c010a64289a3b85a0e3560cdc122084c8e026784ec9489d25442c",
+      "packed_manifest_sha256": "fc23234b7f802792967f88ecd67ec8a37c7e29d27548155cbd7d9c11ec07ba12",
+      "archive_sha256": "2c0d59d55d703da1153337468c698b575fa5af345044dee4768b6ffefa6d0509",
+      "archive_bytes": 21688440,
+      "workspace_before": 11232518144,
+      "workspace_after": 11385839616,
+      "provenance_entries": 2,
+      "provenance_digest": "3143a7f247c115703c1210c48544a9a60ff4860dd0a83c6e4447de3d279cfcd0"
+    }
+  },
+  "scope": "Pre-link actual verified lossless tool/package installations stored only on durable workspace; no volatile historical archive move."
+}

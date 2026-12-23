@@ -3,6 +3,7 @@ use anyhow::{ensure, Result};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
+mod navigation;
 pub(crate) mod sql;
 pub const PAGE: usize = 10;
 pub const FILES: usize = 40;

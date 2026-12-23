@@ -1,0 +1,48 @@
+{
+  "binary_sha256": "b567b8af3beaa8ad9d1827aa2e0234b42b4940cbbafbb8fe480376c54859a214",
+  "verifier_sha256": "bee09b16d1c2948b5b61351dba58cdc4896cd0f0014a843cecb33caac2631b67",
+  "legacy": true,
+  "typed_uses": [],
+  "explicit_file_import_utf16_columns": [
+    9,
+    2,
+    0
+  ],
+  "warm_equals_fresh_by_scenario": {
+    "positive": "8900178617acdaf1e2e38335056e3929f2a8fc5848c1c68919eb03b2bb13a4b5",
+    "noop": "8900178617acdaf1e2e38335056e3929f2a8fc5848c1c68919eb03b2bb13a4b5",
+    "ruby_foreign_receiver": "8900178617acdaf1e2e38335056e3929f2a8fc5848c1c68919eb03b2bb13a4b5",
+    "ruby_load_path": "8900178617acdaf1e2e38335056e3929f2a8fc5848c1c68919eb03b2bb13a4b5",
+    "ruby_interpolation": "039639bb6785837e9a8f77d9577118a2cb9bf198ad0dd38df65160292ff79f99",
+    "ruby_expression": "9748d8ee5c578d46ed99ad5282e31f87b653334f3b57d344d61835d7e48efd90",
+    "ruby_escape": "98bc86112ced334274fc1ef0c654024cd5db34ead2bdd10e58b21c10da3e319a",
+    "ruby_project_method_shadow": "86d4943fc0352c73b3aff13b574e5ba69ea820b512b476f714d4b835b1501fea",
+    "ruby_alias": "8900178617acdaf1e2e38335056e3929f2a8fc5848c1c68919eb03b2bb13a4b5",
+    "ruby_undef": "8900178617acdaf1e2e38335056e3929f2a8fc5848c1c68919eb03b2bb13a4b5",
+    "ruby_restored": "8900178617acdaf1e2e38335056e3929f2a8fc5848c1c68919eb03b2bb13a4b5",
+    "dart_show": "8900178617acdaf1e2e38335056e3929f2a8fc5848c1c68919eb03b2bb13a4b5",
+    "dart_hide": "8900178617acdaf1e2e38335056e3929f2a8fc5848c1c68919eb03b2bb13a4b5",
+    "dart_prefix": "8900178617acdaf1e2e38335056e3929f2a8fc5848c1c68919eb03b2bb13a4b5",
+    "dart_conditional": "8900178617acdaf1e2e38335056e3929f2a8fc5848c1c68919eb03b2bb13a4b5",
+    "dart_competing_import": "4bbd308620814517603f97860347a4f874a096ef204ee91391499dfd3763ac64",
+    "dart_type_parameter": "8900178617acdaf1e2e38335056e3929f2a8fc5848c1c68919eb03b2bb13a4b5",
+    "dart_foreign_qualified": "8900178617acdaf1e2e38335056e3929f2a8fc5848c1c68919eb03b2bb13a4b5",
+    "dart_missing_exact_file": "247ff05382e9a3b7953cbce3d68e726463d37fe321ca03bec469e7c1e29e0ff3",
+    "dart_restored": "8900178617acdaf1e2e38335056e3929f2a8fc5848c1c68919eb03b2bb13a4b5",
+    "pascal_unit_name": "8c54ca784388b0d4c81e7e081f0e5b60ec01d283c5fda78a0d9917232d7cce9e",
+    "pascal_comment": "8900178617acdaf1e2e38335056e3929f2a8fc5848c1c68919eb03b2bb13a4b5",
+    "pascal_conditional": "8900178617acdaf1e2e38335056e3929f2a8fc5848c1c68919eb03b2bb13a4b5",
+    "pascal_missing_sibling": "ce5129b532baa95d9b37c10e27d2a48fc4aff3d58b2030b104d6def03cdbbf37",
+    "pascal_restored": "8900178617acdaf1e2e38335056e3929f2a8fc5848c1c68919eb03b2bb13a4b5"
+  },
+  "scip_both_ends": [
+    "lib/service.dart",
+    "lib/models.dart",
+    "lib/init.rb",
+    "lib/app/worker.rb",
+    "forms/Panel.pas",
+    "forms/Panel.dfm"
+  ],
+  "source_retained": false,
+  "runtime_executed": false
+}

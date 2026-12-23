@@ -1,0 +1,509 @@
+{
+  "previous_sha256": "71cfb6ac7212c9d372a9898cfcd62dcbb4479912579b72a274915e9e372b3159",
+  "candidate_sha256": "0df3f945caed6bd975e5e50df0b4d7ea887de62cda0a44d62e6bfe0efaa8ddfe",
+  "transport_sha256": "bf7a9e7a3b8ebb7fe76327be245fdeee931bfc0754c3e6e639f470c2c28f65aa",
+  "fixture_sha256": {
+    "go.mod": "048f64e8f6a8370cb14da788368819d4db39ea2314be2ef121cb3535932ce159",
+    "req/req.go": "f64ec05151be8054679e82297f3a7513495c7ffd7ff11c0e4aaa43c9e8c61ca0",
+    "worker/w.go": "da37ef2fa682fd773f74e0826387a4edaaeefc827621764f4f7b6e7bc689a358",
+    "ui/gin.go": "e431e93b3ead157d424874bc9d8aeb008cde671ae8c22fede906398591d5c0c7"
+  },
+  "stage": false,
+  "epochs": [
+    {
+      "revision": "cg1-ast:56ddcb30301d3c85b6cff1c69cf41c656fd2da3037673122c7d32260ad31b3cf",
+      "extracted": 3,
+      "reused": 0,
+      "published": true
+    },
+    {
+      "revision": "cg1-ast:726fee7b74d2e289867de77c6f032237f0d01cabdee98953cbce36ccae3c6fd0",
+      "extracted": 3,
+      "reused": 0,
+      "published": true
+    },
+    {
+      "revision": "cg1-ast:726fee7b74d2e289867de77c6f032237f0d01cabdee98953cbce36ccae3c6fd0",
+      "extracted": 3,
+      "reused": 0,
+      "published": true
+    },
+    {
+      "revision": "cg1-ast:726fee7b74d2e289867de77c6f032237f0d01cabdee98953cbce36ccae3c6fd0",
+      "extracted": 0,
+      "reused": 3,
+      "published": false
+    }
+  ],
+  "previous": {
+    "routes": {
+      "ANY /early": {
+        "id": "route:5846cc39d0fa7956bdc6fb0aa5fda326",
+        "path": "req/req.go",
+        "line": 3
+      },
+      "GET /good": {
+        "id": "route:9cb76956a41538962ebab0b589b045c4",
+        "path": "ui/gin.go",
+        "line": 6
+      },
+      "GET /bad": {
+        "id": "route:6be6b49f470f9044f3b93a4febd6a4d4",
+        "path": "ui/gin.go",
+        "line": 8
+      }
+    },
+    "links": [
+      {
+        "route": "ANY /early",
+        "target": "Bad",
+        "target_path": "worker/w.go",
+        "edge": {
+          "source": "route:5846cc39d0fa7956bdc6fb0aa5fda326",
+          "target": "method:c641635e02b256ee78a41663621f4f20",
+          "kind": "calls",
+          "line": 3,
+          "column": null,
+          "provenance": "heuristic",
+          "metadata": {
+            "basis": "declared-request-input",
+            "declaredAt": "worker/w.go:5",
+            "registrationVerified": false,
+            "requestType": "EarlyReq",
+            "route": "ANY /early",
+            "synthesizedBy": "goframe-route"
+          }
+        }
+      },
+      {
+        "route": "GET /bad",
+        "target": "Show",
+        "target_path": "ui/gin.go",
+        "edge": {
+          "source": "route:6be6b49f470f9044f3b93a4febd6a4d4",
+          "target": "function:e9407bb709d4711a7faa5987417cdc90",
+          "kind": "references",
+          "line": 8,
+          "column": 1,
+          "provenance": "heuristic",
+          "metadata": {
+            "basis": "framework-handler",
+            "framework": "gin"
+          }
+        }
+      },
+      {
+        "route": "GET /good",
+        "target": "Show",
+        "target_path": "ui/gin.go",
+        "edge": {
+          "source": "route:9cb76956a41538962ebab0b589b045c4",
+          "target": "function:e9407bb709d4711a7faa5987417cdc90",
+          "kind": "references",
+          "line": 6,
+          "column": 1,
+          "provenance": "heuristic",
+          "metadata": {
+            "basis": "framework-handler",
+            "framework": "gin"
+          }
+        }
+      }
+    ]
+  },
+  "upgraded": {
+    "routes": {
+      "ANY /early": {
+        "id": "route:5846cc39d0fa7956bdc6fb0aa5fda326",
+        "path": "req/req.go",
+        "line": 3
+      },
+      "ANY /late": {
+        "id": "route:b68a5890134dbcd19c63071632953c3d",
+        "path": "req/req.go",
+        "line": 4
+      },
+      "GET /good": {
+        "id": "route:9cb76956a41538962ebab0b589b045c4",
+        "path": "ui/gin.go",
+        "line": 6
+      }
+    },
+    "links": [
+      {
+        "route": "ANY /late",
+        "target": "Good",
+        "target_path": "worker/w.go",
+        "edge": {
+          "source": "route:b68a5890134dbcd19c63071632953c3d",
+          "target": "method:20de7cb52e3120af15f507f288e8b313",
+          "kind": "calls",
+          "line": 4,
+          "column": null,
+          "provenance": "heuristic",
+          "metadata": {
+            "basis": "declared-request-input",
+            "declaredAt": "worker/w.go:6",
+            "registrationVerified": false,
+            "requestType": "LateReq",
+            "route": "ANY /late",
+            "synthesizedBy": "goframe-route"
+          }
+        }
+      },
+      {
+        "route": "GET /good",
+        "target": "Show",
+        "target_path": "ui/gin.go",
+        "edge": {
+          "source": "route:9cb76956a41538962ebab0b589b045c4",
+          "target": "function:e9407bb709d4711a7faa5987417cdc90",
+          "kind": "references",
+          "line": 6,
+          "column": 1,
+          "provenance": "heuristic",
+          "metadata": {
+            "basis": "framework-handler",
+            "framework": "gin"
+          }
+        }
+      }
+    ]
+  },
+  "fresh": {
+    "routes": {
+      "ANY /early": {
+        "id": "route:5846cc39d0fa7956bdc6fb0aa5fda326",
+        "path": "req/req.go",
+        "line": 3
+      },
+      "ANY /late": {
+        "id": "route:b68a5890134dbcd19c63071632953c3d",
+        "path": "req/req.go",
+        "line": 4
+      },
+      "GET /good": {
+        "id": "route:9cb76956a41538962ebab0b589b045c4",
+        "path": "ui/gin.go",
+        "line": 6
+      }
+    },
+    "links": [
+      {
+        "route": "ANY /late",
+        "target": "Good",
+        "target_path": "worker/w.go",
+        "edge": {
+          "source": "route:b68a5890134dbcd19c63071632953c3d",
+          "target": "method:20de7cb52e3120af15f507f288e8b313",
+          "kind": "calls",
+          "line": 4,
+          "column": null,
+          "provenance": "heuristic",
+          "metadata": {
+            "basis": "declared-request-input",
+            "declaredAt": "worker/w.go:6",
+            "registrationVerified": false,
+            "requestType": "LateReq",
+            "route": "ANY /late",
+            "synthesizedBy": "goframe-route"
+          }
+        }
+      },
+      {
+        "route": "GET /good",
+        "target": "Show",
+        "target_path": "ui/gin.go",
+        "edge": {
+          "source": "route:9cb76956a41538962ebab0b589b045c4",
+          "target": "function:e9407bb709d4711a7faa5987417cdc90",
+          "kind": "references",
+          "line": 6,
+          "column": 1,
+          "provenance": "heuristic",
+          "metadata": {
+            "basis": "framework-handler",
+            "framework": "gin"
+          }
+        }
+      }
+    ]
+  },
+  "controls": {
+    "compatible_result": {
+      "links": [
+        [
+          "ANY /early",
+          "Bad",
+          "calls"
+        ],
+        [
+          "ANY /late",
+          "Good",
+          "calls"
+        ],
+        [
+          "GET /good",
+          "Show",
+          "references"
+        ]
+      ],
+      "revision": "cg1-ast:ab9ac8b87d53ca81754e6e3348b2bd10c8ed94ff31b57280eea60c69fa6634ab",
+      "routes": [
+        "ANY /early",
+        "ANY /late",
+        "GET /good"
+      ]
+    },
+    "duplicate_handler": {
+      "links": [
+        [
+          "ANY /early",
+          "Bad",
+          "calls"
+        ],
+        [
+          "GET /good",
+          "Show",
+          "references"
+        ]
+      ],
+      "revision": "cg1-ast:d65f2a3ba4b74c4b40805d08241308a7f9afcb9a80332e8429fd501c47e15285",
+      "routes": [
+        "ANY /early",
+        "ANY /late",
+        "GET /good"
+      ]
+    },
+    "covered_duplicate": {
+      "links": [
+        [
+          "ANY /early",
+          "Bad",
+          "calls"
+        ],
+        [
+          "GET /good",
+          "Show",
+          "references"
+        ]
+      ],
+      "revision": "cg1-scip:153161c3d8f18c83e7857e77a9a10fbb031e883bf107764d145236b70f86a1ec",
+      "routes": [
+        "ANY /early",
+        "ANY /late",
+        "GET /good"
+      ]
+    },
+    "duplicate_removed": {
+      "links": [
+        [
+          "ANY /early",
+          "Bad",
+          "calls"
+        ],
+        [
+          "ANY /late",
+          "Good",
+          "calls"
+        ],
+        [
+          "GET /good",
+          "Show",
+          "references"
+        ]
+      ],
+      "revision": "cg1-ast:ab9ac8b87d53ca81754e6e3348b2bd10c8ed94ff31b57280eea60c69fa6634ab",
+      "routes": [
+        "ANY /early",
+        "ANY /late",
+        "GET /good"
+      ]
+    },
+    "covered_req-req.go": {
+      "links": [
+        [
+          "GET /good",
+          "Show",
+          "references"
+        ]
+      ],
+      "revision": "cg1-scip:1b08c9e4c9d3223b9834195af829ba3e9e2990fcf37ea36fa85902d665f02428",
+      "routes": [
+        "GET /good"
+      ]
+    },
+    "overlay_removed_req-req.go": {
+      "links": [
+        [
+          "ANY /early",
+          "Bad",
+          "calls"
+        ],
+        [
+          "ANY /late",
+          "Good",
+          "calls"
+        ],
+        [
+          "GET /good",
+          "Show",
+          "references"
+        ]
+      ],
+      "revision": "cg1-ast:ab9ac8b87d53ca81754e6e3348b2bd10c8ed94ff31b57280eea60c69fa6634ab",
+      "routes": [
+        "ANY /early",
+        "ANY /late",
+        "GET /good"
+      ]
+    },
+    "covered_worker-w.go": {
+      "links": [
+        [
+          "GET /good",
+          "Show",
+          "references"
+        ]
+      ],
+      "revision": "cg1-scip:94a58b16f4f4369c1548864a4d0cf879e620d88bc2a3046bea2852090b590ce3",
+      "routes": [
+        "ANY /early",
+        "ANY /late",
+        "GET /good"
+      ]
+    },
+    "overlay_removed_worker-w.go": {
+      "links": [
+        [
+          "ANY /early",
+          "Bad",
+          "calls"
+        ],
+        [
+          "ANY /late",
+          "Good",
+          "calls"
+        ],
+        [
+          "GET /good",
+          "Show",
+          "references"
+        ]
+      ],
+      "revision": "cg1-ast:ab9ac8b87d53ca81754e6e3348b2bd10c8ed94ff31b57280eea60c69fa6634ab",
+      "routes": [
+        "ANY /early",
+        "ANY /late",
+        "GET /good"
+      ]
+    },
+    "error_shadow": {
+      "links": [
+        [
+          "GET /good",
+          "Show",
+          "references"
+        ]
+      ],
+      "revision": "cg1-ast:2a2dc048dd457c1c63b3658f768aae8ac6bb7c4b7fa803c6186ed6357b234e74",
+      "routes": [
+        "ANY /early",
+        "ANY /late",
+        "GET /good"
+      ]
+    },
+    "shadow_removed": {
+      "links": [
+        [
+          "ANY /early",
+          "Bad",
+          "calls"
+        ],
+        [
+          "ANY /late",
+          "Good",
+          "calls"
+        ],
+        [
+          "GET /good",
+          "Show",
+          "references"
+        ]
+      ],
+      "revision": "cg1-ast:ab9ac8b87d53ca81754e6e3348b2bd10c8ed94ff31b57280eea60c69fa6634ab",
+      "routes": [
+        "ANY /early",
+        "ANY /late",
+        "GET /good"
+      ]
+    },
+    "invalid_result_restored": {
+      "links": [
+        [
+          "ANY /late",
+          "Good",
+          "calls"
+        ],
+        [
+          "GET /good",
+          "Show",
+          "references"
+        ]
+      ],
+      "revision": "cg1-ast:726fee7b74d2e289867de77c6f032237f0d01cabdee98953cbce36ccae3c6fd0",
+      "routes": [
+        "ANY /early",
+        "ANY /late",
+        "GET /good"
+      ]
+    },
+    "initialized_engine": {
+      "links": [
+        [
+          "ANY /late",
+          "Good",
+          "calls"
+        ],
+        [
+          "GET /bad",
+          "Show",
+          "references"
+        ],
+        [
+          "GET /good",
+          "Show",
+          "references"
+        ]
+      ],
+      "revision": "cg1-ast:abf47d832d68fdbe2479ce765c4bc8c817f22074497ae0890611622101207797",
+      "routes": [
+        "ANY /early",
+        "ANY /late",
+        "GET /bad",
+        "GET /good"
+      ]
+    },
+    "engine_literal_restored": {
+      "links": [
+        [
+          "ANY /late",
+          "Good",
+          "calls"
+        ],
+        [
+          "GET /good",
+          "Show",
+          "references"
+        ]
+      ],
+      "revision": "cg1-ast:726fee7b74d2e289867de77c6f032237f0d01cabdee98953cbce36ccae3c6fd0",
+      "routes": [
+        "ANY /early",
+        "ANY /late",
+        "GET /good"
+      ]
+    }
+  },
+  "scope": "Actual local CLI impact and persisted route relationships; no registration or runtime delivery claim. Overlay guards use synthetic exact-source documents."
+}

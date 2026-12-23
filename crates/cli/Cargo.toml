@@ -50,3 +50,7 @@ required-features=["verification-probes"]
 [[example]]
 name="archive_observation_probe"
 required-features=["verification-probes"]
+
+[[example]]
+name="wal_maintenance_probe"
+required-features=["verification-probes"]

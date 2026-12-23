@@ -1,0 +1,37 @@
+{
+  "source_sha256": "7bd7ad136ee0db66c92cbe118a18de69abcc335745ea819270bd2dcb599373f6",
+  "lexical_sha256": "efd386371429f6c793bb317dbe6ea2455b1e87c5dcc9c92eea663b5b5bb18747",
+  "verifier_sha256": "db30d4eaf2e012adfb4893d544ab45b63e9aa9db1071bbf4f61470267a29ad00",
+  "raw_cli_sha256": "71cfb6ac7212c9d372a9898cfcd62dcbb4479912579b72a274915e9e372b3159",
+  "fixtures": {
+    "scope": [
+      "907f7c5e790909672c249cbc4c9b8b875b7c71846f6c45743511109a0486d160",
+      "0b02ff837c4cb58fbbbfb7dc2e494edeb55c72d4f1b844fb9b76de6768d2fd7f"
+    ],
+    "runtime": [
+      "208a4caec1cda1293a9fbdf8174623e2fc0c5f8e5df6e2f34061e574c7862dff",
+      "1b3188660e0e10937e91f2d42f8821dfaa93cb7a3b112f8c7fc5ac552f0ed352"
+    ]
+  },
+  "baseline_tests": 4,
+  "mutants": [
+    {
+      "fault": "omit-parameter-bindings",
+      "killed_by": [
+        "parameters"
+      ]
+    },
+    {
+      "fault": "lose-var-hoist",
+      "killed_by": [
+        "hoisted"
+      ]
+    },
+    {
+      "fault": "omit-noncallable-class-enum-namespace",
+      "killed_by": [
+        "runtime_values"
+      ]
+    }
+  ]
+}

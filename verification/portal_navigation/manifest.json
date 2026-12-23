@@ -1,0 +1,18 @@
+{
+  "owner_source": "531a091f1b726ba324b9606f12bf99c85a083b4f",
+  "candidate_sha256": "487f7b1ac661a8b8557d302e94266d89444c0187e9b5d14d0fda2c52c571cef9",
+  "candidate_scope": "Local working candidate built with other pending owner WIP; exact combined product independently replayed later.",
+  "root_focused_native_count": 4,
+  "public_live_controls": 83,
+  "genuine_p11_legacy_controls": 18,
+  "original_only_count": 20,
+  "original_executed_expectations": 76,
+  "selected_mutants_caught": 4,
+  "receipt_hashes": {
+    "public-observed.json": "55c3a8facb43f4646f83153f1351a59b0d62f580272e3ec621a26379e3534812",
+    "legacy-observed.json": "21230273549d32cae10f360fdda2ffab68e929c04cef5bd04797043d48b2f5ea",
+    "original-observed.json": "669e28cf78fbc70ee1c7dec9d6a5ba2b22a1437a8406e695833b6d55d80ddd1f",
+    "mutations-observed.json": "40d134e44756c1bbdc9702c749ede0140baad56650ef7fd35b4fd3be6d85c060"
+  },
+  "setup_failure": "First mutation harness archived crates/core/src only, missing existing crates/core/tests/support/sqlite_full.rs. No results credited. Retried same committed source with existing test support included; all four compiled and failed named tests after a passing baseline."
+}

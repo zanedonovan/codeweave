@@ -224,8 +224,11 @@ fn router(
             let t = field(n, "operand").filter(|n| n.kind() == "composite_literal")?;
             let ty = field(t, "type")?;
             let (origin, name) = classify(ty, s, im)?;
+            // The imported SDK initializes its RouterGroup in New/Default.
+            // A canonical composite Engine literal is not constructor evidence.
             if name != "Engine"
-                || origin == Origin::Local && bound.contains(name)
+                || origin == Origin::Canonical
+                || bound.contains(name)
                 || field(ty, "package").is_some_and(|q| bound.contains(text(q, s)))
             {
                 return None;

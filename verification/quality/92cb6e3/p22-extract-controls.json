@@ -1,0 +1,49 @@
+{
+  "binary_sha256": "0df3f945caed6bd975e5e50df0b4d7ea887de62cda0a44d62e6bfe0efaa8ddfe",
+  "script_sha256": "9f83bea11c89183cf4b806e98795e9bc15277bfa9d2a88bea26323ff9fd3f3c1",
+  "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+  "table_calls": [
+    [
+      "real",
+      6,
+      52
+    ]
+  ],
+  "edited_table_targets": [
+    "decoy"
+  ],
+  "theme_target": [
+    [
+      "A/sections/real.liquid",
+      4,
+      36
+    ]
+  ],
+  "expected_utf16_column": 36,
+  "section_replaced": [
+    [
+      "A/sections/alternative.liquid",
+      4,
+      36
+    ]
+  ],
+  "negative_edited_cases": [
+    "pathlike",
+    "unrelated_sibling",
+    "malformed",
+    "mixed",
+    "computed",
+    "duplicate_type",
+    "escaped_duplicate",
+    "duplicate_entry",
+    "duplicate_root",
+    "missing_local_target"
+  ],
+  "fresh_warm_noop_restored": true,
+  "compiler_only": true,
+  "executed_fixture": false,
+  "scip_endpoint_veto": [
+    "A/templates/customers/test.json",
+    "A/sections/real.liquid"
+  ]
+}

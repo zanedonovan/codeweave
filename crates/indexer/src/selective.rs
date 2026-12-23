@@ -108,6 +108,7 @@ fn derive(
         .iter()
         .map(|(p, u)| (p.clone(), u.blocked.clone()))
         .collect();
+    let local_call_vetoes = units.iter().map(|(p, u)| (p.clone(), u.local_call_vetoes.clone())).collect();
     let covered = BTreeSet::new();
     let (edges, attempted) = resolution::resolve(
         &files,
@@ -116,6 +117,7 @@ fn derive(
         &resolution::GoModules(BTreeMap::new()),
         &BTreeMap::new(),
         &blocked,
+        &local_call_vetoes,
         &modules,
         &paths,
         &Default::default(),

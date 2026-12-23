@@ -1,0 +1,69 @@
+{
+  "cli_sha256": "0df3f945caed6bd975e5e50df0b4d7ea887de62cda0a44d62e6bfe0efaa8ddfe",
+  "runner_sha256": "26611a9ddf5a31285c7b2f8974494f2dd1a3e2b4773bb8c6d1ebb3cd242feac5",
+  "files_sha256": {
+    "app.py": "c45da3bbd1bee8eab06898beac473e8c6df027b8e085ac7e73ed1ca209f151f4",
+    "server/server.go": "112471cc42f6bf9c115963832eff6954aade0ad22eed6594102edb1fa3886cba",
+    "server/server_test.go": "b810cb79f44a00ed8252c407d7dc7005c5957c33dbe1507ea11cee5bba49b5a9",
+    "server/go.mod": "61d2d8b92a6595530cae7ffb24e96a78c92d6c5899774be9dea068fbbe469dbc",
+    "one/package.json": "aadf88d62d7868963f8a350cb038ed0812dde14b692ca7925e60fc789be74fdb",
+    "one/src/x.ts": "0df9c550337acd97a06bca85ce4ce1ee7a7ea66762c49373ce7aa1e5eb228001",
+    "other/package.json": "aadf88d62d7868963f8a350cb038ed0812dde14b692ca7925e60fc789be74fdb",
+    "other/sub/package.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "other/sub/x.ts": "0df9c550337acd97a06bca85ce4ce1ee7a7ea66762c49373ce7aa1e5eb228001",
+    "miss/package.json": "d2ee21fe10cffa55d9b67d38108df79367ddacb73dfd48a805c2efeeeb29dd02",
+    "miss/x.ts": "0df9c550337acd97a06bca85ce4ce1ee7a7ea66762c49373ce7aa1e5eb228001",
+    "bogus/package.json": "89a240183f43a0042c383f8b6c7bebb97e78b6082a12a9075154b566b5426dcf",
+    "bogus/x.ts": "0df9c550337acd97a06bca85ce4ce1ee7a7ea66762c49373ce7aa1e5eb228001"
+  },
+  "runtime": {
+    "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+    "result": "ordinary local construction",
+    "negative": "known arity mismatch",
+    "go": "go version go1.23.12 linux/amd64",
+    "go_test": "ok  \texample.org/service\t0.003s",
+    "request": {
+      "/ready": 204,
+      "/absent": 404,
+      "transport": "in-process httptest without sockets"
+    }
+  },
+  "initial": [
+    {
+      "basis": "declaredDependency",
+      "manifest": "one/package.json",
+      "name": "react"
+    }
+  ],
+  "edges": [
+    [
+      "app.py",
+      "bootstrap",
+      "instantiates",
+      "app.py",
+      "UserService",
+      "class"
+    ],
+    [
+      "server/server.go",
+      "ANY /ready",
+      "references",
+      "server/server.go",
+      "serve",
+      "function"
+    ]
+  ],
+  "post_rebind_other_relations": [
+    [
+      "app.py",
+      "bootstrap",
+      "references",
+      "app.py",
+      "UserService",
+      "variable"
+    ]
+  ],
+  "warm_cache": true,
+  "one_manifest_only_retracted": true,
+  "removing_registration_and_rebinding_class_retracted": true
+}

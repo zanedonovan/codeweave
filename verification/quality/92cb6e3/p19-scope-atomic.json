@@ -1,0 +1,95 @@
+{
+  "observed": {
+    "worktree": {
+      "pinnedAfterError": {
+        "revision": "cg1-ast:181fba4a069a488517f31d1475a9ace96af184be5f9342ab55ad1a778931567a",
+        "symbols": [
+          "a.ts",
+          "firstRevision"
+        ],
+        "provenance": {
+          "origin": "worktree",
+          "immutable": false,
+          "gitState": "unavailable"
+        },
+        "checkout_binding": true
+      },
+      "freshAfterError": {
+        "revision": "cg1-ast:181fba4a069a488517f31d1475a9ace96af184be5f9342ab55ad1a778931567a",
+        "symbols": [
+          "a.ts",
+          "firstRevision"
+        ],
+        "provenance": {
+          "origin": "worktree",
+          "immutable": false,
+          "gitState": "unavailable"
+        },
+        "checkout_binding": true
+      },
+      "freshAfterRetry": {
+        "revision": "cg1-ast:fea033afd3454e593d49dc1bdae31c4bd45250085cd25afdf2e16c24c1e1836d",
+        "symbols": [
+          "a.ts",
+          "secondRevision"
+        ],
+        "provenance": {
+          "origin": "worktree",
+          "immutable": false,
+          "gitState": "unavailable"
+        },
+        "checkout_binding": true
+      }
+    },
+    "gitObject": {
+      "pinnedAfterError": {
+        "revision": "cg1-ast:66fffe3ebd3b266a8e0dbc8b28d7cdec759fd8c0412eafc8060362eddb39e007",
+        "symbols": [
+          "a.ts",
+          "thirdRevision"
+        ],
+        "provenance": {
+          "origin": "gitObject",
+          "immutable": true,
+          "gitState": "immutable"
+        },
+        "checkout_binding": false
+      },
+      "freshAfterError": {
+        "revision": "cg1-ast:66fffe3ebd3b266a8e0dbc8b28d7cdec759fd8c0412eafc8060362eddb39e007",
+        "symbols": [
+          "a.ts",
+          "thirdRevision"
+        ],
+        "provenance": {
+          "origin": "gitObject",
+          "immutable": true,
+          "gitState": "immutable"
+        },
+        "checkout_binding": false
+      },
+      "freshAfterRetry": {
+        "revision": "cg1-ast:fb80e97b608ceaa8cd256f1711526a54ac27146442f0b8fd7fe34998b0c99efc",
+        "symbols": [
+          "a.ts",
+          "immutableFour"
+        ],
+        "provenance": {
+          "origin": "gitObject",
+          "immutable": true,
+          "gitState": "immutable"
+        },
+        "checkout_binding": false
+      }
+    }
+  },
+  "same_archive_inode": true,
+  "binary_sha256": "0df3f945caed6bd975e5e50df0b4d7ea887de62cda0a44d62e6bfe0efaa8ddfe",
+  "real_trigger_raised": true,
+  "partial_publication": false,
+  "immutable_partial_publication": false,
+  "immutable_has_no_checkout_authority": true,
+  "old_reader_stays_pinned": true,
+  "successful_retry_and_reuse": true,
+  "separate_writer_busy_and_release": true
+}

@@ -153,6 +153,58 @@ fn vetoes<'s>(root: Node<'_>, s: &'s str) -> Option<(BTreeSet<&'s str>, BTreeSet
     }
     None
 }
+// The recovered-profile extension admits only direct construction of a
+// simple top-level class and ordinary niladic public method. This keeps
+// grammar repair from adding previously absent guesses about arity, custom
+// constructors, private methods or inherited/extension declarations.
+fn niladic_call(n: Node<'_>) -> bool {
+    n.kind() == "call_expression"
+        && n.named_child_count() == 2
+        && n.named_child(1).is_some_and(|suffix| {
+            suffix.kind() == "call_suffix"
+                && suffix.named_child_count() == 1
+                && suffix.named_child(0).is_some_and(|args| {
+                    args.kind() == "value_arguments" && args.named_child_count() == 0
+                })
+        })
+}
+fn recovered_member(root: Node<'_>, s: &str, ty: &str, member: &str) -> bool {
+    let mut classes = (0..root.named_child_count())
+        .filter_map(|i| root.named_child(i))
+        .filter(|n| {
+            n.kind() == "class_declaration"
+                && child(*n, "type_identifier").is_some_and(|id| text(id, s) == ty)
+        });
+    let Some(c) = classes.next() else {
+        return false;
+    };
+    if classes.next().is_some()
+        || c.named_child_count() != 2
+        || c.child(0).is_none_or(|kw| kw.kind() != "class")
+    {
+        return false;
+    }
+    let Some(body) = child(c, "class_body") else {
+        return false;
+    };
+    if body.named_child_count() != 1 {
+        return false;
+    }
+    let Some(m) = body.named_child(0) else {
+        return false;
+    };
+    m.kind() == "function_declaration"
+        && m.child(0).is_some_and(|kw| kw.kind() == "fun")
+        && m.named_child(0)
+            .is_some_and(|id| id.kind() == "simple_identifier" && text(id, s) == member)
+        && m.named_child(1)
+            .is_some_and(|p| p.kind() == "function_value_parameters" && p.named_child_count() == 0)
+        && m.named_child(m.named_child_count().saturating_sub(1))
+            .is_some_and(|b| b.kind() == "function_body")
+        && (m.named_child_count() == 3
+            || m.named_child_count() == 4
+                && m.named_child(2).is_some_and(|r| r.kind() == "user_type"))
+}
 pub fn kotlin(s: &str, rs: &[Reference]) -> Hints {
     let sites = crate::lexical::reference_positions(
         s,
@@ -172,6 +224,17 @@ pub fn kotlin(s: &str, rs: &[Reference]) -> Hints {
         .and_then(|_| p.parse(s, None))
     else {
         return Hints::new();
+    };
+    // Only the same whole-file, original-byte-aligned terminal member
+    // certificate can supply a repaired binding scope.
+    let recovered = t.root_node().has_error();
+    let t = if recovered {
+        let Some(certified) = cg_kernel::certified_kotlin_member_tree(s) else {
+            return Hints::new();
+        };
+        certified
+    } else {
+        t
     };
     let root = t.root_node();
     let Some((values, types)) = vetoes(root, s) else {
@@ -233,7 +296,7 @@ pub fn kotlin(s: &str, rs: &[Reference]) -> Hints {
         let Some(bindings) = tbl.get(receiver) else {
             continue;
         };
-        let Some((_, end, Some(binding))) =
+        let Some((start, end, Some(binding))) =
             bindings[..bindings.partition_point(|(start, _, _)| *start <= off)].last()
         else {
             continue;
@@ -246,6 +309,53 @@ pub fn kotlin(s: &str, rs: &[Reference]) -> Hints {
             Binding::Declared(n) => n,
             _ => continue,
         };
+        if recovered {
+            let direct_top_level = block
+                .parent()
+                .filter(|n| n.kind() == "function_body")
+                .and_then(|b| b.parent())
+                .filter(|f| f.kind() == "function_declaration")
+                .and_then(|f| f.parent())
+                .is_some_and(|p| p == root);
+            let fresh_constructor = matches!(binding, Binding::Constructor(_))
+                && root
+                    .descendant_for_byte_range(*start, *end)
+                    .filter(|n| n.kind() == "property_declaration")
+                    .and_then(|p| p.named_child(p.named_child_count().checked_sub(1)?))
+                    .is_some_and(niladic_call);
+            let call = nav.parent();
+            // The very next statement uses that fresh value. A different
+            // statement in between can contain a write or an unmodelled escape.
+            let adjacent = call
+                .and_then(|c| {
+                    let p = c.parent()?;
+                    if p == block {
+                        Some(c)
+                    } else if p.kind() == "jump_expression"
+                        && p.child(0).is_some_and(|k| k.kind() == "return")
+                        && p.named_child(0) == Some(c)
+                        && p.parent() == Some(block)
+                    {
+                        Some(p)
+                    } else {
+                        None
+                    }
+                })
+                .and_then(|statement| statement.prev_named_sibling())
+                .is_some_and(|p| {
+                    p.kind() == "property_declaration"
+                        && p.start_byte() == *start
+                        && p.end_byte() == *end
+                });
+            if !direct_top_level
+                || !fresh_constructor
+                || !adjacent
+                || !call.is_some_and(niladic_call)
+                || !recovered_member(root, s, name, member)
+            {
+                continue;
+            }
+        }
         if !types.contains(name) {
             hints.insert(i, name.to_string());
         }

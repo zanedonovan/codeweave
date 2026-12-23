@@ -1,0 +1,27 @@
+{
+  "cli_sha256": "0df3f945caed6bd975e5e50df0b4d7ea887de62cda0a44d62e6bfe0efaa8ddfe",
+  "probe_sha256": "265a8402b6c21586da9a9d51a4e1a047a300db68102fd827029bba8cb29fc2eb",
+  "control_sha256": "2991dc4fe66ce1ab2a8ec5161efd4726143755875b9a995e311957679fa10730",
+  "real_owner_exit": -9,
+  "blocked_writer_exit": 1,
+  "writer_released_without_unlink": true,
+  "retained_source_rows": 0,
+  "local_before": [
+    "allowedLocal"
+  ],
+  "while_linked": [],
+  "local_after": [
+    "repairedLocal"
+  ],
+  "revisions": [
+    "cg1-ast:c66d6966ee5f8d765b033fa26d3bbe245e721d9f028d477a508e47808698c4e7",
+    "cg1-ast:ff9adc7c431b0f9d7b5644ea9be557e320a409a33cb956ef49fbc5ac87805d77",
+    "cg1-ast:2d01e9b0a7de8124a4a502ea2b99834b69cb785f47182e64420415aff772b90c"
+  ],
+  "linked_read_exit": 1,
+  "fresh_graph_equals_repaired": true,
+  "old_reader_preserved": true,
+  "optional_metadata_lookup_exit": 0,
+  "authoritative_mismatch_exit": 1,
+  "authority_valid_after_restore": true
+}

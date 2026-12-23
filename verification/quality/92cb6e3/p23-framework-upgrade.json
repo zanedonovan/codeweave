@@ -1,0 +1,496 @@
+{
+  "previous_sha256": "b567b8af3beaa8ad9d1827aa2e0234b42b4940cbbafbb8fe480376c54859a214",
+  "candidate_sha256": "0df3f945caed6bd975e5e50df0b4d7ea887de62cda0a44d62e6bfe0efaa8ddfe",
+  "transport_sha256": {
+    "evidence.py": "004466ed9fc63e004e579389479551fb46bbb684185825c5faa29df4c5a9f3ea",
+    "public.py": "7c40e30e2f814dd47a86b984199686fba8e96888e1ffc5624656d49de121a3ef"
+  },
+  "fixture_sha256": {
+    "shop/OrderEvents.java": "04c7e9c71e6976325587dbce8c3e5ef50795ac3516b8b896a00bb9b5852cc166",
+    "shop/OrderService.java": "85e6607f037688540ec7bd535484fb9bef7f2fa196380538a1b9194fc8946923",
+    "shop/AuditListener.java": "a149e346a11917ad6f819cb873b567b1b44b8fab1a631f8b87470b3556d46653",
+    "shop/ShippingListener.java": "d5ca8fe8d2ad86aab852ff211227f103db5311bfa67048d9f056113403b8d3cb",
+    "shop/TxListener.java": "dc653b3e34a2af28f129e77f3ffe6ca4fe4e64ae887a41abd7546bd92f21eb24",
+    "shop/LegacyListener.java": "73a4878ae2bf27c4e04ce7dc73a741c536171ca7e4a1215def1b58ee544b00ed"
+  },
+  "corrected_sha256": {
+    "shop/OrderEvents.java": "ba2f7b8524d1ebeb272b8b013549bf2b068509c8ab33a29e61a53d56a09a02fb",
+    "shop/OrderService.java": "85e6607f037688540ec7bd535484fb9bef7f2fa196380538a1b9194fc8946923",
+    "shop/AuditListener.java": "a149e346a11917ad6f819cb873b567b1b44b8fab1a631f8b87470b3556d46653",
+    "shop/ShippingListener.java": "d5ca8fe8d2ad86aab852ff211227f103db5311bfa67048d9f056113403b8d3cb",
+    "shop/TxListener.java": "dc653b3e34a2af28f129e77f3ffe6ca4fe4e64ae887a41abd7546bd92f21eb24",
+    "shop/LegacyListener.java": "73a4878ae2bf27c4e04ce7dc73a741c536171ca7e4a1215def1b58ee544b00ed",
+    "shop/DomainEvent.java": "2fdeb6fc2beb00d2576fefb37045306165f1c7494e6ecfb42145f3c1b46db822"
+  },
+  "stage": false,
+  "epochs": [
+    {
+      "revision": "cg1-ast:b0df4ebcce11ca5572a9e5a64cb3060452e9732baeeaf40eaa3a15226dcfc6bb",
+      "extracted": 6,
+      "reused": 0,
+      "published": true
+    },
+    {
+      "revision": "cg1-ast:51f505826ea0d15363124435ee1882b63e0813c3684e3e370b5a3e79bd8dd0ef",
+      "extracted": 6,
+      "reused": 0,
+      "published": true
+    },
+    {
+      "revision": "cg1-ast:51f505826ea0d15363124435ee1882b63e0813c3684e3e370b5a3e79bd8dd0ef",
+      "extracted": 6,
+      "reused": 0,
+      "published": true
+    },
+    {
+      "revision": "cg1-ast:51f505826ea0d15363124435ee1882b63e0813c3684e3e370b5a3e79bd8dd0ef",
+      "extracted": 0,
+      "reused": 6,
+      "published": false
+    }
+  ],
+  "previous": [
+    {
+      "caller": "cancel",
+      "handler": "onApplicationEvent",
+      "file": "shop/LegacyListener.java",
+      "edge": [
+        "method:71c0f4f3f01100bd2b54ebd61cb9df6b",
+        "method:8793722eaf2754e03c8a5d05537e60fd",
+        10,
+        8,
+        {
+          "dispatchAt": "shop/OrderService.java:10",
+          "eventType": "shop.OrderCancelledEvent",
+          "registeredAt": "shop/OrderService.java:10",
+          "synthesizedBy": "spring-event",
+          "via": "OrderCancelledEvent"
+        }
+      ]
+    },
+    {
+      "caller": "ship",
+      "handler": "afterShipped",
+      "file": "shop/TxListener.java",
+      "edge": [
+        "method:7ab6217db196f0a363caea71556fcfc2",
+        "method:dd4846bb1833443c2e14cc2f07d31580",
+        6,
+        8,
+        {
+          "dispatchAt": "shop/OrderService.java:6",
+          "eventType": "shop.OrderShippedEvent",
+          "registeredAt": "shop/OrderService.java:6",
+          "synthesizedBy": "spring-event",
+          "via": "OrderShippedEvent"
+        }
+      ]
+    },
+    {
+      "caller": "ship",
+      "handler": "audit",
+      "file": "shop/AuditListener.java",
+      "edge": [
+        "method:7ab6217db196f0a363caea71556fcfc2",
+        "method:977e868b850d7db62e423207b64cebe9",
+        6,
+        8,
+        {
+          "dispatchAt": "shop/OrderService.java:6",
+          "eventType": "shop.OrderShippedEvent",
+          "registeredAt": "shop/OrderService.java:6",
+          "synthesizedBy": "spring-event",
+          "via": "OrderShippedEvent"
+        }
+      ]
+    },
+    {
+      "caller": "ship",
+      "handler": "onShipped",
+      "file": "shop/ShippingListener.java",
+      "edge": [
+        "method:7ab6217db196f0a363caea71556fcfc2",
+        "method:91534475c91bf6a15ab3342553fd2f7b",
+        6,
+        8,
+        {
+          "dispatchAt": "shop/OrderService.java:6",
+          "eventType": "shop.OrderShippedEvent",
+          "registeredAt": "shop/OrderService.java:6",
+          "synthesizedBy": "spring-event",
+          "via": "OrderShippedEvent"
+        }
+      ]
+    }
+  ],
+  "upgraded": [
+    {
+      "caller": "ship",
+      "handler": "afterShipped",
+      "file": "shop/TxListener.java",
+      "edge": [
+        "method:7ab6217db196f0a363caea71556fcfc2",
+        "method:dd4846bb1833443c2e14cc2f07d31580",
+        6,
+        8,
+        {
+          "deliveryVerified": false,
+          "dispatchAt": "shop/OrderService.java:6",
+          "eventType": "shop.OrderShippedEvent",
+          "listenerContract": "annotated-payload",
+          "registeredAt": "shop/OrderService.java:6",
+          "registrationVerified": false,
+          "synthesizedBy": "spring-event",
+          "via": "OrderShippedEvent"
+        }
+      ]
+    },
+    {
+      "caller": "ship",
+      "handler": "audit",
+      "file": "shop/AuditListener.java",
+      "edge": [
+        "method:7ab6217db196f0a363caea71556fcfc2",
+        "method:977e868b850d7db62e423207b64cebe9",
+        6,
+        8,
+        {
+          "deliveryVerified": false,
+          "dispatchAt": "shop/OrderService.java:6",
+          "eventType": "shop.OrderShippedEvent",
+          "listenerContract": "annotated-payload",
+          "registeredAt": "shop/OrderService.java:6",
+          "registrationVerified": false,
+          "synthesizedBy": "spring-event",
+          "via": "OrderShippedEvent"
+        }
+      ]
+    },
+    {
+      "caller": "ship",
+      "handler": "onShipped",
+      "file": "shop/ShippingListener.java",
+      "edge": [
+        "method:7ab6217db196f0a363caea71556fcfc2",
+        "method:91534475c91bf6a15ab3342553fd2f7b",
+        6,
+        8,
+        {
+          "deliveryVerified": false,
+          "dispatchAt": "shop/OrderService.java:6",
+          "eventType": "shop.OrderShippedEvent",
+          "listenerContract": "annotated-payload",
+          "registeredAt": "shop/OrderService.java:6",
+          "registrationVerified": false,
+          "synthesizedBy": "spring-event",
+          "via": "OrderShippedEvent"
+        }
+      ]
+    }
+  ],
+  "fresh": [
+    {
+      "caller": "ship",
+      "handler": "afterShipped",
+      "file": "shop/TxListener.java",
+      "edge": [
+        "method:7ab6217db196f0a363caea71556fcfc2",
+        "method:dd4846bb1833443c2e14cc2f07d31580",
+        6,
+        8,
+        {
+          "deliveryVerified": false,
+          "dispatchAt": "shop/OrderService.java:6",
+          "eventType": "shop.OrderShippedEvent",
+          "listenerContract": "annotated-payload",
+          "registeredAt": "shop/OrderService.java:6",
+          "registrationVerified": false,
+          "synthesizedBy": "spring-event",
+          "via": "OrderShippedEvent"
+        }
+      ]
+    },
+    {
+      "caller": "ship",
+      "handler": "audit",
+      "file": "shop/AuditListener.java",
+      "edge": [
+        "method:7ab6217db196f0a363caea71556fcfc2",
+        "method:977e868b850d7db62e423207b64cebe9",
+        6,
+        8,
+        {
+          "deliveryVerified": false,
+          "dispatchAt": "shop/OrderService.java:6",
+          "eventType": "shop.OrderShippedEvent",
+          "listenerContract": "annotated-payload",
+          "registeredAt": "shop/OrderService.java:6",
+          "registrationVerified": false,
+          "synthesizedBy": "spring-event",
+          "via": "OrderShippedEvent"
+        }
+      ]
+    },
+    {
+      "caller": "ship",
+      "handler": "onShipped",
+      "file": "shop/ShippingListener.java",
+      "edge": [
+        "method:7ab6217db196f0a363caea71556fcfc2",
+        "method:91534475c91bf6a15ab3342553fd2f7b",
+        6,
+        8,
+        {
+          "deliveryVerified": false,
+          "dispatchAt": "shop/OrderService.java:6",
+          "eventType": "shop.OrderShippedEvent",
+          "listenerContract": "annotated-payload",
+          "registeredAt": "shop/OrderService.java:6",
+          "registrationVerified": false,
+          "synthesizedBy": "spring-event",
+          "via": "OrderShippedEvent"
+        }
+      ]
+    }
+  ],
+  "corrected": [
+    {
+      "caller": "cancel",
+      "handler": "onApplicationEvent",
+      "file": "shop/LegacyListener.java",
+      "edge": [
+        "method:71c0f4f3f01100bd2b54ebd61cb9df6b",
+        "method:8793722eaf2754e03c8a5d05537e60fd",
+        10,
+        8,
+        {
+          "deliveryVerified": false,
+          "dispatchAt": "shop/OrderService.java:10",
+          "eventType": "shop.OrderCancelledEvent",
+          "listenerContract": "ApplicationListener<ApplicationEvent subtype>",
+          "registeredAt": "shop/OrderService.java:10",
+          "registrationVerified": false,
+          "synthesizedBy": "spring-event",
+          "via": "OrderCancelledEvent"
+        }
+      ]
+    },
+    {
+      "caller": "ship",
+      "handler": "afterShipped",
+      "file": "shop/TxListener.java",
+      "edge": [
+        "method:7ab6217db196f0a363caea71556fcfc2",
+        "method:dd4846bb1833443c2e14cc2f07d31580",
+        6,
+        8,
+        {
+          "deliveryVerified": false,
+          "dispatchAt": "shop/OrderService.java:6",
+          "eventType": "shop.OrderShippedEvent",
+          "listenerContract": "annotated-payload",
+          "registeredAt": "shop/OrderService.java:6",
+          "registrationVerified": false,
+          "synthesizedBy": "spring-event",
+          "via": "OrderShippedEvent"
+        }
+      ]
+    },
+    {
+      "caller": "ship",
+      "handler": "audit",
+      "file": "shop/AuditListener.java",
+      "edge": [
+        "method:7ab6217db196f0a363caea71556fcfc2",
+        "method:977e868b850d7db62e423207b64cebe9",
+        6,
+        8,
+        {
+          "deliveryVerified": false,
+          "dispatchAt": "shop/OrderService.java:6",
+          "eventType": "shop.OrderShippedEvent",
+          "listenerContract": "annotated-payload",
+          "registeredAt": "shop/OrderService.java:6",
+          "registrationVerified": false,
+          "synthesizedBy": "spring-event",
+          "via": "OrderShippedEvent"
+        }
+      ]
+    },
+    {
+      "caller": "ship",
+      "handler": "onShipped",
+      "file": "shop/ShippingListener.java",
+      "edge": [
+        "method:7ab6217db196f0a363caea71556fcfc2",
+        "method:91534475c91bf6a15ab3342553fd2f7b",
+        6,
+        8,
+        {
+          "deliveryVerified": false,
+          "dispatchAt": "shop/OrderService.java:6",
+          "eventType": "shop.OrderShippedEvent",
+          "listenerContract": "annotated-payload",
+          "registeredAt": "shop/OrderService.java:6",
+          "registrationVerified": false,
+          "synthesizedBy": "spring-event",
+          "via": "OrderShippedEvent"
+        }
+      ]
+    }
+  ],
+  "controls": {
+    "corrected": [
+      [
+        "cancel",
+        "onApplicationEvent",
+        "shop/LegacyListener.java"
+      ],
+      [
+        "ship",
+        "afterShipped",
+        "shop/TxListener.java"
+      ],
+      [
+        "ship",
+        "audit",
+        "shop/AuditListener.java"
+      ],
+      [
+        "ship",
+        "onShipped",
+        "shop/ShippingListener.java"
+      ]
+    ],
+    "compiler_owns_intermediary": [
+      [
+        "ship",
+        "afterShipped",
+        "shop/TxListener.java"
+      ],
+      [
+        "ship",
+        "audit",
+        "shop/AuditListener.java"
+      ],
+      [
+        "ship",
+        "onShipped",
+        "shop/ShippingListener.java"
+      ]
+    ],
+    "compiler_overlay_removed": [
+      [
+        "cancel",
+        "onApplicationEvent",
+        "shop/LegacyListener.java"
+      ],
+      [
+        "ship",
+        "afterShipped",
+        "shop/TxListener.java"
+      ],
+      [
+        "ship",
+        "audit",
+        "shop/AuditListener.java"
+      ],
+      [
+        "ship",
+        "onShipped",
+        "shop/ShippingListener.java"
+      ]
+    ],
+    "wrong_base": [
+      [
+        "ship",
+        "afterShipped",
+        "shop/TxListener.java"
+      ],
+      [
+        "ship",
+        "audit",
+        "shop/AuditListener.java"
+      ],
+      [
+        "ship",
+        "onShipped",
+        "shop/ShippingListener.java"
+      ]
+    ],
+    "removed_base": [
+      [
+        "ship",
+        "afterShipped",
+        "shop/TxListener.java"
+      ],
+      [
+        "ship",
+        "audit",
+        "shop/AuditListener.java"
+      ],
+      [
+        "ship",
+        "onShipped",
+        "shop/ShippingListener.java"
+      ]
+    ],
+    "other_module_only": [
+      [
+        "ship",
+        "afterShipped",
+        "shop/TxListener.java"
+      ],
+      [
+        "ship",
+        "audit",
+        "shop/AuditListener.java"
+      ],
+      [
+        "ship",
+        "onShipped",
+        "shop/ShippingListener.java"
+      ]
+    ],
+    "duplicate_base": [
+      [
+        "ship",
+        "afterShipped",
+        "shop/TxListener.java"
+      ],
+      [
+        "ship",
+        "audit",
+        "shop/AuditListener.java"
+      ],
+      [
+        "ship",
+        "onShipped",
+        "shop/ShippingListener.java"
+      ]
+    ],
+    "restored": [
+      [
+        "cancel",
+        "onApplicationEvent",
+        "shop/LegacyListener.java"
+      ],
+      [
+        "ship",
+        "afterShipped",
+        "shop/TxListener.java"
+      ],
+      [
+        "ship",
+        "audit",
+        "shop/AuditListener.java"
+      ],
+      [
+        "ship",
+        "onShipped",
+        "shop/ShippingListener.java"
+      ]
+    ]
+  },
+  "scope": "Possible source dispatch, not container registration or observed delivery. The compiler-precedence control is a synthetic document with exact original source bytes, not a claimed Java SCIP producer."
+}

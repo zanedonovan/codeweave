@@ -1,11 +1,13 @@
-//! GoFrame reflective route declarations. Require an embedded Meta from the
-//! real GoFrame import and a unique handler with that exact local request type
-//! as a pointer INPUT. Route paths are verbatim; runtime group prefixes,
+//! GoFrame reflective route declarations and possible handler signatures.
+//! Require direct Meta and unique scoped request/result/method declarations.
+//! Route paths are verbatim; runtime group prefixes,
 //! registration, network reachability, and external services are not inferred.
 use super::resolution::GoModules;
 use cg_core::{Edge, GraphFile, Node};
 use std::collections::{BTreeMap, BTreeSet};
 use tree_sitter::Node as Ast;
+mod signature;
+use signature::{Declaration, Handler, TypeRef};
 fn kids(n: Ast<'_>) -> impl Iterator<Item = Ast<'_>> {
     (0..n.named_child_count())
         .filter_map(move |i| n.named_child(i))
@@ -20,7 +22,8 @@ fn field<'s>(n: Ast<'_>, f: &str, src: &'s str) -> Option<&'s str> {
 fn directory(path: &str) -> &str {
     path.rsplit_once('/').map_or("", |x| x.0)
 }
-fn package_path(mods: &GoModules, path: &str) -> Option<String> {
+type Package = (String, String); // nearest module root + effective import path
+fn package_scope(mods: &GoModules, path: &str) -> Option<Package> {
     let d = directory(path);
     let (root, m) = mods
         .0
@@ -33,11 +36,14 @@ fn package_path(mods: &GoModules, path: &str) -> Option<String> {
         })
         .max_by_key(|(r, _)| r.len())?;
     let suffix = d.strip_prefix(root)?.trim_start_matches('/');
-    Some(if suffix.is_empty() {
-        m.to_string()
-    } else {
-        format!("{m}/{suffix}")
-    })
+    Some((
+        root.clone(),
+        if suffix.is_empty() {
+            m.to_string()
+        } else {
+            format!("{m}/{suffix}")
+        },
+    ))
 }
 // Go reflect.StructTag syntax is key:"quoted value" separated by spaces.
 // Accept literal path/method values only (no guessed escape decoding).
@@ -101,13 +107,53 @@ pub(crate) fn tag(mut raw: &str) -> Option<(String, String)> {
     }
     Some((method.unwrap_or_else(|| "ANY".into()), path?))
 }
+fn direct_meta<'a>(body: Ast<'a>, src: &str, imports: &BTreeSet<&str>) -> Option<Ast<'a>> {
+    let mut candidates = kids(body)
+        .filter(|n| n.kind() == "field_declaration")
+        .filter(|n| {
+            // Count any direct Meta spelling, even a non-framework or pointer
+            // alternative. A second same-name field must not vanish from the census.
+            (0..n.child_count()).any(|i| {
+                n.field_name_for_child(i as u32) == Some("name")
+                    && n.child(i).is_some_and(|x| text(x, src) == "Meta")
+            }) || n.child_by_field_name("name").is_none()
+                && n.child_by_field_name("type").is_some_and(|t| {
+                    text(t, src)
+                        .rsplit('.')
+                        .next()
+                        .is_some_and(|s| s.trim_start_matches('*') == "Meta")
+                })
+        });
+    let meta = candidates.next()?;
+    if candidates.next().is_some()
+        || (0..meta.child_count())
+            .filter(|i| meta.field_name_for_child(*i as u32) == Some("name"))
+            .count()
+            > 1
+        || meta
+            .child_by_field_name("name")
+            .is_some_and(|n| text(n, src) != "Meta")
+    {
+        return None;
+    }
+    let q = meta
+        .child_by_field_name("type")
+        .filter(|n| n.kind() == "qualified_type")?;
+    (field(q, "name", src) == Some("Meta")
+        && field(q, "package", src).is_some_and(|p| imports.contains(p))
+        && !text(meta, src).trim_start().starts_with('*'))
+    .then_some(meta)
+}
+
 #[derive(Default)]
 struct File {
     pkg: String,
     imports: Vec<(Option<String>, String)>,
     routes: Vec<(String, Node)>,
-    // Declared input type spelling, method id, declaration line.
-    handlers: Vec<(Option<String>, String, String, u32)>,
+    handlers: Vec<Handler>,
+    types: BTreeMap<String, Vec<Declaration>>,
+    opaque: bool,
+    error_shadow: bool,
 }
 #[derive(Default)]
 pub struct Bridge {
@@ -115,10 +161,19 @@ pub struct Bridge {
 }
 impl Bridge {
     pub fn scan(&mut self, f: &GraphFile, src: &str, root: Ast<'_>, pkg: &str) {
+        if f.path.ends_with("_test.go") {
+            return;
+        }
         let mut doc = File {
             pkg: pkg.into(),
+            opaque: root.has_error(),
+            error_shadow: signature::shadows_error(root, src),
             ..Default::default()
         };
+        if doc.opaque {
+            self.files.insert(f.path.clone(), doc);
+            return;
+        }
         let mut gf = BTreeSet::new();
         for decl in kids(root).filter(|n| n.kind() == "import_declaration") {
             let mut queue = vec![decl];
@@ -130,13 +185,19 @@ impl Bridge {
                 let Some(path) =
                     field(n, "path", src).and_then(|v| v.strip_prefix('"')?.strip_suffix('"'))
                 else {
+                    doc.opaque = true;
                     continue;
                 };
                 if path.contains('\\') {
+                    doc.opaque = true;
                     continue;
                 }
                 let local = field(n, "name", src);
-                if matches!(local, Some("_" | ".")) {
+                if local == Some(".") {
+                    doc.opaque = true;
+                    continue;
+                }
+                if local == Some("_") {
                     continue;
                 }
                 if matches!(
@@ -156,8 +217,20 @@ impl Bridge {
                 .push(&n.id);
         }
         for n in kids(root) {
-            if n.kind() == "type_declaration" && !gf.is_empty() {
-                for decl in kids(n).filter(|n| n.kind() == "type_spec") {
+            if n.kind() == "type_declaration" {
+                for decl in kids(n).filter(|n| matches!(n.kind(), "type_spec" | "type_alias")) {
+                    if let Some(name) = field(decl, "name", src) {
+                        doc.types
+                            .entry(name.into())
+                            .or_default()
+                            .push(signature::decl_kind(decl));
+                    }
+                    if gf.is_empty()
+                        || doc.opaque
+                        || signature::decl_kind(decl) != Declaration::Struct
+                    {
+                        continue;
+                    }
                     let Some(req) = field(decl, "name", src)
                         .filter(|n| n.chars().next().is_some_and(char::is_uppercase))
                     else {
@@ -170,23 +243,9 @@ impl Bridge {
                     else {
                         continue;
                     };
-                    let Some(meta) = kids(body).find(|f| f.kind() == "field_declaration") else {
+                    let Some(meta) = direct_meta(body, src, &gf) else {
                         continue;
                     };
-                    if meta.child_by_field_name("name").is_some() {
-                        continue;
-                    }
-                    let Some(q) = meta
-                        .child_by_field_name("type")
-                        .filter(|n| n.kind() == "qualified_type")
-                    else {
-                        continue;
-                    };
-                    if field(q, "name", src) != Some("Meta")
-                        || !field(q, "package", src).is_some_and(|p| gf.contains(p))
-                    {
-                        continue;
-                    }
                     let Some((method, path)) = field(meta, "tag", src).and_then(tag) else {
                         continue;
                     };
@@ -217,73 +276,20 @@ impl Bridge {
                     };
                     doc.routes.push((req.into(), route));
                 }
-            } else if n.kind() == "method_declaration" {
-                let Some(params) = n.child_by_field_name("parameters") else {
-                    continue;
-                };
+            } else if n.kind() == "method_declaration" && !doc.opaque {
                 let line = n.start_position().row as u32 + 1;
-                let Some([id]) = field(n, "name", src)
+                let id = field(n, "name", src)
                     .and_then(|name| methods.get(&(name, line)))
-                    .map(Vec::as_slice)
-                else {
-                    continue;
-                };
-                // GoFrame's conventional controller takes (context.Context, *Req).
-                // An arbitrary method taking or returning *Req isn't dispatch proof.
-                let ps = kids(params).collect::<Vec<_>>();
-                let [ctx, param] = ps.as_slice() else {
-                    continue;
-                };
-                if !matches!(param.kind(), "parameter_declaration")
-                    || ps.iter().any(|p| {
-                        (0..p.child_count())
-                            .filter(|i| p.field_name_for_child(*i as u32) == Some("name"))
-                            .count()
-                            > 1
-                    })
-                {
-                    continue;
-                }
-                let Some(ctx) = ctx.child_by_field_name("type").filter(|x| {
-                    x.kind() == "qualified_type" && field(*x, "name", src) == Some("Context")
-                }) else {
-                    continue;
-                };
-                let Some(ctx_pkg) = field(ctx, "package", src) else {
-                    continue;
-                };
-                if !doc.imports.iter().any(|(local, m)| {
-                    m == "context" && local.as_deref().unwrap_or("context") == ctx_pkg
-                }) {
-                    continue;
-                }
-                {
-                    let Some(t) = param
-                        .child_by_field_name("type")
-                        .filter(|t| t.kind() == "pointer_type")
-                        .and_then(|t| t.named_child(0))
-                    else {
-                        continue;
-                    };
-                    let (qual, name) = match t.kind() {
-                        "type_identifier" => (None, Some(text(t, src))),
-                        "qualified_type" => (field(t, "package", src), field(t, "name", src)),
-                        _ => continue,
-                    };
-                    if let Some(name) = name {
-                        doc.handlers.push((
-                            qual.map(str::to_string),
-                            name.into(),
-                            id.to_string(),
-                            line,
-                        ))
-                    }
+                    .and_then(|ids| match ids.as_slice() {
+                        [id] => Some((*id).into()),
+                        _ => None,
+                    });
+                if let Some(handler) = signature::signature(n, src, &doc.imports, id, line) {
+                    doc.handlers.push(handler);
                 }
             }
         }
-        if !doc.handlers.is_empty() || !doc.routes.is_empty() {
-            self.files.insert(f.path.clone(), doc);
-        }
+        self.files.insert(f.path.clone(), doc);
     }
     pub fn apply(
         self,
@@ -295,54 +301,134 @@ impl Bridge {
         if self.files.values().all(|f| f.routes.is_empty()) {
             return edges;
         }
-        type Key = (String, String, String);
+        type Key = (Package, String, String);
         let mut wanted = BTreeMap::<Key, Vec<(&str, &Node)>>::new();
-        let mut packages = BTreeMap::<&str, BTreeSet<&str>>::new();
+        let mut packages = BTreeMap::<Package, BTreeSet<&str>>::new();
+        let mut types = BTreeMap::<Key, Vec<Declaration>>::new();
+        let mut opaque = BTreeSet::<Package>::new();
+        let mut shadowed = BTreeSet::<Package>::new();
         let owned_paths = self
             .files
             .keys()
-            .filter_map(|p| Some((p.as_str(), package_path(mods, p)?)))
+            .filter_map(|p| Some((p.as_str(), package_scope(mods, p)?)))
             .collect::<BTreeMap<_, _>>();
+        // Census all discovered files, even covered files and those without
+        // routes, before deciding whether a candidate is uniquely publishable.
         for (p, f) in &self.files {
-            if covered.contains(p.as_str()) {
-                continue;
-            }
             let Some(module) = owned_paths.get(p.as_str()) else {
                 continue;
             };
+            packages.entry(module.clone()).or_default().insert(&f.pkg);
+            if f.opaque {
+                opaque.insert(module.clone());
+            }
+            if f.error_shadow {
+                shadowed.insert(module.clone());
+            }
+            for (name, kinds) in &f.types {
+                types
+                    .entry((module.clone(), f.pkg.clone(), name.clone()))
+                    .or_default()
+                    .extend(kinds);
+            }
             for (name, node) in &f.routes {
                 wanted
                     .entry((module.clone(), f.pkg.clone(), name.clone()))
                     .or_default()
                     .push((p, node));
-                packages.entry(module).or_default().insert(&f.pkg);
             }
         }
-        let mut handlers = BTreeMap::<Key, BTreeSet<(&str, &str, u32)>>::new();
+
+        // Default Go import names come from package declarations, not path
+        // basenames. Only the two known libraries or the complete local
+        // package census can prove a default name. Still retain uncertain
+        // candidates in the uniqueness census before withholding emission.
+        let verified_imports = self
+            .files
+            .iter()
+            .filter_map(|(p, f)| {
+                let owner = owned_paths.get(p.as_str())?;
+                if opaque.contains(owner) {
+                    return None;
+                }
+                let mut names = BTreeSet::<String>::new();
+                for (alias, path) in &f.imports {
+                    let name = if let Some(alias) = alias {
+                        alias.clone()
+                    } else if path == "context" {
+                        "context".into()
+                    } else if matches!(
+                        path.as_str(),
+                        "github.com/gogf/gf/frame/g" | "github.com/gogf/gf/v2/frame/g"
+                    ) {
+                        "g".into()
+                    } else {
+                        let imported = (owner.0.clone(), path.clone());
+                        if opaque.contains(&imported) {
+                            return None;
+                        }
+                        let pkgs = packages.get(&imported)?;
+                        if pkgs.len() != 1 {
+                            return None;
+                        }
+                        (*pkgs.first()?).to_string()
+                    };
+                    if !names.insert(name) {
+                        return None;
+                    }
+                }
+                Some((p.as_str(), names))
+            })
+            .collect::<BTreeMap<_, _>>();
+        let unique_type = |key: &Key, expected: Option<Declaration>| {
+            if opaque.contains(&key.0) || packages.get(&key.0).is_none_or(|v| v.len() != 1) {
+                return false;
+            }
+            matches!(types.get(key).map(Vec::as_slice), Some([d]) if *d!=Declaration::Opaque && expected.is_none_or(|e| *d==e))
+        };
+        let resolve = |f: &File, owner: &Package, ty: &TypeRef| -> Option<Key> {
+            let Some(alias) = ty.qualifier.as_deref() else {
+                return Some((owner.clone(), f.pkg.clone(), ty.name.clone()));
+            };
+            // A qualified reference cannot select a private name in another package.
+            if !ty.name.chars().next().is_some_and(char::is_uppercase) {
+                return None;
+            }
+            let mut found = f.imports.iter().filter_map(|(local, m)| {
+                let target = (owner.0.clone(), m.clone());
+                let pkgs = packages.get(&target)?;
+                if pkgs.len() != 1 {
+                    return None;
+                }
+                let pkg = *pkgs.first()?;
+                (local.as_deref().unwrap_or(pkg) == alias)
+                    .then(|| (target, pkg.into(), ty.name.clone()))
+            });
+            let one = found.next()?;
+            found.next().is_none().then_some(one)
+        };
+        let mut handlers = BTreeMap::<Key, Vec<(&str, &Handler)>>::new();
         for (p, f) in &self.files {
-            if covered.contains(p.as_str()) {
+            let Some(owner) = owned_paths.get(p.as_str()) else {
+                continue;
+            };
+            if opaque.contains(owner) || packages[owner].len() != 1 {
                 continue;
             }
-            for (qual, n, id, line) in &f.handlers {
-                let mut keys = BTreeSet::new();
-                if let Some(alias) = qual {
-                    for (local, m) in &f.imports {
-                        if let Some(pkgs) = packages.get(m.as_str()) {
-                            for pkg in pkgs {
-                                if local.as_deref().unwrap_or(pkg) == alias {
-                                    keys.insert((m.clone(), pkg.to_string(), n.clone()));
-                                }
-                            }
-                        }
-                    }
-                } else if let Some(m) = owned_paths.get(p.as_str()) {
-                    keys.insert((m.clone(), f.pkg.clone(), n.clone()));
-                }
-                if keys.len() == 1 {
-                    let k = keys.pop_first().unwrap();
-                    if wanted.contains_key(&k) {
-                        handlers.entry(k).or_default().insert((id, p, *line));
-                    }
+            for h in &f.handlers {
+                let receiver = (owner.clone(), f.pkg.clone(), h.receiver.clone());
+                let Some(req) = resolve(f, owner, &h.request) else {
+                    continue;
+                };
+                let Some(res) = resolve(f, owner, &h.response) else {
+                    continue;
+                };
+                if unique_type(&receiver, Some(Declaration::Struct))
+                    && unique_type(&req, Some(Declaration::Struct))
+                    && unique_type(&res, None)
+                    && wanted.contains_key(&req)
+                {
+                    handlers.entry(req).or_default().push((p, h));
                 }
             }
         }
@@ -352,8 +438,11 @@ impl Bridge {
             .map(|(i, f)| (f.path.clone(), i))
             .collect::<BTreeMap<_, _>>();
         for (key, routes) in wanted {
-            let unambiguous = routes.len() == 1;
+            let unambiguous = routes.len() == 1 && unique_type(&key, Some(Declaration::Struct));
             for (p, node) in routes {
+                if covered.contains(p) || !verified_imports.contains_key(p) {
+                    continue;
+                }
                 let Some(ix) = lookup.get(p) else { continue };
                 if files[*ix].nodes.iter().any(|n| n.id == node.id) {
                     continue;
@@ -362,12 +451,20 @@ impl Bridge {
                 if !unambiguous {
                     continue;
                 }
-                if let Some(matches) = handlers.get(&key) {
-                    if matches.len() == 1 {
-                        let (id, path, line) = matches.first().unwrap();
-                        edges.entry(p.into()).or_default().push(Edge{source:node.id.clone(),target:id.to_string(),kind:"calls".into(),provenance:"heuristic".into(),line:Some(node.start_line),metadata:serde_json::json!({"synthesizedBy":"goframe-route","route":node.name,"requestType":key.2,"declaredAt":format!("{path}:{line}"),"registrationVerified":false,"basis":"declared-request-input"}),..Default::default()});
-                    }
+                let Some([(path, h)]) = handlers.get(&key).map(Vec::as_slice) else {
+                    continue;
+                };
+                let Some(id) = &h.id else { continue };
+                if covered.contains(path)
+                    || verified_imports
+                        .get(path)
+                        .is_none_or(|names| names.contains("error"))
+                    || owned_paths.get(path).is_none_or(|p| shadowed.contains(p))
+                {
+                    continue;
                 }
+                let line = h.line;
+                edges.entry(p.into()).or_default().push(Edge{source:node.id.clone(),target:id.clone(),kind:"calls".into(),provenance:"heuristic".into(),line:Some(node.start_line),metadata:serde_json::json!({"synthesizedBy":"goframe-route","route":node.name,"requestType":key.2,"declaredAt":format!("{path}:{line}"),"registrationVerified":false,"basis":"declared-request-input"}),..Default::default()});
             }
         }
         edges

@@ -174,7 +174,7 @@ async fn dash(State(st): State<HttpState>, r: Request) -> Response {
     for (k, v) in form_urlencoded::parse(raw.as_bytes()) {
         if !matches!(
             &*k,
-            "q" | "repo" | "mode" | "offset" | "revision" | "format"
+            "q" | "repo" | "mode" | "offset" | "revision" | "format" | "file"
         ) || fields.insert(k, v).is_some()
         {
             return StatusCode::BAD_REQUEST.into_response();
@@ -188,32 +188,49 @@ async fn dash(State(st): State<HttpState>, r: Request) -> Response {
         .unwrap_or_else(|| "symbol".into());
     let uses = mode == "uses";
     let content = mode == "content";
-    if !(uses || content || mode == "symbol") {
+    let projection = matches!(mode.as_str(), "uses" | "graph" | "expand" | "hint" | "viewer" | "suggest");
+    if !(projection || content || mode == "symbol") {
         return StatusCode::BAD_REQUEST.into_response();
     }
     let mut args = serde_json::json!({"query":q.as_deref().unwrap_or("")});
     let json_response = match fields.remove("format").as_deref() {
         None => false,
-        Some("json") if uses => true,
+        Some("json") if projection => true,
         _ => return StatusCode::BAD_REQUEST.into_response(),
     };
-    if !uses && !fields.is_empty() {
+    // These are explicit typed projections, not visual modes or a new MCP
+    // grant. Keep CLI options and the dashboard's bounded input shape aligned.
+    if projection {
+        match mode.as_str() {
+            "graph" | "expand" | "hint" | "suggest" => {
+                args[mode.as_str()] = true.into();
+            }
+            "viewer" => {
+                let Some(file)=fields.remove("file") else {return StatusCode::BAD_REQUEST.into_response()};
+                args["file"]=file.into_owned().into();
+            }
+            _ => {}
+        }
+        if uses {
+            if let Some(n) = fields.remove("offset") {
+                let Ok(n) = n.parse::<u32>() else {
+                    return StatusCode::BAD_REQUEST.into_response();
+                };
+                args["offset"] = n.into();
+            }
+        }
+        if let Some(v) = fields.remove("revision") {
+            args["atRevision"] = v.into_owned().into();
+        }
+    }
+    if !fields.is_empty() || projection && !uses && (!json_response || repo.as_deref().is_none_or(str::is_empty)) {
         return StatusCode::BAD_REQUEST.into_response();
-    }
-    if let Some(n) = fields.remove("offset") {
-        let Ok(n) = n.parse::<u32>() else {
-            return StatusCode::BAD_REQUEST.into_response();
-        };
-        args["offset"] = n.into();
-    }
-    if let Some(v) = fields.remove("revision") {
-        args["atRevision"] = v.into_owned().into();
     }
     let permit = match st.slots.try_acquire_owned() {
         Ok(p) => p,
         Err(_) => return StatusCode::SERVICE_UNAVAILABLE.into_response(),
     };
-    if uses {
+    if projection {
         let v = tokio::task::spawn_blocking(move || {
             let _p = permit;
             st.access.run(&st.service.db, |db| {

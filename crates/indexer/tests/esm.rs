@@ -441,3 +441,129 @@ fn full_only_provider_cannot_authorize_ordinary_ctor_when_prototype_is_overwritt
         assert_eq!(file.edges.iter().filter(|e| e.kind == "calls").count(), n);
     }
 }
+
+#[test]
+fn same_file_bare_call_must_not_override_nearer_lexical_binding() {
+    let source = r#"function callback(){return 100;}
+const arrow = ()=>1;
+function direct(){return callback()+arrow();}
+function parameter(callback:()=>number){return callback();}
+function local(){const callback=()=>200; return callback();}
+function assigned(){let callback:()=>number; callback=()=>400; return callback();}
+function destructure({callback}:{callback:()=>number}){return callback();}
+function lambda(){const call=(callback:()=>number)=>callback(); return call;}
+function caught(){try{throw ()=>500;}catch(callback){if(typeof callback==="function"){return callback();}}}
+function hoisted(){if(true){var callback=()=>200;} return callback();}
+function writeInBlock(){let callback:()=>number; if(true){callback=()=>1;} return callback();}
+function shadowThenOuter(){ {let callback=()=>2; callback=()=>3;} return callback();}
+function writesProperty(){const x={callback:0}; x.callback=4; return callback();}
+function nested(){ function onlyHere(){return 4;} return onlyHere(); }
+function astral(callback:()=>number){ /* 🧭 */ return callback(); }
+"#;
+    let d = tempdir().unwrap();
+    put(d.path(), "scope.ts", &source.replace('\n', "\r\n"));
+    let mut store = Store::memory().unwrap();
+    index(&mut store, d.path(), "scope", &Default::default()).unwrap();
+    let before = store.snapshot("scope").unwrap().unwrap();
+    let call = |s: &Snapshot, name: &str| callees(s, "scope.ts", name);
+    assert_eq!(
+        call(&before, "direct"),
+        vec![
+            ("scope.ts".into(), "arrow".into()),
+            ("scope.ts".into(), "callback".into())
+        ]
+    );
+    for name in [
+        "parameter",
+        "local",
+        "assigned",
+        "destructure",
+        "lambda",
+        "caught",
+        "hoisted",
+        "writeInBlock",
+        "astral",
+    ] {
+        assert!(
+            call(&before, name).is_empty(),
+            "{name}: {:?}",
+            call(&before, name)
+        );
+    }
+    for (name, target) in [
+        ("shadowThenOuter", "callback"),
+        ("writesProperty", "callback"),
+        ("nested", "onlyHere"),
+    ] {
+        assert_eq!(
+            call(&before, name),
+            vec![("scope.ts".into(), target.into())]
+        );
+    }
+    let edited = source.replace(
+        "parameter(callback:()=>number)",
+        "parameter(other:()=>number)",
+    );
+    put(d.path(), "scope.ts", &edited);
+    index(&mut store, d.path(), "scope", &Default::default()).unwrap();
+    let changed = store.snapshot("scope").unwrap().unwrap();
+    assert_eq!(
+        call(&changed, "parameter"),
+        vec![("scope.ts".into(), "callback".into())]
+    );
+    let mut fresh = Store::memory().unwrap();
+    index(&mut fresh, d.path(), "scope", &Default::default()).unwrap();
+    assert_eq!(
+        changed.files,
+        fresh.snapshot("scope").unwrap().unwrap().files
+    );
+    put(d.path(), "scope.ts", source);
+    index(&mut store, d.path(), "scope", &Default::default()).unwrap();
+    let restored = store.snapshot("scope").unwrap().unwrap();
+    for name in [
+        "parameter",
+        "local",
+        "assigned",
+        "destructure",
+        "lambda",
+        "caught",
+        "hoisted",
+        "writeInBlock",
+        "astral",
+    ] {
+        assert!(call(&restored, name).is_empty(), "{name}");
+    }
+}
+
+#[test]
+fn runtime_class_enum_and_namespace_bindings_not_types_shadow_a_callable() {
+    let source = r#"function target(){return 1;}
+function classShadow(){class target{}; return target();}
+function enumShadow(){enum target {A}; return target();}
+namespace Scope {namespace target {export const x=1;} export function moduleShadow(){return target();}}
+function classExpression(){const C=class target {run(){return target();}}; return target();}
+function typeOnly(){type target=number;return target();}
+function interfaceOnly(){interface target {x:number};return target();}
+"#;
+    let d = tempdir().unwrap();
+    put(d.path(), "scope.ts", source);
+    let mut store = Store::memory().unwrap();
+    index(&mut store, d.path(), "r", &Default::default()).unwrap();
+    let g = store.snapshot("r").unwrap().unwrap();
+    let calls = |name| callees(&g, "scope.ts", name);
+    // A named class expression's nested call might be attributed to an
+    // enclosing callable by the extractor. Inspect its actual source site.
+    let f = &g.files.iter().find(|f| f.path == "scope.ts").unwrap();
+    let target = f
+        .nodes
+        .iter()
+        .find(|n| n.name == "target" && n.kind == "function" && n.start_line == 1)
+        .unwrap();
+    let line5 = source.lines().nth(4).unwrap().find("target();").unwrap() as u32;
+    assert!(!f.edges.iter().any(|e| e.kind == "calls"
+        && e.target == target.id
+        && (matches!(e.line, Some(2 | 3 | 4)) || (e.line == Some(5) && e.column == Some(line5)))));
+    for name in ["classExpression", "typeOnly", "interfaceOnly"] {
+        assert_eq!(calls(name), vec![("scope.ts".into(), "target".into())]);
+    }
+}

@@ -748,6 +748,7 @@ pub fn resolve(
     mods: &GoModules,
     receiver_hints: &BTreeMap<String, super::receivers::Hints>,
     shadowed: &BTreeMap<String, BTreeSet<usize>>,
+    local_call_vetoes: &BTreeMap<String, super::lexical::local_calls::Guard>,
     es: &crate::es_modules::Modules,
     paths: &crate::project_paths::Paths,
     iac_attrs: &crate::iac_links::Attrs,
@@ -781,6 +782,10 @@ pub fn resolve(
             let mut dedup = BTreeSet::new();
             for (i, r) in f.references.iter().enumerate() {
                 attempted += 1;
+                let local_guard = local_call_vetoes.get(&f.path).and_then(|sites| sites.get(&i));
+                if local_guard.is_some_and(Option::is_none) {
+                    continue;
+                }
                 let import_blocked = shadowed.get(&f.path).is_some_and(|v| v.contains(&i));
                 let celery = || {
                     if f.language != "python" || r.reference_kind != "calls" || import_blocked {
@@ -863,6 +868,11 @@ pub fn resolve(
                         })
                 };
                 if let Some((target, basis)) = target {
+                    if let Some(Some(expected)) = local_guard {
+                        if *expected != target {
+                            continue;
+                        }
+                    }
                     let kind = if r.reference_kind == "function_ref" {
                         "references"
                     } else {

@@ -1,6 +1,6 @@
 # Verification
 
-[Latest independent verification: 686/686 Rust workspace tests passed; 1643/1976 paired upstream invocations passed](quality/908999e/README.md). Full parity and 100% Rust coverage remain open. The [verification index](quality/README.md) retains the prior failing snapshot and its evidence.
+[Latest independent verification: 702/702 Rust workspace tests passed; 1665/1996 paired upstream invocations passed](quality/92cb6e3/README.md). Full parity and 100% Rust coverage remain open. The [verification index](quality/README.md) retains the prior failing snapshot and its evidence.
 
 ## Historical 22-language snapshot
 

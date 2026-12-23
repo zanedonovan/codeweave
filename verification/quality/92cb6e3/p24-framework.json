@@ -1,0 +1,309 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "source_sha256": {
+    "frameworks-integration.test.ts": "0d0c1e3e000cdfac19a0ed9a2527d7fa58d200c78b7ca403b84373f482e0d117"
+  },
+  "cli_sha256": "0df3f945caed6bd975e5e50df0b4d7ea887de62cda0a44d62e6bfe0efaa8ddfe",
+  "cases": [
+    {
+      "file": "frameworks-integration.test.ts",
+      "line": 28,
+      "title": "Django end-to-end framework extraction creates a route->view edge from urls.py to view class",
+      "expect_sites": 5,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks-integration.test.ts",
+      "line": 76,
+      "title": "Flask end-to-end framework extraction resolves stacked routes across @login_required to a view named after a builtin (index)",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks-integration.test.ts",
+      "line": 172,
+      "title": "C++ end-to-end \u2014 virtual override synthesis resolves callers through typed object pointers",
+      "expect_sites": 5,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks-integration.test.ts",
+      "line": 221,
+      "title": "C++ end-to-end \u2014 virtual override synthesis resolves typed pointer callers when the method name is ambiguous and the call sits inside a return/declaration",
+      "expect_sites": 6,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks-integration.test.ts",
+      "line": 277,
+      "title": "C++ end-to-end \u2014 virtual override synthesis bridges a base virtual method to the subclass override",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks-integration.test.ts",
+      "line": 327,
+      "title": "Java end-to-end \u2014 field-injected bean trace (issue #389) connects controller -> @Resource bean -> interface -> impl end-to-end",
+      "expect_sites": 8,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      }
+    },
+    {
+      "file": "frameworks-integration.test.ts",
+      "line": 408,
+      "title": "Java end-to-end \u2014 field-injected bean trace (issue #389) bridges a Java mapper interface method to its MyBatis XML statement (incl. SQL fragments)",
+      "expect_sites": 10,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks-integration.test.ts",
+      "line": 475,
+      "title": "Java end-to-end \u2014 field-injected bean trace (issue #389) covers legacy iBatis <sqlMap> statements and keeps same-line vendor-split pairs (#1182)",
+      "expect_sites": 10,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: iBatis <include refid='cols'/> should reach the <sql> fragment: expected undefined to be defined"
+      }
+    },
+    {
+      "file": "frameworks-integration.test.ts",
+      "line": 539,
+      "title": "Java end-to-end \u2014 field-injected bean trace (issue #389) binds @Value / @ConfigurationProperties to YAML + .properties keys (incl. relaxed binding)",
+      "expect_sites": 12,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      }
+    },
+    {
+      "file": "frameworks-integration.test.ts",
+      "line": 637,
+      "title": "Java end-to-end \u2014 field-injected bean trace (issue #389) binds a config key only for `references` refs, never a same-named method call (#1180)",
+      "expect_sites": 5,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      }
+    },
+    {
+      "file": "frameworks-integration.test.ts",
+      "line": 695,
+      "title": "Java end-to-end \u2014 field-injected bean trace (issue #389) emits only a file node for non-MyBatis XML (pom.xml, beans.xml, log4j.xml)",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks-integration.test.ts",
+      "line": 713,
+      "title": "Java end-to-end \u2014 field-injected bean trace (issue #389) resolves a `this.field.method()` call to a unique implementation class",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: `this.svc.run()` should resolve to Svc.run: expected undefined to be defined"
+      }
+    },
+    {
+      "file": "frameworks-integration.test.ts",
+      "line": 749,
+      "title": "JVM FQN imports \u2014 end-to-end resolves a Kotlin import when the file name differs from the class name",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks-integration.test.ts",
+      "line": 782,
+      "title": "JVM FQN imports \u2014 end-to-end resolves a Kotlin top-level function import",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks-integration.test.ts",
+      "line": 803,
+      "title": "JVM FQN imports \u2014 end-to-end resolves cross-language: Kotlin importing a Java class",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks-integration.test.ts",
+      "line": 824,
+      "title": "JVM FQN imports \u2014 end-to-end disambiguates a class-name collision across packages",
+      "expect_sites": 7,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks-integration.test.ts",
+      "line": 877,
+      "title": "Java anonymous-class override synthesis \u2014 end-to-end bridges an abstract base method to overrides inside `new Base() { ... }`",
+      "expect_sites": 6,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks-integration.test.ts",
+      "line": 948,
+      "title": "Go gRPC stub\u2192impl synthesis bridges UnimplementedMsgServer methods to the hand-written keeper impl",
+      "expect_sites": 5,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: stub Send should bridge to impl Send: expected undefined to be defined"
+      }
+    },
+    {
+      "file": "frameworks-integration.test.ts",
+      "line": 1002,
+      "title": "Go gRPC stub\u2192impl synthesis does not bridge to candidates living in another generated file",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    }
+  ],
+  "transport_sha256": {
+    "verification/quality/phase16_sites.cjs": "5f3690f4a6fd4a3a2343c658f3fe89db397208e3c8f391b55ada9beeaae321f2",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "verification/mybatis_variants/adapter.mjs": "05e3e0a9eab3e344bec0a9a22bfa46f1f3bec5ae9d45a5dca6b887d5f8f310d6",
+    "verification/mybatis_variants/run.py": "a3e9465cee567873f296bb92253ad16247937f20e4982f946b5754b24d905f76",
+    "verification/portable_bodies/adapter.mjs": "afe26663124b8f4de706ea35df062e52c9923101d83539b1af3f752506b03ee5",
+    "verification/extended_bodies/graph-adapter.mjs": "5f6063200974337d31c180381eb30485ccf326d1281ddecff70eeb3c61316b97"
+  },
+  "scope": "19 previously projected bodies replayed in full, real public callers/callees and persisted Rust graph. No name, kind, ID or metadata translation."
+}

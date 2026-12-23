@@ -1,0 +1,273 @@
+{
+  "binary_sha256": "71cfb6ac7212c9d372a9898cfcd62dcbb4479912579b72a274915e9e372b3159",
+  "legacy": true,
+  "verifier_sha256": "8c4e49668daa89887eb4b00c1f4c29d1a3ff716674e7fa8bc2c880e16fb3624e",
+  "fixtures": {
+    "scope.ts": "e53cebeb639af743f3a26e5bdb1edef2b8eb1aad345f86593c7eabdd1dc5674f"
+  },
+  "snapshots": {
+    "initial": {
+      "digest": "2f0f57f3a5a2dfb8df369fd5eb7b1895c2f192a7b538686c6b0f9855d9bb7a14",
+      "extracted": 1,
+      "reused": 0
+    },
+    "noop": {
+      "digest": "2f0f57f3a5a2dfb8df369fd5eb7b1895c2f192a7b538686c6b0f9855d9bb7a14",
+      "extracted": 0,
+      "reused": 1
+    },
+    "parameter_edit": {
+      "digest": "0f856332c81c237107bbf20ce5eb10d2271774a2269036b2034c4659defd8acf",
+      "extracted": 1,
+      "reused": 0
+    },
+    "restore": {
+      "digest": "2f0f57f3a5a2dfb8df369fd5eb7b1895c2f192a7b538686c6b0f9855d9bb7a14",
+      "extracted": 1,
+      "reused": 0
+    },
+    "selective_initial": {
+      "digest": "edd972a48c5eb7122c2cbb0dd85fa4b649a1cf8bab0bf46974c03a05b7c0131d",
+      "extracted": 2,
+      "reused": 0
+    },
+    "selective_edit": {
+      "digest": "2d545dac1027567df12ca2e5e85499d96ab5aca95e87ed29227f6534b4bf01ff",
+      "extracted": 1,
+      "reused": 1
+    },
+    "selective_restore": {
+      "digest": "edd972a48c5eb7122c2cbb0dd85fa4b649a1cf8bab0bf46974c03a05b7c0131d",
+      "extracted": 1,
+      "reused": 1
+    }
+  },
+  "compiler": {
+    "version": "5.9.3",
+    "calls": [
+      {
+        "caller": "direct",
+        "name": "callback",
+        "line": 3,
+        "column": 25,
+        "declarations": [
+          {
+            "kind": "FunctionDeclaration",
+            "line": 1
+          }
+        ]
+      },
+      {
+        "caller": "direct",
+        "name": "arrow",
+        "line": 3,
+        "column": 36,
+        "declarations": [
+          {
+            "kind": "VariableDeclaration",
+            "line": 2
+          }
+        ]
+      },
+      {
+        "caller": "parameter",
+        "name": "callback",
+        "line": 4,
+        "column": 47,
+        "declarations": [
+          {
+            "kind": "Parameter",
+            "line": 4
+          }
+        ]
+      },
+      {
+        "caller": "local",
+        "name": "callback",
+        "line": 5,
+        "column": 48,
+        "declarations": [
+          {
+            "kind": "VariableDeclaration",
+            "line": 5
+          }
+        ]
+      },
+      {
+        "caller": "assigned",
+        "name": "callback",
+        "line": 6,
+        "column": 70,
+        "declarations": [
+          {
+            "kind": "VariableDeclaration",
+            "line": 6
+          }
+        ]
+      },
+      {
+        "caller": "destructure",
+        "name": "callback",
+        "line": 7,
+        "column": 62,
+        "declarations": [
+          {
+            "kind": "BindingElement",
+            "line": 7
+          }
+        ]
+      },
+      {
+        "caller": "lambda",
+        "name": "callback",
+        "line": 8,
+        "column": 52,
+        "declarations": [
+          {
+            "kind": "Parameter",
+            "line": 8
+          }
+        ]
+      },
+      {
+        "caller": "caught",
+        "name": "callback",
+        "line": 9,
+        "column": 93,
+        "declarations": [
+          {
+            "kind": "VariableDeclaration",
+            "line": 9
+          }
+        ]
+      },
+      {
+        "caller": "hoisted",
+        "name": "callback",
+        "line": 10,
+        "column": 50,
+        "declarations": [
+          {
+            "kind": "VariableDeclaration",
+            "line": 10
+          }
+        ]
+      },
+      {
+        "caller": "writeInBlock",
+        "name": "callback",
+        "line": 11,
+        "column": 74,
+        "declarations": [
+          {
+            "kind": "VariableDeclaration",
+            "line": 11
+          }
+        ]
+      },
+      {
+        "caller": "shadowThenOuter",
+        "name": "callback",
+        "line": 12,
+        "column": 73,
+        "declarations": [
+          {
+            "kind": "FunctionDeclaration",
+            "line": 1
+          }
+        ]
+      },
+      {
+        "caller": "writesProperty",
+        "name": "callback",
+        "line": 13,
+        "column": 69,
+        "declarations": [
+          {
+            "kind": "FunctionDeclaration",
+            "line": 1
+          }
+        ]
+      },
+      {
+        "caller": "nested",
+        "name": "onlyHere",
+        "line": 14,
+        "column": 57,
+        "declarations": [
+          {
+            "kind": "FunctionDeclaration",
+            "line": 14
+          }
+        ]
+      },
+      {
+        "caller": "astral",
+        "name": "callback",
+        "line": 15,
+        "column": 54,
+        "declarations": [
+          {
+            "kind": "Parameter",
+            "line": 15
+          }
+        ]
+      },
+      {
+        "caller": "loops",
+        "name": "callback",
+        "line": 16,
+        "column": 67,
+        "declarations": [
+          {
+            "kind": "VariableDeclaration",
+            "line": 16
+          }
+        ]
+      },
+      {
+        "caller": "aliasPattern",
+        "name": "callback",
+        "line": 17,
+        "column": 69,
+        "declarations": [
+          {
+            "kind": "FunctionDeclaration",
+            "line": 1
+          }
+        ]
+      }
+    ]
+  },
+  "false_binding_callers": [
+    "assigned",
+    "astral",
+    "caught",
+    "destructure",
+    "hoisted",
+    "lambda",
+    "local",
+    "loops",
+    "parameter",
+    "writeInBlock"
+  ],
+  "cross_file_empty_scip_document_call_retained": {
+    "api.ts": true,
+    "use.ts": false
+  },
+  "portable_prefix_controls": 6,
+  "php_declared_owner": [
+    [
+      "App",
+      "Greeter",
+      true,
+      true
+    ],
+    [
+      "PrivateApp",
+      "OtherGreeter",
+      false,
+      true
+    ]
+  ]
+}

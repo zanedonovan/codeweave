@@ -279,7 +279,7 @@ mod caller_sites {
         // Equivalent old schema: it cannot attest whether a heuristic edge
         // was direct or just a candidate from possible virtual dispatch.
         let raw = rusqlite::Connection::open(&db).unwrap();
-        raw.execute_batch("DROP TABLE qualified_call_publication; DROP TABLE virtual_site;")
+        raw.execute_batch("DROP TABLE qualified_call_publication; DROP TABLE virtual_site; DROP TABLE contract_site; DROP TABLE redux_dispatch_site;")
             .unwrap();
         drop(raw);
         let old = Store::open_read_only(&db).unwrap();

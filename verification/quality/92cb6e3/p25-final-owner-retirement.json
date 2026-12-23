@@ -1,0 +1,134 @@
+{
+  "rows": [
+    {
+      "path": "owner-wal25/codeweave",
+      "sha256": "b9a642ffa661f5433cd2b8c28b0263adfd1f0f7049fc3d947f19979e8597c846",
+      "bytes": 177633424,
+      "scope": "released owner-built ELF; source, committed receipt and independent rebuild retained"
+    },
+    {
+      "path": "owner-wal25/probe",
+      "sha256": "73f5722daeb4fe0bf48d97827722887d53d0197fbfc7eebe156cd1cf4f074198",
+      "bytes": 129119104,
+      "scope": "released owner-built ELF; source, committed receipt and independent rebuild retained"
+    },
+    {
+      "path": "portal25/candidate",
+      "sha256": "a986b52dc2a2762ee4186dd8716725e10494a5e69f8e73fd5555eb520685c986",
+      "bytes": 177625888,
+      "scope": "released owner-built ELF; source, committed receipt and independent rebuild retained"
+    },
+    {
+      "path": "portal25/candidate-corrected",
+      "sha256": "487f7b1ac661a8b8557d302e94266d89444c0187e9b5d14d0fda2c52c571cef9",
+      "bytes": 177648200,
+      "scope": "released owner-built ELF; source, committed receipt and independent rebuild retained"
+    },
+    {
+      "path": "gf25-recovery/cli",
+      "sha256": "f68259a7111acbbd9ec3bee59d95ac53c7b497533a730cfe82a7824ac456fe3b",
+      "bytes": 177734840,
+      "scope": "released owner-built ELF; source, committed receipt and independent rebuild retained"
+    },
+    {
+      "path": "constructed25-final-92cb6e3/codeweave",
+      "sha256": "c78f858a0fdcde75c56da11c4e8bbbec1749f6928cdef8a47c0147f6314d6257",
+      "bytes": 177725384,
+      "scope": "released owner-built ELF; source, committed receipt and independent rebuild retained"
+    },
+    {
+      "path": "constructed25-final-92cb6e3/graph_query_probe",
+      "sha256": "8acec39df6c753aac816e00b0b4d3443c11d8849ec38df7d9ab4de87e552ae80",
+      "bytes": 6620760,
+      "scope": "released owner-built ELF; source, committed receipt and independent rebuild retained"
+    },
+    {
+      "path": "constructed25-final-92cb6e3/inspect_routes",
+      "sha256": "c3e2f9f6a38ae038bfe3efebf2a6e398b3576bd24ed62323348743cc85596ab2",
+      "bytes": 92896304,
+      "scope": "released owner-built ELF; source, committed receipt and independent rebuild retained"
+    },
+    {
+      "path": "908999e/product",
+      "commit": "908999e74055b49cd9128799d2eb2bc963348800",
+      "tree": "8769422c0ae8e8edaadd359f3e2cf38379816f22",
+      "scope": "completed clean detached local clone; exact Git tree reproducible"
+    },
+    {
+      "path": "908999e/verifier",
+      "commit": "340b6a7bc0c08ab21136b93d96decfe77cd7a3b3",
+      "tree": "a4029c0bc7ccc3aeea729654685288ad0b08170a",
+      "scope": "completed clean detached local clone; exact Git tree reproducible"
+    },
+    {
+      "path": "908999e-selected-mutations/workspace-source",
+      "commit": "908999e74055b49cd9128799d2eb2bc963348800",
+      "tree": "8769422c0ae8e8edaadd359f3e2cf38379816f22",
+      "scope": "completed clean detached local clone; exact Git tree reproducible"
+    },
+    {
+      "path": "908999e/packed-examples/inspect_routes.zst",
+      "compressed_sha256": "a60a1e10ba7c6535936e694a53e6a2bc049f2abac6e1e3d943bac70b21948b88",
+      "original_sha256": "66cea62d3aed09f98f36574c46a396fb5a6c7a5bb4ba172d072d8452b7f23f66",
+      "compressed_bytes": 40270948,
+      "scope": "retired prior completed instrumented example; original exact published object witness retained"
+    },
+    {
+      "path": "908999e/packed-examples/scip_inspect.zst",
+      "compressed_sha256": "8e935420854f1493f980b4dee9c7f6dad6186f0b789b04dd5b6e3b2f924ea131",
+      "original_sha256": "b36eaa6b9463a3e16d7fbc22cf776135333e875af7f3f8d8901999dee05881d1",
+      "compressed_bytes": 40272680,
+      "scope": "retired prior completed instrumented example; original exact published object witness retained"
+    },
+    {
+      "path": "908999e/packed-examples/inspect_census.zst",
+      "compressed_sha256": "d08b0014612c1285c05cb0261ad9a5168e95cfbeb0238616aea0a76fb292df4f",
+      "original_sha256": "260c1a5e92b24c2c4037fb2afcb462a0a53ffbf7531fa89b567abab7c6716788",
+      "compressed_bytes": 40300610,
+      "scope": "retired prior completed instrumented example; original exact published object witness retained"
+    },
+    {
+      "path": "908999e/packed-examples/observe_c_dispatch.zst",
+      "compressed_sha256": "41410ef084143ec891a9c537db763cbc45e96a3085c531edf84f8839f75662b8",
+      "original_sha256": "a2e9871255c268bc5386848cf95ca78e311392ab5cd1958e2e590b14c6b734bc",
+      "compressed_bytes": 40289194,
+      "scope": "retired prior completed instrumented example; original exact published object witness retained"
+    },
+    {
+      "path": "908999e/packed-examples/inspect_cpp_includes.zst",
+      "compressed_sha256": "ba5d5343b2aee7b58a3da0a235c2a3a1d195c828382b809cf1791b7480b42944",
+      "original_sha256": "85d1c4c5152095c460a04c01d754d1ab59f1461787ebc0793b9eae337ecf5658",
+      "compressed_bytes": 40294145,
+      "scope": "retired prior completed instrumented example; original exact published object witness retained"
+    },
+    {
+      "path": "908999e/packed-examples/inspect_php_ref.zst",
+      "compressed_sha256": "466d6624fead42167898e1f0401c5227e0dff15bd98d05a6beeef4db72f90618",
+      "original_sha256": "5e6720b4b7f1e204b415228bcff4fc44e5a148dc78edf736b2d4eaede6b06505",
+      "compressed_bytes": 40192349,
+      "scope": "retired prior completed instrumented example; original exact published object witness retained"
+    },
+    {
+      "path": "908999e/packed-examples/mobile_inspect.zst",
+      "compressed_sha256": "b248713ac17509a0f255fb0e4d9149dd0e8f7d06ce054a18dd26fe84b4f48bd7",
+      "original_sha256": "684981555999e0477957a1d870479bfbbbf313c12471dff696ea76ada77979e2",
+      "compressed_bytes": 40248375,
+      "scope": "retired prior completed instrumented example; original exact published object witness retained"
+    },
+    {
+      "path": "908999e/packed-examples/portable_body_probe.zst",
+      "compressed_sha256": "d0decb64cb1ef1c282f9a176f0bc69b4fb672507ebf4f91599d7e5300e4458b0",
+      "original_sha256": "c16827b511094e54de6a5d05e4e87d7384a9f6fa3cd95823a55dd43d4ffcea36",
+      "compressed_bytes": 21056846,
+      "scope": "retired prior completed instrumented example; original exact published object witness retained"
+    }
+  ],
+  "available_bytes_before": {
+    "workspace": 2205052928,
+    "tmp": 5223014400
+  },
+  "available_bytes_after": {
+    "workspace": 3993362432,
+    "tmp": 5223014400
+  }
+}

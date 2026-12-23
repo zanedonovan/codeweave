@@ -78,8 +78,8 @@ pub(crate) enum Commands {
 pub(crate) struct WatchArgs {
     #[command(flatten)]
     index: IndexArgs,
-    #[arg(long,default_value_t=400,value_parser=clap::value_parser!(u64).range(25..=30_000))]
-    debounce_ms: u64,
+    #[arg(long,value_parser=clap::value_parser!(u64).range(25..=60_000))]
+    debounce_ms: Option<u64>,
     /// Periodic recovery scan for missed OS events, lost notifications, or replaced directories.
     #[arg(long,default_value_t=300,value_parser=clap::value_parser!(u64).range(1..=86400))]
     reconcile_secs: u64,

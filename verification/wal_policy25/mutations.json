@@ -1,0 +1,34 @@
+{
+  "commit": "cfe6d18c21f3a0e1239474a4470fde438fb81495",
+  "source_sha256": "4554bce4d2944a247c5f1d06462f498032e9d801d0b8f2e2a05b63dfd3dc6e18",
+  "test_sha256": "559cc07ebea3cf70922acd94ef80d34930b30c44c87ca24b185ba2b9bccfc46a",
+  "mutator_sha256": "4dc55fc580c07b08a8ccab02b02a00ab39dc52083cf902800ad56bcb20d4fb8e",
+  "lock_sha256": "5419a1b543d178bdb9b5b7d7c76bc46d21bb27cc5b635b8bac5d808bc5c556fb",
+  "compiler": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "results": [
+    {
+      "name": "baseline_restore_default_instead_of_prior",
+      "status": "passed",
+      "test": "deferred_writer_restores_settings_and_never_weakens_pinned_snapshots",
+      "rc": 0
+    },
+    {
+      "name": "baseline_accept_incompatible_named_index",
+      "status": "passed",
+      "test": "exact_index_repair_rejects_bad_catalog_before_ddl_and_preserves_rows",
+      "rc": 0
+    },
+    {
+      "name": "restore_default_instead_of_prior",
+      "status": "killed",
+      "test": "deferred_writer_restores_settings_and_never_weakens_pinned_snapshots",
+      "rc": 101
+    },
+    {
+      "name": "accept_incompatible_named_index",
+      "status": "killed",
+      "test": "exact_index_repair_rejects_bad_catalog_before_ddl_and_preserves_rows",
+      "rc": 101
+    }
+  ]
+}

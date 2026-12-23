@@ -61,7 +61,7 @@ fn segments(s: &str) -> String {
     }
     out
 }
-fn validate(db: &Connection) -> Result<()> {
+pub(crate) fn validate(db: &Connection) -> Result<()> {
     let app: i64 = db.pragma_query_value(None, "application_id", |r| r.get(0))?;
     let v: i64 = db.pragma_query_value(None, "user_version", |r| r.get(0))?;
     ensure!(app == 0x43475253, "not a code graph database");

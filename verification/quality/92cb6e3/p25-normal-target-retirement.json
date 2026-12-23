@@ -1,0 +1,19 @@
+{
+  "product": "92cb6e3f60ccd3f5a3e9ec2e7ee0f3ff440a0703",
+  "exact_copied_elves": {
+    "constructed25-final-92cb6e3/codeweave": "c78f858a0fdcde75c56da11c4e8bbbec1749f6928cdef8a47c0147f6314d6257",
+    "constructed25-final-92cb6e3/graph_query_probe": "8acec39df6c753aac816e00b0b4d3443c11d8849ec38df7d9ab4de87e552ae80",
+    "constructed25-final-92cb6e3/inspect_routes": "c3e2f9f6a38ae038bfe3efebf2a6e398b3576bd24ed62323348743cc85596ab2"
+  },
+  "all_live_dependencies_absent": true,
+  "explicit_five_drains": true,
+  "scope": "ignored generated ordinary Cargo target; no sources or committed evidence",
+  "available_bytes_before": {
+    "workspace": 3993354240,
+    "tmp": 5223014400
+  },
+  "available_bytes_after": {
+    "workspace": 8530411520,
+    "tmp": 5223014400
+  }
+}

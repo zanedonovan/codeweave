@@ -79,7 +79,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.67";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.68";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -218,6 +218,7 @@ fn index_impl(
     let mut lang_deps = language_dependencies::Dependencies::default();
     let mut lua_layouts = lua_paths::Layouts::default();
     let mut shadowed = BTreeMap::new();
+    let mut local_call_vetoes = BTreeMap::new();
     let mut receiver_hints = BTreeMap::new();
     let mut redux = redux::Bridge::default();
     let mut jsx_render = jsx_render::Bridge::default();
@@ -408,6 +409,10 @@ fn index_impl(
             }
         }
         if !docs.contains_key(&path) {
+            let local = lexical::local_calls::vetoes(&graph, &text);
+            if !local.is_empty() {
+                local_call_vetoes.insert(path.clone(), local);
+            }
             let mut vetoes = lexical::blocked(&lang, &text, &graph.references);
             if lang == "csharp" {
                 vetoes.extend(mediatr.managed_slots(&path));
@@ -591,6 +596,7 @@ fn index_impl(
         &modules,
         &receiver_hints,
         &shadowed,
+        &local_call_vetoes,
         &es_modules,
         &js_paths,
         &iac_attrs,

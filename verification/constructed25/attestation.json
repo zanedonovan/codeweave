@@ -1,0 +1,10 @@
+{
+  "product_commit": "92cb6e3f60ccd3f5a3e9ec2e7ee0f3ff440a0703",
+  "product_tree": "307a726a2ac757ab97898ca4f295a6af599ddf72",
+  "cli_sha256": "c78f858a0fdcde75c56da11c4e8bbbec1749f6928cdef8a47c0147f6314d6257",
+  "sdk_sha256": "8acec39df6c753aac816e00b0b4d3443c11d8849ec38df7d9ab4de87e552ae80",
+  "inspect_routes_sha256": "c3e2f9f6a38ae038bfe3efebf2a6e398b3576bd24ed62323348743cc85596ab2",
+  "verification": "locked offline build; product crates and manifest diff against product_commit empty; independent source RO before freeze; exact candidate executed by observed.json and public.json",
+  "focused_native": "19/19 plus amended Kotlin suite 3/3",
+  "selected_mutants": "3/3 compiling, not overall mutation score"
+}

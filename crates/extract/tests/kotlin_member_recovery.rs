@@ -72,3 +72,32 @@ fn at_most_thirty_two_complete_single_member_class_bodies_per_file() {
     let excess = format!("{src}class Overflow {{ fun f() = 1 }}\n");
     assert!(extract("no.kt", &excess, "kotlin").is_err());
 }
+
+#[test]
+fn same_line_block_single_decimal_return_keeps_exact_raw_source_facts() {
+    let source="class Logger { fun log(): Int { return 1 } }\nfun use(): Int { val lg = Logger(); return lg.log() }\n";
+    let repaired = extract("Svc.kt", source, "kotlin").unwrap();
+    let explicit = extract("Svc.kt", &source.replace("1 } }", "1 };}"), "kotlin").unwrap();
+    assert_eq!(repaired.nodes, explicit.nodes);
+    assert_eq!(repaired.edges, explicit.edges);
+    assert_eq!(repaired.references, explicit.references);
+    assert_eq!(repaired.diagnostics.len(), 1);
+    assert!(repaired
+        .nodes
+        .iter()
+        .any(|n| n.name == "log" && n.kind == "method"));
+    for body in [
+        "return x",
+        "return 1+2",
+        "return 0xff",
+        "val x=1; return x",
+        "return 1L",
+        "return@f 1",
+    ] {
+        let s = format!("class Logger {{ fun f(): Int {{ {body} }} }}\n");
+        assert!(
+            cg_kernel::certified_kotlin_member_tree(&s).is_none(),
+            "{body}"
+        );
+    }
+}

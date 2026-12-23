@@ -1,0 +1,400 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "reference_pass": 21,
+  "native_pass": 18,
+  "suite_sha256": {
+    "extraction": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a",
+    "resolution": "ed1ba17aa8a0cf147176d820688ee300528272cd55a160c23a030c818884ec99",
+    "pr19-improvements": "77ba69e2a02e29fdc48adeb0065337aab2093a91d37964deca385609d95deec3"
+  },
+  "probe_sha256": {
+    "cli": "0df3f945caed6bd975e5e50df0b4d7ea887de62cda0a44d62e6bfe0efaa8ddfe",
+    "source": "62b37bc5d7f8eeea8be24f9aa0f298804f72d7a3815d0f9f1757cbd7454fab6c",
+    "graph": "6d72600331b07bdeee207751481cb408e82ae9b600094649cfcba97bf2dd34b0"
+  },
+  "harness_sha256": {
+    "verification/language_bindings23/run.py": "5bc147140dd9efc94b5390f85385dc6790585f24c47a88e0be3381c4ca36a320",
+    "verification/language_bindings23/adapter.mjs": "61a7c57b13173a16423a8b9baf702aad1231c99bea80ba3a3df7d17d912f12ff",
+    "verification/quality/phase16_sites.cjs": "5f3690f4a6fd4a3a2343c658f3fe89db397208e3c8f391b55ada9beeaae321f2",
+    "verification/extraction_bodies/run_extraction.py": "886596abe7256839645b46ba47541022aae3e6a655c842c7fc9e8d65d1a73ad0",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "verification/member_ownership/adapter.mjs": "da597cd120e4d3937f5e5005af34f5673015341c11e33fa858bd4c2ba6c63f02",
+    "verification/native_dialects/adapter.mjs": "93abc3e97f6a3d86a7054c1fa55747f838d2d072e7ff073890612b88ffa7b2ab",
+    "verification/extraction_bodies/adapter.mjs": "be8ecd8f78cc6baf6839220d905a38c434edf773c653c3931dd74abcd1e3cb2a",
+    "verification/c_family_rules/adapter.mjs": "a05388bb41022964d314678504b560df92f4ece074e739d5cd9cf09f972d1a1d",
+    "verification/graph_bodies/adapter.mjs": "a48ff860ec43a581bbca0e903cce054393da651824d8924013e7a05a60144fb4",
+    "verification/extended_bodies/graph-adapter.mjs": "5f6063200974337d31c180381eb30485ccf326d1281ddecff70eeb3c61316b97",
+    "verification/portable_bodies/adapter.mjs": "afe26663124b8f4de706ea35df062e52c9923101d83539b1af3f752506b03ee5",
+    "verification/resolution_bodies/adapter.mjs": "36e868bef9ee7e2f127b7f9c4b4912fe4fd245ab8d7f313ea78c786ad596b378",
+    "crates/extract/examples/c_family_probe.rs": "1b91ddbce450765bb7e9b6d323f7ab7d13bc220e3b4029bdb6fa0ae9b4e7a2b9",
+    "crates/core/examples/graph_query_probe.rs": "fd7d28089e5d1232033c57b1d4389d5e6d380d53a60a2af1e7f656400f6747b7"
+  },
+  "cases": [
+    {
+      "file": "extraction.test.ts",
+      "line": 2768,
+      "title": "Import Extraction Ruby modules should extract module as module node with containment",
+      "expect_sites": 7,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "native language/source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 2800,
+      "title": "Import Extraction Ruby modules should handle nested modules with classes",
+      "expect_sites": 7,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "native language/source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 2832,
+      "title": "Import Extraction PHP return type capture (#608) captures self/static factory returns as the `self` marker; primitives as undefined",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "native language/source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 2846,
+      "title": "Import Extraction PHP return type capture (#608) captures a concrete return type as its short class name",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "native language/source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 4353,
+      "title": "Import Extraction Dart imports should extract dart: import",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "native language/source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 4363,
+      "title": "Import Extraction Dart imports should extract package import",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "native language/source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 4372,
+      "title": "Import Extraction Dart imports should extract aliased import",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "native language/source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 4382,
+      "title": "Import Extraction Dart imports should extract multiple imports",
+      "expect_sites": 4,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "native language/source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 4399,
+      "title": "Import Extraction Dart imports should extract relative import",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "native language/source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 4474,
+      "title": "Pascal / Delphi Extraction Language detection should detect Pascal files",
+      "expect_sites": 6,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "native language/source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 4483,
+      "title": "Pascal / Delphi Extraction Language detection should report Pascal as supported",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "native language/source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 5497,
+      "title": "Ruby mixins (include/extend/prepend) links include/extend/prepend to the mixed-in module across files",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "published project",
+      "phase": "native_observation_failed",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: Trackable should be depended on by Model: expected [ 'Trackable', 'track' ] to include 'Model'"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 5543,
+      "title": "Ruby mixins (include/extend/prepend) resolves require / require_relative to the required file",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "published project",
+      "phase": "native_observation_failed",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 5666,
+      "title": "Dart mixins and type references links `with` mixins and method parameter/return types across files",
+      "expect_sites": 4,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "published project",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 6262,
+      "title": "Delphi form code-behind pairing links a `.dfm` form to its sibling `.pas` code-behind unit",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "published project",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 9977,
+      "title": "Erlang Extraction Language detection should report Erlang as supported",
+      "expect_sites": 4,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "native language/source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 94,
+      "title": "Resolution Module Name Matcher should resolve Erlang -behaviour refs only to module namespaces",
+      "expect_sites": 4,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "synthetic matcher API",
+      "phase": "operation_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeOperationUnavailable: injected JS name-matcher context is not an indexed repository",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 149,
+          "column": 14
+        },
+        "failure_count": 1
+      }
+    },
+    {
+      "file": "pr19-improvements.test.ts",
+      "line": 98,
+      "title": "Lazy Grammar Loading should return null for unknown language",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "native language/source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "pr19-improvements.test.ts",
+      "line": 103,
+      "title": "Lazy Grammar Loading should handle unavailable grammars gracefully",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "native language/source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "pr19-improvements.test.ts",
+      "line": 108,
+      "title": "Lazy Grammar Loading should report liquid as supported (custom extractor)",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "native language/source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "pr19-improvements.test.ts",
+      "line": 112,
+      "title": "Lazy Grammar Loading should include liquid in supported languages",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "native language/source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    }
+  ]
+}

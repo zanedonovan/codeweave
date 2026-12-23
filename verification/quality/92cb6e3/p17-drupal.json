@@ -1,0 +1,379 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "original_sha256": "29a024a32873bc34301d19d06c6bf673d69d56e1e45ec8128293d6361606a231",
+  "sdk_sha256": "0a4aabb06ea029f38821c443ea78b16fa48ee6ec1ce401a1fa6a51587e6ec987",
+  "cli_sha256": "0df3f945caed6bd975e5e50df0b4d7ea887de62cda0a44d62e6bfe0efaa8ddfe",
+  "sources": {
+    "verification/drupal/adapter.mjs": "927ea67f238ee533e2b56b4d851c2e60ca8906698173aa4cce0ed75e508c68c7",
+    "verification/drupal/run.py": "d2edb7472db457ace683c95ef8747bad6393320bf650573fe63bbf64d63d0340",
+    "verification/portable_bodies/adapter.mjs": "afe26663124b8f4de706ea35df062e52c9923101d83539b1af3f752506b03ee5",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "verification/file_views/sites.cjs": "62cfdaf6049b773612782ea4f511d892d925cde64e736576ce45b9d8c3a3f559"
+  },
+  "scope": "All original expectations unedited; 4 mock lookups supply no project files. Class hints are not grounded controller targets. E2E asserts only existence of an outgoing edge; strict public proof is separate.",
+  "cases": [
+    {
+      "file": "drupal.test.ts",
+      "title": "drupalResolver.detect returns true when composer.json has a drupal/ dependency",
+      "line": 52,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "drupal.test.ts",
+      "title": "drupalResolver.detect returns true when drupal/ dependency is in require-dev",
+      "line": 67,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "drupal.test.ts",
+      "title": "drupalResolver.detect returns false when composer.json has no drupal/ dependencies",
+      "line": 77,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "drupal.test.ts",
+      "title": "drupalResolver.detect returns false when composer.json is absent",
+      "line": 89,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "drupal.test.ts",
+      "title": "drupalResolver.detect returns false when composer.json is malformed JSON",
+      "line": 94,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "drupal.test.ts",
+      "title": "drupalResolver.detect returns true for a contrib module with empty require (composer name/type)",
+      "line": 99,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "drupal.test.ts",
+      "title": "drupalResolver.detect returns true via the *.info.yml fallback when composer.json is absent",
+      "line": 113,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "drupal.test.ts",
+      "title": "drupalResolver.detect returns false for a stray *.info.yml with no Drupal PHP/route file",
+      "line": 124,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "drupal.test.ts",
+      "title": "drupalResolver.claimsReference claims FQCN handler refs and hook names the pre-filter would drop",
+      "line": 134,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "drupal.test.ts",
+      "title": "drupalResolver.claimsReference does not claim ordinary identifiers or entity-handler dotted refs",
+      "line": 140,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "drupal.test.ts",
+      "title": "drupalResolver.extract \u2014 routing.yml emits a route node for each YAML route",
+      "line": 161,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "drupal.test.ts",
+      "title": "drupalResolver.extract \u2014 routing.yml sets qualifiedName to filePath::routeName",
+      "line": 171,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "drupal.test.ts",
+      "title": "drupalResolver.extract \u2014 routing.yml emits a references edge to the controller FQCN",
+      "line": 181,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "drupal.test.ts",
+      "title": "drupalResolver.extract \u2014 routing.yml emits a references edge to a _form handler",
+      "line": 193,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "drupal.test.ts",
+      "title": "drupalResolver.extract \u2014 routing.yml handles multiple routes in one file",
+      "line": 213,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "drupal.test.ts",
+      "title": "drupalResolver.extract \u2014 routing.yml skips commented-out lines",
+      "line": 239,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "drupal.test.ts",
+      "title": "drupalResolver.extract \u2014 routing.yml includes HTTP methods in the route node name when present",
+      "line": 254,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "drupal.test.ts",
+      "title": "drupalResolver.extract \u2014 routing.yml returns empty result for non-routing-yml files",
+      "line": 269,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "drupal.test.ts",
+      "title": "drupalResolver.extract \u2014 routing.yml returns empty result for files with no valid routes",
+      "line": 278,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "drupal.test.ts",
+      "title": "drupalResolver.extract \u2014 hook detection detects hook implementation via docblock (Strategy A)",
+      "line": 293,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "drupal.test.ts",
+      "title": "drupalResolver.extract \u2014 hook detection detects hook implementation via name pattern (Strategy B)",
+      "line": 314,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "drupal.test.ts",
+      "title": "drupalResolver.extract \u2014 hook detection does not emit a hook ref for non-hook helper functions",
+      "line": 331,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "drupal.test.ts",
+      "title": "drupalResolver.extract \u2014 hook detection detects hooks in .install files",
+      "line": 343,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "drupal.test.ts",
+      "title": "drupalResolver.extract \u2014 hook detection detects hooks in .theme files",
+      "line": 360,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "drupal.test.ts",
+      "title": "drupalResolver.extract \u2014 hook detection does not duplicate refs when both docblock and name pattern match",
+      "line": 377,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "drupal.test.ts",
+      "title": "drupalResolver.resolve resolves a _controller FQCN with ::method to the method node",
+      "line": 402,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected null not to be null"
+      }
+    },
+    {
+      "file": "drupal.test.ts",
+      "title": "drupalResolver.resolve resolves a _form FQCN (no ::method) to the class node",
+      "line": 448,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected null not to be null"
+      }
+    },
+    {
+      "file": "drupal.test.ts",
+      "title": "drupalResolver.resolve returns null when the target class cannot be found",
+      "line": 479,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "drupal.test.ts",
+      "title": "drupalResolver.resolve resolves a single-colon controller-service ref (Class:method)",
+      "line": 493,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected null not to be null"
+      }
+    },
+    {
+      "file": "drupal.test.ts",
+      "title": "Drupal end-to-end \u2014 route node linked to controller method creates a route\u2192controller edge from routing.yml to PHP class",
+      "line": 555,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    }
+  ]
+}

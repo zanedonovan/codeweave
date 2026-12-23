@@ -12,7 +12,12 @@ pub fn is_storage_contention(error: &anyhow::Error) -> bool {
     error
         .chain()
         .filter_map(|cause| cause.downcast_ref::<Error>())
-        .any(|e| matches!(e.sqlite_error_code(), Some(ErrorCode::DatabaseBusy | ErrorCode::DatabaseLocked)))
+        .any(|e| {
+            matches!(
+                e.sqlite_error_code(),
+                Some(ErrorCode::DatabaseBusy | ErrorCode::DatabaseLocked)
+            )
+        })
 }
 
 /// Positive MiB, rounded down to whole bytes; out-of-range or sub-byte settings use the default.
@@ -54,7 +59,11 @@ impl Store {
         );
         ensure!(self.db.is_autocommit(), "checkpoint inside a transaction");
         if let Some(file) = &self.wal_file {
-            if let Err(e) = file.check() {
+            #[cfg(unix)]
+            let identity = file.check().and_then(|_| self.verify_writer_identity());
+            #[cfg(not(unix))]
+            let identity = file.check();
+            if let Err(e) = identity {
                 // A failed maintenance call can be followed by drop on a moved handle.
                 // Do not initiate a last-close checkpoint in an ambiguous location.
                 self.db.set_db_config(
@@ -70,7 +79,10 @@ impl Store {
         if let Some(file) = &self.wal_file {
             #[cfg(unix)]
             {
-                return file.size();
+                self.verify_writer_identity()?;
+                let size = file.size()?;
+                self.verify_writer_identity()?;
+                return Ok(size);
             }
             #[cfg(not(unix))]
             {

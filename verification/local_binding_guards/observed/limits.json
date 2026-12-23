@@ -1,0 +1,203 @@
+{
+  "binary_sha256": "487f7b1ac661a8b8557d302e94266d89444c0187e9b5d14d0fda2c52c571cef9",
+  "legacy": false,
+  "verifier_sha256": "36626e939bed74d61f198b72f333e816075b373864068ef6c6d81d899a310f5e",
+  "compiler": {
+    "version": "5.9.3",
+    "errors": [
+      {
+        "code": 2348,
+        "path": "values.ts",
+        "line": 2
+      },
+      {
+        "code": 2349,
+        "path": "values.ts",
+        "line": 3
+      },
+      {
+        "code": 2349,
+        "path": "values.ts",
+        "line": 4
+      },
+      {
+        "code": 2348,
+        "path": "values.ts",
+        "line": 5
+      }
+    ],
+    "uses": [
+      {
+        "file": "use.ts",
+        "name": "init",
+        "line": 2,
+        "column": 37,
+        "definitions": [
+          {
+            "file": "w500.ts",
+            "line": 1,
+            "kind": "MethodDeclaration"
+          }
+        ]
+      },
+      {
+        "file": "use.ts",
+        "name": "pinned",
+        "line": 2,
+        "column": 44,
+        "definitions": [
+          {
+            "file": "w500.ts",
+            "line": 1,
+            "kind": "FunctionDeclaration"
+          }
+        ]
+      },
+      {
+        "file": "use.ts",
+        "name": "init",
+        "line": 4,
+        "column": 41,
+        "definitions": [
+          {
+            "file": "use.ts",
+            "line": 3,
+            "kind": "MethodSignature"
+          }
+        ]
+      },
+      {
+        "file": "long.ts",
+        "name": "own",
+        "line": 1,
+        "column": 11083,
+        "definitions": [
+          {
+            "file": "long.ts",
+            "line": 1,
+            "kind": "FunctionDeclaration"
+          }
+        ]
+      },
+      {
+        "file": "long.ts",
+        "name": "own",
+        "line": 1,
+        "column": 11137,
+        "definitions": [
+          {
+            "file": "long.ts",
+            "line": 1,
+            "kind": "Parameter"
+          }
+        ]
+      },
+      {
+        "file": "values.ts",
+        "name": "target",
+        "line": 2,
+        "column": 46,
+        "definitions": [
+          {
+            "file": "values.ts",
+            "line": 2,
+            "kind": "ClassDeclaration"
+          }
+        ]
+      },
+      {
+        "file": "values.ts",
+        "name": "target",
+        "line": 3,
+        "column": 46,
+        "definitions": [
+          {
+            "file": "values.ts",
+            "line": 3,
+            "kind": "EnumDeclaration"
+          }
+        ]
+      },
+      {
+        "file": "values.ts",
+        "name": "target",
+        "line": 4,
+        "column": 92,
+        "definitions": [
+          {
+            "file": "values.ts",
+            "line": 4,
+            "kind": "ModuleDeclaration"
+          }
+        ]
+      },
+      {
+        "file": "values.ts",
+        "name": "target",
+        "line": 5,
+        "column": 62,
+        "definitions": [
+          {
+            "file": "values.ts",
+            "line": 5,
+            "kind": "ClassExpression"
+          }
+        ]
+      },
+      {
+        "file": "values.ts",
+        "name": "target",
+        "line": 5,
+        "column": 82,
+        "definitions": [
+          {
+            "file": "values.ts",
+            "line": 1,
+            "kind": "FunctionDeclaration"
+          }
+        ]
+      },
+      {
+        "file": "values.ts",
+        "name": "target",
+        "line": 6,
+        "column": 46,
+        "definitions": [
+          {
+            "file": "values.ts",
+            "line": 1,
+            "kind": "FunctionDeclaration"
+          }
+        ]
+      },
+      {
+        "file": "values.ts",
+        "name": "target",
+        "line": 7,
+        "column": 60,
+        "definitions": [
+          {
+            "file": "values.ts",
+            "line": 1,
+            "kind": "FunctionDeclaration"
+          }
+        ]
+      }
+    ]
+  },
+  "fixture_tree_sha256": "88928e0a8bb912fb4eb24066bc2890e64e64735ae157d28d5864b9c131e8bb25",
+  "real_same_name_modules": 501,
+  "indexed_files": 504,
+  "exact_export_paths": [
+    [
+      "widgets/w500.ts",
+      "common"
+    ]
+  ],
+  "typed_static_alias_unresolved": true,
+  "unbound_no_decoy": true,
+  "long_line_bytes": 11144,
+  "long_line_correct_direct": true,
+  "long_line_false_shadow": false,
+  "runtime_owner_false_edges": []
+}

@@ -1,0 +1,35 @@
+{
+  "runs": [
+    {
+      "command": "cargo test --offline --locked -p cg-core --test cancelled_publication",
+      "source_sha256": {
+        "crates/core/tests/cancelled_publication.rs": "559cc07ebea3cf70922acd94ef80d34930b30c44c87ca24b185ba2b9bccfc46a"
+      },
+      "test_output_sha256": "3c2aad841885582662029cccc1a8e3673fb44d0987b4ba8c641681ec4ee9e3aa",
+      "passed": [
+        "retry_classification_requires_actual_sqlite_contention_not_a_similar_message",
+        "exact_index_repair_rejects_bad_catalog_before_ddl_and_preserves_rows",
+        "wal_maintenance_refuses_aliases_and_does_not_checkpoint_an_archive_at_a_reused_name",
+        "deferred_writer_restores_settings_and_never_weakens_pinned_snapshots",
+        "wal_maintenance_preserves_pinned_old_and_new_editions_without_lock_waits",
+        "cancel_a_wal_reader_during_publish_and_reuse_its_connection_for_the_new_edition"
+      ],
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "command": "cargo test --offline --locked -p spannercg --lib debounce",
+      "source_sha256": {
+        "crates/cli/src/watch_policy.rs": "691b7dc62e71b4289cb86033a18b8a2b3bb27429209937a099b5486eb06e8ea9",
+        "crates/cli/src/watch_queue.rs": "9f5c557f7d1d70cf320026fb9466763d790a58d315f2f65f431b600df11be262"
+      },
+      "test_output_sha256": "a409324e220db0750a05a8af63b22ccfa276f2325072674c713dad277286d873",
+      "passed": [
+        "watch_policy::debounce_override_is_bounded_and_never_supersedes_cli",
+        "watch_queue::explicit_debounce_window_is_not_shortened_for_single_file"
+      ],
+      "failed": 0,
+      "ignored": 0
+    }
+  ]
+}

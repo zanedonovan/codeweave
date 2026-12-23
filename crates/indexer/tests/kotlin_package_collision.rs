@@ -181,3 +181,72 @@ fn reviewed_one_line_declarations_remain_visible_without_retained_source_and_amb
         "conservatively abstain for two definitions of the same beta.Bar"
     );
 }
+
+#[test]
+fn same_line_recovered_block_preserves_receiver_binding_and_rolls_back() {
+    let d = tempfile::tempdir().unwrap();
+    let main = d.path().join("Svc.kt");
+    let base="class Logger { fun log(): Int { return 1 } }\nclass Other { fun log(): Int { return 2 } }\nfun use(): Int { val lg = Logger(); return lg.log() }\n";
+    let mut store = cg_core::Store::memory().unwrap();
+    let hints = |st: &cg_core::Store| {
+        let f = st.snapshot("rec").unwrap().unwrap().files.remove(0);
+        f.edges
+            .iter()
+            .filter(|e| e.kind == "calls" && e.metadata["basis"] == "local-static-receiver")
+            .map(|e| {
+                assert_eq!(e.line, Some(3));
+                f.nodes
+                    .iter()
+                    .find(|n| n.id == e.target)
+                    .unwrap()
+                    .qualified_name
+                    .clone()
+            })
+            .collect::<Vec<_>>()
+    };
+    for (src, wanted) in [
+        (base.to_owned(), Some("Logger::log")),
+        (
+            base.replace("Logger(); return", "Other(); return"),
+            Some("Other::log"),
+        ),
+        (base.replace("val lg", "var lg"), None),
+        (
+            base.replace("return lg.log()", "lg = Other(); return lg.log()"),
+            None,
+        ),
+        (base.replace("fun log(): Int", "fun Other.log(): Int"), None),
+        (
+            base.replace("fun log(): Int", "private fun log(): Int"),
+            None,
+        ),
+        (base.replace("return lg.log()", "return lg.log(7)"), None),
+        (base.replace("fun log(): Int", "fun log(n: Int): Int"), None),
+        (
+            base.replace("val lg = Logger()", "val lg = Logger(7)"),
+            None,
+        ),
+        (
+            base.replace("class Logger {", "class Logger(val n: Int) {"),
+            None,
+        ),
+        (base.to_owned(), Some("Logger::log")),
+    ] {
+        std::fs::write(&main, src).unwrap();
+        cg_indexer::index(&mut store, d.path(), "rec", &Default::default()).unwrap();
+        assert_eq!(
+            hints(&store),
+            wanted.iter().map(|x| x.to_string()).collect::<Vec<_>>()
+        );
+    }
+    let previous = store.snapshot("rec").unwrap().unwrap();
+    std::fs::write(&main, base.replace("return 1 }", "return 1+ }")).unwrap();
+    assert!(cg_indexer::index(&mut store, d.path(), "rec", &Default::default()).is_err());
+    assert_eq!(store.snapshot("rec").unwrap().unwrap(), previous);
+    std::fs::write(&main, base).unwrap();
+    let rep = cg_indexer::index(&mut store, d.path(), "rec", &Default::default()).unwrap();
+    assert!(!rep.published);
+    let mut fresh = cg_core::Store::memory().unwrap();
+    cg_indexer::index(&mut fresh, d.path(), "rec", &Default::default()).unwrap();
+    assert_eq!(hints(&fresh), hints(&store));
+}

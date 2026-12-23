@@ -1,0 +1,37 @@
+{
+  "file": "crates/core/src/explore_calls.rs",
+  "guard": "qualifier != \"NULL\"",
+  "participants": [
+    {
+      "subject": "908999e74055b49cd9128799d2eb2bc963348800",
+      "source_sha256": "998cf1fab28c07b089ef1a310f834283f69c9bfb5cfe6fb1d8f6d0f57232bdc7",
+      "llvm_export_sha256": "3fb7e6126f343579ac3152eed1fbfee62aa64b08859a7b2f8ed0014b723c10db",
+      "span": [
+        140,
+        21,
+        140,
+        40
+      ],
+      "raw_rows": 2,
+      "true_executed": true,
+      "false_executed": false
+    },
+    {
+      "subject": "92cb6e3f60ccd3f5a3e9ec2e7ee0f3ff440a0703",
+      "source_sha256": "998cf1fab28c07b089ef1a310f834283f69c9bfb5cfe6fb1d8f6d0f57232bdc7",
+      "llvm_export_sha256": "21504c20bf3e3a6cb13eab0a94774c79b585a84c59089d218f4cd2e68c80783d",
+      "span": [
+        140,
+        21,
+        140,
+        40
+      ],
+      "raw_rows": 2,
+      "true_executed": true,
+      "false_executed": true
+    }
+  ],
+  "legacy_receipt_sha256": "a1ace612e3d61b6ee4b9af89f86b4db57c9fc49a86ab4c151ab578e7b254e9be",
+  "recovered_false_side": true,
+  "scope": "Byte-identical source and same physical LLVM span; each side is hit if any actual LLVM row observed it. The separate genuine schema-4 archive control grounds the old missing-table behavior. Not an additional original assertion or inferred aggregate path count."
+}

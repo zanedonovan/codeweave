@@ -1,0 +1,36 @@
+{
+  "go": "go version go1.23.12 linux/amd64",
+  "pins": {
+    "github.com/gogf/gf/v2": {
+      "version": "v2.7.0",
+      "checksum": "h1:CjxhbMiE7oqf6K8ZtGuKt3dQEwK4vL6LhiI+dI7tJGU=",
+      "commit": "b04065457483f94aac97ce19c3b42d42cbf0d2c1",
+      "module_sha256": "a64cca7593ef0dcf588e088c11d79a6acf4c4873c49f4011410c72ff59dd2a1b",
+      "zip_sha256": "a06989b8709223032eac1a5d06e232e4897db8680aa5c3a4601d450df1ff670e"
+    },
+    "github.com/gin-gonic/gin": {
+      "version": "v1.10.0",
+      "checksum": "h1:nTuyha1TYqgedzytsKYqna+DfLos46nTv2ygFy86HFU=",
+      "commit": "75ccf94d605a05fe24817fc2f166f6f2959d5cea",
+      "module_sha256": "2ddbeaea6b917e76aac346777a47b2e022ffc91a1c72568ae39fbb218badb00d",
+      "zip_sha256": "c983efe780ee7c250a287eb26f228e0f7b77667c5ff9f4448cd54f05d28f5e70"
+    }
+  },
+  "source_sha256": {
+    "net/ghttp/ghttp_server_service_handler.go": "2b1c76040217014f2822542bd18da51287b6c08c1be946f6a661e8ef782159e5",
+    "net/ghttp/ghttp_server_service_object.go": "f980a25fd0abc23bb04dd5166f7a6712b6cff310e63155d2600dc6a3e7b56a79",
+    "util/gmeta/gmeta.go": "98a9ee599a724b7747d5711e67b9b6e3d6e8d71453c7e4731a87f39f50caf80c",
+    "frame/g/g.go": "c2bdfe72bc8521e8407993d878e8043f61625d96cdc8f6406f0e97bc415a7081",
+    "go.mod": "a64cca7593ef0dcf588e088c11d79a6acf4c4873c49f4011410c72ff59dd2a1b",
+    "go.sum": "922b1d05b897344ad07498aaa4304d32f6192cb743bf8c92f1ffa9927a40ccd3"
+  },
+  "probe_sha256": {
+    "binder_test.go": "de330e23a98275b3b619964769efc524e446b852f1352b03d1276c1f0bc20d2a",
+    "gin_test.go": "4d9f9bd7b89acb983bf2b2857941948d53000cc131d9440e1f5df179a16dec00",
+    "sdk.py": "f572231f8f677e69a443a2eca06e0bea35257a1071eaaf148d1093ad97572eb4"
+  },
+  "gin_lock_sha256": "85ba8434ae98d851d0c8fc61841fe3c50168a6cdcabca9eb3188252abe7b1ab1",
+  "goframe_output": "=== RUN   TestCodeweaveSignature\n=== RUN   TestCodeweaveSignature/Valid\n=== RUN   TestCodeweaveSignature/Scalar\n=== RUN   TestCodeweaveSignature/NamedPointer\n=== RUN   TestCodeweaveSignature/NoResults\n=== RUN   TestCodeweaveSignature/OneResult\n=== RUN   TestCodeweaveSignature/WrongError\n=== RUN   TestCodeweaveSignature/WrongName\n=== RUN   TestCodeweaveSignature/Alias\n=== RUN   TestCodeweaveSignature/RequestName\n=== RUN   TestCodeweaveSignature/WrongInput\n=== RUN   TestCodeweaveSignature/WrongContext\n=== RUN   TestCodeweaveSignature/private\n=== RUN   TestCodeweaveSignature/lifecycle\n=== RUN   TestCodeweaveSignature/namedMeta\n=== RUN   TestCodeweaveSignature/pointerMeta\n=== RUN   TestCodeweaveSignature/laterMeta\n--- PASS: TestCodeweaveSignature (0.00s)\n    --- PASS: TestCodeweaveSignature/Valid (0.00s)\n    --- PASS: TestCodeweaveSignature/Scalar (0.00s)\n    --- PASS: TestCodeweaveSignature/NamedPointer (0.00s)\n    --- PASS: TestCodeweaveSignature/NoResults (0.00s)\n    --- PASS: TestCodeweaveSignature/OneResult (0.00s)\n    --- PASS: TestCodeweaveSignature/WrongError (0.00s)\n    --- PASS: TestCodeweaveSignature/WrongName (0.00s)\n    --- PASS: TestCodeweaveSignature/Alias (0.00s)\n    --- PASS: TestCodeweaveSignature/RequestName (0.00s)\n    --- PASS: TestCodeweaveSignature/WrongInput (0.00s)\n    --- PASS: TestCodeweaveSignature/WrongContext (0.00s)\n    --- PASS: TestCodeweaveSignature/private (0.00s)\n    --- PASS: TestCodeweaveSignature/lifecycle (0.00s)\n    --- PASS: TestCodeweaveSignature/namedMeta (0.00s)\n    --- PASS: TestCodeweaveSignature/pointerMeta (0.00s)\n    --- PASS: TestCodeweaveSignature/laterMeta (0.00s)\nPASS\nok  \tgithub.com/gogf/gf/v2/net/ghttp\t0.009s\n",
+  "gin_output": "=== RUN   TestCodeweaveGin\n=== RUN   TestCodeweaveGin/shadow\n=== RUN   TestCodeweaveGin/inline\n=== RUN   TestCodeweaveGin/zeroEngine\n--- PASS: TestCodeweaveGin (0.00s)\n    --- PASS: TestCodeweaveGin/shadow (0.00s)\n    --- PASS: TestCodeweaveGin/inline (0.00s)\n    --- PASS: TestCodeweaveGin/zeroEngine (0.00s)\nPASS\nok  \tlocal.invalid/codeweave\t0.007s\n",
+  "scope": "Real GoFrame internal signature check and gmeta.Data, plus in-memory Gin ServeHTTP on inert own test fixture. Never starts server. No database or application project execution."
+}

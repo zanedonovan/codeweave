@@ -1,0 +1,47 @@
+{
+  "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "previous_product": "908999e74055b49cd9128799d2eb2bc963348800",
+  "current_product": "92cb6e3f60ccd3f5a3e9ec2e7ee0f3ff440a0703",
+  "counts": {
+    "existing_executed_pairs": 1976,
+    "previous_native_pass": 1643,
+    "current_native_pass": 1646
+  },
+  "gains": [
+    {
+      "profile": "p16-receivers",
+      "file": "resolution.test.ts",
+      "line": 1970,
+      "case": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — Kotlin (val x = T())",
+      "previous": "failed",
+      "current": "passed"
+    },
+    {
+      "profile": "p16-receivers",
+      "file": "resolution.test.ts",
+      "line": 1970,
+      "case": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — Lua (x = T.new(); x:log())",
+      "previous": "failed",
+      "current": "passed"
+    },
+    {
+      "profile": "p16-receivers",
+      "file": "resolution.test.ts",
+      "line": 2115,
+      "case": "Resolution Module Local-variable receiver-type inference (#1108) resolves a PascalCase method call without self-matching the annotation pattern — Lua (#1124)",
+      "previous": "failed",
+      "current": "passed"
+    }
+  ],
+  "losses": [],
+  "reference_outcome_changes": [],
+  "overlap_cases_without_passing_current_original": [
+    {
+      "profile": "local-install",
+      "file": null,
+      "line": 129,
+      "case": "Installer targets — contract codex location=global install preserves a pre-existing sibling MCP server (where applicable)"
+    }
+  ],
+  "scope": "Only the same unchanged original test identities in the previous paired profiles; excludes new profiles, not a proof of global nonregression."
+}

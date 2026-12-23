@@ -1,6 +1,7 @@
 //! Scope vetoes for import-based resolution. A source-level Python assignment
 //! shadows across its entire function, even above the assignment line. JS
 //! block/catch/parameter bindings are kept in their corresponding lexical scope.
+pub(crate) mod local_calls;
 use cg_core::Reference;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use tree_sitter::{Node, Parser};

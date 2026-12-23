@@ -1,0 +1,106 @@
+{
+  "previous_product": "908999e74055b49cd9128799d2eb2bc963348800",
+  "current_product": "92cb6e3f60ccd3f5a3e9ec2e7ee0f3ff440a0703",
+  "phase25_original_only_observations": 48,
+  "previous_original_only_reobserved": 8,
+  "first_original_only_observation_within_this_ledger": 40,
+  "cases": [
+    {
+      "file": "php-property-receiver-resolution.test.ts",
+      "line": 313,
+      "title": "PHP property-receiver resolution matchMethodCall resolves `this->prop.method` at confidence 0.9",
+      "previous": [
+        {
+          "profile": "p21-php",
+          "receipt_sha256": "8417fc0f5a18129720d09b7224d855c51fa658d01c22f6a901f601cd7e53454d"
+        }
+      ],
+      "current_profile": "extract"
+    },
+    {
+      "file": "portal-code-search.test.ts",
+      "line": 222,
+      "title": "buildSymbolGraph function symbol \u2192 calls mode with callers grouped by node (count + call-site line)",
+      "previous": [
+        {
+          "profile": "p18-portal",
+          "receipt_sha256": "32ad506cfdb4516162ba93ec8b1f70f1fca9e79ee5e13b11f887e5ffc01af3ff"
+        }
+      ],
+      "current_profile": "mcp"
+    },
+    {
+      "file": "portal-code-search.test.ts",
+      "line": 250,
+      "title": "buildSymbolGraph type symbol \u2192 refs mode: referencing FILES aggregated across all same-name defs; type outranks function",
+      "previous": [
+        {
+          "profile": "p18-portal",
+          "receipt_sha256": "32ad506cfdb4516162ba93ec8b1f70f1fca9e79ee5e13b11f887e5ffc01af3ff"
+        }
+      ],
+      "current_profile": "mcp"
+    },
+    {
+      "file": "portal-code-search.test.ts",
+      "line": 283,
+      "title": "buildSymbolGraph unions callers across every same-name definition (the twin-implementation trap)",
+      "previous": [
+        {
+          "profile": "p18-portal",
+          "receipt_sha256": "32ad506cfdb4516162ba93ec8b1f70f1fca9e79ee5e13b11f887e5ffc01af3ff"
+        }
+      ],
+      "current_profile": "mcp"
+    },
+    {
+      "file": "portal-code-search.test.ts",
+      "line": 306,
+      "title": "buildSymbolGraph answers a plain error for an unknown symbol",
+      "previous": [
+        {
+          "profile": "p18-portal",
+          "receipt_sha256": "32ad506cfdb4516162ba93ec8b1f70f1fca9e79ee5e13b11f887e5ffc01af3ff"
+        }
+      ],
+      "current_profile": "mcp"
+    },
+    {
+      "file": "portal-code-search.test.ts",
+      "line": 313,
+      "title": "expandCallers expands strictly by node id \u2014 never touches name lookups",
+      "previous": [
+        {
+          "profile": "p18-portal",
+          "receipt_sha256": "32ad506cfdb4516162ba93ec8b1f70f1fca9e79ee5e13b11f887e5ffc01af3ff"
+        }
+      ],
+      "current_profile": "mcp"
+    },
+    {
+      "file": "portal-code-search.test.ts",
+      "line": 327,
+      "title": "expandCallers reports a vanished node plainly",
+      "previous": [
+        {
+          "profile": "p18-portal",
+          "receipt_sha256": "32ad506cfdb4516162ba93ec8b1f70f1fca9e79ee5e13b11f887e5ffc01af3ff"
+        }
+      ],
+      "current_profile": "mcp"
+    },
+    {
+      "file": "portal-code-search.test.ts",
+      "line": 334,
+      "title": "popularSymbolHint picks the most-called plainly-named function, preferring the repo's own code over vendored",
+      "previous": [
+        {
+          "profile": "p18-portal",
+          "receipt_sha256": "32ad506cfdb4516162ba93ec8b1f70f1fca9e79ee5e13b11f887e5ffc01af3ff"
+        }
+      ],
+      "current_profile": "mcp"
+    }
+  ],
+  "scope": "Same pinned source identity and actually recorded original-only status. No paired pass, whole declaration or any-pair credit is added by an original-only repeat; the aggregate reference-only total is observation rows, not unique declarations."
+}

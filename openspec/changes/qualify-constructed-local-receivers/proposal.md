@@ -1,0 +1,2 @@
+# Qualify constructed local receiver navigation
+The unchanged local receiver cohort includes ordinary Lua object construction and Kotlin same-line class declarations which currently fail local navigation or admission. Restore only source-attested same-unit receiver flow; ambiguous or invalid syntax remains unresolved. Recheck all 24 original runtime cases from four previously linked declarations and the larger 32-case guard cohort. This is not new case coverage, general type inference, or proof of runtime dispatch.

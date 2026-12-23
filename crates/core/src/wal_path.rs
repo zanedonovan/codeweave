@@ -46,12 +46,16 @@ fn identity(m: &Metadata) -> (u64, u64) {
 }
 impl WalFile {
     pub(crate) fn open(path: &Path) -> Result<(Connection, Self)> {
-        Self::open_as(path, false)
+        Self::open_as(path, false, true)
     }
     pub(crate) fn reader(path: &Path) -> Result<(Connection, Self)> {
-        Self::open_as(path, true)
+        Self::open_as(path, true, false)
     }
-    fn open_as(path: &Path, read_only: bool) -> Result<(Connection, Self)> {
+    #[cfg(unix)]
+    pub(crate) fn existing_writer(path: &Path) -> Result<(Connection, Self)> {
+        Self::open_as(path, false, false)
+    }
+    fn open_as(path: &Path, read_only: bool, create: bool) -> Result<(Connection, Self)> {
         let parent = path
             .parent()
             .filter(|p| !p.as_os_str().is_empty())
@@ -61,10 +65,7 @@ impl WalFile {
         let parent_identity = identity(&fs::metadata(&parent)?);
         let main = parent.join(path.file_name().context("missing archive filename")?);
         let before = regular(&main)?;
-        ensure!(
-            !read_only || before.is_some(),
-            "cannot open absent archive for reading"
-        );
+        ensure!(create || before.is_some(), "cannot open absent archive");
         for suffix in ["-wal", "-shm", "-journal"] {
             regular(&sibling(&main, suffix))?;
         }
@@ -73,7 +74,12 @@ impl WalFile {
             (if read_only {
                 OpenFlags::SQLITE_OPEN_READ_ONLY
             } else {
-                OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_CREATE
+                OpenFlags::SQLITE_OPEN_READ_WRITE
+                    | if create {
+                        OpenFlags::SQLITE_OPEN_CREATE
+                    } else {
+                        OpenFlags::empty()
+                    }
             }) | OpenFlags::SQLITE_OPEN_NO_MUTEX
                 | OpenFlags::SQLITE_OPEN_NOFOLLOW,
         )?;

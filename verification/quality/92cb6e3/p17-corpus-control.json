@@ -1,0 +1,21 @@
+{
+  "binary_sha256": "0df3f945caed6bd975e5e50df0b4d7ea887de62cda0a44d62e6bfe0efaa8ddfe",
+  "host": "linux",
+  "guarded_fake_home_paths": 6,
+  "real_system_metadata_checks": 2,
+  "attempted_real_system_scans": 0,
+  "fixture_files": [
+    "api.ts",
+    "demo/Ref.ts",
+    "jvmTest/Case.ts"
+  ],
+  "affected_tests": [
+    "jvmTest/Case.ts"
+  ],
+  "unretained_revision": "cg1-ast:c13822f1065423357c0c556a83f9bcdeea65fb13d2b23545c8c2fcf4fe215654",
+  "retained_revision": "cg1-ast:642977c3e73dc3760a298c322e7c0220ef1ac7ef4e2418b5cc0074e75c15dda9",
+  "revoked_revision": "cg1-ast:61573f8e57bf364735e1b0c8e65157c687f131e41c32d7a5924587e9400bb862",
+  "retained_origin": "indexedSnapshot",
+  "unpublished_marker_absent": true,
+  "revoked_source_unavailable": true
+}

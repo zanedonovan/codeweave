@@ -1,0 +1,48 @@
+{
+  "source": "b2f4a8b775b6c0e841933436f8b448887af22e0f",
+  "integrated": "92cb6e3f60ccd3f5a3e9ec2e7ee0f3ff440a0703",
+  "pre_epoch_cli_sha256": "f68259a7111acbbd9ec3bee59d95ac53c7b497533a730cfe82a7824ac456fe3b",
+  "pre_epoch_public_stage_sha256": "e8c5ab6b5e09c19cac140639e8174110fc5efa8cff8b59e8a73629603640b3c6",
+  "focused_rust": {
+    "native-bounds-final.log": {
+      "sha256": "973e0681790290b41e5cadb9cf36ccc11f0eb895c3a84d078fb95e21d433033c",
+      "summaries": [
+        {
+          "passed": 2,
+          "failed": 0,
+          "ignored": 0
+        }
+      ]
+    },
+    "native-integration-final.log": {
+      "sha256": "6a8981ee7a4038b231733f2ccaa6e2cf59af94d1b13c1149ca1772985dd89b37",
+      "summaries": [
+        {
+          "passed": 13,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 3,
+          "failed": 0,
+          "ignored": 0
+        }
+      ]
+    }
+  },
+  "sdk_results": {
+    "goframe": 16,
+    "gin_subtests": 3
+  },
+  "ignored_setup_errors": {
+    "wrong_cargo_package_name": "25e760df1ce93a0b598eca92aaad8c5b95b71ce99280ea2139df6ff86d0b9783",
+    "initial_public_null_metadata": "678bd99f6036c50694610649d8604d5641d85af7a089400e3032cd56cf15e147"
+  },
+  "artifact_receipts_sha256": {
+    "sdk-final.json": "5ae6cf3dcea0a2d85221b50ab45816de18ca57564c281247b663d1efdc57ed1f",
+    "raw-final.json": "1f96aea4701b288ec7dafff414f7ab0d6ec714bbd40531c75fa332b212b79330",
+    "public-final.json": "90ee10cfcd4a552b8af739583c8c077d263d522503bdb32bb1fb07d4b3110e7e",
+    "go14.json": "902acaf7ae6bf14cde43c88438572b184b6b1a523c229f33eb8cb016ae72cff7",
+    "mutants-final.json": "50bb874e16e6a66c3ddb4337b26d0a43131425e913a792acc0b96a375448150f"
+  }
+}

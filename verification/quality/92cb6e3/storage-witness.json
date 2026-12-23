@@ -1,0 +1,129 @@
+{
+  "product_commit": "92cb6e3f60ccd3f5a3e9ec2e7ee0f3ff440a0703",
+  "verifier_commit": "9472dcf22d8b7daf1c431b5c22b678c491b4d84e",
+  "product_manifest_sha256": "dbdbf10afa5aaa8b74d28cf741b8f2603dc073e1387addd8743e2c00e6acfdff",
+  "sampler_sha256": "79dfad60838ba1a9bb666bf0c3e7aa06022829eeeeb26eed97ad93b91391d67d",
+  "samples_sha256": "952829d7a6d63cd21a03f21f555ca035fb5149b98b4306edb76c3483e2c92b99",
+  "linker_driver_sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+  "wrapper_sha256": "711b3b722fff4a040f4b8b3da0333700798025b2cdf16089f06db75e20850b67",
+  "link_samples_sha256": "b96ef63e755b9b3a288b3fb4e9be0ba509268c1aa306caa5f5d3bf55be1688a4",
+  "links": {
+    "auxiliary_transports": {
+      "count": 96,
+      "last_completed": {
+        "stage": "auxiliary_transports",
+        "output": "probe-target/release/build/spannercg/467b0d9175242440/out/managed_toml_probe",
+        "start_ns": 1798051190293304327,
+        "end_ns": 1798051190319552582,
+        "start": {
+          "254:16": [
+            8713400320,
+            1146774
+          ],
+          "0:39": [
+            5223014400,
+            1275193
+          ]
+        },
+        "end": {
+          "254:16": [
+            8712269824,
+            1146773
+          ],
+          "0:39": [
+            5223014400,
+            1275193
+          ]
+        },
+        "exit": 0,
+        "arg_count": 117,
+        "arg_digest": "e77cec666067af0ea0eb3c6067ec011c4c01e2da8b6d5588d229148bfb26c9b3"
+      },
+      "at_launch_or_exit_min_available_bytes": {
+        "254:16": 8712269824,
+        "0:39": 5223014400
+      },
+      "at_launch_or_exit_min_available_inodes": {
+        "254:16": 1146760,
+        "0:39": 1275193
+      }
+    },
+    "workspace": {
+      "count": 166,
+      "last_completed": {
+        "stage": "workspace",
+        "output": "cov/debug/build/cg-kernel/f58c005aae0576b1/out/cg_kernel-f58c005aae0576b1",
+        "start_ns": 1798051524256908344,
+        "end_ns": 1798051524453800416,
+        "start": {
+          "254:16": [
+            1077432320,
+            1146207
+          ],
+          "0:39": [
+            954994688,
+            1275169
+          ]
+        },
+        "end": {
+          "254:16": [
+            980566016,
+            1146206
+          ],
+          "0:39": [
+            954994688,
+            1275169
+          ]
+        },
+        "exit": 0,
+        "arg_count": 146,
+        "arg_digest": "8e47e356c9b6fe04cc6e62e492a757dfd437225898b22732122e8f66d7ebd73d"
+      },
+      "at_launch_or_exit_min_available_bytes": {
+        "254:16": 980566016,
+        "0:39": 954994688
+      },
+      "at_launch_or_exit_min_available_inodes": {
+        "254:16": 1146206,
+        "0:39": 1275169
+      }
+    }
+  },
+  "profile_location_pilot_sha256": "99a5019884793f1797ea45fbd730568d345ff716c5537444110d328f3a42d35b",
+  "scope": "Separate mounted filesystem observations, never a sum of capacities. Entry/exit samples are actual cc invocations for recognized Rust object arguments, not all toolchain internal commands or instantaneous peak. The separate regular reporter covers tests/external/merge and may miss peaks between observations.",
+  "orchestration_resume": {
+    "reason": "Gate driver read-offset syntax error after complete five terminal reference commands during JIT packing orchestration update; no failed product assertion inferred. All remaining lanes resume on a separate fixed shell file.",
+    "rejected_driver_log_sha256": "b3549c31975e86c3277dff712e7c562782608a07b7a6304ba6e92ded50c2448f",
+    "rejected_driver_rc_sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3",
+    "complete_reference_exits": {
+      "raw": 1,
+      "source-truth": 1,
+      "public-graph": 0,
+      "public-associated": 0,
+      "public-sync": 0
+    },
+    "workspace_and_reference_input_sha256": "f9059f30d152ac8fde7db3565553d10b087bb7e92a3073fd1576b0f729a4a1ca",
+    "external_profile_before_resume": {
+      "15291763017622447220_0.profraw": "d21cabfa0d403616ca8c7318f5866231e096c1e70211f9b4cb1bb87c46c3b3fe"
+    },
+    "external_profile_after_resume": {
+      "15291763017622447220_0.profraw": "4048752ef2c11940fd0549ddd41f497fd067a74c2f5bd2cc603c72d59eae7d50"
+    },
+    "unmeasured_intervals": [
+      {
+        "prior_last_observed_unix": 1798051736,
+        "resumed_first_observed_unix": 1798051892,
+        "unmeasured_seconds": 156
+      },
+      {
+        "prior_last_observed_unix": 1798053287,
+        "resumed_first_observed_unix": 1798053359,
+        "unmeasured_seconds": 72
+      }
+    ],
+    "separate_collector_path_recovery_sha256": "3773a1ee001836a3cea98bf2b46ef97f115b5f45fd5d1284c97ee35725636e45"
+  },
+  "original_product_manifest_sha256": "16efd8adce02e3c50c04fb7aaf35c6104849247a169b1a3c41aca31504414341",
+  "original_report_commit": "d42a7e942d6dff3f29cd16d6ca7e441109edc07f",
+  "previous_local_manifest_sha256": "a4565f7da2e0288aab181c9f8dbcd0e52e1f65e5ce6f6c9e7b1cecde8ee31fbb"
+}

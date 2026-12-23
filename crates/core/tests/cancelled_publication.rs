@@ -220,3 +220,102 @@ fn retry_classification_requires_actual_sqlite_contention_not_a_similar_message(
     );
     Ok(())
 }
+
+#[test]
+#[cfg(unix)]
+fn deferred_writer_restores_settings_and_never_weakens_pinned_snapshots() -> Result<()> {
+    use cg_core::{wal_soft_mib, CheckpointMode};
+    let d = tempdir()?;
+    let path = d.path().join("archive");
+    let mut w = Store::open(&path)?;
+    w.set_wal_autocheckpoint(47)?;
+    w.replace(&edition("app", "old", 64))?;
+    w.replace(&edition("peer", "separate", 1))?;
+    w.checkpoint_wal(CheckpointMode::Truncate)?;
+    let mut r = Store::open_read_only(&path)?;
+    assert!(r.with_wal_deferred::<()>(|_| unreachable!()).is_err());
+    let view = r.read_view()?;
+    w.with_wal_deferred(|writer| {
+        assert_eq!(writer.wal_autocheckpoint()?, 0);
+        assert!(writer.with_wal_deferred::<()>(|_| unreachable!()).is_err());
+        writer.replace_if_revision(&edition("app", "new", 512), Some("old"))
+    })?;
+    assert_eq!(w.wal_autocheckpoint()?, 47);
+    assert_eq!(view.snapshot_revision("app")?, "old");
+    assert_eq!(w.revision("app")?.as_deref(), Some("new"));
+    let busy = w.maintain_wal(0)?;
+    assert!(!busy.healed && busy.after_bytes > 0);
+    assert_eq!(view.snapshot_revision("peer")?, "separate");
+    assert!(w
+        .with_wal_deferred(|s| s.replace_if_revision(&edition("app", "bad", 4), Some("wrong")))
+        .is_err());
+    assert_eq!(w.wal_autocheckpoint()?, 47);
+    assert_eq!(w.revision("app")?.as_deref(), Some("new"));
+    assert!(std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        let _: Result<()> = w.with_wal_deferred(|_| panic!("owned fixture unwind"));
+    }))
+    .is_err());
+    assert_eq!(w.wal_autocheckpoint()?, 47);
+    assert_eq!(w.with_wal_deferred(|_| Ok(42))?, 42);
+    drop(view);
+    assert_eq!(r.read_view()?.snapshot_revision("app")?, "new");
+    let shrink = w.maintain_wal(0)?;
+    assert!(shrink.healed);
+    assert_eq!(shrink.after_bytes, 0);
+    let no_growth = w.maintain_wal(0)?;
+    assert!(!no_growth.healed);
+    assert_eq!(no_growth.before_bytes, 0);
+    assert_eq!(wal_soft_mib(None, 5_000 * 1024 * 1024), 1250);
+    assert_eq!(wal_soft_mib(Some("64.9"), u64::MAX), 64);
+    assert_eq!(wal_soft_mib(Some("NaN"), 0), 256);
+    assert_eq!(wal_soft_mib(None, u64::MAX), 2048);
+    Ok(())
+}
+
+#[test]
+#[cfg(unix)]
+fn exact_index_repair_rejects_bad_catalog_before_ddl_and_preserves_rows() -> Result<()> {
+    let d = tempdir()?;
+    let path = d.path().join("archive");
+    assert!(Store::open_for_index_repair(&path).is_err());
+    assert!(!path.exists());
+    let mut w = Store::open(&path)?;
+    w.replace(&edition("app", "before", 8))?;
+    w.replace(&edition("peer", "unchanged", 3))?;
+    let r = Store::open_read_only(&path)?;
+    let pin = r.read_view()?;
+    let sql = rusqlite::Connection::open(&path)?;
+    sql.execute_batch(
+        "DROP INDEX node_name; DROP INDEX edge_in; CREATE INDEX edge_in ON edge(repo,src,kind);",
+    )?;
+    drop(w);
+    let mut repair = Store::open_for_index_repair(&path)?;
+    assert!(repair.repair_builtin_indexes().is_err());
+    let indexes = || -> Result<Vec<String>> {
+        let mut stmt =
+            sql.prepare("SELECT name FROM sqlite_schema WHERE type='index' ORDER BY name")?;
+        let rows = stmt
+            .query_map([], |r| r.get(0))?
+            .collect::<rusqlite::Result<_>>()?;
+        Ok(rows)
+    };
+    assert!(!indexes()?.iter().any(|n| n == "node_name"));
+    sql.execute_batch("DROP INDEX edge_in;")?;
+    let mut readonly = Store::open_read_only(&path)?;
+    assert!(readonly.repair_builtin_indexes().is_err());
+    assert!(!indexes()?.iter().any(|n| n == "edge_in"));
+    assert_eq!(repair.repair_builtin_indexes()?, ["node_name", "edge_in"]);
+    assert_eq!(pin.snapshot_revision("app")?, "before");
+    assert_eq!(pin.snapshot_revision("peer")?, "unchanged");
+    assert!(repair.repair_builtin_indexes()?.is_empty());
+    assert_eq!(repair.snapshot("app")?, Some(edition("app", "before", 8)));
+    assert_eq!(
+        repair.snapshot("peer")?,
+        Some(edition("peer", "unchanged", 3))
+    );
+    // A compatible version marker is not authority for an altered structural table.
+    sql.execute_batch("DROP INDEX node_name; ALTER TABLE edge ADD COLUMN unexpected TEXT")?;
+    assert!(repair.repair_builtin_indexes().is_err());
+    assert!(!indexes()?.iter().any(|n| n == "node_name"));
+    Ok(())
+}

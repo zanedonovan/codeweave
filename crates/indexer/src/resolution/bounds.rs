@@ -169,6 +169,7 @@ fn same_site_callback_and_ordinary_reference_keep_distinct_evidence_and_residual
         &Default::default(),
         &Default::default(),
         &Default::default(),
+        &Default::default(),
     );
     let edges = output.pop().unwrap();
     assert_eq!(attempted, 4);

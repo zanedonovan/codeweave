@@ -1,0 +1,407 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "source_sha256": {
+    "resolution.test.ts": "ed1ba17aa8a0cf147176d820688ee300528272cd55a160c23a030c818884ec99",
+    "php-property-receiver-resolution.test.ts": "64b3d8d68664af000f1748ee1d8bfc3989cb063ac36b7ea7794450e8c5ba30a3",
+    "extraction.test.ts": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a"
+  },
+  "selector_sha256": "5f3690f4a6fd4a3a2343c658f3fe89db397208e3c8f391b55ada9beeaae321f2",
+  "harness_sha256": "9b0a334d66e467e0cc38d3a009450c54760d33646f6f70dbdd2b851cd82d625e",
+  "declarations": 23,
+  "static_expect_sites": 42,
+  "actual_assertion_calls": 42,
+  "paired_native": 0,
+  "cases": [
+    {
+      "file": "extraction.test.ts",
+      "line": 6857,
+      "title": "Path Normalization should convert backslashes to forward slashes",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "native": null,
+      "phase": "reference_only",
+      "reason": "Lexical-only reference helper; public native indexed-path admission is a different contract"
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 6862,
+      "title": "Path Normalization should leave forward-slash paths unchanged",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "native": null,
+      "phase": "reference_only",
+      "reason": "Lexical-only reference helper; public native indexed-path admission is a different contract"
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 6866,
+      "title": "Path Normalization should handle empty string",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "native": null,
+      "phase": "reference_only",
+      "reason": "Lexical-only reference helper; public native indexed-path admission is a different contract"
+    },
+    {
+      "file": "php-property-receiver-resolution.test.ts",
+      "line": 313,
+      "title": "PHP property-receiver resolution matchMethodCall resolves `this->prop.method` at confidence 0.9",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "native": null,
+      "phase": "reference_only",
+      "reason": "No native injected matcher/context/confidence/memo API"
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 48,
+      "title": "Resolution Module Name Matcher should match exact name references",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "native": null,
+      "phase": "reference_only",
+      "reason": "No native injected matcher/context/confidence/memo API"
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 184,
+      "title": "Resolution Module Name Matcher should prefer same-module candidates over cross-module matches",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "native": null,
+      "phase": "reference_only",
+      "reason": "No native injected matcher/context/confidence/memo API"
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 245,
+      "title": "Resolution Module Name Matcher should lower confidence for cross-module exact matches",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "native": null,
+      "phase": "reference_only",
+      "reason": "No native injected matcher/context/confidence/memo API"
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 307,
+      "title": "Resolution Module Name Matcher should match qualified name references",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "native": null,
+      "phase": "reference_only",
+      "reason": "No native injected matcher/context/confidence/memo API"
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 419,
+      "title": "Resolution Module Ubiquitous-name ceiling (#999) declines a method call (`obj.init`) above the ceiling instead of scoring K candidates",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "native": null,
+      "phase": "reference_only",
+      "reason": "No native injected matcher/context/confidence/memo API"
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 433,
+      "title": "Resolution Module Ubiquitous-name ceiling (#999) declines a bare exact-name ref above the ceiling",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "native": null,
+      "phase": "reference_only",
+      "reason": "No native injected matcher/context/confidence/memo API"
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 447,
+      "title": "Resolution Module Ubiquitous-name ceiling (#999) still resolves a SAME-FILE definition when one exists (precise path unaffected)",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "native": null,
+      "phase": "reference_only",
+      "reason": "No native injected matcher/context/confidence/memo API"
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 496,
+      "title": "Resolution Module Ubiquitous-name ceiling (#999) still scores normally JUST below the ceiling (no behavior change for normal repos)",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "native": null,
+      "phase": "reference_only",
+      "reason": "No native injected matcher/context/confidence/memo API"
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 1576,
+      "title": "Resolution Module Same-name method disambiguation (#1079) prefers the definition in the call site's own file (#1079)",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "native": null,
+      "phase": "reference_only",
+      "reason": "No native injected matcher/context/confidence/memo API"
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 1587,
+      "title": "Resolution Module Same-name method disambiguation (#1079) lets an import FQN pin a cross-file target over the same-file preference (#314)",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "native": null,
+      "phase": "reference_only",
+      "reason": "No native injected matcher/context/confidence/memo API"
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 1600,
+      "title": "Resolution Module Same-name method disambiguation (#1079) falls back to the first match when nothing disambiguates",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "native": null,
+      "phase": "reference_only",
+      "reason": "No native injected matcher/context/confidence/memo API"
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 1648,
+      "title": "Resolution Module Same-name method disambiguation (#1079) preferCallSiteFile puts same-file candidates first and is otherwise a no-op",
+      "expect_sites": 4,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      },
+      "native": null,
+      "phase": "reference_only",
+      "reason": "No native injected matcher/context/confidence/memo API"
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 1659,
+      "title": "Resolution Module Same-name method disambiguation (#1079) matchByQualifiedName prefers the same-file target when a qualified name is ambiguous (#1079)",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "native": null,
+      "phase": "reference_only",
+      "reason": "No native injected matcher/context/confidence/memo API"
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 1772,
+      "title": "Resolution Module Watchdog-safe resolution on collision-heavy repos (#1122) resolveMethodOnType consults the method-match memo and still disambiguates per call site",
+      "expect_sites": 4,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      },
+      "native": null,
+      "phase": "reference_only",
+      "reason": "No native injected matcher/context/confidence/memo API"
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 1804,
+      "title": "Resolution Module Watchdog-safe resolution on collision-heavy repos (#1122) the production resolver context memoizes method matches per (language, type, method)",
+      "expect_sites": 4,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      },
+      "native": null,
+      "phase": "reference_only",
+      "reason": "No native injected matcher/context/confidence/memo API"
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 1863,
+      "title": "Resolution Module Watchdog-safe resolution on collision-heavy repos (#1122) receiver inference reads lines through getFileLines when the context provides it",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "native": null,
+      "phase": "reference_only",
+      "reason": "No native injected matcher/context/confidence/memo API"
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 1891,
+      "title": "Resolution Module Watchdog-safe resolution on collision-heavy repos (#1122) receiver inference skips generated/minified lines instead of regex-scanning them",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "native": null,
+      "phase": "reference_only",
+      "reason": "No native injected matcher/context/confidence/memo API"
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 2153,
+      "title": "Resolution Module Name Matcher: kind bias for new ref kinds prefers a class candidate over a function for `instantiates` refs",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "native": null,
+      "phase": "reference_only",
+      "reason": "No native injected matcher/context/confidence/memo API"
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 2180,
+      "title": "Resolution Module Name Matcher: kind bias for new ref kinds prefers a function candidate over a non-function for `decorates` refs",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "native": null,
+      "phase": "reference_only",
+      "reason": "No native injected matcher/context/confidence/memo API"
+    }
+  ]
+}

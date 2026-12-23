@@ -1,0 +1,404 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "0df3f945caed6bd975e5e50df0b4d7ea887de62cda0a44d62e6bfe0efaa8ddfe",
+  "probe_sha256": "0889d8cc41559081b8999291c77c2da1d2960d4626295ef31fb2c6f1b1dcd480",
+  "sources": {
+    "verification/wal_policy25/run.py": "1f86accf64426aad63e7a4bfc6d8a936298a3f8fef66e4532197099b9782edd4",
+    "verification/wal_policy25/adapter.mjs": "cc425b4f2a50f4b554eb29ac3fd9258b786a8171c5655a3dd989c1f5eb0f6ef4",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "verification/quality/phase16_sites.cjs": "5f3690f4a6fd4a3a2343c658f3fe89db397208e3c8f391b55ada9beeaae321f2",
+    "verification/watch_storage/adapter.mjs": "9d84a241312543683a7312b1e83754dcc9bbe05fff922e9c80853df4e7dd356e",
+    "verification/portable_bodies/adapter.mjs": "afe26663124b8f4de706ea35df062e52c9923101d83539b1af3f752506b03ee5",
+    "verification/watch_storage/supervise.py": "114598a51245c6ea0207b50709ebb3c9d9203ea3d8ff31ab472b4ca34cfde13c",
+    "crates/cli/examples/wal_maintenance_probe.rs": "ddcefd02ef914788d2b5f50e3cdc89971eb0d4252b79fac7f1b3ac4abc1b1632"
+  },
+  "suites": {
+    "wal-deferral.test.ts": "4958b9342865ee4c1f3ff7ade272744cb68311798fbd5c2d48edb79f689fd796",
+    "bulk-window-heal.test.ts": "11b193598098cc67cf0766a2292da892761e5b3128c7f2f945587e8c52f4e515",
+    "mcp-debounce-env.test.ts": "189051f7ec07152e9938afdea132184113419d89edea7b4b5eb62a4d37d06657"
+  },
+  "cases": [
+    {
+      "file": "wal-deferral.test.ts",
+      "line": 51,
+      "title": "resolveWalValveMb honors a positive numeric override and falls back otherwise",
+      "expect_sites": 7,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 7
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 7
+      }
+    },
+    {
+      "file": "wal-deferral.test.ts",
+      "line": 101,
+      "title": "WalCheckpointValve check() fires an off-thread checkpoint once growth passes the soft threshold",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 1
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 1
+      }
+    },
+    {
+      "file": "wal-deferral.test.ts",
+      "line": 114,
+      "title": "WalCheckpointValve advances its baseline on a full backfill — no infinite retrigger (at most one truncate park)",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 3
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 3
+      }
+    },
+    {
+      "file": "wal-deferral.test.ts",
+      "line": 138,
+      "title": "WalCheckpointValve does not fire below the soft threshold",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 1
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 1
+      }
+    },
+    {
+      "file": "wal-deferral.test.ts",
+      "line": 151,
+      "title": "WalCheckpointValve backpressure() is null under the hard cap and a promise above it",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": "Original backpressure returns a JS Promise; the native writer makes a synchronous bounded maintenance attempt.",
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 2
+      },
+      "rust": null
+    },
+    {
+      "file": "wal-deferral.test.ts",
+      "line": 165,
+      "title": "WalCheckpointValve foldNow() backfills everything at a phase boundary and resets growth",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 2
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 2
+      }
+    },
+    {
+      "file": "wal-deferral.test.ts",
+      "line": 179,
+      "title": "WalCheckpointValve dedupes concurrent fires into one in-flight checkpoint",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": "Original compares an in-flight Promise object identity; native has no asynchronous checkpoint worker.",
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 1
+      },
+      "rust": null
+    },
+    {
+      "file": "wal-deferral.test.ts",
+      "line": 206,
+      "title": "indexAll WAL deferral end-to-end produces the same graph with and without deferral, and restores the interval",
+      "expect_sites": 4,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 4
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 4
+      }
+    },
+    {
+      "file": "wal-deferral.test.ts",
+      "line": 239,
+      "title": "sync WAL deferral end-to-end (#1248) defers the autocheckpoint interval DURING sync and restores it after",
+      "expect_sites": 4,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": "Original samples a callback inside a staged resolver run; native has one atomic publication and no JS progress callback.",
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 4
+      },
+      "rust": null
+    },
+    {
+      "file": "wal-deferral.test.ts",
+      "line": 267,
+      "title": "sync WAL deferral end-to-end (#1248) restores the interval on a no-change sync too",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 2
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 2
+      }
+    },
+    {
+      "file": "wal-deferral.test.ts",
+      "line": 278,
+      "title": "sync WAL deferral end-to-end (#1248) produces the same sync result with and without deferral",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 1
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 1
+      }
+    },
+    {
+      "file": "wal-deferral.test.ts",
+      "line": 332,
+      "title": "resolution-phase WAL backpressure plumbing (§7a.1) calls the backpressure hook once per settled batch",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": "Original seeds partial unresolved-reference batches and counts a callback; native has no partially committed resolver stage.",
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 3
+      },
+      "rust": null
+    },
+    {
+      "file": "wal-deferral.test.ts",
+      "line": 348,
+      "title": "resolution-phase WAL backpressure plumbing (§7a.1) parks the batch loop on a backpressure promise until it resolves",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": "Original pauses partially committed batches on a JS Promise; native commits a whole graph atomically.",
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 4
+      },
+      "rust": null
+    },
+    {
+      "file": "wal-deferral.test.ts",
+      "line": 392,
+      "title": "valve file-size trigger (§7a.1: backfilled WAL still grows the file) backpressure trips on file size alone once past the file cap, even with zero backlog",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 1
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 1
+      }
+    },
+    {
+      "file": "wal-deferral.test.ts",
+      "line": 404,
+      "title": "valve file-size trigger (§7a.1: backfilled WAL still grows the file) a fully-backfilled but oversized file is chopped at the barrier",
+      "expect_sites": 5,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 5
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 5
+      }
+    },
+    {
+      "file": "wal-deferral.test.ts",
+      "line": 429,
+      "title": "resolveWalValveMb DB-size scaling (§7a.2 fold-tax reduction) scales soft cap ~dbSize/4 within [256, 2048]MB; env always wins",
+      "expect_sites": 5,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 5
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 5
+      }
+    },
+    {
+      "file": "bulk-window-heal.test.ts",
+      "line": 39,
+      "title": "bulk-load window self-heal on open() recreates indexes a killed bulk window left dropped",
+      "expect_sites": 6,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 27
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to include 'idx_unresolved_file_path'",
+        "assertion_calls": 1
+      }
+    },
+    {
+      "file": "mcp-debounce-env.test.ts",
+      "line": 22,
+      "title": "parseDebounceEnv returns undefined for unset / empty values",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 3
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 3
+      }
+    },
+    {
+      "file": "mcp-debounce-env.test.ts",
+      "line": 28,
+      "title": "parseDebounceEnv accepts integer values inside [100, 60000]",
+      "expect_sites": 4,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 4
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 4
+      }
+    },
+    {
+      "file": "mcp-debounce-env.test.ts",
+      "line": 35,
+      "title": "parseDebounceEnv rejects out-of-range values (returns undefined, lets default win)",
+      "expect_sites": 5,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 5
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 5
+      }
+    },
+    {
+      "file": "mcp-debounce-env.test.ts",
+      "line": 43,
+      "title": "parseDebounceEnv rejects non-integer / non-numeric values",
+      "expect_sites": 4,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 4
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 4
+      }
+    },
+    {
+      "file": "mcp-debounce-env.test.ts",
+      "line": 50,
+      "title": "parseDebounceEnv accepts scientific notation that resolves to an in-range integer",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 1
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "product": "92cb6e3f60ccd3f5a3e9ec2e7ee0f3ff440a0703",
+  "verifier": "9472dcf22d8b7daf1c431b5c22b678c491b4d84e",
+  "initial_shell_exit": 2,
+  "reason": "Gate driver read-offset syntax error after complete five terminal reference commands during JIT packing orchestration update; no failed product assertion inferred. All remaining lanes resume on a separate fixed shell file.",
+  "initial_driver_log_sha256": "b3549c31975e86c3277dff712e7c562782608a07b7a6304ba6e92ded50c2448f",
+  "initial_driver_rc_sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3",
+  "completed_reference_terminal_exits": {
+    "raw": 1,
+    "source-truth": 1,
+    "public-graph": 0,
+    "public-associated": 0,
+    "public-sync": 0
+  },
+  "completed_input_receipt_sha256": "f9059f30d152ac8fde7db3565553d10b087bb7e92a3073fd1576b0f729a4a1ca",
+  "external_before_resume": {
+    "15291763017622447220_0.profraw": "d21cabfa0d403616ca8c7318f5866231e096c1e70211f9b4cb1bb87c46c3b3fe"
+  },
+  "fixed_remaining_driver_sha256": "c472c1f8b342681a401d51362612ff5f205584136636295c7be79c1400e89ec3",
+  "first_sampler_sha256": "47233fe72a777e958d9e092f3db2eed70bcd1bb3885f3549715b781fe9c31737",
+  "scope": "Completed linked workspace and all five actual reference outputs preserved and rehashed; no duplicate Cargo/reference or uncredited partial original assertion."
+}

@@ -141,12 +141,23 @@ pub(crate) fn query(db: &Connection, repo: &str, rev: &str, args: &Value) -> Res
     ensure!(
         obj.keys().all(|k| matches!(
             k.as_str(),
-            "query" | "repo" | "file" | "suggest" | "offset" | "atRevision"
+            "query"
+                | "repo"
+                | "file"
+                | "suggest"
+                | "offset"
+                | "atRevision"
+                | "graph"
+                | "expand"
+                | "hint"
         )),
         "unexpected argument"
     );
     let q = args["query"].as_str().context("symbol string required")?;
-    ensure!(valid_term(q), "invalid symbol");
+    ensure!(
+        q.len() <= 1024 && !q.chars().any(char::is_control),
+        "invalid symbol"
+    );
     if let Some(pin) = obj.get("atRevision") {
         ensure!(
             pin.as_str() == Some(rev),
@@ -158,6 +169,45 @@ pub(crate) fn query(db: &Connection, repo: &str, rev: &str, args: &Value) -> Res
         repo,
         incomplete: false,
     };
+    let flag = |name| -> Result<bool> {
+        match obj.get(name) {
+            Some(v) => v.as_bool().context("expected boolean option"),
+            None => Ok(false),
+        }
+    };
+    let modes = [
+        ("graph", flag("graph")?),
+        ("expand", flag("expand")?),
+        ("hint", flag("hint")?),
+    ];
+    let active = modes.iter().filter(|(_, yes)| *yes).collect::<Vec<_>>();
+    if !active.is_empty() {
+        ensure!(
+            active.len() == 1
+                && !obj.contains_key("suggest")
+                && !obj.contains_key("file")
+                && !obj.contains_key("offset"),
+            "incompatible navigation options"
+        );
+        return match active[0].0 {
+            "graph" => {
+                ensure!(valid_term(q), "invalid symbol");
+                super::navigation::named(db, repo, q, &mut store)
+            }
+            "expand" => {
+                ensure!(
+                    obj.contains_key("atRevision"),
+                    "exact expansion requires atRevision"
+                );
+                super::navigation::expand(db, repo, q)
+            }
+            _ => {
+                ensure!(q.is_empty(), "hint does not accept a symbol");
+                super::navigation::hint(db, repo)
+            }
+        };
+    }
+    ensure!(valid_term(q), "invalid symbol");
     let suggest = if let Some(v) = obj.get("suggest") {
         v.as_bool().context("suggest must be boolean")?
     } else {

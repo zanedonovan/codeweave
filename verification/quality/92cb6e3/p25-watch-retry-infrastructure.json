@@ -1,0 +1,20 @@
+{
+  "binary_sha256": "0df3f945caed6bd975e5e50df0b4d7ea887de62cda0a44d62e6bfe0efaa8ddfe",
+  "unchanged_script_sha256": "51cff19357e9dd3b3db5ba0351e0727f22277604892562d8b3a1628160b74836",
+  "initial": {
+    "exit": 1,
+    "failure": "No space left on device while copying exact candidate CLI, before any candidate subprocess",
+    "log_sha256": "8fd55e71339358ce4c5a9576c992592fe796f39ec49e8bbcda58b63d44978b68",
+    "rc_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "native_assertion_credit": false
+  },
+  "retry": {
+    "exit": 1,
+    "observed_error": "Error: refusing linked fixed project input",
+    "at_line": 29,
+    "log_sha256": "fe23f1456a5cf753144bed374e7d5102c0df52e9d66a4450c3e35999ed5f74dd",
+    "same_cli_and_script": true,
+    "raw_authored_outcome_pass": false
+  },
+  "scope": "The initial transport failure occurred before the candidate binary could execute; it was excluded, not treated as a linked-policy refusal. Only the exact unchanged retry supplies the historical authored outcome."
+}

@@ -158,13 +158,32 @@ fn spare_byte(body: Node<'_>, source: &str) -> Option<(usize, (usize, usize))> {
     }
     if fun.kind() == "function_declaration" && body.parent()?.kind() == "class_declaration" {
         let function_body = fun.named_child(fun.named_child_count().checked_sub(1)?)?;
-        if function_body.kind() != "function_body" || function_body.child_count() != 2 {
+        if function_body.kind() != "function_body" {
             return None;
         }
         let (a, b) = (function_body.child(0)?, function_body.child(1)?);
-        let expression = a.kind() == "=" && b.is_named();
-        let empty_block = a.kind() == "{" && b.kind() == "}";
-        if !expression && !empty_block {
+        let expression = function_body.child_count() == 2 && a.kind() == "=" && b.is_named();
+        let empty_block = function_body.child_count() == 2 && a.kind() == "{" && b.kind() == "}";
+        // A single literal-return block has the same hidden terminal-member
+        // delimiter defect. Accept neither arbitrary statements nor a rewritten
+        // return; the complete visible-tree certificate below is unchanged.
+        let integer_return = function_body.child_count() == 3
+            && a.kind() == "{"
+            && function_body.child(2)?.kind() == "}"
+            && b.kind() == "statements"
+            && b.child_count() == 1
+            && b.child(0).is_some_and(|jump| {
+                jump.kind() == "jump_expression"
+                    && jump.child_count() == 2
+                    && jump.child(0).is_some_and(|kw| kw.kind() == "return")
+                    && jump.child(1).is_some_and(|v| {
+                        v.kind() == "integer_literal"
+                            && source.as_bytes()[v.byte_range()]
+                                .iter()
+                                .all(u8::is_ascii_digit)
+                    })
+            });
+        if !expression && !empty_block && !integer_return {
             return None;
         }
     } else if !immutable_integer(fun, source) {

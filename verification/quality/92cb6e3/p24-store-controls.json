@@ -1,0 +1,27 @@
+{
+  "cli_sha256": "0df3f945caed6bd975e5e50df0b4d7ea887de62cda0a44d62e6bfe0efaa8ddfe",
+  "probe_sha256": "b3c873545e4424b101c4e961b65314357a3f0ac008f8c1247220ef690fd334c5",
+  "controls_sha256": "95a8f31fee7c1542735139670afbf1e180ce9cd683c59daaf91ffd0458356205",
+  "checks": [
+    "explicit_bound_live_sha256",
+    "archive_only_not_inspected",
+    "foreign_checkout_refused",
+    "config_withheld_without_observing_disk",
+    "unindexed_name_no_disk",
+    "traversal_no_output",
+    "same_size_and_mtime_changed_content",
+    "missing_previously_indexed",
+    "symlink_refuses_even_if_retained",
+    "hardlink_refuses_even_if_retained",
+    "overbudget_file_no_fallback",
+    "warm_revision_matches_fresh",
+    "old_read_transaction_still_pinned",
+    "fresh_sdk_after_publish",
+    "drifted_unretained_never_returns_either_body",
+    "revoked_archive_only_is_empty",
+    "optimize_completed_and_real_delete_aborted",
+    "failed_drop_changes_no_scope",
+    "scoped_clear_after_repair",
+    "missing_archive_never_created"
+  ]
+}

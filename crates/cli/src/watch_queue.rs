@@ -53,9 +53,18 @@ pub struct Queue {
     changed: Notify,
     quiet: Duration,
     interval: Duration,
+    fast_small_default: bool,
 }
 impl Queue {
     pub fn new(quiet: Duration, interval: Duration) -> Self {
+        Self::with_small_batch_policy(quiet, interval, true)
+    }
+    /// Only the implicit default may use the small-batch latency shortcut.
+    pub fn with_small_batch_policy(
+        quiet: Duration,
+        interval: Duration,
+        fast_small_default: bool,
+    ) -> Self {
         Self {
             state: Mutex::new(State {
                 generation: 0,
@@ -70,6 +79,7 @@ impl Queue {
             changed: Notify::new(),
             quiet,
             interval,
+            fast_small_default,
         }
     }
     /// Receives only a root-relative notification; unknown path or overflow means rescan.
@@ -107,7 +117,7 @@ impl Queue {
             s.paths.clear();
             s.full = Some(g);
         }
-        let delay = if s.full.is_none() && s.paths.len() <= 2 {
+        let delay = if self.fast_small_default && s.full.is_none() && s.paths.len() <= 2 {
             self.quiet.min(Duration::from_millis(300))
         } else {
             self.quiet
@@ -341,4 +351,22 @@ mod tests {
         assert!(!q.degraded());
         assert_eq!(q.observations(), (false, vec![]));
     }
+}
+
+#[cfg(test)]
+#[tokio::test]
+async fn explicit_debounce_window_is_not_shortened_for_single_file() {
+    // Check stored scheduler deadline deterministically without relying on a slow host.
+    let quiet = Duration::from_secs(2);
+    let implicit = Queue::new(quiet, Duration::from_secs(60));
+    let explicit = Queue::with_small_batch_policy(quiet, Duration::from_secs(60), false);
+    let start = Instant::now();
+    for q in [&implicit, &explicit] {
+        q.observe(Some(Path::new("src/new.ts")));
+    }
+    let a = implicit.state.lock().unwrap().due.unwrap();
+    let b = explicit.state.lock().unwrap().due.unwrap();
+    assert!(a <= Instant::now() + Duration::from_millis(300));
+    assert!(b >= start + quiet);
+    assert!(b.duration_since(a).as_millis() >= 1700);
 }
