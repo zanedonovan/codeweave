@@ -133,6 +133,27 @@ fn stage<'a>(dir: &'a File, owner: Option<&Observed>, body: &str) -> Result<Stag
     }
     bail!("cannot allocate private temporary config")
 }
+/// Git entries name only the SQLite and lease leaves this CLI actually owns.
+/// The staging descriptor is in the already-held private runtime directory.
+pub(crate) fn install_archive_ignore(dir: &File) -> Result<()> {
+    const NAME: &str = ".gitignore";
+    const RULES: &str = "/index.sqlite3\n/index.sqlite3-wal\n/index.sqlite3-shm\n/index.sqlite3-journal\n/index.sqlite3.writer.lock\n";
+    match rustix::fs::statat(dir, NAME, AtFlags::SYMLINK_NOFOLLOW) {
+        Ok(_) => return Ok(()), // Preserve any existing entry, including custom/linked files.
+        Err(Errno::NOENT) => (),
+        Err(e) => return Err(e.into()),
+    }
+    let staged = stage(dir, None, RULES)?;
+    match linkat(dir, &staged.name, dir, NAME, AtFlags::empty()) {
+        Ok(()) => (),
+        Err(Errno::EXIST) => return Ok(()),
+        Err(e) => return Err(e.into()),
+    }
+    drop(staged);
+    dir.sync_all()?;
+    Ok(())
+}
+
 #[derive(Debug, PartialEq, Eq)]
 pub(in crate::lifecycle::config) enum Outcome {
     Missing,

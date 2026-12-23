@@ -502,6 +502,11 @@ impl<'a> Lookup<'a> {
     ) -> Option<(String, &'static str)> {
         let k = r.reference_kind.as_str();
         let word = r.reference_name.as_str();
+        if k == "imports" && matches!(f.language.as_str(), "lua" | "luau" | "r") {
+            // A package label is not a function/variable in this source file.
+            // A separate checkout-bound Lua layout may supply a file edge.
+            return None;
+        }
         if matches!(k, "contains" | "exports")
             || (import_blocked && f.language == "csharp" && k == "references")
         {

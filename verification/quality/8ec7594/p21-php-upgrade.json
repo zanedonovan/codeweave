@@ -1,0 +1,62 @@
+{
+  "previous_sha256": "f0b6bfce52d2374801a65d5adedf7d56af532372222c3ea2fc8ece40236eb911",
+  "candidate_sha256": "9644ca35b9aa5a57ce4fe1a058f732c21745d76b43ebe0383883ee3098cb8429",
+  "driver_sha256": "0fce481d910aa7ec42dfecd9bdbb2a5fe49e8543bd8918d9f6842c4441a01d2c",
+  "files": {
+    "src/API/Contract.php": "98b4e24dd0eccf4cfd821bc32df2e5f9611a6679172c2ba488c3cf6414a9d475",
+    "src/App/User.php": "eb9ac4421985a787a5cff1374ecf7162a332aed1fe808f36adb220655775837c",
+    "src/Other/Contract.php": "ccb9ff5710d6a0715e27cf447142f94a3309c729c34511e2a58a8c443f2e4d49"
+  },
+  "oldEdges": [],
+  "migratedEdges": [
+    [
+      "src/API/Contract.php",
+      "Lib::Contract::go",
+      4,
+      98,
+      "possible-virtual"
+    ]
+  ],
+  "freshEdges": [
+    [
+      "src/API/Contract.php",
+      "Lib::Contract::go",
+      4,
+      98,
+      "possible-virtual"
+    ]
+  ],
+  "states": [
+    {
+      "revision": "cg1-ast:842acff187e0428ad25abbb838054a35d025a9278780f07f57fd44cebe0b0d66",
+      "published": true,
+      "reused": 0,
+      "extracted": 3
+    },
+    {
+      "revision": "cg1-ast:29907b35f461ad35f18ac1c7d5c271e7af476661776726f4517e465626eb04a9",
+      "published": true,
+      "reused": 0,
+      "extracted": 3
+    },
+    {
+      "revision": "cg1-ast:29907b35f461ad35f18ac1c7d5c271e7af476661776726f4517e465626eb04a9",
+      "published": true,
+      "reused": 0,
+      "extracted": 3
+    },
+    {
+      "revision": "cg1-ast:29907b35f461ad35f18ac1c7d5c271e7af476661776726f4517e465626eb04a9",
+      "published": false,
+      "reused": 3,
+      "extracted": 0
+    }
+  ],
+  "unchangedSource": {
+    "added": [],
+    "baseRevision": "cg1-ast:842acff187e0428ad25abbb838054a35d025a9278780f07f57fd44cebe0b0d66",
+    "filesChecked": 3,
+    "modified": [],
+    "removed": []
+  }
+}

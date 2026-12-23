@@ -1,0 +1,372 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "9644ca35b9aa5a57ce4fe1a058f732c21745d76b43ebe0383883ee3098cb8429",
+  "sdk_sha256": "e871c2c833f73fdb4c7cbd4b1a2498b3dc31c21f6de92b1b7fb9b8fb27f98c7c",
+  "suite_sha256": {
+    "php-property-receiver-resolution.test.ts": "64b3d8d68664af000f1748ee1d8bfc3989cb063ac36b7ea7794450e8c5ba30a3",
+    "resolution.test.ts": "ed1ba17aa8a0cf147176d820688ee300528272cd55a160c23a030c818884ec99",
+    "extraction.test.ts": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a"
+  },
+  "harness_sha256": {
+    "verification/php_members21/run.py": "678d3087b1d286a5dc53722a6b40585f9e783107d4873fe700a65da7750cb86d",
+    "verification/php_members21/adapter.mjs": "b380f6af1a415bf11876f2fbb8f21f8d98520b9d7ac51f61d8db7a9e68a377b8",
+    "verification/quality/phase16_sites.cjs": "5f3690f4a6fd4a3a2343c658f3fe89db397208e3c8f391b55ada9beeaae321f2",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "verification/resolution_bodies/run.py": "6d938af1951fb04cde9659f0f355158058233878a6ee8a01d6818f5ea15886bc",
+    "verification/resolution_bodies/adapter.mjs": "36e868bef9ee7e2f127b7f9c4b4912fe4fd245ab8d7f313ea78c786ad596b378"
+  },
+  "cases": [
+    {
+      "file": "php-property-receiver-resolution.test.ts",
+      "line": 79,
+      "title": "PHP property-receiver resolution resolves a promoted constructor property (`private readonly Greeter $greeter`)",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "php-property-receiver-resolution.test.ts",
+      "line": 91,
+      "title": "PHP property-receiver resolution resolves a classic typed property assigned in the constructor",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "php-property-receiver-resolution.test.ts",
+      "line": 104,
+      "title": "PHP property-receiver resolution resolves a property typed by an interface to the interface method",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "php-property-receiver-resolution.test.ts",
+      "line": 116,
+      "title": "PHP property-receiver resolution resolves an inherited method through the conformance pass (property typed by the subclass)",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "php-property-receiver-resolution.test.ts",
+      "line": 132,
+      "title": "PHP property-receiver resolution disambiguates by declared type when two classes share a method name (negative)",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "php-property-receiver-resolution.test.ts",
+      "line": 151,
+      "title": "PHP property-receiver resolution creates no edge for an untyped property with only a docblock type (negative)",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "php-property-receiver-resolution.test.ts",
+      "line": 166,
+      "title": "PHP property-receiver resolution creates no edge for a deep property chain `$this->a->b->method()` (negative)",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "php-property-receiver-resolution.test.ts",
+      "line": 180,
+      "title": "PHP property-receiver resolution a local variable shadowing a property routes to the local's type, not the property (#1108 regression)",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "php-property-receiver-resolution.test.ts",
+      "line": 199,
+      "title": "PHP property-receiver resolution a same-named local in ANOTHER method never types the property (interference)",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "php-property-receiver-resolution.test.ts",
+      "line": 221,
+      "title": "PHP property-receiver resolution a same-named local in the SAME method never types the property (interference)",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "php-property-receiver-resolution.test.ts",
+      "line": 240,
+      "title": "PHP property-receiver resolution a same-named parameter of an unrelated method never types the property (interference)",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "php-property-receiver-resolution.test.ts",
+      "line": 256,
+      "title": "PHP property-receiver resolution resolves a classic UNTYPED property through its constructor assignment (multi-line signature)",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "php-property-receiver-resolution.test.ts",
+      "line": 277,
+      "title": "PHP property-receiver resolution resolves a setter-injected untyped property through the setter parameter",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "php-property-receiver-resolution.test.ts",
+      "line": 290,
+      "title": "PHP property-receiver resolution the assignment-following fallback stays inside the assigning function (interference)",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 3266,
+      "title": "Resolution Module PHP Include Resolution isPhpIncludePathRef distinguishes include paths from namespace use (#660)",
+      "expect_sites": 8,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 3286,
+      "title": "Resolution Module PHP Include Resolution resolves require_once to a file\u2192file imports edge (#660)",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: page.php \u2192 src/lib.php imports edge missing: expected undefined to be defined",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 3317,
+          "column": 73
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 3323,
+      "title": "Resolution Module PHP Include Resolution resolves a subdirectory include path to the correct file (#660)",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: index.php \u2192 inc/db.php imports edge missing: expected undefined to be defined",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 3351,
+          "column": 11
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 3357,
+      "title": "Resolution Module PHP Include Resolution does not mis-connect an unresolvable include to a same-named file elsewhere (#660)",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 5411,
+      "title": "PHP namespace + import resolution resolves `use` imports to the namespace-qualified definition and type-hints across files",
+      "expect_sites": 4,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "php-property-receiver-resolution.test.ts",
+      "line": 313,
+      "title": "PHP property-receiver resolution matchMethodCall resolves `this->prop.method` at confidence 0.9",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": null,
+      "reason": "No corresponding isolated matcher API on this binary"
+    }
+  ]
+}

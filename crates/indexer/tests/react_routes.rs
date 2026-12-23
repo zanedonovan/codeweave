@@ -296,3 +296,278 @@ fn compiler_owned_router_controller_or_component_has_precedence() {
         }
     }
 }
+
+const MOUNT_ROOT: &str = include_str!("../../../verification/framework21/runtime/root.ts");
+const MOUNT_FEATURE: &str = include_str!("../../../verification/framework21/runtime/features.ts");
+const MOUNT_CTL: &str = include_str!("../../../verification/framework21/runtime/controllers.ts");
+const MOUNT_PKG: &str = include_str!("../../../verification/framework21/runtime/package.json");
+fn mount_project(p: &Path) {
+    for (n, b) in [
+        ("root.ts", MOUNT_ROOT),
+        ("features.ts", MOUNT_FEATURE),
+        ("controllers.ts", MOUNT_CTL),
+        ("package.json", MOUNT_PKG),
+    ] {
+        std::fs::write(p.join(n), b).unwrap()
+    }
+}
+fn mounted(st: &Store) -> BTreeMap<String, String> {
+    let mut out = BTreeMap::new();
+    for k in ["GET /v1/quote", "GET /users/:id"] {
+        let v = st
+            .query(Some("sample"), "node", &serde_json::json!({"symbol":k}))
+            .unwrap();
+        if let Some(hint) = v["nodes"][0].get("declaredMount") {
+            assert_eq!(hint["runtimeVerified"], false);
+            assert_eq!(hint["sourceFile"], "root.ts");
+            out.insert(k.into(), hint["path"].as_str().unwrap().into());
+        }
+    }
+    out
+}
+#[test]
+fn mount_navigation_keeps_bare_handler_and_fails_closed_for_source_conflicts() {
+    let dir = tempfile::tempdir().unwrap();
+    let p = dir.path();
+    mount_project(p);
+    let mut st = Store::memory().unwrap();
+    let expected = BTreeMap::from([
+        ("GET /v1/quote".into(), "/admin/v1/quote".into()),
+        ("GET /users/:id".into(), "/admin/teams/users/:id".into()),
+    ]);
+    let first = run(&mut st, p);
+    assert_eq!(mounted(&st), expected);
+    let bare = routes(&first);
+    let test = |st: &mut Store, s: &str, f: &str, expect: &BTreeMap<String, String>| {
+        std::fs::write(p.join(f), s).unwrap();
+        let snapshot = run(st, p);
+        assert_eq!(&mounted(st), expect, "changed {f}: {s}");
+        snapshot
+    };
+    let none = BTreeMap::new();
+    for s in [
+        MOUNT_ROOT.replace(".register(", ".forChild("),
+        MOUNT_ROOT.replace("'admin'", "getPath()"),
+        MOUNT_ROOT.replace("path:'admin'", "path:'admin',...opts"),
+        MOUNT_ROOT.replace("path:'admin'", "path:'admin',path:'x'"),
+        MOUNT_ROOT.replace("from '@nestjs/core'", "from './mock'"),
+        MOUNT_ROOT.replace("RM.register", "RouterModule.register"),
+        MOUNT_ROOT.replace("Module } from", "Module as Different } from"),
+        MOUNT_ROOT.replace("Module({ imports", "Module({ providers: [Other], imports"),
+        MOUNT_ROOT.replace("BillingModule, Users,", ""),
+        format!("{MOUNT_ROOT}\nRM.register=()=>null;"),
+        MOUNT_ROOT.replace("class App", "class RM"),
+    ] {
+        let _ = test(&mut st, &s, "root.ts", &none);
+    }
+    let users = BTreeMap::from([("GET /users/:id".into(), "/admin/teams/users/:id".into())]);
+    test(
+        &mut st,
+        &MOUNT_ROOT.replace("]}])", "]},{ path:'other',module:BillingModule}])"),
+        "root.ts",
+        &users,
+    );
+    test(&mut st, MOUNT_ROOT, "root.ts", &expected);
+    std::fs::write(p.join("features.tsx"), MOUNT_FEATURE).unwrap();
+    run(&mut st, p);
+    assert!(mounted(&st).is_empty());
+    std::fs::remove_file(p.join("features.tsx")).unwrap();
+    let restored = run(&mut st, p);
+    assert_eq!(mounted(&st), expected);
+    assert_eq!(routes(&restored), bare);
+    std::fs::write(
+        p.join("barrel.ts"),
+        "export { BillingModule, UserModule } from './features';",
+    )
+    .unwrap();
+    test(
+        &mut st,
+        &MOUNT_ROOT.replace("'./features'", "'./barrel'"),
+        "root.ts",
+        &none,
+    );
+    test(&mut st, MOUNT_ROOT, "root.ts", &expected);
+    for cfg in [
+        r#"{"extends":"./other.json"}"#,
+        r#"{"compilerOptions":{"paths":{"@nestjs/core":["./lookalike"]}}}"#,
+    ] {
+        test(&mut st, cfg, "tsconfig.json", &none);
+    }
+    test(&mut st, "{}", "tsconfig.json", &expected);
+    test(
+        &mut st,
+        &MOUNT_PKG.replace("11.1.3", "npm:lookalike@11.1.3"),
+        "package.json",
+        &none,
+    );
+    test(&mut st, MOUNT_PKG, "package.json", &expected);
+    // Two declaration files with identical symbol spellings but different nearest package ownership.
+    std::fs::create_dir(p.join("sub")).unwrap();
+    std::fs::write(p.join("sub/package.json"), MOUNT_PKG).unwrap();
+    std::fs::write(
+        p.join("sub/features.ts"),
+        MOUNT_FEATURE.replace("'./controllers'", "'../controllers'"),
+    )
+    .unwrap();
+    test(
+        &mut st,
+        &MOUNT_ROOT.replace("'./features'", "'./sub/features'"),
+        "root.ts",
+        &none,
+    );
+}
+#[test]
+fn builtin_framework_names_are_source_candidates_only_and_dynamic_middle_segments_are_not_dropped()
+{
+    use cg_indexer::route_candidates::{inspect, nest_source_signal};
+    let v = |p, s| {
+        inspect("vapor", p, s)
+            .unwrap()
+            .nodes
+            .iter()
+            .map(|n| n.name.clone())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        v("r.swift", "app.get(\"users\", use: read)\n"),
+        ["GET /users"]
+    );
+    for s in [
+        "router.get(\"users\", User.parameter, \"edit\", use: self.edit)",
+        "/* app.get(\"fake\", use: fake) */",
+        "driver.get(\"key\", use: load)",
+        "app.get(\"a/b\", use: read)",
+        "app.get(name, use: read)",
+        "router.grouped(\"x\")",
+    ] {
+        assert!(v("r.swift", s).is_empty(), "{s}")
+    }
+    for p in [
+        "src/routes/part/not+page.svelte",
+        "src/routes/parts/[slug]/+page.svelte",
+        "foo/+page.svelte",
+    ] {
+        assert!(inspect("svelte", p, "").unwrap().nodes.is_empty(), "{p}")
+    }
+    assert_eq!(
+        inspect("svelte", "src/routes/user/+page.svelte", "")
+            .unwrap()
+            .nodes[0]
+            .name,
+        "/user"
+    );
+    let x = inspect(
+        "astro",
+        "src/pages/p.astro",
+        "---\nimport { getEntry } from 'astro:content';\nconst p = Astro.props;\n---\n<div/>",
+    )
+    .unwrap();
+    assert_eq!(
+        x.references
+            .iter()
+            .map(|r| (r.line, r.reference_name.as_str()))
+            .collect::<Vec<_>>(),
+        [(2, "astro:content"), (3, "Astro.props")]
+    );
+    assert!(inspect(
+        "astro",
+        "src/pages/p.astro",
+        "---\nconst Astro = local;\nconst p = Astro.props;\n---\n"
+    )
+    .unwrap()
+    .references
+    .is_empty());
+    assert!(nest_source_signal("p.controller.ts", "@Controller('x')\nexport class C {}").unwrap());
+    assert!(
+        !nest_source_signal("p.controller.ts", "// @Controller('x')\nexport class C {}").unwrap()
+    );
+}
+
+#[test]
+fn swiftpm_wrapper_observations_require_real_target_unique_type_and_declaration_source() {
+    const PKG:&str="// swift-tools-version: 5.9\nimport PackageDescription\nlet package = Package(name: \"Demo\", targets: [.target(name: \"M\"), .target(name: \"Other\")])\n";
+    const WRAP: &str = "@propertyWrapper public struct Label<T> { public var wrappedValue: T }\n";
+    const VIA:&str="@propertyWrapper struct Via { var wrappedValue: Int\n init(through: Pivot.Type) { wrappedValue = 0 }\n}\n";
+    const USER:&str="struct Command {\n @Label var title: String\n @Via(through: Pivot.self) var count: Int\n}\n";
+    let d = tempfile::tempdir().unwrap();
+    let p = d.path();
+    for x in ["Sources/M", "Sources/Other"] {
+        std::fs::create_dir_all(p.join(x)).unwrap();
+    }
+    let put = |n: &str, s: &str| std::fs::write(p.join(n), s).unwrap();
+    for (n, s) in [
+        ("Sources/M/Use.swift", USER),
+        ("Sources/M/A.swift", WRAP),
+        ("Sources/M/B.swift", VIA),
+        ("Sources/M/C.swift", "struct Pivot {}"),
+        ("Sources/Other/Decoy.swift", WRAP),
+    ] {
+        put(n, s);
+    }
+    let mut st = Store::memory().unwrap();
+    let facts = |st: &mut Store| {
+        let s = run(st, p);
+        let mut ret = Vec::new();
+        for f in &s.files {
+            for e in &f.edges {
+                if e.metadata["synthesizedBy"] != "swiftpm-wrapper-type" {
+                    continue;
+                }
+                assert_eq!(e.metadata["runtimeVerified"], false);
+                assert_eq!(e.kind, "references");
+                let nodes: Vec<_> = s
+                    .files
+                    .iter()
+                    .flat_map(|x| &x.nodes)
+                    .filter(|n| n.id == e.target || n.id == e.source)
+                    .collect();
+                assert_eq!(nodes.len(), 2);
+                let src = nodes.iter().find(|n| n.id == e.source).unwrap();
+                let dst = nodes.iter().find(|n| n.id == e.target).unwrap();
+                assert_eq!(src.name, "Command");
+                assert_eq!(src.file_path, "Sources/M/Use.swift");
+                ret.push((dst.file_path.clone(), e.line.unwrap(), e.column.unwrap()));
+            }
+        }
+        ret.sort();
+        ret
+    };
+    assert!(facts(&mut st).is_empty());
+    put("Package.swift", PKG);
+    let yes = vec![
+        ("Sources/M/A.swift".to_owned(), 2, 2),
+        ("Sources/M/B.swift".to_owned(), 3, 2),
+        ("Sources/M/C.swift".to_owned(), 3, 15),
+    ];
+    assert_eq!(facts(&mut st), yes);
+    for x in [
+        PKG.replace(".target(name: \"M\")", ".target(name: \"Replacement\")"),
+        PKG.replace(".target(name: \"Other\")", ".target(name: \"M\")"),
+        PKG.replace("name: \"M\"", "name: \"M\", path: \"Elsewhere\""),
+        PKG.replace("PackageDescription", "FakeDescription"),
+    ] {
+        put("Package.swift", &x);
+        assert!(facts(&mut st).is_empty());
+    }
+    put("Package.swift", PKG);
+    put("Sources/M/D.swift", "struct Label {}");
+    assert_eq!(facts(&mut st), yes[1..]);
+    put("Sources/M/D.swift", "typealias Label = Wrong");
+    assert!(facts(&mut st).is_empty());
+    std::fs::remove_file(p.join("Sources/M/D.swift")).unwrap();
+    put(
+        "Sources/M/A.swift",
+        "public struct Label { public var wrappedValue: String }",
+    );
+    assert_eq!(facts(&mut st), yes[1..]);
+    put("Sources/M/A.swift", WRAP);
+    put("Sources/M/Use.swift", &format!("import Unverified\n{USER}"));
+    assert!(facts(&mut st).is_empty());
+    put("Sources/M/Use.swift", USER);
+    assert_eq!(facts(&mut st), yes);
+    std::fs::create_dir_all(p.join("Sources/M/pieces/Sources")).unwrap();
+    put("Sources/M/pieces/Sources/D.swift", "struct Pivot {}");
+    assert!(facts(&mut st).is_empty());
+    std::fs::remove_file(p.join("Sources/M/pieces/Sources/D.swift")).unwrap();
+    assert_eq!(facts(&mut st), yes);
+}

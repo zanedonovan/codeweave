@@ -350,3 +350,6 @@ fn scope_never_creates_store_or_reads_ignored_source_or_follows_escaped_paths() 
 
 #[path = "local_compatibility/selective.rs"]
 mod selective;
+
+#[path = "local_compatibility/managed_archive.rs"]
+mod managed_archive;

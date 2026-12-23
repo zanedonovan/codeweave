@@ -178,7 +178,7 @@ async fn serve(
     } else {
         None
     };
-    let (mut store, lease) = writer(db)?;
+    let (mut store, lease, managed) = writer(db)?;
     let owner = crate::archive_access::Ownership::new(Some((super::lock_name(db)?, lease)));
     owner.verify(|| store.supervise_writer())?;
     let db = db.canonicalize()?;
@@ -213,6 +213,9 @@ async fn serve(
     let opts = options(&args.index);
     held.verify(&root, identity)?;
     let res = publish(&mut store, &root, &held, identity, &id, &opts, None);
+    if res.is_ok() {
+        managed.finish(&store)?;
+    }
     match res {
         Ok((report, _)) => eprintln!(
             "watch published repo={} revision={}",

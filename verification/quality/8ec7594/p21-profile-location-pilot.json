@@ -1,0 +1,43 @@
+{
+  "previous_measured_test_revision": "94abbb49374b1f8b5442ea02f512cca80be43534",
+  "cli_sha256": "f0b6bfce52d2374801a65d5adedf7d56af532372222c3ea2fc8ece40236eb911",
+  "llvm_cov_sha256": "0089810cb69a07f1204a4c98771d32aa2955b428df62188e1d18dd02f6474875",
+  "profile_signature": "5745671539671575893_0",
+  "sampled_files": 277,
+  "identical_region_segment_and_branch_outcome_digest": "6a4f77b99d1fd57a56834193f10a686e689f289a3c6b77037bddae346fe4c39d",
+  "workload": [
+    {
+      "argv": [
+        "--version"
+      ],
+      "exit": 0,
+      "stdout_sha256": "6b77c3b5de12f23370d9ce7d3240d58cc49e991df175981e54b362971629ed2a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "profile_bytes": 858696
+    },
+    {
+      "argv": [
+        "--help"
+      ],
+      "exit": 0,
+      "stdout_sha256": "a5df76399bacc032c9f674bc0f62ae60223364b58b255236bdb939a3ace254b8",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "profile_bytes": 858696
+    },
+    {
+      "argv": [
+        "--no-such-fixture-option"
+      ],
+      "exit": 2,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "10afeeab7aae5d881e45c22134ef769ad0c6a3ccd255eb03e0ab0ac1063cd484",
+      "profile_bytes": 858696
+    }
+  ],
+  "target_filesystems": {
+    "workspace": "254:16",
+    "independent_scratch": "0:39"
+  },
+  "pilot_source_sha256": "0a44caed6d039f5ac634cbbebf723429d664b860415b7a295c7f5c2e88f3b0e4",
+  "scope": "Same immutable linked executable on two isolated profile destinations. One exact CLI producer and fresh profile per process, same argv/exits, normalized covered source segments, branch spans/sides and per-metric denominators. Only these commands, not a full-workspace or performance proof. Pilot profiles discarded before any acceptance work."
+}

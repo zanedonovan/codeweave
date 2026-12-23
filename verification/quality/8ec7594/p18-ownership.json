@@ -1,0 +1,464 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "reference_pass": 30,
+  "native_pass": 22,
+  "suite_sha256": {
+    "extraction": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a",
+    "ts-field-classification": "c53f22e6e35ddd78e20e967b6f23d531a0856267ff2de04b81a4109579670d3b",
+    "pr19-improvements": "77ba69e2a02e29fdc48adeb0065337aab2093a91d37964deca385609d95deec3",
+    "react-hoc-component": "eb7db73ecee89f86890a41a7eb4fe173f2e0563fae479d5dcc5754de9f5e1ae9",
+    "lombok": "7870e444a02d5fb6fd289b3b4ff387cfd4d0675198a00c2e4f489186447d065b",
+    "object-literal-methods": "3d4ac04efe47e58a16cfef2f667a820bebac98aa78652c7365a2fc38fe1fb83b",
+    "arkts-resolution": "ce6e903f9676205c0bdb218d8f2c4d661b19fde6f5e9222be19d3d86f3b83d4c"
+  },
+  "probe_sha256": {
+    "cli": "9644ca35b9aa5a57ce4fe1a058f732c21745d76b43ebe0383883ee3098cb8429",
+    "source": "c4131905220becdf2be21e7e5be33d96eb7fa306d2946d23cf1a85498ca52f55",
+    "graph": "536ab58b711f6a1a779f98c49399ba0464b68a4c402108daecc162e9668b7b3c"
+  },
+  "harness_sha256": {
+    "verification/member_ownership/run.py": "c0f93568c99b533c342cdc462535e5dd190a515cbc7ab90438ab4d942d015bd8",
+    "verification/member_ownership/adapter.mjs": "da597cd120e4d3937f5e5005af34f5673015341c11e33fa858bd4c2ba6c63f02",
+    "verification/extended_bodies/select.cjs": "1920c847a5cc1b14aad15503325e27bf9198bc44f7a650ca7633b902b3b36295",
+    "verification/extraction_bodies/run_extraction.py": "886596abe7256839645b46ba47541022aae3e6a655c842c7fc9e8d65d1a73ad0",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "verification/native_dialects/adapter.mjs": "93abc3e97f6a3d86a7054c1fa55747f838d2d072e7ff073890612b88ffa7b2ab",
+    "verification/extraction_bodies/adapter.mjs": "be8ecd8f78cc6baf6839220d905a38c434edf773c653c3931dd74abcd1e3cb2a",
+    "verification/c_family_rules/adapter.mjs": "a05388bb41022964d314678504b560df92f4ece074e739d5cd9cf09f972d1a1d",
+    "verification/graph_bodies/adapter.mjs": "a48ff860ec43a581bbca0e903cce054393da651824d8924013e7a05a60144fb4",
+    "verification/extended_bodies/graph-adapter.mjs": "5f6063200974337d31c180381eb30485ccf326d1281ddecff70eeb3c61316b97",
+    "verification/portable_bodies/adapter.mjs": "afe26663124b8f4de706ea35df062e52c9923101d83539b1af3f752506b03ee5",
+    "crates/extract/examples/c_family_probe.rs": "1b91ddbce450765bb7e9b6d323f7ab7d13bc220e3b4029bdb6fa0ae9b4e7a2b9",
+    "crates/core/examples/graph_query_probe.rs": "fd7d28089e5d1232033c57b1d4389d5e6d380d53a60a2af1e7f656400f6747b7"
+  },
+  "cases": [
+    {
+      "file": "extraction.test.ts",
+      "title": "Language Support should report supported languages",
+      "line": 193,
+      "expect_sites": 4,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Language Support should list all supported languages",
+      "line": 200,
+      "expect_sites": 14,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "ts-field-classification.test.ts",
+      "title": "TS/JS class field classification (#808) TS: plain fields are properties; function-valued fields are methods",
+      "line": 43,
+      "expect_sites": 15,
+      "level": "published project",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "ts-field-classification.test.ts",
+      "title": "TS/JS class field classification (#808) JS: field_definition classifies the same way",
+      "line": 116,
+      "expect_sites": 3,
+      "level": "published project",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "ts-field-classification.test.ts",
+      "title": "TS/JS class field classification (#808) field initializers still register callbacks (fn-ref scan)",
+      "line": 143,
+      "expect_sites": 1,
+      "level": "published project",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "pr19-improvements.test.ts",
+      "title": "Arrow Function Body Traversal should extract unresolved references from arrow function bodies",
+      "line": 154,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "pr19-improvements.test.ts",
+      "title": "Arrow Function Body Traversal should extract unresolved references from function expression bodies",
+      "line": 175,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "pr19-improvements.test.ts",
+      "title": "Arrow Function Body Traversal should not create duplicate nodes for arrow functions",
+      "line": 193,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "pr19-improvements.test.ts",
+      "title": "Arrow Function Body Traversal should extract nested calls in arrow functions in JavaScript",
+      "line": 208,
+      "expect_sites": 4,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "react-hoc-component.test.ts",
+      "title": "React HOC-wrapped component recognition (#841) classifies forwardRef / memo / styled consts as component nodes (not constant)",
+      "line": 49,
+      "expect_sites": 2,
+      "level": "published project",
+      "phase": "native_observation_failed",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: Bare should be a component: expected [ 'constant' ] to include 'component'"
+      }
+    },
+    {
+      "file": "react-hoc-component.test.ts",
+      "title": "React HOC-wrapped component recognition (#841) emits jsx-render edges so getCallers/getImpactRadius resolve a forwardRef component",
+      "line": 71,
+      "expect_sites": 2,
+      "level": "published project",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "react-hoc-component.test.ts",
+      "title": "React HOC-wrapped component recognition (#841) captures the inner render-fn body callees under the component",
+      "line": 109,
+      "expect_sites": 1,
+      "level": "published project",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "react-hoc-component.test.ts",
+      "title": "React HOC-wrapped component recognition (#841) does not misclassify non-component PascalCase consts (precision)",
+      "line": 133,
+      "expect_sites": 3,
+      "level": "published project",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "lombok.test.ts",
+      "title": "lombok synthesis synthesizes accessors that resolve as call targets, and the @Slf4j log field",
+      "line": 58,
+      "expect_sites": 10,
+      "level": "published project",
+      "phase": "native_observation_failed",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "file": "lombok.test.ts",
+      "title": "lombok synthesis never overrides a hand-written accessor",
+      "line": 112,
+      "expect_sites": 3,
+      "level": "published project",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "lombok.test.ts",
+      "title": "lombok synthesis field-level @Getter/@Setter and final-field rules",
+      "line": 133,
+      "expect_sites": 5,
+      "level": "published project",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "lombok.test.ts",
+      "title": "lombok synthesis produces no synthesized members for a plain Java class (clean control)",
+      "line": 152,
+      "expect_sites": 1,
+      "level": "published project",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "object-literal-methods.test.ts",
+      "title": "object-literal method extraction extracts Zustand store actions (object returned by create()) as function nodes",
+      "line": 40,
+      "expect_sites": 5,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "object-literal-methods.test.ts",
+      "title": "object-literal method extraction extracts actions through a middleware wrapper (create(persist(...)))",
+      "line": 75,
+      "expect_sites": 1,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "object-literal-methods.test.ts",
+      "title": "object-literal method extraction extracts actions when the initializer returns via a block (=> { return {...} })",
+      "line": 94,
+      "expect_sites": 1,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "object-literal-methods.test.ts",
+      "title": "object-literal method extraction does NOT extract methods from a non-exported call-wrapped object (noise gate)",
+      "line": 110,
+      "expect_sites": 1,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "object-literal-methods.test.ts",
+      "title": "object-literal method extraction still extracts the existing direct-object shape (export const actions = {...})",
+      "line": 120,
+      "expect_sites": 1,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "object-literal-methods.test.ts",
+      "title": "object-literal method resolution (end-to-end) resolves callers of store actions across files (destructured + chained getState())",
+      "line": 140,
+      "expect_sites": 5,
+      "level": "published project",
+      "phase": "native_observation_failed",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to include 'loginFlow'"
+      }
+    },
+    {
+      "file": "arkts-resolution.test.ts",
+      "title": "ArkTS attribute-chain resolution precision links .titleStyle() to the @Extend helper but never .width() to a decoy symbol",
+      "line": 41,
+      "expect_sites": 9,
+      "level": "published project",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "arkts-resolution.test.ts",
+      "title": "ArkTS ohpm workspace import resolution resolves a bare workspace import through oh-package.json5 file: deps",
+      "line": 115,
+      "expect_sites": 5,
+      "level": "published project",
+      "phase": "native_observation_failed",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to include 'method:c5c4e81132f7ebd0156227c530fe63…'"
+      }
+    },
+    {
+      "file": "arkts-resolution.test.ts",
+      "title": "ArkUI state → build() re-render bridge (assignment-gated) links assigning methods to build(), but not read-only methods",
+      "line": 184,
+      "expect_sites": 3,
+      "level": "published project",
+      "phase": "native_observation_failed",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+      }
+    },
+    {
+      "file": "arkts-resolution.test.ts",
+      "title": "ArkUI @ohos.events.emitter bridge links emit → on through a shared named constant, chased through a local EventsId",
+      "line": 245,
+      "expect_sites": 1,
+      "level": "published project",
+      "phase": "native_observation_failed",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+      }
+    },
+    {
+      "file": "arkts-resolution.test.ts",
+      "title": "ArkUI @ohos.events.emitter bridge numeric-literal event ids never pair across files",
+      "line": 293,
+      "expect_sites": 1,
+      "level": "published project",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "arkts-resolution.test.ts",
+      "title": "ArkUI router bridge (pushUrl literal → @Entry struct) links the navigating method to the target page struct, standard layout only",
+      "line": 330,
+      "expect_sites": 1,
+      "level": "published project",
+      "phase": "native_observation_failed",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+      }
+    },
+    {
+      "file": "arkts-resolution.test.ts",
+      "title": "ohpm main entry (custom barrel + .ts consumer) resolves a bare import through a custom main, from an .ets AND a .ts consumer",
+      "line": 378,
+      "expect_sites": 3,
+      "level": "published project",
+      "phase": "native_observation_failed",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to include 'method:e4db43c161966de402534f9fd349d8…'"
+      }
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "driver_sha256": "148151f5815ec53d8b58147cb8b32dbe3b533a58a94d050345ea4086a1ec62e9",
+  "cli_sha256": "9644ca35b9aa5a57ce4fe1a058f732c21745d76b43ebe0383883ee3098cb8429",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+  "new_upstream_sites": 0,
+  "cases": [
+    {
+      "case": "normal",
+      "manifest_sha256": "6a9fdc8791b4ed0eb0fa92b9f25dfbc5399b1dd892084e442bc8c27b6f04075f",
+      "compiler": [
+        "accepted",
+        "accepted",
+        "accepted"
+      ],
+      "edges": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "case": "dev",
+      "manifest_sha256": "694917169765c572982434b47559e082928bc168687cc8ee6fc65634491bf723",
+      "compiler": [
+        "accepted",
+        "E0432",
+        "E0432"
+      ],
+      "edges": [
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "case": "gated",
+      "manifest_sha256": "452c0d6999a49b6b015b5560cabc6991735c86128130b984290949d2a758a06c",
+      "compiler": [
+        "accepted",
+        "requires the features",
+        "accepted"
+      ],
+      "edges": [
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "case": "wrong-package",
+      "manifest_sha256": "749f49851f12d93763a826f94514b3acb75ff0376b0d88463ee3d13449b56d6a",
+      "compiler": [
+        "no matching package named",
+        "no matching package named",
+        "no matching package named"
+      ],
+      "edges": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": "restore",
+      "manifest_sha256": "6a9fdc8791b4ed0eb0fa92b9f25dfbc5399b1dd892084e442bc8c27b6f04075f",
+      "compiler": [
+        "accepted",
+        "accepted",
+        "accepted"
+      ],
+      "edges": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "case": "ordinary",
+      "source_sha256": "7db614fa0fdfedbbf4c787f040f66b57a6fb074a1e3c221a148b2ee24b85afa7",
+      "compiler": "accepted",
+      "edges": [
+        true
+      ]
+    },
+    {
+      "case": "unbound-generic",
+      "source_sha256": "32498a2b55215176a583f92c900167a3c4ea94e50890446974c40ea47b1bcf4f",
+      "compiler": "E0282",
+      "edges": [
+        false
+      ]
+    },
+    {
+      "case": "option",
+      "source_sha256": "a687f55db61021e3bbebd42917546635aa04fb613b708564895173adcd4b5d78",
+      "compiler": "E0599",
+      "edges": [
+        false
+      ]
+    },
+    {
+      "case": "lexical-shadow",
+      "source_sha256": "06dc5931674a6c942f5a8b6799abccf536db4d3bb956f2b3937d4ad34705d00f",
+      "compiler": "E0599",
+      "edges": [
+        false
+      ]
+    },
+    {
+      "case": "ordinary-restored",
+      "source_sha256": "7db614fa0fdfedbbf4c787f040f66b57a6fb074a1e3c221a148b2ee24b85afa7",
+      "compiler": "accepted",
+      "edges": [
+        true
+      ]
+    }
+  ]
+}

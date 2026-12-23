@@ -7,7 +7,7 @@ use tree_sitter::{Node as Ast, Parser, Tree};
 mod nest;
 pub(super) use nest::bound as nest_bound;
 
-fn kids(n: Ast<'_>) -> impl Iterator<Item = Ast<'_>> {
+pub(super) fn kids(n: Ast<'_>) -> impl Iterator<Item = Ast<'_>> {
     (0..n.named_child_count())
         .filter_map(move |i| n.named_child(i))
         .filter(|n| !n.is_extra())
@@ -25,17 +25,17 @@ fn walk(n: Ast<'_>) -> impl Iterator<Item = Ast<'_>> {
         Some(n)
     })
 }
-fn parse(lang: &str, src: &str) -> Option<Tree> {
+pub(super) fn parse(lang: &str, src: &str) -> Option<Tree> {
     let mut parser = Parser::new();
     parser.set_language(&cg_kernel::grammar_for(lang)?).ok()?;
     parser
         .parse(src, None)
         .filter(|t| !t.root_node().has_error())
 }
-fn text<'s>(n: Ast<'_>, src: &'s str) -> &'s str {
+pub(super) fn text<'s>(n: Ast<'_>, src: &'s str) -> &'s str {
     &src[n.byte_range()]
 }
-fn string<'s>(n: Ast<'_>, src: &'s str) -> Option<&'s str> {
+pub(super) fn string<'s>(n: Ast<'_>, src: &'s str) -> Option<&'s str> {
     if n.kind() != "string" {
         return None;
     }
@@ -43,7 +43,7 @@ fn string<'s>(n: Ast<'_>, src: &'s str) -> Option<&'s str> {
     let s = s.get(1..s.len().checked_sub(1)?)?;
     (s.len() <= 1024 && !s.contains('\\') && !s.chars().any(char::is_control)).then_some(s)
 }
-fn site(fw: &str, path: &str, lang: &str, src: &str, n: Ast<'_>, name: String) -> Node {
+pub(super) fn site(fw: &str, path: &str, lang: &str, src: &str, n: Ast<'_>, name: String) -> Node {
     let l = n.start_position().row as u32 + 1;
     let col = |pos: usize, bytecol: usize| src[pos - bytecol..pos].encode_utf16().count() as u32;
     let c = col(n.start_byte(), n.start_position().column);
@@ -62,7 +62,12 @@ fn site(fw: &str, path: &str, lang: &str, src: &str, n: Ast<'_>, name: String) -
         ..Default::default()
     }
 }
-fn candidate(out: &mut Candidates, route: Node, target: Option<Ast<'_>>, src: &str) -> Result<()> {
+pub(super) fn candidate(
+    out: &mut Candidates,
+    route: Node,
+    target: Option<Ast<'_>>,
+    src: &str,
+) -> Result<()> {
     ensure!(out.nodes.len() < MAX_SITES, "too many route candidates");
     if let Some(t) = target {
         let mut r = crate::react_routes::reference(t, src);
@@ -189,4 +194,19 @@ pub(super) fn inspect(fw: &str, path: &str, src: &str, out: &mut Candidates) -> 
         _ => unreachable!(),
     }
     Ok(())
+}
+
+pub(super) fn lexical_controller(src: &str) -> bool {
+    parse("typescript", src).is_some_and(|t| {
+        walk(t.root_node())
+            .filter(|n| n.kind() == "class_declaration" || n.kind() == "export_statement")
+            .any(|n| {
+                kids(n).filter(|v| v.kind() == "decorator").any(|v| {
+                    kids(v)
+                        .next()
+                        .and_then(|v| v.child_by_field_name("function"))
+                        .is_some_and(|v| v.kind() == "identifier" && text(v, src) == "Controller")
+                })
+            })
+    })
 }

@@ -1,0 +1,48 @@
+{
+  "cli_sha256": "9644ca35b9aa5a57ce4fe1a058f732c21745d76b43ebe0383883ee3098cb8429",
+  "harness_sha256": "35615ba8a888daf366354766f9e0081e0c8152b07313e416a623e2a076b845ed",
+  "literal_inputs": {
+    "metal": "7539e5376c71d84524f72f149d5dd46fe5cf1ff0f9301951d78eb7327d60e8d4",
+    "cuda": "116ec20975c25b67e0d42c5132f278cf0812871eff846e61a84f73022069b57d"
+  },
+  "source_shapes": {
+    "Shaders.metal": "7539e5376c71d84524f72f149d5dd46fe5cf1ff0f9301951d78eb7327d60e8d4",
+    "kernels/scan.cu": "116ec20975c25b67e0d42c5132f278cf0812871eff846e61a84f73022069b57d",
+    "win/Cache.h": "7f7cbb119f5f0724ff640db56611760f3c3e3028f2948d9196346986f7dd1b67",
+    "other/Cache.h": "7f7cbb119f5f0724ff640db56611760f3c3e3028f2948d9196346986f7dd1b67",
+    "win/use.cpp": "357f56f3ce13085c7162bd86c6121f1dbd5f12e1c05f7f2728dd551eabd17bcb"
+  },
+  "published_metal_stages": {
+    "vertexShader": {
+      "metalStage": "vertex",
+      "returnType": "VertexOut"
+    },
+    "fragmentShader": {
+      "metalStage": "fragment",
+      "returnType": "float4"
+    },
+    "computeBlur": {
+      "metalStage": "kernel",
+      "returnType": "void"
+    }
+  },
+  "metal_call": true,
+  "spurious_extends": false,
+  "identical_cold_warm": true,
+  "source_retained": false,
+  "sibling_include": [
+    [
+      "file:win/use.cpp",
+      "file:win/Cache.h"
+    ]
+  ],
+  "angle_edit_removed_local_dependency": true,
+  "cpp_compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+  "compiler_rejects_undeclared_both": true,
+  "compiler_accepts_explicit_header": true,
+  "cpp_dot_h_grammar_refusal": false,
+  "same_source_dot_hpp_indexes": true,
+  "explicit_header_published": true,
+  "explicit_header_actual_published_call_targets": [],
+  "gpu_sdk_runtime": "not tested"
+}

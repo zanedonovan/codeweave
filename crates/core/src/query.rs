@@ -588,6 +588,37 @@ fn node(db: &Connection, repo: &str, a: &Value) -> Result<Value> {
         let mut details = Vec::new();
         for n in ds.iter().take(64) {
             let mut info = brief(repo, n);
+            if n.kind == "route"
+                && n.metadata["framework"] == "nestjs"
+                && display_source_allowed(&n.file_path, &n.language)
+            {
+                let mount = &n.metadata["declaredMount"];
+                // Never pass through arbitrary stored metadata or claim a deployed URL.
+                if let (Some(path), Some(file), Some(line), Some(column)) = (
+                    mount["path"].as_str(),
+                    mount["sourceFile"].as_str(),
+                    mount["line"].as_u64(),
+                    mount["column"].as_u64(),
+                ) {
+                    if mount["runtimeVerified"] == false
+                        && path.starts_with('/')
+                        && path.len() <= 2048
+                        && path
+                            .bytes()
+                            .all(|c| c.is_ascii_alphanumeric() || b"/:_~-.".contains(&c))
+                        && file.len() <= 4096
+                        && !file
+                            .chars()
+                            .any(|c| c.is_control() || matches!(c, '\\' | ':'))
+                        && !file.split('/').any(|s| matches!(s, "" | "." | ".."))
+                        && line > 0
+                        && line <= u32::MAX as u64
+                        && column <= u32::MAX as u64
+                    {
+                        info["declaredMount"] = json!({"path":path,"sourceFile":file,"line":line,"column":column,"runtimeVerified":false});
+                    }
+                }
+            }
             if let Some(path) = n.metadata["declaredRustPath"].as_str() {
                 info["declaredRustPath"] = json!(path);
             }

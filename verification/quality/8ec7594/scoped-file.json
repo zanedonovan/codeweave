@@ -1,0 +1,267 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "9644ca35b9aa5a57ce4fe1a058f732c21745d76b43ebe0383883ee3098cb8429",
+  "source_sha256": {
+    "verification/file_views/original_bodies.py": "cad8cad4ef23e2d60bdaa0f2e1c38a07f20df87f7a59296848d6b854c0554f07",
+    "verification/file_views/sites.cjs": "62cfdaf6049b773612782ea4f511d892d925cde64e736576ce45b9d8c3a3f559",
+    "verification/file_views/adapter.mjs": "63fc61869699872eaaca788a0bc9373b6324d124de61646c44305af3ea006295",
+    "verification/file_views/bridge.py": "c7e999e675bbc14f020894c8135663e8d9190f67b4d1ebf5a6503686c5bdcd49",
+    "verification/query_explore/explore_public.py": "547eb61956ea662af44eb3147f1d5d1f8559b96b653b2bbe0255a0e642906513",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7"
+  },
+  "original_test_sha256": {
+    "node-file-view": "9b9b395f3fd383ce7c1ae4b8d9e3fffc85c44f56213cf9aa643efa8296523f2a",
+    "symbol-lookup": "2cd56c2af2a64eb90111b69f2e7fc121946abbb62ad6d10d00b5b4374fb91fbd"
+  },
+  "scope": "Twenty unchanged original bodies. Native returns actual compact MCP text; path, coordinates and ambiguity are not rewritten as fake Markdown. findSymbolMatches/findAllSymbols project native node results; source retention enabled. See separate native data contract gates for semantic parity.",
+  "cases": [
+    {
+      "file": "node-file-view.test.ts",
+      "title": "spannercg_node file-view (Read replacement) a miss returns a helpful message, not a crash",
+      "line": 122,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"ambiguous\":false,\"files\":[],\"found\"…' to match /no indexed file matches/i"
+      }
+    },
+    {
+      "file": "node-file-view.test.ts",
+      "title": "spannercg_node file-view (Read replacement) an offset past EOF is reported, not a crash",
+      "line": 90,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"code\":{\"available\":true,\"byteTrunca…' to match /past the end/i"
+      }
+    },
+    {
+      "file": "node-file-view.test.ts",
+      "title": "spannercg_node file-view (Read replacement) does NOT dump a config/data file (yaml/properties) — #383 secret safety",
+      "line": 102,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "node-file-view.test.ts",
+      "title": "spannercg_node file-view (Read replacement) leads with a one-line blast-radius header (the value-add over Read)",
+      "line": 76,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"code\":{\"available\":true,\"byteTrunca…' to match /used by 1 file: src\\/b\\.ts/b\\.ts"
+      }
+    },
+    {
+      "file": "node-file-view.test.ts",
+      "title": "spannercg_node file-view (Read replacement) offset/limit narrow the window exactly like Read",
+      "line": 82,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"code\":{\"available\":true,\"byteTrunca…' to match /^1000\\t {2}const v998 = 998;$/m"
+      }
+    },
+    {
+      "file": "node-file-view.test.ts",
+      "title": "spannercg_node file-view (Read replacement) paginates a large file honestly by default — \"lines 1–N of TOTAL\", never a silent truncate",
+      "line": 95,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"code\":{\"available\":true,\"byteTrunca…' to match /lines 1[–-]\\d+ of \\d+/"
+      }
+    },
+    {
+      "file": "node-file-view.test.ts",
+      "title": "spannercg_node file-view (Read replacement) reads a whole file like Read by default — `<n>\\t<line>` lines (no pad), imports + gaps included",
+      "line": 66,
+      "expect_sites": 5,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"code\":{\"available\":true,\"byteTrunca…' to match /^1\\timport \\{ helper \\} from '\\.\\…/a';$"
+      }
+    },
+    {
+      "file": "node-file-view.test.ts",
+      "title": "spannercg_node file-view (Read replacement) still works as a normal symbol lookup (no regression)",
+      "line": 116,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "node-file-view.test.ts",
+      "title": "spannercg_node file-view (Read replacement) symbolsOnly returns the structural map, not the source",
+      "line": 108,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"dependentFilesTruncated\":false,\"fil…' to contain '**Symbols'"
+      }
+    },
+    {
+      "file": "symbol-lookup.test.ts",
+      "title": "matchesSymbol — dotted lookups (regression for #173 fix) `Session.request` resolves to the method, not the bare function",
+      "line": 211,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "symbol-lookup.test.ts",
+      "title": "matchesSymbol — dotted lookups (regression for #173 fix) spannercg_node on an ambiguous bare name returns ALL overloads with bodies (no guess)",
+      "line": 218,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"ambiguous\":true,\"nodes\":[{\"code\":{\"…' to contain '2 definitions named \"request\"'"
+      }
+    },
+    {
+      "file": "symbol-lookup.test.ts",
+      "title": "matchesSymbol — module-qualified lookups (#173) aggregates all bare-name `run` matches across modules",
+      "line": 152,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "symbol-lookup.test.ts",
+      "title": "matchesSymbol — module-qualified lookups (#173) does not silently collide bare `run` with `run_due_tasks`",
+      "line": 145,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "symbol-lookup.test.ts",
+      "title": "matchesSymbol — module-qualified lookups (#173) rejects `stage_apply::run` for the same-named function in a different module",
+      "line": 117,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "symbol-lookup.test.ts",
+      "title": "matchesSymbol — module-qualified lookups (#173) resolves `configurator/stage_apply` (slash qualifier)",
+      "line": 139,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "symbol-lookup.test.ts",
+      "title": "matchesSymbol — module-qualified lookups (#173) resolves `configurator::stage_apply::run` (multi-level qualifier)",
+      "line": 126,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "symbol-lookup.test.ts",
+      "title": "matchesSymbol — module-qualified lookups (#173) resolves `crate::configurator::stage_apply::run` (Rust path prefix stripped)",
+      "line": 133,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "symbol-lookup.test.ts",
+      "title": "matchesSymbol — module-qualified lookups (#173) resolves `stage_apply::run` to the run in stage_apply.rs (not stage_detect.rs)",
+      "line": 109,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "symbol-lookup.test.ts",
+      "title": "matchesSymbol — module-qualified lookups (#173) spannercg_node with a `file` hint pins an overloaded name to that file",
+      "line": 166,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "symbol-lookup.test.ts",
+      "title": "matchesSymbol — module-qualified lookups (#173) still returns nothing for genuinely unknown qualified lookups",
+      "line": 161,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    }
+  ]
+}

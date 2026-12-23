@@ -1,0 +1,29 @@
+{
+  "phase10": {
+    "binary_sha256": "56af1e513e16f26fb3237dc6bc57995336a88f720eafa2bcfd4dbd22cd119c92",
+    "crates_rust_and_manifest_listing_sha256": "9357c31bba121c5fecf6693f1f94193fae1d816e17a32a4f11b8aee97a5a55d7",
+    "public_commit": "384c767abd0e01dbe645726006f92f21453e49d5",
+    "git_tree": "c19c77ac6f5945dacd8fe124acbb67a203fea51f",
+    "cargo_lock_sha256": "af7de33dacc9edf3ec5cf9cfff15e9cb90bca21158db456a7d07945b98deacff",
+    "build": "cargo build --locked --offline; normal debug profile without Rust debug info or instrumentation",
+    "version": "codeweave 0.1.0"
+  },
+  "phase11": {
+    "binary_sha256": "5005f6afd41a32b3d9da119b464f6dc4597d1366439c3e5107e1e05f82112889",
+    "crates_rust_and_manifest_listing_sha256": "da2d6c1cf39f94255d3a30f3a9d73c72593df931bb98291178ddde1fb6b81dcb",
+    "public_commit": "005fa3a715700146c9ded7c9fd9336d6899115a9",
+    "git_tree": "43cd6e29fc0610669b625b640391ccb08f195072",
+    "cargo_lock_sha256": "5f92aabd84531c4d11c03c2793ae0a94af2f5512f1fa77491d89a64c4713898f",
+    "build": "cargo build --locked --offline; normal debug profile without Rust debug info or instrumentation",
+    "version": "codeweave 0.1.0"
+  },
+  "phase12": {
+    "binary_sha256": "6c67be323be00defc49fbb823341b76646d077ba1674ebe2c6363a01d80deca8",
+    "crates_rust_and_manifest_listing_sha256": "94b977e493e83c3e863639973885a17da3d572b12524d762d41fb4c29baa1775",
+    "public_commit": "c4ad7f01c93b1ef50d1aeedd0d7f3847a4278496",
+    "git_tree": "96469981109d9e95531c57a3d71b36e5746a3aa9",
+    "cargo_lock_sha256": "5f92aabd84531c4d11c03c2793ae0a94af2f5512f1fa77491d89a64c4713898f",
+    "build": "cargo build --locked --offline; normal debug profile without Rust debug info or instrumentation",
+    "version": "codeweave 0.1.0"
+  }
+}

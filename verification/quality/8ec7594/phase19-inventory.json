@@ -1,0 +1,1574 @@
+{
+  "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "product_commit": "8ec75944abf05fcb382c9fa89c34471a7f5f1b89",
+  "binary_sha256": "9644ca35b9aa5a57ce4fe1a058f732c21745d76b43ebe0383883ee3098cb8429",
+  "prior_ledger_sha256": "14d9ae5c42383b32726b8adc34eea007c19941f2b70998ff83c14fb4522ddf1e",
+  "recognized_census": 2920,
+  "whole_before": 1258,
+  "whole_after": 1346,
+  "any_before": 1371,
+  "any_after": 1458,
+  "unlinked": 1462,
+  "distinct_source_sites": 88,
+  "runtime_rows": 88,
+  "new_runtime_counts": {
+    "paired": 88,
+    "native_raw_pass": 68,
+    "original_asserted_pass": 88,
+    "alternate_retained_pass": 17
+  },
+  "profiles": {
+    "terraform": {
+      "source_sha256": {
+        "extraction.test.ts": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a",
+        "frameworks-integration.test.ts": "0d0c1e3e000cdfac19a0ed9a2527d7fa58d200c78b7ca403b84373f482e0d117"
+      },
+      "report_sha256": "b17ed927ee69dc25ec223c7f00219e5c9c78052a77a352a116c5cb7a33bfda87",
+      "counts": {
+        "paired": 27,
+        "native_raw_pass": 27,
+        "original_asserted_pass": 27
+      },
+      "cases": [
+        {
+          "file": "extraction.test.ts",
+          "line": 10496,
+          "title": "Terraform Extraction Language detection should detect Terraform files",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 10502,
+          "title": "Terraform Extraction Language detection should report Terraform as supported",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 10509,
+          "title": "Terraform Extraction Block extraction should extract a resource block as a class with qualified type.name",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 10524,
+          "title": "Terraform Extraction Block extraction should extract a data block under the data.* qualified name",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 10534,
+          "title": "Terraform Extraction Block extraction should extract a variable block as variable with qualified name var.X",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 10548,
+          "title": "Terraform Extraction Block extraction should extract an output block as variable with qualified name output.X",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 10560,
+          "title": "Terraform Extraction Block extraction should extract a module block as module with qualified name module.X",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 10573,
+          "title": "Terraform Extraction Block extraction should extract a provider block as namespace",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 10585,
+          "title": "Terraform Extraction Block extraction should extract every locals attribute as its own constant with local.K qualified name",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 10601,
+          "title": "Terraform Extraction Block extraction should ignore a terraform settings block",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 10612,
+          "title": "Terraform Extraction Block extraction should index .tfvars top-level attributes via the same parser path",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 10632,
+          "title": "Terraform Extraction Reference extraction should emit a reference for var.X used inside a resource",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 10644,
+          "title": "Terraform Extraction Reference extraction should emit a reference for module.M.<output> as module.M",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 10655,
+          "title": "Terraform Extraction Reference extraction should emit a scoped module.M:output.X ref alongside module.M for output chains",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 10671,
+          "title": "Terraform Extraction Reference extraction should wire module blocks: scoped input refs, meta-args skipped, local source imported",
+          "expect_sites": 10,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 10701,
+          "title": "Terraform Extraction Reference extraction should not emit a module.M:file ref for registry or git sources",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 10721,
+          "title": "Terraform Extraction Reference extraction should emit a remote-output candidate for module.M.outputs.X chains",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 10737,
+          "title": "Terraform Extraction Reference extraction should reference resource addresses from moved/import/removed blocks, anchored to the file",
+          "expect_sites": 7,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 10770,
+          "title": "Terraform Extraction Reference extraction should collect check-assert condition references and still index check-scoped data blocks",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 10791,
+          "title": "Terraform Extraction Reference extraction should qualify aliased provider blocks and reference provider selections",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 10818,
+          "title": "Terraform Extraction Reference extraction should reference the values (not keys) of a module providers map",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 10836,
+          "title": "Terraform Extraction Reference extraction should emit data.T.N references stripped of the trailing attribute",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 10847,
+          "title": "Terraform Extraction Reference extraction should emit T.N references for managed-resource attribute access",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 10858,
+          "title": "Terraform Extraction Reference extraction should emit local.K references from locals attribute expressions",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 10870,
+          "title": "Terraform Extraction Reference extraction should skip built-in heads (each, count, self, path, terraform.workspace)",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks-integration.test.ts",
+          "line": 1141,
+          "title": "Terraform end-to-end module-boundary resolution bridges module inputs/outputs/source and enforces directory scoping",
+          "expect_sites": 18,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks-integration.test.ts",
+          "line": 1237,
+          "title": "Terraform follow-ups: remote-state bridge, provider alias, moved blocks bridges atmos remote-state to the target component, resolves provider aliases up the tree, links moved blocks",
+          "expect_sites": 12,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        }
+      ]
+    },
+    "scip": {
+      "source_sha256": {
+        "scip-adapter.test.ts": "12595efeb3c86dac0f95cbd2c87058df18509feebd9a3019b729b38be7286368",
+        "scip-sync.test.ts": "e7ae897c86efd1a31cdb3658edc063bad1ee6505ea2e5d197469150ed87e7e56",
+        "scip-derived-bridges.test.ts": "dbb093b304f7ffed891bc38a395d75c242e09ecb5f8d21b032ff96f5ddec31a6",
+        "scip-persistence.test.ts": "74e6875d401b7405741827b3ee529e4e74fc32d0da0665a20648801066d4d4a1"
+      },
+      "report_sha256": "8134ba8f572c9aa408bdf3b368944a4e7b06c60cad1cd5338963658c9b6c8bec",
+      "counts": {
+        "paired": 24,
+        "native_raw_pass": 13,
+        "original_asserted_pass": 24
+      },
+      "cases": [
+        {
+          "file": "scip-adapter.test.ts",
+          "line": 154,
+          "title": "parseSymbolName parses method, type, and term descriptors",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "scip-adapter.test.ts",
+          "line": 160,
+          "title": "parseSymbolName takes the descriptor suffix of a fully-qualified symbol",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "scip-adapter.test.ts",
+          "line": 165,
+          "title": "parseSymbolName rejects locals and packages",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "scip-adapter.test.ts",
+          "line": 170,
+          "title": "parseSymbolName unescapes backticked names",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "scip-adapter.test.ts",
+          "line": 176,
+          "title": "SCIP wire decoding decodes documents, occurrences, and relationships (current encoding)",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "scip-adapter.test.ts",
+          "line": 188,
+          "title": "SCIP wire decoding decodes the legacy packed range encoding identically",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "scip-adapter.test.ts",
+          "line": 195,
+          "title": "SCIP wire decoding skips unknown length-delimited fields without desyncing",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "scip-adapter.test.ts",
+          "line": 218,
+          "title": "multi-input loading (mixed-language repos) unions documents across inputs; later input wins per relative_path",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: Error: conflicting SCIP documents for b.ts"
+          }
+        },
+        {
+          "file": "scip-adapter.test.ts",
+          "line": 240,
+          "title": "applyScipOverlay (write-time partition) creates compiler-resolved edges attached to existing nodes",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "TypeError: Cannot read properties of null (reading 'resolvedBy')"
+          }
+        },
+        {
+          "file": "scip-adapter.test.ts",
+          "line": 257,
+          "title": "applyScipOverlay (write-time partition) maps type-level implementation to extends and method-level to overrides",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "scip-adapter.test.ts",
+          "line": 275,
+          "title": "applyScipOverlay (write-time partition) consumes covered files’ non-import refs but keeps imports edges",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "scip-adapter.test.ts",
+          "line": 287,
+          "title": "applyScipOverlay (write-time partition) is deterministic and idempotent on re-apply",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "scip-sync.test.ts",
+          "line": 110,
+          "title": "sync --scip golden oracle: sync result equals a from-scratch index of the same tree",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "scip-sync.test.ts",
+          "line": 138,
+          "title": "sync --scip suffix coverage resolves underscore-bearing doc paths in memory, never via the SQL LIKE scan",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected undefined to be truthy"
+          }
+        },
+        {
+          "file": "scip-sync.test.ts",
+          "line": 180,
+          "title": "sync --scip refreshes scip edges onto moved symbols and keeps them compiler-verified",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected undefined to be truthy"
+          }
+        },
+        {
+          "file": "scip-sync.test.ts",
+          "line": 205,
+          "title": "sync --scip does not resurrect stale scip edges onto the wrong overload (okhttp regression)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+          }
+        },
+        {
+          "file": "scip-sync.test.ts",
+          "line": 244,
+          "title": "sync --scip does not stamp the corpus hash when the overlay dies partway (marker-last)",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "scip-sync.test.ts",
+          "line": 275,
+          "title": "sync --scip reports the overlay as its own progress stage with document counts",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected '' to match /SCIP overlay: decoded \\d+ covered doc…/"
+          }
+        },
+        {
+          "file": "scip-sync.test.ts",
+          "line": 315,
+          "title": "sync --scip parallel overlay is byte-identical to sequential (forced workers)",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected '' to match /parallel mode, 2 workers/"
+          }
+        },
+        {
+          "file": "scip-sync.test.ts",
+          "line": 367,
+          "title": "sync --scip is a no-op when nothing changed",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "scip-persistence.test.ts",
+          "line": 51,
+          "title": "SCIP overlay persistence (registry phase 1) persists bound defs + aggregated external refs; cascades on delete",
+          "expect_sites": 18,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+          }
+        },
+        {
+          "file": "scip-derived-bridges.test.ts",
+          "line": 126,
+          "title": "scip-derived dispatch bridges control: without an artifact, name matching cross-links overloads (the mesh)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected [] to have a length of 4 but got +0"
+          }
+        },
+        {
+          "file": "scip-derived-bridges.test.ts",
+          "line": 134,
+          "title": "scip-derived dispatch bridges with verified overrides, exactly the compiler pairings — no cross-overload links",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected [] to deeply equal [ { src: 'list@2', …(2) }, …(1) ]"
+          }
+        },
+        {
+          "file": "scip-derived-bridges.test.ts",
+          "line": 143,
+          "title": "scip-derived dispatch bridges sync re-synthesis derives identically (golden oracle vs fresh index)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected [] to deeply equal [ { src: 'list@2', …(2) }, …(1) ]"
+          }
+        }
+      ]
+    },
+    "scope": {
+      "source_sha256": {
+        "include-ignored-config.test.ts": "3789a7dc34ee6e9c0976515ea7821bdc38b5e0622e9b5b1d0ea3951d563f6a84",
+        "index-command.test.ts": "b4d3ff7eb0c61045e039a96ad07ee8944ad82c4c3753443701395ec687b5a1af"
+      },
+      "report_sha256": "fa730835235b1ba04a1a783167221b5ee67e1fbc34f92a50a0a99586bdff7e7d",
+      "counts": {
+        "paired": 20,
+        "native_raw_pass": 14,
+        "original_asserted_pass": 20
+      },
+      "cases": [
+        {
+          "file": "include-ignored-config.test.ts",
+          "line": 43,
+          "title": "includeIgnored loader (spannercg.json) returns an empty list when there is no spannercg.json (the default)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "include-ignored-config.test.ts",
+          "line": 47,
+          "title": "includeIgnored loader (spannercg.json) loads a well-formed pattern array",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "include-ignored-config.test.ts",
+          "line": 52,
+          "title": "includeIgnored loader (spannercg.json) trims whitespace and drops blank / non-string entries",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: native command refused: Error: invalid or ambiguous project settings; no changes published"
+          }
+        },
+        {
+          "file": "include-ignored-config.test.ts",
+          "line": 57,
+          "title": "includeIgnored loader (spannercg.json) ignores a non-array includeIgnored value without throwing",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: native command refused: Error: invalid or ambiguous project settings; no changes published"
+          }
+        },
+        {
+          "file": "include-ignored-config.test.ts",
+          "line": 62,
+          "title": "includeIgnored loader (spannercg.json) ignores malformed JSON without throwing",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: native command refused: Error: invalid or ambiguous project object"
+          }
+        },
+        {
+          "file": "include-ignored-config.test.ts",
+          "line": 67,
+          "title": "includeIgnored loader (spannercg.json) returns [] when the field is absent but other config is present",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "include-ignored-config.test.ts",
+          "line": 72,
+          "title": "includeIgnored loader (spannercg.json) coexists with extensions in one file (shared single parse)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "include-ignored-config.test.ts",
+          "line": 78,
+          "title": "includeIgnored loader (spannercg.json) picks up a changed config (mtime-invalidated cache)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "include-ignored-config.test.ts",
+          "line": 90,
+          "title": "includeIgnored loader (spannercg.json) drops the patterns again when the config file is removed",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "include-ignored-config.test.ts",
+          "line": 111,
+          "title": "addIncludeIgnoredPatterns (spannercg.json writer, #1156) creates spannercg.json when none exists",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "include-ignored-config.test.ts",
+          "line": 116,
+          "title": "addIncludeIgnoredPatterns (spannercg.json writer, #1156) merges into an existing list, preserving other keys and de-duping",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "include-ignored-config.test.ts",
+          "line": 127,
+          "title": "addIncludeIgnoredPatterns (spannercg.json writer, #1156) is idempotent — re-adding the same patterns adds nothing",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "include-ignored-config.test.ts",
+          "line": 133,
+          "title": "addIncludeIgnoredPatterns (spannercg.json writer, #1156) replaces a non-array includeIgnored value rather than crashing",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: native command refused: Error: invalid or ambiguous project settings; no changes published"
+          }
+        },
+        {
+          "file": "include-ignored-config.test.ts",
+          "line": 139,
+          "title": "addIncludeIgnoredPatterns (spannercg.json writer, #1156) refuses to clobber a malformed existing spannercg.json (throws, leaves file intact)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "include-ignored-config.test.ts",
+          "line": 146,
+          "title": "addIncludeIgnoredPatterns (spannercg.json writer, #1156) writes pretty-printed, newline-terminated JSON",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "index-command.test.ts",
+          "line": 82,
+          "title": "spannercg index — full re-index keeps the graph populated (#874) reproduces init's node/edge counts instead of emptying the index",
+          "expect_sites": 6,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected '{\\n  \"deleted\": 0,\\n  \"extracted\": 0,…' to match /\\b6 symbols\\b/"
+          }
+        },
+        {
+          "file": "index-command.test.ts",
+          "line": 100,
+          "title": "spannercg index — full re-index keeps the graph populated (#874) is idempotent: a second index does not grow the graph",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "index-command.test.ts",
+          "line": 113,
+          "title": "spannercg index — full re-index keeps the graph populated (#874) --quiet path also rebuilds a populated graph",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "index-command.test.ts",
+          "line": 154,
+          "title": "spannercg index — recovers a stale/oversized prior index (#1067) rebuilds to the current disk state, discarding content for files that no longer exist",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "index-command.test.ts",
+          "line": 193,
+          "title": "spannercg index — recovers a stale/oversized prior index (#1067) rebuilds a fresh database rather than clearing the old one in place",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: Command failed: /opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node $TMP/native/dist/bin/codegraph.js index"
+          }
+        }
+      ]
+    },
+    "context": {
+      "source_sha256": {
+        "context.test.ts": "20f6cd8598df4c05db5a278f6f2e4d47d1aa77a6a56dab328e5a41bb444f08c0"
+      },
+      "report_sha256": "18a531527b747db88a04b93179ccccaebccd787fae2bca175d3f06b981d11bec",
+      "counts": {
+        "alternate_retained_pass": 17,
+        "paired": 17,
+        "native_raw_pass": 14,
+        "original_asserted_pass": 17
+      },
+      "cases": [
+        {
+          "file": "context.test.ts",
+          "line": 168,
+          "title": "Context Builder getCode() should extract code for a node",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 4,
+            "asserted": true
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected null not to be null",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "alternate_retained": {
+            "status": "passed",
+            "observed_assertion_calls": 4,
+            "asserted": true
+          }
+        },
+        {
+          "file": "context.test.ts",
+          "line": 182,
+          "title": "Context Builder getCode() should return null for non-existent node",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "alternate_retained": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          }
+        },
+        {
+          "file": "context.test.ts",
+          "line": 189,
+          "title": "Context Builder findRelevantContext() should find relevant nodes for a query",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "alternate_retained": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          }
+        },
+        {
+          "file": "context.test.ts",
+          "line": 205,
+          "title": "Context Builder findRelevantContext() should include edges in the result",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "alternate_retained": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          }
+        },
+        {
+          "file": "context.test.ts",
+          "line": 214,
+          "title": "Context Builder findRelevantContext() should respect maxNodes option",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "alternate_retained": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          }
+        },
+        {
+          "file": "context.test.ts",
+          "line": 224,
+          "title": "Context Builder buildContext() should build context with markdown format",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 3,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 3,
+            "asserted": true
+          },
+          "alternate_retained": {
+            "status": "passed",
+            "observed_assertion_calls": 3,
+            "asserted": true
+          }
+        },
+        {
+          "file": "context.test.ts",
+          "line": 238,
+          "title": "Context Builder buildContext() should build context with JSON format",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 4,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 4,
+            "asserted": true
+          },
+          "alternate_retained": {
+            "status": "passed",
+            "observed_assertion_calls": 4,
+            "asserted": true
+          }
+        },
+        {
+          "file": "context.test.ts",
+          "line": 251,
+          "title": "Context Builder buildContext() should accept object input with title and description",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "alternate_retained": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          }
+        },
+        {
+          "file": "context.test.ts",
+          "line": 264,
+          "title": "Context Builder buildContext() should include code blocks when requested",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected '## Code Context\\n\\n**Query:** Payment…' to contain '### Code'",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "alternate_retained": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          }
+        },
+        {
+          "file": "context.test.ts",
+          "line": 278,
+          "title": "Context Builder buildContext() should exclude code blocks when requested",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "alternate_retained": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          }
+        },
+        {
+          "file": "context.test.ts",
+          "line": 290,
+          "title": "Context Builder buildContext() should include related symbols in compact format",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "alternate_retained": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          }
+        },
+        {
+          "file": "context.test.ts",
+          "line": 303,
+          "title": "Context Builder buildContext() should have compact output without verbose stats footer",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "alternate_retained": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          }
+        },
+        {
+          "file": "context.test.ts",
+          "line": 318,
+          "title": "Context Builder Context structure should find entry points from search",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "alternate_retained": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          }
+        },
+        {
+          "file": "context.test.ts",
+          "line": 329,
+          "title": "Context Builder Context structure should traverse graph from entry points",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "alternate_retained": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          }
+        },
+        {
+          "file": "context.test.ts",
+          "line": 348,
+          "title": "Context Builder Edge cases should handle empty query",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "alternate_retained": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          }
+        },
+        {
+          "file": "context.test.ts",
+          "line": 354,
+          "title": "Context Builder Edge cases should handle query with no matches",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "alternate_retained": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          }
+        },
+        {
+          "file": "context.test.ts",
+          "line": 365,
+          "title": "Context Builder Edge cases should truncate long code blocks",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: expected any number of assertion, but got none",
+            "observed_assertion_calls": 0,
+            "asserted": false
+          },
+          "alternate_retained": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          }
+        }
+      ]
+    }
+  },
+  "scope": "Context default and explicitly retained modes are separate measurements of the same 17 cases. Only the default mode contributes to the raw aggregate. The 32 receiver cases and release shards are replays, not new declarations."
+}

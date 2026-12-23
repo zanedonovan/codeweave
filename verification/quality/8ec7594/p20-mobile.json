@@ -1,0 +1,358 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "source_sha256": {
+    "react-native-bridge.test.ts": "5bc606f2630351929f0895569726a54c073a4352a2582a17659235a736b3f67c",
+    "expo-modules.test.ts": "f085c184e41741fd451eebea660bf10b4cf8fe6e98072aa85176d4245b1a4666",
+    "fabric-view.test.ts": "7b130f5b13129d22c29c33d90df668791bcf52db594d1aa7fb9e8a83ce8a4101"
+  },
+  "cli_sha256": "9644ca35b9aa5a57ce4fe1a058f732c21745d76b43ebe0383883ee3098cb8429",
+  "sdk_sha256": "dcc2a198cd69b3670629fcf6af564412ba1a38ad6afe876c64d6fc30ec72d9e6",
+  "cases": [
+    {
+      "file": "react-native-bridge.test.ts",
+      "line": 82,
+      "title": "React Native bridge resolver detect() returns true when package.json declares react-native",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "react-native-bridge.test.ts",
+      "line": 90,
+      "title": "React Native bridge resolver detect() returns true when an ObjC file uses RCT_EXPORT_MODULE",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "react-native-bridge.test.ts",
+      "line": 97,
+      "title": "React Native bridge resolver detect() returns true when a TS file uses TurboModuleRegistry",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "react-native-bridge.test.ts",
+      "line": 106,
+      "title": "React Native bridge resolver detect() returns false when none of the RN signals are present",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "react-native-bridge.test.ts",
+      "line": 113,
+      "title": "React Native bridge resolver legacy bridge \u2014 ObjC side resolves JS callsite via RCT_EXPORT_METHOD with default module name",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be 'objc:RCTGeolocation.m:getCurrentPosit\u2026' // Object.is equality"
+      }
+    },
+    {
+      "file": "react-native-bridge.test.ts",
+      "line": 132,
+      "title": "React Native bridge resolver legacy bridge \u2014 ObjC side resolves via explicit module name in RCT_EXPORT_MODULE(name)",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be 'objc:Bluetooth.m:startScan::10' // Object.is equality"
+      }
+    },
+    {
+      "file": "react-native-bridge.test.ts",
+      "line": 149,
+      "title": "React Native bridge resolver legacy bridge \u2014 ObjC side resolves RCT_REMAP_METHOD with JS-name override",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be 'objc:Computer.m:doInternalCompute::10' // Object.is equality"
+      }
+    },
+    {
+      "file": "react-native-bridge.test.ts",
+      "line": 168,
+      "title": "React Native bridge resolver legacy bridge \u2014 Java side resolves @ReactMethod with getName() literal",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be 'java:GeolocationModule.java:getCurren\u2026' // Object.is equality"
+      }
+    },
+    {
+      "file": "react-native-bridge.test.ts",
+      "line": 185,
+      "title": "React Native bridge resolver legacy bridge \u2014 Java side resolves Kotlin @ReactMethod fun",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be 'kotlin:BluetoothModule.kt:startScan:10' // Object.is equality"
+      }
+    },
+    {
+      "file": "react-native-bridge.test.ts",
+      "line": 204,
+      "title": "React Native bridge resolver TurboModule spec resolution matches spec method to native ObjC implementation by name",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be 'objc:RNSVGRenderableManager.mm:getTot\u2026' // Object.is equality"
+      }
+    },
+    {
+      "file": "react-native-bridge.test.ts",
+      "line": 225,
+      "title": "React Native bridge resolver TurboModule spec resolution returns null when spec method has no matching native impl",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "react-native-bridge.test.ts",
+      "line": 244,
+      "title": "React Native bridge resolver qualified vs bare callsite names handles bare method name (post receiver-strip)",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected null not to be null"
+      }
+    },
+    {
+      "file": "react-native-bridge.test.ts",
+      "line": 256,
+      "title": "React Native bridge resolver qualified vs bare callsite names strips dot prefix on receiver-qualified callsite (NativeModules.Mod.compute \u2192 compute)",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected null not to be null"
+      }
+    },
+    {
+      "file": "react-native-bridge.test.ts",
+      "line": 272,
+      "title": "React Native bridge resolver does not resolve native-language callers (resolver is JS-side only)",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "react-native-bridge.test.ts",
+      "line": 281,
+      "title": "React Native bridge resolver RCTEventEmitter built-ins blocklist skips addListener / remove (every emitter exposes these \u2014 bridging them creates noise)",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "expo-modules.test.ts",
+      "line": 17,
+      "title": "Expo Modules framework extractor extracts AsyncFunction / Function / Property literals as method nodes",
+      "expect_sites": 4,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "file": "expo-modules.test.ts",
+      "line": 53,
+      "title": "Expo Modules framework extractor falls back to the class name when the Module has no Name(\"X\") literal",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "expo-modules.test.ts",
+      "line": 66,
+      "title": "Expo Modules framework extractor returns no nodes for a Swift file that is not an Expo Module",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "expo-modules.test.ts",
+      "line": 76,
+      "title": "Expo Modules framework extractor also extracts from Kotlin module files",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "fabric-view.test.ts",
+      "line": 17,
+      "title": "Fabric view component extractor (codegenNativeComponent specs) extracts a component node + prop nodes from a Native*.ts spec",
+      "expect_sites": 4,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "fabric-view.test.ts",
+      "line": 42,
+      "title": "Fabric view component extractor (codegenNativeComponent specs) returns nothing for a file without codegenNativeComponent",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "fabric-view.test.ts",
+      "line": 48,
+      "title": "Fabric view component extractor (codegenNativeComponent specs) handles a spec with no NativeProps interface (rare but valid)",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    }
+  ],
+  "transport_sha256": {
+    "verification/quality/phase16_sites.cjs": "5f3690f4a6fd4a3a2343c658f3fe89db397208e3c8f391b55ada9beeaae321f2",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "verification/mobile20/adapter.mjs": "3259e232b296731b2a40ef90e3fc5057370e0da3739f7cf1136fb062e97849d2",
+    "verification/mobile20/run.py": "6c4b9f6db25a0939fa0a30e2d905f9bb03defee51f2093e4ed92a8b181e96fe7"
+  },
+  "scope": "Only project-scoped edges from actual files and explicit call sites are projected. Static syntax detection is distinct from registration. No source body or native graph row is invented from synthetic caller metadata."
+}

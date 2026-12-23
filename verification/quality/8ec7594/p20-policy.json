@@ -1,0 +1,387 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "9644ca35b9aa5a57ce4fe1a058f732c21745d76b43ebe0383883ee3098cb8429",
+  "sources": {
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "verification/quality/phase16_sites.cjs": "5f3690f4a6fd4a3a2343c658f3fe89db397208e3c8f391b55ada9beeaae321f2",
+    "verification/project_policy/run.py": "889149ff22e1746530987d378730b98f8b1818d9423ed613c6d6f0e600b6bb18",
+    "verification/project_policy/adapter.mjs": "8aa5f867ac60715548c1033907c0c2f793e08d3ce52cfb8b35692f5d62214813"
+  },
+  "suites": {
+    "include-config.test.ts": "0ee9520f1ff692b05a455b4f7218b687a41048413034049da2a1f51c5c5c1e4a",
+    "exclude-config.test.ts": "bdbc172b262737eca84e03b3723ef45a09f706165cf27c40475baf29ca651fc6",
+    "extension-mapping.test.ts": "eee552cf6a46ed12d0b2b9fd0feed6fa4e87da560d82b010f7c328f9374c25ea"
+  },
+  "cases": [
+    {
+      "file": "include-config.test.ts",
+      "line": 57,
+      "title": "include loader (spannercg.json) returns an empty list when there is no spannercg.json (the default)",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "include-config.test.ts",
+      "line": 61,
+      "title": "include loader (spannercg.json) loads a well-formed pattern array",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "include-config.test.ts",
+      "line": 66,
+      "title": "include loader (spannercg.json) trims whitespace and drops blank / non-string entries",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: native policy refused: Error: invalid or ambiguous project settings; no changes published"
+      }
+    },
+    {
+      "file": "include-config.test.ts",
+      "line": 71,
+      "title": "include loader (spannercg.json) ignores a non-array include value without throwing",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: native policy refused: Error: invalid or ambiguous project settings; no changes published"
+      }
+    },
+    {
+      "file": "include-config.test.ts",
+      "line": 76,
+      "title": "include loader (spannercg.json) ignores malformed JSON without throwing",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: native policy refused: Error: invalid or ambiguous project object"
+      }
+    },
+    {
+      "file": "include-config.test.ts",
+      "line": 81,
+      "title": "include loader (spannercg.json) coexists with extensions / includeIgnored / exclude in one file (shared single parse)",
+      "expect_sites": 4,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "include-config.test.ts",
+      "line": 94,
+      "title": "include loader (spannercg.json) picks up a changed config (mtime-invalidated cache)",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "include-config.test.ts",
+      "line": 105,
+      "title": "include loader (spannercg.json) drops the patterns again when the config file is removed",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "exclude-config.test.ts",
+      "line": 48,
+      "title": "exclude loader (spannercg.json) returns an empty list when there is no spannercg.json (the default)",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "exclude-config.test.ts",
+      "line": 52,
+      "title": "exclude loader (spannercg.json) loads a well-formed pattern array",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "exclude-config.test.ts",
+      "line": 57,
+      "title": "exclude loader (spannercg.json) trims whitespace and drops blank / non-string entries",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: native policy refused: Error: invalid or ambiguous project settings; no changes published"
+      }
+    },
+    {
+      "file": "exclude-config.test.ts",
+      "line": 62,
+      "title": "exclude loader (spannercg.json) ignores a non-array exclude value without throwing",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: native policy refused: Error: invalid or ambiguous project settings; no changes published"
+      }
+    },
+    {
+      "file": "exclude-config.test.ts",
+      "line": 67,
+      "title": "exclude loader (spannercg.json) ignores malformed JSON without throwing",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: native policy refused: Error: invalid or ambiguous project object"
+      }
+    },
+    {
+      "file": "exclude-config.test.ts",
+      "line": 72,
+      "title": "exclude loader (spannercg.json) coexists with extensions and includeIgnored in one file (shared single parse)",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "exclude-config.test.ts",
+      "line": 79,
+      "title": "exclude loader (spannercg.json) picks up a changed config (mtime-invalidated cache)",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "exclude-config.test.ts",
+      "line": 90,
+      "title": "exclude loader (spannercg.json) drops the patterns again when the config file is removed",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extension-mapping.test.ts",
+      "line": 67,
+      "title": "custom extension \u2192 language mapping (#906) loadExtensionOverrides (spannercg.json) returns an empty map when there is no spannercg.json",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extension-mapping.test.ts",
+      "line": 71,
+      "title": "custom extension \u2192 language mapping (#906) loadExtensionOverrides (spannercg.json) loads and validates a well-formed extensions map",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extension-mapping.test.ts",
+      "line": 76,
+      "title": "custom extension \u2192 language mapping (#906) loadExtensionOverrides (spannercg.json) normalizes keys (adds a leading dot, lowercases)",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extension-mapping.test.ts",
+      "line": 81,
+      "title": "custom extension \u2192 language mapping (#906) loadExtensionOverrides (spannercg.json) skips entries whose target is not a supported language",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: native policy refused: Error: invalid or ambiguous project settings; no changes published"
+      }
+    },
+    {
+      "file": "extension-mapping.test.ts",
+      "line": 86,
+      "title": "custom extension \u2192 language mapping (#906) loadExtensionOverrides (spannercg.json) skips multi-part and otherwise unusable extension keys",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: native policy refused: Error: invalid or ambiguous project settings; no changes published"
+      }
+    },
+    {
+      "file": "extension-mapping.test.ts",
+      "line": 91,
+      "title": "custom extension \u2192 language mapping (#906) loadExtensionOverrides (spannercg.json) ignores malformed JSON without throwing",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: native policy refused: Error: invalid or ambiguous project object"
+      }
+    },
+    {
+      "file": "extension-mapping.test.ts",
+      "line": 96,
+      "title": "custom extension \u2192 language mapping (#906) loadExtensionOverrides (spannercg.json) ignores a non-object extensions field",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: native policy refused: Error: invalid or ambiguous project settings; no changes published"
+      }
+    },
+    {
+      "file": "extension-mapping.test.ts",
+      "line": 101,
+      "title": "custom extension \u2192 language mapping (#906) loadExtensionOverrides (spannercg.json) picks up a changed config (mtime-invalidated cache)",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    }
+  ]
+}

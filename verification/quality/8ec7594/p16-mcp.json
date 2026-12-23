@@ -1,0 +1,376 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "9644ca35b9aa5a57ce4fe1a058f732c21745d76b43ebe0383883ee3098cb8429",
+  "harness_sha256": {
+    "mcp_contracts/original.py": "21d18c4c6db0f92f9b4464833682067886a74e62dad18453b71e3342b5040bd5",
+    "mcp_contracts/wire.py": "7acd0221fb6b0be129a779848c448e35b67dc56e0e7ff76ea2c408d2b9965238",
+    "mcp_contracts/adapter.mjs": "4bc162bad7e10120c9b95478a3c68c7cb13596663ef86eee0d607098a673d4e8",
+    "quality/test_declarations.cjs": "5645ae0cea1d01a122ced849c3f754713ddc9d4ee3cb5f2ab724ec503eb4c929",
+    "portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7"
+  },
+  "suite_sha256": {
+    "security": "d9646ccd0f934c06eb7a6280573178a1f01ef8abfbb5e756ddf96614f596c195",
+    "mcp-tool-allowlist": "5c6ea3be85e87fffb3a83e1986b7fadda8b236d66cf32e279836ce62d6e51864",
+    "mcp-tool-annotations": "30614732852e7f8c905e949c253175f0bc911143510cee4865335cdb0b2ffe51"
+  },
+  "scope": "Actual serialized rmcp stdio. Master/static TS surfaces observe the native catalog through tools/list; null-project has no required checkout, live list explicitly uses --upstream-surface. Security input cohort explicitly enables its tools in both subjects. A native protocol error is not converted into ToolResult.isError. Windows and injected graph not paired.",
+  "cases": [
+    {
+      "file": "security.test.ts",
+      "line": 367,
+      "platform_skipped": false,
+      "end": 371,
+      "title": "MCP Input Validation should reject non-string query in spannercg_search",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: Native JSON-RPC -32602: query must be a string"
+      },
+      "unpaired_reason": null
+    },
+    {
+      "file": "security.test.ts",
+      "line": 373,
+      "platform_skipped": false,
+      "end": 377,
+      "title": "MCP Input Validation should reject empty string query in spannercg_search",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: Native JSON-RPC -32602: invalid length for query"
+      },
+      "unpaired_reason": null
+    },
+    {
+      "file": "security.test.ts",
+      "line": 379,
+      "platform_skipped": false,
+      "end": 382,
+      "title": "MCP Input Validation should accept valid query in spannercg_search",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "unpaired_reason": null
+    },
+    {
+      "file": "security.test.ts",
+      "line": 384,
+      "platform_skipped": false,
+      "end": 388,
+      "title": "MCP Input Validation should clamp limit to valid range in spannercg_search",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: Native JSON-RPC -32602: limit outside supported range"
+      },
+      "unpaired_reason": null
+    },
+    {
+      "file": "security.test.ts",
+      "line": 390,
+      "platform_skipped": false,
+      "end": 394,
+      "title": "MCP Input Validation should reject non-string symbol in spannercg_callers",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: Native JSON-RPC -32602: symbol must be a string"
+      },
+      "unpaired_reason": null
+    },
+    {
+      "file": "security.test.ts",
+      "line": 396,
+      "platform_skipped": false,
+      "end": 400,
+      "title": "MCP Input Validation should reject non-string query in spannercg_explore",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: Native JSON-RPC -32602: missing argument query"
+      },
+      "unpaired_reason": null
+    },
+    {
+      "file": "security.test.ts",
+      "line": 402,
+      "platform_skipped": false,
+      "end": 426,
+      "title": "MCP Input Validation should truncate oversized tool output",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": null,
+      "unpaired_reason": "reference injects a JS-only fake graph; separate real 3000-row probe"
+    },
+    {
+      "file": "security.test.ts",
+      "line": 428,
+      "platform_skipped": false,
+      "end": 431,
+      "title": "MCP Input Validation should reject non-string symbol in spannercg_impact",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: Native JSON-RPC -32602: symbol must be a string"
+      },
+      "unpaired_reason": null
+    },
+    {
+      "file": "security.test.ts",
+      "line": 433,
+      "platform_skipped": false,
+      "end": 436,
+      "title": "MCP Input Validation should reject non-string symbol in spannercg_node",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: Native JSON-RPC -32602: symbol must be a string"
+      },
+      "unpaired_reason": null
+    },
+    {
+      "file": "security.test.ts",
+      "line": 438,
+      "platform_skipped": false,
+      "end": 441,
+      "title": "MCP Input Validation should reject non-string symbol in spannercg_callees",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: Native JSON-RPC -32602: symbol must be a string"
+      },
+      "unpaired_reason": null
+    },
+    {
+      "file": "security.test.ts",
+      "line": 443,
+      "platform_skipped": false,
+      "end": 446,
+      "title": "MCP Input Validation should handle NaN limit gracefully",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: Native JSON-RPC -32602: limit must be a nonnegative integer"
+      },
+      "unpaired_reason": null
+    },
+    {
+      "file": "security.test.ts",
+      "line": 448,
+      "platform_skipped": false,
+      "end": 451,
+      "title": "MCP Input Validation should handle negative limit gracefully",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: Native JSON-RPC -32602: limit must be a nonnegative integer"
+      },
+      "unpaired_reason": null
+    },
+    {
+      "file": "security.test.ts",
+      "line": 457,
+      "platform_skipped": false,
+      "end": 467,
+      "title": "MCP Input Validation rejects a sensitive POSIX projectPath (/etc) via the MCP handler",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'projectPath is unavailable; select an\u2026' to match /sensitive system directory/i"
+      },
+      "unpaired_reason": null
+    },
+    {
+      "file": "security.test.ts",
+      "line": 469,
+      "platform_skipped": true,
+      "end": 479,
+      "title": "MCP Input Validation rejects a sensitive Windows projectPath (C:\\Windows) via the MCP handler",
+      "reference": null,
+      "rust": null,
+      "unpaired_reason": "windows-only (not run)"
+    },
+    {
+      "file": "mcp-tool-allowlist.test.ts",
+      "line": 28,
+      "platform_skipped": false,
+      "end": 35,
+      "title": "SPANNERCG_MCP_TOOLS allowlist exposes ONLY spannercg_explore by default when unset",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "unpaired_reason": null
+    },
+    {
+      "file": "mcp-tool-allowlist.test.ts",
+      "line": 37,
+      "platform_skipped": false,
+      "end": 40,
+      "title": "SPANNERCG_MCP_TOOLS allowlist re-enables an unlisted tool via the allowlist (impact)",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "unpaired_reason": null
+    },
+    {
+      "file": "mcp-tool-allowlist.test.ts",
+      "line": 42,
+      "platform_skipped": false,
+      "end": 45,
+      "title": "SPANNERCG_MCP_TOOLS allowlist filters ListTools to the allowlisted short names",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "unpaired_reason": null
+    },
+    {
+      "file": "mcp-tool-allowlist.test.ts",
+      "line": 47,
+      "platform_skipped": false,
+      "end": 50,
+      "title": "SPANNERCG_MCP_TOOLS allowlist accepts fully-qualified codegraph_ names and ignores whitespace",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "unpaired_reason": null
+    },
+    {
+      "file": "mcp-tool-allowlist.test.ts",
+      "line": 52,
+      "platform_skipped": false,
+      "end": 55,
+      "title": "SPANNERCG_MCP_TOOLS allowlist treats an empty/whitespace value as unset (default surface)",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "unpaired_reason": null
+    },
+    {
+      "file": "mcp-tool-allowlist.test.ts",
+      "line": 57,
+      "platform_skipped": false,
+      "end": 62,
+      "title": "SPANNERCG_MCP_TOOLS allowlist rejects a disabled tool on execute (defense in depth)",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: Native JSON-RPC -32602: unknown or disabled tool"
+      },
+      "unpaired_reason": null
+    },
+    {
+      "file": "mcp-tool-allowlist.test.ts",
+      "line": 64,
+      "platform_skipped": false,
+      "end": 70,
+      "title": "SPANNERCG_MCP_TOOLS allowlist lets an allowlisted tool past the guard",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "unpaired_reason": null
+    },
+    {
+      "file": "mcp-tool-annotations.test.ts",
+      "line": 52,
+      "platform_skipped": false,
+      "end": 55,
+      "title": "Read-only annotations on the spannercg MCP tools (#1018) every tool in the master array is annotated read-only",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "unpaired_reason": null
+    },
+    {
+      "file": "mcp-tool-annotations.test.ts",
+      "line": 57,
+      "platform_skipped": false,
+      "end": 63,
+      "title": "Read-only annotations on the spannercg MCP tools (#1018) the static proxy surface carries annotations on every exposed tool",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "unpaired_reason": null
+    },
+    {
+      "file": "mcp-tool-annotations.test.ts",
+      "line": 65,
+      "platform_skipped": false,
+      "end": 79,
+      "title": "Read-only annotations on the spannercg MCP tools (#1018) the no-default-project surface keeps annotations through the schema clone",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [ 'query' ] to include 'projectPath'"
+      },
+      "unpaired_reason": null
+    },
+    {
+      "file": "mcp-tool-annotations.test.ts",
+      "line": 103,
+      "platform_skipped": false,
+      "end": 115,
+      "title": "Live tool surface keeps annotations with a project open (#1018) getTools() keeps annotations, incl. spannercg_explore whose description is rebuilt",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "unpaired_reason": null
+    }
+  ]
+}

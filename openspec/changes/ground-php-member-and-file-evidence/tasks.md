@@ -1,0 +1,3 @@
+- [x] Bind the 20 exact source bodies; measure genuine CLI/DB observations and distinguish missing predicate APIs.
+- [x] Verify property ownership, duplicate namespaces and explicit imports, guarded source-relative includes and compiler coverage.
+- [x] Check warm edits/deletions, cold equality, controlled PHP interpreter and independent source review.

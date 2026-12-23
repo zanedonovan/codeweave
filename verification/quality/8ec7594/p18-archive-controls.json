@@ -1,0 +1,11 @@
+{
+  "binary_sha256": "9644ca35b9aa5a57ce4fe1a058f732c21745d76b43ebe0383883ee3098cb8429",
+  "version": "0.1.0",
+  "backend": "rusqlite",
+  "journal": "wal",
+  "missing_creates_nothing": true,
+  "valid_empty_initialized": true,
+  "roundtripped_published_time": true,
+  "unknown_and_ambiguous_repo_refused": true,
+  "damaged_and_dangling_unchanged": true
+}

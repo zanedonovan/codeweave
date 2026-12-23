@@ -1,0 +1,1497 @@
+{
+  "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "product_commit": "8ec75944abf05fcb382c9fa89c34471a7f5f1b89",
+  "binary_sha256": "9644ca35b9aa5a57ce4fe1a058f732c21745d76b43ebe0383883ee3098cb8429",
+  "prior_ledger_sha256": "97bd4663a5dc1ca8cb2265d16ade5f37a5f19441d57f5ca2a0906324f299008f",
+  "recognized_census": 2920,
+  "whole_before": 1177,
+  "whole_after": 1258,
+  "any_before": 1303,
+  "any_after": 1371,
+  "unlinked": 1549,
+  "distinct_source_sites": 88,
+  "runtime_rows": 88,
+  "new_runtime_counts": {
+    "paired": 81,
+    "native_raw_pass": 57,
+    "reference_only": 7
+  },
+  "profiles": {
+    "ownership": {
+      "source_sha256": {
+        "ts-field-classification.test.ts": "c53f22e6e35ddd78e20e967b6f23d531a0856267ff2de04b81a4109579670d3b",
+        "object-literal-methods.test.ts": "3d4ac04efe47e58a16cfef2f667a820bebac98aa78652c7365a2fc38fe1fb83b",
+        "pr19-improvements.test.ts": "77ba69e2a02e29fdc48adeb0065337aab2093a91d37964deca385609d95deec3",
+        "react-hoc-component.test.ts": "eb7db73ecee89f86890a41a7eb4fe173f2e0563fae479d5dcc5754de9f5e1ae9",
+        "lombok.test.ts": "7870e444a02d5fb6fd289b3b4ff387cfd4d0675198a00c2e4f489186447d065b",
+        "arkts-resolution.test.ts": "ce6e903f9676205c0bdb218d8f2c4d661b19fde6f5e9222be19d3d86f3b83d4c",
+        "extraction.test.ts": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a"
+      },
+      "report_sha256": "5997f900e6db119adc1fdf5bbbefc7447f3698a9dcf4e5176008e0f4c10329bb",
+      "counts": {
+        "paired": 30,
+        "native_raw_pass": 22
+      },
+      "cases": [
+        {
+          "file": "extraction.test.ts",
+          "line": 193,
+          "title": "Language Support should report supported languages",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 200,
+          "title": "Language Support should list all supported languages",
+          "expect_sites": 14,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "ts-field-classification.test.ts",
+          "line": 43,
+          "title": "TS/JS class field classification (#808) TS: plain fields are properties; function-valued fields are methods",
+          "expect_sites": 15,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "ts-field-classification.test.ts",
+          "line": 116,
+          "title": "TS/JS class field classification (#808) JS: field_definition classifies the same way",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "ts-field-classification.test.ts",
+          "line": 143,
+          "title": "TS/JS class field classification (#808) field initializers still register callbacks (fn-ref scan)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "pr19-improvements.test.ts",
+          "line": 154,
+          "title": "Arrow Function Body Traversal should extract unresolved references from arrow function bodies",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "pr19-improvements.test.ts",
+          "line": 175,
+          "title": "Arrow Function Body Traversal should extract unresolved references from function expression bodies",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "pr19-improvements.test.ts",
+          "line": 193,
+          "title": "Arrow Function Body Traversal should not create duplicate nodes for arrow functions",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "pr19-improvements.test.ts",
+          "line": 208,
+          "title": "Arrow Function Body Traversal should extract nested calls in arrow functions in JavaScript",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "react-hoc-component.test.ts",
+          "line": 49,
+          "title": "React HOC-wrapped component recognition (#841) classifies forwardRef / memo / styled consts as component nodes (not constant)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: Bare should be a component: expected [ 'constant' ] to include 'component'"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "react-hoc-component.test.ts",
+          "line": 71,
+          "title": "React HOC-wrapped component recognition (#841) emits jsx-render edges so getCallers/getImpactRadius resolve a forwardRef component",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "react-hoc-component.test.ts",
+          "line": 109,
+          "title": "React HOC-wrapped component recognition (#841) captures the inner render-fn body callees under the component",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "react-hoc-component.test.ts",
+          "line": 133,
+          "title": "React HOC-wrapped component recognition (#841) does not misclassify non-component PascalCase consts (precision)",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "lombok.test.ts",
+          "line": 58,
+          "title": "lombok synthesis synthesizes accessors that resolve as call targets, and the @Slf4j log field",
+          "expect_sites": 10,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected false to be true // Object.is equality"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "lombok.test.ts",
+          "line": 112,
+          "title": "lombok synthesis never overrides a hand-written accessor",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "lombok.test.ts",
+          "line": 133,
+          "title": "lombok synthesis field-level @Getter/@Setter and final-field rules",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "lombok.test.ts",
+          "line": 152,
+          "title": "lombok synthesis produces no synthesized members for a plain Java class (clean control)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "object-literal-methods.test.ts",
+          "line": 40,
+          "title": "object-literal method extraction extracts Zustand store actions (object returned by create()) as function nodes",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "object-literal-methods.test.ts",
+          "line": 75,
+          "title": "object-literal method extraction extracts actions through a middleware wrapper (create(persist(...)))",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "object-literal-methods.test.ts",
+          "line": 94,
+          "title": "object-literal method extraction extracts actions when the initializer returns via a block (=> { return {...} })",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "object-literal-methods.test.ts",
+          "line": 110,
+          "title": "object-literal method extraction does NOT extract methods from a non-exported call-wrapped object (noise gate)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "object-literal-methods.test.ts",
+          "line": 120,
+          "title": "object-literal method extraction still extracts the existing direct-object shape (export const actions = {...})",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "object-literal-methods.test.ts",
+          "line": 140,
+          "title": "object-literal method resolution (end-to-end) resolves callers of store actions across files (destructured + chained getState())",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected [] to include 'loginFlow'"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "arkts-resolution.test.ts",
+          "line": 41,
+          "title": "ArkTS attribute-chain resolution precision links .titleStyle() to the @Extend helper but never .width() to a decoy symbol",
+          "expect_sites": 9,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "arkts-resolution.test.ts",
+          "line": 115,
+          "title": "ArkTS ohpm workspace import resolution resolves a bare workspace import through oh-package.json5 file: deps",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected [] to include 'method:c5c4e81132f7ebd0156227c530fe63…'"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "arkts-resolution.test.ts",
+          "line": 184,
+          "title": "ArkUI state → build() re-render bridge (assignment-gated) links assigning methods to build(), but not read-only methods",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "arkts-resolution.test.ts",
+          "line": 245,
+          "title": "ArkUI @ohos.events.emitter bridge links emit → on through a shared named constant, chased through a local EventsId",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "arkts-resolution.test.ts",
+          "line": 293,
+          "title": "ArkUI @ohos.events.emitter bridge numeric-literal event ids never pair across files",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "arkts-resolution.test.ts",
+          "line": 330,
+          "title": "ArkUI router bridge (pushUrl literal → @Entry struct) links the navigating method to the target page struct, standard layout only",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "arkts-resolution.test.ts",
+          "line": 378,
+          "title": "ohpm main entry (custom barrel + .ts consumer) resolves a bare import through a custom main, from an .ets AND a .ts consumer",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected [] to include 'method:e4db43c161966de402534f9fd349d8…'"
+          },
+          "not_attempted": null
+        }
+      ]
+    },
+    "dynamic": {
+      "source_sha256": {
+        "dynamic-boundaries.test.ts": "3330e3e039c7b1e0e5d24c62ea3c78930d4ed5ab42220067300439d059e70394"
+      },
+      "report_sha256": "44e5fd4fa49dab3c764067983f48eb29350ee84a5bd8364b269269ccd0e171d5",
+      "counts": {
+        "paired": 20,
+        "native_raw_pass": 12
+      },
+      "cases": [
+        {
+          "file": "dynamic-boundaries.test.ts",
+          "line": 32,
+          "title": "scanDynamicDispatch detects a computed member call with a literal key",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "dynamic-boundaries.test.ts",
+          "line": 42,
+          "title": "scanDynamicDispatch detects a computed member call with a runtime key (no key extracted)",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "dynamic-boundaries.test.ts",
+          "line": 50,
+          "title": "scanDynamicDispatch does not fire on dispatch shapes inside comments or strings",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "dynamic-boundaries.test.ts",
+          "line": 61,
+          "title": "scanDynamicDispatch does not treat plain indexing or array literals as dispatch",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "dynamic-boundaries.test.ts",
+          "line": 66,
+          "title": "scanDynamicDispatch detects python getattr immediate-call",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "dynamic-boundaries.test.ts",
+          "line": 73,
+          "title": "scanDynamicDispatch detects two-step getattr only when the assigned name is called later",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "dynamic-boundaries.test.ts",
+          "line": 84,
+          "title": "scanDynamicDispatch detects ruby send with a symbol key",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "dynamic-boundaries.test.ts",
+          "line": 92,
+          "title": "scanDynamicDispatch detects typed message dispatch and marks the key as a type",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "dynamic-boundaries.test.ts",
+          "line": 101,
+          "title": "scanDynamicDispatch detects runtime-keyed emit but not literal-keyed emit",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "dynamic-boundaries.test.ts",
+          "line": 112,
+          "title": "scanDynamicDispatch dedupes repeated same-form/same-key sites and counts the extras",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "dynamic-boundaries.test.ts",
+          "line": 125,
+          "title": "scanDynamicDispatch detects reflective dispatch with a literal method name as key",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "dynamic-boundaries.test.ts",
+          "line": 160,
+          "title": "spannercg_explore — dynamic boundaries announces the boundary site and shortlists the keyed candidate",
+          "expect_sites": 7,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected '{\"blastRadius\":{\"groups\":[],\"heuristi…' to contain '**Dynamic boundaries'"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "dynamic-boundaries.test.ts",
+          "line": 192,
+          "title": "spannercg_explore — dynamic boundaries announces a runtime-keyed boundary with no candidate list",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected '{\"blastRadius\":{\"groups\":[],\"heuristi…' to contain '**Dynamic boundaries'"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "dynamic-boundaries.test.ts",
+          "line": 215,
+          "title": "spannercg_explore — dynamic boundaries surfaces the boundary even when the other symbol is not in the graph",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected '{\"blastRadius\":{\"groups\":[],\"heuristi…' to contain '**Dynamic boundaries'"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "dynamic-boundaries.test.ts",
+          "line": 235,
+          "title": "spannercg_explore — dynamic boundaries renders a direct synthesized emit→handler hop as a dynamic-dispatch link (#687 criterion 1)",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected '{\"blastRadius\":{\"groups\":[],\"heuristi…' to contain '**Dynamic-dispatch links among your s…'"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "dynamic-boundaries.test.ts",
+          "line": 272,
+          "title": "spannercg_explore — dynamic boundaries never adds the section to a fully connected flow",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected '{\"blastRadius\":{\"groups\":[{\"directCal…' to contain '**Flow'"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "dynamic-boundaries.test.ts",
+          "line": 287,
+          "title": "spannercg_explore — dynamic boundaries python getattr dispatch surfaces with a prefix-key candidate",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected '{\"blastRadius\":{\"groups\":[],\"heuristi…' to contain '**Dynamic boundaries'"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "dynamic-boundaries.test.ts",
+          "line": 365,
+          "title": "spannercg_explore — interface dispatch announces the interface, the TRUE implementer count, and sample targets",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected '{\"blastRadius\":{\"groups\":[{\"directCal…' to contain '**Interface dispatch (a named method …'"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "dynamic-boundaries.test.ts",
+          "line": 379,
+          "title": "spannercg_explore — interface dispatch stays SILENT on a fully connected flow with no polymorphic family",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected '{\"blastRadius\":{\"groups\":[{\"directCal…' to contain '**Flow'"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "dynamic-boundaries.test.ts",
+          "line": 394,
+          "title": "spannercg_explore — interface dispatch stays SILENT when the interface family is below the polymorphism threshold (3 impls)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        }
+      ]
+    },
+    "archive": {
+      "source_sha256": {
+        "db-perf.test.ts": "f2157cbe3f59be2877ba8531869d48418225c23af60f366787a0694315af9deb",
+        "sqlite-backend.test.ts": "591b56b12acd887a5e40ab5dab272ac666a1fdadc57f68c04f12eda4647fa0f2",
+        "status-json.test.ts": "185e1cb31c12f34be9575ee7b79fac2c582eadcccfd5c23191ff73d61980eb4c"
+      },
+      "report_sha256": "781ca8d55fad65eeace9ad1215a3bbc6d4e7cda4a3cab664b1cd49c91fa1fe98",
+      "counts": {
+        "paired": 16,
+        "native_raw_pass": 8
+      },
+      "cases": [
+        {
+          "file": "db-perf.test.ts",
+          "line": 62,
+          "title": "getNodesByIds (batch lookup) returns a Map keyed by id, with one entry per existing node",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "db-perf.test.ts",
+          "line": 70,
+          "title": "getNodesByIds (batch lookup) omits missing IDs from the result map (no nulls, no exceptions)",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "db-perf.test.ts",
+          "line": 79,
+          "title": "getNodesByIds (batch lookup) handles an empty input array",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "db-perf.test.ts",
+          "line": 83,
+          "title": "getNodesByIds (batch lookup) handles batches over the SQLite parameter limit (chunking)",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "db-perf.test.ts",
+          "line": 96,
+          "title": "getNodesByIds (batch lookup) serves cache hits from memory and queries only the misses",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected 'changed' to be 'n1' // Object.is equality"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "db-perf.test.ts",
+          "line": 169,
+          "title": "insertNode cache invalidation does not serve a stale cached node after INSERT OR REPLACE",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "db-perf.test.ts",
+          "line": 201,
+          "title": "insertEdges endpoint validation skips edges with missing endpoints instead of failing the whole batch",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected [Function] to not throw an error but 'Error: native: a.ts: edge source -> m…' was thrown"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "db-perf.test.ts",
+          "line": 217,
+          "title": "insertEdges endpoint validation does not trust stale cached nodes when validating edge endpoints",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected [Function] to not throw an error but 'Error: native: a.ts: edge source -> t…' was thrown"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "db-perf.test.ts",
+          "line": 244,
+          "title": "runMaintenance runs without throwing on a fresh database",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "db-perf.test.ts",
+          "line": 248,
+          "title": "runMaintenance runs without throwing after writes",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "db-perf.test.ts",
+          "line": 254,
+          "title": "runMaintenance swallows failures rather than propagating (best-effort)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: promise rejected \"Error: native: native archive is closed\" instead of resolving"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "sqlite-backend.test.ts",
+          "line": 36,
+          "title": "DatabaseConnection — backend reporting reports the node-sqlite backend in WAL for an initialized DB",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected 'rusqlite' to be 'node-sqlite' // Object.is equality"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "sqlite-backend.test.ts",
+          "line": 43,
+          "title": "DatabaseConnection — backend reporting CodeGraph.getBackend() delegates to the underlying DatabaseConnection",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected 'rusqlite' to be 'node-sqlite' // Object.is equality"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "status-json.test.ts",
+          "line": 64,
+          "title": "spannercg status --json — CI fields (#329) getLastIndexedAt() is null before indexing and a recent ms timestamp after",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "status-json.test.ts",
+          "line": 81,
+          "title": "spannercg status --json — CI fields (#329) status --json on an UNINITIALIZED project reports version + indexPath + lastIndexed:null",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected '0.1.0' to be '0.1.19' // Object.is equality"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "status-json.test.ts",
+          "line": 90,
+          "title": "spannercg status --json — CI fields (#329) status --json on an INDEXED project reports version + indexPath + a round-trippable lastIndexed",
+          "expect_sites": 6,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected '0.1.0' to be '0.1.19' // Object.is equality"
+          },
+          "not_attempted": null
+        }
+      ]
+    },
+    "portal": {
+      "source_sha256": {
+        "portal-code-search.test.ts": "c1d5c74c5a1680432e1f49490e87b92d8c46bf07e4ac3cbc353994800143fda6"
+      },
+      "report_sha256": "350824cc66f0faa93ca0fe97f65be55bc55109f3e406458ba207cab20fe54af8",
+      "counts": {
+        "paired": 15,
+        "native_raw_pass": 15,
+        "reference_only": 7
+      },
+      "cases": [
+        {
+          "file": "portal-code-search.test.ts",
+          "line": 42,
+          "title": "findMatchLines matches identifier symbols on word boundaries only",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "portal-code-search.test.ts",
+          "line": 47,
+          "title": "findMatchLines falls back to substring for non-identifier symbols",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "portal-code-search.test.ts",
+          "line": 54,
+          "title": "buildSnippetBlocks shows 5 lines above and 4 below a match (10-line block)",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "portal-code-search.test.ts",
+          "line": 64,
+          "title": "buildSnippetBlocks clamps at file edges",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "portal-code-search.test.ts",
+          "line": 71,
+          "title": "buildSnippetBlocks merges matches that fall inside one block window",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "portal-code-search.test.ts",
+          "line": 78,
+          "title": "buildSnippetBlocks caps at 4 blocks and never overlaps consecutive blocks",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "portal-code-search.test.ts",
+          "line": 103,
+          "title": "suggestSymbols prefix hits rank first, deduped by name, file/import excluded",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "portal-code-search.test.ts",
+          "line": 120,
+          "title": "suggestSymbols returns nothing for a blank prefix",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "portal-code-search.test.ts",
+          "line": 146,
+          "title": "searchSymbol finds occurrences across definition and usage files, definition first",
+          "expect_sites": 8,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "portal-code-search.test.ts",
+          "line": 158,
+          "title": "searchSymbol resolves a near-miss query through similarity search",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "portal-code-search.test.ts",
+          "line": 171,
+          "title": "searchSymbol reports empty (not an error) for an unknown symbol",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "portal-code-search.test.ts",
+          "line": 177,
+          "title": "searchSymbol flags sourceUnavailable when no candidate body is stored",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "portal-code-search.test.ts",
+          "line": 187,
+          "title": "searchSymbol pages with a stable order: page 2 continues exactly where page 1 stopped",
+          "expect_sites": 7,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "portal-code-search.test.ts",
+          "line": 222,
+          "title": "buildSymbolGraph function symbol → calls mode with callers grouped by node (count + call-site line)",
+          "expect_sites": 6,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": null,
+          "not_attempted": "deferred graph expansion or popularity backend"
+        },
+        {
+          "file": "portal-code-search.test.ts",
+          "line": 250,
+          "title": "buildSymbolGraph type symbol → refs mode: referencing FILES aggregated across all same-name defs; type outranks function",
+          "expect_sites": 8,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": null,
+          "not_attempted": "deferred graph expansion or popularity backend"
+        },
+        {
+          "file": "portal-code-search.test.ts",
+          "line": 283,
+          "title": "buildSymbolGraph unions callers across every same-name definition (the twin-implementation trap)",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": null,
+          "not_attempted": "deferred graph expansion or popularity backend"
+        },
+        {
+          "file": "portal-code-search.test.ts",
+          "line": 306,
+          "title": "buildSymbolGraph answers a plain error for an unknown symbol",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": null,
+          "not_attempted": "deferred graph expansion or popularity backend"
+        },
+        {
+          "file": "portal-code-search.test.ts",
+          "line": 313,
+          "title": "expandCallers expands strictly by node id — never touches name lookups",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": null,
+          "not_attempted": "deferred graph expansion or popularity backend"
+        },
+        {
+          "file": "portal-code-search.test.ts",
+          "line": 327,
+          "title": "expandCallers reports a vanished node plainly",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": null,
+          "not_attempted": "deferred graph expansion or popularity backend"
+        },
+        {
+          "file": "portal-code-search.test.ts",
+          "line": 334,
+          "title": "popularSymbolHint picks the most-called plainly-named function, preferring the repo's own code over vendored",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": null,
+          "not_attempted": "deferred graph expansion or popularity backend"
+        },
+        {
+          "file": "portal-code-search.test.ts",
+          "line": 355,
+          "title": "getFileForViewer returns the stored body with the symbol match lines",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        },
+        {
+          "file": "portal-code-search.test.ts",
+          "line": 365,
+          "title": "getFileForViewer answers content:null when no body is stored",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "not_attempted": null
+        }
+      ]
+    }
+  },
+  "scope": "32 receiver cases run again in established profiles. A fresh 47-case release-lane replay does not add declarations. Seven upstream-only portal cases are not native evidence."
+}

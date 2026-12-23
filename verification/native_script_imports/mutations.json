@@ -1,0 +1,28 @@
+{
+  "source_sha256": "29c2b898501c6783360f1c105c30cea9aa3c554b63daf05b088fb7de123cb277",
+  "script_sha256": "2e775d760551b769a7c91cd53b485316ead8dc4c9fb9a6edd2c1882a289d8a33",
+  "baseline_tests": 2,
+  "mutations": [
+    {
+      "name": "skip-lua-shadow",
+      "status": "killed",
+      "failing": [
+        "script_imports::tests::lua_literal_and_source_binding_are_independent_requirements"
+      ]
+    },
+    {
+      "name": "treat-evaluated-symbol-as-package",
+      "status": "killed",
+      "failing": [
+        "script_imports::tests::r_loader_arguments_and_explicit_namespaces_are_not_interchangeable"
+      ]
+    },
+    {
+      "name": "accept-quietly-for-loadNamespace",
+      "status": "killed",
+      "failing": [
+        "script_imports::tests::r_loader_arguments_and_explicit_namespaces_are_not_interchangeable"
+      ]
+    }
+  ]
+}

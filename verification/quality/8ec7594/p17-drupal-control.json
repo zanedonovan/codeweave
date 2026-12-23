@@ -1,0 +1,35 @@
+{
+  "cli_sha256": "9644ca35b9aa5a57ce4fe1a058f732c21745d76b43ebe0383883ee3098cb8429",
+  "prechange_cli_sha256": "341129af86bcba3d9137640b72226d21682f86809aac6d388cc3445973bd0d60",
+  "prechange_spurious_scalar_route": [
+    "/from-scalar"
+  ],
+  "script_sha256": "e53bc677a26a7f944b11a252e1dbad554f013976bbdff3c617ec6550475c6141",
+  "php_packages": {
+    "php.deb": "111191e9eec53db65198f9a38a15dcbd498935be88e2fa83336ba142fd5ae152",
+    "argon.deb": "a54a6640be69c29c1e43b14ee464484a6f20e33fe73200c02949cfeb03228547"
+  },
+  "php_cli_sha256": "c984d1f078b3b0c457520723e36ab0fdf34d53a587495784228e2e52e7e23e44",
+  "php_version": "PHP 8.4.27 (cli) (built: Oct 21 2026 07:53:46) (NTS)",
+  "yaml_version": "6.0.3",
+  "php_source_sha256": "3090f1f2c54cd34f595b482e63dfde9c350cd97117e30f406aab219a8ec1d408",
+  "yaml_source_sha256": "d82db887af4d997dfbe07e9ccea9a212cae9e699fdd714d6df4dd93618364feb",
+  "reflection": [
+    "Drupal\\news\\Controller\\Article",
+    "show",
+    4,
+    "news"
+  ],
+  "edges": [
+    [
+      "/story",
+      "references",
+      "show",
+      "web/modules/custom/news/src/Controller/Article.php",
+      4
+    ]
+  ],
+  "negative_private_php_exit": 2,
+  "warm_retraction": true,
+  "scope": "Actual PHP -n reflection/invocation of the trusted fixture only, no Drupal runtime, Container or HTTP registration."
+}

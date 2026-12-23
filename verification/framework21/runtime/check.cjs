@@ -1,0 +1,15 @@
+const assert = require('node:assert/strict');
+require('reflect-metadata');
+const { RouterModule } = require('@nestjs/core'), { MODULE_METADATA, PATH_METADATA, METHOD_METADATA } = require('@nestjs/common/constants');
+const { flattenRoutePaths } = require('@nestjs/core/router/utils'), { RequestMethod }=require('@nestjs/common');
+const { Billing, Users }=require('./out/controllers'), { BillingModule, UserModule }=require('./out/features'),{App}=require('./out/root');
+const im=Reflect.getMetadata(MODULE_METADATA.IMPORTS,App), dyn=im.filter(m=>m.module===RouterModule);
+assert.equal(dyn.length,1);const routes=dyn[0].providers[0].useValue;
+const flattened=flattenRoutePaths(routes.map(r=>({...r,children:r.children?.map(c=>({...c}))})));
+const observed=[...flattened].map(r=>{const [controller]=Reflect.getMetadata(MODULE_METADATA.CONTROLLERS,r.module);const method=controller===Billing?'quote':'lookup';
+ assert(im.includes(r.module));const target=controller.prototype[method];
+ assert.equal(Reflect.getMetadata(METHOD_METADATA,target),RequestMethod.GET);
+ return [r.module.name,controller.name,method,'/'+[r.path,Reflect.getMetadata(PATH_METADATA,controller),Reflect.getMetadata(PATH_METADATA,target)].map(p=>p.replace(/^\/+|\/+$/g,'')).join('/')];});
+assert.deepEqual(observed,[['BillingModule','Billing','quote','/admin/v1/quote'],['UserModule','Users','lookup','/admin/teams/users/:id']]);
+assert.equal(typeof RouterModule.forChild,'undefined');
+console.log(JSON.stringify({routes:observed,forChild:'absent',scope:'module decorator metadata and actual Nest flattenRoutePaths; no container boot, HTTP request or listener'}));

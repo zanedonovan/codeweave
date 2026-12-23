@@ -1,0 +1,15 @@
+{
+  "product_commit": "8ec75944abf05fcb382c9fa89c34471a7f5f1b89",
+  "verifier_commit": "1ab4e93c1d0c6454473193afdb74014baa26cadc",
+  "terminal_storage_sha256": "6e24f0b7bd80ec916e42f9f05532c0b498b53d0af1b29e0e8ad334f0f36f9562",
+  "product_manifest_sha256": "df2e3baa7b2291b9dd68e2f149d3e51d54885711bd6408fb947c0036107fdc26",
+  "initial_monitor_sha256": "7f3fe47e509bf16684f2e5ec5531ff2849a2801d3f9184c5264ebfe80ecebe16",
+  "initial_observation_sha256": "ee20bcb803b1cc2a78ab22273e295c2aff057262964342a8e7c4570214340304",
+  "initial_monitor_error_sha256": "4e41d5047d8e50915211cf83f5756cd1869d81dd543070dcb04457b591663379",
+  "initial_last_unix": 1798032936,
+  "resumed_first_unix": 1798032967,
+  "resumed_monitor_commit": "99ce12b3d6e88be3287cf4aa320ba7aed63a15c5",
+  "resumed_monitor_sha256": "3fb15adcf742e6769be6e808141c456d260bad3c3e2318f178c20a7b46d4122b",
+  "normalized_pilot_sha256": "ce3e218562090d33a71d7cf4faa17ba4feb8a75367e080865573c8f4131218cd",
+  "scope": "Initial independent filesystem snapshot retained. Observer stopped after its first sample because an allocated-size loop shadowed the target mapping. Only the observer was corrected and resumed during the helper build; the gap is not inferred. Sampled linking/test/export/report telemetry is separate from unchanged product tests, profiling flags, denominators and artifact identities."
+}

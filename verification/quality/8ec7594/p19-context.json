@@ -1,0 +1,380 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "9644ca35b9aa5a57ce4fe1a058f732c21745d76b43ebe0383883ee3098cb8429",
+  "suite_sha256": "20f6cd8598df4c05db5a278f6f2e4d47d1aa77a6a56dab328e5a41bb444f08c0",
+  "harness_sha256": {
+    "task_context/original.py": "dce9d1c40c7aa5f50619874ad631faab35653f2210399fa7638f021d6827ba10",
+    "task_context/adapter.mjs": "4cda79c47129465d0ac8845a88ac4ce7132e61d82ac24af1a5491d911634aa71",
+    "task_context/assertions.mjs": "bb750385bfdc030e23619b177fb5dc1dd5d66526446e546f9a5c29a297495ed5",
+    "file_views/sites.cjs": "62cfdaf6049b773612782ea4f511d892d925cde64e736576ce45b9d8c3a3f559",
+    "portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7"
+  },
+  "scope": "Unmodified 17 source bodies/expectations. Default port does not store source; retained lane opts into real indexing --store-source. No browser or performance claims.",
+  "cases": [
+    {
+      "file": "context.test.ts",
+      "title": "Context Builder getCode() should extract code for a node",
+      "line": 168,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      },
+      "default": {
+        "status": "failed",
+        "failure": "AssertionError: expected null not to be null",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "retained": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      }
+    },
+    {
+      "file": "context.test.ts",
+      "title": "Context Builder getCode() should return null for non-existent node",
+      "line": 182,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "default": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "retained": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "file": "context.test.ts",
+      "title": "Context Builder findRelevantContext() should find relevant nodes for a query",
+      "line": 189,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "default": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "retained": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "context.test.ts",
+      "title": "Context Builder findRelevantContext() should include edges in the result",
+      "line": 205,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "default": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "retained": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "file": "context.test.ts",
+      "title": "Context Builder findRelevantContext() should respect maxNodes option",
+      "line": 214,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "default": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "retained": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "file": "context.test.ts",
+      "title": "Context Builder buildContext() should build context with markdown format",
+      "line": 224,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "default": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "retained": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      }
+    },
+    {
+      "file": "context.test.ts",
+      "title": "Context Builder buildContext() should build context with JSON format",
+      "line": 238,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      },
+      "default": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      },
+      "retained": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      }
+    },
+    {
+      "file": "context.test.ts",
+      "title": "Context Builder buildContext() should accept object input with title and description",
+      "line": 251,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "default": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "retained": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "context.test.ts",
+      "title": "Context Builder buildContext() should include code blocks when requested",
+      "line": 264,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "default": {
+        "status": "failed",
+        "failure": "AssertionError: expected '## Code Context\\n\\n**Query:** Payment\u2026' to contain '### Code'",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "retained": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "context.test.ts",
+      "title": "Context Builder buildContext() should exclude code blocks when requested",
+      "line": 278,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "default": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "retained": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "file": "context.test.ts",
+      "title": "Context Builder buildContext() should include related symbols in compact format",
+      "line": 290,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "default": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "retained": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "file": "context.test.ts",
+      "title": "Context Builder buildContext() should have compact output without verbose stats footer",
+      "line": 303,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "default": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "retained": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "context.test.ts",
+      "title": "Context Builder Context structure should find entry points from search",
+      "line": 318,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "default": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "retained": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "context.test.ts",
+      "title": "Context Builder Context structure should traverse graph from entry points",
+      "line": 329,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "default": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "retained": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "file": "context.test.ts",
+      "title": "Context Builder Edge cases should handle empty query",
+      "line": 348,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "default": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "retained": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "file": "context.test.ts",
+      "title": "Context Builder Edge cases should handle query with no matches",
+      "line": 354,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "default": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "retained": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "file": "context.test.ts",
+      "title": "Context Builder Edge cases should truncate long code blocks",
+      "line": 365,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "default": {
+        "status": "failed",
+        "failure": "Error: expected any number of assertion, but got none",
+        "observed_assertion_calls": 0,
+        "asserted": false
+      },
+      "retained": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    }
+  ],
+  "counts": {
+    "reference": 17,
+    "default": 14,
+    "retained": 17
+  }
+}

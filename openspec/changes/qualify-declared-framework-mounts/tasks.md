@@ -1,0 +1,6 @@
+## Acceptance on joint .63 and pinned original
+
+- [x] Direct Rust source controls: `react_routes` 8/8. Nest checks registrations, duplicate/foreign/config-overridden module, source paths and restored unchanged IDs. Swift checks literal package target, wrapper/metatype declaration coordinates, missing/wrong package, duplicate names and nested competing source retraction. Source-only; no Swift compiler or deployment claim. Read-only review included source and nested-target fix.
+- [x] `verification/framework21/sdk.json`: actual TypeScript 5.8.3 and Nest 11.1.3, two module/controller/method path triples and missing forChild. `public.json`: public .62→.63 source-unchanged cold/warm/fresh/no-op plus four independent update-vs-fresh controls. Bare route ID and handler reference preserved.
+- [x] `verification/framework21/measured.json`: original frameworks22 and Swift2 bodies, 42 static assertions, 24/24 original, 13/24 Rust. Eleven differences retained; no fake corrections to source, deployment or relaxed test semantics.
+- [x] `verification/framework21/mutations.json`: 3 named compiling semantic faults killed, same 8/8 baseline; not a global score. Strict active-change OpenSpec validation passed. Full workspace/coverage and archive disposition are independent gates.

@@ -1,0 +1,57 @@
+{
+  "source_sha256": {
+    "package.json": "a7d9afdb0de9a4e5f3be591874656ac7fcd6a1e765d570c9ad9b38d02fcbf270",
+    "package-lock.json": "a731e151c8da30c7be5102ebdea3ee552a3b38991caf66536379c2e4c0f8bda4",
+    "controllers.ts": "69749aed5bd84af8b599adfb75e6fe8330f13c8b1d6b4a4fe60a6affac806dd2",
+    "features.ts": "17c8840da22d337a915d0ebe7075f296fea5b94e6ae10a59fe3c9dba094e1976",
+    "root.ts": "ddf2cbb1b49e404a52dfc59cceb568e10947cfbe4a93a0221cf25e1a9e580428",
+    "tsconfig.json": "81acf0b5106f3c03a6ba69a700798b62fef8d9a5f1400c0223031e3b2193c4bb",
+    "check.cjs": "2f66212b38e77cafe06b9a6823af60b6ff926937837c08a395f582c7ecc66df1"
+  },
+  "packages": {
+    "@nestjs/core": {
+      "version": "11.1.3",
+      "integrity": "sha512-5lTni0TCh8x7bXETRD57pQFnKnEg1T6M+VLE7wAmyQRIecKQU+2inRGZD+A4v2DC1I04eA0WffP0GKLxjOKlzw=="
+    },
+    "@nestjs/common": {
+      "version": "11.1.3",
+      "integrity": "sha512-ogEK+GriWodIwCw6buQ1rpcH4Kx+G7YQ9EwuPySI3rS05pSdtQ++UhucjusSI9apNidv+QURBztJkRecwwJQXg=="
+    },
+    "typescript": {
+      "version": "5.8.3",
+      "integrity": "sha512-p1diW6TqL9L07nNxvRMM7hMMw4c5XOo/1ibL4aAIGmSAt9slTE1Xgw5KWuof2uTOvCg9BY7ZRi+GaF+7sfgPeQ=="
+    },
+    "rxjs": {
+      "version": "7.8.2",
+      "integrity": "sha512-dhKf903U/PQZY6boNNtAGdWbG85WAbjT/1xYoZIC7FAY0yWapOBQVsVrDl58W86//e1VpMNBtRV4MaXfdMySFA=="
+    },
+    "reflect-metadata": {
+      "version": "0.2.2",
+      "integrity": "sha512-urBwgfrvVP/eAyXx4hluJivBKzuEbSQs9rKWCrCkbSxNv8mxPcUZKeuoF3Uy4mJl3Lwprp6yy5/39VWigZ4K6Q=="
+    }
+  },
+  "sdk_sha256": {
+    "@nestjs/core/router/router-module.js": "47c19435b5cba8c7db18904a9049d544234ceb29a42dff0fed12e4be53d6622c",
+    "@nestjs/core/router/utils/flatten-route-paths.util.js": "bd3c52e08256f7e7bddae12ae200f237d7a09abb76aece0a70a14ac9bef71d6f",
+    "@nestjs/common/decorators/modules/module.decorator.js": "66d9684ab806fe9c181b8cac2518d6173ae6f185686096beaefa53f98edb4d74"
+  },
+  "observations": {
+    "routes": [
+      [
+        "BillingModule",
+        "Billing",
+        "quote",
+        "/admin/v1/quote"
+      ],
+      [
+        "UserModule",
+        "Users",
+        "lookup",
+        "/admin/teams/users/:id"
+      ]
+    ],
+    "forChild": "absent",
+    "scope": "module decorator metadata and actual Nest flattenRoutePaths; no container boot, HTTP request or listener"
+  },
+  "script_sha256": "514665730e5a199de0f0ed487f2dfec08a67861845c94444027398ea08dda77e"
+}

@@ -71,6 +71,7 @@ struct Scope {
 }
 
 pub struct Walker<'t> {
+    import_policy: Option<crate::script_imports::Scope>,
     src: &'t str,
     file_path: &'t str,
     line_starts: Vec<usize>,
@@ -80,6 +81,9 @@ pub struct Walker<'t> {
 }
 
 pub fn extract(file_path: &str, source: &str) -> Result<EmitOut, String> {
+    extract_mode(file_path, source, false)
+}
+pub(super) fn extract_mode(file_path: &str, source: &str, canonical: bool) -> Result<EmitOut, String> {
     let grammar = crate::langs::grammar_for("r").ok_or("no r grammar")?;
     let t0 = std::time::Instant::now();
     let mut parser = Parser::new();
@@ -95,6 +99,7 @@ pub fn extract(file_path: &str, source: &str) -> Result<EmitOut, String> {
     }
 
     let mut w = Walker {
+        import_policy: canonical.then(|| crate::script_imports::Scope::from_tree(tree.root_node(), source, false)),
         src: source,
         file_path,
         line_starts: util::line_starts(source),
@@ -337,9 +342,14 @@ impl<'t> Walker<'t> {
         // source("helpers.R") (r.ts:189-208). A dynamic/missing/empty first
         // arg is consumed SILENTLY — nothing recorded, subtree never visited.
         if is_import_fn(fname) || fname == "source" {
-            let module = match self.literal_or_identifier(self.first_arg_value(node)) {
+            let candidate = if let Some(policy) = &self.import_policy {
+                policy.r(node, self.src)
+            } else {
+                self.literal_or_identifier(self.first_arg_value(node))
+            };
+            let module = match candidate {
                 Some(m) if !m.is_empty() => m,
-                _ => return true,
+                _ => return self.import_policy.is_none(),
             };
             // signature: whole call text .trim().slice(0, 100) — UTF-16 slice.
             // (A call node's text starts at the callee and ends at `)`, so

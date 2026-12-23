@@ -76,6 +76,7 @@ struct Extra<'a> {
 }
 
 pub struct Walker<'t> {
+    import_policy: Option<crate::script_imports::Scope>,
     src: &'t str,
     file_path: &'t str,
     is_luau: bool,
@@ -90,6 +91,9 @@ pub struct Walker<'t> {
 }
 
 pub fn extract(file_path: &str, source: &str, language: &str) -> Result<EmitOut, String> {
+    extract_mode(file_path, source, language, false)
+}
+pub(super) fn extract_mode(file_path: &str, source: &str, language: &str, canonical: bool) -> Result<EmitOut, String> {
     let grammar = crate::langs::grammar_for(language).ok_or("no lua/luau grammar")?;
     let t0 = std::time::Instant::now();
     let mut parser = Parser::new();
@@ -105,6 +109,7 @@ pub fn extract(file_path: &str, source: &str, language: &str) -> Result<EmitOut,
     }
 
     let mut w = Walker {
+        import_policy: canonical.then(|| crate::script_imports::Scope::from_tree(tree.root_node(), source, true)),
         src: source,
         file_path,
         is_luau: language == "luau",
@@ -303,6 +308,9 @@ impl<'t> Walker<'t> {
 
     /// requireModule (lua.ts:28-60).
     fn require_module(&self, call: Node<'t>) -> Option<String> {
+        if let Some(policy) = &self.import_policy {
+            return policy.lua(call, self.src).map(str::to_owned);
+        }
         let name = call.child_by_field_name("name")?;
         if name.kind() != "identifier" || self.text(name) != "require" {
             return None;

@@ -4,7 +4,11 @@ The reference is SpannerCG [`0be8aa41`](https://github.com/cloudspannerecosystem
 
 See [behavioral-test inventory and scope](BEHAVIOR-PARITY.md) for what has actually been compared with the reference, separately from Rust line coverage.
 
-## Latest measured snapshot: `94abbb4`
+## Latest measured snapshot: `8ec7594`
+
+[Independent phase 21 report](8ec7594/README.md): **637/637 Rust workspace tests passed** (0 failed, 0 ignored); 100/127 newly replayed paired invocations passed raw. The [full selected body ledger](8ec7594/whole-parity-summary.json) records **1410/1631** raw native passes. Of 2,920 identified original declarations, 1,231 still lack case-linked paired evidence. Strict 100% Rust coverage and full local behavioral parity remain open. No stable release or token claim.
+
+## Previous snapshot: `94abbb4`
 
 [Independent phase 20 report](94abbb4/README.md): **618/618 Rust workspace tests passed** (0 failed, 0 ignored); 85/120 newly replayed paired invocations passed raw. The [full selected body ledger](94abbb4/whole-parity-summary.json) records **1310/1504** raw native passes. Of 2,920 identified original declarations, 1,342 still lack case-linked paired evidence. Strict 100% Rust coverage and full local behavioral parity remain open. No stable release or token claim.
 

@@ -191,3 +191,71 @@ impl AstroPages {
         }
     }
 }
+
+/// Only report directly visible frontmatter source spellings. A virtual import
+/// or Astro global is not a local definition, so no target id or edge is invented.
+pub(super) fn lexical_references(path: &str, src: &str, out: &mut super::Candidates) -> Result<()> {
+    use super::web::{kids, parse, string, text};
+    if !path.ends_with(".astro") || !src.contains("astro:content") && !src.contains("Astro") {
+        return Ok(());
+    }
+    let mut lines = vec![0];
+    lines.extend(src.match_indices('\n').map(|(i, _)| i + 1));
+    for (lang, span) in cg_extract::embedded_component_bindings(src, "astro") {
+        let code = &src[span.clone()];
+        let Some(t) = parse(lang, code) else { continue };
+        let root = t.root_node();
+        // Keep a narrow, auditable declaration language; a function/declarator
+        // binding named Astro, destructuring or a non-import expression abstains.
+        let simple = kids(root).all(|n| {
+            n.kind() == "import_statement"
+                || n.kind() == "lexical_declaration"
+                    && kids(n).all(|d| {
+                        d.kind() == "variable_declarator"
+                            && d.child_by_field_name("name").is_some_and(|v| {
+                                v.kind() == "identifier" && text(v, code) != "Astro"
+                            })
+                    })
+        });
+        let imports = crate::es_modules::Module::parse(lang, code);
+        for n in kids(root) {
+            let item = if n.kind() == "import_statement" {
+                n.child_by_field_name("source").and_then(|s| {
+                    (string(s, code) == Some("astro:content")).then_some((
+                        s,
+                        "astro:content",
+                        "imports",
+                    ))
+                })
+            } else if simple && imports.as_ref().is_some_and(|m| !m.has_import("Astro")) {
+                let mut ds = kids(n);
+                ds.next()
+                    .filter(|_| ds.next().is_none())
+                    .and_then(|d| d.child_by_field_name("value"))
+                    .filter(|v| v.kind() == "member_expression" && text(*v, code) == "Astro.props")
+                    .map(|v| (v, "Astro.props", "references"))
+            } else {
+                None
+            };
+            if let Some((v, name, kind)) = item {
+                anyhow::ensure!(
+                    out.references.len() < super::MAX_SITES,
+                    "too many framework reference candidates"
+                );
+                let offset = span.start + v.start_byte();
+                let row = lines.partition_point(|v| *v <= offset);
+                let col = src[lines[row - 1]..offset].encode_utf16().count() as u32;
+                let row = row as u32;
+                out.references.push(cg_core::Reference {
+                    from_node_id: format!("file:{path}"),
+                    reference_name: name.into(),
+                    reference_kind: kind.into(),
+                    line: row,
+                    column: col,
+                    ..Default::default()
+                });
+            }
+        }
+    }
+    Ok(())
+}

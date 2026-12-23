@@ -1,0 +1,148 @@
+{
+  "previous_product": "94abbb49374b1f8b5442ea02f512cca80be43534",
+  "current_product": "8ec75944abf05fcb382c9fa89c34471a7f5f1b89",
+  "previous_export_sha256": "e6ce892743f08e98f64dc8c0bacce5468c702a9fe1a92b55e94a3ded91972497",
+  "current_export_sha256": "b160810a53c99de3e4892073877ab90f157d1dc598481d6c34c777b3b3d0599d",
+  "include_by_group": {
+    "first_party": {
+      "files": 187,
+      "matched_sides": 12816,
+      "previous_hit": 9675,
+      "current_hit": 9682,
+      "gained": 7,
+      "lost": 0
+    },
+    "kernel": {
+      "files": 18,
+      "matched_sides": 4910,
+      "previous_hit": 3473,
+      "current_hit": 3473,
+      "gained": 0,
+      "lost": 0
+    }
+  },
+  "excluded_file_counts": {
+    "physical_spans_not_unique_in_summary": 48,
+    "no_compiled_branches": 9,
+    "changed_blob_or_group": 18,
+    "different_file_domain": 10
+  },
+  "changed_span_sides": [
+    {
+      "file": "crates/cli/src/lifecycle/git.rs",
+      "git_blob": "dbd397cbeb60980c23d90f4a6a5197ef46b6f892",
+      "group": "first_party",
+      "denominator": 42,
+      "previous_hit": 31,
+      "current_hit": 32,
+      "gained": [
+        [
+          117,
+          9,
+          117,
+          21,
+          "false"
+        ]
+      ],
+      "lost": []
+    },
+    {
+      "file": "crates/indexer/src/laravel_events.rs",
+      "git_blob": "c2a5d8543a27dfed823491cf3840de99ca30d0d5",
+      "group": "first_party",
+      "denominator": 76,
+      "previous_hit": 54,
+      "current_hit": 55,
+      "gained": [
+        [
+          161,
+          25,
+          161,
+          47,
+          "false"
+        ]
+      ],
+      "lost": []
+    },
+    {
+      "file": "crates/indexer/src/laravel_events/php.rs",
+      "git_blob": "89267320daa89cdc1f2246fab41b1c4e8a3f6598",
+      "group": "first_party",
+      "denominator": 134,
+      "previous_hit": 92,
+      "current_hit": 94,
+      "gained": [
+        [
+          164,
+          12,
+          164,
+          20,
+          "false"
+        ],
+        [
+          191,
+          9,
+          191,
+          16,
+          "false"
+        ]
+      ],
+      "lost": []
+    },
+    {
+      "file": "crates/indexer/src/lua_tables.rs",
+      "git_blob": "097aa93940673859b25fda606fd751507a1964a3",
+      "group": "first_party",
+      "denominator": 76,
+      "previous_hit": 62,
+      "current_hit": 63,
+      "gained": [
+        [
+          34,
+          12,
+          37,
+          91,
+          "true"
+        ]
+      ],
+      "lost": []
+    },
+    {
+      "file": "crates/indexer/src/route_candidates/web/nest.rs",
+      "git_blob": "0ed9a9e945bcfbab192e26e5570e415d5f24e452",
+      "group": "first_party",
+      "denominator": 86,
+      "previous_hit": 46,
+      "current_hit": 47,
+      "gained": [
+        [
+          174,
+          13,
+          174,
+          24,
+          "false"
+        ]
+      ],
+      "lost": []
+    },
+    {
+      "file": "crates/indexer/src/selective/ordinary/local_members.rs",
+      "git_blob": "38a1792c945d6be27485d6d6fd39de0d90535e4a",
+      "group": "first_party",
+      "denominator": 138,
+      "previous_hit": 100,
+      "current_hit": 101,
+      "gained": [
+        [
+          277,
+          8,
+          277,
+          15,
+          "true"
+        ]
+      ],
+      "lost": []
+    }
+  ],
+  "scope": "Same Git blob, compiler, per-file LLVM branch denominator and exact source-span/side set in the combined workspace + CLI exports. OR over duplicate physical spans must reproduce both independent LLVM count/hit summaries. Exclusions here affect only this additional paired comparison, never total coverage. These are execution observations, not proof of semantic correctness."
+}

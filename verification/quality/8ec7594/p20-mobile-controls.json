@@ -1,0 +1,21 @@
+{
+  "previous_cli_sha256": "07971363f69a70723a847e7fe3d9449f24515622123177e0e7d35344d78a6a8d",
+  "current_cli_sha256": "9644ca35b9aa5a57ce4fe1a058f732c21745d76b43ebe0383883ee3098cb8429",
+  "scip_producer_sha256": "6127479eb4bd8bb9ade18aa34b0a41acc7f35df321119e7464172ab91a1f0395",
+  "script_sha256": "d1f25f89cbebb5b38f9b25638f11b73f9a962f7d8e07e466d74155612f3ff282",
+  "checks": [
+    "previous .61 omitted actual static use.ts import",
+    "identical source + corpus triggers actual product migration",
+    "one source import at literal coordinates to the real compiler-selected TS file",
+    "full raw compiler identities and complete compiler reference site multiset unchanged",
+    "seven public callee queries retain actual compiler-resolved source edges",
+    "same-spelled methods still resolve to their own receiver",
+    "new warm equals independently fresh",
+    "ordinary unchanged no-op",
+    "different indexed candidate suppresses guessed target without losing real compiler edges",
+    "ambiguous changed repository equals fresh",
+    "removing ambiguous source retains exactly one dependency",
+    "genuinely missing file retracts dependency"
+  ],
+  "scope": "Actual same project, same compiler artifact, changed product; tested local import ownership, not deployed or executed JS."
+}

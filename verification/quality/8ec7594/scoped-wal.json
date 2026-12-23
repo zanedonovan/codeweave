@@ -1,0 +1,139 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "probe_sha256": "c07abf7d733a13ef2e1d8b1a330448707dea0364e7e414f6acd50672989b4180",
+  "describes": {
+    "wal-deferral": [
+      "DatabaseConnection WAL helpers",
+      "checkpointWalTruncate (§7a.1 file containment)"
+    ],
+    "wal-heal": [
+      "WAL heal after killed sessions (#1431)"
+    ]
+  },
+  "reference_passed": 9,
+  "native_passed": 9,
+  "total": 9,
+  "inputs_sha256": {
+    "wal-deferral": "4958b9342865ee4c1f3ff7ade272744cb68311798fbd5c2d48edb79f689fd796",
+    "wal-heal": "82cfb7dea7b7e9af9a486629c9b43f8ba614f78f7e1e47f211ea96cfe2c1c158"
+  },
+  "support_sha256": {
+    "portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "watch_storage/adapter.mjs": "9d84a241312543683a7312b1e83754dcc9bbe05fff922e9c80853df4e7dd356e",
+    "portable_bodies/adapter.mjs": "afe26663124b8f4de706ea35df062e52c9923101d83539b1af3f752506b03ee5",
+    "watch_storage/supervise.py": "114598a51245c6ea0207b50709ebb3c9d9203ea3d8ff31ab472b4ca34cfde13c",
+    "extended_bodies/select.cjs": "1920c847a5cc1b14aad15503325e27bf9198bc44f7a650ca7633b902b3b36295",
+    "wal_bodies/adapter.mjs": "1c9e8640059d0c0afe9791dc96b486e501d2825a78e066a9c3999d5a5f9ec152",
+    "wal_bodies/run.py": "21396fc58a7e2dc965d21070f34d179e607ca7ee86b8ed30e517df297ffbbce9"
+  },
+  "cases": [
+    {
+      "file": "wal-deferral.test.ts",
+      "title": "DatabaseConnection WAL helpers checkpointWalPassive backfills the WAL from a worker connection and reports the result",
+      "line": 82,
+      "expect_sites": 5,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "wal-deferral.test.ts",
+      "title": "DatabaseConnection WAL helpers reads and writes the wal_autocheckpoint interval",
+      "line": 63,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "wal-deferral.test.ts",
+      "title": "DatabaseConnection WAL helpers reports WAL size that grows with deferred commits",
+      "line": 73,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "wal-deferral.test.ts",
+      "title": "checkpointWalTruncate (§7a.1 file containment) chops a fully-backfilled WAL file to zero",
+      "line": 378,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "wal-heal.test.ts",
+      "title": "WAL heal after killed sessions (#1431) leaves healthy small WALs alone",
+      "line": 124,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "wal-heal.test.ts",
+      "title": "WAL heal after killed sessions (#1431) open() itself kicks off the heal without being asked",
+      "line": 163,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "wal-heal.test.ts",
+      "title": "WAL heal after killed sessions (#1431) reproduces the ratchet and heals it: killed sessions stack the WAL, open() truncates it",
+      "line": 135,
+      "expect_sites": 5,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "wal-heal.test.ts",
+      "title": "WAL heal after killed sessions (#1431) resolves the heal threshold from the env override, defaulting to 64 MB",
+      "line": 103,
+      "expect_sites": 5,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "wal-heal.test.ts",
+      "title": "WAL heal after killed sessions (#1431) sets journal_size_limit on every connection so resetting checkpoints clip the file",
+      "line": 111,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    }
+  ]
+}

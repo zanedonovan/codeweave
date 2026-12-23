@@ -5,6 +5,8 @@ mod managed_toml;
 mod project;
 pub(super) use project::{run as project, ProjectArgs};
 mod refresh;
+#[cfg(unix)]
+pub(crate) use refresh::install_archive_ignore;
 use anyhow::{ensure, Context, Result};
 use clap::{Args, ValueEnum};
 pub(super) use discovery::{catalog, discover, prepare, DiscoveryArgs, PrepareArgs};

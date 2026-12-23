@@ -1,8 +1,10 @@
 //! Class::factory(literal)->member(literal), in a single directory / namespace.
 //! Evidence is a declaration, not proof Composer's runtime loaded that class.
 mod local;
+mod property;
 use super::factory_sites::*;
 use cg_core::{Edge, GraphFile, Reference};
+pub use property::is_php_include_path_ref;
 use std::collections::{BTreeMap, BTreeSet};
 use tree_sitter::Node;
 const BASIS: &str = "php-public-static-self-factory";
@@ -25,6 +27,7 @@ struct Use {
 }
 #[derive(Default)]
 pub(super) struct Bridge {
+    properties: property::Batch,
     locals: BTreeMap<String, Vec<(String, Edge)>>,
     definitions: BTreeMap<String, usize>,
     uncertain: BTreeSet<String>,
@@ -91,6 +94,12 @@ fn member(n: Node, s: &str, sites: &Sites) -> Option<Member> {
     })
 }
 impl Bridge {
+    pub fn property_scopes(
+        &mut self,
+        root: &cap_std::fs::Dir,
+    ) -> anyhow::Result<&BTreeMap<String, String>> {
+        self.properties.scopes(root)
+    }
     pub fn scan(&mut self, f: &GraphFile, s: &str) {
         if f.language != "php" {
             return;
@@ -137,6 +146,7 @@ impl Bridge {
             }
             queue.extend(children(n).map(|c| (c, ns)));
         }
+        self.properties.scan(f, s, root);
         let namespaces: Vec<_> = children(root)
             .filter(|n| n.kind() == "namespace_definition")
             .collect();
@@ -248,7 +258,9 @@ impl Bridge {
                 }
             }
         }
-        let mut out = BTreeMap::<String, Vec<Edge>>::new();
+        let mut out = self
+            .properties
+            .apply(covered, &self.definitions, &self.uncertain);
         for (path, xs) in self.locals {
             if covered.contains(path.as_str()) {
                 continue;

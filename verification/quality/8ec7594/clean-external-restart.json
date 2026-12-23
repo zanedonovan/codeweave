@@ -1,0 +1,5 @@
+{
+  "rejected_profraw_sha256": "ec60ebf8d14b83cc30b372758ac3af9ac9d6cf681fb36719731d2efa8f09f7da",
+  "first_driver_log_sha256": "a1300b219c46daec41a4c296c963a127207c5017322ce9ac95a019c45a6465f0",
+  "scope": "All early external groups and reference rerun from an empty external profile directory, following an earlier driver exit after public-sync. No preliminary profraw enters accepted coverage."
+}

@@ -46,7 +46,7 @@ In the Rust SDK, both `repo_id` and `repo_id_held` return `Ok(None)` for a missi
 
 ## Optional prompt hook
 
-`codeweave --db /absolute/team.sqlite --repo acme/payments prompt-hook` reads one local `UserPromptSubmit` JSON event on stdin. Verified indexed symbol names or name segments produce bounded JSON guidance (up to five symbols); no matches produce empty stdout. The hook never exports the input prompt or indexed source, walks an event-supplied directory, writes an index, or auto-installs itself. This is intentionally narrower than upstream's cross-workspace source injection.
+`codeweave --db /absolute/team.sqlite --repo acme/payments prompt-hook` reads one local `UserPromptSubmit` JSON event on stdin. The hook separates multilingual structural keywords from repository evidence. An exact declared code token, a rare cluster of matching declaration names, or two independent words on one declaration can return up to five names, paths, lines and kinds from one published revision. A keyword alone, a brand-shaped token without its declaration, a filename, or one incidental segment does not trigger a hint. Empty stdout means no context was contributed, not a proof of absence. The hook never exports the input prompt or indexed source, walks an event-supplied directory, writes an index, or auto-installs itself. This is intentionally narrower than upstream's cross-workspace source injection.
 
 ## Choose a query
 
@@ -91,3 +91,15 @@ expanded-site string accounting budget. An oversized query fails instead of
 presenting a sampled graph as complete. Inspect results have a 512 KiB JSON
 budget (512 bytes reserved for fixed result labels). Only public identity/site
 fields are emitted; signatures, docstrings, metadata and retained source are not.
+
+## Git visibility of a default archive
+
+On macOS and Linux, a successful local setup or initial publication at the default
+`.spannercg/index.sqlite3` creates `.spannercg/.gitignore` if that entry is absent.
+Its five anchored names cover the archive, SQLite WAL/SHM/rollback journal, and writer
+lock. Other files (including your notes and the ignore file itself) remain visible
+to Git. This does not untrack files you already committed. Existing ignore entries
+are never read or overwritten, readers never repair them, and a custom database
+path does not change Git policy in its directory. The private default directory
+must be real, same-user-owned, and not writable by other users. The ignore-file
+installation happens after SQLite setup/publication and is not part of that transaction.

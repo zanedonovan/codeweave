@@ -383,3 +383,63 @@ fn bounded_cycle_witnesses_are_real_edges_and_dont_serialize_untrusted_evidence_
     assert_eq!(ctx["outgoingRefs"][0]["edge"]["provenance"], "other");
     Ok(())
 }
+
+#[test]
+fn short_edge_ids_must_not_expand_duplicated_long_paths_without_bound() -> Result<()> {
+    // All stored endpoints and facts fit the compact preflight. Repeating two source
+    // paths at thousands of real call sites must still respect the expanded budget.
+    let prefix = format!("{}/", "a".repeat(90)).repeat(18);
+    let from = format!("{prefix}consumer.ts");
+    let to = format!("{prefix}library.ts");
+    let make = |sites: u32| Snapshot {
+        repo: "bounded".into(),
+        revision: format!("r{sites}"),
+        files: vec![
+            GraphFile {
+                path: from.clone(),
+                language: "typescript".into(),
+                nodes: vec![node("a", &from, "function", None)],
+                edges: (1..=sites).map(|n| edge("a", "b", "calls", n)).collect(),
+                ..Default::default()
+            },
+            GraphFile {
+                path: to.clone(),
+                language: "typescript".into(),
+                nodes: vec![node("b", &to, "function", None)],
+                ..Default::default()
+            },
+        ],
+    };
+    let mut store = Store::memory()?;
+    store.replace(&make(8000))?;
+    {
+        let view = store.read_view()?;
+        let e = view
+            .local_graph("bounded")
+            .err()
+            .expect("expanded strings must be bounded");
+        assert!(e
+            .to_string()
+            .contains("expanded local graph exceeds byte budget"));
+        assert!(!e.to_string().contains(&prefix));
+        assert_eq!(
+            view.query(Some("bounded"), "status", &json!({}))?["counts"]["explicitEdges"],
+            8000
+        );
+    }
+    store.replace(&make(4))?;
+    let view = store.read_view()?;
+    let graph = view.local_graph("bounded")?;
+    let endpoints: Vec<_> = graph
+        .edges()
+        .iter()
+        .map(|e| (e.source.as_str(), e.target.as_str(), e.line))
+        .collect();
+    assert_eq!(
+        endpoints,
+        (1..=4).map(|n| ("a", "b", Some(n))).collect::<Vec<_>>()
+    );
+    assert_eq!(graph.incoming("b").count(), 4);
+    assert_eq!(graph.outgoing("a").count(), 4);
+    Ok(())
+}

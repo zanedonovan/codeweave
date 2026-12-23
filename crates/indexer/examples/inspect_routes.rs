@@ -20,6 +20,9 @@ fn main() -> Result<()> {
     ensure!(raw.len() <= 2 * 1024 * 1024, "request too large");
     let i: Input = serde_json::from_slice(&raw)?;
     let v = match i.framework.as_str() {
+        "detectNest" => serde_json::to_value(cg_indexer::route_candidates::nest_source_signal(
+            &i.path, &i.source,
+        )?)?,
         "detectDrupal" => serde_json::json!(cg_indexer::route_candidates::drupal::detects(
             Some(&i.source),
             &i.paths

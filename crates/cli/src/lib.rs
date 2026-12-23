@@ -8,6 +8,7 @@ mod http;
 mod http_tests;
 mod lifecycle;
 mod local_status;
+mod managed_archive;
 mod root_guard;
 use root_guard::safe_root;
 mod rpc;
@@ -42,7 +43,7 @@ struct Cli {
         long,
         global = true,
         env = "SPANNERCG_DB",
-        default_value = ".spannercg/index.sqlite3"
+        default_value = managed_archive::DEFAULT_DB
     )]
     db: PathBuf,
     /// Repository ID; writers also read repoId from spannercg.json.
@@ -322,7 +323,8 @@ fn out(v: Value, compact: bool) -> Result<()> {
     std::io::Write::write_all(&mut w, b"\n")?;
     Ok(())
 }
-fn writer(path: &Path) -> Result<(Store, fs::File)> {
+fn writer(path: &Path) -> Result<(Store, fs::File, managed_archive::Managed)> {
+    let managed = managed_archive::Managed::acquire(path)?;
     if let Some(p) = path.parent().filter(|p| !p.as_os_str().is_empty()) {
         let mut b = fs::DirBuilder::new();
         b.recursive(true);
@@ -346,7 +348,7 @@ fn writer(path: &Path) -> Result<(Store, fs::File)> {
         Err(e) => return Err(e.into()),
     };
     let lease = lifecycle::writer_lease(path)?;
-    Ok((Store::open(path)?, lease))
+    Ok((Store::open(path)?, lease, managed))
 }
 fn selected_repo(root: &Path, explicit: Option<&str>) -> Result<String> {
     let id = if let Some(r) = explicit {
@@ -385,7 +387,8 @@ pub fn run() -> Result<()> {
     let (tool, mut args) = match cmd {
         Cmd::Lifecycle(cmd) => return lifecycle::run(cmd, &db, repo.as_deref(), compact),
         Cmd::Setup => {
-            drop(writer(&db)?);
+            let (store, _lease, managed) = writer(&db)?;
+            managed.finish(&store)?;
             return out(json!({"database":db,"backend":"sqlite"}), compact);
         }
         Cmd::CheckRoot { path } => {
@@ -441,16 +444,15 @@ pub fn run() -> Result<()> {
                     && !index.no_scip_guard,
                 "full sync required to change retention, selection or SCIP policy"
             );
-            let (mut store, _lease) = writer(&db)?;
-            return out(
-                compat::scoped(&mut store, repo.as_deref(), &index.path, &selected)?,
-                compact,
-            );
+            let (mut store, _lease, managed) = writer(&db)?;
+            let report = compat::scoped(&mut store, repo.as_deref(), &index.path, &selected)?;
+            managed.finish(&store)?;
+            return out(report, compact);
         }
         Cmd::Index { options: o, .. } | Cmd::Sync { index: o, .. } => {
             let root = safe_root(&o.path)?;
             let id = selected_repo(&root, repo.as_deref())?;
-            let (mut store, _lease) = writer(&db)?;
+            let (mut store, _lease, managed) = writer(&db)?;
             let options = cg_indexer::IndexOptions {
                 excludes: o.exclude,
                 scip: o.scip,
@@ -458,6 +460,7 @@ pub fn run() -> Result<()> {
                 no_scip_guard: o.no_scip_guard,
             };
             let report = lifecycle::index_report(&mut store, &root, &id, &options)?;
+            managed.finish(&store)?;
             if quiet_index {
                 return Ok(());
             }

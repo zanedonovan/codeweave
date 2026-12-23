@@ -1,0 +1,50 @@
+{
+  "baseline": {
+    "binary_sha256": "07971363f69a70723a847e7fe3d9449f24515622123177e0e7d35344d78a6a8d",
+    "fixture_generator_sha256": "0d15358235919b2446c1670f2963f20cecf123772330725d44353b61f9b26983",
+    "late_segment_present": true,
+    "decoy_names_present": true,
+    "source_free_filters": true,
+    "full_exact_identity": true,
+    "repeated_name": true,
+    "raw_names": [
+      "MarmosetDecoy0",
+      "MarmosetDecoy1",
+      "MarmosetDecoy2",
+      "MarmosetDecoy3",
+      "MarmosetDecoy4",
+      "MarmosetDecoy5",
+      "MarmosetDecoy6",
+      "MarmosetDecoy7",
+      "MarmosetDecoy8",
+      "MarmosetDecoy9",
+      "MarmosetDecoy10",
+      "MarmosetDecoy11",
+      "AlphaBetaGammaDeltaEpsilonZetaEtaThetaIotaKappaLambdaMuNuXiOmicronPiRhoSigmaMarmoset"
+    ]
+  },
+  "current": {
+    "binary_sha256": "9644ca35b9aa5a57ce4fe1a058f732c21745d76b43ebe0383883ee3098cb8429",
+    "fixture_generator_sha256": "0d15358235919b2446c1670f2963f20cecf123772330725d44353b61f9b26983",
+    "late_segment_present": true,
+    "decoy_names_present": true,
+    "source_free_filters": true,
+    "full_exact_identity": true,
+    "repeated_name": true,
+    "raw_names": [
+      "MarmosetDecoy0",
+      "MarmosetDecoy1",
+      "MarmosetDecoy2",
+      "MarmosetDecoy3",
+      "MarmosetDecoy4",
+      "MarmosetDecoy5",
+      "MarmosetDecoy6",
+      "MarmosetDecoy7",
+      "MarmosetDecoy8",
+      "MarmosetDecoy9",
+      "MarmosetDecoy10",
+      "MarmosetDecoy11",
+      "AlphaBetaGammaDeltaEpsilonZetaEtaThetaIotaKappaLambdaMuNuXiOmicronPiRhoSigmaMarmoset"
+    ]
+  }
+}

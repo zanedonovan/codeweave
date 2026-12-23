@@ -17,6 +17,7 @@ pub(crate) struct Evidence {
     pub limited: bool,
 }
 struct Word {
+    original: String,
     alternatives: Vec<Vec<String>>,
     shaped: bool,
 }
@@ -43,6 +44,7 @@ fn words(q: &str) -> Vec<Word> {
                     .collect()
             };
             Some(Word {
+                original: key,
                 alternatives,
                 shaped,
             })
@@ -60,16 +62,46 @@ pub(crate) fn lookup(db: &Connection, repo: &str, q: &ParsedQuery) -> Result<Evi
     {
         return Ok(result);
     }
+    let (ordered, limited) = ranked(db, repo, &q.text)?;
+    result.limited = limited;
+    let mut read = db.prepare_cached(
+        "SELECT data FROM node WHERE repo=? AND id=? AND length(CAST(data AS BLOB))<=65536",
+    )?;
+    for (std::cmp::Reverse(count), sid, _) in ordered {
+        use rusqlite::OptionalExtension;
+        if let Some(n) = read
+            .query_row(params![repo, sid], |r| decode::<Node>(r.get(0)?))
+            .optional()?
+        {
+            result.scores.insert(n.id.clone(), count);
+            result.nodes.push(n);
+        } else {
+            result.limited = true;
+        }
+    }
+    Ok(result)
+}
+
+/// Ranked IDs and independent original words. No source, signature or node JSON read.
+type RankedWordHit = (std::cmp::Reverse<usize>, String, Vec<String>);
+pub(super) fn ranked(
+    db: &Connection,
+    repo: &str,
+    text: &str,
+) -> Result<(Vec<RankedWordHit>, bool)> {
+    let mut limited = false;
     let mut found = BTreeMap::<String, (bool, BTreeMap<usize, BTreeSet<String>>)>::new();
     let mut st=db.prepare_cached("SELECT n.id,n.name,n.path,f.language FROM names JOIN node n ON n.sid=names.rowid JOIN file f ON f.repo=n.repo AND f.path=n.path WHERE n.repo=? AND names MATCH ? AND lower(f.language) NOT IN ('yaml','yml','properties') AND lower(n.path) NOT GLOB '*.yaml' AND lower(n.path) NOT GLOB '*.yml' AND lower(n.path) NOT GLOB '*.properties'  AND n.kind IN ('class','interface','struct','enum','trait','function','method','property','field','constant','variable','type_alias','protocol') AND length(CAST(n.id AS BLOB)) BETWEEN 1 AND 2048 AND length(CAST(n.name AS BLOB)) BETWEEN 1 AND 512 AND length(CAST(n.path AS BLOB)) <= 4096 AND length(f.language)<=64 LIMIT ?")?;
-    let words = words(&q.text);
+    let words = words(text);
     let groups = lex::alias_groups(
         &words
             .iter()
             .map(|w| w.alternatives.iter().map(|a| a.join(" ")).collect())
             .collect::<Vec<_>>(),
     );
+    let mut labels = BTreeMap::new();
     for (w, group) in words.iter().zip(groups) {
+        labels.entry(group).or_insert(&w.original);
         let terms = w
             .alternatives
             .iter()
@@ -97,7 +129,7 @@ pub(crate) fn lookup(db: &Connection, repo: &str, q: &ParsedQuery) -> Result<Evi
             })?
             .collect::<rusqlite::Result<Vec<_>>>()?;
         if matches.len() > PER_WORD {
-            result.limited = true;
+            limited = true;
             continue;
         }
         let mut matched = Vec::new();
@@ -131,33 +163,22 @@ pub(crate) fn lookup(db: &Connection, repo: &str, q: &ParsedQuery) -> Result<Evi
         // A plural and its spelling alternative cannot masquerade as two
         // independent words. Use the actual constituents that survived.
         let mut used = BTreeSet::new();
-        for term in terms.into_values() {
+        let mut matched_words = vec![];
+        for (group, term) in terms {
             if let Some(t) = term.into_iter().find(|t| !used.contains(t)) {
                 used.insert(t);
+                matched_words.push(labels[&group].clone());
             }
         }
         if qualified || used.len() >= 2 {
-            ordered.push((std::cmp::Reverse(used.len()), sid));
+            matched_words.sort();
+            ordered.push((std::cmp::Reverse(used.len()), sid, matched_words));
         }
     }
     ordered.sort();
-    result.limited |= ordered.len() > MAX_EXTRA;
-    let mut read = db.prepare_cached(
-        "SELECT data FROM node WHERE repo=? AND id=? AND length(CAST(data AS BLOB))<=65536",
-    )?;
-    for (std::cmp::Reverse(count), sid) in ordered.into_iter().take(MAX_EXTRA) {
-        use rusqlite::OptionalExtension;
-        if let Some(n) = read
-            .query_row(params![repo, sid], |r| decode::<Node>(r.get(0)?))
-            .optional()?
-        {
-            result.scores.insert(n.id.clone(), count);
-            result.nodes.push(n);
-        } else {
-            result.limited = true;
-        }
-    }
-    Ok(result)
+    limited |= ordered.len() > MAX_EXTRA;
+    ordered.truncate(MAX_EXTRA);
+    Ok((ordered, limited))
 }
 
 /// A bag of bare names (not a prose question) can identify its declaring

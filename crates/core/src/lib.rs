@@ -10,6 +10,9 @@ mod search;
 pub mod query_syntax;
 pub mod context_rank;
 pub mod identifier_words;
+pub mod prompt_intent;
+mod prompt_evidence;
+pub use prompt_evidence::{PromptHint, PromptMatches};
 mod lexical_retrieval;
 mod adaptive_context;
 

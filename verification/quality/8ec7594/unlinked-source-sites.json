@@ -1,0 +1,2154 @@
+{
+  "product": "8ec75944abf05fcb382c9fa89c34471a7f5f1b89",
+  "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "recognized": 2920,
+  "unlinked": 1231,
+  "phase21_ledger_sha256": "9eeb976f01ce0d17ce71b9ebb82e1f6264aaa30f2fbf9f5fecfacbd330d49973",
+  "scope_planning_ledger_sha256": "09db60696d0918a08deb6b0663d85664b52fb8d444b556cb5fd420cfd7f40eca",
+  "counts_in_file_level_buckets": {
+    "mixed-provider-local": 313,
+    "local-primary": 363,
+    "host-or-policy": 491,
+    "provider-operation": 64
+  },
+  "files": {
+    "__tests__/architecture-guards.test.ts": {
+      "suite_sha256": "ab10c921e881ef965448f3db96cb457c486e3ae6283325bc8a6f31cc486f60c9",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        38,
+        55,
+        81,
+        88,
+        94,
+        115,
+        130,
+        146,
+        192,
+        199,
+        226
+      ]
+    },
+    "__tests__/attach-resolver.test.ts": {
+      "suite_sha256": "6e906090f207a4d8c6be3aeb9603497f50a4550315c98ebb49f19f0016d447bb",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        87,
+        92,
+        97,
+        109,
+        118,
+        122,
+        144,
+        152,
+        164,
+        175,
+        193,
+        204,
+        231,
+        247
+      ]
+    },
+    "__tests__/batch-budget.test.ts": {
+      "suite_sha256": "05a948f3732bcb69c2c9558a70e443de32691bde579ffeb7db7d59f88bedbabe",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        40,
+        45,
+        51,
+        61,
+        66,
+        72,
+        76,
+        89,
+        112,
+        121,
+        136,
+        155,
+        180,
+        214,
+        247,
+        275,
+        303,
+        334,
+        359,
+        429,
+        439
+      ]
+    },
+    "__tests__/batched-ref-cleanup.test.ts": {
+      "suite_sha256": "6d8cf941b9c6282dbf79d81fd2c995a396dcaaf4f813f766da444fff42eff89d",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        84,
+        103,
+        118
+      ]
+    },
+    "__tests__/batchwrite-byte-cap-omni.test.ts": {
+      "suite_sha256": "7d3a6e6cd68fb4bfa41704d8b5c951cc1d354a06dcad06bb2b3637e1dcc0fc3c",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        39
+      ]
+    },
+    "__tests__/batchwrite-idempotency.test.ts": {
+      "suite_sha256": "a05d82a8cb9efc53cf30a079407a483dc98b44839c67b317ed9189bfd577ffa8",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        371,
+        429,
+        466,
+        488,
+        514,
+        521,
+        618,
+        706,
+        724,
+        770
+      ]
+    },
+    "__tests__/batchwrite-recovery-omni.test.ts": {
+      "suite_sha256": "ad1b0a6a8f71f196266e06129a1d529be56082615ba81d9a908bbd3444e5b33e",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        77,
+        140,
+        322,
+        411
+      ]
+    },
+    "__tests__/bounded-framework-ids.test.ts": {
+      "suite_sha256": "2949262bdc9efd5ed70d2402ade5f627e28272ecb6da135ad2d275702ff33f88",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        25,
+        37,
+        45
+      ]
+    },
+    "__tests__/bulk-window-heal.test.ts": {
+      "suite_sha256": "11b193598098cc67cf0766a2292da892761e5b3128c7f2f945587e8c52f4e515",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        39
+      ]
+    },
+    "__tests__/c-fnptr-kernel-sweep.test.ts": {
+      "suite_sha256": "8568e9c6fb0f137b1704fc3be6e09202f51166cfd9fc6b71d8a4a773f8b75eef",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        170,
+        186
+      ]
+    },
+    "__tests__/census.test.ts": {
+      "suite_sha256": "d98eee5fd362eaf3234f43304b0eafaea9170f1f1c88dd78de30ab571ea80b6d",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        28,
+        38,
+        44,
+        54,
+        88,
+        94,
+        100,
+        128
+      ]
+    },
+    "__tests__/cli-cross-repo-omni.test.ts": {
+      "suite_sha256": "01f849c59be84e0d4845f63898fdcc39096882de5dc673d3a8c3293e41671fe3",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        139,
+        143,
+        149,
+        153,
+        157,
+        161,
+        165,
+        169,
+        173,
+        179
+      ]
+    },
+    "__tests__/cli-daemon-explore.test.ts": {
+      "suite_sha256": "d2eca155cd984938737599039b7720308d625274266f8d484c3f35587a91dcb7",
+      "file_planning_bucket": "host-or-policy",
+      "lines_without_any_case_linked_pair": [
+        81,
+        93,
+        101
+      ]
+    },
+    "__tests__/cli-no-color.test.ts": {
+      "suite_sha256": "7e205cc8b30f6becdf983e5b919c70699f0d397070eaa1e67dd85b8c43a8830b",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        86,
+        93,
+        98,
+        103,
+        111,
+        117
+      ]
+    },
+    "__tests__/cli-repo-flag.test.ts": {
+      "suite_sha256": "0a64606fa77d3b4f499bb6d16413ab7f5b7db72bc21ec4674f1ee299473f71cb",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        81,
+        96
+      ]
+    },
+    "__tests__/cli-version.test.ts": {
+      "suite_sha256": "a4a9dcfb228ef2f01ef160c86725be5856151d8913668f74e84803d672dc8bec",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        44,
+        49,
+        53,
+        59,
+        66
+      ]
+    },
+    "__tests__/cloud-smoke.test.ts": {
+      "suite_sha256": "b65f8c690bed0a800ac0eda0d49b8f1582b1d9007f52fc1c6e652f5ddb2d7f9a",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        305,
+        352,
+        397,
+        429,
+        483,
+        522
+      ]
+    },
+    "__tests__/concurrent-locking.test.ts": {
+      "suite_sha256": "1852cc453c4d84913ff2ff5de80d4ee998b1c76586ce04fa250df8ea3a5b6d7e",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        123,
+        138
+      ]
+    },
+    "__tests__/connection-profile.test.ts": {
+      "suite_sha256": "30879c2bfaebb38f091529fa15c55c7810b503261f41d6954b6167c82807561e",
+      "file_planning_bucket": "provider-operation",
+      "lines_without_any_case_linked_pair": [
+        44,
+        48,
+        65,
+        104,
+        136,
+        155,
+        175,
+        193,
+        213,
+        223,
+        247,
+        252,
+        257,
+        265,
+        270,
+        291,
+        328,
+        346
+      ]
+    },
+    "__tests__/cooperative-yield.test.ts": {
+      "suite_sha256": "197f406985553bfb19561f1ee86c5dc894d08d5598aaf801a54417d89cd1269b",
+      "file_planning_bucket": "host-or-policy",
+      "lines_without_any_case_linked_pair": [
+        43,
+        50,
+        58,
+        66,
+        75,
+        79,
+        83,
+        87
+      ]
+    },
+    "__tests__/cross-repo-failures-omni.test.ts": {
+      "suite_sha256": "da14f0b8c571ddbf6071a5af494539f75ee75f03a4c20c207de85d06d9a91a27",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        182,
+        189,
+        198,
+        205,
+        212,
+        221,
+        233,
+        255,
+        262,
+        276,
+        292,
+        316,
+        326,
+        334,
+        346,
+        365,
+        374,
+        383,
+        401,
+        422
+      ]
+    },
+    "__tests__/cross-repo-mcp-omni.test.ts": {
+      "suite_sha256": "fe9318b2fe8c8029032c5c86a0f668b993e1a5d200cbf622574d1783a5465e77",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        155,
+        164,
+        171,
+        178,
+        184
+      ]
+    },
+    "__tests__/daemon-attach-log.test.ts": {
+      "suite_sha256": "76e7ca7afbb473d425c7b3354dca4d689b39011930929269e23f22fba24881ae",
+      "file_planning_bucket": "host-or-policy",
+      "lines_without_any_case_linked_pair": [
+        33,
+        39
+      ]
+    },
+    "__tests__/daemon-bind-failure.test.ts": {
+      "suite_sha256": "5e848f8eb92f219f4f9c90a8bd13e8a6b3889c8c65cf1654e31ac780246c9002",
+      "file_planning_bucket": "host-or-policy",
+      "lines_without_any_case_linked_pair": [
+        40,
+        75,
+        84
+      ]
+    },
+    "__tests__/daemon-client-liveness.test.ts": {
+      "suite_sha256": "0c56f9a4d84e23d70be089959907ebf253abc3b24e8d043305cd89979bf9453b",
+      "file_planning_bucket": "host-or-policy",
+      "lines_without_any_case_linked_pair": [
+        21,
+        26,
+        33,
+        37,
+        43,
+        56,
+        61,
+        65,
+        69,
+        74,
+        85,
+        101,
+        110,
+        134,
+        143,
+        152,
+        164,
+        175,
+        185
+      ]
+    },
+    "__tests__/daemon-manager.test.ts": {
+      "suite_sha256": "51664609bce0196a9680c3e2b9719d05985f90a085e1442f2a594ae83813fae4",
+      "file_planning_bucket": "host-or-policy",
+      "lines_without_any_case_linked_pair": [
+        25,
+        37,
+        44,
+        48,
+        88,
+        95,
+        102,
+        109
+      ]
+    },
+    "__tests__/daemon-registry.test.ts": {
+      "suite_sha256": "ae89827ae3ddfdd0c86262559fc38cb1c5992bd7eab701b8504d7dd633ecae07",
+      "file_planning_bucket": "host-or-policy",
+      "lines_without_any_case_linked_pair": [
+        59,
+        68,
+        72,
+        83,
+        97,
+        105
+      ]
+    },
+    "__tests__/daemon-socket-fallback.test.ts": {
+      "suite_sha256": "e6ab599ed5865290fe944556b41b8ecce85d90fc23b1b953f382b3519bc20232",
+      "file_planning_bucket": "host-or-policy",
+      "lines_without_any_case_linked_pair": [
+        82,
+        100,
+        113,
+        123,
+        129,
+        136,
+        149,
+        168,
+        179,
+        191,
+        206,
+        226,
+        243,
+        260
+      ]
+    },
+    "__tests__/db-perf.test.ts": {
+      "suite_sha256": "f2157cbe3f59be2877ba8531869d48418225c23af60f366787a0694315af9deb",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        125,
+        148,
+        333
+      ]
+    },
+    "__tests__/db-reopen-on-replace.test.ts": {
+      "suite_sha256": "c5079a8bb0da3c111aeb3fa4ba54e5b86f92604378517ffc6fcb0e5cf75980d6",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        70
+      ]
+    },
+    "__tests__/delete-files-concurrent.test.ts": {
+      "suite_sha256": "e935898fcfcaa64834dbcf5278e405a8f40d23d1bf91b8f113e773dbbb519454",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        131,
+        141,
+        161,
+        177,
+        188
+      ]
+    },
+    "__tests__/drop-repo-omni.test.ts": {
+      "suite_sha256": "17d7be15b116e982cf341c29b1d1dbb5e6a28d99c4048e2cb10248ab3a3afb30",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        152,
+        203,
+        235
+      ]
+    },
+    "__tests__/engineer-attach-omni.test.ts": {
+      "suite_sha256": "1a923f0c015cb87c76123a3a7aed8d8a047c5b6a804f8e64a050fec9c39aed7b",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        128,
+        133,
+        142,
+        152
+      ]
+    },
+    "__tests__/engineer-setup.test.ts": {
+      "suite_sha256": "7dac08040bf8cfc73bcda6c176e61a5d6ce97f74590c50abddf4da5ed6583928",
+      "file_planning_bucket": "provider-operation",
+      "lines_without_any_case_linked_pair": [
+        60,
+        80,
+        94,
+        114,
+        131,
+        144,
+        155,
+        167,
+        186
+      ]
+    },
+    "__tests__/explore-output-budget.test.ts": {
+      "suite_sha256": "a9a7911ec121fe955b68f3ac2e7af221238f4d3c5f3013e0097a82b7f31b38e7",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        25,
+        33,
+        38,
+        48,
+        79,
+        86,
+        93,
+        104,
+        114,
+        120,
+        195,
+        204,
+        212,
+        222,
+        230,
+        243,
+        252
+      ]
+    },
+    "__tests__/explore-result-count.test.ts": {
+      "suite_sha256": "5c2ec8d1507d37f5d11890bdea0f353970ac4b556f9837f5c31c08ebcdb81fb6",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        84
+      ]
+    },
+    "__tests__/explore-synth-constant-endpoints.test.ts": {
+      "suite_sha256": "bb380362db43bd78f2d317412811ed1f27c560fc410ce134182bf1c58e3c38bf",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        50
+      ]
+    },
+    "__tests__/extension-mapping.test.ts": {
+      "suite_sha256": "eee552cf6a46ed12d0b2b9fd0feed6fa4e87da560d82b010f7c328f9374c25ea",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        30,
+        38,
+        43
+      ]
+    },
+    "__tests__/extraction.test.ts": {
+      "suite_sha256": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        4410,
+        4420,
+        4430,
+        4440,
+        4449,
+        4474,
+        4483,
+        5497,
+        5543,
+        5666,
+        5908,
+        5935,
+        5962,
+        6005,
+        6045,
+        6060,
+        6088,
+        6155,
+        6294,
+        6373,
+        6408,
+        6438,
+        6480,
+        6523,
+        6857,
+        6862,
+        6866,
+        6882,
+        6898,
+        6914,
+        6932,
+        6946,
+        6970,
+        7038,
+        7064,
+        7094,
+        7113,
+        7142,
+        7166,
+        7197,
+        7234,
+        7258,
+        7279,
+        7296,
+        9977
+      ]
+    },
+    "__tests__/fatal-handler.test.ts": {
+      "suite_sha256": "ddcb6ac061bdd446d5bdeb908a54cc04578ae8c455af9e8eb7d21d31f40bae74",
+      "file_planning_bucket": "host-or-policy",
+      "lines_without_any_case_linked_pair": [
+        20,
+        24,
+        28,
+        35,
+        54,
+        79,
+        86,
+        93
+      ]
+    },
+    "__tests__/foundation.test.ts": {
+      "suite_sha256": "b356f18b1112b49a220d02bba6757c16c34a56d0f016f513cd145ce414cd1040",
+      "file_planning_bucket": "host-or-policy",
+      "lines_without_any_case_linked_pair": [
+        118,
+        130,
+        140,
+        149,
+        166,
+        186,
+        214,
+        220,
+        236,
+        301,
+        365,
+        375,
+        386,
+        399,
+        463,
+        468,
+        475,
+        485,
+        492,
+        500,
+        513
+      ]
+    },
+    "__tests__/frameworks.test.ts": {
+      "suite_sha256": "2b6550c7537f3d3f763bef460f6a925ac81836d64eda3796c4815cea8cec4c2a",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        14,
+        38,
+        43,
+        1114,
+        1181,
+        1247,
+        1349
+      ]
+    },
+    "__tests__/frontload-hook.test.ts": {
+      "suite_sha256": "268565ca8aaec0ebfa7eb256219ed8af96895d84c018f2651273407689d03613",
+      "file_planning_bucket": "host-or-policy",
+      "lines_without_any_case_linked_pair": [
+        43,
+        51,
+        58,
+        67,
+        77,
+        85,
+        95,
+        103,
+        117,
+        127,
+        134
+      ]
+    },
+    "__tests__/full-journey-omni.test.ts": {
+      "suite_sha256": "f2f0aceb9f1a2b005d8a12edc16da62af8a3f418ef636f656359ab158ad0ceb2",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        194,
+        257,
+        294,
+        346,
+        370,
+        440
+      ]
+    },
+    "__tests__/generated-detection.test.ts": {
+      "suite_sha256": "794e69238a8eda0ebf60b7bb2ff9efa2718005c7afc1fb972ea1b54e8944bc19",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        21,
+        32,
+        37,
+        48
+      ]
+    },
+    "__tests__/git-hooks.test.ts": {
+      "suite_sha256": "2771f8327301d4625e2ffb447ddbf89ef131210f50cabd45a755517fe998c965",
+      "file_planning_bucket": "host-or-policy",
+      "lines_without_any_case_linked_pair": [
+        50,
+        68,
+        78,
+        90,
+        102,
+        116,
+        129
+      ]
+    },
+    "__tests__/glyphs.test.ts": {
+      "suite_sha256": "de5c929fedc555dc838e1b4a285834fb124582cd13e0bd6d5fc77dae3ef9d502",
+      "file_planning_bucket": "host-or-policy",
+      "lines_without_any_case_linked_pair": [
+        79,
+        89,
+        104,
+        115,
+        125,
+        132,
+        144,
+        151,
+        158,
+        165,
+        172,
+        179,
+        200,
+        224,
+        236,
+        245,
+        249,
+        259
+      ]
+    },
+    "__tests__/grammar-wasm-bytes.test.ts": {
+      "suite_sha256": "60c74be246835ec37d62d558fbdf74bd89de380ff074063f72dcdea8487049f0",
+      "file_planning_bucket": "host-or-policy",
+      "lines_without_any_case_linked_pair": [
+        23,
+        31,
+        36,
+        41
+      ]
+    },
+    "__tests__/include-config.test.ts": {
+      "suite_sha256": "0ee9520f1ff692b05a455b4f7218b687a41048413034049da2a1f51c5c5c1e4a",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        253,
+        263
+      ]
+    },
+    "__tests__/index-orphan-watchdog.test.ts": {
+      "suite_sha256": "ec48e3f400fbd6a52ec41b6d9ef0fc599c52741f4d8840252dfeff504af379a1",
+      "file_planning_bucket": "host-or-policy",
+      "lines_without_any_case_linked_pair": [
+        63
+      ]
+    },
+    "__tests__/installer-targets.test.ts": {
+      "suite_sha256": "5da01499c2492db3322cd15f9e39899c31e86953eaa41f9fed27bf41208e6abe",
+      "file_planning_bucket": "host-or-policy",
+      "lines_without_any_case_linked_pair": [
+        238,
+        254,
+        265,
+        272,
+        305,
+        314,
+        331,
+        346,
+        356,
+        370,
+        385,
+        401,
+        410,
+        424,
+        437,
+        448,
+        463,
+        479,
+        489,
+        504,
+        691,
+        710,
+        742,
+        762,
+        809,
+        837,
+        929,
+        940,
+        951,
+        967,
+        974,
+        991,
+        1016,
+        1068,
+        1087,
+        1109,
+        1118,
+        1122,
+        1131,
+        1163,
+        1171,
+        1178,
+        1189,
+        1197,
+        1206,
+        1219,
+        1229,
+        1243,
+        1254,
+        1514,
+        1530,
+        1538,
+        1553,
+        1567,
+        1581,
+        1616,
+        1634,
+        1644,
+        1660,
+        1718,
+        1728,
+        1735,
+        1802,
+        1814,
+        1827,
+        1836,
+        1872,
+        1886,
+        1900,
+        1933,
+        1949
+      ]
+    },
+    "__tests__/installer.test.ts": {
+      "suite_sha256": "31079c027411c1d9bd4b09dc769032a745bee7dcdadea13c4cbea40642dee491",
+      "file_planning_bucket": "host-or-policy",
+      "lines_without_any_case_linked_pair": [
+        56,
+        68,
+        97
+      ]
+    },
+    "__tests__/instance-mode-router.test.ts": {
+      "suite_sha256": "a2cf7f3e2c39adb2dfce68df569e1f73ba058e9d7ea4948211f3f7d3f23270d3",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        59
+      ]
+    },
+    "__tests__/integration/lru-cache.test.ts": {
+      "suite_sha256": "95c1a423946dbb896a483ceff7333f55e17144063da8286afb4a098c028ee496",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        23,
+        38,
+        55,
+        71,
+        78,
+        87,
+        93
+      ]
+    },
+    "__tests__/integration/mcp-input-limits.test.ts": {
+      "suite_sha256": "b473335bb8c64a9a13732a799f48066685fcc76985023c62012429c3f3de6fb3",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        52,
+        57,
+        64,
+        71,
+        78,
+        85,
+        95,
+        102,
+        109
+      ]
+    },
+    "__tests__/iterate-nodes-by-kind.test.ts": {
+      "suite_sha256": "9eb7766c34a4ce6d7d4fbdb73eaa1c5a0be594992718cac88eff8eda11239c23",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        46,
+        58
+      ]
+    },
+    "__tests__/kernel-ccpp-parity.test.ts": {
+      "suite_sha256": "0de3d1630493ed72c437981ef386daa1a31e85770f9d09fe949bdeb901559aae",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        106,
+        111,
+        116,
+        124,
+        138,
+        151
+      ]
+    },
+    "__tests__/kernel-csharp-parity.test.ts": {
+      "suite_sha256": "28b15e7f34acfa7ce1ab2d1d11288cd0ed9a6149bf3cead5b8a52c3a771bcc8c",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        119,
+        127,
+        181
+      ]
+    },
+    "__tests__/kernel-dart-parity.test.ts": {
+      "suite_sha256": "6629c2837881ff13224ac359888211b237eeb631c99d2b240a12f75c042800cf",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        124,
+        129,
+        136,
+        148,
+        180
+      ]
+    },
+    "__tests__/kernel-grammar-parity.test.ts": {
+      "suite_sha256": "6c7a306d81cb131fb814715e7731ad0b68b3749785d8d80e9cf0b503cbd6386c",
+      "file_planning_bucket": "host-or-policy",
+      "lines_without_any_case_linked_pair": [
+        56
+      ]
+    },
+    "__tests__/kernel-kotlin-parity.test.ts": {
+      "suite_sha256": "a86a64f34445c6bc992a8fe15ae147deefb68a92bbf4b6a9ac406d3750e6480b",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        114,
+        119
+      ]
+    },
+    "__tests__/kernel-lua-parity.test.ts": {
+      "suite_sha256": "1337c42053fb3cd73e931219fddfde38e26f7a744bf2e2e0bd27beb8cf8b2865",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        116,
+        143,
+        149,
+        168,
+        174,
+        189
+      ]
+    },
+    "__tests__/kernel-php-parity.test.ts": {
+      "suite_sha256": "9561554667394d9e622b6619ad9d1b6b1d8609484a54dc8c57579a75f5bb9406",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        120,
+        129,
+        136
+      ]
+    },
+    "__tests__/kernel-r-parity.test.ts": {
+      "suite_sha256": "e98a70865e0fe2420b219a61363f23129248cbea1fe246ce8493282016fea1fb",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        105,
+        131,
+        139
+      ]
+    },
+    "__tests__/kernel-ruby-parity.test.ts": {
+      "suite_sha256": "9242ef86407a9783ff646336959ee5e99080fc7b932bfb74999f464ae4e56d0b",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        103,
+        112,
+        118
+      ]
+    },
+    "__tests__/kernel-rustlang-parity.test.ts": {
+      "suite_sha256": "b5a9de8dc37c0fb3f0aafa17542f4df6fcf6b87ba181f8394e27bbe450a1746f",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        101,
+        109
+      ]
+    },
+    "__tests__/kernel-scaffold.test.ts": {
+      "suite_sha256": "d6d45fde9278790c04c1bd610baddc5931e706c06cddb042e1f38b066bc0a9b1",
+      "file_planning_bucket": "host-or-policy",
+      "lines_without_any_case_linked_pair": [
+        68,
+        73,
+        83,
+        100,
+        151,
+        159,
+        165,
+        170
+      ]
+    },
+    "__tests__/kernel-scala-parity.test.ts": {
+      "suite_sha256": "1fdba28ce9ef6b461132c0b023af81dfd7c4126e60364ecdd809d154dc22a2dd",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        126,
+        131,
+        138,
+        166
+      ]
+    },
+    "__tests__/kernel-swift-parity.test.ts": {
+      "suite_sha256": "c78c3dd9c9938a698cf21e332644dc0aeb310cc3892f58316cbe5311d0ba4591",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        109,
+        117
+      ]
+    },
+    "__tests__/kernel-tsjs-parity.test.ts": {
+      "suite_sha256": "e637f15d6ba67ce731bf837a32a0f2a83f3dd9e8b17bc389aceeddbff9f920b5",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        106,
+        111,
+        116,
+        121,
+        126,
+        131,
+        143,
+        170
+      ]
+    },
+    "__tests__/liveness-watchdog.test.ts": {
+      "suite_sha256": "d9d6e3fb89552412f8a3a78ee8378ff6fdfd65f8b8396f41e14024b907d25f4f",
+      "file_planning_bucket": "host-or-policy",
+      "lines_without_any_case_linked_pair": [
+        21,
+        29,
+        37,
+        101,
+        110,
+        121,
+        143,
+        162,
+        176,
+        194
+      ]
+    },
+    "__tests__/mcp-catchup-gate.test.ts": {
+      "suite_sha256": "9d0d0f125726ed0d5daaa8e837051f76ccf796a60d598ccfbae499cf90ef8f88",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        61,
+        74,
+        90,
+        107,
+        121,
+        152,
+        172
+      ]
+    },
+    "__tests__/mcp-daemon.test.ts": {
+      "suite_sha256": "06c1359c4b7ecf196ef564562684656eae14537c4bf7e2d4aa8b4adac62bab07",
+      "file_planning_bucket": "host-or-policy",
+      "lines_without_any_case_linked_pair": [
+        210,
+        252,
+        278,
+        312,
+        324,
+        353,
+        400,
+        422,
+        439
+      ]
+    },
+    "__tests__/mcp-debounce-env.test.ts": {
+      "suite_sha256": "189051f7ec07152e9938afdea132184113419d89edea7b4b5eb62a4d37d06657",
+      "file_planning_bucket": "host-or-policy",
+      "lines_without_any_case_linked_pair": [
+        22,
+        28,
+        35,
+        43,
+        50
+      ]
+    },
+    "__tests__/mcp-initialize.test.ts": {
+      "suite_sha256": "131d1ade6faad74d7fb977061ad9e6c10635340d94bc794cbb793bfdee2ed22d",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        126,
+        138,
+        166
+      ]
+    },
+    "__tests__/mcp-ppid-watchdog.test.ts": {
+      "suite_sha256": "257df627d7e9348bae14328583449992ad3994f4a01e7908001543c6266badf8",
+      "file_planning_bucket": "host-or-policy",
+      "lines_without_any_case_linked_pair": [
+        82
+      ]
+    },
+    "__tests__/mcp-require-project-path.test.ts": {
+      "suite_sha256": "9d1a9e2a69f48a0e4d937d1ce7a0b1ae60f9da444feca7208441880d4e76f874",
+      "file_planning_bucket": "host-or-policy",
+      "lines_without_any_case_linked_pair": [
+        43,
+        50,
+        64,
+        71,
+        99,
+        105
+      ]
+    },
+    "__tests__/mcp-roots.test.ts": {
+      "suite_sha256": "535d77810591aa970bc3343c7156963ff82a22bcbe32ee6f7335084a66cd85a6",
+      "file_planning_bucket": "host-or-policy",
+      "lines_without_any_case_linked_pair": [
+        104,
+        136,
+        161
+      ]
+    },
+    "__tests__/mcp-staleness-banner.test.ts": {
+      "suite_sha256": "4aeb9ea73655e91bb49592dd55970c66388c59dc563dfe23498d7f7e410133ea",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        101,
+        133,
+        155,
+        173,
+        192,
+        196,
+        210
+      ]
+    },
+    "__tests__/mcp-startup-orphan.test.ts": {
+      "suite_sha256": "f4ca6c0ab3c87f09d552c581ee2b78dd2060525a028167eef614f28054c99186",
+      "file_planning_bucket": "host-or-policy",
+      "lines_without_any_case_linked_pair": [
+        86,
+        98
+      ]
+    },
+    "__tests__/mcp-unindexed.test.ts": {
+      "suite_sha256": "9f6d23a4ac2a7aab053be3e71bddba83724a3d5085d3a8d638f08a54810c0fed",
+      "file_planning_bucket": "host-or-policy",
+      "lines_without_any_case_linked_pair": [
+        121,
+        139,
+        149,
+        178,
+        210,
+        222,
+        231,
+        263
+      ]
+    },
+    "__tests__/multi-repo-explore-omni.test.ts": {
+      "suite_sha256": "2eb7a6f7611262e064046c615ca2f1c047df171c3aeb5ff90ac01100983051d8",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        228,
+        238,
+        248,
+        256,
+        264,
+        275
+      ]
+    },
+    "__tests__/node-version-check.test.ts": {
+      "suite_sha256": "54add9c519e14ab9542439c8172b4939f0137dd814d23d1de0cfa0998ebb7dfc",
+      "file_planning_bucket": "host-or-policy",
+      "lines_without_any_case_linked_pair": [
+        29,
+        50,
+        56,
+        65,
+        74,
+        86,
+        93,
+        105,
+        113,
+        119,
+        125
+      ]
+    },
+    "__tests__/omni-setup.test.ts": {
+      "suite_sha256": "092f2c426e69e20377b40dc0c875c9831e5cd9892184439ca2004ca33023758c",
+      "file_planning_bucket": "provider-operation",
+      "lines_without_any_case_linked_pair": [
+        66,
+        81,
+        109,
+        121,
+        166,
+        200,
+        233,
+        257,
+        305,
+        339,
+        369,
+        391,
+        454,
+        493
+      ]
+    },
+    "__tests__/orphaned-refs-sweep.test.ts": {
+      "suite_sha256": "74f5661963252e9ed01a585a3969fe9197fef61fdb45c3ff37c6ef6da124a63e",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        118,
+        144,
+        158,
+        190
+      ]
+    },
+    "__tests__/out-of-repo-scratch.test.ts": {
+      "suite_sha256": "683d09eb94f2476167bbb6213825465ee126102a008061bde5d6902e2b2b94d6",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        77,
+        107,
+        151,
+        192,
+        205,
+        245,
+        283,
+        331
+      ]
+    },
+    "__tests__/parse-pool.test.ts": {
+      "suite_sha256": "0c583f2d65de6e65edb205a1a57e19f70cd6ba8c084ee3498593aa2cb7c19b1e",
+      "file_planning_bucket": "host-or-policy",
+      "lines_without_any_case_linked_pair": [
+        92,
+        96,
+        106,
+        110,
+        114,
+        125,
+        132,
+        147,
+        154,
+        164,
+        175,
+        187,
+        205,
+        230,
+        238
+      ]
+    },
+    "__tests__/path-budget.test.ts": {
+      "suite_sha256": "d008436c511f955b225a1ea2bc88cab797f8d859a755dbf6c8e3de7556551159",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        49,
+        59,
+        71
+      ]
+    },
+    "__tests__/php-property-receiver-resolution.test.ts": {
+      "suite_sha256": "64b3d8d68664af000f1748ee1d8bfc3989cb063ac36b7ea7794450e8c5ba30a3",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        313
+      ]
+    },
+    "__tests__/plugin-manifests.test.ts": {
+      "suite_sha256": "8a2291d468594c3325af1027d7f30ae29a25768d94b5ef064b2edda68c4c7d0c",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        56,
+        73,
+        97,
+        126,
+        176,
+        196,
+        233,
+        241
+      ]
+    },
+    "__tests__/portal-code-search.test.ts": {
+      "suite_sha256": "c1d5c74c5a1680432e1f49490e87b92d8c46bf07e4ac3cbc353994800143fda6",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        222,
+        250,
+        283,
+        306,
+        313,
+        327,
+        334
+      ]
+    },
+    "__tests__/portal-collect.test.ts": {
+      "suite_sha256": "8620b6202055a0bb7f1ec2202e2ef88b683cbb41c1cbc918827b8192f10463ca",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        95,
+        125,
+        136,
+        149,
+        162,
+        168,
+        184
+      ]
+    },
+    "__tests__/portal-dashboard.test.ts": {
+      "suite_sha256": "c98ad46b5814dd1ad6bdf5e9f81c0bee62ef60a6f0c044f0eab7eda990710576",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        37,
+        54,
+        60,
+        73,
+        85,
+        136,
+        155,
+        176,
+        184,
+        190,
+        202,
+        222,
+        237
+      ]
+    },
+    "__tests__/portal-metrics.test.ts": {
+      "suite_sha256": "a73fbf5f8629bc356350f3600ccd819635a528a3a1b01a0eab8584f3fa4a7541",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        21,
+        35,
+        42,
+        47,
+        53,
+        61,
+        70
+      ]
+    },
+    "__tests__/portal-render.test.ts": {
+      "suite_sha256": "ace23cb3d4c2016835d34dc52122afc87ecc68ff09aeceec48f12896138d5840",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        64,
+        97,
+        114,
+        124,
+        133,
+        166,
+        173,
+        189
+      ]
+    },
+    "__tests__/ppid-watchdog.test.ts": {
+      "suite_sha256": "89fffa82e100df5326168d3139d2111f6a3896391be59b6d34b6f0c92526f4e9",
+      "file_planning_bucket": "host-or-policy",
+      "lines_without_any_case_linked_pair": [
+        30,
+        42,
+        53,
+        69,
+        81,
+        92,
+        108,
+        121,
+        135,
+        149,
+        155,
+        159,
+        165,
+        172
+      ]
+    },
+    "__tests__/pr19-improvements.test.ts": {
+      "suite_sha256": "77ba69e2a02e29fdc48adeb0065337aab2093a91d37964deca385609d95deec3",
+      "file_planning_bucket": "host-or-policy",
+      "lines_without_any_case_linked_pair": [
+        79,
+        88,
+        98,
+        103,
+        108,
+        112,
+        117,
+        124,
+        136,
+        244,
+        297,
+        308,
+        313,
+        334,
+        390,
+        422,
+        445,
+        475,
+        507,
+        512,
+        519,
+        537,
+        559,
+        590,
+        626,
+        668,
+        688,
+        696,
+        710
+      ]
+    },
+    "__tests__/proxy-connect.test.ts": {
+      "suite_sha256": "8b75e0806ed171f2aa60e1e33fab8c55b34602888a723769a1851fa96498d47e",
+      "file_planning_bucket": "host-or-policy",
+      "lines_without_any_case_linked_pair": [
+        55,
+        74,
+        80
+      ]
+    },
+    "__tests__/push-plan.test.ts": {
+      "suite_sha256": "b82c79dfb5c52751faf1386d9ac0ef8320f3f1be55a87b39f76281dc13946ea1",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        13,
+        20,
+        26,
+        35,
+        40,
+        55
+      ]
+    },
+    "__tests__/query-pool.test.ts": {
+      "suite_sha256": "f7aea7cf117d02a51d651ee4cc91e85175309b99d9d15ee7ebc7d06e649f8d20",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        70,
+        74,
+        77,
+        87,
+        94,
+        118,
+        127,
+        148,
+        163,
+        173,
+        183,
+        200
+      ]
+    },
+    "__tests__/registry-chaos-omni.test.ts": {
+      "suite_sha256": "7e9ef07080cae5cfb94d830c5780237530e63061c66acf0abc2a2b96bb28fe7d",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        110
+      ]
+    },
+    "__tests__/registry-data-plane-omni.test.ts": {
+      "suite_sha256": "21953249e563eb33cdcb0a2da826e6348d97bd43e6b492c0cde6f8d89e136475",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        82
+      ]
+    },
+    "__tests__/registry-drift-chain-omni.test.ts": {
+      "suite_sha256": "f19b4b04450bedbb0c9162e609d0091b9e536823b72a48da5269d36b5b7f554f",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        86
+      ]
+    },
+    "__tests__/registry-failure-matrix-omni.test.ts": {
+      "suite_sha256": "22b743d952b89ec734c7a89d959633f56b60735f0bcd3ffb27a36a7ecda046a2",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        268,
+        273,
+        297,
+        308,
+        322,
+        332,
+        348,
+        369,
+        384,
+        398,
+        414,
+        453,
+        496,
+        547,
+        582,
+        603
+      ]
+    },
+    "__tests__/registry-job-lifecycle-omni.test.ts": {
+      "suite_sha256": "d0bf671001b68ca4f36a9b25eba006359c90d8ceb126a476bd0517564ca70dd7",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        35
+      ]
+    },
+    "__tests__/registry-ledger-omni.test.ts": {
+      "suite_sha256": "4b0fa0d2e995f64cff344cce7013cf3c8fcf947ca8a0e4d69621ba15109aaa25",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        27
+      ]
+    },
+    "__tests__/registry-plumbing-omni.test.ts": {
+      "suite_sha256": "53dc571d2b0ff0cc3bcd8fb484e4765b6227cfc3bb59e1d768c432b141f62820",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        25
+      ]
+    },
+    "__tests__/remove-binary.test.ts": {
+      "suite_sha256": "fb31b90c294b5a51d297b7b529ec208e3d9714c5b31c43e7306edb2a0c77ac3d",
+      "file_planning_bucket": "host-or-policy",
+      "lines_without_any_case_linked_pair": [
+        62,
+        77,
+        89,
+        104,
+        112,
+        123,
+        132,
+        145,
+        180,
+        192,
+        198,
+        210,
+        217,
+        227,
+        230
+      ]
+    },
+    "__tests__/repo-router.test.ts": {
+      "suite_sha256": "794eea084b8dcc6135e122ab515932628e054f4223a80f0d6fb3d6b12fb6bddf",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        39,
+        45,
+        51,
+        57,
+        63,
+        72,
+        81,
+        87,
+        112,
+        130,
+        222,
+        251,
+        288
+      ]
+    },
+    "__tests__/resolution.test.ts": {
+      "suite_sha256": "ed1ba17aa8a0cf147176d820688ee300528272cd55a160c23a030c818884ec99",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        48,
+        94,
+        184,
+        245,
+        307,
+        419,
+        433,
+        447,
+        496,
+        534,
+        556,
+        578,
+        597,
+        645,
+        653,
+        660,
+        667,
+        677,
+        690,
+        695,
+        701,
+        707,
+        721,
+        728,
+        751,
+        774,
+        790,
+        800,
+        863,
+        1576,
+        1587,
+        1600,
+        1648,
+        1659,
+        1772,
+        1804,
+        1825,
+        1863,
+        1891,
+        2153,
+        2180,
+        2809,
+        3226
+      ]
+    },
+    "__tests__/resolver-pool-sizing.test.ts": {
+      "suite_sha256": "7afeca85d48d51af2deb0cb1b6d337983ef29ac8d376b94f117d864315063fda",
+      "file_planning_bucket": "host-or-policy",
+      "lines_without_any_case_linked_pair": [
+        39,
+        44,
+        49,
+        56,
+        65,
+        69,
+        78,
+        84,
+        94,
+        110
+      ]
+    },
+    "__tests__/restore-incoming-scoped.test.ts": {
+      "suite_sha256": "b4ba5951751c2b99c14c81e59ed91ea45f84527f7edecddb7699aa3e7e48e43a",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        41
+      ]
+    },
+    "__tests__/scip-guard.test.ts": {
+      "suite_sha256": "9d2cfe99044ae80ded572a12020d3506acbd0d021059a4a7990e0c54d77abc0e",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        104,
+        146,
+        156,
+        244,
+        322,
+        381,
+        474,
+        526,
+        627,
+        665,
+        695
+      ]
+    },
+    "__tests__/scip-phonebook.test.ts": {
+      "suite_sha256": "49572fa0fe2816da604200d01c6302a57467de16f626385aa5a5498fcccad686",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        23,
+        48,
+        56
+      ]
+    },
+    "__tests__/scip-sync-omni.test.ts": {
+      "suite_sha256": "8479dca5843bc82f09cc951433ed6f7e55bde68929804b506409f6a56f7f3a87",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        55
+      ]
+    },
+    "__tests__/security.test.ts": {
+      "suite_sha256": "d9646ccd0f934c06eb7a6280573178a1f01ef8abfbb5e756ddf96614f596c195",
+      "file_planning_bucket": "host-or-policy",
+      "lines_without_any_case_linked_pair": [
+        53,
+        65,
+        77,
+        89,
+        101,
+        113,
+        125,
+        137,
+        216,
+        220,
+        224,
+        228,
+        233,
+        238,
+        247,
+        252,
+        257,
+        263,
+        282,
+        329,
+        402,
+        469,
+        493,
+        545,
+        570,
+        599
+      ]
+    },
+    "__tests__/segment-vocab.test.ts": {
+      "suite_sha256": "7816b60e7daa8a84122e6a3e923d27c77d30d34f7b7961e3852f90004a749335",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        102,
+        129,
+        138,
+        153,
+        169,
+        185,
+        202
+      ]
+    },
+    "__tests__/setup-global-config.test.ts": {
+      "suite_sha256": "4483999040e9eea923f5584925d13bb49bc903d6072ebb901cdd8923a7bd02c5",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        30,
+        41,
+        55,
+        65,
+        94,
+        137
+      ]
+    },
+    "__tests__/setup-wizard.test.ts": {
+      "suite_sha256": "05727c1cf445cde0f7db889b32fd56e831d04b1b47b550f7da7307ffbd494e19",
+      "file_planning_bucket": "provider-operation",
+      "lines_without_any_case_linked_pair": [
+        76,
+        83,
+        97,
+        111,
+        124,
+        136,
+        146,
+        166,
+        191,
+        207,
+        230
+      ]
+    },
+    "__tests__/source-provider.test.ts": {
+      "suite_sha256": "f9f16de91db68b3c67dadd142b7a83a4104df1ffd4cc938012556fb745e93efd",
+      "file_planning_bucket": "host-or-policy",
+      "lines_without_any_case_linked_pair": [
+        51,
+        64,
+        80,
+        92,
+        105,
+        112,
+        124,
+        135,
+        150
+      ]
+    },
+    "__tests__/spanner-attach.test.ts": {
+      "suite_sha256": "69497a2af546191c2eb84692531624d82ff39b7d617a873ef7a9604f85732262",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        159,
+        174,
+        207,
+        239,
+        248,
+        284
+      ]
+    },
+    "__tests__/spanner-clamp.test.ts": {
+      "suite_sha256": "da7e5384666ba337f57db26e1cfa5903fedb7d3a7ac059d405d94caf0162c5f4",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        16,
+        21,
+        28,
+        37,
+        46,
+        51,
+        63,
+        75
+      ]
+    },
+    "__tests__/spanner-client.test.ts": {
+      "suite_sha256": "5b22e50e27fb59400a113370c02626539058619ce482bf55aa784125773fcd27",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        38,
+        51,
+        61,
+        92,
+        150,
+        185,
+        199,
+        264,
+        287,
+        304,
+        321,
+        344,
+        369,
+        392,
+        430,
+        471,
+        496,
+        520,
+        680
+      ]
+    },
+    "__tests__/spanner-init-setup.test.ts": {
+      "suite_sha256": "2b1a77f4cdff1819acf51a3c7ee04c48a8a1e2380f5d939f881f0895878c8ca0",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        47,
+        51,
+        57,
+        65,
+        71,
+        78,
+        92,
+        100,
+        109,
+        118,
+        153,
+        172,
+        210,
+        217,
+        230,
+        236,
+        242,
+        248
+      ]
+    },
+    "__tests__/spanner-preflight.test.ts": {
+      "suite_sha256": "46275ec4c82e063ea2417b259e165a405a2108ebc3e5aa440cc86e8f7e28861f",
+      "file_planning_bucket": "provider-operation",
+      "lines_without_any_case_linked_pair": [
+        30,
+        39,
+        45,
+        65,
+        73,
+        78,
+        83,
+        89
+      ]
+    },
+    "__tests__/spanner-push-auto-omni.test.ts": {
+      "suite_sha256": "6e3399a9b7efd50aa234319e64f11f42dd83f9bc76b207bffefe70bca86c9fc9",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        36
+      ]
+    },
+    "__tests__/spanner-shard-omni.test.ts": {
+      "suite_sha256": "150266094b869a108c1002f54dd4a13e1df60bd58a200e37abf1f226d881a081",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        40
+      ]
+    },
+    "__tests__/spanner-store.test.ts": {
+      "suite_sha256": "01f29d2b62c261f143d6910809c8d371b6e0f73dc3f5c58c20839108cd78a19e",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        186,
+        192,
+        202,
+        215,
+        235,
+        251,
+        264,
+        272,
+        296,
+        307,
+        314,
+        369,
+        389,
+        403,
+        422,
+        429,
+        466
+      ]
+    },
+    "__tests__/stamp-dominant-cache.test.ts": {
+      "suite_sha256": "9210ca15940b5c4e0fe323ff2b1a6bd6982b527b64f153de523dc9c8c120a76a",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        57,
+        81,
+        107
+      ]
+    },
+    "__tests__/startup-handshake.test.ts": {
+      "suite_sha256": "942799d2025da678d2e21688d13ffa27c6961df87af0fb37adda30b74f602c45",
+      "file_planning_bucket": "host-or-policy",
+      "lines_without_any_case_linked_pair": [
+        31,
+        36,
+        41,
+        46,
+        52,
+        60,
+        69,
+        78,
+        88,
+        97,
+        112
+      ]
+    },
+    "__tests__/stateless-writer-omni.test.ts": {
+      "suite_sha256": "64d031e027f4ecc858c278515b481051a3906c52bc5eecf55c6f2f7660e95610",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        93,
+        142,
+        181,
+        254
+      ]
+    },
+    "__tests__/status-json.test.ts": {
+      "suite_sha256": "185e1cb31c12f34be9575ee7b79fac2c582eadcccfd5c23191ff73d61980eb4c",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        121,
+        140
+      ]
+    },
+    "__tests__/status-text.test.ts": {
+      "suite_sha256": "484d1c2b36ba007404596a66d39dfd2e15fafcee2b14b257ebef130b4e8a4ea7",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        91,
+        117,
+        124,
+        130,
+        137,
+        145,
+        155,
+        167,
+        187,
+        202
+      ]
+    },
+    "__tests__/stdin-teardown.test.ts": {
+      "suite_sha256": "f91780f8e1dae6e717c36eae99fa64d50856b6a1be0ea1c0ed55028bec94f595",
+      "file_planning_bucket": "host-or-policy",
+      "lines_without_any_case_linked_pair": [
+        18,
+        28,
+        38,
+        45
+      ]
+    },
+    "__tests__/stored-source-omni.test.ts": {
+      "suite_sha256": "fe53af5a4dddf5ffcd430535486c81f30be2959ef16135f52a0a0a2fced507c2",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        130,
+        137,
+        147,
+        157,
+        181
+      ]
+    },
+    "__tests__/strip-comments.test.ts": {
+      "suite_sha256": "7049901f1f4f995b94da6683cf3be54ca072b27a8ad5ea714d13ca86186e63c0",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        13,
+        20,
+        31,
+        37,
+        44,
+        52,
+        58,
+        68,
+        76,
+        83,
+        91,
+        99,
+        106,
+        114,
+        122,
+        130,
+        137
+      ]
+    },
+    "__tests__/strip-cstyle-differential.test.ts": {
+      "suite_sha256": "fbe911fab5775561ca1064a94edc608141850df2bf1c4f2ecd94ef9fac1b0ba4",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        91,
+        94,
+        99,
+        120,
+        134,
+        139
+      ]
+    },
+    "__tests__/subprocess-timeouts.test.ts": {
+      "suite_sha256": "fbe256b01060601deb9252cacf8dd5d3a7836797b499949ba2b9e72fc765835f",
+      "file_planning_bucket": "host-or-policy",
+      "lines_without_any_case_linked_pair": [
+        44,
+        49,
+        54,
+        65
+      ]
+    },
+    "__tests__/symbol-parser.test.ts": {
+      "suite_sha256": "6e76477d4e04ebac3ebbfa7aa86f5853024d1c5eac2323ded12f88d53672f9ca",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        13,
+        28,
+        36,
+        41,
+        48,
+        55
+      ]
+    },
+    "__tests__/sync-rebinding.test.ts": {
+      "suite_sha256": "8ebdc7f06f5701f1f7f868aa59503e4f23544dbca82de251702afd27ca537137",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        46,
+        83,
+        117
+      ]
+    },
+    "__tests__/synthesis-progress.test.ts": {
+      "suite_sha256": "173b2567b9d0da539059e006650ed3f619c1e089e22601197b7d1a01dd68db4a",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        28,
+        43
+      ]
+    },
+    "__tests__/synthesis-tail-scaling.test.ts": {
+      "suite_sha256": "a3e232a998cf08e62f3f58a6315238238a0033748c41804089fe73889c6e4474",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        33,
+        62,
+        98
+      ]
+    },
+    "__tests__/terraform-sync-runner.test.ts": {
+      "suite_sha256": "b6218bdcc4d2c428e3a4296c3cfcd03d89685b4ffca048d54e595166541d6548",
+      "file_planning_bucket": "mixed-provider-local",
+      "lines_without_any_case_linked_pair": [
+        127,
+        150,
+        163,
+        179,
+        190,
+        196
+      ]
+    },
+    "__tests__/terraform-template.test.ts": {
+      "suite_sha256": "2e825ce41d266c4b39f6bdcc3d8be78a9b731866fd8c1533bab33b19d8dc54e3",
+      "file_planning_bucket": "provider-operation",
+      "lines_without_any_case_linked_pair": [
+        31,
+        38,
+        46,
+        52
+      ]
+    },
+    "__tests__/unsafe-index-root.test.ts": {
+      "suite_sha256": "e94c0fcf72d5021072eaeea4a0c302211fb876057596925ea43fa2451a67103e",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        55
+      ]
+    },
+    "__tests__/update-check.test.ts": {
+      "suite_sha256": "9e2fdc0fc245b92e8eddb32324b7a2102431b83e65670e9c16c5b40a5e2148ec",
+      "file_planning_bucket": "host-or-policy",
+      "lines_without_any_case_linked_pair": [
+        61,
+        69,
+        73,
+        77,
+        83,
+        100,
+        121,
+        136,
+        145,
+        154,
+        163,
+        178,
+        186,
+        194,
+        207,
+        211,
+        221,
+        241
+      ]
+    },
+    "__tests__/upgrade.test.ts": {
+      "suite_sha256": "03e6f824697230b067fdd1dd34517a22d4e97c11ebc6e59253c282f33c04cf36",
+      "file_planning_bucket": "host-or-policy",
+      "lines_without_any_case_linked_pair": [
+        43,
+        61,
+        77,
+        88,
+        95,
+        106,
+        119,
+        128,
+        136,
+        149,
+        161,
+        164,
+        167,
+        170,
+        180,
+        186,
+        193,
+        201,
+        208,
+        215,
+        221,
+        279,
+        287,
+        298,
+        314,
+        326,
+        344,
+        358,
+        369,
+        381,
+        391,
+        401,
+        409,
+        427,
+        442,
+        456,
+        467,
+        482,
+        496,
+        512,
+        536,
+        550,
+        564,
+        572,
+        585,
+        594,
+        607,
+        620,
+        645,
+        659
+      ]
+    },
+    "__tests__/wal-deferral.test.ts": {
+      "suite_sha256": "4958b9342865ee4c1f3ff7ade272744cb68311798fbd5c2d48edb79f689fd796",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        51,
+        101,
+        114,
+        138,
+        151,
+        165,
+        179,
+        206,
+        239,
+        267,
+        278,
+        332,
+        348,
+        392,
+        404,
+        429
+      ]
+    },
+    "__tests__/wal-heal.test.ts": {
+      "suite_sha256": "82cfb7dea7b7e9af9a486629c9b43f8ba614f78f7e1e47f211ea96cfe2c1c158",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        181,
+        200
+      ]
+    },
+    "__tests__/wasm-runtime-flags.test.ts": {
+      "suite_sha256": "d7288f7b72b77a9992f2b663001373e3e934c63cd9f7ecc061c9ff2a9daba60c",
+      "file_planning_bucket": "host-or-policy",
+      "lines_without_any_case_linked_pair": [
+        35,
+        43,
+        57,
+        71,
+        90,
+        98,
+        106,
+        111,
+        118,
+        128,
+        144,
+        161
+      ]
+    },
+    "__tests__/watcher.test.ts": {
+      "suite_sha256": "79027c5840bf15256b88121157147e2b843067444c86617c0ac0fbce096ff335",
+      "file_planning_bucket": "local-primary",
+      "lines_without_any_case_linked_pair": [
+        135,
+        167,
+        211,
+        219
+      ]
+    }
+  },
+  "scope": "No attributable paired evidence in this ledger, not proof no test exists. File-level planning labels do not waive individual cases or change any denominator."
+}

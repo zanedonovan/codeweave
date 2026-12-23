@@ -250,3 +250,76 @@ fn partial_typescript_import_type_array_matches_pinned_wasm_and_is_explicit() {
         assert!(extract("invalid.ts", src, "typescript").is_err(), "{src}");
     }
 }
+
+#[test]
+fn same_process_lua_and_luau_keep_separate_grammar_and_import_state() {
+    // The pinned Vitest at extraction.test.ts:8190 invokes a source API eight
+    // times inside one JS process. Exercise that property inside Rust too, not
+    // just through an adapter that starts an executable for every source call.
+    for i in 0..8 {
+        let name = format!("module.{i}");
+        let source = format!("local m = require(\"{name}\")\nreturn m\n");
+        let raw = cg_extract::extract_raw(&format!("f{i}.lua"), &source, "lua").unwrap();
+        assert!(raw
+            .references
+            .iter()
+            .any(|r| r.reference_kind == "imports" && r.reference_name == name));
+        let luau = extract(
+            "typed.luau",
+            "local x: any = require(script:WaitForChild('Child'))",
+            "luau",
+        )
+        .unwrap();
+        assert!(!luau
+            .references
+            .iter()
+            .any(|r| r.reference_kind == "imports"));
+        let lua = extract("again.lua", &source, "lua").unwrap();
+        assert!(lua
+            .references
+            .iter()
+            .any(|r| r.reference_kind == "imports" && r.reference_name == name));
+    }
+}
+
+#[test]
+fn canonical_script_imports_keep_source_coordinates_and_raw_is_unchanged() {
+    let source = "print('🧭'); require('pkg.codec')\r\nrequire('piece'..'tail')\r\n";
+    let raw = cg_extract::extract_raw("x.lua", source, "lua").unwrap();
+    assert!(raw
+        .references
+        .iter()
+        .any(|r| r.reference_kind == "imports" && r.reference_name == "piece"));
+    let file = extract("x.lua", source, "lua").unwrap();
+    let imports: Vec<_> = file
+        .references
+        .iter()
+        .filter(|r| r.reference_kind == "imports")
+        .collect();
+    assert_eq!(imports.len(), 1);
+    assert_eq!(
+        (
+            imports[0].reference_name.as_str(),
+            imports[0].line,
+            imports[0].column
+        ),
+        (
+            "pkg.codec",
+            1,
+            "print('🧭'); ".encode_utf16().count() as u32
+        )
+    );
+    let r = "loadNamespace('bad',quietly=TRUE)\nrequireNamespace('real',quietly=TRUE)\n";
+    let symbols = |f: cg_core::GraphFile| {
+        f.nodes
+            .into_iter()
+            .filter(|n| n.kind == "import")
+            .map(|n| n.name)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        symbols(cg_extract::extract_raw("u.R", r, "r").unwrap()),
+        ["bad", "real"]
+    );
+    assert_eq!(symbols(extract("u.R", r, "r").unwrap()), ["real"]);
+}

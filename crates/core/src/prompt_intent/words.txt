@@ -1,0 +1,109 @@
+how
+where
+tracing
+flows?
+paths?
+reach(?:es|ed)?
+wired?
+breaks?
+why does
+comment
+où
+flux
+chemins?
+casse
+cómo
+dónde
+donde
+flujos?
+rutas?
+caminos?
+rompe
+llaman
+quién llama
+quien llama
+como
+onde
+fluxos?
+caminhos?
+wie
+wo
+woher
+wohin
+pfade?
+fluss
+ablauf
+bricht
+kaputt
+ruft
+hängt
+dove
+flusso
+percors[oi]
+как
+где
+путь
+пути
+работает
+як
+де
+потік
+працює
+hoe
+waar
+roept
+werkt
+aangeroepen
+jak
+gdzie
+kde
+cesta
+cum
+unde
+hogyan
+hol
+nasıl
+mimari
+takip
+bagaimana
+di mana
+dimana
+alur
+jalur
+làm sao
+thế nào
+ở đâu
+gọi
+phụ thuộc
+ảnh hưởng
+kiến trúc
+cấu trúc
+luồng
+đường dẫn
+hoạt động
+giải thích
+theo dõi
+hur
+hvordan
+hvor
+beror
+flöde
+miten
+missä
+toimii
+πώς
+πού
+καλεί
+δομή
+ροή
+कैसे
+कहाँ
+कहां
+कॉल
+निर्भर
+संरचना
+प्रवाह
+call(?:s|ing|ed|ers?|backs?|able|sites?)?
+trace(?:s|d|rs?)?
+affect(?:s|ed|ing)?
+connect(?:s|ed|ing|ions?|ors?|ivity)?

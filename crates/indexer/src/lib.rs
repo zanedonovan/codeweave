@@ -31,6 +31,7 @@ mod laravel_events;
 mod lexical;
 mod local_rust;
 mod lombok_scope;
+mod lua_paths;
 mod lua_tables;
 mod mediatr;
 mod member_evidence;
@@ -66,12 +67,13 @@ pub use corpus::{
     census, repo_id, repo_id_held, scope, validate_project_settings, Census, ProjectPolicy, Scope,
 };
 pub use overlay::{inspect_scip_documents, parse_scip_descriptor, OverlayStats};
+pub use php_factory::is_php_include_path_ref;
 use prost::Message;
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.62";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.63";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -207,11 +209,14 @@ fn index_impl(
     let mut es_modules = es_modules::Modules::default();
     let mut ordinary = BTreeMap::new();
     let mut local_links = BTreeMap::new();
+    let mut lua_layouts = lua_paths::Layouts::default();
     let mut shadowed = BTreeMap::new();
     let mut receiver_hints = BTreeMap::new();
     let mut redux = redux::Bridge::default();
     let mut jsx_render = jsx_render::Bridge::default();
     let mut react_routes = react_routes::Bridge::default();
+    let mut nest_mounts = route_candidates::NestMounts::default();
+    let mut swift_wrappers = route_candidates::SwiftWrappers::default();
     let mut pinia = pinia::Bridge::default();
     let mut registry_links = registry_links::Bridge::default();
     let mut erlang_c = erlang_c_links::Bridge::default();
@@ -296,6 +301,7 @@ fn index_impl(
             frontend_stores.scan(&graph, &text, &es);
             jsx_render.scan(&graph, &text, &es);
             react_routes.scan(&graph, &text, &es);
+            nest_mounts.scan(&graph, &text, &es);
             redux.scan(&graph, &text, &es);
             pinia.scan(&graph, &text, &es);
             es_modules.0.insert(path.clone(), es);
@@ -400,6 +406,12 @@ fn index_impl(
                 shadowed.insert(path.clone(), vetoes);
             }
         }
+        if lang == "lua" && !docs.contains_key(&path) {
+            lua_layouts.scan(&graph, &text);
+        }
+        if lang == "swift" {
+            swift_wrappers.scan(&graph, &text);
+        }
         if o.store_source || docs.contains_key(&path) {
             graph.source = Some(text);
         }
@@ -435,7 +447,15 @@ fn index_impl(
     }
     frame(&mut hasher, &drupal.manifests(&corpus.dir)?);
     frame(&mut hasher, &laravel_events.read_manifests(&corpus.dir)?);
+    let php_scopes = php_factory.property_scopes(&corpus.dir)?;
+    if !php_scopes.is_empty() {
+        frame(&mut hasher, &serde_json::to_vec(php_scopes)?);
+    }
     frame(&mut hasher, &scala_factory.dialect(&corpus.dir)?);
+    frame(
+        &mut hasher,
+        &serde_json::to_vec(&nest_mounts.scopes(&corpus.dir)?)?,
+    );
     let astro_pages = route_candidates::AstroPages::load(&corpus.dir, &files)?;
     frame(&mut hasher, &serde_json::to_vec(&astro_pages)?);
     let framework_evidence = route_candidates::declared_frameworks(&corpus.dir, &files)?;
@@ -443,6 +463,23 @@ fn index_impl(
     let header_proof = import_evidence.prepare_headers(&corpus.dir, &std::path::absolute(root)?);
     if !header_proof.is_empty() {
         frame(&mut hasher, &serde_json::to_vec(&header_proof)?);
+    }
+    let covered: BTreeSet<_> = docs.keys().map(String::as_str).collect();
+    let swift_proof = swift_wrappers.links(&corpus.dir, &covered)?;
+    if !swift_proof.is_empty() {
+        frame(&mut hasher, b"swiftpm-wrappers");
+        frame(&mut hasher, &serde_json::to_vec(&swift_proof)?);
+        for (path, edges) in swift_proof {
+            local_links.entry(path).or_default().extend(edges);
+        }
+    }
+    let lua_proof = lua_layouts.finish(root, &corpus.dir, &files, &covered);
+    if !lua_proof.is_empty() {
+        frame(&mut hasher, b"lua-checkout-pattern");
+        frame(&mut hasher, &serde_json::to_vec(&lua_proof)?);
+        for (p, es) in lua_proof {
+            local_links.entry(p).or_default().extend(es);
+        }
     }
     let js_paths = project_paths::Paths::load(&corpus.dir, &files)?;
     frame(&mut hasher, &serde_json::to_vec(&js_paths)?); // config-only edits must republish
@@ -472,8 +509,9 @@ fn index_impl(
         }
     }
     resolution::go_owners(&mut files, &go_packages);
-    let covered = docs.keys().map(String::as_str).collect();
+
     astro_pages.apply(&mut files, &covered, &es_modules);
+    nest_mounts.apply(&mut files, &covered, &es_modules, &js_paths);
     rust_modules.annotate_declarations(&covered, &mut files);
     let declared = selective::declared(&files, &ordinary, &es_modules, &js_paths, &covered);
     celery_apps.apply(&mut files, &covered);

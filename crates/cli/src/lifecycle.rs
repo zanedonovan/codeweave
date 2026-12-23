@@ -2,6 +2,8 @@
 mod config;
 mod git;
 mod watch;
+#[cfg(unix)]
+pub(crate) use config::install_archive_ignore;
 
 use crate::{out, safe_root, selected_repo, writer, IndexArgs};
 use anyhow::{ensure, Context, Result};
@@ -192,12 +194,13 @@ pub(crate) fn run(cmd: Commands, db: &Path, repo: Option<&str>, compact: bool) -
         Commands::Uninstall(a) => out(config::edit(a, db, repo, false)?, compact),
         Commands::IndexCommit { index, commit } => {
             let root = safe_root(&index.path)?;
-            let (mut store, _lease) = writer(db)?;
+            let (mut store, _lease, managed) = writer(db)?;
             ensure!(index.scip.is_empty(),"external SCIP artifacts are not pinned to this commit; use a working-tree sync for overlays");
             let tmp = git::materialize(&root, &commit)?;
             let id = selected_repo(tmp.path(), repo)?;
             let p = json!({"origin":"gitObject","commit":commit.to_ascii_lowercase(),"immutable":true,"gitState":"immutable","excluded":"symlinks and submodules"});
             let r = cg_indexer::index_with_provenance(&mut store, tmp.path(), None, &id, &options(&index), || Ok(p.clone()))?;
+            managed.finish(&store)?;
             let mut v = serde_json::to_value(r)?;
             v["provenance"] = p;
             out(v, compact)

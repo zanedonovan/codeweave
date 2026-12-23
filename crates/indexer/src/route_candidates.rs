@@ -11,10 +11,15 @@ mod go;
 mod manifest;
 pub(crate) use manifest::probe_declaration;
 pub mod drupal;
+mod mounts;
+mod swift_wrappers;
+pub(crate) use swift_wrappers::SwiftWrappers;
 pub(crate) mod rest;
+mod vapor;
 mod web;
 pub use go::declares_goframe;
 pub(crate) use manifest::{declared_frameworks, DeclaredFramework};
+pub(crate) use mounts::NestMounts;
 pub(crate) fn local_bindings(f: &mut cg_core::GraphFile, src: &str) -> Vec<cg_core::Edge> {
     match f.language.as_str() {
         "python" => constructor::edges(f, src),
@@ -47,6 +52,29 @@ pub fn inspect(framework: &str, path: &str, source: &str) -> Result<Candidates> 
     match framework {
         "expo" | "fabric" => {
             return crate::native_mobile::standalone::inspect(framework, path, source)
+        }
+        "vapor" => vapor::inspect(path, source, &mut result)?,
+        "svelte" => {
+            if let Some(folder) = path.strip_prefix("src/routes/").and_then(|s| {
+                if s == "+page.svelte" {
+                    Some("")
+                } else {
+                    s.strip_suffix("/+page.svelte")
+                }
+            }) {
+                let folder = folder.trim_end_matches('/');
+                if folder.split('/').all(|s| {
+                    s.bytes()
+                        .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'-'))
+                }) {
+                    let mut page = astro::node(path, format!("/{folder}"));
+                    page.language = "svelte".into();
+                    page.id =
+                        cg_kernel::node_id(path, "route", &format!("svelte:{}", page.name), 1);
+                    page.metadata = metadata("svelte");
+                    result.nodes.push(page);
+                }
+            }
         }
         "drupal" => drupal::inspect(path, source, &mut result)?,
         "django" | "flask" | "fastapi" => {
@@ -82,6 +110,7 @@ pub fn inspect(framework: &str, path: &str, source: &str) -> Result<Candidates> 
             if let Some((_, name)) = astro::convention(path) {
                 result.nodes.push(astro::node(path, name));
             }
+            astro::lexical_references(path, source, &mut result)?;
         }
         _ => bail!("unsupported route convention"),
     }
@@ -106,4 +135,25 @@ pub fn react_native_source_signal(path: &str, source: &str) -> Result<bool> {
         "invalid mobile input path or size"
     );
     Ok(crate::native_mobile::standalone::rn_signal(path, source))
+}
+
+/// Manifest spelling or lexical decorator signal only, never a project binding.
+pub fn nest_source_signal(path: &str, source: &str) -> Result<bool> {
+    ensure!(
+        valid_path(path) && source.len() <= 1024 * 1024,
+        "invalid framework probe"
+    );
+    if path == "package.json" {
+        let doc: serde_json::Value = serde_json::from_str(source).unwrap_or_default();
+        return Ok(["dependencies", "devDependencies"].iter().any(|k| {
+            doc[k].as_object().is_some_and(|deps| {
+                deps.iter().any(|(n, v)| {
+                    n.starts_with("@nestjs/")
+                        && v.as_str()
+                            .is_some_and(|v| !v.is_empty() && !v.contains(':'))
+                })
+            })
+        }));
+    }
+    Ok(path.ends_with(".controller.ts") && web::lexical_controller(source))
 }

@@ -457,3 +457,239 @@ fn explicit_local_bindings_retract_on_scope_changes_and_agree_with_fresh() {
         );
     }
 }
+
+mod php_members {
+    use super::*;
+    fn put(dir: &Path, rel: &str, s: &str) {
+        let p = dir.join(rel);
+        fs::create_dir_all(p.parent().unwrap()).unwrap();
+        fs::write(p, s).unwrap()
+    }
+    fn facts(
+        db: &mut Store,
+        dir: &Path,
+        opt: &IndexOptions,
+    ) -> Vec<(String, String, String, u32, u32, String)> {
+        let f = scan(db, dir, opt);
+        let mut out = vec![];
+        for file in &f {
+            for e in &file.edges {
+                let Some(b) = e.metadata["basis"].as_str().filter(|s| {
+                    [
+                        "php-declared-receiver-member",
+                        "php-private-property-assigned-from-typed-input",
+                        "php-dir-literal",
+                        "php-declared-type-binding",
+                    ]
+                    .contains(s)
+                }) else {
+                    continue;
+                };
+                let t = f
+                    .iter()
+                    .flat_map(|f| &f.nodes)
+                    .find(|n| n.id == e.target)
+                    .unwrap();
+                let owner = file.nodes.iter().find(|n| n.id == e.source).unwrap();
+                assert_eq!(e.metadata["runtimeVerified"], false);
+                if e.kind == "calls" {
+                    assert_eq!(e.dispatch_semantics(), Some("possible-virtual"))
+                }
+                out.push((
+                    owner.qualified_name.clone(),
+                    t.file_path.clone(),
+                    t.qualified_name.clone(),
+                    e.line.unwrap(),
+                    e.column.unwrap(),
+                    b.into(),
+                ));
+            }
+        }
+        out.sort();
+        out
+    }
+    const USER:&str="<?php\nnamespace App;\nuse Lib\\Contract as Bound;\nclass User {\n public function __construct(private readonly Bound $x) {}\n public function run(){/* 🗻 */return $this->x->go();}\n}\n";
+    const TARGET: &str = "<?php\nnamespace Lib;\ninterface Contract { public function go(); }";
+    #[test]
+    fn imported_interface_uses_actual_alias_case_and_retracts_on_deletion_or_ambiguity() {
+        let dir = tempdir().unwrap();
+        let p = dir.path();
+        let mut db = Store::memory().unwrap();
+        let a = "src/App/User.php";
+        let b = "src/API/Contract.php";
+        let c = "src/Other/Contract.php";
+        put(p, a, USER);
+        put(p, b, TARGET);
+        put(p, c, &TARGET.replace("namespace Lib;", "namespace Other;"));
+        let observe = |db: &mut Store| {
+            let v = facts(db, p, &Default::default());
+            assert_eq!(
+                v,
+                facts(&mut Store::memory().unwrap(), p, &Default::default())
+            );
+            v
+        };
+        let base = observe(&mut db);
+        let calls = |v: &[(String, String, String, u32, u32, String)]| {
+            v.iter()
+                .filter(|x| x.5 == "php-declared-receiver-member")
+                .cloned()
+                .collect::<Vec<_>>()
+        };
+        let desired = calls(&base);
+        assert_eq!(desired.len(), 1);
+        assert_eq!(desired[0].0, "App::User::run");
+        assert_eq!(
+            (&desired[0].1, &desired[0].2, &desired[0].3, &desired[0].4),
+            (
+                &b.into(),
+                &"Lib::Contract::go".into(),
+                &6,
+                &pos(USER, "$this->x")
+            )
+        );
+        assert!(base
+            .iter()
+            .any(|e| e.5 == "php-declared-type-binding" && e.1 == b && e.3 == 3));
+        for change in [
+            USER.replace("Bound $x", "?Bound $x"),
+            USER.replace("Bound $x", "self $x"),
+            USER.replace("->x->", "->X->"),
+            USER.replace("function run()", "static function run()"),
+            USER.replace("class User {", "class User { use UnknownTrait;"),
+            USER.replace("as Bound;", "as Bound;\nuse Other\\Contract as BOUND;"),
+            USER.replace("->go()", "->go(1)"),
+            USER.replace("return $this->x->go()", "return $this->x->next->go()"),
+        ] {
+            put(p, a, &change);
+            assert!(calls(&observe(&mut db)).is_empty(), "{change}")
+        }
+        put(p, a, USER);
+        for s in [
+            TARGET.replace("public function", "private function"),
+            TARGET.replace("function go()", "function go($v)"),
+        ] {
+            put(p, b, &s);
+            assert!(calls(&observe(&mut db)).is_empty())
+        }
+        put(p, b, TARGET);
+        put(p, c, TARGET);
+        assert!(calls(&observe(&mut db)).is_empty());
+        fs::remove_file(p.join(c)).unwrap();
+        assert_eq!(calls(&observe(&mut db)), desired);
+        fs::remove_file(p.join(b)).unwrap();
+        assert!(calls(&observe(&mut db)).is_empty());
+        put(p, b, TARGET);
+        assert_eq!(calls(&observe(&mut db)), desired);
+        let art = tempdir().unwrap();
+        for rel in [a, b] {
+            let mut bytes = vec![0x12, 2 + rel.len() as u8, 0x0a, rel.len() as u8];
+            bytes.extend(rel.as_bytes());
+            let ix = art.path().join("i.scip");
+            fs::write(&ix, bytes).unwrap();
+            assert!(calls(&facts(
+                &mut db,
+                p,
+                &IndexOptions {
+                    scip: vec![ix],
+                    no_scip_guard: true,
+                    ..Default::default()
+                }
+            ))
+            .is_empty())
+        }
+    }
+    #[test]
+    fn magic_dir_is_distinct_from_cwd_search_and_from_dynamic_includes() {
+        let root = tempdir().unwrap();
+        let p = root.path();
+        let mut db = Store::memory().unwrap();
+        let target = "src/inc/file.php";
+        put(p, target, "<?php function active(){}");
+        put(p, "other/inc/file.php", "<?php function inert(){}");
+        let probe = |s: &str, db: &mut Store| {
+            put(p, "src/use.php", s);
+            let a = facts(db, p, &Default::default());
+            assert_eq!(
+                a,
+                facts(&mut Store::memory().unwrap(), p, &Default::default())
+            );
+            a.into_iter()
+                .filter(|r| r.5 == "php-dir-literal")
+                .collect::<Vec<_>>()
+        };
+        let root_include = "<?php\nrequire_once(__DIR__ . '/inc/file.php');\n";
+        let yes = probe(root_include, &mut db);
+        assert_eq!(yes.len(), 1);
+        assert_eq!(yes[0].1, target);
+        assert_eq!((yes[0].3, yes[0].4), (2, 0));
+        for s in [
+            "require 'inc/file.php';",
+            "require './inc/file.php';",
+            "require __DIR__ . '/../other/inc/file.php';",
+            "require __DIR__ . '/inc/' . 'file.php';",
+            "if (false) require __DIR__ . '/inc/file.php';",
+            "require $here . '/inc/file.php';",
+        ] {
+            assert!(probe(&format!("<?php\n{s}"), &mut db).is_empty(), "{s}")
+        }
+        fs::remove_file(p.join(target)).unwrap();
+        assert!(probe(root_include, &mut db).is_empty());
+    }
+    #[test]
+    fn private_property_requires_one_observed_typed_assignment_and_new_requires_a_constructible_class(
+    ) {
+        let temp = tempdir().unwrap();
+        let p = temp.path();
+        let mut db = Store::memory().unwrap();
+        let source="<?php
+class Impl {public function go() {return 1;}}
+class Client {private $service; public function set(Impl $x){$this->service=$x;} public function run(){return $this->service->go();}}
+";
+        let probe = |s: &str, db: &mut Store, basis: &str| {
+            put(p, "Use.php", s);
+            let f = facts(db, p, &Default::default());
+            assert_eq!(
+                f,
+                facts(&mut Store::memory().unwrap(), p, &Default::default())
+            );
+            f.iter().filter(|e| e.5 == basis).count()
+        };
+        let observed = "php-private-property-assigned-from-typed-input";
+        assert_eq!(probe(source, &mut db, observed), 1);
+        for bad in [
+            source.replace("set(Impl $x)", "set($x)"),
+            source.replace("private $service", "public $service"),
+            source.replace("=$x;", "=$x; $this->service=null;"),
+            source.replace(
+                "public function run",
+                "public function reset(){$this->service=null;} public function run",
+            ),
+            source.replace("service=$x;", "Service=$x;"),
+        ] {
+            assert_eq!(probe(&bad, &mut db, observed), 0, "{bad}")
+        }
+        assert_eq!(probe(source, &mut db, observed), 1);
+        let source = "<?php
+class Impl {public function go(){return 1;}}
+class Client {public function run(){ $obj=new Impl();return $obj->go();}}";
+        let basis = "php-declared-receiver-member";
+        assert_eq!(probe(source, &mut db, basis), 1);
+        for def in [
+            "interface Impl {public function go();}",
+            "class Impl {public function __construct($x){} public function go(){}}",
+            "class Impl {private function __construct(){} public function go(){}}",
+            "abstract class Impl {public function go(){}}",
+        ] {
+            assert_eq!(
+                probe(
+                    &source.replace("class Impl {public function go(){return 1;}}", def),
+                    &mut db,
+                    basis
+                ),
+                0,
+                "{def}"
+            );
+        }
+    }
+}

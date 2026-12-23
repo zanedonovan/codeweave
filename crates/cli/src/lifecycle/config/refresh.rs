@@ -8,6 +8,8 @@ use std::path::{Component, Path, PathBuf};
 
 #[cfg(unix)]
 pub(super) mod unix;
+#[cfg(unix)]
+pub(crate) use unix::install_archive_ignore;
 #[derive(Clone, Copy, ValueEnum)]
 enum Client {
     Codex,

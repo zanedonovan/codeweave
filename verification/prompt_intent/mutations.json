@@ -1,0 +1,22 @@
+{
+  "revision": "8df75fdc9743f151055b6df22f17332806b9bb2e",
+  "runner_sha256": "7cffe2a1c4097a437c6279f3eba92b050371bbb0c29de65028994900f524948d",
+  "baseline": "3 passed",
+  "cases": [
+    {
+      "fault": "assume-first-repo",
+      "failing_test": "prompt_evidence::tests::exact_identifier_never_pulls_project_or_source_from_prose",
+      "outcome": "killed"
+    },
+    {
+      "fault": "accept-singleton-segment",
+      "failing_test": "prompt_evidence::tests::repository_vocab_votes_use_real_declared_spans_and_distinct_words",
+      "outcome": "killed"
+    },
+    {
+      "fault": "fold-even-explicit-brand",
+      "failing_test": "prompt_evidence::tests::exact_identifier_never_pulls_project_or_source_from_prose",
+      "outcome": "killed"
+    }
+  ]
+}
