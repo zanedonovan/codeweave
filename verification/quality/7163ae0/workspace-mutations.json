@@ -1,0 +1,234 @@
+{
+  "suite": "current",
+  "commit": "7163ae0719424e2d80d171e74e25418ad9928271",
+  "method": "preselected focused faults, one applied at a time in a disposable clean clone, green baseline required; cargo test --locked --offline by package: current suite runs named target(s) then all lib+tests for survivors; compilation failures/timeout are not kills; not a whole-program mutation score",
+  "per_mutation_timeout_seconds": 1200,
+  "states": {
+    "killed": 19,
+    "survived": 0,
+    "timeout": 0,
+    "unviable": 0,
+    "not_applicable": 0
+  },
+  "results": [
+    {
+      "mutation": "publish/stale-revision",
+      "file": "crates/core/src/store.rs",
+      "state": "killed",
+      "test_targets": [
+        "graph_store"
+      ],
+      "failing_tests": [
+        "missing_cached_source_is_not_silently_read_from_disk",
+        "publish_read_replace_and_remove",
+        "read_view_pins_sources_and_revisions_across_concurrent_publication"
+      ]
+    },
+    {
+      "mutation": "scope/ambiguous-scip-out",
+      "file": "crates/core/src/graph.rs",
+      "state": "killed",
+      "test_targets": [
+        "graph_store"
+      ],
+      "failing_tests": [
+        "exact_cross_repo_scip_not_conflated_by_names_versions_or_forks"
+      ]
+    },
+    {
+      "mutation": "scope/ambiguous-scip-in",
+      "file": "crates/core/src/graph.rs",
+      "state": "killed",
+      "test_targets": [
+        "graph_store"
+      ],
+      "failing_tests": [
+        "exact_cross_repo_scip_not_conflated_by_names_versions_or_forks"
+      ]
+    },
+    {
+      "mutation": "search/max-results",
+      "file": "crates/core/src/source_text.rs",
+      "state": "killed",
+      "test_targets": [
+        "source_search"
+      ],
+      "failing_tests": [
+        "literal_results_are_scoped_bounded_and_can_be_repinned",
+        "candidate_cap_is_transparent_not_claimed_complete"
+      ]
+    },
+    {
+      "mutation": "search/retained-migration",
+      "file": "crates/core/src/source_text.rs",
+      "state": "killed",
+      "test_targets": [
+        "source_search"
+      ],
+      "failing_tests": [
+        "v2_writer_migrates_only_opted_in_sources_and_readers_never_migrate"
+      ]
+    },
+    {
+      "mutation": "publication/partial-scip",
+      "file": "crates/indexer/src/lib.rs",
+      "state": "killed",
+      "test_targets": [
+        "workflow"
+      ],
+      "failing_tests": [
+        "scip_identity_call_vs_value_guard_and_rollback"
+      ]
+    },
+    {
+      "mutation": "privacy/retention",
+      "file": "crates/indexer/src/lib.rs",
+      "state": "killed",
+      "test_targets": [
+        "workflow"
+      ],
+      "failing_tests": [
+        "incremental_rebind_and_purge_without_source_retention"
+      ]
+    },
+    {
+      "mutation": "scip/reads-versus-call",
+      "file": "crates/indexer/src/go_invocations.rs",
+      "state": "killed",
+      "test_targets": [
+        "workflow"
+      ],
+      "failing_tests": [
+        "go_compiler_call_sites_are_not_function_values_or_type_conversions"
+      ]
+    },
+    {
+      "mutation": "config/oversized",
+      "file": "crates/indexer/src/corpus.rs",
+      "state": "killed",
+      "test_targets": [
+        "corpus_bounds"
+      ],
+      "failing_tests": [
+        "exact_file_budget_and_config_are_confined_without_losing_valid_sources"
+      ]
+    },
+    {
+      "mutation": "config/embedded-repo-whitelist",
+      "file": "crates/indexer/src/corpus.rs",
+      "state": "killed",
+      "test_targets": [
+        "workflow"
+      ],
+      "failing_tests": [
+        "explicit_embedded_repo_opt_in_never_resurfaces_worktree_or_dependencies"
+      ]
+    },
+    {
+      "mutation": "http/invalid-bearer",
+      "file": "crates/cli/src/http.rs",
+      "state": "killed",
+      "test_targets": [
+        "lib"
+      ],
+      "failing_tests": [
+        "http_tests::supported_protocols_and_read_only_dashboard",
+        "http_tests::body_budget_and_transport_contract_apply_even_to_alternate_encoding",
+        "http_tests::official_client_discovers_and_calls_graph_over_json_and_sse",
+        "http_tests::physical_databases_are_the_authorization_boundary",
+        "http_tests::compatibility_registry_respects_the_configured_db_and_allowlist",
+        "http::stream_tests::stalled_body_cannot_monopolize_reads_and_drain_releases_capacity"
+      ]
+    },
+    {
+      "mutation": "http/no-cookie-origin",
+      "file": "crates/cli/src/http.rs",
+      "state": "killed",
+      "test_targets": [
+        "lib"
+      ],
+      "failing_tests": [
+        "http::stream_tests::stalled_body_cannot_monopolize_reads_and_drain_releases_capacity"
+      ]
+    },
+    {
+      "mutation": "lifecycle/foreign-client-entry",
+      "file": "crates/cli/src/lifecycle/config.rs",
+      "state": "killed",
+      "test_targets": [
+        "lifecycle"
+      ],
+      "failing_tests": [
+        "config_dry_run_atomic_idempotent_roundtrip_and_collisions"
+      ]
+    },
+    {
+      "mutation": "lifecycle/exclusive-writer",
+      "file": "crates/cli/src/lifecycle.rs",
+      "state": "killed",
+      "test_targets": [
+        "lifecycle"
+      ],
+      "failing_tests": [
+        "daemon_single_writer_real_events_failure_graceful_stop_and_restart",
+        "watcher_restarts_with_bad_config_preserves_snapshot_then_recovers_and_honors_sigint"
+      ]
+    },
+    {
+      "mutation": "publish/stale-provenance",
+      "file": "crates/core/src/store.rs",
+      "state": "killed",
+      "test_targets": [
+        "graph_store"
+      ],
+      "failing_tests": [
+        "provenance_never_crosses_repo_or_revision_and_replacement_clears_it"
+      ]
+    },
+    {
+      "mutation": "sdk/sql-cancel",
+      "file": "crates/core/src/query_cancel.rs",
+      "state": "killed",
+      "test_targets": [
+        "lib"
+      ],
+      "failing_tests": [
+        "query_cancel::tests::cancel_interrupts_reads_and_clears_the_vm_hook"
+      ]
+    },
+    {
+      "mutation": "scip/ambiguous-suffix",
+      "file": "crates/indexer/src/overlay/suffix.rs",
+      "state": "killed",
+      "test_targets": [
+        "lib"
+      ],
+      "failing_tests": [
+        "overlay::suffix::suffixes_match_complete_literal_components_and_only_unique_paths",
+        "overlay::tests::document_suffix_only_if_unique_exact_wins_and_double_overlay_rejected"
+      ]
+    },
+    {
+      "mutation": "graph/frontier-lookahead",
+      "file": "crates/core/src/affected.rs",
+      "state": "killed",
+      "test_targets": [
+        "coverage_edges"
+      ],
+      "failing_tests": [
+        "wide_affected_projection_distinguishes_direct_input_duplicates_from_omitted_rows"
+      ]
+    },
+    {
+      "mutation": "lifecycle/filter-sensitive-git",
+      "file": "crates/cli/src/lifecycle/git.rs",
+      "state": "killed",
+      "test_targets": [
+        "lifecycle"
+      ],
+      "failing_tests": [
+        "immutable_commit_uses_git_object_bytes_dirty_is_never_an_immutable_pin"
+      ]
+    }
+  ]
+}
