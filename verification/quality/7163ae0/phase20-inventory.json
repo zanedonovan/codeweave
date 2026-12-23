@@ -1,0 +1,2175 @@
+{
+  "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "product_commit": "7163ae0719424e2d80d171e74e25418ad9928271",
+  "binary_sha256": "3b3643d6b622e07be259906ffc27980d85db05f3d33d9d152720acfb5fd7aaa3",
+  "prior_ledger_sha256": "ea7885e342ac4575c931f4d76846aa26f99742e09129e0561666b393ffc70732",
+  "recognized_census": 2920,
+  "whole_before": 1346,
+  "whole_after": 1466,
+  "any_before": 1458,
+  "any_after": 1578,
+  "unlinked": 1342,
+  "distinct_source_sites": 120,
+  "static_expect_sites": 220,
+  "runtime_rows": 120,
+  "new_runtime_counts": {
+    "paired": 120,
+    "native_raw_pass": 85,
+    "original_asserted_pass": 120,
+    "alternate_retained_pass": 18
+  },
+  "profiles": {
+    "cfml": {
+      "source_sha256": {
+        "extraction.test.ts": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a",
+        "cfml-inheritance-resolution.test.ts": "499c51922e334b91f51ffa4b7906610945defd504b915361719357bcffb6f3e4",
+        "cfml-receiver-inference.test.ts": "59b247c50d533802e42f2023b31a931d3eed404ebd64430871021044cb45c8b5"
+      },
+      "report_sha256": "dabbd8c1b1c0905cab56fde4b953c061c63cfdf7f64d00e0b21dab09b5405402",
+      "counts": {
+        "paired": 40,
+        "native_raw_pass": 31,
+        "original_asserted_pass": 40
+      },
+      "cases": [
+        {
+          "file": "extraction.test.ts",
+          "line": 9242,
+          "title": "CFML Extraction Language detection should detect .cfc/.cfm as cfml and .cfs as cfscript",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 9248,
+          "title": "CFML Extraction Language detection should report cfml and cfscript as supported",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 9277,
+          "title": "CFML Extraction Bare-script .cfc (component { ... }) should name the component from the file name (the grammar has no name field)",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 9285,
+          "title": "CFML Extraction Bare-script .cfc (component { ... }) should extract methods with visibility and contains edges to the class",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 9300,
+          "title": "CFML Extraction Bare-script .cfc (component { ... }) should extract extends/implements as unresolved references from the class",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 9313,
+          "title": "CFML Extraction Standalone .cfs (pure CFScript) should also name an anonymous component from the file name",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 9328,
+          "title": "CFML Extraction Standalone .cfs (pure CFScript) should extract top-level imports with no enclosing component",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 9354,
+          "title": "CFML Extraction Tag-based .cfc (<cfcomponent>/<cffunction>) should name the component from the file name when the tag has no name attribute",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 9361,
+          "title": "CFML Extraction Tag-based .cfc (<cfcomponent>/<cffunction>) should prefer an explicit name attribute on the cfcomponent tag",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 9367,
+          "title": "CFML Extraction Tag-based .cfc (<cfcomponent>/<cffunction>) should extract cffunction tags as methods with access-derived visibility",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 9378,
+          "title": "CFML Extraction Tag-based .cfc (<cfcomponent>/<cffunction>) should not double-extract symbols from the component body (implicit-end-tag walk)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 9386,
+          "title": "CFML Extraction Tag-based .cfc (<cfcomponent>/<cffunction>) should delegate <cfscript> tag bodies to the cfscript grammar and attribute calls to the enclosing method",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 9395,
+          "title": "CFML Extraction Tag-based .cfc (<cfcomponent>/<cffunction>) should produce exactly one correctly-ranged file node, not a leaked snippet-scoped one",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 9409,
+          "title": "CFML Extraction Top-level cffunction with no enclosing cfcomponent (.cfm template) should extract as a top-level function contained by the file",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 9426,
+          "title": "CFML Extraction <cfscript> nested inside control-flow tags (<cfif>/<cfloop>/<cftry>) should delegate a <cfscript> body nested inside <cfif> within a <cffunction>",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 9446,
+          "title": "CFML Extraction <cfscript> nested inside control-flow tags (<cfif>/<cfloop>/<cftry>) should delegate a <cfscript> body nested inside <cfif> at top-level component scope",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 9466,
+          "title": "CFML Extraction <cfquery> SQL bodies (cfquery grammar) should extract a call expression embedded in a #hash# inside the SQL body",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 9491,
+          "title": "CFML Extraction UTF-8 BOM handling (common in CFML saved by Windows editors) should route a BOM-prefixed tag-based .cfc to the tag grammar, not the script grammar",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 9500,
+          "title": "CFML Extraction UTF-8 BOM handling (common in CFML saved by Windows editors) should still treat a BOM-prefixed bare-script .cfc as script",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 9509,
+          "title": "CFML Extraction Unquoted tag attribute values (legal in older CFML) should extract functions and inheritance from unquoted attributes",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 9521,
+          "title": "CFML Extraction Functions in a component-level <cfscript> block should classify them as methods of the component (ColdBox ModuleConfig shape)",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 9535,
+          "title": "CFML Extraction Functions in a component-level <cfscript> block should keep kind function for a <cfscript> inside a cffunction body",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "cfml-inheritance-resolution.test.ts",
+          "line": 61,
+          "title": "CFML component-path inheritance resolution (#1152) resolves a dotted path whose mapping root is absent from the repo (the ColdBox shape)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected false to be true // Object.is equality"
+          }
+        },
+        {
+          "file": "cfml-inheritance-resolution.test.ts",
+          "line": 68,
+          "title": "CFML component-path inheritance resolution (#1152) disambiguates same-named classes by directory corroboration",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected false to be true // Object.is equality"
+          }
+        },
+        {
+          "file": "cfml-inheritance-resolution.test.ts",
+          "line": 77,
+          "title": "CFML component-path inheritance resolution (#1152) compares directories case-insensitively (CFML path resolution is)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected false to be true // Object.is equality"
+          }
+        },
+        {
+          "file": "cfml-inheritance-resolution.test.ts",
+          "line": 84,
+          "title": "CFML component-path inheritance resolution (#1152) creates no edge when the only same-named class has no corroborating directory (out-of-repo supertype)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "cfml-inheritance-resolution.test.ts",
+          "line": 93,
+          "title": "CFML component-path inheritance resolution (#1152) creates no edge on a corroboration tie",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "cfml-inheritance-resolution.test.ts",
+          "line": 101,
+          "title": "CFML component-path inheritance resolution (#1152) resolves a relative path against the referencing file (the FW/1 shape)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "cfml-inheritance-resolution.test.ts",
+          "line": 110,
+          "title": "CFML component-path inheritance resolution (#1152) resolves dotted implements to an interface as an implements edge",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "cfml-inheritance-resolution.test.ts",
+          "line": 117,
+          "title": "CFML component-path inheritance resolution (#1152) resolves the tag-based extends attribute the same way",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected false to be true // Object.is equality"
+          }
+        },
+        {
+          "file": "cfml-inheritance-resolution.test.ts",
+          "line": 124,
+          "title": "CFML component-path inheritance resolution (#1152) lowercase dotted paths still resolve when the file name case matches (framework.one)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "cfml-inheritance-resolution.test.ts",
+          "line": 131,
+          "title": "CFML component-path inheritance resolution (#1152) never treats a dotted calls reference as a component path",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "cfml-receiver-inference.test.ts",
+          "line": 69,
+          "title": "CFML receiver-type inference scopes method qualifiedNames under the component in all three extraction paths",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "cfml-receiver-inference.test.ts",
+          "line": 79,
+          "title": "CFML receiver-type inference infers a local declared with new, including a dotted component path",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected false to be true // Object.is equality"
+          }
+        },
+        {
+          "file": "cfml-receiver-inference.test.ts",
+          "line": 99,
+          "title": "CFML receiver-type inference infers a local declared with createObject (two-arg and single-arg forms)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected false to be true // Object.is equality"
+          }
+        },
+        {
+          "file": "cfml-receiver-inference.test.ts",
+          "line": 118,
+          "title": "CFML receiver-type inference infers a typed cfscript parameter",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected false to be true // Object.is equality"
+          }
+        },
+        {
+          "file": "cfml-receiver-inference.test.ts",
+          "line": 132,
+          "title": "CFML receiver-type inference infers a <cfargument> typed argument used inside a <cfscript> body",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "cfml-receiver-inference.test.ts",
+          "line": 148,
+          "title": "CFML receiver-type inference infers a variables-scoped field from its pseudoconstructor assignment, even when init sits below the call",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected false to be true // Object.is equality"
+          }
+        },
+        {
+          "file": "cfml-receiver-inference.test.ts",
+          "line": 166,
+          "title": "CFML receiver-type inference infers a WireBox-injected property (the ColdBox DI shape)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected false to be true // Object.is equality"
+          }
+        },
+        {
+          "file": "cfml-receiver-inference.test.ts",
+          "line": 181,
+          "title": "CFML receiver-type inference creates no method edge when the inferred type does not declare the method",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        }
+      ]
+    },
+    "headers": {
+      "source_sha256": {
+        "resolution.test.ts": "ed1ba17aa8a0cf147176d820688ee300528272cd55a160c23a030c818884ec99"
+      },
+      "report_sha256": "240aa9aa0f9f5fc641f4885e6d0c2d7ca1aea6796fca823afa8b5d74f4c2c40d",
+      "counts": {
+        "paired": 13,
+        "native_raw_pass": 9,
+        "original_asserted_pass": 13
+      },
+      "cases": [
+        {
+          "file": "resolution.test.ts",
+          "line": 2871,
+          "title": "Resolution Module C/C++ Import Resolution should resolve C include to header in same directory",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 2893,
+          "title": "Resolution Module C/C++ Import Resolution should resolve C++ include with .hpp extension",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 2916,
+          "title": "Resolution Module C/C++ Import Resolution should resolve include with subdirectory path",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 2938,
+          "title": "Resolution Module C/C++ Import Resolution should resolve include via include directories",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 2961,
+          "title": "Resolution Module C/C++ Import Resolution should resolve include trying multiple extensions",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected null to be 'include/myclass.hpp' // Object.is equality",
+            "first_source_frame": {
+              "file": "resolution.test.ts",
+              "line": 2982,
+              "column": 22
+            },
+            "failure_count": 1,
+            "phase": "body_assertion_failed"
+          }
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 2985,
+          "title": "Resolution Module C/C++ Import Resolution should return null for system headers",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 3005,
+          "title": "Resolution Module C/C++ Import Resolution should return null for single-component third-party paths that cannot be resolved",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 3029,
+          "title": "Resolution Module C/C++ Import Resolution should not filter project headers with path separators",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 3052,
+          "title": "Resolution Module C/C++ Import Resolution should extract C/C++ import mappings from #include directives",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 3083,
+          "title": "Resolution Module C/C++ Import Resolution should discover include directories from compile_commands.json",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 3115,
+          "title": "Resolution Module C/C++ Import Resolution should fall back to heuristic include dirs when no compile_commands.json",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected [] to include 'include'",
+            "first_source_frame": {
+              "file": "resolution.test.ts",
+              "line": 3129,
+              "column": 22
+            },
+            "failure_count": 1,
+            "phase": "body_assertion_failed"
+          }
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 3145,
+          "title": "Resolution Module C/C++ Import Resolution heuristic claims any top-level dir containing .h files, including Obj-C",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected [] to include 'cppmod'",
+            "first_source_frame": {
+              "file": "resolution.test.ts",
+              "line": 3160,
+              "column": 22
+            },
+            "failure_count": 1,
+            "phase": "body_assertion_failed"
+          }
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 3171,
+          "title": "Resolution Module C/C++ Import Resolution connects #include to the real header file via include-dir scan (end-to-end)",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: main.cpp → include/utils.h imports edge missing: expected undefined to be defined",
+            "first_source_frame": {
+              "file": "resolution.test.ts",
+              "line": 3208,
+              "column": 85
+            },
+            "failure_count": 1,
+            "phase": "body_assertion_failed"
+          }
+        }
+      ]
+    },
+    "mobile": {
+      "source_sha256": {
+        "react-native-bridge.test.ts": "5bc606f2630351929f0895569726a54c073a4352a2582a17659235a736b3f67c",
+        "expo-modules.test.ts": "f085c184e41741fd451eebea660bf10b4cf8fe6e98072aa85176d4245b1a4666",
+        "fabric-view.test.ts": "7b130f5b13129d22c29c33d90df668791bcf52db594d1aa7fb9e8a83ce8a4101"
+      },
+      "report_sha256": "c8b43c5bccbbd6edeb3be8a30b81ce6e9fe5f69caaa94354832b0de7268ca861",
+      "counts": {
+        "paired": 22,
+        "native_raw_pass": 13,
+        "original_asserted_pass": 22
+      },
+      "cases": [
+        {
+          "file": "react-native-bridge.test.ts",
+          "line": 82,
+          "title": "React Native bridge resolver detect() returns true when package.json declares react-native",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "react-native-bridge.test.ts",
+          "line": 90,
+          "title": "React Native bridge resolver detect() returns true when an ObjC file uses RCT_EXPORT_MODULE",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "react-native-bridge.test.ts",
+          "line": 97,
+          "title": "React Native bridge resolver detect() returns true when a TS file uses TurboModuleRegistry",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "react-native-bridge.test.ts",
+          "line": 106,
+          "title": "React Native bridge resolver detect() returns false when none of the RN signals are present",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "react-native-bridge.test.ts",
+          "line": 113,
+          "title": "React Native bridge resolver legacy bridge — ObjC side resolves JS callsite via RCT_EXPORT_METHOD with default module name",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected undefined to be 'objc:RCTGeolocation.m:getCurrentPosit…' // Object.is equality"
+          }
+        },
+        {
+          "file": "react-native-bridge.test.ts",
+          "line": 132,
+          "title": "React Native bridge resolver legacy bridge — ObjC side resolves via explicit module name in RCT_EXPORT_MODULE(name)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected undefined to be 'objc:Bluetooth.m:startScan::10' // Object.is equality"
+          }
+        },
+        {
+          "file": "react-native-bridge.test.ts",
+          "line": 149,
+          "title": "React Native bridge resolver legacy bridge — ObjC side resolves RCT_REMAP_METHOD with JS-name override",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected undefined to be 'objc:Computer.m:doInternalCompute::10' // Object.is equality"
+          }
+        },
+        {
+          "file": "react-native-bridge.test.ts",
+          "line": 168,
+          "title": "React Native bridge resolver legacy bridge — Java side resolves @ReactMethod with getName() literal",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected undefined to be 'java:GeolocationModule.java:getCurren…' // Object.is equality"
+          }
+        },
+        {
+          "file": "react-native-bridge.test.ts",
+          "line": 185,
+          "title": "React Native bridge resolver legacy bridge — Java side resolves Kotlin @ReactMethod fun",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected undefined to be 'kotlin:BluetoothModule.kt:startScan:10' // Object.is equality"
+          }
+        },
+        {
+          "file": "react-native-bridge.test.ts",
+          "line": 204,
+          "title": "React Native bridge resolver TurboModule spec resolution matches spec method to native ObjC implementation by name",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected undefined to be 'objc:RNSVGRenderableManager.mm:getTot…' // Object.is equality"
+          }
+        },
+        {
+          "file": "react-native-bridge.test.ts",
+          "line": 225,
+          "title": "React Native bridge resolver TurboModule spec resolution returns null when spec method has no matching native impl",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "react-native-bridge.test.ts",
+          "line": 244,
+          "title": "React Native bridge resolver qualified vs bare callsite names handles bare method name (post receiver-strip)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected null not to be null"
+          }
+        },
+        {
+          "file": "react-native-bridge.test.ts",
+          "line": 256,
+          "title": "React Native bridge resolver qualified vs bare callsite names strips dot prefix on receiver-qualified callsite (NativeModules.Mod.compute → compute)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected null not to be null"
+          }
+        },
+        {
+          "file": "react-native-bridge.test.ts",
+          "line": 272,
+          "title": "React Native bridge resolver does not resolve native-language callers (resolver is JS-side only)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "react-native-bridge.test.ts",
+          "line": 281,
+          "title": "React Native bridge resolver RCTEventEmitter built-ins blocklist skips addListener / remove (every emitter exposes these — bridging them creates noise)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "expo-modules.test.ts",
+          "line": 17,
+          "title": "Expo Modules framework extractor extracts AsyncFunction / Function / Property literals as method nodes",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected false to be true // Object.is equality"
+          }
+        },
+        {
+          "file": "expo-modules.test.ts",
+          "line": 53,
+          "title": "Expo Modules framework extractor falls back to the class name when the Module has no Name(\"X\") literal",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "expo-modules.test.ts",
+          "line": 66,
+          "title": "Expo Modules framework extractor returns no nodes for a Swift file that is not an Expo Module",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "expo-modules.test.ts",
+          "line": 76,
+          "title": "Expo Modules framework extractor also extracts from Kotlin module files",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "fabric-view.test.ts",
+          "line": 17,
+          "title": "Fabric view component extractor (codegenNativeComponent specs) extracts a component node + prop nodes from a Native*.ts spec",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "fabric-view.test.ts",
+          "line": 42,
+          "title": "Fabric view component extractor (codegenNativeComponent specs) returns nothing for a file without codegenNativeComponent",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "fabric-view.test.ts",
+          "line": 48,
+          "title": "Fabric view component extractor (codegenNativeComponent specs) handles a spec with no NativeProps interface (rare but valid)",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        }
+      ]
+    },
+    "policy": {
+      "source_sha256": {
+        "include-config.test.ts": "0ee9520f1ff692b05a455b4f7218b687a41048413034049da2a1f51c5c5c1e4a",
+        "exclude-config.test.ts": "bdbc172b262737eca84e03b3723ef45a09f706165cf27c40475baf29ca651fc6",
+        "extension-mapping.test.ts": "eee552cf6a46ed12d0b2b9fd0feed6fa4e87da560d82b010f7c328f9374c25ea"
+      },
+      "report_sha256": "33863a40cd6d7b99de7fe6c45a426dfbe54109703aae1ae3ddd2634e88aa91fe",
+      "counts": {
+        "paired": 24,
+        "native_raw_pass": 14,
+        "original_asserted_pass": 24
+      },
+      "cases": [
+        {
+          "file": "include-config.test.ts",
+          "line": 57,
+          "title": "include loader (spannercg.json) returns an empty list when there is no spannercg.json (the default)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "include-config.test.ts",
+          "line": 61,
+          "title": "include loader (spannercg.json) loads a well-formed pattern array",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "include-config.test.ts",
+          "line": 66,
+          "title": "include loader (spannercg.json) trims whitespace and drops blank / non-string entries",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: native policy refused: Error: invalid or ambiguous project settings; no changes published"
+          }
+        },
+        {
+          "file": "include-config.test.ts",
+          "line": 71,
+          "title": "include loader (spannercg.json) ignores a non-array include value without throwing",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: native policy refused: Error: invalid or ambiguous project settings; no changes published"
+          }
+        },
+        {
+          "file": "include-config.test.ts",
+          "line": 76,
+          "title": "include loader (spannercg.json) ignores malformed JSON without throwing",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: native policy refused: Error: invalid or ambiguous project object"
+          }
+        },
+        {
+          "file": "include-config.test.ts",
+          "line": 81,
+          "title": "include loader (spannercg.json) coexists with extensions / includeIgnored / exclude in one file (shared single parse)",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "include-config.test.ts",
+          "line": 94,
+          "title": "include loader (spannercg.json) picks up a changed config (mtime-invalidated cache)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "include-config.test.ts",
+          "line": 105,
+          "title": "include loader (spannercg.json) drops the patterns again when the config file is removed",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "exclude-config.test.ts",
+          "line": 48,
+          "title": "exclude loader (spannercg.json) returns an empty list when there is no spannercg.json (the default)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "exclude-config.test.ts",
+          "line": 52,
+          "title": "exclude loader (spannercg.json) loads a well-formed pattern array",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "exclude-config.test.ts",
+          "line": 57,
+          "title": "exclude loader (spannercg.json) trims whitespace and drops blank / non-string entries",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: native policy refused: Error: invalid or ambiguous project settings; no changes published"
+          }
+        },
+        {
+          "file": "exclude-config.test.ts",
+          "line": 62,
+          "title": "exclude loader (spannercg.json) ignores a non-array exclude value without throwing",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: native policy refused: Error: invalid or ambiguous project settings; no changes published"
+          }
+        },
+        {
+          "file": "exclude-config.test.ts",
+          "line": 67,
+          "title": "exclude loader (spannercg.json) ignores malformed JSON without throwing",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: native policy refused: Error: invalid or ambiguous project object"
+          }
+        },
+        {
+          "file": "exclude-config.test.ts",
+          "line": 72,
+          "title": "exclude loader (spannercg.json) coexists with extensions and includeIgnored in one file (shared single parse)",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "exclude-config.test.ts",
+          "line": 79,
+          "title": "exclude loader (spannercg.json) picks up a changed config (mtime-invalidated cache)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "exclude-config.test.ts",
+          "line": 90,
+          "title": "exclude loader (spannercg.json) drops the patterns again when the config file is removed",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extension-mapping.test.ts",
+          "line": 67,
+          "title": "custom extension → language mapping (#906) loadExtensionOverrides (spannercg.json) returns an empty map when there is no spannercg.json",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extension-mapping.test.ts",
+          "line": 71,
+          "title": "custom extension → language mapping (#906) loadExtensionOverrides (spannercg.json) loads and validates a well-formed extensions map",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extension-mapping.test.ts",
+          "line": 76,
+          "title": "custom extension → language mapping (#906) loadExtensionOverrides (spannercg.json) normalizes keys (adds a leading dot, lowercases)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extension-mapping.test.ts",
+          "line": 81,
+          "title": "custom extension → language mapping (#906) loadExtensionOverrides (spannercg.json) skips entries whose target is not a supported language",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: native policy refused: Error: invalid or ambiguous project settings; no changes published"
+          }
+        },
+        {
+          "file": "extension-mapping.test.ts",
+          "line": 86,
+          "title": "custom extension → language mapping (#906) loadExtensionOverrides (spannercg.json) skips multi-part and otherwise unusable extension keys",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: native policy refused: Error: invalid or ambiguous project settings; no changes published"
+          }
+        },
+        {
+          "file": "extension-mapping.test.ts",
+          "line": 91,
+          "title": "custom extension → language mapping (#906) loadExtensionOverrides (spannercg.json) ignores malformed JSON without throwing",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: native policy refused: Error: invalid or ambiguous project object"
+          }
+        },
+        {
+          "file": "extension-mapping.test.ts",
+          "line": 96,
+          "title": "custom extension → language mapping (#906) loadExtensionOverrides (spannercg.json) ignores a non-object extensions field",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: native policy refused: Error: invalid or ambiguous project settings; no changes published"
+          }
+        },
+        {
+          "file": "extension-mapping.test.ts",
+          "line": 101,
+          "title": "custom extension → language mapping (#906) loadExtensionOverrides (spannercg.json) picks up a changed config (mtime-invalidated cache)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        }
+      ]
+    },
+    "search": {
+      "source_sha256": {
+        "identifier-segments.test.ts": "07f94278f073ed464a010e0fa9cfc1a91c7a26816137a396793671f56e4d18de",
+        "field-name-retrieval.test.ts": "1ce91d4ef62ce075c63310617ed8b5d26254d9f3e41375892512995161f9359a",
+        "explore-nl-stopword-collision.test.ts": "27b0eaa09a44c9f64d3ba3286d5001cbe6620529a5f3130b7ca9e8bd04477cb5"
+      },
+      "report_sha256": "b753f6ff5a866bcbd36fb1af67ebfc4cb9fa03a45d3655c6324ef77407389f50",
+      "counts": {
+        "alternate_retained_pass": 18,
+        "paired": 21,
+        "native_raw_pass": 18,
+        "original_asserted_pass": 21
+      },
+      "cases": [
+        {
+          "file": "identifier-segments.test.ts",
+          "line": 18,
+          "title": "splitIdentifierSegments — symbol names → prose words splits camelCase / PascalCase at humps",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "alternate_retained": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          }
+        },
+        {
+          "file": "identifier-segments.test.ts",
+          "line": 23,
+          "title": "splitIdentifierSegments — symbol names → prose words handles acronym runs — HTML stays one segment",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "alternate_retained": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          }
+        },
+        {
+          "file": "identifier-segments.test.ts",
+          "line": 28,
+          "title": "splitIdentifierSegments — symbol names → prose words keeps digits glued to their word",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "alternate_retained": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          }
+        },
+        {
+          "file": "identifier-segments.test.ts",
+          "line": 33,
+          "title": "splitIdentifierSegments — symbol names → prose words splits snake_case, kebab-case, and dotted file names",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 4,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 4,
+            "asserted": true
+          },
+          "alternate_retained": {
+            "status": "passed",
+            "observed_assertion_calls": 4,
+            "asserted": true
+          }
+        },
+        {
+          "file": "identifier-segments.test.ts",
+          "line": 40,
+          "title": "splitIdentifierSegments — symbol names → prose words drops sub-minimum and digit-only fragments, dedupes",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 3,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 3,
+            "asserted": true
+          },
+          "alternate_retained": {
+            "status": "passed",
+            "observed_assertion_calls": 3,
+            "asserted": true
+          }
+        },
+        {
+          "file": "identifier-segments.test.ts",
+          "line": 48,
+          "title": "extractProseCandidates — prompt prose → lookup words keeps content words, drops short function words, in any Latin language",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "alternate_retained": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          }
+        },
+        {
+          "file": "identifier-segments.test.ts",
+          "line": 54,
+          "title": "extractProseCandidates — prompt prose → lookup words strips diacritics so loanwords meet ASCII identifier segments",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "alternate_retained": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          }
+        },
+        {
+          "file": "identifier-segments.test.ts",
+          "line": 59,
+          "title": "extractProseCandidates — prompt prose → lookup words splits on apostrophes — l'architecture keeps the noun",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "alternate_retained": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          }
+        },
+        {
+          "file": "identifier-segments.test.ts",
+          "line": 65,
+          "title": "extractProseCandidates — prompt prose → lookup words caps candidates and skips unsegmented-script sentence runs",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 3,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 3,
+            "asserted": true
+          },
+          "alternate_retained": {
+            "status": "passed",
+            "observed_assertion_calls": 3,
+            "asserted": true
+          }
+        },
+        {
+          "file": "identifier-segments.test.ts",
+          "line": 75,
+          "title": "extractProseCandidates — prompt prose → lookup words drops digit-only and sub-4-char words",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "alternate_retained": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          }
+        },
+        {
+          "file": "identifier-segments.test.ts",
+          "line": 81,
+          "title": "segmentLookupVariants — light plural folding folds trailing s/es so plurals hit singular segments",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 3,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 3,
+            "asserted": true
+          },
+          "alternate_retained": {
+            "status": "passed",
+            "observed_assertion_calls": 3,
+            "asserted": true
+          }
+        },
+        {
+          "file": "identifier-segments.test.ts",
+          "line": 87,
+          "title": "segmentLookupVariants — light plural folding bare-s plurals no longer mint a bogus -es sibling (#1145)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "alternate_retained": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          }
+        },
+        {
+          "file": "identifier-segments.test.ts",
+          "line": 92,
+          "title": "segmentLookupVariants — light plural folding unambiguous sibilant-es plurals no longer mint a bogus -s sibling (#1145)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "alternate_retained": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          }
+        },
+        {
+          "file": "identifier-segments.test.ts",
+          "line": 97,
+          "title": "segmentLookupVariants — light plural folding a trailing -ss is a singular, not a plural — no strip (#1145)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "alternate_retained": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          }
+        },
+        {
+          "file": "identifier-segments.test.ts",
+          "line": 102,
+          "title": "segmentLookupVariants — light plural folding ambiguous endings emit BOTH candidate keys — a wrong exclusive guess would lose the real match",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "alternate_retained": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          }
+        },
+        {
+          "file": "identifier-segments.test.ts",
+          "line": 107,
+          "title": "segmentLookupVariants — light plural folding never strips a word below the minimum",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "alternate_retained": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          }
+        },
+        {
+          "file": "field-name-retrieval.test.ts",
+          "line": 89,
+          "title": "field-name query retrieval (#1196) a bag of field-name tokens surfaces the files that DEFINE those fields",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 4,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 4,
+            "asserted": true
+          },
+          "alternate_retained": {
+            "status": "passed",
+            "observed_assertion_calls": 4,
+            "asserted": true
+          }
+        },
+        {
+          "file": "field-name-retrieval.test.ts",
+          "line": 103,
+          "title": "field-name query retrieval (#1196) exact-name seeding still wins when the token IS a real symbol",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "alternate_retained": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          }
+        },
+        {
+          "file": "explore-nl-stopword-collision.test.ts",
+          "line": 109,
+          "title": "spannercg_explore — NL-stopword collision guard a bare English word (\"check\") does not tier its namesake above the corroborated answer file",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 3,
+            "asserted": true
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected -1 to be greater than or equal to 0",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "alternate_retained": {
+            "status": "failed",
+            "failure": "AssertionError: expected -1 to be greater than or equal to 0",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          }
+        },
+        {
+          "file": "explore-nl-stopword-collision.test.ts",
+          "line": 120,
+          "title": "spannercg_explore — NL-stopword collision guard a sibling bag of bare words (\"check drain fire\") still tiers their shared file first",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": {
+            "status": "failed",
+            "failure": "TypeError: .toMatch() expects to receive a string, but got undefined",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "alternate_retained": {
+            "status": "failed",
+            "failure": "TypeError: .toMatch() expects to receive a string, but got undefined",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          }
+        },
+        {
+          "file": "explore-nl-stopword-collision.test.ts",
+          "line": 128,
+          "title": "spannercg_explore — NL-stopword collision guard a shape-precise token (camelCase) seeds unconditionally",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": {
+            "status": "failed",
+            "failure": "TypeError: .toMatch() expects to receive a string, but got undefined",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "alternate_retained": {
+            "status": "failed",
+            "failure": "TypeError: .toMatch() expects to receive a string, but got undefined",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          }
+        }
+      ]
+    }
+  },
+  "scope": "One default run per case. Conditional/helper assertions can execute different numbers of times; a static expectation count is not a runtime assertion count. Retained search is a separate observation, not an additional declaration. Historical SCIP case 275 is measured only in its original cohort."
+}

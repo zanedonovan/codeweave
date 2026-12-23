@@ -1,0 +1,66 @@
+{
+  "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "previous_sha256": "b567b8af3beaa8ad9d1827aa2e0234b42b4940cbbafbb8fe480376c54859a214",
+  "candidate_sha256": "1a1b95cfec64a17f23b71d0b1ef42af008ec2ff1825ea3c247dac9bdd5f0dc72",
+  "transport_sha256": {
+    "verification/quality/framework_matrix.py": "a5afb1e22d84ce078d12f78e159f2ac280d79dcc1cd6f285bdfaa3932ce5cc31",
+    "verification/quality/original_fixtures.cjs": "363f20604b3dcf4b798f7e3e39a00680c2268e1e71e6f213a644aa64d8fbb8ea",
+    "verification/framework23/evidence.py": "004466ed9fc63e004e579389479551fb46bbb684185825c5faa29df4c5a9f3ea",
+    "verification/framework23/matrix.py": "88125253753ba3765a83d1cf5990167c096e77d8da1993e652037fb538129370"
+  },
+  "suite": "spring-event-synthesizer.test.ts",
+  "test": "bridges publishEvent(new X) to every listener form of X, ignoring unheard events and non-listeners",
+  "literal_files": {
+    "shop/OrderEvents.java": "04c7e9c71e6976325587dbce8c3e5ef50795ac3516b8b896a00bb9b5852cc166",
+    "shop/OrderService.java": "85e6607f037688540ec7bd535484fb9bef7f2fa196380538a1b9194fc8946923",
+    "shop/ShippingListener.java": "d5ca8fe8d2ad86aab852ff211227f103db5311bfa67048d9f056113403b8d3cb",
+    "shop/AuditListener.java": "a149e346a11917ad6f819cb873b567b1b44b8fab1a631f8b87470b3556d46653",
+    "shop/TxListener.java": "dc653b3e34a2af28f129e77f3ffe6ca4fe4e64ae887a41abd7546bd92f21eb24",
+    "shop/LegacyListener.java": "73a4878ae2bf27c4e04ce7dc73a741c536171ca7e4a1215def1b58ee544b00ed"
+  },
+  "observed": {
+    "literal": {
+      "previous": {
+        "natural_found": 4,
+        "labelled_found": 4,
+        "missing": []
+      },
+      "current": {
+        "natural_found": 3,
+        "labelled_found": 3,
+        "missing": [
+          [
+            [
+              "shop/OrderService.java",
+              "method",
+              "cancel",
+              9,
+              11
+            ],
+            "calls",
+            [
+              "shop/LegacyListener.java",
+              "method",
+              "onApplicationEvent",
+              4,
+              5
+            ]
+          ]
+        ]
+      }
+    },
+    "corrected": {
+      "previous": {
+        "natural_found": 4,
+        "labelled_found": 4,
+        "missing": []
+      },
+      "current": {
+        "natural_found": 4,
+        "labelled_found": 4,
+        "missing": []
+      }
+    }
+  },
+  "scope": "Raw exact original endpoint/site/kind inclusion, plus separately corrected hierarchy. No exemption or whole-81-pass claim."
+}

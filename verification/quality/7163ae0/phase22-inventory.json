@@ -1,0 +1,3011 @@
+{
+  "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "product_commit": "7163ae0719424e2d80d171e74e25418ad9928271",
+  "binary_sha256": "3b3643d6b622e07be259906ffc27980d85db05f3d33d9d152720acfb5fd7aaa3",
+  "prior_ledger_sha256": "dbd895b8661ed07858e1578b7bef72d33dcec44b3fc796b268c45a89580d3499",
+  "recognized_census": 2920,
+  "whole_before": 1593,
+  "whole_after": 1712,
+  "any_before": 1689,
+  "any_after": 1790,
+  "unlinked": 1130,
+  "distinct_source_sites": 119,
+  "static_expect_sites": 336,
+  "runtime_rows": 168,
+  "new_runtime_counts": {
+    "paired": 168,
+    "native_raw_pass": 129,
+    "original_asserted_pass": 168
+  },
+  "profiles": {
+    "extract": {
+      "source_sha256": {
+        "strip-comments.test.ts": "7049901f1f4f995b94da6683cf3be54ca072b27a8ad5ea714d13ca86186e63c0",
+        "strip-cstyle-differential.test.ts": "fbe911fab5775561ca1064a94edc608141850df2bf1c4f2ecd94ef9fac1b0ba4",
+        "extraction.test.ts": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a"
+      },
+      "report_sha256": "f00030ecc6d1cb14712e1876734ae93af11266bd4e87527389f2251db018f770",
+      "counts": {
+        "paired": 69,
+        "native_raw_pass": 69,
+        "original_asserted_pass": 69
+      },
+      "cases": [
+        {
+          "file": "extraction.test.ts",
+          "line": 4410,
+          "title": "Import Extraction Liquid imports should extract render tag",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 4420,
+          "title": "Import Extraction Liquid imports should extract section tag",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 4430,
+          "title": "Import Extraction Liquid imports should extract include tag",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 4440,
+          "title": "Import Extraction Liquid imports should extract render with whitespace control",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 4449,
+          "title": "Import Extraction Liquid imports should extract multiple imports",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 6294,
+          "title": "Liquid Shopify JSON template section resolution links a Shopify JSON template section `type` to its sections/<type>.liquid",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-comments.test.ts",
+          "line": 13,
+          "title": "stripCommentsForRegex python: strips line comments",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-comments.test.ts",
+          "line": 20,
+          "title": "stripCommentsForRegex python: strips triple-quoted docstrings",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-comments.test.ts",
+          "line": 31,
+          "title": "stripCommentsForRegex python: keeps # inside strings",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-comments.test.ts",
+          "line": 37,
+          "title": "stripCommentsForRegex python: handles triple-single-quoted docstrings",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-comments.test.ts",
+          "line": 44,
+          "title": "stripCommentsForRegex typescript: strips //, /* */",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-comments.test.ts",
+          "line": 52,
+          "title": "stripCommentsForRegex typescript: keeps // inside strings",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-comments.test.ts",
+          "line": 58,
+          "title": "stripCommentsForRegex php: strips //, #, and /* */",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-comments.test.ts",
+          "line": 68,
+          "title": "stripCommentsForRegex ruby: strips =begin/=end",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-comments.test.ts",
+          "line": 76,
+          "title": "stripCommentsForRegex ruby: strips # comments",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-comments.test.ts",
+          "line": 83,
+          "title": "stripCommentsForRegex rust: handles nested block comments",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-comments.test.ts",
+          "line": 91,
+          "title": "stripCommentsForRegex go: keeps backtick raw strings intact, strips // comments",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-comments.test.ts",
+          "line": 99,
+          "title": "stripCommentsForRegex go: strips block comments containing route-shaped text",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-comments.test.ts",
+          "line": 106,
+          "title": "stripCommentsForRegex java: strips // and /* */ comments",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-comments.test.ts",
+          "line": 114,
+          "title": "stripCommentsForRegex csharp: strips // and /* */ comments",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-comments.test.ts",
+          "line": 122,
+          "title": "stripCommentsForRegex swift: strips // and /* */ comments",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-comments.test.ts",
+          "line": 130,
+          "title": "stripCommentsForRegex preserves line numbers (newlines retained)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-comments.test.ts",
+          "line": 137,
+          "title": "stripCommentsForRegex preserves overall length so source offsets stay valid",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 91,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: plain code, no comments (c mode)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "plain code, no comments",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 0,
+            "line": 65
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 91,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: block comment (c mode)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "block comment",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 1,
+            "line": 66
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 91,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: line comment (c mode)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "line comment",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 2,
+            "line": 67
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 91,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: comment markers inside string (c mode)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "comment markers inside string",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 3,
+            "line": 68
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 91,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: string inside comment (c mode)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "string inside comment",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 4,
+            "line": 69
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 91,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: unterminated block comment (c mode)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "unterminated block comment",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 5,
+            "line": 70
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 91,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: unterminated string (c mode)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "unterminated string",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 6,
+            "line": 71
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 91,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: escape at end of string (c mode)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "escape at end of string",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 7,
+            "line": 72
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 91,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: escape as last char of file (c mode)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "escape as last char of file",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 8,
+            "line": 73
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 91,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: star at last char (c mode)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "star at last char",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 9,
+            "line": 74
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 91,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: slash at last char (c mode)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "slash at last char",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 10,
+            "line": 75
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 91,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: crlf line comment (c mode)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "crlf line comment",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 11,
+            "line": 76
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 91,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: unicode in comment (c mode)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "unicode in comment",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 12,
+            "line": 77
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 91,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: astral chars in comment (c mode)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "astral chars in comment",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 13,
+            "line": 78
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 91,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: unicode in string (c mode)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "unicode in string",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 14,
+            "line": 79
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 91,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: nested-looking block (c mode)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "nested-looking block",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 15,
+            "line": 80
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 91,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: comment right after string (c mode)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "comment right after string",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 16,
+            "line": 81
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 91,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: backtick template (js mode relevance) (c mode)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "backtick template (js mode relevance)",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 17,
+            "line": 82
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 91,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: single quotes with escapes (c mode)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "single quotes with escapes",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 18,
+            "line": 83
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 91,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: empty input (c mode)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "empty input",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 19,
+            "line": 84
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 91,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: only a newline (c mode)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "only a newline",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 20,
+            "line": 85
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 91,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: only a comment (c mode)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "only a comment",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 21,
+            "line": 86
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 94,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: plain code, no comments (js mode, single-quote strings on)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "plain code, no comments",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 0,
+            "line": 65
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 94,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: block comment (js mode, single-quote strings on)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "block comment",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 1,
+            "line": 66
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 94,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: line comment (js mode, single-quote strings on)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "line comment",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 2,
+            "line": 67
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 94,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: comment markers inside string (js mode, single-quote strings on)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "comment markers inside string",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 3,
+            "line": 68
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 94,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: string inside comment (js mode, single-quote strings on)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "string inside comment",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 4,
+            "line": 69
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 94,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: unterminated block comment (js mode, single-quote strings on)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "unterminated block comment",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 5,
+            "line": 70
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 94,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: unterminated string (js mode, single-quote strings on)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "unterminated string",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 6,
+            "line": 71
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 94,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: escape at end of string (js mode, single-quote strings on)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "escape at end of string",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 7,
+            "line": 72
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 94,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: escape as last char of file (js mode, single-quote strings on)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "escape as last char of file",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 8,
+            "line": 73
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 94,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: star at last char (js mode, single-quote strings on)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "star at last char",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 9,
+            "line": 74
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 94,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: slash at last char (js mode, single-quote strings on)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "slash at last char",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 10,
+            "line": 75
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 94,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: crlf line comment (js mode, single-quote strings on)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "crlf line comment",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 11,
+            "line": 76
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 94,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: unicode in comment (js mode, single-quote strings on)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "unicode in comment",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 12,
+            "line": 77
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 94,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: astral chars in comment (js mode, single-quote strings on)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "astral chars in comment",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 13,
+            "line": 78
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 94,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: unicode in string (js mode, single-quote strings on)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "unicode in string",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 14,
+            "line": 79
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 94,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: nested-looking block (js mode, single-quote strings on)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "nested-looking block",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 15,
+            "line": 80
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 94,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: comment right after string (js mode, single-quote strings on)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "comment right after string",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 16,
+            "line": 81
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 94,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: backtick template (js mode relevance) (js mode, single-quote strings on)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "backtick template (js mode relevance)",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 17,
+            "line": 82
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 94,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: single quotes with escapes (js mode, single-quote strings on)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "single quotes with escapes",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 18,
+            "line": 83
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 94,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: empty input (js mode, single-quote strings on)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "empty input",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 19,
+            "line": 84
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 94,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: only a newline (js mode, single-quote strings on)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "only a newline",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 20,
+            "line": 85
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 94,
+          "title": "stripCStyle segment-builder vs split-based oracle fixture: only a comment (js mode, single-quote strings on)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "only a comment",
+          "parameter_origin": {
+            "binding": "FIXTURES",
+            "index": 21,
+            "line": 86
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 99,
+          "title": "stripCStyle segment-builder vs split-based oracle randomized differential (seeded, 500 cases)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "strip-cstyle-differential.test.ts",
+          "line": 120,
+          "title": "stripCStyle segment-builder vs split-based oracle comment-free input returns the identical string (zero-copy path)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        }
+      ]
+    },
+    "index": {
+      "source_sha256": {
+        "resolution.test.ts": "ed1ba17aa8a0cf147176d820688ee300528272cd55a160c23a030c818884ec99",
+        "extraction.test.ts": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a"
+      },
+      "report_sha256": "a673f737652fd61bfc8213748e688f02239b8f6ce615e3f03213ba40af373835",
+      "counts": {
+        "paired": 22,
+        "native_raw_pass": 20,
+        "original_asserted_pass": 22
+      },
+      "cases": [
+        {
+          "file": "resolution.test.ts",
+          "line": 534,
+          "title": "Resolution Module Import Resolver should resolve relative import paths",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 556,
+          "title": "Resolution Module Import Resolver should resolve parent directory imports",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 578,
+          "title": "Resolution Module Import Resolver should extract JS/TS import mappings",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 597,
+          "title": "Resolution Module Import Resolver should extract Python import mappings",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 645,
+          "title": "Resolution Module JVM FQN Import Resolution resolves a Kotlin class import by FQN regardless of filename",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 653,
+          "title": "Resolution Module JVM FQN Import Resolution resolves a Kotlin top-level function import by FQN",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 660,
+          "title": "Resolution Module JVM FQN Import Resolution resolves a Java import by FQN",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 667,
+          "title": "Resolution Module JVM FQN Import Resolution resolves cross-language: Kotlin importing a Java class",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 677,
+          "title": "Resolution Module JVM FQN Import Resolution disambiguates a name collision across packages",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 690,
+          "title": "Resolution Module JVM FQN Import Resolution returns null for wildcard imports",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 695,
+          "title": "Resolution Module JVM FQN Import Resolution returns null for unqualified names",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 701,
+          "title": "Resolution Module JVM FQN Import Resolution returns null for non-JVM languages",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 707,
+          "title": "Resolution Module JVM FQN Import Resolution returns null for non-imports reference kinds",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 721,
+          "title": "Resolution Module JVM FQN Import Resolution returns null when the FQN is not in the index",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 2809,
+          "title": "Resolution Module C++ namespace-qualified static method calls to out-of-line definitions (#1291) resolves simulator::ManifestStartup::Apply(...) from another file",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 3226,
+          "title": "Resolution Module C++ templated base-class inheritance (#1043) resolves an extends edge to a templated base (plain, CRTP, struct, multi-base)",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 5908,
+          "title": "Python absolute module import resolution links a bare `import pkg.module` of an internal module to its file",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 5935,
+          "title": "Python absolute module import resolution Django include() links the root URLconf to the included app urls module",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: root urlconf depends on the included app urls: expected false to be true // Object.is equality",
+            "phase": "body_assertion_failed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 5962,
+          "title": "Python absolute module import resolution resolves `from pkg import submodule` to the submodule under that package, not a same-named one",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 6373,
+          "title": "Rust module-path call resolution a bare submodule call (`users::router()`) resolves self-relative to the submodule fn",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 6408,
+          "title": "Rust module-path call resolution a 3-segment module-path call (`database::profiles::find()`) resolves to the leaf fn",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 6438,
+          "title": "Rust module-path call resolution Rocket `routes![…]` / `catchers![…]` macros link the mount to the handler fns",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: routes![] links post_users to its mount in lib.rs: expected false to be true // Object.is equality",
+            "phase": "body_assertion_failed"
+          }
+        }
+      ]
+    },
+    "store": {
+      "source_sha256": {
+        "census.test.ts": "d98eee5fd362eaf3234f43304b0eafaea9170f1f1c88dd78de30ab571ea80b6d",
+        "generated-detection.test.ts": "794e69238a8eda0ebf60b7bb2ff9efa2718005c7afc1fb972ea1b54e8944bc19",
+        "include-config.test.ts": "0ee9520f1ff692b05a455b4f7218b687a41048413034049da2a1f51c5c5c1e4a",
+        "extension-mapping.test.ts": "eee552cf6a46ed12d0b2b9fd0feed6fa4e87da560d82b010f7c328f9374c25ea",
+        "foundation.test.ts": "b356f18b1112b49a220d02bba6757c16c34a56d0f016f513cd145ce414cd1040"
+      },
+      "report_sha256": "2080565e6a48ef85f35f92c8ae4e204acf20d10295fad6fb980738daf57a2008",
+      "counts": {
+        "paired": 31,
+        "native_raw_pass": 24,
+        "original_asserted_pass": 31
+      },
+      "cases": [
+        {
+          "file": "census.test.ts",
+          "line": 28,
+          "title": "census classification flags fixture directories (case-insensitive testData), keeps test code IN",
+          "expect_sites": 6,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected 'test' to be 'code' // Object.is equality"
+          }
+        },
+        {
+          "file": "census.test.ts",
+          "line": 38,
+          "title": "census classification generated detection takes precedence over plain code",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "census.test.ts",
+          "line": 44,
+          "title": "census classification scip advice distinguishes compiler-verified from heuristic-only",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: native census does not publish per-language SCIP producer advice"
+          }
+        },
+        {
+          "file": "census.test.ts",
+          "line": 54,
+          "title": "census report folds counts, breaks out roles, recommends only un-excluded fixtures, previews indexed dirs",
+          "expect_sites": 11,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected 6 to be 7 // Object.is equality"
+          }
+        },
+        {
+          "file": "census.test.ts",
+          "line": 88,
+          "title": "census report clean corpus reports no recommendations",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected '{\\n  \"existingExcludes\": [],\\n  \"inde…' to match /corpus looks clean/"
+          }
+        },
+        {
+          "file": "census.test.ts",
+          "line": 94,
+          "title": "census report majorDir rolls up to two segments",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "census.test.ts",
+          "line": 100,
+          "title": "census report previewIndexed recomputes the peek per chosen exclude set (the wizard heart)",
+          "expect_sites": 7,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "census.test.ts",
+          "line": 128,
+          "title": "census scan + --write integration scans a tree, recommends the fixture dir, and --write merges preserving keys",
+          "expect_sites": 6,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "generated-detection.test.ts",
+          "line": 21,
+          "title": "isGeneratedFile classifies Go protobuf / gRPC / pulsar / mock outputs as generated",
+          "expect_sites": 6,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "generated-detection.test.ts",
+          "line": 32,
+          "title": "isGeneratedFile does not flag the hand-written keeper as generated",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "generated-detection.test.ts",
+          "line": 37,
+          "title": "isGeneratedFile catches common cross-language codegen suffixes",
+          "expect_sites": 8,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "generated-detection.test.ts",
+          "line": 48,
+          "title": "isGeneratedFile leaves ordinary source files alone",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "include-config.test.ts",
+          "line": 253,
+          "title": "include scope — buildScopeIgnore keeps included paths watchable does not ignore an included file, nor the gitignored dir leading to it",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "include-config.test.ts",
+          "line": 263,
+          "title": "include scope — buildScopeIgnore keeps included paths watchable still ignores everything when no include is configured",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extension-mapping.test.ts",
+          "line": 30,
+          "title": "custom extension → language mapping (#906) detectLanguage / isSourceFile overrides argument maps a custom extension only when present in the overrides",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extension-mapping.test.ts",
+          "line": 38,
+          "title": "custom extension → language mapping (#906) detectLanguage / isSourceFile overrides argument lets a user mapping take precedence over a built-in extension",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extension-mapping.test.ts",
+          "line": 43,
+          "title": "custom extension → language mapping (#906) detectLanguage / isSourceFile overrides argument is byte-identical to zero-config behavior when no overrides are passed",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 463,
+          "title": "SPANNERCG_DIR override (#636) codeGraphDirName() defaults to .spannercg when unset",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 468,
+          "title": "SPANNERCG_DIR override (#636) codeGraphDirName() honors a valid override",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected '.spannercg' to be '.spannercg-win' // Object.is equality"
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 485,
+          "title": "SPANNERCG_DIR override (#636) isCodeGraphDataDir() matches the default, the active override, and .spannercg-* siblings",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 492,
+          "title": "SPANNERCG_DIR override (#636) isCodeGraphDataDir() does not match unrelated directories",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 500,
+          "title": "SPANNERCG_DIR override (#636) init writes the index under the overridden directory, not .spannercg",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected false to be true // Object.is equality"
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 513,
+          "title": "SPANNERCG_DIR override (#636) two index dirs coexist in one tree and the override side skips the sibling",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected false to be true // Object.is equality"
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 475,
+          "title": "SPANNERCG_DIR override (#636) codeGraphDirName() falls back to .spannercg for invalid value \"foo/bar\"",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "foo/bar",
+          "parameter_origin": {
+            "binding": "it.each",
+            "index": 0,
+            "line": 475
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 475,
+          "title": "SPANNERCG_DIR override (#636) codeGraphDirName() falls back to .spannercg for invalid value \"a\\\\b\"",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "a\\b",
+          "parameter_origin": {
+            "binding": "it.each",
+            "index": 1,
+            "line": 475
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 475,
+          "title": "SPANNERCG_DIR override (#636) codeGraphDirName() falls back to .spannercg for invalid value \"..\"",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "..",
+          "parameter_origin": {
+            "binding": "it.each",
+            "index": 2,
+            "line": 475
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 475,
+          "title": "SPANNERCG_DIR override (#636) codeGraphDirName() falls back to .spannercg for invalid value \"../x\"",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "../x",
+          "parameter_origin": {
+            "binding": "it.each",
+            "index": 3,
+            "line": 475
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 475,
+          "title": "SPANNERCG_DIR override (#636) codeGraphDirName() falls back to .spannercg for invalid value \".\"",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": ".",
+          "parameter_origin": {
+            "binding": "it.each",
+            "index": 4,
+            "line": 475
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 475,
+          "title": "SPANNERCG_DIR override (#636) codeGraphDirName() falls back to .spannercg for invalid value \"/abs/path\"",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "/abs/path",
+          "parameter_origin": {
+            "binding": "it.each",
+            "index": 5,
+            "line": 475
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 475,
+          "title": "SPANNERCG_DIR override (#636) codeGraphDirName() falls back to .spannercg for invalid value \"   \"",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "   ",
+          "parameter_origin": {
+            "binding": "it.each",
+            "index": 6,
+            "line": 475
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 475,
+          "title": "SPANNERCG_DIR override (#636) codeGraphDirName() falls back to .spannercg for invalid value \"\"",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": "",
+          "parameter_origin": {
+            "binding": "it.each",
+            "index": 7,
+            "line": 475
+          },
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        }
+      ]
+    },
+    "framework": {
+      "source_sha256": {
+        "rn-event-channel.test.ts": "2042b1dfa9356c5f83615bd515fffd27e4a02452acbcf5b08e30370e92805c7a",
+        "expo-modules.test.ts": "f085c184e41741fd451eebea660bf10b4cf8fe6e98072aa85176d4245b1a4666",
+        "fabric-view.test.ts": "7b130f5b13129d22c29c33d90df668791bcf52db594d1aa7fb9e8a83ce8a4101",
+        "react-native-bridge.test.ts": "5bc606f2630351929f0895569726a54c073a4352a2582a17659235a736b3f67c",
+        "vue-store-extraction.test.ts": "d9a2b8d795cc63ad72970e15eb75f3ec2655816f2828051c915a684f1dc20455",
+        "vuex-dispatch-synthesizer.test.ts": "9857238be1676a2fcda34181243019b7bb1e905c73c39d37caab94f07a798884",
+        "pinia-store-synthesizer.test.ts": "2b8aa00721caa641bfecdbbda4b09de8a50968cf3130b172d3f45fbc086a9884",
+        "redux-thunk-synthesizer.test.ts": "00d1584d75493e39f9954820e450859dcf3254d96c4dd4134de52ed62c70ed3a",
+        "rtk-query-synthesizer.test.ts": "1408de73cb85c34c764fa2670218e7326b6046c55b20db1f7af57bdad9071e30",
+        "frameworks-integration.test.ts": "0d0c1e3e000cdfac19a0ed9a2527d7fa58d200c78b7ca403b84373f482e0d117",
+        "extraction.test.ts": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a",
+        "bounded-framework-ids.test.ts": "2949262bdc9efd5ed70d2402ade5f627e28272ecb6da135ad2d275702ff33f88"
+      },
+      "report_sha256": "29f325c97041daff734aa7ddd0749460a5e87225bf14d3c83dd5692eade1c066",
+      "counts": {
+        "paired": 23,
+        "native_raw_pass": 11,
+        "original_asserted_pass": 23
+      },
+      "cases": [
+        {
+          "file": "rn-event-channel.test.ts",
+          "line": 31,
+          "title": "RN event channel synthesizer synthesizes an edge from ObjC sendEventWithName: to JS addListener handler",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected 0 to be greater than or equal to 1"
+          }
+        },
+        {
+          "file": "rn-event-channel.test.ts",
+          "line": 81,
+          "title": "RN event channel synthesizer falls back to enclosing JS function when addListener handler is a parameter (wrapper-API pattern)",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected undefined to be defined"
+          }
+        },
+        {
+          "file": "rn-event-channel.test.ts",
+          "line": 134,
+          "title": "RN event channel synthesizer synthesizes an edge from a Java sendEvent(ctx, \"X\", body) wrapper to a JS handler",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected 0 to be greater than or equal to 1"
+          }
+        },
+        {
+          "file": "expo-modules.test.ts",
+          "line": 104,
+          "title": "Expo Modules end-to-end — JS caller → native AsyncFunction JS callsite of a literal AsyncFunction(\"name\") resolves to the native impl node",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+          }
+        },
+        {
+          "file": "expo-modules.test.ts",
+          "line": 163,
+          "title": "Expo Modules end-to-end — JS caller → native AsyncFunction extracts GENERIC-typed Kotlin AsyncFunction<T> and pairs the iOS + Android impls",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+          }
+        },
+        {
+          "file": "fabric-view.test.ts",
+          "line": 74,
+          "title": "Fabric end-to-end: JSX consumer → Fabric component → native class connects <MyView/> JSX to the native ObjC class via Fabric synthesizer",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+          }
+        },
+        {
+          "file": "react-native-bridge.test.ts",
+          "line": 313,
+          "title": "React Native cross-platform pairing — end to end links the Android (@ReactMethod) and iOS (RCT_EXPORT_METHOD) impls of a JS-called method",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+          }
+        },
+        {
+          "file": "vue-store-extraction.test.ts",
+          "line": 34,
+          "title": "vue store extraction extracts Vuex module + Pinia options + Pinia setup store members as function nodes",
+          "expect_sites": 9,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "vue-store-extraction.test.ts",
+          "line": 122,
+          "title": "vue store extraction does not extract a non-exported `const actions = {…}` outside a Vue store file",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "vuex-dispatch-synthesizer.test.ts",
+          "line": 36,
+          "title": "vuex-dispatch synthesizer bridges namespaced dispatch + local commit to the right store handler, excluding an api collision",
+          "expect_sites": 6,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected undefined to be truthy"
+          }
+        },
+        {
+          "file": "pinia-store-synthesizer.test.ts",
+          "line": 32,
+          "title": "pinia-store synthesizer bridges `const s = useXStore(); s.action()` to the action, across options + setup forms",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "pinia-store-synthesizer.test.ts",
+          "line": 95,
+          "title": "pinia-store synthesizer produces nothing when there is no defineStore factory (not a Pinia store)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "redux-thunk-synthesizer.test.ts",
+          "line": 33,
+          "title": "redux-thunk synthesizer links each thunk constant to the thunks it dispatches, and skips non-thunks",
+          "expect_sites": 6,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "redux-thunk-synthesizer.test.ts",
+          "line": 91,
+          "title": "redux-thunk synthesizer on a name collision, a dispatch resolves to the THUNK, not a same-named service function",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "rtk-query-synthesizer.test.ts",
+          "line": 37,
+          "title": "rtk-query synthesizer extracts endpoints + generated hooks and bridges hook→endpoint (arrow + method + lazy + factory forms)",
+          "expect_sites": 6,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected 0 to be greater than 0"
+          }
+        },
+        {
+          "file": "rtk-query-synthesizer.test.ts",
+          "line": 168,
+          "title": "rtk-query synthesizer does not bridge a hand-written use*Query hook (no createApi, no sentinel) — 0 synth edges",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 6480,
+          "title": "SvelteKit load → page synthesizer links a +page.svelte to its OWN directory's +page.server.js load, not another route's",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: load links to its own page: expected false to be true // Object.is equality"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 6523,
+          "title": "Nuxt nested auto-imported component resolution links a `<MediaCard/>` usage to components/media/Card.vue (Nuxt dir-prefixed auto-import)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: <MediaCard> links Grid to media/Card.vue: expected false to be true // Object.is equality"
+          }
+        },
+        {
+          "file": "bounded-framework-ids.test.ts",
+          "line": 25,
+          "title": "boundedSyntheticId is short, prefix-preserving, deterministic, and collision-safe",
+          "expect_sites": 6,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "bounded-framework-ids.test.ts",
+          "line": 37,
+          "title": "boundedSyntheticId stays bounded no matter how large an input part is",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "bounded-framework-ids.test.ts",
+          "line": 45,
+          "title": "framework extractor end-to-end (the crash reproducer) a pathological route literal no longer produces an oversized node id",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected 0 to be greater than 0"
+          }
+        },
+        {
+          "file": "frameworks-integration.test.ts",
+          "line": 123,
+          "title": "Flutter end-to-end — setState→build synthesis synthesizes a handler→build edge when a State method calls setState",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks-integration.test.ts",
+          "line": 1055,
+          "title": "React Router end-to-end route extraction (.tsx/.jsx) indexes <Route element={<X/>}> routes from a .tsx file and links them to the component",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        }
+      ]
+    },
+    "mcp": {
+      "source_sha256": {
+        "integration/mcp-input-limits.test.ts": "b473335bb8c64a9a13732a799f48066685fcc76985023c62012429c3f3de6fb3",
+        "mcp-require-project-path.test.ts": "9d1a9e2a69f48a0e4d937d1ce7a0b1ae60f9da444feca7208441880d4e76f874",
+        "mcp-unindexed.test.ts": "9f6d23a4ac2a7aab053be3e71bddba83724a3d5085d3a8d638f08a54810c0fed"
+      },
+      "report_sha256": "cd0f5a9366066dd4bf3b20242614d21c51a4c556ac719e90cb3762ac51bb2fb6",
+      "counts": {
+        "paired": 23,
+        "native_raw_pass": 5,
+        "original_asserted_pass": 23
+      },
+      "cases": [
+        {
+          "file": "integration/mcp-input-limits.test.ts",
+          "line": 52,
+          "title": "MCP input size limits accepts a normal-sized query",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          }
+        },
+        {
+          "file": "integration/mcp-input-limits.test.ts",
+          "line": 57,
+          "title": "MCP input size limits rejects an oversize query on spannercg_search",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: Native JSON-RPC -32602: query exceeds the maximum length of 4096 UTF-8 bytes",
+            "observed_assertion_calls": 0,
+            "asserted": false
+          }
+        },
+        {
+          "file": "integration/mcp-input-limits.test.ts",
+          "line": 64,
+          "title": "MCP input size limits rejects an oversize query on spannercg_explore",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: Native JSON-RPC -32602: query exceeds the maximum length of 4096 UTF-8 bytes",
+            "observed_assertion_calls": 0,
+            "asserted": false
+          }
+        },
+        {
+          "file": "integration/mcp-input-limits.test.ts",
+          "line": 71,
+          "title": "MCP input size limits rejects an oversize symbol on spannercg_callers",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: Native JSON-RPC -32602: symbol exceeds the maximum length of 4096 UTF-8 bytes",
+            "observed_assertion_calls": 0,
+            "asserted": false
+          }
+        },
+        {
+          "file": "integration/mcp-input-limits.test.ts",
+          "line": 78,
+          "title": "MCP input size limits rejects an oversize symbol on spannercg_impact",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: Native JSON-RPC -32602: symbol exceeds the maximum length of 4096 UTF-8 bytes",
+            "observed_assertion_calls": 0,
+            "asserted": false
+          }
+        },
+        {
+          "file": "integration/mcp-input-limits.test.ts",
+          "line": 85,
+          "title": "MCP input size limits rejects an oversize projectPath",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: Native JSON-RPC -32602: projectPath exceeds the maximum length of 4096 UTF-8 bytes",
+            "observed_assertion_calls": 0,
+            "asserted": false
+          }
+        },
+        {
+          "file": "integration/mcp-input-limits.test.ts",
+          "line": 95,
+          "title": "MCP input size limits rejects an oversize path filter on spannercg_files",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: Native JSON-RPC -32602: path exceeds the maximum length of 4096 UTF-8 bytes",
+            "observed_assertion_calls": 0,
+            "asserted": false
+          }
+        },
+        {
+          "file": "integration/mcp-input-limits.test.ts",
+          "line": 102,
+          "title": "MCP input size limits rejects an oversize glob pattern on spannercg_files",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: Native JSON-RPC -32602: pattern exceeds the maximum length of 4096 UTF-8 bytes",
+            "observed_assertion_calls": 0,
+            "asserted": false
+          }
+        },
+        {
+          "file": "integration/mcp-input-limits.test.ts",
+          "line": 109,
+          "title": "MCP input size limits rejects a non-string projectPath",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: Native JSON-RPC -32602: projectPath must be a string",
+            "observed_assertion_calls": 0,
+            "asserted": false
+          }
+        },
+        {
+          "file": "mcp-require-project-path.test.ts",
+          "line": 43,
+          "title": "No-default-project requires projectPath in the schema (#993) marks projectPath required on spannercg_explore when no default project is loaded",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected [ 'query' ] to include 'projectPath'",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          }
+        },
+        {
+          "file": "mcp-require-project-path.test.ts",
+          "line": 50,
+          "title": "No-default-project requires projectPath in the schema (#993) requires projectPath on EVERY exposed tool, incl. ones with no prior required list",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 4,
+            "asserted": true
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected [ 'query' ] to include 'projectPath'",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          }
+        },
+        {
+          "file": "mcp-require-project-path.test.ts",
+          "line": 64,
+          "title": "No-default-project requires projectPath in the schema (#993) does NOT mutate the shared module-level tools array (purity)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          }
+        },
+        {
+          "file": "mcp-require-project-path.test.ts",
+          "line": 71,
+          "title": "No-default-project requires projectPath in the schema (#993) a missing projectPath with no default is still SUCCESS-shaped guidance, not isError",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 3,
+            "asserted": true
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected true to be undefined",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          }
+        },
+        {
+          "file": "mcp-require-project-path.test.ts",
+          "line": 99,
+          "title": "A default project keeps projectPath OPTIONAL (#993) leaves projectPath optional when a default project is loaded",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          }
+        },
+        {
+          "file": "mcp-require-project-path.test.ts",
+          "line": 105,
+          "title": "A default project keeps projectPath OPTIONAL (#993) a bare call (no projectPath) still falls back to the default project",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 3,
+            "asserted": true
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected false to be undefined",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          }
+        },
+        {
+          "file": "mcp-unindexed.test.ts",
+          "line": 121,
+          "title": "No-root-index session policy initialize returns the per-project instructions (not \"inactive\", not the full playbook)",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 5,
+            "asserted": true
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected 'Read-only indexed snapshots, not the …' to match /projectPath/",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          }
+        },
+        {
+          "file": "mcp-unindexed.test.ts",
+          "line": 139,
+          "title": "No-root-index session policy tools/list exposes the tools even when the server root has no index (#964)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          }
+        },
+        {
+          "file": "mcp-unindexed.test.ts",
+          "line": 149,
+          "title": "No-root-index session policy a query by projectPath reaches an INDEXED sub-project of an unindexed root (monorepo) (#964)",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 3,
+            "asserted": true
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected true to be undefined",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          }
+        },
+        {
+          "file": "mcp-unindexed.test.ts",
+          "line": 178,
+          "title": "No-root-index session policy an INDEXED workspace still gets the full playbook and the explore tool",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 4,
+            "asserted": true
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected 'Read-only indexed snapshots, not the …' to match /How to query/",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          }
+        },
+        {
+          "file": "mcp-unindexed.test.ts",
+          "line": 210,
+          "title": "No-error policy on expected conditions cross-project query to an unindexed path is SUCCESS-shaped guidance, not isError",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 4,
+            "asserted": true
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected true to be undefined",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          }
+        },
+        {
+          "file": "mcp-unindexed.test.ts",
+          "line": 222,
+          "title": "No-error policy on expected conditions no-default-project (working-directory detection miss) is SUCCESS-shaped guidance",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 3,
+            "asserted": true
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected true to be undefined",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          }
+        },
+        {
+          "file": "mcp-unindexed.test.ts",
+          "line": 231,
+          "title": "No-error policy on expected conditions sensitive-path refusal stays a hard error (no retry encouragement)",
+          "expect_sites": 2,
+          "condition": "posix",
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          }
+        },
+        {
+          "file": "mcp-unindexed.test.ts",
+          "line": 263,
+          "title": "search kind filter kind: 'type' (the advertised enum value) finds type aliases",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 3,
+            "asserted": true
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected false to be undefined",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          }
+        }
+      ]
+    }
+  },
+  "scope": "119 distinct selected declarations, including two 22-fixture loops and one eight-row literal parameter table. 18 of 119 had prior partial evidence. The 336 static assertion sites are not the runtime assertion count (one differential test runs a seeded loop)."
+}

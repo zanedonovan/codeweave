@@ -1,0 +1,18 @@
+{
+  "rust_analyzer": "rust-analyzer 1.100.1 (20ddd01 2026-11-25)",
+  "rustc": [
+    "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "binary: rustc",
+    "commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf",
+    "commit-date: 2026-11-25",
+    "host: x86_64-unknown-linux-gnu",
+    "release: 1.100.1",
+    "LLVM version: 23.1.5"
+  ],
+  "cargo_test": "1 passed, 0 failed",
+  "source_sha256": "4ea34cd900a25179a459e464521ce922e4c971d02d2b0a2565edfa7b91203711",
+  "artifact_sha256": "33770f023f06c0e27700529f966ff3b7ebbb543eb8ac25017ec25c6dfc92bf2a",
+  "public_root_uri": "file:///tmp/codeweave-public-scip-qualified-receiver-v1",
+  "generator_sha256": "93bac005c1d3fd9d840379d950e6f21f32e5d36a64b7532fde763973f957ffa6",
+  "scope": "Actual producer and raw occurrence fixture; generator timestamps/ordering may differ on regeneration."
+}

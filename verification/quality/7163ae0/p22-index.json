@@ -1,0 +1,396 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "3b3643d6b622e07be259906ffc27980d85db05f3d33d9d152720acfb5fd7aaa3",
+  "sdk_sha256": "cca3735666f60c5e89f3d1c30b153786a606ef6e15290ba1b97a6e43de7aeeac",
+  "suite_sha256": {
+    "resolution.test.ts": "ed1ba17aa8a0cf147176d820688ee300528272cd55a160c23a030c818884ec99",
+    "extraction.test.ts": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a"
+  },
+  "harness_sha256": {
+    "verification/php_members21/adapter.mjs": "b380f6af1a415bf11876f2fbb8f21f8d98520b9d7ac51f61d8db7a9e68a377b8",
+    "verification/explicit_imports22/run.py": "9abda011e5b3f243f5554eb077bc2c9b607a5aebef768a0d8cc3f51f8d1d54e9",
+    "verification/explicit_imports22/adapter.mjs": "a831c2567a8e9bed748ef84d973138e58e4cdc90104675d2ac6f26fb6cca99ed",
+    "verification/quality/phase16_sites.cjs": "5f3690f4a6fd4a3a2343c658f3fe89db397208e3c8f391b55ada9beeaae321f2",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "verification/resolution_bodies/run.py": "6d938af1951fb04cde9659f0f355158058233878a6ee8a01d6818f5ea15886bc",
+    "verification/resolution_bodies/adapter.mjs": "36e868bef9ee7e2f127b7f9c4b4912fe4fd245ab8d7f313ea78c786ad596b378"
+  },
+  "cases": [
+    {
+      "file": "resolution.test.ts",
+      "line": 534,
+      "title": "Resolution Module Import Resolver should resolve relative import paths",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 556,
+      "title": "Resolution Module Import Resolver should resolve parent directory imports",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 578,
+      "title": "Resolution Module Import Resolver should extract JS/TS import mappings",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 597,
+      "title": "Resolution Module Import Resolver should extract Python import mappings",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 645,
+      "title": "Resolution Module JVM FQN Import Resolution resolves a Kotlin class import by FQN regardless of filename",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 653,
+      "title": "Resolution Module JVM FQN Import Resolution resolves a Kotlin top-level function import by FQN",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 660,
+      "title": "Resolution Module JVM FQN Import Resolution resolves a Java import by FQN",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 667,
+      "title": "Resolution Module JVM FQN Import Resolution resolves cross-language: Kotlin importing a Java class",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 677,
+      "title": "Resolution Module JVM FQN Import Resolution disambiguates a name collision across packages",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 690,
+      "title": "Resolution Module JVM FQN Import Resolution returns null for wildcard imports",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 695,
+      "title": "Resolution Module JVM FQN Import Resolution returns null for unqualified names",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 701,
+      "title": "Resolution Module JVM FQN Import Resolution returns null for non-JVM languages",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 707,
+      "title": "Resolution Module JVM FQN Import Resolution returns null for non-imports reference kinds",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 721,
+      "title": "Resolution Module JVM FQN Import Resolution returns null when the FQN is not in the index",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 2809,
+      "title": "Resolution Module C++ namespace-qualified static method calls to out-of-line definitions (#1291) resolves simulator::ManifestStartup::Apply(...) from another file",
+      "expect_sites": 4,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 3226,
+      "title": "Resolution Module C++ templated base-class inheritance (#1043) resolves an extends edge to a templated base (plain, CRTP, struct, multi-base)",
+      "expect_sites": 5,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 5908,
+      "title": "Python absolute module import resolution links a bare `import pkg.module` of an internal module to its file",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 5935,
+      "title": "Python absolute module import resolution Django include() links the root URLconf to the included app urls module",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: root urlconf depends on the included app urls: expected false to be true // Object.is equality",
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 5962,
+      "title": "Python absolute module import resolution resolves `from pkg import submodule` to the submodule under that package, not a same-named one",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 6373,
+      "title": "Rust module-path call resolution a bare submodule call (`users::router()`) resolves self-relative to the submodule fn",
+      "expect_sites": 4,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 6408,
+      "title": "Rust module-path call resolution a 3-segment module-path call (`database::profiles::find()`) resolves to the leaf fn",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 6438,
+      "title": "Rust module-path call resolution Rocket `routes![\u2026]` / `catchers![\u2026]` macros link the mount to the handler fns",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: routes![] links post_users to its mount in lib.rs: expected false to be true // Object.is equality",
+        "phase": "body_assertion_failed"
+      }
+    }
+  ]
+}

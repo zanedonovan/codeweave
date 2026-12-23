@@ -1,0 +1,33 @@
+{
+  "tool": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "source_sha256": "8f461ef4b4daafeeef128b36ce13d59fcc18dcd4fc55c5d685aee5463505727c",
+  "operand_section_sha256": "94adf6dcc26adae0b86005cb080ea9537cb4ecec3302fb57efe44aeb364a181b",
+  "offset_section_sha256": "085a7a49a6f2a0003dbe675bf6b8497b19c8a99b1b8830cc44728388baa9de54",
+  "script_sha256": "c6934f7e193e06584007232feabb9f880cddcf2410cc73b04df6720ba46bc757",
+  "driver_sha256": "53aefce7257e92e77e2db6967864ea038c606bec7409e02e631639cf9506cb36",
+  "baseline_checks": 2,
+  "scope": "isolated unchanged source path and coordinate primitives; not a workspace mutation score",
+  "mutants": [
+    {
+      "name": "ignore-root-escape",
+      "status": "killed",
+      "failing": [
+        "root_bounded_operands"
+      ]
+    },
+    {
+      "name": "normalize-empty-segments",
+      "status": "killed",
+      "failing": [
+        "root_bounded_operands"
+      ]
+    },
+    {
+      "name": "count-supplementary-as-one",
+      "status": "killed",
+      "failing": [
+        "raw_byte_offsets_to_utf16"
+      ]
+    }
+  ]
+}

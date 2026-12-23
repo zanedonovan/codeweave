@@ -5,6 +5,8 @@ use cg_core::{Edge, GraphFile};
 use std::collections::{BTreeMap, BTreeSet};
 use tree_sitter::{Node, Parser};
 
+mod legacy;
+
 const PUBLISHER: &str = "org.springframework.context.ApplicationEventPublisher";
 const ANNOTATION: &str = "org.springframework.context.event.EventListener";
 const TRANSACTIONAL: &str = "org.springframework.transaction.event.TransactionalEventListener";
@@ -15,7 +17,9 @@ const MAX_FANOUT: usize = 64;
 pub(crate) struct Bridge {
     mvc: crate::route_candidates::rest::spring::Routes,
     definitions: BTreeMap<String, usize>,
-    listeners: BTreeMap<String, Vec<Member>>,
+    listeners: BTreeMap<String, Vec<(Member, bool)>>,
+    inheritance: legacy::Hierarchy,
+    shadowed_sdk: bool,
     publications: Vec<(String, Member, u32, u32)>,
 }
 #[derive(Clone)]
@@ -135,7 +139,10 @@ impl Bridge {
         }
         if !(src.contains("publishEvent")
             || src.contains("EventListener")
-            || src.contains("onApplicationEvent"))
+            || src.contains("onApplicationEvent")
+            || src.contains("extends")
+            || src.contains("ApplicationEvent")
+            || src.contains("ApplicationListener"))
         {
             return;
         }
@@ -146,24 +153,24 @@ impl Bridge {
         else {
             return;
         };
+        self.shadowed_sdk |= legacy::vendor_shadow(tree.root_node(), src);
         if tree.root_node().has_error() {
             return;
         }
         let Some(u) = Unit::new(tree.root_node(), src) else {
             return;
         };
-        let methods: BTreeMap<_, _> = f
-            .nodes
-            .iter()
-            .filter(|n| n.kind == "method")
-            .map(|n| {
-                (
-                    (n.qualified_name.as_str(), n.start_line, n.end_line),
-                    n.id.as_str(),
-                )
-            })
-            .collect();
+        // A shared qname and line envelope is insufficient to identify either
+        // overload in a compact/generated file. Do not retain an arbitrary row.
+        let mut methods = BTreeMap::new();
+        for row in f.nodes.iter().filter(|n| n.kind == "method") {
+            methods
+                .entry((row.qualified_name.as_str(), row.start_line, row.end_line))
+                .and_modify(|v| *v = None)
+                .or_insert(Some(row.id.as_str()));
+        }
         for c in children(tree.root_node()).filter(|n| n.kind() == "class_declaration") {
+            self.inheritance.observe(c, &u, &f.path);
             let (Some(cls), Some(body)) = (name(c, src), field(c, "body")) else {
                 continue;
             };
@@ -173,7 +180,7 @@ impl Bridge {
             {
                 continue;
             }
-            let legacy = legacy_event(c, &u);
+            let legacy = legacy_event(c, &u).filter(|_| legacy::concrete(c));
             let mut fields = BTreeSet::new();
             for member in children(body).filter(|n| {
                 n.kind() == "field_declaration"
@@ -193,7 +200,7 @@ impl Bridge {
                     continue;
                 };
                 let q = format!("{}::{cls}::{method_name}", u.package);
-                let Some(id) = methods.get(&(
+                let Some(Some(id)) = methods.get(&(
                     q.as_str(),
                     m.start_position().row as u32 + 1,
                     m.end_position().row as u32 + 1,
@@ -205,11 +212,20 @@ impl Bridge {
                     path: f.path.clone(),
                     id: (*id).into(),
                 };
-                if let Some(event) = listener_event(m, &u, legacy.as_deref()) {
+                let observation =
+                    annotation_event(m, &u)
+                        .map(|event| (event, false))
+                        .or_else(|| {
+                            legacy
+                                .as_deref()
+                                .filter(|ty| legacy::implementation(m, &u, ty))
+                                .map(|ty| (ty.to_owned(), true))
+                        });
+                if let Some((event, requires_hierarchy)) = observation {
                     self.listeners
                         .entry(event)
                         .or_default()
-                        .push(member.clone());
+                        .push((member.clone(), requires_hierarchy));
                 }
                 if let Some(body) = field(m, "body") {
                     self.scan_publications(m, body, &u, &member, &fields);
@@ -330,8 +346,17 @@ impl Bridge {
             let Some(targets) = self.listeners.get(&event).filter(|t| t.len() <= MAX_FANOUT) else {
                 continue;
             };
-            for target in targets {
-                if !unique(&target.owner)
+            for (target, is_legacy) in targets {
+                if (*is_legacy && self.shadowed_sdk)
+                    || (*is_legacy
+                        && !self.inheritance.proves(
+                            &event,
+                            &src,
+                            target,
+                            &self.definitions,
+                            covered,
+                        ))
+                    || !unique(&target.owner)
                     || target.id == src.id
                     || covered.contains(target.path.as_str())
                     || !seen.insert((src.id.clone(), target.id.clone()))
@@ -340,7 +365,7 @@ impl Bridge {
                 }
                 let at = format!("{}:{line}", src.path);
                 out.entry(src.path.clone()).or_default().push(Edge{source:src.id.clone(),target:target.id.clone(),kind:"calls".into(),line:Some(line),column:Some(col),provenance:"heuristic".into(),
-                    metadata:serde_json::json!({"synthesizedBy":"spring-event","via":event.rsplit('.').next(),"eventType":event,"registeredAt":at,"dispatchAt":at})});
+                    metadata:serde_json::json!({"synthesizedBy":"spring-event","via":event.rsplit('.').next(),"eventType":event,"registeredAt":at,"dispatchAt":at,"listenerContract":if *is_legacy{"ApplicationListener<ApplicationEvent subtype>"}else{"annotated-payload"},"registrationVerified":false,"deliveryVerified":false})});
             }
         }
         out
@@ -361,17 +386,12 @@ fn legacy_event(c: Node, u: &Unit) -> Option<String> {
     }
     result
 }
-fn listener_event(m: Node, u: &Unit, legacy: Option<&str>) -> Option<String> {
+fn annotation_event(m: Node, u: &Unit) -> Option<String> {
     let params = field(m, "parameters")?;
     let param = only(params)
         .filter(|p| p.kind() == "formal_parameter")
         .and_then(|p| field(p, "type"))
         .and_then(|t| u.resolve(t));
-    if name(m, u.src) == Some("onApplicationEvent")
-        && param.as_deref().is_some_and(|p| Some(p) == legacy)
-    {
-        return param;
-    }
     let modifiers = children(m).find(|n| n.kind() == "modifiers")?;
     let mut result = None;
     for a in children(modifiers).filter(|n| matches!(n.kind(), "annotation" | "marker_annotation"))

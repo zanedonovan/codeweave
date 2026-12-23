@@ -3,6 +3,7 @@ mod bridge;
 mod catalog;
 mod compat;
 mod dashboard;
+mod entry_args;
 mod http;
 #[cfg(test)]
 mod http_tests;
@@ -22,6 +23,21 @@ pub mod verification_watch_queue {
     pub use crate::watch_queue::{Batch, Notice, Outcome, Queue};
     pub use crate::watch_scope::{HeldRoot, Hint, Subscription};
 }
+/// Private harness surface; never registered as a transport or a CLI command.
+#[cfg(all(unix, feature = "verification-probes"))]
+#[doc(hidden)]
+pub mod verification_file_boundaries {
+    use anyhow::Result;
+    use std::{fs::File, path::Path};
+
+    pub fn hold(path: &Path) -> Result<File> {
+        crate::lifecycle::acquire_named_lease(path)
+    }
+
+    pub fn existing_file(root: &Path, relative: &str) -> Result<bool> {
+        crate::compat::existing_file(root, relative)
+    }
+}
 use anyhow::{ensure, Context, Result};
 use cg_core::Store;
 use clap::{Args, Parser, Subcommand};
@@ -34,6 +50,8 @@ use std::{
 #[derive(Parser)]
 #[command(
     name = "codeweave",
+    bin_name = "codeweave",
+    color = clap::ColorChoice::Never,
     version,
     about = "Self-hosted code graph for coding agents; no cloud account required"
 )]
@@ -46,17 +64,22 @@ struct Cli {
         default_value = managed_archive::DEFAULT_DB
     )]
     db: PathBuf,
-    /// Repository ID; writers also read repoId from spannercg.json.
+    /// Select a published repository in --db; readers need no checkout. Writers also read repoId from spannercg.json.
     #[arg(long, global = true, env = "SPANNERCG_REPO")]
     repo: Option<String>,
     /// Compact JSON output (the default is pretty JSON).
     #[arg(long, short = 'j', global = true)]
     json: bool,
+    /// Use plain output. Structured results never contain terminal styling.
+    #[arg(long, global = true)]
+    no_color: bool,
     #[command(subcommand)]
     cmd: Cmd,
 }
 #[derive(Subcommand)]
 enum Cmd {
+    /// Print the installed Codeweave release identity.
+    Version,
     #[command(flatten)]
     Lifecycle(lifecycle::Commands),
     /// Create the local graph without provisioning infrastructure.
@@ -247,6 +270,9 @@ enum Cmd {
     /// Read-only newline-delimited MCP on stdin/stdout.
     #[command(visible_alias = "mcp")]
     Serve {
+        /// Explicitly serve without a watcher. Stdio serving is always read-only.
+        #[arg(long)]
+        no_watch: bool,
         #[arg(long)]
         mcp: bool,
         #[arg(long, env = "SPANNERCG_MCP_TOOLS")]
@@ -375,8 +401,9 @@ pub fn run() -> Result<()> {
         db,
         repo,
         json: compact,
+        no_color: _,
         cmd,
-    } = Cli::parse();
+    } = Cli::parse_from(entry_args::normalize(std::env::args_os().collect()));
     let service = |list: Option<&str>, root: Option<PathBuf>| -> Result<rpc::Service> {
         ensure!(
             root.is_none() || repo.is_some(),
@@ -391,6 +418,10 @@ pub fn run() -> Result<()> {
     };
     let quiet_index = matches!(&cmd, Cmd::Index { quiet: true, .. });
     let (tool, mut args) = match cmd {
+        Cmd::Version => {
+            println!("codeweave {}", env!("CARGO_PKG_VERSION"));
+            return Ok(());
+        }
         Cmd::Lifecycle(cmd) => return lifecycle::run(cmd, &db, repo.as_deref(), compact),
         Cmd::Setup => {
             let (store, _lease, managed) = writer(&db)?;
@@ -492,6 +523,7 @@ pub fn run() -> Result<()> {
         }
         Cmd::Serve {
             mcp: _,
+            no_watch: _,
             tools,
             project_root,
             worktree_start,
@@ -600,7 +632,7 @@ pub fn run() -> Result<()> {
             if let Some(glob) = filter {
                 args["filter"] = glob.into();
             }
-            let store = Store::open_read_only(&db)?;
+            let store = archive_access::published(&db)?;
             let result = if let Some(root) = checkout {
                 compat::Local::new(&store, repo.as_deref(), &root)?.affected(&files, &mut args)?
             } else {
@@ -675,7 +707,7 @@ pub fn run() -> Result<()> {
             limit,
         } => {
             if let Some(root) = checkout {
-                let store = Store::open_read_only(&db)?;
+                let store = archive_access::published(&db)?;
                 return compat::Local::new(&store, repo.as_deref(), &root)?.query(
                     &query,
                     kind.as_deref(),
@@ -711,7 +743,7 @@ pub fn run() -> Result<()> {
             let mut args =
                 json!({"line":line,"offset":offset,"limit":limit,"symbolsOnly":symbols_only});
             if let Some(root) = checkout {
-                let store = Store::open_read_only(&db)?;
+                let store = archive_access::published(&db)?;
                 let answer = compat::Local::new(&store, repo.as_deref(), &root)?.node(
                     symbol.as_deref(),
                     file.as_deref(),

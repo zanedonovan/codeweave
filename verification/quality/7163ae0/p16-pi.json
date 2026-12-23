@@ -1,0 +1,39 @@
+{
+  "version": "1.11.0",
+  "cli_sha256": "3b3643d6b622e07be259906ffc27980d85db05f3d33d9d152720acfb5fd7aaa3",
+  "pi_cli_sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+  "pi_package_manifest_sha256": "199ff6b476553bcbb0d80d89d30e7cd255c7378c73b93863b606415a109c5791",
+  "node": "v24.24.0",
+  "runner_sha256": {
+    "pi_resources.py": "149acb0594a57e16f98eb0401ea36c37062abec7d1c60845b2ea075bed2bdca8",
+    "pi_resources.mjs": "1986f06924a5d6eeee98fc27f85ce68152584d54776579888a1ffe961c02f840"
+  },
+  "A": {
+    "marker": "a",
+    "resource": "registered local directory",
+    "skill_sha256": "a095f13b375c3191dcfbc37ff7b099b81680171f423b27bee3d1f1a6e18c916d",
+    "extension_sha256": "115c3100b40ecd8f895dd16ac7f40e987669d09484d1062befe905a3ffe04d94",
+    "tools": [
+      "spannercg_node",
+      "spannercg_search"
+    ],
+    "protocol": "2025-11-25",
+    "own_marker": true,
+    "other_marker": false
+  },
+  "B_changed_local_source_without_reinstall": {
+    "marker": "b",
+    "resource": "registered local directory",
+    "skill_sha256": "e262879d69be7a4edc5bd5869c321688c34a0f188f9eb07c4434c1cb9c30652b",
+    "extension_sha256": "8a386b8ac097858ca0c16fb90d428927848923c05d726d3574afc219755077d2",
+    "tools": [
+      "spannercg_node",
+      "spannercg_search"
+    ],
+    "protocol": "2025-11-25",
+    "own_marker": true,
+    "other_marker": false
+  },
+  "remove_preserves_source_unregisters_both": true,
+  "qualification": "Linux, Pi install/list/remove plus its real fresh resource loader; controlled local package mutable in place. The returned descriptor was separately exercised over stdio (not a model session or an archive upgrade); Pi mcp list reads direct configs, not an oracle for extension registration. No real user profile, external network for Pi, or AGY test."
+}

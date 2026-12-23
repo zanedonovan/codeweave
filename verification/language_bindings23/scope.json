@@ -1,0 +1,63 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "spec": "5e34732",
+  "source": "8b3c83ec9ba636bc1be976113bb09c2ca4bfc39c",
+  "baseline_product": "907cf21d8d668fb076bad9a60ded605792638caf",
+  "candidate": "owner native CLI with integration hooks in working tree; final joint release measured separately",
+  "case_counts": {
+    "pinned_source_declarations": 21,
+    "static_expect_sites": 64,
+    "runtime_rows": 21,
+    "first_any": 11,
+    "previous_weaker": 10,
+    "previous_whole": 0,
+    "reference_pass": 21,
+    "native_before": 16,
+    "native_after": 18
+  },
+  "raw_missing": [
+    {
+      "file": "extraction.test.ts",
+      "line": 5497,
+      "title": "Ruby mixins (include/extend/prepend) links include/extend/prepend to the mixed-in module across files",
+      "phase": "native_observation_failed"
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 5543,
+      "title": "Ruby mixins (include/extend/prepend) resolves require / require_relative to the required file",
+      "phase": "native_observation_failed"
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 94,
+      "title": "Resolution Module Name Matcher should resolve Erlang -behaviour refs only to module namespaces",
+      "phase": "operation_unavailable"
+    }
+  ],
+  "previous_weaker_extraction_test_lines": [
+    2768,
+    2800,
+    2832,
+    2846,
+    4353,
+    4363,
+    4372,
+    4382,
+    4399,
+    6262
+  ],
+  "unit_tests": 3,
+  "warm_vs_fresh_snapshots": 25,
+  "scip_source_or_target_vetos": 6,
+  "selected_isolated_mutants": 3,
+  "live_runtime_executed": false,
+  "workspace_coverage_claim": null,
+  "receipts": {
+    "observed.json": "36122686953ac3db91c062744a2a66573af25bc656b8d8f0f97299d049b98054",
+    "mutations.json": "8218a5e78a5bd8a92363ae5b2b71b25c48f761e634fbe022fa702ea71ad40c43",
+    "baseline-controls.json": "17b04bbdae374e49b2bed4d62b5f27b433a599adf26228eec3cfa33f36679128",
+    "controls.json": "5c0094df177eac93c28d64c4fd4f5ffdd9121ce04b8d308ba153c9b58db8abb2",
+    "baseline.json": "6fc5e1308e4d7fdddc86e3fb9cefca4d9b0ca2edfa259a3e792fa8404db90221"
+  }
+}

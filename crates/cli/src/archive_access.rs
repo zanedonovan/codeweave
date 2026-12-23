@@ -116,6 +116,12 @@ impl Pool {
         bail!("all archive readers are busy; retry")
     }
 }
+pub(super) fn published(path: &Path) -> Result<Store> {
+    Store::open_read_only(path).context(
+        "cannot open the configured graph for reading; select an existing published SQLite archive with --db",
+    )
+}
+
 #[derive(Clone, Default)]
 pub(crate) struct ReadAccess(pub(crate) Option<Arc<Pool>>);
 impl ReadAccess {
@@ -123,8 +129,7 @@ impl ReadAccess {
         if let Some(pool) = &self.0 {
             return pool.run(f);
         }
-        let s =
-            Store::open_read_only(path).context("cannot open the configured graph for reading")?;
+        let s = published(path)?;
         f(&s)
     }
 }

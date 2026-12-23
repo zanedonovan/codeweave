@@ -42,3 +42,7 @@ verification-probes=[]
 [[example]]
 name="watch_queue_probe"
 required-features=["verification-probes"]
+
+[[example]]
+name="file_boundary_probe"
+required-features=["verification-probes"]

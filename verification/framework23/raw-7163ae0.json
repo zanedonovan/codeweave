@@ -1,0 +1,375 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "source_sha256": {
+    "celery-dispatch-synthesizer.test.ts": "7fdf87e68e5a9dfc735676710c3dc58e377440f88a197086ad70b69e4944ee9f",
+    "laravel-event-synthesizer.test.ts": "fb0d40a7c92f4eb057c9e9f0fbad02d0f071eb213a9a33c62cb01426cb154584",
+    "mediatr-dispatch-synthesizer.test.ts": "e884356ecea33b44dcf349e9567a08c2916b7dac2b30db8a5c482ac478586016",
+    "spring-event-synthesizer.test.ts": "98ba837918e0cfaacc08853f0cac1f3c5bab492f9122914bdf38a9418910e037",
+    "sidekiq-dispatch-synthesizer.test.ts": "c04edc45a3683624eb3ca9bb68ee8e8b43ca89da379dccc51ca55b431c4fbd70",
+    "erlang-behaviour-synthesizer.test.ts": "f8e1cbb47cdb1ea5dd6e59f439a0c13eb53a26ce98a6ede4eb7d0b48450095c7",
+    "closure-collection-synthesizer.test.ts": "f5c53a4d38b3d46c318a2a32da3a6443ed9c541a8b06074a5f04594cf1a2aef6",
+    "object-registry-synthesizer.test.ts": "b054fb797fcb31da61be23cdac9863c080b9afe309e7643a7a464929d82d206e",
+    "nix-option-synthesizer.test.ts": "79a2abaaf6d78f544b05046ebf62b73ef9bb295b77125a7f1f2580d43ffac5db",
+    "synthesis-tail-scaling.test.ts": "a3e232a998cf08e62f3f58a6315238238a0033748c41804089fe73889c6e4474"
+  },
+  "cli_sha256": "1a1b95cfec64a17f23b71d0b1ef42af008ec2ff1825ea3c247dac9bdd5f0dc72",
+  "cases": [
+    {
+      "file": "celery-dispatch-synthesizer.test.ts",
+      "line": 32,
+      "title": "celery-dispatch synthesizer bridges .delay()/.apply_async() to decorated tasks, ignoring non-task and canvas dispatch",
+      "expect_sites": 5,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [ 'invalidate_cache', 'send_email' ] to deeply equal [ 'crunch', 'invalidate_cache', \u2026(1) ]"
+      }
+    },
+    {
+      "file": "celery-dispatch-synthesizer.test.ts",
+      "line": 114,
+      "title": "celery-dispatch synthesizer produces no edges in a Celery-free project (clean control)",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "laravel-event-synthesizer.test.ts",
+      "line": 38,
+      "title": "laravel-event synthesizer bridges event(new X) to listener handles via typed handles, the $listen map, unions, and fan-out; excludes jobs",
+      "expect_sites": 8,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "laravel-event-synthesizer.test.ts",
+      "line": 161,
+      "title": "laravel-event synthesizer produces no edges in a PHP project with no Laravel events (clean control)",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "mediatr-dispatch-synthesizer.test.ts",
+      "line": 38,
+      "title": "mediatr-dispatch synthesizer bridges Send/Publish to the matching Handle across inline, local, and param arg forms",
+      "expect_sites": 5,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [ 'Create', 'Delete', 'GetThings' ] to deeply equal [ 'Create', 'Delete', \u2026(2) ]"
+      }
+    },
+    {
+      "file": "mediatr-dispatch-synthesizer.test.ts",
+      "line": 119,
+      "title": "mediatr-dispatch synthesizer produces no edges in a C# project with no MediatR (clean control)",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "spring-event-synthesizer.test.ts",
+      "line": 39,
+      "title": "spring-event synthesizer bridges publishEvent(new X) to every listener form of X, ignoring unheard events and non-listeners",
+      "expect_sites": 5,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'onApplicationEvent' ]"
+      }
+    },
+    {
+      "file": "spring-event-synthesizer.test.ts",
+      "line": 121,
+      "title": "spring-event synthesizer produces no edges in a Spring app with no event bus (clean control)",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "sidekiq-dispatch-synthesizer.test.ts",
+      "line": 37,
+      "title": "sidekiq-dispatch synthesizer bridges perform_async/_in to #perform, disambiguates namespaces, ignores non-workers and ActiveJob",
+      "expect_sites": 6,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "sidekiq-dispatch-synthesizer.test.ts",
+      "line": 120,
+      "title": "sidekiq-dispatch synthesizer produces no edges in a Ruby project with no Sidekiq (clean control)",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "erlang-behaviour-synthesizer.test.ts",
+      "line": 49,
+      "title": "erlang-behaviour synthesizer bridges Var:fn(...) dispatch to every implementer, gated on behaviour + export + arity",
+      "expect_sites": 5,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "erlang-behaviour-synthesizer.test.ts",
+      "line": 126,
+      "title": "erlang-behaviour synthesizer bails when two behaviours declare the same callback name and arity",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "erlang-behaviour-synthesizer.test.ts",
+      "line": 160,
+      "title": "erlang-behaviour synthesizer does not link an implementer whose callback is not exported",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "closure-collection-synthesizer.test.ts",
+      "line": 42,
+      "title": "closure-collection synthesizer links dispatcher \u2192 registrars across files, both append forms, and skips non-invoked collections",
+      "expect_sites": 9,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "closure-collection-synthesizer.test.ts",
+      "line": 135,
+      "title": "closure-collection synthesizer is a no-op on non-Swift/Kotlin code even when the text patterns occur (#1235)",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "object-registry-synthesizer.test.ts",
+      "line": 31,
+      "title": "object-registry synthesizer links a dispatcher to each registered command class\u2019s execute method, gated on dynamic dispatch",
+      "expect_sites": 5,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "nix-option-synthesizer.test.ts",
+      "line": 49,
+      "title": "nix-option-path synthesizer links a cross-file config write to its flat option declaration",
+      "expect_sites": 4,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "nix-option-synthesizer.test.ts",
+      "line": 85,
+      "title": "nix-option-path synthesizer composes nested declaration spellings and prefers the longest declared prefix",
+      "expect_sites": 6,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "nix-option-synthesizer.test.ts",
+      "line": 127,
+      "title": "nix-option-path synthesizer matches through a quoted segment only up to the static prefix",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "nix-option-synthesizer.test.ts",
+      "line": 155,
+      "title": "nix-option-path synthesizer anchors quoted writes to their own quoted declaration, never a sibling",
+      "expect_sites": 4,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "nix-option-synthesizer.test.ts",
+      "line": 195,
+      "title": "nix-option-path synthesizer bails on ambiguous declarations and dynamic path heads; never registers 1-segment paths",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "nix-option-synthesizer.test.ts",
+      "line": 241,
+      "title": "nix-option-path synthesizer quarantines submodule-internal options blocks",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "synthesis-tail-scaling.test.ts",
+      "line": 33,
+      "title": "synthesis-tail scaling (#1212) kotlin expect/actual still bridges through the streamed decorator query",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 0 to be greater than or equal to 1"
+      }
+    }
+  ],
+  "transport_sha256": {
+    "verification/quality/phase16_sites.cjs": "5f3690f4a6fd4a3a2343c658f3fe89db397208e3c8f391b55ada9beeaae321f2",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "verification/framework23/adapter.mjs": "8f4e55a74b2255b7ddd4dd044e9f263b21765ff932add930581fd3d9715d21f7",
+    "verification/framework23/run.py": "c23074e2edd406e5971feea69958020a63079e5ba7a8d46034b7b4979a13f7eb",
+    "verification/portable_bodies/adapter.mjs": "afe26663124b8f4de706ea35df062e52c9923101d83539b1af3f752506b03ee5"
+  },
+  "scope": "23 untouched upstream assertions-bearing test bodies; native TEMP SQL projects the actual scoped graph without rewriting edge kinds, metadata, or identities. Kotlin miniature source pair is not a configured/compiled KMP build."
+}

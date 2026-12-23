@@ -1,0 +1,70 @@
+{
+  "previous_sha256": "9644ca35b9aa5a57ce4fe1a058f732c21745d76b43ebe0383883ee3098cb8429",
+  "candidate_sha256": "3b3643d6b622e07be259906ffc27980d85db05f3d33d9d152720acfb5fd7aaa3",
+  "driver_sha256": "20906eb8f07285a30d0fa64c827a93d0bf1b25d552bbed43f80fe09f263d3558",
+  "files": {
+    "noise/router.rs": "e2f7d25db201f5514d041f63aa9a0ce560e927612f8fcf1d07a24b729fb6e092",
+    "src/inner.rs": "ee0f3b5ef112dbc266daad7c7ff2df74ce7b334b73fb75e69ae5919d739a2694",
+    "src/inner/profiles.rs": "4b17de6fd1a92aa41b5cb2a459bd3630b149b6de1e3784d38049ce9200152d73",
+    "src/inner/users.rs": "4b17de6fd1a92aa41b5cb2a459bd3630b149b6de1e3784d38049ce9200152d73",
+    "src/lib.rs": "72f8b07d1ef357740307845ff4d45dd04c9056fe7ba3d022f67fd1254ef37827"
+  },
+  "oldEdges": [],
+  "migratedEdges": [
+    [
+      "src/inner/profiles.rs",
+      3,
+      32
+    ],
+    [
+      "src/inner/users.rs",
+      3,
+      15
+    ]
+  ],
+  "freshEdges": [
+    [
+      "src/inner/profiles.rs",
+      3,
+      32
+    ],
+    [
+      "src/inner/users.rs",
+      3,
+      15
+    ]
+  ],
+  "states": [
+    {
+      "revision": "cg1-ast:2ae153b93cc628951f132e837ded96ebd500600bff5432d193a8d62e270dbbc4",
+      "published": true,
+      "reused": 0,
+      "extracted": 5
+    },
+    {
+      "revision": "cg1-ast:74a6fa33b79fa58da3029cdffc53a7ec2aa992337deaeb6b4e8e1daf4cafed05",
+      "published": true,
+      "reused": 0,
+      "extracted": 5
+    },
+    {
+      "revision": "cg1-ast:74a6fa33b79fa58da3029cdffc53a7ec2aa992337deaeb6b4e8e1daf4cafed05",
+      "published": true,
+      "reused": 0,
+      "extracted": 5
+    },
+    {
+      "revision": "cg1-ast:74a6fa33b79fa58da3029cdffc53a7ec2aa992337deaeb6b4e8e1daf4cafed05",
+      "published": false,
+      "reused": 5,
+      "extracted": 0
+    }
+  ],
+  "unchangedSource": {
+    "added": [],
+    "baseRevision": "cg1-ast:2ae153b93cc628951f132e837ded96ebd500600bff5432d193a8d62e270dbbc4",
+    "filesChecked": 5,
+    "modified": [],
+    "removed": []
+  }
+}

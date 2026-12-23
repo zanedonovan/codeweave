@@ -1,0 +1,2201 @@
+{
+  "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "product_commit": "7163ae0719424e2d80d171e74e25418ad9928271",
+  "binary_sha256": "3b3643d6b622e07be259906ffc27980d85db05f3d33d9d152720acfb5fd7aaa3",
+  "prior_ledger_sha256": "f25321020717fc86370341a22adaee32662d7dc818ea61df006fc29f2709dbc5",
+  "recognized_census": 2920,
+  "whole_before": 1466,
+  "whole_after": 1593,
+  "any_before": 1578,
+  "any_after": 1689,
+  "unlinked": 1231,
+  "distinct_source_sites": 128,
+  "static_expect_sites": 380,
+  "runtime_rows": 128,
+  "new_runtime_counts": {
+    "paired": 127,
+    "native_raw_pass": 100,
+    "original_asserted_pass": 128,
+    "reference_only": 1
+  },
+  "profiles": {
+    "foundation": {
+      "source_sha256": {
+        "foundation.test.ts": "b356f18b1112b49a220d02bba6757c16c34a56d0f016f513cd145ce414cd1040",
+        "integration/full-pipeline.test.ts": "e19c5316846fddf119d0d48d0634ff9e4cc170c31a8017ba1d68eac76b1e8cb3",
+        "unparseable-file-tracking.test.ts": "0800902c5f9c17a5a61dbfff41817d917fd27696b6d15f8b30a7a1208e125b76"
+      },
+      "report_sha256": "9d009eb617bfdcfd25c0fedcad4a482f19b8d4c067b1f8c3dcbe710cdd4b29b2",
+      "counts": {
+        "paired": 24,
+        "native_raw_pass": 11,
+        "original_asserted_pass": 24
+      },
+      "cases": [
+        {
+          "file": "foundation.test.ts",
+          "line": 55,
+          "title": "SpannerCG Foundation Initialization should initialize a new project",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 65,
+          "title": "SpannerCG Foundation Initialization should create .gitignore in .CodeGraph directory",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected '/index.sqlite3\\n/index.sqlite3-wal\\n/…' to contain '*'"
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 80,
+          "title": "SpannerCG Foundation Initialization should throw if already initialized",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected [Function] to throw an error"
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 89,
+          "title": "SpannerCG Foundation Opening Projects should open an existing project",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 100,
+          "title": "SpannerCG Foundation Opening Projects should throw if not initialized",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected [Function] to throw error matching /not initialized/i but got 'Error: unable to open database file: …'"
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 106,
+          "title": "SpannerCG Foundation Static Methods isInitialized should return false for new directory",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 110,
+          "title": "SpannerCG Foundation Static Methods isInitialized should return true after init",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 244,
+          "title": "SpannerCG Foundation Directory Management should validate directory structure",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 253,
+          "title": "SpannerCG Foundation Directory Management should detect invalid directory",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 259,
+          "title": "SpannerCG Foundation Directory Management upgrades a stale pre-wildcard .gitignore in place (issue #788)",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected '# SpannerCG data files\\n# These are l…' to contain '\\n*\\n'"
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 284,
+          "title": "SpannerCG Foundation Directory Management leaves a user-customized .spannercg/.gitignore untouched",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 312,
+          "title": "SpannerCG Foundation Close/Destroy should close database but keep .CodeGraph directory",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 323,
+          "title": "SpannerCG Foundation Graph Query Methods should throw \"Node not found\" for non-existent nodes",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected [Function] to throw error matching /not found/i but got 'Error: Query returned no rows'"
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 332,
+          "title": "SpannerCG Foundation Graph Query Methods should return empty results for non-existent nodes",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: Error: Query returned no rows"
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 420,
+          "title": "Query Builder should return null for non-existent node",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: Error: unknown repository: r"
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 425,
+          "title": "Query Builder should return empty array for nodes in non-existent file",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: Error: unknown repository: r"
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 430,
+          "title": "Query Builder should return empty array for edges from non-existent node",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: Error: unknown repository: r"
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 435,
+          "title": "Query Builder should return null for non-existent file",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: Error: unknown repository: r"
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 440,
+          "title": "Query Builder should return empty array for files when none tracked",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: Error: unknown repository: r"
+          }
+        },
+        {
+          "file": "integration/full-pipeline.test.ts",
+          "line": 93,
+          "title": "Integration: full pipeline runs init → index → resolve → search → callers → context → sync",
+          "expect_sites": 19,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "integration/full-pipeline.test.ts",
+          "line": 187,
+          "title": "Integration: full pipeline keeps indexing files when one file has a parse error",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: Error: extract src/broken.ts (snapshot unchanged on error)"
+          }
+        },
+        {
+          "file": "integration/full-pipeline.test.ts",
+          "line": 227,
+          "title": "Integration: full pipeline handles repeated sync calls when nothing has changed",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "integration/full-pipeline.test.ts",
+          "line": 253,
+          "title": "Integration: full pipeline reports edgesCreated including resolution + synthesizer phases",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "unparseable-file-tracking.test.ts",
+          "line": 36,
+          "title": "unindexable-file tracking (perpetual re-add fix) tracks scanner-admitted but unindexable files; later syncs see no changes",
+          "expect_sites": 8,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected 1 to be +0 // Object.is equality"
+          }
+        }
+      ]
+    },
+    "framework": {
+      "source_sha256": {
+        "extraction.test.ts": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a",
+        "frameworks.test.ts": "2b6550c7537f3d3f763bef460f6a925ac81836d64eda3796c4815cea8cec4c2a"
+      },
+      "report_sha256": "f7172c22c23782f49ba824906377bb8efa97621c73d00fca2ad380086c399fda",
+      "counts": {
+        "paired": 24,
+        "native_raw_pass": 13,
+        "original_asserted_pass": 24
+      },
+      "cases": [
+        {
+          "file": "frameworks.test.ts",
+          "line": 445,
+          "title": "nestjsResolver.detect detects @nestjs/* in package.json",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "line": 456,
+          "title": "nestjsResolver.detect detects @Controller in a *.controller.ts file when package.json is absent",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "line": 468,
+          "title": "nestjsResolver.detect returns false for a non-Nest project",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "line": 492,
+          "title": "nestjsResolver.resolve resolves an injected *Service reference to the class in a *.service.ts file",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected undefined to be 'class:src/users/users.service.ts:User…' // Object.is equality"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "line": 525,
+          "title": "nestjsResolver.resolve returns null for a name without a provider suffix",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "line": 598,
+          "title": "nestjsResolver.postExtract — RouterModule prepends RouterModule prefix to a controller route (top-level register)",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "line": 630,
+          "title": "nestjsResolver.postExtract — RouterModule resolves nested children — the issue #459 example",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "line": 667,
+          "title": "nestjsResolver.postExtract — RouterModule joins module prefix with a non-empty @Controller path and method params",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "line": 689,
+          "title": "nestjsResolver.postExtract — RouterModule is idempotent — a second run returns no updates",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "line": 710,
+          "title": "nestjsResolver.postExtract — RouterModule is a no-op when the project does not use RouterModule",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "line": 728,
+          "title": "nestjsResolver.postExtract — RouterModule attributes routes to the right controller when one file has two",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected [] to have a length of 2 but got +0"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "line": 758,
+          "title": "nestjsResolver.postExtract — RouterModule merges RouterModule registrations spread across multiple module files",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected [] to have a length of 2 but got +0"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "line": 785,
+          "title": "nestjsResolver.postExtract — RouterModule silently skips controllers whose class node is not in the graph",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "line": 1440,
+          "title": "vaporResolver.extract extracts route from app.get with use:",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "line": 1447,
+          "title": "vaporResolver.extract extracts grouped RouteCollection routes with the group prefix and no path arg",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "line": 1471,
+          "title": "vaporResolver.extract handles use: self.handler and non-string path segments",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "TypeError: Cannot read properties of undefined (reading 'name')"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "line": 1478,
+          "title": "vaporResolver.extract ignores non-route .get calls that lack use: (e.g. Environment.get)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "line": 1536,
+          "title": "svelteResolver.extract (smoke) returns { nodes, references } shape",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "line": 1588,
+          "title": "astroResolver.resolve — Astro global and virtual modules claims Astro.* global references as framework-provided",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected undefined to be 'framework' // Object.is equality"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "line": 1597,
+          "title": "astroResolver.resolve — Astro global and virtual modules claims astro:content virtual module imports",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected undefined to be 'framework' // Object.is equality"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "line": 1605,
+          "title": "astroResolver.resolve — Astro global and virtual modules leaves ordinary names alone",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "line": 1755,
+          "title": "framework extractors ignore commented-out routes vapor: skips // and /* */ commented app.METHOD calls",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 6560,
+          "title": "Swift property-wrapper attribute type references a Fluent `@Siblings(through: Pivot.self)` links the model to the pivot type",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: @Siblings metatype arg links Acronym to the pivot: expected false to be true // Object.is equality"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 9067,
+          "title": "Swift property wrappers / attributes (blast-radius recall) links a @propertyWrapper usage to the wrapper type",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected [] to include 'Sources/M/Cmd.swift'"
+          }
+        }
+      ]
+    },
+    "php": {
+      "source_sha256": {
+        "extraction.test.ts": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a",
+        "php-property-receiver-resolution.test.ts": "64b3d8d68664af000f1748ee1d8bfc3989cb063ac36b7ea7794450e8c5ba30a3",
+        "resolution.test.ts": "ed1ba17aa8a0cf147176d820688ee300528272cd55a160c23a030c818884ec99"
+      },
+      "report_sha256": "65c04a288bd8c3e2f361f98a3cf0e8173c2187f22711e673abcd9354cd38c564",
+      "counts": {
+        "paired": 19,
+        "native_raw_pass": 17,
+        "original_asserted_pass": 20,
+        "reference_only": 1
+      },
+      "cases": [
+        {
+          "file": "php-property-receiver-resolution.test.ts",
+          "line": 79,
+          "title": "PHP property-receiver resolution resolves a promoted constructor property (`private readonly Greeter $greeter`)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "php-property-receiver-resolution.test.ts",
+          "line": 91,
+          "title": "PHP property-receiver resolution resolves a classic typed property assigned in the constructor",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "php-property-receiver-resolution.test.ts",
+          "line": 104,
+          "title": "PHP property-receiver resolution resolves a property typed by an interface to the interface method",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "php-property-receiver-resolution.test.ts",
+          "line": 116,
+          "title": "PHP property-receiver resolution resolves an inherited method through the conformance pass (property typed by the subclass)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "php-property-receiver-resolution.test.ts",
+          "line": 132,
+          "title": "PHP property-receiver resolution disambiguates by declared type when two classes share a method name (negative)",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "php-property-receiver-resolution.test.ts",
+          "line": 151,
+          "title": "PHP property-receiver resolution creates no edge for an untyped property with only a docblock type (negative)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "php-property-receiver-resolution.test.ts",
+          "line": 166,
+          "title": "PHP property-receiver resolution creates no edge for a deep property chain `$this->a->b->method()` (negative)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "php-property-receiver-resolution.test.ts",
+          "line": 180,
+          "title": "PHP property-receiver resolution a local variable shadowing a property routes to the local's type, not the property (#1108 regression)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "php-property-receiver-resolution.test.ts",
+          "line": 199,
+          "title": "PHP property-receiver resolution a same-named local in ANOTHER method never types the property (interference)",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "php-property-receiver-resolution.test.ts",
+          "line": 221,
+          "title": "PHP property-receiver resolution a same-named local in the SAME method never types the property (interference)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "php-property-receiver-resolution.test.ts",
+          "line": 240,
+          "title": "PHP property-receiver resolution a same-named parameter of an unrelated method never types the property (interference)",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "php-property-receiver-resolution.test.ts",
+          "line": 256,
+          "title": "PHP property-receiver resolution resolves a classic UNTYPED property through its constructor assignment (multi-line signature)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "php-property-receiver-resolution.test.ts",
+          "line": 277,
+          "title": "PHP property-receiver resolution resolves a setter-injected untyped property through the setter parameter",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "php-property-receiver-resolution.test.ts",
+          "line": 290,
+          "title": "PHP property-receiver resolution the assignment-following fallback stays inside the assigning function (interference)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 3266,
+          "title": "Resolution Module PHP Include Resolution isPhpIncludePathRef distinguishes include paths from namespace use (#660)",
+          "expect_sites": 8,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 3286,
+          "title": "Resolution Module PHP Include Resolution resolves require_once to a file→file imports edge (#660)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: page.php → src/lib.php imports edge missing: expected undefined to be defined",
+            "first_source_frame": {
+              "file": "resolution.test.ts",
+              "line": 3317,
+              "column": 73
+            },
+            "failure_count": 1,
+            "phase": "body_assertion_failed"
+          }
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 3323,
+          "title": "Resolution Module PHP Include Resolution resolves a subdirectory include path to the correct file (#660)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: index.php → inc/db.php imports edge missing: expected undefined to be defined",
+            "first_source_frame": {
+              "file": "resolution.test.ts",
+              "line": 3351,
+              "column": 11
+            },
+            "failure_count": 1,
+            "phase": "body_assertion_failed"
+          }
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 3357,
+          "title": "Resolution Module PHP Include Resolution does not mis-connect an unresolvable include to a same-named file elsewhere (#660)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 5411,
+          "title": "PHP namespace + import resolution resolves `use` imports to the namespace-qualified definition and type-hints across files",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          }
+        },
+        {
+          "file": "php-property-receiver-resolution.test.ts",
+          "line": 313,
+          "title": "PHP property-receiver resolution matchMethodCall resolves `this->prop.method` at confidence 0.9",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": null,
+          "unpaired_reason": "No corresponding isolated matcher API on this binary"
+        }
+      ]
+    },
+    "prompt": {
+      "source_sha256": {
+        "frontload-hook.test.ts": "268565ca8aaec0ebfa7eb256219ed8af96895d84c018f2651273407689d03613",
+        "segment-vocab.test.ts": "7816b60e7daa8a84122e6a3e923d27c77d30d34f7b7961e3852f90004a749335"
+      },
+      "report_sha256": "95028176d79f8889ff328933f0141b830de9377f490229ad495e9bb177db727f",
+      "counts": {
+        "paired": 27,
+        "native_raw_pass": 27,
+        "original_asserted_pass": 27
+      },
+      "cases": [
+        {
+          "file": "frontload-hook.test.ts",
+          "line": 141,
+          "title": "hasStructuralKeyword — keyword signal fires the hook directly (#994) English keywords match with word boundaries so \"flow\" ≠ \"flower\"",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 5,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 5,
+            "asserted": true
+          }
+        },
+        {
+          "file": "frontload-hook.test.ts",
+          "line": 149,
+          "title": "hasStructuralKeyword — keyword signal fires the hook directly (#994) Chinese keywords match WITHOUT `\\b` — the #994 fix (were silently dropped)",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 5,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 5,
+            "asserted": true
+          }
+        },
+        {
+          "file": "frontload-hook.test.ts",
+          "line": 157,
+          "title": "hasStructuralKeyword — keyword signal fires the hook directly (#994) a bare code-token is NOT a keyword — it needs graph verification",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          }
+        },
+        {
+          "file": "frontload-hook.test.ts",
+          "line": 164,
+          "title": "hasStructuralKeyword — Latin-script languages, Cyrillic, JA/KO (#1126) French structural prompts fire — including the prompts from the report",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 4,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 4,
+            "asserted": true
+          }
+        },
+        {
+          "file": "frontload-hook.test.ts",
+          "line": 171,
+          "title": "hasStructuralKeyword — Latin-script languages, Cyrillic, JA/KO (#1126) accented keyword edges match — ASCII `\\b` could never bound \"où\"",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          }
+        },
+        {
+          "file": "frontload-hook.test.ts",
+          "line": 176,
+          "title": "hasStructuralKeyword — Latin-script languages, Cyrillic, JA/KO (#1126) Spanish / Portuguese / German / Italian fire",
+          "expect_sites": 8,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 8,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 8,
+            "asserted": true
+          }
+        },
+        {
+          "file": "frontload-hook.test.ts",
+          "line": 187,
+          "title": "hasStructuralKeyword — Latin-script languages, Cyrillic, JA/KO (#1126) Russian / Japanese / Korean / traditional Chinese fire",
+          "expect_sites": 6,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 6,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 6,
+            "asserted": true
+          }
+        },
+        {
+          "file": "frontload-hook.test.ts",
+          "line": 196,
+          "title": "hasStructuralKeyword — Latin-script languages, Cyrillic, JA/KO (#1126) English derived forms fire — \"architecture\"/\"dependencies\" failed the old exact-word list",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          }
+        },
+        {
+          "file": "frontload-hook.test.ts",
+          "line": 201,
+          "title": "hasStructuralKeyword — Latin-script languages, Cyrillic, JA/KO (#1126) second-tier languages fire — VI/TR/ID/PL/UA/NL/CS/RO/HU/EL/SV/NO/FI/HI",
+          "expect_sites": 17,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 17,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 17,
+            "asserted": true
+          }
+        },
+        {
+          "file": "frontload-hook.test.ts",
+          "line": 221,
+          "title": "hasStructuralKeyword — Latin-script languages, Cyrillic, JA/KO (#1126) RTL scripts and Thai fire — proclitics/unsegmented text uses substring matching",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 5,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 5,
+            "asserted": true
+          }
+        },
+        {
+          "file": "frontload-hook.test.ts",
+          "line": 229,
+          "title": "hasStructuralKeyword — Latin-script languages, Cyrillic, JA/KO (#1126) terms that collide with English or code words are deliberately excluded",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 5,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 5,
+            "asserted": true
+          }
+        },
+        {
+          "file": "frontload-hook.test.ts",
+          "line": 237,
+          "title": "hasStructuralKeyword — Latin-script languages, Cyrillic, JA/KO (#1126) stems match only at word start — no mid-word false positives",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 3,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 3,
+            "asserted": true
+          }
+        },
+        {
+          "file": "frontload-hook.test.ts",
+          "line": 243,
+          "title": "hasStructuralKeyword — Latin-script languages, Cyrillic, JA/KO (#1126) bounded stems reject ordinary-English completions (#1138)",
+          "expect_sites": 6,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 6,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 6,
+            "asserted": true
+          }
+        },
+        {
+          "file": "frontload-hook.test.ts",
+          "line": 252,
+          "title": "hasStructuralKeyword — Latin-script languages, Cyrillic, JA/KO (#1126) bounded stems keep every structural derived form (#1138)",
+          "expect_sites": 11,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 11,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 11,
+            "asserted": true
+          }
+        },
+        {
+          "file": "frontload-hook.test.ts",
+          "line": 269,
+          "title": "hasStructuralKeyword — Latin-script languages, Cyrillic, JA/KO (#1126) non-structural prose stays a no-op in every covered language",
+          "expect_sites": 10,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 10,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 10,
+            "asserted": true
+          }
+        },
+        {
+          "file": "frontload-hook.test.ts",
+          "line": 284,
+          "title": "extractCodeTokens — candidate symbols the hook verifies against the graph pulls camelCase / PascalCase / snake_case / call / member tokens",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 5,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 5,
+            "asserted": true
+          }
+        },
+        {
+          "file": "frontload-hook.test.ts",
+          "line": 292,
+          "title": "extractCodeTokens — candidate symbols the hook verifies against the graph a tech brand is extracted as a CANDIDATE — the hook’s graph check is what rejects it",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          }
+        },
+        {
+          "file": "frontload-hook.test.ts",
+          "line": 299,
+          "title": "extractCodeTokens — candidate symbols the hook verifies against the graph ordinary prose and doc/data filenames yield no tokens",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 4,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 4,
+            "asserted": true
+          }
+        },
+        {
+          "file": "frontload-hook.test.ts",
+          "line": 308,
+          "title": "isStructuralPrompt — cheap candidate gate (keyword OR code-token) fires on a keyword prompt in any language",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          }
+        },
+        {
+          "file": "frontload-hook.test.ts",
+          "line": 313,
+          "title": "isStructuralPrompt — cheap candidate gate (keyword OR code-token) fires on a code-token prompt with no keyword",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 3,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 3,
+            "asserted": true
+          }
+        },
+        {
+          "file": "frontload-hook.test.ts",
+          "line": 319,
+          "title": "isStructuralPrompt — cheap candidate gate (keyword OR code-token) a tech brand passes the CHEAP gate as a candidate — the hook then graph-verifies it",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          }
+        },
+        {
+          "file": "frontload-hook.test.ts",
+          "line": 325,
+          "title": "isStructuralPrompt — cheap candidate gate (keyword OR code-token) non-structural prose stays a no-op — in either language",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 4,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 4,
+            "asserted": true
+          }
+        },
+        {
+          "file": "segment-vocab.test.ts",
+          "line": 72,
+          "title": "name-segment vocabulary + getSegmentMatches (graph-derived gate) co-occurrence: two prose words on one name find it — the reported-prompt shape",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 4,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 4,
+            "asserted": true
+          }
+        },
+        {
+          "file": "segment-vocab.test.ts",
+          "line": 84,
+          "title": "name-segment vocabulary + getSegmentMatches (graph-derived gate) single rare word qualifies; ubiquitous and singleton words do not",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 3,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 3,
+            "asserted": true
+          }
+        },
+        {
+          "file": "segment-vocab.test.ts",
+          "line": 95,
+          "title": "name-segment vocabulary + getSegmentMatches (graph-derived gate) plural folding: \"services\" still meets the \"service\" segment",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          }
+        },
+        {
+          "file": "segment-vocab.test.ts",
+          "line": 110,
+          "title": "name-segment vocabulary + getSegmentMatches (graph-derived gate) unrelated prose matches nothing",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          }
+        },
+        {
+          "file": "segment-vocab.test.ts",
+          "line": 114,
+          "title": "name-segment vocabulary + getSegmentMatches (graph-derived gate) English function/filler words are never single-word evidence — the measured FPs",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 4,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 4,
+            "asserted": true
+          }
+        }
+      ]
+    },
+    "script": {
+      "source_sha256": {
+        "extraction.test.ts": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a"
+      },
+      "report_sha256": "976f041dbebbb470802133e186e31cc8d63a125ceff6c4b8a10e87c828c9a5a9",
+      "counts": {
+        "paired": 33,
+        "native_raw_pass": 32,
+        "original_asserted_pass": 33
+      },
+      "cases": [
+        {
+          "file": "extraction.test.ts",
+          "line": 6332,
+          "title": "Lua/Luau require resolution resolves a dotted Lua require and an instance-path Luau require to their module files",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: dotted Lua require resolves to the module: expected false to be true // Object.is equality"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8114,
+          "title": "Lua Extraction Language detection should detect Lua files",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8119,
+          "title": "Lua Extraction Language detection should report Lua as supported",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8126,
+          "title": "Lua Extraction Function extraction should extract global and local functions",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8140,
+          "title": "Lua Extraction Function extraction should split table/method functions into a receiver and method name",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8155,
+          "title": "Lua Extraction Variable extraction should extract local variable declarations",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8168,
+          "title": "Lua Extraction Import extraction (require) should extract require() in local declarations and bare calls",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8190,
+          "title": "Lua Extraction Import extraction (require) should keep extracting require across many sequential parses",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8201,
+          "title": "Lua Extraction Call extraction should record intra-file calls as resolvable references",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8221,
+          "title": "Luau Extraction Language detection should detect Luau files",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8226,
+          "title": "Luau Extraction Language detection should report Luau as supported",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8233,
+          "title": "Luau Extraction Type aliases should extract `type` and `export type` definitions",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8250,
+          "title": "Luau Extraction Typed functions and methods should capture typed signatures and split methods by receiver",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8269,
+          "title": "Luau Extraction Imports and variables should extract string and Roblox instance-path require imports",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8471,
+          "title": "Solidity Extraction Language detection should detect Solidity files",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8475,
+          "title": "Solidity Extraction Language detection should report Solidity as supported",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8482,
+          "title": "Solidity Extraction Container extraction should extract contract / interface / library as class-likes",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8494,
+          "title": "Solidity Extraction Container extraction should emit extends references for `is X, Y` inheritance",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8510,
+          "title": "Solidity Extraction Method extraction should extract methods, modifiers, and constructor with signatures",
+          "expect_sites": 10,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8534,
+          "title": "Solidity Extraction Struct, enum, and field extraction should extract struct, enum, and enum members",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8542,
+          "title": "Solidity Extraction Struct, enum, and field extraction should extract state variables, struct members, events, errors as fields",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8553,
+          "title": "Solidity Extraction Struct, enum, and field extraction should treat `constant_variable_declaration` as a constant, not a variable",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8565,
+          "title": "Solidity Extraction Import and call extraction should extract import directives with the source path as the module name",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8572,
+          "title": "Solidity Extraction Import and call extraction should produce calls refs for emit, revert, and library/method calls",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8585,
+          "title": "Solidity Extraction Import and call extraction should produce calls refs for modifier invocations and base-constructor invocations",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 9087,
+          "title": "R Extraction Language detection should detect R files (both extension cases)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 9092,
+          "title": "R Extraction Language detection should report R as supported",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 9099,
+          "title": "R Extraction Function extraction extracts every assignment form, lambdas, and nested functions",
+          "expect_sites": 6,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 9119,
+          "title": "R Extraction Function extraction attributes body calls to the enclosing function",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 9137,
+          "title": "R Extraction Imports extracts library/require/source as imports, not calls",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 9159,
+          "title": "R Extraction Variables and constants extracts top-level assignments; ALL_CAPS as constants; right-assign too",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 9181,
+          "title": "R Extraction Classes extracts S4/R5/R6 class calls as classes with their list methods",
+          "expect_sites": 7,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 9209,
+          "title": "R Extraction Classes extracts ggproto classes with direct-arg methods and the parent as extends",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        }
+      ]
+    }
+  },
+  "scope": "128 original declarations including two Swift and one reference-only PHP mock matcher. 16 selected extraction declarations previously had weaker links. Neither a reference-only result nor a second projection is a newly paired declaration. Static expect sites are not dynamic assertion counts."
+}

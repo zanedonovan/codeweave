@@ -1,0 +1,223 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "3b3643d6b622e07be259906ffc27980d85db05f3d33d9d152720acfb5fd7aaa3",
+  "source_sha256": {
+    "config-secret-redaction": "8cd90322c46317c40e6ff484e4104e62cbc612b8ae6610ca3e1af744774ca6dd",
+    "mcp-stale-slice": "f8d31f30462acda63356399a63a0c1f0fa6ee1f20e1f3b47e3819b420034c2a4",
+    "source-provider": "f9f16de91db68b3c67dadd142b7a83a4104df1ffd4cc938012556fb745e93efd"
+  },
+  "adapter_sha256": "edd064c528f58a9d91c00b9f46b5c3bc86f86a6ae05bf08c9cc89eba4a9eb509",
+  "runner_sha256": "e9fd6516ff226c6a31a88000ba568fc5ac67937f7a8791f517a99db8c50b9de9",
+  "lane_sha256": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+  "scope": "Pinned untouched Vitest assertions. Per-call real Rust stdio; retention enabled to exercise raw stored markers. projectPath is not a server-side checkout. Original provider tests use TypeScript callback mocks not a native API: raw Rust results null for those 9.",
+  "cases": [
+    {
+      "file": "config-secret-redaction.test.ts",
+      "title": "config secret redaction (#383) never stores the secret VALUE in node metadata (docstring/signature/name)",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "config-secret-redaction.test.ts",
+      "title": "config secret redaction (#383) spannercg_explore surfaces the config key but NEVER the secret value",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "config-secret-redaction.test.ts",
+      "title": "config secret redaction (#383) spannercg_node by BARE key name never leaks the value",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "config-secret-redaction.test.ts",
+      "title": "config secret redaction (#383) spannercg_node file-view of a config file withholds values",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "config-secret-redaction.test.ts",
+      "title": "config secret redaction (#383) spannercg_node includeCode returns the key, not the secret value",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "config-secret-redaction.test.ts",
+      "title": "config secret redaction (#383) spannercg_node with symbol+file (trail-follow) never leaks the value",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "config-secret-redaction.test.ts",
+      "title": "config secret redaction (#383) still indexes config KEYS as nodes (resolution must not regress)",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "mcp-stale-slice.test.ts",
+      "title": "MCP stale-slice guard (#1474) an identical rewrite (mtime churn, same bytes) does not trip the guard",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'projectPath is unavailable; select an\u2026' to contain 'export function orchestrate'"
+      }
+    },
+    {
+      "file": "mcp-stale-slice.test.ts",
+      "title": "MCP stale-slice guard (#1474) re-syncing the project restores normal output with no drift markers",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'projectPath is unavailable; select an\u2026' to contain 'export function orchestrate'"
+      }
+    },
+    {
+      "file": "mcp-stale-slice.test.ts",
+      "title": "MCP stale-slice guard (#1474) spannercg_explore omits (never mis-slices) a big drifted file and flags line refs",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected true to be falsy"
+      }
+    },
+    {
+      "file": "mcp-stale-slice.test.ts",
+      "title": "MCP stale-slice guard (#1474) spannercg_node never serves another symbol's body from a drifted file (cross-project)",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected true to be falsy"
+      }
+    },
+    {
+      "file": "mcp-stale-slice.test.ts",
+      "title": "MCP stale-slice guard (#1474) spannercg_node serves the full CURRENT source of a small drifted file (Read-parity fallback)",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected true to be falsy"
+      }
+    },
+    {
+      "file": "mcp-stale-slice.test.ts",
+      "title": "MCP stale-slice guard (#1474) the guard also fires on the default project when no watcher is running",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"ambiguous\":false,\"nodes\":[{\"callees\u2026' to contain 'changed on disk after it was last ind\u2026'"
+      }
+    },
+    {
+      "file": "source-provider.test.ts",
+      "title": "SourceProvider resolution matrix checkout-free (projectRoot null) \u2192 always as-built from stored",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": null
+    },
+    {
+      "file": "source-provider.test.ts",
+      "title": "SourceProvider resolution matrix local drifted + NO stored body \u2192 drifted, falls back to disk bytes",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": null
+    },
+    {
+      "file": "source-provider.test.ts",
+      "title": "SourceProvider resolution matrix local drifted from index \u2192 drifted, serves STORED as-built body",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": null
+    },
+    {
+      "file": "source-provider.test.ts",
+      "title": "SourceProvider resolution matrix local present + matches index \u2192 fresh, from disk (byte-identical)",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": null
+    },
+    {
+      "file": "source-provider.test.ts",
+      "title": "SourceProvider resolution matrix memoises per path: getStoredContents/getFile called once across text()+freshness()",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": null
+    },
+    {
+      "file": "source-provider.test.ts",
+      "title": "SourceProvider resolution matrix no local file + no stored body \u2192 as-built, text null (honest absence)",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": null
+    },
+    {
+      "file": "source-provider.test.ts",
+      "title": "SourceProvider resolution matrix no local file + stored body \u2192 as-built, from stored",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": null
+    },
+    {
+      "file": "source-provider.test.ts",
+      "title": "SourceProvider resolution matrix path traversal is refused (security chokepoint) \u2192 treated as no local file",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": null
+    },
+    {
+      "file": "source-provider.test.ts",
+      "title": "SourceProvider resolution matrix prefetch warms stored bodies so per-file resolve issues no extra fetch",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": null
+    }
+  ]
+}

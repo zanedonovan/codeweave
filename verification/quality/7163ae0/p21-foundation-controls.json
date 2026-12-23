@@ -1,0 +1,37 @@
+{
+  "versioned_files_including_decoy": 122,
+  "source_caller": [
+    "src/m1.ts",
+    "f1"
+  ],
+  "decoy_was_not_a_caller": true,
+  "resolution_plus_extraction_edges": 602,
+  "call_edges": 120,
+  "actual_default_retained_bodies": 0,
+  "old_graph": [
+    "cg1-ast:2c3a196a8eca11e49ec8714ca123ffa1eae51b8f116195e6abcdb43d92b5f1d2",
+    "9e75854783384bfd62546f83c91ab195a7f9d9cfe4debd7031edff34549afe28"
+  ],
+  "new_graph": [
+    "cg1-ast:389e10ccea82a7b03992d1f37bbfdca398c032baa1f125c554fd95880486e415",
+    "f8904daddc47aa20b6afb1f74c8130ae6c2b9f31226be595828e98debe59a212"
+  ],
+  "fresh_independent_index_equals_sync": true,
+  "old_snapshot_held_through_failed_sync_and_repair": true,
+  "failed_sync_created_ignore_file": false,
+  "git_ignored_exact_five_runtime_names": [
+    "index.sqlite3",
+    "index.sqlite3-shm",
+    "index.sqlite3-wal",
+    "index.sqlite3-journal",
+    "index.sqlite3.writer.lock"
+  ],
+  "notes_and_ignore_file_not_hidden": true,
+  "large_comment_bytes": 1542000,
+  "large_comment_node_kinds": [
+    "file"
+  ],
+  "no_repeat_change_after_editing_large_file": true,
+  "cli_sha256": "3b3643d6b622e07be259906ffc27980d85db05f3d33d9d152720acfb5fd7aaa3",
+  "script_sha256": "86ba4d6146c8d8eed955a11be625d73b72b64d7d160e56c33c40ab897b6dcfb5"
+}

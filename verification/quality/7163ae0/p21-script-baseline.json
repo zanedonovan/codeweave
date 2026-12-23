@@ -1,0 +1,49 @@
+{
+  "binary_sha256": "f0b6bfce52d2374801a65d5adedf7d56af532372222c3ea2fc8ece40236eb911",
+  "script_sha256": "269792ed6a511f7fe6df1d144939013da35c7459daefc91cc2c94d0d292aad62",
+  "actual_imports": {
+    "nested.lua": [
+      "direct.name",
+      "inner",
+      "piece"
+    ],
+    "roblox.luau": [
+      "Kid",
+      "real.name"
+    ],
+    "local.lua": [
+      "false.local"
+    ],
+    "Rcalls.R": [
+      "./helpers.R",
+      "docpkg",
+      "fakepkg",
+      "input_name",
+      "other",
+      "pkgname",
+      "stats",
+      "unsupported"
+    ],
+    "masked.R": [
+      "fake",
+      "real"
+    ]
+  },
+  "local_variable_false_target": true,
+  "direct_target": [],
+  "edited": {
+    "relative": 0,
+    "concatenated": 0,
+    "fallback-search-list": 0,
+    "parent": 0,
+    "outside": 0
+  },
+  "move": {
+    "before": 0,
+    "after": 0,
+    "revision_changed": false
+  },
+  "published_before_invalid_parse_preserved": true,
+  "cold_warm_fresh_equal": true,
+  "fixture_execution": false
+}

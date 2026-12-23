@@ -1,0 +1,87 @@
+{
+  "previous_product": "907cf21d8d668fb076bad9a60ded605792638caf",
+  "previous_binary_sha256": "b567b8af3beaa8ad9d1827aa2e0234b42b4940cbbafbb8fe480376c54859a214",
+  "current_product": "7163ae0719424e2d80d171e74e25418ad9928271",
+  "current_binary_sha256": "3b3643d6b622e07be259906ffc27980d85db05f3d33d9d152720acfb5fd7aaa3",
+  "profiles": {
+    "mcp": {
+      "previous_report_path": "verification/cli_entrypoints/original-prior.json",
+      "previous_report_sha256": "14703213c4a37c5be3ec0d15e5059486b6e16af0565bdeb33979dab3a73c0ca7",
+      "current_report_sha256": "4434eb8a76811966370bcf8a7741a5725312adb4220271c76c9ea665f59aa8a9",
+      "previous_raw": 5,
+      "current_raw": 6,
+      "same_runtime_rows": 35,
+      "changes": [
+        {
+          "file": "cli-no-color.test.ts",
+          "line": 111,
+          "title": "CLI color handling (#1281) --color / --no-color are accepted in any argv position (not rejected by subcommands)",
+          "old": "failed",
+          "current": "passed"
+        }
+      ]
+    },
+    "framework": {
+      "previous_report_path": "verification/framework23/baseline-907cf21.json",
+      "previous_report_sha256": "daea56f2395a0c26f5b64ff5d8a16a950e4abb85068903985ee8c4883e4c65d0",
+      "current_report_sha256": "f7f83840decba9c8fd24a49250b06187735e8a62ccf98932c257f7cd0908df26",
+      "previous_raw": 20,
+      "current_raw": 19,
+      "same_runtime_rows": 23,
+      "changes": [
+        {
+          "file": "spring-event-synthesizer.test.ts",
+          "line": 39,
+          "title": "spring-event synthesizer bridges publishEvent(new X) to every listener form of X, ignoring unheard events and non-listeners",
+          "old": "passed",
+          "current": "failed"
+        }
+      ]
+    },
+    "index": {
+      "previous_report_path": "verification/razor_tree23/baseline.json",
+      "previous_report_sha256": "74dfca4cb26dba3d2fb7f8c275e56634ec7e89a7bc4270a6e2dd9789f776e334",
+      "current_report_sha256": "895ad101027f1fe4b545951130b183792eabc7f630854c97fc67accdb35f5cbb",
+      "previous_raw": 17,
+      "current_raw": 18,
+      "same_runtime_rows": 22,
+      "changes": [
+        {
+          "file": "extraction.test.ts",
+          "line": 6060,
+          "title": "Razor / Blazor markup extraction disambiguates a Razor type ref via @using (incl. folder _Imports.razor)",
+          "old": "failed",
+          "current": "passed"
+        }
+      ]
+    },
+    "extract": {
+      "previous_report_path": "verification/language_bindings23/baseline.json",
+      "previous_report_sha256": "6fc5e1308e4d7fdddc86e3fb9cefca4d9b0ca2edfa259a3e792fa8404db90221",
+      "current_report_sha256": "49d5f17026d4bfd04fbfb792ffa1ed50463a5feccf1d80299ba44f3637304101",
+      "previous_raw": 16,
+      "current_raw": 18,
+      "same_runtime_rows": 21,
+      "changes": [
+        {
+          "file": "extraction.test.ts",
+          "line": 5666,
+          "title": "Dart mixins and type references links `with` mixins and method parameter/return types across files",
+          "old": "failed",
+          "current": "passed"
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 6262,
+          "title": "Delphi form code-behind pairing links a `.dfm` form to its sibling `.pas` code-behind unit",
+          "old": "failed",
+          "current": "passed"
+        }
+      ]
+    }
+  },
+  "uncompared": {
+    "store": "No prior equivalent scope-bound native transport on .65; no invented baseline or delta."
+  },
+  "scope": "Prior results from the authentic frozen .65 CLI as recorded in the four named receipts; identities, whole source/test/adapter hashes and declared inputs are rebound. Current outcomes come from the independent frozen replay. This comparison is not additional executed rows, a platform result or a substitute for the full historical 1,799 runtime pairs."
+}

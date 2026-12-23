@@ -1,0 +1,17 @@
+{
+  "source_commit": "94f40231889f8c3ffe15f0835248f149d5c9e450",
+  "checks": [
+    {
+      "test": "lifecycle::file_lease_controls::replayed_sidecar_name_and_relinked_inode_are_not_new_writer_authority",
+      "measured_line": "test lifecycle::file_lease_controls::replayed_sidecar_name_and_relinked_inode_are_not_new_writer_authority ... ok",
+      "measured_outcome": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 45 filtered out; finished in 0.00s",
+      "status": "passed"
+    },
+    {
+      "test": "opaque_optional_annotations_do_not_override_authoritative_identity_or_poison_other_rows",
+      "measured_line": "test opaque_optional_annotations_do_not_override_authoritative_identity_or_poison_other_rows ... ok",
+      "measured_outcome": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s",
+      "status": "passed"
+    }
+  ]
+}

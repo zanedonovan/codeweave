@@ -1,0 +1,767 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "1c99f913fd0993daea8eb92fd6420f61b5c8b7b01464262e938e8628cf3bdf76",
+  "suite_sha256": {
+    "cli-repo-flag": "0a64606fa77d3b4f499bb6d16413ab7f5b7db72bc21ec4674f1ee299473f71cb",
+    "cli-version": "a4a9dcfb228ef2f01ef160c86725be5856151d8913668f74e84803d672dc8bec",
+    "cli-no-color": "7e205cc8b30f6becdf983e5b919c70699f0d397070eaa1e67dd85b8c43a8830b",
+    "mcp-initialize": "131d1ade6faad74d7fb977061ad9e6c10635340d94bc794cbb793bfdee2ed22d",
+    "mcp-roots": "535d77810591aa970bc3343c7156963ff82a22bcbe32ee6f7335084a66cd85a6"
+  },
+  "expected_original_package_version": "0.1.19",
+  "expected_package_sha256": "675f1424a7f1fb37f63e0a13070ff50888c4dda2269bd144707b266ca4dc0efb",
+  "harness_sha256": {
+    "cli_entrypoints/original.py": "602848ebbc089ea430fc6dcd94bfd86c8618d5a0cf137a678664af0377316cb0",
+    "cli_entrypoints/launcher.cjs": "defc60461c65f5c4a44d322895069aac4312e38f1b12ea952826fbd97663666d",
+    "cli_entrypoints/graph.mjs": "fdb4b8691be43134e24cb07a937b773833c5591a381d9e5cf8e940705e548750",
+    "cli_entrypoints/literals.cjs": "d5539e8ab08ed9cbcc00e8359aa7d8a8402db56b9421930718d8e2a2da1d2ef1",
+    "quality/phase23_parameters.cjs": "aa217cec52f9dd40b35e39cec04050bff2617aaac4ea89918d0d5d93628915b7",
+    "task_context/assertions.mjs": "bb750385bfdc030e23619b177fb5dc1dd5d66526446e546f9a5c29a297495ed5",
+    "portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7"
+  },
+  "scope": "19 unmodified declarations; 35 runtime rows. Native process identity and fixture Graph initialization only are adapted. No argv, stdout/stderr/status, version expectations, notifications, workspace roots or watcher logs rewritten.",
+  "cases": [
+    {
+      "file": "cli-no-color.test.ts",
+      "title": "CLI color handling (#1281) piped stdout gets no ANSI codes by default (status, query, callers, files)",
+      "line": 86,
+      "expect_sites": 1,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      },
+      "rust": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      }
+    },
+    {
+      "file": "cli-no-color.test.ts",
+      "title": "CLI color handling (#1281) NO_COLOR=1 suppresses ANSI codes even when colors are forced on by env",
+      "line": 93,
+      "expect_sites": 1,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "rust": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "file": "cli-no-color.test.ts",
+      "title": "CLI color handling (#1281) FORCE_COLOR=1 emits ANSI codes even though stdout is piped",
+      "line": 98,
+      "expect_sites": 1,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\\n  \"counts\": {\\n    \"explicitEdges\"…' to match /\\x1b\\[/",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "file": "cli-no-color.test.ts",
+      "title": "CLI color handling (#1281) --color forces ANSI codes on piped stdout; --no-color wins over FORCE_COLOR",
+      "line": 103,
+      "expect_sites": 2,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: Command failed: /opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node $TMP/rust/dist/bin/codegraph.js status --color",
+        "observed_assertion_calls": 0,
+        "asserted": false
+      }
+    },
+    {
+      "file": "cli-no-color.test.ts",
+      "title": "CLI color handling (#1281) --color / --no-color are accepted in any argv position (not rejected by subcommands)",
+      "line": 111,
+      "expect_sites": 1,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "rust": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "file": "cli-no-color.test.ts",
+      "title": "CLI color handling (#1281) piped `spannercg index` emits plain per-phase lines: no ANSI, no \\r rewrites",
+      "line": 117,
+      "expect_sites": 2,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "rust": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "cli-repo-flag.test.ts",
+      "line": 81,
+      "title": "read commands advertise --repo in --help affected --help lists --repo",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": "affected",
+      "parameter_origin": {
+        "binding": "READ_COMMANDS",
+        "line": 44,
+        "index": 6
+      },
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'discover tests reachable through stat…' to contain 'shared instance'",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "cli-repo-flag.test.ts",
+      "line": 81,
+      "title": "read commands advertise --repo in --help callees --help lists --repo",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": "callees",
+      "parameter_origin": {
+        "binding": "READ_COMMANDS",
+        "line": 40,
+        "index": 2
+      },
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'usage: codeweave callees [options] <s…' to contain 'shared instance'",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "cli-repo-flag.test.ts",
+      "line": 81,
+      "title": "read commands advertise --repo in --help callers --help lists --repo",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": "callers",
+      "parameter_origin": {
+        "binding": "READ_COMMANDS",
+        "line": 39,
+        "index": 1
+      },
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'usage: codeweave callers [options] <s…' to contain 'shared instance'",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "cli-repo-flag.test.ts",
+      "line": 81,
+      "title": "read commands advertise --repo in --help files --help lists --repo",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": "files",
+      "parameter_origin": {
+        "binding": "READ_COMMANDS",
+        "line": 42,
+        "index": 4
+      },
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'usage: codeweave files [options]\\n\\no…' to contain 'shared instance'",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "cli-repo-flag.test.ts",
+      "line": 81,
+      "title": "read commands advertise --repo in --help impact --help lists --repo",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": "impact",
+      "parameter_origin": {
+        "binding": "READ_COMMANDS",
+        "line": 41,
+        "index": 3
+      },
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'usage: codeweave impact [options] <sy…' to contain 'shared instance'",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "cli-repo-flag.test.ts",
+      "line": 81,
+      "title": "read commands advertise --repo in --help node --help lists --repo",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": "node",
+      "parameter_origin": {
+        "binding": "READ_COMMANDS",
+        "line": 43,
+        "index": 5
+      },
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'usage: codeweave node [options] [symb…' to contain 'shared instance'",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "cli-repo-flag.test.ts",
+      "line": 81,
+      "title": "read commands advertise --repo in --help query --help lists --repo",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": "query",
+      "parameter_origin": {
+        "binding": "READ_COMMANDS",
+        "line": 38,
+        "index": 0
+      },
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'usage: codeweave query [options] <que…' to contain 'shared instance'",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "cli-repo-flag.test.ts",
+      "line": 96,
+      "title": "--repo with no shared instance configured fails with actionable guidance affected --repo <name> → \"No shared instance is configured\" + non-zero exit",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": "affected",
+      "parameter_origin": {
+        "binding": "READ_COMMANDS",
+        "line": 44,
+        "index": 6
+      },
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'Error: cannot open the configured gra…' to contain 'No shared instance is configured'",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "cli-repo-flag.test.ts",
+      "line": 96,
+      "title": "--repo with no shared instance configured fails with actionable guidance callees --repo <name> → \"No shared instance is configured\" + non-zero exit",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": "callees",
+      "parameter_origin": {
+        "binding": "READ_COMMANDS",
+        "line": 40,
+        "index": 2
+      },
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'Error: cannot open the configured gra…' to contain 'No shared instance is configured'",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "cli-repo-flag.test.ts",
+      "line": 96,
+      "title": "--repo with no shared instance configured fails with actionable guidance callers --repo <name> → \"No shared instance is configured\" + non-zero exit",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": "callers",
+      "parameter_origin": {
+        "binding": "READ_COMMANDS",
+        "line": 39,
+        "index": 1
+      },
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'Error: cannot open the configured gra…' to contain 'No shared instance is configured'",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "cli-repo-flag.test.ts",
+      "line": 96,
+      "title": "--repo with no shared instance configured fails with actionable guidance files --repo <name> → \"No shared instance is configured\" + non-zero exit",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": "files",
+      "parameter_origin": {
+        "binding": "READ_COMMANDS",
+        "line": 42,
+        "index": 4
+      },
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'Error: cannot open the configured gra…' to contain 'No shared instance is configured'",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "cli-repo-flag.test.ts",
+      "line": 96,
+      "title": "--repo with no shared instance configured fails with actionable guidance impact --repo <name> → \"No shared instance is configured\" + non-zero exit",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": "impact",
+      "parameter_origin": {
+        "binding": "READ_COMMANDS",
+        "line": 41,
+        "index": 3
+      },
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'Error: cannot open the configured gra…' to contain 'No shared instance is configured'",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "cli-repo-flag.test.ts",
+      "line": 96,
+      "title": "--repo with no shared instance configured fails with actionable guidance node --repo <name> → \"No shared instance is configured\" + non-zero exit",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": "node",
+      "parameter_origin": {
+        "binding": "READ_COMMANDS",
+        "line": 43,
+        "index": 5
+      },
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'Error: cannot open the configured gra…' to contain 'No shared instance is configured'",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "cli-repo-flag.test.ts",
+      "line": 96,
+      "title": "--repo with no shared instance configured fails with actionable guidance query --repo <name> → \"No shared instance is configured\" + non-zero exit",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": "query",
+      "parameter_origin": {
+        "binding": "READ_COMMANDS",
+        "line": 38,
+        "index": 0
+      },
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'Error: cannot open the configured gra…' to contain 'No shared instance is configured'",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "cli-version.test.ts",
+      "line": 44,
+      "title": "spannercg version affordances `spannercg --version` prints exactly the package version",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": "--version",
+      "parameter_origin": {
+        "binding": "spelling",
+        "line": 43,
+        "index": 3
+      },
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'codeweave 0.1.0' to be '0.1.19' // Object.is equality",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "file": "cli-version.test.ts",
+      "line": 44,
+      "title": "spannercg version affordances `spannercg -V` prints exactly the package version",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": "-V",
+      "parameter_origin": {
+        "binding": "spelling",
+        "line": 43,
+        "index": 4
+      },
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'codeweave 0.1.0' to be '0.1.19' // Object.is equality",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "file": "cli-version.test.ts",
+      "line": 44,
+      "title": "spannercg version affordances `spannercg -v` prints exactly the package version",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": "-v",
+      "parameter_origin": {
+        "binding": "spelling",
+        "line": 43,
+        "index": 1
+      },
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'codeweave 0.1.0' to be '0.1.19' // Object.is equality",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "file": "cli-version.test.ts",
+      "line": 44,
+      "title": "spannercg version affordances `spannercg -version` prints exactly the package version",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": "-version",
+      "parameter_origin": {
+        "binding": "spelling",
+        "line": 43,
+        "index": 2
+      },
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'codeweave 0.1.0' to be '0.1.19' // Object.is equality",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "file": "cli-version.test.ts",
+      "line": 44,
+      "title": "spannercg version affordances `spannercg version` prints exactly the package version",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": "version",
+      "parameter_origin": {
+        "binding": "spelling",
+        "line": 43,
+        "index": 0
+      },
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'codeweave 0.1.0' to be '0.1.19' // Object.is equality",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "file": "cli-version.test.ts",
+      "title": "spannercg version affordances lists the `version` subcommand in --help",
+      "line": 49,
+      "expect_sites": 1,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "rust": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "file": "cli-version.test.ts",
+      "title": "spannercg version affordances `spannercg help` prints usage and the command list",
+      "line": 53,
+      "expect_sites": 2,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'Self-hosted code graph for coding age…' to contain 'Usage: spannercg'",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "file": "cli-version.test.ts",
+      "title": "spannercg version affordances hides the internal `serve` command from --help",
+      "line": 59,
+      "expect_sites": 1,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'Self-hosted code graph for coding age…' not to match /^\\s+serve\\b/m",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "file": "cli-version.test.ts",
+      "title": "spannercg version affordances a trailing `-v` is still the subcommand's --verbose, not the version intercept",
+      "line": 66,
+      "expect_sites": 2,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'error: unexpected argument \\'-v\\' fou…' to contain 'Initialized .spannercg'",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "mcp-initialize.test.ts",
+      "title": "MCP initialize handshake (issue #172) responds to initialize quickly when no .spannercg exists in cwd",
+      "line": 126,
+      "expect_sites": 4,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      },
+      "rust": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      }
+    },
+    {
+      "file": "mcp-initialize.test.ts",
+      "title": "MCP initialize handshake (issue #172) sends initialize response BEFORE tryInitializeDefault finishes",
+      "line": 138,
+      "expect_sites": 3,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: Timed out waiting for predicate. Events: [{\"seq\":0,\"stream\":\"stdout\",\"text\":\"{\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":0,\\\"result\\\":{\\\"protocolVersion\\\":\\\"2025-11-25\\\",\\\"capabilities\\\":{\\\"tools\\\":{}},\\\"serverInfo\\\":{\\\"name\\\":\\\"codeweave\\\",\\\"version\\\":\\\"0.1.0\\\"},\\\"instructions\\\":\\\"Read-only indexed snapshots, not the live filesystem. Use tools/list for the available",
+        "observed_assertion_calls": 0,
+        "asserted": false
+      }
+    },
+    {
+      "file": "mcp-initialize.test.ts",
+      "title": "MCP initialize handshake (issue #172) answers resources/list and prompts/list with empty lists, not -32601 (issue #621)",
+      "line": 166,
+      "expect_sites": 4,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected { code: -32601, …(1) } to be undefined",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "file": "mcp-roots.test.ts",
+      "title": "MCP project resolution via roots/list (issue #196) resolves the project from the client roots/list when no rootUri is sent",
+      "line": 104,
+      "expect_sites": 3,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: Timed out. Messages so far: [{\"jsonrpc\":\"2.0\",\"id\":0,\"result\":{\"protocolVersion\":\"2025-11-25\",\"capabilities\":{\"tools\":{}},\"serverInfo\":{\"name\":\"codeweave\",\"version\":\"0.1.0\"},\"instructions\":\"Read-only indexed snapshots, not the live filesystem. Use tools/list for the available operations and selectors. Pass a published repo ID unless the archive has ex",
+        "observed_assertion_calls": 0,
+        "asserted": false
+      }
+    },
+    {
+      "file": "mcp-roots.test.ts",
+      "title": "MCP project resolution via roots/list (issue #196) returns an actionable error when there is no rootUri and no roots capability",
+      "line": 136,
+      "expect_sites": 5,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 5,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'cannot open the configured graph for …' to contain 'No SpannerCG project is loaded'",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "file": "mcp-roots.test.ts",
+      "title": "MCP project resolution via roots/list (issue #196) honors an explicit rootUri without asking the client for roots",
+      "line": 161,
+      "expect_sites": 2,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'cannot open the configured graph for …' to contain 'SpannerCG Status'",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    }
+  ],
+  "counts": {
+    "reference": 35,
+    "rust": 6
+  }
+}

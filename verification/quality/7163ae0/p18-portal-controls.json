@@ -1,0 +1,100 @@
+{
+  "binary_sha256": "3b3643d6b622e07be259906ffc27980d85db05f3d33d9d152720acfb5fd7aaa3",
+  "verifier_sha256": "bd68c06f7394b421580be7c8db2c627feef8009258d181be10d854f46bd9e206",
+  "client_sha256": "6b57fe7e7054a0139d2f51dd0a20f571c99febbbd0b8ebdbbb788c3fc8cdb14c",
+  "runtime": "actual local CLI, loopback HTTP, default stdio inventory; not browser UI",
+  "checks": {
+    "page1 HTTP JSON = CLI": true,
+    "page1 bounded + private": true,
+    "definition first + lexical vs call": true,
+    "page2 HTTP JSON = CLI": true,
+    "page2 bounded + private": true,
+    "stable disjoint page": true,
+    "word-bounded case-variant fallback": true,
+    "bounded suggestion and file viewer": true,
+    "missing vs empty stored": true,
+    "protected file cannot disclose value": true,
+    "deny unsupported path 10": true,
+    "deny unsupported path 11": true,
+    "deny unsupported path 12": true,
+    "deny unsupported path 13": true,
+    "deny unsupported path 14": true,
+    "deny unsupported path 15": true,
+    "actual HTML component escapes code": true,
+    "reject absent/wrong bearer": true,
+    "deny Origin and unknown scope": true,
+    "malformed params no echo": true,
+    "stale pin rejected on both surfaces": true,
+    "new equal-size revision HTTP JSON = CLI": true,
+    "new equal-size revision bounded + private": true,
+    "fresh after edit": true,
+    "ambiguous name HTTP JSON = CLI": true,
+    "ambiguous name bounded + private": true,
+    "distinct roots explicit": true,
+    "bounded large source HTTP JSON = CLI": true,
+    "bounded large source bounded + private": true,
+    "over-size disposition": true,
+    "unknown HTTP JSON = CLI": true,
+    "unknown bounded + private": true,
+    "unknown symbol not source missing": true,
+    "snapshot viewer does not read current file": true,
+    "no retention HTTP JSON = CLI": true,
+    "no retention bounded + private": true,
+    "source missing explicit": true,
+    "no-retention viewer": true,
+    "no new default MCP grant": true,
+    "same actual binary at exit": true
+  },
+  "responses": {
+    "page1": {
+      "revision": "cg1-ast:51a90a349e6065c9781daecb1294580e4920e83c76a5be72069dac6ef94220b8",
+      "totalFiles": 16,
+      "totalOccurrences": 152,
+      "sourceUnavailable": false,
+      "truncated": false
+    },
+    "page2": {
+      "revision": "cg1-ast:51a90a349e6065c9781daecb1294580e4920e83c76a5be72069dac6ef94220b8",
+      "totalFiles": 16,
+      "totalOccurrences": 152,
+      "sourceUnavailable": false,
+      "truncated": false
+    },
+    "new equal-size revision": {
+      "revision": "cg1-ast:d487b1186e8bc81cf5a7133c3ad099379aa98662b07cde2b3e530443629938c2",
+      "totalFiles": 16,
+      "totalOccurrences": 152,
+      "sourceUnavailable": false,
+      "truncated": false
+    },
+    "ambiguous name": {
+      "revision": "cg1-ast:92e57f5819eb97641199cd5fd050d35365cf9a98ba00255b4b1c24fe1e499aa8",
+      "totalFiles": 17,
+      "totalOccurrences": 153,
+      "sourceUnavailable": false,
+      "truncated": false
+    },
+    "bounded large source": {
+      "revision": "cg1-ast:15f2cbd7faf854b0474cce95e3b485bdf32689ed940e166854561203727e4c5f",
+      "totalFiles": 17,
+      "totalOccurrences": 153,
+      "sourceUnavailable": false,
+      "truncated": true
+    },
+    "unknown": {
+      "revision": "cg1-ast:15f2cbd7faf854b0474cce95e3b485bdf32689ed940e166854561203727e4c5f",
+      "totalFiles": 0,
+      "totalOccurrences": 0,
+      "sourceUnavailable": false,
+      "truncated": false
+    },
+    "no retention": {
+      "revision": "cg1-ast:177babe2a1425ed688135481ce2f65b5d34c74fd4d1c06ecb7072fecd2e049fb",
+      "totalFiles": 0,
+      "totalOccurrences": 0,
+      "sourceUnavailable": true,
+      "truncated": false
+    }
+  },
+  "pass": true
+}

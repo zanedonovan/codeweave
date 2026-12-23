@@ -1,5 +1,9 @@
 # Index and query reference
 
+## Check the installed version
+
+`codeweave version`, `-v`, `-version`, `--version` and `-V` as standalone invocations report the same Codeweave release, not the SpannerCG package version. An option after a command is not a top-level version shortcut. Structured results stay plain JSON even with `FORCE_COLOR`; `--no-color` is accepted before or after a read command. Use `serve --mcp` to read published snapshots. `--no-watch` makes that intent explicit; stdio never starts a watcher or selects a database from client workspace hints.
+
 ## Choose a database and repository
 
 `--db FILE` overrides `SPANNERCG_DB`. The default is `.spannercg/index.sqlite3` relative to the process working directory. Use an absolute path for readers in different checkouts. `--repo ID` overrides `SPANNERCG_REPO`. Writers require that ID or a `repoId` in the checkout's `spannercg.json`. With exactly one indexed repo, readers can omit the ID. A default repository is not an access boundary.

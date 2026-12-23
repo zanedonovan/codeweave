@@ -61,6 +61,12 @@ fn facts(s: &mut Store, p: &Path) -> BTreeSet<(String, String, String)> {
                 format!("{}:{}", n[&e.source].0, e.line.unwrap())
             );
             assert_eq!(e.metadata["dispatchAt"], e.metadata["registeredAt"]);
+            assert_eq!(e.metadata["deliveryVerified"], false);
+            assert_eq!(e.metadata["registrationVerified"], false);
+            assert!(matches!(
+                e.metadata["listenerContract"].as_str(),
+                Some("annotated-payload" | "ApplicationListener<ApplicationEvent subtype>")
+            ));
             (
                 n[&e.source].1.clone(),
                 n[&e.target].1.clone(),
@@ -99,6 +105,17 @@ fn original_fanout_across_all_listener_forms_and_warm_binding_retraction() {
             "shop.OrderCancelledEvent".into(),
         ),
     ]);
+    let annotated = four
+        .iter()
+        .filter(|(a, _, _)| a == "ship")
+        .cloned()
+        .collect::<BTreeSet<_>>();
+    assert_eq!(
+        facts(&mut s, p),
+        annotated,
+        "plain OrderCancelledEvent violates the generic bound, not the annotation payload contract"
+    );
+    put(p,"shop/OrderEvents.java",&FIX[0].1.replace("class OrderCancelledEvent { }","class OrderCancelledEvent extends org.springframework.context.ApplicationEvent { OrderCancelledEvent(){super(new Object());} }"));
     assert_eq!(facts(&mut s, p), four);
     put(
         p,
@@ -212,9 +229,9 @@ fn mismatched_legacy_generic_fake_annotation_and_missing_pub_identity_never_link
     let t = tempdir().unwrap();
     let p = t.path();
     let mut s = Store::memory().unwrap();
-    put(p, "Pub.java", PRODUCER);
+    put(p, "app/Pub.java", PRODUCER);
     put(p, "model/Done.java", "package model; public class Done {}");
-    put(p,"Legacy.java","package app; import org.springframework.context.ApplicationListener;
+    put(p,"app/Legacy.java","package app; import org.springframework.context.ApplicationListener;
       class Bad implements ApplicationListener<other.Done>{ public void onApplicationEvent(model.Done e) {} }");
     put(
         p,
@@ -225,6 +242,113 @@ fn mismatched_legacy_generic_fake_annotation_and_missing_pub_identity_never_link
         ),
     );
     assert!(facts(&mut s, p).is_empty());
-    put(p,"Legacy.java","package app; class Good implements org.springframework.context.ApplicationListener<model.Done>{ public void onApplicationEvent(model.Done e) {} }");
+    put(p,"app/Legacy.java","package app; class Good implements org.springframework.context.ApplicationListener<model.Done>{ public void onApplicationEvent(model.Done e) {} }");
+    assert!(
+        facts(&mut s, p).is_empty(),
+        "plain Done is not an ApplicationEvent"
+    );
+    put(p,"model/Done.java","package model; import org.springframework.context.ApplicationEvent; public class Done extends ApplicationEvent {public Done(){super(new Object());}}");
     assert_eq!(facts(&mut s, p).len(), 2);
+}
+
+#[test]
+fn legacy_hierarchy_must_exist_remain_unique_and_stay_within_one_java_source_root() {
+    let t = tempdir().unwrap();
+    let p = t.path();
+    let mut db = Store::memory().unwrap();
+    let client="package x; import org.springframework.context.ApplicationEventPublisher; public class Pub { void fire(ApplicationEventPublisher sender){sender.publishEvent(new Ev());} }";
+    let class = "package x; public class Ev extends Base { public Ev(){super();} }";
+    let parent="package x; import org.springframework.context.ApplicationEvent; public class Base extends ApplicationEvent { public Base(){super(new Object());} }";
+    let listener="package x; import org.springframework.context.ApplicationListener; public class Listens implements ApplicationListener<Ev> { public void onApplicationEvent(Ev event) {} }";
+    let path = "src/main/java/x";
+    let set = |k: &str, v: &str| put(p, &format!("{path}/{k}.java"), v);
+    for (n, v) in [
+        ("Pub", client),
+        ("Ev", class),
+        ("Base", parent),
+        ("Listens", listener),
+    ] {
+        set(n, v);
+    }
+    let yes = BTreeSet::from([("fire".into(), "onApplicationEvent".into(), "x.Ev".into())]);
+    assert_eq!(facts(&mut db, p), yes);
+    for (f, from, to) in [
+        ("Listens","public void onApplicationEvent","public <T> void onApplicationEvent"),
+        ("Listens","public void onApplicationEvent(Ev event) {}","public void onApplicationEvent(Ev event) {} public void onApplicationEvent(String other) {}"),
+        (
+            "Base",
+            "org.springframework.context.ApplicationEvent",
+            "imitator.ApplicationEvent",
+        ),
+        ("Base", "extends ApplicationEvent", "extends Unknown"),
+        (
+            "Listens",
+            "public class Listens",
+            "public abstract class Listens",
+        ),
+        ("Base", "extends ApplicationEvent", "extends Ev"),
+        ("Base", "public class Base", "public final class Base"),
+        ("Ev", "public class Ev", "public abstract class Ev"),
+        ("Ev", "extends Base", "extends Foreign<Base>"),
+        (
+            "Listens",
+            "public void onApplicationEvent",
+            "private void onApplicationEvent",
+        ),
+        (
+            "Listens",
+            "public void onApplicationEvent",
+            "public static void onApplicationEvent",
+        ),
+        (
+            "Listens",
+            "public void onApplicationEvent",
+            "public int onApplicationEvent",
+        ),
+        ("Listens", "(Ev event) {}", "(Ev event) throws Exception {}"),
+        ("Listens", "(Ev event) {}", "(Ev event[]) {}"),
+        ("Listens", "(Ev event) {}", "(Ev... event) {}"),
+        (
+            "Listens",
+            "public void onApplicationEvent(Ev event) {}",
+            "public abstract void onApplicationEvent(Ev event);",
+        ),
+    ] {
+        let original = match f {
+            "Base" => parent,
+            "Ev" => class,
+            _ => listener,
+        };
+        set(f, &original.replace(from, to));
+        assert!(facts(&mut db, p).is_empty(), "{f} {to}");
+        set(f, original);
+    }
+    for (path, body) in [
+        ("fallback/x/Base.java", parent),
+        (
+            "fake/org/springframework/context/ApplicationEvent.java",
+            "package org.springframework.context; public class ApplicationEvent {}",
+        ),
+        (
+            "fake/org/springframework/context/ApplicationListener.java",
+            "package org.springframework.context; public interface ApplicationListener<T> {}",
+        ),
+    ] {
+        put(p, path, body);
+        assert!(facts(&mut db, p).is_empty(), "{path}");
+        fs::remove_file(p.join(path)).unwrap();
+    }
+    put(p,"fake/locals/Shadow.java","package org /* legal trivia */ . springframework . context; interface ApplicationEventPublisher {}");
+    assert!(facts(&mut db, p).is_empty());
+    fs::remove_file(p.join("fake/locals/Shadow.java")).unwrap();
+    fs::remove_file(p.join(format!("{path}/Base.java"))).unwrap();
+    put(p, "other/main/java/x/Base.java", parent);
+    assert!(
+        facts(&mut db, p).is_empty(),
+        "unrelated same package FQN shouldn't complete the chain"
+    );
+    fs::remove_file(p.join("other/main/java/x/Base.java")).unwrap();
+    set("Base", parent);
+    assert_eq!(facts(&mut db, p), yes);
+    assert_eq!(facts(&mut Store::memory().unwrap(), p), yes);
 }

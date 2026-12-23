@@ -1,0 +1,87 @@
+{
+  "previous_product": "907cf21d8d668fb076bad9a60ded605792638caf",
+  "current_product": "7163ae0719424e2d80d171e74e25418ad9928271",
+  "previous_export_sha256": "5ca3939d432f5e952475acf2f5565561edaf5dbc3a0688714ad468b42fcb57ae",
+  "current_export_sha256": "dbe742544fb3699f4f81f5029ae1cd1131c6104faf0d148b05321826f76d0d09",
+  "include_by_group": {
+    "first_party": {
+      "files": 204,
+      "matched_sides": 14228,
+      "previous_hit": 10689,
+      "current_hit": 10691,
+      "gained": 2,
+      "lost": 0
+    },
+    "kernel": {
+      "files": 21,
+      "matched_sides": 5222,
+      "previous_hit": 3713,
+      "current_hit": 3714,
+      "gained": 1,
+      "lost": 0
+    }
+  },
+  "excluded_file_counts": {
+    "changed_blob_or_group": 9,
+    "no_compiled_branches": 9,
+    "different_file_domain": 6,
+    "physical_spans_not_unique_in_summary": 57
+  },
+  "changed_span_sides": [
+    {
+      "file": "crates/core/src/node_batch.rs",
+      "git_blob": "a8ed37d484814259080302ad8dcc5b1d57a63f6a",
+      "group": "first_party",
+      "denominator": 8,
+      "previous_hit": 7,
+      "current_hit": 8,
+      "gained": [
+        [
+          90,
+          21,
+          90,
+          40,
+          "false"
+        ]
+      ],
+      "lost": []
+    },
+    {
+      "file": "crates/indexer/src/java_wiring/dispatch.rs",
+      "git_blob": "b0883c9cb401824fd4bcf87be9bea53a51de38b4",
+      "group": "first_party",
+      "denominator": 100,
+      "previous_hit": 84,
+      "current_hit": 85,
+      "gained": [
+        [
+          72,
+          8,
+          72,
+          73,
+          "true"
+        ]
+      ],
+      "lost": []
+    },
+    {
+      "file": "crates/kernel/src/ruby.rs",
+      "git_blob": "94b3c35d271f024b0c7677609bd775e7de5b0886",
+      "group": "kernel",
+      "denominator": 286,
+      "previous_hit": 206,
+      "current_hit": 207,
+      "gained": [
+        [
+          447,
+          16,
+          447,
+          26,
+          "false"
+        ]
+      ],
+      "lost": []
+    }
+  ],
+  "scope": "Same Git blob, compiler, per-file LLVM branch denominator and exact source-span/side set in the combined workspace + CLI exports. OR over duplicate physical spans must reproduce both independent LLVM count/hit summaries. Exclusions here affect only this additional paired comparison, never total coverage. These are execution observations, not proof of semantic correctness."
+}

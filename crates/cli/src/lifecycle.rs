@@ -117,10 +117,14 @@ fn lock_name(db: &Path) -> Result<PathBuf> {
 }
 pub(super) fn writer_lease(db: &Path) -> Result<File> {
     let path = lock_name(db)?;
-    let f = private_lock(&path)?;
+    acquire_named_lease(&path)
+}
+
+pub(crate) fn acquire_named_lease(path: &Path) -> Result<File> {
+    let f = private_lock(path)?;
     f.try_lock()
         .context("writer busy: another cooperating writer or daemon owns this graph")?;
-    crate::archive_access::check_lease(&path, &f)?;
+    crate::archive_access::check_lease(path, &f)?;
     Ok(f)
 }
 /// The persistent sidecar has no PID or secrets and is never unlinked: kernel releases lock on exit.
@@ -245,4 +249,34 @@ pub(crate) fn run(cmd: Commands, db: &Path, repo: Option<&str>, compact: bool) -
 mod prompt_hook;
 pub(super) fn census(root: &Path, exclude: &[String], apply: bool) -> Result<Value> {
     config::census(root, exclude, apply)
+}
+
+#[cfg(all(test, unix))]
+mod file_lease_controls {
+    use super::*;
+    use std::os::unix::fs::MetadataExt;
+
+    #[test]
+    fn replayed_sidecar_name_and_relinked_inode_are_not_new_writer_authority() -> Result<()> {
+        let temp = tempfile::tempdir()?;
+        let name = temp.path().join("lease");
+        let held = acquire_named_lease(&name)?;
+        let inode = held.metadata()?.ino();
+        assert!(acquire_named_lease(&name).is_err());
+        let saved = temp.path().join("held");
+        std::fs::rename(&name, &saved)?;
+        std::fs::write(&name, "not ownership")?;
+        assert!(crate::archive_access::check_lease(&name, &held).is_err());
+        assert_eq!(std::fs::read(&name)?, b"not ownership");
+        // Even when both actual inodes are the same, an alias invalidates the
+        // advertised one-name lease. Neither lease verification reads a PID.
+        std::fs::remove_file(&name)?;
+        std::fs::hard_link(&saved, &name)?;
+        assert!(crate::archive_access::check_lease(&name, &held).is_err());
+        std::fs::remove_file(&saved)?;
+        crate::archive_access::check_lease(&name, &held)?;
+        drop(held);
+        assert_eq!(acquire_named_lease(&name)?.metadata()?.ino(), inode);
+        Ok(())
+    }
 }

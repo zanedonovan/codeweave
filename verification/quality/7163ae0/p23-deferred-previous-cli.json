@@ -1,0 +1,14 @@
+{
+  "238c6e6": {
+    "sha256": "34875dbdde58f8fdfd83c031f2f60be5f65dbdcdadb371ee4b96d469be0d5d63",
+    "bytes": 243577640,
+    "mode": 493,
+    "last_gate": "phase22"
+  },
+  "907cf21": {
+    "sha256": "b567b8af3beaa8ad9d1827aa2e0234b42b4940cbbafbb8fe480376c54859a214",
+    "bytes": 243601176,
+    "mode": 493,
+    "last_gate": "phase23"
+  }
+}

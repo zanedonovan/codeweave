@@ -6,8 +6,8 @@ use cg_core::{Node, Reference};
 #[derive(Default)]
 pub(super) struct TypeSlots {
     pub managed: BTreeSet<usize>,
-    opaque: bool,
-    declarations: Vec<(String, usize, Option<String>)>,
+    pub(super) opaque: bool,
+    pub(super) declarations: Vec<(String, usize, Option<String>)>,
     sites: Vec<Use>,
 }
 struct Use {

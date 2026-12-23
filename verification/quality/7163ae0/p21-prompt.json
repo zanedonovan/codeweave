@@ -1,0 +1,455 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "3b3643d6b622e07be259906ffc27980d85db05f3d33d9d152720acfb5fd7aaa3",
+  "probe_sha256": "90d88b9d4413285a05a574b6350ce6c5b49e4139f7aea97bac9f1bfa341b9c8a",
+  "suite_sha256": {
+    "frontload-hook": "268565ca8aaec0ebfa7eb256219ed8af96895d84c018f2651273407689d03613",
+    "segment-vocab": "7816b60e7daa8a84122e6a3e923d27c77d30d34f7b7961e3852f90004a749335"
+  },
+  "harness_sha256": {
+    "prompt_intent/original.py": "402d68f04afe9802d3692c42e22a2026b1472325ea6b0852f50a9c47ba4eb96a",
+    "prompt_intent/adapter.mjs": "fd7359e17644fff2834340b26d3138696cdfdd8d9eb9f6e5b981b63dd1125f24",
+    "task_context/assertions.mjs": "bb750385bfdc030e23619b177fb5dc1dd5d66526446e546f9a5c29a297495ed5",
+    "file_views/sites.cjs": "62cfdaf6049b773612782ea4f511d892d925cde64e736576ce45b9d8c3a3f559",
+    "portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7"
+  },
+  "scope": "22 graph-free classifier bodies+5 metadata reads on real indexed original fixtures using the same Rust library called from prompt-hook; not a claim about vendor hooks/discovery.",
+  "cases": [
+    {
+      "file": "frontload-hook.test.ts",
+      "title": "hasStructuralKeyword — keyword signal fires the hook directly (#994) English keywords match with word boundaries so \"flow\" ≠ \"flower\"",
+      "line": 141,
+      "expect_sites": 5,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 5,
+        "asserted": true
+      },
+      "rust": {
+        "status": "passed",
+        "observed_assertion_calls": 5,
+        "asserted": true
+      }
+    },
+    {
+      "file": "frontload-hook.test.ts",
+      "title": "hasStructuralKeyword — keyword signal fires the hook directly (#994) Chinese keywords match WITHOUT `\\b` — the #994 fix (were silently dropped)",
+      "line": 149,
+      "expect_sites": 5,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 5,
+        "asserted": true
+      },
+      "rust": {
+        "status": "passed",
+        "observed_assertion_calls": 5,
+        "asserted": true
+      }
+    },
+    {
+      "file": "frontload-hook.test.ts",
+      "title": "hasStructuralKeyword — keyword signal fires the hook directly (#994) a bare code-token is NOT a keyword — it needs graph verification",
+      "line": 157,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "rust": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "frontload-hook.test.ts",
+      "title": "hasStructuralKeyword — Latin-script languages, Cyrillic, JA/KO (#1126) French structural prompts fire — including the prompts from the report",
+      "line": 164,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      },
+      "rust": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      }
+    },
+    {
+      "file": "frontload-hook.test.ts",
+      "title": "hasStructuralKeyword — Latin-script languages, Cyrillic, JA/KO (#1126) accented keyword edges match — ASCII `\\b` could never bound \"où\"",
+      "line": 171,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "rust": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "frontload-hook.test.ts",
+      "title": "hasStructuralKeyword — Latin-script languages, Cyrillic, JA/KO (#1126) Spanish / Portuguese / German / Italian fire",
+      "line": 176,
+      "expect_sites": 8,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 8,
+        "asserted": true
+      },
+      "rust": {
+        "status": "passed",
+        "observed_assertion_calls": 8,
+        "asserted": true
+      }
+    },
+    {
+      "file": "frontload-hook.test.ts",
+      "title": "hasStructuralKeyword — Latin-script languages, Cyrillic, JA/KO (#1126) Russian / Japanese / Korean / traditional Chinese fire",
+      "line": 187,
+      "expect_sites": 6,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 6,
+        "asserted": true
+      },
+      "rust": {
+        "status": "passed",
+        "observed_assertion_calls": 6,
+        "asserted": true
+      }
+    },
+    {
+      "file": "frontload-hook.test.ts",
+      "title": "hasStructuralKeyword — Latin-script languages, Cyrillic, JA/KO (#1126) English derived forms fire — \"architecture\"/\"dependencies\" failed the old exact-word list",
+      "line": 196,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "rust": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "frontload-hook.test.ts",
+      "title": "hasStructuralKeyword — Latin-script languages, Cyrillic, JA/KO (#1126) second-tier languages fire — VI/TR/ID/PL/UA/NL/CS/RO/HU/EL/SV/NO/FI/HI",
+      "line": 201,
+      "expect_sites": 17,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 17,
+        "asserted": true
+      },
+      "rust": {
+        "status": "passed",
+        "observed_assertion_calls": 17,
+        "asserted": true
+      }
+    },
+    {
+      "file": "frontload-hook.test.ts",
+      "title": "hasStructuralKeyword — Latin-script languages, Cyrillic, JA/KO (#1126) RTL scripts and Thai fire — proclitics/unsegmented text uses substring matching",
+      "line": 221,
+      "expect_sites": 5,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 5,
+        "asserted": true
+      },
+      "rust": {
+        "status": "passed",
+        "observed_assertion_calls": 5,
+        "asserted": true
+      }
+    },
+    {
+      "file": "frontload-hook.test.ts",
+      "title": "hasStructuralKeyword — Latin-script languages, Cyrillic, JA/KO (#1126) terms that collide with English or code words are deliberately excluded",
+      "line": 229,
+      "expect_sites": 5,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 5,
+        "asserted": true
+      },
+      "rust": {
+        "status": "passed",
+        "observed_assertion_calls": 5,
+        "asserted": true
+      }
+    },
+    {
+      "file": "frontload-hook.test.ts",
+      "title": "hasStructuralKeyword — Latin-script languages, Cyrillic, JA/KO (#1126) stems match only at word start — no mid-word false positives",
+      "line": 237,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "rust": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      }
+    },
+    {
+      "file": "frontload-hook.test.ts",
+      "title": "hasStructuralKeyword — Latin-script languages, Cyrillic, JA/KO (#1126) bounded stems reject ordinary-English completions (#1138)",
+      "line": 243,
+      "expect_sites": 6,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 6,
+        "asserted": true
+      },
+      "rust": {
+        "status": "passed",
+        "observed_assertion_calls": 6,
+        "asserted": true
+      }
+    },
+    {
+      "file": "frontload-hook.test.ts",
+      "title": "hasStructuralKeyword — Latin-script languages, Cyrillic, JA/KO (#1126) bounded stems keep every structural derived form (#1138)",
+      "line": 252,
+      "expect_sites": 11,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 11,
+        "asserted": true
+      },
+      "rust": {
+        "status": "passed",
+        "observed_assertion_calls": 11,
+        "asserted": true
+      }
+    },
+    {
+      "file": "frontload-hook.test.ts",
+      "title": "hasStructuralKeyword — Latin-script languages, Cyrillic, JA/KO (#1126) non-structural prose stays a no-op in every covered language",
+      "line": 269,
+      "expect_sites": 10,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 10,
+        "asserted": true
+      },
+      "rust": {
+        "status": "passed",
+        "observed_assertion_calls": 10,
+        "asserted": true
+      }
+    },
+    {
+      "file": "frontload-hook.test.ts",
+      "title": "extractCodeTokens — candidate symbols the hook verifies against the graph pulls camelCase / PascalCase / snake_case / call / member tokens",
+      "line": 284,
+      "expect_sites": 5,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 5,
+        "asserted": true
+      },
+      "rust": {
+        "status": "passed",
+        "observed_assertion_calls": 5,
+        "asserted": true
+      }
+    },
+    {
+      "file": "frontload-hook.test.ts",
+      "title": "extractCodeTokens — candidate symbols the hook verifies against the graph a tech brand is extracted as a CANDIDATE — the hook’s graph check is what rejects it",
+      "line": 292,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "rust": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "frontload-hook.test.ts",
+      "title": "extractCodeTokens — candidate symbols the hook verifies against the graph ordinary prose and doc/data filenames yield no tokens",
+      "line": 299,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      },
+      "rust": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      }
+    },
+    {
+      "file": "frontload-hook.test.ts",
+      "title": "isStructuralPrompt — cheap candidate gate (keyword OR code-token) fires on a keyword prompt in any language",
+      "line": 308,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "rust": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "frontload-hook.test.ts",
+      "title": "isStructuralPrompt — cheap candidate gate (keyword OR code-token) fires on a code-token prompt with no keyword",
+      "line": 313,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "rust": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      }
+    },
+    {
+      "file": "frontload-hook.test.ts",
+      "title": "isStructuralPrompt — cheap candidate gate (keyword OR code-token) a tech brand passes the CHEAP gate as a candidate — the hook then graph-verifies it",
+      "line": 319,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "rust": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "file": "frontload-hook.test.ts",
+      "title": "isStructuralPrompt — cheap candidate gate (keyword OR code-token) non-structural prose stays a no-op — in either language",
+      "line": 325,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      },
+      "rust": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      }
+    },
+    {
+      "file": "segment-vocab.test.ts",
+      "title": "name-segment vocabulary + getSegmentMatches (graph-derived gate) co-occurrence: two prose words on one name find it — the reported-prompt shape",
+      "line": 72,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      },
+      "rust": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      }
+    },
+    {
+      "file": "segment-vocab.test.ts",
+      "title": "name-segment vocabulary + getSegmentMatches (graph-derived gate) single rare word qualifies; ubiquitous and singleton words do not",
+      "line": 84,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "rust": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      }
+    },
+    {
+      "file": "segment-vocab.test.ts",
+      "title": "name-segment vocabulary + getSegmentMatches (graph-derived gate) plural folding: \"services\" still meets the \"service\" segment",
+      "line": 95,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "rust": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "segment-vocab.test.ts",
+      "title": "name-segment vocabulary + getSegmentMatches (graph-derived gate) unrelated prose matches nothing",
+      "line": 110,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "rust": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "file": "segment-vocab.test.ts",
+      "title": "name-segment vocabulary + getSegmentMatches (graph-derived gate) English function/filler words are never single-word evidence — the measured FPs",
+      "line": 114,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      },
+      "rust": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      }
+    }
+  ],
+  "counts": {
+    "reference": 27,
+    "rust": 27
+  }
+}

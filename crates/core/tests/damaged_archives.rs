@@ -256,3 +256,61 @@ fn explicit_filename_private_constants_rank_after_hidden_implementations_even_wi
 #[cfg(unix)]
 #[path = "support/archive_restore.rs"]
 mod archive_restore;
+
+#[test]
+fn opaque_optional_annotations_do_not_override_authoritative_identity_or_poison_other_rows(
+) -> Result<()> {
+    let dir = tempfile::tempdir()?;
+    let db = dir.path().join("archive");
+    let (writer, db_raw) = prepare(&db)?;
+    let reader = Store::open_read_only(&db)?;
+    let ids = ["caller".to_string(), "target".to_string()];
+    let pinned = reader.read_view()?;
+    let original = pinned.nodes_by_ids("r", &ids)?;
+    // Not a dedicated decorators column: a string in optional metadata is
+    // legal even when its contents would not be a serialized JSON document.
+    db_raw.execute(
+        "UPDATE node SET data=json_set(data,'$.metadata',?) WHERE id='target'",
+        ["{bad fixture annotation"],
+    )?;
+    let fresh = Store::open_read_only(&db)?;
+    assert_eq!(
+        fresh.read_view()?.nodes_by_ids("r", &ids)?["target"].name,
+        "target"
+    );
+    assert!(!q(&fresh, "node", json!({"symbol":"target"}))?
+        .to_string()
+        .contains("bad fixture"));
+    db_raw.execute(
+        "UPDATE node SET data=json_set(data,'$.startLine',0), start_line=0 WHERE id='target'",
+        [],
+    )?;
+    let mixed = fresh.read_view()?.nodes_by_ids("r", &ids).unwrap_err();
+    assert!(mixed.to_string().contains("invalid node line range"));
+    assert_eq!(
+        pinned.nodes_by_ids("r", &ids)?["target"].start_line,
+        original["target"].start_line
+    );
+    assert_eq!(
+        fresh.read_view()?.nodes_by_ids("r", &ids[..1])?["caller"].name,
+        "caller"
+    );
+    db_raw.execute("UPDATE node SET start_line=1 WHERE id='target'", [])?;
+    let mismatch = fresh.read_view()?.nodes_by_ids("r", &ids).unwrap_err();
+    assert!(mismatch.to_string().contains("invalid indexed node"));
+    assert!(!mismatch.to_string().contains("bad fixture"));
+    db_raw.execute(
+        "UPDATE node SET data=json_set(data,'$.startLine',1) WHERE id='target'",
+        [],
+    )?;
+    assert_eq!(fresh.read_view()?.nodes_by_ids("r", &ids)?.len(), 2);
+    // The relational directory can still be counted; a malformed whole
+    // GraphFile payload must not silently deserialize to a healthy snapshot.
+    db_raw.execute("UPDATE file SET data='[broken' WHERE path='target.rs'", [])?;
+    assert!(writer.snapshot("r").is_err());
+    assert_eq!(
+        fresh.read_view()?.nodes_by_ids("r", &ids[..1])?["caller"].start_line,
+        1
+    );
+    Ok(())
+}

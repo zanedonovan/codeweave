@@ -9,6 +9,9 @@ pub(super) struct Checkout {
     #[cfg(unix)]
     dir: std::fs::File,
 }
+#[cfg(unix)]
+const MAX: u64 = 4 * 1024 * 1024;
+
 impl Checkout {
     pub(super) fn open(root: &Path) -> Result<Self> {
         ensure!(
@@ -89,10 +92,9 @@ impl Checkout {
         Ok(parts.join("/"))
     }
     #[cfg(unix)]
-    pub(super) fn read_verified(&self, path: &str, expected: &str) -> Result<String> {
+    pub(super) fn open_existing(&self, path: &str) -> Result<std::fs::File> {
         use rustix::fs::{openat, Mode, OFlags};
-        use std::{fs::File, io::Read};
-        const MAX: u64 = 4 * 1024 * 1024;
+        use std::fs::File;
         // The entire path came from graph storage, which is not an entitlement to read a file.
         ensure!(
             self.relative(path)? == path,
@@ -118,16 +120,22 @@ impl Checkout {
                 m.is_file() && m.len() <= MAX,
                 "indexed source is not a bounded regular file"
             );
-            let mut data = Vec::new();
-            file.take(MAX + 1).read_to_end(&mut data)?;
-            ensure!(data.len() as u64 <= MAX, "source exceeds read budget");
-            ensure!(
-                format!("{:x}", Sha256::digest(&data)) == expected,
-                "checkout source differs from the indexed revision; sync first"
-            );
-            return Ok(String::from_utf8(data)?);
+            return Ok(file);
         }
         bail!("invalid indexed source path")
+    }
+    #[cfg(unix)]
+    pub(super) fn read_verified(&self, path: &str, expected: &str) -> Result<String> {
+        use std::io::Read;
+        let file = self.open_existing(path)?;
+        let mut data = Vec::new();
+        file.take(MAX + 1).read_to_end(&mut data)?;
+        ensure!(data.len() as u64 <= MAX, "source exceeds read budget");
+        ensure!(
+            format!("{:x}", Sha256::digest(&data)) == expected,
+            "checkout source differs from the indexed revision; sync first"
+        );
+        Ok(String::from_utf8(data)?)
     }
     #[cfg(not(unix))]
     pub(super) fn read_verified(&self, _: &str, _: &str) -> Result<String> {

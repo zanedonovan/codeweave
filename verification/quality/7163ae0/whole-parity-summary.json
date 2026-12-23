@@ -1,0 +1,5019 @@
+{
+  "counts": {
+    "paired_attempts": 1922,
+    "reference_asserted": 1921,
+    "native_raw_pass": 1607,
+    "reference_only": 39,
+    "platform_unexecuted": 3,
+    "linux_early_return_without_assertions": 1
+  },
+  "individual_profiles": {
+    "portable-bodies": {
+      "paired_attempts": 14,
+      "reference_asserted": 14,
+      "native_raw_pass": 14,
+      "reference_only": 0
+    },
+    "extraction-bodies": {
+      "paired_attempts": 130,
+      "reference_asserted": 130,
+      "native_raw_pass": 130,
+      "reference_only": 0
+    },
+    "extended-extract": {
+      "paired_attempts": 116,
+      "reference_asserted": 116,
+      "native_raw_pass": 116,
+      "reference_only": 0
+    },
+    "extended-graph": {
+      "paired_attempts": 5,
+      "reference_asserted": 5,
+      "native_raw_pass": 5,
+      "reference_only": 0
+    },
+    "resolution-bodies": {
+      "paired_attempts": 70,
+      "reference_asserted": 70,
+      "native_raw_pass": 66,
+      "reference_only": 0
+    },
+    "local-cpp": {
+      "paired_attempts": 38,
+      "reference_asserted": 38,
+      "native_raw_pass": 36,
+      "reference_only": 0
+    },
+    "local-query": {
+      "paired_attempts": 26,
+      "reference_asserted": 26,
+      "native_raw_pass": 26,
+      "reference_only": 17
+    },
+    "local-sync": {
+      "paired_attempts": 47,
+      "reference_asserted": 47,
+      "native_raw_pass": 47,
+      "reference_only": 0
+    },
+    "local-storage": {
+      "paired_attempts": 20,
+      "reference_asserted": 20,
+      "native_raw_pass": 19,
+      "reference_only": 0
+    },
+    "local-install": {
+      "paired_attempts": 28,
+      "reference_asserted": 27,
+      "native_raw_pass": 4,
+      "reference_only": 0
+    },
+    "scoped-wal": {
+      "paired_attempts": 9,
+      "reference_asserted": 9,
+      "native_raw_pass": 9,
+      "reference_only": 0
+    },
+    "scoped-edge": {
+      "paired_attempts": 6,
+      "reference_asserted": 6,
+      "native_raw_pass": 4,
+      "reference_only": 0
+    },
+    "scoped-sync": {
+      "paired_attempts": 12,
+      "reference_asserted": 12,
+      "native_raw_pass": 9,
+      "reference_only": 0
+    },
+    "scoped-file": {
+      "paired_attempts": 20,
+      "reference_asserted": 20,
+      "native_raw_pass": 12,
+      "reference_only": 0
+    },
+    "scoped-config": {
+      "paired_attempts": 13,
+      "reference_asserted": 13,
+      "native_raw_pass": 7,
+      "reference_only": 9
+    },
+    "scoped-dispatch/graph": {
+      "paired_attempts": 15,
+      "reference_asserted": 15,
+      "native_raw_pass": 15,
+      "reference_only": 0
+    },
+    "scoped-dispatch/extract": {
+      "paired_attempts": 16,
+      "reference_asserted": 16,
+      "native_raw_pass": 16,
+      "reference_only": 0
+    },
+    "declared-graph": {
+      "paired_attempts": 32,
+      "reference_asserted": 32,
+      "native_raw_pass": 32,
+      "reference_only": 0
+    },
+    "declared-java": {
+      "paired_attempts": 3,
+      "reference_asserted": 3,
+      "native_raw_pass": 3,
+      "reference_only": 0
+    },
+    "declared-bindings": {
+      "paired_attempts": 49,
+      "reference_asserted": 49,
+      "native_raw_pass": 47,
+      "reference_only": 0
+    },
+    "declared-navigation": {
+      "paired_attempts": 19,
+      "reference_asserted": 19,
+      "native_raw_pass": 15,
+      "reference_only": 0
+    },
+    "p13-swift": {
+      "paired_attempts": 47,
+      "reference_asserted": 47,
+      "native_raw_pass": 43,
+      "reference_only": 0
+    },
+    "p13-swift-raw": {
+      "paired_attempts": 10,
+      "reference_asserted": 10,
+      "native_raw_pass": 9,
+      "reference_only": 0
+    },
+    "p13-forms": {
+      "paired_attempts": 28,
+      "reference_asserted": 28,
+      "native_raw_pass": 28,
+      "reference_only": 0
+    },
+    "p13-routes": {
+      "paired_attempts": 14,
+      "reference_asserted": 14,
+      "native_raw_pass": 14,
+      "reference_only": 0
+    },
+    "p13-reverse": {
+      "paired_attempts": 4,
+      "reference_asserted": 4,
+      "native_raw_pass": 4,
+      "reference_only": 0
+    },
+    "p13-reopen": {
+      "paired_attempts": 5,
+      "reference_asserted": 5,
+      "native_raw_pass": 5,
+      "reference_only": 0,
+      "platform_unexecuted": 1
+    },
+    "p13-explore": {
+      "paired_attempts": 6,
+      "reference_asserted": 6,
+      "native_raw_pass": 1,
+      "reference_only": 0
+    },
+    "p14-pending": {
+      "paired_attempts": 8,
+      "reference_asserted": 8,
+      "native_raw_pass": 8,
+      "reference_only": 0
+    },
+    "p14-c-rules": {
+      "paired_attempts": 46,
+      "reference_asserted": 46,
+      "native_raw_pass": 46,
+      "reference_only": 0
+    },
+    "p14-go": {
+      "paired_attempts": 14,
+      "reference_asserted": 14,
+      "native_raw_pass": 14,
+      "reference_only": 0
+    },
+    "p14-refresh": {
+      "paired_attempts": 13,
+      "reference_asserted": 13,
+      "native_raw_pass": 13,
+      "reference_only": 4
+    },
+    "p15-imports": {
+      "paired_attempts": 53,
+      "reference_asserted": 53,
+      "native_raw_pass": 51,
+      "reference_only": 0
+    },
+    "p15-records": {
+      "paired_attempts": 2,
+      "reference_asserted": 2,
+      "native_raw_pass": 2,
+      "reference_only": 0
+    },
+    "p15-routes": {
+      "paired_attempts": 22,
+      "reference_asserted": 22,
+      "native_raw_pass": 22,
+      "reference_only": 0
+    },
+    "p15-worktree": {
+      "paired_attempts": 16,
+      "reference_asserted": 16,
+      "native_raw_pass": 16,
+      "reference_only": 0
+    },
+    "p16-receivers": {
+      "paired_attempts": 29,
+      "reference_asserted": 29,
+      "native_raw_pass": 17,
+      "reference_only": 0
+    },
+    "p16-native": {
+      "paired_attempts": 31,
+      "reference_asserted": 31,
+      "native_raw_pass": 25,
+      "reference_only": 0
+    },
+    "p16-routes": {
+      "paired_attempts": 20,
+      "reference_asserted": 20,
+      "native_raw_pass": 20,
+      "reference_only": 0
+    },
+    "p16-watch": {
+      "paired_attempts": 15,
+      "reference_asserted": 15,
+      "native_raw_pass": 13,
+      "reference_only": 0
+    },
+    "p16-mcp": {
+      "paired_attempts": 23,
+      "reference_asserted": 23,
+      "native_raw_pass": 10,
+      "reference_only": 1,
+      "platform_unexecuted": 1
+    },
+    "p17-es": {
+      "paired_attempts": 3,
+      "reference_asserted": 3,
+      "native_raw_pass": 3,
+      "reference_only": 0
+    },
+    "p17-declarations": {
+      "paired_attempts": 48,
+      "reference_asserted": 48,
+      "native_raw_pass": 46,
+      "reference_only": 0
+    },
+    "p17-drupal": {
+      "paired_attempts": 30,
+      "reference_asserted": 30,
+      "native_raw_pass": 27,
+      "reference_only": 0
+    },
+    "p17-corpus": {
+      "paired_attempts": 19,
+      "reference_asserted": 19,
+      "native_raw_pass": 19,
+      "reference_only": 0,
+      "platform_unexecuted": 1,
+      "linux_early_return_without_assertions": 1
+    },
+    "p17-context": {
+      "paired_attempts": 21,
+      "reference_asserted": 21,
+      "native_raw_pass": 12,
+      "reference_only": 0
+    },
+    "p18-ownership": {
+      "paired_attempts": 30,
+      "reference_asserted": 30,
+      "native_raw_pass": 22,
+      "reference_only": 0
+    },
+    "p18-dynamic": {
+      "paired_attempts": 20,
+      "reference_asserted": 20,
+      "native_raw_pass": 12,
+      "reference_only": 0
+    },
+    "p18-archive": {
+      "paired_attempts": 16,
+      "reference_asserted": 16,
+      "native_raw_pass": 8,
+      "reference_only": 0
+    },
+    "p18-portal": {
+      "paired_attempts": 15,
+      "reference_asserted": 15,
+      "native_raw_pass": 15,
+      "reference_only": 7
+    },
+    "p19-terraform": {
+      "paired_attempts": 27,
+      "reference_asserted": 27,
+      "native_raw_pass": 27,
+      "reference_only": 0
+    },
+    "p19-scip": {
+      "paired_attempts": 24,
+      "reference_asserted": 24,
+      "native_raw_pass": 13,
+      "reference_only": 0
+    },
+    "p19-scope": {
+      "paired_attempts": 20,
+      "reference_asserted": 20,
+      "native_raw_pass": 14,
+      "reference_only": 0
+    },
+    "p19-context": {
+      "paired_attempts": 17,
+      "reference_asserted": 17,
+      "native_raw_pass": 14,
+      "reference_only": 0
+    },
+    "p20-cfml": {
+      "paired_attempts": 40,
+      "reference_asserted": 40,
+      "native_raw_pass": 31,
+      "reference_only": 0
+    },
+    "p20-headers": {
+      "paired_attempts": 13,
+      "reference_asserted": 13,
+      "native_raw_pass": 9,
+      "reference_only": 0
+    },
+    "p20-mobile": {
+      "paired_attempts": 22,
+      "reference_asserted": 22,
+      "native_raw_pass": 13,
+      "reference_only": 0
+    },
+    "p20-policy": {
+      "paired_attempts": 24,
+      "reference_asserted": 24,
+      "native_raw_pass": 14,
+      "reference_only": 0
+    },
+    "p20-search": {
+      "paired_attempts": 21,
+      "reference_asserted": 21,
+      "native_raw_pass": 18,
+      "reference_only": 0
+    },
+    "p21-script": {
+      "paired_attempts": 33,
+      "reference_asserted": 33,
+      "native_raw_pass": 32,
+      "reference_only": 0
+    },
+    "p21-php": {
+      "paired_attempts": 19,
+      "reference_asserted": 19,
+      "native_raw_pass": 17,
+      "reference_only": 1
+    },
+    "p21-framework": {
+      "paired_attempts": 24,
+      "reference_asserted": 24,
+      "native_raw_pass": 13,
+      "reference_only": 0
+    },
+    "p21-foundation": {
+      "paired_attempts": 24,
+      "reference_asserted": 24,
+      "native_raw_pass": 11,
+      "reference_only": 0
+    },
+    "p21-prompt": {
+      "paired_attempts": 27,
+      "reference_asserted": 27,
+      "native_raw_pass": 27,
+      "reference_only": 0
+    },
+    "p22-extract": {
+      "paired_attempts": 69,
+      "reference_asserted": 69,
+      "native_raw_pass": 69,
+      "reference_only": 0
+    },
+    "p22-index": {
+      "paired_attempts": 22,
+      "reference_asserted": 22,
+      "native_raw_pass": 20,
+      "reference_only": 0
+    },
+    "p22-framework": {
+      "paired_attempts": 23,
+      "reference_asserted": 23,
+      "native_raw_pass": 11,
+      "reference_only": 0
+    },
+    "p22-store": {
+      "paired_attempts": 31,
+      "reference_asserted": 31,
+      "native_raw_pass": 24,
+      "reference_only": 0
+    },
+    "p22-mcp": {
+      "paired_attempts": 23,
+      "reference_asserted": 23,
+      "native_raw_pass": 5,
+      "reference_only": 0
+    },
+    "p23-extract": {
+      "paired_attempts": 21,
+      "reference_asserted": 21,
+      "native_raw_pass": 18,
+      "reference_only": 0
+    },
+    "p23-index": {
+      "paired_attempts": 22,
+      "reference_asserted": 22,
+      "native_raw_pass": 18,
+      "reference_only": 0
+    },
+    "p23-framework": {
+      "paired_attempts": 23,
+      "reference_asserted": 23,
+      "native_raw_pass": 19,
+      "reference_only": 0
+    },
+    "p23-store": {
+      "paired_attempts": 22,
+      "reference_asserted": 22,
+      "native_raw_pass": 7,
+      "reference_only": 0
+    },
+    "p23-mcp": {
+      "paired_attempts": 35,
+      "reference_asserted": 35,
+      "native_raw_pass": 6,
+      "reference_only": 0
+    }
+  },
+  "distinct_original_declarations_with_whole_body_pair": 1819,
+  "any_paired_site": 1865,
+  "recognized_original_sites": 2920,
+  "no_paired_site": 1055,
+  "all_paired_nonpassing_native": [
+    {
+      "profile": "resolution-bodies",
+      "site": "resolution.test.ts",
+      "title": "Resolution Module C# chained static-factory call resolution (#645/#608 mechanism) resolves Foo.Create().Bar() via the factory return type, never a same-named decoy",
+      "line": 3753,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'Run' ]",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 3768,
+          "column": 47
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "profile": "resolution-bodies",
+      "site": "resolution.test.ts",
+      "title": "Resolution Module C# chained static-factory call resolution (#645/#608 mechanism) resolves a factory chain that passes arguments — Foo.Make(cfg).Build()",
+      "line": 3772,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'Run' ]",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 3786,
+          "column": 49
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "profile": "resolution-bodies",
+      "site": "resolution.test.ts",
+      "title": "Resolution Module Go chained factory-function call resolution (#645/#608 mechanism) resolves an args chain and a multi-return factory — With(c).Build(), (*Foo, error)",
+      "line": 4043,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'caller' ]",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 4055,
+          "column": 49
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "profile": "resolution-bodies",
+      "site": "resolution.test.ts",
+      "title": "Resolution Module Scala chained static-factory call resolution (#645/#608 mechanism) resolves a case-class apply construction Point(x).dist() on the constructed class",
+      "line": 4157,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'run' ]",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 4172,
+          "column": 50
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "profile": "local-cpp",
+      "site": "extraction.test.ts",
+      "title": "Import Extraction C++ forward declarations do not mint phantom class nodes (#1093) keeps only the real definition, dropping repeated forward decls",
+      "line": 3765,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: NativeExtractionError: cannot extract file: parse tree contains syntax errors; no graph produced",
+        "phase": "native_extraction_refused"
+      }
+    },
+    {
+      "profile": "local-cpp",
+      "site": "cpp-preparse-defusal.test.ts",
+      "title": "defuseDeclArgMacroCalls (declaration-argument macro statements) leaves non-declaration macro arguments untouched",
+      "line": 175,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: NativeExtractionError: cannot extract file: parse tree contains syntax errors; no graph produced",
+        "phase": "native_extraction_refused"
+      }
+    },
+    {
+      "profile": "local-storage",
+      "site": "node-sqlite-backend.test.ts",
+      "title": "node:sqlite backend — real index + queries uses the node:sqlite backend",
+      "line": 53,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'rusqlite' to be 'node-sqlite' // Object.is equality"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — contract codex location=global install writes files; detect.alreadyConfigured becomes true",
+      "line": 107,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: Error: profile root components must be real directories, not symlinks Caused by:"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — contract codex location=global re-running install is idempotent (no actions other than unchanged)",
+      "line": 121,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: Error: profile root components must be real directories, not symlinks Caused by:"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — contract codex location=global install preserves a pre-existing sibling MCP server (where applicable)",
+      "line": 129,
+      "reference": {
+        "status": "failed",
+        "failure": "Error: expected any number of assertion, but got none"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: expected any number of assertion, but got none"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — contract codex location=global uninstall reverses install (alreadyConfigured returns to false)",
+      "line": 161,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: Error: profile root components must be real directories, not symlinks Caused by:"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — contract antigravity location=global install writes files; detect.alreadyConfigured becomes true",
+      "line": 107,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: Error: profile root components must be real directories, not symlinks Caused by:"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — contract antigravity location=global re-running install is idempotent (no actions other than unchanged)",
+      "line": 121,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: Error: profile root components must be real directories, not symlinks Caused by:"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — contract antigravity location=global install preserves a pre-existing sibling MCP server (where applicable)",
+      "line": 129,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — contract antigravity location=global uninstall reverses install (alreadyConfigured returns to false)",
+      "line": 161,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: Error: profile root components must be real directories, not symlinks Caused by:"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — registry getTarget returns the right target for each id",
+      "line": 1270,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be 'hermes' // Object.is equality"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — registry resolveTargetFlag throws on unknown id",
+      "line": 1289,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [Function] to throw error matching /Unknown --target/ but got 'NATIVE_ACTION_REFUSED: Error: Unknown…'"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — partial-state idempotency codex: install writes config.toml AND the AGENTS.md spannercg block (#704)",
+      "line": 203,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: Error: profile root components must be real directories, not symlinks Caused by:"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — partial-state idempotency codex: install replaces a legacy AGENTS.md spannercg block with the current one, keeping user content",
+      "line": 219,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '# My codex notes\\n\\nBe terse.\\n\\n<!--…' not to contain 'Prefer `spannercg_search`'"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — partial-state idempotency antigravity: install writes to LEGACY ~/.gemini/antigravity/mcp_config.json when no migration marker",
+      "line": 512,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: Error: profile root components must be real directories, not symlinks Caused by:"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — partial-state idempotency antigravity: install writes to UNIFIED ~/.gemini/config/mcp_config.json when .migrated marker present",
+      "line": 524,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — partial-state idempotency antigravity: install writes to UNIFIED path when ~/.gemini/config/mcp_config.json already exists (even without marker)",
+      "line": 542,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — partial-state idempotency antigravity: entry has NO `type` field (Antigravity rejects entries with it)",
+      "line": 557,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "TypeError: Cannot read properties of undefined (reading 'type')"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — partial-state idempotency antigravity: install migrates a legacy spannercg entry to the unified path when marker appears",
+      "line": 573,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — partial-state idempotency antigravity: install preserves a sibling MCP server in mcp_config.json (legacy path)",
+      "line": 598,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — partial-state idempotency antigravity: install preserves Antigravity-managed fields on sibling servers (e.g. disabled flag)",
+      "line": 613,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — partial-state idempotency antigravity: uninstall sweeps BOTH legacy and unified paths (handles migration half-state)",
+      "line": 651,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected { spannercg: { …(2) } } to be undefined"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — partial-state idempotency antigravity: rejects --location=local with a clear note (global-only IDE)",
+      "line": 676,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: no documented profile discovery for this client/location"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — partial-state idempotency antigravity: does not write GEMINI.md (only gemini target owns instructions)",
+      "line": 684,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: Error: profile root components must be real directories, not symlinks Caused by:"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — partial-state idempotency codex: user-added key inside [mcp_servers.spannercg] survives idempotent re-install",
+      "line": 865,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: NATIVE_ACTION_REFUSED: Error: profile root components must be real directories, not symlinks Caused by:"
+      }
+    },
+    {
+      "profile": "local-install",
+      "site": null,
+      "title": "Installer targets — partial-state idempotency codex: install, re-install, and uninstall preserve trailing array-of-tables siblings",
+      "line": 887,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '[mcp_servers.spannercg]\\ncommand = \"o…' to contain 'command = \"spannercg\"'"
+      }
+    },
+    {
+      "profile": "scoped-edge",
+      "site": "db-perf.test.ts",
+      "title": "edge identity uniqueness (#1034) a fresh database has the identity index",
+      "line": 297,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected null to be truthy"
+      }
+    },
+    {
+      "profile": "scoped-edge",
+      "site": "db-perf.test.ts",
+      "title": "edge identity uniqueness (#1034) dedups even when only the metadata differs (same structural identity)",
+      "line": 310,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 2 to be 1 // Object.is equality"
+      }
+    },
+    {
+      "profile": "scoped-sync",
+      "site": "sync.test.ts",
+      "title": "Sync Module Sync rebinds or parks refs when a resolved symbol is removed (#1240 removal case) drops the edge on removal and restores it when the symbol returns",
+      "line": 603,
+      "reference": {
+        "status": "passed",
+        "phase": "assertions_passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to include 'run'",
+        "first_source_frame": {
+          "file": "sync.test.ts",
+          "line": 580,
+          "column": 36
+        },
+        "failure_count": 1,
+        "phase": "beforeEach_missing_ESM_binding"
+      }
+    },
+    {
+      "profile": "scoped-sync",
+      "site": "sync.test.ts",
+      "title": "Sync Module Sync rebinds or parks refs when a resolved symbol is removed (#1240 removal case) handles whole-file deletion: parks the ref, then rebinds when the symbol reappears elsewhere",
+      "line": 619,
+      "reference": {
+        "status": "passed",
+        "phase": "assertions_passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to include 'run'",
+        "first_source_frame": {
+          "file": "sync.test.ts",
+          "line": 580,
+          "column": 36
+        },
+        "failure_count": 1,
+        "phase": "beforeEach_missing_ESM_binding"
+      }
+    },
+    {
+      "profile": "scoped-sync",
+      "site": "sync.test.ts",
+      "title": "Sync Module Sync rebinds or parks refs when a resolved symbol is removed (#1240 removal case) rebinds the unchanged caller when the symbol moves to another file",
+      "line": 588,
+      "reference": {
+        "status": "passed",
+        "phase": "assertions_passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to include 'run'",
+        "first_source_frame": {
+          "file": "sync.test.ts",
+          "line": 580,
+          "column": 36
+        },
+        "failure_count": 1,
+        "phase": "beforeEach_missing_ESM_binding"
+      }
+    },
+    {
+      "profile": "scoped-file",
+      "site": "node-file-view.test.ts",
+      "title": "spannercg_node file-view (Read replacement) a miss returns a helpful message, not a crash",
+      "line": 122,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"ambiguous\":false,\"files\":[],\"found\"…' to match /no indexed file matches/i"
+      }
+    },
+    {
+      "profile": "scoped-file",
+      "site": "node-file-view.test.ts",
+      "title": "spannercg_node file-view (Read replacement) an offset past EOF is reported, not a crash",
+      "line": 90,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"code\":{\"available\":true,\"byteTrunca…' to match /past the end/i"
+      }
+    },
+    {
+      "profile": "scoped-file",
+      "site": "node-file-view.test.ts",
+      "title": "spannercg_node file-view (Read replacement) leads with a one-line blast-radius header (the value-add over Read)",
+      "line": 76,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"code\":{\"available\":true,\"byteTrunca…' to match /used by 1 file: src\\/b\\.ts/b\\.ts"
+      }
+    },
+    {
+      "profile": "scoped-file",
+      "site": "node-file-view.test.ts",
+      "title": "spannercg_node file-view (Read replacement) offset/limit narrow the window exactly like Read",
+      "line": 82,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"code\":{\"available\":true,\"byteTrunca…' to match /^1000\\t {2}const v998 = 998;$/m"
+      }
+    },
+    {
+      "profile": "scoped-file",
+      "site": "node-file-view.test.ts",
+      "title": "spannercg_node file-view (Read replacement) paginates a large file honestly by default — \"lines 1–N of TOTAL\", never a silent truncate",
+      "line": 95,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"code\":{\"available\":true,\"byteTrunca…' to match /lines 1[–-]\\d+ of \\d+/"
+      }
+    },
+    {
+      "profile": "scoped-file",
+      "site": "node-file-view.test.ts",
+      "title": "spannercg_node file-view (Read replacement) reads a whole file like Read by default — `<n>\\t<line>` lines (no pad), imports + gaps included",
+      "line": 66,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"code\":{\"available\":true,\"byteTrunca…' to match /^1\\timport \\{ helper \\} from '\\.\\…/a';$"
+      }
+    },
+    {
+      "profile": "scoped-file",
+      "site": "node-file-view.test.ts",
+      "title": "spannercg_node file-view (Read replacement) symbolsOnly returns the structural map, not the source",
+      "line": 108,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"dependentFilesTruncated\":false,\"fil…' to contain '**Symbols'"
+      }
+    },
+    {
+      "profile": "scoped-file",
+      "site": "symbol-lookup.test.ts",
+      "title": "matchesSymbol — dotted lookups (regression for #173 fix) spannercg_node on an ambiguous bare name returns ALL overloads with bodies (no guess)",
+      "line": 218,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"ambiguous\":true,\"nodes\":[{\"code\":{\"…' to contain '2 definitions named \"request\"'"
+      }
+    },
+    {
+      "profile": "scoped-config",
+      "site": "mcp-stale-slice.test.ts",
+      "title": "MCP stale-slice guard (#1474) an identical rewrite (mtime churn, same bytes) does not trip the guard",
+      "line": null,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'projectPath is unavailable; select an…' to contain 'export function orchestrate'"
+      }
+    },
+    {
+      "profile": "scoped-config",
+      "site": "mcp-stale-slice.test.ts",
+      "title": "MCP stale-slice guard (#1474) re-syncing the project restores normal output with no drift markers",
+      "line": null,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'projectPath is unavailable; select an…' to contain 'export function orchestrate'"
+      }
+    },
+    {
+      "profile": "scoped-config",
+      "site": "mcp-stale-slice.test.ts",
+      "title": "MCP stale-slice guard (#1474) spannercg_explore omits (never mis-slices) a big drifted file and flags line refs",
+      "line": null,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected true to be falsy"
+      }
+    },
+    {
+      "profile": "scoped-config",
+      "site": "mcp-stale-slice.test.ts",
+      "title": "MCP stale-slice guard (#1474) spannercg_node never serves another symbol's body from a drifted file (cross-project)",
+      "line": null,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected true to be falsy"
+      }
+    },
+    {
+      "profile": "scoped-config",
+      "site": "mcp-stale-slice.test.ts",
+      "title": "MCP stale-slice guard (#1474) spannercg_node serves the full CURRENT source of a small drifted file (Read-parity fallback)",
+      "line": null,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected true to be falsy"
+      }
+    },
+    {
+      "profile": "scoped-config",
+      "site": "mcp-stale-slice.test.ts",
+      "title": "MCP stale-slice guard (#1474) the guard also fires on the default project when no watcher is running",
+      "line": null,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"ambiguous\":false,\"nodes\":[{\"callees…' to contain 'changed on disk after it was last ind…'"
+      }
+    },
+    {
+      "profile": "declared-bindings",
+      "site": "function-ref.test.ts",
+      "title": "Function-as-value capture (#756) C UNGATED TABLES: a command table names handlers defined in OTHER files (redis pattern)",
+      "line": 630,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'server.c' ]",
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "profile": "declared-bindings",
+      "site": "function-ref.test.ts",
+      "title": "Function-as-value capture (#756) PHP: HOF string callables, [$this,…] and [Cls::class,…] arrays; non-HOF strings ignored",
+      "line": 674,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'sorter' ]",
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "profile": "declared-navigation",
+      "site": "same-name-disambiguation.test.ts",
+      "title": "same-named symbols across apps (#764) callees: grouped the same way",
+      "line": 145,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"ambiguous\":true,\"found\":true,\"group…' to contain '2 distinct definitions'"
+      }
+    },
+    {
+      "profile": "declared-navigation",
+      "site": "same-name-disambiguation.test.ts",
+      "title": "same-named symbols across apps (#764) callers: a non-matching `file` falls back to all definitions with a note",
+      "line": 129,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"ambiguous\":false,\"found\":false,\"mat…' to contain 'no definition of \"findAll\" matches fi…'"
+      }
+    },
+    {
+      "profile": "declared-navigation",
+      "site": "same-name-disambiguation.test.ts",
+      "title": "same-named symbols across apps (#764) callers: one section per distinct definition, each with only its own callers",
+      "line": 102,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"ambiguous\":true,\"found\":true,\"group…' to contain '2 distinct definitions'"
+      }
+    },
+    {
+      "profile": "declared-navigation",
+      "site": "same-name-disambiguation.test.ts",
+      "title": "same-named symbols across apps (#764) impact: separate blast radius per definition, never a merged one",
+      "line": 135,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"ambiguous\":true,\"found\":true,\"group…' to contain '2 distinct definitions'"
+      }
+    },
+    {
+      "profile": "p13-swift",
+      "site": "swift-objc-bridge-resolver.test.ts",
+      "title": "swiftObjcBridgeResolver integration resolve() — Swift → ObjC direction resolves Swift call to Cocoa-style ObjC method (fetchEntry → fetchEntryForKey:)",
+      "line": 107,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected null not to be null"
+      }
+    },
+    {
+      "profile": "p13-swift",
+      "site": "swift-objc-bridge-resolver.test.ts",
+      "title": "swiftObjcBridgeResolver integration resolve() — Swift → ObjC direction resolves bridged \"With\" form: Swift `play(song:)` → ObjC `playWithSong:`",
+      "line": 137,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be 'objc:Player.m:playWithSong::10' // Object.is equality"
+      }
+    },
+    {
+      "profile": "p13-swift",
+      "site": "swift-objc-bridge-resolver.test.ts",
+      "title": "swiftObjcBridgeResolver integration resolve() — ObjC → Swift direction resolves ObjC selector to @objc-exposed Swift method (exporter form)",
+      "line": 158,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be 'swift:Chart.swift:animate:10' // Object.is equality"
+      }
+    },
+    {
+      "profile": "p13-swift",
+      "site": "swift-objc-bridge-resolver.test.ts",
+      "title": "swiftObjcBridgeResolver integration resolve() — ObjC → Swift direction resolves init selectors to Swift init",
+      "line": 191,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be 'swift:MyClass.swift:init:10' // Object.is equality"
+      }
+    },
+    {
+      "profile": "p13-swift-raw",
+      "site": "extraction.test.ts",
+      "title": "Import Extraction C++ macro-prefixed function names (#1093 follow-up) handles common third-party inline macros (pugixml, Godot, Boost, generic)",
+      "line": 3979,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: NativeExtractionError: cannot extract file: parse tree contains syntax errors; no graph produced"
+      }
+    },
+    {
+      "profile": "p13-explore",
+      "site": "explore-blast-radius.test.ts",
+      "title": "spannercg_explore — blast radius lists dependents (locations only) and covering tests for an entry symbol",
+      "line": 84,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"blastRadius\":{\"groups\":[{\"directCal…' to contain '**Blast radius'"
+      }
+    },
+    {
+      "profile": "p13-explore",
+      "site": "explore-blast-radius.test.ts",
+      "title": "spannercg_explore — blast radius states only what was measured when no test exists up the caller chain",
+      "line": 108,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"blastRadius\":{\"groups\":[{\"directCal…' to match /`untestedHelper`[^\\n]*no tests found …/"
+      }
+    },
+    {
+      "profile": "p13-explore",
+      "site": "explore-blast-radius.test.ts",
+      "title": "spannercg_explore — blast radius surfaces tests that cover a symbol transitively through its callers (#1475)",
+      "line": 97,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"blastRadius\":{\"groups\":[{\"directCal…' to match /`deepHelper`[^\\n]*tested via callers:…/"
+      }
+    },
+    {
+      "profile": "p13-explore",
+      "site": "explore-corroboration-ranking.test.ts",
+      "title": "spannercg_explore — multi-term corroboration tier sources the corroborated backend file alongside a denser frontend cluster in a multi-layer repo",
+      "line": 110,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to include 'api/item/service.ts'"
+      }
+    },
+    {
+      "profile": "p13-explore",
+      "site": "explore-corroboration-ranking.test.ts",
+      "title": "spannercg_explore — multi-term corroboration tier still leads with the backend file when the query names its symbol directly",
+      "line": 120,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to include 'api/item/service.ts'"
+      }
+    },
+    {
+      "profile": "p15-imports",
+      "site": "extraction.test.ts",
+      "title": "Python import dependency linking (blast-radius recall) a Python value imported but never called still makes the importer a dependent",
+      "line": 8764,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to include 'pkg/bar.py'"
+      }
+    },
+    {
+      "profile": "p15-imports",
+      "site": "extraction.test.ts",
+      "title": "Go cross-package composite literals (blast-radius recall) links an implementation reached only through a Go interface (implicit satisfaction, #584)",
+      "line": 8911,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to include 'codec/api.go'"
+      }
+    },
+    {
+      "profile": "p16-receivers",
+      "site": "resolution.test.ts",
+      "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — C# (var x = new T)",
+      "line": 1970,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: C# (var x = new T): log should have a caller (got []): expected 0 to be greater than 0",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 1985,
+          "column": 11
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "profile": "p16-receivers",
+      "site": "resolution.test.ts",
+      "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — Kotlin (val x = T())",
+      "line": 1970,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: NATIVE_INDEX_REFUSED: Error: extract Svc.kt (snapshot unchanged on error)",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 1972,
+          "column": 30
+        },
+        "failure_count": 1,
+        "phase": "native_index_refused_before_assertions"
+      }
+    },
+    {
+      "profile": "p16-receivers",
+      "site": "resolution.test.ts",
+      "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — Swift (let x = T())",
+      "line": 1970,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: Swift (let x = T()): log should have a caller (got []): expected 0 to be greater than 0",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 1985,
+          "column": 11
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "profile": "p16-receivers",
+      "site": "resolution.test.ts",
+      "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — Dart (var x = T())",
+      "line": 1970,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: Dart (var x = T()): log should have a caller (got []): expected 0 to be greater than 0",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 1985,
+          "column": 11
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "profile": "p16-receivers",
+      "site": "resolution.test.ts",
+      "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — Ruby (x = T.new)",
+      "line": 1970,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: Ruby (x = T.new): log should have a caller (got []): expected 0 to be greater than 0",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 1985,
+          "column": 11
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "profile": "p16-receivers",
+      "site": "resolution.test.ts",
+      "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — Lua (x = T.new(); x:log())",
+      "line": 1970,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: Lua (x = T.new(); x:log()): log should have a caller (got []): expected 0 to be greater than 0",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 1985,
+          "column": 11
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "profile": "p16-receivers",
+      "site": "resolution.test.ts",
+      "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — Luau (x = T.new(); x:log())",
+      "line": 1970,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: Luau (x = T.new(); x:log()): log should have a caller (got []): expected 0 to be greater than 0",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 1985,
+          "column": 11
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "profile": "p16-receivers",
+      "site": "resolution.test.ts",
+      "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — R (x <- T$new(); x$log())",
+      "line": 1970,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: R (x <- T$new(); x$log()): log should have a caller (got []): expected 0 to be greater than 0",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 1985,
+          "column": 11
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "profile": "p16-receivers",
+      "site": "resolution.test.ts",
+      "title": "Resolution Module Local-variable receiver-type inference (#1108) Ruby: builds receiver.method and keeps Foo.new as an instantiation",
+      "line": 1989,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 2006,
+          "column": 80
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "profile": "p16-receivers",
+      "site": "resolution.test.ts",
+      "title": "Resolution Module Local-variable receiver-type inference (#1108) infers a typed-parameter receiver, disambiguating same-named methods — Dart (T f(U x)) (#1125)",
+      "line": 2074,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: Dart (T f(U x)): Logger callers: expected [] to include 'useIt'",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 2090,
+          "column": 60
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "profile": "p16-receivers",
+      "site": "resolution.test.ts",
+      "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a PascalCase method call without self-matching the annotation pattern — Lua (#1124)",
+      "line": 2115,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: Lua: Logger callers: expected [] to include 'useLogger'",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 2131,
+          "column": 60
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "profile": "p16-receivers",
+      "site": "resolution.test.ts",
+      "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a PascalCase method call without self-matching the annotation pattern — Luau (#1124)",
+      "line": 2115,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: Luau: Logger callers: expected [] to include 'useLogger'",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 2131,
+          "column": 60
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "profile": "p16-native",
+      "site": "extraction.test.ts",
+      "title": "Kotlin Multiplatform expect/actual links expect declarations to platform actual implementations and surfaces them in impact",
+      "line": 5193,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [ 'systemProp' ] to include 'useIt'"
+      }
+    },
+    {
+      "profile": "p16-native",
+      "site": "extraction.test.ts",
+      "title": "Kotlin Multiplatform expect/actual links an expect class to an actual typealias (different node kinds)",
+      "line": 5272,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      }
+    },
+    {
+      "profile": "p16-native",
+      "site": "extraction.test.ts",
+      "title": "C++ free-function name extraction names a free function correctly when it has qualified-type params or a trailing return type",
+      "line": 5603,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: TableFileName should be called from user.cc: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "profile": "p16-native",
+      "site": "extraction.test.ts",
+      "title": "Static-member / value-read references links a type referenced only via a static field / enum value (and ignores lowercase receivers)",
+      "line": 5738,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "profile": "p16-native",
+      "site": "extraction.test.ts",
+      "title": "Cross-language type/import gate (RN name collisions) a TS PascalCase type ref lands on the TS type, never a same-named native class",
+      "line": 5819,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: TS type captured the ref (re-pointed): expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "profile": "p16-native",
+      "site": "extraction.test.ts",
+      "title": "Same-directory include + KMP import resolution a Kotlin Multiplatform commonMain import resolves to the expect, not a platform actual",
+      "line": 6224,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: commonMain import lands on the expect, not the actual: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "profile": "p16-watch",
+      "site": "watcher.test.ts",
+      "title": "FileWatcher lock contention degradation (#876) disables auto-sync after prolonged lock contention, with bounded retries",
+      "line": 278,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: waitFor timed out"
+      }
+    },
+    {
+      "profile": "p16-watch",
+      "site": "watcher.test.ts",
+      "title": "FileWatcher persistent sync-failure degradation (#1127) disables auto-sync after a persistent non-lock sync failure, with bounded retries",
+      "line": 338,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: waitFor timed out"
+      }
+    },
+    {
+      "profile": "p16-mcp",
+      "site": "security.test.ts",
+      "title": "MCP Input Validation should reject non-string query in spannercg_search",
+      "line": 367,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: Native JSON-RPC -32602: query must be a string"
+      }
+    },
+    {
+      "profile": "p16-mcp",
+      "site": "security.test.ts",
+      "title": "MCP Input Validation should reject empty string query in spannercg_search",
+      "line": 373,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: Native JSON-RPC -32602: query must not be blank"
+      }
+    },
+    {
+      "profile": "p16-mcp",
+      "site": "security.test.ts",
+      "title": "MCP Input Validation should clamp limit to valid range in spannercg_search",
+      "line": 384,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: Native JSON-RPC -32602: limit outside supported range"
+      }
+    },
+    {
+      "profile": "p16-mcp",
+      "site": "security.test.ts",
+      "title": "MCP Input Validation should reject non-string symbol in spannercg_callers",
+      "line": 390,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: Native JSON-RPC -32602: symbol must be a string"
+      }
+    },
+    {
+      "profile": "p16-mcp",
+      "site": "security.test.ts",
+      "title": "MCP Input Validation should reject non-string query in spannercg_explore",
+      "line": 396,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: Native JSON-RPC -32602: missing argument query"
+      }
+    },
+    {
+      "profile": "p16-mcp",
+      "site": "security.test.ts",
+      "title": "MCP Input Validation should reject non-string symbol in spannercg_impact",
+      "line": 428,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: Native JSON-RPC -32602: symbol must be a string"
+      }
+    },
+    {
+      "profile": "p16-mcp",
+      "site": "security.test.ts",
+      "title": "MCP Input Validation should reject non-string symbol in spannercg_node",
+      "line": 433,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: Native JSON-RPC -32602: symbol must be a string"
+      }
+    },
+    {
+      "profile": "p16-mcp",
+      "site": "security.test.ts",
+      "title": "MCP Input Validation should reject non-string symbol in spannercg_callees",
+      "line": 438,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: Native JSON-RPC -32602: symbol must be a string"
+      }
+    },
+    {
+      "profile": "p16-mcp",
+      "site": "security.test.ts",
+      "title": "MCP Input Validation should handle NaN limit gracefully",
+      "line": 443,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: Native JSON-RPC -32602: limit must be a nonnegative integer"
+      }
+    },
+    {
+      "profile": "p16-mcp",
+      "site": "security.test.ts",
+      "title": "MCP Input Validation should handle negative limit gracefully",
+      "line": 448,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: Native JSON-RPC -32602: limit must be a nonnegative integer"
+      }
+    },
+    {
+      "profile": "p16-mcp",
+      "site": "security.test.ts",
+      "title": "MCP Input Validation rejects a sensitive POSIX projectPath (/etc) via the MCP handler",
+      "line": 457,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'projectPath is unavailable; select an…' to match /sensitive system directory/i"
+      }
+    },
+    {
+      "profile": "p16-mcp",
+      "site": "mcp-tool-allowlist.test.ts",
+      "title": "SPANNERCG_MCP_TOOLS allowlist rejects a disabled tool on execute (defense in depth)",
+      "line": 57,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: Native JSON-RPC -32602: unknown or disabled tool"
+      }
+    },
+    {
+      "profile": "p16-mcp",
+      "site": "mcp-tool-annotations.test.ts",
+      "title": "Read-only annotations on the spannercg MCP tools (#1018) the no-default-project surface keeps annotations through the schema clone",
+      "line": 65,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [ 'query' ] to include 'projectPath'"
+      }
+    },
+    {
+      "profile": "p17-declarations",
+      "site": "extraction.test.ts",
+      "title": "Full Indexing should count file-level tracked YAML/Twig files as indexed in indexFiles()",
+      "line": 6806,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: SourceScope: selective sync requires existing publication"
+      }
+    },
+    {
+      "profile": "p17-declarations",
+      "site": "extraction.test.ts",
+      "title": "Full Indexing should count the full file-level tracked class (yaml/twig/properties) in indexFiles()",
+      "line": 6837,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: SourceScope: selective sync requires existing publication"
+      }
+    },
+    {
+      "profile": "p17-drupal",
+      "site": "drupal.test.ts",
+      "title": "drupalResolver.resolve resolves a _controller FQCN with ::method to the method node",
+      "line": 402,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected null not to be null"
+      }
+    },
+    {
+      "profile": "p17-drupal",
+      "site": "drupal.test.ts",
+      "title": "drupalResolver.resolve resolves a _form FQCN (no ::method) to the class node",
+      "line": 448,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected null not to be null"
+      }
+    },
+    {
+      "profile": "p17-drupal",
+      "site": "drupal.test.ts",
+      "title": "drupalResolver.resolve resolves a single-colon controller-service ref (Class:method)",
+      "line": 493,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected null not to be null"
+      }
+    },
+    {
+      "profile": "p17-context",
+      "site": "context-ranking.test.ts",
+      "title": "project-name down-weighting in path relevance (#720) derives the project name from go.mod / package.json, skipping short names",
+      "line": 79,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "profile": "p17-context",
+      "site": "context-ranking.test.ts",
+      "title": "Context ranking — common-word precision & confidence flags low confidence and emits the handoff when only common words match",
+      "line": 178,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"blastRadius\":{\"groups\":[],\"heuristi…' to contain '### ⚠️ Low-confidence match'"
+      }
+    },
+    {
+      "profile": "p17-context",
+      "site": "adaptive-explore-sizing.test.ts",
+      "title": "adaptive spannercg_explore sizing — sibling skeletonization skeletonizes off-spine polymorphic siblings (bodies elided, signatures kept)",
+      "line": 291,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"adaptiveSpineFiles\":[\"src/dispatche…' to contain '**Flow (call path among the symbols y…'"
+      }
+    },
+    {
+      "profile": "p17-context",
+      "site": "adaptive-explore-sizing.test.ts",
+      "title": "adaptive spannercg_explore sizing — sibling skeletonization keeps the on-spine exemplar full even though it is a sibling",
+      "line": 312,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: logging-interceptor.ts should be present: expected '' not to be '' // Object.is equality"
+      }
+    },
+    {
+      "profile": "p17-context",
+      "site": "adaptive-explore-sizing.test.ts",
+      "title": "adaptive spannercg_explore sizing — sibling skeletonization keeps a distinct step full (off-spine but supertype has < 3 implementers)",
+      "line": 323,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: response-formatter.ts should be present: expected '' not to be '' // Object.is equality"
+      }
+    },
+    {
+      "profile": "p17-context",
+      "site": "adaptive-explore-sizing.test.ts",
+      "title": "adaptive spannercg_explore sizing — sibling skeletonization SPANNERCG_ADAPTIVE_EXPLORE=0 disables skeletonization (siblings render full)",
+      "line": 333,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '' not to be '' // Object.is equality"
+      }
+    },
+    {
+      "profile": "p17-context",
+      "site": "adaptive-explore-sizing.test.ts",
+      "title": "adaptive spannercg_explore sizing — sibling skeletonization spares an off-spine sibling when the agent NAMED a callable in it (RealCall fix)",
+      "line": 354,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"adaptiveSpineFiles\":[\"src/dispatche…' to contain '**Flow (call path among the symbols y…'"
+      }
+    },
+    {
+      "profile": "p17-context",
+      "site": "adaptive-explore-sizing.test.ts",
+      "title": "adaptive spannercg_explore sizing — sibling skeletonization collapses a base+subclasses family file to a FOCUSED view — base method body kept, non-named subclasses signature-only (compiler.py)",
+      "line": 372,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: codec.ts should be present: expected '' not to be '' // Object.is equality"
+      }
+    },
+    {
+      "profile": "p17-context",
+      "site": "adaptive-explore-sizing.test.ts",
+      "title": "adaptive spannercg_explore sizing — sibling skeletonization naming a SHARED/polymorphic method does not spare the siblings (uniqueness-aware)",
+      "line": 390,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: a sibling named only via a shared method is not spared: expected '' to contain '· skeleton (signatures only'"
+      }
+    },
+    {
+      "profile": "p18-ownership",
+      "site": "react-hoc-component.test.ts",
+      "title": "React HOC-wrapped component recognition (#841) classifies forwardRef / memo / styled consts as component nodes (not constant)",
+      "line": 49,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: Bare should be a component: expected [ 'constant' ] to include 'component'"
+      }
+    },
+    {
+      "profile": "p18-ownership",
+      "site": "lombok.test.ts",
+      "title": "lombok synthesis synthesizes accessors that resolve as call targets, and the @Slf4j log field",
+      "line": 58,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "profile": "p18-ownership",
+      "site": "object-literal-methods.test.ts",
+      "title": "object-literal method resolution (end-to-end) resolves callers of store actions across files (destructured + chained getState())",
+      "line": 140,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to include 'loginFlow'"
+      }
+    },
+    {
+      "profile": "p18-ownership",
+      "site": "arkts-resolution.test.ts",
+      "title": "ArkTS ohpm workspace import resolution resolves a bare workspace import through oh-package.json5 file: deps",
+      "line": 115,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to include 'method:c5c4e81132f7ebd0156227c530fe63…'"
+      }
+    },
+    {
+      "profile": "p18-ownership",
+      "site": "arkts-resolution.test.ts",
+      "title": "ArkUI state → build() re-render bridge (assignment-gated) links assigning methods to build(), but not read-only methods",
+      "line": 184,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+      }
+    },
+    {
+      "profile": "p18-ownership",
+      "site": "arkts-resolution.test.ts",
+      "title": "ArkUI @ohos.events.emitter bridge links emit → on through a shared named constant, chased through a local EventsId",
+      "line": 245,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+      }
+    },
+    {
+      "profile": "p18-ownership",
+      "site": "arkts-resolution.test.ts",
+      "title": "ArkUI router bridge (pushUrl literal → @Entry struct) links the navigating method to the target page struct, standard layout only",
+      "line": 330,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+      }
+    },
+    {
+      "profile": "p18-ownership",
+      "site": "arkts-resolution.test.ts",
+      "title": "ohpm main entry (custom barrel + .ts consumer) resolves a bare import through a custom main, from an .ets AND a .ts consumer",
+      "line": 378,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to include 'method:e4db43c161966de402534f9fd349d8…'"
+      }
+    },
+    {
+      "profile": "p18-dynamic",
+      "site": "dynamic-boundaries.test.ts",
+      "title": "spannercg_explore — dynamic boundaries announces the boundary site and shortlists the keyed candidate",
+      "line": 160,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"blastRadius\":{\"groups\":[],\"heuristi…' to contain '**Dynamic boundaries'"
+      }
+    },
+    {
+      "profile": "p18-dynamic",
+      "site": "dynamic-boundaries.test.ts",
+      "title": "spannercg_explore — dynamic boundaries announces a runtime-keyed boundary with no candidate list",
+      "line": 192,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"blastRadius\":{\"groups\":[],\"heuristi…' to contain '**Dynamic boundaries'"
+      }
+    },
+    {
+      "profile": "p18-dynamic",
+      "site": "dynamic-boundaries.test.ts",
+      "title": "spannercg_explore — dynamic boundaries surfaces the boundary even when the other symbol is not in the graph",
+      "line": 215,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"blastRadius\":{\"groups\":[],\"heuristi…' to contain '**Dynamic boundaries'"
+      }
+    },
+    {
+      "profile": "p18-dynamic",
+      "site": "dynamic-boundaries.test.ts",
+      "title": "spannercg_explore — dynamic boundaries renders a direct synthesized emit→handler hop as a dynamic-dispatch link (#687 criterion 1)",
+      "line": 235,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"blastRadius\":{\"groups\":[],\"heuristi…' to contain '**Dynamic-dispatch links among your s…'"
+      }
+    },
+    {
+      "profile": "p18-dynamic",
+      "site": "dynamic-boundaries.test.ts",
+      "title": "spannercg_explore — dynamic boundaries never adds the section to a fully connected flow",
+      "line": 272,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"blastRadius\":{\"groups\":[{\"directCal…' to contain '**Flow'"
+      }
+    },
+    {
+      "profile": "p18-dynamic",
+      "site": "dynamic-boundaries.test.ts",
+      "title": "spannercg_explore — dynamic boundaries python getattr dispatch surfaces with a prefix-key candidate",
+      "line": 287,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"blastRadius\":{\"groups\":[],\"heuristi…' to contain '**Dynamic boundaries'"
+      }
+    },
+    {
+      "profile": "p18-dynamic",
+      "site": "dynamic-boundaries.test.ts",
+      "title": "spannercg_explore — interface dispatch announces the interface, the TRUE implementer count, and sample targets",
+      "line": 365,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"blastRadius\":{\"groups\":[{\"directCal…' to contain '**Interface dispatch (a named method …'"
+      }
+    },
+    {
+      "profile": "p18-dynamic",
+      "site": "dynamic-boundaries.test.ts",
+      "title": "spannercg_explore — interface dispatch stays SILENT on a fully connected flow with no polymorphic family",
+      "line": 379,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"blastRadius\":{\"groups\":[{\"directCal…' to contain '**Flow'"
+      }
+    },
+    {
+      "profile": "p18-archive",
+      "site": "db-perf.test.ts",
+      "title": "getNodesByIds (batch lookup) serves cache hits from memory and queries only the misses",
+      "line": 96,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'changed' to be 'n1' // Object.is equality"
+      }
+    },
+    {
+      "profile": "p18-archive",
+      "site": "db-perf.test.ts",
+      "title": "insertEdges endpoint validation skips edges with missing endpoints instead of failing the whole batch",
+      "line": 201,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [Function] to not throw an error but 'Error: native: a.ts: edge source -> m…' was thrown"
+      }
+    },
+    {
+      "profile": "p18-archive",
+      "site": "db-perf.test.ts",
+      "title": "insertEdges endpoint validation does not trust stale cached nodes when validating edge endpoints",
+      "line": 217,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [Function] to not throw an error but 'Error: native: a.ts: edge source -> t…' was thrown"
+      }
+    },
+    {
+      "profile": "p18-archive",
+      "site": "db-perf.test.ts",
+      "title": "runMaintenance swallows failures rather than propagating (best-effort)",
+      "line": 254,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: promise rejected \"Error: native: native archive is closed\" instead of resolving"
+      }
+    },
+    {
+      "profile": "p18-archive",
+      "site": "sqlite-backend.test.ts",
+      "title": "DatabaseConnection — backend reporting reports the node-sqlite backend in WAL for an initialized DB",
+      "line": 36,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'rusqlite' to be 'node-sqlite' // Object.is equality"
+      }
+    },
+    {
+      "profile": "p18-archive",
+      "site": "sqlite-backend.test.ts",
+      "title": "DatabaseConnection — backend reporting CodeGraph.getBackend() delegates to the underlying DatabaseConnection",
+      "line": 43,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'rusqlite' to be 'node-sqlite' // Object.is equality"
+      }
+    },
+    {
+      "profile": "p18-archive",
+      "site": "status-json.test.ts",
+      "title": "spannercg status --json — CI fields (#329) status --json on an UNINITIALIZED project reports version + indexPath + lastIndexed:null",
+      "line": 81,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '0.1.0' to be '0.1.19' // Object.is equality"
+      }
+    },
+    {
+      "profile": "p18-archive",
+      "site": "status-json.test.ts",
+      "title": "spannercg status --json — CI fields (#329) status --json on an INDEXED project reports version + indexPath + a round-trippable lastIndexed",
+      "line": 90,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '0.1.0' to be '0.1.19' // Object.is equality"
+      }
+    },
+    {
+      "profile": "p19-scip",
+      "site": "scip-adapter.test.ts",
+      "title": "multi-input loading (mixed-language repos) unions documents across inputs; later input wins per relative_path",
+      "line": 218,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: Error: conflicting SCIP documents for b.ts"
+      }
+    },
+    {
+      "profile": "p19-scip",
+      "site": "scip-adapter.test.ts",
+      "title": "applyScipOverlay (write-time partition) creates compiler-resolved edges attached to existing nodes",
+      "line": 240,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "TypeError: Cannot read properties of null (reading 'resolvedBy')"
+      }
+    },
+    {
+      "profile": "p19-scip",
+      "site": "scip-sync.test.ts",
+      "title": "sync --scip suffix coverage resolves underscore-bearing doc paths in memory, never via the SQL LIKE scan",
+      "line": 138,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be truthy"
+      }
+    },
+    {
+      "profile": "p19-scip",
+      "site": "scip-sync.test.ts",
+      "title": "sync --scip refreshes scip edges onto moved symbols and keeps them compiler-verified",
+      "line": 180,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be truthy"
+      }
+    },
+    {
+      "profile": "p19-scip",
+      "site": "scip-sync.test.ts",
+      "title": "sync --scip does not resurrect stale scip edges onto the wrong overload (okhttp regression)",
+      "line": 205,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+      }
+    },
+    {
+      "profile": "p19-scip",
+      "site": "scip-sync.test.ts",
+      "title": "sync --scip reports the overlay as its own progress stage with document counts",
+      "line": 275,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '' to match /SCIP overlay: decoded \\d+ covered doc…/"
+      }
+    },
+    {
+      "profile": "p19-scip",
+      "site": "scip-sync.test.ts",
+      "title": "sync --scip parallel overlay is byte-identical to sequential (forced workers)",
+      "line": 315,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '' to match /parallel mode, 2 workers/"
+      }
+    },
+    {
+      "profile": "p19-scip",
+      "site": "scip-persistence.test.ts",
+      "title": "SCIP overlay persistence (registry phase 1) persists bound defs + aggregated external refs; cascades on delete",
+      "line": 51,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+      }
+    },
+    {
+      "profile": "p19-scip",
+      "site": "scip-derived-bridges.test.ts",
+      "title": "scip-derived dispatch bridges control: without an artifact, name matching cross-links overloads (the mesh)",
+      "line": 126,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to have a length of 4 but got +0"
+      }
+    },
+    {
+      "profile": "p19-scip",
+      "site": "scip-derived-bridges.test.ts",
+      "title": "scip-derived dispatch bridges with verified overrides, exactly the compiler pairings — no cross-overload links",
+      "line": 134,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ { src: 'list@2', …(2) }, …(1) ]"
+      }
+    },
+    {
+      "profile": "p19-scip",
+      "site": "scip-derived-bridges.test.ts",
+      "title": "scip-derived dispatch bridges sync re-synthesis derives identically (golden oracle vs fresh index)",
+      "line": 143,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ { src: 'list@2', …(2) }, …(1) ]"
+      }
+    },
+    {
+      "profile": "p19-scope",
+      "site": "include-ignored-config.test.ts",
+      "title": "includeIgnored loader (spannercg.json) trims whitespace and drops blank / non-string entries",
+      "line": 52,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: native command refused: Error: invalid or ambiguous project settings; no changes published"
+      }
+    },
+    {
+      "profile": "p19-scope",
+      "site": "include-ignored-config.test.ts",
+      "title": "includeIgnored loader (spannercg.json) ignores a non-array includeIgnored value without throwing",
+      "line": 57,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: native command refused: Error: invalid or ambiguous project settings; no changes published"
+      }
+    },
+    {
+      "profile": "p19-scope",
+      "site": "include-ignored-config.test.ts",
+      "title": "includeIgnored loader (spannercg.json) ignores malformed JSON without throwing",
+      "line": 62,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: native command refused: Error: invalid or ambiguous project object"
+      }
+    },
+    {
+      "profile": "p19-scope",
+      "site": "include-ignored-config.test.ts",
+      "title": "addIncludeIgnoredPatterns (spannercg.json writer, #1156) replaces a non-array includeIgnored value rather than crashing",
+      "line": 133,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: native command refused: Error: invalid or ambiguous project settings; no changes published"
+      }
+    },
+    {
+      "profile": "p19-scope",
+      "site": "index-command.test.ts",
+      "title": "spannercg index — full re-index keeps the graph populated (#874) reproduces init's node/edge counts instead of emptying the index",
+      "line": 82,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\\n  \"deleted\": 0,\\n  \"extracted\": 0,…' to match /\\b6 symbols\\b/"
+      }
+    },
+    {
+      "profile": "p19-scope",
+      "site": "index-command.test.ts",
+      "title": "spannercg index — recovers a stale/oversized prior index (#1067) rebuilds a fresh database rather than clearing the old one in place",
+      "line": 193,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: Command failed: /opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node $TMP/native/dist/bin/codegraph.js index"
+      }
+    },
+    {
+      "profile": "p19-context",
+      "site": "context.test.ts",
+      "title": "Context Builder getCode() should extract code for a node",
+      "line": 168,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected null not to be null",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "profile": "p19-context",
+      "site": "context.test.ts",
+      "title": "Context Builder buildContext() should include code blocks when requested",
+      "line": 264,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '## Code Context\\n\\n**Query:** Payment…' to contain '### Code'",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "profile": "p19-context",
+      "site": "context.test.ts",
+      "title": "Context Builder Edge cases should truncate long code blocks",
+      "line": 365,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: expected any number of assertion, but got none",
+        "observed_assertion_calls": 0,
+        "asserted": false
+      }
+    },
+    {
+      "profile": "p20-cfml",
+      "site": "cfml-inheritance-resolution.test.ts",
+      "title": "CFML component-path inheritance resolution (#1152) resolves a dotted path whose mapping root is absent from the repo (the ColdBox shape)",
+      "line": 61,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "profile": "p20-cfml",
+      "site": "cfml-inheritance-resolution.test.ts",
+      "title": "CFML component-path inheritance resolution (#1152) disambiguates same-named classes by directory corroboration",
+      "line": 68,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "profile": "p20-cfml",
+      "site": "cfml-inheritance-resolution.test.ts",
+      "title": "CFML component-path inheritance resolution (#1152) compares directories case-insensitively (CFML path resolution is)",
+      "line": 77,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "profile": "p20-cfml",
+      "site": "cfml-inheritance-resolution.test.ts",
+      "title": "CFML component-path inheritance resolution (#1152) resolves the tag-based extends attribute the same way",
+      "line": 117,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "profile": "p20-cfml",
+      "site": "cfml-receiver-inference.test.ts",
+      "title": "CFML receiver-type inference infers a local declared with new, including a dotted component path",
+      "line": 79,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "profile": "p20-cfml",
+      "site": "cfml-receiver-inference.test.ts",
+      "title": "CFML receiver-type inference infers a local declared with createObject (two-arg and single-arg forms)",
+      "line": 99,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "profile": "p20-cfml",
+      "site": "cfml-receiver-inference.test.ts",
+      "title": "CFML receiver-type inference infers a typed cfscript parameter",
+      "line": 118,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "profile": "p20-cfml",
+      "site": "cfml-receiver-inference.test.ts",
+      "title": "CFML receiver-type inference infers a variables-scoped field from its pseudoconstructor assignment, even when init sits below the call",
+      "line": 148,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "profile": "p20-cfml",
+      "site": "cfml-receiver-inference.test.ts",
+      "title": "CFML receiver-type inference infers a WireBox-injected property (the ColdBox DI shape)",
+      "line": 166,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "profile": "p20-headers",
+      "site": "resolution.test.ts",
+      "title": "Resolution Module C/C++ Import Resolution should resolve include trying multiple extensions",
+      "line": 2961,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected null to be 'include/myclass.hpp' // Object.is equality",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 2982,
+          "column": 22
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "profile": "p20-headers",
+      "site": "resolution.test.ts",
+      "title": "Resolution Module C/C++ Import Resolution should fall back to heuristic include dirs when no compile_commands.json",
+      "line": 3115,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to include 'include'",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 3129,
+          "column": 22
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "profile": "p20-headers",
+      "site": "resolution.test.ts",
+      "title": "Resolution Module C/C++ Import Resolution heuristic claims any top-level dir containing .h files, including Obj-C",
+      "line": 3145,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to include 'cppmod'",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 3160,
+          "column": 22
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "profile": "p20-headers",
+      "site": "resolution.test.ts",
+      "title": "Resolution Module C/C++ Import Resolution connects #include to the real header file via include-dir scan (end-to-end)",
+      "line": 3171,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: main.cpp → include/utils.h imports edge missing: expected undefined to be defined",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 3208,
+          "column": 85
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "profile": "p20-mobile",
+      "site": "react-native-bridge.test.ts",
+      "title": "React Native bridge resolver legacy bridge — ObjC side resolves JS callsite via RCT_EXPORT_METHOD with default module name",
+      "line": 113,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be 'objc:RCTGeolocation.m:getCurrentPosit…' // Object.is equality"
+      }
+    },
+    {
+      "profile": "p20-mobile",
+      "site": "react-native-bridge.test.ts",
+      "title": "React Native bridge resolver legacy bridge — ObjC side resolves via explicit module name in RCT_EXPORT_MODULE(name)",
+      "line": 132,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be 'objc:Bluetooth.m:startScan::10' // Object.is equality"
+      }
+    },
+    {
+      "profile": "p20-mobile",
+      "site": "react-native-bridge.test.ts",
+      "title": "React Native bridge resolver legacy bridge — ObjC side resolves RCT_REMAP_METHOD with JS-name override",
+      "line": 149,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be 'objc:Computer.m:doInternalCompute::10' // Object.is equality"
+      }
+    },
+    {
+      "profile": "p20-mobile",
+      "site": "react-native-bridge.test.ts",
+      "title": "React Native bridge resolver legacy bridge — Java side resolves @ReactMethod with getName() literal",
+      "line": 168,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be 'java:GeolocationModule.java:getCurren…' // Object.is equality"
+      }
+    },
+    {
+      "profile": "p20-mobile",
+      "site": "react-native-bridge.test.ts",
+      "title": "React Native bridge resolver legacy bridge — Java side resolves Kotlin @ReactMethod fun",
+      "line": 185,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be 'kotlin:BluetoothModule.kt:startScan:10' // Object.is equality"
+      }
+    },
+    {
+      "profile": "p20-mobile",
+      "site": "react-native-bridge.test.ts",
+      "title": "React Native bridge resolver TurboModule spec resolution matches spec method to native ObjC implementation by name",
+      "line": 204,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be 'objc:RNSVGRenderableManager.mm:getTot…' // Object.is equality"
+      }
+    },
+    {
+      "profile": "p20-mobile",
+      "site": "react-native-bridge.test.ts",
+      "title": "React Native bridge resolver qualified vs bare callsite names handles bare method name (post receiver-strip)",
+      "line": 244,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected null not to be null"
+      }
+    },
+    {
+      "profile": "p20-mobile",
+      "site": "react-native-bridge.test.ts",
+      "title": "React Native bridge resolver qualified vs bare callsite names strips dot prefix on receiver-qualified callsite (NativeModules.Mod.compute → compute)",
+      "line": 256,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected null not to be null"
+      }
+    },
+    {
+      "profile": "p20-mobile",
+      "site": "expo-modules.test.ts",
+      "title": "Expo Modules framework extractor extracts AsyncFunction / Function / Property literals as method nodes",
+      "line": 17,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "profile": "p20-policy",
+      "site": "include-config.test.ts",
+      "title": "include loader (spannercg.json) trims whitespace and drops blank / non-string entries",
+      "line": 66,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: native policy refused: Error: invalid or ambiguous project settings; no changes published"
+      }
+    },
+    {
+      "profile": "p20-policy",
+      "site": "include-config.test.ts",
+      "title": "include loader (spannercg.json) ignores a non-array include value without throwing",
+      "line": 71,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: native policy refused: Error: invalid or ambiguous project settings; no changes published"
+      }
+    },
+    {
+      "profile": "p20-policy",
+      "site": "include-config.test.ts",
+      "title": "include loader (spannercg.json) ignores malformed JSON without throwing",
+      "line": 76,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: native policy refused: Error: invalid or ambiguous project object"
+      }
+    },
+    {
+      "profile": "p20-policy",
+      "site": "exclude-config.test.ts",
+      "title": "exclude loader (spannercg.json) trims whitespace and drops blank / non-string entries",
+      "line": 57,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: native policy refused: Error: invalid or ambiguous project settings; no changes published"
+      }
+    },
+    {
+      "profile": "p20-policy",
+      "site": "exclude-config.test.ts",
+      "title": "exclude loader (spannercg.json) ignores a non-array exclude value without throwing",
+      "line": 62,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: native policy refused: Error: invalid or ambiguous project settings; no changes published"
+      }
+    },
+    {
+      "profile": "p20-policy",
+      "site": "exclude-config.test.ts",
+      "title": "exclude loader (spannercg.json) ignores malformed JSON without throwing",
+      "line": 67,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: native policy refused: Error: invalid or ambiguous project object"
+      }
+    },
+    {
+      "profile": "p20-policy",
+      "site": "extension-mapping.test.ts",
+      "title": "custom extension → language mapping (#906) loadExtensionOverrides (spannercg.json) skips entries whose target is not a supported language",
+      "line": 81,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: native policy refused: Error: invalid or ambiguous project settings; no changes published"
+      }
+    },
+    {
+      "profile": "p20-policy",
+      "site": "extension-mapping.test.ts",
+      "title": "custom extension → language mapping (#906) loadExtensionOverrides (spannercg.json) skips multi-part and otherwise unusable extension keys",
+      "line": 86,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: native policy refused: Error: invalid or ambiguous project settings; no changes published"
+      }
+    },
+    {
+      "profile": "p20-policy",
+      "site": "extension-mapping.test.ts",
+      "title": "custom extension → language mapping (#906) loadExtensionOverrides (spannercg.json) ignores malformed JSON without throwing",
+      "line": 91,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: native policy refused: Error: invalid or ambiguous project object"
+      }
+    },
+    {
+      "profile": "p20-policy",
+      "site": "extension-mapping.test.ts",
+      "title": "custom extension → language mapping (#906) loadExtensionOverrides (spannercg.json) ignores a non-object extensions field",
+      "line": 96,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: native policy refused: Error: invalid or ambiguous project settings; no changes published"
+      }
+    },
+    {
+      "profile": "p20-search",
+      "site": "explore-nl-stopword-collision.test.ts",
+      "title": "spannercg_explore — NL-stopword collision guard a bare English word (\"check\") does not tier its namesake above the corroborated answer file",
+      "line": 109,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected -1 to be greater than or equal to 0",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "profile": "p20-search",
+      "site": "explore-nl-stopword-collision.test.ts",
+      "title": "spannercg_explore — NL-stopword collision guard a sibling bag of bare words (\"check drain fire\") still tiers their shared file first",
+      "line": 120,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "TypeError: .toMatch() expects to receive a string, but got undefined",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "profile": "p20-search",
+      "site": "explore-nl-stopword-collision.test.ts",
+      "title": "spannercg_explore — NL-stopword collision guard a shape-precise token (camelCase) seeds unconditionally",
+      "line": 128,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "TypeError: .toMatch() expects to receive a string, but got undefined",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "profile": "p21-script",
+      "site": "extraction.test.ts",
+      "title": "Lua/Luau require resolution resolves a dotted Lua require and an instance-path Luau require to their module files",
+      "line": 6332,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: dotted Lua require resolves to the module: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "profile": "p21-php",
+      "site": "resolution.test.ts",
+      "title": "Resolution Module PHP Include Resolution resolves require_once to a file→file imports edge (#660)",
+      "line": 3286,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: page.php → src/lib.php imports edge missing: expected undefined to be defined",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 3317,
+          "column": 73
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "profile": "p21-php",
+      "site": "resolution.test.ts",
+      "title": "Resolution Module PHP Include Resolution resolves a subdirectory include path to the correct file (#660)",
+      "line": 3323,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: index.php → inc/db.php imports edge missing: expected undefined to be defined",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 3351,
+          "column": 11
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "profile": "p21-framework",
+      "site": "frameworks.test.ts",
+      "title": "nestjsResolver.resolve resolves an injected *Service reference to the class in a *.service.ts file",
+      "line": 492,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be 'class:src/users/users.service.ts:User…' // Object.is equality"
+      }
+    },
+    {
+      "profile": "p21-framework",
+      "site": "frameworks.test.ts",
+      "title": "nestjsResolver.postExtract — RouterModule prepends RouterModule prefix to a controller route (top-level register)",
+      "line": 598,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+      }
+    },
+    {
+      "profile": "p21-framework",
+      "site": "frameworks.test.ts",
+      "title": "nestjsResolver.postExtract — RouterModule resolves nested children — the issue #459 example",
+      "line": 630,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+      }
+    },
+    {
+      "profile": "p21-framework",
+      "site": "frameworks.test.ts",
+      "title": "nestjsResolver.postExtract — RouterModule joins module prefix with a non-empty @Controller path and method params",
+      "line": 667,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+      }
+    },
+    {
+      "profile": "p21-framework",
+      "site": "frameworks.test.ts",
+      "title": "nestjsResolver.postExtract — RouterModule attributes routes to the right controller when one file has two",
+      "line": 728,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to have a length of 2 but got +0"
+      }
+    },
+    {
+      "profile": "p21-framework",
+      "site": "frameworks.test.ts",
+      "title": "nestjsResolver.postExtract — RouterModule merges RouterModule registrations spread across multiple module files",
+      "line": 758,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to have a length of 2 but got +0"
+      }
+    },
+    {
+      "profile": "p21-framework",
+      "site": "frameworks.test.ts",
+      "title": "vaporResolver.extract handles use: self.handler and non-string path segments",
+      "line": 1471,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "TypeError: Cannot read properties of undefined (reading 'name')"
+      }
+    },
+    {
+      "profile": "p21-framework",
+      "site": "frameworks.test.ts",
+      "title": "astroResolver.resolve — Astro global and virtual modules claims Astro.* global references as framework-provided",
+      "line": 1588,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be 'framework' // Object.is equality"
+      }
+    },
+    {
+      "profile": "p21-framework",
+      "site": "frameworks.test.ts",
+      "title": "astroResolver.resolve — Astro global and virtual modules claims astro:content virtual module imports",
+      "line": 1597,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be 'framework' // Object.is equality"
+      }
+    },
+    {
+      "profile": "p21-framework",
+      "site": "extraction.test.ts",
+      "title": "Swift property-wrapper attribute type references a Fluent `@Siblings(through: Pivot.self)` links the model to the pivot type",
+      "line": 6560,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: @Siblings metatype arg links Acronym to the pivot: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "profile": "p21-framework",
+      "site": "extraction.test.ts",
+      "title": "Swift property wrappers / attributes (blast-radius recall) links a @propertyWrapper usage to the wrapper type",
+      "line": 9067,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to include 'Sources/M/Cmd.swift'"
+      }
+    },
+    {
+      "profile": "p21-foundation",
+      "site": "foundation.test.ts",
+      "title": "SpannerCG Foundation Initialization should create .gitignore in .CodeGraph directory",
+      "line": 65,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '/index.sqlite3\\n/index.sqlite3-wal\\n/…' to contain '*'"
+      }
+    },
+    {
+      "profile": "p21-foundation",
+      "site": "foundation.test.ts",
+      "title": "SpannerCG Foundation Initialization should throw if already initialized",
+      "line": 80,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [Function] to throw an error"
+      }
+    },
+    {
+      "profile": "p21-foundation",
+      "site": "foundation.test.ts",
+      "title": "SpannerCG Foundation Opening Projects should throw if not initialized",
+      "line": 100,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [Function] to throw error matching /not initialized/i but got 'Error: unable to open database file: …'"
+      }
+    },
+    {
+      "profile": "p21-foundation",
+      "site": "foundation.test.ts",
+      "title": "SpannerCG Foundation Directory Management upgrades a stale pre-wildcard .gitignore in place (issue #788)",
+      "line": 259,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '# SpannerCG data files\\n# These are l…' to contain '\\n*\\n'"
+      }
+    },
+    {
+      "profile": "p21-foundation",
+      "site": "foundation.test.ts",
+      "title": "SpannerCG Foundation Graph Query Methods should throw \"Node not found\" for non-existent nodes",
+      "line": 323,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [Function] to throw error matching /not found/i but got 'Error: Query returned no rows'"
+      }
+    },
+    {
+      "profile": "p21-foundation",
+      "site": "foundation.test.ts",
+      "title": "SpannerCG Foundation Graph Query Methods should return empty results for non-existent nodes",
+      "line": 332,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: Error: Query returned no rows"
+      }
+    },
+    {
+      "profile": "p21-foundation",
+      "site": "foundation.test.ts",
+      "title": "Query Builder should return null for non-existent node",
+      "line": 420,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: Error: unknown repository: r"
+      }
+    },
+    {
+      "profile": "p21-foundation",
+      "site": "foundation.test.ts",
+      "title": "Query Builder should return empty array for nodes in non-existent file",
+      "line": 425,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: Error: unknown repository: r"
+      }
+    },
+    {
+      "profile": "p21-foundation",
+      "site": "foundation.test.ts",
+      "title": "Query Builder should return empty array for edges from non-existent node",
+      "line": 430,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: Error: unknown repository: r"
+      }
+    },
+    {
+      "profile": "p21-foundation",
+      "site": "foundation.test.ts",
+      "title": "Query Builder should return null for non-existent file",
+      "line": 435,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: Error: unknown repository: r"
+      }
+    },
+    {
+      "profile": "p21-foundation",
+      "site": "foundation.test.ts",
+      "title": "Query Builder should return empty array for files when none tracked",
+      "line": 440,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: Error: unknown repository: r"
+      }
+    },
+    {
+      "profile": "p21-foundation",
+      "site": "integration/full-pipeline.test.ts",
+      "title": "Integration: full pipeline keeps indexing files when one file has a parse error",
+      "line": 187,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: Error: extract src/broken.ts (snapshot unchanged on error)"
+      }
+    },
+    {
+      "profile": "p21-foundation",
+      "site": "unparseable-file-tracking.test.ts",
+      "title": "unindexable-file tracking (perpetual re-add fix) tracks scanner-admitted but unindexable files; later syncs see no changes",
+      "line": 36,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 1 to be +0 // Object.is equality"
+      }
+    },
+    {
+      "profile": "p22-index",
+      "site": "extraction.test.ts",
+      "title": "Python absolute module import resolution Django include() links the root URLconf to the included app urls module",
+      "line": 5935,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: root urlconf depends on the included app urls: expected false to be true // Object.is equality",
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "profile": "p22-index",
+      "site": "extraction.test.ts",
+      "title": "Rust module-path call resolution Rocket `routes![…]` / `catchers![…]` macros link the mount to the handler fns",
+      "line": 6438,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: routes![] links post_users to its mount in lib.rs: expected false to be true // Object.is equality",
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "profile": "p22-framework",
+      "site": "rn-event-channel.test.ts",
+      "title": "RN event channel synthesizer synthesizes an edge from ObjC sendEventWithName: to JS addListener handler",
+      "line": 31,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 0 to be greater than or equal to 1"
+      }
+    },
+    {
+      "profile": "p22-framework",
+      "site": "rn-event-channel.test.ts",
+      "title": "RN event channel synthesizer falls back to enclosing JS function when addListener handler is a parameter (wrapper-API pattern)",
+      "line": 81,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      }
+    },
+    {
+      "profile": "p22-framework",
+      "site": "rn-event-channel.test.ts",
+      "title": "RN event channel synthesizer synthesizes an edge from a Java sendEvent(ctx, \"X\", body) wrapper to a JS handler",
+      "line": 134,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 0 to be greater than or equal to 1"
+      }
+    },
+    {
+      "profile": "p22-framework",
+      "site": "expo-modules.test.ts",
+      "title": "Expo Modules end-to-end — JS caller → native AsyncFunction JS callsite of a literal AsyncFunction(\"name\") resolves to the native impl node",
+      "line": 104,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+      }
+    },
+    {
+      "profile": "p22-framework",
+      "site": "expo-modules.test.ts",
+      "title": "Expo Modules end-to-end — JS caller → native AsyncFunction extracts GENERIC-typed Kotlin AsyncFunction<T> and pairs the iOS + Android impls",
+      "line": 163,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+      }
+    },
+    {
+      "profile": "p22-framework",
+      "site": "fabric-view.test.ts",
+      "title": "Fabric end-to-end: JSX consumer → Fabric component → native class connects <MyView/> JSX to the native ObjC class via Fabric synthesizer",
+      "line": 74,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+      }
+    },
+    {
+      "profile": "p22-framework",
+      "site": "react-native-bridge.test.ts",
+      "title": "React Native cross-platform pairing — end to end links the Android (@ReactMethod) and iOS (RCT_EXPORT_METHOD) impls of a JS-called method",
+      "line": 313,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+      }
+    },
+    {
+      "profile": "p22-framework",
+      "site": "vuex-dispatch-synthesizer.test.ts",
+      "title": "vuex-dispatch synthesizer bridges namespaced dispatch + local commit to the right store handler, excluding an api collision",
+      "line": 36,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be truthy"
+      }
+    },
+    {
+      "profile": "p22-framework",
+      "site": "rtk-query-synthesizer.test.ts",
+      "title": "rtk-query synthesizer extracts endpoints + generated hooks and bridges hook→endpoint (arrow + method + lazy + factory forms)",
+      "line": 37,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 0 to be greater than 0"
+      }
+    },
+    {
+      "profile": "p22-framework",
+      "site": "extraction.test.ts",
+      "title": "SvelteKit load → page synthesizer links a +page.svelte to its OWN directory's +page.server.js load, not another route's",
+      "line": 6480,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: load links to its own page: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "profile": "p22-framework",
+      "site": "extraction.test.ts",
+      "title": "Nuxt nested auto-imported component resolution links a `<MediaCard/>` usage to components/media/Card.vue (Nuxt dir-prefixed auto-import)",
+      "line": 6523,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: <MediaCard> links Grid to media/Card.vue: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "profile": "p22-framework",
+      "site": "bounded-framework-ids.test.ts",
+      "title": "framework extractor end-to-end (the crash reproducer) a pathological route literal no longer produces an oversized node id",
+      "line": 45,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 0 to be greater than 0"
+      }
+    },
+    {
+      "profile": "p22-store",
+      "site": "census.test.ts",
+      "title": "census classification flags fixture directories (case-insensitive testData), keeps test code IN",
+      "line": 28,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'test' to be 'code' // Object.is equality"
+      }
+    },
+    {
+      "profile": "p22-store",
+      "site": "census.test.ts",
+      "title": "census classification scip advice distinguishes compiler-verified from heuristic-only",
+      "line": 44,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: native census does not publish per-language SCIP producer advice"
+      }
+    },
+    {
+      "profile": "p22-store",
+      "site": "census.test.ts",
+      "title": "census report folds counts, breaks out roles, recommends only un-excluded fixtures, previews indexed dirs",
+      "line": 54,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 6 to be 7 // Object.is equality"
+      }
+    },
+    {
+      "profile": "p22-store",
+      "site": "census.test.ts",
+      "title": "census report clean corpus reports no recommendations",
+      "line": 88,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\\n  \"existingExcludes\": [],\\n  \"inde…' to match /corpus looks clean/"
+      }
+    },
+    {
+      "profile": "p22-store",
+      "site": "foundation.test.ts",
+      "title": "SPANNERCG_DIR override (#636) codeGraphDirName() honors a valid override",
+      "line": 468,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '.spannercg' to be '.spannercg-win' // Object.is equality"
+      }
+    },
+    {
+      "profile": "p22-store",
+      "site": "foundation.test.ts",
+      "title": "SPANNERCG_DIR override (#636) init writes the index under the overridden directory, not .spannercg",
+      "line": 500,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "profile": "p22-store",
+      "site": "foundation.test.ts",
+      "title": "SPANNERCG_DIR override (#636) two index dirs coexist in one tree and the override side skips the sibling",
+      "line": 513,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "profile": "p22-mcp",
+      "site": "integration/mcp-input-limits.test.ts",
+      "title": "MCP input size limits rejects an oversize query on spannercg_search",
+      "line": 57,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: Native JSON-RPC -32602: query exceeds the maximum length of 4096 UTF-8 bytes",
+        "observed_assertion_calls": 0,
+        "asserted": false
+      }
+    },
+    {
+      "profile": "p22-mcp",
+      "site": "integration/mcp-input-limits.test.ts",
+      "title": "MCP input size limits rejects an oversize query on spannercg_explore",
+      "line": 64,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: Native JSON-RPC -32602: query exceeds the maximum length of 4096 UTF-8 bytes",
+        "observed_assertion_calls": 0,
+        "asserted": false
+      }
+    },
+    {
+      "profile": "p22-mcp",
+      "site": "integration/mcp-input-limits.test.ts",
+      "title": "MCP input size limits rejects an oversize symbol on spannercg_callers",
+      "line": 71,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: Native JSON-RPC -32602: symbol exceeds the maximum length of 4096 UTF-8 bytes",
+        "observed_assertion_calls": 0,
+        "asserted": false
+      }
+    },
+    {
+      "profile": "p22-mcp",
+      "site": "integration/mcp-input-limits.test.ts",
+      "title": "MCP input size limits rejects an oversize symbol on spannercg_impact",
+      "line": 78,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: Native JSON-RPC -32602: symbol exceeds the maximum length of 4096 UTF-8 bytes",
+        "observed_assertion_calls": 0,
+        "asserted": false
+      }
+    },
+    {
+      "profile": "p22-mcp",
+      "site": "integration/mcp-input-limits.test.ts",
+      "title": "MCP input size limits rejects an oversize projectPath",
+      "line": 85,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: Native JSON-RPC -32602: projectPath exceeds the maximum length of 4096 UTF-8 bytes",
+        "observed_assertion_calls": 0,
+        "asserted": false
+      }
+    },
+    {
+      "profile": "p22-mcp",
+      "site": "integration/mcp-input-limits.test.ts",
+      "title": "MCP input size limits rejects an oversize path filter on spannercg_files",
+      "line": 95,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: Native JSON-RPC -32602: path exceeds the maximum length of 4096 UTF-8 bytes",
+        "observed_assertion_calls": 0,
+        "asserted": false
+      }
+    },
+    {
+      "profile": "p22-mcp",
+      "site": "integration/mcp-input-limits.test.ts",
+      "title": "MCP input size limits rejects an oversize glob pattern on spannercg_files",
+      "line": 102,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: Native JSON-RPC -32602: pattern exceeds the maximum length of 4096 UTF-8 bytes",
+        "observed_assertion_calls": 0,
+        "asserted": false
+      }
+    },
+    {
+      "profile": "p22-mcp",
+      "site": "integration/mcp-input-limits.test.ts",
+      "title": "MCP input size limits rejects a non-string projectPath",
+      "line": 109,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: Native JSON-RPC -32602: projectPath must be a string",
+        "observed_assertion_calls": 0,
+        "asserted": false
+      }
+    },
+    {
+      "profile": "p22-mcp",
+      "site": "mcp-require-project-path.test.ts",
+      "title": "No-default-project requires projectPath in the schema (#993) marks projectPath required on spannercg_explore when no default project is loaded",
+      "line": 43,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [ 'query' ] to include 'projectPath'",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "profile": "p22-mcp",
+      "site": "mcp-require-project-path.test.ts",
+      "title": "No-default-project requires projectPath in the schema (#993) requires projectPath on EVERY exposed tool, incl. ones with no prior required list",
+      "line": 50,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [ 'query' ] to include 'projectPath'",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "profile": "p22-mcp",
+      "site": "mcp-require-project-path.test.ts",
+      "title": "No-default-project requires projectPath in the schema (#993) a missing projectPath with no default is still SUCCESS-shaped guidance, not isError",
+      "line": 71,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected true to be undefined",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "profile": "p22-mcp",
+      "site": "mcp-require-project-path.test.ts",
+      "title": "A default project keeps projectPath OPTIONAL (#993) a bare call (no projectPath) still falls back to the default project",
+      "line": 105,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be undefined",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "profile": "p22-mcp",
+      "site": "mcp-unindexed.test.ts",
+      "title": "No-root-index session policy initialize returns the per-project instructions (not \"inactive\", not the full playbook)",
+      "line": 121,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 5,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'Read-only indexed snapshots, not the …' to match /projectPath/",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "profile": "p22-mcp",
+      "site": "mcp-unindexed.test.ts",
+      "title": "No-root-index session policy a query by projectPath reaches an INDEXED sub-project of an unindexed root (monorepo) (#964)",
+      "line": 149,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected true to be undefined",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "profile": "p22-mcp",
+      "site": "mcp-unindexed.test.ts",
+      "title": "No-root-index session policy an INDEXED workspace still gets the full playbook and the explore tool",
+      "line": 178,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'Read-only indexed snapshots, not the …' to match /How to query/",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "profile": "p22-mcp",
+      "site": "mcp-unindexed.test.ts",
+      "title": "No-error policy on expected conditions cross-project query to an unindexed path is SUCCESS-shaped guidance, not isError",
+      "line": 210,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected true to be undefined",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "profile": "p22-mcp",
+      "site": "mcp-unindexed.test.ts",
+      "title": "No-error policy on expected conditions no-default-project (working-directory detection miss) is SUCCESS-shaped guidance",
+      "line": 222,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected true to be undefined",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "profile": "p22-mcp",
+      "site": "mcp-unindexed.test.ts",
+      "title": "search kind filter kind: 'type' (the advertised enum value) finds type aliases",
+      "line": 263,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be undefined",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "profile": "p23-extract",
+      "site": "extraction.test.ts",
+      "title": "Ruby mixins (include/extend/prepend) links include/extend/prepend to the mixed-in module across files",
+      "line": 5497,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: Trackable should be depended on by Model: expected [ 'Trackable', 'track' ] to include 'Model'"
+      }
+    },
+    {
+      "profile": "p23-extract",
+      "site": "extraction.test.ts",
+      "title": "Ruby mixins (include/extend/prepend) resolves require / require_relative to the required file",
+      "line": 5543,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "profile": "p23-extract",
+      "site": "resolution.test.ts",
+      "title": "Resolution Module Name Matcher should resolve Erlang -behaviour refs only to module namespaces",
+      "line": 94,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: NativeOperationUnavailable: injected JS name-matcher context is not an indexed repository",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 149,
+          "column": 14
+        },
+        "failure_count": 1
+      }
+    },
+    {
+      "profile": "p23-index",
+      "site": "extraction.test.ts",
+      "title": "Razor / Blazor markup extraction links @model and Blazor component tags to their C# types; ignores HTML elements",
+      "line": 6005,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: @model links the view: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "profile": "p23-index",
+      "site": "extraction.test.ts",
+      "title": "Razor / Blazor markup extraction delegates Blazor @code block C# to cover types used in component logic",
+      "line": 6088,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: @code usage links the component to the service: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "profile": "p23-index",
+      "site": "extraction.test.ts",
+      "title": "Chained method-call resolution (C# extension methods) resolves a chained extension-method call (a.b.Method()) to its definition",
+      "line": 6155,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: chained extension call resolves to its definition: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "profile": "p23-index",
+      "site": "extraction.test.ts",
+      "title": "Nested non-submodule git repos does not crash on a non-UTF-8 (DLP-encrypted) .gitignore (#682)",
+      "line": 7279,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [Function] to not throw an error but 'Error: NATIVE_SCAN_REFUSED: non-UTF-8…' was thrown"
+      }
+    },
+    {
+      "profile": "p23-framework",
+      "site": "celery-dispatch-synthesizer.test.ts",
+      "title": "celery-dispatch synthesizer bridges .delay()/.apply_async() to decorated tasks, ignoring non-task and canvas dispatch",
+      "line": 32,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [ 'invalidate_cache', 'send_email' ] to deeply equal [ 'crunch', 'invalidate_cache', …(1) ]"
+      }
+    },
+    {
+      "profile": "p23-framework",
+      "site": "mediatr-dispatch-synthesizer.test.ts",
+      "title": "mediatr-dispatch synthesizer bridges Send/Publish to the matching Handle across inline, local, and param arg forms",
+      "line": 38,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [ 'Create', 'Delete', 'GetThings' ] to deeply equal [ 'Create', 'Delete', …(2) ]"
+      }
+    },
+    {
+      "profile": "p23-framework",
+      "site": "spring-event-synthesizer.test.ts",
+      "title": "spring-event synthesizer bridges publishEvent(new X) to every listener form of X, ignoring unheard events and non-listeners",
+      "line": 39,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'onApplicationEvent' ]"
+      }
+    },
+    {
+      "profile": "p23-framework",
+      "site": "synthesis-tail-scaling.test.ts",
+      "title": "synthesis-tail scaling (#1212) kotlin expect/actual still bridges through the streamed decorator query",
+      "line": 33,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 0 to be greater than or equal to 1"
+      }
+    },
+    {
+      "profile": "p23-store",
+      "site": "security.test.ts",
+      "title": "FileLock should acquire and release a lock",
+      "line": 53,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 3
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected NaN to be $VITEST_PID // Object.is equality",
+        "assertion_calls": 2
+      }
+    },
+    {
+      "profile": "p23-store",
+      "site": "security.test.ts",
+      "title": "FileLock should prevent double acquisition within same process",
+      "line": 65,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 1
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [Function] to throw error matching /locked by another process/ but got 'writer busy: another cooperating writ…'",
+        "assertion_calls": 1
+      }
+    },
+    {
+      "profile": "p23-store",
+      "site": "security.test.ts",
+      "title": "FileLock should execute function with withLock",
+      "line": 89,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 3
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected true to be false // Object.is equality",
+        "assertion_calls": 3
+      }
+    },
+    {
+      "profile": "p23-store",
+      "site": "security.test.ts",
+      "title": "FileLock should release lock even if function throws",
+      "line": 101,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 2
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected true to be false // Object.is equality",
+        "assertion_calls": 2
+      }
+    },
+    {
+      "profile": "p23-store",
+      "site": "security.test.ts",
+      "title": "FileLock should execute async function with withLockAsync",
+      "line": 113,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 3
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected true to be false // Object.is equality",
+        "assertion_calls": 3
+      }
+    },
+    {
+      "profile": "p23-store",
+      "site": "security.test.ts",
+      "title": "FileLock should release lock even if async function throws",
+      "line": 125,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 2
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected true to be false // Object.is equality",
+        "assertion_calls": 2
+      }
+    },
+    {
+      "profile": "p23-store",
+      "site": "security.test.ts",
+      "title": "Symlink escape prevention (#527) allows a not-yet-existing path inside the root (ENOENT — files about to be written)",
+      "line": 220,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 1
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected null not to be null",
+        "assertion_calls": 1
+      }
+    },
+    {
+      "profile": "p23-store",
+      "site": "security.test.ts",
+      "title": "Symlink escape prevention (#527) still allows an in-repo symlink that stays WITHIN the root (no over-blocking)",
+      "line": 238,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 1
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected null not to be null",
+        "assertion_calls": 1
+      }
+    },
+    {
+      "profile": "p23-store",
+      "site": "security.test.ts",
+      "title": "Symlink escape prevention (#527) allowSymlinkEscape follows an in-repo symlink to an out-of-root FILE (indexing read)",
+      "line": 247,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 1
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected null not to be null",
+        "assertion_calls": 1
+      }
+    },
+    {
+      "profile": "p23-store",
+      "site": "security.test.ts",
+      "title": "Symlink escape prevention (#527) allowSymlinkEscape follows a path through an in-repo out-of-root DIR symlink (indexing read)",
+      "line": 252,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 1
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected null not to be null",
+        "assertion_calls": 1
+      }
+    },
+    {
+      "profile": "p23-store",
+      "site": "security.test.ts",
+      "title": "Symlink escape prevention (#527) end-to-end: getCode never serves an out-of-root file reached via a dir symlink",
+      "line": 263,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 1
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: expected any number of assertion, but got none",
+        "assertion_calls": 0
+      }
+    },
+    {
+      "profile": "p23-store",
+      "site": "security.test.ts",
+      "title": "Symlink escape prevention (#527) end-to-end (#935): indexes source reached through an in-root dir symlink to outside",
+      "line": 282,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 2
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to include 'vendoredHelper'",
+        "assertion_calls": 1
+      }
+    },
+    {
+      "profile": "p23-store",
+      "site": "security.test.ts",
+      "title": "JSON.parse Error Boundaries in DB should not crash when node has malformed JSON in decorators column",
+      "line": 545,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 3
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: no such column: decorators",
+        "assertion_calls": 0
+      }
+    },
+    {
+      "profile": "p23-store",
+      "site": "security.test.ts",
+      "title": "JSON.parse Error Boundaries in DB should not crash when edge has malformed JSON in metadata column",
+      "line": 570,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 4
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: no such column: metadata",
+        "assertion_calls": 0
+      }
+    },
+    {
+      "profile": "p23-store",
+      "site": "security.test.ts",
+      "title": "JSON.parse Error Boundaries in DB should not crash when file record has malformed JSON in errors column",
+      "line": 599,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 3
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: no such column: errors",
+        "assertion_calls": 0
+      }
+    },
+    {
+      "profile": "p23-mcp",
+      "site": "cli-no-color.test.ts",
+      "title": "CLI color handling (#1281) FORCE_COLOR=1 emits ANSI codes even though stdout is piped",
+      "line": 98,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\\n  \"counts\": {\\n    \"explicitEdges\"…' to match /\\x1b\\[/",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "profile": "p23-mcp",
+      "site": "cli-no-color.test.ts",
+      "title": "CLI color handling (#1281) --color forces ANSI codes on piped stdout; --no-color wins over FORCE_COLOR",
+      "line": 103,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: Command failed: /opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node $TMP/rust/dist/bin/codegraph.js status --color",
+        "observed_assertion_calls": 0,
+        "asserted": false
+      }
+    },
+    {
+      "profile": "p23-mcp",
+      "site": "cli-repo-flag.test.ts",
+      "title": "read commands advertise --repo in --help affected --help lists --repo",
+      "line": 81,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'discover tests reachable through stat…' to contain 'shared instance'",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "profile": "p23-mcp",
+      "site": "cli-repo-flag.test.ts",
+      "title": "read commands advertise --repo in --help callees --help lists --repo",
+      "line": 81,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'usage: codeweave callees [options] <s…' to contain 'shared instance'",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "profile": "p23-mcp",
+      "site": "cli-repo-flag.test.ts",
+      "title": "read commands advertise --repo in --help callers --help lists --repo",
+      "line": 81,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'usage: codeweave callers [options] <s…' to contain 'shared instance'",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "profile": "p23-mcp",
+      "site": "cli-repo-flag.test.ts",
+      "title": "read commands advertise --repo in --help files --help lists --repo",
+      "line": 81,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'usage: codeweave files [options]\\n\\no…' to contain 'shared instance'",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "profile": "p23-mcp",
+      "site": "cli-repo-flag.test.ts",
+      "title": "read commands advertise --repo in --help impact --help lists --repo",
+      "line": 81,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'usage: codeweave impact [options] <sy…' to contain 'shared instance'",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "profile": "p23-mcp",
+      "site": "cli-repo-flag.test.ts",
+      "title": "read commands advertise --repo in --help node --help lists --repo",
+      "line": 81,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'usage: codeweave node [options] [symb…' to contain 'shared instance'",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "profile": "p23-mcp",
+      "site": "cli-repo-flag.test.ts",
+      "title": "read commands advertise --repo in --help query --help lists --repo",
+      "line": 81,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'usage: codeweave query [options] <que…' to contain 'shared instance'",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "profile": "p23-mcp",
+      "site": "cli-repo-flag.test.ts",
+      "title": "--repo with no shared instance configured fails with actionable guidance affected --repo <name> → \"No shared instance is configured\" + non-zero exit",
+      "line": 96,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'Error: cannot open the configured gra…' to contain 'No shared instance is configured'",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "profile": "p23-mcp",
+      "site": "cli-repo-flag.test.ts",
+      "title": "--repo with no shared instance configured fails with actionable guidance callees --repo <name> → \"No shared instance is configured\" + non-zero exit",
+      "line": 96,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'Error: cannot open the configured gra…' to contain 'No shared instance is configured'",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "profile": "p23-mcp",
+      "site": "cli-repo-flag.test.ts",
+      "title": "--repo with no shared instance configured fails with actionable guidance callers --repo <name> → \"No shared instance is configured\" + non-zero exit",
+      "line": 96,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'Error: cannot open the configured gra…' to contain 'No shared instance is configured'",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "profile": "p23-mcp",
+      "site": "cli-repo-flag.test.ts",
+      "title": "--repo with no shared instance configured fails with actionable guidance files --repo <name> → \"No shared instance is configured\" + non-zero exit",
+      "line": 96,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'Error: cannot open the configured gra…' to contain 'No shared instance is configured'",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "profile": "p23-mcp",
+      "site": "cli-repo-flag.test.ts",
+      "title": "--repo with no shared instance configured fails with actionable guidance impact --repo <name> → \"No shared instance is configured\" + non-zero exit",
+      "line": 96,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'Error: cannot open the configured gra…' to contain 'No shared instance is configured'",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "profile": "p23-mcp",
+      "site": "cli-repo-flag.test.ts",
+      "title": "--repo with no shared instance configured fails with actionable guidance node --repo <name> → \"No shared instance is configured\" + non-zero exit",
+      "line": 96,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'Error: cannot open the configured gra…' to contain 'No shared instance is configured'",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "profile": "p23-mcp",
+      "site": "cli-repo-flag.test.ts",
+      "title": "--repo with no shared instance configured fails with actionable guidance query --repo <name> → \"No shared instance is configured\" + non-zero exit",
+      "line": 96,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'Error: cannot open the configured gra…' to contain 'No shared instance is configured'",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "profile": "p23-mcp",
+      "site": "cli-version.test.ts",
+      "title": "spannercg version affordances `spannercg --version` prints exactly the package version",
+      "line": 44,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'codeweave 0.1.0' to be '0.1.19' // Object.is equality",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "profile": "p23-mcp",
+      "site": "cli-version.test.ts",
+      "title": "spannercg version affordances `spannercg -V` prints exactly the package version",
+      "line": 44,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'codeweave 0.1.0' to be '0.1.19' // Object.is equality",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "profile": "p23-mcp",
+      "site": "cli-version.test.ts",
+      "title": "spannercg version affordances `spannercg -v` prints exactly the package version",
+      "line": 44,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'codeweave 0.1.0' to be '0.1.19' // Object.is equality",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "profile": "p23-mcp",
+      "site": "cli-version.test.ts",
+      "title": "spannercg version affordances `spannercg -version` prints exactly the package version",
+      "line": 44,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'codeweave 0.1.0' to be '0.1.19' // Object.is equality",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "profile": "p23-mcp",
+      "site": "cli-version.test.ts",
+      "title": "spannercg version affordances `spannercg version` prints exactly the package version",
+      "line": 44,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'codeweave 0.1.0' to be '0.1.19' // Object.is equality",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "profile": "p23-mcp",
+      "site": "cli-version.test.ts",
+      "title": "spannercg version affordances `spannercg help` prints usage and the command list",
+      "line": 53,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'Self-hosted code graph for coding age…' to contain 'Usage: spannercg'",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "profile": "p23-mcp",
+      "site": "cli-version.test.ts",
+      "title": "spannercg version affordances hides the internal `serve` command from --help",
+      "line": 59,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'Self-hosted code graph for coding age…' not to match /^\\s+serve\\b/m",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "profile": "p23-mcp",
+      "site": "cli-version.test.ts",
+      "title": "spannercg version affordances a trailing `-v` is still the subcommand's --verbose, not the version intercept",
+      "line": 66,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'error: unexpected argument \\'-v\\' fou…' to contain 'Initialized .spannercg'",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "profile": "p23-mcp",
+      "site": "mcp-initialize.test.ts",
+      "title": "MCP initialize handshake (issue #172) sends initialize response BEFORE tryInitializeDefault finishes",
+      "line": 138,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: Timed out waiting for predicate. Events: [{\"seq\":0,\"stream\":\"stdout\",\"text\":\"{\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":0,\\\"result\\\":{\\\"protocolVersion\\\":\\\"2025-11-25\\\",\\\"capabilities\\\":{\\\"tools\\\":{}},\\\"serverInfo\\\":{\\\"name\\\":\\\"codeweave\\\",\\\"version\\\":\\\"0.1.0\\\"},\\\"instructions\\\":\\\"Read-only indexed snapshots, not the live filesystem. Use tools/list for the available",
+        "observed_assertion_calls": 0,
+        "asserted": false
+      }
+    },
+    {
+      "profile": "p23-mcp",
+      "site": "mcp-initialize.test.ts",
+      "title": "MCP initialize handshake (issue #172) answers resources/list and prompts/list with empty lists, not -32601 (issue #621)",
+      "line": 166,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected { code: -32601, …(1) } to be undefined",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "profile": "p23-mcp",
+      "site": "mcp-roots.test.ts",
+      "title": "MCP project resolution via roots/list (issue #196) resolves the project from the client roots/list when no rootUri is sent",
+      "line": 104,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "Error: Timed out. Messages so far: [{\"jsonrpc\":\"2.0\",\"id\":0,\"result\":{\"protocolVersion\":\"2025-11-25\",\"capabilities\":{\"tools\":{}},\"serverInfo\":{\"name\":\"codeweave\",\"version\":\"0.1.0\"},\"instructions\":\"Read-only indexed snapshots, not the live filesystem. Use tools/list for the available operations and selectors. Pass a published repo ID unless the archive has ex",
+        "observed_assertion_calls": 0,
+        "asserted": false
+      }
+    },
+    {
+      "profile": "p23-mcp",
+      "site": "mcp-roots.test.ts",
+      "title": "MCP project resolution via roots/list (issue #196) returns an actionable error when there is no rootUri and no roots capability",
+      "line": 136,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 5,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'cannot open the configured graph for …' to contain 'No SpannerCG project is loaded'",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "profile": "p23-mcp",
+      "site": "mcp-roots.test.ts",
+      "title": "MCP project resolution via roots/list (issue #196) honors an explicit rootUri without asking the client for roots",
+      "line": 161,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'cannot open the configured graph for …' to contain 'SpannerCG Status'",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    }
+  ],
+  "scope": "Raw outcomes by actual execution; one conditional installer did not assert upstream. Reference-only includes an injected graph, renderer, mock source and global installation cases. Windows-only originals were not executed on this Linux candidate. Distinct parameter variants are genuine original invocations, not additional source declarations. Several suites overlap on a declaration."
+}

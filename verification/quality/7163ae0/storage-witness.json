@@ -1,0 +1,116 @@
+{
+  "product_commit": "7163ae0719424e2d80d171e74e25418ad9928271",
+  "verifier_commit": "76de4f36baeb45ecccb7a01dccfed85939a26ec4",
+  "product_manifest_sha256": "b912523fce3686caf7801455b948db5dc6f62af0458b42f4b464975ce1a6a28f",
+  "sampler_sha256": "79dfad60838ba1a9bb666bf0c3e7aa06022829eeeeb26eed97ad93b91391d67d",
+  "samples_sha256": "d63611de655a08fa78ca90c4815a5c8b706383b16ca2b7b55708ba41c950e51f",
+  "linker_driver_sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+  "wrapper_sha256": "711b3b722fff4a040f4b8b3da0333700798025b2cdf16089f06db75e20850b67",
+  "link_samples_sha256": "886c3a55c9bfa905fe2d51c6afdf2fbf38a9212532381cb16305277661ba78d3",
+  "links": {
+    "auxiliary_transports": {
+      "count": 94,
+      "last_completed": {
+        "stage": "auxiliary_transports",
+        "output": "probe-target/release/build/spannercg/d10e2606a93180a1/out/managed_toml_probe",
+        "start_ns": 1798042693709070688,
+        "end_ns": 1798042693736517847,
+        "start": {
+          "254:16": [
+            9195683840,
+            1117491
+          ],
+          "0:39": [
+            5214810112,
+            1274819
+          ]
+        },
+        "end": {
+          "254:16": [
+            9194553344,
+            1117490
+          ],
+          "0:39": [
+            5214810112,
+            1274819
+          ]
+        },
+        "exit": 0,
+        "arg_count": 117,
+        "arg_digest": "e4aebd29a74a12c6bb4adef5c7a3be8ebd40b52ed696beaa25c6ce2e9b07d8a4"
+      },
+      "at_launch_or_exit_min_available_bytes": {
+        "254:16": 9194553344,
+        "0:39": 5214810112
+      },
+      "at_launch_or_exit_min_available_inodes": {
+        "254:16": 1117478,
+        "0:39": 1274819
+      }
+    },
+    "workspace": {
+      "count": 166,
+      "last_completed": {
+        "stage": "workspace",
+        "output": "cov/debug/build/cg-kernel/ceead89ef2fe158a/out/cg_kernel-ceead89ef2fe158a",
+        "start_ns": 1798043085739236768,
+        "end_ns": 1798043086019677792,
+        "start": {
+          "254:16": [
+            1422999552,
+            1116906
+          ],
+          "0:39": [
+            998920192,
+            1274795
+          ]
+        },
+        "end": {
+          "254:16": [
+            1326141440,
+            1116905
+          ],
+          "0:39": [
+            998920192,
+            1274795
+          ]
+        },
+        "exit": 0,
+        "arg_count": 146,
+        "arg_digest": "2322f43a3aa0da1e4d2c8977bdabacf1c88c6d0ba072154cd9b3122d3098bbbd"
+      },
+      "at_launch_or_exit_min_available_bytes": {
+        "254:16": 1326141440,
+        "0:39": 998920192
+      },
+      "at_launch_or_exit_min_available_inodes": {
+        "254:16": 1116905,
+        "0:39": 1274795
+      }
+    }
+  },
+  "profile_location_pilot_sha256": "99a5019884793f1797ea45fbd730568d345ff716c5537444110d328f3a42d35b",
+  "scope": "Separate mounted filesystem observations, never a sum of capacities. Entry/exit samples are actual cc invocations for recognized Rust object arguments, not all toolchain internal commands or instantaneous peak. The separate regular reporter covers tests/external/merge and may miss peaks between observations.",
+  "report_resume": {
+    "reason": "After the complete workspace-only LLVM export, the unchanged reporter could not open the former .65 baseline CLI by its original name: the already-consumed ELF had been stored losslessly to protect the current object-set reserve. No substantive case or coverage check had failed. The reporter repeated only its integrity pass, checking the reconstructed byte stream against the frozen manifest. Current workspace and external raw inputs were rehashed before and after the remaining exports. No test, raw case pass, linked object or raw profile was replaced.",
+    "previous_validator_sha256": "eacb0c34a3bc75f66a2d2d6f3c51288607a694df59f06728ecc031b50ef481e7",
+    "resumed_validator_sha256": "dbf036c5ed486ebdae2b2eac735ac125a10bb12fd0f2c642f4d0c23abf17751e",
+    "failed_driver_log_sha256": "6681dc0fa41a02f3bcfcf233d131b3f82cbe9d45293ecedae348add5af0b1765",
+    "resumed_validation_log_sha256": "6557956f81fe806628dfedfc482f1113b102018f674df9a2c672f997d0a0629a",
+    "unchanged_input_hashes": "export-resume-inputs.json",
+    "unchanged_input_hashes_sha256": "ed7bd7d539b0916f4ef3cf4cb93d4bfc1336e21982fadf9e547ebf0aee382ccd",
+    "original_workspace_export_sha256": "8a0ce66563cbd78b3885d72474e3ef22a9aee41752696d92a802f086abfb8a37",
+    "matched_object_set_sha256": "961e8e34e950cec320382d944cf334a6e346e6ffaa39f3a4dd72705d1839c1cb",
+    "storage_intervals": [
+      {
+        "file": "storage-main-sample.json",
+        "sha256": "65bc6610d0d039f2ef153728a8729ff9b1a0ac51d1081bf42a193760645b44be"
+      },
+      {
+        "file": "storage-report-sample.json",
+        "sha256": "6a5f01536e968dacc1c154c1bfdebaab70f234c3d56e85bca1329214cce7e5c7"
+      }
+    ],
+    "unmeasured_interval_seconds": 61
+  }
+}

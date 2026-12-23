@@ -1,0 +1,107 @@
+{
+  "previous_cli_sha256": "7699014180ab61afaa0c498fe74a878bda50319d5cb35b33c5ae922a786a941e",
+  "current_cli_sha256": "3b3643d6b622e07be259906ffc27980d85db05f3d33d9d152720acfb5fd7aaa3",
+  "script_sha256": "17effd0b34aaddbe875b05fe7ea3e3093e21c1bb75161717e677a522facedd33",
+  "fixture_sha256": {
+    "graph.scip": "33770f023f06c0e27700529f966ff3b7ebbb543eb8ac25017ec25c6dfc92bf2a",
+    "Cargo.toml": "15edb4ef8acbe81438eadeb0b6e2321b595f76dfc1f50825aa747c71ce6c781b",
+    "Cargo.lock": "ae480aa0f97d5cb86c14f0040ffbda37c8a89e65d6ef71ccef5cc91b3e65b312",
+    "src/lib.rs": "4ea34cd900a25179a459e464521ce922e4c971d02d2b0a2565edfa7b91203711"
+  },
+  "old_stats": {
+    "coveredFiles": 1,
+    "definitions": 8,
+    "documents": 1,
+    "outsideCorpus": 0,
+    "references": 18,
+    "relationships": 0,
+    "unmatched": 5
+  },
+  "current_stats": {
+    "coveredFiles": 1,
+    "definitions": 11,
+    "documents": 1,
+    "outsideCorpus": 0,
+    "references": 18,
+    "relationships": 0,
+    "unmatched": 2
+  },
+  "old_revision": "cg1-scip:c1945903e194d44e661c15636be768d2dd2736a9c1e4e84f0ae28136b1786d27",
+  "current_revision": "cg1-scip:51d9836896ec76910d45f5741ad95294281055314913ff2346f5455efd5e814a",
+  "old_calls": {
+    "from_store": [],
+    "from_ledger": [],
+    "unicode_call": [
+      [
+        "café",
+        25,
+        "calls",
+        27,
+        41,
+        "scip"
+      ]
+    ],
+    "café": [
+      [
+        "r#type",
+        24,
+        "calls",
+        25,
+        36,
+        "scip"
+      ]
+    ]
+  },
+  "current_calls": {
+    "from_store": [
+      [
+        "put",
+        5,
+        "calls",
+        14,
+        39,
+        "scip"
+      ]
+    ],
+    "from_ledger": [
+      [
+        "put",
+        8,
+        "calls",
+        15,
+        41,
+        "scip"
+      ]
+    ],
+    "unicode_call": [
+      [
+        "café",
+        25,
+        "calls",
+        27,
+        41,
+        "scip"
+      ]
+    ],
+    "café": [
+      [
+        "r#type",
+        24,
+        "calls",
+        25,
+        36,
+        "scip"
+      ]
+    ]
+  },
+  "exact_producer_ids": {
+    "24": "rust-analyzer cargo qualified_receiver 0.1.0 impl#[Store]`r#type`().",
+    "8": "rust-analyzer cargo qualified_receiver 0.1.0 impl#[Ledger]put().",
+    "25": "rust-analyzer cargo qualified_receiver 0.1.0 impl#[Store]`café`().",
+    "5": "rust-analyzer cargo qualified_receiver 0.1.0 impl#[Store]put()."
+  },
+  "no_op_published": false,
+  "fresh_equals_warm_all_safe_rows": true,
+  "same_source_and_artifact": true,
+  "scope": "post-pin local Rust fixture; graph relationship not a claim that the methods ran during indexing. Upstream denominator unchanged."
+}

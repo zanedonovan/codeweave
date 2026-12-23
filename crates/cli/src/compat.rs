@@ -6,6 +6,12 @@ use checkout::Checkout;
 use serde_json::{json, Value};
 use std::path::Path;
 
+#[cfg(all(unix, feature = "verification-probes"))]
+pub(crate) fn existing_file(root: &Path, relative: &str) -> Result<bool> {
+    let dir = Checkout::open(root)?;
+    Ok(dir.open_existing(relative).is_ok())
+}
+
 /// Pin the same checkout handle used for authorization; do not reopen it by path.
 pub(super) fn changes(
     store: &Store,

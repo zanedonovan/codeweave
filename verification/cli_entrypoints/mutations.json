@@ -1,0 +1,23 @@
+{
+  "revision": "b5cf37489919b2c7797e4cb61f48b47bb685d4dc",
+  "module_sha256": "9ac7c0a306a7b1ad9a6bf14c58ff788601fa2054115a877225bd2f2f4ff76f05",
+  "runner_sha256": "5a63f3b24a822075b98f1412d07be135834f880d8fa48975e29463aa7fb1ce70",
+  "control": "3 passed",
+  "results": [
+    {
+      "fault": "consume a trailing subcommand option",
+      "outcome": "killed",
+      "failing_test": "embedded_options_are_not_global_aliases"
+    },
+    {
+      "fault": "drop the single-dash word alias",
+      "outcome": "killed",
+      "failing_test": "both_legacy_version_spellings_are_standalone_aliases"
+    },
+    {
+      "fault": "accept a non-version prefix",
+      "outcome": "killed",
+      "failing_test": "native_options_and_operands_are_untouched"
+    }
+  ]
+}

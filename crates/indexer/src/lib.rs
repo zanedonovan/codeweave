@@ -29,6 +29,7 @@ mod java_wiring;
 mod jsx_render;
 mod jvm_imports;
 mod laravel_events;
+mod language_dependencies;
 mod lexical;
 mod local_rust;
 mod lombok_scope;
@@ -75,7 +76,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.65";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.66";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -211,6 +212,7 @@ fn index_impl(
     let mut es_modules = es_modules::Modules::default();
     let mut ordinary = BTreeMap::new();
     let mut local_links = BTreeMap::new();
+    let mut lang_deps = language_dependencies::Dependencies::default();
     let mut lua_layouts = lua_paths::Layouts::default();
     let mut shadowed = BTreeMap::new();
     let mut receiver_hints = BTreeMap::new();
@@ -220,6 +222,7 @@ fn index_impl(
     let mut nest_mounts = route_candidates::NestMounts::default();
     let mut swift_wrappers = route_candidates::SwiftWrappers::default();
     let mut kit_pages = route_candidates::KitPages::default();
+    let mut razor_types = mediatr::razor::Pages::default();
     let mut pinia = pinia::Bridge::default();
     let mut registry_links = registry_links::Bridge::default();
     let mut erlang_c = erlang_c_links::Bridge::default();
@@ -292,6 +295,7 @@ fn index_impl(
             }
         }
         import_evidence.scan(&graph, &text);
+        razor_types.scan(&graph, &text);
         if lang == "terraform" && !docs.contains_key(&path) {
             iac_attrs.add(&path, &text);
         }
@@ -409,6 +413,7 @@ fn index_impl(
                 shadowed.insert(path.clone(), vetoes);
             }
         }
+        lang_deps.scan(&graph, &text);
         if lang == "lua" && !docs.contains_key(&path) {
             lua_layouts.scan(&graph, &text);
         }
@@ -472,6 +477,12 @@ fn index_impl(
         frame(&mut hasher, &serde_json::to_vec(import_evidence.visible_headers())?);
     }
     let covered: BTreeSet<_> = docs.keys().map(String::as_str).collect();
+    let razor_links = razor_types.links(&corpus.dir, &files, &covered, &mediatr)?;
+    if !razor_links.is_empty() {
+        frame(&mut hasher, b"razor-field-type");
+        frame(&mut hasher, &serde_json::to_vec(&razor_links)?);
+        for (path, links) in razor_links { local_links.entry(path).or_default().extend(links); }
+    }
     let kit_links = kit_pages.links(&corpus.dir, &files, &covered)?;
     if !kit_links.is_empty() {
         frame(&mut hasher, b"sveltekit-data");
@@ -564,6 +575,7 @@ fn index_impl(
         .chain(laravel_events.apply(&covered))
         .chain(mediatr.apply(&covered))
         .chain(import_evidence.apply(&covered))
+        .chain(lang_deps.apply(&files, &covered))
         .chain(frontend_stores.apply(&mut files, &covered, &es_modules, &js_paths))
         .chain(pinia.apply(&mut files, &covered, &es_modules, &js_paths))
     {

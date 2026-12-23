@@ -1,0 +1,6 @@
+## Verification
+- [x] Authentic Spring 6.2.8 javac: unchanged six-file source rejects ApplicationListener<OrderCancelledEvent>; independent annotation POJO and corrected two-hop subtype compile. Invalid visibility, generic method and counterfeit base are rejected. Kotlin/JVM 2.2.21 explicit corrected source sets are a separate observation. See `verification/framework23/compilers.json`.
+- [x] Source and tests independently reviewed: `2c73496`; guarded both endpoints and the intervening event ancestor, unique declaration/visibility/signature, same conventional Java source root, 32-class cap and cycles.
+- [x] Original 23/23, previous .65 20/23, .66 19/23 on 80 static assertion sites. Preserve the unchanged Spring result as red; no original edits or inferred KMP target. Exact candidate CLI and source hashes in `verification/framework23/raw-7163ae0.json`.
+- [x] Immutable .66 old DB migration for identical six files equals fresh; no-op reused all six; eight corrected/removal/SCIP/duplicate controls checked warm and fresh. Two compiling selected mutants killed; scope and digests reported separately.
+- [x] Exact four-edge projected family: .65 4/4 → .66 3/4 literal, corrected .66 4/4. The lost edge is the compiler-invalid generic. The existing release policy was **not changed**. Do not equate this evidence with full 81-case acceptance.

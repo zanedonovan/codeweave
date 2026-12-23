@@ -1,0 +1,43 @@
+{
+  "packaging-unit": {
+    "ran": 30,
+    "outcome": "passed",
+    "log_sha256": "b43dc424213ce811def12699916e84866e8d9451f338a930134f0b76dade081d"
+  },
+  "phase20-census-unit": {
+    "ran": 35,
+    "outcome": "passed",
+    "log_sha256": "39541f86f4f447e0d5553654dfed7cc2d248ab45d5ed3b086f5f00022796421c"
+  },
+  "inputs": {
+    ".github/workflows/release-candidates.yml": "e15f26b9961c982ea35bb11cd8abb22273a1c6552510970500e9fb9a9e4bdaa7",
+    "packaging/native_attempt.py": "90a41590d0f60687de6f2b43ad71bc28c8fd30d2a8467a9a63c3ba5f8dd4dd03",
+    "packaging/test_native_attempt.py": "285e5b86cef60e870449f5f681522ec3014363511187a178c58ed52aad83b452",
+    "verification/quality/phase16_cohorts.py": "ff6015c6d799bda5e83681cd0ee4cb9c31f587841f4197b0dd6eba33c899bf7b",
+    "verification/quality/phase16_sites.cjs": "5f3690f4a6fd4a3a2343c658f3fe89db397208e3c8f391b55ada9beeaae321f2",
+    "verification/quality/test_phase16_cohorts.py": "cd29bcb097719613b8cdb468443c4fd228afa41d7129e4689d5c5895d4fc9f07",
+    "verification/quality/test_phase18_cohorts.py": "2d5920e9de844717a45f883106968fea7595f2cdb315c270b6993de2518322f9",
+    "verification/quality/test_phase19_cohorts.py": "b22631d63b5fbb155fbf0b62d17f1d4b27f3d1f528691dab31b095ca222a8a3d",
+    "verification/quality/phase20_cohorts.py": "261eaa83679efb730db40bf88b622a08a182ad73180469a07208c0cfcf4059c0",
+    "verification/quality/test_phase20_cohorts.py": "4dbd74bf8977f70dedaef7edee20610e8598d2fd7a23dcf34dece87f88e8f378",
+    "verification/quality/phase21_cohorts.py": "324c1f0f98da3e15952fba9079303ff40fc32ff72051900422db2375b53f2485",
+    "verification/quality/test_phase21_cohorts.py": "30a5b976f83ac8e6e01db9a2f0c7fc30f784d246e1da70ff331737759d0ab0f0",
+    "verification/quality/phase22_cohorts.py": "a969380ce864040c1b444031c0ad0f251ce201aca92e10c91ce93e3d8b330173",
+    "verification/quality/test_phase22_cohorts.py": "7d2776f0bdcaa81f3e2a60559d1f0572faa932a94edf788453dfd1e57268827d",
+    "verification/quality/phase22_parameters.cjs": "985ca19820ad6cea94df80ae12227bf0d5de22e9e4d30120f7bf7d68e542ca31",
+    "verification/quality/phase23_cohorts.py": "558e7a5574e2473a1997a77e3b3ba7e24c2d0cd4cd2bc8221b959f692494b0e9",
+    "verification/quality/test_phase23_cohorts.py": "db014015450bcac36c35bb43a14f773b457b998a87084cb82ec675f23fc0fc76",
+    "verification/quality/phase23_parameters.cjs": "aa217cec52f9dd40b35e39cec04050bff2617aaac4ea89918d0d5d93628915b7",
+    "verification/quality/link_driver_probe.py": "711b3b722fff4a040f4b8b3da0333700798025b2cdf16089f06db75e20850b67",
+    "verification/quality/qa_volumes.py": "79dfad60838ba1a9bb666bf0c3e7aa06022829eeeeb26eed97ad93b91391d67d",
+    "verification/quality/compare_branch_spans.py": "1b8bbb0e3265f2a22cdad96006ecf0b3634fb73fa44fa32366a5fc9a5b4c4684",
+    "verification/quality/test_branch_spans.py": "ba0ebb4746c3244753ce09f407b4cc3ff2b9b40b6e3c84d19e27edba21801f10",
+    "verification/quality/fresh_navigation.py": "cf06302a050bd54cb62f7342c3883ba59b5a4dd9ea1672874de7df01069b36ca",
+    "verification/quality/full_local_parity.py": "5543ad82ba1f176f676446f96a6996835df3134c652f7b4130386a1169a42579",
+    "verification/quality/test_full_local_parity_navigation.py": "3a65fa8692f130101524c7a6085c7dfeacbc57a2d759c4c6802ea18f9dc458c2",
+    "verification/quality/phase19_cohorts.py": "3d939a19f05bb69f8041257034f887bca4b9ecc6695045adf1099b2cc0d171ed",
+    "verification/quality/compare_coverage.py": "89cc98dd2c6f5c9672d4b4027c21beb240c5d7af3b885413c04bd307101553bc",
+    "verification/quality/phase18_cohorts.py": "7d252ccf673eac4ebe8cf13e2e14eaf178bc06abe26a45dc43ea16f0617abd49"
+  },
+  "qualification": "Local current-attempt guard tests only. No hosted job, known release archive, promotion, or 19+3 product mutation replay is represented by these unit tests."
+}

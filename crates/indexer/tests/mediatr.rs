@@ -337,3 +337,174 @@ fn dotted_framework_name_can_be_shadowed_and_global_qualifier_is_distinct() {
 
 #[path = "csharp_slots/cases.rs"]
 mod declared_slots;
+
+#[test]
+fn razor_import_ownership_tracks_scope_shadow_and_fresh_without_executing_a_project() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    let mut db = Store::memory().unwrap();
+    let page = "<h1>List</h1>\n@code {\n  private CatalogBrand _b = new CatalogBrand();\n}\n";
+    put(
+        root,
+        "Entities/E.cs",
+        "namespace App.Entities { public class CatalogBrand {} }",
+    );
+    put(
+        root,
+        "Models/M.cs",
+        "namespace App.Models { public class CatalogBrand {} }",
+    );
+    put(root, "Pages/List.razor", page);
+    put(root, "Pages/_Imports.razor", "@using App.Models\n");
+    fn got(s: &Snapshot) -> Vec<String> {
+        let target = s
+            .files
+            .iter()
+            .flat_map(|f| &f.nodes)
+            .map(|n| (&n.id, &n.qualified_name))
+            .collect::<BTreeMap<_, _>>();
+        s.files
+            .iter()
+            .filter(|f| f.path == "Pages/List.razor")
+            .flat_map(|f| &f.edges)
+            .filter(|e| e.metadata["basis"] == "razor-imported-field-type")
+            .map(|e| {
+                assert_eq!(
+                    (e.kind.as_str(), e.provenance.as_str(), e.line, e.column),
+                    ("references", "heuristic", Some(3), Some(10))
+                );
+                assert_eq!(e.metadata["classpathVerified"], false);
+                assert_eq!(e.metadata["runtimeVerified"], false);
+                target[&e.target].clone()
+            })
+            .collect()
+    }
+    let check = |db: &mut Store, expected: &[&str]| {
+        let warm = snap(root, db);
+        let fresh = snap(root, &mut Store::memory().unwrap());
+        assert_eq!(warm.revision, fresh.revision);
+        assert_eq!(got(&warm), got(&fresh));
+        assert_eq!(got(&warm), expected);
+    };
+    check(&mut db, &["App.Models::CatalogBrand"]);
+    put(root, "Pages/_Imports.razor", "@using App.Entities\n");
+    check(&mut db, &["App.Entities::CatalogBrand"]);
+    put(root, "_Imports.razor", "@using App.Models\n");
+    check(&mut db, &[]);
+    fs::remove_file(root.join("Pages/_Imports.razor")).unwrap();
+    check(&mut db, &["App.Models::CatalogBrand"]);
+    put(root, "Pages/_Imports.razor", "@namespace Unknown.Pages\n");
+    check(&mut db, &[]);
+    fs::remove_file(root.join("Pages/_Imports.razor")).unwrap();
+    put(
+        root,
+        "Models/Shadow.cs",
+        "namespace Actual.Pages { public class CatalogBrand {} }",
+    );
+    check(&mut db, &[]);
+    put(
+        root,
+        "Models/Shadow.cs",
+        "namespace Actual.Pages { public partial class List { public class CatalogBrand {} } }",
+    );
+    check(&mut db, &[]);
+    put(
+        root,
+        "Models/Shadow.cs",
+        "global using Alias = App.Entities.CatalogBrand;",
+    );
+    check(&mut db, &[]);
+    fs::remove_file(root.join("Models/Shadow.cs")).unwrap();
+    put(root, "Pages/Independent.csproj", "<Project/>");
+    check(&mut db, &[]);
+    fs::remove_file(root.join("Pages/Independent.csproj")).unwrap();
+    put(root, "Pages/List.razor", &format!("@*\n{page}*@"));
+    check(&mut db, &[]);
+    put(
+        root,
+        "Pages/List.razor",
+        "@code {\n private CatalogBrand<int> _b;\n}",
+    );
+    check(&mut db, &[]);
+    put(root, "Pages/List.razor", page);
+    check(&mut db, &["App.Models::CatalogBrand"]);
+    put(root, "folder-with-dash/BadFolder.razor", page);
+    let s = snap(root, &mut db);
+    let bad = s
+        .files
+        .iter()
+        .find(|f| f.path == "folder-with-dash/BadFolder.razor")
+        .unwrap();
+    assert!(!bad
+        .edges
+        .iter()
+        .any(|e| e.metadata["basis"] == "razor-imported-field-type"));
+}
+
+#[test]
+fn razor_page_import_and_target_must_all_be_non_scip_evidence() {
+    use prost::Message;
+    #[derive(Clone, PartialEq, Message)]
+    struct Doc {
+        #[prost(string, tag = "1")]
+        path: String,
+        #[prost(string, tag = "5")]
+        text: String,
+        #[prost(int32, tag = "6")]
+        encoding: i32,
+    }
+    #[derive(Clone, PartialEq, Message)]
+    struct Idx {
+        #[prost(message, repeated, tag = "2")]
+        docs: Vec<Doc>,
+    }
+    let d = tempdir().unwrap();
+    let p = d.path().join("repo");
+    let mut db = Store::memory().unwrap();
+    put(
+        &p,
+        "Dto.cs",
+        "namespace App.Models { public class CatalogBrand {} }",
+    );
+    put(
+        &p,
+        "Pages/List.razor",
+        "@code {\n  private CatalogBrand _b;\n}",
+    );
+    put(&p, "Pages/_Imports.razor", "@using App.Models");
+    let count = |s: Snapshot| {
+        s.files
+            .iter()
+            .flat_map(|f| &f.edges)
+            .filter(|e| e.metadata["basis"] == "razor-imported-field-type")
+            .count()
+    };
+    assert_eq!(count(snap(&p, &mut db)), 1);
+    for name in ["Dto.cs", "Pages/List.razor", "Pages/_Imports.razor"] {
+        let scip = d.path().join("doc.scip");
+        fs::write(
+            &scip,
+            Idx {
+                docs: vec![Doc {
+                    path: name.into(),
+                    text: fs::read_to_string(p.join(name)).unwrap(),
+                    encoding: 1,
+                }],
+            }
+            .encode_to_vec(),
+        )
+        .unwrap();
+        let mut separate = Store::memory().unwrap();
+        index(
+            &mut separate,
+            &p,
+            "med",
+            &IndexOptions {
+                scip: vec![scip],
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(count(separate.snapshot("med").unwrap().unwrap()), 0);
+    }
+}

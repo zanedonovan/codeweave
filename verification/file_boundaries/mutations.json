@@ -1,0 +1,28 @@
+{
+  "commit": "94f40231889f8c3ffe15f0835248f149d5c9e450",
+  "source_sha256": "e8d9e2509738c1873554aee09a447ae14cb7f7a8fddd311b63b43c98bdf6c878",
+  "test_sha256": "e25a4b8961ef9e8fed421cb3d020454cb8750e418fd9b6f3727cb5d1092f3a93",
+  "mutator_sha256": "64166ab31987700e7fc14fa724091d0a0d689a19e7ed6b558bcfb1cef8de6462",
+  "lock_sha256": "0ccdc000361a382b1ccaa648ce52c6b6e8102ef643568f4462c95ce5db502bd9",
+  "compiler": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "results": [
+    {
+      "name": "baseline",
+      "status": "passed",
+      "test": "opaque_optional_annotations_do_not_override_authoritative_identity_or_poison_other_rows",
+      "rc": 0
+    },
+    {
+      "name": "reject_first_source_line",
+      "status": "killed",
+      "test": "opaque_optional_annotations_do_not_override_authoritative_identity_or_poison_other_rows",
+      "rc": 101
+    },
+    {
+      "name": "accept_zero_line",
+      "status": "killed",
+      "test": "opaque_optional_annotations_do_not_override_authoritative_identity_or_poison_other_rows",
+      "rc": 101
+    }
+  ]
+}

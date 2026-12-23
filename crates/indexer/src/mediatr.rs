@@ -1,6 +1,7 @@
 //! MediatR cross-file dispatch constrained by project, namespace, receiver interface,
 //! message contract, handler interface and its concrete Handle parameter.
 mod scopes;
+pub(crate) mod razor;
 mod sites;
 mod type_slots;
 mod types;

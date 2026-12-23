@@ -1,0 +1,3 @@
+- [x] Bind the 22 exact source bodies and measure reference plus .65.
+- [x] Implement and independently review verified local Razor type facts and scoped controls.
+- [x] Verify real SDK and Git, claim only observed source-backed outcomes; compare warm and fresh.
