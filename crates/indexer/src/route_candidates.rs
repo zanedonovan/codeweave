@@ -8,6 +8,8 @@ mod astro;
 mod constructor;
 mod go;
 mod manifest;
+pub(crate) use manifest::probe_declaration;
+pub mod drupal;
 pub(crate) mod rest;
 mod web;
 pub use go::declares_goframe;
@@ -42,6 +44,7 @@ pub fn inspect(framework: &str, path: &str, source: &str) -> Result<Candidates> 
     ensure!(valid_path(path), "invalid repository-relative source path");
     let mut result = Candidates::default();
     match framework {
+        "drupal" => drupal::inspect(path, source, &mut result)?,
         "django" | "flask" | "fastapi" => {
             if cg_extract::detect_language(path, source) == Some("python") {
                 python::inspect(framework, path, source, &mut result)?;

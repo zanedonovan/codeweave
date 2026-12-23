@@ -278,7 +278,14 @@ fn static_routes_reject_missing_handlers_and_config_ignores_nonkeys() {
     let drupal = "events.home:\n path: '/e'\n _form: 'FormX'\n _entity_list: user\n";
     let p = extract("events.routing.yml", drupal, "yaml").unwrap();
     assert_eq!(p.nodes[0].name, "/e");
-    assert_eq!(p.references.len(), 2);
+    assert!(p.references.is_empty(), "handler keys must belong to defaults");
+    for handler in ["_form","_entity_form","_entity_list","_entity_view","_controller"] {
+        let src=format!("events.home:\n  path: '/e'\n  defaults:\n    {handler}: selected.handler\n");
+        let p=extract("events.routing.yml",&src,"yaml").unwrap();
+        assert_eq!(p.nodes[0].name,"/e");
+        assert_eq!(p.references.len(),1);
+        assert_eq!(p.references[0].reference_name,"selected.handler");
+    }
     let f = extract(
         "application.yaml",
         "a:\n x: 1\n---\nb: 2\n- list\ninvalid\n: blank\n",
@@ -371,9 +378,7 @@ fn rule_specific_config_and_route_malformed_shapes_fail_closed() {
     assert!(!p.nodes.iter().any(|n| n.name == "code"));
     let d="not-a-key\n# comment:\nshop:\n path: '/entity'\n _entity_form: x.a\n _entity_list: x.b\n _entity_view: x.c\n _form: x.d\n _controller: x.e\n _form: ''\n _entity_form: ''\n _entity_list: ''\n _entity_view: ''\n _controller: ''\n methods: PUT\n methods: [GET\n";
     let f = extract("shop.routing.yml", d, "yaml").unwrap();
-    assert_eq!(f.nodes.len(), 1);
-    assert_eq!(f.references.len(), 5);
-    assert!(f.references.iter().all(|r| !r.reference_name.is_empty()));
+    assert!(f.nodes.is_empty() && f.references.is_empty(), "malformed YAML is not a route");
 }
 #[test]
 fn source_position_and_suppression_cover_directives_bare_names_and_malformed_attributes() {

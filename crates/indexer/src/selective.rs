@@ -68,6 +68,7 @@ pub(crate) fn profile(
         && report.skipped_binary == 0
         && report.skipped_oversized == 0
         && units.len() == fs.len()
+        && units.values().all(|u| u.scoped)
         && dir.try_clone().ok().is_some_and(|d| {
             policy::ready(&d.into_std_file(), &units.keys().cloned().collect()).unwrap_or(false)
         })
@@ -277,9 +278,11 @@ pub fn sync_paths(
         let es = es_modules::Module::from_file(&f, &text)
             .context(FullScopeRequired("unsupported source module"))?;
         let typed = ts_member_calls::Links::for_file(&f, &text, &es);
-        let u = analyze(&f, &text, &es, &typed).context(FullScopeRequired(
-            "selected file uses syntax outside the ordinary-module proof",
-        ))?;
+        let u = analyze(&f, &text, &es, &typed)
+            .filter(|u| u.scoped)
+            .context(FullScopeRequired(
+                "selected file uses syntax outside the ordinary-module proof",
+            ))?;
         units.insert(p.clone(), u);
         raw.insert(p.clone(), (k, f));
         report.extracted += 1;

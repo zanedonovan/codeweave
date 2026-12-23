@@ -291,7 +291,25 @@ impl ReadView<'_> {
             .collect::<Result<BTreeMap<_, _>>>()?;
         res["revisions"] = json!(revisions);
         if let Some(b) = explore_budget {
+            let high = |v: &Value| {
+                v["nodes"].as_array().into_iter().flatten().any(|n| {
+                    matches!(
+                        n["entryEvidence"].as_str(),
+                        Some("distinctiveExact" | "multipleNameTerms")
+                    )
+                })
+            };
+            // Reserve enough room for the longer low-evidence disposition up front.
+            res["confidence"] = json!("low");
+            res["nextAction"] = json!("Refine the symbol name or indexed file path.");
             b.fit(&mut res)?;
+            if high(&res) {
+                res["confidence"] = json!("high");
+                res["nextAction"] = Value::Null;
+            }
+            if std::env::var("SPANNERCG_ADAPTIVE_EXPLORE").as_deref() != Ok("0") {
+                crate::adaptive_context::adapt(tx, &repo, req(args, "query")?, &mut res, b.total)?;
+            }
         }
         Ok(res)
     }
@@ -654,7 +672,11 @@ fn explore(db: &Connection, repo: &str, a: &Value, budget: Budget) -> Result<Val
         .split_whitespace()
         .map(|w| w.trim_matches('"'))
         .collect();
-    let rank = |n: &Node| {
+    let policy = crate::context_rank::Ranking::new(
+        &parsed.text,
+        &crate::context_rank::snapshot_tokens(db, repo)?,
+    );
+    let legacy_rank = |n: &Node| {
         if words.iter().any(|w| {
             n.name.eq_ignore_ascii_case(w)
                 || n.qualified_name.eq_ignore_ascii_case(w)
@@ -681,7 +703,30 @@ fn explore(db: &Connection, repo: &str, a: &Value, budget: Budget) -> Result<Val
         }
         5
     };
-    hits.sort_by_key(&rank);
+    let rank = |n: &Node| {
+        let (exact, count) = policy.evidence(n);
+        let legacy = legacy_rank(n);
+        // Keep explicit symbol and file choices ahead of prose. A dictionary
+        // word like "flat" alone is not confirmation of a prose intent.
+        let tier = if exact || words.len() == 1 && legacy == 0 {
+            0
+        } else if (1..=4).contains(&legacy) {
+            1
+        } else if count >= 2 {
+            2
+        } else if legacy == 0 {
+            3
+        } else {
+            4
+        };
+        (
+            tier,
+            legacy.min(4).max(1),
+            std::cmp::Reverse(count),
+            std::cmp::Reverse(policy.path_score(&n.file_path)),
+        )
+    };
+    hits.sort_by_cached_key(&rank);
     let mut truncated = hits.len() > 24;
     hits.truncate(24);
     let mut keys = BTreeSet::new();
@@ -705,7 +750,7 @@ fn explore(db: &Connection, repo: &str, a: &Value, budget: Budget) -> Result<Val
         .collect();
     // Public entry points in explicitly named files may have arrived through a
     // reference, not the initial symbol lookup. Keep them ahead of boilerplate.
-    candidates.sort_by_key(|(_, n)| rank(n));
+    candidates.sort_by_cached_key(|(_, n)| rank(n));
     for (k, n) in candidates {
         if keys.contains(&k) {
             continue;
@@ -722,6 +767,16 @@ fn explore(db: &Connection, repo: &str, a: &Value, budget: Budget) -> Result<Val
         keys.insert(k.clone());
         files.insert(f);
         let mut item = brief(&k.repo, n);
+        if k.repo == repo && hits.iter().any(|root| root.id == n.id) {
+            let (exact, count) = policy.evidence(n);
+            item["entryEvidence"] = json!(if exact {
+                "distinctiveExact"
+            } else if count >= 2 {
+                "multipleNameTerms"
+            } else {
+                "weakLexical"
+            });
+        }
         if remaining > 16 {
             let snippet = display_slice(db, &k.repo, n, remaining.min(3200))?;
             remaining -= snippet["text"].as_str().map_or(0, str::len);

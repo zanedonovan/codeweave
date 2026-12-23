@@ -1,0 +1,4 @@
+- [x] Implement repository-local ranking, confidence and bounded presentation: production 3210892; existing cg-core suites and context_rank unit tests pass.
+- [x] Replay 13 + 8 unchanged original bodies: verification/ranked_context/original-observed.json records upstream 21, port 12, nine explicit differences. No Markdown substitution.
+- [x] Exercise the actual CLI and stdio server on the exact fixture, privacy/scope, missing sites and qualified-call negatives: verification/ranked_context/public-observed.json.
+- [x] Independent source and contract review completed on this scoped behavior. Full product parity, coverage and release qualification are separate, still-open gates.

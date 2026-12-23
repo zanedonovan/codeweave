@@ -7,6 +7,8 @@ mod http;
 #[cfg(test)]
 mod http_tests;
 mod lifecycle;
+mod root_guard;
+use root_guard::safe_root;
 mod rpc;
 pub mod watch_policy;
 mod watch_queue;
@@ -77,6 +79,8 @@ enum Cmd {
         #[arg(long)]
         exclude: Vec<String>,
     },
+    /// Check a local checkout root using metadata only; does not open a graph or scan files.
+    CheckRoot { path: PathBuf },
     /// Compare two explicitly selected local Git working trees. Does not open or select any database.
     WorktreeCheck {
         #[arg(long)]
@@ -320,20 +324,6 @@ fn selected_repo(root: &Path, explicit: Option<&str>) -> Result<String> {
     );
     Ok(id)
 }
-fn safe_root(root: &Path) -> Result<PathBuf> {
-    let p = root.canonicalize().context("repo directory not found")?;
-    ensure!(
-        p.is_dir() && p.parent().is_some(),
-        "refusing filesystem root or non-directory"
-    );
-    if let Some(home) = std::env::var_os("HOME")
-        .or_else(|| std::env::var_os("USERPROFILE"))
-        .and_then(|h| fs::canonicalize(h).ok())
-    {
-        ensure!(home != p, "refusing to index an entire home directory");
-    }
-    Ok(p)
-}
 /// Entry point shared by the primary binary and the upstream-compatible name.
 pub fn run() -> Result<()> {
     let Cli {
@@ -359,6 +349,10 @@ pub fn run() -> Result<()> {
         Cmd::Setup => {
             drop(writer(&db)?);
             return out(json!({"database":db,"backend":"sqlite"}), compact);
+        }
+        Cmd::CheckRoot { path } => {
+            let reason = safe_root(&path).err().map(|e| e.to_string());
+            return out(json!({"allowed":reason.is_none(), "reason":reason}), compact);
         }
         Cmd::Census { path, exclude, yes } => {
             return out(

@@ -62,12 +62,12 @@ fn name<'a>(n: Node<'_>, s: &'a str) -> Option<&'a str> {
 /// UTF-8 byte columns from the CST and UTF-16 columns in the durable graph
 /// differ only after multibyte characters. Avoid re-scanning long minified
 /// source lines for each declaration.
-struct Index<'a> {
+pub(crate) struct Index<'a> {
     nodes: BTreeMap<(u32, u32), Vec<&'a cg_core::Node>>,
     differences: BTreeMap<u32, Vec<(usize, usize)>>,
 }
 impl<'a> Index<'a> {
-    fn new(f: &'a GraphFile, s: &str) -> Self {
+    pub(crate) fn new(f: &'a GraphFile, s: &str) -> Self {
         let mut nodes = BTreeMap::<_, Vec<_>>::new();
         for n in &f.nodes {
             nodes
@@ -104,7 +104,7 @@ impl<'a> Index<'a> {
         (row, (p.column - excess) as u32)
     }
 }
-fn at<'a>(idx: &Index<'a>, node: Node<'_>, k: &str, q: &str) -> Option<&'a str> {
+pub(crate) fn at<'a>(idx: &Index<'a>, node: Node<'_>, k: &str, q: &str) -> Option<&'a str> {
     let mut i = idx.nodes.get(&idx.position(node))?.iter().filter(|n| {
         n.kind == k && n.qualified_name == q && n.end_line == node.end_position().row as u32 + 1
     });

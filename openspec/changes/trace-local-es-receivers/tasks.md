@@ -1,0 +1,3 @@
+- [x] Replay 29 prior receiver rows + three previously unlinked same-name end-to-end sites.
+- [x] Implement authenticated local JS/TS class/member navigation and scoped replay.
+- [x] Check source/SCIP, counterexamples and compiler results and independent review.

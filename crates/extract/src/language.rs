@@ -65,7 +65,91 @@ fn header_language(source: &str) -> Option<&'static str> {
         .is_match(sample)
     {
         Some("objc")
+    } else if sample.contains("std::string") && qualified_cpp_declaration(source) {
+        Some("cpp")
     } else {
         Some("c")
+    }
+}
+
+/// Resolve a gap left by the legacy header hints. This certificate only looks
+/// at actual direct free-function declarations, never conditional bodies.
+fn qualified_cpp_declaration(source: &str) -> bool {
+    use tree_sitter::Parser;
+    if source.len() > 128 * 1024 {
+        return false;
+    }
+    let parse = |mode| {
+        let mut p = Parser::new();
+        p.set_language(&cg_kernel::grammar_for(mode)?).ok()?;
+        p.parse(source, None)
+    };
+    let Some(cpp) = parse("cpp") else {
+        return false;
+    };
+    let root = cpp.root_node();
+    if root.has_error() {
+        return false;
+    }
+    let mut csr = root.walk();
+    let mut direct = false;
+    for n in root.named_children(&mut csr).filter(|n| !n.is_extra()) {
+        match n.kind() {
+            "preproc_include" => {}
+            "preproc_call" if source[n.byte_range()].trim() == "#pragma once" => {}
+            "declaration" => {
+                let Some(f) = n
+                    .child_by_field_name("declarator")
+                    .filter(|v| v.kind() == "function_declarator")
+                else {
+                    continue;
+                };
+                if !f
+                    .child_by_field_name("declarator")
+                    .is_some_and(|v| v.kind() == "identifier")
+                {
+                    continue;
+                }
+                let exact = |v: tree_sitter::Node| {
+                    v.kind() == "qualified_identifier" && &source[v.byte_range()] == "std::string"
+                };
+                let trailing = (0..f.named_child_count())
+                    .filter_map(|i| f.named_child(i))
+                    .find(|c| c.kind() == "trailing_return_type")
+                    .and_then(|v| v.named_child(0))
+                    .and_then(|v| v.child_by_field_name("type"));
+                direct |=
+                    n.child_by_field_name("type").is_some_and(exact) || trailing.is_some_and(exact);
+            }
+            _ => return false,
+        }
+    }
+    direct && parse("c").is_some_and(|t| t.root_node().has_error())
+}
+
+#[cfg(test)]
+mod qualified {
+    use super::detect_language as detect;
+    #[test]
+    fn complete_header_requires_direct_cpp_spelling() {
+        for d in ["std::string Name();", "auto Name()->std::string;"] {
+            assert_eq!(
+                detect(
+                    "names.h",
+                    &format!("/* 😀 */\r\n#include <string>\r\n{d}\r\n")
+                ),
+                Some("cpp")
+            );
+        }
+        for d in [
+            "/* std::string Name(); */\nint Name();",
+            "const char *v=\"std::string Name();\";",
+            "#if 0\nstd::string Name();\n#endif",
+            "std::string Name();\nint broken(",
+            "#define std other\nstd::string Name();",
+            "int Name();",
+        ] {
+            assert_eq!(detect("names.h", d), Some("c"), "{d}");
+        }
     }
 }

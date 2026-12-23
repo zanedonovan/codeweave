@@ -405,3 +405,43 @@ fn scoped_static_admission_joins_saved_alias_target_and_signature_not_dirty_sour
     assert_eq!(caller(&d, "go", "b.ts"), ["run"]);
     assert!(caller(&d, "go", "a.ts").is_empty());
 }
+
+#[test]
+fn selected_module_rebinds_typed_local_without_observing_dirty_sibling() {
+    let src="class A {go(){return 1}} class B {go(){return 2}}\nexport function use(v:A){return v.go()}\n";
+    let active = empty();
+    let expected = empty();
+    for d in [&active, &expected] {
+        put(d, "src/a.ts", src);
+        put(d, "src/other.ts", ONE);
+        index(d);
+    }
+    put(&active, "src/other.ts", "export function invalid( {");
+    for new in [src.replace("v:A", "v:B"), src.to_string()] {
+        for d in [&active, &expected] {
+            put(d, "src/a.ts", &new)
+        }
+        assert!(selected(&active, &["src/a.ts"])["published"]
+            .as_bool()
+            .unwrap());
+        index(&expected);
+        assert_eq!(files(&active), files(&expected));
+        let fs = files(&active);
+        let f = fs.iter().find(|f| f.path == "src/a.ts").unwrap();
+        let e = f
+            .edges
+            .iter()
+            .find(|e| e.metadata["basis"] == "es-local-declared-member")
+            .unwrap();
+        assert_eq!(e.dispatch_semantics(), Some("possible-virtual"));
+        let target = f.nodes.iter().find(|n| n.id == e.target).unwrap();
+        assert_eq!(
+            target.qualified_name,
+            if new.contains("v:B") {
+                "B::go"
+            } else {
+                "A::go"
+            }
+        );
+    }
+}

@@ -5,6 +5,7 @@ mod component;
 pub use component::{embedded_component_bindings, embedded_modules};
 mod config_keys;
 mod data;
+mod drupal;
 pub use data::mybatis_mapper_namespace;
 mod lex;
 use crate::ExtractError;

@@ -1,5 +1,6 @@
 //! A deliberately small, closed grammar for a source-free replay. No JS is executed.
 //! Store declaration IDs and exact reference indices, never expression text or literal values.
+mod local_members;
 use crate::{
     es_modules::{Module, Modules},
     lexical,
@@ -17,6 +18,8 @@ pub(crate) struct Unit {
     pub(super) blocked: BTreeSet<usize>,
     pub(super) statics: StaticGuard,
     /// Source-certified local concrete class -> niladic ordinary public method -> declaration ID.
+    pub(super) scoped: bool,
+    local: local_members::Facts,
     members: BTreeMap<String, BTreeMap<String, String>>,
     /// Raw constructor occurrence and method occurrence share one lexical local declaration.
     uses: Vec<(usize, usize, String)>,
@@ -70,12 +73,17 @@ fn relative_specifier(from: &str, s: &str) -> bool {
     }
     found
 }
-fn simple(root: Node, s: &str, from: &str) -> bool {
+fn simple(root: Node, s: &str, from: &str, extended: bool) -> bool {
     let mut cursor = root.walk();
     loop {
         let n = cursor.node();
         let kind = n.kind();
-        if !n.is_extra()
+        let extended_kind = extended
+            && (matches!(kind, "this" | "implements_clause")
+                || (kind == "class_heritage"
+                    && children(n).all(|c| c.kind() == "implements_clause")));
+        if !extended_kind
+            && !n.is_extra()
             && !matches!(
                 kind,
                 "program"
@@ -133,7 +141,7 @@ fn simple(root: Node, s: &str, from: &str) -> bool {
         }
         // Exclude dynamic or framework calls and shadow-changing writes. Declaration/function
         // bodies above are still constrained recursively. No objects, templates, JSX or lambdas.
-        if kind == "expression_statement" {
+        if kind == "expression_statement" && !extended {
             return false;
         }
         if kind == "lexical_declaration" && !text(n, s).starts_with("const ") {
@@ -148,7 +156,7 @@ fn simple(root: Node, s: &str, from: &str) -> bool {
         }
         if kind == "member_expression"
             && n.child_by_field_name("object")
-                .is_none_or(|v| v.kind() != "identifier")
+                .is_none_or(|v| v.kind() != "identifier" && !(extended && v.kind() == "this"))
         {
             return false;
         }
@@ -187,7 +195,8 @@ pub(crate) fn analyze(f: &GraphFile, s: &str, module: &Module, typed: &Links) ->
         .ok()?;
     let tree = parser.parse(s, None)?;
     let root = tree.root_node();
-    if root.has_error() || !simple(root, s, &f.path) {
+    let scoped = simple(root, s, &f.path, false);
+    if root.has_error() || (!scoped && !simple(root, s, &f.path, true)) {
         return None;
     }
     let blocked = lexical::blocked(&f.language, s, &f.references);
@@ -333,7 +342,19 @@ pub(crate) fn analyze(f: &GraphFile, s: &str, module: &Module, typed: &Links) ->
         .into_iter()
         .filter_map(|(k, mut v)| (v.len() == 1).then(|| (k, v.pop().unwrap())))
         .collect();
+    let mut local = local_members::scan(f, s, root, &at, module);
+    // Keep the established imported-constructor proof as the sole owner when
+    // both analyses identified exactly the same two raw occurrences.
+    let old: BTreeSet<_> = uses
+        .iter()
+        .map(|(constructor, site, _)| (*constructor, *site))
+        .collect();
+    local
+        .imported
+        .retain(|(ctor, site, _)| !old.contains(&(*ctor, *site)));
     Some(Unit {
+        scoped,
+        local,
         statics: typed.static_guard(module),
         module: module.clone(),
         blocked,
@@ -349,7 +370,12 @@ pub(crate) fn declared(
     covered: &BTreeSet<&str>,
 ) -> BTreeMap<String, Vec<Edge>> {
     // Do not infer through an opaque/SCIP intermediary export. Use only certified modules here.
-    if !units.values().any(|u| !u.uses.is_empty()) {
+    if !units.values().any(|u| {
+        !u.uses.is_empty()
+            || !u.local.edges.is_empty()
+            || !u.local.imported.is_empty()
+            || !u.local.values.is_empty()
+    }) {
         return BTreeMap::new();
     }
     let safe = Modules(
@@ -358,6 +384,20 @@ pub(crate) fn declared(
             .map(|(p, m)| (p.clone(), m.clone()))
             .collect(),
     );
+    // Extended-only files certify individual new facts, not the pre-existing
+    // ordinary constructor bridge or its intermediate export modules.
+    let strict = (units.values().any(|u| !u.scoped)
+        && units.values().any(|u| u.scoped && !u.uses.is_empty()))
+    .then(|| {
+        Modules(
+            safe.0
+                .iter()
+                .filter(|(p, _)| units[*p].scoped)
+                .map(|(p, m)| (p.clone(), m.clone()))
+                .collect(),
+        )
+    });
+    let old_safe = strict.as_ref().unwrap_or(&safe);
     let mut edges = BTreeMap::<String, Vec<Edge>>::new();
     for f in files {
         if covered.contains(f.path.as_str()) {
@@ -366,11 +406,62 @@ pub(crate) fn declared(
         let Some(u) = units.get(&f.path) else {
             continue;
         };
-        for (c, i, method) in &u.uses {
+        if !u.local.edges.is_empty() {
+            edges
+                .entry(f.path.clone())
+                .or_default()
+                .extend(u.local.edges.iter().cloned());
+        }
+        for (i, binding, method) in &u.local.values {
+            let Some(site) = f.references.get(*i) else {
+                continue;
+            };
+            let mut reference = site.clone();
+            reference.reference_name = binding.clone();
+            let Some((path, key)) = safe.target(paths, &f.path, &reference, true) else {
+                continue;
+            };
+            let Some(dest) = units.get(&path) else {
+                continue;
+            };
+            let Some(class) = dest.local.singletons.get(&key) else {
+                continue;
+            };
+            let Some(id) = dest.local.members.get(class).and_then(|m| m.get(method)) else {
+                continue;
+            };
+            edges
+                .entry(f.path.clone())
+                .or_default()
+                .push(local_members::edge(site, id, false));
+        }
+        for (c, i, method) in &u.local.imported {
             let (Some(ctor), Some(site)) = (f.references.get(*c), f.references.get(*i)) else {
                 continue;
             };
             let Some((path, class)) = safe.target(paths, &f.path, ctor, true) else {
+                continue;
+            };
+            let Some(id) = units
+                .get(&path)
+                .and_then(|u| u.local.members.get(&class))
+                .and_then(|m| m.get(method))
+            else {
+                continue;
+            };
+            edges
+                .entry(f.path.clone())
+                .or_default()
+                .push(local_members::edge(site, id, false));
+        }
+        if !u.scoped {
+            continue;
+        }
+        for (c, i, method) in &u.uses {
+            let (Some(ctor), Some(site)) = (f.references.get(*c), f.references.get(*i)) else {
+                continue;
+            };
+            let Some((path, class)) = old_safe.target(paths, &f.path, ctor, true) else {
                 continue;
             };
             let Some(target) = units

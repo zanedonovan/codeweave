@@ -663,3 +663,63 @@ fn agy_lists_both_fixed_profiles_without_migrating_or_reporting_private_settings
         .contains("PRIVATE_SENTINEL"));
     assert!(!db.exists());
 }
+
+#[test]
+fn scoped_root_preflight_is_metadata_only_and_rejected_checkout_does_not_create_an_archive() {
+    let dir = tempdir().unwrap();
+    let account = dir.path().join("accounts/person");
+    let private = account.join(".ssh/sub");
+    let project = account.join("src");
+    let sibling = dir.path().join("accounts-ordinary");
+    let alias = dir.path().join("selected");
+    for p in [&private, &project, &sibling] {
+        fs::create_dir_all(p).unwrap();
+    }
+    symlink(&private, &alias).unwrap();
+    let relocated = dir.path().join("mounted-private");
+    fs::create_dir_all(relocated.join("nested")).unwrap();
+    let private_link = account.join(".aws");
+    symlink(&relocated, &private_link).unwrap();
+    let db = dir.path().join("never-created");
+    let invoke = |command: &str, path: &Path| {
+        Command::new(env!("CARGO_BIN_EXE_codeweave"))
+            .arg("--db")
+            .arg(&db)
+            .args(["--repo", "fixture", command])
+            .arg(path)
+            .env("HOME", &account)
+            .output()
+            .unwrap()
+    };
+    for p in [
+        &account,
+        account.parent().unwrap(),
+        &private,
+        &alias,
+        &private_link,
+        &relocated.join("nested"),
+    ] {
+        let v: Value = serde_json::from_slice(&invoke("check-root", p).stdout).unwrap();
+        assert_eq!(v["allowed"], false);
+        assert!(v["reason"].as_str().unwrap().contains("home"));
+        assert!(!invoke("index", p).status.success());
+        assert!(!db.exists());
+    }
+    for p in [&project, &sibling] {
+        let v: Value = serde_json::from_slice(&invoke("check-root", p).stdout).unwrap();
+        assert_eq!(v, json!({"allowed":true,"reason":null}));
+    }
+    // Real system roots are only submitted to the metadata-only decision.
+    for p in [Path::new("/"), Path::new("/etc")] {
+        let v: Value = serde_json::from_slice(&invoke("check-root", p).stdout).unwrap();
+        assert_eq!(v["allowed"], false);
+        assert!(v["reason"]
+            .as_str()
+            .unwrap()
+            .contains("sensitive system directory"));
+    }
+    assert!(!db.exists());
+    fs::write(sibling.join("visible.ts"), "export const sibling = 1;\n").unwrap();
+    assert!(invoke("index", &sibling).status.success());
+    assert!(db.exists());
+}

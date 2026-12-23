@@ -8,6 +8,8 @@ struct Input {
     path: String,
     #[serde(default)]
     source: String,
+    #[serde(default)]
+    paths: Vec<String>,
 }
 fn main() -> Result<()> {
     let mut raw = Vec::new();
@@ -18,6 +20,13 @@ fn main() -> Result<()> {
     ensure!(raw.len() <= 2 * 1024 * 1024, "request too large");
     let i: Input = serde_json::from_slice(&raw)?;
     let v = match i.framework.as_str() {
+        "detectDrupal" => serde_json::json!(cg_indexer::route_candidates::drupal::detects(
+            Some(&i.source),
+            &i.paths
+        )),
+        "claimsDrupal" => {
+            serde_json::json!(cg_indexer::route_candidates::drupal::claims(&i.source))
+        }
         "declaresGoFrame" => {
             serde_json::to_value(cg_indexer::route_candidates::declares_goframe(&i.source))?
         }

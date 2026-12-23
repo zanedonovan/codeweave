@@ -48,12 +48,25 @@ fn declares(bytes: &[u8], name: &str) -> bool {
 }
 // None denotes an absent manifest. Unsafe or invalid entries are *boundaries*,
 // not an invitation to inherit a parent package.
+pub(super) fn probe(dir: &Dir, root: &str, name: &str) -> Result<Option<bool>> {
+    probe_declaration(dir, root, "package.json", |bytes| declares(bytes, name))
+}
 #[cfg(not(unix))]
-pub(super) fn probe(_: &Dir, _: &str, _: &str) -> Result<Option<bool>> {
+pub(crate) fn probe_declaration(
+    _: &Dir,
+    _: &str,
+    _: &str,
+    _: impl Fn(&[u8]) -> bool,
+) -> Result<Option<bool>> {
     Ok(Some(false))
 }
 #[cfg(unix)]
-pub(super) fn probe(dir: &Dir, root: &str, name: &str) -> Result<Option<bool>> {
+pub(crate) fn probe_declaration(
+    dir: &Dir,
+    root: &str,
+    path: &str,
+    accepts: impl Fn(&[u8]) -> bool,
+) -> Result<Option<bool>> {
     use cap_std::fs::{MetadataExt, OpenOptions, OpenOptionsExt};
     use std::io::{ErrorKind, Read};
     let mut owner = dir.try_clone()?;
@@ -73,7 +86,7 @@ pub(super) fn probe(dir: &Dir, root: &str, name: &str) -> Result<Option<bool>> {
         };
         owner = Dir::from_std_file(child.into_std());
     }
-    let path = "package.json";
+
     let observed = match owner.symlink_metadata(path) {
         Ok(m) if m.is_file() && m.nlink() == 1 && m.len() <= 1024 * 1024 => m,
         Ok(_) => return Ok(Some(false)),
@@ -105,7 +118,7 @@ pub(super) fn probe(dir: &Dir, root: &str, name: &str) -> Result<Option<bool>> {
         bytes.len() as u64 == observed.len()
             && key(&f.metadata()?) == key(&observed)
             && key(&owner.symlink_metadata(path)?) == key(&observed)
-            && declares(&bytes, name),
+            && accepts(&bytes),
     ))
 }
 #[derive(Deserialize, Serialize)]

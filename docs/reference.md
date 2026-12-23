@@ -10,6 +10,8 @@
 
 `census /absolute/checkout` reports indexable files, language counts and suggested exclusions without publishing anything. The scanner applies project configuration and repository ignore files. The [language detector](../crates/extract/src/language.rs) and [template detectors](../crates/extract/src/templates/) show what the current binary recognizes. Recognition does not imply compiler-level resolution, feature-complete framework analysis, or perfect upstream parity.
 
+`codeweave check-root /absolute/checkout` reports `allowed` and a refusal reason, without scanning files or opening the graph. Indexing refuses a filesystem root, the current user's home or an ancestor, designated private locations such as `~/.ssh` and `~/.aws`, and protected system directories. Ordinary repositories below home and temporary project directories remain eligible. This preflight is not a permission grant or a guarantee about future filesystem changes.
+
 To apply the displayed census exclusions, run `codeweave census /absolute/checkout --write` (`--yes` is an alias). Only missing patterns are appended to `exclude` in `spannercg.json`; other settings survive. No DB is opened. Re-run the census to see which files remain.
 
 To detach a checkout mapping without destroying a shared database: preview `codeweave --repo acme/payments uninit /absolute/checkout`, then repeat with `--apply`. Only the matching `repoId` is removed; hooks, database files and other settings are not. Use `drop-repo` for a separately authorized graph deletion.

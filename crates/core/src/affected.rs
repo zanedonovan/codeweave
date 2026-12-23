@@ -21,14 +21,32 @@ AND (SELECT count(*) FROM node t WHERE t.scip=target.scip)=1
 ORDER BY 1 LIMIT ?3"#;
 
 pub(crate) fn test_name(path: &str) -> bool {
-    let name = path.rsplit('/').next().unwrap_or(path).to_ascii_lowercase();
-    path.split('/')
-        .any(|p| matches!(p, "tests" | "test" | "__tests__" | "e2e" | "spec"))
-        || name.contains(".test.")
-        || name.contains(".spec.")
-        || name.ends_with("_test.go")
-        || name.starts_with("test_") && name.ends_with(".py")
-        || name.ends_with("_test.py")
+    let mut parts = path.split('/').rev();
+    let filename = parts.next().unwrap_or_default();
+    let (stem, ext) = filename.rsplit_once('.').unwrap_or((filename, ""));
+    // Preserve case for camel-case boundaries: latest.kt and manifest.kt are
+    // production-shaped, whereas CallTest.kt and FooTestCase.java are not.
+    let typed_suffix = matches!(ext, "kt" | "kts" | "java" | "scala" | "swift" | "cs")
+        && ["Test", "Tests", "TestCase", "Spec", "Specs"]
+            .iter()
+            .any(|s| stem.ends_with(s));
+    parts.any(|dir| {
+        matches!(
+            dir.to_ascii_lowercase().as_str(),
+            "tests" | "test" | "__tests__" | "e2e" | "spec" | "specs"
+        ) || matches!(
+            dir,
+            "jvmTest" | "commonTest" | "androidTest" | "iosTest" | "integrationTest" | "unitTest"
+        )
+    }) || typed_suffix
+        || {
+            let name = filename.to_ascii_lowercase();
+            name.contains(".test.")
+                || name.contains(".spec.")
+                || name.ends_with("_test.go")
+                || name.starts_with("test_") && name.ends_with(".py")
+                || name.ends_with("_test.py")
+        }
 }
 pub(crate) fn affected(db: &Connection, repo: &str, a: &Value) -> Result<Value> {
     let paths = a
@@ -130,4 +148,32 @@ pub(crate) fn affected(db: &Connection, repo: &str, a: &Value) -> Result<Value> 
     Ok(
         json!({"changedFiles":changed,"affectedTests":tests,"totalDependentsTraversed":found.len(),"missingFiles":missing,"truncated":truncated,"scope":"static relationships in this repository only; unindexed tests and runtime edges are not known"}),
     )
+}
+
+#[cfg(test)]
+mod role_tests {
+    use super::test_name;
+    #[test]
+    fn source_set_and_typed_suffix_are_not_incidental_lowercase_or_a_demo_role() {
+        for p in [
+            "src/jvmTest/kotlin/X.kt",
+            "module/src/androidTest/java/X.kt",
+            "Sources/SessionTests.swift",
+            "CaseTestCase.java",
+            "FooSpec.scala",
+            "src/__tests__/X.ts",
+        ] {
+            assert!(test_name(p), "{p}");
+        }
+        for p in [
+            "src/latest/F.kt",
+            "src/manifest.kt",
+            "src/contestEntry.ts",
+            "demo/Example.kt",
+            "fixtures/Input.swift",
+            "benchmarks/Foo.java",
+        ] {
+            assert!(!test_name(p), "{p}");
+        }
+    }
 }

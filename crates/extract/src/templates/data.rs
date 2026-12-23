@@ -334,7 +334,7 @@ fn liquid(w: &mut Writer<'_>) {
 }
 fn config(w: &mut Writer<'_>) {
     if w.path.ends_with(".routing.yml") {
-        drupal(w);
+        super::drupal::extract(w);
         return;
     }
     if is_play_routes(w.path) {
@@ -380,81 +380,4 @@ fn play(w: &mut Writer<'_>) {
             start + c.get(3).unwrap().start(),
         );
     }
-}
-#[derive(Default)]
-struct DrupalRoute<'s> {
-    key: &'s str,
-    at: usize,
-    path: Option<&'s str>,
-    handlers: Vec<&'s str>,
-    methods: Vec<String>,
-}
-fn drupal(w: &mut Writer<'_>) {
-    let mut active = DrupalRoute::default();
-    let mut offset = 0;
-    let flush = |w: &mut Writer<'_>, r: DrupalRoute<'_>| {
-        if r.key.is_empty() {
-            return;
-        }
-        let Some(p) = r.path.filter(|p| !p.is_empty()) else {
-            return;
-        };
-        let name = if r.methods.is_empty() {
-            p.to_owned()
-        } else {
-            format!("{p} [{}]", r.methods.join(","))
-        };
-        let id = cg_kernel::node_id(w.path, "route", &name, w.pos(r.at).0);
-        let owner = w.node(
-            "route",
-            &name,
-            format!("{}::{}", w.path, r.key),
-            id,
-            r.at..r.at,
-        );
-        for h in r.handlers {
-            w.reference(&owner, h, "references", r.at)
-        }
-    };
-    for line in w.src.split_inclusive('\n') {
-        let at = offset;
-        offset += line.len();
-        let txt = line.trim();
-        if !line.starts_with(char::is_whitespace) && txt.ends_with(':') && !txt.starts_with('#') {
-            flush(w, std::mem::take(&mut active));
-            active = DrupalRoute {
-                key: txt[..txt.len() - 1].trim(),
-                at,
-                ..Default::default()
-            };
-            continue;
-        }
-        let Some((k, val)) = txt.split_once(':') else {
-            continue;
-        };
-        let val = val
-            .split('#')
-            .next()
-            .unwrap_or("")
-            .trim()
-            .trim_matches(['\'', '"']);
-        match k {
-            "path" => active.path = Some(val),
-            "_controller" | "_form" | "_entity_form" | "_entity_list" | "_entity_view"
-                if !val.is_empty() =>
-            {
-                active.handlers.push(val)
-            }
-            "methods" if val.starts_with('[') && val.ends_with(']') => {
-                active.methods = val[1..val.len() - 1]
-                    .split(',')
-                    .map(str::trim)
-                    .filter(|s| !s.is_empty())
-                    .map(str::to_ascii_uppercase)
-                    .collect()
-            }
-            _ => {}
-        }
-    }
-    flush(w, active)
 }

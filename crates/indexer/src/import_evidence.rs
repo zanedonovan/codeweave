@@ -1,9 +1,11 @@
 //! Narrow, source-only navigation. File dependence and static type use do not
 //! imply runtime invocation, import-path configuration, or compiler validity.
+mod cpp_free;
 mod go;
 mod java;
 mod python;
 mod quoted_header;
+mod scala;
 
 use cg_core::{Edge, GraphFile, Reference};
 use std::collections::{BTreeMap, BTreeSet};
@@ -14,6 +16,8 @@ type Links = BTreeMap<String, Vec<Edge>>;
 type Covered<'a> = BTreeSet<&'a str>;
 #[derive(Default)]
 pub(super) struct Bridge {
+    cpp_free: cpp_free::Evidence,
+    scala: scala::Evidence,
     py: python::Evidence,
     java: java::Evidence,
     go: go::Evidence,
@@ -21,10 +25,15 @@ pub(super) struct Bridge {
 }
 impl Bridge {
     pub fn scan(&mut self, f: &GraphFile, src: &str) {
+        if f.language == "cpp" {
+            self.cpp_free.census(f);
+        }
         let needed = match f.language.as_str() {
             "python" => self.py.file(f),
-            "c" | "cpp" => self.local_header.file(f, src),
-            "java" | "go" => true,
+            "c" | "cpp" => {
+                self.local_header.file(f, src) || (f.language == "cpp" && src.contains("<string>"))
+            }
+            "java" | "go" | "scala" => true,
             _ => false,
         };
         if !needed {
@@ -41,9 +50,16 @@ impl Bridge {
         // Extraction can publish diagnostic-bearing partial files, never use
         // their incomplete scopes as evidence for one of these paths.
         if root.has_error() || !f.diagnostics.is_empty() {
+            if f.language == "scala" {
+                self.scala.opaque(f);
+            }
             return;
         }
+        if f.language == "cpp" {
+            self.cpp_free.scan(f, root, src);
+        }
         match f.language.as_str() {
+            "scala" => self.scala.scan(f, root, src),
             "python" => self.py.scan(f, root, src),
             "c" | "cpp" => self.local_header.scan(f, root, src),
             "java" => self.java.scan(f, root, src),
@@ -53,6 +69,8 @@ impl Bridge {
     }
     pub fn apply(self, covered: &Covered<'_>) -> Links {
         let mut out = Links::new();
+        self.cpp_free.link(covered, &mut out);
+        self.scala.link(covered, &mut out);
         self.py.link(covered, &mut out);
         self.java.link(covered, &mut out);
         self.go.link(covered, &mut out);
@@ -65,7 +83,7 @@ fn children(n: Node<'_>) -> impl Iterator<Item = Node<'_>> {
         .filter_map(move |i| n.named_child(i))
         .filter(|n| !n.is_extra())
 }
-fn walk(n: Node<'_>, mut visit: impl FnMut(Node<'_>)) {
+fn walk<'tree>(n: Node<'tree>, mut visit: impl FnMut(Node<'tree>)) {
     let mut c = n.walk();
     loop {
         visit(c.node());

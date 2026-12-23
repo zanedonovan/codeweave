@@ -1,0 +1,24 @@
+{
+  "metrics": {
+    "binary_sha256": "9c744aeffaa269cd59cc13eb44c1c60a52101df94f35a357bfb6efeea016eba3",
+    "exact": 245,
+    "signed_delta_sha256": "86663e537daf8eb5d6e9aad7c4ab36d6e30e30f299baaa29fe949711a45248ac",
+    "recovered_fixture": {
+      "nodes": {
+        "count": 9,
+        "sorted_multiset_sha256": "0e0ae683a1cd2e43689b29cb80947d35da38081a2d6376cc2592e9d7578f915f"
+      },
+      "edges": {
+        "count": 8,
+        "sorted_multiset_sha256": "c42214c4c2100956dcec6bf45c2516022c293c11a5b009255ccd6aea0fb04f6f"
+      },
+      "refs": {
+        "count": 0,
+        "sorted_multiset_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    }
+  },
+  "canonical_ledger_sha256": "856d24b73a9fdba7452ff8a7df22fdca5dd99b0290adfa4483bbf0d1cf287a22",
+  "oracle_harness_sha256": "84ca28919e4fad9e146fd891016fdd2f727416d1827aae9bcadcebbff8b477b6",
+  "scope": "260 exact source inputs, not new full assertion bodies"
+}

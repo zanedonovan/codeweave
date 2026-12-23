@@ -307,3 +307,5 @@ fn two_grouped_string_names_do_not_make_a_gin_verb() {
 }
 #[path = "rest_evidence/mod.rs"]
 mod rest_evidence;
+#[path = "drupal_cases/mod.rs"]
+mod drupal_cases;

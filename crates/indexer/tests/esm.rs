@@ -266,6 +266,49 @@ fn source_or_target_scip_coverage_supersedes_both_ts_member_bridges() {
             "{evidence:?}"
         );
     }
+    let files = [
+        (
+            "api.ts",
+            "export class C { go(){return 1} }\nexport const one=new C();",
+        ),
+        (
+            "use.ts",
+            "import {one as obj} from './api';export function run(){return obj.go()}",
+        ),
+    ];
+    for (p, src) in files {
+        put(&root, p, src)
+    }
+    for covered in [None, Some(0), Some(1)] {
+        let mut st = Store::memory().unwrap();
+        let mut o = cg_indexer::IndexOptions::default();
+        if let Some(ix) = covered {
+            let (path, text) = files[ix];
+            let dst = d.path().join("authority.scip");
+            fs::write(
+                &dst,
+                Artifact {
+                    docs: vec![Doc {
+                        path: path.into(),
+                        text: text.into(),
+                        encoding: 1,
+                    }],
+                }
+                .encode_to_vec(),
+            )
+            .unwrap();
+            o.scip = vec![dst];
+        }
+        index(&mut st, &root, "r", &o).unwrap();
+        let g = st.snapshot("r").unwrap().unwrap();
+        let links = g
+            .files
+            .iter()
+            .flat_map(|f| &f.edges)
+            .filter(|e| e.metadata["basis"] == "es-local-declared-member")
+            .count();
+        assert_eq!(links, usize::from(covered.is_none()), "{covered:?}");
+    }
 }
 
 #[cfg(unix)]
@@ -342,4 +385,59 @@ fn ambient_path_spelling_cannot_supply_an_implementation_body_or_executable_call
     let g = st.snapshot("r").unwrap().unwrap();
     assert!(callees(&g, "use.ts", "run").is_empty());
     assert!(callees(&g, "ambient.d.ts", "fake").is_empty());
+}
+
+#[test]
+fn same_module_receivers_require_compatible_actual_declarations_and_retract() {
+    let d = tempdir().unwrap();
+    let mut store = Store::memory().unwrap();
+    let baseline="class A { go() {return 1} } class B {go(){return 2}}\nexport function param(a:A){return a.go()} export function local(){const b=new B();return b.go()}";
+    let p = d.path();
+    for (name,src,want) in [
+        ("start",baseline.to_string(),vec![("local","B::go",None),("param","A::go",Some("possible-virtual"))]),
+        ("retarget",baseline.replace("a:A","a:B"),vec![("local","B::go",None),("param","B::go",Some("possible-virtual"))]),
+        ("static",baseline.replace("class B {go","class B {static go"),vec![("param","A::go",Some("possible-virtual"))]),
+        ("private",baseline.replace("class A { go","class A { private go"),vec![("local","B::go",None)]),
+        ("tdz",baseline.replace("const b=new B();return b.go()","const B=new B();return B.go()"),vec![("param","A::go",Some("possible-virtual"))]),
+        ("ambient",baseline.replace("class A","declare class A"),vec![]),
+        ("mutation",format!("{baseline}\nexport function mutate(){{return Object.defineProperty(A.prototype,'go',null)}}"),vec![]),
+        ("restored",baseline.to_string(),vec![("local","B::go",None),("param","A::go",Some("possible-virtual"))])
+    ]{
+        put(p,"source.ts",&src);index(&mut store,p,"r",&Default::default()).unwrap();let s=store.snapshot("r").unwrap().unwrap();
+        let f=&s.files[0];let mut actual=vec![];
+        for e in f.edges.iter().filter(|e|e.kind=="calls"){
+            let Some(to)=f.nodes.iter().find(|n|n.id==e.target&&n.name=="go")else{continue};
+            let from=f.nodes.iter().find(|n|n.id==e.source).unwrap();
+            actual.push((from.name.as_str(),to.qualified_name.as_str(),e.dispatch_semantics()));
+        }
+        actual.sort();assert_eq!(actual,want,"{name}");
+        let mut fresh=Store::memory().unwrap();index(&mut fresh,p,"r",&Default::default()).unwrap();
+        assert_eq!(s.files,fresh.snapshot("r").unwrap().unwrap().files,"{name}");
+    }
+}
+
+#[test]
+fn full_only_provider_cannot_authorize_ordinary_ctor_when_prototype_is_overwritten() {
+    let d = tempdir().unwrap();
+    let mut st = Store::memory().unwrap();
+    put(
+        d.path(),
+        "caller.ts",
+        "import {C} from './provider';export function run(){const x = new C();return x.go()}",
+    );
+    let base = "export class C {go(){return 1}}";
+    for (provider, n) in [
+        (base.to_string(), 1),
+        (
+            format!("{base}\nObject.defineProperty(C.prototype,'go',descriptor);"),
+            0,
+        ),
+        (base.to_string(), 1),
+    ] {
+        put(d.path(), "provider.ts", &provider);
+        index(&mut st, d.path(), "r", &Default::default()).unwrap();
+        let latest = st.snapshot("r").unwrap().unwrap();
+        let file = latest.files.iter().find(|f| f.path == "caller.ts").unwrap();
+        assert_eq!(file.edges.iter().filter(|e| e.kind == "calls").count(), n);
+    }
 }

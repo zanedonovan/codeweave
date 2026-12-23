@@ -8,6 +8,7 @@ mod cpp_factory;
 mod cpp_links;
 mod dispatch_evidence;
 mod django_urls;
+mod drupal_routes;
 mod erlang_c_links;
 mod es_modules;
 mod factories;
@@ -64,7 +65,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.58";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.59";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -213,6 +214,7 @@ fn index_impl(
     let mut django_urls = django_urls::Bridge::default();
     let mut spring_events = spring_events::Bridge::default();
     let mut jvm_imports = jvm_imports::Bridge::default();
+    let mut drupal = drupal_routes::Bridge::default();
     let mut laravel_events = laravel_events::Bridge::default();
     let mut mediatr = mediatr::Bridge::default();
     let mut import_evidence = import_evidence::Bridge::default();
@@ -332,6 +334,7 @@ fn index_impl(
         ts_parameter_props.scan(&graph, &text);
         java_wiring.scan(&graph, &text);
         native_mobile.scan(&graph, &text);
+        drupal.scan(&graph, &text);
         laravel_events.scan(&graph, &text);
         registry_links.scan(&graph, &text);
         match lang.as_str() {
@@ -395,6 +398,7 @@ fn index_impl(
         frame(&mut hasher, b"c-aux");
         frame(&mut hasher, &aux_digest);
     }
+    frame(&mut hasher, &drupal.manifests(&corpus.dir)?);
     frame(&mut hasher, &laravel_events.read_manifests(&corpus.dir)?);
     frame(&mut hasher, &scala_factory.dialect(&corpus.dir)?);
     let astro_pages = route_candidates::AstroPages::load(&corpus.dir, &files)?;
@@ -464,6 +468,7 @@ fn index_impl(
         .chain(php_factory.apply(&covered))
         .chain(nominal_chains.apply(&covered))
         .chain(native_mobile.apply(&mut files, &covered, &es_modules, &js_paths))
+        .chain(drupal.apply(&covered))
         .chain(laravel_events.apply(&covered))
         .chain(mediatr.apply(&covered))
         .chain(import_evidence.apply(&covered))

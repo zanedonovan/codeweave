@@ -8,6 +8,8 @@ mod graph;
 mod query;
 mod search;
 pub mod query_syntax;
+pub mod context_rank;
+mod adaptive_context;
 
 mod affected;
 mod explore_budget;

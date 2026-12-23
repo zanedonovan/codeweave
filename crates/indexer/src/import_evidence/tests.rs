@@ -171,3 +171,84 @@ fn quote_include_links_sibling_not_search_path_or_inactive_macro() {
     }
     assert!(edges(&[files[0], files[2]], &[]).is_empty());
 }
+
+#[test]
+fn shared_header_pins_result_arguments_and_both_translation_units() {
+    let decl = "#include <string>\nstd::string Name(const std::string&,int);\n";
+    let def = "#include \"api.h\"\nauto Name(const std::string& p,int)->std::string{return p;}\n";
+    let call = "#include \"api.h\"\nstd::string use(){/*💡*/return Name(\"db\",1);}\n";
+    let links = |ds: &[(&str, &str, &str)], covered: &[&str]| {
+        edges(ds, covered)
+            .into_iter()
+            .filter(|e| e.metadata["basis"] == "cpp-shared-header-free-function")
+            .collect::<Vec<_>>()
+    };
+    let f = [
+        ("api.h", "cpp", decl),
+        ("impl.cc", "cpp", def),
+        ("user.cpp", "cpp", call),
+    ];
+    let yes = links(&f, &[]);
+    assert_eq!(yes.len(), 1);
+    assert_eq!(
+        yes[0].column,
+        Some("std::string use(){/*💡*/return ".encode_utf16().count() as u32)
+    );
+    for (p, _, _) in f {
+        assert!(links(&f, &[p]).is_empty());
+    }
+    for (i,s) in [
+        (0,"#include <string>\nstd::string Name(const std::string&,int);\nstd::string Name(const std::string&);"),
+        (0,"#include <string>\nstatic std::string Name(const std::string&,int);"),
+        (0,"#include <string>\n#if FLAG\nstd::string Name(const std::string&,int);\n#endif"),
+        (1,"#include <string>\nstd::string Name(const std::string& p,int){return p;}"),
+        (1,"#include \"api.h\"\nint Name(const std::string& p,int){return 0;}"),
+        (2,"#include <string>\nstd::string use(){return Name(\"db\",1);}"),
+        (2,"#include \"api.h\"\nstd::string use(){auto Name=[](auto,auto){return \"no\";};return Name(\"db\",1);}"),
+        (2,"#include \"api.h\"\nstd::string use(){return Name(\"db\",10000000000);}"),
+    ] { let mut v=f;v[i].2=s;assert!(links(&v,&[]).is_empty(),"{s}");}
+    let mut dup = f.to_vec();
+    dup.push(("other.cc", "cpp", def));
+    assert!(links(&dup, &[]).is_empty());
+}
+
+#[test]
+fn scala_package_generic_heads_require_unique_visible_trait_and_exact_use() {
+    let unit = "package demo\ntrait Cat[A]\n";
+    let use_ = "package demo\nobject Use { def run[A](c: Cat[A]): Unit = () }\n";
+    let f = [
+        ("demo/Cat.scala", "scala", unit),
+        ("demo/Use.scala", "scala", use_),
+    ];
+    let links = |f: &[(&str, &str, &str)], c: &[&str]| {
+        edges(f, c)
+            .into_iter()
+            .filter(|e| e.metadata["basis"] == "scala-same-package-generic-trait")
+            .collect::<Vec<_>>()
+    };
+    let yes = links(&f, &[]);
+    assert_eq!(yes.len(), 1);
+    assert_eq!(yes[0].kind, "references");
+    for (p, _, _) in f {
+        assert!(links(&f, &[p]).is_empty());
+    }
+    for control in [
+        "package demo\nimport other.Cat\nobject Use { def run[A](c: Cat[A]): Unit = () }",
+        "package q\nobject Use { def run[A](c: Cat[A]): Unit = () }",
+        "package demo\nobject Use { type Cat[X] = List[X]; def run[A](c: Cat[A]): Unit = () }",
+        "package demo\nobject Use extends Other { def run[A](c: Cat[A]): Unit = () }",
+        "package demo\nobject Use { def run[A](c: Cat[A,A]): Unit = () }",
+    ] {
+        let mut v = f;
+        v[1].2 = control;
+        assert!(links(&v, &[]).is_empty(), "{control}");
+    }
+    let mut v = f.to_vec();
+    v.push(("other-root/demo/D.scala", "scala", unit));
+    assert!(links(&v, &[]).is_empty());
+    assert!(links(&v, &["other-root/demo/D.scala"]).is_empty());
+    v.pop();
+    assert_eq!(links(&v, &[]).len(), 1);
+    v.push(("demo/D.scala", "scala", unit));
+    assert!(links(&v, &[]).is_empty());
+}
