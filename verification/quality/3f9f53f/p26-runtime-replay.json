@@ -1,0 +1,31 @@
+{
+  "product": "3f9f53f32fdb5b25459c53a15b358e7c77ae38b3",
+  "initial_link_log_sha256": "98bb3a65826085ef0c7a2ef0e65a4234198868cfdb0a65a8d652c0e4a50a05d3",
+  "test_output_sha256": "7f9bbd0f8cece7a950cbb62fb5fe33f5b21a4c0b8636aa03b1a13df9686eef7c",
+  "test_stderr_sha256": "e866b5138ff3f579264eeaf9c217a4f64552c7c9e9baac858570576e7ed28a64",
+  "doc_output_sha256": "4b62e78459d4634330f8fe383fc4437d753814007d17374b6e3f2c96f6f508b5",
+  "doc_stderr_sha256": "3f960be590d75c672d164a0c35aaad927f1df24ec3afe3d4593f26be145ad42e",
+  "linked_object_witness_sha256": "ff31126911055e6396f355030b0723f4e5bc22579afd403de3fe84a69e41a043",
+  "exact_linked_objects": 102,
+  "assertion_running_test_executables": 79,
+  "doc_suites": [
+    "cg_core",
+    "cg_extract",
+    "cg_indexer",
+    "cg_kernel",
+    "codeweave_cli"
+  ],
+  "compile_only_examples": 20,
+  "counts": {
+    "passed": 718,
+    "failed": 0,
+    "ignored": 0
+  },
+  "suite_summaries": 84,
+  "test_exit": 0,
+  "doc_exit": 0,
+  "accepted_profile_receipt_sha256": "3377701b1bbb196c99ae31b6d8f6a25bf86abd5505fbd8de686aae7759e232f7",
+  "rejected_profile_receipt_sha256": "6cd581a51758f657274a0a97564ae4260e9cb1555cbf41a80acddfe11887eb19",
+  "replay_runner": "cargo test --locked --offline --workspace --lib --bins --tests --no-fail-fast --message-format=json; cargo test --locked --offline --workspace --doc --no-fail-fast --message-format=json",
+  "instrumentation": "Same frozen compiler, exact original linked object hashes, unchanged -C instrument-coverage / link-dead-code / branch / compressed debug sections; verifier rejects unexpected rustc compile. All original assertion-running targets replayed, examples compile-only retained. No partial profiles counted."
+}

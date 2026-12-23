@@ -1,0 +1,4 @@
+- [x] Validate strict spec and replay fixed twenty original bodies on the previous subject.
+- [x] Implement scoped native relations with independent read-only review and targeted negative tests.
+- [x] Validate actual compiler/SDK controls and warm/fresh/no-op publication.
+- [x] Replay unchanged original bodies and selected compiled faults, documenting remaining differences.

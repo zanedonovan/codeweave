@@ -18,6 +18,7 @@ mod frontend_stores;
 mod gin;
 mod go_invocations;
 mod go_receivers;
+mod go_interface_bindings;
 mod go_unpack;
 mod goframe;
 mod grpc_registration;
@@ -46,6 +47,7 @@ mod pascal_receivers;
 mod php_factory;
 mod pinia;
 mod project_paths;
+mod publication_scan;
 mod react_routes;
 mod receivers;
 mod redux;
@@ -59,6 +61,7 @@ pub use selective::{checkout_identity, is_scoped_source_path, sync_paths, FullSc
 mod sidekiq;
 mod spring_events;
 mod ts_member_calls;
+mod arkts_package;
 mod ts_parameter_props;
 mod web_routes;
 mod wire;
@@ -79,7 +82,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.68";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.69";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -101,6 +104,8 @@ pub struct IndexReport {
     pub skipped_binary: usize,
     pub skipped_unsupported: usize,
     pub skipped_oversized: usize,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub publication_scan: Option<cg_core::ScanAccounting>,
     /// Files indexed with a bounded parser recovery, never a hidden "full parse".
     pub parse_recovery_files: usize,
     /// Capped deterministic sample; diagnostic bodies and source are not exposed here.
@@ -218,7 +223,7 @@ fn index_impl(
     let mut lang_deps = language_dependencies::Dependencies::default();
     let mut lua_layouts = lua_paths::Layouts::default();
     let mut shadowed = BTreeMap::new();
-    let mut local_call_vetoes = BTreeMap::new();
+    let mut local_call_vetoes: BTreeMap<String, BTreeMap<usize, Option<String>>> = BTreeMap::new();
     let mut receiver_hints = BTreeMap::new();
     let mut redux = redux::Bridge::default();
     let mut jsx_render = jsx_render::Bridge::default();
@@ -237,6 +242,7 @@ fn index_impl(
     let mut scala_factory = scala_factory::Bridge::default();
     let mut php_factory = php_factory::Bridge::default();
     let mut go_receivers = go_receivers::Bridge::default();
+    let mut go_interface_bindings = go_interface_bindings::Bridge::default();
     let mut go_unpack = go_unpack::Bridge::default();
     let mut nominal_chains = nominal_chains::Bridge::default();
     let mut factories = factories::Groups::default();
@@ -260,6 +266,8 @@ fn index_impl(
     let mut gin = gin::Bridge::default();
     let mut ts_member_calls = ts_member_calls::Links::default();
     let mut ts_parameter_props = ts_parameter_props::Links::default();
+    let mut arkts_package = arkts_package::Bridge::default();
+    let has_arkts = corpus.files.iter().any(|e| e.language == "arkts");
     let mut java_wiring = java_wiring::Bridge::default();
     let mut java_factory = java_factory::Bridge::default();
     let mut native_mobile = native_mobile::Bridge::default();
@@ -348,6 +356,7 @@ fn index_impl(
                 factories.add(&graph, &text, pkg, tree.root_node());
                 if let Some(pkg) = pkg {
                     go_receivers.scan(&graph, &text, tree.root_node(), pkg);
+                    go_interface_bindings.scan(&graph, &text, tree.root_node(), pkg);
                     go_unpack.scan(&graph, &text, tree.root_node(), pkg);
                     frameworks.scan(&graph, &text, tree.root_node(), pkg);
                     gin.scan(&graph, &text, tree.root_node(), pkg);
@@ -376,6 +385,16 @@ fn index_impl(
         cpp_factory.scan(&graph, &text);
         cpp_links.scan(&graph, &text);
         ts_parameter_props.scan(&graph, &text);
+        if has_arkts {
+            let arkts_vetoes = arkts_package.scan(&graph, &text);
+            if !arkts_vetoes.is_empty() {
+                local_call_vetoes
+                    .entry(path.clone())
+                    .or_default()
+                    .extend(arkts_vetoes.into_iter().map(|ix| (ix, None)));
+            }
+        }
+
         java_wiring.scan(&graph, &text);
         native_mobile.scan(&graph, &text);
         drupal.scan(&graph, &text);
@@ -409,9 +428,12 @@ fn index_impl(
             }
         }
         if !docs.contains_key(&path) {
-            let local = lexical::local_calls::vetoes(&graph, &text);
+            let mut local = lexical::local_calls::vetoes(&graph, &text);
+            if lang == "java" {
+                local.extend(java_wiring.managed_static_refs(&path).map(|i| (i, None)));
+            }
             if !local.is_empty() {
-                local_call_vetoes.insert(path.clone(), local);
+                local_call_vetoes.entry(path.clone()).or_default().extend(local);
             }
             let mut vetoes = lexical::blocked(&lang, &text, &graph.references);
             if lang == "csharp" {
@@ -567,6 +589,7 @@ fn index_impl(
         .chain(dispatch.apply(&covered))
         .chain(ts_member_calls.apply(&covered, &es_modules, &js_paths))
         .chain(ts_parameter_props.apply(&files, &covered, &es_modules, &js_paths))
+        .chain(arkts_package.apply(&covered, &es_modules, &js_paths))
         .chain(cpp_links.apply(&covered, import_evidence.visible_headers()))
         .chain(cpp_factory.apply(&covered))
         .chain(gin.apply(&mut files, &modules, &covered))
@@ -575,6 +598,7 @@ fn index_impl(
         .chain(java_factory.apply(&covered))
         .chain(go_unpack.apply(&covered))
         .chain(go_receivers.apply(&covered))
+        .chain(go_interface_bindings.apply(&modules, &covered))
         .chain(scala_factory.apply(&covered))
         .chain(php_factory.apply(&covered))
         .chain(nominal_chains.apply(&covered))
@@ -643,6 +667,7 @@ fn index_impl(
         );
         value["_localCliRoot"] = serde_json::Value::String(key);
     }
+    report.publication_scan = Some(publication_scan::measure(&report, &files)?);
     report.revision = rev.clone();
     if previous.as_ref().is_some_and(|s| s.revision == rev)
         && store.has_derivation_evidence(repo, &rev)?
@@ -661,12 +686,16 @@ fn index_impl(
         revision: rev,
         files,
     };
-    store.replace_with_evidence(
+    store.replace_with_scan_evidence(
         &snapshot,
         previous.as_ref().map(|s| s.revision.as_str()),
         &raw,
         &selective::evidence(health, units, framework_evidence)?,
         origin.as_ref(),
+        report
+            .publication_scan
+            .as_ref()
+            .context("missing full scan receipt")?,
     )?;
     report.published = true;
     Ok(report)

@@ -1,0 +1,450 @@
+{
+  "binary_sha256": "842c4881d1fa39f8fdb82c7a1db62a36752fa7541b101bf082b59eb2fbbbb767",
+  "harness_sha256": {
+    "portal_navigation/public.py": "08b735f8ce548a976a20bb63ff695c53c5f60ede30e781e5bbf8e072f647684f",
+    "quality/public_mcp.py": "6b57fe7e7054a0139d2f51dd0a20f571c99febbbd0b8ebdbbb788c3fc8cdb14c"
+  },
+  "fixture_sha256": {
+    "first.ts": "4f538cea74a3b0f3f0ba97c2cf8ed38624162d12a71f9d14ee1e653c16d907b0",
+    "deps/second.ts": "b7b780630c90720c6d68fd9929921cdabb6455d179c95c5c5af55e1999316cb5",
+    "callers.ts": "b46aa32c5ec75a0e49675b79a1b63bef22ae15237197f58a11d9ccd3258cb6b0",
+    "model.ts": "e50bcb7dcdadc2b691e49edee8a5e5fdc91b805c6966411f6476c2a2e67ac83e",
+    "type-use.ts": "9c9117878be0532bfb09198f801077fdda39f0987a0c3a8200d336f71ea324a6",
+    "application.yml": "c4b80fe786c7b196b285ab5b9c6ef9b85d3112ffe6557adb2c499e5bb9241597",
+    "wide.ts": "f25839ce7869cde59040988b578b5398a7702a8549f2af5e9c262ea191fac1bc",
+    "roots.ts": "5e36d9ab0814619e67f959cd254d9c2ec2586d885962d41d1de155c65d16b030",
+    "large.ts": "83bc71b555ed9313d41eb5f41d23c7637ca0663f12365bbb29d44ae5ad4bf134"
+  },
+  "checks": {
+    "saved: graph dispatchItem  secure JSON headers": true,
+    "saved CLI graph matches real HTTP snapshot": true,
+    "saved exact duplicate targets remain separate": true,
+    "saved same caller two actual sites, recursion retained": true,
+    "saved homonym resolution belongs to correct definition": true,
+    "saved: expand function:65107caecf656bc0315f3177a0abeee3 revision secure JSON headers": true,
+    "saved exact revision bound node ID expansion": true,
+    "saved missing pin": true,
+    "saved wrong pin": true,
+    "saved id not name": true,
+    "saved independently materialized firstCaller via MCP": true,
+    "saved no new default MCP grant from portal": true,
+    "saved: graph Payload  secure JSON headers": true,
+    "saved type root not promoted to callable": true,
+    "saved: suggest dispatchI  secure JSON headers": true,
+    "saved actual same-name prefix metadata": true,
+    "saved: viewer dispatchItem file secure JSON headers": true,
+    "saved viewer matches retained/no-retained source state": true,
+    "saved: viewer token file secure JSON headers": true,
+    "saved protected source never disclosed": true,
+    "saved: viewer tooBig file secure JSON headers": true,
+    "saved over-limit and absent retention distinct": true,
+    "saved: graph nevermatchesanything  secure JSON headers": true,
+    "saved missing declaration no fabricated result": true,
+    "saved: graph bounded  secure JSON headers": true,
+    "saved 40 callers partial after 24 sites": true,
+    "saved: graph sameRoot  secure JSON headers": true,
+    "saved distinct root cap honest": true,
+    "saved: hint   secure JSON headers": true,
+    "saved scoped hint real name equals local helper": true,
+    "metadata: graph dispatchItem  secure JSON headers": true,
+    "metadata CLI graph matches real HTTP snapshot": true,
+    "metadata exact duplicate targets remain separate": true,
+    "metadata same caller two actual sites, recursion retained": true,
+    "metadata homonym resolution belongs to correct definition": true,
+    "metadata: expand function:65107caecf656bc0315f3177a0abeee3 revision secure JSON headers": true,
+    "metadata exact revision bound node ID expansion": true,
+    "metadata missing pin": true,
+    "metadata wrong pin": true,
+    "metadata id not name": true,
+    "metadata independently materialized firstCaller via MCP": true,
+    "metadata no new default MCP grant from portal": true,
+    "metadata: graph Payload  secure JSON headers": true,
+    "metadata type root not promoted to callable": true,
+    "metadata: suggest dispatchI  secure JSON headers": true,
+    "metadata actual same-name prefix metadata": true,
+    "metadata: viewer dispatchItem file secure JSON headers": true,
+    "metadata viewer matches retained/no-retained source state": true,
+    "metadata: viewer token file secure JSON headers": true,
+    "metadata protected source never disclosed": true,
+    "metadata: viewer tooBig file secure JSON headers": true,
+    "metadata over-limit and absent retention distinct": true,
+    "metadata: graph nevermatchesanything  secure JSON headers": true,
+    "metadata missing declaration no fabricated result": true,
+    "metadata: graph bounded  secure JSON headers": true,
+    "metadata 40 callers partial after 24 sites": true,
+    "metadata: graph sameRoot  secure JSON headers": true,
+    "metadata distinct root cap honest": true,
+    "metadata: hint   secure JSON headers": true,
+    "metadata scoped hint real name equals local helper": true,
+    "other: graph foreignMarker  secure JSON headers": true,
+    "foreign exact id refused in saved repo": true,
+    "no dashboard auth": true,
+    "wrong token": true,
+    "invalid origin": true,
+    "missing repo": true,
+    "bad repo": true,
+    "empty query": true,
+    "arbitrary path": true,
+    "bad file and mode": true,
+    "offset not accepted in graph": true,
+    "not explicit JSON": true,
+    "unknown field denied": true,
+    "duplicate dashboard credential rejected": true,
+    "duplicate query key denied": true,
+    "unknown HTTP route remains unserved": true,
+    "old HTML dashboard still local read-only page": true,
+    "saved: viewer dispatchItem file,revision secure JSON headers": true,
+    "dirty checkout does not replace retained body": true,
+    "stale page pin rejected after real sync": true,
+    "saved: graph dispatchItem revision secure JSON headers": true,
+    "after sync removed name not grouped with surviving definition": true,
+    "binary unchanged": true
+  },
+  "witness": {
+    "saved": {
+      "graph": {
+        "groups": [
+          {
+            "incoming": [
+              {
+                "count": 1,
+                "kind": "imports",
+                "semantics": null,
+                "sites": [
+                  {
+                    "column": 25,
+                    "line": 2,
+                    "provenance": [
+                      "heuristic"
+                    ]
+                  }
+                ],
+                "source": {
+                  "filePath": "callers.ts",
+                  "id": "file:callers.ts",
+                  "kind": "file",
+                  "line": 1,
+                  "name": "callers.ts"
+                },
+                "unlocatedEvidence": 0
+              },
+              {
+                "count": 1,
+                "kind": "calls",
+                "semantics": null,
+                "sites": [
+                  {
+                    "column": 48,
+                    "line": 7,
+                    "provenance": [
+                      "heuristic"
+                    ]
+                  }
+                ],
+                "source": {
+                  "filePath": "callers.ts",
+                  "id": "function:7ea2f4332752da1cc940864268018918",
+                  "kind": "function",
+                  "line": 7,
+                  "name": "secondCaller"
+                },
+                "unlocatedEvidence": 0
+              }
+            ],
+            "recordedSelfCallSitePresent": false,
+            "root": {
+              "filePath": "deps/second.ts",
+              "id": "function:e51bdb6aacc5abbf44c8e33a91b15c58",
+              "kind": "function",
+              "line": 1,
+              "name": "dispatchItem"
+            },
+            "truncated": false
+          },
+          {
+            "incoming": [
+              {
+                "count": 1,
+                "kind": "imports",
+                "semantics": null,
+                "sites": [
+                  {
+                    "column": 25,
+                    "line": 1,
+                    "provenance": [
+                      "heuristic"
+                    ]
+                  }
+                ],
+                "source": {
+                  "filePath": "callers.ts",
+                  "id": "file:callers.ts",
+                  "kind": "file",
+                  "line": 1,
+                  "name": "callers.ts"
+                },
+                "unlocatedEvidence": 0
+              },
+              {
+                "count": 1,
+                "kind": "calls",
+                "semantics": null,
+                "sites": [
+                  {
+                    "column": 17,
+                    "line": 2,
+                    "provenance": [
+                      "heuristic"
+                    ]
+                  }
+                ],
+                "source": {
+                  "filePath": "first.ts",
+                  "id": "function:65107caecf656bc0315f3177a0abeee3",
+                  "kind": "function",
+                  "line": 1,
+                  "name": "dispatchItem"
+                },
+                "unlocatedEvidence": 0
+              },
+              {
+                "count": 2,
+                "kind": "calls",
+                "semantics": null,
+                "sites": [
+                  {
+                    "column": 2,
+                    "line": 4,
+                    "provenance": [
+                      "heuristic"
+                    ]
+                  },
+                  {
+                    "column": 9,
+                    "line": 5,
+                    "provenance": [
+                      "heuristic"
+                    ]
+                  }
+                ],
+                "source": {
+                  "filePath": "callers.ts",
+                  "id": "function:f1122e01ed6ce96a0675f74880c5ff14",
+                  "kind": "function",
+                  "line": 3,
+                  "name": "firstCaller"
+                },
+                "unlocatedEvidence": 0
+              }
+            ],
+            "recordedSelfCallSitePresent": true,
+            "root": {
+              "filePath": "first.ts",
+              "id": "function:65107caecf656bc0315f3177a0abeee3",
+              "kind": "function",
+              "line": 1,
+              "name": "dispatchItem"
+            },
+            "truncated": false
+          }
+        ],
+        "heuristicSitesQualified": true,
+        "meaning": "observed explicit indexed sites in this repository only; does not resolve deferred SCIP refs or prove direct execution",
+        "multipleDefinitions": true,
+        "outputByteBudget": 262144,
+        "repo": "saved",
+        "revision": "cg1-ast:494ce847cf189deb453a3d02ec492cc72ca17430065c7c692c6ae3256932fc25",
+        "revisions": {
+          "saved": "cg1-ast:494ce847cf189deb453a3d02ec492cc72ca17430065c7c692c6ae3256932fc25"
+        },
+        "truncated": false
+      },
+      "hint": {
+        "meaning": "example from bounded explicit edge sample, not global frequency",
+        "outputByteBudget": 262144,
+        "repo": "saved",
+        "revision": "cg1-ast:494ce847cf189deb453a3d02ec492cc72ca17430065c7c692c6ae3256932fc25",
+        "revisions": {
+          "saved": "cg1-ast:494ce847cf189deb453a3d02ec492cc72ca17430065c7c692c6ae3256932fc25"
+        },
+        "symbol": "bounded",
+        "truncated": false
+      },
+      "wideGroups": 24,
+      "revision": "cg1-ast:494ce847cf189deb453a3d02ec492cc72ca17430065c7c692c6ae3256932fc25"
+    },
+    "metadata": {
+      "graph": {
+        "groups": [
+          {
+            "incoming": [
+              {
+                "count": 1,
+                "kind": "imports",
+                "semantics": null,
+                "sites": [
+                  {
+                    "column": 25,
+                    "line": 2,
+                    "provenance": [
+                      "heuristic"
+                    ]
+                  }
+                ],
+                "source": {
+                  "filePath": "callers.ts",
+                  "id": "file:callers.ts",
+                  "kind": "file",
+                  "line": 1,
+                  "name": "callers.ts"
+                },
+                "unlocatedEvidence": 0
+              },
+              {
+                "count": 1,
+                "kind": "calls",
+                "semantics": null,
+                "sites": [
+                  {
+                    "column": 48,
+                    "line": 7,
+                    "provenance": [
+                      "heuristic"
+                    ]
+                  }
+                ],
+                "source": {
+                  "filePath": "callers.ts",
+                  "id": "function:7ea2f4332752da1cc940864268018918",
+                  "kind": "function",
+                  "line": 7,
+                  "name": "secondCaller"
+                },
+                "unlocatedEvidence": 0
+              }
+            ],
+            "recordedSelfCallSitePresent": false,
+            "root": {
+              "filePath": "deps/second.ts",
+              "id": "function:e51bdb6aacc5abbf44c8e33a91b15c58",
+              "kind": "function",
+              "line": 1,
+              "name": "dispatchItem"
+            },
+            "truncated": false
+          },
+          {
+            "incoming": [
+              {
+                "count": 1,
+                "kind": "imports",
+                "semantics": null,
+                "sites": [
+                  {
+                    "column": 25,
+                    "line": 1,
+                    "provenance": [
+                      "heuristic"
+                    ]
+                  }
+                ],
+                "source": {
+                  "filePath": "callers.ts",
+                  "id": "file:callers.ts",
+                  "kind": "file",
+                  "line": 1,
+                  "name": "callers.ts"
+                },
+                "unlocatedEvidence": 0
+              },
+              {
+                "count": 1,
+                "kind": "calls",
+                "semantics": null,
+                "sites": [
+                  {
+                    "column": 17,
+                    "line": 2,
+                    "provenance": [
+                      "heuristic"
+                    ]
+                  }
+                ],
+                "source": {
+                  "filePath": "first.ts",
+                  "id": "function:65107caecf656bc0315f3177a0abeee3",
+                  "kind": "function",
+                  "line": 1,
+                  "name": "dispatchItem"
+                },
+                "unlocatedEvidence": 0
+              },
+              {
+                "count": 2,
+                "kind": "calls",
+                "semantics": null,
+                "sites": [
+                  {
+                    "column": 2,
+                    "line": 4,
+                    "provenance": [
+                      "heuristic"
+                    ]
+                  },
+                  {
+                    "column": 9,
+                    "line": 5,
+                    "provenance": [
+                      "heuristic"
+                    ]
+                  }
+                ],
+                "source": {
+                  "filePath": "callers.ts",
+                  "id": "function:f1122e01ed6ce96a0675f74880c5ff14",
+                  "kind": "function",
+                  "line": 3,
+                  "name": "firstCaller"
+                },
+                "unlocatedEvidence": 0
+              }
+            ],
+            "recordedSelfCallSitePresent": true,
+            "root": {
+              "filePath": "first.ts",
+              "id": "function:65107caecf656bc0315f3177a0abeee3",
+              "kind": "function",
+              "line": 1,
+              "name": "dispatchItem"
+            },
+            "truncated": false
+          }
+        ],
+        "heuristicSitesQualified": true,
+        "meaning": "observed explicit indexed sites in this repository only; does not resolve deferred SCIP refs or prove direct execution",
+        "multipleDefinitions": true,
+        "outputByteBudget": 262144,
+        "repo": "metadata",
+        "revision": "cg1-ast:d0b73d98119e447ae93295663906b5fd2dacb029763bb9d04c033f548263308c",
+        "revisions": {
+          "metadata": "cg1-ast:d0b73d98119e447ae93295663906b5fd2dacb029763bb9d04c033f548263308c"
+        },
+        "truncated": false
+      },
+      "hint": {
+        "meaning": "example from bounded explicit edge sample, not global frequency",
+        "outputByteBudget": 262144,
+        "repo": "metadata",
+        "revision": "cg1-ast:d0b73d98119e447ae93295663906b5fd2dacb029763bb9d04c033f548263308c",
+        "revisions": {
+          "metadata": "cg1-ast:d0b73d98119e447ae93295663906b5fd2dacb029763bb9d04c033f548263308c"
+        },
+        "symbol": "bounded",
+        "truncated": false
+      },
+      "wideGroups": 24,
+      "revision": "cg1-ast:d0b73d98119e447ae93295663906b5fd2dacb029763bb9d04c033f548263308c"
+    }
+  },
+  "scope": "Actual same-archive scoped CLI, HTTP and MCP navigation observations. Not fake collector API or upstream GUI parity."
+}

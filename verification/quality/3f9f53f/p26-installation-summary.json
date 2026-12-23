@@ -1,0 +1,45 @@
+{
+  "scope": "Local exact restoration proof summarized only; no installation member paths or hashes are published.",
+  "installations": {
+    "go": {
+      "entry_count": 14755,
+      "file_count": 13278,
+      "bytes": 237311395,
+      "exact_private_manifest_sha256": "5ffa54f35fdbd845d11de97e1ee93a4454d3adc12b422c2fa442b8d7b73a4e44",
+      "archive_sha256": "31bab33832c29e2e887ce502623615093339d48e842664410998e4905f6073d4",
+      "archive_bytes": 69974901
+    },
+    "pi": {
+      "entry_count": 17784,
+      "file_count": 16292,
+      "bytes": 125143475,
+      "exact_private_manifest_sha256": "e6e1660dc6db25485c4aa2f63cf02de329c0e9851e7dc5c823173c91c8649c3d",
+      "archive_sha256": "c9cd0f06fc129d018b30adf6a1fd4003fc1fc2f005e905fdcd3e4e80438a437b",
+      "archive_bytes": 21692769
+    },
+    "pi16": {
+      "entry_count": 17784,
+      "file_count": 16292,
+      "bytes": 125143480,
+      "exact_private_manifest_sha256": "4924cadbbe901514c2b4f8bffff0b6dc311691a2e963e20420f8e3de1fd4346f",
+      "archive_sha256": "2c0d59d55d703da1153337468c698b575fa5af345044dee4768b6ffefa6d0509",
+      "archive_bytes": 21688440
+    },
+    "go-mod": {
+      "entry_count": 13523,
+      "file_count": 11235,
+      "bytes": 322531852,
+      "exact_private_manifest_sha256": "8f74e20f45439594a68d6a32386a0427c5d22568eab7e59f7ba940a0a67d0fc7",
+      "archive_sha256": "854a578f6892f51ec7afe52efa862026cbd0b9d20924a3f014f4b830cc2f6f0d",
+      "archive_bytes": 126527355
+    },
+    "cargo-src": {
+      "entry_count": 23310,
+      "file_count": 19387,
+      "bytes": 526907783,
+      "exact_private_manifest_sha256": "0b3912a5e95ae5d7b310ed4c1ef486491b44deed081e654e3e00ec689ae17943",
+      "archive_sha256": "66c852a694372457d9cc60fb0e4e8647112d16d9030893062c627b713229debb",
+      "archive_bytes": 57063804
+    }
+  }
+}

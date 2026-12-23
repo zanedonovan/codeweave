@@ -1,0 +1,111 @@
+{
+  "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "previous_product": "92cb6e3f60ccd3f5a3e9ec2e7ee0f3ff440a0703",
+  "current_product": "3f9f53f32fdb5b25459c53a15b358e7c77ae38b3",
+  "counts": {
+    "existing_executed_pairs": 1996,
+    "previous_native_pass": 1665,
+    "current_native_pass": 1676
+  },
+  "gains": [
+    {
+      "profile": "p15-imports",
+      "file": "extraction.test.ts",
+      "line": 8911,
+      "case": "Go cross-package composite literals (blast-radius recall) links an implementation reached only through a Go interface (implicit satisfaction, #584)",
+      "previous": "failed",
+      "current": "passed"
+    },
+    {
+      "profile": "p16-native",
+      "file": "extraction.test.ts",
+      "line": 5193,
+      "case": "Kotlin Multiplatform expect/actual links expect declarations to platform actual implementations and surfaces them in impact",
+      "previous": "failed",
+      "current": "passed"
+    },
+    {
+      "profile": "p16-native",
+      "file": "extraction.test.ts",
+      "line": 5738,
+      "case": "Static-member / value-read references links a type referenced only via a static field / enum value (and ignores lowercase receivers)",
+      "previous": "failed",
+      "current": "passed"
+    },
+    {
+      "profile": "p16-native",
+      "file": "extraction.test.ts",
+      "line": 6224,
+      "case": "Same-directory include + KMP import resolution a Kotlin Multiplatform commonMain import resolves to the expect, not a platform actual",
+      "previous": "failed",
+      "current": "passed"
+    },
+    {
+      "profile": "p18-ownership",
+      "file": "arkts-resolution.test.ts",
+      "line": 115,
+      "case": "ArkTS ohpm workspace import resolution resolves a bare workspace import through oh-package.json5 file: deps",
+      "previous": "failed",
+      "current": "passed"
+    },
+    {
+      "profile": "p18-ownership",
+      "file": "arkts-resolution.test.ts",
+      "line": 245,
+      "case": "ArkUI @ohos.events.emitter bridge links emit → on through a shared named constant, chased through a local EventsId",
+      "previous": "failed",
+      "current": "passed"
+    },
+    {
+      "profile": "p18-ownership",
+      "file": "arkts-resolution.test.ts",
+      "line": 378,
+      "case": "ohpm main entry (custom barrel + .ts consumer) resolves a bare import through a custom main, from an .ets AND a .ts consumer",
+      "previous": "failed",
+      "current": "passed"
+    },
+    {
+      "profile": "p21-foundation",
+      "file": "foundation.test.ts",
+      "line": 100,
+      "case": "SpannerCG Foundation Opening Projects should throw if not initialized",
+      "previous": "failed",
+      "current": "passed"
+    },
+    {
+      "profile": "p22-framework",
+      "file": "rtk-query-synthesizer.test.ts",
+      "line": 37,
+      "case": "rtk-query synthesizer extracts endpoints + generated hooks and bridges hook→endpoint (arrow + method + lazy + factory forms)",
+      "previous": "failed",
+      "current": "passed"
+    },
+    {
+      "profile": "p24-framework",
+      "file": "frameworks-integration.test.ts",
+      "line": 713,
+      "case": "Java end-to-end — field-injected bean trace (issue #389) resolves a `this.field.method()` call to a unique implementation class",
+      "previous": "failed",
+      "current": "passed"
+    },
+    {
+      "profile": "p24-store",
+      "file": "foundation.test.ts",
+      "line": 399,
+      "case": "Database Connection should throw when opening non-existent database",
+      "previous": "failed",
+      "current": "passed"
+    }
+  ],
+  "losses": [],
+  "reference_outcome_changes": [],
+  "overlap_cases_without_passing_current_original": [
+    {
+      "profile": "local-install",
+      "file": null,
+      "line": 129,
+      "case": "Installer targets — contract codex location=global install preserves a pre-existing sibling MCP server (where applicable)"
+    }
+  ],
+  "scope": "Only the same unchanged original test identities in the previous paired profiles; excludes new profiles, not a proof of global nonregression."
+}

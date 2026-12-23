@@ -739,3 +739,129 @@ fn short_xml_namespace_and_dynamic_refid_are_not_interchangeable() {
     );
     assert!(!has(run(&mut store, d)));
 }
+
+#[test]
+fn actual_static_field_reference_is_not_a_call_or_capitalization_guess() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    let class = "class JsonScope { static final int EMPTY_DOCUMENT = 1; }\n";
+    let reader="class Reader { private int helper; int peek() { return JsonScope.EMPTY_DOCUMENT; } int noop() { return this.helper; } }\n";
+    let mut store = Store::memory().unwrap();
+    put(root, "JsonScope.java", class);
+    put(root, "Reader.java", reader);
+    let known = |s: &Snapshot| {
+        let ids = s
+            .files
+            .iter()
+            .flat_map(|f| &f.nodes)
+            .map(|n| (n.id.as_str(), (n.name.clone(), n.file_path.clone())))
+            .collect::<BTreeMap<_, _>>();
+        s.files
+            .iter()
+            .flat_map(|f| &f.edges)
+            .filter(|e| e.metadata["basis"] == "java-static-value-declaration")
+            .map(|e| {
+                assert_eq!(e.kind, "references");
+                (
+                    ids[&*e.source].clone(),
+                    ids[&*e.target].clone(),
+                    e.kind.clone(),
+                )
+            })
+            .collect::<BTreeSet<_>>()
+    };
+    let got = known(&run(&mut store, root));
+    assert_eq!(got.len(), 2, "{got:?}");
+    assert!(got.contains(&(
+        (String::from("peek"), String::from("Reader.java")),
+        (String::from("JsonScope"), String::from("JsonScope.java")),
+        "references".into()
+    )));
+    for (provider, consumer) in [
+        (class.replace("static final", "final"), reader.to_owned()),
+        (
+            class.replace("static final", "private static final"),
+            reader.to_owned(),
+        ),
+        (
+            class.to_owned(),
+            reader.replace("int peek()", "int peek(Other JsonScope)"),
+        ),
+        (
+            class.to_owned(),
+            reader.replace("JsonScope.EMPTY_DOCUMENT", "JsonScope.UNKNOWN"),
+        ),
+        (
+            class.to_owned(),
+            reader.replace("class Reader", "class Reader extends Other"),
+        ),
+    ] {
+        put(root, "JsonScope.java", &provider);
+        put(root, "Reader.java", &consumer);
+        assert!(known(&run(&mut store, root)).is_empty());
+    }
+    put(root, "JsonScope.java", class);
+    put(root, "Reader.java", reader);
+    put(root, "Other/JsonScope.java", class);
+    assert_eq!(known(&run(&mut store, root)), got);
+    put(root, "Duplicate.java", class);
+    assert!(known(&run(&mut store, root)).is_empty());
+    fs::remove_file(root.join("Duplicate.java")).unwrap();
+    let warm = run(&mut store, root);
+    let mut fresh = Store::memory().unwrap();
+    assert_eq!(known(&warm), known(&run(&mut fresh, root)));
+    put(
+        root,
+        "Reader.java",
+        &format!(
+            "// \\u0020
+{reader}"
+        ),
+    );
+    assert!(known(&run(&mut store, root)).is_empty());
+    put(root, "Reader.java", reader);
+    let proof = root.join("authority.scip");
+    for selected in ["JsonScope.java", "Reader.java"] {
+        let mut bytes = vec![0x12, 2 + selected.len() as u8, 0x0a, selected.len() as u8];
+        bytes.extend(selected.as_bytes());
+        fs::write(&proof, bytes).unwrap();
+        let mut covered = Store::memory().unwrap();
+        cg_indexer::index(
+            &mut covered,
+            root,
+            "fixture",
+            &cg_indexer::IndexOptions {
+                scip: vec![proof.clone()],
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert!(known(&covered.snapshot("fixture").unwrap().unwrap()).is_empty());
+    }
+    let one = tempfile::tempdir().unwrap();
+    put(one.path(), "Both.java", &format!("{class}{reader}"));
+    let mut same = Store::memory().unwrap();
+    assert_eq!(known(&run(&mut same, one.path())).len(), 2);
+    // Different same-line callers must never share/merge a source ID.
+    put(one.path(),"Both.java","class JsonScope { static final int EMPTY_DOCUMENT=1; } class A {int peek(){return JsonScope.EMPTY_DOCUMENT;}} class B {int peek(){return JsonScope.EMPTY_DOCUMENT;}}");
+    let s = run(&mut same, one.path());
+    let f = &s.files[0];
+    let callers = f
+        .nodes
+        .iter()
+        .filter(|n| n.kind == "method" && n.name == "peek")
+        .collect::<Vec<_>>();
+    assert_eq!(callers.len(), 2);
+    assert_ne!(callers[0].id, callers[1].id);
+    for c in callers {
+        assert_eq!(
+            f.edges
+                .iter()
+                .filter(
+                    |e| e.source == c.id && e.metadata["basis"] == "java-static-value-declaration"
+                )
+                .count(),
+            2
+        );
+    }
+}

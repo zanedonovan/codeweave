@@ -1,0 +1,133 @@
+{
+  "previous_product": "92cb6e3f60ccd3f5a3e9ec2e7ee0f3ff440a0703",
+  "current_product": "3f9f53f32fdb5b25459c53a15b358e7c77ae38b3",
+  "previous_export_sha256": "21504c20bf3e3a6cb13eab0a94774c79b585a84c59089d218f4cd2e68c80783d",
+  "current_export_sha256": "9c39d5e4ef8dc678533333c927cbbd0cbacdc8e024ed971e940cef346b422959",
+  "include_by_group": {
+    "first_party": {
+      "files": 212,
+      "matched_sides": 14798,
+      "previous_hit": 11131,
+      "current_hit": 11133,
+      "gained": 2,
+      "lost": 0
+    },
+    "kernel": {
+      "files": 21,
+      "matched_sides": 5222,
+      "previous_hit": 3717,
+      "current_hit": 3713,
+      "gained": 1,
+      "lost": 5
+    }
+  },
+  "excluded_file_counts": {
+    "physical_spans_not_unique_in_summary": 56,
+    "no_compiled_branches": 9,
+    "changed_blob_or_group": 19,
+    "different_file_domain": 9
+  },
+  "changed_span_sides": [
+    {
+      "file": "crates/core/src/edge_semantics.rs",
+      "git_blob": "cd200ff6105057820a98ee8cc7b3528900a1b109",
+      "group": "first_party",
+      "denominator": 26,
+      "previous_hit": 24,
+      "current_hit": 25,
+      "gained": [
+        [
+          66,
+          8,
+          66,
+          12,
+          "true"
+        ]
+      ],
+      "lost": []
+    },
+    {
+      "file": "crates/indexer/src/ts_member_calls.rs",
+      "git_blob": "a86a636b88e7cb40aee9f2e19e3f1942a131c295",
+      "group": "first_party",
+      "denominator": 158,
+      "previous_hit": 127,
+      "current_hit": 128,
+      "gained": [
+        [
+          203,
+          45,
+          203,
+          65,
+          "true"
+        ]
+      ],
+      "lost": []
+    },
+    {
+      "file": "crates/kernel/build.rs",
+      "git_blob": "c3bfc65a9d0f9c1b11874a2951733681586d8d7d",
+      "group": "kernel",
+      "denominator": 8,
+      "previous_hit": 5,
+      "current_hit": 0,
+      "gained": [],
+      "lost": [
+        [
+          32,
+          8,
+          32,
+          41,
+          "false"
+        ],
+        [
+          32,
+          45,
+          32,
+          93,
+          "false"
+        ],
+        [
+          49,
+          13,
+          49,
+          38,
+          "true"
+        ],
+        [
+          59,
+          12,
+          59,
+          29,
+          "true"
+        ],
+        [
+          59,
+          12,
+          59,
+          29,
+          "false"
+        ]
+      ]
+    },
+    {
+      "file": "crates/kernel/src/go.rs",
+      "git_blob": "5f88ecf1908136b880f8436fdd61a86021d9001d",
+      "group": "kernel",
+      "denominator": 292,
+      "previous_hit": 193,
+      "current_hit": 194,
+      "gained": [
+        [
+          954,
+          26,
+          954,
+          44,
+          "false"
+        ]
+      ],
+      "lost": []
+    }
+  ],
+  "scope": "Same Git blob, compiler, per-file LLVM branch denominator and exact source-span/side set in the combined workspace + CLI exports. OR over duplicate physical spans must reproduce both independent LLVM count/hit summaries. Exclusions here affect only this additional paired comparison, never total coverage. These are execution observations, not proof of semantic correctness."
+}

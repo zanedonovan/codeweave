@@ -1,0 +1,23 @@
+{
+  "cli_sha256": "842c4881d1fa39f8fdb82c7a1db62a36752fa7541b101bf082b59eb2fbbbb767",
+  "verifier_sha256": "e9154a709cf2f00921c1593345e5bbca6fb8e98950e14ed383dee3447f0ed593",
+  "observed_roles": {
+    "code": 3,
+    "fixture": 1,
+    "generated": 1,
+    "test": 0
+  },
+  "indexed_files": 5,
+  "retained_sources": 0,
+  "observed_exact_ranking": [
+    "z/current.go",
+    "a/x.generated.go"
+  ],
+  "archived_files_and_declarations": {
+    "a/x.generated.go": "MergeRecord",
+    "z/current.go": "MergeRecord",
+    "TestFixtures/stub.generated.go": "FixtureHint",
+    "y/ordinary.generated.notes.go": "StillOrdinary",
+    "q.generated.go/ordinary.go": "OrdinaryInDir"
+  }
+}

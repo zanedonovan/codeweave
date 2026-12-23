@@ -1,0 +1,722 @@
+{
+  "upstream_commit": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "notes": "Snapshot of observed/hand-reviewed public contracts, NOT a total parity percentage. CLI spelling is verified by requesting command --help (including hidden commands); visibility on root help is separate; identical option names and syntax IDs do not imply identical semantics.",
+  "cli": {
+    "connect": {
+      "notes": "Different command: stdio bridge to authenticated MCP, not onboarding to an upstream instance.",
+      "same_spelling": true,
+      "visible_in_root_help": true,
+      "upstream_long_options_not_listed": [
+        "--instance",
+        "--project",
+        "--reconfigure",
+        "--registry-db"
+      ],
+      "upstream_long_options_listed": []
+    },
+    "setup": {
+      "notes": "Sets up the selected SQLite DB. No GCP provisioning, registry database or emulator.",
+      "same_spelling": true,
+      "visible_in_root_help": true,
+      "upstream_long_options_not_listed": [
+        "--backend",
+        "--endpoint",
+        "--instance",
+        "--project",
+        "--provision",
+        "--reconfigure",
+        "--registry-db"
+      ],
+      "upstream_long_options_listed": []
+    },
+    "uninit": {
+      "notes": "If present: detach the exact repoId mapping, dry-run by default; deliberately preserve hooks and graph files. drop-repo explicitly removes a named graph.",
+      "same_spelling": true,
+      "visible_in_root_help": true,
+      "upstream_long_options_not_listed": [],
+      "upstream_long_options_listed": [
+        "--force"
+      ]
+    },
+    "census": {
+      "notes": "Read-only corpus report by default. Local compatibility mode --write/--yes merges recommended excludes, not cloud setup.",
+      "same_spelling": true,
+      "visible_in_root_help": true,
+      "upstream_long_options_not_listed": [],
+      "upstream_long_options_listed": [
+        "--write",
+        "--yes"
+      ]
+    },
+    "drop-repo": {
+      "notes": "Local exact repo ID + affirmative deletion, not a remote deletion command.",
+      "same_spelling": true,
+      "visible_in_root_help": true,
+      "upstream_long_options_not_listed": [],
+      "upstream_long_options_listed": [
+        "--yes"
+      ]
+    },
+    "index": {
+      "notes": "Full repository publication with raw extraction cache + optional SCIP. No cloud push modes.",
+      "same_spelling": true,
+      "visible_in_root_help": true,
+      "upstream_long_options_not_listed": [
+        "--ephemeral",
+        "--force",
+        "--no-local-state",
+        "--verbose"
+      ],
+      "upstream_long_options_listed": [
+        "--no-scip-guard",
+        "--no-store-source",
+        "--quiet",
+        "--scip",
+        "--store-source"
+      ]
+    },
+    "sync": {
+      "notes": "Same local snapshot semantics; reuses extraction, rebuilds links, not Spanner row-level changes.",
+      "same_spelling": true,
+      "visible_in_root_help": true,
+      "upstream_long_options_not_listed": [
+        "--ephemeral",
+        "--no-local-state",
+        "--quiet",
+        "--verbose"
+      ],
+      "upstream_long_options_listed": [
+        "--no-scip-guard",
+        "--no-store-source",
+        "--scip",
+        "--store-source"
+      ]
+    },
+    "status": {
+      "notes": "Graph status plus authenticated dashboard. Counts/schema/output differ; not upstream HTML export.",
+      "same_spelling": true,
+      "visible_in_root_help": true,
+      "upstream_long_options_not_listed": [
+        "--html",
+        "--port"
+      ],
+      "upstream_long_options_listed": [
+        "--dashboard",
+        "--json",
+        "--repo"
+      ]
+    },
+    "query": {
+      "notes": "Symbol lookup. Rust emits JSON, ranking/filters and paths differ.",
+      "same_spelling": true,
+      "visible_in_root_help": true,
+      "upstream_long_options_not_listed": [],
+      "upstream_long_options_listed": [
+        "--json",
+        "--kind",
+        "--limit",
+        "--path",
+        "--repo"
+      ]
+    },
+    "explore": {
+      "notes": "Indexed static context; no runtime proof or equivalent ranking/token budgets.",
+      "same_spelling": true,
+      "visible_in_root_help": true,
+      "upstream_long_options_not_listed": [
+        "--no-daemon",
+        "--path"
+      ],
+      "upstream_long_options_listed": [
+        "--max-files",
+        "--repo"
+      ]
+    },
+    "repos": {
+      "notes": "Lists repos in this local/shared file, not the upstream registry.",
+      "same_spelling": true,
+      "visible_in_root_help": true,
+      "upstream_long_options_not_listed": [],
+      "upstream_long_options_listed": [
+        "--json"
+      ]
+    },
+    "prompt-hook": {
+      "notes": "Optional explicit local stdin UserPromptSubmit adapter: bounded name/path hints; no discovery, source injection, or automatic hook installation.",
+      "same_spelling": true,
+      "visible_in_root_help": true,
+      "upstream_long_options_not_listed": [],
+      "upstream_long_options_listed": []
+    },
+    "node": {
+      "notes": "Snapshot symbol/file lookup, with opt-in stored code; not live checkout fallback.",
+      "same_spelling": true,
+      "visible_in_root_help": true,
+      "upstream_long_options_not_listed": [],
+      "upstream_long_options_listed": [
+        "--file",
+        "--limit",
+        "--offset",
+        "--path",
+        "--repo",
+        "--symbols-only"
+      ]
+    },
+    "files": {
+      "notes": "Snapshot file listing; literal CLI option names may differ.",
+      "same_spelling": true,
+      "visible_in_root_help": true,
+      "upstream_long_options_not_listed": [
+        "--path"
+      ],
+      "upstream_long_options_listed": [
+        "--filter",
+        "--format",
+        "--json",
+        "--max-depth",
+        "--no-metadata",
+        "--pattern",
+        "--repo"
+      ]
+    },
+    "daemon": {
+      "notes": "Explicit foreground supervised writer/HTTP; no transparent per-project upstream daemon/proxy registry.",
+      "same_spelling": true,
+      "visible_in_root_help": true,
+      "upstream_long_options_not_listed": [],
+      "upstream_long_options_listed": []
+    },
+    "serve": {
+      "notes": "Read-only stdio, official rmcp; no indexing as a side effect of discovery.",
+      "same_spelling": true,
+      "visible_in_root_help": true,
+      "upstream_long_options_not_listed": [],
+      "upstream_long_options_listed": [
+        "--mcp",
+        "--no-watch",
+        "--path"
+      ]
+    },
+    "unlock": {
+      "notes": "No manual stale-PID unlink needed; cooperative file locks released by OS. writer-status inspects.",
+      "same_spelling": false,
+      "visible_in_root_help": false,
+      "upstream_long_options_not_listed": [],
+      "upstream_long_options_listed": []
+    },
+    "callers": {
+      "notes": "Typed incoming graph edges; references are labeled, not all calls; non-identical graph.",
+      "same_spelling": true,
+      "visible_in_root_help": true,
+      "upstream_long_options_not_listed": [
+        "--path"
+      ],
+      "upstream_long_options_listed": [
+        "--json",
+        "--limit",
+        "--repo"
+      ]
+    },
+    "callees": {
+      "notes": "Typed outgoing graph edges; non-identical graph.",
+      "same_spelling": true,
+      "visible_in_root_help": true,
+      "upstream_long_options_not_listed": [
+        "--path"
+      ],
+      "upstream_long_options_listed": [
+        "--json",
+        "--limit",
+        "--repo"
+      ]
+    },
+    "impact": {
+      "notes": "Bounded static reverse graph reachability.",
+      "same_spelling": true,
+      "visible_in_root_help": true,
+      "upstream_long_options_not_listed": [
+        "--path"
+      ],
+      "upstream_long_options_listed": [
+        "--depth",
+        "--json",
+        "--repo"
+      ]
+    },
+    "affected": {
+      "notes": "Finds statically reachable test-shaped files, not proof which tests suffice.",
+      "same_spelling": true,
+      "visible_in_root_help": true,
+      "upstream_long_options_not_listed": [],
+      "upstream_long_options_listed": [
+        "--depth",
+        "--filter",
+        "--json",
+        "--path",
+        "--quiet",
+        "--repo",
+        "--stdin"
+      ]
+    },
+    "install": {
+      "notes": "Explicit client/profile install with preview/compare; no mutation of discovered profiles or permissions.",
+      "same_spelling": true,
+      "visible_in_root_help": true,
+      "upstream_long_options_not_listed": [
+        "--location",
+        "--no-permissions",
+        "--print-config",
+        "--refresh",
+        "--yes"
+      ],
+      "upstream_long_options_listed": [
+        "--target"
+      ]
+    },
+    "uninstall": {
+      "notes": "Only removes matching managed entry; independent from uninstalling the binary.",
+      "same_spelling": true,
+      "visible_in_root_help": true,
+      "upstream_long_options_not_listed": [
+        "--keep-cli",
+        "--location",
+        "--yes"
+      ],
+      "upstream_long_options_listed": [
+        "--target"
+      ]
+    },
+    "upgrade": {
+      "notes": "No in-process npm upgrade; follows installation method.",
+      "same_spelling": false,
+      "visible_in_root_help": false,
+      "upstream_long_options_not_listed": [
+        "--check",
+        "--force"
+      ],
+      "upstream_long_options_listed": []
+    },
+    "version": {
+      "notes": "Normally --version (not the same upstream subcommand).",
+      "same_spelling": true,
+      "visible_in_root_help": true,
+      "upstream_long_options_not_listed": [],
+      "upstream_long_options_listed": []
+    }
+  },
+  "additional_rust_commands": [
+    "archive-info",
+    "changes",
+    "check-root",
+    "clear-repo",
+    "client-config",
+    "client-list",
+    "client-profile",
+    "code-search",
+    "context",
+    "http",
+    "index-commit",
+    "prepare-client-dir",
+    "project-config",
+    "refresh-client",
+    "repair-indexes",
+    "scope",
+    "symbol-uses",
+    "watch",
+    "worktree-check",
+    "writer-status"
+  ],
+  "extensions_on_empty_file": {
+    ".astro": {
+      "upstream_default": "astro",
+      "observed_rust": "astro"
+    },
+    ".c": {
+      "upstream_default": "c",
+      "observed_rust": "c"
+    },
+    ".cbl": {
+      "upstream_default": "cobol",
+      "observed_rust": "cobol"
+    },
+    ".cc": {
+      "upstream_default": "cpp",
+      "observed_rust": "cpp"
+    },
+    ".cfc": {
+      "upstream_default": "cfml",
+      "observed_rust": "cfml"
+    },
+    ".cfm": {
+      "upstream_default": "cfml",
+      "observed_rust": "cfml"
+    },
+    ".cfs": {
+      "upstream_default": "cfscript",
+      "observed_rust": "cfscript"
+    },
+    ".cjs": {
+      "upstream_default": "javascript",
+      "observed_rust": "javascript"
+    },
+    ".cob": {
+      "upstream_default": "cobol",
+      "observed_rust": "cobol"
+    },
+    ".cobol": {
+      "upstream_default": "cobol",
+      "observed_rust": "cobol"
+    },
+    ".cpp": {
+      "upstream_default": "cpp",
+      "observed_rust": "cpp"
+    },
+    ".cpy": {
+      "upstream_default": "cobol",
+      "observed_rust": "cobol"
+    },
+    ".cs": {
+      "upstream_default": "csharp",
+      "observed_rust": "csharp"
+    },
+    ".cshtml": {
+      "upstream_default": "razor",
+      "observed_rust": "razor"
+    },
+    ".cts": {
+      "upstream_default": "typescript",
+      "observed_rust": "typescript"
+    },
+    ".cu": {
+      "upstream_default": "cpp",
+      "observed_rust": "cpp"
+    },
+    ".cuh": {
+      "upstream_default": "cpp",
+      "observed_rust": "cpp"
+    },
+    ".cxx": {
+      "upstream_default": "cpp",
+      "observed_rust": "cpp"
+    },
+    ".dart": {
+      "upstream_default": "dart",
+      "observed_rust": "dart"
+    },
+    ".dfm": {
+      "upstream_default": "pascal",
+      "observed_rust": "pascal"
+    },
+    ".dpk": {
+      "upstream_default": "pascal",
+      "observed_rust": "pascal"
+    },
+    ".dpr": {
+      "upstream_default": "pascal",
+      "observed_rust": "pascal"
+    },
+    ".erl": {
+      "upstream_default": "erlang",
+      "observed_rust": "erlang"
+    },
+    ".escript": {
+      "upstream_default": "erlang",
+      "observed_rust": "erlang"
+    },
+    ".ets": {
+      "upstream_default": "arkts",
+      "observed_rust": "arkts"
+    },
+    ".fmx": {
+      "upstream_default": "pascal",
+      "observed_rust": "pascal"
+    },
+    ".go": {
+      "upstream_default": "go",
+      "observed_rust": "go"
+    },
+    ".h": {
+      "upstream_default": "c",
+      "observed_rust": "c"
+    },
+    ".hpp": {
+      "upstream_default": "cpp",
+      "observed_rust": "cpp"
+    },
+    ".hrl": {
+      "upstream_default": "erlang",
+      "observed_rust": "erlang"
+    },
+    ".hxx": {
+      "upstream_default": "cpp",
+      "observed_rust": "cpp"
+    },
+    ".inc": {
+      "upstream_default": "php",
+      "observed_rust": "php"
+    },
+    ".install": {
+      "upstream_default": "php",
+      "observed_rust": "php"
+    },
+    ".java": {
+      "upstream_default": "java",
+      "observed_rust": "java"
+    },
+    ".js": {
+      "upstream_default": "javascript",
+      "observed_rust": "javascript"
+    },
+    ".jsx": {
+      "upstream_default": "jsx",
+      "observed_rust": "jsx"
+    },
+    ".kt": {
+      "upstream_default": "kotlin",
+      "observed_rust": "kotlin"
+    },
+    ".kts": {
+      "upstream_default": "kotlin",
+      "observed_rust": "kotlin"
+    },
+    ".liquid": {
+      "upstream_default": "liquid",
+      "observed_rust": "liquid"
+    },
+    ".lpr": {
+      "upstream_default": "pascal",
+      "observed_rust": "pascal"
+    },
+    ".lua": {
+      "upstream_default": "lua",
+      "observed_rust": "lua"
+    },
+    ".luau": {
+      "upstream_default": "luau",
+      "observed_rust": "luau"
+    },
+    ".m": {
+      "upstream_default": "objc",
+      "observed_rust": "objc"
+    },
+    ".metal": {
+      "upstream_default": "cpp",
+      "observed_rust": "cpp"
+    },
+    ".mjs": {
+      "upstream_default": "javascript",
+      "observed_rust": "javascript"
+    },
+    ".mm": {
+      "upstream_default": "objc",
+      "observed_rust": "objc"
+    },
+    ".module": {
+      "upstream_default": "php",
+      "observed_rust": "php"
+    },
+    ".mts": {
+      "upstream_default": "typescript",
+      "observed_rust": "typescript"
+    },
+    ".nix": {
+      "upstream_default": "nix",
+      "observed_rust": "nix"
+    },
+    ".pas": {
+      "upstream_default": "pascal",
+      "observed_rust": "pascal"
+    },
+    ".php": {
+      "upstream_default": "php",
+      "observed_rust": "php"
+    },
+    ".properties": {
+      "upstream_default": "properties",
+      "observed_rust": "properties"
+    },
+    ".py": {
+      "upstream_default": "python",
+      "observed_rust": "python"
+    },
+    ".pyw": {
+      "upstream_default": "python",
+      "observed_rust": "python"
+    },
+    ".r": {
+      "upstream_default": "r",
+      "observed_rust": "r"
+    },
+    ".rake": {
+      "upstream_default": "ruby",
+      "observed_rust": "ruby"
+    },
+    ".razor": {
+      "upstream_default": "razor",
+      "observed_rust": "razor"
+    },
+    ".rb": {
+      "upstream_default": "ruby",
+      "observed_rust": "ruby"
+    },
+    ".rs": {
+      "upstream_default": "rust",
+      "observed_rust": "rust"
+    },
+    ".sc": {
+      "upstream_default": "scala",
+      "observed_rust": "scala"
+    },
+    ".scala": {
+      "upstream_default": "scala",
+      "observed_rust": "scala"
+    },
+    ".sol": {
+      "upstream_default": "solidity",
+      "observed_rust": "solidity"
+    },
+    ".svelte": {
+      "upstream_default": "svelte",
+      "observed_rust": "svelte"
+    },
+    ".swift": {
+      "upstream_default": "swift",
+      "observed_rust": "swift"
+    },
+    ".tf": {
+      "upstream_default": "terraform",
+      "observed_rust": "terraform"
+    },
+    ".tfvars": {
+      "upstream_default": "terraform",
+      "observed_rust": "terraform"
+    },
+    ".theme": {
+      "upstream_default": "php",
+      "observed_rust": "php"
+    },
+    ".tofu": {
+      "upstream_default": "terraform",
+      "observed_rust": "terraform"
+    },
+    ".ts": {
+      "upstream_default": "typescript",
+      "observed_rust": "typescript"
+    },
+    ".tsx": {
+      "upstream_default": "tsx",
+      "observed_rust": "tsx"
+    },
+    ".twig": {
+      "upstream_default": "twig",
+      "observed_rust": "twig"
+    },
+    ".vb": {
+      "upstream_default": "vbnet",
+      "observed_rust": "vbnet"
+    },
+    ".vue": {
+      "upstream_default": "vue",
+      "observed_rust": "vue"
+    },
+    ".xml": {
+      "upstream_default": "xml",
+      "observed_rust": "xml"
+    },
+    ".xsjs": {
+      "upstream_default": "javascript",
+      "observed_rust": "javascript"
+    },
+    ".xsjslib": {
+      "upstream_default": "javascript",
+      "observed_rust": "javascript"
+    },
+    ".yaml": {
+      "upstream_default": "yaml",
+      "observed_rust": "yaml"
+    },
+    ".yml": {
+      "upstream_default": "yaml",
+      "observed_rust": "yaml"
+    }
+  },
+  "registered_framework_resolvers": {
+    "laravelResolver": "Source-grounded PHP event dispatch/listener slice; not Laravel's complete route/model/container resolver.",
+    "drupalResolver": "Partial: routing YAML declarations; not a full Drupal container/router.",
+    "expressResolver": "No independent pass-level equivalence evidence; native declaration facts or SCIP are not a substitute.",
+    "nestjsResolver": "No independent pass-level equivalence evidence; native declaration facts or SCIP are not a substitute.",
+    "reactResolver": "Native JSX spans do not imply route-to-component edges: original /home-to-Home relationship missing in the pinned React Router example.",
+    "svelteResolver": "Partial: visible component bindings; not complete SvelteKit routes and layouts.",
+    "vueResolver": "Partial: documented SFC binding rules and aliases; not plugin or runtime registration.",
+    "astroResolver": "Partial: native frontmatter and evidenced imports/components only.",
+    "djangoResolver": "Static URL patterns with an imported path function and uniquely bound views in this repository. A paired Django fixture exercises route-to-class and file imports; arbitrary URLConf evaluation is unsupported.",
+    "flaskResolver": "Directly bound Flask/Blueprint decorators with known literal methods and paths. Both stacked route edges recovered on the original fixture; dynamic app registration is not verified.",
+    "fastapiResolver": "Static imported FastAPI/APIRouter instance decorators and literal HTTP verbs/paths only; mounted router prefixes/deployment are not inferred.",
+    "railsResolver": "No independent pass-level equivalence evidence; native declaration facts or SCIP are not a substitute.",
+    "springResolver": "Scoped literal configuration-key and declared Java type/method relationships. No runtime bean discovery, qualifiers, profile resolution or classpath construction.",
+    "playResolver": "Partial: static Play conf/routes declaration/reference facts; not full method binding.",
+    "goResolver": "Some package-local/static/import cases and real SCIP Go call sites; not exhaustive framework semantics.",
+    "goframeResolver": "Bounded original fixture: direct GoFrame request metadata + exact request-pointer handler; no proof of actual router registration.",
+    "rustResolver": "Rust native extraction + real rust-analyzer SCIP, not a like-for-like framework-resolver test.",
+    "aspnetResolver": "No independent pass-level equivalence evidence; native declaration facts or SCIP are not a substitute.",
+    "swiftUIResolver": "No independent pass-level equivalence evidence; native declaration facts or SCIP are not a substitute.",
+    "uikitResolver": "No independent pass-level equivalence evidence; native declaration facts or SCIP are not a substitute.",
+    "vaporResolver": "No independent pass-level equivalence evidence; native declaration facts or SCIP are not a substitute.",
+    "swiftObjcBridgeResolver": "No independent pass-level equivalence evidence; native declaration facts or SCIP are not a substitute.",
+    "reactNativeBridgeResolver": "Scoped JS NativeModules and native source registrations on a small original+controls corpus. No app build, device or autolinking.",
+    "expoModulesResolver": "Source-marked Expo JS/native bindings per nearest package and platform. Logical alternatives, not cross-platform calls.",
+    "fabricViewResolver": "Static imported codegen spec and explicit provider registration only; no inferred native UIView from a name alone.",
+    "cicsResolver": "No independent pass-level equivalence evidence; native declaration facts or SCIP are not a substitute.",
+    "terraformResolver": "Six-file .tf/.tfvars/OpenTofu/Nix corpus: matched 26/26 edge sites. No remote resource evaluation; not all resolver behaviors."
+  },
+  "synthesis_and_go_prepasses": {
+    "fieldEdges": "Not independently demonstrated equivalent. A matching raw parser fixture cannot certify this project-wide pass.",
+    "closureCollEdges": "Static typed Swift/Kotlin callback fields and dispatch; not arbitrary higher-order control flow.",
+    "emitterEdges": "Not independently demonstrated equivalent. A matching raw parser fixture cannot certify this project-wide pass.",
+    "renderEdges": "Not independently demonstrated equivalent. A matching raw parser fixture cannot certify this project-wide pass.",
+    "jsxEdges": "Not independently demonstrated equivalent. A matching raw parser fixture cannot certify this project-wide pass.",
+    "vueEdges": "Partial explicit SFC component-import binding, not equivalence to upstream global Vue synthesis.",
+    "svelteKitEdges": "Not independently demonstrated equivalent. A matching raw parser fixture cannot certify this project-wide pass.",
+    "pascalEdges": "Not independently demonstrated equivalent. A matching raw parser fixture cannot certify this project-wide pass.",
+    "flutterEdges": "Not independently demonstrated equivalent. A matching raw parser fixture cannot certify this project-wide pass.",
+    "arkuiStateEdges": "Not independently demonstrated equivalent. A matching raw parser fixture cannot certify this project-wide pass.",
+    "arkuiEmitter": "Not independently demonstrated equivalent. A matching raw parser fixture cannot certify this project-wide pass.",
+    "arkuiRoutes": "Not independently demonstrated equivalent. A matching raw parser fixture cannot certify this project-wide pass.",
+    "cppEdges": "Bounded visible C++ declarations, typed receiver, matching overrides. Virtual dispatch a candidate, not an unconditional direct call.",
+    "ifaceEdges": "Not independently demonstrated equivalent. A matching raw parser fixture cannot certify this project-wide pass.",
+    "kotlinExpectActual": "Not independently demonstrated equivalent. A matching raw parser fixture cannot certify this project-wide pass.",
+    "goGrpcEdges": "Not independently demonstrated equivalent. A matching raw parser fixture cannot certify this project-wide pass.",
+    "rnEventEdgesList": "No source-backed emitter/listener synthesis on the three measured event inputs; events remain unestablished there.",
+    "fabricNativeEdges": "Requires explicit component provider mapping, manifest scope and unique native view. Plain UIView does not prove a spec implementation.",
+    "expoXPlatEdges": "Authenticated platform definitions recorded as alternatives; not direct native-to-native calls.",
+    "rnXPlatEdges": "Source-backed NativeModules targets and platform alternatives; no indiscriminate same-name join.",
+    "mybatisEdges": "Direct mapper method to unique namespace-qualified SQL statement, and visible fragment includes. Overloads, databaseId variants and duplicate candidates abstain.",
+    "ginEdges": "Static Gin registration candidates and terminal route relation; not proof of actual middleware execution.",
+    "thunkEdges": "Verified local/imported Redux Toolkit createAsyncThunk payload creator and its callback-dispatch parameter; alias/scope controls; not all Redux actions, middleware or RTK Query.",
+    "registryEdges": "Partial literal named constructor registries, referenced from dynamic class lookup in the same class; not generic JS data flow.",
+    "rtkEdges": "Scoped genuine RTK Query createApi builder endpoints and destructured normal/lazy/mutation hooks. Five reference relationships reproduced; ambiguous hook spellings abstain.",
+    "piniaEdges": "Authenticated options/setup stores and returned actions with static scoped receiver; no general Vue runtime state.",
+    "vuexEdges": "Bounded module actions/commits and known Vuex createStore registration. One of two pairs on original; refusing absent ./store is intentional. Both agree on a separately labelled corrected fixture.",
+    "celeryEdges": "Genuine decorator/source binding, .delay/.apply_async and qualified aliases; skips unproven third-party decorator instances.",
+    "springEdges": "Bounded Spring event publication to annotated listener methods using uniquely declared types and static publisher bindings. Four original pairs reproduced; not general DI or runtime registration.",
+    "mediatrEdges": "Source-correct bounded static dispatch. Raw original 3/4; its ISender.Publish does not exist in scope. Correct IMediator receiver 4/4.",
+    "sidekiqEdges": "Unique scoped job class + instance perform; Ruby sources and deleted/ambiguous reindex controls.",
+    "erlangBehaviourEdges": "Static declared OTP behavior, exported callback, unique module identities and matching arity; heuristic candidates only.",
+    "laravelEdges": "Six exact pairs on the literal reference case plus source, package-identity and stale-config controls; compiler/registration behavior not executed.",
+    "cFnPtrEdges": "All 23 tagged pairs on fourteen literal reference C projects in phase 4; constrained header/typedef/macro and table shapes, not a C evaluator.",
+    "goframeEdges": "Scoped declared request type to unique canonical method; original small fixture checked with exact spans.",
+    "nixOptionEdges": "Static visible option definitions and module config writes in returned attrsets. No Nix evaluation or module merge semantics.",
+    "goCrossFileMethodContainsEdges": "Partial explicit Go receiver ownership; not a complete pass-equivalence measurement.",
+    "goImplementsEdges": "Not independently demonstrated equivalent. A matching raw parser fixture cannot certify this project-wide pass."
+  },
+  "config": {
+    "extensions": "Explicit language override on recognized parser. Not full fuzzy inference.",
+    "exclude": "gitignore-style filtering; tested.",
+    "include": "explicit inclusion; tested",
+    "includeIgnored": "explicit ignored-file override; tested",
+    "storeSource": "CLI choice every publication; do not assume project JSON auto-enables sensitive source storage."
+  },
+  "mcp": "See paired-mcp.json: nine actual calls per implementation; successful content is textual in upstream vs JSON text in Rust. Real negotiated protocols can differ.",
+  "api": "The Rust crates are not drop-in npm/TypeScript imports. No original cloud schema/IAM/migrations; no GCP or Spanner expected under this project's scope.",
+  "further_scopes": "No matched-agent token-saving or tool-call benchmark, vulnerability study, or production workload test."
+}

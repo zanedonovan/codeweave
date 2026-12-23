@@ -1,0 +1,246 @@
+{
+  "typescript": "5.9.3",
+  "binary_sha256": "842c4881d1fa39f8fdb82c7a1db62a36752fa7541b101bf082b59eb2fbbbb767",
+  "checker_sha256": "9dc3069ae799102cd1f3ff674f92a2534306014f22d3078e02edec7f7ee08717",
+  "runner_sha256": "8c427db4c7b40f79f9b0e4d9b1dbb0d2c6d0251111f81cb2e5b4f55462a4503c",
+  "cases": [
+    {
+      "case": "aliases",
+      "ts_diagnostics": [],
+      "checked": {
+        "run": {
+          "path": "api.ts",
+          "member": "Foo::bar",
+          "site": [
+            3,
+            31
+          ],
+          "semantic": null,
+          "typescript_signature": "MethodDeclaration"
+        },
+        "finish": {
+          "path": "api.ts",
+          "member": "Handle::stop",
+          "site": [
+            4,
+            53
+          ],
+          "semantic": "declared-signature",
+          "typescript_signature": "FunctionType"
+        }
+      },
+      "published": true,
+      "sources": {
+        "api.ts": "f702dd2a4c321bfb98f4b6bc8324be8736b8bae6720a4b39ab0cf1008ab245c3",
+        "use.ts": "44b159836a821b0e3a0d578471a5722ed2b1029adc0fb8a038fd7d8fc57b9ffa",
+        "other.ts": "b8ab4e89c517a61762cf5d8c2abca9d45ab1b889eaf3b8504a23e5582fe24d15"
+      }
+    },
+    {
+      "case": "shadow",
+      "ts_diagnostics": [],
+      "checked": {
+        "finish": {
+          "path": "api.ts",
+          "member": "Handle::stop",
+          "site": [
+            4,
+            53
+          ],
+          "semantic": "declared-signature",
+          "typescript_signature": "FunctionType"
+        }
+      },
+      "published": true,
+      "sources": {
+        "api.ts": "f702dd2a4c321bfb98f4b6bc8324be8736b8bae6720a4b39ab0cf1008ab245c3",
+        "use.ts": "7dcc4bbd8ab3198ec5bb891ab4479ffba85e95bcc61e91ec00e42bf392417ab1",
+        "other.ts": "b8ab4e89c517a61762cf5d8c2abca9d45ab1b889eaf3b8504a23e5582fe24d15"
+      }
+    },
+    {
+      "case": "wrong-type",
+      "ts_diagnostics": [
+        2345
+      ],
+      "checked": {
+        "finish": {
+          "path": "api.ts",
+          "member": "Handle::stop",
+          "site": [
+            4,
+            53
+          ],
+          "semantic": "declared-signature",
+          "typescript_signature": "FunctionType"
+        }
+      },
+      "published": true,
+      "sources": {
+        "api.ts": "f702dd2a4c321bfb98f4b6bc8324be8736b8bae6720a4b39ab0cf1008ab245c3",
+        "use.ts": "2fedcb9228e281d044ef911fc9d1314d0807ece585a82922a8563f603af27543",
+        "other.ts": "b8ab4e89c517a61762cf5d8c2abca9d45ab1b889eaf3b8504a23e5582fe24d15"
+      }
+    },
+    {
+      "case": "instance",
+      "ts_diagnostics": [
+        2339
+      ],
+      "checked": {
+        "finish": {
+          "path": "api.ts",
+          "member": "Handle::stop",
+          "site": [
+            4,
+            53
+          ],
+          "semantic": "declared-signature",
+          "typescript_signature": "FunctionType"
+        }
+      },
+      "published": true,
+      "sources": {
+        "api.ts": "60549f33b4c2c13629d473089a586b384be05e7a7cd4e4d129c488501f096a5c",
+        "use.ts": "44b159836a821b0e3a0d578471a5722ed2b1029adc0fb8a038fd7d8fc57b9ffa",
+        "other.ts": "b8ab4e89c517a61762cf5d8c2abca9d45ab1b889eaf3b8504a23e5582fe24d15"
+      }
+    },
+    {
+      "case": "type-only",
+      "ts_diagnostics": [
+        1361
+      ],
+      "checked": {
+        "finish": {
+          "path": "api.ts",
+          "member": "Handle::stop",
+          "site": [
+            4,
+            53
+          ],
+          "semantic": "declared-signature",
+          "typescript_signature": "FunctionType"
+        }
+      },
+      "published": true,
+      "sources": {
+        "api.ts": "f702dd2a4c321bfb98f4b6bc8324be8736b8bae6720a4b39ab0cf1008ab245c3",
+        "use.ts": "841cac116b745e2b615e700b6ed7d6440e6c23011f74d97bdad9e62fda5cb6f6",
+        "other.ts": "b8ab4e89c517a61762cf5d8c2abca9d45ab1b889eaf3b8504a23e5582fe24d15"
+      }
+    },
+    {
+      "case": "private",
+      "ts_diagnostics": [
+        2341
+      ],
+      "checked": {
+        "finish": {
+          "path": "api.ts",
+          "member": "Handle::stop",
+          "site": [
+            4,
+            53
+          ],
+          "semantic": "declared-signature",
+          "typescript_signature": "FunctionType"
+        }
+      },
+      "published": true,
+      "sources": {
+        "api.ts": "84b4985f439a8f81d51ebf4e6ceb1789c83a1e6d65a369b42f8db9de527ebcd1",
+        "use.ts": "44b159836a821b0e3a0d578471a5722ed2b1029adc0fb8a038fd7d8fc57b9ffa",
+        "other.ts": "b8ab4e89c517a61762cf5d8c2abca9d45ab1b889eaf3b8504a23e5582fe24d15"
+      }
+    },
+    {
+      "case": "invalid-optional",
+      "ts_diagnostics": [
+        2722
+      ],
+      "checked": {
+        "run": {
+          "path": "api.ts",
+          "member": "Foo::bar",
+          "site": [
+            3,
+            31
+          ],
+          "semantic": null,
+          "typescript_signature": "MethodDeclaration"
+        }
+      },
+      "published": true,
+      "sources": {
+        "api.ts": "65afd367199bef407177b88b8748190ff32c2b59ab68974b6d6e7a0abdc9fb23",
+        "use.ts": "44b159836a821b0e3a0d578471a5722ed2b1029adc0fb8a038fd7d8fc57b9ffa",
+        "other.ts": "b8ab4e89c517a61762cf5d8c2abca9d45ab1b889eaf3b8504a23e5582fe24d15"
+      }
+    },
+    {
+      "case": "new-import",
+      "ts_diagnostics": [],
+      "checked": {
+        "run": {
+          "path": "other.ts",
+          "member": "Foo::bar",
+          "site": [
+            3,
+            31
+          ],
+          "semantic": null,
+          "typescript_signature": "MethodDeclaration"
+        },
+        "finish": {
+          "path": "api.ts",
+          "member": "Handle::stop",
+          "site": [
+            4,
+            53
+          ],
+          "semantic": "declared-signature",
+          "typescript_signature": "FunctionType"
+        }
+      },
+      "published": true,
+      "sources": {
+        "api.ts": "f702dd2a4c321bfb98f4b6bc8324be8736b8bae6720a4b39ab0cf1008ab245c3",
+        "use.ts": "86ca99c9a622b6f1424926f073df5f1bdd1019c8b2b7829abd4ed6331a6391ec",
+        "other.ts": "b8ab4e89c517a61762cf5d8c2abca9d45ab1b889eaf3b8504a23e5582fe24d15"
+      }
+    },
+    {
+      "case": "restored",
+      "ts_diagnostics": [],
+      "checked": {
+        "run": {
+          "path": "api.ts",
+          "member": "Foo::bar",
+          "site": [
+            3,
+            31
+          ],
+          "semantic": null,
+          "typescript_signature": "MethodDeclaration"
+        },
+        "finish": {
+          "path": "api.ts",
+          "member": "Handle::stop",
+          "site": [
+            4,
+            53
+          ],
+          "semantic": "declared-signature",
+          "typescript_signature": "FunctionType"
+        }
+      },
+      "published": true,
+      "sources": {
+        "api.ts": "f702dd2a4c321bfb98f4b6bc8324be8736b8bae6720a4b39ab0cf1008ab245c3",
+        "use.ts": "44b159836a821b0e3a0d578471a5722ed2b1029adc0fb8a038fd7d8fc57b9ffa",
+        "other.ts": "b8ab4e89c517a61762cf5d8c2abca9d45ab1b889eaf3b8504a23e5582fe24d15"
+      }
+    }
+  ]
+}

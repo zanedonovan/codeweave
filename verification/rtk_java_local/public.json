@@ -1,0 +1,1051 @@
+{
+  "previous_sha256": "0df3f945caed6bd975e5e50df0b4d7ea887de62cda0a44d62e6bfe0efaa8ddfe",
+  "candidate_sha256": "028fa2d3698a3fbd01e629c1fb1eb0c5f67575b9fc4f09a2ed3fff8396eedb6d",
+  "runner_sha256": "72fe602bf5168f37cbb8e8c7fa5bfe410458823a44e861733d0d1cbff57837cb",
+  "fixtures": {
+    "api.ts": "d332a160364278636cb84d6096b969e4f8f20ab525fe08105caa0bcbc7d01bee",
+    "views.ts": "d854ca9a5ce84e02e91833b0cd8ba105251a07829230bfb7d8846f7898605344",
+    "App.java": "f887f107a838ba897a3fab561336ec7f5eeaf317142c1144ec9534d296e3554e"
+  },
+  "stage": false,
+  "epochs": [
+    {
+      "revision": "cg1-ast:57424e5b10c483820f4986d0ded0bcdcd2a097095ab1d500d828edab229a5b0a",
+      "extracted": 3,
+      "reused": 0,
+      "published": true
+    },
+    {
+      "revision": "cg1-ast:c485dd7bd5aa76a10c342a9cc1b20c11b5c22382c8d15728e23a57c12ddb194c",
+      "extracted": 3,
+      "reused": 0,
+      "published": true
+    },
+    {
+      "revision": "cg1-ast:c485dd7bd5aa76a10c342a9cc1b20c11b5c22382c8d15728e23a57c12ddb194c",
+      "extracted": 3,
+      "reused": 0,
+      "published": true
+    },
+    {
+      "revision": "cg1-ast:c485dd7bd5aa76a10c342a9cc1b20c11b5c22382c8d15728e23a57c12ddb194c",
+      "extracted": 0,
+      "reused": 3,
+      "published": false
+    }
+  ],
+  "previous": [],
+  "candidate": [
+    {
+      "source": [
+        "App.java",
+        "method",
+        "go",
+        4,
+        2,
+        4,
+        38
+      ],
+      "target": [
+        "App.java",
+        "method",
+        "run",
+        1,
+        12,
+        1,
+        33
+      ],
+      "edge": {
+        "source": "method:d3894b7c187f917f0859385c1ed7a877",
+        "target": "method:0344d079c370e7203674992d0be0efd2",
+        "kind": "calls",
+        "line": 4,
+        "column": 21,
+        "provenance": "heuristic",
+        "metadata": {
+          "basis": "java-local-explicit-field-member",
+          "dispatch": "possible-virtual",
+          "runtimeVerified": false
+        }
+      }
+    },
+    {
+      "source": [
+        "views.ts",
+        "function",
+        "view",
+        2,
+        7,
+        2,
+        41
+      ],
+      "target": [
+        "api.ts",
+        "function",
+        "useListQuery",
+        5,
+        14,
+        5,
+        26
+      ],
+      "edge": {
+        "source": "function:87ca018b0348ab3804ebda5269cb23b2",
+        "target": "function:b17502a8427e3e18d7d3cc84d5159d8f",
+        "kind": "calls",
+        "line": 2,
+        "column": 30,
+        "provenance": "heuristic",
+        "metadata": {
+          "basis": "rtk-generated-hook-import",
+          "runtimeVerified": false
+        }
+      }
+    }
+  ],
+  "controls": {
+    "private-hook": {
+      "revision": "cg1-ast:a61af1a961fefd985d69815ffefbec0a61db6ff9186e440e6ad5580f27adb7f0",
+      "selected": [
+        {
+          "source": [
+            "App.java",
+            "method",
+            "go",
+            4,
+            2,
+            4,
+            38
+          ],
+          "target": [
+            "App.java",
+            "method",
+            "run",
+            1,
+            12,
+            1,
+            33
+          ],
+          "edge": {
+            "source": "method:d3894b7c187f917f0859385c1ed7a877",
+            "target": "method:0344d079c370e7203674992d0be0efd2",
+            "kind": "calls",
+            "line": 4,
+            "column": 21,
+            "provenance": "heuristic",
+            "metadata": {
+              "basis": "java-local-explicit-field-member",
+              "dispatch": "possible-virtual",
+              "runtimeVerified": false
+            }
+          }
+        }
+      ]
+    },
+    "replaced-hook": {
+      "revision": "cg1-ast:66b7db656915d2a9c69d1ce06f9729bb5fd444e30451fdc20a55f9687744dae9",
+      "selected": [
+        {
+          "source": [
+            "App.java",
+            "method",
+            "go",
+            4,
+            2,
+            4,
+            38
+          ],
+          "target": [
+            "App.java",
+            "method",
+            "run",
+            1,
+            12,
+            1,
+            33
+          ],
+          "edge": {
+            "source": "method:d3894b7c187f917f0859385c1ed7a877",
+            "target": "method:0344d079c370e7203674992d0be0efd2",
+            "kind": "calls",
+            "line": 4,
+            "column": 21,
+            "provenance": "heuristic",
+            "metadata": {
+              "basis": "java-local-explicit-field-member",
+              "dispatch": "possible-virtual",
+              "runtimeVerified": false
+            }
+          }
+        }
+      ]
+    },
+    "hoisted-replacement": {
+      "revision": "cg1-ast:aef6451590eeaac2f80430f2d6610b41ec5850c5b4e99d76a0ef56b57edc7431",
+      "selected": [
+        {
+          "source": [
+            "App.java",
+            "method",
+            "go",
+            4,
+            2,
+            4,
+            38
+          ],
+          "target": [
+            "App.java",
+            "method",
+            "run",
+            1,
+            12,
+            1,
+            33
+          ],
+          "edge": {
+            "source": "method:d3894b7c187f917f0859385c1ed7a877",
+            "target": "method:0344d079c370e7203674992d0be0efd2",
+            "kind": "calls",
+            "line": 4,
+            "column": 21,
+            "provenance": "heuristic",
+            "metadata": {
+              "basis": "java-local-explicit-field-member",
+              "dispatch": "possible-virtual",
+              "runtimeVerified": false
+            }
+          }
+        }
+      ]
+    },
+    "prototype-is-not-own-hook": {
+      "revision": "cg1-ast:e183723f2fec9bf8a5fa95728532d0e7c825bd111ba4068a377ca3d72f333b9b",
+      "selected": [
+        {
+          "source": [
+            "App.java",
+            "method",
+            "go",
+            4,
+            2,
+            4,
+            38
+          ],
+          "target": [
+            "App.java",
+            "method",
+            "run",
+            1,
+            12,
+            1,
+            33
+          ],
+          "edge": {
+            "source": "method:d3894b7c187f917f0859385c1ed7a877",
+            "target": "method:0344d079c370e7203674992d0be0efd2",
+            "kind": "calls",
+            "line": 4,
+            "column": 21,
+            "provenance": "heuristic",
+            "metadata": {
+              "basis": "java-local-explicit-field-member",
+              "dispatch": "possible-virtual",
+              "runtimeVerified": false
+            }
+          }
+        }
+      ]
+    },
+    "restored-hook": {
+      "revision": "cg1-ast:c485dd7bd5aa76a10c342a9cc1b20c11b5c22382c8d15728e23a57c12ddb194c",
+      "selected": [
+        {
+          "source": [
+            "App.java",
+            "method",
+            "go",
+            4,
+            2,
+            4,
+            38
+          ],
+          "target": [
+            "App.java",
+            "method",
+            "run",
+            1,
+            12,
+            1,
+            33
+          ],
+          "edge": {
+            "source": "method:d3894b7c187f917f0859385c1ed7a877",
+            "target": "method:0344d079c370e7203674992d0be0efd2",
+            "kind": "calls",
+            "line": 4,
+            "column": 21,
+            "provenance": "heuristic",
+            "metadata": {
+              "basis": "java-local-explicit-field-member",
+              "dispatch": "possible-virtual",
+              "runtimeVerified": false
+            }
+          }
+        },
+        {
+          "source": [
+            "views.ts",
+            "function",
+            "view",
+            2,
+            7,
+            2,
+            41
+          ],
+          "target": [
+            "api.ts",
+            "function",
+            "useListQuery",
+            5,
+            14,
+            5,
+            26
+          ],
+          "edge": {
+            "source": "function:87ca018b0348ab3804ebda5269cb23b2",
+            "target": "function:b17502a8427e3e18d7d3cc84d5159d8f",
+            "kind": "calls",
+            "line": 2,
+            "column": 30,
+            "provenance": "heuristic",
+            "metadata": {
+              "basis": "rtk-generated-hook-import",
+              "runtimeVerified": false
+            }
+          }
+        }
+      ]
+    },
+    "type-only": {
+      "revision": "cg1-ast:76ec3ceaf325eb1b9ba48183a8f8b421035edc8e08e4bee46d3d1bc7232665b5",
+      "selected": [
+        {
+          "source": [
+            "App.java",
+            "method",
+            "go",
+            4,
+            2,
+            4,
+            38
+          ],
+          "target": [
+            "App.java",
+            "method",
+            "run",
+            1,
+            12,
+            1,
+            33
+          ],
+          "edge": {
+            "source": "method:d3894b7c187f917f0859385c1ed7a877",
+            "target": "method:0344d079c370e7203674992d0be0efd2",
+            "kind": "calls",
+            "line": 4,
+            "column": 21,
+            "provenance": "heuristic",
+            "metadata": {
+              "basis": "java-local-explicit-field-member",
+              "dispatch": "possible-virtual",
+              "runtimeVerified": false
+            }
+          }
+        }
+      ]
+    },
+    "barrel": {
+      "revision": "cg1-ast:5bb0a894870f0e2886dfce6c46cff655e2d418ed729931805cf02a80d47c07c4",
+      "selected": [
+        {
+          "source": [
+            "App.java",
+            "method",
+            "go",
+            4,
+            2,
+            4,
+            38
+          ],
+          "target": [
+            "App.java",
+            "method",
+            "run",
+            1,
+            12,
+            1,
+            33
+          ],
+          "edge": {
+            "source": "method:d3894b7c187f917f0859385c1ed7a877",
+            "target": "method:0344d079c370e7203674992d0be0efd2",
+            "kind": "calls",
+            "line": 4,
+            "column": 21,
+            "provenance": "heuristic",
+            "metadata": {
+              "basis": "java-local-explicit-field-member",
+              "dispatch": "possible-virtual",
+              "runtimeVerified": false
+            }
+          }
+        }
+      ]
+    },
+    "direct-restored": {
+      "revision": "cg1-ast:c485dd7bd5aa76a10c342a9cc1b20c11b5c22382c8d15728e23a57c12ddb194c",
+      "selected": [
+        {
+          "source": [
+            "App.java",
+            "method",
+            "go",
+            4,
+            2,
+            4,
+            38
+          ],
+          "target": [
+            "App.java",
+            "method",
+            "run",
+            1,
+            12,
+            1,
+            33
+          ],
+          "edge": {
+            "source": "method:d3894b7c187f917f0859385c1ed7a877",
+            "target": "method:0344d079c370e7203674992d0be0efd2",
+            "kind": "calls",
+            "line": 4,
+            "column": 21,
+            "provenance": "heuristic",
+            "metadata": {
+              "basis": "java-local-explicit-field-member",
+              "dispatch": "possible-virtual",
+              "runtimeVerified": false
+            }
+          }
+        },
+        {
+          "source": [
+            "views.ts",
+            "function",
+            "view",
+            2,
+            7,
+            2,
+            41
+          ],
+          "target": [
+            "api.ts",
+            "function",
+            "useListQuery",
+            5,
+            14,
+            5,
+            26
+          ],
+          "edge": {
+            "source": "function:87ca018b0348ab3804ebda5269cb23b2",
+            "target": "function:b17502a8427e3e18d7d3cc84d5159d8f",
+            "kind": "calls",
+            "line": 2,
+            "column": 30,
+            "provenance": "heuristic",
+            "metadata": {
+              "basis": "rtk-generated-hook-import",
+              "runtimeVerified": false
+            }
+          }
+        }
+      ]
+    },
+    "competing-file": {
+      "revision": "cg1-ast:f3a172709c13e9befdd7f963d7ed519e84a3b02fcb5cd5cf1e56d3778105a5ba",
+      "selected": [
+        {
+          "source": [
+            "App.java",
+            "method",
+            "go",
+            4,
+            2,
+            4,
+            38
+          ],
+          "target": [
+            "App.java",
+            "method",
+            "run",
+            1,
+            12,
+            1,
+            33
+          ],
+          "edge": {
+            "source": "method:d3894b7c187f917f0859385c1ed7a877",
+            "target": "method:0344d079c370e7203674992d0be0efd2",
+            "kind": "calls",
+            "line": 4,
+            "column": 21,
+            "provenance": "heuristic",
+            "metadata": {
+              "basis": "java-local-explicit-field-member",
+              "dispatch": "possible-virtual",
+              "runtimeVerified": false
+            }
+          }
+        }
+      ]
+    },
+    "unique-file": {
+      "revision": "cg1-ast:c485dd7bd5aa76a10c342a9cc1b20c11b5c22382c8d15728e23a57c12ddb194c",
+      "selected": [
+        {
+          "source": [
+            "App.java",
+            "method",
+            "go",
+            4,
+            2,
+            4,
+            38
+          ],
+          "target": [
+            "App.java",
+            "method",
+            "run",
+            1,
+            12,
+            1,
+            33
+          ],
+          "edge": {
+            "source": "method:d3894b7c187f917f0859385c1ed7a877",
+            "target": "method:0344d079c370e7203674992d0be0efd2",
+            "kind": "calls",
+            "line": 4,
+            "column": 21,
+            "provenance": "heuristic",
+            "metadata": {
+              "basis": "java-local-explicit-field-member",
+              "dispatch": "possible-virtual",
+              "runtimeVerified": false
+            }
+          }
+        },
+        {
+          "source": [
+            "views.ts",
+            "function",
+            "view",
+            2,
+            7,
+            2,
+            41
+          ],
+          "target": [
+            "api.ts",
+            "function",
+            "useListQuery",
+            5,
+            14,
+            5,
+            26
+          ],
+          "edge": {
+            "source": "function:87ca018b0348ab3804ebda5269cb23b2",
+            "target": "function:b17502a8427e3e18d7d3cc84d5159d8f",
+            "kind": "calls",
+            "line": 2,
+            "column": 30,
+            "provenance": "heuristic",
+            "metadata": {
+              "basis": "rtk-generated-hook-import",
+              "runtimeVerified": false
+            }
+          }
+        }
+      ]
+    },
+    "private-method": {
+      "revision": "cg1-ast:76546e1c52b830c5aeb8fcd6242f26022d4372c7369dac9363af0800965583a7",
+      "selected": [
+        {
+          "source": [
+            "views.ts",
+            "function",
+            "view",
+            2,
+            7,
+            2,
+            41
+          ],
+          "target": [
+            "api.ts",
+            "function",
+            "useListQuery",
+            5,
+            14,
+            5,
+            26
+          ],
+          "edge": {
+            "source": "function:87ca018b0348ab3804ebda5269cb23b2",
+            "target": "function:b17502a8427e3e18d7d3cc84d5159d8f",
+            "kind": "calls",
+            "line": 2,
+            "column": 30,
+            "provenance": "heuristic",
+            "metadata": {
+              "basis": "rtk-generated-hook-import",
+              "runtimeVerified": false
+            }
+          }
+        }
+      ]
+    },
+    "overload": {
+      "revision": "cg1-ast:707a28e9f6eb0d2a899f947cd97d973b2dd950b6b0b7be543e69ce94ed97d121",
+      "selected": [
+        {
+          "source": [
+            "views.ts",
+            "function",
+            "view",
+            2,
+            7,
+            2,
+            41
+          ],
+          "target": [
+            "api.ts",
+            "function",
+            "useListQuery",
+            5,
+            14,
+            5,
+            26
+          ],
+          "edge": {
+            "source": "function:87ca018b0348ab3804ebda5269cb23b2",
+            "target": "function:b17502a8427e3e18d7d3cc84d5159d8f",
+            "kind": "calls",
+            "line": 2,
+            "column": 30,
+            "provenance": "heuristic",
+            "metadata": {
+              "basis": "rtk-generated-hook-import",
+              "runtimeVerified": false
+            }
+          }
+        }
+      ]
+    },
+    "method-restored": {
+      "revision": "cg1-ast:c485dd7bd5aa76a10c342a9cc1b20c11b5c22382c8d15728e23a57c12ddb194c",
+      "selected": [
+        {
+          "source": [
+            "App.java",
+            "method",
+            "go",
+            4,
+            2,
+            4,
+            38
+          ],
+          "target": [
+            "App.java",
+            "method",
+            "run",
+            1,
+            12,
+            1,
+            33
+          ],
+          "edge": {
+            "source": "method:d3894b7c187f917f0859385c1ed7a877",
+            "target": "method:0344d079c370e7203674992d0be0efd2",
+            "kind": "calls",
+            "line": 4,
+            "column": 21,
+            "provenance": "heuristic",
+            "metadata": {
+              "basis": "java-local-explicit-field-member",
+              "dispatch": "possible-virtual",
+              "runtimeVerified": false
+            }
+          }
+        },
+        {
+          "source": [
+            "views.ts",
+            "function",
+            "view",
+            2,
+            7,
+            2,
+            41
+          ],
+          "target": [
+            "api.ts",
+            "function",
+            "useListQuery",
+            5,
+            14,
+            5,
+            26
+          ],
+          "edge": {
+            "source": "function:87ca018b0348ab3804ebda5269cb23b2",
+            "target": "function:b17502a8427e3e18d7d3cc84d5159d8f",
+            "kind": "calls",
+            "line": 2,
+            "column": 30,
+            "provenance": "heuristic",
+            "metadata": {
+              "basis": "rtk-generated-hook-import",
+              "runtimeVerified": false
+            }
+          }
+        }
+      ]
+    },
+    "compiler-owned-api.ts": {
+      "revision": "cg1-scip:51daa61613dccee793fea85f912537c08b6ea0cd51e60d58a146a31bd606e957",
+      "selected": [
+        {
+          "source": [
+            "App.java",
+            "method",
+            "go",
+            4,
+            2,
+            4,
+            38
+          ],
+          "target": [
+            "App.java",
+            "method",
+            "run",
+            1,
+            12,
+            1,
+            33
+          ],
+          "edge": {
+            "source": "method:d3894b7c187f917f0859385c1ed7a877",
+            "target": "method:0344d079c370e7203674992d0be0efd2",
+            "kind": "calls",
+            "line": 4,
+            "column": 21,
+            "provenance": "heuristic",
+            "metadata": {
+              "basis": "java-local-explicit-field-member",
+              "dispatch": "possible-virtual",
+              "runtimeVerified": false
+            }
+          }
+        }
+      ]
+    },
+    "overlay-removed-api.ts": {
+      "revision": "cg1-ast:c485dd7bd5aa76a10c342a9cc1b20c11b5c22382c8d15728e23a57c12ddb194c",
+      "selected": [
+        {
+          "source": [
+            "App.java",
+            "method",
+            "go",
+            4,
+            2,
+            4,
+            38
+          ],
+          "target": [
+            "App.java",
+            "method",
+            "run",
+            1,
+            12,
+            1,
+            33
+          ],
+          "edge": {
+            "source": "method:d3894b7c187f917f0859385c1ed7a877",
+            "target": "method:0344d079c370e7203674992d0be0efd2",
+            "kind": "calls",
+            "line": 4,
+            "column": 21,
+            "provenance": "heuristic",
+            "metadata": {
+              "basis": "java-local-explicit-field-member",
+              "dispatch": "possible-virtual",
+              "runtimeVerified": false
+            }
+          }
+        },
+        {
+          "source": [
+            "views.ts",
+            "function",
+            "view",
+            2,
+            7,
+            2,
+            41
+          ],
+          "target": [
+            "api.ts",
+            "function",
+            "useListQuery",
+            5,
+            14,
+            5,
+            26
+          ],
+          "edge": {
+            "source": "function:87ca018b0348ab3804ebda5269cb23b2",
+            "target": "function:b17502a8427e3e18d7d3cc84d5159d8f",
+            "kind": "calls",
+            "line": 2,
+            "column": 30,
+            "provenance": "heuristic",
+            "metadata": {
+              "basis": "rtk-generated-hook-import",
+              "runtimeVerified": false
+            }
+          }
+        }
+      ]
+    },
+    "compiler-owned-views.ts": {
+      "revision": "cg1-scip:652a25f3d8ff14e4f6ad6ce414dd89c8a09cbc21a8a94edbdfb29c790ab82b26",
+      "selected": [
+        {
+          "source": [
+            "App.java",
+            "method",
+            "go",
+            4,
+            2,
+            4,
+            38
+          ],
+          "target": [
+            "App.java",
+            "method",
+            "run",
+            1,
+            12,
+            1,
+            33
+          ],
+          "edge": {
+            "source": "method:d3894b7c187f917f0859385c1ed7a877",
+            "target": "method:0344d079c370e7203674992d0be0efd2",
+            "kind": "calls",
+            "line": 4,
+            "column": 21,
+            "provenance": "heuristic",
+            "metadata": {
+              "basis": "java-local-explicit-field-member",
+              "dispatch": "possible-virtual",
+              "runtimeVerified": false
+            }
+          }
+        }
+      ]
+    },
+    "overlay-removed-views.ts": {
+      "revision": "cg1-ast:c485dd7bd5aa76a10c342a9cc1b20c11b5c22382c8d15728e23a57c12ddb194c",
+      "selected": [
+        {
+          "source": [
+            "App.java",
+            "method",
+            "go",
+            4,
+            2,
+            4,
+            38
+          ],
+          "target": [
+            "App.java",
+            "method",
+            "run",
+            1,
+            12,
+            1,
+            33
+          ],
+          "edge": {
+            "source": "method:d3894b7c187f917f0859385c1ed7a877",
+            "target": "method:0344d079c370e7203674992d0be0efd2",
+            "kind": "calls",
+            "line": 4,
+            "column": 21,
+            "provenance": "heuristic",
+            "metadata": {
+              "basis": "java-local-explicit-field-member",
+              "dispatch": "possible-virtual",
+              "runtimeVerified": false
+            }
+          }
+        },
+        {
+          "source": [
+            "views.ts",
+            "function",
+            "view",
+            2,
+            7,
+            2,
+            41
+          ],
+          "target": [
+            "api.ts",
+            "function",
+            "useListQuery",
+            5,
+            14,
+            5,
+            26
+          ],
+          "edge": {
+            "source": "function:87ca018b0348ab3804ebda5269cb23b2",
+            "target": "function:b17502a8427e3e18d7d3cc84d5159d8f",
+            "kind": "calls",
+            "line": 2,
+            "column": 30,
+            "provenance": "heuristic",
+            "metadata": {
+              "basis": "rtk-generated-hook-import",
+              "runtimeVerified": false
+            }
+          }
+        }
+      ]
+    },
+    "compiler-owned-App.java": {
+      "revision": "cg1-scip:e30db49b76b7771659d60dd6c9693151cf4d52fa26006cd7dc0744361d908ea8",
+      "selected": [
+        {
+          "source": [
+            "views.ts",
+            "function",
+            "view",
+            2,
+            7,
+            2,
+            41
+          ],
+          "target": [
+            "api.ts",
+            "function",
+            "useListQuery",
+            5,
+            14,
+            5,
+            26
+          ],
+          "edge": {
+            "source": "function:87ca018b0348ab3804ebda5269cb23b2",
+            "target": "function:b17502a8427e3e18d7d3cc84d5159d8f",
+            "kind": "calls",
+            "line": 2,
+            "column": 30,
+            "provenance": "heuristic",
+            "metadata": {
+              "basis": "rtk-generated-hook-import",
+              "runtimeVerified": false
+            }
+          }
+        }
+      ]
+    },
+    "overlay-removed-App.java": {
+      "revision": "cg1-ast:c485dd7bd5aa76a10c342a9cc1b20c11b5c22382c8d15728e23a57c12ddb194c",
+      "selected": [
+        {
+          "source": [
+            "App.java",
+            "method",
+            "go",
+            4,
+            2,
+            4,
+            38
+          ],
+          "target": [
+            "App.java",
+            "method",
+            "run",
+            1,
+            12,
+            1,
+            33
+          ],
+          "edge": {
+            "source": "method:d3894b7c187f917f0859385c1ed7a877",
+            "target": "method:0344d079c370e7203674992d0be0efd2",
+            "kind": "calls",
+            "line": 4,
+            "column": 21,
+            "provenance": "heuristic",
+            "metadata": {
+              "basis": "java-local-explicit-field-member",
+              "dispatch": "possible-virtual",
+              "runtimeVerified": false
+            }
+          }
+        },
+        {
+          "source": [
+            "views.ts",
+            "function",
+            "view",
+            2,
+            7,
+            2,
+            41
+          ],
+          "target": [
+            "api.ts",
+            "function",
+            "useListQuery",
+            5,
+            14,
+            5,
+            26
+          ],
+          "edge": {
+            "source": "function:87ca018b0348ab3804ebda5269cb23b2",
+            "target": "function:b17502a8427e3e18d7d3cc84d5159d8f",
+            "kind": "calls",
+            "line": 2,
+            "column": 30,
+            "provenance": "heuristic",
+            "metadata": {
+              "basis": "rtk-generated-hook-import",
+              "runtimeVerified": false
+            }
+          }
+        }
+      ]
+    }
+  },
+  "scope": "Same actual CLI graph and public impact, fresh/warm and pinned-reader checks; compiler coverage is synthetic policy control, SDK separately authenticated."
+}

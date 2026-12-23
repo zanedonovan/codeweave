@@ -1,0 +1,7 @@
+{
+  "old_attempt_sha256": {
+    "p15-imports-control.log": "641ef4a1d4243819db9a6f8976ba7947f4eec1874ae139fe6225c3d9552ffcfc",
+    "p15-imports-control.rc": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+  },
+  "observed_failure": "Unchanged positive Go pointer compile failed before native source assertions; pinned compiler packed out of PATH, ambient /usr/bin/go is not the expected Go tool. Retry only this script."
+}

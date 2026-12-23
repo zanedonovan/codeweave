@@ -1,0 +1,28 @@
+{
+  "binary_sha256": "028fa2d3698a3fbd01e629c1fb1eb0c5f67575b9fc4f09a2ed3fff8396eedb6d",
+  "runner_sha256": "1c95bbe8dab4688c79d105e68621ee6d343a881667f1fe14cf97221120b97eb0",
+  "checks": {
+    "retained ordinary stdio has no observation": true,
+    "retained initial reconciliation really removed old declaration": true,
+    "retained watched repo receipt initially present": true,
+    "retained no sibling receipt": true,
+    "retained no unknown repository receipt": true,
+    "retained disabled grant stays denied": true,
+    "retained actual pending retains prior indexed revision": true,
+    "retained publication retained versus withheld source": true,
+    "retained real contention retains prior indexed revision": true,
+    "retained retry recovers published source": true,
+    "retained real deletion reconciles to zero files": true,
+    "metadata ordinary stdio has no observation": true,
+    "metadata initial reconciliation really removed old declaration": true,
+    "metadata watched repo receipt initially present": true,
+    "metadata no sibling receipt": true,
+    "metadata no unknown repository receipt": true,
+    "metadata disabled grant stays denied": true,
+    "metadata actual pending retains prior indexed revision": true,
+    "metadata publication retained versus withheld source": true,
+    "metadata real deletion reconciles to zero files": true,
+    "binary unchanged": true
+  },
+  "scope": "Live OS events, actual daemon and official rmcp bridge; observation metadata, not freshness proof."
+}

@@ -4,7 +4,7 @@ use anyhow::{ensure, Context, Result};
 use rmcp::{
     model::{
         CallToolRequestParams, CallToolResponse, CallToolResult, ContentBlock, Implementation,
-        ListToolsResult, PaginatedRequestParams, ServerCapabilities, ServerConfig,
+        ListToolsResult, MetaObject, PaginatedRequestParams, ServerCapabilities, ServerConfig,
     },
     service::RequestContext,
     transport::{async_rw::AsyncRwTransport, stdio_pipes},
@@ -120,6 +120,7 @@ pub struct GraphHandler {
     access: crate::archive_access::ReadAccess,
     slots: Arc<Semaphore>,
     local_worktree: Option<Arc<crate::worktree::LocalRoots>>,
+    watch: Option<Arc<crate::watch_queue::Queue>>,
 }
 impl GraphHandler {
     pub fn new(service: Service, slots: Arc<Semaphore>) -> Self {
@@ -128,6 +129,7 @@ impl GraphHandler {
             slots,
             access: Default::default(),
             local_worktree: None,
+            watch: None,
         }
     }
     pub(crate) fn with_local_worktree(mut self, path: Option<PathBuf>) -> Result<Self> {
@@ -141,6 +143,10 @@ impl GraphHandler {
             )?));
         }
         Ok(self)
+    }
+    pub(crate) fn with_watch(mut self, watch: Option<Arc<crate::watch_queue::Queue>>) -> Self {
+        self.watch = watch;
+        self
     }
     pub(crate) fn with_access(mut self, access: crate::archive_access::ReadAccess) -> Self {
         self.access = access;
@@ -209,14 +215,31 @@ impl ServerHandler for GraphHandler {
         let service = self.service.clone();
         let access = self.access.clone();
         let working = self.local_worktree.clone();
+        let watch = self.watch.clone();
         let reply = run_job(self.slots.clone(), ctx.ct, move |ct| {
             let response =
                 service.query_from_local(name, &args, Some(ct), &access, working.as_deref())?;
-            bounded_json(&response)
+            let text = bounded_json(&response)?;
+            let meta = watch
+                .as_ref()
+                .filter(|_| {
+                    name != "list_repos"
+                        && service.repo.is_some()
+                        && response["repo"].as_str() == service.repo.as_deref()
+                })
+                .map(|q| {
+                    MetaObject(serde_json::Map::from_iter([(
+                        "codeweave/watch".to_owned(),
+                        q.read_receipt(),
+                    )]))
+                });
+            Ok::<_, anyhow::Error>((text, meta))
         })
         .await?;
         Ok(match reply {
-            Ok(text) => CallToolResult::success(vec![ContentBlock::text(text)]),
+            Ok((text, meta)) => {
+                CallToolResult::success(vec![ContentBlock::text(text)]).with_meta(meta)
+            }
             Err(err) => CallToolResult::error(vec![ContentBlock::text(err.to_string())]),
         }
         .into())

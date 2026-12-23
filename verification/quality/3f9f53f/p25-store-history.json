@@ -1,0 +1,19 @@
+{
+  "old": {
+    "binary_sha256": "71cfb6ac7212c9d372a9898cfcd62dcbb4479912579b72a274915e9e372b3159",
+    "elapsed_ms": 360,
+    "configured_ms": 2000,
+    "old_revision": "cg1-ast:c3eabda23578bbee03da52dc04dc1173c0b87620dd10e9f795fc519e2fd93ca3",
+    "new_revision": "cg1-ast:ec9a32ded6dd839abb779b7d6eb3c277914eca13d3db3de376a7b810f0dd1143",
+    "observed_symbol_replacement": true
+  },
+  "current": {
+    "binary_sha256": "842c4881d1fa39f8fdb82c7a1db62a36752fa7541b101bf082b59eb2fbbbb767",
+    "elapsed_ms": 2090,
+    "configured_ms": 2000,
+    "old_revision": "cg1-ast:ad567391b493b511c29833dba458440acfcdf6507f95c56e18fedf33e2633530",
+    "new_revision": "cg1-ast:eaab641daf7ce7a180cfbca94c8614883d9bff25555b9610f113575cd27f3571",
+    "observed_symbol_replacement": true
+  },
+  "script_sha256": "05f2bdc5437b452aa404a513765e431721319a9c6d2bef63b20eed404f616810"
+}

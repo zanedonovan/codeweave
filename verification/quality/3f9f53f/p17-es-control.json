@@ -1,0 +1,347 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "sdk_probe_sha256": "6f3208c58d077baac0a8466338042982e6d9da704feccfb3d84b2a98f4298473",
+  "typescript": "5.9.3",
+  "binary_sha256": "842c4881d1fa39f8fdb82c7a1db62a36752fa7541b101bf082b59eb2fbbbb767",
+  "checker_sha256": "6abf47ef81acbd23dd0c2423c5f4c71a7ab3d095a9797724955989e4833aeadc",
+  "runner_sha256": "b3e53777bb29045c08b3c9084b5cc5dc6add8f789e0a39b73f07b6df653cab89",
+  "cases": [
+    {
+      "case": "ts",
+      "diagnostics": [],
+      "checked": [
+        {
+          "file": "svc.ts",
+          "owner": "use",
+          "at": [
+            2,
+            56
+          ],
+          "target_file": "svc.ts",
+          "target": "Logger::log",
+          "target_at": [
+            1,
+            15
+          ]
+        }
+      ],
+      "source_hashes": {
+        "svc.ts": "16a7ff7317fdeb33f4dbe99736734fab64f2daa3e6b8e7ca46ae347cef836343"
+      }
+    },
+    {
+      "case": "js",
+      "diagnostics": [],
+      "checked": [
+        {
+          "file": "svc.js",
+          "owner": "use",
+          "at": [
+            2,
+            56
+          ],
+          "target_file": "svc.js",
+          "target": "Logger::log",
+          "target_at": [
+            1,
+            15
+          ]
+        }
+      ],
+      "source_hashes": {
+        "svc.js": "16a7ff7317fdeb33f4dbe99736734fab64f2daa3e6b8e7ca46ae347cef836343"
+      }
+    },
+    {
+      "case": "typed",
+      "diagnostics": [],
+      "checked": [
+        {
+          "file": "svc.ts",
+          "owner": "use",
+          "at": [
+            3,
+            41
+          ],
+          "target_file": "svc.ts",
+          "target": "Logger::log",
+          "target_at": [
+            1,
+            15
+          ]
+        },
+        {
+          "file": "svc.ts",
+          "owner": "useOther",
+          "at": [
+            4,
+            44
+          ],
+          "target_file": "svc.ts",
+          "target": "Other::log",
+          "target_at": [
+            2,
+            14
+          ]
+        }
+      ],
+      "source_hashes": {
+        "svc.ts": "92c0f86c03265eeb01186b98f55685b2e2ce4c9e06db1d5c40b7869807005465"
+      }
+    },
+    {
+      "case": "stat",
+      "diagnostics": [],
+      "checked": [
+        {
+          "file": "a/svc.ts",
+          "owner": "useA",
+          "at": [
+            2,
+            32
+          ],
+          "target_file": "a/svc.ts",
+          "target": "Logger::log",
+          "target_at": [
+            1,
+            15
+          ]
+        },
+        {
+          "file": "b/svc.ts",
+          "owner": "useB",
+          "at": [
+            2,
+            32
+          ],
+          "target_file": "b/svc.ts",
+          "target": "Logger::log",
+          "target_at": [
+            1,
+            15
+          ]
+        }
+      ],
+      "source_hashes": {
+        "a/svc.ts": "1d44587d9c6260724125f25cbb1592a6f2537a0165397e61116e0ee269fe2c40",
+        "b/svc.ts": "7a474a53f4d42d6cafa8a6f7cc11926e30d51051f1df515f29e1a5d50df77db3"
+      }
+    },
+    {
+      "case": "single",
+      "diagnostics": [],
+      "checked": [
+        {
+          "file": "src/store.ts",
+          "owner": "callInDefinitionFile",
+          "at": [
+            10,
+            2
+          ],
+          "target_file": "src/store.ts",
+          "target": "ReproStore::notifyJoinGuildStatus",
+          "target_at": [
+            2,
+            2
+          ]
+        },
+        {
+          "file": "src/caller.ts",
+          "owner": "callFromImportedFile",
+          "at": [
+            4,
+            2
+          ],
+          "target_file": "src/store.ts",
+          "target": "ReproStore::notifyJoinGuildStatus",
+          "target_at": [
+            2,
+            2
+          ]
+        }
+      ],
+      "source_hashes": {
+        "src/store.ts": "09905e593740aa357f12a4cefd2db91753d67180bc91f0451d47d2920af8334c",
+        "src/caller.ts": "68eb8cbc69cde74caf553f994b6d79bad4fcf0d355fd9088af6d0469721f735d"
+      }
+    },
+    {
+      "case": "adaptive",
+      "diagnostics": [],
+      "checked": [
+        {
+          "file": "src/dispatcher.ts",
+          "owner": "RequestDispatcher::dispatch",
+          "at": [
+            6,
+            11
+          ],
+          "target_file": "src/dispatcher.ts",
+          "target": "InterceptorChain::proceed",
+          "target_at": [
+            11,
+            2
+          ]
+        },
+        {
+          "file": "src/dispatcher.ts",
+          "owner": "InterceptorChain::proceed",
+          "at": [
+            13,
+            11
+          ],
+          "target_file": "src/logging-interceptor.ts",
+          "target": "LoggingInterceptor::handleLogging",
+          "target_at": [
+            4,
+            2
+          ]
+        }
+      ],
+      "source_hashes": {
+        "src/interceptor.ts": "dbebaee1d8247410470f36f508287e7d4df1023f0ace16c18618e7034fd418ed",
+        "src/dispatcher.ts": "b469888b2664f52843b6e6f7f3d602a57f8037fee0594ecca660409ca7837cf3",
+        "src/logging-interceptor.ts": "f91f19a3e94256da39df65796d24517d7a104ad9fbbbef09a8ddedd6e17de2c2",
+        "src/bridge-interceptor.ts": "9d6424394040f43a986fd2bb9afbb0c166fca610b441184942ba1dee16340e7d",
+        "src/cache-interceptor.ts": "cef8d1dd5526476f43e53b9a0c58f2fba105305a04dae1c874c7fc6b49c2a8be",
+        "src/retry-interceptor.ts": "bdca3a6715609c19625c45f9b2d23377f3ae92eaad360f0c702cec100446e723",
+        "src/formatter.ts": "fd35f1b55f7dd5eeb89cf9ec8073edd617e6948725633afba064d41a622b806f",
+        "src/response-formatter.ts": "527ac0da1bef41e653392fc62fb9799c20f34c312b0734f8481639b354a93216",
+        "src/auth-interceptor.ts": "2e44c901c227c6dec7fda5fc2cfbb4d1a5569c3be763338e652f29bd0d8fad3f",
+        "src/codec.ts": "65e54a98003afdc4beb3ac79193966c487f89306db1f94eb47a43460cc337088"
+      }
+    },
+    {
+      "case": "private",
+      "diagnostics": [
+        2341
+      ],
+      "checked": [
+        {
+          "file": "svc.ts",
+          "owner": "useOther",
+          "at": [
+            4,
+            44
+          ],
+          "target_file": "svc.ts",
+          "target": "Other::log",
+          "target_at": [
+            2,
+            14
+          ]
+        }
+      ],
+      "source_hashes": {
+        "svc.ts": "a80e8e23c77ba4c31681098ce6f24943e532e4455e30388e0206f5bc5401a4c5"
+      }
+    },
+    {
+      "case": "static",
+      "diagnostics": [
+        2576
+      ],
+      "checked": [
+        {
+          "file": "svc.ts",
+          "owner": "useOther",
+          "at": [
+            4,
+            44
+          ],
+          "target_file": "svc.ts",
+          "target": "Other::log",
+          "target_at": [
+            2,
+            14
+          ]
+        }
+      ],
+      "source_hashes": {
+        "svc.ts": "928ca9b075793d4cec807796c9ee523319e1e331c720ea01a6dac36f2af08253"
+      }
+    },
+    {
+      "case": "explicit-dynamic-mutation",
+      "diagnostics": [],
+      "checked": [],
+      "source_hashes": {
+        "svc.ts": "029452be2f630abeb6cc425b0d2a510934b3c3f547386f388701691ba7f57233"
+      }
+    },
+    {
+      "case": "declaration-retarget",
+      "diagnostics": [],
+      "checked": [
+        {
+          "file": "svc.ts",
+          "owner": "use",
+          "at": [
+            3,
+            40
+          ],
+          "target_file": "svc.ts",
+          "target": "Other::log",
+          "target_at": [
+            2,
+            14
+          ]
+        },
+        {
+          "file": "svc.ts",
+          "owner": "useOther",
+          "at": [
+            4,
+            44
+          ],
+          "target_file": "svc.ts",
+          "target": "Other::log",
+          "target_at": [
+            2,
+            14
+          ]
+        }
+      ],
+      "source_hashes": {
+        "svc.ts": "50b9f0429902321e0964104f19eaee5a54a50d604205fa360de1a7a1c0e6756e"
+      }
+    },
+    {
+      "case": "restore",
+      "diagnostics": [],
+      "checked": [
+        {
+          "file": "svc.ts",
+          "owner": "use",
+          "at": [
+            3,
+            41
+          ],
+          "target_file": "svc.ts",
+          "target": "Logger::log",
+          "target_at": [
+            1,
+            15
+          ]
+        },
+        {
+          "file": "svc.ts",
+          "owner": "useOther",
+          "at": [
+            4,
+            44
+          ],
+          "target_file": "svc.ts",
+          "target": "Other::log",
+          "target_at": [
+            2,
+            14
+          ]
+        }
+      ],
+      "source_hashes": {
+        "svc.ts": "92c0f86c03265eeb01186b98f55685b2e2ce4c9e06db1d5c40b7869807005465"
+      }
+    }
+  ]
+}

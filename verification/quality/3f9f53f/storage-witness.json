@@ -1,0 +1,94 @@
+{
+  "product_commit": "3f9f53f32fdb5b25459c53a15b358e7c77ae38b3",
+  "verifier_commit": "f04e2d3e2a85621dc9e7fac2557bcbd8a35a83dd",
+  "product_manifest_sha256": "4766f4c8a13fd532fe4380b6cbc63b43c2e692a8310834da18e35ab64fb21fad",
+  "sampler_sha256": "79dfad60838ba1a9bb666bf0c3e7aa06022829eeeeb26eed97ad93b91391d67d",
+  "samples_sha256": "585dd265f8ee1b17336d537b6faa8d52f4c1f081138fd6bdda4ec113c68a3bd2",
+  "linker_driver_sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+  "wrapper_sha256": "711b3b722fff4a040f4b8b3da0333700798025b2cdf16089f06db75e20850b67",
+  "link_samples_sha256": "17680ebccef500a7fe6336b12e8c3d0e8bee5591ce8b8125cb16d25058cb4f5d",
+  "links": {
+    "auxiliary_transports": {
+      "count": 96,
+      "last_completed": {
+        "stage": "auxiliary_transports",
+        "output": "probe-target/release/build/spannercg/7de51565318af24e/out/archive_observation_probe",
+        "start_ns": 1798056680132138306,
+        "end_ns": 1798056680389508353,
+        "start": {
+          "254:16": [
+            8667377664,
+            1155634
+          ],
+          "0:39": [
+            5216010240,
+            1274888
+          ]
+        },
+        "end": {
+          "254:16": [
+            8660480000,
+            1155633
+          ],
+          "0:39": [
+            5216010240,
+            1274888
+          ]
+        },
+        "exit": 0,
+        "arg_count": 297,
+        "arg_digest": "51092397c102a8b4450b460bdbaee0653e80a486f8fd14f6507c01c3ad995a22"
+      },
+      "at_launch_or_exit_min_available_bytes": {
+        "254:16": 8660480000,
+        "0:39": 5216010240
+      },
+      "at_launch_or_exit_min_available_inodes": {
+        "254:16": 1155621,
+        "0:39": 1274888
+      }
+    },
+    "workspace": {
+      "count": 168,
+      "last_completed": {
+        "stage": "workspace",
+        "output": "cov/debug/build/cg-kernel/22052ade9c7b54ab/out/cg_kernel-22052ade9c7b54ab",
+        "start_ns": 1798057031587063367,
+        "end_ns": 1798057031767537854,
+        "start": {
+          "254:16": [
+            238616576,
+            1155048
+          ],
+          "0:39": [
+            1044471808,
+            1274865
+          ]
+        },
+        "end": {
+          "254:16": [
+            141742080,
+            1155047
+          ],
+          "0:39": [
+            1044471808,
+            1274865
+          ]
+        },
+        "exit": 0,
+        "arg_count": 146,
+        "arg_digest": "84d276661f1bbaf8fda22c9bcc9ca80b6644b406124e373d9251bae654cfd4ce"
+      },
+      "at_launch_or_exit_min_available_bytes": {
+        "254:16": 141742080,
+        "0:39": 1044471808
+      },
+      "at_launch_or_exit_min_available_inodes": {
+        "254:16": 1155047,
+        "0:39": 1274865
+      }
+    }
+  },
+  "profile_location_pilot_sha256": "99a5019884793f1797ea45fbd730568d345ff716c5537444110d328f3a42d35b",
+  "scope": "Separate mounted filesystem observations, never a sum of capacities. Entry/exit samples are actual cc invocations for recognized Rust object arguments, not all toolchain internal commands or instantaneous peak. The separate regular reporter covers tests/external/merge and may miss peaks between observations."
+}

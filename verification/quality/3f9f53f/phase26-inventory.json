@@ -1,0 +1,1685 @@
+{
+  "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "product_commit": "3f9f53f32fdb5b25459c53a15b358e7c77ae38b3",
+  "binary_sha256": "842c4881d1fa39f8fdb82c7a1db62a36752fa7541b101bf082b59eb2fbbbb767",
+  "prior_ledger_sha256": "fb9a15cc32e88c29011bb4986886cfeefd7180defabed1e5cc9938d56705bd69",
+  "recognized_census": 2920,
+  "whole_before": 1893,
+  "whole_after": 1894,
+  "any_before": 1917,
+  "any_after": 1918,
+  "unlinked": 1002,
+  "distinct_source_sites": 99,
+  "static_expect_sites": 317,
+  "planned_runtime_rows": 99,
+  "new_distinct_source_sites": 16,
+  "new_static_expect_sites": 47,
+  "repeat_distinct_source_sites": 83,
+  "repeat_static_expect_sites": 270,
+  "new_runtime_counts": {
+    "original_asserted_pass": 16,
+    "paired": 1,
+    "native_raw_pass": 1,
+    "reference_only": 15
+  },
+  "repeated_runtime_counts": {
+    "original_asserted_pass": 83,
+    "paired": 83,
+    "native_raw_pass": 64
+  },
+  "all_selected_runtime_counts": {
+    "original_asserted_pass": 99,
+    "paired": 84,
+    "native_raw_pass": 65,
+    "observed_original_assertion_calls": 87,
+    "observed_native_assertion_calls": 34,
+    "reference_only": 15
+  },
+  "profiles": {
+    "extract": {
+      "source_sha256": {
+        "arkts-resolution.test.ts": "ce6e903f9676205c0bdb218d8f2c4d661b19fde6f5e9222be19d3d86f3b83d4c",
+        "extraction.test.ts": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a"
+      },
+      "report_sha256": "a63cde76cd749965233dd29702afc75c796c25892ef514511d0960c216d77dc1",
+      "counts": {
+        "original_asserted_pass": 23,
+        "paired": 23,
+        "native_raw_pass": 21
+      },
+      "cases": [
+        {
+          "file": "extraction.test.ts",
+          "line": 10897,
+          "title": "ArkTS Extraction reports ArkTS as supported",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 10931,
+          "title": "ArkTS Extraction @Component struct extraction extracts the struct with its ArkUI decorators",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 10939,
+          "title": "ArkTS Extraction @Component struct extraction extracts an EXPORTED struct whose decorators sit on the export statement",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 10950,
+          "title": "ArkTS Extraction @Component struct extraction extracts struct members: build(), lifecycle + regular methods with qualified names",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 10958,
+          "title": "ArkTS Extraction @Component struct extraction extracts @State/@Prop/@StorageLink members as properties with their decorators",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 10970,
+          "title": "ArkTS Extraction @Component struct extraction emits intra-struct method call refs (this.load())",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 11018,
+          "title": "ArkTS Extraction build() DSL call surface emits a call ref for a custom component instantiation inside build()",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 11023,
+          "title": "ArkTS Extraction build() DSL call surface emits dot-prefixed call refs for chained attributes (@Extend/@Styles-only resolution)",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 11035,
+          "title": "ArkTS Extraction build() DSL call surface recovers the detached-chain shape (chain on the line after a nested component)",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 11063,
+          "title": "ArkTS Extraction build() DSL call surface dot-prefixes the innermost call of a proper-form detached chain",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 11090,
+          "title": "ArkTS Extraction build() DSL call surface emits a call ref for an .onClick(this.handler) method-reference binding",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 11095,
+          "title": "ArkTS Extraction build() DSL call surface emits a call ref for a @Builder method invoked as this.headerBar()",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 11100,
+          "title": "ArkTS Extraction build() DSL call surface extracts a global @Extend function with its decorator",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 11109,
+          "title": "ArkTS Extraction Global @Builder functions extracts a decorated global @Builder function with signature and decorator",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 11122,
+          "title": "ArkTS Extraction Standard TypeScript constructs in .ets extracts classes, interfaces, enums, type aliases and their members",
+          "expect_sites": 8,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 11157,
+          "title": "ArkTS Extraction Import extraction extracts relative, SDK (@ohos/@kit) and default imports",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "arkts-resolution.test.ts",
+          "line": 41,
+          "title": "ArkTS attribute-chain resolution precision links .titleStyle() to the @Extend helper but never .width() to a decoy symbol",
+          "expect_sites": 9,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "arkts-resolution.test.ts",
+          "line": 115,
+          "title": "ArkTS ohpm workspace import resolution resolves a bare workspace import through oh-package.json5 file: deps",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "arkts-resolution.test.ts",
+          "line": 184,
+          "title": "ArkUI state → build() re-render bridge (assignment-gated) links assigning methods to build(), but not read-only methods",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+          }
+        },
+        {
+          "file": "arkts-resolution.test.ts",
+          "line": 245,
+          "title": "ArkUI @ohos.events.emitter bridge links emit → on through a shared named constant, chased through a local EventsId",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "arkts-resolution.test.ts",
+          "line": 293,
+          "title": "ArkUI @ohos.events.emitter bridge numeric-literal event ids never pair across files",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "arkts-resolution.test.ts",
+          "line": 330,
+          "title": "ArkUI router bridge (pushUrl literal → @Entry struct) links the navigating method to the target page struct, standard layout only",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+          }
+        },
+        {
+          "file": "arkts-resolution.test.ts",
+          "line": 378,
+          "title": "ohpm main entry (custom barrel + .ts consumer) resolves a bare import through a custom main, from an .ets AND a .ts consumer",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        }
+      ]
+    },
+    "index": {
+      "source_sha256": {
+        "extraction.test.ts": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a"
+      },
+      "report_sha256": "14325cc5f6cc3555dab7f793040566fd77fa8084494a4b26d56c9d230fe2ea79",
+      "counts": {
+        "original_asserted_pass": 17,
+        "paired": 17,
+        "native_raw_pass": 14
+      },
+      "cases": [
+        {
+          "file": "extraction.test.ts",
+          "line": 5193,
+          "title": "Kotlin Multiplatform expect/actual links expect declarations to platform actual implementations and surfaces them in impact",
+          "expect_sites": 7,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 5272,
+          "title": "Kotlin Multiplatform expect/actual links an expect class to an actual typealias (different node kinds)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected undefined to be defined"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 5738,
+          "title": "Static-member / value-read references links a type referenced only via a static field / enum value (and ignores lowercase receivers)",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 5781,
+          "title": "Static-member / value-read references does not link a static-member read across language families (coincidental name)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 5819,
+          "title": "Cross-language type/import gate (RN name collisions) a TS PascalCase type ref lands on the TS type, never a same-named native class",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: TS type captured the ref (re-pointed): expected false to be true // Object.is equality"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 5861,
+          "title": "Cross-language type/import gate (RN name collisions) gates a cross-family import name collision but keeps same-family imports",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 6196,
+          "title": "Same-directory include + KMP import resolution a C/C++ #include resolves to the same-directory header, not a same-named one elsewhere",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 6224,
+          "title": "Same-directory include + KMP import resolution a Kotlin Multiplatform commonMain import resolves to the expect, not a platform actual",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8747,
+          "title": "Python import dependency linking (blast-radius recall) emits an imports reference per name in a `from module import ...` (incl. value/aliased)",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8764,
+          "title": "Python import dependency linking (blast-radius recall) a Python value imported but never called still makes the importer a dependent",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected [] to include 'pkg/bar.py'"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8782,
+          "title": "Python import dependency linking (blast-radius recall) resolves `from . import submodule` + `submodule.func()` to the submodule",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8802,
+          "title": "Python import dependency linking (blast-radius recall) a module import is a dependency even when the used member is re-exported elsewhere",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8828,
+          "title": "Go cross-package composite literals (blast-radius recall) links a cross-package struct composite literal to the defining package",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8845,
+          "title": "Go cross-package composite literals (blast-radius recall) links a composite literal in a package-level var registry",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8865,
+          "title": "Go cross-package composite literals (blast-radius recall) attributes a call inside a top-level closure (cobra RunE) to the var, not the file (#693)",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8893,
+          "title": "Go cross-package composite literals (blast-radius recall) links a parenthesized pointer type conversion `(*T)(x)` to the type",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8911,
+          "title": "Go cross-package composite literals (blast-radius recall) links an implementation reached only through a Go interface (implicit satisfaction, #584)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        }
+      ]
+    },
+    "framework": {
+      "source_sha256": {
+        "vue-store-extraction.test.ts": "d9a2b8d795cc63ad72970e15eb75f3ec2655816f2828051c915a684f1dc20455",
+        "vuex-dispatch-synthesizer.test.ts": "9857238be1676a2fcda34181243019b7bb1e905c73c39d37caab94f07a798884",
+        "pinia-store-synthesizer.test.ts": "2b8aa00721caa641bfecdbbda4b09de8a50968cf3130b172d3f45fbc086a9884",
+        "redux-thunk-synthesizer.test.ts": "00d1584d75493e39f9954820e450859dcf3254d96c4dd4134de52ed62c70ed3a",
+        "rtk-query-synthesizer.test.ts": "1408de73cb85c34c764fa2670218e7326b6046c55b20db1f7af57bdad9071e30",
+        "frameworks-integration.test.ts": "0d0c1e3e000cdfac19a0ed9a2527d7fa58d200c78b7ca403b84373f482e0d117",
+        "spring-event-synthesizer.test.ts": "98ba837918e0cfaacc08853f0cac1f3c5bab492f9122914bdf38a9418910e037"
+      },
+      "report_sha256": "6e80ad2775517027c4ffc2741ad27ca0f7ad4f10f185f59f81d86bf7df9d59d8",
+      "counts": {
+        "original_asserted_pass": 20,
+        "paired": 20,
+        "native_raw_pass": 14
+      },
+      "cases": [
+        {
+          "file": "vue-store-extraction.test.ts",
+          "line": 34,
+          "title": "vue store extraction extracts Vuex module + Pinia options + Pinia setup store members as function nodes",
+          "expect_sites": 9,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "vue-store-extraction.test.ts",
+          "line": 122,
+          "title": "vue store extraction does not extract a non-exported `const actions = {…}` outside a Vue store file",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "vuex-dispatch-synthesizer.test.ts",
+          "line": 36,
+          "title": "vuex-dispatch synthesizer bridges namespaced dispatch + local commit to the right store handler, excluding an api collision",
+          "expect_sites": 6,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected undefined to be truthy"
+          }
+        },
+        {
+          "file": "pinia-store-synthesizer.test.ts",
+          "line": 32,
+          "title": "pinia-store synthesizer bridges `const s = useXStore(); s.action()` to the action, across options + setup forms",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "pinia-store-synthesizer.test.ts",
+          "line": 95,
+          "title": "pinia-store synthesizer produces nothing when there is no defineStore factory (not a Pinia store)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "redux-thunk-synthesizer.test.ts",
+          "line": 33,
+          "title": "redux-thunk synthesizer links each thunk constant to the thunks it dispatches, and skips non-thunks",
+          "expect_sites": 6,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "redux-thunk-synthesizer.test.ts",
+          "line": 91,
+          "title": "redux-thunk synthesizer on a name collision, a dispatch resolves to the THUNK, not a same-named service function",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "rtk-query-synthesizer.test.ts",
+          "line": 37,
+          "title": "rtk-query synthesizer extracts endpoints + generated hooks and bridges hook→endpoint (arrow + method + lazy + factory forms)",
+          "expect_sites": 6,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "rtk-query-synthesizer.test.ts",
+          "line": 168,
+          "title": "rtk-query synthesizer does not bridge a hand-written use*Query hook (no createApi, no sentinel) — 0 synth edges",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks-integration.test.ts",
+          "line": 1055,
+          "title": "React Router end-to-end route extraction (.tsx/.jsx) indexes <Route element={<X/>}> routes from a .tsx file and links them to the component",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks-integration.test.ts",
+          "line": 327,
+          "title": "Java end-to-end — field-injected bean trace (issue #389) connects controller -> @Resource bean -> interface -> impl end-to-end",
+          "expect_sites": 8,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected undefined to be defined"
+          }
+        },
+        {
+          "file": "frameworks-integration.test.ts",
+          "line": 408,
+          "title": "Java end-to-end — field-injected bean trace (issue #389) bridges a Java mapper interface method to its MyBatis XML statement (incl. SQL fragments)",
+          "expect_sites": 10,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks-integration.test.ts",
+          "line": 475,
+          "title": "Java end-to-end — field-injected bean trace (issue #389) covers legacy iBatis <sqlMap> statements and keeps same-line vendor-split pairs (#1182)",
+          "expect_sites": 10,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: iBatis <include refid='cols'/> should reach the <sql> fragment: expected undefined to be defined"
+          }
+        },
+        {
+          "file": "frameworks-integration.test.ts",
+          "line": 539,
+          "title": "Java end-to-end — field-injected bean trace (issue #389) binds @Value / @ConfigurationProperties to YAML + .properties keys (incl. relaxed binding)",
+          "expect_sites": 12,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected undefined to be defined"
+          }
+        },
+        {
+          "file": "frameworks-integration.test.ts",
+          "line": 637,
+          "title": "Java end-to-end — field-injected bean trace (issue #389) binds a config key only for `references` refs, never a same-named method call (#1180)",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected undefined to be defined"
+          }
+        },
+        {
+          "file": "frameworks-integration.test.ts",
+          "line": 695,
+          "title": "Java end-to-end — field-injected bean trace (issue #389) emits only a file node for non-MyBatis XML (pom.xml, beans.xml, log4j.xml)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks-integration.test.ts",
+          "line": 713,
+          "title": "Java end-to-end — field-injected bean trace (issue #389) resolves a `this.field.method()` call to a unique implementation class",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks-integration.test.ts",
+          "line": 877,
+          "title": "Java anonymous-class override synthesis — end-to-end bridges an abstract base method to overrides inside `new Base() { ... }`",
+          "expect_sites": 6,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "spring-event-synthesizer.test.ts",
+          "line": 39,
+          "title": "spring-event synthesizer bridges publishEvent(new X) to every listener form of X, ignoring unheard events and non-listeners",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected [] to deeply equal [ 'onApplicationEvent' ]"
+          }
+        },
+        {
+          "file": "spring-event-synthesizer.test.ts",
+          "line": 121,
+          "title": "spring-event synthesizer produces no edges in a Spring app with no event bus (clean control)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        }
+      ]
+    },
+    "store": {
+      "source_sha256": {
+        "foundation.test.ts": "b356f18b1112b49a220d02bba6757c16c34a56d0f016f513cd145ce414cd1040",
+        "status-json.test.ts": "185e1cb31c12f34be9575ee7b79fac2c582eadcccfd5c23191ff73d61980eb4c"
+      },
+      "report_sha256": "93e2cf3c5862065618d4aaef211597dc2312d9bdfa828c594794eddfd96463bc",
+      "counts": {
+        "observed_original_assertion_calls": 43,
+        "observed_native_assertion_calls": 34,
+        "original_asserted_pass": 19,
+        "paired": 18,
+        "native_raw_pass": 16,
+        "reference_only": 1
+      },
+      "cases": [
+        {
+          "file": "foundation.test.ts",
+          "line": 80,
+          "title": "SpannerCG Foundation Initialization should throw if already initialized",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 1
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 1
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 100,
+          "title": "SpannerCG Foundation Opening Projects should throw if not initialized",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 1
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 1
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 118,
+          "title": "SpannerCG Foundation Database should create database with correct schema",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 3
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 3
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 130,
+          "title": "SpannerCG Foundation Database should return correct database size",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 1
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 1
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 140,
+          "title": "SpannerCG Foundation Database should support optimize operation",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 1
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 1
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 149,
+          "title": "SpannerCG Foundation Database should support clear operation",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 2
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 2
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 323,
+          "title": "SpannerCG Foundation Graph Query Methods should throw \"Node not found\" for non-existent nodes",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 1
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 1
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 332,
+          "title": "SpannerCG Foundation Graph Query Methods should return empty results for non-existent nodes",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 4
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 4
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 399,
+          "title": "Database Connection should throw when opening non-existent database",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 1
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 1
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 420,
+          "title": "Query Builder should return null for non-existent node",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 1
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 1
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 425,
+          "title": "Query Builder should return empty array for nodes in non-existent file",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 1
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 1
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 430,
+          "title": "Query Builder should return empty array for edges from non-existent node",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 1
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 1
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 435,
+          "title": "Query Builder should return null for non-existent file",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 1
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 1
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 440,
+          "title": "Query Builder should return empty array for files when none tracked",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 1
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 1
+          }
+        },
+        {
+          "file": "status-json.test.ts",
+          "line": 64,
+          "title": "spannercg status --json — CI fields (#329) getLastIndexedAt() is null before indexing and a recent ms timestamp after",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 5
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 5
+          }
+        },
+        {
+          "file": "status-json.test.ts",
+          "line": 81,
+          "title": "spannercg status --json — CI fields (#329) status --json on an UNINITIALIZED project reports version + indexPath + lastIndexed:null",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 5
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected '0.1.0' to be '0.1.19' // Object.is equality",
+            "assertion_calls": 2
+          }
+        },
+        {
+          "file": "status-json.test.ts",
+          "line": 90,
+          "title": "spannercg status --json — CI fields (#329) status --json on an INDEXED project reports version + indexPath + a round-trippable lastIndexed",
+          "expect_sites": 6,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 6
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected '0.1.0' to be '0.1.19' // Object.is equality",
+            "assertion_calls": 2
+          }
+        },
+        {
+          "file": "status-json.test.ts",
+          "line": 121,
+          "title": "index completeness marker (index_state) a clean full index stamps state=complete with reconciled counts",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 5
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 5
+          }
+        },
+        {
+          "file": "status-json.test.ts",
+          "line": 140,
+          "title": "index completeness marker (index_state) a run killed mid-index leaves state=indexing, and status --json surfaces it",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 2
+          },
+          "native": null,
+          "native_exclusion": "The original deliberately writes a foreign staged index_state marker. No native intermediate publication or persistent killed-writer marker exists."
+        }
+      ]
+    },
+    "mcp": {
+      "source_sha256": {
+        "mcp-catchup-gate.test.ts": "9d0d0f125726ed0d5daaa8e837051f76ccf796a60d598ccfbae499cf90ef8f88",
+        "mcp-staleness-banner.test.ts": "4aeb9ea73655e91bb49592dd55970c66388c59dc563dfe23498d7f7e410133ea"
+      },
+      "report_sha256": "2e4e561b4ad38b5c14a9e9a4a570a0df3c9cbbc1a2427dd240737e0e6ade8aa5",
+      "counts": {
+        "observed_original_assertion_calls": 44,
+        "original_asserted_pass": 14,
+        "reference_only": 14
+      },
+      "cases": [
+        {
+          "file": "mcp-catchup-gate.test.ts",
+          "line": 61,
+          "title": "MCP catch-up gate awaits the gate before serving the first tool call",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 3,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "Original injected JS watcher/catch-up scheduler and callback seams have no identical Rust API. Actual daemon observations are checked separately using native events."
+        },
+        {
+          "file": "mcp-catchup-gate.test.ts",
+          "line": 74,
+          "title": "MCP catch-up gate drops the gate after first await — second call does not re-wait",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "Original injected JS watcher/catch-up scheduler and callback seams have no identical Rust API. Actual daemon observations are checked separately using native events."
+        },
+        {
+          "file": "mcp-catchup-gate.test.ts",
+          "line": 90,
+          "title": "MCP catch-up gate catch-up reconciles a deleted file before the first tool call sees it",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "Original injected JS watcher/catch-up scheduler and callback seams have no identical Rust API. Actual daemon observations are checked separately using native events."
+        },
+        {
+          "file": "mcp-catchup-gate.test.ts",
+          "line": 107,
+          "title": "MCP catch-up gate catch-up that converges the project to 0 files clears all rows",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "Original injected JS watcher/catch-up scheduler and callback seams have no identical Rust API. Actual daemon observations are checked separately using native events."
+        },
+        {
+          "file": "mcp-catchup-gate.test.ts",
+          "line": 121,
+          "title": "MCP catch-up gate does not hang the first call when catch-up runs past the timeout (#905)",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 4,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "Original injected JS watcher/catch-up scheduler and callback seams have no identical Rust API. Actual daemon observations are checked separately using native events."
+        },
+        {
+          "file": "mcp-catchup-gate.test.ts",
+          "line": 152,
+          "title": "MCP catch-up gate SPANNERCG_CATCHUP_GATE_TIMEOUT_MS=0 restores the unbounded wait",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "Original injected JS watcher/catch-up scheduler and callback seams have no identical Rust API. Actual daemon observations are checked separately using native events."
+        },
+        {
+          "file": "mcp-catchup-gate.test.ts",
+          "line": 172,
+          "title": "MCP catch-up gate gate that rejects does not break the tool call",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "Original injected JS watcher/catch-up scheduler and callback seams have no identical Rust API. Actual daemon observations are checked separately using native events."
+        },
+        {
+          "file": "mcp-staleness-banner.test.ts",
+          "line": 101,
+          "title": "MCP staleness banner prepends a stale banner when the response references a pending file",
+          "expect_sites": 6,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 6,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "Original injected JS watcher/catch-up scheduler and callback seams have no identical Rust API. Actual daemon observations are checked separately using native events."
+        },
+        {
+          "file": "mcp-staleness-banner.test.ts",
+          "line": 133,
+          "title": "MCP staleness banner uses the footer (not the banner) when pending files are not referenced",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 3,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "Original injected JS watcher/catch-up scheduler and callback seams have no identical Rust API. Actual daemon observations are checked separately using native events."
+        },
+        {
+          "file": "mcp-staleness-banner.test.ts",
+          "line": 155,
+          "title": "MCP staleness banner drops the banner once the sync completes and clears the pending entry",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "Original injected JS watcher/catch-up scheduler and callback seams have no identical Rust API. Actual daemon observations are checked separately using native events."
+        },
+        {
+          "file": "mcp-staleness-banner.test.ts",
+          "line": 173,
+          "title": "MCP staleness banner lists pending files under \"Pending sync\" in spannercg_status",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 3,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "Original injected JS watcher/catch-up scheduler and callback seams have no identical Rust API. Actual daemon observations are checked separately using native events."
+        },
+        {
+          "file": "mcp-staleness-banner.test.ts",
+          "line": 192,
+          "title": "MCP staleness banner returns zero pending files when no watcher is active",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "Original injected JS watcher/catch-up scheduler and callback seams have no identical Rust API. Actual daemon observations are checked separately using native events."
+        },
+        {
+          "file": "mcp-staleness-banner.test.ts",
+          "line": 196,
+          "title": "MCP staleness banner prepends a whole-index degraded banner once live watching has permanently stopped (#876)",
+          "expect_sites": 6,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 8,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "Original injected JS watcher/catch-up scheduler and callback seams have no identical Rust API. Actual daemon observations are checked separately using native events."
+        },
+        {
+          "file": "mcp-staleness-banner.test.ts",
+          "line": 210,
+          "title": "MCP staleness banner surfaces the degraded state as its own section in spannercg_status (#876)",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 5,
+            "asserted": true
+          },
+          "native": null,
+          "native_exclusion": "Original injected JS watcher/catch-up scheduler and callback seams have no identical Rust API. Actual daemon observations are checked separately using native events."
+        }
+      ]
+    },
+    "mcp-repeat": {
+      "source_sha256": {
+        "mcp-stale-slice.test.ts": "f8d31f30462acda63356399a63a0c1f0fa6ee1f20e1f3b47e3819b420034c2a4"
+      },
+      "report_sha256": "85312b014162f726182890531d34d0ca51556cfb02071f6034c9c7b2c3a16c9a",
+      "counts": {
+        "original_asserted_pass": 6,
+        "paired": 6,
+        "native_raw_pass": 0
+      },
+      "cases": [
+        {
+          "file": "mcp-stale-slice.test.ts",
+          "line": 165,
+          "title": "MCP stale-slice guard (#1474) an identical rewrite (mtime churn, same bytes) does not trip the guard",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected 'projectPath is unavailable; select an…' to contain 'export function orchestrate'"
+          }
+        },
+        {
+          "file": "mcp-stale-slice.test.ts",
+          "line": 193,
+          "title": "MCP stale-slice guard (#1474) re-syncing the project restores normal output with no drift markers",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected 'projectPath is unavailable; select an…' to contain 'export function orchestrate'"
+          }
+        },
+        {
+          "file": "mcp-stale-slice.test.ts",
+          "line": 178,
+          "title": "MCP stale-slice guard (#1474) spannercg_explore omits (never mis-slices) a big drifted file and flags line refs",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected true to be falsy"
+          }
+        },
+        {
+          "file": "mcp-stale-slice.test.ts",
+          "line": 132,
+          "title": "MCP stale-slice guard (#1474) spannercg_node never serves another symbol's body from a drifted file (cross-project)",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected true to be falsy"
+          }
+        },
+        {
+          "file": "mcp-stale-slice.test.ts",
+          "line": 149,
+          "title": "MCP stale-slice guard (#1474) spannercg_node serves the full CURRENT source of a small drifted file (Read-parity fallback)",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected true to be falsy"
+          }
+        },
+        {
+          "file": "mcp-stale-slice.test.ts",
+          "line": 214,
+          "title": "MCP stale-slice guard (#1474) the guard also fires on the default project when no watcher is running",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected '{\"ambiguous\":false,\"nodes\":[{\"callees…' to contain 'changed on disk after it was last ind…'"
+          }
+        }
+      ]
+    }
+  },
+  "scope": "Sixteen previously unlinked literal source sites; only one genuine new paired attempt. The fourteen mock watcher cases and one fabricated persistent lifecycle marker remain original-only. The other 83 previously paired literal source identities are fixed replays, not new denominator credit. Repeated lifecycle cases with explicit new setup/clear use separate operational transport; unchanged historical adapters remain in the main overlap comparison."
+}

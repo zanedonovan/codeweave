@@ -1,0 +1,251 @@
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.9
+   Compiling cc v1.2.67
+   Compiling tree-sitter-language v0.1.7
+   Compiling proc-macro2 v1.0.106
+   Compiling quote v1.0.46
+   Compiling unicode-ident v1.0.24
+   Compiling memchr v2.8.3
+   Compiling syn v2.0.119
+   Compiling serde_core v1.0.228
+   Compiling version_check v0.9.5
+   Compiling zmij v1.0.23
+   Compiling generic-array v0.14.7
+   Compiling hashbrown v0.17.1
+   Compiling equivalent v1.0.2
+   Compiling serde_json v1.0.150
+   Compiling indexmap v2.14.0
+   Compiling futures-sink v0.3.32
+   Compiling typenum v1.20.1
+   Compiling itoa v1.0.18
+   Compiling futures-core v0.3.32
+   Compiling napi-build v2.3.2
+   Compiling futures-channel v0.3.32
+   Compiling futures-macro v0.3.32
+   Compiling slab v0.4.12
+   Compiling cfg-if v1.0.4
+   Compiling futures-task v0.3.32
+   Compiling pin-project-lite v0.2.17
+   Compiling futures-io v0.3.32
+   Compiling tree-sitter v0.25.10
+   Compiling futures-util v0.3.32
+   Compiling aho-corasick v1.1.4
+   Compiling regex-syntax v0.8.11
+   Compiling unicode-segmentation v1.13.3
+   Compiling convert_case v0.11.0
+   Compiling futures-executor v0.3.32
+   Compiling regex-automata v0.4.16
+   Compiling libloading v0.9.0
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling napi v3.10.5
+   Compiling tree-sitter-c v0.24.2
+   Compiling tree-sitter-typescript v0.23.2
+   Compiling tree-sitter-c-sharp v0.23.5
+   Compiling tree-sitter-cpp v0.23.4
+   Compiling tree-sitter-go v0.23.4
+   Compiling tree-sitter-luau v1.2.0
+   Compiling tree-sitter-java v0.23.5
+   Compiling tree-sitter-php v0.24.2
+   Compiling tree-sitter-javascript v0.25.0
+   Compiling tree-sitter-swift v0.7.3
+   Compiling tree-sitter-python v0.23.6
+   Compiling tree-sitter-r v1.2.0
+   Compiling tree-sitter-ruby v0.23.1
+   Compiling tree-sitter-rust v0.24.2
+   Compiling semver v1.0.28
+   Compiling ctor v1.0.9
+   Compiling napi-derive-backend v5.1.2
+   Compiling regex v1.13.1
+   Compiling digest v0.10.7
+   Compiling napi-sys v3.2.3
+   Compiling futures v0.3.32
+   Compiling codegraph-kernel v0.1.0 ($WORK/pristine)
+   Compiling streaming-iterator v0.1.9
+   Compiling rustc-hash v2.1.3
+   Compiling cpufeatures v0.2.17
+   Compiling bitflags v2.13.1
+   Compiling nohash-hasher v0.2.0
+   Compiling sha2 v0.10.9
+   Compiling napi-derive v3.5.10
+error[E0433]: cannot find module or crate `env` in this scope
+   --> src/ccpp/mod.rs:375:85
+    |
+375 | ...RNEL_CCPP_ERROR_EXTRACT").or_else(|_| env::var("CODEGRAPH_KERNEL_CCPP_ERROR_EXTRACT")).as_deref() == Ok("1");
+    |                                          ^^^ use of unresolved module or unlinked crate `env`
+    |
+    = help: if you wanted to use a crate named `env`, use `cargo add env` to add it to your `Cargo.toml`
+help: consider importing this module
+    |
+ 73 + use std::env;
+    |
+
+error[E0433]: cannot find module or crate `env` in this scope
+    --> src/ccpp/mod.rs:1818:62
+     |
+1818 |         if std::env::var("SPANNERCG_VALUE_REFS").or_else(|_| env::var("CODEGRAPH_VALUE_REFS")).as_deref() == Ok("0") {
+     |                                                              ^^^ use of unresolved module or unlinked crate `env`
+     |
+     = help: if you wanted to use a crate named `env`, use `cargo add env` to add it to your `Cargo.toml`
+help: consider importing this module
+     |
+  73 + use std::env;
+     |
+
+error[E0433]: cannot find module or crate `env` in this scope
+    --> src/csharp.rs:1483:62
+     |
+1483 |         if std::env::var("SPANNERCG_VALUE_REFS").or_else(|_| env::var("CODEGRAPH_VALUE_REFS")).as_deref() == Ok("0") {
+     |                                                              ^^^ use of unresolved module or unlinked crate `env`
+     |
+     = help: if you wanted to use a crate named `env`, use `cargo add env` to add it to your `Cargo.toml`
+help: consider importing this module
+     |
+  24 + use std::env;
+     |
+
+error[E0433]: cannot find module or crate `env` in this scope
+    --> src/dart.rs:1447:62
+     |
+1447 |         if std::env::var("SPANNERCG_VALUE_REFS").or_else(|_| env::var("CODEGRAPH_VALUE_REFS")).as_deref() == Ok("0") {
+     |                                                              ^^^ use of unresolved module or unlinked crate `env`
+     |
+     = help: if you wanted to use a crate named `env`, use `cargo add env` to add it to your `Cargo.toml`
+help: consider importing this module
+     |
+  37 + use std::env;
+     |
+
+error[E0433]: cannot find module or crate `env` in this scope
+    --> src/go.rs:1076:62
+     |
+1076 |         if std::env::var("SPANNERCG_VALUE_REFS").or_else(|_| env::var("CODEGRAPH_VALUE_REFS")).as_deref() == Ok("0") {
+     |                                                              ^^^ use of unresolved module or unlinked crate `env`
+     |
+     = help: if you wanted to use a crate named `env`, use `cargo add env` to add it to your `Cargo.toml`
+help: consider importing this module
+     |
+  21 + use std::env;
+     |
+
+error[E0433]: cannot find module or crate `env` in this scope
+    --> src/java.rs:1256:62
+     |
+1256 |         if std::env::var("SPANNERCG_VALUE_REFS").or_else(|_| env::var("CODEGRAPH_VALUE_REFS")).as_deref() == Ok("0") {
+     |                                                              ^^^ use of unresolved module or unlinked crate `env`
+     |
+     = help: if you wanted to use a crate named `env`, use `cargo add env` to add it to your `Cargo.toml`
+help: consider importing this module
+     |
+  17 + use std::env;
+     |
+
+error[E0433]: cannot find module or crate `env` in this scope
+    --> src/kotlin.rs:1431:62
+     |
+1431 |         if std::env::var("SPANNERCG_VALUE_REFS").or_else(|_| env::var("CODEGRAPH_VALUE_REFS")).as_deref() == Ok("0") {
+     |                                                              ^^^ use of unresolved module or unlinked crate `env`
+     |
+     = help: if you wanted to use a crate named `env`, use `cargo add env` to add it to your `Cargo.toml`
+help: consider importing this module
+     |
+  31 + use std::env;
+     |
+
+error[E0433]: cannot find module or crate `env` in this scope
+    --> src/php.rs:1412:62
+     |
+1412 |         if std::env::var("SPANNERCG_VALUE_REFS").or_else(|_| env::var("CODEGRAPH_VALUE_REFS")).as_deref() == Ok("0") {
+     |                                                              ^^^ use of unresolved module or unlinked crate `env`
+     |
+     = help: if you wanted to use a crate named `env`, use `cargo add env` to add it to your `Cargo.toml`
+help: consider importing this module
+     |
+  26 + use std::env;
+     |
+
+error[E0433]: cannot find module or crate `env` in this scope
+    --> src/ruby.rs:1010:62
+     |
+1010 |         if std::env::var("SPANNERCG_VALUE_REFS").or_else(|_| env::var("CODEGRAPH_VALUE_REFS")).as_deref() == Ok("0") {
+     |                                                              ^^^ use of unresolved module or unlinked crate `env`
+     |
+     = help: if you wanted to use a crate named `env`, use `cargo add env` to add it to your `Cargo.toml`
+help: consider importing this module
+     |
+  24 + use std::env;
+     |
+
+error[E0433]: cannot find module or crate `env` in this scope
+    --> src/rustlang.rs:1322:62
+     |
+1322 |         if std::env::var("SPANNERCG_VALUE_REFS").or_else(|_| env::var("CODEGRAPH_VALUE_REFS")).as_deref() == Ok("0") {
+     |                                                              ^^^ use of unresolved module or unlinked crate `env`
+     |
+     = help: if you wanted to use a crate named `env`, use `cargo add env` to add it to your `Cargo.toml`
+help: consider importing this module
+     |
+  48 + use std::env;
+     |
+
+error[E0433]: cannot find module or crate `env` in this scope
+    --> src/scala.rs:1362:62
+     |
+1362 |         if std::env::var("SPANNERCG_VALUE_REFS").or_else(|_| env::var("CODEGRAPH_VALUE_REFS")).as_deref() == Ok("0") {
+     |                                                              ^^^ use of unresolved module or unlinked crate `env`
+     |
+     = help: if you wanted to use a crate named `env`, use `cargo add env` to add it to your `Cargo.toml`
+help: consider importing this module
+     |
+  35 + use std::env;
+     |
+
+error[E0433]: cannot find module or crate `env` in this scope
+    --> src/swift.rs:1449:62
+     |
+1449 |         if std::env::var("SPANNERCG_VALUE_REFS").or_else(|_| env::var("CODEGRAPH_VALUE_REFS")).as_deref() == Ok("0") {
+     |                                                              ^^^ use of unresolved module or unlinked crate `env`
+     |
+     = help: if you wanted to use a crate named `env`, use `cargo add env` to add it to your `Cargo.toml`
+help: consider importing this module
+     |
+  30 + use std::env;
+     |
+
+error[E0433]: cannot find module or crate `env` in this scope
+   --> src/python.rs:857:62
+    |
+857 |         if std::env::var("SPANNERCG_VALUE_REFS").or_else(|_| env::var("CODEGRAPH_VALUE_REFS")).as_deref() == Ok("0") {
+    |                                                              ^^^ use of unresolved module or unlinked crate `env`
+    |
+    = help: if you wanted to use a crate named `env`, use `cargo add env` to add it to your `Cargo.toml`
+help: consider importing this module
+    |
+ 18 + use std::env;
+    |
+
+error[E0433]: cannot find module or crate `env` in this scope
+   --> src/tsjs/mod.rs:452:92
+    |
+452 | ...r("SPANNERCG_VALUE_REFS").or_else(|_| env::var("CODEGRAPH_VALUE_REFS")).as_deref() == Ok("0") {
+    |                                          ^^^ use of unresolved module or unlinked crate `env`
+    |
+    = help: if you wanted to use a crate named `env`, use `cargo add env` to add it to your `Cargo.toml`
+help: consider importing this module
+    |
+ 20 + use std::env;
+    |
+
+warning: variable does not need to be mutable
+   --> src/go.rs:684:13
+    |
+684 |         let mut handle_spec = |w: &mut Self, spec: Node<'t>| {
+    |             ----^^^^^^^^^^^
+    |             |
+    |             help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+For more information about this error, try `rustc --explain E0433`.
+warning: `codegraph-kernel` (lib) generated 1 warning
+error: could not compile `codegraph-kernel` (lib) due to 14 previous errors; 1 warning emitted

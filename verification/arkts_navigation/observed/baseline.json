@@ -1,0 +1,429 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "scope": "Same fixed 23 original bodies; already in .68 terminal paired ledger. New paired denominator zero.",
+  "legacy": true,
+  "reference_pass": 23,
+  "native_pass": 18,
+  "suite_sha256": {
+    "extraction": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a",
+    "arkts-resolution": "ce6e903f9676205c0bdb218d8f2c4d661b19fde6f5e9222be19d3d86f3b83d4c"
+  },
+  "probe_sha256": {
+    "cli": "0df3f945caed6bd975e5e50df0b4d7ea887de62cda0a44d62e6bfe0efaa8ddfe",
+    "source": "62b37bc5d7f8eeea8be24f9aa0f298804f72d7a3815d0f9f1757cbd7454fab6c",
+    "graph": "6d72600331b07bdeee207751481cb408e82ae9b600094649cfcba97bf2dd34b0"
+  },
+  "harness_sha256": {
+    "verification/arkts_navigation/run.py": "3ecc7d50611fd24ce221c2bbac5a1df0782d17943c3074fcdf4212e34de1f438",
+    "verification/member_ownership/adapter.mjs": "da597cd120e4d3937f5e5005af34f5673015341c11e33fa858bd4c2ba6c63f02",
+    "verification/quality/phase16_sites.cjs": "5f3690f4a6fd4a3a2343c658f3fe89db397208e3c8f391b55ada9beeaae321f2",
+    "verification/extraction_bodies/run_extraction.py": "886596abe7256839645b46ba47541022aae3e6a655c842c7fc9e8d65d1a73ad0",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "verification/native_dialects/adapter.mjs": "93abc3e97f6a3d86a7054c1fa55747f838d2d072e7ff073890612b88ffa7b2ab",
+    "verification/extraction_bodies/adapter.mjs": "be8ecd8f78cc6baf6839220d905a38c434edf773c653c3931dd74abcd1e3cb2a",
+    "verification/c_family_rules/adapter.mjs": "a05388bb41022964d314678504b560df92f4ece074e739d5cd9cf09f972d1a1d",
+    "verification/graph_bodies/adapter.mjs": "a48ff860ec43a581bbca0e903cce054393da651824d8924013e7a05a60144fb4",
+    "verification/extended_bodies/graph-adapter.mjs": "5f6063200974337d31c180381eb30485ccf326d1281ddecff70eeb3c61316b97",
+    "verification/portable_bodies/adapter.mjs": "afe26663124b8f4de706ea35df062e52c9923101d83539b1af3f752506b03ee5",
+    "crates/extract/examples/c_family_probe.rs": "1b91ddbce450765bb7e9b6d323f7ab7d13bc220e3b4029bdb6fa0ae9b4e7a2b9",
+    "crates/core/examples/graph_query_probe.rs": "fd7d28089e5d1232033c57b1d4389d5e6d380d53a60a2af1e7f656400f6747b7"
+  },
+  "cases": [
+    {
+      "file": "extraction.test.ts",
+      "line": 10897,
+      "title": "ArkTS Extraction reports ArkTS as supported",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 10931,
+      "title": "ArkTS Extraction @Component struct extraction extracts the struct with its ArkUI decorators",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 10939,
+      "title": "ArkTS Extraction @Component struct extraction extracts an EXPORTED struct whose decorators sit on the export statement",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 10950,
+      "title": "ArkTS Extraction @Component struct extraction extracts struct members: build(), lifecycle + regular methods with qualified names",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 10958,
+      "title": "ArkTS Extraction @Component struct extraction extracts @State/@Prop/@StorageLink members as properties with their decorators",
+      "expect_sites": 4,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 10970,
+      "title": "ArkTS Extraction @Component struct extraction emits intra-struct method call refs (this.load())",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 11018,
+      "title": "ArkTS Extraction build() DSL call surface emits a call ref for a custom component instantiation inside build()",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 11023,
+      "title": "ArkTS Extraction build() DSL call surface emits dot-prefixed call refs for chained attributes (@Extend/@Styles-only resolution)",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 11035,
+      "title": "ArkTS Extraction build() DSL call surface recovers the detached-chain shape (chain on the line after a nested component)",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 11063,
+      "title": "ArkTS Extraction build() DSL call surface dot-prefixes the innermost call of a proper-form detached chain",
+      "expect_sites": 4,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 11090,
+      "title": "ArkTS Extraction build() DSL call surface emits a call ref for an .onClick(this.handler) method-reference binding",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 11095,
+      "title": "ArkTS Extraction build() DSL call surface emits a call ref for a @Builder method invoked as this.headerBar()",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 11100,
+      "title": "ArkTS Extraction build() DSL call surface extracts a global @Extend function with its decorator",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 11109,
+      "title": "ArkTS Extraction Global @Builder functions extracts a decorated global @Builder function with signature and decorator",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 11122,
+      "title": "ArkTS Extraction Standard TypeScript constructs in .ets extracts classes, interfaces, enums, type aliases and their members",
+      "expect_sites": 8,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 11157,
+      "title": "ArkTS Extraction Import extraction extracts relative, SDK (@ohos/@kit) and default imports",
+      "expect_sites": 4,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "arkts-resolution.test.ts",
+      "line": 41,
+      "title": "ArkTS attribute-chain resolution precision links .titleStyle() to the @Extend helper but never .width() to a decoy symbol",
+      "expect_sites": 9,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "published project",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "arkts-resolution.test.ts",
+      "line": 115,
+      "title": "ArkTS ohpm workspace import resolution resolves a bare workspace import through oh-package.json5 file: deps",
+      "expect_sites": 5,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "published project",
+      "phase": "native_observation_failed",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to include 'method:c5c4e81132f7ebd0156227c530fe63…'"
+      }
+    },
+    {
+      "file": "arkts-resolution.test.ts",
+      "line": 184,
+      "title": "ArkUI state → build() re-render bridge (assignment-gated) links assigning methods to build(), but not read-only methods",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "published project",
+      "phase": "native_observation_failed",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+      }
+    },
+    {
+      "file": "arkts-resolution.test.ts",
+      "line": 245,
+      "title": "ArkUI @ohos.events.emitter bridge links emit → on through a shared named constant, chased through a local EventsId",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "published project",
+      "phase": "native_observation_failed",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+      }
+    },
+    {
+      "file": "arkts-resolution.test.ts",
+      "line": 293,
+      "title": "ArkUI @ohos.events.emitter bridge numeric-literal event ids never pair across files",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "published project",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "arkts-resolution.test.ts",
+      "line": 330,
+      "title": "ArkUI router bridge (pushUrl literal → @Entry struct) links the navigating method to the target page struct, standard layout only",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "published project",
+      "phase": "native_observation_failed",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+      }
+    },
+    {
+      "file": "arkts-resolution.test.ts",
+      "line": 378,
+      "title": "ohpm main entry (custom barrel + .ts consumer) resolves a bare import through a custom main, from an .ets AND a .ts consumer",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "published project",
+      "phase": "native_observation_failed",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to include 'method:e4db43c161966de402534f9fd349d8…'"
+      }
+    }
+  ]
+}

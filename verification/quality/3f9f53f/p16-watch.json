@@ -1,0 +1,201 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "source_sha256": "79027c5840bf15256b88121157147e2b843067444c86617c0ac0fbce096ff335",
+  "binary_sha256": "842c4881d1fa39f8fdb82c7a1db62a36752fa7541b101bf082b59eb2fbbbb767",
+  "probe_sha256": "2b5110f532e5b1d750ab649df6466a29ed0a6bec3494872c76c00ec061df2d0a",
+  "sources": {
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "verification/watch_storage/adapter.mjs": "9d84a241312543683a7312b1e83754dcc9bbe05fff922e9c80853df4e7dd356e",
+    "verification/portable_bodies/adapter.mjs": "afe26663124b8f4de706ea35df062e52c9923101d83539b1af3f752506b03ee5",
+    "verification/watch_storage/supervise.py": "114598a51245c6ea0207b50709ebb3c9d9203ea3d8ff31ab472b4ca34cfde13c",
+    "verification/watch_storage/sites.cjs": "2d611b45d5c432c36b2959436e0d9d9e9e69c779fd90b8e5d58e86a88e4e1659",
+    "verification/watch_batches/adapter.mjs": "e57b905145d7c2bf2cbd04409ccd6c2e1ef29ab6c8db5959d9a44e438e1c18c2",
+    "verification/watch_batches/run.py": "ad3d7fb4268c66723db7b3287c90ef81d076257756548ccf0983a11cb39949ca",
+    "crates/cli/examples/watch_queue_probe.rs": "0af76b7eac60de4ffcccf959b31d25d3f1147045cb1fc13acdf6703c6f7432f4"
+  },
+  "scope": "Fifteen unchanged assertions-bearing Vitest bodies. Injected path events and literal callback outcomes, native subscription/metadata classification/fenced batches/real deadlines. Directory removal also queries actual SQLite graph; callback arguments alone do not prove a selective publication. Persistent failures intentionally retain recovery instead of stopping and discarding observations.",
+  "cases": [
+    {
+      "file": "watcher.test.ts",
+      "title": "FileWatcher start/stop lifecycle should start and stop without errors",
+      "line": 92,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "watcher.test.ts",
+      "title": "FileWatcher start/stop lifecycle should be idempotent on double start",
+      "line": 104,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "watcher.test.ts",
+      "title": "FileWatcher start/stop lifecycle should be idempotent on double stop",
+      "line": 115,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "watcher.test.ts",
+      "title": "FileWatcher lock contention degradation (#876) disables auto-sync after prolonged lock contention, with bounded retries",
+      "line": 278,
+      "expect_sites": 8,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: waitFor timed out"
+      }
+    },
+    {
+      "file": "watcher.test.ts",
+      "title": "FileWatcher lock contention degradation (#876) does NOT degrade on brief contention \u2014 backoff resets after a clean sync",
+      "line": 312,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "watcher.test.ts",
+      "title": "FileWatcher persistent sync-failure degradation (#1127) disables auto-sync after a persistent non-lock sync failure, with bounded retries",
+      "line": 338,
+      "expect_sites": 9,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: waitFor timed out"
+      }
+    },
+    {
+      "file": "watcher.test.ts",
+      "title": "FileWatcher persistent sync-failure degradation (#1127) does NOT degrade on a transient sync failure \u2014 backoff resets after a clean sync",
+      "line": 377,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "watcher.test.ts",
+      "title": "FileWatcher filtering should ignore files not matching include patterns",
+      "line": 444,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "watcher.test.ts",
+      "title": "FileWatcher filtering a deleted directory schedules a sync so child records get removed (#1285)",
+      "line": 465,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "watcher.test.ts",
+      "title": "FileWatcher filtering end-to-end: deleting a subdirectory removes its files from the index via watch sync (#1285)",
+      "line": 487,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "watcher.test.ts",
+      "title": "FileWatcher filtering should ignore .spannercg directory changes",
+      "line": 523,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "watcher.test.ts",
+      "title": "FileWatcher filtering should drop ignored/non-source paths but sync real source edits",
+      "line": 540,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "watcher.test.ts",
+      "title": "FileWatcher scoped sync fast path (#watcher-scoped) passes the exact pending paths to syncFn for plain file events",
+      "line": 785,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "watcher.test.ts",
+      "title": "FileWatcher scoped sync fast path (#watcher-scoped) falls back to a full sync (undefined paths) after a directory removal event",
+      "line": 801,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "watcher.test.ts",
+      "title": "FileWatcher scoped sync fast path (#watcher-scoped) a lone file event fires on the quick window, well before the full debounce",
+      "line": 817,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    }
+  ]
+}

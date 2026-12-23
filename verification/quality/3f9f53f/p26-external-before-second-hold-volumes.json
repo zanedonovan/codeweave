@@ -1,0 +1,116 @@
+{
+  "start": {
+    "targets": {
+      "cargo_target": "254:16",
+      "helper_target": "254:16",
+      "linker_tmp": "254:16",
+      "raw_workspace_profiles": "254:16",
+      "raw_external_cli": "254:16",
+      "report_and_merge": "254:16",
+      "verified_elf_overflow": "0:39"
+    },
+    "filesystems": {
+      "254:16": {
+        "capacity_bytes": 20957446144,
+        "free_bytes": 2600108032,
+        "available_bytes": 1509588992,
+        "available_inodes": 1154329,
+        "total_inodes": 1310720,
+        "block_size": 4096
+      },
+      "0:39": {
+        "capacity_bytes": 5225701376,
+        "free_bytes": 1159069696,
+        "available_bytes": 1159069696,
+        "available_inodes": 1274866,
+        "total_inodes": 1275806,
+        "block_size": 4096
+      }
+    }
+  },
+  "filesystems": {
+    "254:16": {
+      "mount": "/workspace",
+      "fs_type": "ext4",
+      "mount_quota_options": [],
+      "quota_tool_available": false,
+      "process_file_size_limit": [
+        -1,
+        -1
+      ],
+      "quota_note": "statvfs available blocks are measured for this caller. Absence of a quota option or utility is not evidence that no external limit exists."
+    },
+    "0:39": {
+      "mount": "/tmp",
+      "fs_type": "tmpfs",
+      "mount_quota_options": [],
+      "quota_tool_available": false,
+      "process_file_size_limit": [
+        -1,
+        -1
+      ],
+      "quota_note": "statvfs available blocks are measured for this caller. Absence of a quota option or utility is not evidence that no external limit exists."
+    }
+  },
+  "terminal": {
+    "targets": {
+      "cargo_target": "254:16",
+      "helper_target": "254:16",
+      "linker_tmp": "254:16",
+      "raw_workspace_profiles": "254:16",
+      "raw_external_cli": "254:16",
+      "report_and_merge": "254:16",
+      "verified_elf_overflow": "0:39"
+    },
+    "filesystems": {
+      "254:16": {
+        "capacity_bytes": 20957446144,
+        "free_bytes": 2331348992,
+        "available_bytes": 1240829952,
+        "available_inodes": 1153704,
+        "total_inodes": 1310720,
+        "block_size": 4096
+      },
+      "0:39": {
+        "capacity_bytes": 5225701376,
+        "free_bytes": 1159069696,
+        "available_bytes": 1159069696,
+        "available_inodes": 1274866,
+        "total_inodes": 1275806,
+        "block_size": 4096
+      }
+    }
+  },
+  "samples": 511,
+  "last_observed_linker": {},
+  "per_stage_low_water": {
+    "resumed-after-scoped-hold": {
+      "254:16": {
+        "samples": 511,
+        "available_bytes_low": 177729536,
+        "available_inodes_low": 1106084
+      },
+      "0:39": {
+        "samples": 511,
+        "available_bytes_low": 1157885952,
+        "available_inodes_low": 1274824
+      }
+    }
+  },
+  "per_stage_sampled_write_group_max_bytes": {
+    "resumed-after-scoped-hold": {
+      "coverage_target": 8378253312,
+      "linker_tmp": 269766656,
+      "workspace_profraw": 544718848,
+      "runtime_profraw": 1003520,
+      "verified_elf_overflow": 4056940544
+    }
+  },
+  "stage_intervals": {
+    "resumed-after-scoped-hold": {
+      "first_observed_unix": 1798058003,
+      "last_observed_unix": 1798059025
+    }
+  },
+  "scope": "Distinct filesystem available blocks/inodes, sampled not exact peak; no overlapping free-space sums. du groups can share hardlinks or change concurrently. No unreported quota is assumed. First/last sample times in UTC Unix seconds."
+}

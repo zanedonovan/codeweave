@@ -250,10 +250,11 @@ async fn serve(
             listener.local_addr()?
         );
         let pool = crate::archive_access::Pool::for_writer(&store, owner.clone())?;
+        let watch = queue.clone();
         Some(tokio::spawn(async move {
             axum::serve(
                 listener,
-                crate::http::router_pinned(service, token, dashboard, pool),
+                crate::http::router_pinned(service, token, dashboard, pool, Some(watch)),
             )
             .with_graceful_shutdown(async {
                 let _ = rx.await;

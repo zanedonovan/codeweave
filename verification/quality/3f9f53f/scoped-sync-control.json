@@ -1,0 +1,63 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "suiteSha256": "70887940df90f96ed3266c901cf7964fc7d7bade3e269c4a0dfcc93b82ab6745",
+  "runnerSha256": "932f0d9395bbd937e163ead78a1f9ce62a58e838e11af9f0cec2991cb8b06f8f",
+  "binarySha256": "842c4881d1fa39f8fdb82c7a1db62a36752fa7541b101bf082b59eb2fbbbb767",
+  "typescript": "Version 5.9.3",
+  "literal": {
+    "sourceSha256": {
+      "a.ts": "0159bc8f423f19233141c7f70708b8932d062a81ccb6b2aea4f1544482dd93ec",
+      "b.ts": "0e6dccf2c8745f1baff60c056d9fb5993c0345cbd9f9b967b720c17a52297a27"
+    },
+    "compilerExit": 2,
+    "diagnostic": "a.ts(2,10): error TS2304: Cannot find name 'greet'.",
+    "nativeCallers": []
+  },
+  "corrected": {
+    "initialCompilationExit": 0,
+    "sourceSha256": {
+      "a.ts": "3b9ad832c98f7bf0d1c4dc57b13a0af0de1c4c27aeface8d1472e6e86275ff9c",
+      "api.ts": "902361f976fc5691314d6aee02cd1feee72326193b5d0cd32ec09afa25872d95",
+      "d.ts": "0e6dccf2c8745f1baff60c056d9fb5993c0345cbd9f9b967b720c17a52297a27"
+    },
+    "movedImport": "api.ts -> d.ts",
+    "changedSourceFiles": [
+      {
+        "added": [],
+        "baseRevision": "cg1-ast:fba68c458250a101c46af63474f46b972af8e7deac2444b57e27b3a6625445ac",
+        "filesChecked": 1,
+        "modified": [
+          "api.ts"
+        ],
+        "removed": []
+      },
+      {
+        "added": [],
+        "baseRevision": "cg1-ast:ec3d79ae63005dcd98ee6f0ac11524092c0c2d25d7cb32d2abb2cef76a37f0bf",
+        "filesChecked": 1,
+        "modified": [],
+        "removed": [
+          "d.ts"
+        ]
+      },
+      {
+        "added": [
+          "d.ts"
+        ],
+        "baseRevision": "cg1-ast:f0cce6d1c3dd2b4504fdbdf4f5897318d1751657fd19eeab341031d7916a4318",
+        "filesChecked": 1,
+        "modified": [],
+        "removed": []
+      }
+    ],
+    "restoredCallers": [
+      "run"
+    ],
+    "decoyCallers": [],
+    "health": {
+      "attempted": 4,
+      "eligible": 4,
+      "pending": 0
+    }
+  }
+}

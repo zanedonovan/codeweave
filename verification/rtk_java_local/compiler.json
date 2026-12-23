@@ -1,0 +1,56 @@
+{
+  "sdkVersions": {
+    "@reduxjs/toolkit": "2.6.1",
+    "@types/react": "19.0.10",
+    "react": "19.0.0",
+    "react-redux": "9.2.0"
+  },
+  "lockSha256": "c249740029ccc2887ac8b2cd203fd54aff4fc06644d04533d0c841d2890ec2d5",
+  "runnerSha256": "efb2da3f4d10ea7b43990620f73d2d40ef44b01991a6d5f94a13a1ff3ddf0d7e",
+  "results": {
+    "sdk": {
+      "query": true,
+      "lazy": true,
+      "mutation": true,
+      "replaced": true,
+      "prototypeNotHook": true
+    },
+    "tsc": {
+      "positive": true,
+      "negative": [
+        {
+          "label": "typeOnly",
+          "diagnostic": "error TS1361: 'selected' cannot be used as a value because it was imported using 'import type'."
+        },
+        {
+          "label": "unexported",
+          "diagnostic": "error TS2459: Module '\"./wrong\"' declares 'useListQuery' locally, but it is not exported."
+        }
+      ],
+      "source": "22dfcb01913cad43ec03535dc37c455aa452ede57328f6df9ad1d7602f41f5b6",
+      "version": "Version 5.9.3"
+    },
+    "java": {
+      "positive": true,
+      "bytecode": [
+        "1: getfield      #7                  // Field svc:LSvc;",
+        "4: invokevirtual #13                 // Method Svc.run:()V"
+      ],
+      "negatives": [
+        {
+          "label": "private",
+          "compilerRejected": true,
+          "diagnostic": "error: run() has private access in Svc"
+        },
+        {
+          "label": "arity",
+          "compilerRejected": true,
+          "diagnostic": "error: method run in class Svc cannot be applied to given types;"
+        }
+      ],
+      "sourceSha256": "f887f107a838ba897a3fab561336ec7f5eeaf317142c1144ec9534d296e3554e",
+      "version": "javac 21.0.13.1"
+    }
+  },
+  "scope": "RTK generated property identity and replacement only (no hook invocation); actual TypeScript compile and Java compiler/bytecode, no class or application execution."
+}

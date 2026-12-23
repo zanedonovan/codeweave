@@ -1,0 +1,44 @@
+{
+  "product_commit": "3f9f53f32fdb5b25459c53a15b358e7c77ae38b3",
+  "grouped_source_guards_before_epoch": 108,
+  "groups": [
+    [
+      66,
+      0,
+      0
+    ],
+    [
+      5,
+      0,
+      0
+    ],
+    [
+      13,
+      0,
+      0
+    ],
+    [
+      2,
+      0,
+      0
+    ],
+    [
+      16,
+      0,
+      0
+    ],
+    [
+      4,
+      0,
+      0
+    ],
+    [
+      2,
+      0,
+      0
+    ]
+  ],
+  "native_log_sha256": "ae2f844322bd0126c5624806fc5c31f9dc641b1fb99ec172bcda13022202bebf",
+  "own_named_passes": 4,
+  "scope": "Same final runtime sources except joint publication stamp; grouped native tests actual before epoch. The first malformed authored negative fixture was a rejected test setup, not product pass."
+}

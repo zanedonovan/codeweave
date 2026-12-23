@@ -210,6 +210,19 @@ impl Queue {
     }
 
     /// Counts only native observations. A zero lower bound does not establish source freshness.
+    pub(crate) fn read_receipt(&self) -> serde_json::Value {
+        let s = self.state.lock().expect("watch scheduler poisoned");
+        serde_json::json!({
+            "namedPending": s.full.is_none().then_some(s.paths.len()),
+            "fullReconcilePending": s.full.is_some(),
+            "publicationRunning": s.in_flight.is_some(),
+            "retryPending": s.retry.is_some(),
+            "degraded": s.failures > MAX_PROMPT_RETRIES,
+            "observationIsNotFreshnessProof": true,
+            "sample": "afterIndexedRead",
+        })
+    }
+
     pub(crate) fn named_backlog(&self) -> Option<(usize, u64)> {
         let s = self.state.lock().expect("watch scheduler poisoned");
         if s.full.is_some() {
@@ -335,6 +348,12 @@ mod tests {
         }
         assert!(q.degraded());
         assert_eq!(q.observations(), (true, vec![]));
+        let receipt = q.read_receipt();
+        assert_eq!(receipt["namedPending"], serde_json::Value::Null);
+        for key in ["fullReconcilePending", "retryPending", "degraded"] {
+            assert_eq!(receipt[key], true);
+        }
+
         {
             let s = q.state.lock().unwrap();
             let delay = s.retry.unwrap().saturating_duration_since(Instant::now());
@@ -347,9 +366,20 @@ mod tests {
         q.state.lock().unwrap().retry = Some(Instant::now());
         let repair = timeout(SECOND, q.next_batch()).await.unwrap();
         assert!(repair.paths.is_none());
+        assert_eq!(q.read_receipt()["publicationRunning"], true);
         q.finish_as(repair.fence, Outcome::Published, true);
         assert!(!q.degraded());
         assert_eq!(q.observations(), (false, vec![]));
+        let receipt = q.read_receipt();
+        assert_eq!(receipt["namedPending"], 0);
+        for key in [
+            "fullReconcilePending",
+            "publicationRunning",
+            "retryPending",
+            "degraded",
+        ] {
+            assert_eq!(receipt[key], false);
+        }
     }
 }
 
@@ -369,4 +399,20 @@ async fn explicit_debounce_window_is_not_shortened_for_single_file() {
     assert!(a <= Instant::now() + Duration::from_millis(300));
     assert!(b >= start + quiet);
     assert!(b.duration_since(a).as_millis() >= 1700);
+}
+
+#[cfg(test)]
+#[test]
+fn observation_counts_named_and_full_without_path_or_freshness_claim() {
+    let q = Queue::new(Duration::from_secs(3), Duration::from_secs(60));
+    q.observe(Some(Path::new("private-name.ts")));
+    let v = q.read_receipt();
+    assert_eq!(v["namedPending"], 1);
+    assert_eq!(v["observationIsNotFreshnessProof"], true);
+    assert!(!v.to_string().contains("private-name"));
+    q.observe(None);
+    let v = q.read_receipt();
+    assert!(v["namedPending"].is_null());
+    assert_eq!(v["fullReconcilePending"], true);
+    assert!(!v.to_string().contains("private-name"));
 }

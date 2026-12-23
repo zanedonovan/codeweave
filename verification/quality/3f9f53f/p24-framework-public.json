@@ -1,0 +1,245 @@
+{
+  "previous_sha256": "3b3643d6b622e07be259906ffc27980d85db05f3d33d9d152720acfb5fd7aaa3",
+  "candidate_sha256": "842c4881d1fa39f8fdb82c7a1db62a36752fa7541b101bf082b59eb2fbbbb767",
+  "transport_sha256": "7b285f44ea205a0cc58db514aaaac2ed2c728037cdf029db7245869cc1267406",
+  "fixture_sha256": {
+    "read.xml": "cc39902bc5a9d95a58b471e399916594504c7189f1e899c977965b724730969e",
+    "defs.xml": "c484815136110fe6cbe26e083dde71fc527097f6e57928181aa0ff982f40c10a"
+  },
+  "stage": false,
+  "epochs": [
+    {
+      "revision": "cg1-ast:e8fc4c46cfc99872615dd56e9fe2c6b66c94c261bd51a1414749d52fcece57f3",
+      "extracted": 3,
+      "reused": 0,
+      "published": true
+    },
+    {
+      "revision": "cg1-ast:384cd2c1078657c80021ee9db6614a69f8961dbd2bd7b2af351f1bb88fbc4466",
+      "extracted": 3,
+      "reused": 0,
+      "published": true
+    },
+    {
+      "revision": "cg1-ast:384cd2c1078657c80021ee9db6614a69f8961dbd2bd7b2af351f1bb88fbc4466",
+      "extracted": 3,
+      "reused": 0,
+      "published": true
+    },
+    {
+      "revision": "cg1-ast:384cd2c1078657c80021ee9db6614a69f8961dbd2bd7b2af351f1bb88fbc4466",
+      "extracted": 0,
+      "reused": 3,
+      "published": false
+    }
+  ],
+  "previous": {
+    "rows": {
+      "wrong": {
+        "target_name": "onlyPg",
+        "target_line": 4,
+        "source": "method:c33fd6f5ee462a85ec829a7b26d488d3",
+        "target": "method:bf43fc5aa115c4e7b7cbbdcb6c92916d",
+        "edge": {
+          "source": "method:c33fd6f5ee462a85ec829a7b26d488d3",
+          "target": "method:bf43fc5aa115c4e7b7cbbdcb6c92916d",
+          "kind": "references",
+          "line": 5,
+          "column": 38,
+          "provenance": "heuristic",
+          "metadata": {
+            "basis": "mybatis:include",
+            "runtimeVerified": false
+          }
+        }
+      }
+    },
+    "ids": {
+      "('cols', 'defs.xml', 2)": "method:c79f8bc8e89e4c6080438636739e1826",
+      "('cols', 'defs.xml', 3)": "method:a336b72546948291c9aa0cfeda7affc5",
+      "('onlyPg', 'defs.xml', 4)": "method:bf43fc5aa115c4e7b7cbbdcb6c92916d",
+      "('pg', 'read.xml', 2)": "method:b2205cb8684fe6db34823a5d7b7035d7",
+      "('mysql', 'read.xml', 3)": "method:e5f65c03435e8f49dee201259155467d",
+      "('any', 'read.xml', 4)": "method:2e454f0931b12a3238513674560edce2",
+      "('wrong', 'read.xml', 5)": "method:c33fd6f5ee462a85ec829a7b26d488d3",
+      "('dynamic', 'read.xml', 6)": "method:2faf258198d781c5ff99eff193450c99"
+    }
+  },
+  "upgraded": {
+    "rows": {
+      "mysql": {
+        "target_name": "cols",
+        "target_line": 2,
+        "source": "method:e5f65c03435e8f49dee201259155467d",
+        "target": "method:c79f8bc8e89e4c6080438636739e1826",
+        "edge": {
+          "source": "method:e5f65c03435e8f49dee201259155467d",
+          "target": "method:c79f8bc8e89e4c6080438636739e1826",
+          "kind": "references",
+          "line": 3,
+          "column": 38,
+          "provenance": "heuristic",
+          "metadata": {
+            "basis": "mybatis:include",
+            "runtimeVerified": false,
+            "sourceDatabaseId": "mysql"
+          }
+        }
+      },
+      "pg": {
+        "target_name": "cols",
+        "target_line": 3,
+        "source": "method:b2205cb8684fe6db34823a5d7b7035d7",
+        "target": "method:a336b72546948291c9aa0cfeda7affc5",
+        "edge": {
+          "source": "method:b2205cb8684fe6db34823a5d7b7035d7",
+          "target": "method:a336b72546948291c9aa0cfeda7affc5",
+          "kind": "references",
+          "line": 2,
+          "column": 32,
+          "provenance": "heuristic",
+          "metadata": {
+            "basis": "mybatis:include",
+            "runtimeVerified": false,
+            "sourceDatabaseId": "pg"
+          }
+        }
+      }
+    },
+    "ids": {
+      "('cols', 'defs.xml', 2)": "method:c79f8bc8e89e4c6080438636739e1826",
+      "('cols', 'defs.xml', 3)": "method:a336b72546948291c9aa0cfeda7affc5",
+      "('onlyPg', 'defs.xml', 4)": "method:bf43fc5aa115c4e7b7cbbdcb6c92916d",
+      "('pg', 'read.xml', 2)": "method:b2205cb8684fe6db34823a5d7b7035d7",
+      "('mysql', 'read.xml', 3)": "method:e5f65c03435e8f49dee201259155467d",
+      "('any', 'read.xml', 4)": "method:2e454f0931b12a3238513674560edce2",
+      "('wrong', 'read.xml', 5)": "method:c33fd6f5ee462a85ec829a7b26d488d3",
+      "('dynamic', 'read.xml', 6)": "method:2faf258198d781c5ff99eff193450c99"
+    }
+  },
+  "fresh": {
+    "rows": {
+      "mysql": {
+        "target_name": "cols",
+        "target_line": 2,
+        "source": "method:e5f65c03435e8f49dee201259155467d",
+        "target": "method:c79f8bc8e89e4c6080438636739e1826",
+        "edge": {
+          "source": "method:e5f65c03435e8f49dee201259155467d",
+          "target": "method:c79f8bc8e89e4c6080438636739e1826",
+          "kind": "references",
+          "line": 3,
+          "column": 38,
+          "provenance": "heuristic",
+          "metadata": {
+            "basis": "mybatis:include",
+            "runtimeVerified": false,
+            "sourceDatabaseId": "mysql"
+          }
+        }
+      },
+      "pg": {
+        "target_name": "cols",
+        "target_line": 3,
+        "source": "method:b2205cb8684fe6db34823a5d7b7035d7",
+        "target": "method:a336b72546948291c9aa0cfeda7affc5",
+        "edge": {
+          "source": "method:b2205cb8684fe6db34823a5d7b7035d7",
+          "target": "method:a336b72546948291c9aa0cfeda7affc5",
+          "kind": "references",
+          "line": 2,
+          "column": 32,
+          "provenance": "heuristic",
+          "metadata": {
+            "basis": "mybatis:include",
+            "runtimeVerified": false,
+            "sourceDatabaseId": "pg"
+          }
+        }
+      }
+    },
+    "ids": {
+      "('cols', 'defs.xml', 2)": "method:c79f8bc8e89e4c6080438636739e1826",
+      "('cols', 'defs.xml', 3)": "method:a336b72546948291c9aa0cfeda7affc5",
+      "('onlyPg', 'defs.xml', 4)": "method:bf43fc5aa115c4e7b7cbbdcb6c92916d",
+      "('pg', 'read.xml', 2)": "method:b2205cb8684fe6db34823a5d7b7035d7",
+      "('mysql', 'read.xml', 3)": "method:e5f65c03435e8f49dee201259155467d",
+      "('any', 'read.xml', 4)": "method:2e454f0931b12a3238513674560edce2",
+      "('wrong', 'read.xml', 5)": "method:c33fd6f5ee462a85ec829a7b26d488d3",
+      "('dynamic', 'read.xml', 6)": "method:2faf258198d781c5ff99eff193450c99"
+    }
+  },
+  "controls": {
+    "retarget": {
+      "rows": {
+        "pg": 2,
+        "mysql": 3
+      },
+      "revision": "cg1-ast:89278ac82dc9a01c35a8b2e62e6e7d1ff647ea47e10568c3cb2d49b191309f4f"
+    },
+    "fallback": {
+      "rows": {
+        "pg": 2,
+        "mysql": 2,
+        "any": 2
+      },
+      "revision": "cg1-ast:e1cfca6cb39d77bf5c98ebb732698f9f0ae350ccc3ae4f41eff3820be637cb0a"
+    },
+    "delete": {
+      "rows": {},
+      "revision": "cg1-ast:f00df986fdd9a82bb45c4ae21d6154a2943b2c512a46d51bb39aba60a779548e"
+    },
+    "readd": {
+      "rows": {
+        "mysql": 2,
+        "pg": 3
+      },
+      "revision": "cg1-ast:384cd2c1078657c80021ee9db6614a69f8961dbd2bd7b2af351f1bb88fbc4466"
+    },
+    "duplicate": {
+      "rows": {},
+      "revision": "cg1-ast:fa3a9503cf81af3666cb9de4e677eff2dba4371f2b9cfd6619c1735a7fdbfaca"
+    },
+    "scope": {
+      "rows": {
+        "mysql": 2,
+        "pg": 3
+      },
+      "revision": "cg1-ast:d5af3484e009bf3708fbeed1d1c354ca9010de04af7a5d68eb5d7dda6e721310"
+    },
+    "covered_duplicate": {
+      "rows": {},
+      "revision": "cg1-scip:374048e441b27c250ffe8d3606071ba817bc1b036138298c68588b0b8347908a"
+    },
+    "covered_duplicate_removed": {
+      "rows": {
+        "mysql": 2,
+        "pg": 3
+      },
+      "revision": "cg1-ast:d5af3484e009bf3708fbeed1d1c354ca9010de04af7a5d68eb5d7dda6e721310"
+    },
+    "compiler_owns_read.xml": {
+      "rows": {},
+      "revision": "cg1-scip:e58e0909ea38ff4c836ef7147986aa91217451201602bebe98cf01e6ad94dbe7"
+    },
+    "overlay_removed_read.xml": {
+      "rows": {
+        "mysql": 2,
+        "pg": 3
+      },
+      "revision": "cg1-ast:d5af3484e009bf3708fbeed1d1c354ca9010de04af7a5d68eb5d7dda6e721310"
+    },
+    "compiler_owns_defs.xml": {
+      "rows": {},
+      "revision": "cg1-scip:f0050352f6456b3e02e91fa79a9edf9ea27e3b583b03a92c4589f573ee27c055"
+    },
+    "overlay_removed_defs.xml": {
+      "rows": {
+        "mysql": 2,
+        "pg": 3
+      },
+      "revision": "cg1-ast:d5af3484e009bf3708fbeed1d1c354ca9010de04af7a5d68eb5d7dda6e721310"
+    }
+  },
+  "scope": "Actual CLI impact with SQLite metadata; conditional static source includes only, application database never queried. Compiler-authority tests use synthetic documents."
+}

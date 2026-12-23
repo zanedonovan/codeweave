@@ -68,3 +68,6 @@ pub use archive_observation::{IndexedSource, ScanEnd, MAX_OBSERVED_SOURCE_BYTES}
 
 mod maintenance;
 pub use maintenance::wal_soft_mib;
+
+mod repository;
+pub use repository::ScanAccounting;

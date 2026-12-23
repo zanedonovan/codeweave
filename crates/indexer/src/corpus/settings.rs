@@ -165,11 +165,13 @@ impl ProjectPolicy {
 pub(crate) enum ProjectLeaf {
     Settings,
     CompileCommands,
+    OhPackage,
 }
 fn open_project_leaf(dir: &Dir, leaf: ProjectLeaf) -> Result<Option<std::fs::File>> {
     let name = match leaf {
         ProjectLeaf::Settings => "spannercg.json",
         ProjectLeaf::CompileCommands => "compile_commands.json",
+        ProjectLeaf::OhPackage => "oh-package.json5",
     };
     #[cfg(unix)]
     let opened: std::io::Result<std::fs::File> = {

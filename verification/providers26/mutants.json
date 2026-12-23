@@ -1,0 +1,92 @@
+{
+  "subject": "3f9f53f32fdb5b25459c53a15b358e7c77ae38b3",
+  "verification_sha256": "cced5d4d5b2781fe5a064b37fd1c517f9863fae6524959b967b1faefc7b987ce",
+  "dependency_locator_sha256": "6d0582af75e9713d5a0bd2e91ef3ed0a229c41d5d4f55fa6296137b3f0bb9130",
+  "scope": "Three selected source-provider guards only; shared dependencies read-only. Measured post-link isolated allocation, not peak linker usage.",
+  "rows": [
+    {
+      "name": "kmp-ignore-shadowed-primitive",
+      "mutation": false,
+      "suite": "kotlin_package_collision",
+      "test": "kmp_common_import_and_declared_actual_withhold_cross_module_and_duplicate",
+      "result": "passed",
+      "compiled": true,
+      "failed": [],
+      "binary_sha256": "f35e9f2bce22eebb635715b0ab49c4a47a4776c07822a330627f8c0777d32f75",
+      "dependency_indexer_rlib_sha256": "2e7b2ed652e200124afba55905686280b861676b4fdf92a3f3790120ac12dc30",
+      "measured_private_bytes": 251715584,
+      "assertion": null
+    },
+    {
+      "name": "kmp-ignore-shadowed-primitive",
+      "mutation": true,
+      "suite": "kotlin_package_collision",
+      "test": "kmp_common_import_and_declared_actual_withhold_cross_module_and_duplicate",
+      "result": "killed_expected_assertion",
+      "compiled": true,
+      "failed": [
+        "kmp_common_import_and_declared_actual_withhold_cross_module_and_duplicate"
+      ],
+      "binary_sha256": "e5818c93095e17f47ff964370e52000053f8029fc6508581f736e25446e16388",
+      "dependency_indexer_rlib_sha256": "2e7b2ed652e200124afba55905686280b861676b4fdf92a3f3790120ac12dc30",
+      "measured_private_bytes": 251736064,
+      "assertion": "\nrunning 1 test\ntest kmp_common_import_and_declared_actual_withhold_cross_module_and_duplicate ... FAILED\n\nfailures:\n\n---- kmp_common_import_and_declared_actual_withhold_cross_module_and_duplicate stdout ----\n\nthread 'kmp_common_import_and_declared_actual_withhold_cross_module_and_duplicate' (154) panicked at tests/kotlin_package_collision.rs:339:5:\nassertion failed: links(&store, basis).is_empty()\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    kmp_common_import_and_declared_actual_withhold_cross_module_and_duplicate\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.49s\n\n"
+    },
+    {
+      "name": "java-allow-instance-read-as-static",
+      "mutation": false,
+      "suite": "java_wiring",
+      "test": "actual_static_field_reference_is_not_a_call_or_capitalization_guess",
+      "result": "passed",
+      "compiled": true,
+      "failed": [],
+      "binary_sha256": "683714b57a273f2aa7f5da6a85c54112eab4c5bdaa43a36fe42e1648b8f047ed",
+      "dependency_indexer_rlib_sha256": "2e7b2ed652e200124afba55905686280b861676b4fdf92a3f3790120ac12dc30",
+      "measured_private_bytes": 250052608,
+      "assertion": null
+    },
+    {
+      "name": "java-allow-instance-read-as-static",
+      "mutation": true,
+      "suite": "java_wiring",
+      "test": "actual_static_field_reference_is_not_a_call_or_capitalization_guess",
+      "result": "killed_expected_assertion",
+      "compiled": true,
+      "failed": [
+        "actual_static_field_reference_is_not_a_call_or_capitalization_guess"
+      ],
+      "binary_sha256": "b3dcf4dc69165fa0506b55cab89f9ce84d91f6fb9a345ee45b898b37fdd4489f",
+      "dependency_indexer_rlib_sha256": "2e7b2ed652e200124afba55905686280b861676b4fdf92a3f3790120ac12dc30",
+      "measured_private_bytes": 250114048,
+      "assertion": "\nrunning 1 test\ntest actual_static_field_reference_is_not_a_call_or_capitalization_guess ... FAILED\n\nfailures:\n\n---- actual_static_field_reference_is_not_a_call_or_capitalization_guess stdout ----\n\nthread 'actual_static_field_reference_is_not_a_call_or_capitalization_guess' (299) panicked at tests/java_wiring.rs:801:9:\nassertion failed: known(&run(&mut store, root)).is_empty()\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    actual_static_field_reference_is_not_a_call_or_capitalization_guess\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.02s\n\n"
+    },
+    {
+      "name": "go-ignore-method-set-compatibility",
+      "mutation": false,
+      "suite": "declared_receivers",
+      "test": "go_interface_assignment_records_declaration_dependency_not_call",
+      "result": "passed",
+      "compiled": true,
+      "failed": [],
+      "binary_sha256": "fd92faef68dbd9e920ca8851e5dedb5912179a07316570010bdee4a96e17a8cb",
+      "dependency_indexer_rlib_sha256": "2e7b2ed652e200124afba55905686280b861676b4fdf92a3f3790120ac12dc30",
+      "measured_private_bytes": 249769984,
+      "assertion": null
+    },
+    {
+      "name": "go-ignore-method-set-compatibility",
+      "mutation": true,
+      "suite": "declared_receivers",
+      "test": "go_interface_assignment_records_declaration_dependency_not_call",
+      "result": "killed_expected_assertion",
+      "compiled": true,
+      "failed": [
+        "go_interface_assignment_records_declaration_dependency_not_call"
+      ],
+      "binary_sha256": "50959aff72a5e76b9aa2d6ba2835434f63959f429e857d779385a0076ee5131a",
+      "dependency_indexer_rlib_sha256": "2e7b2ed652e200124afba55905686280b861676b4fdf92a3f3790120ac12dc30",
+      "measured_private_bytes": 249712640,
+      "assertion": "\nrunning 1 test\ntest go_interface_assignment_records_declaration_dependency_not_call ... FAILED\n\nfailures:\n\n---- go_interface_assignment_records_declaration_dependency_not_call stdout ----\n\nthread 'go_interface_assignment_records_declaration_dependency_not_call' (434) panicked at tests/declared_receivers.rs:433:9:\nassertion failed: known(&mut store).is_empty()\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    go_interface_assignment_records_declaration_dependency_not_call\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.03s\n\n"
+    }
+  ]
+}

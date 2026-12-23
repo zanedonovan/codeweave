@@ -31,13 +31,13 @@ pub(super) fn inspect(path: &Path, repo: Option<&str>) -> Result<Value> {
     held.verify_current()?;
     Ok(result)
 }
-fn status(store: &Store, repo: Option<&str>) -> Result<Option<(Value, String)>> {
+fn status(store: &Store, repo: Option<&str>) -> Result<Option<(Value, Option<String>)>> {
     let view = store.read_view()?;
     if repo.is_none() && store.repos()?.is_empty() {
         return Ok(None);
     }
     let details = view.query(repo, "status", &json!({}))?;
-    let iso = view.published_at_iso(
+    let iso = view.published_at_iso_optional(
         details["repo"]
             .as_str()
             .ok_or_else(|| anyhow::anyhow!("missing repository"))?,

@@ -1,0 +1,26 @@
+{
+  "source_sha256": "fad80e3bbac940e6e0f91ca5ca1c50e64a67d1242563fe3f3a0a135ff30772fa",
+  "verifier_sha256": "02f6d3134dc0f134bac671f45cdca5f0e282ce3eadec15fcd781da97748f027a",
+  "baseline_tests": 4,
+  "mutants": [
+    {
+      "fault": "last_duplicate_key_wins",
+      "killed_by": [
+        "duplicate_keys"
+      ]
+    },
+    {
+      "fault": "allow_parent_main",
+      "killed_by": [
+        "main_parent"
+      ]
+    },
+    {
+      "fault": "allow_js_array_elision",
+      "killed_by": [
+        "array_hole"
+      ]
+    }
+  ],
+  "scope": "actual production data-only parser and manifest fields on the exact locked native TypeScript grammar; checkout filesystem policy and ArkTS event graph not mutated here"
+}

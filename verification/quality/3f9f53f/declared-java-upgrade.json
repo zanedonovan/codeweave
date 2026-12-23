@@ -1,0 +1,32 @@
+{
+  "previous_binary_sha256": "5005f6afd41a32b3d9da119b464f6dc4597d1366439c3e5107e1e05f82112889",
+  "new_binary_sha256": "842c4881d1fa39f8fdb82c7a1db62a36752fa7541b101bf082b59eb2fbbbb767",
+  "verification_sha256": "8519c75f5364451e4007ba2cba67c3bb5cfce4f43ff3743edd7cba6c04b3defc",
+  "previous_revision": "cg1-ast:a902b0e3b023778d210d57897189fdb8bb9e96978b1af0fe92d0a51df74e2d3b",
+  "reconciled_revision": "cg1-ast:9e35578de37acb66328efca3bdbb85b4e740b48c3c9ce16dfb6b7173e4378011",
+  "source_changes": {
+    "added": [],
+    "baseRevision": "cg1-ast:a902b0e3b023778d210d57897189fdb8bb9e96978b1af0fe92d0a51df74e2d3b",
+    "filesChecked": 2,
+    "modified": [],
+    "removed": []
+  },
+  "raw_extracted_on_upgrade": 2,
+  "subsequent_warm_reused": 2,
+  "subsequent_warm_published": false,
+  "candidate": {
+    "column": 30,
+    "from": {
+      "id": "method:07cb6372fcea43359e24218731f6ae29",
+      "repo": "r"
+    },
+    "kind": "calls",
+    "line": 1,
+    "provenance": "heuristic",
+    "semantics": "possible-virtual",
+    "to": {
+      "id": "method:ed16d0d593c220620be19d58e77ebd78",
+      "repo": "r"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "initial_validator_exit": 1,
+  "initial_validator_log_sha256": "303665ec2c5bc99637e5737611891ec479a00b33d801b676364625e8ae52db5a",
+  "terminal_validator_exit": 0,
+  "terminal_validator_log_sha256": "cbeccf235dbc8f40bda2a0c96680886ef35308154bcd81037f2db3a2ea8b0150",
+  "unchanged_workspace_coverage_sha256": "ad3154411cb6646dba76cd0bd877d0d809c1523711c09094f9a479595057590f",
+  "exact_linked_objects_sha256": "803dc7fd6d9b05beec8fa08f7672ba3eed6c2c9fedeef444648a9ba3cf334d5b",
+  "p15_pinned_retry_comparator_sha256": "bc69ea05899b4e1feccf2e8ff8de30eb9bbfc015247b21341b194e5d8b50aec5",
+  "scope": "Workspace initial export already complete. Resume only missing combined and CLI-only exports; initial failed P15 verifier and genuine historical authored red retained. All current linked objects restored exactly."
+}

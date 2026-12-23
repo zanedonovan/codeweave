@@ -1,0 +1,20 @@
+{
+  "binary_sha256": "028fa2d3698a3fbd01e629c1fb1eb0c5f67575b9fc4f09a2ed3fff8396eedb6d",
+  "script_sha256": "b4fb7f8c4a27a92f593adcdb7d37ccda1cb3ea63068e5932675d7cb3c62ffc3a",
+  "observations": {
+    "known_empty_unknown_and_duplicate": true,
+    "actual_policy_scan": {
+      "consideredByPolicy": 4,
+      "diagnosticFiles": 0,
+      "indexed": 1,
+      "skippedBinary": 1,
+      "skippedOversized": 1,
+      "skippedUnsupported": 1,
+      "version": 1
+    },
+    "real_blocked_writer_killed_before_commit": true,
+    "real_clear_cas_fault_old_reader_scope_and_source_removal": true,
+    "cleared_reindexed_warm_fresh_equal": true,
+    "no_op_scan_attempt_does_not_replace_durable_receipt": true
+  }
+}

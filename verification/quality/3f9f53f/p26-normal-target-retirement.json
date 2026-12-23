@@ -1,0 +1,21 @@
+{
+  "product": "3f9f53f32fdb5b25459c53a15b358e7c77ae38b3",
+  "exact_copied_elves": {
+    "providers26-final-3f9f53f/codeweave": "028fa2d3698a3fbd01e629c1fb1eb0c5f67575b9fc4f09a2ed3fff8396eedb6d",
+    "providers26-final-3f9f53f/archive_observation_probe": "b2acc4ab27deabca156dc917a666b2e57e6e87ad77fb38913a14ce3bd5bef504",
+    "providers26-final-3f9f53f/graph_query_probe": "7771552eb3030c731389decdbab315f9253ce8d5aa5a2207e584962c396e00aa",
+    "providers26-final-3f9f53f/c_family_probe": "e2239129c65359bece50aaff6e95f22c1b02e7d861e94c34543076def52a59ce",
+    "providers26-final-3f9f53f/portable_body_probe": "08331805ca82dc6638e9cd9070e647b3e74b2ab425e9e9b033767cd0a3d21e9f"
+  },
+  "all_live_dependencies_absent": true,
+  "explicit_five_drains": true,
+  "scope": "ignored generated ordinary Cargo target; no sources or committed evidence",
+  "available_bytes_before": {
+    "workspace": 4598964224,
+    "tmp": 5216010240
+  },
+  "available_bytes_after": {
+    "workspace": 8768851968,
+    "tmp": 5216010240
+  }
+}

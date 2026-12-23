@@ -100,10 +100,17 @@ impl ReadView<'_> {
 impl ReadView<'_> {
     /// UTC timestamp of the published revision, at the archive's second precision.
     pub fn published_at_iso(&self, repo: &str) -> Result<String> {
-        Ok(self.transaction.query_row(
+        self.published_at_iso_optional(repo)?
+            .ok_or_else(|| anyhow::anyhow!("repository has not been indexed"))
+    }
+    pub fn published_at_iso_optional(&self, repo: &str) -> Result<Option<String>> {
+        if self.unindexed(repo)? {
+            return Ok(None);
+        }
+        Ok(Some(self.transaction.query_row(
             "SELECT strftime('%Y-%m-%dT%H:%M:%SZ',indexed_at,'unixepoch') FROM repo WHERE id=?",
             [repo],
             |r| r.get(0),
-        )?)
+        )?))
     }
 }

@@ -1,0 +1,8 @@
+{
+  "additional_helpers": 91,
+  "original_bytes": 264210584,
+  "compressed_bytes": 100282100,
+  "local_exact_member_ledger_sha256": "5937fbc630879c447a08c59c4fde846f153493427241c29a772e390718d368d2",
+  "all_actual_consumers_terminal": true,
+  "scope": "Manifest-verified historical noninstrumented helper copies only; no current LLVM object or profile."
+}

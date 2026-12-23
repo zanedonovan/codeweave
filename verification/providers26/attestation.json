@@ -1,0 +1,48 @@
+{
+  "product": "3f9f53f32fdb5b25459c53a15b358e7c77ae38b3",
+  "tree": "dff9fd4103d8f4bba83310b260244bbcb979a562",
+  "derivation": "cg-native-0be8aa4-20261222.69",
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "runtime_source_equal_before_after_build_and_receipts": true,
+  "cargo_lock_sha256": "5419a1b543d178bdb9b5b7d7c76bc46d21bb27cc5b635b8bac5d808bc5c556fb",
+  "artifact_sha256": {
+    "codeweave": "028fa2d3698a3fbd01e629c1fb1eb0c5f67575b9fc4f09a2ed3fff8396eedb6d",
+    "archive_observation_probe": "b2acc4ab27deabca156dc917a666b2e57e6e87ad77fb38913a14ce3bd5bef504",
+    "graph_query_probe": "7771552eb3030c731389decdbab315f9253ce8d5aa5a2207e584962c396e00aa",
+    "c_family_probe": "e2239129c65359bece50aaff6e95f22c1b02e7d861e94c34543076def52a59ce",
+    "portable_body_probe": "08331805ca82dc6638e9cd9070e647b3e74b2ab425e9e9b033767cd0a3d21e9f"
+  },
+  "build_command": "cargo build --offline --locked -p spannercg --features spannercg/verification-probes --bin codeweave --example archive_observation_probe -p cg-core --features cg-core/verification-probes --example graph_query_probe -p cg-extract --example c_family_probe --example portable_body_probe",
+  "build_log_sha256": "970be23ee725ac7ab6cceebc8cc7b7d037f5c76f96953edcf1378ebe2eddfb2f",
+  "receipt_sha256": {
+    "observed.json": "0131324607bebf1580ae04a90c68aea6bef420387414514eaa8899d04163be7f",
+    "public.json": "ff50e66b664249079e357d3027b382c6c4eb5e1e56201a948d9908bb14104a93",
+    "mutants.json": "dc7ef4ceca3d3e61c39744ee6f621cbdbb96db4bb757d035a7208b6cdd8d1d8c",
+    "compiler.json": "ecafbc6fca9f703f69549d43d84b1cf03161ffffc5932f52ad90f42569fcbc0b"
+  },
+  "earlier_native_grouped": {
+    "scope": "Pre-epoch final guarded source tests, not independent final immutable workspace suite",
+    "passed": 108,
+    "failed": 0,
+    "log_sha256": "ae2f844322bd0126c5624806fc5c31f9dc641b1fb99ec172bcda13022202bebf"
+  },
+  "final_fixed_original": {
+    "original_pass": 17,
+    "prior_native_pass": 10,
+    "native_pass": 14,
+    "gains": [
+      5193,
+      5738,
+      6224,
+      8911
+    ],
+    "losses": [],
+    "new_declaration_sites": 0
+  },
+  "selected_faults": {
+    "baselines": 3,
+    "compiled": 3,
+    "killed": 3,
+    "max_measured_private_bytes": 251736064
+  }
+}

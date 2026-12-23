@@ -1,0 +1,217 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "suite_sha256": {
+    "mcp-catchup-gate": "9d0d0f125726ed0d5daaa8e837051f76ccf796a60d598ccfbae499cf90ef8f88",
+    "mcp-staleness-banner": "4aeb9ea73655e91bb49592dd55970c66388c59dc563dfe23498d7f7e410133ea"
+  },
+  "harness_sha256": {
+    "watch_receipts/original.py": "d4f65df63acdcc70a56335b7bf8d53bbd0c21cbb6c7f59578d7d33b4618edc16",
+    "cli_entrypoints/literals.cjs": "d5539e8ab08ed9cbcc00e8359aa7d8a8402db56b9421930718d8e2a2da1d2ef1",
+    "task_context/assertions.mjs": "bb750385bfdc030e23619b177fb5dc1dd5d66526446e546f9a5c29a297495ed5",
+    "portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7"
+  },
+  "scope": "Reference-only unchanged source bodies. Neither mocked injection nor fabricated native text/API equality is adapter credit. Real public native proof separate.",
+  "cases": [
+    {
+      "file": "mcp-catchup-gate.test.ts",
+      "title": "MCP catch-up gate awaits the gate before serving the first tool call",
+      "line": 61,
+      "expect_sites": 3,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "rust": null,
+      "unpaired_reason": "Original injected JS watcher/catch-up scheduler and callback seams have no identical Rust API. Actual daemon observations are checked separately using native events."
+    },
+    {
+      "file": "mcp-catchup-gate.test.ts",
+      "title": "MCP catch-up gate drops the gate after first await — second call does not re-wait",
+      "line": 74,
+      "expect_sites": 1,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "rust": null,
+      "unpaired_reason": "Original injected JS watcher/catch-up scheduler and callback seams have no identical Rust API. Actual daemon observations are checked separately using native events."
+    },
+    {
+      "file": "mcp-catchup-gate.test.ts",
+      "title": "MCP catch-up gate catch-up reconciles a deleted file before the first tool call sees it",
+      "line": 90,
+      "expect_sites": 2,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "rust": null,
+      "unpaired_reason": "Original injected JS watcher/catch-up scheduler and callback seams have no identical Rust API. Actual daemon observations are checked separately using native events."
+    },
+    {
+      "file": "mcp-catchup-gate.test.ts",
+      "title": "MCP catch-up gate catch-up that converges the project to 0 files clears all rows",
+      "line": 107,
+      "expect_sites": 2,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "rust": null,
+      "unpaired_reason": "Original injected JS watcher/catch-up scheduler and callback seams have no identical Rust API. Actual daemon observations are checked separately using native events."
+    },
+    {
+      "file": "mcp-catchup-gate.test.ts",
+      "title": "MCP catch-up gate does not hang the first call when catch-up runs past the timeout (#905)",
+      "line": 121,
+      "expect_sites": 4,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      },
+      "rust": null,
+      "unpaired_reason": "Original injected JS watcher/catch-up scheduler and callback seams have no identical Rust API. Actual daemon observations are checked separately using native events."
+    },
+    {
+      "file": "mcp-catchup-gate.test.ts",
+      "title": "MCP catch-up gate SPANNERCG_CATCHUP_GATE_TIMEOUT_MS=0 restores the unbounded wait",
+      "line": 152,
+      "expect_sites": 2,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "rust": null,
+      "unpaired_reason": "Original injected JS watcher/catch-up scheduler and callback seams have no identical Rust API. Actual daemon observations are checked separately using native events."
+    },
+    {
+      "file": "mcp-catchup-gate.test.ts",
+      "title": "MCP catch-up gate gate that rejects does not break the tool call",
+      "line": 172,
+      "expect_sites": 2,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "rust": null,
+      "unpaired_reason": "Original injected JS watcher/catch-up scheduler and callback seams have no identical Rust API. Actual daemon observations are checked separately using native events."
+    },
+    {
+      "file": "mcp-staleness-banner.test.ts",
+      "title": "MCP staleness banner prepends a stale banner when the response references a pending file",
+      "line": 101,
+      "expect_sites": 6,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 6,
+        "asserted": true
+      },
+      "rust": null,
+      "unpaired_reason": "Original injected JS watcher/catch-up scheduler and callback seams have no identical Rust API. Actual daemon observations are checked separately using native events."
+    },
+    {
+      "file": "mcp-staleness-banner.test.ts",
+      "title": "MCP staleness banner uses the footer (not the banner) when pending files are not referenced",
+      "line": 133,
+      "expect_sites": 3,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "rust": null,
+      "unpaired_reason": "Original injected JS watcher/catch-up scheduler and callback seams have no identical Rust API. Actual daemon observations are checked separately using native events."
+    },
+    {
+      "file": "mcp-staleness-banner.test.ts",
+      "title": "MCP staleness banner drops the banner once the sync completes and clears the pending entry",
+      "line": 155,
+      "expect_sites": 2,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "rust": null,
+      "unpaired_reason": "Original injected JS watcher/catch-up scheduler and callback seams have no identical Rust API. Actual daemon observations are checked separately using native events."
+    },
+    {
+      "file": "mcp-staleness-banner.test.ts",
+      "title": "MCP staleness banner lists pending files under \"Pending sync\" in spannercg_status",
+      "line": 173,
+      "expect_sites": 3,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "rust": null,
+      "unpaired_reason": "Original injected JS watcher/catch-up scheduler and callback seams have no identical Rust API. Actual daemon observations are checked separately using native events."
+    },
+    {
+      "file": "mcp-staleness-banner.test.ts",
+      "title": "MCP staleness banner returns zero pending files when no watcher is active",
+      "line": 192,
+      "expect_sites": 1,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "rust": null,
+      "unpaired_reason": "Original injected JS watcher/catch-up scheduler and callback seams have no identical Rust API. Actual daemon observations are checked separately using native events."
+    },
+    {
+      "file": "mcp-staleness-banner.test.ts",
+      "title": "MCP staleness banner prepends a whole-index degraded banner once live watching has permanently stopped (#876)",
+      "line": 196,
+      "expect_sites": 6,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 8,
+        "asserted": true
+      },
+      "rust": null,
+      "unpaired_reason": "Original injected JS watcher/catch-up scheduler and callback seams have no identical Rust API. Actual daemon observations are checked separately using native events."
+    },
+    {
+      "file": "mcp-staleness-banner.test.ts",
+      "title": "MCP staleness banner surfaces the degraded state as its own section in spannercg_status (#876)",
+      "line": 210,
+      "expect_sites": 3,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 5,
+        "asserted": true
+      },
+      "rust": null,
+      "unpaired_reason": "Original injected JS watcher/catch-up scheduler and callback seams have no identical Rust API. Actual daemon observations are checked separately using native events."
+    }
+  ],
+  "counts": {
+    "reference": 14,
+    "rust": null,
+    "actualReferenceAssertions": 44
+  }
+}

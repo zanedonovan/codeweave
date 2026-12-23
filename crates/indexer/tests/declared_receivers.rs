@@ -366,3 +366,98 @@ fn typescript_declared_parameter_property_receiver_is_scoped_and_retracts() {
     }
     assert_eq!(read(src), expected);
 }
+
+#[test]
+fn go_interface_assignment_records_declaration_dependency_not_call() {
+    let dir = tempdir().unwrap();
+    let d = dir.path();
+    fs::create_dir(d.join("codec")).unwrap();
+    fs::write(d.join("go.mod"), "module example.com/proj\n\ngo 1.21\n").unwrap();
+    let api="package codec\n\ntype Core interface {\n\tMarshal(v any) ([]byte, error)\n}\n\nvar API Core\n";
+    let imp="package codec\n\ntype jsonApi struct{}\n\nfunc (j jsonApi) Marshal(v any) ([]byte, error) { return nil, nil }\n\nfunc init() { API = jsonApi{} }\n";
+    let mut store = Store::memory().unwrap();
+    let known = |s: &mut Store| {
+        cg_indexer::index(s, d, "iface", &Default::default()).unwrap();
+        let snapshot = s.snapshot("iface").unwrap().unwrap();
+        let nodes = snapshot
+            .files
+            .iter()
+            .flat_map(|f| &f.nodes)
+            .map(|n| (n.id.as_str(), (n.name.clone(), n.file_path.clone())))
+            .collect::<std::collections::BTreeMap<_, _>>();
+        snapshot
+            .files
+            .iter()
+            .flat_map(|f| &f.edges)
+            .filter(|e| e.metadata["basis"] == "go-package-interface-initializer")
+            .map(|e| {
+                assert_eq!(e.kind, "references");
+                assert_eq!(e.metadata["assignmentPath"], "codec/json.go");
+                assert_eq!(e.metadata["assignmentLine"], 7);
+                (
+                    nodes[&*e.source].clone(),
+                    nodes[&*e.target].clone(),
+                    e.kind.clone(),
+                )
+            })
+            .collect::<Vec<_>>()
+    };
+    fs::write(d.join("codec/api.go"), api).unwrap();
+    fs::write(d.join("codec/json.go"), imp).unwrap();
+    let first = known(&mut store);
+    assert_eq!(
+        first,
+        vec![(
+            ("API".into(), "codec/api.go".into()),
+            ("jsonApi".into(), "codec/json.go".into()),
+            "references".into()
+        )]
+    );
+    for s in [
+        imp.replace("([]byte, error)", "([]string, error)"),
+        imp.replace("(j jsonApi)", "(j *jsonApi)"),
+        imp.replace(
+            "func init() { API = jsonApi{} }",
+            "func run() { API = jsonApi{} }",
+        ),
+        imp.replace("API = jsonApi{}", "API := jsonApi{}"),
+        imp.replace("API = jsonApi{}", "API = jsonApi{}; API = nil"),
+        format!("{imp}\nfunc other() {{ _ = &API }}\n"),
+        format!("{imp}\nfunc other() {{ _ = &(API) }}\n"),
+        format!("{imp}\nfunc other() {{ (API) = nil }}\n"),
+        format!("{imp}\ntype any struct {{}}\n"),
+        format!("//go:build optional\n\n{imp}"),
+        format!("{imp}\nfunc (j jsonApi) Marshal(v any) ([]byte, error) {{ return nil, nil }}\n"),
+    ] {
+        fs::write(d.join("codec/json.go"), s).unwrap();
+        assert!(known(&mut store).is_empty());
+    }
+    fs::write(d.join("codec/json.go"), imp).unwrap();
+    let mut fresh = Store::memory().unwrap();
+    assert_eq!(known(&mut store), known(&mut fresh));
+    let proof = d.join("authority.scip");
+    for selected in ["codec/api.go", "codec/json.go"] {
+        let mut bytes = vec![0x12, 2 + selected.len() as u8, 0x0a, selected.len() as u8];
+        bytes.extend(selected.as_bytes());
+        fs::write(&proof, bytes).unwrap();
+        let mut covered = Store::memory().unwrap();
+        cg_indexer::index(
+            &mut covered,
+            d,
+            "iface",
+            &IndexOptions {
+                scip: vec![proof.clone()],
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert!(!covered
+            .snapshot("iface")
+            .unwrap()
+            .unwrap()
+            .files
+            .iter()
+            .flat_map(|f| &f.edges)
+            .any(|e| e.metadata["basis"] == "go-package-interface-initializer"));
+    }
+}

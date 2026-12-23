@@ -1,0 +1,48 @@
+{
+  "previous": {
+    "binary_sha256": "a2781c997815b3045f38df9b375537da93095c69ab6abc368b71ea3dfd03e121",
+    "exit": 0,
+    "status": "passed",
+    "observed": {
+      "binary_sha256": "a2781c997815b3045f38df9b375537da93095c69ab6abc368b71ea3dfd03e121",
+      "host": "linux",
+      "reconcile_secs": 3600,
+      "notification_deadline_secs": 8,
+      "debounce_ms": 75,
+      "explicit_disable_beats_force_before_archive_or_endpoint": true,
+      "missing_archive_untouched": true,
+      "out_of_tree_write_visible_on_disk_but_not_in_index": true,
+      "directed_caller_paths": [
+        "entry.ts"
+      ],
+      "noncalling_decoy_excluded": "decoy.ts",
+      "in_tree_notification_published_real_source": true,
+      "graceful_stop_then_manual_sync": true
+    }
+  },
+  "candidate": {
+    "binary_sha256": "842c4881d1fa39f8fdb82c7a1db62a36752fa7541b101bf082b59eb2fbbbb767",
+    "exit": 1,
+    "status": "failed",
+    "first_failed_observation": "until(lambda:\"viaAlias\" in names(\"viaAlias\") and revision()!=old)",
+    "line": 51
+  },
+  "same_candidate_separate_source_control": {
+    "observed_scoped_files": [
+      "decoy.ts",
+      "entry.ts"
+    ],
+    "outside_symbol_absent_after_scoped_change": true,
+    "full_sync_symbol": "api.ts::viaAlias",
+    "after_full_callers": [
+      [
+        "entry.ts",
+        "realCaller"
+      ]
+    ],
+    "distinct_revisions": true
+  },
+  "historical_script_sha256": "68543f765c10afc01ee2781c3df673fad31b307024a1707fb7d2a0997d44162b",
+  "runner_sha256": "534404783fddcff8c1231dc21d696287731c49ddf7422d3dcfd1229ba226ce45",
+  "scope": "Historical authored notification assertion stays red. This comparison is not an unchanged upstream body and supplies no raw-pass credit."
+}

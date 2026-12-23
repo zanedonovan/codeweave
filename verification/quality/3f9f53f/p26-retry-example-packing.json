@@ -1,0 +1,39 @@
+{
+  "objects": [
+    {
+      "original_relative_paths": [
+        "debug/examples/scip_inspect",
+        "debug/build/cg-indexer/6b67b6a9ad1d585a/out/scip_inspect"
+      ],
+      "sha256": "77d8b96d0c0049eb30d8a9a4a131d54ab40713e07c81c43cd06071bd6c2b22b4",
+      "bytes": 171787464,
+      "mode": 493,
+      "archive_sha256": "a75d370e6507e49d868d8e88490bafceb9e2468d6fba8fb1149927a690900843",
+      "archive_bytes": 42128543
+    },
+    {
+      "original_relative_paths": [
+        "debug/examples/inspect_census",
+        "debug/build/cg-indexer/09dfaf47dd57cc49/out/inspect_census"
+      ],
+      "sha256": "c320834b5400439a231cecbf77a1ee240212a7f7729eaca65cb7ed42837e1adc",
+      "bytes": 171786856,
+      "mode": 493,
+      "archive_sha256": "23368cbdd2ecc156a0ccc9f56c2bdd1d5a87ce790b5ef32390b77ac5f7f7f497",
+      "archive_bytes": 42135693
+    },
+    {
+      "original_relative_paths": [
+        "debug/examples/inspect_routes",
+        "debug/build/cg-indexer/5540dbcfb7ae0a7c/out/inspect_routes"
+      ],
+      "sha256": "6553c286fd0bf8a3fd2dec35d9c829ad20631f0138a37dcc14dc502d2073a0de",
+      "bytes": 171745192,
+      "mode": 493,
+      "archive_sha256": "79debddb0c0c22f530c50a53a15e46d6319257c4074375f90b6213bb990daf92",
+      "archive_bytes": 42114539
+    }
+  ],
+  "initial_workspace_export_sha256": "ad3154411cb6646dba76cd0bd877d0d809c1523711c09094f9a479595057590f",
+  "object_inventory_sha256": "803dc7fd6d9b05beec8fa08f7672ba3eed6c2c9fedeef444648a9ba3cf334d5b"
+}

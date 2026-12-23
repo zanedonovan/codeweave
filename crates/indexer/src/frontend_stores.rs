@@ -148,6 +148,8 @@ fn edge(from: &str, to: &str, pass: &str, via: &str, path: &str, line: u32) -> E
 #[derive(Default)]
 pub(crate) struct Bridge {
     rtk: BTreeMap<String, Vec<Edge>>,
+    hooks: BTreeMap<String, rtk::Hooks>,
+    hook_calls: BTreeMap<String, Vec<rtk::Consumer>>,
     vuex: vuex::State,
 }
 impl Bridge {
@@ -159,10 +161,11 @@ impl Bridge {
             return;
         }
         let rtk = src.contains("@reduxjs/toolkit");
+        let hook_calls = rtk::has_consumer(f, esm);
         let vuex = ["vuex", "namespaced", "dispatch", "commit"]
             .iter()
             .any(|k| src.contains(k));
-        if !rtk && !vuex {
+        if !rtk && !vuex && !hook_calls {
             return;
         }
         let mut parser = Parser::new();
@@ -174,9 +177,18 @@ impl Bridge {
             return;
         };
         if rtk {
-            let rows = rtk::edges(f, src, esm, tree.root_node());
+            let (rows, hooks) = rtk::edges(f, src, esm, tree.root_node());
+            if !hooks.is_empty() {
+                self.hooks.insert(f.path.clone(), hooks);
+            }
             if !rows.is_empty() {
                 self.rtk.insert(f.path.clone(), rows);
+            }
+        }
+        if hook_calls {
+            let calls = rtk::consumers(f, src, esm, tree.root_node());
+            if !calls.is_empty() {
+                self.hook_calls.insert(f.path.clone(), calls);
             }
         }
         if vuex {
@@ -185,7 +197,7 @@ impl Bridge {
     }
     pub(crate) fn apply(
         self,
-        _files: &mut [GraphFile],
+        files: &mut [GraphFile],
         covered: &BTreeSet<&str>,
         modules: &Modules,
         paths: &Paths,
@@ -194,6 +206,17 @@ impl Bridge {
         for (f, rows) in self.rtk {
             if !covered.contains(f.as_str()) {
                 result.entry(f).or_default().extend(rows)
+            }
+        }
+        let known: BTreeSet<_> = files.iter().map(|f| f.path.as_str()).collect();
+        for (f, calls) in self.hook_calls {
+            if covered.contains(f.as_str()) {
+                continue;
+            }
+            for call in calls {
+                if let Some(e) = call.link(&f, &self.hooks, &known, covered, paths) {
+                    result.entry(f.clone()).or_default().push(e);
+                }
             }
         }
         result

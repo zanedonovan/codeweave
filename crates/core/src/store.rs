@@ -77,27 +77,45 @@ pub(crate) fn has_evidence(db: &Connection) -> Result<bool> {
 impl Store {
     pub fn open(path: impl AsRef<Path>) -> Result<Self> {
         let path = path.as_ref();
-        if path == Path::new(":memory:") { return Self::memory(); }
+        if path == Path::new(":memory:") {
+            return Self::memory();
+        }
         let (db, file) = crate::wal_path::WalFile::open(path)?;
         Self::init(db, false, Some(file))
     }
     pub fn open_read_only(path: impl AsRef<Path>) -> Result<Self> {
-        Self::init(
-            Connection::open_with_flags(
-                path,
-                OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,
-            )?,
-            true,
-            None,
+        let path = path.as_ref();
+        let db = Connection::open_with_flags(
+            path,
+            OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,
         )
+        .map_err(|error| {
+            if error.sqlite_error_code() == Some(rusqlite::ErrorCode::CannotOpen)
+                && path
+                    .symlink_metadata()
+                    .is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound)
+            {
+                anyhow::Error::new(error).context("archive not found; not initialized")
+            } else {
+                error.into()
+            }
+        })?;
+        Self::init(db, true, None)
     }
     pub fn memory() -> Result<Self> {
         Self::init(Connection::open_in_memory()?, false, None)
     }
-    pub(crate) fn init(mut db: Connection, ro: bool, wal_file: Option<crate::wal_path::WalFile>) -> Result<Self> {
+    pub(crate) fn init(
+        mut db: Connection,
+        ro: bool,
+        wal_file: Option<crate::wal_path::WalFile>,
+    ) -> Result<Self> {
         // A rejected foreign/damaged archive must not run a SQLite last-close
         // checkpoint as a side effect of testing its schema.
-        db.set_db_config(rusqlite::config::DbConfig::SQLITE_DBCONFIG_NO_CKPT_ON_CLOSE, true)?;
+        db.set_db_config(
+            rusqlite::config::DbConfig::SQLITE_DBCONFIG_NO_CKPT_ON_CLOSE,
+            true,
+        )?;
         db.busy_timeout(Duration::from_secs(5))?;
         crate::search::register_functions(&db)?;
         db.pragma_update(None, "foreign_keys", true)?;
@@ -136,7 +154,10 @@ impl Store {
         let mut store = Self { db, wal_file };
         if !ro {
             store.configure_writer_wal()?;
-            store.db.set_db_config(rusqlite::config::DbConfig::SQLITE_DBCONFIG_NO_CKPT_ON_CLOSE, false)?;
+            store.db.set_db_config(
+                rusqlite::config::DbConfig::SQLITE_DBCONFIG_NO_CKPT_ON_CLOSE,
+                false,
+            )?;
         }
         Ok(store)
     }
@@ -156,10 +177,16 @@ impl Store {
 
     /// Effective settings on this connection, not SQLite compile-time defaults.
     pub fn connection_info(&self) -> Result<serde_json::Value> {
-        let journal: String = self.db.pragma_query_value(None, "journal_mode", |r| r.get(0))?;
-        let wait: u64 = self.db.pragma_query_value(None, "busy_timeout", |r| r.get(0))?;
-        Ok(serde_json::json!({"backend":"rusqlite", "sqliteVersion":rusqlite::version(),
-                              "journalMode":journal, "busyTimeoutMs":wait}))
+        let journal: String = self
+            .db
+            .pragma_query_value(None, "journal_mode", |r| r.get(0))?;
+        let wait: u64 = self
+            .db
+            .pragma_query_value(None, "busy_timeout", |r| r.get(0))?;
+        Ok(
+            serde_json::json!({"backend":"rusqlite", "sqliteVersion":rusqlite::version(),
+                              "journalMode":journal, "busyTimeoutMs":wait}),
+        )
     }
 
     pub fn repos(&self) -> Result<Vec<String>> {
@@ -170,19 +197,16 @@ impl Store {
         Ok(v)
     }
     pub fn revision(&self, repo: &str) -> Result<Option<String>> {
-        Ok(self
-            .db
-            .query_row("SELECT revision FROM repo WHERE id=?", [repo], |r| r.get(0))
-            .optional()?)
+        Ok(crate::repository::read_state(&self.db, repo)?.map(|s| s.revision))
     }
     pub fn drop_repo(&mut self, repo: &str) -> Result<bool> {
         Ok(self.db.execute("DELETE FROM repo WHERE id=?", [repo])? != 0)
     }
     pub fn replace(&mut self, s: &Snapshot) -> Result<()> {
-        self.write(s, None, &[], None, None)
+        self.write(s, None, &[], None, None, None)
     }
     pub fn replace_if_revision(&mut self, s: &Snapshot, previous: Option<&str>) -> Result<()> {
-        self.write(s, Some(previous), &[], None, None)
+        self.write(s, Some(previous), &[], None, None, None)
     }
     pub fn replace_with_cache(
         &mut self,
@@ -190,7 +214,7 @@ impl Store {
         previous: Option<&str>,
         raw: &[(String, GraphFile)],
     ) -> Result<()> {
-        self.write(s, Some(previous), raw, None, None)
+        self.write(s, Some(previous), raw, None, None, None)
     }
     /// Optional versioned derivation proof, committed in the same transaction as the graph.
     pub fn replace_with_evidence(
@@ -201,7 +225,26 @@ impl Store {
         evidence: &serde_json::Value,
         provenance: Option<&serde_json::Value>,
     ) -> Result<()> {
-        self.write(s, Some(previous), raw, Some(evidence), provenance)
+        self.write(s, Some(previous), raw, Some(evidence), provenance, None)
+    }
+    /// Full native publisher: include a small actual scan receipt in the same graph transaction.
+    pub fn replace_with_scan_evidence(
+        &mut self,
+        s: &Snapshot,
+        previous: Option<&str>,
+        raw: &[(String, GraphFile)],
+        evidence: &serde_json::Value,
+        provenance: Option<&serde_json::Value>,
+        scan: &crate::ScanAccounting,
+    ) -> Result<()> {
+        self.write(
+            s,
+            Some(previous),
+            raw,
+            Some(evidence),
+            provenance,
+            Some(scan),
+        )
     }
     pub fn has_derivation_evidence(&self, repo: &str, rev: &str) -> Result<bool> {
         if !has_evidence(&self.db)? {
@@ -223,20 +266,21 @@ impl Store {
         raw: &[(String, GraphFile)],
         evidence: Option<&serde_json::Value>,
         provenance: Option<&serde_json::Value>,
+        scan: Option<&crate::ScanAccounting>,
     ) -> Result<()> {
         ensure!(
             !s.repo.trim().is_empty() && !s.revision.trim().is_empty(),
             "empty repo or revision"
         );
+        ensure!(
+            !s.revision.starts_with(crate::repository::UNINDEXED_PREFIX),
+            "reserved unindexed revision"
+        );
         let tx = self
             .db
             .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let actual = crate::repository::read_state(&tx, &s.repo)?.map(|s| s.revision);
         if let Some(expected) = expected {
-            let actual: Option<String> = tx
-                .query_row("SELECT revision FROM repo WHERE id=?", [&s.repo], |r| {
-                    r.get(0)
-                })
-                .optional()?;
             ensure!(
                 actual.as_deref() == expected,
                 "publication conflict: repository changed while indexing"
@@ -359,6 +403,9 @@ impl Store {
                 params![s.repo, serde_json::to_string(p)?],
             )?;
         }
+        if let Some(scan) = scan {
+            crate::repository::record_scan(&tx, s, scan)?;
+        }
         tx.commit()?;
         Ok(())
     }
@@ -370,6 +417,10 @@ impl Store {
         rev: &str,
         data: &serde_json::Value,
     ) -> Result<()> {
+        ensure!(
+            !rev.starts_with(crate::repository::UNINDEXED_PREFIX),
+            "unindexed scope has no source provenance"
+        );
         let n=self.db.execute("INSERT INTO provenance(repo,data) SELECT id,?3 FROM repo WHERE id=?1 AND revision=?2 ON CONFLICT(repo) DO UPDATE SET data=excluded.data",params![repo,rev,serde_json::to_string(data)?])?;
         ensure!(n == 1, "publication conflict while recording provenance");
         Ok(())

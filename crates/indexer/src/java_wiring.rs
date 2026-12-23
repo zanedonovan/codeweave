@@ -3,7 +3,9 @@
 mod dispatch;
 mod fragments;
 mod java;
+mod local_fields;
 mod scopes;
+mod static_reads;
 mod typed_fields;
 use super::spring_events::Unit;
 use cg_core::{Edge, GraphFile, Node};
@@ -13,6 +15,8 @@ use tree_sitter::{Node as Ast, Parser};
 pub(super) struct Bridge {
     declared: dispatch::Declarations,
     typed: typed_fields::Fields,
+    static_reads: static_reads::Reads,
+    local: BTreeMap<String, Vec<Edge>>,
     unmarked: BTreeSet<String>,
     paths: BTreeSet<String>,
     units: BTreeMap<String, Java>,
@@ -92,9 +96,14 @@ impl Bridge {
                 if tree.root_node().has_error() {
                     return;
                 }
+                let local = local_fields::edges(f, src, tree.root_node());
+                if !local.is_empty() {
+                    self.local.insert(f.path.clone(), local);
+                }
                 let symbols = java::Symbols::new(f);
                 self.declared.scan(f, tree.root_node(), src, &symbols);
                 self.typed.scan(f, tree.root_node(), src, &symbols);
+                self.static_reads.scan(f, tree.root_node(), src);
                 let unit = java::scan(f, src, tree.root_node(), &symbols);
                 self.units.insert(f.path.clone(), unit);
             }
@@ -110,6 +119,9 @@ impl Bridge {
         }
         self.paths.insert(f.path.clone());
     }
+    pub fn managed_static_refs(&self, path: &str) -> impl Iterator<Item = usize> + '_ {
+        self.static_reads.managed(path)
+    }
     pub fn scopes(
         &mut self,
         dir: &cap_std::fs::Dir,
@@ -123,6 +135,18 @@ impl Bridge {
         covered: &BTreeSet<&str>,
     ) -> BTreeMap<String, Vec<Edge>> {
         let mut out = self.declared.apply(&self.scope, covered);
+        for (p, es) in self
+            .static_reads
+            .apply(files, &self.scope, &self.unmarked, covered)
+        {
+            out.entry(p).or_default().extend(es);
+        }
+
+        for (path, rows) in self.local {
+            if !covered.contains(path.as_str()) {
+                out.entry(path).or_default().extend(rows);
+            }
+        }
         for (p, es) in self
             .typed
             .apply(files, &self.scope, &self.unmarked, covered)

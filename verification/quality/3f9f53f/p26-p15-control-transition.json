@@ -1,0 +1,49 @@
+{
+  "scope": "Unchanged historical authored compiler/source control, not an original-body comparison. Initial infrastructure attempt failed before corrected Go compile due unavailable pinned compiler; retried unchanged comparator with authentic pinned Go. Retry correctly observes old assertion failure, not a pass. Separate actual compiler and source graph proof supports one references edge, not invocation.",
+  "initial_infrastructure": {
+    "exit": 1,
+    "failed_line": 55,
+    "log_sha256": "641ef4a1d4243819db9a6f8976ba7947f4eec1874ae139fe6225c3d9552ffcfc",
+    "ambient_version_exit": 1,
+    "ambient_version_result": "Go: Unknown option: version"
+  },
+  "previous": {
+    "binary_sha256": "0df3f945caed6bd975e5e50df0b4d7ea887de62cda0a44d62e6bfe0efaa8ddfe",
+    "receipt_sha256": "7e8268e8f8b9f74d5333555781a262e491b970e1fe11f71a0b5b9da76f886271",
+    "result": "passed",
+    "raw_reverse_dependencies": 0
+  },
+  "current": {
+    "binary_sha256": "842c4881d1fa39f8fdb82c7a1db62a36752fa7541b101bf082b59eb2fbbbb767",
+    "exit": 1,
+    "status": "failed",
+    "failed_line": 62,
+    "assertion": "assert not reverse",
+    "log_sha256": "49fdc52c0b5f3ed539c53454e94cd8012925fe6872c6c26f2f0996bcf52a93d2",
+    "go_version": "go version go1.23.12 linux/amd64"
+  },
+  "unchanged_runner_sha256": "98cb9a1fa18600a1e38a5adc6b346806c551dc1b3aaa733beae2edcd0a0ea74b",
+  "same_original_fixture_sha256": {
+    "go.mod": "3d99b567a21c84873fa34d9ff7f2ede5ee07e1051954c45166a6755481ef0cd5",
+    "codec/api.go": "c0868e0d8989445cd98917e3329d258ff8fc6519326f93d246e22eca26f7b18e",
+    "codec/json.go": "3f9581aa77c3817aca2584445ffe9569397abc4da09984c9beaa7cca02f4d85d"
+  },
+  "actual_separate_go_types_control": {
+    "case": "8911",
+    "compiler": "go/types",
+    "binding": "API example.com/proj/codec.Core example.com/proj/codec.jsonApi true",
+    "relations": [
+      [
+        "codec/api.go",
+        "API",
+        "codec/json.go",
+        "jsonApi",
+        "references"
+      ]
+    ]
+  },
+  "separate_control_receipt_sha256": "6ae5dddf3103628b025347c1f3ff225f1500e713e78ed6eed32d039ec364341f",
+  "initial_external_cli_profile_sha256": "9a72873f10fdae66b1f3813f11f36d896274c9d5d9f74b99c5558f62ace63d5c",
+  "after_pinned_retry_external_cli_profile_sha256": "74e3c62f6c8028277a813bafbd5464fd8471ef6c2fe534ac3f1338757c65136e",
+  "profile_scope": "External profile is actual exact current CLI executions before and through both comparator attempts; failed compiler setup and historical red count no assertion credit. No rejected workspace profiles merged. Unchanged prefix rerun against actual identical source fixture."
+}

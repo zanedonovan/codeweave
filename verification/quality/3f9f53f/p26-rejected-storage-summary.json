@@ -1,0 +1,28 @@
+{
+  "profile_count": 218,
+  "zero_byte_profiles": 21,
+  "raw_profile_bytes": 163470304,
+  "zstd_sha256": "2994aa8c4ce97baf06499b58dd688412ab61ddd2035e1b99c5d06093d1997bc4",
+  "zstd_bytes": 5937184,
+  "rejected_logs_sha256": {
+    "build.jsonl": "98bb3a65826085ef0c7a2ef0e65a4234198868cfdb0a65a8d652c0e4a50a05d3",
+    "build.log": "ac9ae46ad312c7cc989138451ad0c01343246e7719b8997a1c6935766cf97bed",
+    "build-driver.log": "4685c27d19f3ca3d5c660ae651195b74fcdc104aa9d48229c74644eeeb0f96c7",
+    "p22-volumes.json": "0b7335a3dd76ae8c6ead1c67ee1eb2eb7ebe245fdeefa21dbb3b81ae0c48853c",
+    "packed-examples.jsonl": "c28cafe3690660db7fb8b7bd699fc67e40d5949f47cd883a34a5bb2935560e15",
+    "overflow.json": "d5e04b85e679b9d8ab85c59a7870caaa4a83438987868b4afb0497bbf7a11ac7",
+    "workspace-failed": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "main-driver.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "disposition": "All rejected profiles quarantined, never merged into accepted coverage. Cargo emitted build-finished true but test execution failed with SQLite/OS/LLVM ENOSPC.",
+  "completed_first_runtime_summaries": 75,
+  "completed_first_runtime_partial_counts": {
+    "passed": 676,
+    "failed": 13,
+    "ignored": 0
+  },
+  "exact_linked_objects": 102,
+  "assertion_running_test_executables": 79,
+  "compile_only_examples": 20,
+  "rejection": "First Cargo link successful; initial test run had actual SQLite/OS/LLVM ENOSPC and missing terminal summaries. All rejected profiles, logs, object hashes sealed locally, no partial counts used."
+}

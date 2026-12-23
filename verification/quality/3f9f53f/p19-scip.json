@@ -1,0 +1,320 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "cli_sha256": "842c4881d1fa39f8fdb82c7a1db62a36752fa7541b101bf082b59eb2fbbbb767",
+  "sdk_sha256": "1de90700b2a5f087d3610376b129d11732779d3aac762b473b72668339630373",
+  "reference_worker_sha256": "9df76cbc39d0ccdf9a1517cac9dbb9887a67defcc0fb6b498896eb340e1fcaac",
+  "source_sha256": {
+    "scip-adapter": "12595efeb3c86dac0f95cbd2c87058df18509feebd9a3019b729b38be7286368",
+    "scip-sync": "e7ae897c86efd1a31cdb3658edc063bad1ee6505ea2e5d197469150ed87e7e56",
+    "scip-persistence": "74e6875d401b7405741827b3ee529e4e74fc32d0da0665a20648801066d4d4a1",
+    "scip-derived-bridges": "dbb093b304f7ffed891bc38a395d75c242e09ecb5f8d21b032ff96f5ddec31a6"
+  },
+  "transport_sha256": {
+    "verification/scip19/adapter.mjs": "960c14b805cd559e168e122f11d45a1d4e73860a40fc1040be866146f9cfbbb5",
+    "verification/scip19/run.py": "74e61900f48dfeecdf44decc7ef2800d0055bb9afd09c0c440f6cdfc63d46318",
+    "verification/file_views/sites.cjs": "62cfdaf6049b773612782ea4f511d892d925cde64e736576ce45b9d8c3a3f559",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7"
+  },
+  "cases": [
+    {
+      "file": "scip-adapter.test.ts",
+      "title": "parseSymbolName parses method, type, and term descriptors",
+      "line": 154,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "scip-adapter.test.ts",
+      "title": "parseSymbolName takes the descriptor suffix of a fully-qualified symbol",
+      "line": 160,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "scip-adapter.test.ts",
+      "title": "parseSymbolName rejects locals and packages",
+      "line": 165,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "scip-adapter.test.ts",
+      "title": "parseSymbolName unescapes backticked names",
+      "line": 170,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "scip-adapter.test.ts",
+      "title": "SCIP wire decoding decodes documents, occurrences, and relationships (current encoding)",
+      "line": 176,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "scip-adapter.test.ts",
+      "title": "SCIP wire decoding decodes the legacy packed range encoding identically",
+      "line": 188,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "scip-adapter.test.ts",
+      "title": "SCIP wire decoding skips unknown length-delimited fields without desyncing",
+      "line": 195,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "scip-adapter.test.ts",
+      "title": "multi-input loading (mixed-language repos) unions documents across inputs; later input wins per relative_path",
+      "line": 218,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: Error: conflicting SCIP documents for b.ts"
+      }
+    },
+    {
+      "file": "scip-adapter.test.ts",
+      "title": "applyScipOverlay (write-time partition) creates compiler-resolved edges attached to existing nodes",
+      "line": 240,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "TypeError: Cannot read properties of null (reading 'resolvedBy')"
+      }
+    },
+    {
+      "file": "scip-adapter.test.ts",
+      "title": "applyScipOverlay (write-time partition) maps type-level implementation to extends and method-level to overrides",
+      "line": 257,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "scip-adapter.test.ts",
+      "title": "applyScipOverlay (write-time partition) consumes covered files\u2019 non-import refs but keeps imports edges",
+      "line": 275,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "scip-adapter.test.ts",
+      "title": "applyScipOverlay (write-time partition) is deterministic and idempotent on re-apply",
+      "line": 287,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "scip-sync.test.ts",
+      "title": "sync --scip golden oracle: sync result equals a from-scratch index of the same tree",
+      "line": 110,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "scip-sync.test.ts",
+      "title": "sync --scip suffix coverage resolves underscore-bearing doc paths in memory, never via the SQL LIKE scan",
+      "line": 138,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be truthy"
+      }
+    },
+    {
+      "file": "scip-sync.test.ts",
+      "title": "sync --scip refreshes scip edges onto moved symbols and keeps them compiler-verified",
+      "line": 180,
+      "expect_sites": 5,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be truthy"
+      }
+    },
+    {
+      "file": "scip-sync.test.ts",
+      "title": "sync --scip does not resurrect stale scip edges onto the wrong overload (okhttp regression)",
+      "line": 205,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+      }
+    },
+    {
+      "file": "scip-sync.test.ts",
+      "title": "sync --scip does not stamp the corpus hash when the overlay dies partway (marker-last)",
+      "line": 244,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "scip-sync.test.ts",
+      "title": "sync --scip reports the overlay as its own progress stage with document counts",
+      "line": 275,
+      "expect_sites": 5,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected '' to match /SCIP overlay: decoded \\d+ covered doc\u2026/"
+      }
+    },
+    {
+      "file": "scip-sync.test.ts",
+      "title": "sync --scip parallel overlay is byte-identical to sequential (forced workers)",
+      "line": 315,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected '' to match /parallel mode, 2 workers/"
+      }
+    },
+    {
+      "file": "scip-sync.test.ts",
+      "title": "sync --scip is a no-op when nothing changed",
+      "line": 367,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "scip-persistence.test.ts",
+      "title": "SCIP overlay persistence (registry phase 1) persists bound defs + aggregated external refs; cascades on delete",
+      "line": 51,
+      "expect_sites": 18,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+      }
+    },
+    {
+      "file": "scip-derived-bridges.test.ts",
+      "title": "scip-derived dispatch bridges control: without an artifact, name matching cross-links overloads (the mesh)",
+      "line": 126,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to have a length of 4 but got +0"
+      }
+    },
+    {
+      "file": "scip-derived-bridges.test.ts",
+      "title": "scip-derived dispatch bridges with verified overrides, exactly the compiler pairings \u2014 no cross-overload links",
+      "line": 134,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ { src: 'list@2', \u2026(2) }, \u2026(1) ]"
+      }
+    },
+    {
+      "file": "scip-derived-bridges.test.ts",
+      "title": "scip-derived dispatch bridges sync re-synthesis derives identically (golden oracle vs fresh index)",
+      "line": 143,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ { src: 'list@2', \u2026(2) }, \u2026(1) ]"
+      }
+    }
+  ],
+  "scope": "Raw Vitest comparisons. All four files and assertions intact. Real SDK/common Rust projections + actual CLI writes; no injected per-file answers, event callbacks or worker invocation. Native revision is an atomic snapshot marker, not a byte-identical standalone corpus hash."
+}

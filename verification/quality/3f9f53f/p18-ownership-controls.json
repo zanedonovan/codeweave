@@ -1,0 +1,110 @@
+{
+  "cli_sha256": "842c4881d1fa39f8fdb82c7a1db62a36752fa7541b101bf082b59eb2fbbbb767",
+  "script_sha256": "ff5897416cd0dc55ba5588f49f8f01408d7e9576682537c079442bb4d1873848",
+  "processor": {
+    "version": "1.18.42",
+    "sha256": "3488a4e9994c26596baaceebee58cad36a50e3bdaec5be72b5834d3c3b560306",
+    "origin": [
+      "https://repo.maven.apache.org/maven2/org/projectlombok/lombok/1.18.42/lombok-1.18.42.jar",
+      "https://projectlombok.org/downloads/lombok-1.18.42.jar"
+    ]
+  },
+  "javac": "javac 21.0.13.1",
+  "source_sha256": {
+    "audit/Getter.java": "0ac707dbbff433a920558553073955326b0661e6466ebcd5b912de8b392c84ae",
+    "a/Plain.java": "7370b89dea45c3123d0b80f8cf996844394398160614e91cc56c2e67bf57a91a",
+    "b/Other.java": "5518dcf495c179ca06415214fe0223faa313c3b84b0cecc7ec028ea063aed852",
+    "c/Real.java": "0c156a4874efca341880ee21f02fc903797cb18337deb2ea258447e8b9f6c2d2",
+    "d/Fully.java": "135a2bbb4d223a5648d5928f2dd8718cb19c34d9dd7e2e672e0463d9dab73c96",
+    "e/OptOut.java": "37ffae23505c9b6ef03c1dcb3666c28ac0a8110e24a5731c6d33018d77f881e8",
+    "f/Hand.java": "ee4a73c1d8e1f5aeb2cf63f1c8d5560526d327cef02c763cf57beca917b90aea"
+  },
+  "without_processing": {
+    "a/Plain.java": [
+      "Plain"
+    ],
+    "b/Other.java": [
+      "Other"
+    ],
+    "c/Real.java": [
+      "Real"
+    ],
+    "d/Fully.java": [
+      "Fully"
+    ],
+    "e/OptOut.java": [
+      "OptOut"
+    ],
+    "f/Hand.java": [
+      "Hand",
+      "getValue"
+    ]
+  },
+  "with_processing": {
+    "a/Plain.java": [
+      "Plain"
+    ],
+    "b/Other.java": [
+      "Other"
+    ],
+    "c/Real.java": [
+      "Real",
+      "getValue"
+    ],
+    "d/Fully.java": [
+      "Fully",
+      "isActive"
+    ],
+    "e/OptOut.java": [
+      "OptOut",
+      "canEqual",
+      "equals",
+      "hashCode",
+      "setValue",
+      "toString"
+    ],
+    "f/Hand.java": [
+      "Hand",
+      "getValue"
+    ]
+  },
+  "published_cold": {
+    "a/Plain.java": [],
+    "audit/Getter.java": [],
+    "b/Other.java": [],
+    "c/Real.java": [
+      {
+        "name": "getValue",
+        "modeled": "lombok-source-projection",
+        "processorVerified": false
+      }
+    ],
+    "d/Fully.java": [
+      {
+        "name": "isActive",
+        "modeled": "lombok-source-projection",
+        "processorVerified": false
+      }
+    ],
+    "e/OptOut.java": [],
+    "f/Hand.java": [
+      {
+        "name": "getValue",
+        "modeled": null,
+        "processorVerified": null
+      }
+    ]
+  },
+  "stable_warm": true,
+  "rebinding_after_edit": [],
+  "configured_methods": [
+    "Real",
+    "value"
+  ],
+  "config_veto_reverted": true,
+  "source_provider_veto_reverted": true,
+  "nested_provider_with_trivia_tested": true,
+  "bare_builder_wrong_return_rejected": true,
+  "corrected_builder_compiles": true,
+  "source_retained": false
+}

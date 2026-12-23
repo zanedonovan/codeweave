@@ -1,0 +1,4 @@
+- [x] Replay the exact existing 23 ArkTS bodies against the frozen baseline (69 static assertions): 18/23.
+- [x] Independently review and test held manifest and nominal receiver ownership with real counterexamples.
+- [x] Verify the narrow named event possible-subscription relation; preserve raw state/route omissions without inventing runtime registration.
+- [x] Verify exact stamped .69 unchanged-body replay (21/23, +3/-0), warm/fresh, SCIP, compiler-equivalent source controls and three compiling selected parser mutants. See `verification/arkts_navigation/README.md` and `observed/`.

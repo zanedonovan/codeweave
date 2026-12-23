@@ -535,3 +535,335 @@ fn retained_observation_checks_identity_before_source_and_scope() -> Result<()> 
     assert!(db.read_view()?.indexed_source("r", "model.rs").is_err());
     Ok(())
 }
+
+#[test]
+fn explicit_repository_lifecycle_preserves_old_readers_and_scope() -> Result<()> {
+    let dir = tempfile::tempdir()?;
+    let db = dir.path().join("graph.sqlite3");
+    let mut store = Store::open(&db)?;
+    let first = store.create_repository("r")?;
+    assert!(first.starts_with("cg-unindexed:v1:"));
+    assert!(store.create_repository("r").is_err());
+    let reader = Store::open_read_only(&db)?;
+    let empty = reader.read_view()?;
+    assert!(empty.unindexed("r")?);
+    assert_eq!(empty.published_at_iso_optional("r")?, None);
+    assert!(empty.published_at_iso("r").is_err());
+    assert_eq!(empty.published_scan("r")?, None);
+    assert!(empty.unindexed("unknown").is_err());
+    assert_eq!(empty.snapshot_revision("r")?, first);
+    assert_eq!(
+        empty.query(Some("r"), "status", &json!({}))?["index"]["state"],
+        "unindexed"
+    );
+    assert!(empty.query(Some("unknown"), "status", &json!({})).is_err());
+
+    let mut qualified = edge("n", "helper", "calls", 1);
+    qualified.provenance = "heuristic".into();
+    qualified.metadata = json!({"dispatch":"possible-virtual"});
+    let mut snap = fixture(
+        vec![node("n", "function"), node("helper", "function")],
+        vec![qualified],
+        Some("fn n() { helper(); } // unique_clear_marker\n".into()),
+    );
+    use sha2::{Digest, Sha256};
+    snap.files[0].content_hash = format!(
+        "{:x}",
+        Sha256::digest(snap.files[0].source.as_ref().unwrap())
+    );
+    snap.files[0].references.push(cg_core::Reference {
+        from_node_id: "n".into(),
+        reference_name: "external".into(),
+        reference_kind: "calls".into(),
+        line: 1,
+        column: 7,
+        ..Default::default()
+    });
+    let raw = vec![("old-cache-key".into(), snap.files[0].clone())];
+    let scan = cg_core::ScanAccounting::from_counts(1, 2, 0, 0, 0)?;
+    let forged = Snapshot {
+        revision: first.clone(),
+        ..snap.clone()
+    };
+    assert!(store.replace_if_revision(&forged, Some(&first)).is_err());
+    assert!(store
+        .set_provenance("r", &first, &json!({"commit":"unavailable"}))
+        .is_err());
+    store.replace_with_scan_evidence(
+        &snap,
+        Some(&first),
+        &raw,
+        &json!({"health":{}}),
+        Some(&json!({"commit":"old"})),
+        &scan,
+    )?;
+    assert!(empty.unindexed("r")?);
+    assert_eq!(empty.published_scan("r")?, None);
+    drop(empty);
+    let mut peer = snap.clone();
+    peer.repo = "peer".into();
+    store.replace(&peer)?;
+    let old = reader.read_view()?;
+    assert_eq!(old.published_scan("r")?, Some(scan.clone()));
+    assert_eq!(
+        old.query(Some("r"), "status", &json!({}))?["index"]["state"],
+        "complete"
+    );
+    assert!(old.published_at_iso_optional("r")?.is_some());
+    assert!(store.clear_repository("r", &first).is_err());
+    let trigger = rusqlite::Connection::open(&db)?;
+    for table in [
+        "file",
+        "node",
+        "edge",
+        "ref",
+        "raw_cache",
+        "provenance",
+        "text_map",
+        "publication_scan",
+        "derivation_evidence",
+        "qualified_call_publication",
+        "virtual_site",
+    ] {
+        let n: u64 = trigger.query_row(
+            &format!("SELECT count(*) FROM {table} WHERE repo='r'"),
+            [],
+            |r| r.get(0),
+        )?;
+        assert!(n > 0, "positive scope missing in {table}");
+    }
+    trigger.execute_batch("CREATE TRIGGER reject_clear BEFORE INSERT ON repo WHEN NEW.id='r' AND NEW.revision LIKE 'cg-unindexed:%' BEGIN SELECT RAISE(ABORT,'test fault'); END;")?;
+    assert!(store.clear_repository("r", "one").is_err());
+    assert_eq!(store.revision("r")?.as_deref(), Some("one"));
+    assert_eq!(old.published_scan("r")?, Some(scan.clone()));
+    trigger.execute_batch("DROP TRIGGER reject_clear;")?;
+    let fresh = store.clear_repository("r", "one")?;
+    assert_ne!(fresh, first);
+    assert_eq!(old.snapshot_revision("r")?, "one");
+    assert!(
+        matches!(old.indexed_source("r","model.rs")?,cg_core::IndexedSource::Available{retained:Some(ref t),..} if t.contains("unique_clear_marker"))
+    );
+    for table in [
+        "file",
+        "node",
+        "edge",
+        "ref",
+        "raw_cache",
+        "provenance",
+        "text_map",
+        "publication_scan",
+        "derivation_evidence",
+        "qualified_call_publication",
+        "virtual_site",
+        "contract_site",
+        "redux_dispatch_site",
+    ] {
+        let n: u64 = trigger.query_row(
+            &format!("SELECT count(*) FROM {table} WHERE repo='r'"),
+            [],
+            |r| r.get(0),
+        )?;
+        assert_eq!(n, 0, "scope left in {table}");
+    }
+    assert!(store.raw_cache("r")?.is_empty());
+    assert_eq!(
+        trigger.query_row::<u64, _, _>("SELECT count(*) FROM names", [], |r| r.get(0))?,
+        2
+    );
+    assert_eq!(old.published_scan("r")?, Some(scan));
+    assert_eq!(
+        old.query(Some("peer"), "status", &json!({}))?["counts"]["nodes"],
+        2
+    );
+    drop(old);
+    let now = reader.read_view()?;
+    assert!(now.unindexed("r")?);
+    assert_eq!(now.published_at_iso_optional("r")?, None);
+    assert!(matches!(
+        now.indexed_source("r", "model.rs")?,
+        cg_core::IndexedSource::NotIndexed
+    ));
+    assert_eq!(
+        now.query(Some("r"), "search", &json!({"query":"helper"}))?["nodes"],
+        json!([])
+    );
+    assert_eq!(
+        now.query(Some("r"), "status", &json!({}))?["counts"]["files"],
+        0
+    );
+    assert_eq!(
+        now.query(Some("peer"), "status", &json!({}))?["counts"]["nodes"],
+        2
+    );
+    assert!(store.clear_repository("r", "one").is_err());
+    assert!(store.replace_if_revision(&snap, Some(&first)).is_err());
+    drop(now);
+    snap.revision = "two".into();
+    store.replace_if_revision(&snap, Some(&fresh))?;
+    let end = reader.read_view()?;
+    assert!(!end.unindexed("r")?);
+    assert_eq!(
+        end.query(Some("r"), "status", &json!({}))?["index"]["state"],
+        "publishedUnqualified"
+    );
+    assert_eq!(end.snapshot_revision("r")?, "two");
+    Ok(())
+}
+
+#[test]
+fn scan_receipts_are_revision_bound_atomic_and_validate_physical_schema() -> Result<()> {
+    let dir = tempfile::tempdir()?;
+    let db = dir.path().join("graph.sqlite3");
+    let mut store = Store::open(&db)?;
+    let raw = rusqlite::Connection::open(&db)?;
+    let snap = fixture(vec![node("n", "function")], vec![], None);
+    let valid = cg_core::ScanAccounting::from_counts(1, 2, 1, 1, 0)?;
+    assert!(!valid.complete());
+    assert_eq!(valid.considered_by_policy, 5);
+    assert!(cg_core::ScanAccounting::from_counts(u64::MAX, 1, 0, 0, 0).is_err());
+    assert!(cg_core::ScanAccounting::from_counts(0, 0, 0, 0, 1).is_err());
+    store.replace(&snap)?;
+    let read = Store::open_read_only(&db)?;
+    assert_eq!(read.read_view()?.published_scan("r")?, None);
+    let has_scan = || -> Result<bool> {
+        Ok(raw.query_row(
+            "SELECT EXISTS(SELECT 1 FROM sqlite_schema WHERE name='publication_scan')",
+            [],
+            |r| r.get(0),
+        )?)
+    };
+    assert!(!has_scan()?);
+    let mut next = snap.clone();
+    next.revision = "next".into();
+    let wrong = cg_core::ScanAccounting::from_counts(2, 0, 0, 0, 0)?;
+    assert!(store
+        .replace_with_scan_evidence(&next, Some("one"), &[], &json!({"health":{}}), None, &wrong)
+        .is_err());
+    assert_eq!(store.revision("r")?.as_deref(), Some("one"));
+    assert!(!has_scan()?);
+    raw.execute_batch("CREATE VIEW publication_scan AS SELECT 'unrelated' AS repo")?;
+    assert!(store
+        .replace_with_scan_evidence(&next, Some("one"), &[], &json!({"health":{}}), None, &valid)
+        .is_err());
+    assert_eq!(store.revision("r")?.as_deref(), Some("one"));
+    raw.execute_batch("DROP VIEW publication_scan")?;
+    store.replace_with_scan_evidence(
+        &next,
+        Some("one"),
+        &[],
+        &json!({"health":{}}),
+        None,
+        &valid,
+    )?;
+    assert_eq!(read.read_view()?.published_scan("r")?, Some(valid));
+    assert_eq!(
+        read.query(Some("r"), "status", &json!({}))?["index"]["state"],
+        "partial"
+    );
+    let old = read.read_view()?;
+    let pristine: String = raw.query_row(
+        "SELECT data FROM publication_scan WHERE repo='r'",
+        [],
+        |r| r.get(0),
+    )?;
+    raw.execute(
+        "UPDATE publication_scan SET revision='wrong' WHERE repo='r'",
+        [],
+    )?;
+    assert!(old.published_scan("r")?.is_some());
+    drop(old);
+    assert!(read
+        .read_view()?
+        .published_scan("r")
+        .unwrap_err()
+        .to_string()
+        .contains("revision mismatch"));
+    raw.execute(
+        "UPDATE publication_scan SET revision='next',data=? WHERE repo='r'",
+        [" ".repeat(4097)],
+    )?;
+    assert!(read
+        .read_view()?
+        .published_scan("r")
+        .unwrap_err()
+        .to_string()
+        .contains("budget"));
+    raw.execute("UPDATE publication_scan SET data='{}' WHERE repo='r'", [])?;
+    assert!(read.read_view()?.published_scan("r").is_err());
+    raw.execute(
+        "UPDATE publication_scan SET data=? WHERE repo='r'",
+        [pristine],
+    )?;
+    assert!(read.read_view()?.published_scan("r")?.is_some());
+    store.replace(&snap)?;
+    assert_eq!(read.read_view()?.published_scan("r")?, None);
+    assert_eq!(
+        raw.query_row::<u64, _, _>("SELECT count(*) FROM publication_scan", [], |r| r.get(0))?,
+        0
+    );
+    Ok(())
+}
+
+#[test]
+fn initialized_markers_cannot_disguise_published_data_or_empty_publications() -> Result<()> {
+    let dir = tempfile::tempdir()?;
+    let db = dir.path().join("graph.sqlite3");
+    let missing = dir.path().join("absent");
+    assert!(Store::open_read_only(&missing)
+        .err()
+        .unwrap()
+        .to_string()
+        .contains("not initialized"));
+    assert!(!missing.exists());
+    let mut store = Store::open(&db)?;
+    let mut ro = Store::open_read_only(&db)?;
+    assert!(ro.create_repository("r").is_err());
+    assert!(store.create_repository("   ").is_err());
+    let marker = store.create_repository("r")?;
+    let raw = rusqlite::Connection::open(&db)?;
+    raw.execute("UPDATE repo SET indexed_at=1 WHERE id='r'", [])?;
+    assert!(ro.read_view()?.unindexed("r").is_err());
+    raw.execute(
+        "UPDATE repo SET indexed_at=0,revision='cg-unindexed:v1:bad' WHERE id='r'",
+        [],
+    )?;
+    assert!(store.revision("r").is_err());
+    raw.execute("UPDATE repo SET revision=? WHERE id='r'", [&marker])?;
+    raw.execute("INSERT INTO provenance VALUES('r','{}')", [])?;
+    assert!(ro
+        .read_view()?
+        .unindexed("r")
+        .unwrap_err()
+        .to_string()
+        .contains("published facts"));
+    raw.execute("DELETE FROM provenance WHERE repo='r'", [])?;
+    raw.execute(
+        "INSERT INTO qualified_call_publication VALUES('r',?)",
+        [&marker],
+    )?;
+    assert!(store.clear_repository("r", &marker).is_err());
+    raw.execute("DELETE FROM qualified_call_publication WHERE repo='r'", [])?;
+    raw.execute_batch("CREATE VIEW publication_scan AS SELECT 'r' AS repo")?;
+    assert!(ro.read_view()?.unindexed("r").is_err());
+    raw.execute_batch("DROP VIEW publication_scan")?;
+    assert!(ro.read_view()?.unindexed("r")?);
+    let snap = Snapshot {
+        repo: "r".into(),
+        revision: "empty-scan".into(),
+        files: vec![],
+    };
+    store.replace_with_scan_evidence(
+        &snap,
+        Some(&marker),
+        &[],
+        &json!({"health":{}}),
+        None,
+        &cg_core::ScanAccounting::from_counts(0, 0, 0, 0, 0)?,
+    )?;
+    assert!(!ro.read_view()?.unindexed("r")?);
+    let status = ro.query(Some("r"), "status", &json!({}))?;
+    assert_eq!(status["index"]["state"], "complete");
+    assert_eq!(status["counts"]["files"], 0);
+    assert!(status["indexedAtUnix"].as_i64().unwrap() > 0);
+    Ok(())
+}

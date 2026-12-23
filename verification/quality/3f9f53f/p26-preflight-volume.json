@@ -1,0 +1,24 @@
+{
+  "observations": [
+    {
+      "device": 65040,
+      "available_bytes": 11355140096,
+      "available_inodes": 1174884
+    },
+    {
+      "device": 39,
+      "available_bytes": 5216010240,
+      "available_inodes": 1274947
+    }
+  ],
+  "utc": "2026-12-23T20:06:00Z",
+  "retirement_and_pack_receipts": {
+    "retirement26.json": "028e556f15fd1c00b0211a346dc9bfb3a4471e47001c4cbd73fd148b2495ca2e",
+    "p26-installation-summary.json": "a911c7c882b72fe2a9b9076236be24856ccc93f71d7f7daa464711d7a51f7fa6",
+    "historical-transport-packing.json": "cb9fef39b010efb08e1f9fec0340b3729bdd64e131978e05cf39a0e172acebef",
+    "export-archived-seeds.json": "2817466d146ac96b34d279741200f64e02de3bc612dac32b867da144b8f13ee2"
+  },
+  "threshold_workspace": 11350000000,
+  "threshold_tmp": 4600000000,
+  "note": "No summed capacity. Prior verified workspace reserve plus lane JIT transport rehydration; exact source and instrumentation."
+}

@@ -1,0 +1,54 @@
+{
+  "scope": "authored local real CLI/SQLite observations, independent of 46 upstream tests",
+  "cli_sha256": "842c4881d1fa39f8fdb82c7a1db62a36752fa7541b101bf082b59eb2fbbbb767",
+  "runner_sha256": "e60739f5c6c6faf49fefcc8c320f5fb18f661d73518e4c7a93852f2c8e37154c",
+  "fixtures": {
+    "a.c": "2aa59811250202284e3584af8c05372cd1ce74fc0299354331843143839ae338",
+    "b.hpp": "3453909198c32d957dbb1626e77beb84f090cfe4860dcb46d92717791abadbaa"
+  },
+  "states": [
+    {
+      "phase": "cold",
+      "revision": "cg1-ast:7a95cf665fef6c59ba8d250a209940ba6c72691f64ef35e64644163eae2d2e41",
+      "reused": 0,
+      "extracted": 2,
+      "read_item": true,
+      "present_named_final_types": [
+        "FOO",
+        "BAR",
+        "Public"
+      ],
+      "source_stored": false
+    },
+    {
+      "phase": "identical",
+      "revision": "cg1-ast:7a95cf665fef6c59ba8d250a209940ba6c72691f64ef35e64644163eae2d2e41",
+      "reused": 2,
+      "extracted": 0,
+      "read_item": true,
+      "present_named_final_types": [
+        "FOO",
+        "BAR",
+        "Public"
+      ],
+      "source_stored": false
+    },
+    {
+      "phase": "rename",
+      "revision": "cg1-ast:8826020ef2d8269dd18c8c265ef9c877132ff8e258db2c09449dfb47de918bb5",
+      "reused": 1,
+      "extracted": 1,
+      "read_item": true,
+      "present_named_final_types": [
+        "FOO",
+        "BAR",
+        "Renamed"
+      ],
+      "source_stored": false
+    },
+    {
+      "phase": "broken",
+      "rollback_to": "cg1-ast:8826020ef2d8269dd18c8c265ef9c877132ff8e258db2c09449dfb47de918bb5"
+    }
+  ]
+}

@@ -135,3 +135,31 @@ For `watch` and `daemon`, `SPANNERCG_WATCH_DEBOUNCE_MS` accepts integral millise
 `symbol-uses NAME --graph` groups recorded incoming relations by exact declaration ID rather than merging same-name definitions. Results contain up to eight roots, 24 indexed rows per root and 96 rows total, with an explicit truncation indicator and a 256 KiB serialized response limit. Use `symbol-uses ID --expand --at-revision REVISION` to expand one exact identifier in the selected repository. These are materialized, same-repository sites, not proof of runtime calls or resolution of deferred cross-repository SCIP references. Heuristic semantic qualifiers require a current publication certificate. `symbol-uses --hint` is a bounded sample of at most 512 edges, not a global frequency ranking.
 
 The optional authenticated dashboard accepts explicit JSON modes `graph`, `expand`, `suggest`, `viewer` and `hint` for a named repository. Existing snapshot and source-retention rules apply; the dashboard cannot read arbitrary files or other repositories. These modes do not add a default MCP tool grant.
+
+### Explicit repository lifecycle and scan evidence
+
+`codeweave --db PATH setup` remains archive-only and idempotent. Explicitly
+initialize an absent named scope with `setup --create-repo ID`. Its status is
+`repositoryState: unindexed` with `lastIndexed: null`: empty queries are valid,
+but there is no published scan or checkout binding. An unknown repository
+remains an error. Index or sync normally to publish it.
+
+On macOS and Linux, `clear-repo ID --at-revision REV --yes` logically removes
+that selected scope's graph, retained source and associated evidence, leaving
+a fresh unindexed identity. It refuses missing, changed or invalid archives
+and stale revisions; it does not drop the repo or erase unrelated rows. An
+existing read transaction can still see its previous snapshot. Clear is not
+physical secure erasure of SQLite pages, backups or readers' copies.
+
+Status `index.state` is `unindexed`, `publishedUnqualified`, `complete` or
+`partial`. A full publisher attaches bounded scan accounting in the same graph
+transaction. The count of considered files is the sum of actually indexed,
+unsupported, oversized and binary files under that scan's policy; diagnostic
+files are a subset of indexed files. Complete refers to that supported policy
+scan, not exhaustive language resolution or a fresh checkout. Historical,
+manual and selected-file publications without a full receipt are unqualified.
+A subsequent explicitly requested full no-op scan can report its own measured
+`publicationScan` while `published: false`; its counters are not newly committed
+evidence. The status receipt belongs to the last actual publication, not
+current disk contents or a live writer. No durable intermediate "indexing"
+marker is written. A writer killed before commit leaves the old revision intact.

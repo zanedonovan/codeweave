@@ -1,0 +1,18 @@
+{
+  "reserved_source_paths_in_archive": [],
+  "ordinary_prefix_projected": true,
+  "actual_files": 6,
+  "preview_files": 5,
+  "sql_ranked_exact_duplicates": [
+    "impl/service.go",
+    "generated/mock_service.go"
+  ],
+  "nested_mock_census_count": 1,
+  "pinned_graph_preserved_during_fault_and_repair": true,
+  "new_graph_equal_to_second_fresh_archive": true,
+  "source_retention": false,
+  "watch_mutation_and_explicit_config_change_observed": true,
+  "symlink_config_failed_without_alias_write": true,
+  "cli_sha256": "842c4881d1fa39f8fdb82c7a1db62a36752fa7541b101bf082b59eb2fbbbb767",
+  "script_sha256": "11a5e4fb3647e4785c6185645f51f786529e4dab2a1e67530b9a66aa4114f49a"
+}

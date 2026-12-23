@@ -175,18 +175,21 @@ impl ReadView<'_> {
             .query_map(params![binding, requested], |r| r.get::<_, String>(0))?
             .collect::<rusqlite::Result<Vec<_>>>()?;
         ensure!(ids.len()==1,"checkout is not uniquely bound to this indexed repository; sync the requested checkout first or select --repo");
-        Ok(ids.into_iter().next().unwrap())
+        let repo = ids.into_iter().next().unwrap();
+        ensure!(
+            !self.unindexed(&repo)?,
+            "unindexed repository has no checkout authority"
+        );
+        Ok(repo)
     }
     pub fn snapshot_revision(&self, repo: &str) -> Result<String> {
-        Ok(self
-            .transaction
-            .query_row("SELECT revision FROM repo WHERE id=?", [repo], |r| r.get(0))?)
+        Ok(crate::repository::read_state(&self.transaction, repo)?
+            .context("unknown repository")?
+            .revision)
     }
     /// All file signatures from the same WAL snapshot as checkout authorization.
     pub fn source_manifest(&self, repo: &str) -> Result<crate::SourceManifest> {
-        let revision =
-            self.transaction
-                .query_row("SELECT revision FROM repo WHERE id=?", [repo], |r| r.get(0))?;
+        let revision = self.snapshot_revision(repo)?;
         let mut q = self.transaction.prepare(
             "SELECT path,language,json_extract(data,'$.contentHash') FROM file WHERE repo=?",
         )?;
@@ -197,6 +200,7 @@ impl ReadView<'_> {
     }
     /// Indexed raw-file digest, not a local filepath. Consumers must read only from an explicitly bound checkout.
     pub fn file_digest(&self, repo: &str, path: &str) -> Result<String> {
+        self.snapshot_revision(repo)?;
         Ok(self.transaction.query_row(
             "SELECT json_extract(data,'$.contentHash') FROM file WHERE repo=? AND path=?",
             [repo, path],
@@ -212,6 +216,7 @@ impl ReadView<'_> {
         limit: usize,
     ) -> Result<Value> {
         ensure!(limit <= 128, "search limit exceeds 128");
+        self.snapshot_revision(repo)?;
         crate::config_guard::allow_navigation(&self.transaction)?;
         let hits = crate::search::search_scored(&self.transaction, repo, query, kind, limit)?;
         Ok(Value::Array(
@@ -227,13 +232,34 @@ impl ReadView<'_> {
         let name = tool.strip_prefix("spannercg_").unwrap_or(tool);
         if matches!(
             name,
-            "node" | "search" | "explore" | "callers" | "callees" | "impact" | "affected" | "symbol_uses" | "task_context"
+            "node"
+                | "search"
+                | "explore"
+                | "callers"
+                | "callees"
+                | "impact"
+                | "affected"
+                | "symbol_uses"
+                | "task_context"
         ) {
             crate::config_guard::allow_navigation(tx)?;
         }
         if name == "list_repos" {
             let mut q=tx.prepare("SELECT id,revision,indexed_at,(SELECT count(*) FROM file f WHERE f.repo=r.id) FROM repo r ORDER BY id")?;
-            let a=q.query_map([],|r|Ok(json!({"repo":r.get::<_,String>(0)?,"revision":r.get::<_,String>(1)?,"indexedAtUnix":r.get::<_,i64>(2)?,"files":r.get::<_,u64>(3)?})))?.collect::<rusqlite::Result<Vec<_>>>()?;
+            let rows = q
+                .query_map([], |r| {
+                    Ok((
+                        r.get::<_, String>(0)?,
+                        r.get::<_, String>(1)?,
+                        r.get::<_, i64>(2)?,
+                        r.get::<_, u64>(3)?,
+                    ))
+                })?
+                .collect::<rusqlite::Result<Vec<_>>>()?;
+            let a=rows.into_iter().map(|(repo,rev,ts,files)|->Result<Value>{
+                let state=crate::repository::state_from_row(tx,&repo,rev.clone(),ts)?;
+                Ok(json!({"repo":repo,"revision":rev,"indexedAtUnix":state.indexed_at,"files":files,"repositoryState":if state.indexed_at.is_none(){"unindexed"}else{"published"}}))
+            }).collect::<Result<Vec<_>>>()?;
             return Ok(json!({"repos":a}));
         }
         let repo = repo.or(string(args, "repo")?);
@@ -304,7 +330,9 @@ impl ReadView<'_> {
         if name == "task_context" {
             crate::task_context::fit(&mut res)?;
         }
-        if name=="symbol_uses"{crate::portal::fit(&mut res)?;}
+        if name == "symbol_uses" {
+            crate::portal::fit(&mut res)?;
+        }
         if let Some(b) = explore_budget {
             let high = |v: &Value| {
                 v["nodes"].as_array().into_iter().flatten().any(|n| {
@@ -358,9 +386,20 @@ fn status(db: &Connection, repo: &str) -> Result<Value> {
             )?,
         );
     }
-    let ts: i64 = db.query_row("SELECT indexed_at FROM repo WHERE id=?", [repo], |r| {
-        r.get(0)
-    })?;
+    let repo_state = crate::repository::read_state(db, repo)?.context("unknown repository")?;
+    let ts = repo_state.indexed_at;
+    let scan = crate::repository::scan(db, repo)?;
+    let state = if ts.is_none() {
+        "unindexed"
+    } else if let Some(s) = &scan {
+        if s.complete() {
+            "complete"
+        } else {
+            "partial"
+        }
+    } else {
+        "publishedUnqualified"
+    };
     let provenance: Option<Value> = db
         .query_row(
             "SELECT json_remove(data, '$._localCliRoot') FROM provenance WHERE repo=?",
@@ -399,7 +438,7 @@ fn status(db: &Connection, repo: &str) -> Result<Value> {
         }
     }
     Ok(
-        json!({"counts":c,"resolutionHealth":health,"frameworkEvidence":frameworks,"indexedAtUnix":ts,"provenance":provenance,"sourceState":"indexed snapshot; current checkout not inspected"}),
+        json!({"counts":c,"resolutionHealth":health,"frameworkEvidence":frameworks,"indexedAtUnix":ts,"provenance":provenance,"repositoryState":if ts.is_none(){"unindexed"}else{"published"},"index":{"state":state,"scan":scan},"sourceState":if ts.is_none(){"initialized; no indexed snapshot"}else{"indexed snapshot; current checkout not inspected"}}),
     )
 }
 /// Canonical prefix in the indexed namespace, never an operating-system path.

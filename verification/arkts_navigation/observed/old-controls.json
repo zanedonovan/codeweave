@@ -1,0 +1,183 @@
+{
+  "legacy": true,
+  "cli_sha256": "0df3f945caed6bd975e5e50df0b4d7ea887de62cda0a44d62e6bfe0efaa8ddfe",
+  "verifier_sha256": "baa88f0d04caec1a49c36871e96e26eb332ecd9f4e2bc130bec3e36cc7c8783e",
+  "typescript_module_sha256": "3ae902c92cc44dace175c0e69e13a4b0899f6983c6121d76b9ab8dd5795e7675",
+  "upstream_package_lock_sha256": "809c106c5171d95f84a7459293f643e88f7baea13aa61cbed05cea41667b98f0",
+  "fixtures": {
+    "feature/goods/src/GoodsVm.ets": "ae5982f1f685ca02e37e146dbf4312a686137287c9df945b46af7d375983b683",
+    "feature/goods/src/report.ts": "35d90b107fc04c5447ee5f39f565af3e0f7d324a4900588fe953de6bcd980abe",
+    "core/data/src/CartRepository.ets": "653087c3aa6f00a3fed757a6282e2300e53f4a36d4a8baa94ea12cd15e54d1d5",
+    "core/data/src/entry.ets": "98bb9a917919dcff35baa0126bf8fecf5cef21792c2f321148b32556ea8b198f",
+    "other/data/src/CartRepository.ets": "653087c3aa6f00a3fed757a6282e2300e53f4a36d4a8baa94ea12cd15e54d1d5",
+    "other/data/src/entry.ets": "98bb9a917919dcff35baa0126bf8fecf5cef21792c2f321148b32556ea8b198f",
+    "feature/goods/oh-package.json5": "7f96c6e0832b81a0cda3fb5485b8cc2595568526e49609a51b5ebfd1899eec37",
+    "core/data/oh-package.json5": "76c85f6f3df3a5c0ac46978336c3465b75849c00a17a3e2c2dc0a9057bf75121",
+    "other/data/oh-package.json5": "76c85f6f3df3a5c0ac46978336c3465b75849c00a17a3e2c2dc0a9057bf75121",
+    "Bus.ets": "73c52ba8a638cd1878b7d9a3b82fcf735fdd4f8005d631c230b947ac57324038"
+  },
+  "snapshots": {
+    "cold": {
+      "digest": "8f5c86166ade1dae5c3af5f4f2fe6e983debf7140a3ad80332bccbf4863441aa",
+      "extracted": 6,
+      "reused": 0
+    },
+    "noop": {
+      "digest": "8f5c86166ade1dae5c3af5f4f2fe6e983debf7140a3ad80332bccbf4863441aa",
+      "extracted": 0,
+      "reused": 6
+    },
+    "dependency_switch": {
+      "digest": "8f5c86166ade1dae5c3af5f4f2fe6e983debf7140a3ad80332bccbf4863441aa",
+      "extracted": 0,
+      "reused": 6
+    },
+    "remote": {
+      "digest": "8f5c86166ade1dae5c3af5f4f2fe6e983debf7140a3ad80332bccbf4863441aa",
+      "extracted": 0,
+      "reused": 6
+    },
+    "duplicate": {
+      "digest": "8f5c86166ade1dae5c3af5f4f2fe6e983debf7140a3ad80332bccbf4863441aa",
+      "extracted": 0,
+      "reused": 6
+    },
+    "missing_package": {
+      "digest": "8f5c86166ade1dae5c3af5f4f2fe6e983debf7140a3ad80332bccbf4863441aa",
+      "extracted": 0,
+      "reused": 6
+    },
+    "escape": {
+      "digest": "8f5c86166ade1dae5c3af5f4f2fe6e983debf7140a3ad80332bccbf4863441aa",
+      "extracted": 0,
+      "reused": 6
+    },
+    "main_missing": {
+      "digest": "8f5c86166ade1dae5c3af5f4f2fe6e983debf7140a3ad80332bccbf4863441aa",
+      "extracted": 0,
+      "reused": 6
+    },
+    "nearest_bad": {
+      "digest": "8f5c86166ade1dae5c3af5f4f2fe6e983debf7140a3ad80332bccbf4863441aa",
+      "extracted": 0,
+      "reused": 6
+    },
+    "nearest_symlink": {
+      "digest": "8f5c86166ade1dae5c3af5f4f2fe6e983debf7140a3ad80332bccbf4863441aa",
+      "extracted": 0,
+      "reused": 6
+    },
+    "private": {
+      "digest": "c89833cf70444a5fbdaab27bfec877be9d977ea7d426249a552c6aac4c0def67",
+      "extracted": 1,
+      "reused": 5
+    },
+    "arity": {
+      "digest": "a973a7bcc79d6b7edebb0b1bdaefd126c0f31e2fd65ec58ffb9e5741300d03d0",
+      "extracted": 1,
+      "reused": 5
+    },
+    "receiver_write": {
+      "digest": "ebe89e420f8f458efee93720791179667f665dc1bce7e3debc3e8e8e77c7c475",
+      "extracted": 2,
+      "reused": 4
+    },
+    "type_only_value": {
+      "digest": "087183fa60ab740cf26cb0ebfe888b36c11bdbb30e99338a31c02beb3311f186",
+      "extracted": 1,
+      "reused": 5
+    },
+    "extension_collision": {
+      "digest": "5d608a3fec85d793b6d86e92dae14de7201a36b2545807858eaeb245efbd32d6",
+      "extracted": 2,
+      "reused": 5
+    },
+    "restored": {
+      "digest": "8f5c86166ade1dae5c3af5f4f2fe6e983debf7140a3ad80332bccbf4863441aa",
+      "extracted": 0,
+      "reused": 6
+    }
+  },
+  "event_cases": {
+    "initial_event": {
+      "possible": 0,
+      "digest": "d47cd0b8faa11168eb8df0beb60f4a1327e6cf0017ad8ad69d1833fdf5db05d4"
+    },
+    "same_numeric_different_identity": {
+      "possible": 0,
+      "digest": "28462745efca5d6c25faca9e739cca027f3d3975bad04efeedd21b80fe1fc65e"
+    },
+    "provider_escape": {
+      "possible": 0,
+      "digest": "a9e092121d969a0c838539c9ed6f358f9a5dba6f9a131c0ed5c3b659eb9cfb85"
+    },
+    "provider_shorthand": {
+      "possible": 0,
+      "digest": "c863a38f6d34cc8e271955426b5c71b6c2169279dca81c2bd0b642dca7059c72"
+    },
+    "class_shorthand": {
+      "possible": 0,
+      "digest": "e7658c628e693fc915068ab54b4edeeb288ddfa3ff067dbf03dcfcb708b22edd"
+    },
+    "class_method_escape": {
+      "possible": 0,
+      "digest": "2c8c0c1935e7207274aabbb7faee3bbb05c3d99df1ec7dfeecbea9a1bd20fb76"
+    },
+    "class_prototype_escape": {
+      "possible": 0,
+      "digest": "945d48e502b589e62bd2ec0ab1cc4f28f07314c20bfe5dab1da237bb80ecb15e"
+    },
+    "unknown_second_emission": {
+      "possible": 0,
+      "digest": "e970ed2656c6fe9daca65cde56165b10ffd0f44de707d7a88c076418cbe30181"
+    },
+    "unknown_second_subscription": {
+      "possible": 0,
+      "digest": "a82096ad7fc9aa6aecf9cfc48b3ee272fc039d9a0ae1c3b8339784e7b8b16205"
+    },
+    "unknown_provider": {
+      "possible": 0,
+      "digest": "09f0525e5744c3a632118b794b9655deca6c855bf1c6e745dbe7e0d04596c6d1"
+    },
+    "mutable_constant": {
+      "possible": 0,
+      "digest": "a9a33d32248098c3e47649fd8875121c9b37a28ae4c3a6c029ab73753da363fc"
+    },
+    "constant_write": {
+      "possible": 0,
+      "digest": "809e5d920dc1dc397cf5a71867da860b506f6da1c6193b338d71114ba1f0e40f"
+    },
+    "wrong_constructor": {
+      "possible": 0,
+      "digest": "1efe80a877d9ca49afac804866c5693dae20e52312f8d3bf032fe2a6ebf1cb57"
+    },
+    "dynamic_callback": {
+      "possible": 0,
+      "digest": "f73ca15dc2e0fa54c3007e3371ca3899a6dc6bda094ba390010f58ea3e48ca06"
+    },
+    "restore_event": {
+      "possible": 0,
+      "digest": "d47cd0b8faa11168eb8df0beb60f4a1327e6cf0017ad8ad69d1833fdf5db05d4"
+    }
+  },
+  "compiler": {
+    "version": "5.9.3",
+    "results": [
+      {
+        "kind": "nominal-call",
+        "target": [
+          "core/data/src/CartRepository.ts"
+        ]
+      },
+      {
+        "kind": "nominal-type",
+        "target": [
+          "core/data/src/CartRepository.ts"
+        ]
+      }
+    ],
+    "scope": "same authored source bytes with .ts extension and an explicit equivalent path mapping; not OHPM or Harmony runtime"
+  },
+  "compiler_coverage_controls": 3,
+  "source_free": true
+}

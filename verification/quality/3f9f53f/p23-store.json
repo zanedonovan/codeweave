@@ -1,0 +1,420 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "842c4881d1fa39f8fdb82c7a1db62a36752fa7541b101bf082b59eb2fbbbb767",
+  "probe_sha256": "1407716d6828c2b61014be461fec33a1c4679fb2528560c23c87c9249f3e19a8",
+  "sources": {
+    "verification/file_boundaries/adapter.mjs": "84905577b3c1cfb404729b795c45be5cb9cfbcc5cf457f2a1c4fc168d1c4bafc",
+    "verification/portable_bodies/adapter.mjs": "afe26663124b8f4de706ea35df062e52c9923101d83539b1af3f752506b03ee5",
+    "verification/watch_storage/adapter.mjs": "9d84a241312543683a7312b1e83754dcc9bbe05fff922e9c80853df4e7dd356e",
+    "verification/local_corpus/adapter.mjs": "283d669281a6e18b5b9357da54a9e90eef8290c837bf36d1a8b7531a7cad5978",
+    "verification/watch_storage/supervise.py": "114598a51245c6ea0207b50709ebb3c9d9203ea3d8ff31ab472b4ca34cfde13c",
+    "verification/quality/phase16_sites.cjs": "5f3690f4a6fd4a3a2343c658f3fe89db397208e3c8f391b55ada9beeaae321f2",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "crates/cli/examples/file_boundary_probe.rs": "1270e6c4b00eb52884899b7701224f4d8a31f9b97912aa3d432de669eb286c3c",
+    "verification/file_boundaries/run.py": "0809a7fcedd36f763b5af2ed865b65c9b50bf13b308d3483fc8b0d689f783f45"
+  },
+  "suites": {
+    "security.test.ts": "d9646ccd0f934c06eb7a6280573178a1f01ef8abfbb5e756ddf96614f596c195"
+  },
+  "line_263_unguarded": {
+    "reference": {
+      "status": "passed",
+      "assertion_calls": 1
+    },
+    "rust": {
+      "status": "passed",
+      "assertion_calls": 0
+    }
+  },
+  "cases": [
+    {
+      "file": "security.test.ts",
+      "line": 53,
+      "title": "FileLock should acquire and release a lock",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 3
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected NaN to be $VITEST_PID // Object.is equality",
+        "assertion_calls": 2
+      }
+    },
+    {
+      "file": "security.test.ts",
+      "line": 65,
+      "title": "FileLock should prevent double acquisition within same process",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 1
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [Function] to throw error matching /locked by another process/ but got 'writer busy: another cooperating writ…'",
+        "assertion_calls": 1
+      }
+    },
+    {
+      "file": "security.test.ts",
+      "line": 77,
+      "title": "FileLock should detect and remove stale locks from dead processes",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 1
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 1
+      }
+    },
+    {
+      "file": "security.test.ts",
+      "line": 89,
+      "title": "FileLock should execute function with withLock",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 3
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected true to be false // Object.is equality",
+        "assertion_calls": 3
+      }
+    },
+    {
+      "file": "security.test.ts",
+      "line": 101,
+      "title": "FileLock should release lock even if function throws",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 2
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected true to be false // Object.is equality",
+        "assertion_calls": 2
+      }
+    },
+    {
+      "file": "security.test.ts",
+      "line": 113,
+      "title": "FileLock should execute async function with withLockAsync",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 3
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected true to be false // Object.is equality",
+        "assertion_calls": 3
+      }
+    },
+    {
+      "file": "security.test.ts",
+      "line": 125,
+      "title": "FileLock should release lock even if async function throws",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 2
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected true to be false // Object.is equality",
+        "assertion_calls": 2
+      }
+    },
+    {
+      "file": "security.test.ts",
+      "line": 137,
+      "title": "FileLock release should be idempotent",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 1
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 1
+      }
+    },
+    {
+      "file": "security.test.ts",
+      "line": 216,
+      "title": "Symlink escape prevention (#527) allows a real file inside the root (and realpaths consistently)",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 1
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 1
+      }
+    },
+    {
+      "file": "security.test.ts",
+      "line": 220,
+      "title": "Symlink escape prevention (#527) allows a not-yet-existing path inside the root (ENOENT — files about to be written)",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 1
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected null not to be null",
+        "assertion_calls": 1
+      }
+    },
+    {
+      "file": "security.test.ts",
+      "line": 224,
+      "title": "Symlink escape prevention (#527) rejects a lexical ../ traversal out of the root",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 1
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 1
+      }
+    },
+    {
+      "file": "security.test.ts",
+      "line": 228,
+      "title": "Symlink escape prevention (#527) rejects an in-repo symlink to an out-of-root FILE",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 1
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 1
+      }
+    },
+    {
+      "file": "security.test.ts",
+      "line": 233,
+      "title": "Symlink escape prevention (#527) rejects a path that escapes through an in-repo symlink to an out-of-root DIR",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 1
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 1
+      }
+    },
+    {
+      "file": "security.test.ts",
+      "line": 238,
+      "title": "Symlink escape prevention (#527) still allows an in-repo symlink that stays WITHIN the root (no over-blocking)",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 1
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected null not to be null",
+        "assertion_calls": 1
+      }
+    },
+    {
+      "file": "security.test.ts",
+      "line": 247,
+      "title": "Symlink escape prevention (#527) allowSymlinkEscape follows an in-repo symlink to an out-of-root FILE (indexing read)",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 1
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected null not to be null",
+        "assertion_calls": 1
+      }
+    },
+    {
+      "file": "security.test.ts",
+      "line": 252,
+      "title": "Symlink escape prevention (#527) allowSymlinkEscape follows a path through an in-repo out-of-root DIR symlink (indexing read)",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 1
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected null not to be null",
+        "assertion_calls": 1
+      }
+    },
+    {
+      "file": "security.test.ts",
+      "line": 257,
+      "title": "Symlink escape prevention (#527) allowSymlinkEscape STILL rejects a lexical ../ traversal (guard not waived)",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 1
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 1
+      }
+    },
+    {
+      "file": "security.test.ts",
+      "line": 263,
+      "title": "Symlink escape prevention (#527) end-to-end: getCode never serves an out-of-root file reached via a dir symlink",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 1
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: expected any number of assertion, but got none",
+        "assertion_calls": 0
+      }
+    },
+    {
+      "file": "security.test.ts",
+      "line": 282,
+      "title": "Symlink escape prevention (#527) end-to-end (#935): indexes source reached through an in-root dir symlink to outside",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 2
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to include 'vendoredHelper'",
+        "assertion_calls": 1
+      }
+    },
+    {
+      "file": "security.test.ts",
+      "line": 545,
+      "title": "JSON.parse Error Boundaries in DB should not crash when node has malformed JSON in decorators column",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 3
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: no such column: decorators",
+        "assertion_calls": 0
+      }
+    },
+    {
+      "file": "security.test.ts",
+      "line": 570,
+      "title": "JSON.parse Error Boundaries in DB should not crash when edge has malformed JSON in metadata column",
+      "expect_sites": 4,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 4
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: no such column: metadata",
+        "assertion_calls": 0
+      }
+    },
+    {
+      "file": "security.test.ts",
+      "line": 599,
+      "title": "JSON.parse Error Boundaries in DB should not crash when file record has malformed JSON in errors column",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 3
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: no such column: errors",
+        "assertion_calls": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+{
+  "binary_sha256": "842c4881d1fa39f8fdb82c7a1db62a36752fa7541b101bf082b59eb2fbbbb767",
+  "client_sha256": "6b57fe7e7054a0139d2f51dd0a20f571c99febbbd0b8ebdbbb788c3fc8cdb14c",
+  "harness_sha256": "229ea19f81bd0a983536f332cdbf306c76a108ceb64b88990631a5ff720f4d6a",
+  "checks": {
+    "default: only default explore grant": true,
+    "default: CLI equals negotiated SDK profileInfo isTrialEligible quotaInfo billingMethod": true,
+    "default: three real field definitions, cited": true,
+    "default: filename alone is not declaration evidence": true,
+    "default: privacy and no checkout fallback": true,
+    "default: no body without retention": true,
+    "default: CLI equals negotiated SDK getBillingMethod": true,
+    "default: exact named primary": true,
+    "default: CLI equals negotiated SDK widgets": true,
+    "default: plural/normalized widgets": true,
+    "default: CLI equals negotiated SDK résolutions": true,
+    "default: plural/normalized résolutions": true,
+    "default: CLI equals negotiated SDK résolutions": true,
+    "default: plural/normalized résolutions": true,
+    "default: CLI equals negotiated SDK widgets widget": true,
+    "default: plural and singular cannot manufacture two witnesses": true,
+    "default: CLI equals negotiated SDK cach cache caches": true,
+    "default: ambiguous alias group votes once cach cache caches": true,
+    "default: CLI equals negotiated SDK caches cache cach": true,
+    "default: ambiguous alias group votes once caches cache cach": true,
+    "default: CLI equals negotiated SDK write this check": true,
+    "default: filler-only words cannot corroborate actual callable": true,
+    "default: CLI equals negotiated SDK src/db/valve.ts": true,
+    "default: exact file precedence": true,
+    "default: CLI equals negotiated SDK how does the upgrade flow check the latest version": true,
+    "default: prose collision does not displace upgrader": true,
+    "default: CLI equals negotiated SDK check drain fire": true,
+    "default: co-named file still first": true,
+    "default: CLI equals negotiated SDK runUpgrade": true,
+    "default: shape-precise exact name remains first": true,
+    "default: CLI equals negotiated SDK widgets path:never/": true,
+    "default: absent explicit filter stays empty": true,
+    "default: CLI equals negotiated SDK widgets kind:enum": true,
+    "default: kind-filter miss stays empty": true,
+    "default: CLI equals negotiated SDK write this": true,
+    "default: no alias evidence on write this": true,
+    "default: CLI equals negotiated SDK common": true,
+    "default: no alias evidence on common": true,
+    "default: CLI equals negotiated SDK BarBaz": true,
+    "default: no alias evidence on BarBaz": true,
+    "default: ubiquitous lookup bounded": true,
+    "retained: only default explore grant": true,
+    "retained: CLI equals negotiated SDK profileInfo isTrialEligible quotaInfo billingMethod": true,
+    "retained: three real field definitions, cited": true,
+    "retained: filename alone is not declaration evidence": true,
+    "retained: privacy and no checkout fallback": true,
+    "retained: no body without retention": true,
+    "retained: CLI equals negotiated SDK getBillingMethod": true,
+    "retained: exact named primary": true,
+    "retained: CLI equals negotiated SDK widgets": true,
+    "retained: plural/normalized widgets": true,
+    "retained: CLI equals negotiated SDK résolutions": true,
+    "retained: plural/normalized résolutions": true,
+    "retained: CLI equals negotiated SDK résolutions": true,
+    "retained: plural/normalized résolutions": true,
+    "retained: CLI equals negotiated SDK widgets widget": true,
+    "retained: plural and singular cannot manufacture two witnesses": true,
+    "retained: CLI equals negotiated SDK cach cache caches": true,
+    "retained: ambiguous alias group votes once cach cache caches": true,
+    "retained: CLI equals negotiated SDK caches cache cach": true,
+    "retained: ambiguous alias group votes once caches cache cach": true,
+    "retained: CLI equals negotiated SDK write this check": true,
+    "retained: filler-only words cannot corroborate actual callable": true,
+    "retained: CLI equals negotiated SDK src/db/valve.ts": true,
+    "retained: exact file precedence": true,
+    "retained: CLI equals negotiated SDK how does the upgrade flow check the latest version": true,
+    "retained: prose collision does not displace upgrader": true,
+    "retained: CLI equals negotiated SDK check drain fire": true,
+    "retained: co-named file still first": true,
+    "retained: CLI equals negotiated SDK runUpgrade": true,
+    "retained: shape-precise exact name remains first": true,
+    "retained: CLI equals negotiated SDK widgets path:never/": true,
+    "retained: absent explicit filter stays empty": true,
+    "retained: CLI equals negotiated SDK widgets kind:enum": true,
+    "retained: kind-filter miss stays empty": true,
+    "retained: CLI equals negotiated SDK write this": true,
+    "retained: no alias evidence on write this": true,
+    "retained: CLI equals negotiated SDK common": true,
+    "retained: no alias evidence on common": true,
+    "retained: CLI equals negotiated SDK BarBaz": true,
+    "retained: no alias evidence on BarBaz": true,
+    "retained: ubiquitous lookup bounded": true,
+    "sibling decoy real and selectable": true,
+    "unscoped multi-archive rejected": true,
+    "unchanged binary": true
+  },
+  "observed": {
+    "default": {
+      "revision": "cg1-ast:b38737cdde41718561435d272d2fe3cf7880ecdecaef5b48734ef6724a75e0b7",
+      "field_paths": [
+        [
+          "getBillingMethod",
+          "billing/service.ts",
+          1
+        ],
+        [
+          "getProfileInfoV2",
+          "api/profile.ts",
+          2
+        ],
+        [
+          "loadQuotaInfo",
+          "api/profile.ts",
+          3
+        ]
+      ],
+      "prose_first": "src/upgrade/updater.ts",
+      "source_bytes": 0
+    },
+    "retained": {
+      "revision": "cg1-ast:7d934690b6638b30f1459e3d0810d6c62dd5ee008b245bb3469a05a44b81af3f",
+      "field_paths": [
+        [
+          "getBillingMethod",
+          "billing/service.ts",
+          1
+        ],
+        [
+          "getProfileInfoV2",
+          "api/profile.ts",
+          2
+        ],
+        [
+          "loadQuotaInfo",
+          "api/profile.ts",
+          3
+        ]
+      ],
+      "prose_first": "src/upgrade/updater.ts",
+      "source_bytes": 212
+    }
+  },
+  "passed": true
+}

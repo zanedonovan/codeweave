@@ -1,0 +1,30 @@
+{
+  "previous_cli_sha256": "e5b9a2974be16e8d15ea9038b411dfe1bde080ed370c8da1b055b8a686d8d6f3",
+  "current_cli_sha256": "842c4881d1fa39f8fdb82c7a1db62a36752fa7541b101bf082b59eb2fbbbb767",
+  "scip_producer_sha256": "6127479eb4bd8bb9ade18aa34b0a41acc7f35df321119e7464172ab91a1f0395",
+  "scope": "Producer-authentic named TS/JS/TSX checks plus separate intentionally displaced negative artifact; direct SDK facts, not editor, worker or runtime invocation guarantees.",
+  "checks": [
+    "real previous version accepted a purported declaration displaced to the recursive use",
+    "same source and same altered artifact republished on upgrade",
+    "new same-source archive does not bind through displaced occurrence",
+    "untouched other receiver survives independent of first",
+    "upgraded archive == fresh negative control",
+    "negative no-op",
+    "real compiler endpoint fromStore",
+    "real compiler endpoint fromPeer",
+    "real compiler endpoint accent",
+    "real compiler endpoint callArrow",
+    "real compiler endpoint readValue",
+    "real compiler endpoint showsBadge",
+    "equal method spellings never cross receiver owners",
+    "JS method has actual compiler endpoint, distinct from call-role classification",
+    "full raw compiler identities remain exact even for same spelling",
+    "invalid corpus does not change archive and does not become a no-op on retry",
+    "invalid corpus does not change archive and does not become a no-op on retry",
+    "regenerated real compiler source shift moves correct receiver edge once",
+    "all identity/edge/ref/revision rows agree after source movement",
+    "moved no-op",
+    "binary inputs unchanged"
+  ],
+  "script_sha256": "3c5d41d04b65c410c7acbc4350098d53a6dd23650963916a0ae08bec82996d7a"
+}

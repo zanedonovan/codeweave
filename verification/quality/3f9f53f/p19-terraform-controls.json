@@ -1,0 +1,36 @@
+{
+  "cli_sha256": "842c4881d1fa39f8fdb82c7a1db62a36752fa7541b101bf082b59eb2fbbbb767",
+  "script_sha256": "fb387a7cc4bd4077740098fed36e3864fcec47db7de4bfb850b1bfb088087c12",
+  "probes": {
+    "counterfeit-registry": 0,
+    "local-lookalike": 0,
+    "missing-component": 0,
+    "invalid-component": 0,
+    "literal-restore": 1
+  },
+  "duplicate_output_abstained": true,
+  "unrelated_layout_only_retained": false,
+  "same_line_empty_header_borrowed_other_source": false,
+  "bogus_alias_materialized": false,
+  "dynamic_path_recorded_as_literal": false,
+  "cold_warm_sync_fresh_identical": true,
+  "no_source_retention": true,
+  "ordinary_endpoint": [
+    [
+      "components/terraform/eks/main.tf",
+      "variable",
+      "output.reported"
+    ],
+    [
+      "components/terraform/net/outputs.tf",
+      "variable",
+      "output.answer"
+    ],
+    {
+      "basis": "terraform-remote-output-candidate",
+      "inputsEvaluated": false,
+      "stateVerified": false
+    }
+  ],
+  "terraform_runtime": "not invoked"
+}

@@ -1,0 +1,494 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "reference_pass": 33,
+  "native_pass": 32,
+  "suite_sha256": {
+    "extraction": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a"
+  },
+  "probe_sha256": {
+    "cli": "842c4881d1fa39f8fdb82c7a1db62a36752fa7541b101bf082b59eb2fbbbb767",
+    "source": "8cb9f1651aaad6ae13e4d247f9ca933b67322b01fe722f6981837abc81058f48",
+    "graph": "6f3208c58d077baac0a8466338042982e6d9da704feccfb3d84b2a98f4298473"
+  },
+  "harness_sha256": {
+    "verification/native_script_imports/run.py": "a4a5bb5218ab8cb0bf848dc2cbf9fad77bb68af57a33d4d02063133ee3f0f531",
+    "verification/native_script_imports/adapter.mjs": "a6cc2d12b5c2b898c0954468e0d8392dcf8b8fd36dc7ca7b0c11606f32209659",
+    "verification/extended_bodies/select.cjs": "1920c847a5cc1b14aad15503325e27bf9198bc44f7a650ca7633b902b3b36295",
+    "verification/extraction_bodies/run_extraction.py": "886596abe7256839645b46ba47541022aae3e6a655c842c7fc9e8d65d1a73ad0",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "verification/member_ownership/adapter.mjs": "da597cd120e4d3937f5e5005af34f5673015341c11e33fa858bd4c2ba6c63f02",
+    "verification/native_dialects/adapter.mjs": "93abc3e97f6a3d86a7054c1fa55747f838d2d072e7ff073890612b88ffa7b2ab",
+    "verification/extraction_bodies/adapter.mjs": "be8ecd8f78cc6baf6839220d905a38c434edf773c653c3931dd74abcd1e3cb2a",
+    "verification/c_family_rules/adapter.mjs": "a05388bb41022964d314678504b560df92f4ece074e739d5cd9cf09f972d1a1d",
+    "verification/graph_bodies/adapter.mjs": "a48ff860ec43a581bbca0e903cce054393da651824d8924013e7a05a60144fb4",
+    "verification/extended_bodies/graph-adapter.mjs": "5f6063200974337d31c180381eb30485ccf326d1281ddecff70eeb3c61316b97",
+    "verification/portable_bodies/adapter.mjs": "afe26663124b8f4de706ea35df062e52c9923101d83539b1af3f752506b03ee5",
+    "crates/extract/examples/c_family_probe.rs": "1b91ddbce450765bb7e9b6d323f7ab7d13bc220e3b4029bdb6fa0ae9b4e7a2b9",
+    "crates/core/examples/graph_query_probe.rs": "fd7d28089e5d1232033c57b1d4389d5e6d380d53a60a2af1e7f656400f6747b7"
+  },
+  "cases": [
+    {
+      "file": "extraction.test.ts",
+      "title": "Lua/Luau require resolution resolves a dotted Lua require and an instance-path Luau require to their module files",
+      "line": 6332,
+      "expect_sites": 4,
+      "level": "published project",
+      "phase": "native_observation_failed",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: dotted Lua require resolves to the module: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Lua Extraction Language detection should detect Lua files",
+      "line": 8114,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Lua Extraction Language detection should report Lua as supported",
+      "line": 8119,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Lua Extraction Function extraction should extract global and local functions",
+      "line": 8126,
+      "expect_sites": 4,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Lua Extraction Function extraction should split table/method functions into a receiver and method name",
+      "line": 8140,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Lua Extraction Variable extraction should extract local variable declarations",
+      "line": 8155,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Lua Extraction Import extraction (require) should extract require() in local declarations and bare calls",
+      "line": 8168,
+      "expect_sites": 4,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Lua Extraction Import extraction (require) should keep extracting require across many sequential parses",
+      "line": 8190,
+      "expect_sites": 1,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Lua Extraction Call extraction should record intra-file calls as resolvable references",
+      "line": 8201,
+      "expect_sites": 1,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Luau Extraction Language detection should detect Luau files",
+      "line": 8221,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Luau Extraction Language detection should report Luau as supported",
+      "line": 8226,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Luau Extraction Type aliases should extract `type` and `export type` definitions",
+      "line": 8233,
+      "expect_sites": 4,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Luau Extraction Typed functions and methods should capture typed signatures and split methods by receiver",
+      "line": 8250,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Luau Extraction Imports and variables should extract string and Roblox instance-path require imports",
+      "line": 8269,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Solidity Extraction Language detection should detect Solidity files",
+      "line": 8471,
+      "expect_sites": 1,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Solidity Extraction Language detection should report Solidity as supported",
+      "line": 8475,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Solidity Extraction Container extraction should extract contract / interface / library as class-likes",
+      "line": 8482,
+      "expect_sites": 4,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Solidity Extraction Container extraction should emit extends references for `is X, Y` inheritance",
+      "line": 8494,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Solidity Extraction Method extraction should extract methods, modifiers, and constructor with signatures",
+      "line": 8510,
+      "expect_sites": 10,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Solidity Extraction Struct, enum, and field extraction should extract struct, enum, and enum members",
+      "line": 8534,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Solidity Extraction Struct, enum, and field extraction should extract state variables, struct members, events, errors as fields",
+      "line": 8542,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Solidity Extraction Struct, enum, and field extraction should treat `constant_variable_declaration` as a constant, not a variable",
+      "line": 8553,
+      "expect_sites": 1,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Solidity Extraction Import and call extraction should extract import directives with the source path as the module name",
+      "line": 8565,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Solidity Extraction Import and call extraction should produce calls refs for emit, revert, and library/method calls",
+      "line": 8572,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Solidity Extraction Import and call extraction should produce calls refs for modifier invocations and base-constructor invocations",
+      "line": 8585,
+      "expect_sites": 4,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "R Extraction Language detection should detect R files (both extension cases)",
+      "line": 9087,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "R Extraction Language detection should report R as supported",
+      "line": 9092,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "R Extraction Function extraction extracts every assignment form, lambdas, and nested functions",
+      "line": 9099,
+      "expect_sites": 6,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "R Extraction Function extraction attributes body calls to the enclosing function",
+      "line": 9119,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "R Extraction Imports extracts library/require/source as imports, not calls",
+      "line": 9137,
+      "expect_sites": 5,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "R Extraction Variables and constants extracts top-level assignments; ALL_CAPS as constants; right-assign too",
+      "line": 9159,
+      "expect_sites": 4,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "R Extraction Classes extracts S4/R5/R6 class calls as classes with their list methods",
+      "line": 9181,
+      "expect_sites": 7,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "R Extraction Classes extracts ggproto classes with direct-arg methods and the parent as extends",
+      "line": 9209,
+      "expect_sites": 4,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    }
+  ]
+}

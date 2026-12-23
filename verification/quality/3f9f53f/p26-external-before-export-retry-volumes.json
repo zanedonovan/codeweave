@@ -1,0 +1,162 @@
+{
+  "start": {
+    "targets": {
+      "cargo_target": "254:16",
+      "helper_target": "254:16",
+      "linker_tmp": "254:16",
+      "raw_workspace_profiles": "254:16",
+      "raw_external_cli": "254:16",
+      "report_and_merge": "254:16",
+      "verified_elf_overflow": "0:39"
+    },
+    "filesystems": {
+      "254:16": {
+        "capacity_bytes": 20957446144,
+        "free_bytes": 2604613632,
+        "available_bytes": 1514094592,
+        "available_inodes": 1148730,
+        "total_inodes": 1310720,
+        "block_size": 4096
+      },
+      "0:39": {
+        "capacity_bytes": 5225701376,
+        "free_bytes": 1159069696,
+        "available_bytes": 1159069696,
+        "available_inodes": 1274866,
+        "total_inodes": 1275806,
+        "block_size": 4096
+      }
+    }
+  },
+  "filesystems": {
+    "254:16": {
+      "mount": "/workspace",
+      "fs_type": "ext4",
+      "mount_quota_options": [],
+      "quota_tool_available": false,
+      "process_file_size_limit": [
+        -1,
+        -1
+      ],
+      "quota_note": "statvfs available blocks are measured for this caller. Absence of a quota option or utility is not evidence that no external limit exists."
+    },
+    "0:39": {
+      "mount": "/tmp",
+      "fs_type": "tmpfs",
+      "mount_quota_options": [],
+      "quota_tool_available": false,
+      "process_file_size_limit": [
+        -1,
+        -1
+      ],
+      "quota_note": "statvfs available blocks are measured for this caller. Absence of a quota option or utility is not evidence that no external limit exists."
+    }
+  },
+  "terminal": {
+    "targets": {
+      "cargo_target": "254:16",
+      "helper_target": "254:16",
+      "linker_tmp": "254:16",
+      "raw_workspace_profiles": "254:16",
+      "raw_external_cli": "254:16",
+      "report_and_merge": "254:16",
+      "verified_elf_overflow": "0:39"
+    },
+    "filesystems": {
+      "254:16": {
+        "capacity_bytes": 20957446144,
+        "free_bytes": 1620377600,
+        "available_bytes": 529858560,
+        "available_inodes": 1176885,
+        "total_inodes": 1310720,
+        "block_size": 4096
+      },
+      "0:39": {
+        "capacity_bytes": 5225701376,
+        "free_bytes": 699789312,
+        "available_bytes": 699789312,
+        "available_inodes": 1274863,
+        "total_inodes": 1275806,
+        "block_size": 4096
+      }
+    }
+  },
+  "samples": 156,
+  "last_observed_linker": {},
+  "per_stage_low_water": {
+    "resumed-after-second-hold": {
+      "254:16": {
+        "samples": 110,
+        "available_bytes_low": 926957568,
+        "available_inodes_low": 1147403
+      },
+      "0:39": {
+        "samples": 110,
+        "available_bytes_low": 898801664,
+        "available_inodes_low": 1274547
+      }
+    },
+    "restore-for-export": {
+      "254:16": {
+        "samples": 44,
+        "available_bytes_low": 532221952,
+        "available_inodes_low": 1176271
+      },
+      "0:39": {
+        "samples": 44,
+        "available_bytes_low": 699789312,
+        "available_inodes_low": 1274863
+      }
+    },
+    "workspace-and-external-export": {
+      "254:16": {
+        "samples": 2,
+        "available_bytes_low": 529858560,
+        "available_inodes_low": 1176885
+      },
+      "0:39": {
+        "samples": 2,
+        "available_bytes_low": 699789312,
+        "available_inodes_low": 1274863
+      }
+    }
+  },
+  "per_stage_sampled_write_group_max_bytes": {
+    "resumed-after-second-hold": {
+      "coverage_target": 8378253312,
+      "linker_tmp": 275050496,
+      "workspace_profraw": 544718848,
+      "runtime_profraw": 1003520,
+      "verified_elf_overflow": 4056940544
+    },
+    "restore-for-export": {
+      "coverage_target": 10516025344,
+      "linker_tmp": 8814592,
+      "workspace_profraw": 544718848,
+      "runtime_profraw": 1003520,
+      "verified_elf_overflow": 4516220928
+    },
+    "workspace-and-external-export": {
+      "coverage_target": 10516033536,
+      "linker_tmp": 11153408,
+      "workspace_profraw": 544718848,
+      "runtime_profraw": 1003520,
+      "verified_elf_overflow": 4516220928
+    }
+  },
+  "stage_intervals": {
+    "resumed-after-second-hold": {
+      "first_observed_unix": 1798059079,
+      "last_observed_unix": 1798059298
+    },
+    "restore-for-export": {
+      "first_observed_unix": 1798059300,
+      "last_observed_unix": 1798059386
+    },
+    "workspace-and-external-export": {
+      "first_observed_unix": 1798059388,
+      "last_observed_unix": 1798059390
+    }
+  },
+  "scope": "Distinct filesystem available blocks/inodes, sampled not exact peak; no overlapping free-space sums. du groups can share hardlinks or change concurrently. No unreported quota is assumed. First/last sample times in UTC Unix seconds."
+}

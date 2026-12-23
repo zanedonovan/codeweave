@@ -1,0 +1,39 @@
+{
+  "client": "codex-cli 0.172.0-alpha.2",
+  "client_sha256": "b8c20a7af7f4608bd02dea61981fa42de10e49101ae19bfa9bff1ed6bc400ec0",
+  "cli_sha256": "842c4881d1fa39f8fdb82c7a1db62a36752fa7541b101bf082b59eb2fbbbb767",
+  "runner_sha256": "f55f3ce2b2ef6a73171f68c6a38756916e3a98537fc3a77236c39e6971f04bcb",
+  "scope": {
+    "A": {
+      "version": "0.1.0",
+      "installedPathRelativeToCODEX_HOME": "plugins/cache/codeweave-local/codeweave/0.1.0",
+      "skill_sha256": "e77e813bd01f2a6344252e20f4eabe36074abefde1ea2577d4ada7160bf94845",
+      "descriptor_sha256": "91dd0e3aec54cc86827f0419f0c7476173e968a789ded3f784354d1f8356e2f8",
+      "matched_own_marker": true,
+      "excluded_other_marker": true,
+      "protocol": "2025-11-25"
+    },
+    "A_after_market_source_change": {
+      "version": "0.1.0",
+      "installedPathRelativeToCODEX_HOME": "plugins/cache/codeweave-local/codeweave/0.1.0",
+      "skill_sha256": "e77e813bd01f2a6344252e20f4eabe36074abefde1ea2577d4ada7160bf94845",
+      "descriptor_sha256": "91dd0e3aec54cc86827f0419f0c7476173e968a789ded3f784354d1f8356e2f8",
+      "matched_own_marker": true,
+      "excluded_other_marker": true,
+      "protocol": "2025-11-25"
+    },
+    "B_after_remove_add": {
+      "version": "0.1.1",
+      "installedPathRelativeToCODEX_HOME": "plugins/cache/codeweave-local/codeweave/0.1.1",
+      "skill_sha256": "a9bd52e95b05b5265ab9c690a1fabea3500d947d9ab43be6064ca52c41e37317",
+      "descriptor_sha256": "5ad6d370be2cf194790a9c93a534c2c96cfdb1c0b432dd55518c233ba481010d",
+      "matched_own_marker": true,
+      "excluded_other_marker": true,
+      "protocol": "2025-11-25"
+    }
+  },
+  "old_cache_removed": true,
+  "new_cache_removed": true,
+  "network_denied_for_codex": true,
+  "qualification": "Synthetic plugin variants from the tracked local template; actual Codex CLI/cache, separately executed cached MCP command and real graph queries; no model, automatic refresh, Brew, published marketplace or other client."
+}

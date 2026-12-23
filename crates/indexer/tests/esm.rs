@@ -567,3 +567,224 @@ function interfaceOnly(){interface target {x:number};return target();}
         assert_eq!(calls(name), vec![("scope.ts".into(), "target".into())]);
     }
 }
+
+#[cfg(unix)]
+#[test]
+fn arkts_ohpm_explicit_manifest_and_nominal_field_retract_without_name_guess() {
+    let d = tempdir().unwrap();
+    let src = "feature/goods/src/GoodsVm.ets";
+    let report = "feature/goods/src/report.ts";
+    let target = "core/data/src/CartRepository.ets";
+    let other = "other/data/src/CartRepository.ets";
+    let package = "feature/goods/oh-package.json5";
+    let main = "core/data/oh-package.json5";
+    let source="import { CartRepository } from 'data';\nexport class GoodsVm {\n  private cart: CartRepository = new CartRepository();\n  add(id: string): void { /* 🧭 */ this.cart.addToCart(id); }\n}\n";
+    let member = "export class CartRepository {\n  addToCart(id: string): void {}\n}";
+    for (p,s) in [
+        (src,source),
+        (report,"import { CartRepository } from 'data';\nexport function report(cart: CartRepository): string {return typeof cart;}"),
+        (package,"{name:'goods',dependencies:{data:'file:../../core/data'}}"),
+        (main,"{name:'data',main:'src/entry.ets'}"),
+        ("core/data/src/entry.ets","export { CartRepository } from './CartRepository';"),
+        (target,member),
+        ("other/data/oh-package.json5","{name:'data',main:'src/entry.ets'}"),
+        ("other/data/src/entry.ets","export { CartRepository } from './CartRepository';"),
+        (other,member),
+    ] {put(d.path(),p,s);}
+    let mut store = Store::memory().unwrap();
+    let mut replay = |want: Option<&str>| {
+        let r = index(&mut store, d.path(), "r", &Default::default()).unwrap();
+        let g = store.snapshot("r").unwrap().unwrap();
+        let got = callees(&g, src, "add");
+        assert_eq!(
+            got,
+            want.map(|p| vec![(p.into(), "addToCart".into())])
+                .unwrap_or_default()
+        );
+        if let Some(path) = want {
+            let f = g.files.iter().find(|f| f.path == src).unwrap();
+            let e = f
+                .edges
+                .iter()
+                .find(|e| e.metadata["basis"] == "arkts-ohpm-nominal-property")
+                .unwrap();
+            assert_eq!(e.line, Some(4));
+            assert_eq!(
+                e.column,
+                Some(
+                    source
+                        .lines()
+                        .nth(3)
+                        .unwrap()
+                        .split("this.cart")
+                        .next()
+                        .unwrap()
+                        .encode_utf16()
+                        .count() as u32
+                )
+            );
+            assert_eq!(e.metadata["runtimeVerified"], false);
+            let caller = g.files.iter().find(|f| f.path == report).unwrap();
+            assert!(caller.edges.iter().any(|e| e.kind == "references"
+                && g.files
+                    .iter()
+                    .find(|f| f.path == path)
+                    .unwrap()
+                    .nodes
+                    .iter()
+                    .any(|n| n.id == e.target && n.name == "CartRepository")));
+        }
+        let mut fresh = Store::memory().unwrap();
+        index(&mut fresh, d.path(), "r", &Default::default()).unwrap();
+        assert_eq!(g.files, fresh.snapshot("r").unwrap().unwrap().files);
+        r
+    };
+    replay(Some(target));
+    put(
+        d.path(),
+        package,
+        "{name:'goods',dependencies:{data:'file:../../other/data'}}",
+    );
+    assert_eq!(replay(Some(other)).extracted, 0);
+    put(
+        d.path(),
+        package,
+        "{name:'goods',dependencies:{data:'version'}}",
+    );
+    assert_eq!(replay(None).extracted, 0);
+    put(
+        d.path(),
+        package,
+        "{name:'goods',dependencies:{data:'file:../../core/data'}}",
+    );
+    replay(Some(target));
+    put(
+        d.path(),
+        target,
+        &member.replace("addToCart(id", "private addToCart(id"),
+    );
+    replay(None);
+    put(
+        d.path(),
+        target,
+        &member.replace(
+            "addToCart(id: string)",
+            "addToCart(id: string, extra: number)",
+        ),
+    );
+    replay(None);
+    put(d.path(), target, member);
+    put(
+        d.path(),
+        src,
+        &source.replace(
+            "  add(id",
+            "  reset(x: CartRepository): void { this.cart = x; }\n  add(id",
+        ),
+    );
+    replay(None);
+    put(d.path(), src, source);
+    replay(Some(target));
+}
+
+#[test]
+fn arkui_named_event_subscription_requires_exact_provider_constructor_constant_and_site() {
+    let source = r#"import emitter from '@ohos.events.emitter';
+export class EmitterConst {
+  static readonly ADD_EVENT_ID: number = 2;
+  static readonly OTHER_EVENT_ID: number = 2;
+}
+class EventsId {
+  eventId: number;
+  constructor(eventId: number) { this.eventId = eventId; }
+}
+export class Bus {
+  subscribeCart(callback: Function): void {
+    let a: EventsId = new EventsId(EmitterConst.ADD_EVENT_ID);
+    emitter.on(a, (eventData) => { callback(eventData); });
+  }
+  publishAdd(goodId: number): void {
+    let b: EventsId = new EventsId(EmitterConst.ADD_EVENT_ID);
+    /* 🧭 */ emitter.emit(b);
+  }
+}
+"#;
+    let d = tempdir().unwrap();
+    put(d.path(), "Bus.ets", source);
+    let mut store = Store::memory().unwrap();
+    let mut verify = |candidate: &str, yes: bool| {
+        put(d.path(), "Bus.ets", candidate);
+        index(&mut store, d.path(), "r", &Default::default()).unwrap();
+        let g = store.snapshot("r").unwrap().unwrap();
+        let f = &g.files[0];
+        let links: Vec<_> = f
+            .edges
+            .iter()
+            .filter(|e| e.metadata["synthesizedBy"] == "arkui-emitter")
+            .collect();
+        assert_eq!(links.len(), usize::from(yes), "{candidate}");
+        if yes {
+            let e = links[0];
+            assert_eq!(e.kind, "possible_event_subscription");
+            assert_eq!(e.metadata["deliveryVerified"], false);
+            assert_eq!(e.metadata["runtimeVerified"], false);
+            let pub_id = f
+                .nodes
+                .iter()
+                .find(|n| n.qualified_name == "Bus::publishAdd")
+                .unwrap()
+                .id
+                .as_str();
+            let sub_id = f
+                .nodes
+                .iter()
+                .find(|n| n.qualified_name == "Bus::subscribeCart")
+                .unwrap()
+                .id
+                .as_str();
+            assert_eq!(e.source, pub_id);
+            assert_eq!(e.target, sub_id);
+            assert_eq!(e.line, Some(17));
+            let col = source
+                .lines()
+                .nth(16)
+                .unwrap()
+                .split("emitter.emit")
+                .next()
+                .unwrap()
+                .encode_utf16()
+                .count() as u32;
+            assert_eq!(e.column, Some(col));
+            assert_eq!(e.metadata["subscriptionAt"]["line"], 13);
+            assert!(!f
+                .edges
+                .iter()
+                .any(|e| e.kind == "calls" && e.source == pub_id && e.target == sub_id));
+        }
+        let mut fresh = Store::memory().unwrap();
+        index(&mut fresh, d.path(), "r", &Default::default()).unwrap();
+        assert_eq!(g.files, fresh.snapshot("r").unwrap().unwrap().files);
+    };
+    verify(source, true);
+    for changed in [
+        source.replace("'@ohos.events.emitter'","'./emitter'"),
+        source.replace("emitter.emit(b);","emitter.emit({eventId:2});"),
+        source.replace("let b: EventsId = new EventsId(EmitterConst.ADD_EVENT_ID);","let b: EventsId = new EventsId(EmitterConst.OTHER_EVENT_ID);"),
+        source.replace("this.eventId = eventId","this.eventId = 3"),
+        source.replace("emitter.on(a, (eventData) => { callback(eventData); });","emitter.on(a, callback);"),
+        source.replace("static readonly ADD_EVENT_ID","static ADD_EVENT_ID"),
+        source.replace("/* 🧭 */ emitter.emit(b);","b = new EventsId(EmitterConst.OTHER_EVENT_ID); emitter.emit(b);"),
+        format!("{source}\nObject.assign(emitter, {{}});"),
+        format!("{source}\nconst mirror={{emitter}};"),
+        format!("{source}\nconst mirror={{EmitterConst}};"),
+        format!("{source}\nEmitterConst.reset();"),
+        format!("{source}\nObject.assign(EmitterConst.prototype, {{}});"),
+        format!("{source}\nconst leak=new Unknown(EmitterConst.prototype);"),
+        format!("{source}\nfunction extra(){{ emitter.emit({{eventId:2}}); }}"),
+        format!("{source}\nclass Extra {{\n subscribe(callback: Function) {{ let c: EventsId = new EventsId(EmitterConst.ADD_EVENT_ID); emitter.on(c, callback); }}\n}}"),
+
+        format!("{source}\nEmitterConst.ADD_EVENT_ID = 4;"),
+        format!("{source}\nclass More {{\n publishAgain() {{ let c: EventsId = new EventsId(EmitterConst.ADD_EVENT_ID); emitter.emit(c); }}\n}}"),
+    ] {verify(&changed,false);}
+    verify(source, true);
+}

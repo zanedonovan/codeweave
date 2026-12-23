@@ -1,0 +1,207 @@
+{
+  "previous_sha256": "f0b6bfce52d2374801a65d5adedf7d56af532372222c3ea2fc8ece40236eb911",
+  "candidate_sha256": "842c4881d1fa39f8fdb82c7a1db62a36752fa7541b101bf082b59eb2fbbbb767",
+  "driver_sha256": "994883bb1cb0c85ae65bd40526957e4e1c5347f5a1bc35f0986fa0549c49597d",
+  "fixture_sha256": {
+    "features.ts": "17c8840da22d337a915d0ebe7075f296fea5b94e6ae10a59fe3c9dba094e1976",
+    "controllers.ts": "69749aed5bd84af8b599adfb75e6fe8330f13c8b1d6b4a4fe60a6affac806dd2",
+    "root.ts": "ddf2cbb1b49e404a52dfc59cceb568e10947cfbe4a93a0221cf25e1a9e580428",
+    "package.json": "a7d9afdb0de9a4e5f3be591874656ac7fcd6a1e765d570c9ad9b38d02fcbf270"
+  },
+  "states": [
+    {
+      "published": true,
+      "revision": "cg1-ast:1d6ce36d17416268141ae89e4eb98c76601d309a3f3d5019241ca3112bf8ea86",
+      "extracted": 3,
+      "reused": 0
+    },
+    {
+      "published": true,
+      "revision": "cg1-ast:6429f559080f92081e00e800d68a4d488be70c12c58cd60bad2d55e839f6d041",
+      "extracted": 3,
+      "reused": 0
+    },
+    {
+      "published": true,
+      "revision": "cg1-ast:6429f559080f92081e00e800d68a4d488be70c12c58cd60bad2d55e839f6d041",
+      "extracted": 3,
+      "reused": 0
+    },
+    {
+      "published": false,
+      "revision": "cg1-ast:6429f559080f92081e00e800d68a4d488be70c12c58cd60bad2d55e839f6d041",
+      "extracted": 0,
+      "reused": 3
+    }
+  ],
+  "previous": {
+    "GET /v1/quote": {
+      "id": "route:2baef4fb573768087c3563955fafe09d",
+      "handler": "method:1a7d92e38190f0c8067d11df1b41dba3",
+      "handlerName": "Billing::quote",
+      "edge": {
+        "column": 41,
+        "from": {
+          "id": "route:2baef4fb573768087c3563955fafe09d",
+          "repo": "r"
+        },
+        "kind": "references",
+        "line": 2,
+        "provenance": "heuristic",
+        "to": {
+          "id": "method:1a7d92e38190f0c8067d11df1b41dba3",
+          "repo": "r"
+        }
+      },
+      "mount": null
+    },
+    "GET /users/:id": {
+      "id": "route:6cd26ab35ffe195e99d0b1094504b426",
+      "handler": "method:82ad5cafda21177b038e74d66258fc83",
+      "handlerName": "Users::lookup",
+      "edge": {
+        "column": 42,
+        "from": {
+          "id": "route:6cd26ab35ffe195e99d0b1094504b426",
+          "repo": "r"
+        },
+        "kind": "references",
+        "line": 3,
+        "provenance": "heuristic",
+        "to": {
+          "id": "method:82ad5cafda21177b038e74d66258fc83",
+          "repo": "r"
+        }
+      },
+      "mount": null
+    }
+  },
+  "upgraded": {
+    "GET /v1/quote": {
+      "id": "route:2baef4fb573768087c3563955fafe09d",
+      "handler": "method:1a7d92e38190f0c8067d11df1b41dba3",
+      "handlerName": "Billing::quote",
+      "edge": {
+        "column": 41,
+        "from": {
+          "id": "route:2baef4fb573768087c3563955fafe09d",
+          "repo": "r"
+        },
+        "kind": "references",
+        "line": 2,
+        "provenance": "heuristic",
+        "to": {
+          "id": "method:1a7d92e38190f0c8067d11df1b41dba3",
+          "repo": "r"
+        }
+      },
+      "mount": {
+        "column": 37,
+        "line": 6,
+        "path": "/admin/v1/quote",
+        "runtimeVerified": false,
+        "sourceFile": "root.ts"
+      }
+    },
+    "GET /users/:id": {
+      "id": "route:6cd26ab35ffe195e99d0b1094504b426",
+      "handler": "method:82ad5cafda21177b038e74d66258fc83",
+      "handlerName": "Users::lookup",
+      "edge": {
+        "column": 42,
+        "from": {
+          "id": "route:6cd26ab35ffe195e99d0b1094504b426",
+          "repo": "r"
+        },
+        "kind": "references",
+        "line": 3,
+        "provenance": "heuristic",
+        "to": {
+          "id": "method:82ad5cafda21177b038e74d66258fc83",
+          "repo": "r"
+        }
+      },
+      "mount": {
+        "column": 82,
+        "line": 6,
+        "path": "/admin/teams/users/:id",
+        "runtimeVerified": false,
+        "sourceFile": "root.ts"
+      }
+    }
+  },
+  "fresh": {
+    "GET /v1/quote": {
+      "id": "route:2baef4fb573768087c3563955fafe09d",
+      "handler": "method:1a7d92e38190f0c8067d11df1b41dba3",
+      "handlerName": "Billing::quote",
+      "edge": {
+        "column": 41,
+        "from": {
+          "id": "route:2baef4fb573768087c3563955fafe09d",
+          "repo": "r"
+        },
+        "kind": "references",
+        "line": 2,
+        "provenance": "heuristic",
+        "to": {
+          "id": "method:1a7d92e38190f0c8067d11df1b41dba3",
+          "repo": "r"
+        }
+      },
+      "mount": {
+        "column": 37,
+        "line": 6,
+        "path": "/admin/v1/quote",
+        "runtimeVerified": false,
+        "sourceFile": "root.ts"
+      }
+    },
+    "GET /users/:id": {
+      "id": "route:6cd26ab35ffe195e99d0b1094504b426",
+      "handler": "method:82ad5cafda21177b038e74d66258fc83",
+      "handlerName": "Users::lookup",
+      "edge": {
+        "column": 42,
+        "from": {
+          "id": "route:6cd26ab35ffe195e99d0b1094504b426",
+          "repo": "r"
+        },
+        "kind": "references",
+        "line": 3,
+        "provenance": "heuristic",
+        "to": {
+          "id": "method:82ad5cafda21177b038e74d66258fc83",
+          "repo": "r"
+        }
+      },
+      "mount": {
+        "column": 82,
+        "line": 6,
+        "path": "/admin/teams/users/:id",
+        "runtimeVerified": false,
+        "sourceFile": "root.ts"
+      }
+    }
+  },
+  "controls": {
+    "omit_registered_controller": {
+      "GET /v1/quote": "/admin/v1/quote",
+      "GET /users/:id": null
+    },
+    "forChild_absent": {
+      "GET /v1/quote": null,
+      "GET /users/:id": null
+    },
+    "compiler_path_override": {
+      "GET /v1/quote": null,
+      "GET /users/:id": null
+    },
+    "restore": {
+      "GET /v1/quote": "/admin/v1/quote",
+      "GET /users/:id": "/admin/teams/users/:id"
+    }
+  },
+  "stage": false,
+  "scope": "Declared group path and unchanged controller handler reference; no deployed URL or live request."
+}

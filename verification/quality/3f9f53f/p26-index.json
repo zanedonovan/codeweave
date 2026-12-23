@@ -1,0 +1,246 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "source_sha256": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a",
+  "native_pass": 14,
+  "reference_pass": 17,
+  "prior_pass": 10,
+  "gains": [
+    5193,
+    5738,
+    6224,
+    8911
+  ],
+  "losses": [],
+  "new_declaration_sites": 0,
+  "probe_sha256": {
+    "cli": "842c4881d1fa39f8fdb82c7a1db62a36752fa7541b101bf082b59eb2fbbbb767",
+    "source": "b4b7a781bfb42d8d465a10bf1ebf5db7af973c6338be0be2194e301c0d528ee1",
+    "graph": "6f3208c58d077baac0a8466338042982e6d9da704feccfb3d84b2a98f4298473"
+  },
+  "prior_sha256": {
+    "p16-native.json": "9bc644be5a19f34e73d7d20ab7a67463689cc4a081e35baec4d3080129755e46",
+    "p15-imports.json": "03a6b667c268aedad3620dc4c9773b020b6fbe1099404ee678a9a7e11a8d5333"
+  },
+  "harness_sha256": {
+    "verification/providers26/replay.py": "c9744d8982ccaca412b740383e5a97f1dafdb513e44887056f95cdc6fe6ec6bd",
+    "verification/extended_bodies/select.cjs": "1920c847a5cc1b14aad15503325e27bf9198bc44f7a650ca7633b902b3b36295",
+    "verification/extraction_bodies/run_extraction.py": "886596abe7256839645b46ba47541022aae3e6a655c842c7fc9e8d65d1a73ad0",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "verification/extraction_bodies/adapter.mjs": "be8ecd8f78cc6baf6839220d905a38c434edf773c653c3931dd74abcd1e3cb2a",
+    "verification/c_family_rules/adapter.mjs": "a05388bb41022964d314678504b560df92f4ece074e739d5cd9cf09f972d1a1d",
+    "verification/graph_bodies/adapter.mjs": "a48ff860ec43a581bbca0e903cce054393da651824d8924013e7a05a60144fb4",
+    "verification/extended_bodies/graph-adapter.mjs": "5f6063200974337d31c180381eb30485ccf326d1281ddecff70eeb3c61316b97",
+    "verification/portable_bodies/adapter.mjs": "afe26663124b8f4de706ea35df062e52c9923101d83539b1af3f752506b03ee5",
+    "verification/native_dialects/adapter.mjs": "93abc3e97f6a3d86a7054c1fa55747f838d2d072e7ff073890612b88ffa7b2ab",
+    "verification/import_bindings/adapter.mjs": "ff9e95c40f7d4e09598994d64c892f1b3928f1f87447c9faf31f9561572e6b04"
+  },
+  "cases": [
+    {
+      "file": "extraction.test.ts",
+      "title": "Kotlin Multiplatform expect/actual links expect declarations to platform actual implementations and surfaces them in impact",
+      "line": 5193,
+      "expect_sites": 7,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Kotlin Multiplatform expect/actual links an expect class to an actual typealias (different node kinds)",
+      "line": 5272,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be defined"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Static-member / value-read references links a type referenced only via a static field / enum value (and ignores lowercase receivers)",
+      "line": 5738,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Static-member / value-read references does not link a static-member read across language families (coincidental name)",
+      "line": 5781,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Cross-language type/import gate (RN name collisions) a TS PascalCase type ref lands on the TS type, never a same-named native class",
+      "line": 5819,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: TS type captured the ref (re-pointed): expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Cross-language type/import gate (RN name collisions) gates a cross-family import name collision but keeps same-family imports",
+      "line": 5861,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Same-directory include + KMP import resolution a C/C++ #include resolves to the same-directory header, not a same-named one elsewhere",
+      "line": 6196,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Same-directory include + KMP import resolution a Kotlin Multiplatform commonMain import resolves to the expect, not a platform actual",
+      "line": 6224,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Python import dependency linking (blast-radius recall) emits an imports reference per name in a `from module import ...` (incl. value/aliased)",
+      "line": 8747,
+      "expect_sites": 5,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Python import dependency linking (blast-radius recall) a Python value imported but never called still makes the importer a dependent",
+      "line": 8764,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to include 'pkg/bar.py'"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Python import dependency linking (blast-radius recall) resolves `from . import submodule` + `submodule.func()` to the submodule",
+      "line": 8782,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Python import dependency linking (blast-radius recall) a module import is a dependency even when the used member is re-exported elsewhere",
+      "line": 8802,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Go cross-package composite literals (blast-radius recall) links a cross-package struct composite literal to the defining package",
+      "line": 8828,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Go cross-package composite literals (blast-radius recall) links a composite literal in a package-level var registry",
+      "line": 8845,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Go cross-package composite literals (blast-radius recall) attributes a call inside a top-level closure (cobra RunE) to the var, not the file (#693)",
+      "line": 8865,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Go cross-package composite literals (blast-radius recall) links a parenthesized pointer type conversion `(*T)(x)` to the type",
+      "line": 8893,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Go cross-package composite literals (blast-radius recall) links an implementation reached only through a Go interface (implicit satisfaction, #584)",
+      "line": 8911,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    }
+  ]
+}

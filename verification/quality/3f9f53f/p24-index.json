@@ -1,0 +1,293 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "cli_sha256": "842c4881d1fa39f8fdb82c7a1db62a36752fa7541b101bf082b59eb2fbbbb767",
+  "sdk_sha256": "1de90700b2a5f087d3610376b129d11732779d3aac762b473b72668339630373",
+  "sources": {
+    "scip-guard": "9d2cfe99044ae80ded572a12020d3506acbd0d021059a4a7990e0c54d77abc0e",
+    "symbol-parser": "6e76477d4e04ebac3ebbfa7aa86f5853024d1c5eac2323ded12f88d53672f9ca",
+    "scip-phonebook": "49572fa0fe2816da604200d01c6302a57467de16f626385aa5a5498fcccad686"
+  },
+  "harness_sha256": {
+    "verification/scip_inputs24/run.py": "723e94e644a30b499ee4ecb96c268beb77161a3c7929b02cb6264876c8609b14",
+    "verification/scip_inputs24/adapter.mjs": "5cd05cd85244366e84197815fd9378df1c43e077d5b6bdd0f87ee486f277f5f9",
+    "verification/extended_bodies/select.cjs": "1920c847a5cc1b14aad15503325e27bf9198bc44f7a650ca7633b902b3b36295",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7"
+  },
+  "cases": [
+    {
+      "file": "scip-guard.test.ts",
+      "title": "scip-guard unit rules assertScipRunPolicy enforces run-level policy and fails open on probe errors",
+      "line": 104,
+      "expect_sites": 10,
+      "native_exclusion": "remote coverage probe/fail-open",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "reference-only",
+        "reason": "remote coverage probe/fail-open"
+      }
+    },
+    {
+      "file": "scip-guard.test.ts",
+      "title": "scip-guard unit rules isScipGuardError recognizes instances and cross-boundary Error names only",
+      "line": 146,
+      "expect_sites": 5,
+      "native_exclusion": "JS remote exception tag",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "reference-only",
+        "reason": "JS remote exception tag"
+      }
+    },
+    {
+      "file": "scip-guard.test.ts",
+      "title": "scip-guard unit rules deleteResolverEdgesFromFiles removes only resolver edges in listed files and preserves all other edge classes",
+      "line": 156,
+      "expect_sites": 5,
+      "native_exclusion": "private writable store/table API",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "reference-only",
+        "reason": "private writable store/table API"
+      }
+    },
+    {
+      "file": "scip-guard.test.ts",
+      "title": "scip-guard unit rules validateScipInputs rejects missing paths, empty dirs, and unreadable files while accepting nested .scip dirs",
+      "line": 244,
+      "expect_sites": 11,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "scip-guard.test.ts",
+      "title": "scip-guard real lifecycle tracks run-level SCIP flag across indexAll/sync even with stale local stamps, and keeps corpus hash on no-op sync",
+      "line": 322,
+      "expect_sites": 9,
+      "native_exclusion": "private run flag + remote push",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "reference-only",
+        "reason": "private run flag + remote push"
+      }
+    },
+    {
+      "file": "scip-guard.test.ts",
+      "title": "scip-guard real lifecycle golden oracle: same-artifact recovery after SCIP-less sync restores stamp AND purges stale heuristic edges",
+      "line": 381,
+      "expect_sites": 11,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NATIVE_REFUSED: Error: previous snapshot has SCIP; supply --scip or explicitly --no-scip-guard; unchanged",
+        "phase": "native-publication-refusal-before-first-assert"
+      }
+    },
+    {
+      "file": "scip-guard.test.ts",
+      "title": "scip-guard real lifecycle does not vouch for SCIP when sync() or indexAll() is skipped due to file-lock contention",
+      "line": 474,
+      "expect_sites": 6,
+      "native_exclusion": "private run flag, lock and remote push",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "reference-only",
+        "reason": "private run flag, lock and remote push"
+      }
+    },
+    {
+      "file": "scip-guard.test.ts",
+      "title": "scip-guard real lifecycle rejects empty --scip dirs and missing artifacts on 0-change sync/indexAll without vouching for SCIP",
+      "line": 526,
+      "expect_sites": 9,
+      "native_exclusion": "private run flag + remote push",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "reference-only",
+        "reason": "private run flag + remote push"
+      }
+    },
+    {
+      "file": "scip-guard.test.ts",
+      "title": "scip-guard real lifecycle an interrupted `sync --scip` drops the corpus stamp first, so a same-artifact retry re-applies the overlay",
+      "line": 627,
+      "expect_sites": 7,
+      "native_exclusion": "in-process JS applying-scip progress callback",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "reference-only",
+        "reason": "in-process JS applying-scip progress callback"
+      }
+    },
+    {
+      "file": "scip-guard.test.ts",
+      "title": "scip-guard real lifecycle a plain indexAll() over a SCIP-built graph drops the corpus stamp, so `sync --scip` with the same artifact re-applies",
+      "line": 665,
+      "expect_sites": 7,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NATIVE_REFUSED: Error: previous snapshot has SCIP; supply --scip or explicitly --no-scip-guard; unchanged",
+        "phase": "native-publication-refusal-before-first-assert"
+      }
+    },
+    {
+      "file": "scip-guard.test.ts",
+      "title": "scip-guard real lifecycle does not vouch at push time when another local writer re-extracted files after the `--scip` run",
+      "line": 695,
+      "expect_sites": 1,
+      "native_exclusion": "private run flag + remote push",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "reference-only",
+        "reason": "private run flag + remote push"
+      }
+    },
+    {
+      "file": "symbol-parser.test.ts",
+      "title": "SCIP symbol-header parser (registry phase 0) parses a maven symbol and derives norm + package coordinate",
+      "line": 13,
+      "expect_sites": 7,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "symbol-parser.test.ts",
+      "title": "SCIP symbol-header parser (registry phase 0) version-stripping makes releases hash identically",
+      "line": 28,
+      "expect_sites": 3,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "symbol-parser.test.ts",
+      "title": "SCIP symbol-header parser (registry phase 0) backtick-escaped spaces live only in descriptors and survive verbatim",
+      "line": 36,
+      "expect_sites": 1,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "symbol-parser.test.ts",
+      "title": "SCIP symbol-header parser (registry phase 0) scip-clang placeholders parse but yield no package coordinate",
+      "line": 41,
+      "expect_sites": 2,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "symbol-parser.test.ts",
+      "title": "SCIP symbol-header parser (registry phase 0) rejects local and malformed symbols",
+      "line": 48,
+      "expect_sites": 4,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "symbol-parser.test.ts",
+      "title": "SCIP symbol-header parser (registry phase 0) hashes pathological symbols without key-size concerns",
+      "line": 55,
+      "expect_sites": 1,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "scip-phonebook.test.ts",
+      "title": "scip phonebook (SharedArrayBuffer codec) lookup-equivalent to a Map, including unicode and prefix collisions",
+      "line": 23,
+      "expect_sites": 5,
+      "native_exclusion": "JS SharedArrayBuffer worker codec",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "reference-only",
+        "reason": "JS SharedArrayBuffer worker codec"
+      }
+    },
+    {
+      "file": "scip-phonebook.test.ts",
+      "title": "scip phonebook (SharedArrayBuffer codec) handles empty and single-entry books",
+      "line": 48,
+      "expect_sites": 4,
+      "native_exclusion": "JS SharedArrayBuffer worker codec",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "reference-only",
+        "reason": "JS SharedArrayBuffer worker codec"
+      }
+    },
+    {
+      "file": "scip-phonebook.test.ts",
+      "title": "scip phonebook (SharedArrayBuffer codec) survives a large randomized book (10k symbols)",
+      "line": 56,
+      "expect_sites": 2,
+      "native_exclusion": "JS SharedArrayBuffer worker codec",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "reference-only",
+        "reason": "JS SharedArrayBuffer worker codec"
+      }
+    }
+  ]
+}

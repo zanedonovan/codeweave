@@ -1,0 +1,23 @@
+{
+  "scope": "Local Linux diagnostic only: a deliberately single-member tar was constructed and its member was reopened and compared byte-for-byte to the subject. 335 bounded cases plus 47 freshly executed disjoint sync cases plus 19 navigation invocations from 13 disjoint declarations. No hosted attempt, multi-platform archive, release stamp or stable authorization.",
+  "diagnostic": true,
+  "release_gate_pass": false,
+  "candidate": "3f9f53f32fdb5b25459c53a15b358e7c77ae38b3",
+  "verifier": "f04e2d3e2a85621dc9e7fac2557bcbd8a35a83dd",
+  "cli_sha256": "842c4881d1fa39f8fdb82c7a1db62a36752fa7541b101bf082b59eb2fbbbb767",
+  "pinned_upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "recognized_sites": 2920,
+  "release_runner_counts": {
+    "no-current-accepted-pair-in-release-runner": 2461,
+    "bounded-paired-body": 395,
+    "provider-outside-local-no-credit": 64
+  },
+  "subset_raw_sha256": "cc870ae89cb96b0349c743e677df5978a06f0812bacc61966c5d1542eac2dcda",
+  "blockers": [
+    "Complete current-run local invocation matrix, assertion execution and independently reviewed disposition for every remaining applicable case are not implemented.",
+    "Missing, skipped, unasserted, unknown, mixed, source-only or presentation-only observations cannot be used as evidence of full local parity."
+  ],
+  "bounded_distinct_declarations": 395,
+  "fresh_local_sync_sha256": "be4387cccd124a148d757b7553b2ffd55c3fb18a432976b4ff803c7ac9a7ca62",
+  "fresh_local_navigation_sha256": "9e4c6cba528e3569dee2b86d35a75acf83d0844286a180bc62e66fcaf2576e8f"
+}

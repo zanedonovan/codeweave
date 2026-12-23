@@ -1,0 +1,21 @@
+{
+  "binary_sha256": "842c4881d1fa39f8fdb82c7a1db62a36752fa7541b101bf082b59eb2fbbbb767",
+  "control_sha256": "6633c3b047df1bb058454b79f1567886a47aca463bd788efe4c6b4a9964a1730",
+  "checks": [
+    "deferred_revision_equals_independent_default",
+    "schema_graph_equal_and_old_reader_unchanged",
+    "no_change_after_opt_in",
+    "deferred_failed_publication_atomic",
+    "retry_changes_only_selected_repo",
+    "incorrect_index_never_overwritten",
+    "repair_requires_explicit_confirmation",
+    "known_index_created_without_graph_change",
+    "repeated_repair_noop",
+    "absent_archive_and_locked_name_not_created",
+    "foreign_archive_unchanged",
+    "long_debounce_keeps_old_revision_for_quiet_window",
+    "actual_notified_after_12",
+    "actual_notified_after_13",
+    "actual_notified_after_14"
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "source_sha256": {
+    "gin-middleware-chain.test.ts": "b23868bcf3dcdb86a97b4eed389b486aca35ffc6b7179fdd1686c193a21a3b53",
+    "goframe.test.ts": "e2ac9f9031df0e90a9b77dd5c57e30617bc40fb4f027beb7dffdf631ce89d7c7"
+  },
+  "cli_sha256": "842c4881d1fa39f8fdb82c7a1db62a36752fa7541b101bf082b59eb2fbbbb767",
+  "cases": [
+    {
+      "file": "gin-middleware-chain.test.ts",
+      "line": 36,
+      "title": "gin middleware-chain synthesizer links Context.Next to handlers registered via Use/GET and skips inline closures",
+      "expect_sites": 5,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "goframe.test.ts",
+      "line": 33,
+      "title": "GoFrame route synthesizer joins each g.Meta route to its controller method by the request-type signature",
+      "expect_sites": 8,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "goframe.test.ts",
+      "line": 130,
+      "title": "GoFrame route synthesizer disambiguates identical bare request types across modules by package qualifier",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    }
+  ],
+  "transport_sha256": {
+    "verification/quality/phase16_sites.cjs": "5f3690f4a6fd4a3a2343c658f3fe89db397208e3c8f391b55ada9beeaae321f2",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "verification/framework23/adapter.mjs": "8f4e55a74b2255b7ddd4dd044e9f263b21765ff932add930581fd3d9715d21f7",
+    "verification/goframe_signatures/run.py": "5a1eda6be6bedf350d28d5a96e6b22e237f63a72babdadbf553bacab121bd68b",
+    "verification/portable_bodies/adapter.mjs": "afe26663124b8f4de706ea35df062e52c9923101d83539b1af3f752506b03ee5"
+  },
+  "scope": "Three formerly weak project observations, now unchanged assertion bodies. TEMP SQL projects the real native graph without rewriting kinds, identities or metadata; no framework registration or execution is implied."
+}

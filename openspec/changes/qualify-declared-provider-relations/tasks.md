@@ -1,0 +1,3 @@
+- [x] Bind all 17 exact prior source test declarations and reproduce the old comparator.
+- [x] Implement source-bounded relations with independent read-only review, authentic compiler controls and exact positive/ambiguous/shadow/SCIP/warm-fresh checks.
+- [x] Record fixed cohort comparison, focused native tests, selected compiling guard faults, and remaining raw differences without new credit.

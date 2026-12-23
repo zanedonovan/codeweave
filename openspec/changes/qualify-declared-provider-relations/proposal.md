@@ -1,0 +1,2 @@
+# Qualify declared implementation and static-value dependencies
+Several existing source projects lose impact navigation even though the source contains an explicit expect/import or concrete interface assignment, or a static field read. Repair only the bounded source-proven cases. Repeat the six complete original extraction groups (17 historical declarations/invocations, 43 expectation sites); retain the prior comparator and unsupported original assertions. No new case credit, build-system execution, runtime dispatch or typechecker replacement.

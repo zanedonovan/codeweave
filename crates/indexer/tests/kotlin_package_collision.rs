@@ -250,3 +250,127 @@ fn same_line_recovered_block_preserves_receiver_binding_and_rolls_back() {
     cg_indexer::index(&mut fresh, d.path(), "rec", &Default::default()).unwrap();
     assert_eq!(hints(&fresh), hints(&store));
 }
+
+#[test]
+fn kmp_common_import_and_declared_actual_withhold_cross_module_and_duplicate() {
+    let d = tempfile::tempdir().unwrap();
+    let common = "src/commonMain/SystemProps.kt";
+    let actual = "src/jvmMain/SystemProps.kt";
+    let common_src="package demo.internal\n\nexpect fun systemProp(name: String): String?\n\nexpect class Platform {\n    fun describe(): String\n}\n";
+    let actual_src="package demo.internal\n\nactual fun systemProp(name: String): String? = System.getProperty(name)\n\nactual class Platform {\n    actual fun describe(): String = \"JVM\"\n}\n";
+    let use_src="package demo\n\nimport demo.internal.systemProp\nimport demo.internal.Platform\n\nfun useIt(): String {\n    val v = systemProp(\"os.name\")\n    return Platform().describe() + v\n}\n";
+    let put = |p: &str, s: &str| {
+        let p = d.path().join(p);
+        std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+        std::fs::write(p, s).unwrap();
+    };
+    put(common, common_src);
+    put(actual, actual_src);
+    put("src/commonMain/Caller.kt", use_src);
+    let mut store = cg_core::Store::memory().unwrap();
+    let links = |store: &cg_core::Store, basis: &str| {
+        let s = store.snapshot("m").unwrap().unwrap();
+        let nodes = s
+            .files
+            .iter()
+            .flat_map(|f| &f.nodes)
+            .map(|n| (n.id.as_str(), (n.name.clone(), n.file_path.clone())))
+            .collect::<std::collections::BTreeMap<_, _>>();
+        let mut out = s
+            .files
+            .iter()
+            .flat_map(|f| &f.edges)
+            .filter(|e| e.metadata["basis"] == basis)
+            .map(|e| {
+                (
+                    nodes[&*e.source].clone(),
+                    nodes[&*e.target].clone(),
+                    e.kind.clone(),
+                )
+            })
+            .collect::<Vec<_>>();
+        out.sort();
+        out
+    };
+    let run = |st: &mut cg_core::Store| {
+        cg_indexer::index(st, d.path(), "m", &Default::default()).unwrap();
+    };
+    run(&mut store);
+    let basis = "kotlin-source-set-declaration";
+    let imports = "kotlin-common-source-import";
+    let original = links(&store, basis);
+    assert_eq!(original.len(), 2, "{original:?}");
+    assert!(original
+        .iter()
+        .all(|e| e.2 == "references" && e.0 .1 == common && e.1 .1 == actual));
+    let caller = links(&store, imports);
+    assert!(
+        caller
+            .iter()
+            .any(|e| e.0 .0 == "useIt" && e.1 .0 == "systemProp" && e.2 == "calls"),
+        "{caller:?}"
+    );
+    let other = "other/src/jvmMain/Decoy.kt";
+    put(other, actual_src);
+    run(&mut store);
+    assert_eq!(links(&store, basis), original);
+    put("src/jvmMain/Duplicate.kt", actual_src);
+    run(&mut store);
+    assert!(links(&store, basis).is_empty());
+    std::fs::remove_file(d.path().join("src/jvmMain/Duplicate.kt")).unwrap();
+    put(actual, &actual_src.replace("name: String", "name: Int"));
+    run(&mut store);
+    assert_eq!(links(&store, basis).len(), 1);
+    put(
+        "src/commonMain/Caller.kt",
+        &use_src.replace("fun useIt()", "fun useIt(systemProp: (String)->String)"),
+    );
+    run(&mut store);
+    assert!(!links(&store, imports).iter().any(|e| e.2 == "calls"));
+    put("src/commonMain/Caller.kt", use_src);
+    put(actual, actual_src);
+    put(
+        "src/commonMain/Primitive.kt",
+        "package demo.internal
+class String
+",
+    );
+    run(&mut store);
+    assert!(links(&store, basis).is_empty());
+    std::fs::remove_file(d.path().join("src/commonMain/Primitive.kt")).unwrap();
+    put(
+        actual,
+        &actual_src.replace(
+            "package demo.internal",
+            "package demo.internal
+import other.String",
+        ),
+    );
+    run(&mut store);
+    assert!(links(&store, basis).is_empty());
+    put(actual, actual_src);
+    run(&mut store);
+    let mut fresh = cg_core::Store::memory().unwrap();
+    run(&mut fresh);
+    assert_eq!(links(&store, basis), links(&fresh, basis));
+    assert_eq!(links(&store, imports), links(&fresh, imports));
+    // Coverage-only synthetic document tests authority, not a Kotlin producer.
+    let proof = d.path().join("authority.scip");
+    for selected in [common, actual] {
+        let mut bytes = vec![0x12, 2 + selected.len() as u8, 0x0a, selected.len() as u8];
+        bytes.extend(selected.as_bytes());
+        std::fs::write(&proof, bytes).unwrap();
+        let mut covered = cg_core::Store::memory().unwrap();
+        cg_indexer::index(
+            &mut covered,
+            d.path(),
+            "m",
+            &cg_indexer::IndexOptions {
+                scip: vec![proof.clone()],
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert!(links(&covered, basis).is_empty());
+    }
+}

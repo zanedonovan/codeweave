@@ -1,0 +1,71 @@
+{
+  "samples": 174,
+  "start_utc_unix": 1798057499.8758254,
+  "distinct_device_low_water_by_stage": {
+    "clean-runtime-replay": {
+      "65040": {
+        "available_bytes": 457211904,
+        "available_inodes": 1155025,
+        "samples": 98
+      },
+      "39": {
+        "available_bytes": 646602752,
+        "available_inodes": 1274303,
+        "samples": 196
+      }
+    },
+    "clean-doc-replay": {
+      "65040": {
+        "available_bytes": 456871936,
+        "available_inodes": 1155022,
+        "samples": 8
+      },
+      "39": {
+        "available_bytes": 614617088,
+        "available_inodes": 1274295,
+        "samples": 16
+      }
+    },
+    "seal-runtime-replay": {
+      "65040": {
+        "available_bytes": 442867712,
+        "available_inodes": 1155014,
+        "samples": 68
+      },
+      "39": {
+        "available_bytes": 614653952,
+        "available_inodes": 1274297,
+        "samples": 136
+      }
+    }
+  },
+  "actual_sampled_runtime_group_max_bytes": {
+    "clean-runtime-replay": {
+      "runtime_temp": 164974592,
+      "runtime_profiles": 512430080
+    },
+    "clean-doc-replay": {
+      "runtime_temp": 36864,
+      "runtime_profiles": 544415744
+    },
+    "seal-runtime-replay": {
+      "runtime_temp": 0,
+      "runtime_profiles": 544415744
+    }
+  },
+  "intervals": {
+    "clean-runtime-replay": {
+      "first": 1798057499.8761206,
+      "last": 1798057524.2976437
+    },
+    "clean-doc-replay": {
+      "first": 1798057524.5506177,
+      "last": 1798057526.32723
+    },
+    "seal-runtime-replay": {
+      "first": 1798057526.5801506,
+      "last": 1798057543.7982502
+    }
+  },
+  "note": "Separate filesystem capacity, no sum. Test output paths on verified tmpfs; sampled peaks not instantaneous."
+}

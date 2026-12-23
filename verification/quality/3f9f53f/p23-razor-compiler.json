@@ -1,0 +1,81 @@
+{
+  "dotnet_sdk": "8.0.428",
+  "razor_generator_sha256": "d3c5d90121f620e0e799cb52205bafdea3e57b3666a2a6951271eedd9fbae06a",
+  "csc_sha256": "1b1253cf4fb6ba61db478c9aee3711d8941daec264e57243fae76f5e0465f293",
+  "probe_sha256": "74d72b5266321b338ffabbc23d446bae649b27a64b3fa290c54fd1829118d860",
+  "driver_sha256": "910a4a96f357ae3e23088cbd24d238a86ffc49e630317248c61437ae5d5d1edc",
+  "project_sha256": "bcd642b48a4a8a96f6ca44c8d3e8844e280238d75147fdd907519467100ddf3d",
+  "page_sha256": "5b3f3a8a41102760b761df63e30371d745d995c1988d0cb300e42c9fba070319",
+  "component_tag": {
+    "plain_class": "RZ10012-no-OpenComponent",
+    "derived_class": "OpenComponent<global::App.ToastComponent>"
+  },
+  "extension": {
+    "literal": "CS1061",
+    "declared_receiver": "accepted"
+  },
+  "cases": [
+    {
+      "case": "dto",
+      "imports": "@using App.Models",
+      "additional_source": "",
+      "field_metadata": {
+        "page": "Actual.Pages.List",
+        "field": "_b",
+        "target": "App.Models.CatalogBrand"
+      },
+      "compiler_errors": []
+    },
+    {
+      "case": "renamed-import",
+      "imports": "@using App.Entities",
+      "additional_source": "",
+      "field_metadata": {
+        "page": "Actual.Pages.List",
+        "field": "_b",
+        "target": "App.Entities.CatalogBrand"
+      },
+      "compiler_errors": []
+    },
+    {
+      "case": "no-import",
+      "imports": "",
+      "additional_source": "",
+      "field_metadata": null,
+      "compiler_errors": [
+        "CS0246"
+      ]
+    },
+    {
+      "case": "competing-import",
+      "imports": "@using App.Entities\n@using App.Models",
+      "additional_source": "",
+      "field_metadata": null,
+      "compiler_errors": [
+        "CS0104"
+      ]
+    },
+    {
+      "case": "same-generated-namespace-shadows",
+      "imports": "@using App.Models",
+      "additional_source": "namespace Actual.Pages { public class CatalogBrand {} }",
+      "field_metadata": {
+        "page": "Actual.Pages.List",
+        "field": "_b",
+        "target": "Actual.Pages.CatalogBrand"
+      },
+      "compiler_errors": []
+    },
+    {
+      "case": "restore",
+      "imports": "@using App.Models",
+      "additional_source": "",
+      "field_metadata": {
+        "page": "Actual.Pages.List",
+        "field": "_b",
+        "target": "App.Models.CatalogBrand"
+      },
+      "compiler_errors": []
+    }
+  ]
+}

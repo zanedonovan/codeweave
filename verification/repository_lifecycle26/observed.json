@@ -1,0 +1,367 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "028fa2d3698a3fbd01e629c1fb1eb0c5f67575b9fc4f09a2ed3fff8396eedb6d",
+  "probe_sha256": "b2acc4ab27deabca156dc917a666b2e57e6e87ad77fb38913a14ce3bd5bef504",
+  "graph_probe_sha256": "7771552eb3030c731389decdbab315f9253ce8d5aa5a2207e584962c396e00aa",
+  "sources": {
+    "verification/repository_lifecycle26/run.py": "c7ba66e3e2a0abe1142fa21b354c63b852909c251747f3577f2577a346bcfc60",
+    "verification/repository_lifecycle26/adapter.mjs": "b36ae50a4ccdd0aadbe71a84748629496701f27dfb14e6ef7d64abe6f5a0f8a5",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "verification/quality/phase16_sites.cjs": "5f3690f4a6fd4a3a2343c658f3fe89db397208e3c8f391b55ada9beeaae321f2",
+    "verification/watch_storage/adapter.mjs": "9d84a241312543683a7312b1e83754dcc9bbe05fff922e9c80853df4e7dd356e",
+    "verification/portable_bodies/adapter.mjs": "afe26663124b8f4de706ea35df062e52c9923101d83539b1af3f752506b03ee5",
+    "verification/foundation_pipeline/adapter.mjs": "5f13dd061e9dd2f7bca083d2a27d77f7c493491b7e33f323bfaeb61747f60e4d",
+    "verification/archive_observations/adapter.mjs": "d9b4afdc68eb6a75a02a393a6c195e1d765bec75fa8aa5a0ab96efe0cee48bb3",
+    "verification/batch_reads/status.cjs": "5c7ed6b9b6263d77ce8ac2c49b968d0650426186787133ec7d99b7ffcca1b021",
+    "verification/watch_storage/supervise.py": "114598a51245c6ea0207b50709ebb3c9d9203ea3d8ff31ab472b4ca34cfde13c",
+    "crates/cli/examples/archive_observation_probe.rs": "a59b4b375fd684392fd9dc732bcc8b27a33f60e1aa20b4e67445ca929262756e",
+    "crates/core/examples/graph_query_probe.rs": "fd7d28089e5d1232033c57b1d4389d5e6d380d53a60a2af1e7f656400f6747b7"
+  },
+  "suites": {
+    "foundation.test.ts": "b356f18b1112b49a220d02bba6757c16c34a56d0f016f513cd145ce414cd1040",
+    "status-json.test.ts": "185e1cb31c12f34be9575ee7b79fac2c582eadcccfd5c23191ff73d61980eb4c"
+  },
+  "cases": [
+    {
+      "file": "foundation.test.ts",
+      "line": 80,
+      "title": "SpannerCG Foundation Initialization should throw if already initialized",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 1
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 1
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 100,
+      "title": "SpannerCG Foundation Opening Projects should throw if not initialized",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 1
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 1
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 118,
+      "title": "SpannerCG Foundation Database should create database with correct schema",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 3
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 3
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 130,
+      "title": "SpannerCG Foundation Database should return correct database size",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 1
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 1
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 140,
+      "title": "SpannerCG Foundation Database should support optimize operation",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 1
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 1
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 149,
+      "title": "SpannerCG Foundation Database should support clear operation",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 2
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 2
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 323,
+      "title": "SpannerCG Foundation Graph Query Methods should throw \"Node not found\" for non-existent nodes",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 1
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 1
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 332,
+      "title": "SpannerCG Foundation Graph Query Methods should return empty results for non-existent nodes",
+      "expect_sites": 4,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 4
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 4
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 399,
+      "title": "Database Connection should throw when opening non-existent database",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 1
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 1
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 420,
+      "title": "Query Builder should return null for non-existent node",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 1
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 1
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 425,
+      "title": "Query Builder should return empty array for nodes in non-existent file",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 1
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 1
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 430,
+      "title": "Query Builder should return empty array for edges from non-existent node",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 1
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 1
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 435,
+      "title": "Query Builder should return null for non-existent file",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 1
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 1
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 440,
+      "title": "Query Builder should return empty array for files when none tracked",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 1
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 1
+      }
+    },
+    {
+      "file": "status-json.test.ts",
+      "line": 64,
+      "title": "spannercg status --json — CI fields (#329) getLastIndexedAt() is null before indexing and a recent ms timestamp after",
+      "expect_sites": 5,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 5
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 5
+      }
+    },
+    {
+      "file": "status-json.test.ts",
+      "line": 81,
+      "title": "spannercg status --json — CI fields (#329) status --json on an UNINITIALIZED project reports version + indexPath + lastIndexed:null",
+      "expect_sites": 5,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 5
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected '0.1.0' to be '0.1.19' // Object.is equality",
+        "assertion_calls": 2
+      }
+    },
+    {
+      "file": "status-json.test.ts",
+      "line": 90,
+      "title": "spannercg status --json — CI fields (#329) status --json on an INDEXED project reports version + indexPath + a round-trippable lastIndexed",
+      "expect_sites": 6,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 6
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected '0.1.0' to be '0.1.19' // Object.is equality",
+        "assertion_calls": 2
+      }
+    },
+    {
+      "file": "status-json.test.ts",
+      "line": 121,
+      "title": "index completeness marker (index_state) a clean full index stamps state=complete with reconciled counts",
+      "expect_sites": 5,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 5
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 5
+      }
+    },
+    {
+      "file": "status-json.test.ts",
+      "line": 140,
+      "title": "index completeness marker (index_state) a run killed mid-index leaves state=indexing, and status --json surfaces it",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": "The original deliberately writes a foreign staged index_state marker. No native intermediate publication or persistent killed-writer marker exists.",
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 2
+      },
+      "rust": null
+    }
+  ]
+}

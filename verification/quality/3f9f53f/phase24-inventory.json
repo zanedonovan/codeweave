@@ -1,0 +1,1790 @@
+{
+  "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "product_commit": "3f9f53f32fdb5b25459c53a15b358e7c77ae38b3",
+  "binary_sha256": "842c4881d1fa39f8fdb82c7a1db62a36752fa7541b101bf082b59eb2fbbbb767",
+  "prior_ledger_sha256": "a01da31abcb8c8d18e98a54cf98ad0a070c9628edd7337fd00d919b729854901",
+  "recognized_census": 2920,
+  "whole_before": 1819,
+  "whole_after": 1873,
+  "any_before": 1865,
+  "any_after": 1900,
+  "unlinked": 1020,
+  "distinct_source_sites": 98,
+  "static_expect_sites": 317,
+  "unique_helper_expect_sites": 15,
+  "planned_runtime_rows": 108,
+  "new_runtime_counts": {
+    "paired": 54,
+    "unavailable_original": 31,
+    "original_asserted_pass": 77,
+    "reference_only": 23,
+    "native_raw_pass": 38
+  },
+  "profiles": {
+    "extract": {
+      "source_sha256": {
+        "kernel-tsjs-parity.test.ts": "e637f15d6ba67ce731bf837a32a0f2a83f3dd9e8b17bc389aceeddbff9f920b5",
+        "kernel-ccpp-parity.test.ts": "0de3d1630493ed72c437981ef386daa1a31e85770f9d09fe949bdeb901559aae",
+        "kernel-ruby-parity.test.ts": "9242ef86407a9783ff646336959ee5e99080fc7b932bfb74999f464ae4e56d0b"
+      },
+      "report_sha256": "333476759bc751151e464450c6cfbcb38e0fccad70f111f6cec858547b6fbb92",
+      "counts": {
+        "paired": 0,
+        "unavailable_original": 31
+      },
+      "cases": [
+        {
+          "file": "kernel-tsjs-parity.test.ts",
+          "title": "kernel TS/JS extraction parity torture fixture (tsx): components, stores, RTK, fn-refs, value-refs, decorators",
+          "line": 106,
+          "expect_sites": 0,
+          "helper_invocations": 1,
+          "condition": "kernelBuilt",
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": null,
+          "native": null,
+          "condition_status": "skipped"
+        },
+        {
+          "file": "kernel-tsjs-parity.test.ts",
+          "title": "kernel TS/JS extraction parity torture fixture (js): field methods, wrappers, vuex module shape",
+          "line": 111,
+          "expect_sites": 0,
+          "helper_invocations": 1,
+          "condition": "kernelBuilt",
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": null,
+          "native": null,
+          "condition_status": "skipped"
+        },
+        {
+          "file": "kernel-tsjs-parity.test.ts",
+          "title": "kernel TS/JS extraction parity torture fixture (java): Lombok, anonymous classes, method refs, chains",
+          "line": 116,
+          "expect_sites": 0,
+          "helper_invocations": 1,
+          "condition": "kernelBuilt",
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": null,
+          "native": null,
+          "condition_status": "skipped"
+        },
+        {
+          "file": "kernel-tsjs-parity.test.ts",
+          "title": "kernel TS/JS extraction parity torture fixture (python): decorators, self fn-refs, imports, shadowing",
+          "line": 121,
+          "expect_sites": 0,
+          "helper_invocations": 1,
+          "condition": "kernelBuilt",
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": null,
+          "native": null,
+          "condition_status": "skipped"
+        },
+        {
+          "file": "kernel-tsjs-parity.test.ts",
+          "title": "kernel TS/JS extraction parity torture fixture (go): receivers, embedding, interfaces, composite literals",
+          "line": 126,
+          "expect_sites": 0,
+          "helper_invocations": 1,
+          "condition": "kernelBuilt",
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": null,
+          "native": null,
+          "condition_status": "skipped"
+        },
+        {
+          "file": "kernel-tsjs-parity.test.ts",
+          "title": "kernel TS/JS extraction parity real source parity: src/extraction/kernel/loader.ts",
+          "line": 131,
+          "expect_sites": 0,
+          "helper_invocations": 1,
+          "condition": "kernelBuilt",
+          "parameter_id": "src/extraction/kernel/loader.ts",
+          "parameter_origin": {
+            "binding": "REAL_SOURCES",
+            "line": 46,
+            "index": 0
+          },
+          "reference": null,
+          "native": null,
+          "condition_status": "skipped"
+        },
+        {
+          "file": "kernel-tsjs-parity.test.ts",
+          "title": "kernel TS/JS extraction parity real source parity: src/extraction/kernel/decode.ts",
+          "line": 131,
+          "expect_sites": 0,
+          "helper_invocations": 1,
+          "condition": "kernelBuilt",
+          "parameter_id": "src/extraction/kernel/decode.ts",
+          "parameter_origin": {
+            "binding": "REAL_SOURCES",
+            "line": 47,
+            "index": 1
+          },
+          "reference": null,
+          "native": null,
+          "condition_status": "skipped"
+        },
+        {
+          "file": "kernel-tsjs-parity.test.ts",
+          "title": "kernel TS/JS extraction parity real source parity: src/extraction/parse-pool.ts",
+          "line": 131,
+          "expect_sites": 0,
+          "helper_invocations": 1,
+          "condition": "kernelBuilt",
+          "parameter_id": "src/extraction/parse-pool.ts",
+          "parameter_origin": {
+            "binding": "REAL_SOURCES",
+            "line": 48,
+            "index": 2
+          },
+          "reference": null,
+          "native": null,
+          "condition_status": "skipped"
+        },
+        {
+          "file": "kernel-tsjs-parity.test.ts",
+          "title": "kernel TS/JS extraction parity real source parity: src/extraction/function-ref.ts",
+          "line": 131,
+          "expect_sites": 0,
+          "helper_invocations": 1,
+          "condition": "kernelBuilt",
+          "parameter_id": "src/extraction/function-ref.ts",
+          "parameter_origin": {
+            "binding": "REAL_SOURCES",
+            "line": 49,
+            "index": 3
+          },
+          "reference": null,
+          "native": null,
+          "condition_status": "skipped"
+        },
+        {
+          "file": "kernel-tsjs-parity.test.ts",
+          "title": "kernel TS/JS extraction parity real source parity: src/mcp/tools.ts",
+          "line": 131,
+          "expect_sites": 0,
+          "helper_invocations": 1,
+          "condition": "kernelBuilt",
+          "parameter_id": "src/mcp/tools.ts",
+          "parameter_origin": {
+            "binding": "REAL_SOURCES",
+            "line": 50,
+            "index": 4
+          },
+          "reference": null,
+          "native": null,
+          "condition_status": "skipped"
+        },
+        {
+          "file": "kernel-tsjs-parity.test.ts",
+          "title": "kernel TS/JS extraction parity torture fixture CRLF parity: torture.tsx",
+          "line": 143,
+          "expect_sites": 0,
+          "helper_invocations": 1,
+          "condition": "kernelBuilt",
+          "parameter_id": "torture.tsx",
+          "parameter_origin": {
+            "binding": "inline",
+            "line": 144,
+            "index": 0
+          },
+          "reference": null,
+          "native": null,
+          "condition_status": "skipped"
+        },
+        {
+          "file": "kernel-tsjs-parity.test.ts",
+          "title": "kernel TS/JS extraction parity torture fixture CRLF parity: torture.js",
+          "line": 143,
+          "expect_sites": 0,
+          "helper_invocations": 1,
+          "condition": "kernelBuilt",
+          "parameter_id": "torture.js",
+          "parameter_origin": {
+            "binding": "inline",
+            "line": 145,
+            "index": 1
+          },
+          "reference": null,
+          "native": null,
+          "condition_status": "skipped"
+        },
+        {
+          "file": "kernel-tsjs-parity.test.ts",
+          "title": "kernel TS/JS extraction parity torture fixture CRLF parity: Torture.java",
+          "line": 143,
+          "expect_sites": 0,
+          "helper_invocations": 1,
+          "condition": "kernelBuilt",
+          "parameter_id": "Torture.java",
+          "parameter_origin": {
+            "binding": "inline",
+            "line": 146,
+            "index": 2
+          },
+          "reference": null,
+          "native": null,
+          "condition_status": "skipped"
+        },
+        {
+          "file": "kernel-tsjs-parity.test.ts",
+          "title": "kernel TS/JS extraction parity torture fixture CRLF parity: torture.py",
+          "line": 143,
+          "expect_sites": 0,
+          "helper_invocations": 1,
+          "condition": "kernelBuilt",
+          "parameter_id": "torture.py",
+          "parameter_origin": {
+            "binding": "inline",
+            "line": 147,
+            "index": 3
+          },
+          "reference": null,
+          "native": null,
+          "condition_status": "skipped"
+        },
+        {
+          "file": "kernel-tsjs-parity.test.ts",
+          "title": "kernel TS/JS extraction parity torture fixture CRLF parity: torture.go",
+          "line": 143,
+          "expect_sites": 0,
+          "helper_invocations": 1,
+          "condition": "kernelBuilt",
+          "parameter_id": "torture.go",
+          "parameter_origin": {
+            "binding": "inline",
+            "line": 148,
+            "index": 4
+          },
+          "reference": null,
+          "native": null,
+          "condition_status": "skipped"
+        },
+        {
+          "file": "kernel-tsjs-parity.test.ts",
+          "title": "kernel TS/JS extraction parity files with parse errors defer to the wasm extractor (recovery is encoding-dependent)",
+          "line": 155,
+          "expect_sites": 2,
+          "helper_invocations": 0,
+          "condition": "kernelBuilt",
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": null,
+          "native": null,
+          "condition_status": "skipped"
+        },
+        {
+          "file": "kernel-tsjs-parity.test.ts",
+          "title": "kernel TS/JS extraction parity typescript fixture parsed as plain typescript variant",
+          "line": 170,
+          "expect_sites": 0,
+          "helper_invocations": 1,
+          "condition": "kernelBuilt",
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": null,
+          "native": null,
+          "condition_status": "skipped"
+        },
+        {
+          "file": "kernel-ccpp-parity.test.ts",
+          "title": "kernel C/C++ extraction parity torture fixture (c): fn-ptr tables, typedefs, file-scope consts, value-refs",
+          "line": 106,
+          "expect_sites": 0,
+          "helper_invocations": 1,
+          "condition": "kernelBuilt",
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": null,
+          "native": null,
+          "condition_status": "skipped"
+        },
+        {
+          "file": "kernel-ccpp-parity.test.ts",
+          "title": "kernel C/C++ extraction parity torture fixture (cpp): namespaces, out-of-line methods, templates, fn-ptrs, UE macros",
+          "line": 111,
+          "expect_sites": 0,
+          "helper_invocations": 1,
+          "condition": "kernelBuilt",
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": null,
+          "native": null,
+          "condition_status": "skipped"
+        },
+        {
+          "file": "kernel-ccpp-parity.test.ts",
+          "title": "kernel C/C++ extraction parity torture fixture (hpp): fwd decls, extern \"C\", header templates, reflection markup",
+          "line": 116,
+          "expect_sites": 0,
+          "helper_invocations": 1,
+          "condition": "kernelBuilt",
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": null,
+          "native": null,
+          "condition_status": "skipped"
+        },
+        {
+          "file": "kernel-ccpp-parity.test.ts",
+          "title": "kernel C/C++ extraction parity metal-shaped source (.metal → cpp): attribute blanks applied on both arms",
+          "line": 124,
+          "expect_sites": 0,
+          "helper_invocations": 1,
+          "condition": "kernelBuilt",
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": null,
+          "native": null,
+          "condition_status": "skipped"
+        },
+        {
+          "file": "kernel-ccpp-parity.test.ts",
+          "title": "kernel C/C++ extraction parity cuda-shaped source (.cu → cpp): specifier + launch blanks applied on both arms",
+          "line": 138,
+          "expect_sites": 0,
+          "helper_invocations": 1,
+          "condition": "kernelBuilt",
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": null,
+          "native": null,
+          "condition_status": "skipped"
+        },
+        {
+          "file": "kernel-ccpp-parity.test.ts",
+          "title": "kernel C/C++ extraction parity torture fixture CRLF parity: torture.c",
+          "line": 151,
+          "expect_sites": 0,
+          "helper_invocations": 1,
+          "condition": "kernelBuilt",
+          "parameter_id": "torture.c",
+          "parameter_origin": {
+            "binding": "inline",
+            "line": 152,
+            "index": 0
+          },
+          "reference": null,
+          "native": null,
+          "condition_status": "skipped"
+        },
+        {
+          "file": "kernel-ccpp-parity.test.ts",
+          "title": "kernel C/C++ extraction parity torture fixture CRLF parity: torture.cpp",
+          "line": 151,
+          "expect_sites": 0,
+          "helper_invocations": 1,
+          "condition": "kernelBuilt",
+          "parameter_id": "torture.cpp",
+          "parameter_origin": {
+            "binding": "inline",
+            "line": 153,
+            "index": 1
+          },
+          "reference": null,
+          "native": null,
+          "condition_status": "skipped"
+        },
+        {
+          "file": "kernel-ccpp-parity.test.ts",
+          "title": "kernel C/C++ extraction parity torture fixture CRLF parity: torture.hpp",
+          "line": 151,
+          "expect_sites": 0,
+          "helper_invocations": 1,
+          "condition": "kernelBuilt",
+          "parameter_id": "torture.hpp",
+          "parameter_origin": {
+            "binding": "inline",
+            "line": 154,
+            "index": 2
+          },
+          "reference": null,
+          "native": null,
+          "condition_status": "skipped"
+        },
+        {
+          "file": "kernel-ccpp-parity.test.ts",
+          "title": "kernel C/C++ extraction parity spaced explicit-operator call sites defer to the wasm extractor (#1247 rides an ERROR node)",
+          "line": 161,
+          "expect_sites": 2,
+          "helper_invocations": 0,
+          "condition": "kernelBuilt",
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": null,
+          "native": null,
+          "condition_status": "skipped"
+        },
+        {
+          "file": "kernel-ccpp-parity.test.ts",
+          "title": "kernel C/C++ extraction parity files with parse errors defer to the wasm extractor (recovery is encoding-dependent)",
+          "line": 180,
+          "expect_sites": 2,
+          "helper_invocations": 0,
+          "condition": "kernelBuilt",
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": null,
+          "native": null,
+          "condition_status": "skipped"
+        },
+        {
+          "file": "kernel-ruby-parity.test.ts",
+          "title": "kernel Ruby extraction parity torture fixture: modules/mixins, visibility scan, requires, call zoo, value refs",
+          "line": 103,
+          "expect_sites": 0,
+          "helper_invocations": 1,
+          "condition": "kernelBuilt",
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": null,
+          "native": null,
+          "condition_status": "skipped"
+        },
+        {
+          "file": "kernel-ruby-parity.test.ts",
+          "title": "kernel Ruby extraction parity torture fixture CRLF parity",
+          "line": 112,
+          "expect_sites": 0,
+          "helper_invocations": 1,
+          "condition": "kernelBuilt",
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": null,
+          "native": null,
+          "condition_status": "skipped"
+        },
+        {
+          "file": "kernel-ruby-parity.test.ts",
+          "title": "kernel Ruby extraction parity mixin implements refs carry filePath through the v2 ref-flag wire path",
+          "line": 118,
+          "expect_sites": 4,
+          "helper_invocations": 0,
+          "condition": "kernelBuilt",
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": null,
+          "native": null,
+          "condition_status": "skipped"
+        },
+        {
+          "file": "kernel-ruby-parity.test.ts",
+          "title": "kernel Ruby extraction parity files with parse errors defer to the wasm extractor (recovery is encoding-dependent)",
+          "line": 132,
+          "expect_sites": 2,
+          "helper_invocations": 0,
+          "condition": "kernelBuilt",
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": null,
+          "native": null,
+          "condition_status": "skipped"
+        }
+      ],
+      "unique_helper_expect_sites": 15
+    },
+    "index": {
+      "source_sha256": {
+        "scip-guard.test.ts": "9d2cfe99044ae80ded572a12020d3506acbd0d021059a4a7990e0c54d77abc0e",
+        "symbol-parser.test.ts": "6e76477d4e04ebac3ebbfa7aa86f5853024d1c5eac2323ded12f88d53672f9ca",
+        "scip-phonebook.test.ts": "49572fa0fe2816da604200d01c6302a57467de16f626385aa5a5498fcccad686"
+      },
+      "report_sha256": "8a978b69d571cec7aaf6a3df5d6192b3757c555bd16132433127da945757c0fb",
+      "counts": {
+        "original_asserted_pass": 20,
+        "reference_only": 11,
+        "paired": 9,
+        "native_raw_pass": 7
+      },
+      "cases": [
+        {
+          "file": "scip-guard.test.ts",
+          "line": 104,
+          "title": "scip-guard unit rules assertScipRunPolicy enforces run-level policy and fails open on probe errors",
+          "expect_sites": 10,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": null
+        },
+        {
+          "file": "scip-guard.test.ts",
+          "line": 146,
+          "title": "scip-guard unit rules isScipGuardError recognizes instances and cross-boundary Error names only",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": null
+        },
+        {
+          "file": "scip-guard.test.ts",
+          "line": 156,
+          "title": "scip-guard unit rules deleteResolverEdgesFromFiles removes only resolver edges in listed files and preserves all other edge classes",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": null
+        },
+        {
+          "file": "scip-guard.test.ts",
+          "line": 244,
+          "title": "scip-guard unit rules validateScipInputs rejects missing paths, empty dirs, and unreadable files while accepting nested .scip dirs",
+          "expect_sites": 11,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "scip-guard.test.ts",
+          "line": 322,
+          "title": "scip-guard real lifecycle tracks run-level SCIP flag across indexAll/sync even with stale local stamps, and keeps corpus hash on no-op sync",
+          "expect_sites": 9,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": null
+        },
+        {
+          "file": "scip-guard.test.ts",
+          "line": 381,
+          "title": "scip-guard real lifecycle golden oracle: same-artifact recovery after SCIP-less sync restores stamp AND purges stale heuristic edges",
+          "expect_sites": 11,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: NATIVE_REFUSED: Error: previous snapshot has SCIP; supply --scip or explicitly --no-scip-guard; unchanged",
+            "phase": "native-publication-refusal-before-first-assert"
+          }
+        },
+        {
+          "file": "scip-guard.test.ts",
+          "line": 474,
+          "title": "scip-guard real lifecycle does not vouch for SCIP when sync() or indexAll() is skipped due to file-lock contention",
+          "expect_sites": 6,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": null
+        },
+        {
+          "file": "scip-guard.test.ts",
+          "line": 526,
+          "title": "scip-guard real lifecycle rejects empty --scip dirs and missing artifacts on 0-change sync/indexAll without vouching for SCIP",
+          "expect_sites": 9,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": null
+        },
+        {
+          "file": "scip-guard.test.ts",
+          "line": 627,
+          "title": "scip-guard real lifecycle an interrupted `sync --scip` drops the corpus stamp first, so a same-artifact retry re-applies the overlay",
+          "expect_sites": 7,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": null
+        },
+        {
+          "file": "scip-guard.test.ts",
+          "line": 665,
+          "title": "scip-guard real lifecycle a plain indexAll() over a SCIP-built graph drops the corpus stamp, so `sync --scip` with the same artifact re-applies",
+          "expect_sites": 7,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: NATIVE_REFUSED: Error: previous snapshot has SCIP; supply --scip or explicitly --no-scip-guard; unchanged",
+            "phase": "native-publication-refusal-before-first-assert"
+          }
+        },
+        {
+          "file": "scip-guard.test.ts",
+          "line": 695,
+          "title": "scip-guard real lifecycle does not vouch at push time when another local writer re-extracted files after the `--scip` run",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": null
+        },
+        {
+          "file": "symbol-parser.test.ts",
+          "line": 13,
+          "title": "SCIP symbol-header parser (registry phase 0) parses a maven symbol and derives norm + package coordinate",
+          "expect_sites": 7,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "symbol-parser.test.ts",
+          "line": 28,
+          "title": "SCIP symbol-header parser (registry phase 0) version-stripping makes releases hash identically",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "symbol-parser.test.ts",
+          "line": 36,
+          "title": "SCIP symbol-header parser (registry phase 0) backtick-escaped spaces live only in descriptors and survive verbatim",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "symbol-parser.test.ts",
+          "line": 41,
+          "title": "SCIP symbol-header parser (registry phase 0) scip-clang placeholders parse but yield no package coordinate",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "symbol-parser.test.ts",
+          "line": 48,
+          "title": "SCIP symbol-header parser (registry phase 0) rejects local and malformed symbols",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "symbol-parser.test.ts",
+          "line": 55,
+          "title": "SCIP symbol-header parser (registry phase 0) hashes pathological symbols without key-size concerns",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "scip-phonebook.test.ts",
+          "line": 23,
+          "title": "scip phonebook (SharedArrayBuffer codec) lookup-equivalent to a Map, including unicode and prefix collisions",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": null
+        },
+        {
+          "file": "scip-phonebook.test.ts",
+          "line": 48,
+          "title": "scip phonebook (SharedArrayBuffer codec) handles empty and single-entry books",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": null
+        },
+        {
+          "file": "scip-phonebook.test.ts",
+          "line": 56,
+          "title": "scip phonebook (SharedArrayBuffer codec) survives a large randomized book (10k symbols)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": null
+        }
+      ],
+      "unique_helper_expect_sites": 0
+    },
+    "store": {
+      "source_sha256": {
+        "source-provider.test.ts": "f9f16de91db68b3c67dadd142b7a83a4104df1ffd4cc938012556fb745e93efd",
+        "iterate-nodes-by-kind.test.ts": "9eb7766c34a4ce6d7d4fbdb73eaa1c5a0be594992718cac88eff8eda11239c23",
+        "foundation.test.ts": "b356f18b1112b49a220d02bba6757c16c34a56d0f016f513cd145ce414cd1040"
+      },
+      "report_sha256": "8b16b6fac1c13419d184081ba633c527193ad7e5a47345f5075067e1a3b18626",
+      "counts": {
+        "original_asserted_pass": 19,
+        "paired": 17,
+        "native_raw_pass": 13,
+        "reference_only": 2
+      },
+      "cases": [
+        {
+          "file": "source-provider.test.ts",
+          "line": 51,
+          "title": "SourceProvider resolution matrix local present + matches index → fresh, from disk (byte-identical)",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 3
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 3
+          }
+        },
+        {
+          "file": "source-provider.test.ts",
+          "line": 64,
+          "title": "SourceProvider resolution matrix local drifted from index → drifted, serves STORED as-built body",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 4
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 4
+          }
+        },
+        {
+          "file": "source-provider.test.ts",
+          "line": 80,
+          "title": "SourceProvider resolution matrix local drifted + NO stored body → drifted, falls back to disk bytes",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 3
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected null to be 'export const a = 999;\\n' // Object.is equality",
+            "assertion_calls": 2
+          }
+        },
+        {
+          "file": "source-provider.test.ts",
+          "line": 92,
+          "title": "SourceProvider resolution matrix no local file + stored body → as-built, from stored",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 3
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 3
+          }
+        },
+        {
+          "file": "source-provider.test.ts",
+          "line": 105,
+          "title": "SourceProvider resolution matrix no local file + no stored body → as-built, text null (honest absence)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 2
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected 'unindexed' to be 'as-built' // Object.is equality",
+            "assertion_calls": 1
+          }
+        },
+        {
+          "file": "source-provider.test.ts",
+          "line": 112,
+          "title": "SourceProvider resolution matrix checkout-free (projectRoot null) → always as-built from stored",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 2
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 2
+          }
+        },
+        {
+          "file": "source-provider.test.ts",
+          "line": 124,
+          "title": "SourceProvider resolution matrix path traversal is refused (security chokepoint) → treated as no local file",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 2
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: Error: expected one canonical relative file name",
+            "assertion_calls": 0
+          }
+        },
+        {
+          "file": "source-provider.test.ts",
+          "line": 135,
+          "title": "SourceProvider resolution matrix memoises per path: getStoredContents/getFile called once across text()+freshness()",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 1
+          },
+          "native": null,
+          "observed_unsupported_native": {
+            "status": "failed",
+            "failure": "AssertionError: expected 3 to be 1 // Object.is equality",
+            "assertion_calls": 1
+          }
+        },
+        {
+          "file": "source-provider.test.ts",
+          "line": 150,
+          "title": "SourceProvider resolution matrix prefetch warms stored bodies so per-file resolve issues no extra fetch",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 4
+          },
+          "native": null,
+          "observed_unsupported_native": {
+            "status": "failed",
+            "failure": "Error: NATIVE_API_DIFFERENCE: no request-wide prefetch interface",
+            "assertion_calls": 0
+          }
+        },
+        {
+          "file": "iterate-nodes-by-kind.test.ts",
+          "line": 46,
+          "title": "iterateNodesByKind (#610 streaming) yields exactly the same nodes as the eager getNodesByKind",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 5
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 5
+          }
+        },
+        {
+          "file": "iterate-nodes-by-kind.test.ts",
+          "line": 58,
+          "title": "iterateNodesByKind (#610 streaming) keeps the cursor valid while other queries run mid-iteration",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 3
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 3
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 118,
+          "title": "SpannerCG Foundation Database should create database with correct schema",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 3
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 3
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 130,
+          "title": "SpannerCG Foundation Database should return correct database size",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 1
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 1
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 140,
+          "title": "SpannerCG Foundation Database should support optimize operation",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 1
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 1
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 149,
+          "title": "SpannerCG Foundation Database should support clear operation",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 2
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 2
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 365,
+          "title": "Database Connection should initialize new database",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 2
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 2
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 375,
+          "title": "Database Connection should get schema version",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 2
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected 4 to be 10 // Object.is equality",
+            "assertion_calls": 2
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 386,
+          "title": "Database Connection should support transactions",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 1
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 1
+          }
+        },
+        {
+          "file": "foundation.test.ts",
+          "line": 399,
+          "title": "Database Connection should throw when opening non-existent database",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "assertion_calls": 1
+          },
+          "native": {
+            "status": "passed",
+            "assertion_calls": 1
+          }
+        }
+      ],
+      "unique_helper_expect_sites": 0
+    },
+    "framework": {
+      "source_sha256": {
+        "frameworks-integration.test.ts": "0d0c1e3e000cdfac19a0ed9a2527d7fa58d200c78b7ca403b84373f482e0d117"
+      },
+      "report_sha256": "9cd9ebfd5fdb656762308ebbd883be7a1946ac13521a57ba558cae9ccbfd8aff",
+      "counts": {
+        "original_asserted_pass": 19,
+        "paired": 19,
+        "native_raw_pass": 14
+      },
+      "cases": [
+        {
+          "file": "frameworks-integration.test.ts",
+          "line": 28,
+          "title": "Django end-to-end framework extraction creates a route->view edge from urls.py to view class",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks-integration.test.ts",
+          "line": 76,
+          "title": "Flask end-to-end framework extraction resolves stacked routes across @login_required to a view named after a builtin (index)",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks-integration.test.ts",
+          "line": 172,
+          "title": "C++ end-to-end — virtual override synthesis resolves callers through typed object pointers",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks-integration.test.ts",
+          "line": 221,
+          "title": "C++ end-to-end — virtual override synthesis resolves typed pointer callers when the method name is ambiguous and the call sits inside a return/declaration",
+          "expect_sites": 6,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks-integration.test.ts",
+          "line": 277,
+          "title": "C++ end-to-end — virtual override synthesis bridges a base virtual method to the subclass override",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks-integration.test.ts",
+          "line": 327,
+          "title": "Java end-to-end — field-injected bean trace (issue #389) connects controller -> @Resource bean -> interface -> impl end-to-end",
+          "expect_sites": 8,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected undefined to be defined"
+          }
+        },
+        {
+          "file": "frameworks-integration.test.ts",
+          "line": 408,
+          "title": "Java end-to-end — field-injected bean trace (issue #389) bridges a Java mapper interface method to its MyBatis XML statement (incl. SQL fragments)",
+          "expect_sites": 10,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks-integration.test.ts",
+          "line": 475,
+          "title": "Java end-to-end — field-injected bean trace (issue #389) covers legacy iBatis <sqlMap> statements and keeps same-line vendor-split pairs (#1182)",
+          "expect_sites": 10,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: iBatis <include refid='cols'/> should reach the <sql> fragment: expected undefined to be defined"
+          }
+        },
+        {
+          "file": "frameworks-integration.test.ts",
+          "line": 539,
+          "title": "Java end-to-end — field-injected bean trace (issue #389) binds @Value / @ConfigurationProperties to YAML + .properties keys (incl. relaxed binding)",
+          "expect_sites": 12,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected undefined to be defined"
+          }
+        },
+        {
+          "file": "frameworks-integration.test.ts",
+          "line": 637,
+          "title": "Java end-to-end — field-injected bean trace (issue #389) binds a config key only for `references` refs, never a same-named method call (#1180)",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected undefined to be defined"
+          }
+        },
+        {
+          "file": "frameworks-integration.test.ts",
+          "line": 695,
+          "title": "Java end-to-end — field-injected bean trace (issue #389) emits only a file node for non-MyBatis XML (pom.xml, beans.xml, log4j.xml)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks-integration.test.ts",
+          "line": 713,
+          "title": "Java end-to-end — field-injected bean trace (issue #389) resolves a `this.field.method()` call to a unique implementation class",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks-integration.test.ts",
+          "line": 749,
+          "title": "JVM FQN imports — end-to-end resolves a Kotlin import when the file name differs from the class name",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks-integration.test.ts",
+          "line": 782,
+          "title": "JVM FQN imports — end-to-end resolves a Kotlin top-level function import",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks-integration.test.ts",
+          "line": 803,
+          "title": "JVM FQN imports — end-to-end resolves cross-language: Kotlin importing a Java class",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks-integration.test.ts",
+          "line": 824,
+          "title": "JVM FQN imports — end-to-end disambiguates a class-name collision across packages",
+          "expect_sites": 7,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks-integration.test.ts",
+          "line": 877,
+          "title": "Java anonymous-class override synthesis — end-to-end bridges an abstract base method to overrides inside `new Base() { ... }`",
+          "expect_sites": 6,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks-integration.test.ts",
+          "line": 948,
+          "title": "Go gRPC stub→impl synthesis bridges UnimplementedMsgServer methods to the hand-written keeper impl",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: stub Send should bridge to impl Send: expected undefined to be defined"
+          }
+        },
+        {
+          "file": "frameworks-integration.test.ts",
+          "line": 1002,
+          "title": "Go gRPC stub→impl synthesis does not bridge to candidates living in another generated file",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        }
+      ],
+      "unique_helper_expect_sites": 0
+    },
+    "mcp": {
+      "source_sha256": {
+        "explore-output-budget.test.ts": "a9a7911ec121fe955b68f3ac2e7af221238f4d3c5f3013e0097a82b7f31b38e7",
+        "explore-result-count.test.ts": "5c2ec8d1507d37f5d11890bdea0f353970ac4b556f9837f5c31c08ebcdb81fb6",
+        "explore-synth-constant-endpoints.test.ts": "bb380362db43bd78f2d317412811ed1f27c560fc410ce134182bf1c58e3c38bf"
+      },
+      "report_sha256": "c558b4d217105e560e04046c8ea9fbc8f2a4bd20fa5eb270b0d3bf6e809ebd1e",
+      "counts": {
+        "original_asserted_pass": 19,
+        "reference_only": 10,
+        "paired": 9,
+        "native_raw_pass": 4
+      },
+      "cases": [
+        {
+          "file": "explore-output-budget.test.ts",
+          "line": 25,
+          "title": "getExploreOutputBudget returns a strictly smaller total cap for small projects than for huge ones",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 3,
+            "asserted": true
+          },
+          "native": null
+        },
+        {
+          "file": "explore-output-budget.test.ts",
+          "line": 33,
+          "title": "getExploreOutputBudget caps total output well under 8000 tokens (~32k chars) on small projects",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": null
+        },
+        {
+          "file": "explore-output-budget.test.ts",
+          "line": 38,
+          "title": "getExploreOutputBudget caps medium-large projects at the inline tool-result ceiling (~24k) so the result is never externalized",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": null
+        },
+        {
+          "file": "explore-output-budget.test.ts",
+          "line": 48,
+          "title": "getExploreOutputBudget uses tier breakpoints matching getExploreBudget so call-count and output-budget agree on a project",
+          "expect_sites": 10,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 10,
+            "asserted": true
+          },
+          "native": null
+        },
+        {
+          "file": "explore-output-budget.test.ts",
+          "line": 79,
+          "title": "getExploreOutputBudget gates off \"Additional relevant files\", completeness signal, and budget note on small projects",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 3,
+            "asserted": true
+          },
+          "native": null
+        },
+        {
+          "file": "explore-output-budget.test.ts",
+          "line": 86,
+          "title": "getExploreOutputBudget keeps all meta-text on for projects that earn the breadth signal (>=500 files)",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 3,
+            "asserted": true
+          },
+          "native": null
+        },
+        {
+          "file": "explore-output-budget.test.ts",
+          "line": 93,
+          "title": "getExploreOutputBudget keeps the Relationships section on for medium+ tiers — small tiers drop it to maximize body density",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 4,
+            "asserted": true
+          },
+          "native": null
+        },
+        {
+          "file": "explore-output-budget.test.ts",
+          "line": 104,
+          "title": "getExploreOutputBudget caps the per-file header symbol list more tightly on small projects",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": null
+        },
+        {
+          "file": "explore-output-budget.test.ts",
+          "line": 114,
+          "title": "getExploreOutputBudget uses a tighter clustering gap threshold on small projects to break runaway single clusters",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": null
+        },
+        {
+          "file": "explore-output-budget.test.ts",
+          "line": 120,
+          "title": "getExploreOutputBudget handles the boundary file counts exactly (off-by-one regression guard)",
+          "expect_sites": 8,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 8,
+            "asserted": true
+          },
+          "native": null
+        },
+        {
+          "file": "explore-output-budget.test.ts",
+          "line": 195,
+          "title": "spannercg_explore output respects the adaptive budget keeps total output under the small-project cap",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          }
+        },
+        {
+          "file": "explore-output-budget.test.ts",
+          "line": 204,
+          "title": "spannercg_explore output respects the adaptive budget omits the meta-text gated off for small projects",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 3,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 3,
+            "asserted": true
+          }
+        },
+        {
+          "file": "explore-output-budget.test.ts",
+          "line": 212,
+          "title": "spannercg_explore output respects the adaptive budget still includes the Relationships section — it is the cheapest structural signal",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected false to be true // Object.is equality",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          }
+        },
+        {
+          "file": "explore-output-budget.test.ts",
+          "line": 222,
+          "title": "spannercg_explore output respects the adaptive budget prefixes source lines with line numbers by default (cat -n style)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected false to be true // Object.is equality",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          }
+        },
+        {
+          "file": "explore-output-budget.test.ts",
+          "line": 230,
+          "title": "spannercg_explore output respects the adaptive budget omits line numbers when SPANNERCG_EXPLORE_LINENUMS=0",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          }
+        },
+        {
+          "file": "explore-output-budget.test.ts",
+          "line": 243,
+          "title": "spannercg_explore output respects the adaptive budget uses language-neutral omission markers (no C-style // in the output)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          },
+          "native": {
+            "status": "passed",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          }
+        },
+        {
+          "file": "explore-output-budget.test.ts",
+          "line": 252,
+          "title": "spannercg_explore output respects the adaptive budget does not collapse a whole-file class into just its header (envelope filter)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected false to be true // Object.is equality",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          }
+        },
+        {
+          "file": "explore-result-count.test.ts",
+          "line": 84,
+          "title": "spannercg_explore — curated result count (#1046) header file count equals the number of rendered source sections",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 5,
+            "asserted": true
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected null not to be null",
+            "observed_assertion_calls": 1,
+            "asserted": true
+          }
+        },
+        {
+          "file": "explore-synth-constant-endpoints.test.ts",
+          "line": 50,
+          "title": "spannercg_explore — synthesized constant→constant edges surface on small repos surfaces an RTK thunk→thunk hop (both `constant`) in the Dynamic-dispatch links section",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "observed_assertion_calls": 5,
+            "asserted": true
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected '{\"blastRadius\":{\"groups\":[],\"heuristi…' to contain '**Dynamic-dispatch links among your s…'",
+            "observed_assertion_calls": 2,
+            "asserted": true
+          }
+        }
+      ],
+      "unique_helper_expect_sites": 0
+    }
+  },
+  "scope": "98 selected declarations; 23 with earlier weaker observations. 31 original optional native-addon invocations remained gated with zero assertions; neither an import-only diagnostic repair nor a Rust/WASM comparison earned raw credit. Ten renderer-helper cases are upstream-only, distinct from actual retained and default native outputs. Two Store adapter failures before any matching cache/prefetch API remain recorded as observed unsupported native outcomes, not paired attribution. The explicitly selected protocol APIs with no authentic native analogue are not guessed."
+}

@@ -1,0 +1,37 @@
+{
+  "commit": "643ba0e00fa284ed3c3b805671d6b8bd8c561a73",
+  "source_sha256": {
+    "crates/core/src/store.rs": "09403ecf6868f52562f2ae98ece179955718ac71e8754d253103a328ae0b5605",
+    "crates/core/src/repository.rs": "6aedfd5b2c077d1805d4e78e55552113dacb3a168ab3f9a745fbb5032f858c51"
+  },
+  "test_sha256": "8eb0578da426db18acf4641ebf82d61648d091869de1c9a83cdb0fb31779c78f",
+  "mutator_sha256": "e7b62f87e168070b60eb65289934d87060dd7e2d4fae67f210b9f80a81fa73d7",
+  "lock_sha256": "5419a1b543d178bdb9b5b7d7c76bc46d21bb27cc5b635b8bac5d808bc5c556fb",
+  "compiler": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "results": [
+    {
+      "name": "baseline_accept_forbidden_published_marker",
+      "status": "passed",
+      "test": "explicit_repository_lifecycle_preserves_old_readers_and_scope",
+      "rc": 0
+    },
+    {
+      "name": "baseline_accept_other_revision_receipt",
+      "status": "passed",
+      "test": "scan_receipts_are_revision_bound_atomic_and_validate_physical_schema",
+      "rc": 0
+    },
+    {
+      "name": "accept_forbidden_published_marker",
+      "status": "killed",
+      "test": "explicit_repository_lifecycle_preserves_old_readers_and_scope",
+      "rc": 101
+    },
+    {
+      "name": "accept_other_revision_receipt",
+      "status": "killed",
+      "test": "scan_receipts_are_revision_bound_atomic_and_validate_physical_schema",
+      "rc": 101
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 //! Static Kotlin value imports by declared JVM package, not file name. No
 //! Gradle/Maven classpath, overload dispatch, extension lookup or runtime DI.
 mod companion;
+mod kmp;
 use cg_core::{Edge, GraphFile, Node, Reference};
 use std::collections::{BTreeMap, BTreeSet};
 use tree_sitter::{Node as Ast, Parser};
@@ -8,6 +9,7 @@ use tree_sitter::{Node as Ast, Parser};
 #[derive(Default)]
 pub(super) struct Bridge {
     companion: companion::Companion,
+    kmp: kmp::Kmp,
     defs: BTreeMap<String, Vec<Def>>,
     uses: Vec<Site>,
 }
@@ -148,6 +150,7 @@ impl Bridge {
             return;
         }
         self.companion.census(f);
+        self.kmp.census(f);
         // A recovery diagnostic is not itself proof. Recompute the same full-file,
         // byte-aligned certificate as the extractor; unrelated malformed JVM files
         // never enter import/type resolution through this path (including cache hits).
@@ -171,6 +174,7 @@ impl Bridge {
         }
         if kotlin {
             self.companion.scan(f, tree.root_node(), src);
+            self.kmp.scan(f, tree.root_node(), src);
         }
         let namespaces: Vec<_> = f
             .nodes
@@ -349,6 +353,10 @@ impl Bridge {
     }
     pub fn apply(self, covered: &BTreeSet<&str>) -> BTreeMap<String, Vec<Edge>> {
         let mut out = self.companion.apply(covered);
+        for (p, es) in self.kmp.apply(covered) {
+            out.entry(p).or_default().extend(es);
+        }
+
         for s in self.uses {
             let Some(def) = self
                 .defs

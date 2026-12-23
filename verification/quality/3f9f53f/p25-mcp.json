@@ -1,0 +1,301 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "suite_sha256": {
+    "portal-code-search": "c1d5c74c5a1680432e1f49490e87b92d8c46bf07e4ac3cbc353994800143fda6",
+    "portal-dashboard": "c98ad46b5814dd1ad6bdf5e9f81c0bee62ef60a6f0c044f0eab7eda990710576"
+  },
+  "harness_sha256": {
+    "portal_navigation/original.py": "9d26aae5267a5917add203424c950ed0eabd27f25b001d6268e272a5e0a5243a",
+    "cli_entrypoints/literals.cjs": "d5539e8ab08ed9cbcc00e8359aa7d8a8402db56b9421930718d8e2a2da1d2ef1",
+    "task_context/assertions.mjs": "bb750385bfdc030e23619b177fb5dc1dd5d66526446e546f9a5c29a297495ed5",
+    "portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7"
+  },
+  "scope": "Reference-only unchanged source bodies. Neither mocked injection nor fabricated native text/API equality is adapter credit. Real public native proof separate.",
+  "cases": [
+    {
+      "file": "portal-code-search.test.ts",
+      "title": "buildSymbolGraph function symbol → calls mode with callers grouped by node (count + call-site line)",
+      "line": 222,
+      "expect_sites": 6,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 6,
+        "asserted": true
+      },
+      "rust": null,
+      "unpaired_reason": "Existing native portal uses a bounded explicit SQLite site projection, with separate roots and origin coordinates, not this injected JS store."
+    },
+    {
+      "file": "portal-code-search.test.ts",
+      "title": "buildSymbolGraph type symbol → refs mode: referencing FILES aggregated across all same-name defs; type outranks function",
+      "line": 250,
+      "expect_sites": 8,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 9,
+        "asserted": true
+      },
+      "rust": null,
+      "unpaired_reason": "Existing native portal uses a bounded explicit SQLite site projection, with separate roots and origin coordinates, not this injected JS store."
+    },
+    {
+      "file": "portal-code-search.test.ts",
+      "title": "buildSymbolGraph unions callers across every same-name definition (the twin-implementation trap)",
+      "line": 283,
+      "expect_sites": 4,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      },
+      "rust": null,
+      "unpaired_reason": "Existing native portal uses a bounded explicit SQLite site projection, with separate roots and origin coordinates, not this injected JS store."
+    },
+    {
+      "file": "portal-code-search.test.ts",
+      "title": "buildSymbolGraph answers a plain error for an unknown symbol",
+      "line": 306,
+      "expect_sites": 1,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "rust": null,
+      "unpaired_reason": "Existing native portal uses a bounded explicit SQLite site projection, with separate roots and origin coordinates, not this injected JS store."
+    },
+    {
+      "file": "portal-code-search.test.ts",
+      "title": "expandCallers expands strictly by node id — never touches name lookups",
+      "line": 313,
+      "expect_sites": 3,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "rust": null,
+      "unpaired_reason": "Existing native portal uses a bounded explicit SQLite site projection, with separate roots and origin coordinates, not this injected JS store."
+    },
+    {
+      "file": "portal-code-search.test.ts",
+      "title": "expandCallers reports a vanished node plainly",
+      "line": 327,
+      "expect_sites": 1,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "rust": null,
+      "unpaired_reason": "Existing native portal uses a bounded explicit SQLite site projection, with separate roots and origin coordinates, not this injected JS store."
+    },
+    {
+      "file": "portal-code-search.test.ts",
+      "title": "popularSymbolHint picks the most-called plainly-named function, preferring the repo's own code over vendored",
+      "line": 334,
+      "expect_sites": 2,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "rust": null,
+      "unpaired_reason": "Existing native portal uses a bounded explicit SQLite site projection, with separate roots and origin coordinates, not this injected JS store."
+    },
+    {
+      "file": "portal-dashboard.test.ts",
+      "title": "startDashboard serves the live HTML page at / and JSON at /api/state.json",
+      "line": 37,
+      "expect_sites": 8,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 8,
+        "asserted": true
+      },
+      "rust": null,
+      "unpaired_reason": "Injected collector/runner, raw template markers, route layout/cache/error behavior differs from authenticated snapshot dashboard. Actual local reader contracts measured separately."
+    },
+    {
+      "file": "portal-dashboard.test.ts",
+      "title": "startDashboard 404s unknown paths",
+      "line": 54,
+      "expect_sites": 1,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "rust": null,
+      "unpaired_reason": "Injected collector/runner, raw template markers, route layout/cache/error behavior differs from authenticated snapshot dashboard. Actual local reader contracts measured separately."
+    },
+    {
+      "file": "portal-dashboard.test.ts",
+      "title": "startDashboard shares one collection across rapid requests (snapshot cache)",
+      "line": 60,
+      "expect_sites": 1,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "rust": null,
+      "unpaired_reason": "Injected collector/runner, raw template markers, route layout/cache/error behavior differs from authenticated snapshot dashboard. Actual local reader contracts measured separately."
+    },
+    {
+      "file": "portal-dashboard.test.ts",
+      "title": "startDashboard re-collects after the cache window elapses",
+      "line": 73,
+      "expect_sites": 1,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "rust": null,
+      "unpaired_reason": "Injected collector/runner, raw template markers, route layout/cache/error behavior differs from authenticated snapshot dashboard. Actual local reader contracts measured separately."
+    },
+    {
+      "file": "portal-dashboard.test.ts",
+      "title": "startDashboard returns 503 with a plain message when collection fails",
+      "line": 85,
+      "expect_sites": 2,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "rust": null,
+      "unpaired_reason": "Injected collector/runner, raw template markers, route layout/cache/error behavior differs from authenticated snapshot dashboard. Actual local reader contracts measured separately."
+    },
+    {
+      "file": "portal-dashboard.test.ts",
+      "title": "GET /api/search + /api/suggest search runs the injected runner with the repo GRAPH DATABASE; the page shows the bar",
+      "line": 136,
+      "expect_sites": 7,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 7,
+        "asserted": true
+      },
+      "rust": null,
+      "unpaired_reason": "Injected collector/runner, raw template markers, route layout/cache/error behavior differs from authenticated snapshot dashboard. Actual local reader contracts measured separately."
+    },
+    {
+      "file": "portal-dashboard.test.ts",
+      "title": "GET /api/search + /api/suggest file view runs the injected runner; 400s a missing path; 501s when absent",
+      "line": 155,
+      "expect_sites": 6,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 6,
+        "asserted": true
+      },
+      "rust": null,
+      "unpaired_reason": "Injected collector/runner, raw template markers, route layout/cache/error behavior differs from authenticated snapshot dashboard. Actual local reader contracts measured separately."
+    },
+    {
+      "file": "portal-dashboard.test.ts",
+      "title": "GET /api/search + /api/suggest 501s when no runner is configured, and the page hides the search bar",
+      "line": 176,
+      "expect_sites": 3,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "rust": null,
+      "unpaired_reason": "Injected collector/runner, raw template markers, route layout/cache/error behavior differs from authenticated snapshot dashboard. Actual local reader contracts measured separately."
+    },
+    {
+      "file": "portal-dashboard.test.ts",
+      "title": "GET /api/search + /api/suggest 400s an unknown repo and an empty query",
+      "line": 184,
+      "expect_sites": 2,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "rust": null,
+      "unpaired_reason": "Injected collector/runner, raw template markers, route layout/cache/error behavior differs from authenticated snapshot dashboard. Actual local reader contracts measured separately."
+    },
+    {
+      "file": "portal-dashboard.test.ts",
+      "title": "GET /api/search + /api/suggest 429s the seventh concurrent search",
+      "line": 190,
+      "expect_sites": 2,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 7,
+        "asserted": true
+      },
+      "rust": null,
+      "unpaired_reason": "Injected collector/runner, raw template markers, route layout/cache/error behavior differs from authenticated snapshot dashboard. Actual local reader contracts measured separately."
+    },
+    {
+      "file": "portal-dashboard.test.ts",
+      "title": "GET /api/search + /api/suggest graph dispatches q vs id to the runner; 400s neither; 501s when absent",
+      "line": 202,
+      "expect_sites": 4,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      },
+      "rust": null,
+      "unpaired_reason": "Injected collector/runner, raw template markers, route layout/cache/error behavior differs from authenticated snapshot dashboard. Actual local reader contracts measured separately."
+    },
+    {
+      "file": "portal-dashboard.test.ts",
+      "title": "GET /api/search + /api/suggest hint answers the repo graph database; failures fold to symbol:null; 501 when absent",
+      "line": 222,
+      "expect_sites": 4,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      },
+      "rust": null,
+      "unpaired_reason": "Injected collector/runner, raw template markers, route layout/cache/error behavior differs from authenticated snapshot dashboard. Actual local reader contracts measured separately."
+    },
+    {
+      "file": "portal-dashboard.test.ts",
+      "title": "GET /api/search + /api/suggest suggest returns items, and folds a runner failure into an empty list",
+      "line": 237,
+      "expect_sites": 4,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      },
+      "rust": null,
+      "unpaired_reason": "Injected collector/runner, raw template markers, route layout/cache/error behavior differs from authenticated snapshot dashboard. Actual local reader contracts measured separately."
+    }
+  ],
+  "counts": {
+    "reference": 20,
+    "rust": null,
+    "actualReferenceAssertions": 76
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "source_sha256": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a",
+  "fixtures_sha256": {
+    "5193": {
+      "src/commonMain/SystemProps.kt": "3091658513bc4cf6819a6dcf9f9ca945bd40a30f8703f52a4e6c3d031bb25860",
+      "src/commonMain/Caller.kt": "6effb1f3b7f7a3dc4c9d87f2b2db7ea56e3d5f049899f586e685cfa8930f501e",
+      "src/jvmMain/SystemProps.kt": "dece76b188911ac3e32470e990893256b28315e327f32a374247126c94709e3d"
+    },
+    "5272": {
+      "src/commonMain/Lock.kt": "0d9462b26792de98caffed92d217228f13cfa0e0d2488a72a8f5c444fc1ebce8",
+      "src/jvmMain/Lock.kt": "84ec366c0dbef7df6ebfaaa8dd7af6f6469bf774d479b45b78dd1cff597cd576"
+    },
+    "5738": {
+      "JsonScope.java": "c1b2a44f3e679ee7277a751d0c0e02e730f177eb9b7ebfcdec6df1901715018b",
+      "Reader.java": "823a3056082fdfdd287781a5fd9e2b42ebe7d86d7428ff0730db3074aa7e80a3"
+    },
+    "6224": {
+      "src/commonMain/kotlin/app/Platform.kt": "0cd65fdf0ac0ae04fb981b569c1947ac88bdf819dceec7dcd3979687a439f37d",
+      "src/androidMain/kotlin/app/Platform.android.kt": "613413cf9605f0443ec9bfacddf25b626e659f0b50f438f757f78a5e85014b25",
+      "src/commonMain/kotlin/app/Db.kt": "e51f43d37f90378d6baa2018ed07cf0f67ba44bae0f682c0ba10348ccd53a902"
+    },
+    "8911": {
+      "go.mod": "3d99b567a21c84873fa34d9ff7f2ede5ee07e1051954c45166a6755481ef0cd5",
+      "codec/api.go": "c0868e0d8989445cd98917e3329d258ff8fc6519326f93d246e22eca26f7b18e",
+      "codec/json.go": "3f9581aa77c3817aca2584445ffe9569397abc4da09984c9beaa7cca02f4d85d"
+    }
+  },
+  "driver_sha256": "eb080acfa00bb37daf6543b45f200e94f651200169a02e5281b6c7259d46decf",
+  "compiler_probes": {
+    "fixtures.cjs": "89bfdc0451d445a81ca12dc8f1841c15518ae732c44a12222e98a044af0f60c5",
+    "ReadSymbol.java": "71a6c824717d770f1e6c90b4b6d40d71ac71285859f93f3acb146bd3af204001",
+    "types.go": "fa8d247217aca188690a7236c9f4afcf4eb51300bb858039da127af40b35e3ad"
+  },
+  "kotlin_compiler_sha256": "0885d5546e3a18d8509ae99aaf735decc7b88e0c33fc0287b5f74bc085a7cff5",
+  "previous_sha256": "0df3f945caed6bd975e5e50df0b4d7ea887de62cda0a44d62e6bfe0efaa8ddfe",
+  "candidate_sha256": "842c4881d1fa39f8fdb82c7a1db62a36752fa7541b101bf082b59eb2fbbbb767",
+  "preflight": false,
+  "compiler_only": false,
+  "cases": [
+    {
+      "case": "5193",
+      "compiler": "Kotlin JVM common+actual corrected unrelated constructor use",
+      "observed": "demo.internal.SystemPropsKt.systemProp",
+      "originalCompilerRejected": true,
+      "correction": "return v ?: <empty string>",
+      "correctedCompilerAccepted": true,
+      "correctedSourceSha256": "2c8dfff11e0e21dbef82b629e7b924a0089f6a86e0071dc26bc122e48fbf8bf3",
+      "relations": [
+        [
+          "src/commonMain/SystemProps.kt",
+          "Platform",
+          "src/jvmMain/SystemProps.kt",
+          "Platform",
+          "references"
+        ],
+        [
+          "src/commonMain/SystemProps.kt",
+          "systemProp",
+          "src/jvmMain/SystemProps.kt",
+          "systemProp",
+          "references"
+        ]
+      ],
+      "mismatchCompilerRejected": true
+    },
+    {
+      "case": "5272",
+      "originalCompilerRejected": true,
+      "correction": "lock() not acquire()",
+      "correctedCompilerAccepted": true,
+      "graphClaim": false
+    },
+    {
+      "case": "6224",
+      "compiler": "Kotlin JVM compiler with explicitly named common sources (no Android SDK claim)",
+      "relations": [
+        [
+          "src/commonMain/kotlin/app/Platform.kt",
+          "PlatformContext",
+          "src/androidMain/kotlin/app/Platform.android.kt",
+          "PlatformContext",
+          "references"
+        ]
+      ]
+    },
+    {
+      "case": "5738",
+      "compiler": "javac Trees.getElement",
+      "symbols": [
+        "JsonScope.EMPTY_DOCUMENT:true",
+        "Reader.helper:false"
+      ],
+      "relations": [
+        [
+          "Reader.java",
+          "peek",
+          "JsonScope.java",
+          "EMPTY_DOCUMENT",
+          "references"
+        ],
+        [
+          "Reader.java",
+          "peek",
+          "JsonScope.java",
+          "JsonScope",
+          "references"
+        ]
+      ]
+    },
+    {
+      "case": "8911",
+      "compiler": "go/types",
+      "binding": "API example.com/proj/codec.Core example.com/proj/codec.jsonApi true",
+      "relations": [
+        [
+          "codec/api.go",
+          "API",
+          "codec/json.go",
+          "jsonApi",
+          "references"
+        ]
+      ]
+    }
+  ]
+}

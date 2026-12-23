@@ -90,6 +90,7 @@ mod sys {
                     "tsconfig.json",
                     "jsconfig.json",
                     "package.json",
+                    "oh-package.json5",
                     "pnpm-workspace.yaml",
                 ][..]
             } else {
@@ -98,6 +99,7 @@ mod sys {
                     ".gitignore",
                     ".git",
                     "package.json",
+                    "oh-package.json5",
                     "jsconfig.json",
                     "tsconfig.json",
                 ][..]

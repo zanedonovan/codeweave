@@ -1,6 +1,7 @@
 //! File candidates for checked-in JS/TS configurations. Resolution never
 //! walks node_modules, consults the user's home, executes config, or opens a
 //! pathname from config. Candidates can only select already-indexed files.
+mod ohpm;
 use super::corpus::optional_text;
 use anyhow::Result;
 use cap_std::fs::Dir;
@@ -104,6 +105,8 @@ pub struct Paths {
     base: String,
     aliases: Vec<(String, Vec<String>)>,
     packages: BTreeMap<String, BTreeSet<String>>,
+    #[serde(skip_serializing_if = "ohpm::Scope::is_empty")]
+    ohpm: ohpm::Scope,
     #[serde(skip)]
     known: BTreeSet<String>,
 }
@@ -138,6 +141,7 @@ impl Paths {
         if p.known.is_empty() {
             return Ok(p);
         }
+        p.ohpm = ohpm::Scope::load(dir, &p.known);
         for name in ["tsconfig.json", "jsconfig.json"] {
             let Some(cfg) = optional_text(dir, Path::new(name))?.and_then(|t| jsonc(&t)) else {
                 continue;
@@ -277,9 +281,18 @@ impl Paths {
         }
         None
     }
+    pub(super) fn ohpm_dependency(&self, from: &str, spec: &str) -> Option<String> {
+        if spec.starts_with('.') {
+            return None;
+        }
+        self.ohpm.module(from,spec,&self.known).flatten()
+    }
     pub fn module(&self, from: &str, spec: &str) -> Option<String> {
         if !portable(spec) || spec.is_empty() {
             return None;
+        }
+        if let Some(scoped) = self.ohpm.module(from, spec, &self.known) {
+            return scoped;
         }
         if spec.starts_with('.') {
             let parent = from.rsplit_once('/').map_or("", |p| p.0);

@@ -1,0 +1,5 @@
+Sample queue state under its mutex after an indexed read succeeds. Report named-pending count (null for full reconciliation), full-reconcile intent, publication running, retry pending, and degraded state. The object is counts and booleans only, without paths or source. Tag it as a post-read observation, not a causal revision or freshness guarantee. An empty queue cannot prove an unchanged checkout.
+
+Pass the optional watched queue only into the explicit daemon HTTP router. Standalone stdio and HTTP provide none. Match the response's exact repository to the pinned watched repository, exclude listing and failures. The typed MCP result metadata passes through the official bridge; keep the indexed text and its existing byte limits intact. The daemon still exposes exactly its current tool inventory, not additional status access.
+
+Use the actual pinned P12 archive producer that has virtual-site storage but predates publication certificates. Observe read-only qualification refusal, explicit one-repository publication, and untouched sibling behavior. No synthetic removal of tables. Original mock JavaScript catch-up and stale-read behavior remains separately measured.

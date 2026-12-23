@@ -85,7 +85,11 @@ enum Cmd {
     #[command(flatten)]
     Lifecycle(lifecycle::Commands),
     /// Create the local graph without provisioning infrastructure.
-    Setup,
+    Setup {
+        /// Explicitly initialize one named empty repository; no checkout scan is inferred.
+        #[arg(long)]
+        create_repo: Option<String>,
+    },
     Census {
         /// Persist recommended excludes to spannercg.json. Without this flag the census is read-only.
         #[arg(long, short = 'y', visible_alias = "write")]
@@ -150,6 +154,14 @@ enum Cmd {
     },
     /// Rebuild missing built-in indexes in this existing local archive.
     RepairIndexes {
+        #[arg(long)]
+        yes: bool,
+    },
+    /// Clear one known repository at an exact revision, leaving a new unindexed scope.
+    ClearRepo {
+        id: String,
+        #[arg(long)]
+        at_revision: String,
         #[arg(long)]
         yes: bool,
     },
@@ -443,10 +455,21 @@ pub fn run() -> Result<()> {
             return Ok(());
         }
         Cmd::Lifecycle(cmd) => return lifecycle::run(cmd, &db, repo.as_deref(), compact),
-        Cmd::Setup => {
-            let (store, _lease, managed) = writer(&db)?;
+        Cmd::Setup { create_repo } => {
+            let id = create_repo
+                .as_deref()
+                .map(|name| selected_repo(Path::new("."), Some(name)))
+                .transpose()?;
+            let (mut store, _lease, managed) = writer(&db)?;
+            let mut answer = json!({"database":db,"backend":"sqlite"});
+            if let Some(id) = id {
+                let revision = store.create_repository(&id)?;
+                answer["repo"] = json!(id);
+                answer["revision"] = json!(revision);
+                answer["repositoryState"] = json!("unindexed");
+            }
             managed.finish(&store)?;
-            return out(json!({"database":db,"backend":"sqlite"}), compact);
+            return out(answer, compact);
         }
         Cmd::CheckRoot { path } => {
             let reason = safe_root(&path).err().map(|e| e.to_string());
@@ -548,6 +571,30 @@ pub fn run() -> Result<()> {
             }
             #[cfg(not(unix))]
             anyhow::bail!("identity-bound index repair requires Unix");
+        }
+        Cmd::ClearRepo {
+            id,
+            at_revision,
+            yes,
+        } => {
+            ensure!(yes, "clear requires --yes and the exact named repo revision");
+            #[cfg(unix)]
+            {
+                let initial = cg_core::ReadOnlyArchive::open(&db)?;
+                let _lease = lifecycle::writer_lease(&db)?;
+                let mut store = Store::open_existing_writer(&db)?;
+                ensure!(
+                    initial.same_archive(&store.pinned_reader()?),
+                    "archive replaced before clear"
+                );
+                let revision = store.clear_repository(&id, &at_revision)?;
+                return out(
+                    json!({"repo":id,"revision":revision,"repositoryState":"unindexed"}),
+                    compact,
+                );
+            }
+            #[cfg(not(unix))]
+            anyhow::bail!("identity-bound repository clear requires Unix");
         }
         Cmd::DropRepo { id, yes } => {
             ensure!(yes, "deletion requires the exact repo ID and --yes");

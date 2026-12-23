@@ -1,0 +1,28 @@
+{
+  "owner_source": "2344a0f",
+  "working_candidate_sha256": "f7db66f094344b6abd23742655040b074f7e9565f14abab437d6c6130c45b7d7",
+  "candidate_scope": "Local working candidate built with other pending owner WIP; exact combined product independently replayed later.",
+  "root_focused_native_count": 7,
+  "public_live_controls": 21,
+  "genuine_p12_legacy_controls": 19,
+  "original_only_count": 14,
+  "original_executed_expectations": 44,
+  "prior_stale_pair_passes": 0,
+  "prior_stale_pair_attempts": 6,
+  "selected_queue_mutants_caught": 2,
+  "receipt_hashes": {
+    "stale-observed.json": "1648d7f4c53a0ae6efd69641ac660d809635f968d3512281fcd13334afc9f3b7",
+    "original-observed.json": "2e4e561b4ad38b5c14a9e9a4a570a0df3c9cbbc1a2427dd240737e0e6ade8aa5",
+    "public-observed.json": "d6f97d9e83a82bad4433797c560add07404e7f95d962073176c801a71b3913e5",
+    "mutations-observed.json": "c0f1d5b08d77f1f45792b8521764035a47046656f93c1933a696a812140636d0",
+    "legacy-observed.json": "b095fd6404e4af1d7ad80125d39b6b765ac6b4216830be9b82d7265f1a517789",
+    "legacy-final.json": "835be523e892cc9859275470f74afe30d026e00759e2f0a70514ab2690d2ae90",
+    "public-final.json": "05f2cb61aa968ddd86fc01cff0140facc76c4307fcbeeeec79aad6fe0a29c66d",
+    "stale-final.json": "b061578584115b3d6d9349fdb1de44c15bf71afe15a423ac8460527e89cdee45"
+  },
+  "final_product": "3f9f53f32fdb5b25459c53a15b358e7c77ae38b3",
+  "final_cli_sha256": "028fa2d3698a3fbd01e629c1fb1eb0c5f67575b9fc4f09a2ed3fff8396eedb6d",
+  "final_public_live_controls": 21,
+  "final_legacy_controls": 19,
+  "final_stale_pair_passes": 0
+}

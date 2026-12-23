@@ -1,0 +1,6 @@
+{
+  "sdk": "8.0.428",
+  "verified_tar_sha512": "33212bb99a2bf003973d41106c7e8fe94208a12958ff601d4a476be379403c85a7dc9183a6ec64dfb44ded7102965be09f35add1758e68e9251bae7891d7b7bf",
+  "driver_sha256": "910a4a96f357ae3e23088cbd24d238a86ffc49e630317248c61437ae5d5d1edc",
+  "scope": "Independently compiled authored Razor sources before object linking, using a fresh temporary extraction from the retained authenticated SDK. No IL application was run, no previous/upstream raw case credited."
+}

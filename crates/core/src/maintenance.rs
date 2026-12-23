@@ -78,16 +78,21 @@ impl Store {
     /// Open an existing writer for an explicit repair. No CREATE, migration,
     /// automatic WAL maintenance or last-close checkpoint. Caller owns the lease.
     pub fn open_for_index_repair(path: impl AsRef<std::path::Path>) -> Result<Self> {
+        Self::open_existing_writer(path)
+    }
+    /// Existing current-schema archive for explicit owner-authorized maintenance.
+    pub fn open_existing_writer(path: impl AsRef<std::path::Path>) -> Result<Self> {
         #[cfg(not(unix))]
         {
             let _ = path;
-            anyhow::bail!("identity-bound index repair requires Unix");
+            anyhow::bail!("identity-bound existing writer requires Unix");
         }
         #[cfg(unix)]
         {
             let (db, file) = crate::wal_path::WalFile::existing_writer(path.as_ref())?;
             db.busy_timeout(std::time::Duration::from_secs(5))?;
             crate::store::validate(&db)?;
+            crate::search::register_functions(&db)?;
             db.pragma_update(None, "foreign_keys", true)?;
             let s = Self {
                 db,

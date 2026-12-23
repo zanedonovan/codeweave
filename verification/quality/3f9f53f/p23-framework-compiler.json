@@ -1,0 +1,60 @@
+{
+  "driver_sha256": "930bf9d2166059843c450cf26359b71a7a0861fd69dea9d41b1cb26ca8c08c80",
+  "fixture_driver_sha256": "004466ed9fc63e004e579389479551fb46bbb684185825c5faa29df4c5a9f3ea",
+  "source_sha256": "98ba837918e0cfaacc08853f0cac1f3c5bab492f9122914bdf38a9418910e037",
+  "spring_sha256": {
+    "spring-context-6.2.8.jar": "1cf85780301b86f8d876a2dfbfbdd9ee187179cdb361337a2ba4ee56025f6432",
+    "spring-core-6.2.8.jar": "27f640340164d74a0e90ee176b75d5a18a93f82fa96f444a757acf0bf3ae7257",
+    "spring-tx-6.2.8.jar": "e2a7d229f39b79729e4fef093775d32a03c079e98e6f6c8fddf886700d9d05bf"
+  },
+  "javac": "javac 21.0.13.1",
+  "outcomes": {
+    "literal": {
+      "ok": false,
+      "diagnostics": [
+        "LegacyListener.java:3:53: compiler.err.not.within.bounds: shop.OrderCancelledEvent, E",
+        "1 error"
+      ]
+    },
+    "annotated_pojo": {
+      "ok": true,
+      "diagnostics": []
+    },
+    "subtype": {
+      "ok": true,
+      "diagnostics": []
+    },
+    "unrelated_ancestor": {
+      "ok": false,
+      "diagnostics": [
+        "LegacyListener.java:3:53: compiler.err.not.within.bounds: shop.OrderCancelledEvent, E",
+        "1 error"
+      ]
+    },
+    "invalid_visibility": {
+      "ok": false,
+      "diagnostics": [
+        "LegacyListener.java:5:18: compiler.err.override.weaker.access: (compiler.misc.cant.implement: onApplicationEvent(shop.OrderCancelledEvent), shop.LegacyListener, onApplicationEvent(E), org.springframework.context.ApplicationListener), public",
+        "1 error"
+      ]
+    },
+    "generic_method_is_not_override": {
+      "ok": false,
+      "diagnostics": [
+        "LegacyListener.java:3:1: compiler.err.does.not.override.abstract: shop.LegacyListener, onApplicationEvent(shop.OrderCancelledEvent), org.springframework.context.ApplicationListener",
+        "LegacyListener.java:4:5: compiler.err.method.does.not.override.superclass",
+        "2 errors"
+      ]
+    }
+  },
+  "compiled_contract": "Compiled from \"LegacyListener.java\"\nclass shop.LegacyListener implements org.springframework.context.ApplicationListener<shop.OrderCancelledEvent> {\n  shop.LegacyListener();\n    descriptor: ()V\n\n  public void onApplicationEvent(shop.OrderCancelledEvent);\n    descriptor: (Lshop/OrderCancelledEvent;)V\n\n  public void onApplicationEvent(org.springframework.context.ApplicationEvent);\n    descriptor: (Lorg/springframework/context/ApplicationEvent;)V\n}",
+  "kotlin": {
+    "version": "info: kotlinc-jvm 2.2.21 (JRE 21.0.13.1+2-1-deb13u1-Debian)",
+    "compiler_sha256": "0885d5546e3a18d8509ae99aaf735decc7b88e0c33fc0287b5f74bc085a7cff5",
+    "explicit_jvm": true,
+    "matched_diagnostics": "",
+    "wrong_actual_rejected": true,
+    "wrong_actual_diagnostics": "$TMP/jvmMain/Platform.jvm.kt:2:12: error: 'public final actual fun otherName(): String' has no corresponding expected declaration\nactual fun otherName(): String = \"JVM\"\n           ^^^^^^^^^"
+  },
+  "scope": "Compiler-declared relationships and JVM erasure; no Spring bean registration/event delivery and no inference about the unconfigured original KMP target."
+}

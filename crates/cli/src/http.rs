@@ -81,23 +81,27 @@ pub async fn serve(
     if dashboard {
         eprintln!("status dashboard at /dashboard (username reader; password from token file)");
     }
-    axum::serve(listener, router_pinned(service, token, dashboard, pool))
-        .with_graceful_shutdown(async {
-            let _ = tokio::signal::ctrl_c().await;
-        })
-        .await?;
+    axum::serve(
+        listener,
+        router_pinned(service, token, dashboard, pool, None),
+    )
+    .with_graceful_shutdown(async {
+        let _ = tokio::signal::ctrl_c().await;
+    })
+    .await?;
     Ok(())
 }
 #[cfg(test)]
 pub(crate) fn router(service: Service, token: Vec<u8>, dashboard: bool) -> Router {
     let pool = crate::archive_access::Pool::open(&service.db).unwrap();
-    router_pinned(service, token, dashboard, pool)
+    router_pinned(service, token, dashboard, pool, None)
 }
 pub(crate) fn router_pinned(
     service: Service,
     token: Vec<u8>,
     dashboard: bool,
     pool: Arc<crate::archive_access::Pool>,
+    watch: Option<Arc<crate::watch_queue::Queue>>,
 ) -> Router {
     let access = crate::archive_access::ReadAccess(Some(pool));
     let st = HttpState {
@@ -106,7 +110,9 @@ pub(crate) fn router_pinned(
         secret: token.into(),
         slots: Arc::new(Semaphore::new(SLOTS)),
     };
-    let graph = GraphHandler::new(service, st.slots.clone()).with_access(access);
+    let graph = GraphHandler::new(service, st.slots.clone())
+        .with_access(access)
+        .with_watch(watch);
     let endpoint = |json: bool| {
         let handler = graph.clone();
         let config = StreamableHttpServerConfig::default()
@@ -188,7 +194,10 @@ async fn dash(State(st): State<HttpState>, r: Request) -> Response {
         .unwrap_or_else(|| "symbol".into());
     let uses = mode == "uses";
     let content = mode == "content";
-    let projection = matches!(mode.as_str(), "uses" | "graph" | "expand" | "hint" | "viewer" | "suggest");
+    let projection = matches!(
+        mode.as_str(),
+        "uses" | "graph" | "expand" | "hint" | "viewer" | "suggest"
+    );
     if !(projection || content || mode == "symbol") {
         return StatusCode::BAD_REQUEST.into_response();
     }
@@ -206,8 +215,10 @@ async fn dash(State(st): State<HttpState>, r: Request) -> Response {
                 args[mode.as_str()] = true.into();
             }
             "viewer" => {
-                let Some(file)=fields.remove("file") else {return StatusCode::BAD_REQUEST.into_response()};
-                args["file"]=file.into_owned().into();
+                let Some(file) = fields.remove("file") else {
+                    return StatusCode::BAD_REQUEST.into_response();
+                };
+                args["file"] = file.into_owned().into();
             }
             _ => {}
         }
@@ -223,7 +234,9 @@ async fn dash(State(st): State<HttpState>, r: Request) -> Response {
             args["atRevision"] = v.into_owned().into();
         }
     }
-    if !fields.is_empty() || projection && !uses && (!json_response || repo.as_deref().is_none_or(str::is_empty)) {
+    if !fields.is_empty()
+        || projection && !uses && (!json_response || repo.as_deref().is_none_or(str::is_empty))
+    {
         return StatusCode::BAD_REQUEST.into_response();
     }
     let permit = match st.slots.try_acquire_owned() {

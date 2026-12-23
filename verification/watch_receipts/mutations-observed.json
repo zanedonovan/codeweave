@@ -1,0 +1,22 @@
+{
+  "source_commit": "2344a0f4ccadc7312728efcbfea56b7d84fe3034",
+  "module_sha256": "539ae1cd19c0bd03de1610132d305584a514fb4cce69231ac6191f21bb227773",
+  "runner_sha256": "7dc41824f583123abd0cf75ddaf961753f1bcc388e4b74e5ec77a73e64a5b5ae",
+  "actual_dependencies": {
+    "tokio": "libtokio-7c7986ffb91716ec.rlib",
+    "serde_json": "libserde_json-2da2c3a2fc423d29.rlib"
+  },
+  "baseline_passed": 7,
+  "results": [
+    {
+      "fault": "report-full-as-named-count",
+      "failing_test": "observation_counts_named_and_full_without_path_or_freshness_claim",
+      "outcome": "killed"
+    },
+    {
+      "fault": "hide-degraded-state",
+      "failing_test": "tests::repeated_real_waits_degrade_to_bounded_full_repair_not_stop_or_spin",
+      "outcome": "killed"
+    }
+  ]
+}

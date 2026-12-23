@@ -1,0 +1,99 @@
+{
+  "product": "3f9f53f32fdb5b25459c53a15b358e7c77ae38b3",
+  "previous_product": "92cb6e3f60ccd3f5a3e9ec2e7ee0f3ff440a0703",
+  "scope": "Exact released generated checkout clones and LLVM examples; source, coverage export, all receipts retained; no user files.",
+  "available_before": {
+    "workspace": 3402551296,
+    "tmp": 5216010240
+  },
+  "available_now": {
+    "workspace": 8768851968,
+    "tmp": 5216010240
+  },
+  "retired": [
+    {
+      "name": "92cb6e3/product",
+      "commit": "92cb6e3f60ccd3f5a3e9ec2e7ee0f3ff440a0703",
+      "tree": "307a726a2ac757ab97898ca4f295a6af599ddf72",
+      "scope": "clean completed detached generated clone, recreatable from retained Git objects"
+    },
+    {
+      "name": "92cb6e3/verifier",
+      "commit": "9472dcf22d8b7daf1c431b5c22b678c491b4d84e",
+      "tree": "d16c6c34458f04c71b37048ba5216d99a5cc1af2",
+      "scope": "clean completed detached generated clone, recreatable from retained Git objects"
+    },
+    {
+      "name": "92cb6e3-selected-mutations/workspace-source",
+      "commit": "92cb6e3f60ccd3f5a3e9ec2e7ee0f3ff440a0703",
+      "tree": "307a726a2ac757ab97898ca4f295a6af599ddf72",
+      "scope": "clean completed detached generated clone, recreatable from retained Git objects"
+    },
+    {
+      "name": "92cb6e3/packed-examples/inspect_census.zst",
+      "packed_sha256": "012b3ff779776bb1096b94a97dbc3f88902185cbfd0b79f97c0b86a80bf591d1",
+      "original_elf_sha256": "b6f5d4d6fad05075f68d95ee64bdfdba2d63928ebeaba69f8e6c8bba67e5a151",
+      "bytes": 40982326
+    },
+    {
+      "name": "92cb6e3/packed-examples/inspect_cpp_includes.zst",
+      "packed_sha256": "a15b4c447d9c1b8882fc761a0256254f4ae29a2e3b2e642b926e4980609e7c15",
+      "original_elf_sha256": "4abb83f0261730ed0f1d053070d4e71fc108416367d25d40e2aff3169d3dd5e8",
+      "bytes": 41006224
+    },
+    {
+      "name": "92cb6e3/packed-examples/inspect_php_ref.zst",
+      "packed_sha256": "361f3c62b5eaf353e2d879a430aadb206e21741ef0f837675b409f57f0273975",
+      "original_elf_sha256": "0aef8943a07ae474529152dc569e33ccc6417e1fd80943fac8dd7932b189b5b1",
+      "bytes": 40913947
+    },
+    {
+      "name": "92cb6e3/packed-examples/inspect_routes.zst",
+      "packed_sha256": "1262e218e18dca31c7517853df577e0e24b892d20557216346dd140c898b0b11",
+      "original_elf_sha256": "b7d28fc0e14891eb3d88efed1117adb509274c14ebd630a6024d436729b65ba5",
+      "bytes": 40937872
+    },
+    {
+      "name": "92cb6e3/packed-examples/mobile_inspect.zst",
+      "packed_sha256": "f8c27962b799888d98b9b1f4c889655bc290c4821da781d6a487ed7d48f21c60",
+      "original_elf_sha256": "3f096cd778c2f9dfd31862b9d6947938589fae220f0dbe8f0ef6cd408e9e7299",
+      "bytes": 40927201
+    },
+    {
+      "name": "92cb6e3/packed-examples/scip_inspect.zst",
+      "packed_sha256": "2efcead6db7cfcc829aa4a735c17acd123abe5dfb13f5d6a79a90d86eb0b8397",
+      "original_elf_sha256": "8fdd0e4369da34297e37ff689acc9acd034bc03142e97624d1c1b5852176d858",
+      "bytes": 40958774
+    },
+    {
+      "name": "providers26-final-3f9f53f/codeweave",
+      "sha256": "028fa2d3698a3fbd01e629c1fb1eb0c5f67575b9fc4f09a2ed3fff8396eedb6d",
+      "bytes": 180196792
+    },
+    {
+      "name": "providers26-final-3f9f53f/archive_observation_probe",
+      "sha256": "b2acc4ab27deabca156dc917a666b2e57e6e87ad77fb38913a14ce3bd5bef504",
+      "bytes": 8854416
+    },
+    {
+      "name": "providers26-final-3f9f53f/graph_query_probe",
+      "sha256": "7771552eb3030c731389decdbab315f9253ce8d5aa5a2207e584962c396e00aa",
+      "bytes": 6701784
+    },
+    {
+      "name": "providers26-final-3f9f53f/c_family_probe",
+      "sha256": "e2239129c65359bece50aaff6e95f22c1b02e7d861e94c34543076def52a59ce",
+      "bytes": 89989240
+    },
+    {
+      "name": "providers26-final-3f9f53f/portable_body_probe",
+      "sha256": "08331805ca82dc6638e9cd9070e647b3e74b2ab425e9e9b033767cd0a3d21e9f",
+      "bytes": 89963800
+    },
+    {
+      "name": "freshness26/candidate",
+      "sha256": "f7db66f094344b6abd23742655040b074f7e9565f14abab437d6c6130c45b7d7",
+      "bytes": 179875064
+    }
+  ]
+}

@@ -1,0 +1,325 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "842c4881d1fa39f8fdb82c7a1db62a36752fa7541b101bf082b59eb2fbbbb767",
+  "package_sha256": "675f1424a7f1fb37f63e0a13070ff50888c4dda2269bd144707b266ca4dc0efb",
+  "reference_launcher_sha256": "00ba27da093ec1714182f3378382be3aafc58915104e3bf82ae5db083e69b188",
+  "sources": {
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "verification/quality/phase16_sites.cjs": "5f3690f4a6fd4a3a2343c658f3fe89db397208e3c8f391b55ada9beeaae321f2",
+    "verification/project_config/run.py": "b875d701bb1e7cfdb6299108dea838d5601ce54f21867f2c2205ca25fa34664e",
+    "verification/project_config/launcher.cjs": "b968dfe1d117b4c9fc4ab3b0584541b2bc316ff078894fffd37df170aab05499",
+    "verification/project_config/adapter.mjs": "8195204fa474509c1ec0d273836da14f1c97e371b028f1da22b74c7d4497a73c"
+  },
+  "suites": {
+    "include-ignored-config.test.ts": "3789a7dc34ee6e9c0976515ea7821bdc38b5e0622e9b5b1d0ea3951d563f6a84",
+    "index-command.test.ts": "b4d3ff7eb0c61045e039a96ad07ee8944ad82c4c3753443701395ec687b5a1af"
+  },
+  "cases": [
+    {
+      "file": "include-ignored-config.test.ts",
+      "line": 43,
+      "title": "includeIgnored loader (spannercg.json) returns an empty list when there is no spannercg.json (the default)",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "include-ignored-config.test.ts",
+      "line": 47,
+      "title": "includeIgnored loader (spannercg.json) loads a well-formed pattern array",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "include-ignored-config.test.ts",
+      "line": 52,
+      "title": "includeIgnored loader (spannercg.json) trims whitespace and drops blank / non-string entries",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: native command refused: Error: invalid or ambiguous project settings; no changes published"
+      }
+    },
+    {
+      "file": "include-ignored-config.test.ts",
+      "line": 57,
+      "title": "includeIgnored loader (spannercg.json) ignores a non-array includeIgnored value without throwing",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: native command refused: Error: invalid or ambiguous project settings; no changes published"
+      }
+    },
+    {
+      "file": "include-ignored-config.test.ts",
+      "line": 62,
+      "title": "includeIgnored loader (spannercg.json) ignores malformed JSON without throwing",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: native command refused: Error: invalid or ambiguous project object"
+      }
+    },
+    {
+      "file": "include-ignored-config.test.ts",
+      "line": 67,
+      "title": "includeIgnored loader (spannercg.json) returns [] when the field is absent but other config is present",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "include-ignored-config.test.ts",
+      "line": 72,
+      "title": "includeIgnored loader (spannercg.json) coexists with extensions in one file (shared single parse)",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "include-ignored-config.test.ts",
+      "line": 78,
+      "title": "includeIgnored loader (spannercg.json) picks up a changed config (mtime-invalidated cache)",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "include-ignored-config.test.ts",
+      "line": 90,
+      "title": "includeIgnored loader (spannercg.json) drops the patterns again when the config file is removed",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "include-ignored-config.test.ts",
+      "line": 111,
+      "title": "addIncludeIgnoredPatterns (spannercg.json writer, #1156) creates spannercg.json when none exists",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "include-ignored-config.test.ts",
+      "line": 116,
+      "title": "addIncludeIgnoredPatterns (spannercg.json writer, #1156) merges into an existing list, preserving other keys and de-duping",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "include-ignored-config.test.ts",
+      "line": 127,
+      "title": "addIncludeIgnoredPatterns (spannercg.json writer, #1156) is idempotent \u2014 re-adding the same patterns adds nothing",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "include-ignored-config.test.ts",
+      "line": 133,
+      "title": "addIncludeIgnoredPatterns (spannercg.json writer, #1156) replaces a non-array includeIgnored value rather than crashing",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: native command refused: Error: invalid or ambiguous project settings; no changes published"
+      }
+    },
+    {
+      "file": "include-ignored-config.test.ts",
+      "line": 139,
+      "title": "addIncludeIgnoredPatterns (spannercg.json writer, #1156) refuses to clobber a malformed existing spannercg.json (throws, leaves file intact)",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "include-ignored-config.test.ts",
+      "line": 146,
+      "title": "addIncludeIgnoredPatterns (spannercg.json writer, #1156) writes pretty-printed, newline-terminated JSON",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "index-command.test.ts",
+      "line": 82,
+      "title": "spannercg index \u2014 full re-index keeps the graph populated (#874) reproduces init's node/edge counts instead of emptying the index",
+      "expect_sites": 6,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\\n  \"deleted\": 0,\\n  \"extracted\": 0,\u2026' to match /\\b6 symbols\\b/"
+      }
+    },
+    {
+      "file": "index-command.test.ts",
+      "line": 100,
+      "title": "spannercg index \u2014 full re-index keeps the graph populated (#874) is idempotent: a second index does not grow the graph",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "index-command.test.ts",
+      "line": 113,
+      "title": "spannercg index \u2014 full re-index keeps the graph populated (#874) --quiet path also rebuilds a populated graph",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "index-command.test.ts",
+      "line": 154,
+      "title": "spannercg index \u2014 recovers a stale/oversized prior index (#1067) rebuilds to the current disk state, discarding content for files that no longer exist",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "index-command.test.ts",
+      "line": 193,
+      "title": "spannercg index \u2014 recovers a stale/oversized prior index (#1067) rebuilds a fresh database rather than clearing the old one in place",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: Command failed: /opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node $TMP/native/dist/bin/codegraph.js index"
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "same_archive_publication": true,
+  "dashboard_and_mcp_refused_replacement": true,
+  "unchanged_replacement_files": [
+    "db",
+    "db.writer.lock"
+  ],
+  "writer_refused": true,
+  "restoring_old_name_did_not_reauthorize": true,
+  "explicit_new_daemon_served_new_archive": true,
+  "new_configured_token_rejected_old_bearer": true,
+  "lease_only_replacement_latched": true,
+  "binary_sha256": "842c4881d1fa39f8fdb82c7a1db62a36752fa7541b101bf082b59eb2fbbbb767",
+  "verifier_sha256": "885bc15ff705899b3f4526ae5042e85845976295573e9d64f1ab0341b9f8349b"
+}

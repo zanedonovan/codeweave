@@ -1,0 +1,137 @@
+{
+  "binary_sha256": "028fa2d3698a3fbd01e629c1fb1eb0c5f67575b9fc4f09a2ed3fff8396eedb6d",
+  "historical_writer_sha256": "6c67be323be00defc49fbb823341b76646d077ba1674ebe2c6363a01d80deca8",
+  "historical_writer_commit": "c4ad7f01c93b1ef50d1aeedd0d7f3847a4278496",
+  "harness_sha256": {
+    "watch_receipts/legacy_p12.py": "71c222923f2f9cccba100eebccedc7b7755c2a373157fd6876f845c3cb262cf6",
+    "quality/public_mcp.py": "6b57fe7e7054a0139d2f51dd0a20f571c99febbbd0b8ebdbbb788c3fc8cdb14c"
+  },
+  "initial_source_sha256": {
+    "first/Splitter.java": "42be4a4a350bfacff8906332304ac617fd54f92eb7ec6d620d62e1817b53a1e2",
+    "first/feature.test.ts": "7fcc5ec4056b5e13dceefdaaba876333610f35a9687fda0e350ea6d7f6c9be0e",
+    "first/focal.ts": "7bedad8514aace8139fd9b2186435213facf5a1a6cf363244e5d03b22dee82a8",
+    "second/Splitter.java": "42be4a4a350bfacff8906332304ac617fd54f92eb7ec6d620d62e1817b53a1e2",
+    "second/feature.test.ts": "7fcc5ec4056b5e13dceefdaaba876333610f35a9687fda0e350ea6d7f6c9be0e",
+    "second/focal.ts": "7bedad8514aace8139fd9b2186435213facf5a1a6cf363244e5d03b22dee82a8"
+  },
+  "final_source_sha256": {
+    "first/Splitter.java": "42be4a4a350bfacff8906332304ac617fd54f92eb7ec6d620d62e1817b53a1e2",
+    "first/feature.test.ts": "7fcc5ec4056b5e13dceefdaaba876333610f35a9687fda0e350ea6d7f6c9be0e",
+    "first/focal.ts": "5ed982fc92aec163778102802db491e050d19051ac7aac1be0f14937c7af94ea",
+    "second/Splitter.java": "42be4a4a350bfacff8906332304ac617fd54f92eb7ec6d620d62e1817b53a1e2",
+    "second/feature.test.ts": "7fcc5ec4056b5e13dceefdaaba876333610f35a9687fda0e350ea6d7f6c9be0e",
+    "second/focal.ts": "7bedad8514aace8139fd9b2186435213facf5a1a6cf363244e5d03b22dee82a8"
+  },
+  "old_actual_rows": [
+    [
+      "first",
+      "verify",
+      "focal",
+      "calls",
+      "heuristic",
+      2,
+      34
+    ],
+    [
+      "second",
+      "verify",
+      "focal",
+      "calls",
+      "heuristic",
+      2,
+      34
+    ]
+  ],
+  "old_virtual_site_counts": [
+    [
+      "first",
+      1
+    ],
+    [
+      "second",
+      1
+    ]
+  ],
+  "initial_qualifier_tables": [
+    "virtual_site"
+  ],
+  "checks": {
+    "actual historical producer schema version four": true,
+    "actual old virtual sites in both repositories": true,
+    "actual schema-four old writer virtual_site exists and publication certificate absent": true,
+    "actual old heuristic rows in both named repos": true,
+    "cold first actual CLI matches native MCP snapshot": true,
+    "cold first normal heuristic navigation preserved": true,
+    "missing publication certificate branch withholds unqualified heuristic caller sites": true,
+    "cold second actual CLI matches native MCP snapshot": true,
+    "cold second normal heuristic navigation preserved": true,
+    "second historical repo also unqualified": true,
+    "cold reads did not change archive bytes or schema/revisions": true,
+    "only selected repo changed and qualifiers newly installed": true,
+    "warm first actual CLI matches native MCP snapshot": true,
+    "warm first normal heuristic navigation preserved": true,
+    "current real republish permits call-site witness": true,
+    "warm untouched second actual CLI matches native MCP snapshot": true,
+    "warm untouched second normal heuristic navigation preserved": true,
+    "writer + sibling publication cannot certify old rows": true,
+    "both historical and current binaries unchanged": true
+  },
+  "observed": {
+    "cold first": {
+      "revision": "cg1-ast:c55ffbe6e463f363d7a020fa7ccb765273954e753e48a728acf41880c388c074",
+      "qualified": false,
+      "groups": []
+    },
+    "cold second": {
+      "revision": "cg1-ast:c55ffbe6e463f363d7a020fa7ccb765273954e753e48a728acf41880c388c074",
+      "qualified": false,
+      "groups": []
+    },
+    "warm first": {
+      "revision": "cg1-ast:7d510b647b73971707eb3d28f1e3d73108ae0c831814e1750385358993a28de5",
+      "qualified": true,
+      "groups": [
+        {
+          "directCallSites": [
+            {
+              "calleeId": "function:85407816e61804f6e0c874fcccfa9599",
+              "callerFile": "feature.test.ts",
+              "callerId": "function:0e8a50afd2acaec71040a31ac82b28b1",
+              "callerName": "verify",
+              "column": 34,
+              "line": 2,
+              "provenance": "heuristic"
+            }
+          ],
+          "file": "focal.ts",
+          "incomplete": false,
+          "name": "focal",
+          "rootId": "function:85407816e61804f6e0c874fcccfa9599",
+          "testFileEvidence": [
+            {
+              "calls": [
+                {
+                  "calleeId": "function:85407816e61804f6e0c874fcccfa9599",
+                  "callerFile": "feature.test.ts",
+                  "callerId": "function:0e8a50afd2acaec71040a31ac82b28b1",
+                  "callerName": "verify",
+                  "column": 34,
+                  "line": 2,
+                  "provenance": "heuristic"
+                }
+              ],
+              "file": "feature.test.ts",
+              "hops": 1
+            }
+          ]
+        }
+      ]
+    },
+    "warm untouched second": {
+      "revision": "cg1-ast:c55ffbe6e463f363d7a020fa7ccb765273954e753e48a728acf41880c388c074",
+      "qualified": false,
+      "groups": []
+    }
+  },
+  "scope": "Actual P12 writer-created archive, no DROP TABLE or schema edits. Current CLI and negotiated rmcp reads on the same local indexed archive."
+}

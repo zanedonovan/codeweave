@@ -251,7 +251,13 @@ pub(crate) fn from_parsed(file: &GraphFile, source: &str, root: Node<'_>) -> Gua
     from_tree(file, source, root, candidates(file))
 }
 
-fn from_tree(file: &GraphFile, source: &str, root: Node<'_>, selected: Vec<usize>) -> Guard {
+// Reuse the same lexical census for explicit imported call sites.
+pub(crate) fn from_tree(
+    file: &GraphFile,
+    source: &str,
+    root: Node<'_>,
+    selected: Vec<usize>,
+) -> Guard {
     if selected.is_empty() {
         return Guard::new();
     }

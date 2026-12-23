@@ -1,0 +1,6 @@
+{
+  "exact_probe_count": 29,
+  "all_original_sha256_and_mode_verified": true,
+  "ledger_sha256": "099a5d0ae5af459c3422eb1785ab90ca43bc2c5d42a5fa5238bba5902b50d60e",
+  "scope": "All 29 original separate helper ELFs restored exactly before manifest; coverage object membership unchanged."
+}
