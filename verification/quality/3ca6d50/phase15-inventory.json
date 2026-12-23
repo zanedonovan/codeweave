@@ -1,0 +1,1177 @@
+{
+  "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "product_commit": "3ca6d50aa73fb0ae2a2ef5369dbffe9e73ba9cb9",
+  "binary_sha256": "e5b9a2974be16e8d15ea9038b411dfe1bde080ed370c8da1b055b8a686d8d6f3",
+  "prior_ledger_sha256": "39d98575a30fa6b604e64daa7baa77451481f17bf88800b9410d27192fea96fa",
+  "recognized_census": 2920,
+  "whole_before": 865,
+  "whole_after": 958,
+  "any_before": 1066,
+  "any_after": 1116,
+  "unlinked": 1804,
+  "new_runtime_counts": {
+    "paired": 93,
+    "native_raw_pass": 91
+  },
+  "profiles": {
+    "imports": {
+      "source_sha256": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a",
+      "report_sha256": "b713d85d91ed9bd237b4110f5f3f73559a8c220509f271cadf208fdd5f3b49a1",
+      "counts": {
+        "paired": 53,
+        "native_raw_pass": 51
+      },
+      "cases": [
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction Python imports should extract simple import statement",
+          "line": 2195,
+          "expect_sites": 2,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction Python imports should extract from import statement",
+          "line": 2204,
+          "expect_sites": 3,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction Python imports should extract multiple imports from same module",
+          "line": 2214,
+          "expect_sites": 4,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction Python imports should extract multiple import statements",
+          "line": 2225,
+          "expect_sites": 3,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction Python imports should extract aliased import",
+          "line": 2240,
+          "expect_sites": 3,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction Python imports should extract relative import",
+          "line": 2250,
+          "expect_sites": 3,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction Python imports should extract wildcard import",
+          "line": 2260,
+          "expect_sites": 3,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction Rust imports should extract simple use declaration",
+          "line": 2272,
+          "expect_sites": 3,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction Rust imports should extract scoped use list",
+          "line": 2282,
+          "expect_sites": 4,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction Rust imports should extract crate imports",
+          "line": 2293,
+          "expect_sites": 2,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction Rust imports should extract super imports",
+          "line": 2302,
+          "expect_sites": 2,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction Rust imports should extract external crate imports",
+          "line": 2311,
+          "expect_sites": 4,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction Go imports should extract single import",
+          "line": 2324,
+          "expect_sites": 2,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction Go imports should extract grouped imports",
+          "line": 2337,
+          "expect_sites": 4,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction Go imports should extract aliased import",
+          "line": 2358,
+          "expect_sites": 3,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction Go imports should extract dot import",
+          "line": 2372,
+          "expect_sites": 3,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction Go imports should extract blank import",
+          "line": 2386,
+          "expect_sites": 3,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction Kotlin imports should extract simple import",
+          "line": 2450,
+          "expect_sites": 3,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction Kotlin imports should extract aliased import",
+          "line": 2460,
+          "expect_sites": 3,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction Kotlin imports should extract wildcard import",
+          "line": 2470,
+          "expect_sites": 3,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction Kotlin imports should extract multiple imports",
+          "line": 2480,
+          "expect_sites": 4,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction C# imports should extract simple using",
+          "line": 2557,
+          "expect_sites": 3,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction C# imports should extract qualified using",
+          "line": 2567,
+          "expect_sites": 2,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction C# imports should extract static using",
+          "line": 2576,
+          "expect_sites": 3,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction C# imports should extract alias using",
+          "line": 2586,
+          "expect_sites": 3,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction C# imports should extract multiple usings",
+          "line": 2596,
+          "expect_sites": 4,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction PHP imports should extract simple use",
+          "line": 2615,
+          "expect_sites": 2,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction PHP imports should extract aliased use",
+          "line": 2624,
+          "expect_sites": 3,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction PHP imports should extract function use",
+          "line": 2634,
+          "expect_sites": 3,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction PHP imports should extract grouped use",
+          "line": 2644,
+          "expect_sites": 3,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction PHP imports should extract multiple uses",
+          "line": 2656,
+          "expect_sites": 4,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction PHP imports should extract include/require (+_once) static paths as imports (#660)",
+          "line": 2673,
+          "expect_sites": 4,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction PHP imports should skip dynamic include/require with no static path (#660)",
+          "line": 2688,
+          "expect_sites": 1,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction PHP imports should extract include alongside namespace use without interference (#660)",
+          "line": 2699,
+          "expect_sites": 2,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction Ruby imports should extract require",
+          "line": 2712,
+          "expect_sites": 3,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction Ruby imports should extract require with path",
+          "line": 2722,
+          "expect_sites": 2,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction Ruby imports should extract require_relative",
+          "line": 2731,
+          "expect_sites": 3,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction Ruby imports should not extract non-require calls",
+          "line": 2741,
+          "expect_sites": 1,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction Ruby imports should extract multiple requires",
+          "line": 2749,
+          "expect_sites": 4,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import / re-export dependency linking (blast-radius recall) emits an imports reference per named, aliased, and default import binding",
+          "line": 8671,
+          "expect_sites": 4,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import / re-export dependency linking (blast-radius recall) emits an imports reference per re-exported binding",
+          "line": 8688,
+          "expect_sites": 2,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import / re-export dependency linking (blast-radius recall) a value imported/re-exported but never called still makes the importer a dependent",
+          "line": 8698,
+          "expect_sites": 1,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import / re-export dependency linking (blast-radius recall) a namespace import touched only via a value-member read still links the module file",
+          "line": 8722,
+          "expect_sites": 1,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Python import dependency linking (blast-radius recall) emits an imports reference per name in a `from module import ...` (incl. value/aliased)",
+          "line": 8747,
+          "expect_sites": 5,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Python import dependency linking (blast-radius recall) a Python value imported but never called still makes the importer a dependent",
+          "line": 8764,
+          "expect_sites": 1,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected [] to include 'pkg/bar.py'"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Python import dependency linking (blast-radius recall) resolves `from . import submodule` + `submodule.func()` to the submodule",
+          "line": 8782,
+          "expect_sites": 1,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Python import dependency linking (blast-radius recall) a module import is a dependency even when the used member is re-exported elsewhere",
+          "line": 8802,
+          "expect_sites": 1,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Go cross-package composite literals (blast-radius recall) links a cross-package struct composite literal to the defining package",
+          "line": 8828,
+          "expect_sites": 1,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Go cross-package composite literals (blast-radius recall) links a composite literal in a package-level var registry",
+          "line": 8845,
+          "expect_sites": 1,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Go cross-package composite literals (blast-radius recall) attributes a call inside a top-level closure (cobra RunE) to the var, not the file (#693)",
+          "line": 8865,
+          "expect_sites": 3,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Go cross-package composite literals (blast-radius recall) links a parenthesized pointer type conversion `(*T)(x)` to the type",
+          "line": 8893,
+          "expect_sites": 1,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Go cross-package composite literals (blast-radius recall) links an implementation reached only through a Go interface (implicit satisfaction, #584)",
+          "line": 8911,
+          "expect_sites": 1,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected [] to include 'codec/api.go'"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Java annotations (blast-radius recall) indexes @interface definitions and links @Annotation usages to them",
+          "line": 9046,
+          "expect_sites": 1,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        }
+      ]
+    },
+    "records": {
+      "source_sha256": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a",
+      "report_sha256": "071fb103195d8d8306261cb3e28148d8c0c0a02fb6a59c29b76795788d9c0dd8",
+      "counts": {
+        "paired": 2,
+        "native_raw_pass": 2
+      },
+      "cases": [
+        {
+          "file": "extraction.test.ts",
+          "title": "C# records (blast-radius recall) extracts a record as a graph node (record class + record struct)",
+          "line": 8937,
+          "expect_sites": 2,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "C# records (blast-radius recall) resolves references / instantiations of a record across files",
+          "line": 8943,
+          "expect_sites": 1,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        }
+      ]
+    },
+    "routes": {
+      "source_sha256": "2b6550c7537f3d3f763bef460f6a925ac81836d64eda3796c4815cea8cec4c2a",
+      "report_sha256": "5c2abebed3f614e156cb5e204deb407459a8f1a7669a036311e7dbf59d0c2233",
+      "counts": {
+        "paired": 22,
+        "native_raw_pass": 22
+      },
+      "cases": [
+        {
+          "file": "frameworks.test.ts",
+          "title": "expressResolver.extract extracts route with inline handler reference",
+          "line": 235,
+          "expect_sites": 3,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "title": "expressResolver.extract extracts route with router.post and middleware chain",
+          "line": 243,
+          "expect_sites": 2,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "title": "expressResolver.extract extracts route with controller method reference",
+          "line": 251,
+          "expect_sites": 1,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "title": "nestjsResolver.extract — HTTP joins @Controller prefix with @Get and links the handler",
+          "line": 261,
+          "expect_sites": 6,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "title": "nestjsResolver.extract — HTTP joins controller prefix with a method-level path param",
+          "line": 278,
+          "expect_sites": 2,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "title": "nestjsResolver.extract — HTTP handles an empty @Controller() and empty @Post()",
+          "line": 291,
+          "expect_sites": 2,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "title": "nestjsResolver.extract — HTTP covers HTTP verbs and skips intervening method decorators",
+          "line": 304,
+          "expect_sites": 2,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "title": "nestjsResolver.extract — HTTP attributes methods to the right controller when a file has two",
+          "line": 321,
+          "expect_sites": 1,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "title": "nestjsResolver.extract — GraphQL emits QUERY/MUTATION nodes from a resolver, defaulting to the method name",
+          "line": 341,
+          "expect_sites": 2,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "title": "nestjsResolver.extract — GraphQL uses an explicit operation name when given",
+          "line": 357,
+          "expect_sites": 1,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "title": "nestjsResolver.extract — GraphQL does NOT treat the REST @Query() parameter decorator as a GraphQL op",
+          "line": 369,
+          "expect_sites": 1,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "title": "nestjsResolver.extract — microservices & websockets extracts @MessagePattern and @EventPattern handlers",
+          "line": 384,
+          "expect_sites": 2,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "title": "nestjsResolver.extract — microservices & websockets extracts @SubscribeMessage handlers with the gateway namespace",
+          "line": 400,
+          "expect_sites": 2,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "title": "nestjsResolver.extract — microservices & websockets extracts @SubscribeMessage without a namespace",
+          "line": 413,
+          "expect_sites": 1,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "title": "nestjsResolver.extract — microservices & websockets returns empty for a non-JS/TS file",
+          "line": 425,
+          "expect_sites": 2,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "title": "reactResolver.extract — React Router extracts a v6 <Route path element={<Comp/>}>",
+          "line": 1490,
+          "expect_sites": 2,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "title": "reactResolver.extract — React Router extracts a v5 <Route path component={Comp}> with attributes in any order",
+          "line": 1498,
+          "expect_sites": 2,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "title": "reactResolver.extract — React Router does not treat the <Routes> container as a route",
+          "line": 1506,
+          "expect_sites": 2,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "title": "reactResolver.extract — React Router extracts createBrowserRouter object routes ({ path, element/Component })",
+          "line": 1513,
+          "expect_sites": 2,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "title": "reactResolver.extract — React Router does not treat config files or a nextjs-pages dir as Next.js routes",
+          "line": 1524,
+          "expect_sites": 3,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "title": "framework extractors ignore commented-out routes express: skips // and /* */ commented routes",
+          "line": 1665,
+          "expect_sites": 2,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "title": "framework extractors ignore commented-out routes nestjs: skips // and /* */ commented decorators",
+          "line": 1766,
+          "expect_sites": 2,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        }
+      ]
+    },
+    "worktree": {
+      "source_sha256": "5ac760c815f5ee55d4bdacf62729e65e25353142db070c4d363dfaff2a729330",
+      "report_sha256": "f5ad34d114a868c8cd0d3296e22488d05d5d9a750d5171181cf5faa07fd13857",
+      "counts": {
+        "paired": 16,
+        "native_raw_pass": 16
+      },
+      "cases": [
+        {
+          "file": "worktree-detection.test.ts",
+          "title": "detectWorktreeIndexMismatch (issue #155) flags a worktree borrowing the main checkout index",
+          "line": 74,
+          "expect_sites": 3,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "worktree-detection.test.ts",
+          "title": "detectWorktreeIndexMismatch (issue #155) returns null when the index lives in the same working tree",
+          "line": 81,
+          "expect_sites": 2,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "worktree-detection.test.ts",
+          "title": "detectWorktreeIndexMismatch (issue #155) returns null for a subdirectory of the same working tree",
+          "line": 86,
+          "expect_sites": 1,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "worktree-detection.test.ts",
+          "title": "detectWorktreeIndexMismatch (issue #155) returns null when startPath is not in a git repo",
+          "line": 92,
+          "expect_sites": 1,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "worktree-detection.test.ts",
+          "title": "detectWorktreeIndexMismatch (issue #155) returns null when the index root is a plain (non-worktree) directory",
+          "line": 96,
+          "expect_sites": 1,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "worktree-detection.test.ts",
+          "title": "detectWorktreeIndexMismatch (issue #155) gitWorktreeRoot reports each tree distinctly",
+          "line": 102,
+          "expect_sites": 3,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "worktree-detection.test.ts",
+          "title": "detectWorktreeIndexMismatch (issue #155) warning names both trees and the fix",
+          "line": 108,
+          "expect_sites": 3,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "worktree-detection.test.ts",
+          "title": "worktree mismatch surfaces on hot read tools (issue #155) prefixes a compact notice on spannercg_search run from a nested worktree",
+          "line": 157,
+          "expect_sites": 4,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "worktree-detection.test.ts",
+          "title": "worktree mismatch surfaces on hot read tools (issue #155) does NOT prefix when the default project is the main checkout itself",
+          "line": 167,
+          "expect_sites": 1,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "worktree-detection.test.ts",
+          "title": "worktree mismatch surfaces on hot read tools (issue #155) still shows the verbose warning on spannercg_status",
+          "line": 173,
+          "expect_sites": 2,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "worktree-detection.test.ts",
+          "title": "worktree mismatch surfaces on hot read tools (issue #155) caches detection — a later tool call needs no further git spawn",
+          "line": 181,
+          "expect_sites": 2,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "worktree-detection.test.ts",
+          "title": "worktree mismatch verdict re-resolves when the index root changes (issue #926) drops the stale \"borrowed the main index\" warning once the index root flips to the worktree",
+          "line": 254,
+          "expect_sites": 3,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "worktree-detection.test.ts",
+          "title": "detectWorktreeIndexMismatch — nested repos covered by the parent index (#1031, #1033) does NOT flag an active submodule covered by the parent index",
+          "line": 334,
+          "expect_sites": 3,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "worktree-detection.test.ts",
+          "title": "detectWorktreeIndexMismatch — nested repos covered by the parent index (#1031, #1033) does NOT flag a bare gitlink (embedded clone, no .gitmodules) covered by the parent index",
+          "line": 343,
+          "expect_sites": 2,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "worktree-detection.test.ts",
+          "title": "detectWorktreeIndexMismatch — nested repos covered by the parent index (#1031, #1033) gitCommonDir differs for a nested repo vs the parent (the discriminator)",
+          "line": 349,
+          "expect_sites": 3,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "worktree-detection.test.ts",
+          "title": "detectWorktreeIndexMismatch — nested repos covered by the parent index (#1031, #1033) still flags a genuine linked worktree (same repo, different branch)",
+          "line": 358,
+          "expect_sites": 2,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        }
+      ]
+    }
+  },
+  "scope": "93 distinct original assertions-bearing test declarations. Snippet recognition, stored graph navigation and checkout-specific stdio have different scopes. These counts do not prove compiler, deployment, runtime or global live-switch equivalence."
+}

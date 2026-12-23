@@ -1,0 +1,355 @@
+{
+  "no_assertion_hook": {
+    "line": 55,
+    "file": "unsafe-index-root.test.ts",
+    "reference": "Error: expected any number of assertion, but got none",
+    "rust": "Error: expected any number of assertion, but got none"
+  },
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "e5b9a2974be16e8d15ea9038b411dfe1bde080ed370c8da1b055b8a686d8d6f3",
+  "probe_sha256": "338c30773bbb8d5703fae042ee96b0ee289b06c1aefe0141b90a624e121553d8",
+  "sources": {
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "verification/portable_bodies/adapter.mjs": "afe26663124b8f4de706ea35df062e52c9923101d83539b1af3f752506b03ee5",
+    "verification/quality/phase16_sites.cjs": "5f3690f4a6fd4a3a2343c658f3fe89db397208e3c8f391b55ada9beeaae321f2",
+    "verification/local_corpus/run.py": "61d0f86705910561461c4c6090e4c7e9d75a9f86fd45d60d93a8f4de6902d4f7",
+    "verification/local_corpus/adapter.mjs": "283d669281a6e18b5b9357da54a9e90eef8290c837bf36d1a8b7531a7cad5978",
+    "crates/extract/examples/portable_body_probe.rs": "05e725a23ad975f5e5e5660cbc2e3d8376c628c5a19df8981cf6925fd07d9df5"
+  },
+  "suites": {
+    "security.test.ts": "d9646ccd0f934c06eb7a6280573178a1f01ef8abfbb5e756ddf96614f596c195",
+    "unsafe-index-root.test.ts": "e94c0fcf72d5021072eaeea4a0c302211fb876057596925ea43fa2451a67103e",
+    "is-test-file.test.ts": "dc421cec8a15a4643df1d959aeb31d59ec321e7e6062fe887b1b4e2f7c065c79"
+  },
+  "platform": "linux",
+  "cases": [
+    {
+      "file": "security.test.ts",
+      "line": 172,
+      "title": "Path Traversal Prevention should read code for valid nodes within project",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "not_attempted": null
+    },
+    {
+      "file": "security.test.ts",
+      "line": 181,
+      "title": "Path Traversal Prevention should return null for non-existent node",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "not_attempted": null
+    },
+    {
+      "file": "security.test.ts",
+      "line": 312,
+      "title": "validateProjectPath \u2014 sensitive directory blocking blocks POSIX system directories (exact match)",
+      "expect_sites": 2,
+      "condition": "posix",
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "not_attempted": null
+    },
+    {
+      "file": "security.test.ts",
+      "line": 317,
+      "title": "validateProjectPath \u2014 sensitive directory blocking allows a normal, existing directory",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "not_attempted": null
+    },
+    {
+      "file": "security.test.ts",
+      "line": 329,
+      "title": "validateProjectPath \u2014 sensitive directory blocking blocks Windows system directories regardless of case",
+      "expect_sites": 3,
+      "condition": "windows",
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": null,
+      "rust": null,
+      "not_attempted": "upstream Windows-only guard"
+    },
+    {
+      "file": "security.test.ts",
+      "line": 514,
+      "title": "Source file detection (isSourceFile) selects files by supported extension",
+      "expect_sites": 5,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "not_attempted": null
+    },
+    {
+      "file": "security.test.ts",
+      "line": 522,
+      "title": "Source file detection (isSourceFile) rejects unsupported extensions and extensionless files",
+      "expect_sites": 4,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "not_attempted": null
+    },
+    {
+      "file": "security.test.ts",
+      "line": 529,
+      "title": "Source file detection (isSourceFile) matches regardless of leading dot directories",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "not_attempted": null
+    },
+    {
+      "file": "security.test.ts",
+      "line": 631,
+      "title": "Symlink Cycle Detection should handle symlink cycle without infinite loop",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "not_attempted": null
+    },
+    {
+      "file": "security.test.ts",
+      "line": 656,
+      "title": "Symlink Cycle Detection should follow valid symlinks to directories",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "not_attempted": null
+    },
+    {
+      "file": "security.test.ts",
+      "line": 679,
+      "title": "Symlink Cycle Detection should skip broken symlinks gracefully",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "not_attempted": null
+    },
+    {
+      "file": "unsafe-index-root.test.ts",
+      "line": 29,
+      "title": "unsafeIndexRootReason flags the home directory",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "not_attempted": null
+    },
+    {
+      "file": "unsafe-index-root.test.ts",
+      "line": 35,
+      "title": "unsafeIndexRootReason flags a parent of the home directory (broader than home)",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "not_attempted": null
+    },
+    {
+      "file": "unsafe-index-root.test.ts",
+      "line": 41,
+      "title": "unsafeIndexRootReason flags the POSIX filesystem root",
+      "expect_sites": 1,
+      "condition": "posix",
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "not_attempted": null
+    },
+    {
+      "file": "unsafe-index-root.test.ts",
+      "line": 45,
+      "title": "unsafeIndexRootReason allows a normal project directory",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "not_attempted": null
+    },
+    {
+      "file": "unsafe-index-root.test.ts",
+      "line": 55,
+      "title": "unsafeIndexRootReason matches the home directory case-insensitively on macOS/Windows",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": null,
+      "rust": null,
+      "not_attempted": "upstream body returns before assertions on Linux"
+    },
+    {
+      "file": "is-test-file.test.ts",
+      "line": 24,
+      "title": "isTestFile flags Kotlin test files and source sets",
+      "expect_sites": 4,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "not_attempted": null
+    },
+    {
+      "file": "is-test-file.test.ts",
+      "line": 31,
+      "title": "isTestFile flags Swift test files",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "not_attempted": null
+    },
+    {
+      "file": "is-test-file.test.ts",
+      "line": 36,
+      "title": "isTestFile still flags the previously-supported conventions",
+      "expect_sites": 8,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "not_attempted": null
+    },
+    {
+      "file": "is-test-file.test.ts",
+      "line": 47,
+      "title": "isTestFile does NOT flag production files that merely contain \"test\" lowercase",
+      "expect_sites": 5,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "not_attempted": null
+    },
+    {
+      "file": "is-test-file.test.ts",
+      "line": 56,
+      "title": "isTestFile does NOT flag ordinary production source",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "not_attempted": null
+    }
+  ]
+}

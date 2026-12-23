@@ -1,0 +1,623 @@
+{
+  "items": [
+    {
+      "id": "adjudicate-exact-source-facts",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 60
+    },
+    {
+      "id": "agent-evaluation",
+      "type": "spec",
+      "valid": true,
+      "issues": [],
+      "durationMs": 3
+    },
+    {
+      "id": "agent-runtime",
+      "type": "spec",
+      "valid": true,
+      "issues": [],
+      "durationMs": 1
+    },
+    {
+      "id": "bind-native-artifacts-to-attempts",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 63
+    },
+    {
+      "id": "block-incomplete-release-parity",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 65
+    },
+    {
+      "id": "bound-local-wal-maintenance",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 74
+    },
+    {
+      "id": "certify-native-member-call-syntax",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 59
+    },
+    {
+      "id": "cli-mcp",
+      "type": "spec",
+      "valid": true,
+      "issues": [],
+      "durationMs": 0
+    },
+    {
+      "id": "close-jsx-navigation-parity",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 62
+    },
+    {
+      "id": "confine-managed-client-edits",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 40
+    },
+    {
+      "id": "corpus-selection",
+      "type": "spec",
+      "valid": true,
+      "issues": [],
+      "durationMs": 0
+    },
+    {
+      "id": "describe-swift-objc-selector-evidence",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 39
+    },
+    {
+      "id": "diagnose-local-worktree-mismatch",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 46
+    },
+    {
+      "id": "document-upstream-scope",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 37
+    },
+    {
+      "id": "exercise-native-cpp-boundaries",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 36
+    },
+    {
+      "id": "expand-actual-compatibility-tests",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 56
+    },
+    {
+      "id": "expand-fresh-archive-parity-receipts",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 26
+    },
+    {
+      "id": "expand-nested-extractor-and-graph-bodies",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 28
+    },
+    {
+      "id": "graph-semantics",
+      "type": "spec",
+      "valid": true,
+      "issues": [],
+      "durationMs": 0
+    },
+    {
+      "id": "graph-storage",
+      "type": "spec",
+      "valid": true,
+      "issues": [],
+      "durationMs": 0
+    },
+    {
+      "id": "ground-cpp-factory-consumers",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 28
+    },
+    {
+      "id": "ground-explicit-scala3-creator",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 28
+    },
+    {
+      "id": "ground-grpc-registration",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 26
+    },
+    {
+      "id": "ground-imported-ts-member-calls",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 29
+    },
+    {
+      "id": "ground-local-nominal-receivers",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 29
+    },
+    {
+      "id": "ground-native-event-links",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 30
+    },
+    {
+      "id": "ground-package-local-java-receiver",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 28
+    },
+    {
+      "id": "ground-pascal-and-unpacked-go-receivers",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 33
+    },
+    {
+      "id": "ground-scala-and-php-factory-results",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 45
+    },
+    {
+      "id": "ground-ts-parameter-property-receivers",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 33
+    },
+    {
+      "id": "guard-local-corpus-selection",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 33
+    },
+    {
+      "id": "measure-native-extraction-bodies",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 37
+    },
+    {
+      "id": "measure-native-resolution-bodies",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 45
+    },
+    {
+      "id": "navigate-cargo-example-associated-functions",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 32
+    },
+    {
+      "id": "navigate-csharp-declared-type-slots",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 20
+    },
+    {
+      "id": "navigate-explicit-java-field-members",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 20
+    },
+    {
+      "id": "observe-local-watch-and-wal",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 44
+    },
+    {
+      "id": "pin-serving-archive-identity",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 16
+    },
+    {
+      "id": "preserve-exact-edge-identities",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 29
+    },
+    {
+      "id": "qualify-c-family-normalization",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 17
+    },
+    {
+      "id": "qualify-declarations-and-header-navigation",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 21
+    },
+    {
+      "id": "qualify-declared-generated-members",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 22
+    },
+    {
+      "id": "qualify-declared-graph-walk-evidence",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 20
+    },
+    {
+      "id": "qualify-dependency-construction-http",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 21
+    },
+    {
+      "id": "qualify-drupal-route-targets",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 18
+    },
+    {
+      "id": "qualify-dynamic-and-scip-sites",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 17
+    },
+    {
+      "id": "qualify-file-windows-and-symbol-identity",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 25
+    },
+    {
+      "id": "qualify-framework-route-declarations",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 26
+    },
+    {
+      "id": "qualify-import-and-dependency-recall",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 31
+    },
+    {
+      "id": "qualify-local-graph-traversals",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 30
+    },
+    {
+      "id": "qualify-local-parity-census",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 29
+    },
+    {
+      "id": "qualify-local-symbol-occurrences",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 29
+    },
+    {
+      "id": "qualify-mcp-input-contracts",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 21
+    },
+    {
+      "id": "qualify-native-brew-lanes",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 20
+    },
+    {
+      "id": "qualify-native-dialect-source",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 14
+    },
+    {
+      "id": "qualify-nominal-factory-chains",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 13
+    },
+    {
+      "id": "qualify-objc-factory-selectors",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 14
+    },
+    {
+      "id": "qualify-original-body-contracts",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 13
+    },
+    {
+      "id": "qualify-query-search-explore",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 13
+    },
+    {
+      "id": "qualify-ranked-and-adaptive-context",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 13
+    },
+    {
+      "id": "qualify-rest-source-declarations",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 15
+    },
+    {
+      "id": "qualify-scoped-navigation",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 14
+    },
+    {
+      "id": "qualify-scoped-navigation-evidence",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 14
+    },
+    {
+      "id": "qualify-scoped-ts-member-replay",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 14
+    },
+    {
+      "id": "qualify-vuex-local-dispatch",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 14
+    },
+    {
+      "id": "qualify-web-route-declarations",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 17
+    },
+    {
+      "id": "quality-parity",
+      "type": "spec",
+      "valid": true,
+      "issues": [],
+      "durationMs": 0
+    },
+    {
+      "id": "read-exact-node-batches",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 20
+    },
+    {
+      "id": "read-repository-graph-evidence",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 22
+    },
+    {
+      "id": "reconcile-declared-java-dispatch",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 24
+    },
+    {
+      "id": "record-native-registration-sites",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 23
+    },
+    {
+      "id": "refresh-exact-client-entry",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 25
+    },
+    {
+      "id": "release-distribution",
+      "type": "spec",
+      "valid": true,
+      "issues": [],
+      "durationMs": 1
+    },
+    {
+      "id": "resolve-local-java-factory-chains",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 23
+    },
+    {
+      "id": "retain-pending-watch-invalidations",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 17
+    },
+    {
+      "id": "trace-explore-test-dependencies",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 15
+    },
+    {
+      "id": "trace-local-es-receivers",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 15
+    },
+    {
+      "id": "trace-typed-go-receiver-sites",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 14
+    },
+    {
+      "id": "verify-explicit-client-installation",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 14
+    },
+    {
+      "id": "verify-local-sync-and-workspace-scope",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 27
+    },
+    {
+      "id": "verify-native-dispatch-and-language-guards",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 12
+    },
+    {
+      "id": "verify-scoped-source-reconciliation",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 26
+    },
+    {
+      "id": "verify-value-and-callback-bindings",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 15
+    },
+    {
+      "id": "watch-certified-local-batches",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 19
+    },
+    {
+      "id": "withhold-config-values",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 18
+    }
+  ],
+  "summary": {
+    "totals": {
+      "items": 85,
+      "passed": 85,
+      "failed": 0
+    },
+    "byType": {
+      "change": {
+        "items": 77,
+        "passed": 77,
+        "failed": 0
+      },
+      "spec": {
+        "items": 8,
+        "passed": 8,
+        "failed": 0
+      }
+    }
+  },
+  "version": "1.0",
+  "root": {
+    "path": "<product>",
+    "source": "nearest"
+  }
+}

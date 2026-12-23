@@ -1,0 +1,16 @@
+{
+  "branch_same_head_distinct_symbols": true,
+  "first_revision": "cg1-ast:415b5fa389935a3c223f49bbe5eeb225b27768f9d1302ee0fd257f49e6b12bd8",
+  "rebound_revision": "cg1-ast:942b12173c1e5ec0e6d4e3185fd5d44bc2562c8cf1c0241439050f1c711b22cf",
+  "changed_binding_refused_within_same_stdio_session": true,
+  "recreated_checkout_refused_by_held_stdio_session": true,
+  "shared_other_repo_not_annotated": true,
+  "explicitly_reopened_worktree_passed": true,
+  "independent_clone_subdir_alias_and_forged_marker_checked": true,
+  "topology_only_did_not_open_db": true,
+  "wrong_verified_checkout_refused": true,
+  "remote_project_path_refused_without_local_paths": true,
+  "binary_sha256": "e5b9a2974be16e8d15ea9038b411dfe1bde080ed370c8da1b055b8a686d8d6f3",
+  "source_sha256": "5304191df6f1afadf3cd90d93ec3c3d7a4277a88f9206b7dab56f7a827dc1864",
+  "http_support_sha256": "885bc15ff705899b3f4526ae5042e85845976295573e9d64f1ab0341b9f8349b"
+}

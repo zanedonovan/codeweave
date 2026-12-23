@@ -1,0 +1,194 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "source_sha256": "5da01499c2492db3322cd15f9e39899c31e86953eaa41f9fed27bf41208e6abe",
+  "cli_sha256": "e5b9a2974be16e8d15ea9038b411dfe1bde080ed370c8da1b055b8a686d8d6f3",
+  "helper_sha256": "1f8e41e7ea477001505d62805b2280ccce8e01cf4a19d48ddd9868f49ccdc555",
+  "production_editor_sha256": "56d15ff67354f00a46cd67d33e2026de96918bdc41bf1b633660e7f739703c88",
+  "helper_source_sha256": "3ec0688f30f0a812ef697d608650404b8e605f80c799f3d5b6132e94cd610fb5",
+  "harness_sha256": {
+    "refresh_client/original.py": "38625267c05609ce9c746acff6b90a11a167d48000189f0ea03423ed944047a0",
+    "refresh_client/adapter.mjs": "ebdfb2637558af317627d8b575978f8c47a0cdf9f580818150c63724ba845792",
+    "portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7"
+  },
+  "cases": [
+    {
+      "line": 1295,
+      "title": "Installer targets \u2014 TOML serializer (Codex backbone) builds a [mcp_servers.spannercg] block with command + args",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "passed"
+      },
+      "scope": "pure production buffer API"
+    },
+    {
+      "line": 1305,
+      "title": "Installer targets \u2014 TOML serializer (Codex backbone) upsert inserts into empty content",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "passed"
+      },
+      "scope": "pure production buffer API"
+    },
+    {
+      "line": 1312,
+      "title": "Installer targets \u2014 TOML serializer (Codex backbone) upsert is idempotent \u2014 second call returns unchanged",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "passed"
+      },
+      "scope": "pure production buffer API"
+    },
+    {
+      "line": 1320,
+      "title": "Installer targets \u2014 TOML serializer (Codex backbone) upsert replaces an existing block in place, preserving sibling tables",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "passed"
+      },
+      "scope": "pure production buffer API"
+    },
+    {
+      "line": 1347,
+      "title": "Installer targets \u2014 TOML serializer (Codex backbone) removeTomlTable strips the block and preserves siblings",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "passed"
+      },
+      "scope": "pure production buffer API"
+    },
+    {
+      "line": 1363,
+      "title": "Installer targets \u2014 TOML serializer (Codex backbone) removeTomlTable on missing table returns not-found, no content change",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "passed"
+      },
+      "scope": "pure production buffer API"
+    },
+    {
+      "line": 1370,
+      "title": "Installer targets \u2014 TOML serializer (Codex backbone) upsert preserves an array-of-tables sibling [[foo]]",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "passed"
+      },
+      "scope": "pure production buffer API"
+    },
+    {
+      "line": 1385,
+      "title": "Installer targets \u2014 TOML serializer (Codex backbone) upsert replaces the managed table without consuming trailing array-of-tables siblings",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "passed"
+      },
+      "scope": "pure production buffer API"
+    },
+    {
+      "line": 1414,
+      "title": "Installer targets \u2014 TOML serializer (Codex backbone) remove preserves trailing array-of-tables siblings byte-for-byte",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "passed"
+      },
+      "scope": "pure production buffer API"
+    },
+    {
+      "line": 1439,
+      "title": "Installer targets \u2014 TOML serializer (Codex backbone) preserves a trailing table header with inner whitespace",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "passed"
+      },
+      "scope": "pure production buffer API"
+    },
+    {
+      "line": 1439,
+      "title": "Installer targets \u2014 TOML serializer (Codex backbone) preserves a trailing array-of-tables header with inner whitespace",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "passed"
+      },
+      "scope": "pure production buffer API"
+    },
+    {
+      "line": 1463,
+      "title": "Installer targets \u2014 TOML serializer (Codex backbone) ignores header-shaped text inside a multiline basic string",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "passed"
+      },
+      "scope": "pure production buffer API"
+    },
+    {
+      "line": 1463,
+      "title": "Installer targets \u2014 TOML serializer (Codex backbone) ignores header-shaped text inside a multiline literal string",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "passed"
+      },
+      "scope": "pure production buffer API"
+    },
+    {
+      "line": 1581,
+      "title": "Installer \u2014 uninstallTargets sweep (spannercg uninstall) a --target subset removes only the chosen agents, leaving siblings configured",
+      "reference": {
+        "status": "passed"
+      },
+      "native": null,
+      "scope": "global original workflow only; no native all-target sweep"
+    },
+    {
+      "line": 1634,
+      "title": "Installer \u2014 refreshTargets sweep (spannercg install --refresh) never performs a first install \u2014 unconfigured agents stay untouched",
+      "reference": {
+        "status": "passed"
+      },
+      "native": null,
+      "scope": "global original workflow only; no native all-target sweep"
+    },
+    {
+      "line": 1644,
+      "title": "Installer \u2014 refreshTargets sweep (spannercg install --refresh) preserves the user's permission choices (refresh never writes permissions)",
+      "reference": {
+        "status": "passed"
+      },
+      "native": null,
+      "scope": "global original workflow only; no native all-target sweep"
+    },
+    {
+      "line": 1660,
+      "title": "Installer \u2014 refreshTargets sweep (spannercg install --refresh) is idempotent \u2014 a second sweep on a current machine reports unchanged everywhere",
+      "reference": {
+        "status": "passed"
+      },
+      "native": null,
+      "scope": "global original workflow only; no native all-target sweep"
+    }
+  ]
+}

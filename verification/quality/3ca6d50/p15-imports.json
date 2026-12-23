@@ -1,0 +1,855 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "scope": "42 single-source extraction and 11 actual indexed/dependent-query bodies. File-level dependency is not runtime dispatch. No rewrites of original assertions.",
+  "reference_pass": 53,
+  "native_pass": 51,
+  "suite_sha256": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a",
+  "probe_sha256": {
+    "cli": "e5b9a2974be16e8d15ea9038b411dfe1bde080ed370c8da1b055b8a686d8d6f3",
+    "source": "338c30773bbb8d5703fae042ee96b0ee289b06c1aefe0141b90a624e121553d8",
+    "graph": "edc653cf5e8704bf12be29bead416db2c63faa0e445cfd6a8f245d82e8cb7f4a"
+  },
+  "harness_sha256": {
+    "verification/import_bindings/run.py": "f6e2d949d85068155e28b75a36a402cd31384a3501180f9ea889c6c1a384c0d7",
+    "verification/import_bindings/adapter.mjs": "ff9e95c40f7d4e09598994d64c892f1b3928f1f87447c9faf31f9561572e6b04",
+    "verification/extended_bodies/select.cjs": "1920c847a5cc1b14aad15503325e27bf9198bc44f7a650ca7633b902b3b36295",
+    "verification/extraction_bodies/run_extraction.py": "886596abe7256839645b46ba47541022aae3e6a655c842c7fc9e8d65d1a73ad0",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "verification/extraction_bodies/adapter.mjs": "be8ecd8f78cc6baf6839220d905a38c434edf773c653c3931dd74abcd1e3cb2a",
+    "verification/graph_bodies/adapter.mjs": "a48ff860ec43a581bbca0e903cce054393da651824d8924013e7a05a60144fb4",
+    "verification/extended_bodies/graph-adapter.mjs": "5f6063200974337d31c180381eb30485ccf326d1281ddecff70eeb3c61316b97",
+    "verification/portable_bodies/adapter.mjs": "afe26663124b8f4de706ea35df062e52c9923101d83539b1af3f752506b03ee5",
+    "crates/extract/examples/portable_body_probe.rs": "05e725a23ad975f5e5e5660cbc2e3d8376c628c5a19df8981cf6925fd07d9df5",
+    "crates/core/examples/graph_query_probe.rs": "fd7d28089e5d1232033c57b1d4389d5e6d380d53a60a2af1e7f656400f6747b7"
+  },
+  "cases": [
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction Python imports should extract simple import statement",
+      "line": 2195,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction Python imports should extract from import statement",
+      "line": 2204,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction Python imports should extract multiple imports from same module",
+      "line": 2214,
+      "expect_sites": 4,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction Python imports should extract multiple import statements",
+      "line": 2225,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction Python imports should extract aliased import",
+      "line": 2240,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction Python imports should extract relative import",
+      "line": 2250,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction Python imports should extract wildcard import",
+      "line": 2260,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction Rust imports should extract simple use declaration",
+      "line": 2272,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction Rust imports should extract scoped use list",
+      "line": 2282,
+      "expect_sites": 4,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction Rust imports should extract crate imports",
+      "line": 2293,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction Rust imports should extract super imports",
+      "line": 2302,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction Rust imports should extract external crate imports",
+      "line": 2311,
+      "expect_sites": 4,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction Go imports should extract single import",
+      "line": 2324,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction Go imports should extract grouped imports",
+      "line": 2337,
+      "expect_sites": 4,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction Go imports should extract aliased import",
+      "line": 2358,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction Go imports should extract dot import",
+      "line": 2372,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction Go imports should extract blank import",
+      "line": 2386,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction Kotlin imports should extract simple import",
+      "line": 2450,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction Kotlin imports should extract aliased import",
+      "line": 2460,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction Kotlin imports should extract wildcard import",
+      "line": 2470,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction Kotlin imports should extract multiple imports",
+      "line": 2480,
+      "expect_sites": 4,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction C# imports should extract simple using",
+      "line": 2557,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction C# imports should extract qualified using",
+      "line": 2567,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction C# imports should extract static using",
+      "line": 2576,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction C# imports should extract alias using",
+      "line": 2586,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction C# imports should extract multiple usings",
+      "line": 2596,
+      "expect_sites": 4,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction PHP imports should extract simple use",
+      "line": 2615,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction PHP imports should extract aliased use",
+      "line": 2624,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction PHP imports should extract function use",
+      "line": 2634,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction PHP imports should extract grouped use",
+      "line": 2644,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction PHP imports should extract multiple uses",
+      "line": 2656,
+      "expect_sites": 4,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction PHP imports should extract include/require (+_once) static paths as imports (#660)",
+      "line": 2673,
+      "expect_sites": 4,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction PHP imports should skip dynamic include/require with no static path (#660)",
+      "line": 2688,
+      "expect_sites": 1,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction PHP imports should extract include alongside namespace use without interference (#660)",
+      "line": 2699,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction Ruby imports should extract require",
+      "line": 2712,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction Ruby imports should extract require with path",
+      "line": 2722,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction Ruby imports should extract require_relative",
+      "line": 2731,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction Ruby imports should not extract non-require calls",
+      "line": 2741,
+      "expect_sites": 1,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction Ruby imports should extract multiple requires",
+      "line": 2749,
+      "expect_sites": 4,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import / re-export dependency linking (blast-radius recall) emits an imports reference per named, aliased, and default import binding",
+      "line": 8671,
+      "expect_sites": 4,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import / re-export dependency linking (blast-radius recall) emits an imports reference per re-exported binding",
+      "line": 8688,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import / re-export dependency linking (blast-radius recall) a value imported/re-exported but never called still makes the importer a dependent",
+      "line": 8698,
+      "expect_sites": 1,
+      "level": "published project",
+      "prior": [],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import / re-export dependency linking (blast-radius recall) a namespace import touched only via a value-member read still links the module file",
+      "line": 8722,
+      "expect_sites": 1,
+      "level": "published project",
+      "prior": [],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Python import dependency linking (blast-radius recall) emits an imports reference per name in a `from module import ...` (incl. value/aliased)",
+      "line": 8747,
+      "expect_sites": 5,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Python import dependency linking (blast-radius recall) a Python value imported but never called still makes the importer a dependent",
+      "line": 8764,
+      "expect_sites": 1,
+      "level": "published project",
+      "prior": [],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to include 'pkg/bar.py'"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Python import dependency linking (blast-radius recall) resolves `from . import submodule` + `submodule.func()` to the submodule",
+      "line": 8782,
+      "expect_sites": 1,
+      "level": "published project",
+      "prior": [],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Python import dependency linking (blast-radius recall) a module import is a dependency even when the used member is re-exported elsewhere",
+      "line": 8802,
+      "expect_sites": 1,
+      "level": "published project",
+      "prior": [],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Go cross-package composite literals (blast-radius recall) links a cross-package struct composite literal to the defining package",
+      "line": 8828,
+      "expect_sites": 1,
+      "level": "published project",
+      "prior": [],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Go cross-package composite literals (blast-radius recall) links a composite literal in a package-level var registry",
+      "line": 8845,
+      "expect_sites": 1,
+      "level": "published project",
+      "prior": [],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Go cross-package composite literals (blast-radius recall) attributes a call inside a top-level closure (cobra RunE) to the var, not the file (#693)",
+      "line": 8865,
+      "expect_sites": 3,
+      "level": "published project",
+      "prior": [],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Go cross-package composite literals (blast-radius recall) links a parenthesized pointer type conversion `(*T)(x)` to the type",
+      "line": 8893,
+      "expect_sites": 1,
+      "level": "published project",
+      "prior": [],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Go cross-package composite literals (blast-radius recall) links an implementation reached only through a Go interface (implicit satisfaction, #584)",
+      "line": 8911,
+      "expect_sites": 1,
+      "level": "published project",
+      "prior": [],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to include 'codec/api.go'"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Java annotations (blast-radius recall) indexes @interface definitions and links @Annotation usages to them",
+      "line": 9046,
+      "expect_sites": 1,
+      "level": "published project",
+      "prior": [],
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    }
+  ]
+}

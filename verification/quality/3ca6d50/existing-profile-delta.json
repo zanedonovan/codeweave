@@ -1,0 +1,55 @@
+{
+  "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "previous_product": "78fc1627bdc9aa6c3a4be1597c9ebc1cc5b8aa3a",
+  "current_product": "3ca6d50aa73fb0ae2a2ef5369dbffe9e73ba9cb9",
+  "counts": {
+    "existing_executed_pairs": 1215,
+    "previous_native_pass": 1091,
+    "current_native_pass": 1095
+  },
+  "gains": [
+    {
+      "profile": "p16-receivers",
+      "file": "resolution.test.ts",
+      "line": 1970,
+      "case": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — Python (= T())",
+      "previous": "failed",
+      "current": "passed"
+    },
+    {
+      "profile": "p16-receivers",
+      "file": "resolution.test.ts",
+      "line": 1970,
+      "case": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — Java (T x = new T)",
+      "previous": "failed",
+      "current": "passed"
+    },
+    {
+      "profile": "p16-receivers",
+      "file": "resolution.test.ts",
+      "line": 1970,
+      "case": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — Rust (let x = T{})",
+      "previous": "failed",
+      "current": "passed"
+    },
+    {
+      "profile": "p16-receivers",
+      "file": "resolution.test.ts",
+      "line": 2074,
+      "case": "Resolution Module Local-variable receiver-type inference (#1108) infers a typed-parameter receiver, disambiguating same-named methods — Rust (fn f(x: &T)) (#1125)",
+      "previous": "failed",
+      "current": "passed"
+    }
+  ],
+  "losses": [],
+  "reference_outcome_changes": [],
+  "overlap_cases_without_passing_current_original": [
+    {
+      "profile": "local-install",
+      "file": null,
+      "line": 129,
+      "case": "Installer targets — contract codex location=global install preserves a pre-existing sibling MCP server (where applicable)"
+    }
+  ],
+  "scope": "Only the same unchanged original test identities in the previous paired profiles; excludes new profiles, not a proof of global nonregression."
+}

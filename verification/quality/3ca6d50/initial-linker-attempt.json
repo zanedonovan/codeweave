@@ -1,0 +1,12 @@
+{
+  "workspace_exit": 101,
+  "cargo_build_success": false,
+  "reason": "No space left on device during linking, no workspace or coverage outcome counted.",
+  "build_output_sha256": "51f6ec7d989a749457bcc17264e0adfe7c36f728d5b1f276cc3a3b7cda7d8d3f",
+  "stderr_sha256": "70f5cbb6d3b9566ca526ef03c6203d582cbbdd8e928448d6efc0cbc9e6afe2df",
+  "exact_source_and_flags_retried": true,
+  "previous_test_executables_not_emitted": [
+    "cg_kernel",
+    "cg_indexer"
+  ]
+}

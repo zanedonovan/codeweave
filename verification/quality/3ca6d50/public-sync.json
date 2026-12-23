@@ -1,0 +1,776 @@
+{
+  "public_repo": "https://github.com/zanedonovan/codeweave",
+  "public_commit": "f8a0bbff584dd5c055d02b44dff6852efa7d3f27",
+  "reference_commit": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "e5b9a2974be16e8d15ea9038b411dfe1bde080ed370c8da1b055b8a686d8d6f3",
+  "archive_regular_files": 1055,
+  "tracked_path_content_sha256": "b5fda51023f9949f355068e356754be6f8f5a9677eb3c501186ca18ed4b4d2b2",
+  "edit": {
+    "file": "crates/core/src/search.rs",
+    "old": "looks_generated",
+    "new": "artifact_path_probe_qa",
+    "definition": 150,
+    "call_site": 147,
+    "before": "6446499a942122e26bd06abd6be1970a8c30249a41f1e04574cb91b5dc1a164b"
+  },
+  "scope": "Two fresh complete tracked-source trees per engine; no project build, Google service or model. Search compares matching name/kind/path/row and bounded native node/caller witnesses. Within each engine compare full multiplicities: file path/language/content hash; symbol path/kind/name/qualified-name/start/end; edge endpoints/kind/site/provenance. Not semantic equivalence between engines, nor equality of transient IDs, metadata, source-retention policy, caches or every query.",
+  "engines": {
+    "original": {
+      "before": {
+        "protocol": "2024-11-05",
+        "advertised": [
+          "spannercg_node",
+          "spannercg_search"
+        ],
+        "queries": [
+          {
+            "op": "search",
+            "term": "looks_generated",
+            "expected": [
+              [
+                "looks_generated",
+                "function",
+                "crates/core/src/search.rs",
+                150
+              ]
+            ],
+            "cli": [
+              [
+                "looks_generated",
+                "function",
+                "crates/core/src/search.rs",
+                150
+              ]
+            ],
+            "mcp": [
+              [
+                "looks_generated",
+                "function",
+                "crates/core/src/search.rs",
+                150
+              ]
+            ],
+            "pass": true
+          },
+          {
+            "op": "search",
+            "term": "open_read_only",
+            "expected": [
+              [
+                "open_read_only",
+                "method",
+                "crates/core/src/store.rs",
+                63
+              ]
+            ],
+            "cli": [
+              [
+                "open_read_only",
+                "method",
+                "crates/core/src/store.rs",
+                63
+              ]
+            ],
+            "mcp": [
+              [
+                "open_read_only",
+                "method",
+                "crates/core/src/store.rs",
+                63
+              ]
+            ],
+            "pass": true
+          },
+          {
+            "op": "search",
+            "term": "artifact_path_probe_qa",
+            "expected": [],
+            "cli": [],
+            "mcp": [],
+            "pass": true
+          },
+          {
+            "op": "node",
+            "term": "looks_generated",
+            "expected": {
+              "definition": [
+                "looks_generated",
+                "function",
+                "crates/core/src/search.rs",
+                150
+              ],
+              "caller_search_at_6": true
+            },
+            "cli": {
+              "definition": [
+                "looks_generated",
+                "function",
+                "crates/core/src/search.rs",
+                150
+              ],
+              "caller_search_at_6": true
+            },
+            "mcp": {
+              "definition": [
+                "looks_generated",
+                "function",
+                "crates/core/src/search.rs",
+                150
+              ],
+              "caller_search_at_6": true
+            },
+            "pass": true
+          }
+        ],
+        "pass": true
+      },
+      "after_sync": {
+        "protocol": "2024-11-05",
+        "advertised": [
+          "spannercg_node",
+          "spannercg_search"
+        ],
+        "queries": [
+          {
+            "op": "search",
+            "term": "artifact_path_probe_qa",
+            "expected": [
+              [
+                "artifact_path_probe_qa",
+                "function",
+                "crates/core/src/search.rs",
+                150
+              ]
+            ],
+            "cli": [
+              [
+                "artifact_path_probe_qa",
+                "function",
+                "crates/core/src/search.rs",
+                150
+              ]
+            ],
+            "mcp": [
+              [
+                "artifact_path_probe_qa",
+                "function",
+                "crates/core/src/search.rs",
+                150
+              ]
+            ],
+            "pass": true
+          },
+          {
+            "op": "search",
+            "term": "open_read_only",
+            "expected": [
+              [
+                "open_read_only",
+                "method",
+                "crates/core/src/store.rs",
+                63
+              ]
+            ],
+            "cli": [
+              [
+                "open_read_only",
+                "method",
+                "crates/core/src/store.rs",
+                63
+              ]
+            ],
+            "mcp": [
+              [
+                "open_read_only",
+                "method",
+                "crates/core/src/store.rs",
+                63
+              ]
+            ],
+            "pass": true
+          },
+          {
+            "op": "search",
+            "term": "looks_generated",
+            "expected": [],
+            "cli": [],
+            "mcp": [],
+            "pass": true
+          },
+          {
+            "op": "node",
+            "term": "artifact_path_probe_qa",
+            "expected": {
+              "definition": [
+                "artifact_path_probe_qa",
+                "function",
+                "crates/core/src/search.rs",
+                150
+              ],
+              "caller_search_at_6": true
+            },
+            "cli": {
+              "definition": [
+                "artifact_path_probe_qa",
+                "function",
+                "crates/core/src/search.rs",
+                150
+              ],
+              "caller_search_at_6": true
+            },
+            "mcp": {
+              "definition": [
+                "artifact_path_probe_qa",
+                "function",
+                "crates/core/src/search.rs",
+                150
+              ],
+              "caller_search_at_6": true
+            },
+            "pass": true
+          }
+        ],
+        "pass": true
+      },
+      "fresh": {
+        "protocol": "2024-11-05",
+        "advertised": [
+          "spannercg_node",
+          "spannercg_search"
+        ],
+        "queries": [
+          {
+            "op": "search",
+            "term": "artifact_path_probe_qa",
+            "expected": [
+              [
+                "artifact_path_probe_qa",
+                "function",
+                "crates/core/src/search.rs",
+                150
+              ]
+            ],
+            "cli": [
+              [
+                "artifact_path_probe_qa",
+                "function",
+                "crates/core/src/search.rs",
+                150
+              ]
+            ],
+            "mcp": [
+              [
+                "artifact_path_probe_qa",
+                "function",
+                "crates/core/src/search.rs",
+                150
+              ]
+            ],
+            "pass": true
+          },
+          {
+            "op": "search",
+            "term": "open_read_only",
+            "expected": [
+              [
+                "open_read_only",
+                "method",
+                "crates/core/src/store.rs",
+                63
+              ]
+            ],
+            "cli": [
+              [
+                "open_read_only",
+                "method",
+                "crates/core/src/store.rs",
+                63
+              ]
+            ],
+            "mcp": [
+              [
+                "open_read_only",
+                "method",
+                "crates/core/src/store.rs",
+                63
+              ]
+            ],
+            "pass": true
+          },
+          {
+            "op": "search",
+            "term": "looks_generated",
+            "expected": [],
+            "cli": [],
+            "mcp": [],
+            "pass": true
+          },
+          {
+            "op": "node",
+            "term": "artifact_path_probe_qa",
+            "expected": {
+              "definition": [
+                "artifact_path_probe_qa",
+                "function",
+                "crates/core/src/search.rs",
+                150
+              ],
+              "caller_search_at_6": true
+            },
+            "cli": {
+              "definition": [
+                "artifact_path_probe_qa",
+                "function",
+                "crates/core/src/search.rs",
+                150
+              ],
+              "caller_search_at_6": true
+            },
+            "mcp": {
+              "definition": [
+                "artifact_path_probe_qa",
+                "function",
+                "crates/core/src/search.rs",
+                150
+              ],
+              "caller_search_at_6": true
+            },
+            "pass": true
+          }
+        ],
+        "pass": true
+      },
+      "edited_file_sha256": "8428c6d4aff605366078abb0285422b28b3c5d3eca64eff47d4a2626ed112963",
+      "incremental_vs_fresh": {
+        "edges": {
+          "incremental": {
+            "count": 25144,
+            "sha256": "a2fcf5bd13028d5c9bf247f3c26b18d5201b424bda56ebf9d5718069498f8421"
+          },
+          "fresh": {
+            "count": 25144,
+            "sha256": "a2fcf5bd13028d5c9bf247f3c26b18d5201b424bda56ebf9d5718069498f8421"
+          },
+          "common": 25144,
+          "incremental_only": 0,
+          "fresh_only": 0,
+          "first_incremental_only": null,
+          "first_fresh_only": null,
+          "equal": true
+        },
+        "files": {
+          "incremental": {
+            "count": 493,
+            "sha256": "c5949019e4b422547a7ec0f04712559bd3c102928fc7f19e5ed08210c0a6a119"
+          },
+          "fresh": {
+            "count": 493,
+            "sha256": "c5949019e4b422547a7ec0f04712559bd3c102928fc7f19e5ed08210c0a6a119"
+          },
+          "common": 493,
+          "incremental_only": 0,
+          "fresh_only": 0,
+          "first_incremental_only": null,
+          "first_fresh_only": null,
+          "equal": true
+        },
+        "nodes": {
+          "incremental": {
+            "count": 8029,
+            "sha256": "3f780b0ee006692a6c9a4416179b645f43a58d1f688a1e0301719901c062ea49"
+          },
+          "fresh": {
+            "count": 8029,
+            "sha256": "3f780b0ee006692a6c9a4416179b645f43a58d1f688a1e0301719901c062ea49"
+          },
+          "common": 8029,
+          "incremental_only": 0,
+          "fresh_only": 0,
+          "first_incremental_only": null,
+          "first_fresh_only": null,
+          "equal": true
+        }
+      },
+      "pass": true
+    },
+    "rust": {
+      "before": {
+        "protocol": "2025-11-25",
+        "advertised": [
+          "spannercg_node",
+          "spannercg_search"
+        ],
+        "queries": [
+          {
+            "op": "search",
+            "term": "looks_generated",
+            "expected": [
+              [
+                "looks_generated",
+                "function",
+                "crates/core/src/search.rs",
+                150
+              ]
+            ],
+            "cli": [
+              [
+                "looks_generated",
+                "function",
+                "crates/core/src/search.rs",
+                150
+              ]
+            ],
+            "mcp": [
+              [
+                "looks_generated",
+                "function",
+                "crates/core/src/search.rs",
+                150
+              ]
+            ],
+            "pass": true
+          },
+          {
+            "op": "search",
+            "term": "open_read_only",
+            "expected": [
+              [
+                "open_read_only",
+                "method",
+                "crates/core/src/store.rs",
+                63
+              ]
+            ],
+            "cli": [
+              [
+                "open_read_only",
+                "method",
+                "crates/core/src/store.rs",
+                63
+              ]
+            ],
+            "mcp": [
+              [
+                "open_read_only",
+                "method",
+                "crates/core/src/store.rs",
+                63
+              ]
+            ],
+            "pass": true
+          },
+          {
+            "op": "search",
+            "term": "artifact_path_probe_qa",
+            "expected": [],
+            "cli": [],
+            "mcp": [],
+            "pass": true
+          },
+          {
+            "op": "node",
+            "term": "looks_generated",
+            "expected": {
+              "definition": [
+                "looks_generated",
+                "function",
+                "crates/core/src/search.rs",
+                150
+              ],
+              "caller_search_at_6": true
+            },
+            "cli": {
+              "definition": [
+                "looks_generated",
+                "function",
+                "crates/core/src/search.rs",
+                150
+              ],
+              "caller_search_at_6": true
+            },
+            "mcp": {
+              "definition": [
+                "looks_generated",
+                "function",
+                "crates/core/src/search.rs",
+                150
+              ],
+              "caller_search_at_6": true
+            },
+            "pass": true
+          }
+        ],
+        "pass": true
+      },
+      "after_sync": {
+        "protocol": "2025-11-25",
+        "advertised": [
+          "spannercg_node",
+          "spannercg_search"
+        ],
+        "queries": [
+          {
+            "op": "search",
+            "term": "artifact_path_probe_qa",
+            "expected": [
+              [
+                "artifact_path_probe_qa",
+                "function",
+                "crates/core/src/search.rs",
+                150
+              ]
+            ],
+            "cli": [
+              [
+                "artifact_path_probe_qa",
+                "function",
+                "crates/core/src/search.rs",
+                150
+              ]
+            ],
+            "mcp": [
+              [
+                "artifact_path_probe_qa",
+                "function",
+                "crates/core/src/search.rs",
+                150
+              ]
+            ],
+            "pass": true
+          },
+          {
+            "op": "search",
+            "term": "open_read_only",
+            "expected": [
+              [
+                "open_read_only",
+                "method",
+                "crates/core/src/store.rs",
+                63
+              ]
+            ],
+            "cli": [
+              [
+                "open_read_only",
+                "method",
+                "crates/core/src/store.rs",
+                63
+              ]
+            ],
+            "mcp": [
+              [
+                "open_read_only",
+                "method",
+                "crates/core/src/store.rs",
+                63
+              ]
+            ],
+            "pass": true
+          },
+          {
+            "op": "search",
+            "term": "looks_generated",
+            "expected": [],
+            "cli": [],
+            "mcp": [],
+            "pass": true
+          },
+          {
+            "op": "node",
+            "term": "artifact_path_probe_qa",
+            "expected": {
+              "definition": [
+                "artifact_path_probe_qa",
+                "function",
+                "crates/core/src/search.rs",
+                150
+              ],
+              "caller_search_at_6": true
+            },
+            "cli": {
+              "definition": [
+                "artifact_path_probe_qa",
+                "function",
+                "crates/core/src/search.rs",
+                150
+              ],
+              "caller_search_at_6": true
+            },
+            "mcp": {
+              "definition": [
+                "artifact_path_probe_qa",
+                "function",
+                "crates/core/src/search.rs",
+                150
+              ],
+              "caller_search_at_6": true
+            },
+            "pass": true
+          }
+        ],
+        "pass": true
+      },
+      "fresh": {
+        "protocol": "2025-11-25",
+        "advertised": [
+          "spannercg_node",
+          "spannercg_search"
+        ],
+        "queries": [
+          {
+            "op": "search",
+            "term": "artifact_path_probe_qa",
+            "expected": [
+              [
+                "artifact_path_probe_qa",
+                "function",
+                "crates/core/src/search.rs",
+                150
+              ]
+            ],
+            "cli": [
+              [
+                "artifact_path_probe_qa",
+                "function",
+                "crates/core/src/search.rs",
+                150
+              ]
+            ],
+            "mcp": [
+              [
+                "artifact_path_probe_qa",
+                "function",
+                "crates/core/src/search.rs",
+                150
+              ]
+            ],
+            "pass": true
+          },
+          {
+            "op": "search",
+            "term": "open_read_only",
+            "expected": [
+              [
+                "open_read_only",
+                "method",
+                "crates/core/src/store.rs",
+                63
+              ]
+            ],
+            "cli": [
+              [
+                "open_read_only",
+                "method",
+                "crates/core/src/store.rs",
+                63
+              ]
+            ],
+            "mcp": [
+              [
+                "open_read_only",
+                "method",
+                "crates/core/src/store.rs",
+                63
+              ]
+            ],
+            "pass": true
+          },
+          {
+            "op": "search",
+            "term": "looks_generated",
+            "expected": [],
+            "cli": [],
+            "mcp": [],
+            "pass": true
+          },
+          {
+            "op": "node",
+            "term": "artifact_path_probe_qa",
+            "expected": {
+              "definition": [
+                "artifact_path_probe_qa",
+                "function",
+                "crates/core/src/search.rs",
+                150
+              ],
+              "caller_search_at_6": true
+            },
+            "cli": {
+              "definition": [
+                "artifact_path_probe_qa",
+                "function",
+                "crates/core/src/search.rs",
+                150
+              ],
+              "caller_search_at_6": true
+            },
+            "mcp": {
+              "definition": [
+                "artifact_path_probe_qa",
+                "function",
+                "crates/core/src/search.rs",
+                150
+              ],
+              "caller_search_at_6": true
+            },
+            "pass": true
+          }
+        ],
+        "pass": true
+      },
+      "edited_file_sha256": "8428c6d4aff605366078abb0285422b28b3c5d3eca64eff47d4a2626ed112963",
+      "incremental_vs_fresh": {
+        "edges": {
+          "incremental": {
+            "count": 16618,
+            "sha256": "c2d42bf0d6c66949e1c9a0f09612947debbccf2bf4d6dbb70796777489549a6f"
+          },
+          "fresh": {
+            "count": 16618,
+            "sha256": "c2d42bf0d6c66949e1c9a0f09612947debbccf2bf4d6dbb70796777489549a6f"
+          },
+          "common": 16618,
+          "incremental_only": 0,
+          "fresh_only": 0,
+          "first_incremental_only": null,
+          "first_fresh_only": null,
+          "equal": true
+        },
+        "files": {
+          "incremental": {
+            "count": 493,
+            "sha256": "c5949019e4b422547a7ec0f04712559bd3c102928fc7f19e5ed08210c0a6a119"
+          },
+          "fresh": {
+            "count": 493,
+            "sha256": "c5949019e4b422547a7ec0f04712559bd3c102928fc7f19e5ed08210c0a6a119"
+          },
+          "common": 493,
+          "incremental_only": 0,
+          "fresh_only": 0,
+          "first_incremental_only": null,
+          "first_fresh_only": null,
+          "equal": true
+        },
+        "nodes": {
+          "incremental": {
+            "count": 8029,
+            "sha256": "b4f9c77a44eec37588faeca887f967468d165f0167c6460689cdd1b131cb3dde"
+          },
+          "fresh": {
+            "count": 8029,
+            "sha256": "b4f9c77a44eec37588faeca887f967468d165f0167c6460689cdd1b131cb3dde"
+          },
+          "common": 8029,
+          "incremental_only": 0,
+          "fresh_only": 0,
+          "first_incremental_only": null,
+          "first_fresh_only": null,
+          "equal": true
+        }
+      },
+      "pass": true
+    }
+  },
+  "pass": true
+}

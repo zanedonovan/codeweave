@@ -1,0 +1,273 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "e5b9a2974be16e8d15ea9038b411dfe1bde080ed370c8da1b055b8a686d8d6f3",
+  "probe_sha256": "63d3fce1e7cb52aaa8c626c5ad3eeeec00b4d00c8e3fb91f67a2da377e3266bb",
+  "package_sha256": "675f1424a7f1fb37f63e0a13070ff50888c4dda2269bd144707b266ca4dc0efb",
+  "reference_launcher_sha256": "00ba27da093ec1714182f3378382be3aafc58915104e3bf82ae5db083e69b188",
+  "sources": {
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "verification/portable_bodies/adapter.mjs": "afe26663124b8f4de706ea35df062e52c9923101d83539b1af3f752506b03ee5",
+    "verification/watch_storage/adapter.mjs": "9d84a241312543683a7312b1e83754dcc9bbe05fff922e9c80853df4e7dd356e",
+    "verification/quality/phase16_sites.cjs": "5f3690f4a6fd4a3a2343c658f3fe89db397208e3c8f391b55ada9beeaae321f2",
+    "verification/watch_storage/supervise.py": "114598a51245c6ea0207b50709ebb3c9d9203ea3d8ff31ab472b4ca34cfde13c",
+    "verification/batch_reads/run.py": "7d321599fe123016757c489cfe6d5037a599ac480fca8d5d9f4068a663988917",
+    "verification/batch_reads/status.cjs": "5c7ed6b9b6263d77ce8ac2c49b968d0650426186787133ec7d99b7ffcca1b021",
+    "verification/batch_reads/adapter.mjs": "3b2fb6b83b1a03cb07273fdf169d860fbdeba2279bf92d7bc9c7b0e99067d35d",
+    "crates/core/examples/batch_store_probe.rs": "d2e0d7d8c10ddb98f3eca462ff08369abcf511f2458a61ac31d6412f4aa84cb5"
+  },
+  "suites": {
+    "db-perf.test.ts": "f2157cbe3f59be2877ba8531869d48418225c23af60f366787a0694315af9deb",
+    "sqlite-backend.test.ts": "591b56b12acd887a5e40ab5dab272ac666a1fdadc57f68c04f12eda4647fa0f2",
+    "status-json.test.ts": "185e1cb31c12f34be9575ee7b79fac2c582eadcccfd5c23191ff73d61980eb4c"
+  },
+  "cases": [
+    {
+      "file": "db-perf.test.ts",
+      "line": 62,
+      "title": "getNodesByIds (batch lookup) returns a Map keyed by id, with one entry per existing node",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "db-perf.test.ts",
+      "line": 70,
+      "title": "getNodesByIds (batch lookup) omits missing IDs from the result map (no nulls, no exceptions)",
+      "expect_sites": 4,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "db-perf.test.ts",
+      "line": 79,
+      "title": "getNodesByIds (batch lookup) handles an empty input array",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "db-perf.test.ts",
+      "line": 83,
+      "title": "getNodesByIds (batch lookup) handles batches over the SQLite parameter limit (chunking)",
+      "expect_sites": 4,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "db-perf.test.ts",
+      "line": 96,
+      "title": "getNodesByIds (batch lookup) serves cache hits from memory and queries only the misses",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'changed' to be 'n1' // Object.is equality"
+      }
+    },
+    {
+      "file": "db-perf.test.ts",
+      "line": 169,
+      "title": "insertNode cache invalidation does not serve a stale cached node after INSERT OR REPLACE",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "db-perf.test.ts",
+      "line": 201,
+      "title": "insertEdges endpoint validation skips edges with missing endpoints instead of failing the whole batch",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [Function] to not throw an error but 'Error: native: a.ts: edge source -> m\u2026' was thrown"
+      }
+    },
+    {
+      "file": "db-perf.test.ts",
+      "line": 217,
+      "title": "insertEdges endpoint validation does not trust stale cached nodes when validating edge endpoints",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [Function] to not throw an error but 'Error: native: a.ts: edge source -> t\u2026' was thrown"
+      }
+    },
+    {
+      "file": "db-perf.test.ts",
+      "line": 244,
+      "title": "runMaintenance runs without throwing on a fresh database",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "db-perf.test.ts",
+      "line": 248,
+      "title": "runMaintenance runs without throwing after writes",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "db-perf.test.ts",
+      "line": 254,
+      "title": "runMaintenance swallows failures rather than propagating (best-effort)",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: promise rejected \"Error: native: native archive is closed\" instead of resolving"
+      }
+    },
+    {
+      "file": "sqlite-backend.test.ts",
+      "line": 36,
+      "title": "DatabaseConnection \u2014 backend reporting reports the node-sqlite backend in WAL for an initialized DB",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'rusqlite' to be 'node-sqlite' // Object.is equality"
+      }
+    },
+    {
+      "file": "sqlite-backend.test.ts",
+      "line": 43,
+      "title": "DatabaseConnection \u2014 backend reporting CodeGraph.getBackend() delegates to the underlying DatabaseConnection",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'rusqlite' to be 'node-sqlite' // Object.is equality"
+      }
+    },
+    {
+      "file": "status-json.test.ts",
+      "line": 64,
+      "title": "spannercg status --json \u2014 CI fields (#329) getLastIndexedAt() is null before indexing and a recent ms timestamp after",
+      "expect_sites": 5,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "status-json.test.ts",
+      "line": 81,
+      "title": "spannercg status --json \u2014 CI fields (#329) status --json on an UNINITIALIZED project reports version + indexPath + lastIndexed:null",
+      "expect_sites": 5,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected '0.1.0' to be '0.1.19' // Object.is equality"
+      }
+    },
+    {
+      "file": "status-json.test.ts",
+      "line": 90,
+      "title": "spannercg status --json \u2014 CI fields (#329) status --json on an INDEXED project reports version + indexPath + a round-trippable lastIndexed",
+      "expect_sites": 6,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected '0.1.0' to be '0.1.19' // Object.is equality"
+      }
+    }
+  ]
+}

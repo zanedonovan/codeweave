@@ -1,0 +1,186 @@
+{
+  "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "case": "extraction.test.ts:3088",
+  "source_sha256": "7539e5376c71d84524f72f149d5dd46fe5cf1ff0f9301951d78eb7327d60e8d4",
+  "shards_sha256": {
+    "cases-000.jsonl": "80a39b805f1b08cf12afbcabae6c9571e6fb413cd86b6da84d6ab2a078b2715b",
+    "cases-001.jsonl": "b6a414bc5be5bc6af6943315b49548af86f697ac372685a39c280336a6cd60a8",
+    "cases-002.jsonl": "e60156b699eb76db691a26d084c034a9e28566540fdaa5f7b4d699688a5dae1a",
+    "cases-003.jsonl": "43dbac407ed1fd97c024ca96e01a7159a4bf575f022e649072830ac327c7c450",
+    "cases-004.jsonl": "11a1225c40531e4912009f1f4369e415709b82eb95ef4c1f6a80555af7b338a2",
+    "cases-005.jsonl": "e06eb6cba80dfce7ff419285b00274f549743472650468d36dced06237958afc",
+    "manifest.json": "6330288409fb61db1fb56f82ea0ceeb138b316cb5d2a11db55ef0b76367740b1"
+  },
+  "before": {
+    "binary_sha256": "9e6ccc1984858f7836a99abb1b1fd37e981056596c0d5c22dd45d1c673822b2b",
+    "exact": 245,
+    "signed_delta_sha256": "4b39bb55bd0a3e9b5ff8f6323b4d170f837e4544b5efe8bf7def58c1fab07b25",
+    "recovered_fixture": {
+      "nodes": {
+        "count": 9,
+        "sorted_multiset_sha256": "0e0ae683a1cd2e43689b29cb80947d35da38081a2d6376cc2592e9d7578f915f"
+      },
+      "edges": {
+        "count": 8,
+        "sorted_multiset_sha256": "c42214c4c2100956dcec6bf45c2516022c293c11a5b009255ccd6aea0fb04f6f"
+      },
+      "refs": {
+        "count": 0,
+        "sorted_multiset_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    }
+  },
+  "after": {
+    "binary_sha256": "338c30773bbb8d5703fae042ee96b0ee289b06c1aefe0141b90a624e121553d8",
+    "exact": 245,
+    "signed_delta_sha256": "86663e537daf8eb5d6e9aad7c4ab36d6e30e30f299baaa29fe949711a45248ac",
+    "recovered_fixture": {
+      "nodes": {
+        "count": 9,
+        "sorted_multiset_sha256": "0e0ae683a1cd2e43689b29cb80947d35da38081a2d6376cc2592e9d7578f915f"
+      },
+      "edges": {
+        "count": 8,
+        "sorted_multiset_sha256": "c42214c4c2100956dcec6bf45c2516022c293c11a5b009255ccd6aea0fb04f6f"
+      },
+      "refs": {
+        "count": 0,
+        "sorted_multiset_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    }
+  },
+  "changed": [
+    "extraction.test.ts:3088"
+  ],
+  "actual": {
+    "nodes": [
+      [
+        1,
+        [
+          "function:b4217ab3ee579530b008a390baab98c3",
+          "function",
+          "fragmentShader",
+          "fragmentShader",
+          "Shaders.metal",
+          "cpp",
+          30,
+          35,
+          0,
+          1,
+          null,
+          null,
+          {
+            "metalStage": "fragment",
+            "returnType": "float4"
+          }
+        ]
+      ],
+      [
+        -1,
+        [
+          "function:b4217ab3ee579530b008a390baab98c3",
+          "function",
+          "fragmentShader",
+          "fragmentShader",
+          "Shaders.metal",
+          "cpp",
+          30,
+          35,
+          0,
+          1,
+          null,
+          null,
+          {
+            "returnType": "fragment"
+          }
+        ]
+      ],
+      [
+        1,
+        [
+          "function:c963019b5dc726ed982a6ed5ca158a87",
+          "function",
+          "vertexShader",
+          "vertexShader",
+          "Shaders.metal",
+          "cpp",
+          22,
+          28,
+          0,
+          1,
+          null,
+          null,
+          {
+            "metalStage": "vertex",
+            "returnType": "VertexOut"
+          }
+        ]
+      ],
+      [
+        -1,
+        [
+          "function:c963019b5dc726ed982a6ed5ca158a87",
+          "function",
+          "vertexShader",
+          "vertexShader",
+          "Shaders.metal",
+          "cpp",
+          22,
+          28,
+          0,
+          1,
+          null,
+          null,
+          {
+            "returnType": "vertex"
+          }
+        ]
+      ],
+      [
+        1,
+        [
+          "function:eb8c1ce8ae3497c7ccb3fed309738cff",
+          "function",
+          "computeBlur",
+          "computeBlur",
+          "Shaders.metal",
+          "cpp",
+          37,
+          42,
+          0,
+          1,
+          null,
+          null,
+          {
+            "metalStage": "kernel",
+            "returnType": "void"
+          }
+        ]
+      ],
+      [
+        -1,
+        [
+          "function:eb8c1ce8ae3497c7ccb3fed309738cff",
+          "function",
+          "computeBlur",
+          "computeBlur",
+          "Shaders.metal",
+          "cpp",
+          37,
+          42,
+          0,
+          1,
+          null,
+          null,
+          {
+            "returnType": "kernel"
+          }
+        ]
+      ]
+    ]
+  },
+  "harness_sha256": {
+    "verification/native_dialects/raw.py": "97fecf84822f7b1b3d0b01dda457f0b6fc2dd9ff5050ce36345ae70d4d2d27ec",
+    "verification/c_family_rules/verify_recovery.py": "84ca28919e4fad9e146fd891016fdd2f727416d1827aae9bcadcebbff8b477b6"
+  }
+}

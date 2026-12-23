@@ -1,0 +1,115 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "suite_sha256": "a6525d9b789ce10419d5ad1c1e6b256b24203037ba494f1fca1e401ddb86be79",
+  "fixture_writer_sha256": "7423e9ccf1ca7ebf7cdc39e335f322a563bf8dce214d8d36310ad5ba76eed83c",
+  "cli_sha256": "e5b9a2974be16e8d15ea9038b411dfe1bde080ed370c8da1b055b8a686d8d6f3",
+  "probe_sha256": "edc653cf5e8704bf12be29bead416db2c63faa0e445cfd6a8f245d82e8cb7f4a",
+  "script_sha256": "cd1a25489cd6582156753261ff6ffb3375cbdbe4f48ea17e203e9876f2613c37",
+  "scope": "Same pinned real source writer; independent stronger typed source checks, not 12 new unchanged original bodies. Exports, uses and reachability speak only for known indexed relationships.",
+  "controls": [
+    {
+      "control": "shortest direct source call",
+      "actual": [
+        [
+          "processValue",
+          null
+        ],
+        [
+          "formatValue",
+          "calls"
+        ]
+      ],
+      "expected": [
+        [
+          "processValue",
+          null
+        ],
+        [
+          "formatValue",
+          "calls"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "control": "reverse path does not exist",
+      "actual": null,
+      "expected": null,
+      "passed": true
+    },
+    {
+      "control": "declared superclass, interface, actual subclass",
+      "actual": [
+        "BaseClass",
+        "DerivedClass",
+        "Printable"
+      ],
+      "expected": [
+        "BaseClass",
+        "DerivedClass",
+        "Printable"
+      ],
+      "passed": true
+    },
+    {
+      "control": "class has a proven descendant; do not include unrelated implementations by walking the base from here",
+      "actual": [
+        "BaseClass",
+        "DerivedClass"
+      ],
+      "expected": [
+        "BaseClass",
+        "DerivedClass"
+      ],
+      "passed": true
+    },
+    {
+      "control": "actual caller in the published index",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "control": "containment parent of concrete print method",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "control": "named source members preserved in children",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "control": "context references are non-containment only",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "control": "main depends on real utility / class files; not itself",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "control": "fixture has no dependency cycle",
+      "actual": [],
+      "expected": [],
+      "passed": true
+    },
+    {
+      "control": "unreferenced local helper, not functions used or exported",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "control": "positive outgoing calls and no contained function",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    }
+  ]
+}
