@@ -57,3 +57,5 @@ Existing source families with outstanding LLVM branches (counts are per file; su
 - `crates/indexer/src/rust_modules/manifest.rs`: 38/152 branch outcomes unhit. Pair an explicit Cargo target path with an out-of-root or ambiguous target; verify the compiler-selected source and the actual public graph.
 
 The [additional matched span/side comparison](matched-branch-spans.json) found **7 newly hit and 0 no longer hit** first-party outcomes among 12,816 exactly matched branch sides in 187 byte-identical files. Its comparison domain is smaller than the full raw export; metrics from changed files or unmatched spans are not added to it.
+
+On this exact product, [19/19 selected workspace faults](workspace-mutations.json) and [3/3 selected adapter faults](adapter-mutations.json) compiled and were killed by named failing tests. No survivor, timeout, unbuildable or unmatched workspace fault was credited. [Scope and checksums](mutation-manifest.json); not a whole-program mutation score.
