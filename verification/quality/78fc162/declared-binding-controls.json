@@ -1,0 +1,74 @@
+{
+  "binary_sha256": "7699014180ab61afaa0c498fe74a878bda50319d5cb35b33c5ae922a786a941e",
+  "compiler": "cc (Debian 14.2.0-19) 14.2.0",
+  "scope": "C17 syntax only, no analyzed application executed. PHP assertions establish static same-file identity, not proof of any application runtime/autoload policy.",
+  "rows": [
+    {
+      "case": "unchanged table names unavailable C identifiers",
+      "inputs": {
+        "dup_a.c": "592303e6712050d843065aacc92e5affbdcdb42bb0fce87fa86344eb0df932c2",
+        "dup_b.c": "592303e6712050d843065aacc92e5affbdcdb42bb0fce87fa86344eb0df932c2",
+        "other.c": "f4c012bd99b9ac889e55e4996e5f7c5dfb9b0999a8254aa49af94c1a1c745a55",
+        "server.c": "70ddec708300bcdf6b627d5427ccabaeca48bd4f3a62620cd177003df1865643",
+        "t_string.c": "7cb96fdbfb216831c2b0219781bbf6a3f4d489d697d86efa0cbeb4b48c6cba08"
+      },
+      "pairs": [],
+      "c_syntax_check": false
+    },
+    {
+      "case": "corrected C definition visible before initializer",
+      "inputs": {
+        "dup_a.c": "592303e6712050d843065aacc92e5affbdcdb42bb0fce87fa86344eb0df932c2",
+        "dup_b.c": "592303e6712050d843065aacc92e5affbdcdb42bb0fce87fa86344eb0df932c2",
+        "other.c": "f4c012bd99b9ac889e55e4996e5f7c5dfb9b0999a8254aa49af94c1a1c745a55",
+        "server.c": "74ffafa18080b4fa207e715168b56c3d7db63e3e4ede1a947ffdb2940573698b"
+      },
+      "pairs": [
+        [
+          "server.c",
+          "getCommand"
+        ]
+      ],
+      "c_syntax_check": true
+    },
+    {
+      "case": "unchanged PHP: two local values grounded, external string not loaded",
+      "inputs": {
+        "handlers.php": "5ad0e19b0dd1d5768120bc5c872f5d385c9f286135336c5a1f56271f1b713d6b",
+        "main.php": "8ba872a837f4e114206cf12ff33a1947eeba89bf7053a6ea223619324af4c675"
+      },
+      "pairs": [
+        [
+          "Saver::wire",
+          "Saver::onSave"
+        ],
+        [
+          "sorter",
+          "Loader::load"
+        ]
+      ],
+      "c_syntax_check": null
+    },
+    {
+      "case": "corrected PHP function declaration in same compilation unit",
+      "inputs": {
+        "main.php": "6629e63a42c80fb9a5d1ead9d347f6af16d8607e77de3c718811bfa1cbfeb6d5"
+      },
+      "pairs": [
+        [
+          "Saver::wire",
+          "Saver::onSave"
+        ],
+        [
+          "sorter",
+          "Loader::load"
+        ],
+        [
+          "sorter",
+          "cmp_items"
+        ]
+      ],
+      "c_syntax_check": null
+    }
+  ]
+}

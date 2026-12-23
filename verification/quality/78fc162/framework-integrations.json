@@ -1,0 +1,790 @@
+{
+  "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "7699014180ab61afaa0c498fe74a878bda50319d5cb35b33c5ae922a786a941e",
+  "scope": "22 of 23 tests in original frameworks-integration.test.ts have directly statically recoverable file writes. Original 23 test assertions are executed separately only under upstream. Literal writes (including unconditional try bodies and concatenated strings) reconstructed via TS syntax, without evaluating any fixture. For each workload independently measure cross-file pairs, outgoing route pairs and reference-labelled synthesis (overlapping, do not add). Exact = file/kind/name/declaration row range on both endpoints and edge kind; relaxed = omit endpoint ranges. Reference relationships in failed Rust indexes count as missing; no assertions about false positives there. No edge-site/multiplicity, no semantic correctness score, and no equivalence asserted for an empty set.",
+  "cases": [
+    {
+      "suite": "frameworks-integration.test.ts",
+      "test": "creates a route->view edge from urls.py to view class",
+      "files": {
+        "manage.py": "ac52a94c2a2fa44807f42bfe99a99109dd8125e2b29b87bbbfaff9103f0e9cb5",
+        "requirements.txt": "f25abf6a504dc4f889c29833fd837c8998e2461daf5ff75915d4d8bc5af0bc77",
+        "users/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "users/views.py": "c82f3a2a2768aa766118f6ab1c045d3fce5f51396f10c72577587116a0f5b997",
+        "users/urls.py": "4a5fe4835cdb22a9a364e11d30b8f5a19a282bca79733a6677e4ddd55d6b125e"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "cross_file": {
+        "reference": 3,
+        "exact": 3,
+        "relaxed": 3,
+        "example_not_found": null
+      },
+      "route_out": {
+        "reference": 1,
+        "exact": 1,
+        "relaxed": 1,
+        "example_not_found": null
+      },
+      "reference_synthesis": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "port_only_cross_file": 0
+    },
+    {
+      "suite": "frameworks-integration.test.ts",
+      "test": "resolves stacked routes across @login_required to a view named after a builtin (index)",
+      "files": {
+        "requirements.txt": "7647fac0c550cfeb016c8edcf8bc896bf8e97c65d26c3495b86af1dd4be04a44",
+        "app.py": "ff69ca8ad1e342b130a45f2130d1527a6fe920bd02deb425960ffcf576c8dd3d"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "cross_file": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "route_out": {
+        "reference": 2,
+        "exact": 2,
+        "relaxed": 2,
+        "example_not_found": null
+      },
+      "reference_synthesis": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "port_only_cross_file": 0
+    },
+    {
+      "suite": "frameworks-integration.test.ts",
+      "test": "synthesizes a handler\u2192build edge when a State method calls setState",
+      "files": {
+        "main.dart": "2a14a28f6d386f12cefeac6b205cd0ee04619d5b332c9bc28566e6c2dfcb913e"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "cross_file": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "route_out": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "reference_synthesis": {
+        "reference": 1,
+        "exact": 1,
+        "relaxed": 1,
+        "example_not_found": null
+      },
+      "port_only_cross_file": 0
+    },
+    {
+      "suite": "frameworks-integration.test.ts",
+      "test": "resolves callers through typed object pointers",
+      "files": {
+        "detect.hpp": "7ccd06b760633364ad33bcdc7b75c7366416314ccad5bff6014371699c206228",
+        "detect.cpp": "5e671656d688a80df012217aa57e02a7eafcd0b9c001d22a8cbd0cd73bd52145"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "cross_file": {
+        "reference": 1,
+        "exact": 1,
+        "relaxed": 1,
+        "example_not_found": null
+      },
+      "route_out": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "reference_synthesis": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "port_only_cross_file": 0
+    },
+    {
+      "suite": "frameworks-integration.test.ts",
+      "test": "resolves typed pointer callers when the method name is ambiguous and the call sits inside a return/declaration",
+      "files": {
+        "detect.hpp": "62c68d6f20378655a1061054401c8f746e90bf3e34f9586a9af92aab91a635e8",
+        "detect.cpp": "5672f06703bb2c4c95fca1c8a1995f701f8fa41ba16b980876113ff8a0e4b4c1"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "cross_file": {
+        "reference": 1,
+        "exact": 1,
+        "relaxed": 1,
+        "example_not_found": null
+      },
+      "route_out": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "reference_synthesis": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "port_only_cross_file": 0
+    },
+    {
+      "suite": "frameworks-integration.test.ts",
+      "test": "bridges a base virtual method to the subclass override",
+      "files": {
+        "iter.cpp": "705a0e9bf7a3fb44b5953f82eaa74a3a4ba3b6e7b0da08945b856d2016917fc2"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "cross_file": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "route_out": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "reference_synthesis": {
+        "reference": 1,
+        "exact": 1,
+        "relaxed": 1,
+        "example_not_found": null
+      },
+      "port_only_cross_file": 0
+    },
+    {
+      "suite": "frameworks-integration.test.ts",
+      "test": "connects controller -> @Resource bean -> interface -> impl end-to-end",
+      "files": {
+        "pom.xml": "e727a37683532a35082a3ea9f07c7daf1fa22a639a410da0c592dd878639fdca",
+        "action/UserAction.java": "82b70b82fd3c162e12831f9d3993b9944e28ad24f6538ae0ae1d00b37c9267b5",
+        "bo/UserBO.java": "1656b3d3887add65ee89286711e4fe1af62fd768286f6da9c4febceef1fa1c35",
+        "service/UserService.java": "5187f9b28fe4facadbffd23b026239e04ecc1bf638d89862389b363a3aad1df6",
+        "service/impl/UserServiceImpl.java": "0ae8b005d7113c233a4320a2a8ababc54131fe98463ad7cc0acf61f3749ecba1"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "cross_file": {
+        "reference": 9,
+        "exact": 8,
+        "relaxed": 8,
+        "example_not_found": [
+          [
+            "service/UserService.java",
+            "method",
+            "toLogin",
+            2,
+            2
+          ],
+          "calls",
+          [
+            "service/impl/UserServiceImpl.java",
+            "method",
+            "toLogin",
+            5,
+            5
+          ]
+        ]
+      },
+      "route_out": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "reference_synthesis": {
+        "reference": 1,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": [
+          [
+            "service/UserService.java",
+            "method",
+            "toLogin",
+            2,
+            2
+          ],
+          "calls",
+          [
+            "service/impl/UserServiceImpl.java",
+            "method",
+            "toLogin",
+            5,
+            5
+          ]
+        ]
+      },
+      "port_only_cross_file": 1
+    },
+    {
+      "suite": "frameworks-integration.test.ts",
+      "test": "bridges a Java mapper interface method to its MyBatis XML statement (incl. SQL fragments)",
+      "files": {
+        "pom.xml": "37aec2cb0694105587b5b494b2dfae24712ed2994220785a28439b4ed4b9df4d",
+        "UserDAOMapper.java": "4a5b14f88d539535a5d5e1330ea3e3ed3453df2150843c2541a7292a5a0a5ee8",
+        "UserDAOMapper.xml": "9b38ac09cc49e49075bcda42e6c2ec603ca1f893c3aeb653d72a0019956d6dde"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "cross_file": {
+        "reference": 2,
+        "exact": 2,
+        "relaxed": 2,
+        "example_not_found": null
+      },
+      "route_out": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "reference_synthesis": {
+        "reference": 2,
+        "exact": 2,
+        "relaxed": 2,
+        "example_not_found": null
+      },
+      "port_only_cross_file": 0
+    },
+    {
+      "suite": "frameworks-integration.test.ts",
+      "test": "covers legacy iBatis <sqlMap> statements and keeps same-line vendor-split pairs (#1182)",
+      "files": {
+        "Account.xml": "e1095c2d1215164a0d44d1585d02b57a37eb662cce23e1b36e0033262376307c",
+        "LegacyDao.xml": "5996b3d5188142356e6668dee8db88dd699828f83abc494e632a598b911df632",
+        "VendorMapper.xml": "7dae4d6b30f8061e336dcc9d492a9b45fcc14f56cfc5565eaba5aabb94fbb7f9"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "cross_file": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "route_out": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "reference_synthesis": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "port_only_cross_file": 0
+    },
+    {
+      "suite": "frameworks-integration.test.ts",
+      "test": "binds @Value / @ConfigurationProperties to YAML + .properties keys (incl. relaxed binding)",
+      "files": {
+        "pom.xml": "5f8b006cfab63b6d615a2a9ce6245df9167fe1eccdcad519a45c433512caeea8",
+        "application.yml": "3ca481551e1711835488596f5722d38aac66d7619980d02b32f0e088a9752907",
+        "application.properties": "8f5ad748117d514dca2b7155c7dcf9968741741e16652cd502449978dc31552a",
+        "CacheConfig.java": "bcc4163311c1d1cba2abacc2c54dfb9ee20f548d783828b0c21104c8a06e3c31",
+        "CacheProperties.java": "d0910995444b8de28ff3c07ea9c41d792df60f28816807fe807309370dce1630"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "cross_file": {
+        "reference": 4,
+        "exact": 3,
+        "relaxed": 3,
+        "example_not_found": [
+          [
+            "CacheConfig.java",
+            "constant",
+            "app.retryCount",
+            7,
+            7
+          ],
+          "references",
+          [
+            "application.properties",
+            "constant",
+            "retry-count",
+            1,
+            1
+          ]
+        ]
+      },
+      "route_out": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "reference_synthesis": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "port_only_cross_file": 0
+    },
+    {
+      "suite": "frameworks-integration.test.ts",
+      "test": "binds a config key only for `references` refs, never a same-named method call (#1180)",
+      "files": {
+        "pom.xml": "5f8b006cfab63b6d615a2a9ce6245df9167fe1eccdcad519a45c433512caeea8",
+        "application.yml": "4d3e62cde060dc9ac5916671c3ad140c9f188c372f8b755854e8c157049571ae",
+        "Worker.java": "e4b92b032ce25474c2e9cfae93dfb702c2c5fc816da1c4ba706abedd9db67481"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "cross_file": {
+        "reference": 1,
+        "exact": 1,
+        "relaxed": 1,
+        "example_not_found": null
+      },
+      "route_out": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "reference_synthesis": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "port_only_cross_file": 0
+    },
+    {
+      "suite": "frameworks-integration.test.ts",
+      "test": "emits only a file node for non-MyBatis XML (pom.xml, beans.xml, log4j.xml)",
+      "files": {
+        "pom.xml": "a0d6b0c295e9f95e0a56591b30006f382bc36b433bc369ee201be33e4d645186",
+        "log4j.xml": "571f42a44fbf4d1c0badc597c2e3f36c1168740201b195202bb38597f56e4737"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "cross_file": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "route_out": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "reference_synthesis": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "port_only_cross_file": 0
+    },
+    {
+      "suite": "frameworks-integration.test.ts",
+      "test": "resolves a `this.field.method()` call to a unique implementation class",
+      "files": {
+        "App.java": "f887f107a838ba897a3fab561336ec7f5eeaf317142c1144ec9534d296e3554e"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "cross_file": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "route_out": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "reference_synthesis": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "port_only_cross_file": 0
+    },
+    {
+      "suite": "frameworks-integration.test.ts",
+      "test": "resolves a Kotlin import when the file name differs from the class name",
+      "files": {
+        "Models.kt": "ffbe40e5380312214c5976f0dc7d87fa1dd7c59fa7b6075f1c927384b6b777b1",
+        "Caller.kt": "6fd28aba215efde70f7b07d1ce55f59dd4ba2f19f525777758475e0c4f04831b"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "cross_file": {
+        "reference": 3,
+        "exact": 3,
+        "relaxed": 3,
+        "example_not_found": null
+      },
+      "route_out": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "reference_synthesis": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "port_only_cross_file": 0
+    },
+    {
+      "suite": "frameworks-integration.test.ts",
+      "test": "resolves a Kotlin top-level function import",
+      "files": {
+        "Utils.kt": "f0324dddc44adb163a28c2caea10b88118896441f998ddab54bf75e009e4bce8",
+        "Caller.kt": "610e952a22495733bfb71f3adc2149fd47742306f1dac14dcfc9d45e8c7f70df"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "cross_file": {
+        "reference": 2,
+        "exact": 2,
+        "relaxed": 2,
+        "example_not_found": null
+      },
+      "route_out": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "reference_synthesis": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "port_only_cross_file": 0
+    },
+    {
+      "suite": "frameworks-integration.test.ts",
+      "test": "resolves cross-language: Kotlin importing a Java class",
+      "files": {
+        "JavaBar.java": "b2ed4c9c51548566dedd63d7958f1513d9c4e6c70bdca796f7730da4cd35107d",
+        "Caller.kt": "582ae500d3573c6f0d1cbede3e511f1e992f5709e218dc1d9319dcb7996b7ddc"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "cross_file": {
+        "reference": 2,
+        "exact": 2,
+        "relaxed": 2,
+        "example_not_found": null
+      },
+      "route_out": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "reference_synthesis": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "port_only_cross_file": 1
+    },
+    {
+      "suite": "frameworks-integration.test.ts",
+      "test": "disambiguates a class-name collision across packages",
+      "files": {
+        "AlphaBar.kt": "ef9c2e71d80154a9dc80060cb1108fafcb0665b248a42728bfa268c3d2e67bac",
+        "BetaBar.kt": "ab3828ff2fd5c89e9b8a9c2c5a9c24478f7bbe1369dc3cea14e0ef9270630e4f",
+        "CallerA.kt": "7d3d29db1ebe6eb59ba9885b1c769ffa1d322af5ef686464fac10932ebefc1cd",
+        "CallerB.kt": "bbafd6e16ab7647c16196f445d854c967191b05e9fb3720bf1a58696c26e2960"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "cross_file": {
+        "reference": 6,
+        "exact": 4,
+        "relaxed": 4,
+        "example_not_found": [
+          [
+            "CallerB.kt",
+            "function",
+            "b",
+            5,
+            5
+          ],
+          "calls",
+          [
+            "AlphaBar.kt",
+            "method",
+            "who",
+            3,
+            3
+          ]
+        ]
+      },
+      "route_out": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "reference_synthesis": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "port_only_cross_file": 2
+    },
+    {
+      "suite": "frameworks-integration.test.ts",
+      "test": "bridges an abstract base method to overrides inside `new Base() { ... }`",
+      "files": {
+        "Splitter.java": "42be4a4a350bfacff8906332304ac617fd54f92eb7ec6d620d62e1817b53a1e2"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "cross_file": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "route_out": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "reference_synthesis": {
+        "reference": 1,
+        "exact": 1,
+        "relaxed": 1,
+        "example_not_found": null
+      },
+      "port_only_cross_file": 0
+    },
+    {
+      "suite": "frameworks-integration.test.ts",
+      "test": "bridges UnimplementedMsgServer methods to the hand-written keeper impl",
+      "files": {
+        "tx_grpc.pb.go": "6a08d299472a9359165db6ade699228730f0d892ebfa26e6a49f6d36d017d982",
+        "msg_server.go": "d7279f669b4cfb883fc535b4978e37afac1dfd3e9f5a61c3f92c6711b1a6fd69"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "cross_file": {
+        "reference": 2,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": [
+          [
+            "tx_grpc.pb.go",
+            "method",
+            "MultiSend",
+            6,
+            6
+          ],
+          "calls",
+          [
+            "msg_server.go",
+            "method",
+            "MultiSend",
+            8,
+            10
+          ]
+        ]
+      },
+      "route_out": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "reference_synthesis": {
+        "reference": 2,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": [
+          [
+            "tx_grpc.pb.go",
+            "method",
+            "MultiSend",
+            6,
+            6
+          ],
+          "calls",
+          [
+            "msg_server.go",
+            "method",
+            "MultiSend",
+            8,
+            10
+          ]
+        ]
+      },
+      "port_only_cross_file": 0
+    },
+    {
+      "suite": "frameworks-integration.test.ts",
+      "test": "does not bridge to candidates living in another generated file",
+      "files": {
+        "tx_grpc.pb.go": "038e13e5eb135ee21936462b4c968521410e6da8890734dae2ef8201b5e08e91"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "cross_file": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "route_out": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "reference_synthesis": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "port_only_cross_file": 0
+    },
+    {
+      "suite": "frameworks-integration.test.ts",
+      "test": "indexes <Route element={<X/>}> routes from a .tsx file and links them to the component",
+      "files": {
+        "package.json": "c431ea2b24b45c10d6cd1d1254905a748235ae3de1850b29bea8e355731f7eaa",
+        "Home.tsx": "05f89cc059d18b3b91bd44ae95fea959bd7477b33953b18f59edd5df422b6c38",
+        "routes.tsx": "9c74804c914e745f015fd245c87902978e4d6f6d2558009168fdebe9bf4d0835"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "cross_file": {
+        "reference": 3,
+        "exact": 2,
+        "relaxed": 2,
+        "example_not_found": [
+          [
+            "routes.tsx",
+            "function",
+            "AppRoutes",
+            3,
+            9
+          ],
+          "calls",
+          [
+            "Home.tsx",
+            "function",
+            "Home",
+            1,
+            1
+          ]
+        ]
+      },
+      "route_out": {
+        "reference": 1,
+        "exact": 1,
+        "relaxed": 1,
+        "example_not_found": null
+      },
+      "reference_synthesis": {
+        "reference": 1,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": [
+          [
+            "routes.tsx",
+            "function",
+            "AppRoutes",
+            3,
+            9
+          ],
+          "calls",
+          [
+            "Home.tsx",
+            "function",
+            "Home",
+            1,
+            1
+          ]
+        ]
+      },
+      "port_only_cross_file": 2
+    },
+    {
+      "suite": "frameworks-integration.test.ts",
+      "test": "bridges atmos remote-state to the target component, resolves provider aliases up the tree, links moved blocks",
+      "files": {
+        "components/terraform/vpc/outputs.tf": "2f35a83bb00433671a617147c08d390224e7dbf3574c7da4479a690856909ffe",
+        "components/terraform/eks/cluster/remote-state.tf": "8fe5afb674f634eaf5e8cb376db42e6c7f0097aafbe81e726f4c0c7822c01d45",
+        "components/terraform/eks/cluster/main.tf": "56fd1d15443c328ab16a3cfb3e37b91d735fdc4f312d2a5351217ba65171a73f",
+        "components/terraform/dns/outputs.tf": "5cc818564b7f6c0978115062bb3823eb719af0c2be3968dc0413896ec5c259f5",
+        "legacy/dns/outputs.tf": "196ca602871332fa83a4ea0e391f1d1e136c90136714f3b1c270794cb9a38862",
+        "components/terraform/eks/cluster/dns.tf": "651883f3a5222d0ce6a5a679053fb6212106b0f99a1d4edd0af7ef289842e9b8",
+        "providers.tf": "7da7fa6aa4fb562b6da677c7eeb45ac3ea273189a55882316d9a24909f503b5c",
+        "modules/app/main.tf": "c188455e32b7d55e323335e1c3df1630b5a9ee9689d75a320a2b6603fdb5c661",
+        "main.tf": "a71ca8c5ee2367d5a320174bf4a6c4d41ff98922f762ff4dd90b37863ca60b12"
+      },
+      "port": "indexed",
+      "reference": "indexed",
+      "cross_file": {
+        "reference": 3,
+        "exact": 3,
+        "relaxed": 3,
+        "example_not_found": null
+      },
+      "route_out": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "reference_synthesis": {
+        "reference": 0,
+        "exact": 0,
+        "relaxed": 0,
+        "example_not_found": null
+      },
+      "port_only_cross_file": 0
+    }
+  ]
+}

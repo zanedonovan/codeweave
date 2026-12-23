@@ -1,0 +1,64 @@
+{
+  "unchanged_script_sha256": "06d0a7bcc7c1bd5f11f727d5d18ab75cac77ff48835c1fb7b57b79a8f6af08e2",
+  "previous": {
+    "subject": "14659ce3999ff220598faefe8cf6c478f54721bf",
+    "binary_sha256": "341129af86bcba3d9137640b72226d21682f86809aac6d388cc3445973bd0d60",
+    "exit": 0,
+    "report": {
+      "cli_sha256": "341129af86bcba3d9137640b72226d21682f86809aac6d388cc3445973bd0d60",
+      "harness_sha256": "06d0a7bcc7c1bd5f11f727d5d18ab75cac77ff48835c1fb7b57b79a8f6af08e2",
+      "literal_inputs": {
+        "metal": "7539e5376c71d84524f72f149d5dd46fe5cf1ff0f9301951d78eb7327d60e8d4",
+        "cuda": "116ec20975c25b67e0d42c5132f278cf0812871eff846e61a84f73022069b57d"
+      },
+      "source_shapes": {
+        "Shaders.metal": "7539e5376c71d84524f72f149d5dd46fe5cf1ff0f9301951d78eb7327d60e8d4",
+        "kernels/scan.cu": "116ec20975c25b67e0d42c5132f278cf0812871eff846e61a84f73022069b57d",
+        "win/Cache.h": "7f7cbb119f5f0724ff640db56611760f3c3e3028f2948d9196346986f7dd1b67",
+        "other/Cache.h": "7f7cbb119f5f0724ff640db56611760f3c3e3028f2948d9196346986f7dd1b67",
+        "win/use.cpp": "357f56f3ce13085c7162bd86c6121f1dbd5f12e1c05f7f2728dd551eabd17bcb"
+      },
+      "published_metal_stages": {
+        "vertexShader": {
+          "metalStage": "vertex",
+          "returnType": "VertexOut"
+        },
+        "fragmentShader": {
+          "metalStage": "fragment",
+          "returnType": "float4"
+        },
+        "computeBlur": {
+          "metalStage": "kernel",
+          "returnType": "void"
+        }
+      },
+      "metal_call": true,
+      "spurious_extends": false,
+      "identical_cold_warm": true,
+      "source_retained": false,
+      "sibling_include": [
+        [
+          "file:win/use.cpp",
+          "file:win/Cache.h"
+        ]
+      ],
+      "angle_edit_removed_local_dependency": true,
+      "cpp_compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+      "compiler_rejects_undeclared_both": true,
+      "compiler_accepts_explicit_header": true,
+      "cpp_dot_h_grammar_refusal": true,
+      "same_source_dot_hpp_indexes": true,
+      "explicit_header_published": true,
+      "explicit_header_actual_published_call_targets": [],
+      "gpu_sdk_runtime": "not tested"
+    }
+  },
+  "current": {
+    "subject": "78fc1627bdc9aa6c3a4be1597c9ebc1cc5b8aa3a",
+    "binary_sha256": "7699014180ab61afaa0c498fe74a878bda50319d5cb35b33c5ae922a786a941e",
+    "exit": 1,
+    "failed_line": 48,
+    "failed_assertion": "assert refused.returncode!=0 and 'extract names.h' in refused.stderr.decode() and 'parse tree contains syntax errors' in refused.stderr.decode()"
+  },
+  "scope": "Same historical authored test. It required refusal on a compiler-valid C++ header. The unchanged script fails at exactly that requirement on the candidate. A separate controlled positive and missing-declaration negative are recorded in p17-declarations-control.json; not an original-body pass or a general header guarantee."
+}

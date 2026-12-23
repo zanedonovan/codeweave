@@ -1,0 +1,40 @@
+{
+  "cli_sha256": "7699014180ab61afaa0c498fe74a878bda50319d5cb35b33c5ae922a786a941e",
+  "source_sha256": "389836d90e68d4de1c1495a5551449dc44bcfcbbe9c3cfae805a1c787b4fbe2f",
+  "spring_artifact_sha256": {
+    "spring-context": "1cf85780301b86f8d876a2dfbfbdd9ee187179cdb361337a2ba4ee56025f6432",
+    "spring-core": "27f640340164d74a0e90ee176b75d5a18a93f82fa96f444a757acf0bf3ae7257",
+    "spring-web": "152405afabc056dc8007dca8ef105503c7cbbb132f7d1ab75fef3e27eaabd461"
+  },
+  "artifact_version": "6.2.8",
+  "runtime": "GET /v1/orders: reflected annotation metadata only",
+  "javac": "javac 21.0.13.1",
+  "go_version": "go version go1.23.12 linux/amd64",
+  "grouped_formal_and_original_Go_both_typecheck_and_execute": [
+    "ok  \tginapp\t0.002s",
+    "ok  \tginapp\t0.001s"
+  ],
+  "old_cli_sha256": "a2781c997815b3045f38df9b375537da93095c69ab6abc368b71ea3dfd03e121",
+  "old_false_route": [
+    [
+      "gin/app.go",
+      "GET /users",
+      10
+    ]
+  ],
+  "published_on_current": [
+    [
+      "sample/Orders.java",
+      "GET /v1/orders",
+      8
+    ]
+  ],
+  "typed_edges": [
+    [
+      "GET /v1/orders",
+      "references",
+      "sample::Orders::list"
+    ]
+  ],
+  "warm_and_retracted": true
+}

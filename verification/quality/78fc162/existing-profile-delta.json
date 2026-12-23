@@ -1,0 +1,55 @@
+{
+  "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "previous_product": "14659ce3999ff220598faefe8cf6c478f54721bf",
+  "current_product": "78fc1627bdc9aa6c3a4be1597c9ebc1cc5b8aa3a",
+  "counts": {
+    "existing_executed_pairs": 1094,
+    "previous_native_pass": 982,
+    "current_native_pass": 986
+  },
+  "gains": [
+    {
+      "profile": "p16-receivers",
+      "file": "resolution.test.ts",
+      "line": 1970,
+      "case": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — TypeScript (= new T)",
+      "previous": "failed",
+      "current": "passed"
+    },
+    {
+      "profile": "p16-receivers",
+      "file": "resolution.test.ts",
+      "line": 1970,
+      "case": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — JavaScript (= new T)",
+      "previous": "failed",
+      "current": "passed"
+    },
+    {
+      "profile": "p16-receivers",
+      "file": "resolution.test.ts",
+      "line": 2011,
+      "case": "Resolution Module Local-variable receiver-type inference (#1108) TypeScript: infers a typed-parameter receiver, disambiguating same-named methods (#1125)",
+      "previous": "failed",
+      "current": "passed"
+    },
+    {
+      "profile": "p16-receivers",
+      "file": "resolution.test.ts",
+      "line": 2754,
+      "case": "Resolution Module Imported singleton instance-method calls (#1292) cross-file call through an imported singleton resolves to the class method",
+      "previous": "failed",
+      "current": "passed"
+    }
+  ],
+  "losses": [],
+  "reference_outcome_changes": [],
+  "overlap_cases_without_passing_current_original": [
+    {
+      "profile": "local-install",
+      "file": null,
+      "line": 129,
+      "case": "Installer targets — contract codex location=global install preserves a pre-existing sibling MCP server (where applicable)"
+    }
+  ],
+  "scope": "Only the same unchanged original test identities in the previous paired profiles; excludes new profiles, not a proof of global nonregression."
+}

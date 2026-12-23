@@ -1,0 +1,2425 @@
+{
+  "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "product_commit": "78fc1627bdc9aa6c3a4be1597c9ebc1cc5b8aa3a",
+  "binary_sha256": "7699014180ab61afaa0c498fe74a878bda50319d5cb35b33c5ae922a786a941e",
+  "prior_ledger_sha256": "11cc6a676735af27eeda2d21dc1e48e8375beb86e86753d5bbe2e56375ec0ce4",
+  "recognized_census": 2920,
+  "whole_before": 958,
+  "whole_after": 1056,
+  "any_before": 1116,
+  "any_after": 1202,
+  "unlinked": 1718,
+  "distinct_source_sites": 100,
+  "runtime_rows": 120,
+  "new_runtime_counts": {
+    "paired": 118,
+    "native_raw_pass": 78,
+    "reference_only": 1,
+    "platform_skipped": 1
+  },
+  "profiles": {
+    "receivers": {
+      "source_sha256": {
+        "resolution.test.ts": "ed1ba17aa8a0cf147176d820688ee300528272cd55a160c23a030c818884ec99"
+      },
+      "report_sha256": "d1e9b458955957b345324a3e7b31f945938c34e83ed9ec67bf5f8804f7706dfe",
+      "counts": {
+        "paired": 29,
+        "native_raw_pass": 10
+      },
+      "cases": [
+        {
+          "file": "resolution.test.ts",
+          "line": 1970,
+          "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — TypeScript (= new T)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": "TypeScript (= new T)",
+          "parameter_origin": {
+            "binding": "cases",
+            "index": 0,
+            "line": 1933
+          },
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 1970,
+          "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — JavaScript (= new T)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": "JavaScript (= new T)",
+          "parameter_origin": {
+            "binding": "cases",
+            "index": 1,
+            "line": 1935
+          },
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 1970,
+          "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — Python (= T())",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": "Python (= T())",
+          "parameter_origin": {
+            "binding": "cases",
+            "index": 2,
+            "line": 1937
+          },
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: Python (= T()): log should have a caller (got []): expected 0 to be greater than 0",
+            "first_source_frame": {
+              "file": "resolution.test.ts",
+              "line": 1985,
+              "column": 11
+            },
+            "failure_count": 1,
+            "phase": "body_assertion_failed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 1970,
+          "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — Java (T x = new T)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": "Java (T x = new T)",
+          "parameter_origin": {
+            "binding": "cases",
+            "index": 3,
+            "line": 1939
+          },
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: Java (T x = new T): log should have a caller (got []): expected 0 to be greater than 0",
+            "first_source_frame": {
+              "file": "resolution.test.ts",
+              "line": 1985,
+              "column": 11
+            },
+            "failure_count": 1,
+            "phase": "body_assertion_failed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 1970,
+          "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — C# (var x = new T)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": "C# (var x = new T)",
+          "parameter_origin": {
+            "binding": "cases",
+            "index": 4,
+            "line": 1941
+          },
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: C# (var x = new T): log should have a caller (got []): expected 0 to be greater than 0",
+            "first_source_frame": {
+              "file": "resolution.test.ts",
+              "line": 1985,
+              "column": 11
+            },
+            "failure_count": 1,
+            "phase": "body_assertion_failed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 1970,
+          "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — Kotlin (val x = T())",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": "Kotlin (val x = T())",
+          "parameter_origin": {
+            "binding": "cases",
+            "index": 5,
+            "line": 1943
+          },
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: NATIVE_INDEX_REFUSED: Error: extract Svc.kt (snapshot unchanged on error)",
+            "first_source_frame": {
+              "file": "resolution.test.ts",
+              "line": 1972,
+              "column": 30
+            },
+            "failure_count": 1,
+            "phase": "native_index_refused_before_assertions"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 1970,
+          "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — Swift (let x = T())",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": "Swift (let x = T())",
+          "parameter_origin": {
+            "binding": "cases",
+            "index": 6,
+            "line": 1945
+          },
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: Swift (let x = T()): log should have a caller (got []): expected 0 to be greater than 0",
+            "first_source_frame": {
+              "file": "resolution.test.ts",
+              "line": 1985,
+              "column": 11
+            },
+            "failure_count": 1,
+            "phase": "body_assertion_failed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 1970,
+          "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — Go (x := T{})",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": "Go (x := T{})",
+          "parameter_origin": {
+            "binding": "cases",
+            "index": 7,
+            "line": 1947
+          },
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 1970,
+          "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — Rust (let x = T{})",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": "Rust (let x = T{})",
+          "parameter_origin": {
+            "binding": "cases",
+            "index": 8,
+            "line": 1949
+          },
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: Rust (let x = T{}): log should have a caller (got []): expected 0 to be greater than 0",
+            "first_source_frame": {
+              "file": "resolution.test.ts",
+              "line": 1985,
+              "column": 11
+            },
+            "failure_count": 1,
+            "phase": "body_assertion_failed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 1970,
+          "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — Dart (var x = T())",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": "Dart (var x = T())",
+          "parameter_origin": {
+            "binding": "cases",
+            "index": 9,
+            "line": 1951
+          },
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: Dart (var x = T()): log should have a caller (got []): expected 0 to be greater than 0",
+            "first_source_frame": {
+              "file": "resolution.test.ts",
+              "line": 1985,
+              "column": 11
+            },
+            "failure_count": 1,
+            "phase": "body_assertion_failed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 1970,
+          "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — PHP ($x = new T)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": "PHP ($x = new T)",
+          "parameter_origin": {
+            "binding": "cases",
+            "index": 10,
+            "line": 1953
+          },
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: PHP ($x = new T): log should have a caller (got []): expected 0 to be greater than 0",
+            "first_source_frame": {
+              "file": "resolution.test.ts",
+              "line": 1985,
+              "column": 11
+            },
+            "failure_count": 1,
+            "phase": "body_assertion_failed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 1970,
+          "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — Scala (val x = new T)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": "Scala (val x = new T)",
+          "parameter_origin": {
+            "binding": "cases",
+            "index": 11,
+            "line": 1955
+          },
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: Scala (val x = new T): log should have a caller (got []): expected 0 to be greater than 0",
+            "first_source_frame": {
+              "file": "resolution.test.ts",
+              "line": 1985,
+              "column": 11
+            },
+            "failure_count": 1,
+            "phase": "body_assertion_failed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 1970,
+          "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — Ruby (x = T.new)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": "Ruby (x = T.new)",
+          "parameter_origin": {
+            "binding": "cases",
+            "index": 12,
+            "line": 1957
+          },
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: Ruby (x = T.new): log should have a caller (got []): expected 0 to be greater than 0",
+            "first_source_frame": {
+              "file": "resolution.test.ts",
+              "line": 1985,
+              "column": 11
+            },
+            "failure_count": 1,
+            "phase": "body_assertion_failed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 1970,
+          "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — Lua (x = T.new(); x:log())",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": "Lua (x = T.new(); x:log())",
+          "parameter_origin": {
+            "binding": "cases",
+            "index": 13,
+            "line": 1959
+          },
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: Lua (x = T.new(); x:log()): log should have a caller (got []): expected 0 to be greater than 0",
+            "first_source_frame": {
+              "file": "resolution.test.ts",
+              "line": 1985,
+              "column": 11
+            },
+            "failure_count": 1,
+            "phase": "body_assertion_failed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 1970,
+          "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — Luau (x = T.new(); x:log())",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": "Luau (x = T.new(); x:log())",
+          "parameter_origin": {
+            "binding": "cases",
+            "index": 14,
+            "line": 1961
+          },
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: Luau (x = T.new(); x:log()): log should have a caller (got []): expected 0 to be greater than 0",
+            "first_source_frame": {
+              "file": "resolution.test.ts",
+              "line": 1985,
+              "column": 11
+            },
+            "failure_count": 1,
+            "phase": "body_assertion_failed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 1970,
+          "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — R (x <- T$new(); x$log())",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": "R (x <- T$new(); x$log())",
+          "parameter_origin": {
+            "binding": "cases",
+            "index": 15,
+            "line": 1963
+          },
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: R (x <- T$new(); x$log()): log should have a caller (got []): expected 0 to be greater than 0",
+            "first_source_frame": {
+              "file": "resolution.test.ts",
+              "line": 1985,
+              "column": 11
+            },
+            "failure_count": 1,
+            "phase": "body_assertion_failed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 1970,
+          "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — Pascal (var x: T; x.Method)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": "Pascal (var x: T; x.Method)",
+          "parameter_origin": {
+            "binding": "cases",
+            "index": 16,
+            "line": 1965
+          },
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 1989,
+          "title": "Resolution Module Local-variable receiver-type inference (#1108) Ruby: builds receiver.method and keeps Foo.new as an instantiation",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected false to be true // Object.is equality",
+            "first_source_frame": {
+              "file": "resolution.test.ts",
+              "line": 2006,
+              "column": 80
+            },
+            "failure_count": 1,
+            "phase": "body_assertion_failed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 2011,
+          "title": "Resolution Module Local-variable receiver-type inference (#1108) TypeScript: infers a typed-parameter receiver, disambiguating same-named methods (#1125)",
+          "expect_sites": 7,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 2074,
+          "title": "Resolution Module Local-variable receiver-type inference (#1108) infers a typed-parameter receiver, disambiguating same-named methods — Rust (fn f(x: &T)) (#1125)",
+          "expect_sites": 7,
+          "condition": null,
+          "parameter_id": "Rust (fn f(x: &T))",
+          "parameter_origin": {
+            "binding": "typedParamCases",
+            "index": 0,
+            "line": 2063
+          },
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: Rust (fn f(x: &T)): Logger callers: expected [] to include 'use_it'",
+            "first_source_frame": {
+              "file": "resolution.test.ts",
+              "line": 2090,
+              "column": 60
+            },
+            "failure_count": 1,
+            "phase": "body_assertion_failed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 2074,
+          "title": "Resolution Module Local-variable receiver-type inference (#1108) infers a typed-parameter receiver, disambiguating same-named methods — Go (func f(x T)) (#1125)",
+          "expect_sites": 7,
+          "condition": null,
+          "parameter_id": "Go (func f(x T))",
+          "parameter_origin": {
+            "binding": "typedParamCases",
+            "index": 1,
+            "line": 2065
+          },
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 2074,
+          "title": "Resolution Module Local-variable receiver-type inference (#1108) infers a typed-parameter receiver, disambiguating same-named methods — Dart (T f(U x)) (#1125)",
+          "expect_sites": 7,
+          "condition": null,
+          "parameter_id": "Dart (T f(U x))",
+          "parameter_origin": {
+            "binding": "typedParamCases",
+            "index": 2,
+            "line": 2067
+          },
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: Dart (T f(U x)): Logger callers: expected [] to include 'useIt'",
+            "first_source_frame": {
+              "file": "resolution.test.ts",
+              "line": 2090,
+              "column": 60
+            },
+            "failure_count": 1,
+            "phase": "body_assertion_failed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 2074,
+          "title": "Resolution Module Local-variable receiver-type inference (#1108) infers a typed-parameter receiver, disambiguating same-named methods — PHP (f(T $x)) (#1125)",
+          "expect_sites": 7,
+          "condition": null,
+          "parameter_id": "PHP (f(T $x))",
+          "parameter_origin": {
+            "binding": "typedParamCases",
+            "index": 3,
+            "line": 2069
+          },
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: PHP (f(T $x)): Logger callers: expected [] to include 'useIt'",
+            "first_source_frame": {
+              "file": "resolution.test.ts",
+              "line": 2090,
+              "column": 60
+            },
+            "failure_count": 1,
+            "phase": "body_assertion_failed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 2115,
+          "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a PascalCase method call without self-matching the annotation pattern — Lua (#1124)",
+          "expect_sites": 7,
+          "condition": null,
+          "parameter_id": "Lua",
+          "parameter_origin": {
+            "binding": "pascalMethodCases",
+            "index": 0,
+            "line": 2108
+          },
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: Lua: Logger callers: expected [] to include 'useLogger'",
+            "first_source_frame": {
+              "file": "resolution.test.ts",
+              "line": 2131,
+              "column": 60
+            },
+            "failure_count": 1,
+            "phase": "body_assertion_failed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 2115,
+          "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a PascalCase method call without self-matching the annotation pattern — Luau (#1124)",
+          "expect_sites": 7,
+          "condition": null,
+          "parameter_id": "Luau",
+          "parameter_origin": {
+            "binding": "pascalMethodCases",
+            "index": 1,
+            "line": 2110
+          },
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: Luau: Logger callers: expected [] to include 'useLogger'",
+            "first_source_frame": {
+              "file": "resolution.test.ts",
+              "line": 2131,
+              "column": 60
+            },
+            "failure_count": 1,
+            "phase": "body_assertion_failed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 2558,
+          "title": "Resolution Module Literal receivers and nested-local scope (#1230) str-literal builtin calls don't bind to project symbols; nested locals only resolve from inside their container",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 2610,
+          "title": "Resolution Module Go field-chain receiver calls (#1276) external receiver types produce no edge; in-project field chains resolve correctly",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 2683,
+          "title": "Resolution Module Go field-chain receiver calls (#1276) unexported field types resolve; stdlib-qualified types never bind a same-named local decoy",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 2754,
+          "title": "Resolution Module Imported singleton instance-method calls (#1292) cross-file call through an imported singleton resolves to the class method",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        }
+      ]
+    },
+    "native": {
+      "source_sha256": {
+        "extraction.test.ts": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a"
+      },
+      "report_sha256": "e57d23123dddb7396a4417fd34e7c98fbd8c377de2e63bb38f7e2206c3759666",
+      "counts": {
+        "paired": 31,
+        "native_raw_pass": 25
+      },
+      "cases": [
+        {
+          "file": "extraction.test.ts",
+          "line": 3087,
+          "title": "Import Extraction Metal shader extraction (#1121) extracts vertex/fragment/kernel functions, structs, and calls from a .metal file",
+          "expect_sites": 7,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 3117,
+          "title": "Import Extraction Metal shader extraction (#1121) blankMetalAttributes blanks every attribute form, offset-preserving",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 3137,
+          "title": "Import Extraction Metal shader extraction (#1121) blankMetalAttributes never touches non-attribute [[ sequences",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 3448,
+          "title": "Import Extraction CUDA extraction (#387) extracts kernels, device functions, and host→kernel launch calls from a .cu file",
+          "expect_sites": 7,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 3493,
+          "title": "Import Extraction CUDA extraction (#387) blankCudaConstructs blanks every CUDA form, offset- and newline-preserving",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 3521,
+          "title": "Import Extraction CUDA extraction (#387) blankCudaConstructs never touches non-CUDA chevrons or identifiers",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 3555,
+          "title": "Import Extraction CUDA extraction (#387) blanks brace-initialized launch configs (`dim3{…}`), balanced-only",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 3562,
+          "title": "Import Extraction CUDA extraction (#387) recovers the real kernel name from a macro-definition idiom, gtest/pybind untouched",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 3586,
+          "title": "Import Extraction CUDA extraction (#387) links launches through a local function pointer to the real kernel(s)",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 3624,
+          "title": "Import Extraction CUDA extraction (#387) CUDA blanking is gated by extension or content — plain C++ shift/template chevrons are untouched",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 3635,
+          "title": "Import Extraction CUDA extraction (#387) CUDA in extension-less headers is caught by content: launch templates in .h connect host→kernel",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 5193,
+          "title": "Kotlin Multiplatform expect/actual links expect declarations to platform actual implementations and surfaces them in impact",
+          "expect_sites": 7,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected [ 'systemProp' ] to include 'useIt'"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 5272,
+          "title": "Kotlin Multiplatform expect/actual links an expect class to an actual typealias (different node kinds)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected undefined to be defined"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 5603,
+          "title": "C++ free-function name extraction names a free function correctly when it has qualified-type params or a trailing return type",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: TableFileName should be called from user.cc: expected false to be true // Object.is equality"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 5738,
+          "title": "Static-member / value-read references links a type referenced only via a static field / enum value (and ignores lowercase receivers)",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected false to be true // Object.is equality"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 5781,
+          "title": "Static-member / value-read references does not link a static-member read across language families (coincidental name)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 5819,
+          "title": "Cross-language type/import gate (RN name collisions) a TS PascalCase type ref lands on the TS type, never a same-named native class",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: TS type captured the ref (re-pointed): expected false to be true // Object.is equality"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 5861,
+          "title": "Cross-language type/import gate (RN name collisions) gates a cross-family import name collision but keeps same-family imports",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 6196,
+          "title": "Same-directory include + KMP import resolution a C/C++ #include resolves to the same-directory header, not a same-named one elsewhere",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 6224,
+          "title": "Same-directory include + KMP import resolution a Kotlin Multiplatform commonMain import resolves to the expect, not a platform actual",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: commonMain import lands on the expect, not the actual: expected false to be true // Object.is equality"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 6596,
+          "title": "Objective-C messages, class receivers, and #import resolves single-arg selectors, class-message receivers, and #import headers",
+          "expect_sites": 6,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8324,
+          "title": "Objective-C Extraction should extract classes, methods, functions, and imports",
+          "expect_sites": 7,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8347,
+          "title": "Objective-C Extraction should record inheritance and protocol conformance",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8355,
+          "title": "Objective-C Extraction should record message sends and C calls",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8363,
+          "title": "Objective-C Extraction should reconstruct multi-keyword selectors at the call site so they resolve to the method definition",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8392,
+          "title": "Objective-C Extraction should not classify pure C headers with @end in comments as objc",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8397,
+          "title": "Objective-C Extraction should extract protocol declarations",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8408,
+          "title": "Objective-C Extraction should report Objective-C as supported",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8620,
+          "title": "Regression: issue-specific extraction fixes indexes inner functions of an anonymous AMD/CommonJS module wrapper (#528)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8634,
+          "title": "Regression: issue-specific extraction fixes attaches Go methods on generic receivers to their type (#583)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 8649,
+          "title": "Regression: issue-specific extraction fixes indexes new module extensions: .mts/.cts (TS) and .xsjs/.xsjslib (JS) (#366, #556)",
+          "expect_sites": 8,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        }
+      ]
+    },
+    "routes": {
+      "source_sha256": {
+        "frameworks.test.ts": "2b6550c7537f3d3f763bef460f6a925ac81836d64eda3796c4815cea8cec4c2a"
+      },
+      "report_sha256": "ef63e4344807c72a6d78eacca602558e8dbf5936db27865dfcf21f26b06a3534",
+      "counts": {
+        "paired": 20,
+        "native_raw_pass": 20
+      },
+      "cases": [
+        {
+          "file": "frameworks.test.ts",
+          "line": 807,
+          "title": "laravelResolver.extract extracts route with controller tuple syntax",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "frameworks.test.ts",
+          "line": 814,
+          "title": "laravelResolver.extract extracts route with Controller@action syntax",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "frameworks.test.ts",
+          "line": 820,
+          "title": "laravelResolver.extract extracts resource route",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "frameworks.test.ts",
+          "line": 831,
+          "title": "railsResolver.extract extracts route with controller#action syntax",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "frameworks.test.ts",
+          "line": 838,
+          "title": "railsResolver.extract extracts route without to: keyword",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "frameworks.test.ts",
+          "line": 848,
+          "title": "springResolver.extract extracts route with @GetMapping and next method",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "frameworks.test.ts",
+          "line": 860,
+          "title": "springResolver.extract extracts a Kotlin @GetMapping with a fun handler",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "frameworks.test.ts",
+          "line": 873,
+          "title": "springResolver.extract joins a Kotlin class @RequestMapping prefix and skips a stacked annotation",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "frameworks.test.ts",
+          "line": 1061,
+          "title": "rustResolver.extract extracts route from axum .route with get()",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "frameworks.test.ts",
+          "line": 1068,
+          "title": "rustResolver.extract extracts every method from a chained axum .route (get().put())",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "frameworks.test.ts",
+          "line": 1078,
+          "title": "rustResolver.extract extracts a multi-line axum .route with a namespaced handler",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "frameworks.test.ts",
+          "line": 1091,
+          "title": "rustResolver.extract extracts actix web::resource().route(web::METHOD().to(handler))",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "frameworks.test.ts",
+          "line": 1098,
+          "title": "rustResolver.extract extracts actix web::resource(\"/\").to(handler) (all methods)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "frameworks.test.ts",
+          "line": 1105,
+          "title": "rustResolver.extract extracts actix App-level .route(\"/path\", web::METHOD().to(handler))",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "frameworks.test.ts",
+          "line": 1423,
+          "title": "aspnetResolver.extract extracts route from [HttpGet] attribute",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "frameworks.test.ts",
+          "line": 1676,
+          "title": "framework extractors ignore commented-out routes laravel: skips // # and /* */ commented Route::* calls",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "frameworks.test.ts",
+          "line": 1688,
+          "title": "framework extractors ignore commented-out routes rails: skips =begin/=end and # commented routes",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "frameworks.test.ts",
+          "line": 1701,
+          "title": "framework extractors ignore commented-out routes spring: skips // and /* */ commented @GetMapping",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "frameworks.test.ts",
+          "line": 1728,
+          "title": "framework extractors ignore commented-out routes rust: skips // and nested /* */ commented .route() calls",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "frameworks.test.ts",
+          "line": 1739,
+          "title": "framework extractors ignore commented-out routes aspnet: skips // and /* */ commented [HttpGet] attributes",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        }
+      ]
+    },
+    "watch": {
+      "source_sha256": {
+        "watcher.test.ts": "79027c5840bf15256b88121157147e2b843067444c86617c0ac0fbce096ff335"
+      },
+      "report_sha256": "ac7d5a8d4a2b1cfc12a47f22c4b3d042c03683f619f4fe1c99a1e423ece8d040",
+      "counts": {
+        "paired": 15,
+        "native_raw_pass": 13
+      },
+      "cases": [
+        {
+          "file": "watcher.test.ts",
+          "line": 92,
+          "title": "FileWatcher start/stop lifecycle should start and stop without errors",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "watcher.test.ts",
+          "line": 104,
+          "title": "FileWatcher start/stop lifecycle should be idempotent on double start",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "watcher.test.ts",
+          "line": 115,
+          "title": "FileWatcher start/stop lifecycle should be idempotent on double stop",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "watcher.test.ts",
+          "line": 278,
+          "title": "FileWatcher lock contention degradation (#876) disables auto-sync after prolonged lock contention, with bounded retries",
+          "expect_sites": 8,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: waitFor timed out"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "watcher.test.ts",
+          "line": 312,
+          "title": "FileWatcher lock contention degradation (#876) does NOT degrade on brief contention — backoff resets after a clean sync",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "watcher.test.ts",
+          "line": 338,
+          "title": "FileWatcher persistent sync-failure degradation (#1127) disables auto-sync after a persistent non-lock sync failure, with bounded retries",
+          "expect_sites": 9,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: waitFor timed out"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "watcher.test.ts",
+          "line": 377,
+          "title": "FileWatcher persistent sync-failure degradation (#1127) does NOT degrade on a transient sync failure — backoff resets after a clean sync",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "watcher.test.ts",
+          "line": 444,
+          "title": "FileWatcher filtering should ignore files not matching include patterns",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "watcher.test.ts",
+          "line": 465,
+          "title": "FileWatcher filtering a deleted directory schedules a sync so child records get removed (#1285)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "watcher.test.ts",
+          "line": 487,
+          "title": "FileWatcher filtering end-to-end: deleting a subdirectory removes its files from the index via watch sync (#1285)",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "watcher.test.ts",
+          "line": 523,
+          "title": "FileWatcher filtering should ignore .spannercg directory changes",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "watcher.test.ts",
+          "line": 540,
+          "title": "FileWatcher filtering should drop ignored/non-source paths but sync real source edits",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "watcher.test.ts",
+          "line": 785,
+          "title": "FileWatcher scoped sync fast path (#watcher-scoped) passes the exact pending paths to syncFn for plain file events",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "watcher.test.ts",
+          "line": 801,
+          "title": "FileWatcher scoped sync fast path (#watcher-scoped) falls back to a full sync (undefined paths) after a directory removal event",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "watcher.test.ts",
+          "line": 817,
+          "title": "FileWatcher scoped sync fast path (#watcher-scoped) a lone file event fires on the quick window, well before the full debounce",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        }
+      ]
+    },
+    "mcp": {
+      "source_sha256": {
+        "security.test.ts": "d9646ccd0f934c06eb7a6280573178a1f01ef8abfbb5e756ddf96614f596c195",
+        "mcp-tool-allowlist.test.ts": "5c6ea3be85e87fffb3a83e1986b7fadda8b236d66cf32e279836ce62d6e51864",
+        "mcp-tool-annotations.test.ts": "30614732852e7f8c905e949c253175f0bc911143510cee4865335cdb0b2ffe51"
+      },
+      "report_sha256": "27f622483f6ec914b5d094e5eb1b7147d36fad251fa52646c9330d102c57d35f",
+      "counts": {
+        "paired": 23,
+        "native_raw_pass": 10,
+        "reference_only": 1,
+        "platform_skipped": 1
+      },
+      "cases": [
+        {
+          "file": "security.test.ts",
+          "line": 367,
+          "title": "MCP Input Validation should reject non-string query in spannercg_search",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: Native JSON-RPC -32602: query must be a string"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "security.test.ts",
+          "line": 373,
+          "title": "MCP Input Validation should reject empty string query in spannercg_search",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: Native JSON-RPC -32602: invalid length for query"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "security.test.ts",
+          "line": 379,
+          "title": "MCP Input Validation should accept valid query in spannercg_search",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "security.test.ts",
+          "line": 384,
+          "title": "MCP Input Validation should clamp limit to valid range in spannercg_search",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: Native JSON-RPC -32602: limit outside supported range"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "security.test.ts",
+          "line": 390,
+          "title": "MCP Input Validation should reject non-string symbol in spannercg_callers",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: Native JSON-RPC -32602: symbol must be a string"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "security.test.ts",
+          "line": 396,
+          "title": "MCP Input Validation should reject non-string query in spannercg_explore",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: Native JSON-RPC -32602: missing argument query"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "security.test.ts",
+          "line": 402,
+          "title": "MCP Input Validation should truncate oversized tool output",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": null,
+          "platform_skipped": false,
+          "reference_only": true
+        },
+        {
+          "file": "security.test.ts",
+          "line": 428,
+          "title": "MCP Input Validation should reject non-string symbol in spannercg_impact",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: Native JSON-RPC -32602: symbol must be a string"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "security.test.ts",
+          "line": 433,
+          "title": "MCP Input Validation should reject non-string symbol in spannercg_node",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: Native JSON-RPC -32602: symbol must be a string"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "security.test.ts",
+          "line": 438,
+          "title": "MCP Input Validation should reject non-string symbol in spannercg_callees",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: Native JSON-RPC -32602: symbol must be a string"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "security.test.ts",
+          "line": 443,
+          "title": "MCP Input Validation should handle NaN limit gracefully",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: Native JSON-RPC -32602: limit must be a nonnegative integer"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "security.test.ts",
+          "line": 448,
+          "title": "MCP Input Validation should handle negative limit gracefully",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: Native JSON-RPC -32602: limit must be a nonnegative integer"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "security.test.ts",
+          "line": 457,
+          "title": "MCP Input Validation rejects a sensitive POSIX projectPath (/etc) via the MCP handler",
+          "expect_sites": 2,
+          "condition": "posix",
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected 'projectPath is unavailable; select an…' to match /sensitive system directory/i"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "security.test.ts",
+          "line": 469,
+          "title": "MCP Input Validation rejects a sensitive Windows projectPath (C:\\Windows) via the MCP handler",
+          "expect_sites": 2,
+          "condition": "windows",
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": null,
+          "native": null,
+          "platform_skipped": true,
+          "reference_only": false
+        },
+        {
+          "file": "mcp-tool-allowlist.test.ts",
+          "line": 28,
+          "title": "SPANNERCG_MCP_TOOLS allowlist exposes ONLY spannercg_explore by default when unset",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "mcp-tool-allowlist.test.ts",
+          "line": 37,
+          "title": "SPANNERCG_MCP_TOOLS allowlist re-enables an unlisted tool via the allowlist (impact)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "mcp-tool-allowlist.test.ts",
+          "line": 42,
+          "title": "SPANNERCG_MCP_TOOLS allowlist filters ListTools to the allowlisted short names",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "mcp-tool-allowlist.test.ts",
+          "line": 47,
+          "title": "SPANNERCG_MCP_TOOLS allowlist accepts fully-qualified codegraph_ names and ignores whitespace",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "mcp-tool-allowlist.test.ts",
+          "line": 52,
+          "title": "SPANNERCG_MCP_TOOLS allowlist treats an empty/whitespace value as unset (default surface)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "mcp-tool-allowlist.test.ts",
+          "line": 57,
+          "title": "SPANNERCG_MCP_TOOLS allowlist rejects a disabled tool on execute (defense in depth)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: Native JSON-RPC -32602: unknown or disabled tool"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "mcp-tool-allowlist.test.ts",
+          "line": 64,
+          "title": "SPANNERCG_MCP_TOOLS allowlist lets an allowlisted tool past the guard",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "mcp-tool-annotations.test.ts",
+          "line": 52,
+          "title": "Read-only annotations on the spannercg MCP tools (#1018) every tool in the master array is annotated read-only",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "mcp-tool-annotations.test.ts",
+          "line": 57,
+          "title": "Read-only annotations on the spannercg MCP tools (#1018) the static proxy surface carries annotations on every exposed tool",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "mcp-tool-annotations.test.ts",
+          "line": 65,
+          "title": "Read-only annotations on the spannercg MCP tools (#1018) the no-default-project surface keeps annotations through the schema clone",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected [ 'query' ] to include 'projectPath'"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        },
+        {
+          "file": "mcp-tool-annotations.test.ts",
+          "line": 103,
+          "title": "Live tool surface keeps annotations with a project open (#1018) getTools() keeps annotations, incl. spannercg_explore whose description is rebuilt",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "reference_only": false
+        }
+      ]
+    }
+  },
+  "scope": "Original strings and expected values unchanged. Repeated dynamic titles refer to distinct literal input rows of the same original declaration. Source snippets, compiler controls, stored graph, scheduler and stdio tests exercise different interfaces. Nonmatching authority, OS, results or missing observations get no invented native credit."
+}

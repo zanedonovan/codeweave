@@ -1,0 +1,791 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "scope": "38 native language and ten actual indexing bodies; selected sync errors are not fresh selective index success. No rewrites of original assertions.",
+  "reference_pass": 48,
+  "native_pass": 46,
+  "suite_sha256": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a",
+  "probe_sha256": {
+    "cli": "7699014180ab61afaa0c498fe74a878bda50319d5cb35b33c5ae922a786a941e",
+    "source": "c7297b404ebf41e73a2a789a66ae8850dd2822fbbe77eaf8ba4e59bf6312b414",
+    "graph": "c2ddfd5f18264e62e76a24a63ece8e44f8cbc340187cf51f4ce71c7dd3b86d80"
+  },
+  "harness_sha256": {
+    "verification/declaration_index/run.py": "ab1d8103db44619ab56e8a923a56191c7a4653d11f9aacc61bc2521599bcd334",
+    "verification/declaration_index/adapter.mjs": "ffbae79fed894a18e2414d310e933065f2d3374e8826684bbd4a83f65a28b455",
+    "verification/extended_bodies/select.cjs": "1920c847a5cc1b14aad15503325e27bf9198bc44f7a650ca7633b902b3b36295",
+    "verification/extraction_bodies/run_extraction.py": "886596abe7256839645b46ba47541022aae3e6a655c842c7fc9e8d65d1a73ad0",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "verification/native_dialects/adapter.mjs": "93abc3e97f6a3d86a7054c1fa55747f838d2d072e7ff073890612b88ffa7b2ab",
+    "verification/extraction_bodies/adapter.mjs": "be8ecd8f78cc6baf6839220d905a38c434edf773c653c3931dd74abcd1e3cb2a",
+    "verification/c_family_rules/adapter.mjs": "a05388bb41022964d314678504b560df92f4ece074e739d5cd9cf09f972d1a1d",
+    "verification/graph_bodies/adapter.mjs": "a48ff860ec43a581bbca0e903cce054393da651824d8924013e7a05a60144fb4",
+    "verification/extended_bodies/graph-adapter.mjs": "5f6063200974337d31c180381eb30485ccf326d1281ddecff70eeb3c61316b97",
+    "verification/portable_bodies/adapter.mjs": "afe26663124b8f4de706ea35df062e52c9923101d83539b1af3f752506b03ee5",
+    "crates/extract/examples/c_family_probe.rs": "1b91ddbce450765bb7e9b6d323f7ab7d13bc220e3b4029bdb6fa0ae9b4e7a2b9",
+    "crates/core/examples/graph_query_probe.rs": "fd7d28089e5d1232033c57b1d4389d5e6d380d53a60a2af1e7f656400f6747b7"
+  },
+  "cases": [
+    {
+      "file": "extraction.test.ts",
+      "title": "Scala cross-file dependencies links parameterized supertypes, type annotations, and implicit params across files",
+      "line": 5330,
+      "expect_sites": 6,
+      "level": "published project",
+      "prior": [],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Default import resolution (renamed default export) links a renamed default import to the module file",
+      "line": 6122,
+      "expect_sites": 2,
+      "level": "published project",
+      "prior": [],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Full Indexing should index a TypeScript file",
+      "line": 6668,
+      "expect_sites": 6,
+      "level": "published project",
+      "prior": [],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Full Indexing should index multiple files",
+      "line": 6704,
+      "expect_sites": 3,
+      "level": "published project",
+      "prior": [],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Full Indexing should track file hashes for incremental updates",
+      "line": 6732,
+      "expect_sites": 3,
+      "level": "published project",
+      "prior": [],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Full Indexing should sync and detect changes",
+      "line": 6757,
+      "expect_sites": 4,
+      "level": "published project",
+      "prior": [],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Full Indexing should count file-level tracked YAML files as indexed",
+      "line": 6791,
+      "expect_sites": 4,
+      "level": "published project",
+      "prior": [],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Full Indexing should count file-level tracked YAML/Twig files as indexed in indexFiles()",
+      "line": 6806,
+      "expect_sites": 4,
+      "level": "published project",
+      "prior": [],
+      "phase": "fresh_selective_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: SourceScope: selective sync requires existing publication"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Full Indexing should count file-level tracked .properties files as indexed",
+      "line": 6823,
+      "expect_sites": 3,
+      "level": "published project",
+      "prior": [],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Full Indexing should count the full file-level tracked class (yaml/twig/properties) in indexFiles()",
+      "line": 6837,
+      "expect_sites": 4,
+      "level": "published project",
+      "prior": [],
+      "phase": "fresh_selective_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: SourceScope: selective sync requires existing publication"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Scala Extraction Language detection should detect Scala files",
+      "line": 7311,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "prior": [],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Scala Extraction Language detection should report Scala as supported",
+      "line": 7317,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "prior": [],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Scala Extraction Class extraction should extract class definitions",
+      "line": 7324,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Scala Extraction Class extraction should extract object definitions as class kind",
+      "line": 7336,
+      "expect_sites": 1,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Scala Extraction Class extraction should extract trait definitions as trait kind",
+      "line": 7347,
+      "expect_sites": 1,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Scala Extraction Method and function extraction should extract method definitions inside a class",
+      "line": 7361,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Scala Extraction Method and function extraction should extract method signatures",
+      "line": 7374,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Scala Extraction Method and function extraction should extract top-level function definitions as functions",
+      "line": 7386,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Scala Extraction Val and var extraction should extract val inside a class as field",
+      "line": 7399,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Scala Extraction Val and var extraction should extract var inside a class as field",
+      "line": 7412,
+      "expect_sites": 1,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Scala Extraction Val and var extraction should extract top-level val as constant",
+      "line": 7423,
+      "expect_sites": 1,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Scala Extraction Val and var extraction should extract top-level var as variable",
+      "line": 7433,
+      "expect_sites": 1,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Scala Extraction Val and var extraction should include type in val/var signature",
+      "line": 7442,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Scala Extraction Enum extraction should extract enum definitions",
+      "line": 7456,
+      "expect_sites": 1,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Scala Extraction Enum extraction should extract enum cases as enum_member",
+      "line": 7468,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Scala Extraction Type alias extraction should extract type aliases",
+      "line": 7485,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Scala Extraction Import extraction should extract import declarations",
+      "line": 7498,
+      "expect_sites": 1,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Scala Extraction Visibility modifiers should extract private visibility",
+      "line": 7510,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Scala Extraction Visibility modifiers should extract protected visibility",
+      "line": 7524,
+      "expect_sites": 1,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Scala Extraction Visibility modifiers should default to public visibility",
+      "line": 7535,
+      "expect_sites": 1,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Scala Extraction Inheritance should extract extends relationships",
+      "line": 7548,
+      "expect_sites": 1,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Scala Extraction Call extraction should extract function call expressions",
+      "line": 7561,
+      "expect_sites": 1,
+      "level": "raw source API",
+      "prior": [
+        "raw_parse"
+      ],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "ArkTS Extraction reports ArkTS as supported",
+      "line": 10897,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "prior": [],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "ArkTS Extraction @Component struct extraction extracts the struct with its ArkUI decorators",
+      "line": 10931,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "prior": [],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "ArkTS Extraction @Component struct extraction extracts an EXPORTED struct whose decorators sit on the export statement",
+      "line": 10939,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "prior": [],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "ArkTS Extraction @Component struct extraction extracts struct members: build(), lifecycle + regular methods with qualified names",
+      "line": 10950,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "prior": [],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "ArkTS Extraction @Component struct extraction extracts @State/@Prop/@StorageLink members as properties with their decorators",
+      "line": 10958,
+      "expect_sites": 4,
+      "level": "raw source API",
+      "prior": [],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "ArkTS Extraction @Component struct extraction emits intra-struct method call refs (this.load())",
+      "line": 10970,
+      "expect_sites": 1,
+      "level": "raw source API",
+      "prior": [],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "ArkTS Extraction build() DSL call surface emits a call ref for a custom component instantiation inside build()",
+      "line": 11018,
+      "expect_sites": 1,
+      "level": "raw source API",
+      "prior": [],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "ArkTS Extraction build() DSL call surface emits dot-prefixed call refs for chained attributes (@Extend/@Styles-only resolution)",
+      "line": 11023,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "prior": [],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "ArkTS Extraction build() DSL call surface recovers the detached-chain shape (chain on the line after a nested component)",
+      "line": 11035,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "prior": [],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "ArkTS Extraction build() DSL call surface dot-prefixes the innermost call of a proper-form detached chain",
+      "line": 11063,
+      "expect_sites": 4,
+      "level": "raw source API",
+      "prior": [],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "ArkTS Extraction build() DSL call surface emits a call ref for an .onClick(this.handler) method-reference binding",
+      "line": 11090,
+      "expect_sites": 1,
+      "level": "raw source API",
+      "prior": [],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "ArkTS Extraction build() DSL call surface emits a call ref for a @Builder method invoked as this.headerBar()",
+      "line": 11095,
+      "expect_sites": 1,
+      "level": "raw source API",
+      "prior": [],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "ArkTS Extraction build() DSL call surface extracts a global @Extend function with its decorator",
+      "line": 11100,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "prior": [],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "ArkTS Extraction Global @Builder functions extracts a decorated global @Builder function with signature and decorator",
+      "line": 11109,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "prior": [],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "ArkTS Extraction Standard TypeScript constructs in .ets extracts classes, interfaces, enums, type aliases and their members",
+      "line": 11122,
+      "expect_sites": 8,
+      "level": "raw source API",
+      "prior": [],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "ArkTS Extraction Import extraction extracts relative, SDK (@ohos/@kit) and default imports",
+      "line": 11157,
+      "expect_sites": 4,
+      "level": "raw source API",
+      "prior": [],
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    }
+  ]
+}

@@ -1,0 +1,2205 @@
+{
+  "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "product_commit": "78fc1627bdc9aa6c3a4be1597c9ebc1cc5b8aa3a",
+  "binary_sha256": "7699014180ab61afaa0c498fe74a878bda50319d5cb35b33c5ae922a786a941e",
+  "prior_ledger_sha256": "c3122ad8f57623feffe1e0ce448563853a69f08ac0f6976240a5a419a66aba30",
+  "recognized_census": 2920,
+  "whole_before": 1056,
+  "whole_after": 1177,
+  "any_before": 1202,
+  "any_after": 1303,
+  "unlinked": 1617,
+  "distinct_source_sites": 123,
+  "runtime_rows": 123,
+  "repeated_receiver_controls": 29,
+  "new_runtime_counts": {
+    "paired": 121,
+    "native_raw_pass": 105,
+    "platform_skipped": 1,
+    "no_linux_assertions": 1
+  },
+  "profiles": {
+    "es": {
+      "source_sha256": {
+        "resolution.test.ts": "ed1ba17aa8a0cf147176d820688ee300528272cd55a160c23a030c818884ec99"
+      },
+      "report_sha256": "09a7927479292c62db326b13258aa2ff0a048faa4d51f4675c519c8ae25c4e97",
+      "counts": {
+        "paired": 3,
+        "native_raw_pass": 1
+      },
+      "cases": [
+        {
+          "file": "resolution.test.ts",
+          "line": 1610,
+          "title": "Resolution Module Same-name method disambiguation (#1079) resolves C++ calls end-to-end to same-named classes in different files (#1079)",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected [] to include 'method:3376db32b5d51cf959879340c0af37…'",
+            "first_source_frame": {
+              "file": "resolution.test.ts",
+              "line": 1644,
+              "column": 57
+            },
+            "failure_count": 1,
+            "phase": "body_assertion_failed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 1681,
+          "title": "Resolution Module Same-name method disambiguation (#1079) resolves a static/class-receiver call to the class in the caller's file (#1079)",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "resolution.test.ts",
+          "line": 1716,
+          "title": "Resolution Module Same-name method disambiguation (#1079) resolves an explicitly-qualified call to the definition in the caller's file (#1079)",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed",
+            "phase": "body_asserted"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected [] to include 'method:3376db32b5d51cf959879340c0af37…'",
+            "first_source_frame": {
+              "file": "resolution.test.ts",
+              "line": 1746,
+              "column": 57
+            },
+            "failure_count": 1,
+            "phase": "body_assertion_failed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        }
+      ]
+    },
+    "declarations": {
+      "source_sha256": {
+        "extraction.test.ts": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a"
+      },
+      "report_sha256": "a6bce3ba799bfcaffaed614ad7334032e8c7ac3984dc7f69da338af5d0d8ed48",
+      "counts": {
+        "paired": 48,
+        "native_raw_pass": 46
+      },
+      "cases": [
+        {
+          "file": "extraction.test.ts",
+          "line": 5330,
+          "title": "Scala cross-file dependencies links parameterized supertypes, type annotations, and implicit params across files",
+          "expect_sites": 6,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 6122,
+          "title": "Default import resolution (renamed default export) links a renamed default import to the module file",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 6668,
+          "title": "Full Indexing should index a TypeScript file",
+          "expect_sites": 6,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 6704,
+          "title": "Full Indexing should index multiple files",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 6732,
+          "title": "Full Indexing should track file hashes for incremental updates",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 6757,
+          "title": "Full Indexing should sync and detect changes",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 6791,
+          "title": "Full Indexing should count file-level tracked YAML files as indexed",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 6806,
+          "title": "Full Indexing should count file-level tracked YAML/Twig files as indexed in indexFiles()",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: SourceScope: selective sync requires existing publication"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 6823,
+          "title": "Full Indexing should count file-level tracked .properties files as indexed",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 6837,
+          "title": "Full Indexing should count the full file-level tracked class (yaml/twig/properties) in indexFiles()",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "Error: SourceScope: selective sync requires existing publication"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 7311,
+          "title": "Scala Extraction Language detection should detect Scala files",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 7317,
+          "title": "Scala Extraction Language detection should report Scala as supported",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 7324,
+          "title": "Scala Extraction Class extraction should extract class definitions",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 7336,
+          "title": "Scala Extraction Class extraction should extract object definitions as class kind",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 7347,
+          "title": "Scala Extraction Class extraction should extract trait definitions as trait kind",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 7361,
+          "title": "Scala Extraction Method and function extraction should extract method definitions inside a class",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 7374,
+          "title": "Scala Extraction Method and function extraction should extract method signatures",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 7386,
+          "title": "Scala Extraction Method and function extraction should extract top-level function definitions as functions",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 7399,
+          "title": "Scala Extraction Val and var extraction should extract val inside a class as field",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 7412,
+          "title": "Scala Extraction Val and var extraction should extract var inside a class as field",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 7423,
+          "title": "Scala Extraction Val and var extraction should extract top-level val as constant",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 7433,
+          "title": "Scala Extraction Val and var extraction should extract top-level var as variable",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 7442,
+          "title": "Scala Extraction Val and var extraction should include type in val/var signature",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 7456,
+          "title": "Scala Extraction Enum extraction should extract enum definitions",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 7468,
+          "title": "Scala Extraction Enum extraction should extract enum cases as enum_member",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 7485,
+          "title": "Scala Extraction Type alias extraction should extract type aliases",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 7498,
+          "title": "Scala Extraction Import extraction should extract import declarations",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 7510,
+          "title": "Scala Extraction Visibility modifiers should extract private visibility",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 7524,
+          "title": "Scala Extraction Visibility modifiers should extract protected visibility",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 7535,
+          "title": "Scala Extraction Visibility modifiers should default to public visibility",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 7548,
+          "title": "Scala Extraction Inheritance should extract extends relationships",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 7561,
+          "title": "Scala Extraction Call extraction should extract function call expressions",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 10897,
+          "title": "ArkTS Extraction reports ArkTS as supported",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 10931,
+          "title": "ArkTS Extraction @Component struct extraction extracts the struct with its ArkUI decorators",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 10939,
+          "title": "ArkTS Extraction @Component struct extraction extracts an EXPORTED struct whose decorators sit on the export statement",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 10950,
+          "title": "ArkTS Extraction @Component struct extraction extracts struct members: build(), lifecycle + regular methods with qualified names",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 10958,
+          "title": "ArkTS Extraction @Component struct extraction extracts @State/@Prop/@StorageLink members as properties with their decorators",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 10970,
+          "title": "ArkTS Extraction @Component struct extraction emits intra-struct method call refs (this.load())",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 11018,
+          "title": "ArkTS Extraction build() DSL call surface emits a call ref for a custom component instantiation inside build()",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 11023,
+          "title": "ArkTS Extraction build() DSL call surface emits dot-prefixed call refs for chained attributes (@Extend/@Styles-only resolution)",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 11035,
+          "title": "ArkTS Extraction build() DSL call surface recovers the detached-chain shape (chain on the line after a nested component)",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 11063,
+          "title": "ArkTS Extraction build() DSL call surface dot-prefixes the innermost call of a proper-form detached chain",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 11090,
+          "title": "ArkTS Extraction build() DSL call surface emits a call ref for an .onClick(this.handler) method-reference binding",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 11095,
+          "title": "ArkTS Extraction build() DSL call surface emits a call ref for a @Builder method invoked as this.headerBar()",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 11100,
+          "title": "ArkTS Extraction build() DSL call surface extracts a global @Extend function with its decorator",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 11109,
+          "title": "ArkTS Extraction Global @Builder functions extracts a decorated global @Builder function with signature and decorator",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 11122,
+          "title": "ArkTS Extraction Standard TypeScript constructs in .ets extracts classes, interfaces, enums, type aliases and their members",
+          "expect_sites": 8,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "extraction.test.ts",
+          "line": 11157,
+          "title": "ArkTS Extraction Import extraction extracts relative, SDK (@ohos/@kit) and default imports",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        }
+      ]
+    },
+    "drupal": {
+      "source_sha256": {
+        "drupal.test.ts": "29a024a32873bc34301d19d06c6bf673d69d56e1e45ec8128293d6361606a231"
+      },
+      "report_sha256": "105cfc4bfabf1e915f69c6295436bde76ad92e9ba18f56bbdb6937c08a9de374",
+      "counts": {
+        "paired": 30,
+        "native_raw_pass": 27
+      },
+      "cases": [
+        {
+          "file": "drupal.test.ts",
+          "line": 52,
+          "title": "drupalResolver.detect returns true when composer.json has a drupal/ dependency",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "drupal.test.ts",
+          "line": 67,
+          "title": "drupalResolver.detect returns true when drupal/ dependency is in require-dev",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "drupal.test.ts",
+          "line": 77,
+          "title": "drupalResolver.detect returns false when composer.json has no drupal/ dependencies",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "drupal.test.ts",
+          "line": 89,
+          "title": "drupalResolver.detect returns false when composer.json is absent",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "drupal.test.ts",
+          "line": 94,
+          "title": "drupalResolver.detect returns false when composer.json is malformed JSON",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "drupal.test.ts",
+          "line": 99,
+          "title": "drupalResolver.detect returns true for a contrib module with empty require (composer name/type)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "drupal.test.ts",
+          "line": 113,
+          "title": "drupalResolver.detect returns true via the *.info.yml fallback when composer.json is absent",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "drupal.test.ts",
+          "line": 124,
+          "title": "drupalResolver.detect returns false for a stray *.info.yml with no Drupal PHP/route file",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "drupal.test.ts",
+          "line": 134,
+          "title": "drupalResolver.claimsReference claims FQCN handler refs and hook names the pre-filter would drop",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "drupal.test.ts",
+          "line": 140,
+          "title": "drupalResolver.claimsReference does not claim ordinary identifiers or entity-handler dotted refs",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "drupal.test.ts",
+          "line": 161,
+          "title": "drupalResolver.extract — routing.yml emits a route node for each YAML route",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "drupal.test.ts",
+          "line": 171,
+          "title": "drupalResolver.extract — routing.yml sets qualifiedName to filePath::routeName",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "drupal.test.ts",
+          "line": 181,
+          "title": "drupalResolver.extract — routing.yml emits a references edge to the controller FQCN",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "drupal.test.ts",
+          "line": 193,
+          "title": "drupalResolver.extract — routing.yml emits a references edge to a _form handler",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "drupal.test.ts",
+          "line": 213,
+          "title": "drupalResolver.extract — routing.yml handles multiple routes in one file",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "drupal.test.ts",
+          "line": 239,
+          "title": "drupalResolver.extract — routing.yml skips commented-out lines",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "drupal.test.ts",
+          "line": 254,
+          "title": "drupalResolver.extract — routing.yml includes HTTP methods in the route node name when present",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "drupal.test.ts",
+          "line": 269,
+          "title": "drupalResolver.extract — routing.yml returns empty result for non-routing-yml files",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "drupal.test.ts",
+          "line": 278,
+          "title": "drupalResolver.extract — routing.yml returns empty result for files with no valid routes",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "drupal.test.ts",
+          "line": 293,
+          "title": "drupalResolver.extract — hook detection detects hook implementation via docblock (Strategy A)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "drupal.test.ts",
+          "line": 314,
+          "title": "drupalResolver.extract — hook detection detects hook implementation via name pattern (Strategy B)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "drupal.test.ts",
+          "line": 331,
+          "title": "drupalResolver.extract — hook detection does not emit a hook ref for non-hook helper functions",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "drupal.test.ts",
+          "line": 343,
+          "title": "drupalResolver.extract — hook detection detects hooks in .install files",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "drupal.test.ts",
+          "line": 360,
+          "title": "drupalResolver.extract — hook detection detects hooks in .theme files",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "drupal.test.ts",
+          "line": 377,
+          "title": "drupalResolver.extract — hook detection does not duplicate refs when both docblock and name pattern match",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "drupal.test.ts",
+          "line": 402,
+          "title": "drupalResolver.resolve resolves a _controller FQCN with ::method to the method node",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected null not to be null"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "drupal.test.ts",
+          "line": 448,
+          "title": "drupalResolver.resolve resolves a _form FQCN (no ::method) to the class node",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected null not to be null"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "drupal.test.ts",
+          "line": 479,
+          "title": "drupalResolver.resolve returns null when the target class cannot be found",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "drupal.test.ts",
+          "line": 493,
+          "title": "drupalResolver.resolve resolves a single-colon controller-service ref (Class:method)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected null not to be null"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "drupal.test.ts",
+          "line": 555,
+          "title": "Drupal end-to-end — route node linked to controller method creates a route→controller edge from routing.yml to PHP class",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        }
+      ]
+    },
+    "corpus": {
+      "source_sha256": {
+        "security.test.ts": "d9646ccd0f934c06eb7a6280573178a1f01ef8abfbb5e756ddf96614f596c195",
+        "unsafe-index-root.test.ts": "e94c0fcf72d5021072eaeea4a0c302211fb876057596925ea43fa2451a67103e",
+        "is-test-file.test.ts": "dc421cec8a15a4643df1d959aeb31d59ec321e7e6062fe887b1b4e2f7c065c79"
+      },
+      "report_sha256": "c97ba1f2c770b1a6ec829d36172aa2515166a96885ee8f51716cca1fe39b95a8",
+      "counts": {
+        "paired": 19,
+        "native_raw_pass": 19,
+        "platform_skipped": 1,
+        "no_linux_assertions": 1
+      },
+      "cases": [
+        {
+          "file": "security.test.ts",
+          "line": 172,
+          "title": "Path Traversal Prevention should read code for valid nodes within project",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "security.test.ts",
+          "line": 181,
+          "title": "Path Traversal Prevention should return null for non-existent node",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "security.test.ts",
+          "line": 312,
+          "title": "validateProjectPath — sensitive directory blocking blocks POSIX system directories (exact match)",
+          "expect_sites": 2,
+          "condition": "posix",
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "security.test.ts",
+          "line": 317,
+          "title": "validateProjectPath — sensitive directory blocking allows a normal, existing directory",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "security.test.ts",
+          "line": 329,
+          "title": "validateProjectPath — sensitive directory blocking blocks Windows system directories regardless of case",
+          "expect_sites": 3,
+          "condition": "windows",
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": null,
+          "native": null,
+          "platform_skipped": true,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "security.test.ts",
+          "line": 514,
+          "title": "Source file detection (isSourceFile) selects files by supported extension",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "security.test.ts",
+          "line": 522,
+          "title": "Source file detection (isSourceFile) rejects unsupported extensions and extensionless files",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "security.test.ts",
+          "line": 529,
+          "title": "Source file detection (isSourceFile) matches regardless of leading dot directories",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "security.test.ts",
+          "line": 631,
+          "title": "Symlink Cycle Detection should handle symlink cycle without infinite loop",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "security.test.ts",
+          "line": 656,
+          "title": "Symlink Cycle Detection should follow valid symlinks to directories",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "security.test.ts",
+          "line": 679,
+          "title": "Symlink Cycle Detection should skip broken symlinks gracefully",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "unsafe-index-root.test.ts",
+          "line": 29,
+          "title": "unsafeIndexRootReason flags the home directory",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "unsafe-index-root.test.ts",
+          "line": 35,
+          "title": "unsafeIndexRootReason flags a parent of the home directory (broader than home)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "unsafe-index-root.test.ts",
+          "line": 41,
+          "title": "unsafeIndexRootReason flags the POSIX filesystem root",
+          "expect_sites": 1,
+          "condition": "posix",
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "unsafe-index-root.test.ts",
+          "line": 45,
+          "title": "unsafeIndexRootReason allows a normal project directory",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "unsafe-index-root.test.ts",
+          "line": 55,
+          "title": "unsafeIndexRootReason matches the home directory case-insensitively on macOS/Windows",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": null,
+          "native": null,
+          "platform_skipped": false,
+          "no_linux_assertions": true
+        },
+        {
+          "file": "is-test-file.test.ts",
+          "line": 24,
+          "title": "isTestFile flags Kotlin test files and source sets",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "is-test-file.test.ts",
+          "line": 31,
+          "title": "isTestFile flags Swift test files",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "is-test-file.test.ts",
+          "line": 36,
+          "title": "isTestFile still flags the previously-supported conventions",
+          "expect_sites": 8,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "is-test-file.test.ts",
+          "line": 47,
+          "title": "isTestFile does NOT flag production files that merely contain \"test\" lowercase",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "is-test-file.test.ts",
+          "line": 56,
+          "title": "isTestFile does NOT flag ordinary production source",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        }
+      ]
+    },
+    "context": {
+      "source_sha256": {
+        "context-ranking.test.ts": "ec7af24498b2fe09c34df98492bb34c610fa346c03c01d820a6ae81396d09e02",
+        "adaptive-explore-sizing.test.ts": "8b7683cb004e4bc296e70e188f4e8097d5ca7db5067891fdbe110b430c191438"
+      },
+      "report_sha256": "90076c108f98b2b7cf304df42bd05974380ed43b959f11b6edaee1c2eb16d730",
+      "counts": {
+        "paired": 21,
+        "native_raw_pass": 12
+      },
+      "cases": [
+        {
+          "file": "context-ranking.test.ts",
+          "line": 30,
+          "title": "isDistinctiveIdentifier treats plain dictionary words as non-distinctive",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "context-ranking.test.ts",
+          "line": 36,
+          "title": "isDistinctiveIdentifier treats leading-capital-only words (proper nouns / sentence start) as non-distinctive",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "context-ranking.test.ts",
+          "line": 41,
+          "title": "isDistinctiveIdentifier treats camelCase / PascalCase / snake_case / acronyms / digits as distinctive",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "context-ranking.test.ts",
+          "line": 56,
+          "title": "scorePathRelevance per-word scoring (#720) counts a single PascalCase word once per path level, not once per sub-token",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "context-ranking.test.ts",
+          "line": 62,
+          "title": "scorePathRelevance per-word scoring (#720) still splits a word so it matches across naming conventions",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "context-ranking.test.ts",
+          "line": 67,
+          "title": "scorePathRelevance per-word scoring (#720) still credits distinct query words matching different path segments",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "context-ranking.test.ts",
+          "line": 79,
+          "title": "project-name down-weighting in path relevance (#720) derives the project name from go.mod / package.json, skipping short names",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected false to be true // Object.is equality"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "context-ranking.test.ts",
+          "line": 92,
+          "title": "project-name down-weighting in path relevance (#720) drops a project-name query word from path scoring when other words remain",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "context-ranking.test.ts",
+          "line": 102,
+          "title": "project-name down-weighting in path relevance (#720) keeps the project-name word when it is the ONLY query word (bare query still scores)",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "context-ranking.test.ts",
+          "line": 107,
+          "title": "project-name down-weighting in path relevance (#720) does not affect a query that omits the project name",
+          "expect_sites": 1,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "context-ranking.test.ts",
+          "line": 159,
+          "title": "Context ranking — common-word precision & confidence does not let a common-word exact match (FLAT) outrank a corroborated symbol",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "context-ranking.test.ts",
+          "line": 178,
+          "title": "Context ranking — common-word precision & confidence flags low confidence and emits the handoff when only common words match",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected '{\"blastRadius\":{\"groups\":[],\"heuristi…' to contain '### ⚠️ Low-confidence match'"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "context-ranking.test.ts",
+          "line": 190,
+          "title": "Context ranking — common-word precision & confidence does not emit the handoff for a precise, distinctive-symbol query",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "adaptive-explore-sizing.test.ts",
+          "line": 272,
+          "title": "adaptive spannercg_explore sizing — sibling skeletonization fixture sanity: Interceptor has >=3 implementers, Formatter has <3",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "adaptive-explore-sizing.test.ts",
+          "line": 291,
+          "title": "adaptive spannercg_explore sizing — sibling skeletonization skeletonizes off-spine polymorphic siblings (bodies elided, signatures kept)",
+          "expect_sites": 5,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected '{\"adaptiveSpineFiles\":[\"src/dispatche…' to contain '**Flow (call path among the symbols y…'"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "adaptive-explore-sizing.test.ts",
+          "line": 312,
+          "title": "adaptive spannercg_explore sizing — sibling skeletonization keeps the on-spine exemplar full even though it is a sibling",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: logging-interceptor.ts should be present: expected '' not to be '' // Object.is equality"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "adaptive-explore-sizing.test.ts",
+          "line": 323,
+          "title": "adaptive spannercg_explore sizing — sibling skeletonization keeps a distinct step full (off-spine but supertype has < 3 implementers)",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: response-formatter.ts should be present: expected '' not to be '' // Object.is equality"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "adaptive-explore-sizing.test.ts",
+          "line": 333,
+          "title": "adaptive spannercg_explore sizing — sibling skeletonization SPANNERCG_ADAPTIVE_EXPLORE=0 disables skeletonization (siblings render full)",
+          "expect_sites": 3,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected '' not to be '' // Object.is equality"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "adaptive-explore-sizing.test.ts",
+          "line": 354,
+          "title": "adaptive spannercg_explore sizing — sibling skeletonization spares an off-spine sibling when the agent NAMED a callable in it (RealCall fix)",
+          "expect_sites": 6,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: expected '{\"adaptiveSpineFiles\":[\"src/dispatche…' to contain '**Flow (call path among the symbols y…'"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "adaptive-explore-sizing.test.ts",
+          "line": 372,
+          "title": "adaptive spannercg_explore sizing — sibling skeletonization collapses a base+subclasses family file to a FOCUSED view — base method body kept, non-named subclasses signature-only (compiler.py)",
+          "expect_sites": 4,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: codec.ts should be present: expected '' not to be '' // Object.is equality"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        },
+        {
+          "file": "adaptive-explore-sizing.test.ts",
+          "line": 390,
+          "title": "adaptive spannercg_explore sizing — sibling skeletonization naming a SHARED/polymorphic method does not spare the siblings (uniqueness-aware)",
+          "expect_sites": 2,
+          "condition": null,
+          "parameter_id": null,
+          "parameter_origin": null,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "failed",
+            "failure": "AssertionError: a sibling named only via a shared method is not spared: expected '' to contain '· skeleton (signatures only'"
+          },
+          "platform_skipped": false,
+          "no_linux_assertions": false
+        }
+      ]
+    }
+  }
+}

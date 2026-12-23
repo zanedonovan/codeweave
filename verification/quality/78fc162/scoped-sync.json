@@ -1,0 +1,217 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "7699014180ab61afaa0c498fe74a878bda50319d5cb35b33c5ae922a786a941e",
+  "profile": "remaining-sync",
+  "total": 12,
+  "reference_passed": 12,
+  "native_passed": 9,
+  "describes": {
+    "sync": [
+      "Sync Module Sync resolves refs satisfied by a new export in another file (#1240)",
+      "Sync Module Sync rebinds or parks refs when a resolved symbol is removed (#1240 removal case)",
+      "Scoped sync parity (#watcher-scoped)"
+    ]
+  },
+  "inputs_sha256": {
+    "sync": "70887940df90f96ed3266c901cf7964fc7d7bade3e269c4a0dfcc93b82ab6745"
+  },
+  "manifest_sha256": "0ab24bafac2a710d3f265c7dfd1b39566d00914871abf42b4469ad11c60078c8",
+  "transport_sha256": {
+    "extended_bodies/select.cjs": "1920c847a5cc1b14aad15503325e27bf9198bc44f7a650ca7633b902b3b36295",
+    "portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "sync_remaining/adapter.mjs": "47dd647a31d1e7627552d0eccbf1127cb2566ed2f8ca8b33a0ae973c74d16664",
+    "sync_remaining/run.py": "007dacf43a9586aad7c22492cf3e0b0ded0ffde1f13f331a5ed2a33233f86649"
+  },
+  "scope": "Actual selected public sync, read-only status, callers and nodes. Original undeclared cross-ES-module identifier beforeEach failures remain literal failures (not passing source predicates).",
+  "cases": [
+    {
+      "file": "sync.test.ts",
+      "title": "Scoped sync parity (#watcher-scoped) a scoped add indexes the new file",
+      "line": 825,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "phase": "assertions_passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "assertions_passed"
+      }
+    },
+    {
+      "file": "sync.test.ts",
+      "title": "Scoped sync parity (#watcher-scoped) a scoped delete removes the file and resurrects cross-file refs like a full sync",
+      "line": 816,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed",
+        "phase": "assertions_passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "assertions_passed"
+      }
+    },
+    {
+      "file": "sync.test.ts",
+      "title": "Scoped sync parity (#watcher-scoped) a scoped modify lands the same graph as a full sync of the same edit",
+      "line": 800,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed",
+        "phase": "assertions_passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "assertions_passed"
+      }
+    },
+    {
+      "file": "sync.test.ts",
+      "title": "Scoped sync parity (#watcher-scoped) scoped sync ignores paths outside the change without touching them",
+      "line": 832,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed",
+        "phase": "assertions_passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "assertions_passed"
+      }
+    },
+    {
+      "file": "sync.test.ts",
+      "title": "Sync Module Sync rebinds or parks refs when a resolved symbol is removed (#1240 removal case) drops the edge on removal and restores it when the symbol returns",
+      "line": 603,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed",
+        "phase": "assertions_passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to include 'run'",
+        "first_source_frame": {
+          "file": "sync.test.ts",
+          "line": 580,
+          "column": 36
+        },
+        "failure_count": 1,
+        "phase": "beforeEach_missing_ESM_binding"
+      }
+    },
+    {
+      "file": "sync.test.ts",
+      "title": "Sync Module Sync rebinds or parks refs when a resolved symbol is removed (#1240 removal case) handles whole-file deletion: parks the ref, then rebinds when the symbol reappears elsewhere",
+      "line": 619,
+      "expect_sites": 5,
+      "reference": {
+        "status": "passed",
+        "phase": "assertions_passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to include 'run'",
+        "first_source_frame": {
+          "file": "sync.test.ts",
+          "line": 580,
+          "column": 36
+        },
+        "failure_count": 1,
+        "phase": "beforeEach_missing_ESM_binding"
+      }
+    },
+    {
+      "file": "sync.test.ts",
+      "title": "Sync Module Sync rebinds or parks refs when a resolved symbol is removed (#1240 removal case) rebinds the unchanged caller when the symbol moves to another file",
+      "line": 588,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed",
+        "phase": "assertions_passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to include 'run'",
+        "first_source_frame": {
+          "file": "sync.test.ts",
+          "line": 580,
+          "column": 36
+        },
+        "failure_count": 1,
+        "phase": "beforeEach_missing_ESM_binding"
+      }
+    },
+    {
+      "file": "sync.test.ts",
+      "title": "Sync Module Sync resolves refs satisfied by a new export in another file (#1240) a second sync is a no-op and does not duplicate edges",
+      "line": 513,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed",
+        "phase": "assertions_passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "assertions_passed"
+      }
+    },
+    {
+      "file": "sync.test.ts",
+      "title": "Sync Module Sync resolves refs satisfied by a new export in another file (#1240) baseline: the unresolvable ref creates no edge and does not report as pending",
+      "line": 481,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "phase": "assertions_passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "assertions_passed"
+      }
+    },
+    {
+      "file": "sync.test.ts",
+      "title": "Sync Module Sync resolves refs satisfied by a new export in another file (#1240) creates the cross-file calls edge from the UNCHANGED file after sync",
+      "line": 489,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed",
+        "phase": "assertions_passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "assertions_passed"
+      }
+    },
+    {
+      "file": "sync.test.ts",
+      "title": "Sync Module Sync resolves refs satisfied by a new export in another file (#1240) retries dotted method refs via the name tail when a class gains the method",
+      "line": 524,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed",
+        "phase": "assertions_passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "assertions_passed"
+      }
+    },
+    {
+      "file": "sync.test.ts",
+      "title": "Sync Module Sync resolves refs satisfied by a new export in another file (#1240) the synced graph matches a full re-index (the issue's exact complaint)",
+      "line": 501,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "phase": "assertions_passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "assertions_passed"
+      }
+    }
+  ]
+}

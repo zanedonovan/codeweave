@@ -1,0 +1,86 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "source_sha256": "ed1ba17aa8a0cf147176d820688ee300528272cd55a160c23a030c818884ec99",
+  "binary_sha256": "7699014180ab61afaa0c498fe74a878bda50319d5cb35b33c5ae922a786a941e",
+  "sources": {
+    "verification/local_es_calls/paired.py": "f977fa78a6747e0fa7d7fe769cc2f7c4b606f31362cb8d4fb9d81a155f8d6fde",
+    "verification/receiver_bodies/sites.cjs": "44c06e89da242109a8139b5f595b4ea325f028673e89485b1baaed1572cb0a10",
+    "verification/receiver_bodies/run.py": "caaf19bd17b4ec6634f96852862a239b99c36913a63798f3d6c0a95ae980a57e",
+    "verification/receiver_bodies/adapter.mjs": "162470a7065e55a590c8abe92dc6d56b7cae0fa72b6bc105b54ba17df92e0914",
+    "verification/resolution_bodies/adapter.mjs": "36e868bef9ee7e2f127b7f9c4b4912fe4fd245ab8d7f313ea78c786ad596b378",
+    "verification/resolution_bodies/run.py": "6d938af1951fb04cde9659f0f355158058233878a6ee8a01d6818f5ea15886bc",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "verification/quality/phase16_sites.cjs": "5f3690f4a6fd4a3a2343c658f3fe89db397208e3c8f391b55ada9beeaae321f2"
+  },
+  "declaration_sites": 3,
+  "new_declaration_sites": 3,
+  "invocations": 3,
+  "cases": [
+    {
+      "file": "resolution.test.ts",
+      "line": 1610,
+      "title": "Resolution Module Same-name method disambiguation (#1079) resolves C++ calls end-to-end to same-named classes in different files (#1079)",
+      "expect_sites": 5,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to include 'method:3376db32b5d51cf959879340c0af37…'",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 1644,
+          "column": 57
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 1681,
+      "title": "Resolution Module Same-name method disambiguation (#1079) resolves a static/class-receiver call to the class in the caller's file (#1079)",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "line": 1716,
+      "title": "Resolution Module Same-name method disambiguation (#1079) resolves an explicitly-qualified call to the definition in the caller's file (#1079)",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to include 'method:3376db32b5d51cf959879340c0af37…'",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 1746,
+          "column": 57
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    }
+  ],
+  "full_receipt_sha256": "60ac56b31dde4167368365a3f9860f844c44dc978bbda0ff538cd50755233460"
+}

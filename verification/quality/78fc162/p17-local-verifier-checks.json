@@ -1,0 +1,47 @@
+{
+  "packaging-unit": {
+    "ran": 30,
+    "outcome": "passed",
+    "log_sha256": "789ff1d3bb3a9d54e3f5a54caa43546e40e11c16aa6b1fab19af0da167f661ce"
+  },
+  "phase17-census-unit": {
+    "ran": 7,
+    "outcome": "passed",
+    "log_sha256": "562ba812807853dc8ffcec7098ccfdba351d418bc1a0fae9853f5457a5152487"
+  },
+  "uncounted_incomplete_reporter_attempts": [
+    {
+      "cohort": "resolution-bodies",
+      "observed_incomplete_original_count": 58,
+      "required_count": 70,
+      "original_complete_rerun": 70,
+      "native_complete_rerun": 66,
+      "initial_reporter_log_sha256": "f7e08c69d2a913b91c9a504f302cab8f09e6177abfcefc878ee001927b0e3af2",
+      "counting_policy": "The incomplete original attempt was rejected. All five cohorts were rerun with the same unchanged source; only the complete new combined receipts count. No assertion was removed."
+    }
+  ],
+  "complete_335_replay": {
+    "node_max_old_space_mib": 1152,
+    "profile": "all five complete unchanged original cohorts",
+    "input_revision_and_binaries_unchanged": true,
+    "previous_attempts_uncounted": true
+  },
+  "rejected_panel_reporters": [
+    {
+      "profile": "p17-es-full",
+      "incomplete_assertion_rows": 21,
+      "required_complete_rows": 32,
+      "sha256": "b7b7448a26777b61a1286d182a8c450f77fc406ec304755a2ca1c81a9fa27c32",
+      "counting": "Discarded incomplete output. Same immutable inputs rerun with exact complete identities; only the full replay is included."
+    }
+  ],
+  "inputs": {
+    ".github/workflows/release-candidates.yml": "c483ec77e4f2398f912f8699372228a3bb2b4e83f7a11e443a0dddb6003c9283",
+    "packaging/native_attempt.py": "90a41590d0f60687de6f2b43ad71bc28c8fd30d2a8467a9a63c3ba5f8dd4dd03",
+    "packaging/test_native_attempt.py": "285e5b86cef60e870449f5f681522ec3014363511187a178c58ed52aad83b452",
+    "verification/quality/phase16_cohorts.py": "ff6015c6d799bda5e83681cd0ee4cb9c31f587841f4197b0dd6eba33c899bf7b",
+    "verification/quality/phase16_sites.cjs": "5f3690f4a6fd4a3a2343c658f3fe89db397208e3c8f391b55ada9beeaae321f2",
+    "verification/quality/test_phase16_cohorts.py": "cd29bcb097719613b8cdb468443c4fd228afa41d7129e4689d5c5895d4fc9f07"
+  },
+  "qualification": "Local current-attempt guard tests only. No hosted job, known release archive, promotion, or 19+3 product mutation replay is represented by these unit tests."
+}

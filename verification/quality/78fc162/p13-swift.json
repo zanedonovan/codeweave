@@ -1,0 +1,645 @@
+{
+  "scope": "Unchanged pinned complete bodies; spelling and resolver-mock units (NOT graph-level or runtime verification). Positive ungrounded first-match expectations stay red.",
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "4e51f6660c227a2e62eafd1c67a9979ea833d0c10cf83804b97b997fd0a44767",
+  "pinned_sources": {
+    "swift-objc-bridge": "4fbdd56170d78401fb39dd77cea4fe33e793ca8e381b3f0b1b55523b2277c8ff",
+    "swift-objc-bridge-resolver": "fbf9e4aaad8274d1a983865844469fe1e78324f99bed5c3c3627df6e632a3be8"
+  },
+  "harness_sha256": {
+    "verification/swift_objc/run.py": "96e758ce9f789dea361858e499961ad00a702ac02f30177deada94b26cc95ff6",
+    "verification/extended_bodies/select.cjs": "1920c847a5cc1b14aad15503325e27bf9198bc44f7a650ca7633b902b3b36295",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "verification/swift_objc/adapter.mjs": "e820b0b1104132af768ca495470c2d939dc367f795628cdb846706c927332f24",
+    "crates/extract/examples/swift_objc_probe.rs": "0ca65a98d534e18651c416e803da79f8ad95dc287c88bbfbfef8e3d8d2d925e6"
+  },
+  "groups": {
+    "swift-objc-bridge": {
+      "count": 34,
+      "rust": 34,
+      "reference": 34
+    },
+    "swift-objc-bridge-resolver": {
+      "count": 13,
+      "rust": 9,
+      "reference": 13
+    }
+  },
+  "cases": [
+    {
+      "file": "swift-objc-bridge.test.ts",
+      "title": "Swift → ObjC selector bridging (auto-name rules) objcSelectorForSwiftMethod no parameters → bare base name",
+      "line": 21,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "spelling_or_exposure_sdk"
+    },
+    {
+      "file": "swift-objc-bridge.test.ts",
+      "title": "Swift → ObjC selector bridging (auto-name rules) objcSelectorForSwiftMethod single _ param → base + \":\"",
+      "line": 25,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "spelling_or_exposure_sdk"
+    },
+    {
+      "file": "swift-objc-bridge.test.ts",
+      "title": "Swift → ObjC selector bridging (auto-name rules) objcSelectorForSwiftMethod single labeled param → \"baseWithLabel:\"",
+      "line": 30,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "spelling_or_exposure_sdk"
+    },
+    {
+      "file": "swift-objc-bridge.test.ts",
+      "title": "Swift → ObjC selector bridging (auto-name rules) objcSelectorForSwiftMethod multi-param with leading _ → \"base:label2:...\"",
+      "line": 34,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "spelling_or_exposure_sdk"
+    },
+    {
+      "file": "swift-objc-bridge.test.ts",
+      "title": "Swift → ObjC selector bridging (auto-name rules) objcSelectorForSwiftMethod multi-param with leading explicit label → \"baseWithFirst:rest:\"",
+      "line": 41,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "spelling_or_exposure_sdk"
+    },
+    {
+      "file": "swift-objc-bridge.test.ts",
+      "title": "Swift → ObjC selector bridging (auto-name rules) objcSelectorForSwiftMethod @objc(custom:) overrides the rule literally",
+      "line": 47,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "spelling_or_exposure_sdk"
+    },
+    {
+      "file": "swift-objc-bridge.test.ts",
+      "title": "Swift → ObjC selector bridging (auto-name rules) objcSelectorForSwiftMethod returns null on empty base name",
+      "line": 53,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "spelling_or_exposure_sdk"
+    },
+    {
+      "file": "swift-objc-bridge.test.ts",
+      "title": "Swift → ObjC selector bridging (auto-name rules) objcSelectorForSwiftInit init() → \"init\"",
+      "line": 59,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "spelling_or_exposure_sdk"
+    },
+    {
+      "file": "swift-objc-bridge.test.ts",
+      "title": "Swift → ObjC selector bridging (auto-name rules) objcSelectorForSwiftInit init(name:) → \"initWithName:\"",
+      "line": 63,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "spelling_or_exposure_sdk"
+    },
+    {
+      "file": "swift-objc-bridge.test.ts",
+      "title": "Swift → ObjC selector bridging (auto-name rules) objcSelectorForSwiftInit init(name:, age:) → \"initWithName:age:\"",
+      "line": 67,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "spelling_or_exposure_sdk"
+    },
+    {
+      "file": "swift-objc-bridge.test.ts",
+      "title": "Swift → ObjC selector bridging (auto-name rules) objcSelectorForSwiftInit init(_ name:) uses internal name → \"initWithName:\"",
+      "line": 73,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "spelling_or_exposure_sdk"
+    },
+    {
+      "file": "swift-objc-bridge.test.ts",
+      "title": "Swift → ObjC selector bridging (auto-name rules) objcSelectorForSwiftInit @objc(custom) override on init",
+      "line": 77,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "spelling_or_exposure_sdk"
+    },
+    {
+      "file": "swift-objc-bridge.test.ts",
+      "title": "Swift → ObjC selector bridging (auto-name rules) objcAccessorsForSwiftProperty getter = name, setter = setName:",
+      "line": 85,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "spelling_or_exposure_sdk"
+    },
+    {
+      "file": "swift-objc-bridge.test.ts",
+      "title": "Swift → ObjC selector bridging (auto-name rules) objcAccessorsForSwiftProperty camelCase → set capitalizes first",
+      "line": 92,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "spelling_or_exposure_sdk"
+    },
+    {
+      "file": "swift-objc-bridge.test.ts",
+      "title": "Swift → ObjC selector bridging (auto-name rules) objcAccessorsForSwiftProperty explicit @objc(custom) overrides getter name",
+      "line": 99,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "spelling_or_exposure_sdk"
+    },
+    {
+      "file": "swift-objc-bridge.test.ts",
+      "title": "ObjC selector → Swift base name candidates (reverse map) bare no-colon selector → itself",
+      "line": 109,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "spelling_or_exposure_sdk"
+    },
+    {
+      "file": "swift-objc-bridge.test.ts",
+      "title": "ObjC selector → Swift base name candidates (reverse map) \"play:\" → [\"play\"]",
+      "line": 113,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "spelling_or_exposure_sdk"
+    },
+    {
+      "file": "swift-objc-bridge.test.ts",
+      "title": "ObjC selector → Swift base name candidates (reverse map) \"playWithSong:\" → [\"playWithSong\", \"play\"]",
+      "line": 117,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "spelling_or_exposure_sdk"
+    },
+    {
+      "file": "swift-objc-bridge.test.ts",
+      "title": "ObjC selector → Swift base name candidates (reverse map) Cocoa-style \"objectForKey:\" → includes \"object\"",
+      "line": 123,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "spelling_or_exposure_sdk"
+    },
+    {
+      "file": "swift-objc-bridge.test.ts",
+      "title": "ObjC selector → Swift base name candidates (reverse map) Cocoa-style \"stringWithFormat:\" → includes \"string\"",
+      "line": 127,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "spelling_or_exposure_sdk"
+    },
+    {
+      "file": "swift-objc-bridge.test.ts",
+      "title": "ObjC selector → Swift base name candidates (reverse map) Cocoa-style \"imageNamed:inBundle:\" → first keyword has no preposition, falls through",
+      "line": 131,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "spelling_or_exposure_sdk"
+    },
+    {
+      "file": "swift-objc-bridge.test.ts",
+      "title": "ObjC selector → Swift base name candidates (reverse map) \"play:by:\" → [\"play\"]",
+      "line": 138,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "spelling_or_exposure_sdk"
+    },
+    {
+      "file": "swift-objc-bridge.test.ts",
+      "title": "ObjC selector → Swift base name candidates (reverse map) \"playWithSong:by:\" → [\"playWithSong\", \"play\"]",
+      "line": 142,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "spelling_or_exposure_sdk"
+    },
+    {
+      "file": "swift-objc-bridge.test.ts",
+      "title": "ObjC selector → Swift base name candidates (reverse map) \"initWithName:\" → includes \"init\"",
+      "line": 148,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "spelling_or_exposure_sdk"
+    },
+    {
+      "file": "swift-objc-bridge.test.ts",
+      "title": "ObjC selector → Swift base name candidates (reverse map) \"initWithName:age:\" → includes \"init\"",
+      "line": 152,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "spelling_or_exposure_sdk"
+    },
+    {
+      "file": "swift-objc-bridge.test.ts",
+      "title": "ObjC selector → Swift base name candidates (reverse map) \"setName:\" → includes the property name \"name\"",
+      "line": 156,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "spelling_or_exposure_sdk"
+    },
+    {
+      "file": "swift-objc-bridge.test.ts",
+      "title": "ObjC selector → Swift base name candidates (reverse map) \"tableView:didSelectRowAtIndexPath:\" → [\"tableView\"]",
+      "line": 160,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "spelling_or_exposure_sdk"
+    },
+    {
+      "file": "swift-objc-bridge.test.ts",
+      "title": "Source-window attribute detection detects literal @objc(custom)",
+      "line": 168,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "spelling_or_exposure_sdk"
+    },
+    {
+      "file": "swift-objc-bridge.test.ts",
+      "title": "Source-window attribute detection returns null for plain @objc",
+      "line": 174,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "spelling_or_exposure_sdk"
+    },
+    {
+      "file": "swift-objc-bridge.test.ts",
+      "title": "Source-window attribute detection returns null when no @objc at all",
+      "line": 178,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "spelling_or_exposure_sdk"
+    },
+    {
+      "file": "swift-objc-bridge.test.ts",
+      "title": "Source-window attribute detection isObjcExposed true for @objc",
+      "line": 182,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "spelling_or_exposure_sdk"
+    },
+    {
+      "file": "swift-objc-bridge.test.ts",
+      "title": "Source-window attribute detection isObjcExposed true for @objc(custom)",
+      "line": 186,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "spelling_or_exposure_sdk"
+    },
+    {
+      "file": "swift-objc-bridge.test.ts",
+      "title": "Source-window attribute detection isObjcExposed false for no annotation",
+      "line": 190,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "spelling_or_exposure_sdk"
+    },
+    {
+      "file": "swift-objc-bridge.test.ts",
+      "title": "Source-window attribute detection @nonobjc opts out even if @objc also present (e.g. inside @objcMembers class)",
+      "line": 194,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "spelling_or_exposure_sdk"
+    },
+    {
+      "file": "swift-objc-bridge-resolver.test.ts",
+      "title": "swiftObjcBridgeResolver integration detect() returns true when both .swift and .m files exist",
+      "line": 71,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "mock_resolution_context"
+    },
+    {
+      "file": "swift-objc-bridge-resolver.test.ts",
+      "title": "swiftObjcBridgeResolver integration detect() returns false when only .swift files exist",
+      "line": 79,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "mock_resolution_context"
+    },
+    {
+      "file": "swift-objc-bridge-resolver.test.ts",
+      "title": "swiftObjcBridgeResolver integration detect() returns true when .swift and .mm exist (ObjC++)",
+      "line": 84,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "mock_resolution_context"
+    },
+    {
+      "file": "swift-objc-bridge-resolver.test.ts",
+      "title": "swiftObjcBridgeResolver integration claimsReference() claims selector-shape names (contain :)",
+      "line": 94,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "mock_resolution_context"
+    },
+    {
+      "file": "swift-objc-bridge-resolver.test.ts",
+      "title": "swiftObjcBridgeResolver integration claimsReference() does not claim bare names (handled by normal name-matcher)",
+      "line": 100,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "mock_resolution_context"
+    },
+    {
+      "file": "swift-objc-bridge-resolver.test.ts",
+      "title": "swiftObjcBridgeResolver integration resolve() — Swift → ObjC direction resolves Swift call to Cocoa-style ObjC method (fetchEntry → fetchEntryForKey:)",
+      "line": 107,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected null not to be null"
+      },
+      "level": "mock_resolution_context"
+    },
+    {
+      "file": "swift-objc-bridge-resolver.test.ts",
+      "title": "swiftObjcBridgeResolver integration resolve() — Swift → ObjC direction does NOT bridge generic Cocoa names like \"init\" or \"description\"",
+      "line": 124,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "mock_resolution_context"
+    },
+    {
+      "file": "swift-objc-bridge-resolver.test.ts",
+      "title": "swiftObjcBridgeResolver integration resolve() — Swift → ObjC direction resolves bridged \"With\" form: Swift `play(song:)` → ObjC `playWithSong:`",
+      "line": 137,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be 'objc:Player.m:playWithSong::10' // Object.is equality"
+      },
+      "level": "mock_resolution_context"
+    },
+    {
+      "file": "swift-objc-bridge-resolver.test.ts",
+      "title": "swiftObjcBridgeResolver integration resolve() — Swift → ObjC direction returns null when no matching ObjC method exists",
+      "line": 147,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "mock_resolution_context"
+    },
+    {
+      "file": "swift-objc-bridge-resolver.test.ts",
+      "title": "swiftObjcBridgeResolver integration resolve() — ObjC → Swift direction resolves ObjC selector to @objc-exposed Swift method (exporter form)",
+      "line": 158,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be 'swift:Chart.swift:animate:10' // Object.is equality"
+      },
+      "level": "mock_resolution_context"
+    },
+    {
+      "file": "swift-objc-bridge-resolver.test.ts",
+      "title": "swiftObjcBridgeResolver integration resolve() — ObjC → Swift direction does NOT resolve if the Swift method is not @objc-exposed",
+      "line": 176,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "mock_resolution_context"
+    },
+    {
+      "file": "swift-objc-bridge-resolver.test.ts",
+      "title": "swiftObjcBridgeResolver integration resolve() — ObjC → Swift direction resolves init selectors to Swift init",
+      "line": 191,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be 'swift:MyClass.swift:init:10' // Object.is equality"
+      },
+      "level": "mock_resolution_context"
+    },
+    {
+      "file": "swift-objc-bridge-resolver.test.ts",
+      "title": "swiftObjcBridgeResolver integration resolve() — ObjC → Swift direction returns null for selectors with no derivable Swift candidates that exist",
+      "line": 204,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "level": "mock_resolution_context"
+    }
+  ]
+}
