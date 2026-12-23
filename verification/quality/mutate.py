@@ -30,7 +30,7 @@ def current_cases():
         ('lifecycle/exclusive-writer',S+'lifecycle.rs',r'f\.try_lock\(\)\n *\.context\("writer busy: another cooperating writer or daemon owns this graph"\)\?;', 'let _ = &f;', 'spannercg'),
         ('publish/stale-provenance',C+'store.rs',r'FROM repo WHERE id=\?1 AND revision=\?2 ON CONFLICT\(repo\)', 'FROM repo WHERE id=?1 AND ?2 IS NOT NULL ON CONFLICT(repo)','cg-core'),
         ('sdk/sql-cancel',C+'query_cancel.rs',r'self\.db\.progress_handler\(512, Some\(stop\)\);','self.db.progress_handler(0, Some(stop));','cg-core'),
-        ('scip/ambiguous-suffix',I+'overlay.rs',r'if hits\.next\(\)\.is_none\(\) \{','if true {','cg-indexer'),
+        ('scip/ambiguous-suffix',I+'overlay/suffix.rs',r'matches\.next\(\)\.is_none\(\)\.then_some\(\*v\)','Some(*v)','cg-indexer'),
         ('graph/frontier-lookahead',C+'affected.rs',r'if index == scan_limit \{','if index > scan_limit {','cg-core'),
         ('lifecycle/filter-sensitive-git',S+'lifecycle/git.rs',r's\.code\(\) == Some\(1\)','s.code()==Some(0)','spannercg'),
     ]

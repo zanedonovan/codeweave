@@ -297,3 +297,163 @@ fn authoritative_documents_win_even_on_php_factory_target_and_warm_recompute() {
         (2, 1)
     );
 }
+
+#[test]
+fn explicit_local_bindings_retract_on_scope_changes_and_agree_with_fresh() {
+    let dir = tempdir().unwrap();
+    let mut db = Store::memory().unwrap();
+    let php = "<?php\nclass Logger { function log(){return 1;} }\nclass Other { function log(){return 2;} }\nfunction make(){ $x = new Logger(); return $x->log(); }\nfunction callOther(Other $x){return $x->log();}\n";
+    let scala = "class Logger { def log(): Int = 1 }\nobject A { def use(): Int = { val lg = new Logger(); lg.log() } }\n";
+    let pp = dir.path().join("Svc.php");
+    let sp = dir.path().join("Svc.scala");
+    let dp = dir.path().join("Other.php");
+    let ds = dir.path().join("Other.scala");
+    fs::write(&dp, "<?php namespace unrelated; class Logger {}\n").unwrap();
+    fs::write(&ds, "package elsewhere\nclass Logger {}\n").unwrap();
+    let local = |db: &mut Store| {
+        let files = scan(db, dir.path(), &Default::default());
+        let mut facts = vec![];
+        for f in &files {
+            for e in &f.edges {
+                if !matches!(
+                    e.metadata["basis"].as_str(),
+                    Some("php-local-declared-member" | "scala-local-declared-member")
+                ) {
+                    continue;
+                }
+                assert_eq!(e.metadata["runtimeVerified"], false);
+                assert_eq!(e.metadata["dispatch"], "possible-virtual");
+                let a = f.nodes.iter().find(|n| n.id == e.source).unwrap();
+                let b = f.nodes.iter().find(|n| n.id == e.target).unwrap();
+                facts.push((a.name.clone(), b.qualified_name.clone()));
+            }
+        }
+        facts.sort();
+        facts
+    };
+    fs::write(&pp, php).unwrap();
+    fs::write(&sp, scala).unwrap();
+    let want = vec![
+        ("callOther".into(), "Other::log".into()),
+        ("make".into(), "Logger::log".into()),
+        ("use".into(), "Logger::log".into()),
+    ];
+    assert_eq!(local(&mut db), want);
+    for (p, s, excluded) in [
+        (
+            php.replace("function log()", "private function log()"),
+            scala.into(),
+            vec!["callOther", "make"],
+        ),
+        (
+            php.replace(
+                "return $x->log(); }",
+                "$x = new Other(); return $x->log(); }",
+            ),
+            scala.into(),
+            vec!["make"],
+        ),
+        (
+            php.replace("Other $x", "?Other $x"),
+            scala.into(),
+            vec!["callOther"],
+        ),
+        (
+            php.replace(
+                "class Logger {",
+                "class Logger { function __construct($required){} ",
+            ),
+            scala.into(),
+            vec!["make"],
+        ),
+        (
+            php.replace("<?php", "<?php use Elsewhere\\Helper as Alias;"),
+            scala.into(),
+            vec!["make", "callOther"],
+        ),
+        (
+            php.replace("Other $x", "Other $X"),
+            scala.into(),
+            vec!["callOther"],
+        ),
+        (
+            php.replace(
+                "class Other { function log(){return 2;} }",
+                "abstract class Other { abstract public function log(); }",
+            ),
+            scala.into(),
+            vec!["callOther"],
+        ),
+        (
+            php.into(),
+            format!("import unrelated.Logger\n{scala}"),
+            vec!["use"],
+        ),
+        (
+            php.into(),
+            scala.replace("object A {", "object A { type Logger = AnyRef;"),
+            vec!["use"],
+        ),
+        (php.into(), scala.replace("val lg", "var lg"), vec!["use"]),
+        (
+            php.into(),
+            scala.replace("def log()", "private def log()"),
+            vec!["use"],
+        ),
+        (
+            php.into(),
+            scala.replace("class Logger {", "class Logger(i: Int) {"),
+            vec!["use"],
+        ),
+        (
+            php.into(),
+            scala.replace("def log():", "def log(n: Int): Int = n; def log():"),
+            vec!["use"],
+        ),
+    ] {
+        fs::write(&pp, p).unwrap();
+        fs::write(&sp, s).unwrap();
+        let got = local(&mut db);
+        assert_eq!(
+            got,
+            want.iter()
+                .filter(|(k, _)| !excluded.contains(&k.as_str()))
+                .cloned()
+                .collect::<Vec<_>>(),
+            "{excluded:?}"
+        );
+        assert_eq!(got, local(&mut Store::memory().unwrap()));
+    }
+    fs::write(&pp, php).unwrap();
+    fs::write(&sp, scala).unwrap();
+    fs::write(&dp, "<?php class LOGGER {}\n").unwrap();
+    fs::write(&ds, "class Logger {}\n").unwrap();
+    assert_eq!(
+        local(&mut db),
+        vec![("callOther".into(), "Other::log".into())]
+    );
+    fs::remove_file(dp).unwrap();
+    fs::remove_file(ds).unwrap();
+    assert_eq!(local(&mut db), want);
+    let ext = tempdir().unwrap();
+    let artifact = ext.path().join("proof.scip");
+    for (file, remaining) in [("Svc.php", 1), ("Svc.scala", 2)] {
+        let mut b = vec![0x12, 2 + file.len() as u8, 0x0a, file.len() as u8];
+        b.extend(file.as_bytes());
+        fs::write(&artifact, b).unwrap();
+        let f = scan(
+            &mut db,
+            dir.path(),
+            &IndexOptions {
+                scip: vec![artifact.clone()],
+                no_scip_guard: true,
+                ..Default::default()
+            },
+        );
+        assert_eq!(
+            hits(&f, "php-local-declared-member").len()
+                + hits(&f, "scala-local-declared-member").len(),
+            remaining
+        );
+    }
+}

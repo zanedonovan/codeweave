@@ -22,6 +22,30 @@ fn first_string<'a>(n: Node, ctx: &Context<'a>) -> Option<&'a str> {
     }
     None
 }
+/// The CST expression is the complete attribute value (not a descendant of a
+/// conditional, call or template). Retain only plain strings we can use
+/// without evaluating escapes, templates or an expression.
+fn literal<'a>(expr: Node, ctx: &Context<'a>) -> Option<&'a str> {
+    let raw = ctx.text(expr).trim().strip_prefix('"')?.strip_suffix('"')?;
+    (!raw.contains(['"', '\\', '\0', '\n', '\r']) && !raw.contains("${") && !raw.contains("%{"))
+        .then_some(raw)
+}
+
+fn attrs<'t, 'a>(body: Node<'t>, name: &str, ctx: &Context<'a>) -> Vec<Node<'t>> {
+    children(body)
+        .into_iter()
+        .filter(|n| n.kind() == "attribute" && identifier(*n, ctx) == Some(name))
+        .collect()
+}
+
+fn verified_alias(name: &str) -> bool {
+    let mut bytes = name.bytes();
+    bytes
+        .next()
+        .is_some_and(|c| c.is_ascii_alphabetic() || c == b'_')
+        && bytes.all(|c| c.is_ascii_alphanumeric() || matches!(c, b'-' | b'_'))
+}
+
 fn block_header<'a>(n: Node, ctx: &Context<'a>) -> Option<(&'a str, Vec<&'a str>)> {
     let mut parts = children(n).into_iter();
     let head = parts.next()?;
@@ -202,7 +226,15 @@ fn provider_refs(block_type: &str, body: Node, row: u32, ctx: &mut Context) {
         }
     }
 }
-fn module_wiring(name: &str, block: Node, body: Node, row: u32, ctx: &mut Context) {
+fn module_wiring(
+    name: &str,
+    block: Node,
+    body: Node,
+    row: u32,
+    ctx: &mut Context,
+    canonical: bool,
+) {
+    let source_unique = !canonical || attrs(body, "source", ctx).len() == 1;
     for a in children(body)
         .into_iter()
         .filter(|n| n.kind() == "attribute")
@@ -212,9 +244,16 @@ fn module_wiring(name: &str, block: Node, body: Node, row: u32, ctx: &mut Contex
         };
         match key {
             "source" => {
-                if child_kind(a, "expression")
-                    .and_then(|v| first_string(v, ctx))
-                    .is_some_and(|s| s.starts_with("./") || s.starts_with("../"))
+                if source_unique
+                    && child_kind(a, "expression")
+                        .and_then(|v| {
+                            if canonical {
+                                literal(v, ctx)
+                            } else {
+                                first_string(v, ctx)
+                            }
+                        })
+                        .is_some_and(|s| s.starts_with("./") || s.starts_with("../"))
                 {
                     ctx.reference(row, "imports", &format!("module.{name}:file"), block)
                 }
@@ -224,7 +263,7 @@ fn module_wiring(name: &str, block: Node, body: Node, row: u32, ctx: &mut Contex
         }
     }
 }
-fn visit_block(n: Node, ctx: &mut Context) -> bool {
+fn visit_block(n: Node, ctx: &mut Context, canonical: bool) -> bool {
     let Some((ty, labels)) = block_header(n, ctx) else {
         return false;
     };
@@ -273,12 +312,29 @@ fn visit_block(n: Node, ctx: &mut Context) -> bool {
         return false;
     };
     if ty == "provider" {
-        if let Some(alias) = body
-            .and_then(|b| attr(b, "alias", ctx))
-            .and_then(|a| child_kind(a, "expression"))
-            .and_then(|e| first_string(e, ctx))
-            .filter(|n| !n.is_empty())
-        {
+        let alias = if canonical {
+            let declarations = body.map(|b| attrs(b, "alias", ctx)).unwrap_or_default();
+            match declarations.as_slice() {
+                [] => None,
+                [a] => {
+                    let Some(alias) = child_kind(*a, "expression")
+                        .and_then(|e| literal(e, ctx))
+                        .filter(|n| verified_alias(n))
+                    else {
+                        // An explicit but unproved alias is not a default provider.
+                        return true;
+                    };
+                    Some(alias)
+                }
+                _ => return true,
+            }
+        } else {
+            body.and_then(|b| attr(b, "alias", ctx))
+                .and_then(|a| child_kind(a, "expression"))
+                .and_then(|e| first_string(e, ctx))
+                .filter(|n| !n.is_empty())
+        };
+        if let Some(alias) = alias {
             decl.name = format!("{}.{alias}", labels[0]);
             decl.qname = format!("provider.{}", decl.name);
             decl.signature = format!("provider \"{}\" alias=\"{alias}\"", labels[0]);
@@ -306,13 +362,13 @@ fn visit_block(n: Node, ctx: &mut Context) -> bool {
         }
         body_refs(body, row, skip, false, ctx);
         if ty == "module" {
-            module_wiring(labels[0], n, body, row, ctx);
+            module_wiring(labels[0], n, body, row, ctx, canonical);
         }
     }
     true
 }
-pub(super) fn visit(n: Node, ctx: &mut Context) {
-    if n.kind() == "block" && visit_block(n, ctx) {
+pub(super) fn visit(n: Node, ctx: &mut Context, canonical: bool) {
+    if n.kind() == "block" && visit_block(n, ctx, canonical) {
         return;
     }
     if n.kind() == "attribute"
@@ -327,6 +383,6 @@ pub(super) fn visit(n: Node, ctx: &mut Context) {
         return;
     }
     for c in children(n) {
-        visit(c, ctx)
+        visit(c, ctx, canonical)
     }
 }

@@ -1,0 +1,31 @@
+{
+  "emitter": "@sourcegraph/scip-typescript@0.6.2",
+  "npm_integrity": "sha512-ABean4n8irltY8YAsaJXaJT2QnsM5ZwYjZXiL028HTrbUoAvw+BsIn3rN09lMhl8qH5EgZoq5is6Ux5odP8JMA==",
+  "compiler": "Version 6.0.3",
+  "compiler_check": "--noEmit succeeded",
+  "lock_sha256": "f6cba3ee9086eb8d169b58a070721f8f980f9c8066ef24db4354a4190b2277f4",
+  "negative": {
+    "fullId": "scip-typescript npm codeweave-scip19 1.0.0 `store.ts`/Store#read().",
+    "line": 3,
+    "validColumn": 2,
+    "shiftedRecursiveColumn": 44,
+    "encoding": 2,
+    "documents": 4,
+    "scope": "One counterfactual modified compiler occurrence; never claim it is emitted by the compiler."
+  },
+  "source_sha256": {
+    "use.ts": "872bf7f492b8199a7c7bcc4cc327474ba10c96d3c52afd1aba3619505bb75bc0",
+    "utility.js": "89beb46e004873f29120af8285591e623b9e80c11ae7d4c31f9c8203b07b525d",
+    "package.json": "b2badfdc7c61604a8596d700d77918da5889b4369249459d02318e03f0842757",
+    "component.tsx": "6dfe0fb8b6730c151926cef0f2ea998d3f70ed5348fd8b71fc787c883630b390",
+    "tsconfig.json": "2fb54679d242ba0ff742c211d0fa22c70e35f7608305c3ecd0b7fcddf5b4f4ea",
+    "store.ts": "351d47e7a5421b814b0329b4b8d4e5464db154de0486a55ac46c84a45739f831"
+  },
+  "artifacts_sha256": {
+    "compiler.scip": "1c1e1dc8a9847c7241fd6dbd0be3ccdbe0ef41628479b51a3c7bcf292c5066ac",
+    "altered.scip": "d85ef9511598f6ca300a38658a08bd33782c002e7b8020e98a5a24afaf16056f",
+    "moved.scip": "180581233ba7a20b3ffb34e3bdac568725050684bae7afdcc06f5c65fd5ea9ce"
+  },
+  "generator_sha256": "53e03e02c6fa5aa7be196bb218f40c64b21bf76e05c5089f901ba573505e4e21",
+  "mutator_sha256": "7c4d5950c145a4c9aa9d136270b16000887b7951db9733e1dc5c898d6a8922e8"
+}

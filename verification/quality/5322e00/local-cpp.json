@@ -1,0 +1,532 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "profile": "cpp-boundaries",
+  "scope": "38 whole original Vitest bodies against original TypeScript/WASM and actual Rust cg_extract::extract_raw; no persisted graph, runtime or global coverage claim.",
+  "binary_sha256": "c94ebbe18fa3c7bb98bcd352ff16fa9cbb415d7bfd52e21e283064245f54f0eb",
+  "source_sha256": {
+    "extraction": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a",
+    "cpp-preparse-defusal": "005ca650d3669cc01b7fe0ed8287e2860402105da86970a6ecefd4dcc288ea44"
+  },
+  "adapters_sha256": {
+    "cpp_boundaries/run.py": "f0561713becf586b6f44e1243b5324c465c999d9409b4aa1a4ef2d581706d503",
+    "portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "extended_bodies/select.cjs": "1920c847a5cc1b14aad15503325e27bf9198bc44f7a650ca7633b902b3b36295",
+    "extended_bodies/extract-adapter.mjs": "d0d1c77ee4d4a8c29760c0827574f15e4f5326b168db403b7aa9bd3965060807",
+    "extraction_bodies/adapter.mjs": "be8ecd8f78cc6baf6839220d905a38c434edf773c653c3931dd74abcd1e3cb2a"
+  },
+  "describes": {
+    "extraction": [
+      "Import Extraction C++ namespace qualifiedName prefixing",
+      "Import Extraction C++ forward declarations do not mint phantom class nodes (#1093)",
+      "Import Extraction C++ reference-return method/function names (#1093 follow-up)",
+      "Import Extraction C++ user-defined conversion operator names (#1093 follow-up)",
+      "Import Extraction C++ explicit operator-call refs (#1247)",
+      "Import Extraction C/C++ imports"
+    ],
+    "cpp-preparse-defusal": [
+      "openPureVirtualBodies (pure-virtual declarations get method nodes)",
+      "defuseDeclArgMacroCalls (declaration-argument macro statements)"
+    ]
+  },
+  "reference_passed": 38,
+  "native_passed": 36,
+  "total": 38,
+  "cases": [
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction C++ namespace qualifiedName prefixing prefixes contained symbols and handles nesting; anonymous stays bare",
+      "line": 3673,
+      "expect_sites": 8,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction C++ namespace qualifiedName prefixing C++17 nested namespace form prefixes as written",
+      "line": 3707,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction C++ namespace qualifiedName prefixing out-of-line method definitions inside a namespace carry the namespace prefix",
+      "line": 3721,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction C++ namespace qualifiedName prefixing a receiver that re-spells the namespace path is not double-prefixed",
+      "line": 3741,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction C++ forward declarations do not mint phantom class nodes (#1093) keeps only the real definition, dropping repeated forward decls",
+      "line": 3765,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeExtractionError: cannot extract file: parse tree contains syntax errors; no graph produced",
+        "phase": "native_extraction_refused"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction C++ forward declarations do not mint phantom class nodes (#1093) elaborated type references in declarations create no phantom class",
+      "line": 3788,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction C++ forward declarations do not mint phantom class nodes (#1093) does NOT affect languages where a bodiless class is complete",
+      "line": 3795,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction C++ reference-return method/function names (#1093 follow-up) names an inline reference-returning method by its identifier, not the declarator",
+      "line": 3823,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction C++ reference-return method/function names (#1093 follow-up) handles rvalue-reference returns and reference-returning free functions",
+      "line": 3831,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction C++ reference-return method/function names (#1093 follow-up) leaves pointer, value, and out-of-line reference returns unchanged (controls)",
+      "line": 3836,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction C++ user-defined conversion operator names (#1093 follow-up) names a conversion operator as \"operator <type>\", not the full declarator",
+      "line": 3855,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction C++ user-defined conversion operator names (#1093 follow-up) handles a user-type conversion operator",
+      "line": 3862,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction C++ user-defined conversion operator names (#1093 follow-up) leaves symbolic operator overloads unchanged (control)",
+      "line": 3868,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction C++ explicit operator-call refs (#1247) recovers receiver.operator+ from the explicit call form",
+      "line": 3888,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction C++ explicit operator-call refs (#1247) recovers pointer receivers (p->operator+ → p.operator+)",
+      "line": 3892,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction C++ explicit operator-call refs (#1247) recovers subscript, call, and comparison operator forms",
+      "line": 3896,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction C++ explicit operator-call refs (#1247) normalizes spaced call-site operator names to the compact definition form",
+      "line": 3907,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction C++ explicit operator-call refs (#1247) drops the ref for a complex receiver instead of guessing (no wrong edge)",
+      "line": 3918,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction C++ explicit operator-call refs (#1247) emits the bare operator name for a this-> receiver",
+      "line": 3930,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction C++ explicit operator-call refs (#1247) leaves plain member calls unchanged (control)",
+      "line": 3939,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction C/C++ imports should extract system include",
+      "line": 4276,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction C/C++ imports should extract system include with path",
+      "line": 4286,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction C/C++ imports should extract local include",
+      "line": 4295,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction C/C++ imports should extract C header",
+      "line": 4304,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction C/C++ imports should extract multiple includes",
+      "line": 4313,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction C/C++ imports should create unresolved references for local includes",
+      "line": 4330,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Import Extraction C/C++ imports should create unresolved references for system includes",
+      "line": 4341,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "cpp-preparse-defusal.test.ts",
+      "title": "openPureVirtualBodies (pure-virtual declarations get method nodes) mints method nodes for pure virtuals (incl. destructor and override-form)",
+      "line": 61,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "cpp-preparse-defusal.test.ts",
+      "title": "openPureVirtualBodies (pure-virtual declarations get method nodes) does NOT mint nodes for the guarded look-alikes",
+      "line": 67,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "cpp-preparse-defusal.test.ts",
+      "title": "openPureVirtualBodies (pure-virtual declarations get method nodes) keeps the existing shapes working (inline body, = default)",
+      "line": 77,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "cpp-preparse-defusal.test.ts",
+      "title": "openPureVirtualBodies (pure-virtual declarations get method nodes) handles multi-line pure-virtual declarations (schema_node.h shape)",
+      "line": 83,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "cpp-preparse-defusal.test.ts",
+      "title": "openPureVirtualBodies (pure-virtual declarations get method nodes) is deterministic (two runs, identical output)",
+      "line": 98,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "cpp-preparse-defusal.test.ts",
+      "title": "defuseDeclArgMacroCalls (declaration-argument macro statements) keeps the class, all members, and the trailing function (tier-3 repro)",
+      "line": 128,
+      "expect_sites": 6,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "cpp-preparse-defusal.test.ts",
+      "title": "defuseDeclArgMacroCalls (declaration-argument macro statements) extracts the call wrapped by the macro (tier-1: statement facts restored)",
+      "line": 139,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "cpp-preparse-defusal.test.ts",
+      "title": "defuseDeclArgMacroCalls (declaration-argument macro statements) keeps full method spans at namespace scope (tier-2 foreign_key.cc shape)",
+      "line": 146,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "cpp-preparse-defusal.test.ts",
+      "title": "defuseDeclArgMacroCalls (declaration-argument macro statements) leaves non-declaration macro arguments untouched",
+      "line": 175,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeExtractionError: cannot extract file: parse tree contains syntax errors; no graph produced",
+        "phase": "native_extraction_refused"
+      }
+    },
+    {
+      "file": "cpp-preparse-defusal.test.ts",
+      "title": "defuseDeclArgMacroCalls (declaration-argument macro statements) blanks MOCK_METHOD soup so the mock class and its extends survive",
+      "line": 191,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "cpp-preparse-defusal.test.ts",
+      "title": "defuseDeclArgMacroCalls (declaration-argument macro statements) respects template-argument commas when finding the first argument",
+      "line": 220,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    }
+  ]
+}

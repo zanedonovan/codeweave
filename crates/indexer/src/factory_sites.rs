@@ -57,14 +57,26 @@ impl<'g> Sites<'g> {
         s: &str,
         root: Node<'t>,
         call: &str,
+        emit: impl FnMut(Node<'t>, &'g Reference),
+    ) {
+        self.calls(f, s, root, call, true, emit);
+    }
+    pub fn calls<'t>(
+        &self,
+        f: &'g GraphFile,
+        s: &str,
+        root: Node<'t>,
+        call: &str,
+        chained: bool,
         mut emit: impl FnMut(Node<'t>, &'g Reference),
     ) {
         for (i, pos) in crate::lexical::reference_positions(
             s,
-            f.references
-                .iter()
-                .enumerate()
-                .filter(|(_, r)| r.reference_kind == "calls" && r.reference_name.contains("().")),
+            f.references.iter().enumerate().filter(|(_, r)| {
+                r.reference_kind == "calls"
+                    && r.reference_name.contains('.')
+                    && r.reference_name.contains("().") == chained
+            }),
         ) {
             let r = &f.references[i];
             let mut node = root.descendant_for_byte_range(pos, pos + 1);

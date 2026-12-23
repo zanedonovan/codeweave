@@ -1,0 +1,29 @@
+{
+  "source_sha256": "92f85b60ff4b0d588d6c34a7d75859dc860ccff980a0acb408e6f8e9321a394f",
+  "script_sha256": "c220c8117676beb1ff376990867248e2694796d16a7073d09b41c8dc33bce255",
+  "scope": "Three selected faults in static Terraform adapter/navigation identity only",
+  "baseline_tests": 3,
+  "mutations": [
+    {
+      "name": "accept-similarly-named-provider",
+      "status": "killed",
+      "failing": [
+        "remote::tests::exact_registry_identity_not_a_basename"
+      ]
+    },
+    {
+      "name": "ignore-unsafe-component",
+      "status": "killed",
+      "failing": [
+        "remote::tests::component_must_have_safe_nonempty_path_segments"
+      ]
+    },
+    {
+      "name": "borrow-sibling-layout",
+      "status": "killed",
+      "failing": [
+        "remote::tests::scope_is_a_whole_conventional_checkout_directory"
+      ]
+    }
+  ]
+}

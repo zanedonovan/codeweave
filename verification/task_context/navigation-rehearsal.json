@@ -1,0 +1,19 @@
+{
+  "scope": "local development ELF; no archive or hosted run",
+  "binary_sha256": "26b6bd014345dbefa3d0da161edfa5f9f162b9cfbef29d302c3ae7e7212ce0f5",
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "harness_sha256": {
+    "scoped_navigation/original.py": "a27c39e641ab90ef18d7549f12ec3c38e0733d03f3d16e7473294d2a85ec44c9",
+    "scoped_navigation/sites.cjs": "d220fb0eaacc30c25dbd7c7d812084b7dd7f449c69837b9d42bd8355917de216",
+    "scoped_navigation/adapter.mjs": "74324476ae97a7a7b85f5f9c20b7262829b9b656b3fe131e83a880b60332451c",
+    "config_navigation/adapter.mjs": "edd064c528f58a9d91c00b9f46b5c3bc86f86a6ae05bf08c9cc89eba4a9eb509",
+    "portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7"
+  },
+  "validator_sha256": "cf06302a050bd54cb62f7342c3883ba59b5a4dd9ea1672874de7df01069b36ca",
+  "manifest_sha256": "f16de129f8ddb61bde8dbd774213c9a9c8da759691b6b055b22aac93b91eeb18",
+  "total_runtime": 19,
+  "distinct_sites": 13,
+  "reference_passes": 19,
+  "native_raw_passes": 15,
+  "release_gate_pass": false
+}

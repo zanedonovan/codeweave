@@ -1,0 +1,23 @@
+{
+  "platform": "linux",
+  "control_sha256": "56d50422d56c5caf248b403eda210e02d418e01a4c9b904c07f74c9839c20702",
+  "cli_sha256": "07971363f69a70723a847e7fe3d9449f24515622123177e0e7d35344d78a6a8d",
+  "before_atomic_generation_sha256": "ae0f4b489fb8fa5bea8981ab8d73d5a536b354673fb8633810b19656d04cb96d",
+  "after_repair_generation_sha256": "7cbcfca635e073c35e64bd797b4f0b6d0bf98b25f9b610b43f61d238b259549c",
+  "old_reader_survives_retry": true,
+  "same_file_hashes_and_graph_for_new_reader_during_rollback": true,
+  "native_scoped_not_hidden_full": true,
+  "dir_removal_full_incorporates_unobserved_edit": true,
+  "independent_full_counterfactual": true,
+  "failed_final_provenance_write_rolls_back_graph": true,
+  "sqlite_busy_retains_prior_graph": true,
+  "release_retries_without_periodic": true,
+  "root_replacement_rejected": true,
+  "explicit_restart_rebinds": true,
+  "lease_released": true,
+  "persistent_invalid_config_enters_degraded": true,
+  "previous_graph_queryable_while_degraded": true,
+  "unseen_repair_recovers_without_restart": true,
+  "degraded_reconcile_seconds": 2,
+  "scoped_reconcile_seconds": 3600
+}

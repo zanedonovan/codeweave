@@ -124,6 +124,18 @@ fn matcher(root: &Path, lines: &[String]) -> Result<Gitignore> {
     }
     Ok(b.build()?)
 }
+/// Validate only the scanner's known settings and its ignore syntax, without
+/// reading a source file. Configuration values never appear in errors.
+pub fn validate_project_settings(text: &str) -> Result<()> {
+    anyhow::ensure!(text.len() <= 1024 * 1024, "project configuration too large");
+    let config: Config = serde_json::from_str(text)
+        .map_err(|_| anyhow::anyhow!("invalid project configuration types or JSON"))?;
+    for rules in [&config.include, &config.exclude, &config.include_ignored] {
+        matcher(Path::new("."), rules)
+            .map_err(|_| anyhow::anyhow!("invalid project ignore pattern"))?;
+    }
+    Ok(())
+}
 pub(crate) fn read(dir: &Dir, path: &Path, limit: u64) -> Result<Vec<u8>> {
     let f = dir
         .open(path)

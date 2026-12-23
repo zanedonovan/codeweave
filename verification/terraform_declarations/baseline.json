@@ -1,0 +1,410 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "reference_pass": 27,
+  "native_pass": 27,
+  "suite_sha256": {
+    "extraction": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a",
+    "frameworks-integration": "0d0c1e3e000cdfac19a0ed9a2527d7fa58d200c78b7ca403b84373f482e0d117"
+  },
+  "probe_sha256": {
+    "cli": "e5b9a2974be16e8d15ea9038b411dfe1bde080ed370c8da1b055b8a686d8d6f3",
+    "source": "8bd7dc9ebce28f1fa2afb69403e908d7f614f691c0aee7c406a85a7c5ed6c61d",
+    "graph": "edc653cf5e8704bf12be29bead416db2c63faa0e445cfd6a8f245d82e8cb7f4a"
+  },
+  "harness_sha256": {
+    "verification/terraform_declarations/run.py": "ec20800b96037616b83e9b24f5ed86881a3ce882187b2e89d5fe67dd906f344d",
+    "verification/terraform_declarations/adapter.mjs": "ca9892d56a93f4ce9929ed8fd823570cbc0e640e77df224db29c689c54e36b37",
+    "verification/extended_bodies/select.cjs": "1920c847a5cc1b14aad15503325e27bf9198bc44f7a650ca7633b902b3b36295",
+    "verification/extraction_bodies/run_extraction.py": "886596abe7256839645b46ba47541022aae3e6a655c842c7fc9e8d65d1a73ad0",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "verification/member_ownership/adapter.mjs": "da597cd120e4d3937f5e5005af34f5673015341c11e33fa858bd4c2ba6c63f02",
+    "verification/native_dialects/adapter.mjs": "93abc3e97f6a3d86a7054c1fa55747f838d2d072e7ff073890612b88ffa7b2ab",
+    "verification/extraction_bodies/adapter.mjs": "be8ecd8f78cc6baf6839220d905a38c434edf773c653c3931dd74abcd1e3cb2a",
+    "verification/c_family_rules/adapter.mjs": "a05388bb41022964d314678504b560df92f4ece074e739d5cd9cf09f972d1a1d",
+    "verification/graph_bodies/adapter.mjs": "a48ff860ec43a581bbca0e903cce054393da651824d8924013e7a05a60144fb4",
+    "verification/extended_bodies/graph-adapter.mjs": "5f6063200974337d31c180381eb30485ccf326d1281ddecff70eeb3c61316b97",
+    "verification/portable_bodies/adapter.mjs": "afe26663124b8f4de706ea35df062e52c9923101d83539b1af3f752506b03ee5",
+    "crates/extract/examples/c_family_probe.rs": "1b91ddbce450765bb7e9b6d323f7ab7d13bc220e3b4029bdb6fa0ae9b4e7a2b9",
+    "crates/core/examples/graph_query_probe.rs": "fd7d28089e5d1232033c57b1d4389d5e6d380d53a60a2af1e7f656400f6747b7"
+  },
+  "cases": [
+    {
+      "file": "extraction.test.ts",
+      "title": "Terraform Extraction Language detection should detect Terraform files",
+      "line": 10496,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Terraform Extraction Language detection should report Terraform as supported",
+      "line": 10502,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Terraform Extraction Block extraction should extract a resource block as a class with qualified type.name",
+      "line": 10509,
+      "expect_sites": 5,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Terraform Extraction Block extraction should extract a data block under the data.* qualified name",
+      "line": 10524,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Terraform Extraction Block extraction should extract a variable block as variable with qualified name var.X",
+      "line": 10534,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Terraform Extraction Block extraction should extract an output block as variable with qualified name output.X",
+      "line": 10548,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Terraform Extraction Block extraction should extract a module block as module with qualified name module.X",
+      "line": 10560,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Terraform Extraction Block extraction should extract a provider block as namespace",
+      "line": 10573,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Terraform Extraction Block extraction should extract every locals attribute as its own constant with local.K qualified name",
+      "line": 10585,
+      "expect_sites": 1,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Terraform Extraction Block extraction should ignore a terraform settings block",
+      "line": 10601,
+      "expect_sites": 1,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Terraform Extraction Block extraction should index .tfvars top-level attributes via the same parser path",
+      "line": 10612,
+      "expect_sites": 4,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Terraform Extraction Reference extraction should emit a reference for var.X used inside a resource",
+      "line": 10632,
+      "expect_sites": 1,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Terraform Extraction Reference extraction should emit a reference for module.M.<output> as module.M",
+      "line": 10644,
+      "expect_sites": 1,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Terraform Extraction Reference extraction should emit a scoped module.M:output.X ref alongside module.M for output chains",
+      "line": 10655,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Terraform Extraction Reference extraction should wire module blocks: scoped input refs, meta-args skipped, local source imported",
+      "line": 10671,
+      "expect_sites": 10,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Terraform Extraction Reference extraction should not emit a module.M:file ref for registry or git sources",
+      "line": 10701,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Terraform Extraction Reference extraction should emit a remote-output candidate for module.M.outputs.X chains",
+      "line": 10721,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Terraform Extraction Reference extraction should reference resource addresses from moved/import/removed blocks, anchored to the file",
+      "line": 10737,
+      "expect_sites": 7,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Terraform Extraction Reference extraction should collect check-assert condition references and still index check-scoped data blocks",
+      "line": 10770,
+      "expect_sites": 4,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Terraform Extraction Reference extraction should qualify aliased provider blocks and reference provider selections",
+      "line": 10791,
+      "expect_sites": 4,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Terraform Extraction Reference extraction should reference the values (not keys) of a module providers map",
+      "line": 10818,
+      "expect_sites": 4,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Terraform Extraction Reference extraction should emit data.T.N references stripped of the trailing attribute",
+      "line": 10836,
+      "expect_sites": 1,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Terraform Extraction Reference extraction should emit T.N references for managed-resource attribute access",
+      "line": 10847,
+      "expect_sites": 1,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Terraform Extraction Reference extraction should emit local.K references from locals attribute expressions",
+      "line": 10858,
+      "expect_sites": 1,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Terraform Extraction Reference extraction should skip built-in heads (each, count, self, path, terraform.workspace)",
+      "line": 10870,
+      "expect_sites": 5,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks-integration.test.ts",
+      "title": "Terraform end-to-end module-boundary resolution bridges module inputs/outputs/source and enforces directory scoping",
+      "line": 1141,
+      "expect_sites": 18,
+      "level": "published project",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks-integration.test.ts",
+      "title": "Terraform follow-ups: remote-state bridge, provider alias, moved blocks bridges atmos remote-state to the target component, resolves provider aliases up the tree, links moved blocks",
+      "line": 1237,
+      "expect_sites": 12,
+      "level": "published project",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    }
+  ]
+}

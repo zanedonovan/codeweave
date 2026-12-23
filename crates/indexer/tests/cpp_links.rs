@@ -303,3 +303,63 @@ fn external_objc_import_points_only_to_its_local_declaration_not_an_sdk_file() {
         "Foundation/Foundation.h:Foundation/Foundation.h"
     )));
 }
+
+#[test]
+fn translation_unit_local_and_static_members_require_an_inline_accessible_definition() {
+    let local =
+        "class Logger { public: void log() { int a=1; } };\nvoid useA(){Logger lg; lg.log();}\n";
+    let stat =
+        "class Logger { public: static void log() { int b=2; } };\nvoid useB(){Logger::log();}\n";
+    let d = tempfile::tempdir().unwrap();
+    let mut store = Store::memory().unwrap();
+    let pa = d.path().join("a.cpp");
+    std::fs::write(d.path().join("b.cpp"), stat).unwrap();
+    for (src, yes) in [
+        (local.to_owned(), true),
+        (local.replace("public:", "private:"), false),
+        (
+            local.replace("void log()", "void log(int){} void log()"),
+            false,
+        ),
+        (local.replace("public:", "public: Logger(int){}"), false),
+        (format!("#define MACRO 1\n{local}"), false),
+        (
+            local.replace("void useA()", "void Logger() {}\nvoid useA()"),
+            false,
+        ),
+        (local.replace("lg.log();", "{Logger lg; lg.log();}"), false),
+        (local.into(), true),
+    ] {
+        std::fs::write(&pa, &src).unwrap();
+        index(&mut store, d.path(), "r", &Default::default()).unwrap();
+        let s = store.snapshot("r").unwrap().unwrap();
+        let es = edges(&s);
+        assert_eq!(
+            es.contains(&row("a.cpp:useA", "calls", "a.cpp:Logger::log")),
+            yes,
+            "{src}"
+        );
+        assert!(es.contains(&row("b.cpp:useB", "calls", "b.cpp:Logger::log")));
+        assert!(!es.contains(&row("a.cpp:useA", "calls", "b.cpp:Logger::log")));
+        assert_eq!(es, edges(&run(&[("a.cpp", &src), ("b.cpp", stat)])));
+    }
+    let a = tempfile::tempdir().unwrap();
+    let artifact = a.path().join("proof.scip");
+    let p = "a.cpp";
+    let mut b = vec![0x12, 2 + p.len() as u8, 0x0a, p.len() as u8];
+    b.extend(p.as_bytes());
+    std::fs::write(&artifact, b).unwrap();
+    index(
+        &mut store,
+        d.path(),
+        "r",
+        &cg_indexer::IndexOptions {
+            scip: vec![artifact],
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let e = edges(&store.snapshot("r").unwrap().unwrap());
+    assert!(!e.contains(&row("a.cpp:useA", "calls", "a.cpp:Logger::log")));
+    assert!(e.contains(&row("b.cpp:useB", "calls", "b.cpp:Logger::log")));
+}

@@ -137,7 +137,7 @@ fn ambiguous_or_conditional_modules_and_private_reexports_do_not_link() {
     assert!(links(&g, "src/bin/test.rs", "calls").is_empty());
 }
 #[test]
-fn own_live_query_module_tree_recovers_all_three_imported_walk_callers() {
+fn own_live_query_module_tree_recovers_all_three_declared_walker_sites() {
     let t = tempdir().unwrap();
     let p = t.path();
     put(p, "Cargo.toml", PKG);
@@ -145,11 +145,20 @@ fn own_live_query_module_tree_recovers_all_three_imported_walk_callers() {
     put(p, "src/query.rs", include_str!("../../core/src/query.rs"));
     put(p, "src/graph.rs", include_str!("../../core/src/graph.rs"));
     let g = publish(p, &mut Store::memory().unwrap());
-    let got: Vec<_> = links(&g, "src/query.rs", "calls")
+    let got: BTreeSet<_> = links(&g, "src/query.rs", "calls")
         .into_iter()
-        .filter(|(_, path, name)| path == "src/graph.rs" && name == "walk")
+        .filter(|(_, path, name)| {
+            path == "src/graph.rs" && matches!(name.as_str(), "walk" | "walk_scoped")
+        })
         .collect();
-    assert_eq!(got.len(), 3, "{got:?}");
+    assert_eq!(
+        got,
+        BTreeSet::from([
+            row("node", "src/graph.rs", "walk"),
+            row("traversal_group", "src/graph.rs", "walk"),
+            row("explore_mode", "src/graph.rs", "walk_scoped")
+        ])
+    );
 }
 #[test]
 fn unknown_attributes_and_disabled_cargo_targets_are_not_unconditional_evidence() {
@@ -650,4 +659,60 @@ fn example_identity_withdrawn_on_competing_layout_and_manifest_selector_changes(
  ]{put(p,"Cargo.toml",&manifest);if extra{put(p,"examples/name/main.rs",entry)}else if p.join("examples/name/main.rs").is_file(){fs::remove_file(p.join("examples/name/main.rs")).unwrap()}
   let w=links(&publish(p,&mut db),f,"calls");assert_eq!(w,if enabled{BTreeSet::from([row("entry","src/lib.rs","chosen")])}else{BTreeSet::new()},"{manifest}"); assert_eq!(w,links(&publish(p,&mut Store::memory().unwrap()),f,"calls"));
  }
+}
+
+#[test]
+fn custom_dev_target_and_gated_package_bin_withdraw_external_declarations() {
+    let t = tempdir().unwrap();
+    let p = t.path();
+    let mut db = Store::memory().unwrap();
+    put(
+        p,
+        "tool/Cargo.toml",
+        "[package]\nname='local-tool'\nversion='1.0.0'\nedition='2021'\n",
+    );
+    put(p, "tool/src/lib.rs", "pub fn check() {}\n");
+    let base="[package]\nname='app'\nversion='1.0.0'\nedition='2021'\nautotests=false\n[features]\nmanual=[]\n";
+    let allowed = "[[test]]\nname='smoke'\npath='checks/smoke.rs'\n";
+    let src = "use helper::check;\npub fn observed(){check();}\n";
+    for f in [
+        "app/checks/smoke.rs",
+        "app/src/main.rs",
+        "app/src/bin/second/main.rs",
+    ] {
+        put(p, f, src);
+    }
+    for (dep, names, gate, counts) in [
+        ("dependencies", "local-tool", "", [1, 1, 1]),
+        ("dev-dependencies", "local-tool", "", [1, 0, 0]),
+        (
+            "dependencies",
+            "local-tool",
+            "[[bin]]\nname='app'\nrequired-features=['manual']\n",
+            [1, 0, 1],
+        ),
+        ("dependencies", "wrong-package-name", "", [0, 0, 0]),
+        ("dependencies", "local-tool", "", [1, 1, 1]),
+    ] {
+        let manifest =
+            format!("{base}[{dep}]\nhelper={{path='../tool',package='{names}'}}\n{allowed}{gate}");
+        put(p, "app/Cargo.toml", &manifest);
+        let snap = publish(p, &mut db);
+        let fresh = publish(p, &mut Store::memory().unwrap());
+        for (path, n) in [
+            "app/checks/smoke.rs",
+            "app/src/main.rs",
+            "app/src/bin/second/main.rs",
+        ]
+        .into_iter()
+        .zip(counts)
+        {
+            let found = links(&snap, path, "calls");
+            assert_eq!(found.len(), n, "{manifest}/{path}");
+            assert_eq!(found, links(&fresh, path, "calls"));
+            if n == 1 {
+                assert!(found.contains(&row("observed", "tool/src/lib.rs", "check")));
+            }
+        }
+    }
 }

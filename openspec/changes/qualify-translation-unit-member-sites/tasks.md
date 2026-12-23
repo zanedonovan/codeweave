@@ -1,0 +1,3 @@
+- [x] Implement scoped inline declaration proof, add positive/negative/warm/SCIP tests.
+- [x] Run unchanged source #1610/1716 in the existing 32 rows, compare per-TU compiler sites, retain ODR caveat and corrected distinct-owner evidence.
+- [x] Independent read-only review and source freeze.

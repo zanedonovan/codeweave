@@ -397,3 +397,60 @@ fn watcher_restarts_with_bad_config_preserves_snapshot_then_recovers_and_honors_
     assert_eq!(go(&db, &["writer-status"])["writerActive"], false);
     assert!(fs::read_to_string(log).unwrap().contains("watch stopped"));
 }
+
+#[test]
+fn project_config_refuses_bad_types_alias_and_private_values_without_opening_archive() {
+    use std::os::unix::fs::symlink;
+    let d = tempdir().unwrap();
+    let root = d.path().canonicalize().unwrap().join("repo");
+    fs::create_dir(&root).unwrap();
+    let db = d.path().join("must-not-exist");
+    let path = root.join("spannercg.json");
+    let r = root.to_str().unwrap();
+    for raw in [
+        r#""DO-NOT-PRINT""#,
+        r#"{"includeIgnored":"DO-NOT-PRINT"}"#,
+        r#"{"includeIgnored":[],"includeIgnored":["DO-NOT-PRINT"]}"#,
+        r#"{"extensions":{".x":"DO-NOT-PRINT",".x":"other"}}"#,
+    ] {
+        fs::write(&path, raw).unwrap();
+        let out = run(
+            &db,
+            &["project-config", r, "--add", "packages/child", "--apply"],
+        );
+        assert!(!out.status.success());
+        assert!(!String::from_utf8_lossy(&out.stderr).contains("DO-NOT-PRINT"));
+        assert!(out.stdout.is_empty());
+        assert_eq!(fs::read_to_string(&path).unwrap(), raw);
+        assert!(!db.exists() && !root.join("spannercg.json.codeweave.lock").exists());
+    }
+    fs::remove_file(&path).unwrap();
+    let link = root.with_file_name("link");
+    symlink(&root, &link).unwrap();
+    fail(
+        &db,
+        &[
+            "project-config",
+            link.to_str().unwrap(),
+            "--add",
+            "packages/app",
+            "--apply",
+        ],
+    );
+    assert!(!path.exists());
+    let preview = go(
+        &db,
+        &[
+            "project-config",
+            r,
+            "--add",
+            "packages/app",
+            "--add",
+            "packages/app/",
+        ],
+    );
+    assert_eq!(preview["includeIgnored"], json!(["packages/app/"]));
+    assert_eq!(preview["added"], 1);
+    assert_eq!(preview["written"], false);
+    assert!(!path.exists());
+}

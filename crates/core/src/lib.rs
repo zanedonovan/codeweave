@@ -22,6 +22,7 @@ pub const MAX_EXPLORE_FILES: usize = 50;
 pub use query::{display_source_allowed, numbered_source, ReadView};
 
 pub mod portal;
+pub mod task_context;
 mod source_text;
 
 mod query_cancel;

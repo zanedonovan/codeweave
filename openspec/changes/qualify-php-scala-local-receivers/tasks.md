@@ -1,0 +1,4 @@
+- [x] Implement bounded PHP and Scala lexical proofs with actual native edges and conservative vetoes.
+- [x] Cover readable and ambiguous release cases, compiler-owned scope, warm retraction/restoration and independent fresh graph.
+- [x] Exercise existing high-value Cargo and factory boundaries, independent compiler, public CLI and SDK; replay the same 32 original rows and retain failures.
+- [x] Obtain independent source review, then freeze.

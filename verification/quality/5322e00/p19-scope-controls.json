@@ -1,0 +1,12 @@
+{
+  "unknown_schema_preserved": true,
+  "binary_sha256": "07971363f69a70723a847e7fe3d9449f24515622123177e0e7d35344d78a6a8d",
+  "dry_run_no_writes": true,
+  "invalid_pattern_and_symlink_hardlink_refused": true,
+  "lock_contents_preserved": true,
+  "actual_git_embedded_only": true,
+  "linked_checkout_and_explicit_exclude_preserved": true,
+  "quiet_published": true,
+  "idempotence": true,
+  "deleted_source_removed": true
+}

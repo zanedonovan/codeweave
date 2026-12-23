@@ -96,7 +96,13 @@ enum Cmd {
         #[arg(long)]
         exclude: Vec<String>,
     },
-    Index(IndexArgs),
+    Index {
+        #[command(flatten)]
+        options: IndexArgs,
+        /// Suppress the successful report, not errors. The same atomic publication runs.
+        #[arg(long, short = 'q', conflicts_with = "json")]
+        quiet: bool,
+    },
     Sync {
         #[command(flatten)]
         index: IndexArgs,
@@ -167,6 +173,24 @@ enum Cmd {
         kind: Option<String>,
         #[arg(long, short)]
         limit: Option<u32>,
+    },
+    /// Read a bounded, cited task context from one indexed revision.
+    Context {
+        query: String,
+        #[arg(long)]
+        description: Option<String>,
+        #[arg(long)]
+        markdown: bool,
+        #[arg(long)]
+        no_code: bool,
+        #[arg(long, default_value_t = 24)]
+        max_nodes: u16,
+        #[arg(long, default_value_t = 1)]
+        depth: u8,
+        #[arg(long, default_value_t = 3)]
+        max_code_blocks: u8,
+        #[arg(long, default_value_t = 2000)]
+        max_code_block_size: u16,
     },
     Explore {
         #[arg(required=true,num_args=1..)]
@@ -357,6 +381,7 @@ pub fn run() -> Result<()> {
             catalog: catalog::Catalog::new(list)?,
         })
     };
+    let quiet_index = matches!(&cmd, Cmd::Index { quiet: true, .. });
     let (tool, mut args) = match cmd {
         Cmd::Lifecycle(cmd) => return lifecycle::run(cmd, &db, repo.as_deref(), compact),
         Cmd::Setup => {
@@ -422,7 +447,7 @@ pub fn run() -> Result<()> {
                 compact,
             );
         }
-        Cmd::Index(o) | Cmd::Sync { index: o, .. } => {
+        Cmd::Index { options: o, .. } | Cmd::Sync { index: o, .. } => {
             let root = safe_root(&o.path)?;
             let id = selected_repo(&root, repo.as_deref())?;
             let (mut store, _lease) = writer(&db)?;
@@ -432,10 +457,11 @@ pub fn run() -> Result<()> {
                 store_source: o.store_source,
                 no_scip_guard: o.no_scip_guard,
             };
-            return out(
-                lifecycle::index_report(&mut store, &root, &id, &options)?,
-                compact,
-            );
+            let report = lifecycle::index_report(&mut store, &root, &id, &options)?;
+            if quiet_index {
+                return Ok(());
+            }
+            return out(report, compact);
         }
         Cmd::DropRepo { id, yes } => {
             ensure!(yes, "deletion requires the exact repo ID and --yes");
@@ -572,6 +598,27 @@ pub fn run() -> Result<()> {
                 return Ok(());
             }
             return out(result, compact);
+        }
+        Cmd::Context {
+            query,
+            description,
+            markdown,
+            no_code,
+            max_nodes,
+            depth,
+            max_code_blocks,
+            max_code_block_size,
+        } => {
+            let query = match description.filter(|s| !s.is_empty()) {
+                Some(d) => format!("{query}: {d}"),
+                None => query,
+            };
+            let report=Store::open_read_only(&db)?.query(repo.as_deref(),"task_context",&json!({"query":query,"includeCode":!no_code,"maxNodes":max_nodes,"depth":depth,"maxCodeBlocks":max_code_blocks,"maxCodeBlockSize":max_code_block_size}))?;
+            if markdown {
+                print!("{}", cg_core::task_context::markdown(&report)?);
+                return Ok(());
+            }
+            return out(report, compact);
         }
         Cmd::SymbolUses { query, suggest, file, offset, at_revision } => {
             let mut args = json!({"query":query});

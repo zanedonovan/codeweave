@@ -1,0 +1,3 @@
+- [x] Implement a fresh same-attempt archive replay and validate both exact fixture bytes and distinct declarations in `verification/quality/fresh_navigation.py`. Preserve the observed raw differences.
+- [x] Reject changed parameters, missing/duplicate/overlapping declarations, wrong source/member/attempt/driver and unasserted outcomes in `test_full_local_parity_navigation.py`. Local diagnostic: 19 reference, 15 native passes; 19 invocations correspond to 13 declarations.
+- [ ] Observe a newly built hosted candidate archive with all gates. No tag, draft or workflow was triggered by this change.

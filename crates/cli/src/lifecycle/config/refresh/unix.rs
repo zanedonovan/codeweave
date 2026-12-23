@@ -173,6 +173,18 @@ pub(in crate::lifecycle::config) fn transaction(
         }
         Err(e) => return Err(e),
     };
+    transaction_in(dir, parent, name, apply, initial, plan)
+}
+
+/// Reuse an already-authorized parent handle; never reopen the leaf from a pathname.
+pub(in crate::lifecycle::config) fn transaction_in(
+    dir: File,
+    parent: &Path,
+    name: &OsStr,
+    apply: bool,
+    initial: Option<&str>,
+    plan: impl FnOnce(&str) -> Result<Plan>,
+) -> Result<Outcome> {
     let before = observe(&dir, name)?;
     let Some(text) = before.as_ref().map(|v| v.text.as_str()).or(initial) else {
         return Ok(Outcome::Missing);
@@ -211,7 +223,6 @@ pub(in crate::lifecycle::config) fn transaction(
     dir.sync_all()?;
     Ok(Outcome::Applied)
 }
-
 #[cfg(test)]
 mod tests {
     use super::*;

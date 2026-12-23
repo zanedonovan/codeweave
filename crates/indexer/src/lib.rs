@@ -61,14 +61,14 @@ mod wire;
 use anyhow::{bail, Context, Result};
 use cg_core::{Snapshot, Store};
 pub use changes::{source_changes, SourceChanges};
-pub use corpus::{census, repo_id, repo_id_held, scope, Census, Scope};
-pub use overlay::OverlayStats;
+pub use corpus::{census, repo_id, repo_id_held, scope, validate_project_settings, Census, Scope};
+pub use overlay::{inspect_scip_documents, parse_scip_descriptor, OverlayStats};
 use prost::Message;
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.60";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.61";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -113,7 +113,7 @@ fn cache_key(path: &str, lang: &str, content_hash: &str) -> String {
     format!("{:x}", h.finalize())
 }
 pub fn index(store: &mut Store, root: &Path, repo: &str, o: &IndexOptions) -> Result<IndexReport> {
-    index_impl(store, root, None, repo, o)
+    index_impl(store, root, None, repo, o, || Ok(None))
 }
 /// The full scanner uses this already authorized directory, not a reopened checkout name.
 pub fn index_held(
@@ -123,7 +123,20 @@ pub fn index_held(
     repo: &str,
     o: &IndexOptions,
 ) -> Result<IndexReport> {
-    index_impl(store, root, Some(fd), repo, o)
+    index_impl(store, root, Some(fd), repo, o, || Ok(None))
+}
+/// Attach trusted, locally observed provenance at the publication boundary, not
+/// in a later write. An error in the observation or SQLite insert aborts publication.
+/// The private checkout binding is derived only from a supplied held directory.
+pub fn index_with_provenance(
+    store: &mut Store,
+    root: &Path,
+    held: Option<std::fs::File>,
+    repo: &str,
+    options: &IndexOptions,
+    observe: impl FnOnce() -> Result<serde_json::Value>,
+) -> Result<IndexReport> {
+    index_impl(store, root, held, repo, options, || observe().map(Some))
 }
 fn index_impl(
     store: &mut Store,
@@ -131,13 +144,12 @@ fn index_impl(
     held: Option<std::fs::File>,
     repo: &str,
     o: &IndexOptions,
+    observe: impl FnOnce() -> Result<Option<serde_json::Value>>,
 ) -> Result<IndexReport> {
-    // A watcher must not expose a new graph while reporting a last-step
-    // checkout-binding failure. Commit its known origin with the graph itself.
-    let origin = held.as_ref().map(|fd| -> Result<_> {
-        Ok(serde_json::json!({"origin":"worktree","immutable":false,"gitState":"notObserved",
-                              "_localCliRoot":checkout_identity(root, fd)?}))
-    }).transpose()?;
+    let binding = held
+        .as_ref()
+        .map(|fd| checkout_identity(root, fd))
+        .transpose()?;
     let previous = store.snapshot(repo)?;
     if o.scip.is_empty()
         && !o.no_scip_guard
@@ -534,6 +546,22 @@ fn index_impl(
     } else {
         None
     };
+    let mut origin = observe()?;
+    if let Some(value) = origin.as_mut() {
+        let map = value
+            .as_object_mut()
+            .context("provenance must be an object")?;
+        anyhow::ensure!(
+            !map.contains_key("_localCliRoot"),
+            "checkout binding may only come from the held directory"
+        );
+    }
+    if let Some(key) = binding {
+        let value = origin.get_or_insert_with(
+            || serde_json::json!({"origin":"worktree","immutable":false,"gitState":"notObserved"}),
+        );
+        value["_localCliRoot"] = serde_json::Value::String(key);
+    }
     report.revision = rev.clone();
     if previous.as_ref().is_some_and(|s| s.revision == rev)
         && store.has_derivation_evidence(repo, &rev)?

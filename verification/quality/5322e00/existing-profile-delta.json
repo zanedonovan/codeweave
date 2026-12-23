@@ -1,0 +1,63 @@
+{
+  "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "previous_product": "3ca6d50aa73fb0ae2a2ef5369dbffe9e73ba9cb9",
+  "current_product": "5322e00c007f032464a4f9f633b98ff9dd9f481c",
+  "counts": {
+    "existing_executed_pairs": 1296,
+    "previous_native_pass": 1152,
+    "current_native_pass": 1157
+  },
+  "gains": [
+    {
+      "profile": "p16-receivers",
+      "file": "resolution.test.ts",
+      "line": 1970,
+      "case": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — PHP ($x = new T)",
+      "previous": "failed",
+      "current": "passed"
+    },
+    {
+      "profile": "p16-receivers",
+      "file": "resolution.test.ts",
+      "line": 1970,
+      "case": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — Scala (val x = new T)",
+      "previous": "failed",
+      "current": "passed"
+    },
+    {
+      "profile": "p16-receivers",
+      "file": "resolution.test.ts",
+      "line": 2074,
+      "case": "Resolution Module Local-variable receiver-type inference (#1108) infers a typed-parameter receiver, disambiguating same-named methods — PHP (f(T $x)) (#1125)",
+      "previous": "failed",
+      "current": "passed"
+    },
+    {
+      "profile": "p17-es",
+      "file": "resolution.test.ts",
+      "line": 1610,
+      "case": "Resolution Module Same-name method disambiguation (#1079) resolves C++ calls end-to-end to same-named classes in different files (#1079)",
+      "previous": "failed",
+      "current": "passed"
+    },
+    {
+      "profile": "p17-es",
+      "file": "resolution.test.ts",
+      "line": 1716,
+      "case": "Resolution Module Same-name method disambiguation (#1079) resolves an explicitly-qualified call to the definition in the caller's file (#1079)",
+      "previous": "failed",
+      "current": "passed"
+    }
+  ],
+  "losses": [],
+  "reference_outcome_changes": [],
+  "overlap_cases_without_passing_current_original": [
+    {
+      "profile": "local-install",
+      "file": null,
+      "line": 129,
+      "case": "Installer targets — contract codex location=global install preserves a pre-existing sibling MCP server (where applicable)"
+    }
+  ],
+  "scope": "Only the same unchanged original test identities in the previous paired profiles; excludes new profiles, not a proof of global nonregression."
+}

@@ -17,6 +17,8 @@ use std::{
 
 #[derive(Subcommand)]
 pub(crate) enum Commands {
+    /// Inspect or merge literal embedded-repository directories in one checkout; no scan.
+    ProjectConfig(config::ProjectArgs),
     /// Detach the exact --repo mapping from one project. Does not delete databases or hooks.
     Uninit {
         #[arg(default_value = ".")]
@@ -139,28 +141,39 @@ pub(super) fn index_report(
     id: &str,
     o: &cg_indexer::IndexOptions,
 ) -> Result<Value> {
-    let binding = crate::compat::index_binding(root);
-    let before = git::observe(root);
-    let r = cg_indexer::index(store, root, id, o)?;
-    let after = git::observe(root);
-    let prov = if before == after {
-        after
-    } else {
-        json!({"origin":"worktree","immutable":false,"gitState":"changedDuringIndex"})
+    #[cfg(unix)]
+    let (fd, verify) = {
+        use std::os::unix::fs::MetadataExt;
+        let md = root.symlink_metadata()?;
+        let expected = (md.dev(), md.ino());
+        let held = crate::watch_scope::HeldRoot::open(root, false)?;
+        let fd = held.duplicate()?;
+        (Some(fd), move || held.verify(root, expected))
     };
-    let mut local = prov.clone();
-    if let Some(binding) =
-        binding.filter(|b| crate::compat::index_binding(root).as_ref() == Some(b))
-    {
-        local["_localCliRoot"] = json!(binding);
-    }
-    store.set_provenance(id, &r.revision, &local)?;
+    #[cfg(not(unix))]
+    let (fd, verify) = (None, || Ok::<(), anyhow::Error>(()));
+    verify()?;
+    let before = git::observe(root);
+    verify()?;
+    let mut prov = Value::Null;
+    let r = cg_indexer::index_with_provenance(store, root, fd, id, o, || {
+        verify()?;
+        let after = git::observe(root);
+        verify()?;
+        prov = if before == after {
+            after
+        } else {
+            json!({"origin":"worktree","immutable":false,"gitState":"changedDuringIndex"})
+        };
+        Ok(prov.clone())
+    })?;
     let mut v = serde_json::to_value(r)?;
     v["provenance"] = prov;
     Ok(v)
 }
 pub(crate) fn run(cmd: Commands, db: &Path, repo: Option<&str>, compact: bool) -> Result<()> {
     match cmd {
+        Commands::ProjectConfig(a) => out(config::project(a)?, compact),
         Commands::Uninit { path, apply } => out(
             config::detach(
                 &safe_root(&path)?,
@@ -183,9 +196,8 @@ pub(crate) fn run(cmd: Commands, db: &Path, repo: Option<&str>, compact: bool) -
             ensure!(index.scip.is_empty(),"external SCIP artifacts are not pinned to this commit; use a working-tree sync for overlays");
             let tmp = git::materialize(&root, &commit)?;
             let id = selected_repo(tmp.path(), repo)?;
-            let r = cg_indexer::index(&mut store, tmp.path(), &id, &options(&index))?;
             let p = json!({"origin":"gitObject","commit":commit.to_ascii_lowercase(),"immutable":true,"gitState":"immutable","excluded":"symlinks and submodules"});
-            store.set_provenance(&id, &r.revision, &p)?;
+            let r = cg_indexer::index_with_provenance(&mut store, tmp.path(), None, &id, &options(&index), || Ok(p.clone()))?;
             let mut v = serde_json::to_value(r)?;
             v["provenance"] = p;
             out(v, compact)

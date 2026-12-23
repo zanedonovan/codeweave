@@ -1,0 +1,29 @@
+{
+  "packaging-unit": {
+    "ran": 30,
+    "outcome": "passed",
+    "log_sha256": "5368d842454f98fa0c41c3a9d91f219c1b2835e186fd2cc93fef685eac062abb"
+  },
+  "phase19-census-unit": {
+    "ran": 20,
+    "outcome": "passed",
+    "log_sha256": "197d7be1d99e8eee03d26bd9db4d4e6801278390441ae6da2a36dd0cd9120844"
+  },
+  "inputs": {
+    ".github/workflows/release-candidates.yml": "e15f26b9961c982ea35bb11cd8abb22273a1c6552510970500e9fb9a9e4bdaa7",
+    "packaging/native_attempt.py": "90a41590d0f60687de6f2b43ad71bc28c8fd30d2a8467a9a63c3ba5f8dd4dd03",
+    "packaging/test_native_attempt.py": "285e5b86cef60e870449f5f681522ec3014363511187a178c58ed52aad83b452",
+    "verification/quality/phase16_cohorts.py": "ff6015c6d799bda5e83681cd0ee4cb9c31f587841f4197b0dd6eba33c899bf7b",
+    "verification/quality/phase16_sites.cjs": "5f3690f4a6fd4a3a2343c658f3fe89db397208e3c8f391b55ada9beeaae321f2",
+    "verification/quality/test_phase16_cohorts.py": "cd29bcb097719613b8cdb468443c4fd228afa41d7129e4689d5c5895d4fc9f07",
+    "verification/quality/test_phase18_cohorts.py": "2d5920e9de844717a45f883106968fea7595f2cdb315c270b6993de2518322f9",
+    "verification/quality/test_phase19_cohorts.py": "b22631d63b5fbb155fbf0b62d17f1d4b27f3d1f528691dab31b095ca222a8a3d",
+    "verification/quality/fresh_navigation.py": "cf06302a050bd54cb62f7342c3883ba59b5a4dd9ea1672874de7df01069b36ca",
+    "verification/quality/full_local_parity.py": "5543ad82ba1f176f676446f96a6996835df3134c652f7b4130386a1169a42579",
+    "verification/quality/test_full_local_parity_navigation.py": "3a65fa8692f130101524c7a6085c7dfeacbc57a2d759c4c6802ea18f9dc458c2",
+    "verification/quality/phase19_cohorts.py": "3d939a19f05bb69f8041257034f887bca4b9ecc6695045adf1099b2cc0d171ed",
+    "verification/quality/compare_coverage.py": "89cc98dd2c6f5c9672d4b4027c21beb240c5d7af3b885413c04bd307101553bc",
+    "verification/quality/phase18_cohorts.py": "7d252ccf673eac4ebe8cf13e2e14eaf178bc06abe26a45dc43ea16f0617abd49"
+  },
+  "qualification": "Local current-attempt guard tests only. No hosted job, known release archive, promotion, or 19+3 product mutation replay is represented by these unit tests."
+}

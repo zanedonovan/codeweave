@@ -12,6 +12,7 @@ import re
 import subprocess
 import sys
 import fresh_sync
+import fresh_navigation
 import body_controls
 import body_dialect
 import whole_body as Q
@@ -129,7 +130,15 @@ def main():
         result['fresh_sync_workspace']=bundle
         extra=fresh_sync.validate(bundle,stamp=stamp,member=binding,sites=sites,other=pairs)
         result.update(report(sites,pairs|extra))
-        result['bounded_paired_declarations']=len(pairs)+len(extra)
+        observed=pairs|extra
+        result['bounded_paired_declarations']=len(observed)
+        navigation=fresh_navigation.measure(a.upstream,a.binary,binding,stamp)
+        result['fresh_navigation']=navigation
+        nav_pairs=fresh_navigation.validate(navigation,stamp=stamp,member=binding,sites=sites,other=observed)
+        result.update(report(sites,observed|nav_pairs))
+        result['bounded_paired_declarations']=len(observed)+len(nav_pairs)
+        result['navigation_counts']={'declarations':len(nav_pairs),'invocations':sum(len(v['invocations']) for v in nav_pairs.values()),'native_raw_pass':sum(r['native']['status']=='passed' for r in navigation['report']['cases'])}
+
 
     except (ValueError,TypeError,KeyError,OSError,subprocess.SubprocessError) as err:
         result['error']=str(err)

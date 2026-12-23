@@ -1,0 +1,264 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "original_sha256": "3330e3e039c7b1e0e5d24c62ea3c78930d4ed5ab42220067300439d059e70394",
+  "sdk_sha256": "bdfdb45dce446303729c0e6687f57da0c715ad5e2acfa5528824e6b414a7d160",
+  "cli_sha256": "07971363f69a70723a847e7fe3d9449f24515622123177e0e7d35344d78a6a8d",
+  "sources": {
+    "verification/dispatch18/adapter.mjs": "1cee1ebd65f0bffef1829d3fa9b76b8521c5811c8d490a512441b89941d17dcd",
+    "verification/dispatch18/run.py": "db5924c710a011b7f295efccb53a496eed8a201615c04ef6e8492f209aa48fd2",
+    "verification/config_navigation/adapter.mjs": "edd064c528f58a9d91c00b9f46b5c3bc86f86a6ae05bf08c9cc89eba4a9eb509",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "verification/file_views/sites.cjs": "62cfdaf6049b773612782ea4f511d892d925cde64e736576ce45b9d8c3a3f559"
+  },
+  "scope": "11 original SDK syntax bodies. Nine original Markdown expectations see real, unchanged native rmcp content; pass on a negative text assertion does not prove a native semantic feature. No post-pin SCIP regression counted here.",
+  "cases": [
+    {
+      "file": "dynamic-boundaries.test.ts",
+      "title": "scanDynamicDispatch detects a computed member call with a literal key",
+      "line": 32,
+      "expect_sites": 5,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "dynamic-boundaries.test.ts",
+      "title": "scanDynamicDispatch detects a computed member call with a runtime key (no key extracted)",
+      "line": 42,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "dynamic-boundaries.test.ts",
+      "title": "scanDynamicDispatch does not fire on dispatch shapes inside comments or strings",
+      "line": 50,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "dynamic-boundaries.test.ts",
+      "title": "scanDynamicDispatch does not treat plain indexing or array literals as dispatch",
+      "line": 61,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "dynamic-boundaries.test.ts",
+      "title": "scanDynamicDispatch detects python getattr immediate-call",
+      "line": 66,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "dynamic-boundaries.test.ts",
+      "title": "scanDynamicDispatch detects two-step getattr only when the assigned name is called later",
+      "line": 73,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "dynamic-boundaries.test.ts",
+      "title": "scanDynamicDispatch detects ruby send with a symbol key",
+      "line": 84,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "dynamic-boundaries.test.ts",
+      "title": "scanDynamicDispatch detects typed message dispatch and marks the key as a type",
+      "line": 92,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "dynamic-boundaries.test.ts",
+      "title": "scanDynamicDispatch detects runtime-keyed emit but not literal-keyed emit",
+      "line": 101,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "dynamic-boundaries.test.ts",
+      "title": "scanDynamicDispatch dedupes repeated same-form/same-key sites and counts the extras",
+      "line": 112,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "dynamic-boundaries.test.ts",
+      "title": "scanDynamicDispatch detects reflective dispatch with a literal method name as key",
+      "line": 125,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "dynamic-boundaries.test.ts",
+      "title": "spannercg_explore \u2014 dynamic boundaries announces the boundary site and shortlists the keyed candidate",
+      "line": 160,
+      "expect_sites": 7,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"blastRadius\":{\"groups\":[],\"heuristi\u2026' to contain '**Dynamic boundaries'"
+      }
+    },
+    {
+      "file": "dynamic-boundaries.test.ts",
+      "title": "spannercg_explore \u2014 dynamic boundaries announces a runtime-keyed boundary with no candidate list",
+      "line": 192,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"blastRadius\":{\"groups\":[],\"heuristi\u2026' to contain '**Dynamic boundaries'"
+      }
+    },
+    {
+      "file": "dynamic-boundaries.test.ts",
+      "title": "spannercg_explore \u2014 dynamic boundaries surfaces the boundary even when the other symbol is not in the graph",
+      "line": 215,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"blastRadius\":{\"groups\":[],\"heuristi\u2026' to contain '**Dynamic boundaries'"
+      }
+    },
+    {
+      "file": "dynamic-boundaries.test.ts",
+      "title": "spannercg_explore \u2014 dynamic boundaries renders a direct synthesized emit\u2192handler hop as a dynamic-dispatch link (#687 criterion 1)",
+      "line": 235,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"blastRadius\":{\"groups\":[],\"heuristi\u2026' to contain '**Dynamic-dispatch links among your s\u2026'"
+      }
+    },
+    {
+      "file": "dynamic-boundaries.test.ts",
+      "title": "spannercg_explore \u2014 dynamic boundaries never adds the section to a fully connected flow",
+      "line": 272,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"blastRadius\":{\"groups\":[{\"directCal\u2026' to contain '**Flow'"
+      }
+    },
+    {
+      "file": "dynamic-boundaries.test.ts",
+      "title": "spannercg_explore \u2014 dynamic boundaries python getattr dispatch surfaces with a prefix-key candidate",
+      "line": 287,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"blastRadius\":{\"groups\":[],\"heuristi\u2026' to contain '**Dynamic boundaries'"
+      }
+    },
+    {
+      "file": "dynamic-boundaries.test.ts",
+      "title": "spannercg_explore \u2014 interface dispatch announces the interface, the TRUE implementer count, and sample targets",
+      "line": 365,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"blastRadius\":{\"groups\":[{\"directCal\u2026' to contain '**Interface dispatch (a named method \u2026'"
+      }
+    },
+    {
+      "file": "dynamic-boundaries.test.ts",
+      "title": "spannercg_explore \u2014 interface dispatch stays SILENT on a fully connected flow with no polymorphic family",
+      "line": 379,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"blastRadius\":{\"groups\":[{\"directCal\u2026' to contain '**Flow'"
+      }
+    },
+    {
+      "file": "dynamic-boundaries.test.ts",
+      "title": "spannercg_explore \u2014 interface dispatch stays SILENT when the interface family is below the polymorphism threshold (3 impls)",
+      "line": 394,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    }
+  ]
+}

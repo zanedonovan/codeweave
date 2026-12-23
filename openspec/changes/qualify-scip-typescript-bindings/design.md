@@ -1,0 +1,4 @@
+## Design
+Precompute an identifier-range map from a clean syntax tree and the actual indexed nodes, using declaration and enclosing export anchors where needed. A compiler occurrence in a body, comment or adjacent declaration cannot bind its owner by name alone. Compiler-covered files do not silently regain name-based inferred calls. Keep the existing archive transaction boundary and current explicit multi-input conflict rejection.
+
+Store canonically reversed path-component keys for indexed paths and inspect at most the first two prefix matches for a suffix lookup. Test ambiguous suffixes, underscore/percent literals, multiple owning projects and exact selection. Prove identity with a locked scip-typescript/tsc compiler fixture. Compare old, identical-input upgrade, warm no-op, independently fresh and then shifted source with regenerated corpus. Source-only private receipts do not substitute for untouched assertion bodies.

@@ -3,6 +3,7 @@
 //! in another project is never a fallback for an unresolved receiver name.
 //! Deliberately excludes namespaces, templates, implicit conversions and
 //! overload selection by rank. Use compiler SCIP data for those.
+mod inline_sites;
 mod objc;
 mod parameter_call;
 mod scan;
@@ -61,6 +62,7 @@ struct ParameterCall {
 }
 #[derive(Default)]
 struct Unit {
+    inline_sites: Vec<Edge>,
     parameter_calls: Vec<ParameterCall>,
     file_id: String,
     contains_unmodelled_directives: bool,
@@ -149,6 +151,11 @@ impl Bridge {
         for (p, u) in &self.units {
             if covered.contains(p.as_str()) {
                 continue;
+            }
+            if !u.inline_sites.is_empty() {
+                out.entry(p.clone())
+                    .or_default()
+                    .extend(u.inline_sites.iter().cloned());
             }
             for c in &u.parameter_calls {
                 let Some((decl, class)) = class(p, &c.class) else {

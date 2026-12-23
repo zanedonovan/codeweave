@@ -757,3 +757,54 @@ fn repository_file_prefixes_are_lexical_and_cannot_escape_or_leak_through_siblin
 
 #[path = "support/batch_checks.rs"]
 mod batch_checks;
+
+#[test]
+fn task_context_stays_inside_selected_repo_even_when_a_scip_link_exists() {
+    let mut store = Store::memory().unwrap();
+    let mut sibling = fixture("other", "rev-vendor");
+    let symbol = "rust cargo ext 2.0 candidate().";
+    sibling.files[0].nodes[0].scip_symbol = Some(symbol.into());
+    sibling.files[0].source =
+        Some("fn alpha(){/* other_repository_marker */}\nfn beta(){}\nfn gamma(){}\n".into());
+    let mut root = fixture("app", "rev-local");
+    root.files[0].references.push(Reference {
+        from_node_id: "b".into(),
+        reference_kind: "calls".into(),
+        reference_name: "alpha".into(),
+        line: 2,
+        column: 3,
+        scip_symbol: Some(symbol.into()),
+        ..Default::default()
+    });
+    store.replace(&sibling).unwrap();
+    store.replace(&root).unwrap();
+    let walk = q(&store, "app", "callees", json!({"symbol":"beta"}));
+    assert!(walk["edges"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|e| e["to"]["repo"] == "other" && e["provenance"] == "scip"));
+    let v = q(
+        &store,
+        "app",
+        "task_context",
+        json!({"query":"beta","depth":2}),
+    );
+    assert!(v["nodes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|n| n["id"] == "b" && n["entryEvidence"].is_string()));
+    assert!(v["nodes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|n| n["repo"] == "app"));
+    assert!(v["edges"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|e| e["from"]["repo"] == "app" && e["to"]["repo"] == "app"));
+    assert!(!v.to_string().contains("other_repository_marker"));
+    assert_eq!(v["revisions"], json!({"app":"rev-local"}));
+}

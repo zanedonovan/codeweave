@@ -200,3 +200,68 @@ pub(super) fn sites<'t>(fw: &str, n: Ast<'t>, s: &str) -> Vec<Hit<'t>> {
     .into_iter()
     .collect()
 }
+
+#[cfg(test)]
+mod tests {
+    use crate::route_candidates::inspect;
+    fn pairs(fw: &str, path: &str, src: &str) -> Vec<(String, String, u32, u32)> {
+        let result = inspect(fw, path, src).unwrap();
+        assert_eq!(result.references.len(), result.nodes.len());
+        result
+            .nodes
+            .into_iter()
+            .zip(result.references)
+            .map(|(n, r)| {
+                assert_eq!(n.id, r.from_node_id);
+                assert_eq!(n.metadata["registrationVerified"], false);
+                assert_eq!(r.reference_kind, "references");
+                (n.name, r.reference_name, r.line, r.column)
+            })
+            .collect()
+    }
+    #[test]
+    fn php_resource_and_class_array_have_distinct_source_coordinates() {
+        let src="Route::resource('users', User::class);\nRoute::get('/users', [User::class, 'show']);\nRoute::put('/save', 'Admin@save');";
+        assert_eq!(
+            pairs("laravel", "routes/web.php", src),
+            vec![
+                ("RESOURCE /users".into(), "User".into(), 1, 25),
+                ("GET /users".into(), "User@show".into(), 2, 35),
+                ("PUT /save".into(), "Admin@save".into(), 3, 20)
+            ]
+        );
+        for bad in [
+            "Other::get('/p','C@m');",
+            "Route::get('/p', [User::TOKEN, 'show']);",
+            "Route::get('/p', [User::class, $dynamic]);",
+            "Route::get('relative','A@b');",
+            "Route::get('/p','A@b@c');",
+            "Route::get('/p',[A::class,'b','c']);",
+            "Route::resource($p, A::class);",
+        ] {
+            assert!(pairs("laravel", "routes/web.php", bad).is_empty(), "{bad}");
+        }
+    }
+    #[test]
+    fn rails_path_and_handler_literals_must_both_be_supported() {
+        let src = "get '/items', to: 'api/items#show'\npost '/items' => 'items#create'";
+        assert_eq!(
+            pairs("rails", "config/routes.rb", src),
+            vec![
+                ("GET /items".into(), "api/items#show".into(), 1, 18),
+                ("POST /items".into(), "items#create".into(), 2, 17)
+            ]
+        );
+        for bad in [
+            "router.get '/p', to: 'a#b'",
+            "get url, to: 'a#b'",
+            "get '/p', to: target",
+            "get '/p', via: 'a#b'",
+            "get 'relative', to: 'a#b'",
+            "get '/p', to: 'bad//path#f'",
+            "get '/p', to: 'app#'",
+        ] {
+            assert!(pairs("rails", "config/routes.rb", bad).is_empty(), "{bad}");
+        }
+    }
+}

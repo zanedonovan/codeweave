@@ -6,12 +6,6 @@ use checkout::Checkout;
 use serde_json::{json, Value};
 use std::path::Path;
 
-/// A binding is a private revision-local digest. No absolute host path is published.
-/// Unsupported platforms still get a fully usable source-retention-only index.
-pub(super) fn index_binding(root: &Path) -> Option<String> {
-    Checkout::open(root).ok()?.binding().ok()
-}
-
 /// Pin the same checkout handle used for authorization; do not reopen it by path.
 pub(super) fn changes(
     store: &Store,

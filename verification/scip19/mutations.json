@@ -1,0 +1,41 @@
+{
+  "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "scope": "Four named, compiling diff-based mutations. Not all possible mutations.",
+  "source_sha256": {
+    "inspect.rs": "cabeb7418da31f77620fed6e5a4667bd87b98dfadd483deab8c90b0a9c3f4790",
+    "js_names.rs": "3b1d54078d008f527000c0b5cddf95bb5a4b79a35061ce57d272f400bb7a6060",
+    "suffix.rs": "1ed966cd0a0a692dcb25aabac744e5e0541ff52c25eb13b525fcebdf51a31da2"
+  },
+  "script_sha256": "15f70077a65dbcaaf3a6b16497a36953a2646f187257bc1834328a7277adab3a",
+  "records": [
+    {
+      "baseline": "indexer-overlay",
+      "tests": 17,
+      "binary_sha256": "221e84357d9afd8702be863bf56a8a399eaf92beb8b357de9ce570f1d69dcce3"
+    },
+    {
+      "name": "accept-first-suffix",
+      "test": "overlay::suffix::suffixes_match_complete_literal_components_and_only_unique_paths",
+      "state": "killed",
+      "binary_sha256": "0991a4467e2ad953dc99e031e1268dfa2d3d9771cd9688f70fdb8a5e9a38c910"
+    },
+    {
+      "name": "drop-arrow-anchor",
+      "test": "overlay::js_names::tests::expression_receiver_and_argument_vs_invoked_name",
+      "state": "killed",
+      "binary_sha256": "5cd7d47c29e30910c55288cfdd6c8c363fe5120a3e2b988fa435090614225d1b"
+    },
+    {
+      "name": "tagged-template-is-call",
+      "test": "overlay::js_names::tests::expression_receiver_and_argument_vs_invoked_name",
+      "state": "killed",
+      "binary_sha256": "d1b8546ca8e737cb49333348f3d93c99655c3c49723ab4ea473d26210cb9a725"
+    },
+    {
+      "name": "ignore-serialized-escaping",
+      "test": "overlay::inspect::tests::malformed_wire_ranges_and_json_escaping_fail_closed",
+      "state": "killed",
+      "binary_sha256": "6c1a2015164059c35f17d78c76c2b761692f6347cc124931d61673df71e4a7c8"
+    }
+  ]
+}

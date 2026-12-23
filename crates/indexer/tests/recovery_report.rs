@@ -70,3 +70,44 @@ fn partial_file_path_sample_is_bounded_by_characters_without_splitting_utf8() {
         canonical
     );
 }
+
+#[test]
+fn observed_provenance_failure_or_forged_binding_never_replaces_a_revision() {
+    use cg_indexer::index_with_provenance;
+    let d = tempfile::tempdir().unwrap();
+    let root = d.path();
+    let f = root.join("app.ts");
+    let mut s = cg_core::Store::memory().unwrap();
+    std::fs::write(&f, "export const first=1;").unwrap();
+    let a = cg_indexer::index(&mut s, root, "one", &Default::default())
+        .unwrap()
+        .revision;
+    std::fs::write(&f, "export const next=2;").unwrap();
+    for fail in [true, false] {
+        let r = index_with_provenance(&mut s, root, None, "one", &Default::default(), || {
+            if fail {
+                anyhow::bail!("observation incomplete")
+            }
+            Ok(serde_json::json!({"_localCliRoot":"not authorized"}))
+        });
+        let error = r.err().unwrap().to_string();
+        assert!(error.contains(if fail { "incomplete" } else { "held directory" }));
+        let current = s.snapshot("one").unwrap().unwrap();
+        assert_eq!(current.revision, a);
+        assert!(current
+            .files
+            .iter()
+            .flat_map(|f| &f.nodes)
+            .any(|n| n.name == "first"));
+    }
+    let b = index_with_provenance(&mut s, root, None, "one", &Default::default(), || {
+        Ok(serde_json::json!({"origin":"manual"}))
+    })
+    .unwrap();
+    assert_ne!(a, b.revision);
+    assert_eq!(
+        s.query(Some("one"), "status", &serde_json::json!({}))
+            .unwrap()["provenance"]["origin"],
+        "manual"
+    );
+}

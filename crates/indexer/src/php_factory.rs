@@ -1,5 +1,6 @@
 //! Class::factory(literal)->member(literal), in a single directory / namespace.
 //! Evidence is a declaration, not proof Composer's runtime loaded that class.
+mod local;
 use super::factory_sites::*;
 use cg_core::{Edge, GraphFile, Reference};
 use std::collections::{BTreeMap, BTreeSet};
@@ -24,6 +25,7 @@ struct Use {
 }
 #[derive(Default)]
 pub(super) struct Bridge {
+    locals: BTreeMap<String, Vec<(String, Edge)>>,
     definitions: BTreeMap<String, usize>,
     uncertain: BTreeSet<String>,
     by_dir: BTreeMap<(String, String), Classes>,
@@ -150,6 +152,8 @@ impl Bridge {
             return;
         } // No fallback through unknown/imported aliases.
         let sites = Sites::new(f, s);
+        self.locals
+            .insert(f.path.clone(), local::collect(f, s, root, ns, &sites));
         let mut declarations = Classes::new();
         let mut caller_ids = BTreeMap::new();
         for class in children(root).filter(|n| n.kind() == "class_declaration") {
@@ -245,6 +249,20 @@ impl Bridge {
             }
         }
         let mut out = BTreeMap::<String, Vec<Edge>>::new();
+        for (path, xs) in self.locals {
+            if covered.contains(path.as_str()) {
+                continue;
+            }
+            for (fq, e) in xs {
+                if self.definitions.get(&fq) == Some(&1)
+                    && !self
+                        .uncertain
+                        .contains(fq.rsplit('\\').next().unwrap_or(&fq))
+                {
+                    out.entry(path.clone()).or_default().push(e);
+                }
+            }
+        }
         for (path, (dir, sites)) in &self.uses {
             if covered.contains(path.as_str()) {
                 continue;

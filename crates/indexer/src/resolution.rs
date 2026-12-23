@@ -783,8 +783,13 @@ pub fn resolve(
                     lookup.python_import_file(f, &r.reference_name)
                 } else {
                     infrastructure
-                        .target(f, r, iac_attrs)
-                        .map(|id| (id, "infrastructure-scope"))
+                        .target(f, r, iac_attrs, covered)
+                        .map(|id| {
+                            let basis = if f.language == "terraform" && r.reference_name.contains(":remote-output.") {
+                                "terraform-remote-output-candidate"
+                            } else { "infrastructure-scope" };
+                            (id, basis)
+                        })
                         .or_else(celery)
                         .or_else(|| {
                             factories
@@ -843,6 +848,8 @@ pub fn resolve(
                         provenance: "heuristic".into(),
                         metadata: if r.reference_kind == "function_ref" {
                             json!({"basis":basis,"fnRef":true,"refKey":ref_key})
+                        } else if basis == "terraform-remote-output-candidate" {
+                            json!({"basis":basis,"stateVerified":false,"inputsEvaluated":false})
                         } else if basis == "celery-dispatch" {
                             json!({"basis":basis,"synthesizedBy":basis,"dispatchVerified":false})
                         } else {

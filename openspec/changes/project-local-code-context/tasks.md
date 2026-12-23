@@ -1,0 +1,3 @@
+- [x] Implement the one-snapshot, retention-aware context projection with actual ranked roots, scoped walks, closed edges and bounded text. See `task_context::tests` and `task_context_stays_inside_selected_repo_even_when_a_scip_link_exists`.
+- [x] Exercise all 17 original bodies with observed assertion calls per lane. See `verification/task_context/original-observed.json` (17 reference, 14 default, 17 retained). The conditional default case receives no assertion credit.
+- [x] Verify public CLI evidence and default MCP discovery independently. See `verification/task_context/public-observed.json` and the read-only review of the focused scope.

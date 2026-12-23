@@ -1,0 +1,1090 @@
+{
+  "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "product_commit": "5322e00c007f032464a4f9f633b98ff9dd9f481c",
+  "binary_sha256": "07971363f69a70723a847e7fe3d9449f24515622123177e0e7d35344d78a6a8d",
+  "prior_ledger_sha256": "f7bb59c7a9a849378b81fae082d79636dc4a1a4ca99f074f53b55772a7166705",
+  "recognized_census": 2920,
+  "whole_before": 786,
+  "whole_after": 865,
+  "any_before": 1000,
+  "any_after": 1066,
+  "unlinked": 1854,
+  "new_runtime_counts": {
+    "paired": 81,
+    "native_raw_pass": 81,
+    "reference_only": 4
+  },
+  "profiles": {
+    "c-rules": {
+      "source_sha256": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a",
+      "report_sha256": "8484762250dec94867b1872315ac9accddd72fd33fe29cfbc3945cf58114a81f",
+      "counts": {
+        "paired": 46,
+        "native_raw_pass": 46
+      },
+      "cases": [
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction C/C++ return type capture (#645) captures the normalized return type of a C++ method/function",
+          "line": 2856,
+          "expect_sites": 3,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction C/C++ return type capture (#645) unwraps a smart-pointer return type to its pointee",
+          "line": 2877,
+          "expect_sites": 1,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction C++ macro-prefixed class/struct misparse (#946 → recovered in #1061) recovers a macro-annotated class that inherits (no phantom, real class + base edge)",
+          "line": 2900,
+          "expect_sites": 5,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction C++ macro-prefixed class/struct misparse (#946 → recovered in #1061) recovers the struct variant too, without disturbing a genuine class",
+          "line": 2941,
+          "expect_sites": 4,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction C++ export-macro class recovery (#1061) recovers UE *_API classes and the inheritance edge (the issue repro)",
+          "line": 2971,
+          "expect_sites": 4,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction C++ export-macro class recovery (#1061) blankCppExportMacros blanks only the header macro, offset-preserving",
+          "line": 2987,
+          "expect_sites": 3,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction C++ export-macro class recovery (#1061) does NOT blank an all-caps class NAME or an elaborated-type var decl",
+          "line": 3008,
+          "expect_sites": 3,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction C++ in-body reflection-macro annotations do not collapse the class (UE) recovers a heavily-reflected class with multiple inheritance + members",
+          "line": 3157,
+          "expect_sites": 3,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction C++ in-body reflection-macro annotations do not collapse the class (UE) strips line-leading no-semicolon ALL-CAPS calls, offset-preserving",
+          "line": 3185,
+          "expect_sites": 7,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction C++ in-body reflection-macro annotations do not collapse the class (UE) does NOT blank expression / condition / statement / init-list macro uses",
+          "line": 3200,
+          "expect_sites": 1,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction C++ member/method-level export macros do not orphan declarations (UE) recovers a class + base + members when members are *_API-prefixed",
+          "line": 3220,
+          "expect_sites": 3,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction C++ member/method-level export macros do not orphan declarations (UE) blanks only the suffix macro before a declaration, offset-preserving",
+          "line": 3243,
+          "expect_sites": 8,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction C++ member/method-level export macros do not orphan declarations (UE) does NOT blank an *_API token used as a value or in non-declaration position",
+          "line": 3256,
+          "expect_sites": 1,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction C++ member/method-level export macros do not orphan declarations (UE) leaves a genuine _API-suffixed word alone when it is itself the name",
+          "line": 3268,
+          "expect_sites": 1,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction C++ mid-line UE annotation macros do not collapse the enum/class (UE) recovers a class whose in-body using-alias carries a mid-line UE_DEPRECATED",
+          "line": 3281,
+          "expect_sites": 3,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction C++ mid-line UE annotation macros do not collapse the enum/class (UE) blanks mid-line UMETA/UPARAM/UE_DEPRECATED with balanced parens, offset-preserving",
+          "line": 3301,
+          "expect_sites": 7,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction C++ mid-line UE annotation macros do not collapse the enum/class (UE) does NOT touch source without those UE-only macro names",
+          "line": 3315,
+          "expect_sites": 1,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction C++ dense Unreal-Engine header regression (#1160/#1158) recovers a ~240-macro reflected class, its base clause, and every decorated member",
+          "line": 3365,
+          "expect_sites": 5,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction C++ dense Unreal-Engine header regression (#1160/#1158) recovers a UENUM whose values carry mid-line UMETA",
+          "line": 3382,
+          "expect_sites": 1,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction C++ universal macro-mangled name recovery recovers the name from a completely unknown macro (no list entry)",
+          "line": 4021,
+          "expect_sites": 3,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction C++ universal macro-mangled name recovery recoverMangledCppName only touches already-mangled names, with guards",
+          "line": 4027,
+          "expect_sites": 9,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction C++ universal macro-mangled name recovery does not disturb clean C++ names or non-C++ (Kotlin backtick) names",
+          "line": 4042,
+          "expect_sites": 2,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction C++ universal macro-mangled name recovery curated list now also covers Qt / Folly / Abseil / LLVM / V8 / Eigen / rapidjson (full recovery)",
+          "line": 4052,
+          "expect_sites": 6,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction C++ universal macro-mangled name recovery curated list spans the broader ecosystem (Mozilla, GLM, Bullet, OpenCV, Skia, EASTL, protobuf, fmt, Windows conventions)",
+          "line": 4065,
+          "expect_sites": 10,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction C++ templated base-class inheritance (#1043) strips template args from a templated base so the extends ref is the bare name",
+          "line": 4090,
+          "expect_sites": 5,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction C++ templated base-class inheritance (#1043) stripCppTemplateArgs removes balanced <…> at any depth and is a no-op without them",
+          "line": 4116,
+          "expect_sites": 6,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction C leading attribute macro before typedef return type (#1211) recovers the issue's full isolation table under their real names",
+          "line": 4132,
+          "expect_sites": 2,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction C leading attribute macro before typedef return type (#1211) blankCLeadingAttrMacros only touches the MACRO-ret-name-( definition shape",
+          "line": 4156,
+          "expect_sites": 6,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction C++ stack-allocation construction (#1035) emits an instantiates ref for direct-init and brace-init",
+          "line": 4249,
+          "expect_sites": 2,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction C++ stack-allocation construction (#1035) strips template args and namespace to the bare class name",
+          "line": 4254,
+          "expect_sites": 2,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction C++ stack-allocation construction (#1035) does not emit for primitives, default construction, or the most-vexing parse",
+          "line": 4260,
+          "expect_sites": 5,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "Import Extraction C++ stack-allocation construction (#1035) emits a single instantiates ref for a multi-declarator statement",
+          "line": 4268,
+          "expect_sites": 1,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "C/C++ kernel-port preParse blanks (R7a) blankCCplusplusGuardBodies blanks extern-C guard bodies, keeps directives",
+          "line": 11178,
+          "expect_sites": 6,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "C/C++ kernel-port preParse blanks (R7a) blankLoneMacroLines blanks namespace-management macros, spares expression operands",
+          "line": 11208,
+          "expect_sites": 6,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "C/C++ kernel-port preParse blanks (R7a) blankCStatementMacroCalls blanks indented iterator macros, keeps the block",
+          "line": 11226,
+          "expect_sites": 7,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "C/C++ kernel-port preParse blanks (R7a) blankCTrailingParamAttrMacros blanks `name UNUSED` params, spares call args",
+          "line": 11252,
+          "expect_sites": 4,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "C/C++ kernel-port preParse blanks (R7a) blankCKernelAnnotations blanks sparse/section dunders, spares parameterized ones and real types",
+          "line": 11265,
+          "expect_sites": 8,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "C/C++ kernel-port preParse blanks (R7a) blankCParameterizedAnnotationMacros blanks name+args whole, eats a stranded field semicolon",
+          "line": 11291,
+          "expect_sites": 7,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "C/C++ kernel-port preParse blanks (R7a) blankCTypeKeywordArgs blanks bare type-keyword call args, spares valid look-alikes",
+          "line": 11316,
+          "expect_sites": 8,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "C/C++ kernel-port preParse blanks (R7a) blankCFileScopePrefixedDeclMacros blanks static/extern CAPS-macro lines at any scope",
+          "line": 11352,
+          "expect_sites": 5,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "C/C++ kernel-port preParse blanks (R7a) rewriteCPrefixedDeclMacroInitializers rewrites `static CAPS(type, name) = {` into the declaration",
+          "line": 11373,
+          "expect_sites": 7,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "C/C++ kernel-port preParse blanks (R7a) blankCVaArgQualifiedTypeArgs blanks multi-token va_arg types, spares single tokens",
+          "line": 11391,
+          "expect_sites": 3,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "C/C++ kernel-port preParse blanks (R7a) blankCNamedVariadicDefineDots blanks only the dots of GNU named-variadic params",
+          "line": 11400,
+          "expect_sites": 4,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "C/C++ kernel-port preParse blanks (R7a) blankCSandwichedAnnotations and blankCAutoInference: sandwich and C23-auto guards",
+          "line": 11411,
+          "expect_sites": 7,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "C/C++ kernel-port preParse blanks (R7a) blankCStatementMacroCalls spans wrapped iterator macros, spares wrapped real calls",
+          "line": 11432,
+          "expect_sites": 6,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "extraction.test.ts",
+          "title": "C/C++ kernel-port preParse blanks (R7a) restoreDirectiveLines keeps #define lines out of the blanking blast radius",
+          "line": 11456,
+          "expect_sites": 3,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        }
+      ]
+    },
+    "pending": {
+      "source_sha256": "79027c5840bf15256b88121157147e2b843067444c86617c0ac0fbce096ff335",
+      "report_sha256": "d88fbe9664d84a5631985e41cbf5834260d31cabe26e55df6830ed7c47c6a3be",
+      "counts": {
+        "paired": 8,
+        "native_raw_pass": 8
+      },
+      "cases": [
+        {
+          "file": "watcher.test.ts",
+          "title": "FileWatcher debounced sync should trigger sync after file change",
+          "line": 403,
+          "expect_sites": 1,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "watcher.test.ts",
+          "title": "FileWatcher debounced sync should debounce rapid changes into a single sync",
+          "line": 418,
+          "expect_sites": 1,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "watcher.test.ts",
+          "title": "FileWatcher pending file tracking (#403) should expose edited paths via getPendingFiles before sync fires",
+          "line": 559,
+          "expect_sites": 5,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "watcher.test.ts",
+          "title": "FileWatcher pending file tracking (#403) should clear an entry only after a successful sync absorbing that edit",
+          "line": 583,
+          "expect_sites": 2,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "watcher.test.ts",
+          "title": "FileWatcher pending file tracking (#403) should keep entries unchanged when sync fails (rescheduled work sees the same set)",
+          "line": 602,
+          "expect_sites": 1,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "watcher.test.ts",
+          "title": "FileWatcher pending file tracking (#403) should retain pending files and retry when syncFn throws LockUnavailableError (#449)",
+          "line": 631,
+          "expect_sites": 6,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "watcher.test.ts",
+          "title": "FileWatcher callbacks should call onSyncComplete after successful sync",
+          "line": 673,
+          "expect_sites": 1,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "watcher.test.ts",
+          "title": "FileWatcher callbacks should call onSyncError when sync throws",
+          "line": 691,
+          "expect_sites": 2,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        }
+      ]
+    },
+    "go": {
+      "source_sha256": "2b6550c7537f3d3f763bef460f6a925ac81836d64eda3796c4815cea8cec4c2a",
+      "report_sha256": "e5c30ed80035a6a12b7427be85b290bd2f8c09337a58d705311c07527abb5d87",
+      "counts": {
+        "paired": 14,
+        "native_raw_pass": 14
+      },
+      "cases": [
+        {
+          "file": "frameworks.test.ts",
+          "title": "goResolver.extract extracts route from r.GET",
+          "line": 933,
+          "expect_sites": 2,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "title": "goResolver.extract extracts route from router.HandleFunc",
+          "line": 940,
+          "expect_sites": 1,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "title": "goResolver.extract extracts gorilla/mux HandleFunc on a subrouter var, ignoring chained .Methods()",
+          "line": 946,
+          "expect_sites": 1,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "title": "goResolver.extract does NOT treat verb-named method calls with non-path args as routes (#1259)",
+          "line": 954,
+          "expect_sites": 1,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "title": "goResolver.extract keeps real registrations whose paths start with \"/\" for every router style",
+          "line": 968,
+          "expect_sites": 1,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "title": "goResolver.extract recognizes Go 1.22 \"METHOD /path\" patterns on HandleFunc and extracts the method",
+          "line": 978,
+          "expect_sites": 2,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "title": "goframeResolver detects GoFrame from a gogf/gf dependency in go.mod",
+          "line": 989,
+          "expect_sites": 2,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "title": "goframeResolver extracts a route node from a g.Meta request struct (method upper-cased)",
+          "line": 999,
+          "expect_sites": 4,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "title": "goframeResolver is independent of g.Meta tag attribute order",
+          "line": 1016,
+          "expect_sites": 2,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "title": "goframeResolver skips a response g.Meta that has no path (mime-only) and other non-route metadata",
+          "line": 1025,
+          "expect_sites": 1,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "title": "goframeResolver defaults method to ANY when method: is omitted",
+          "line": 1034,
+          "expect_sites": 1,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "title": "goframeResolver extracts every request struct in a multi-route api file",
+          "line": 1042,
+          "expect_sites": 1,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "title": "goframeResolver returns nothing for a non-go file or a file without g.Meta",
+          "line": 1052,
+          "expect_sites": 2,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "frameworks.test.ts",
+          "title": "framework extractors ignore commented-out routes go: skips // and /* */ commented router.METHOD calls",
+          "line": 1717,
+          "expect_sites": 2,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        }
+      ]
+    },
+    "refresh": {
+      "source_sha256": "5da01499c2492db3322cd15f9e39899c31e86953eaa41f9fed27bf41208e6abe",
+      "report_sha256": "dd0d82713e29897d7cd2a7627d2acdbc3effc29d935a575f5e6c999598c46afb",
+      "counts": {
+        "paired": 13,
+        "native_raw_pass": 13,
+        "reference_only": 4
+      },
+      "cases": [
+        {
+          "file": "installer-targets.test.ts",
+          "line": 1295,
+          "title": "Installer targets — TOML serializer (Codex backbone) builds a [mcp_servers.spannercg] block with command + args",
+          "expect_sites": 3,
+          "reference_only": false,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "installer-targets.test.ts",
+          "line": 1305,
+          "title": "Installer targets — TOML serializer (Codex backbone) upsert inserts into empty content",
+          "expect_sites": 2,
+          "reference_only": false,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "installer-targets.test.ts",
+          "line": 1312,
+          "title": "Installer targets — TOML serializer (Codex backbone) upsert is idempotent — second call returns unchanged",
+          "expect_sites": 2,
+          "reference_only": false,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "installer-targets.test.ts",
+          "line": 1320,
+          "title": "Installer targets — TOML serializer (Codex backbone) upsert replaces an existing block in place, preserving sibling tables",
+          "expect_sites": 7,
+          "reference_only": false,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "installer-targets.test.ts",
+          "line": 1347,
+          "title": "Installer targets — TOML serializer (Codex backbone) removeTomlTable strips the block and preserves siblings",
+          "expect_sites": 4,
+          "reference_only": false,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "installer-targets.test.ts",
+          "line": 1363,
+          "title": "Installer targets — TOML serializer (Codex backbone) removeTomlTable on missing table returns not-found, no content change",
+          "expect_sites": 2,
+          "reference_only": false,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "installer-targets.test.ts",
+          "line": 1370,
+          "title": "Installer targets — TOML serializer (Codex backbone) upsert preserves an array-of-tables sibling [[foo]]",
+          "expect_sites": 2,
+          "reference_only": false,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "installer-targets.test.ts",
+          "line": 1385,
+          "title": "Installer targets — TOML serializer (Codex backbone) upsert replaces the managed table without consuming trailing array-of-tables siblings",
+          "expect_sites": 2,
+          "reference_only": false,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "installer-targets.test.ts",
+          "line": 1414,
+          "title": "Installer targets — TOML serializer (Codex backbone) remove preserves trailing array-of-tables siblings byte-for-byte",
+          "expect_sites": 2,
+          "reference_only": false,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "installer-targets.test.ts",
+          "line": 1439,
+          "title": "Installer targets — TOML serializer (Codex backbone) preserves a trailing table header with inner whitespace",
+          "expect_sites": 2,
+          "reference_only": false,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "installer-targets.test.ts",
+          "line": 1439,
+          "title": "Installer targets — TOML serializer (Codex backbone) preserves a trailing array-of-tables header with inner whitespace",
+          "expect_sites": 2,
+          "reference_only": false,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "installer-targets.test.ts",
+          "line": 1463,
+          "title": "Installer targets — TOML serializer (Codex backbone) ignores header-shaped text inside a multiline basic string",
+          "expect_sites": 2,
+          "reference_only": false,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "installer-targets.test.ts",
+          "line": 1463,
+          "title": "Installer targets — TOML serializer (Codex backbone) ignores header-shaped text inside a multiline literal string",
+          "expect_sites": 2,
+          "reference_only": false,
+          "reference": {
+            "status": "passed"
+          },
+          "native": {
+            "status": "passed"
+          }
+        },
+        {
+          "file": "installer-targets.test.ts",
+          "line": 1581,
+          "title": "Installer — uninstallTargets sweep (spannercg uninstall) a --target subset removes only the chosen agents, leaving siblings configured",
+          "expect_sites": 4,
+          "reference_only": true,
+          "reference": {
+            "status": "passed"
+          },
+          "native": null
+        },
+        {
+          "file": "installer-targets.test.ts",
+          "line": 1634,
+          "title": "Installer — refreshTargets sweep (spannercg install --refresh) never performs a first install — unconfigured agents stay untouched",
+          "expect_sites": 3,
+          "reference_only": true,
+          "reference": {
+            "status": "passed"
+          },
+          "native": null
+        },
+        {
+          "file": "installer-targets.test.ts",
+          "line": 1644,
+          "title": "Installer — refreshTargets sweep (spannercg install --refresh) preserves the user's permission choices (refresh never writes permissions)",
+          "expect_sites": 1,
+          "reference_only": true,
+          "reference": {
+            "status": "passed"
+          },
+          "native": null
+        },
+        {
+          "file": "installer-targets.test.ts",
+          "line": 1660,
+          "title": "Installer — refreshTargets sweep (spannercg install --refresh) is idempotent — a second sweep on a current machine reports unchanged everywhere",
+          "expect_sites": 3,
+          "reference_only": true,
+          "reference": {
+            "status": "passed"
+          },
+          "native": null
+        }
+      ]
+    }
+  },
+  "scope": "Four finite pinned groups. Parameterized invocations do not add source declarations. Source-only all-agent workflows do not add native coverage. Checked helpers are not full project execution."
+}

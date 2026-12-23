@@ -1,0 +1,274 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "resolution_test_sha256": "ed1ba17aa8a0cf147176d820688ee300528272cd55a160c23a030c818884ec99",
+  "origins": {
+    "PHP ($x = new T)": 1953,
+    "Scala (val x = new T)": 1955,
+    "PHP (f(T $x))": 2069
+  },
+  "compiler_versions": {
+    "php": "PHP 8.4.27 (cli) (built: Oct 21 2026 07:53:46) (NTS)",
+    "scala": [
+      "2.13.16",
+      "3.3.8"
+    ]
+  },
+  "tools": {
+    "native_sha256": "77de01c62bc3dce9af73be6547a7e9f292638519f65a9c82165c8af3fd059038",
+    "sdk_probe_sha256": "e2f221c7080cdcbc79e72cb99c407028fc543a8e05fc48249e27c7cf1c657af9",
+    "driver_sha256": "b130a3c064af94c8d97fa8d7f5d337b3057dbfe1d7ef9f793f6c288bb3dcaa32",
+    "fixtures_sha256": "ef2a7d1caa98c43cbaea2314ae6f3973894a648bad38a36adb7c1271cc10b03f"
+  },
+  "counts": {
+    "authored_or_replayed_fixtures": 12,
+    "new_upstream_declarations": 0
+  },
+  "cases": [
+    {
+      "case": "php-new",
+      "source": "04723dcba69bb5806c59db93c86fec89dafe9bc1ae6b836e78fbe3f6b8dae64d",
+      "native": {
+        "useIt": [
+          [
+            "svc.php:Logger::log",
+            "possible-virtual",
+            3,
+            46
+          ]
+        ]
+      },
+      "observations": {
+        "useIt": {
+          "formal": null,
+          "actual_decl": "Logger",
+          "public": true,
+          "method_line": 2,
+          "result": 1
+        }
+      }
+    },
+    {
+      "case": "php-formals",
+      "source": "eee9a4259bcbb5909ca1070e0743b69433d9d4ce683a3aa7edea9cb300c91b68",
+      "native": {
+        "useIt": [
+          [
+            "svc.php:Logger::log",
+            "possible-virtual",
+            4,
+            36
+          ]
+        ],
+        "useOther": [
+          [
+            "svc.php:Other::log",
+            "possible-virtual",
+            5,
+            37
+          ]
+        ]
+      },
+      "observations": {
+        "useIt": {
+          "formal": "Logger",
+          "actual_decl": "Logger",
+          "public": true,
+          "method_line": 2,
+          "result": 1
+        },
+        "useOther": {
+          "formal": "Other",
+          "actual_decl": "Other",
+          "public": true,
+          "method_line": 3,
+          "result": 2
+        }
+      }
+    },
+    {
+      "case": "php-private",
+      "source": "4d3c022f925ac8ca413c33ba046a651f93f4cb4ff7ce3dbf6007f9bd41618e82",
+      "native": {
+        "useIt": []
+      },
+      "observations": {
+        "useIt": {
+          "formal": null,
+          "actual_decl": "Logger",
+          "public": false,
+          "method_line": 2,
+          "result": "Error"
+        }
+      }
+    },
+    {
+      "case": "php-rebound",
+      "source": "f12fb4253bd6aa35df8a798703e7e154adc65bce0b1c96a92de0d79d6bd8a11a",
+      "native": {
+        "useIt": [],
+        "useOther": [
+          [
+            "svc.php:Other::log",
+            "possible-virtual",
+            5,
+            37
+          ]
+        ]
+      },
+      "observations": {
+        "useIt": {
+          "formal": "Logger",
+          "actual_decl": "Logger",
+          "public": true,
+          "method_line": 2,
+          "result": 2
+        },
+        "useOther": {
+          "formal": "Other",
+          "actual_decl": "Other",
+          "public": true,
+          "method_line": 3,
+          "result": 2
+        }
+      }
+    },
+    {
+      "case": "php-namespace-alias",
+      "source": "e297e00cb989aa16ab7a53f3cbc61fca0115640dd5d080c6e8f5d79bade92d66",
+      "native": {
+        "useIt": []
+      },
+      "observations": {
+        "useIt": {
+          "formal": null,
+          "actual_decl": "Logger",
+          "public": true,
+          "method_line": 3,
+          "result": 1
+        }
+      }
+    },
+    {
+      "case": "php-subclass",
+      "source": "a72342e7e1496709b71b5d2e58f063d4bcfa6c653da7db2dc5b4289098af7e31",
+      "native": {
+        "useIt": [
+          [
+            "svc.php:Logger::log",
+            "possible-virtual",
+            4,
+            36
+          ]
+        ]
+      },
+      "observations": {
+        "useIt": {
+          "formal": "Logger",
+          "actual_decl": "Sub",
+          "public": true,
+          "method_line": 6,
+          "result": 9
+        }
+      }
+    },
+    {
+      "case": "php-restored",
+      "source": "04723dcba69bb5806c59db93c86fec89dafe9bc1ae6b836e78fbe3f6b8dae64d",
+      "native": {
+        "useIt": [
+          [
+            "svc.php:Logger::log",
+            "possible-virtual",
+            3,
+            46
+          ]
+        ]
+      },
+      "observations": {
+        "useIt": {
+          "formal": null,
+          "actual_decl": "Logger",
+          "public": true,
+          "method_line": 2,
+          "result": 1
+        }
+      }
+    },
+    {
+      "case": "scala-new",
+      "source": "419f47d11d7d055a0a0f256d4c033e6de747e58ba77980feb205bf22f3fc1d80",
+      "native": {
+        "use": [
+          [
+            "Svc.scala:Logger::log",
+            "possible-virtual",
+            2,
+            53
+          ]
+        ]
+      },
+      "compiler": {
+        "2.13.16": "Logger.log:()I",
+        "3.3.8": "Logger.log:()I"
+      }
+    },
+    {
+      "case": "scala-private",
+      "source": "ff9420ee4b632c865b5fd2767e8c36923985b0d601850dcb7e5d925f50d8c861",
+      "native": {
+        "use": []
+      },
+      "compiler": {
+        "2.13.16": "private access",
+        "3.3.8": "private access"
+      }
+    },
+    {
+      "case": "scala-retarget",
+      "source": "f9e790e8dd010f9b1dec3d9a0dfe99faae7ecdc4a50d5cfe5acdea6a2b9a1f46",
+      "native": {
+        "use": [
+          [
+            "Svc.scala:Other::log",
+            "possible-virtual",
+            2,
+            52
+          ]
+        ]
+      },
+      "compiler": {
+        "2.13.16": "Other.log:()I",
+        "3.3.8": "Other.log:()I"
+      }
+    },
+    {
+      "case": "scala-mutable-binding",
+      "source": "1140a99fcb49e3215961a53ce845b8898936bfc43291c7e02226925cc3e87ec5",
+      "native": {
+        "use": []
+      },
+      "compiler": {
+        "2.13.16": "Logger.log:()I",
+        "3.3.8": "Logger.log:()I"
+      }
+    },
+    {
+      "case": "scala-restored",
+      "source": "419f47d11d7d055a0a0f256d4c033e6de747e58ba77980feb205bf22f3fc1d80",
+      "native": {
+        "use": [
+          [
+            "Svc.scala:Logger::log",
+            "possible-virtual",
+            2,
+            53
+          ]
+        ]
+      },
+      "compiler": {
+        "2.13.16": "Logger.log:()I",
+        "3.3.8": "Logger.log:()I"
+      }
+    }
+  ]
+}

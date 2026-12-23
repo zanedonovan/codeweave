@@ -1,0 +1,29 @@
+{
+  "cli_sha256": "07971363f69a70723a847e7fe3d9449f24515622123177e0e7d35344d78a6a8d",
+  "sdk_sha256": "bdfdb45dce446303729c0e6687f57da0c715ad5e2acfa5528824e6b414a7d160",
+  "script_sha256": "d7690065a76855a07af707d26b23d228306e3e7d717bc5041255ae981a242afa",
+  "checks": [
+    "immediate lexical call, exact owner row; literal prefix is not an exact key",
+    "reject tuple before later use",
+    "reject augmented before later use",
+    "reject walrus before later use",
+    "reject nested before later use",
+    "reject return value before later use",
+    "many sequential uncalled bindings: no inferred targets",
+    "source-anchored routeSave literal & explicitly named lexical suggestion",
+    "native callee API still cannot reach guessed onSave",
+    "runtime computed name no key/no target suggestions",
+    "unresolved query peer, existing own syntax only",
+    "connected two-hop path suppresses even a genuine computed call",
+    "single-name query has no boundary suggestion",
+    "clipped callable body never yields syntax hints",
+    "every read preserves entire edge and reference multisets",
+    "checkout edit without sync cannot replace retained source",
+    "no other-repository lexical suggestion",
+    "two same-named query peers abstain instead of arbitrarily selecting one",
+    "query cannot reopen present checkout when archive does not retain source",
+    "handles executable same code site for two real alternatives without static claims",
+    "inspected binaries unchanged"
+  ],
+  "scope": "Actual public JSON source-only hints vs graph and source retention. Does not implement or assert upstream Markdown presentation or general whole-program registry dispatch."
+}

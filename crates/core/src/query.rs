@@ -56,7 +56,7 @@ fn brief(repo: &str, n: &Node) -> Value {
         .flatten();
     json!({"repo":repo,"id":n.id,"name":name,"qualifiedName":qname,"kind":n.kind,"filePath":n.file_path,"language":n.language,"startLine":n.start_line,"endLine":n.end_line,"signature":signature})
 }
-fn slice(source: Option<&str>, offset: usize, limit: usize, bytes: usize) -> Value {
+pub(crate) fn slice(source: Option<&str>, offset: usize, limit: usize, bytes: usize) -> Value {
     let Some(s) = source else {
         return json!({"available":false,"reason":"source was not retained when indexing"});
     };
@@ -227,7 +227,7 @@ impl ReadView<'_> {
         let name = tool.strip_prefix("spannercg_").unwrap_or(tool);
         if matches!(
             name,
-            "node" | "search" | "explore" | "callers" | "callees" | "impact" | "affected" | "symbol_uses"
+            "node" | "search" | "explore" | "callers" | "callees" | "impact" | "affected" | "symbol_uses" | "task_context"
         ) {
             crate::config_guard::allow_navigation(tx)?;
         }
@@ -268,6 +268,16 @@ impl ReadView<'_> {
                 ns.truncate(limit);
                 json!({"nodes":ns.iter().map(|n|brief(&repo,n)).collect::<Vec<_>>(),"truncated":truncated})
             }
+            "task_context" => {
+                let opts = crate::task_context::Options::read(args)?;
+                let budget = Budget::for_repo(tx, &repo)?;
+                let query = string(args, "query")?.context("query string required")?;
+                if query.trim().is_empty() {
+                    crate::task_context::project(query, vec![], vec![], false, opts.include_code)
+                } else {
+                    explore_mode(tx, &repo, args, budget, Some(&opts))?
+                }
+            }
             "symbol_uses" => crate::portal::sql::query(tx, &repo, &rev, args)?,
             "text_search" => crate::source_text::query(tx, &repo, args)?,
             "affected" => crate::affected::affected(tx, &repo, args)?,
@@ -291,6 +301,9 @@ impl ReadView<'_> {
             .map(|r| Ok((r.clone(), self.store.revision(&r)?)))
             .collect::<Result<BTreeMap<_, _>>>()?;
         res["revisions"] = json!(revisions);
+        if name == "task_context" {
+            crate::task_context::fit(&mut res)?;
+        }
         if name=="symbol_uses"{crate::portal::fit(&mut res)?;}
         if let Some(b) = explore_budget {
             let high = |v: &Value| {
@@ -661,6 +674,15 @@ fn node(db: &Connection, repo: &str, a: &Value) -> Result<Value> {
     Ok(v)
 }
 fn explore(db: &Connection, repo: &str, a: &Value, budget: Budget) -> Result<Value> {
+    explore_mode(db, repo, a, budget, None)
+}
+fn explore_mode(
+    db: &Connection,
+    repo: &str,
+    a: &Value,
+    budget: Budget,
+    task: Option<&crate::task_context::Options>,
+) -> Result<Value> {
     let max = number(a, "maxFiles", budget.files, crate::MAX_EXPLORE_FILES)?;
     let raw = req(a, "query")?;
     let query = crate::query_syntax::normalize_query_spelling(raw);
@@ -737,8 +759,21 @@ fn explore(db: &Connection, repo: &str, a: &Value, budget: Budget) -> Result<Val
     let mut edges = BTreeSet::new();
     let mut adjacent = Vec::new();
     for n in hits.iter().take(8) {
+        if task.is_some() && !crate::task_context::bounded_identity(n) {
+            truncated = true;
+            continue;
+        }
         for dir in [true, false] {
-            let w = walk(db, &Key::of(repo, &n.id), n, dir, false, 1, 8)?;
+            let w = crate::graph::walk_scoped(
+                db,
+                &Key::of(repo, &n.id),
+                n,
+                dir,
+                false,
+                task.map_or(1, |t| t.depth),
+                8,
+                task.is_some(),
+            )?;
             truncated |= w.truncated;
             edges.extend(w.edges);
             adjacent.extend(w.nodes.into_iter().map(|(k, (n, _))| (k, n)));
@@ -753,11 +788,16 @@ fn explore(db: &Connection, repo: &str, a: &Value, budget: Budget) -> Result<Val
     // Public entry points in explicitly named files may have arrived through a
     // reference, not the initial symbol lookup. Keep them ahead of boilerplate.
     candidates.sort_by_cached_key(|(_, n)| rank(n));
+    let mut blocks = 0;
     for (k, n) in candidates {
+        if task.is_some() && !crate::task_context::bounded_identity(n) {
+            truncated = true;
+            continue;
+        }
         if keys.contains(&k) {
             continue;
         }
-        if keys.len() >= 32 {
+        if keys.len() >= task.map_or(32, |t| t.nodes) {
             truncated = true;
             break;
         }
@@ -779,7 +819,18 @@ fn explore(db: &Connection, repo: &str, a: &Value, budget: Budget) -> Result<Val
                 "weakLexical"
             });
         }
-        if remaining > 16 {
+        if let Some(t) = task {
+            if t.include_code && blocks < t.blocks && remaining > 0 {
+                let block = crate::task_context::source(db, repo, n, remaining.min(t.block_bytes))?;
+                let bytes = block["text"].as_str().map_or(0, str::len);
+                remaining -= bytes;
+                if bytes > 0 {
+                    blocks += 1;
+                }
+                truncated |= block["byteTruncated"] == true;
+                item["code"] = block;
+            }
+        } else if remaining > 16 {
             let snippet = display_slice(db, &k.repo, n, remaining.min(3200))?;
             remaining -= snippet["text"].as_str().map_or(0, str::len);
             truncated |= snippet["byteTruncated"] == true;
@@ -789,6 +840,24 @@ fn explore(db: &Connection, repo: &str, a: &Value, budget: Budget) -> Result<Val
             item["code"] = json!({"available":false,"reason":"context byte budget"});
         }
         selected.push(item);
+    }
+    if let Some(t) = task {
+        let edges = edges
+            .into_iter()
+            .filter(|e| keys.contains(&e.from) && keys.contains(&e.to))
+            .collect::<Vec<_>>();
+        let mut r = crate::task_context::project(
+            raw,
+            selected,
+            edges
+                .into_iter()
+                .map(serde_json::to_value)
+                .collect::<serde_json::Result<Vec<_>>>()?,
+            truncated,
+            t.include_code,
+        );
+        r["depthLimit"] = json!(t.depth);
+        return Ok(r);
     }
     let blast = crate::explore_calls::collect(
         db,

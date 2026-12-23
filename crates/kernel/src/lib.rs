@@ -82,6 +82,12 @@ pub fn extract(path: &str, content: &str, language: &str) -> Result<EmitOut, Str
 /// Published source facts use import-bound React component identities; `extract` preserves
 /// the pinned syntactic oracle for compatibility diagnostics.
 pub fn extract_for_index(path:&str, content:&str, language:&str)->Result<EmitOut,String>{
+    if language == "terraform" {
+        if content.len() > 4 * 1024 * 1024 {
+            return Err("file exceeds 4 MiB parser budget".into());
+        }
+        return iac::extract_mode(path, content, language, true);
+    }
     if language == "java" {
         if content.len() > 4 * 1024 * 1024 {
             return Err("file exceeds 4 MiB parser budget".into());

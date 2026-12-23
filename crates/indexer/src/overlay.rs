@@ -100,30 +100,12 @@ fn check_path(p: &str) -> Result<()> {
 pub fn align(docs: Docs, paths: &BTreeSet<&str>) -> Result<(Docs, usize)> {
     let mut out = Docs::new();
     let mut misses = 0;
-    let mut suffixes: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
-    for &p in paths {
-        suffixes
-            .entry(p.rsplit('/').next().unwrap())
-            .or_default()
-            .push(p);
-    }
+    let suffixes = suffix::Suffixes::new(paths);
     for (rel, d) in docs {
         let p = if let Some(&p) = paths.get(rel.as_str()) {
             Some(p)
         } else {
-            let suffix = format!("/{rel}");
-            let mut hits = suffixes
-                .get(rel.rsplit('/').next().unwrap())
-                .into_iter()
-                .flatten()
-                .copied()
-                .filter(|p| p.ends_with(&suffix));
-            let first = hits.next();
-            if hits.next().is_none() {
-                first
-            } else {
-                None
-            }
+            suffixes.unique(&rel)
         };
         if let Some(p) = p {
             ensure!(
@@ -137,6 +119,10 @@ pub fn align(docs: Docs, paths: &BTreeSet<&str>) -> Result<(Docs, usize)> {
     Ok((out, misses))
 }
 mod descriptor;
+mod inspect;
+mod js_names;
+mod suffix;
+pub use inspect::{inspect_scip_documents, parse_scip_descriptor};
 mod rust_names;
 use descriptor::bare;
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -238,7 +224,13 @@ pub fn apply(
             .collect::<Vec<_>>();
         let go_callees =
             (f.language == "go").then(|| crate::go_invocations::Callees::from_source(src));
-        let rust_defs = (f.language == "rust").then(|| rust_names::declarations(f, src));
+        let js = matches!(
+            f.language.as_str(),
+            "javascript" | "jsx" | "typescript" | "tsx"
+        )
+        .then(|| js_names::inspect(f, src));
+        let rust = (f.language == "rust").then(|| rust_names::declarations(f, src));
+        let defs = rust.as_ref().or_else(|| js.as_ref().map(|j| &j.names));
         let mut pins: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
         let mut refs = vec![];
         for o in &d.occurrences {
@@ -266,16 +258,22 @@ pub fn apply(
             };
             let at = Pos(l as u32 + 1, line[..byte].encode_utf16().count() as u32);
             if o.roles & 1 != 0 {
-                if let Some(defs) = &rust_defs {
+                if let Some(defs) = defs {
                     if el != l {
                         stats.unmatched += 1;
                         continue;
                     }
                     let token = &line[byte..endbyte];
-                    if let Some(id) = defs.get(&(l as usize, byte, endbyte)).filter(|_| {
+                    let matches_name = if f.language == "rust" {
                         token.strip_prefix("r#").unwrap_or(token)
                             == name.strip_prefix("r#").unwrap_or(name.as_ref())
-                    }) {
+                    } else {
+                        token == name
+                    };
+                    if let Some(id) = defs
+                        .get(&(l as usize, byte, endbyte))
+                        .filter(|_| matches_name)
+                    {
                         pins.entry(id.clone()).or_default().insert(o.symbol.clone());
                     } else {
                         stats.unmatched += 1
@@ -321,7 +319,9 @@ pub fn apply(
                     continue;
                 };
                 let spelled = if el == l { &line[byte..endbyte] } else { "" };
-                let invoked = if let Some(callees) = &go_callees {
+                let invoked = if let Some(j) = &js {
+                    l == el && j.calls.contains(&(l as usize, byte, endbyte))
+                } else if let Some(callees) = &go_callees {
                     l == el && callees.contains(&o.symbol, l as usize, byte, endbyte)
                 } else {
                     let matching_call_site = f.references.iter().any(|r| {

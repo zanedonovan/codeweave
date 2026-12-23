@@ -45,6 +45,7 @@ fn adjacent(
     mode: Relation,
     cap: usize,
     semantics: &str,
+    local_only: bool,
 ) -> Result<Vec<Neighbor>> {
     let (here, there) = if incoming {
         ("dst", "src")
@@ -64,7 +65,8 @@ fn adjacent(
     } else {
         format!(" UNION ALL SELECT n.repo,n.id,r.kind,'scip',r.line,r.col,NULL FROM ref r JOIN node n ON n.scip=r.scip WHERE r.repo=?1 AND r.src=?2 AND r.scip IS NOT NULL AND r.kind {allowed} AND (r.repo=n.repo OR n.scip NOT LIKE '% . %') AND (SELECT count(*) FROM node t WHERE t.scip=r.scip)=1")
     };
-    let sql=format!("WITH ranked AS (SELECT *, row_number() OVER (PARTITION BY repo,id ORDER BY CASE provenance WHEN 'scip' THEN 0 WHEN 'tree-sitter' THEN 1 ELSE 2 END,kind,line,col) AS site FROM ({local}{cross})), adjacent AS MATERIALIZED(SELECT * FROM ranked ORDER BY site,repo,id,kind,line,col LIMIT ?3) SELECT a.repo,n.data,a.kind,a.provenance,a.line,a.col,a.semantics FROM adjacent a JOIN node n ON n.repo=a.repo AND n.id=a.id ORDER BY a.site,a.repo,a.id,a.kind,a.line,a.col,a.provenance");
+    let restrict = if local_only { " WHERE repo=?1" } else { "" };
+    let sql=format!("WITH ranked AS (SELECT *, row_number() OVER (PARTITION BY repo,id ORDER BY CASE provenance WHEN 'scip' THEN 0 WHEN 'tree-sitter' THEN 1 ELSE 2 END,kind,line,col) AS site FROM ({local}{cross}){restrict}), adjacent AS MATERIALIZED(SELECT * FROM ranked ORDER BY site,repo,id,kind,line,col LIMIT ?3) SELECT a.repo,n.data,a.kind,a.provenance,a.line,a.col,a.semantics FROM adjacent a JOIN node n ON n.repo=a.repo AND n.id=a.id ORDER BY a.site,a.repo,a.id,a.kind,a.line,a.col,a.provenance");
     let mut st = db.prepare_cached(&sql)?;
     let v = st
         .query_map(params![key.repo, key.id, cap], |r| {
@@ -114,6 +116,19 @@ pub(crate) fn walk(
     depth: usize,
     limit: usize,
 ) -> Result<Walk> {
+    walk_scoped(db, start, node, incoming, impact, depth, limit, false)
+}
+/// Stay in this repository at every hop when explicitly requested.
+pub(crate) fn walk_scoped(
+    db: &Connection,
+    start: &Key,
+    node: &Node,
+    incoming: bool,
+    impact: bool,
+    depth: usize,
+    limit: usize,
+    local: bool,
+) -> Result<Walk> {
     let mut out = Walk {
         nodes: BTreeMap::new(),
         edges: BTreeSet::new(),
@@ -151,7 +166,7 @@ pub(crate) fn walk(
             steps.insert(0, (false, Relation::Child, 0));
         }
         for (dir, mode, cost) in steps {
-            let rows = adjacent(db, &key, dir, mode, edge_cap + 1, semantics)?;
+            let rows = adjacent(db, &key, dir, mode, edge_cap + 1, semantics, local)?;
             if rows.len() > edge_cap {
                 out.truncated = true
             }

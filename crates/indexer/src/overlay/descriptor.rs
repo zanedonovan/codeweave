@@ -35,7 +35,7 @@ fn name<'s>(s: &mut &'s str) -> Option<Cow<'s, str>> {
         Some(Cow::Borrowed(v))
     }
 }
-pub(super) fn bare(mut s: &str) -> Option<Cow<'_, str>> {
+fn path(mut s: &str) -> Option<&str> {
     if s.starts_with("local ") || s.len() > 32768 {
         return None;
     }
@@ -54,6 +54,12 @@ pub(super) fn bare(mut s: &str) -> Option<Cow<'_, str>> {
             break;
         }
     }
+    Some(s)
+}
+pub(super) fn parsed(mut s: &str) -> Option<(Cow<'_, str>, &'static str)> {
+    if s.len() > 32768 || s.starts_with("local ") {
+        return None;
+    }
     while !s.is_empty() {
         if s.starts_with(['[', '(']) {
             let closer = if s.starts_with('[') { ']' } else { ')' };
@@ -69,20 +75,27 @@ pub(super) fn bare(mut s: &str) -> Option<Cow<'_, str>> {
         }
         s = &s[1..];
         let terminal = match b {
-            b'.' | b'#' => true,
-            b'/' | b':' | b'!' => false,
+            b'.' => Some("term"),
+            b'#' => Some("type"),
+            b'/' | b':' | b'!' => None,
             b'(' => {
                 let n = s.bytes().take_while(|c| simple(*c)).count();
                 s = s[n..].strip_prefix(").")?;
-                true
+                Some("method")
             }
             _ => return None,
         };
         if s.is_empty() {
-            return terminal.then_some(id);
+            return terminal.map(|shape| (id, shape));
         }
     }
     None
+}
+pub(super) fn full(s: &str) -> Option<(Cow<'_, str>, &'static str)> {
+    parsed(path(s)?)
+}
+pub(super) fn bare(s: &str) -> Option<Cow<'_, str>> {
+    full(s).map(|p| p.0)
 }
 #[test]
 fn terminal_descriptor_boundaries() {

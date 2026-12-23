@@ -33,3 +33,14 @@ When three uniquely named callables form one materialized two-link path, `adapti
 Use `--offset 10 --at-revision REV` to continue a stable page. Use `--suggest` for names or `--file src/dict.c` for retained viewer text. Only ordinary navigable, explicitly retained source is returned; protected configuration values remain withheld. The raw `code-search` command is unchanged. Up to 40 candidate files, 400 incoming sites, 256 KiB per searched file, 4 MiB scanned overall, ten files per page and four compact blocks per file. Truncation flags and per-file dispositions explain incomplete results; the viewer is limited to 32 KiB.
 
 With `http --dashboard`, use the **Symbol uses** mode or request `/dashboard?mode=uses&format=json&repo=app&q=dictFind` with the existing reader credential; optionally add `offset` and `revision`. This is not a new MCP tool or a broader permission.
+
+### Local task context
+
+```sh
+codeweave --db graph.sqlite --repo billing context PaymentService --depth 2
+codeweave --db graph.sqlite --repo billing context 'Checkout bug' --description 'Cart total is wrong' --markdown
+```
+
+`context` returns the query, repository and revision, ranked entry points, related nodes, and the static edges still connecting them. Every hop stays inside the selected repository. It uses the same ranker as explore; an entry point is not evidence that the program executed it. Use `--no-code` to omit snippets. Otherwise they require explicitly retained, displayable source and carry indexed path and line numbers. Configuration values, files larger than 256 KiB and unretained content are not read from the checkout.
+
+Limits: at most 32 nodes, two hops, eight code blocks and 4,096 UTF‑8 bytes per block. The structured result is capped at 25,000 compact JSON bytes; pretty printing or Markdown is a different representation. This is a local CLI command, not a new MCP grant.

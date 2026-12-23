@@ -2,6 +2,8 @@
 use super::private_lock;
 mod discovery;
 mod managed_toml;
+mod project;
+pub(super) use project::{run as project, ProjectArgs};
 mod refresh;
 use anyhow::{ensure, Context, Result};
 use clap::{Args, ValueEnum};

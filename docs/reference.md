@@ -32,6 +32,12 @@ Local `status --json` reports the Rust version, selected archive path, and the t
 
 Rust SDK: hold a `Store::read_view()` and call `view.nodes_by_ids(repo, &ids)` to read exact IDs from one repository revision. Missing IDs are omitted; duplicates produce one result. Each batch accepts at most 4,096 IDs and 1 MiB of UTF-8 IDs in total. No request decodes more than 16 MiB of stored node records, or any single record over 1 MiB. The projected map is limited to 2 MiB of raw strings including key copies, before serialization. It contains no source, signatures or free-form metadata. Over-budget or corrupt input fails the whole result, not just its tail.
 
+## Embedded checkout opt-in (macOS and Linux)
+
+`codeweave project-config /canonical/checkout` reads only the local `spannercg.json`, not project files or an archive. To preview adding an ignored embedded repository, run `codeweave project-config /canonical/checkout --add packages/plugin`; repeat with `--apply` to persist it. The editor accepts literal, nonhidden relative directories, not glob patterns. It preserves unrelated settings, rejects invalid existing settings, and does not index anything by itself. Use a subsequent `codeweave --repo ID index /canonical/checkout` to publish a new revision. Explicit excludes, built-in exclusions, symlinks and linked Git worktrees still do not become eligible through this setting.
+
+`index --quiet` suppresses a successful report, not diagnostics on failure. Worktree and immutable Git-object publications record their graph and provenance together. A failed operation does not silently replace the graph or recreate an archive with an unknown schema.
+
 ## Optional prompt hook
 
 `codeweave --db /absolute/team.sqlite --repo acme/payments prompt-hook` reads one local `UserPromptSubmit` JSON event on stdin. Verified indexed symbol names or name segments produce bounded JSON guidance (up to five symbols); no matches produce empty stdout. The hook never exports the input prompt or indexed source, walks an event-supplied directory, writes an index, or auto-installs itself. This is intentionally narrower than upstream's cross-workspace source injection.

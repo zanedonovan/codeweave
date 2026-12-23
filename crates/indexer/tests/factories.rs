@@ -512,3 +512,40 @@ fn function_literal_with_changed_declaration_signature_does_not_keep_stale_membe
         );
     }
 }
+
+#[test]
+fn generic_factory_and_inherent_shadow_do_not_reuse_prior_concrete_result() {
+    let root = tempdir().unwrap();
+    let p = root.path();
+    let mut db = Store::memory().unwrap();
+    let plain="struct Item{v:i32}\nimpl Item { fn make()->Self{Item{v:1}} fn get(&self)->i32{self.v} }\nfn read()->i32{Item::make().get()}\n";
+    for (src, want) in [
+        (plain.into(), true),
+        (plain.replace("fn make()", "fn make<T>()"), false),
+        (
+            plain.replace("->Self{Item{v:1}}", "->Option<Self>{Some(Item{v:1})}"),
+            false,
+        ),
+        (
+            plain.replace("fn read()->i32{", "fn read()->i32{ struct Item{}; "),
+            false,
+        ),
+        (plain.into(), true),
+    ] {
+        put(p, "factory.rs", &src);
+        index(&mut db, p, "r", &Default::default()).unwrap();
+        let snap = db.snapshot("r").unwrap().unwrap();
+        let endpoints = links(&snap, "read");
+        assert_eq!(
+            endpoints.iter().any(|e| e.ends_with("Item::get")),
+            want,
+            "{src} [{endpoints:?}]"
+        );
+        let mut fresh = Store::memory().unwrap();
+        index(&mut fresh, p, "r", &Default::default()).unwrap();
+        assert_eq!(
+            endpoints,
+            links(&fresh.snapshot("r").unwrap().unwrap(), "read")
+        );
+    }
+}

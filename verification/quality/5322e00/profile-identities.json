@@ -1,0 +1,9 @@
+{
+  "current_compiled_cli_signature": "2154114539308770268_0.profraw",
+  "old_seeds_or_helper_emitting_profiles": [],
+  "actual_external_signatures": [
+    "2154114539308770268_0.profraw"
+  ],
+  "workspace_profraw_count": 554,
+  "method": "Distinct directories; only one verified current CLI instrumentation signature in external measurements; old normal-profile CLI archive producers and uninstrumented native probes not mixed. Workspace and combined object sets identical."
+}

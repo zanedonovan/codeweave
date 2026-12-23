@@ -1,0 +1,279 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "original_sha256": "2b6550c7537f3d3f763bef460f6a925ac81836d64eda3796c4815cea8cec4c2a",
+  "sdk_sha256": "98951c26705eeb781d26b79a39a684dc5bc8e3de1231e54926b1569b5570785d",
+  "sources": {
+    "verification/framework_route_bodies/run.py": "e528a6e69d030f28c1ffa787e12580c992a579d43695a73b097934f712a077ae",
+    "verification/framework_route_bodies/adapter.mjs": "ebad252998405930b144a6ae70dbb128625ebbf473dbc5e0fcd446e3798fda31",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "verification/file_views/sites.cjs": "62cfdaf6049b773612782ea4f511d892d925cde64e736576ce45b9d8c3a3f559",
+    "verification/framework_route_bodies/js.py": "72f6cf66af8810b970027d94ef030b22c92d911918ee68949e6c56933f9ff8ab"
+  },
+  "scope": "22 of 113 original declaration sites with original assertions, using the explicitly selected native Rust framework inspection of the literal path/snippet/dependency declaration. Not project graph, package/runtime registration, HTTP serving, or complete framework parity.",
+  "cases": [
+    {
+      "file": "frameworks.test.ts",
+      "title": "expressResolver.extract extracts route with inline handler reference",
+      "line": 235,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "expressResolver.extract extracts route with router.post and middleware chain",
+      "line": 243,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "expressResolver.extract extracts route with controller method reference",
+      "line": 251,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "nestjsResolver.extract — HTTP joins @Controller prefix with @Get and links the handler",
+      "line": 261,
+      "expect_sites": 6,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "nestjsResolver.extract — HTTP joins controller prefix with a method-level path param",
+      "line": 278,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "nestjsResolver.extract — HTTP handles an empty @Controller() and empty @Post()",
+      "line": 291,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "nestjsResolver.extract — HTTP covers HTTP verbs and skips intervening method decorators",
+      "line": 304,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "nestjsResolver.extract — HTTP attributes methods to the right controller when a file has two",
+      "line": 321,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "nestjsResolver.extract — GraphQL emits QUERY/MUTATION nodes from a resolver, defaulting to the method name",
+      "line": 341,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "nestjsResolver.extract — GraphQL uses an explicit operation name when given",
+      "line": 357,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "nestjsResolver.extract — GraphQL does NOT treat the REST @Query() parameter decorator as a GraphQL op",
+      "line": 369,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "nestjsResolver.extract — microservices & websockets extracts @MessagePattern and @EventPattern handlers",
+      "line": 384,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "nestjsResolver.extract — microservices & websockets extracts @SubscribeMessage handlers with the gateway namespace",
+      "line": 400,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "nestjsResolver.extract — microservices & websockets extracts @SubscribeMessage without a namespace",
+      "line": 413,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "nestjsResolver.extract — microservices & websockets returns empty for a non-JS/TS file",
+      "line": 425,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "reactResolver.extract — React Router extracts a v6 <Route path element={<Comp/>}>",
+      "line": 1490,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "reactResolver.extract — React Router extracts a v5 <Route path component={Comp}> with attributes in any order",
+      "line": 1498,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "reactResolver.extract — React Router does not treat the <Routes> container as a route",
+      "line": 1506,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "reactResolver.extract — React Router extracts createBrowserRouter object routes ({ path, element/Component })",
+      "line": 1513,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "reactResolver.extract — React Router does not treat config files or a nextjs-pages dir as Next.js routes",
+      "line": 1524,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "framework extractors ignore commented-out routes express: skips // and /* */ commented routes",
+      "line": 1665,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "title": "framework extractors ignore commented-out routes nestjs: skips // and /* */ commented decorators",
+      "line": 1766,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    }
+  ]
+}

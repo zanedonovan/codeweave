@@ -1,6 +1,7 @@
 //! Local Scala object factories / true case-class apply. A plain class is
 //! insufficient for versionless source: Scala 2 and Scala 3 disagree.
 mod dialect;
+mod local;
 use super::factory_sites::*;
 use cg_core::{Edge, GraphFile, Reference};
 use std::collections::{BTreeMap, BTreeSet};
@@ -301,6 +302,12 @@ impl Bridge {
             blocked,
             sites: Sites::new(f, s),
         };
+        unit.sites
+            .calls(f, s, root, "call_expression", false, |n, r| {
+                if let Some(pair) = local::bind(&unit, n, r) {
+                    self.proposed.entry(f.path.clone()).or_default().push(pair);
+                }
+            });
         unit.sites.chains(f, s, root, "call_expression", |n, r| {
             if let Some(e) = unit.bind(n, r) {
                 if e.0.needs_scala3 {

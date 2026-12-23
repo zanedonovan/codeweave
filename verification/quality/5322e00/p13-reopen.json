@@ -1,0 +1,99 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "platform": "linux",
+  "binary_sha256": "07971363f69a70723a847e7fe3d9449f24515622123177e0e7d35344d78a6a8d",
+  "reader_probe_sha256": "ee1f9900074e9d797e0e6353463841fd76f845cdd2da412d3ac16f915adf162e",
+  "source_sha256": "c5079a8bb0da3c111aeb3fa4ba54e5b86f92604378517ffc6fcb0e5cf75980d6",
+  "harness_sha256": {
+    "portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "watch_storage/adapter.mjs": "9d84a241312543683a7312b1e83754dcc9bbe05fff922e9c80853df4e7dd356e",
+    "portable_bodies/adapter.mjs": "afe26663124b8f4de706ea35df062e52c9923101d83539b1af3f752506b03ee5",
+    "watch_storage/supervise.py": "114598a51245c6ea0207b50709ebb3c9d9203ea3d8ff31ab472b4ca34cfde13c",
+    "reopen_bodies/sites.cjs": "ac5a33fdb60b5f70256ce2f53125fb15bd981e3d8f27535fd7602d583518b355",
+    "reopen_bodies/adapter.mjs": "f9f7edc4a9b343c503abd2a6d497832be4028cd9b00989b4f9e318fd3ba4bf49",
+    "reopen_bodies/run.py": "1c408216ce0516747259e883f675841f5f63240a9b62d0ed1301afc4c82480c3"
+  },
+  "scope": "Six unchanged declarations: five applicable on this POSIX host. One Windows-only gate is not run or credited. Real local SDK handle and native CLI, not an HTTP authorization to change databases.",
+  "cases": [
+    {
+      "file": "db-reopen-on-replace.test.ts",
+      "title": "DatabaseConnection.isReplacedOnDisk (issue #925) is false for the file it opened (any platform)",
+      "line": 52,
+      "expect_sites": 1,
+      "gate": "it",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "passed"
+      },
+      "platform_skipped": false
+    },
+    {
+      "file": "db-reopen-on-replace.test.ts",
+      "title": "DatabaseConnection.isReplacedOnDisk (issue #925) becomes true once a DIFFERENT inode lives at the same path",
+      "line": 56,
+      "expect_sites": 1,
+      "gate": "posixOnly",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "passed"
+      },
+      "platform_skipped": false
+    },
+    {
+      "file": "db-reopen-on-replace.test.ts",
+      "title": "DatabaseConnection.isReplacedOnDisk (issue #925) is false while the file is momentarily absent (mid-recreate)",
+      "line": 64,
+      "expect_sites": 1,
+      "gate": "posixOnly",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "passed"
+      },
+      "platform_skipped": false
+    },
+    {
+      "file": "db-reopen-on-replace.test.ts",
+      "title": "DatabaseConnection.isReplacedOnDisk (issue #925) never fires on Windows (no usable inode / open files cannot be unlinked)",
+      "line": 70,
+      "expect_sites": 1,
+      "gate": "windowsOnly",
+      "reference": null,
+      "native": null,
+      "platform_skipped": true
+    },
+    {
+      "file": "db-reopen-on-replace.test.ts",
+      "title": "CodeGraph.reopenIfReplaced (issue #925) heals a held connection after the index is removed and recreated at the same path",
+      "line": 88,
+      "expect_sites": 8,
+      "gate": "posixOnly",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "passed"
+      },
+      "platform_skipped": false
+    },
+    {
+      "file": "db-reopen-on-replace.test.ts",
+      "title": "CodeGraph.reopenIfReplaced (issue #925) is a no-op (returns false) when the index has not been replaced",
+      "line": 119,
+      "expect_sites": 1,
+      "gate": "posixOnly",
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "passed"
+      },
+      "platform_skipped": false
+    }
+  ]
+}
