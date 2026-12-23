@@ -1,0 +1,15 @@
+{
+  "subjects": {
+    "before_sha256": "c8087ab04d1b0c105708657f9572af64bbddccf8ae2122cf34dcce97a299dc6c",
+    "after_sha256": "b567b8af3beaa8ad9d1827aa2e0234b42b4940cbbafbb8fe480376c54859a214"
+  },
+  "checks": [
+    "phase14 rejects inert static declaration; archive unchanged",
+    "new binary refuses stale proof; archive unchanged",
+    "explicit full reconciliation upgrades unchanged source",
+    "scoped inert static declaration admitted; instance call absent",
+    "instance method restored, publicly navigable",
+    "actual saved niladic static caller blocks selective update; graph and revision unchanged",
+    "explicit full sync publishes only correctly bound static call"
+  ]
+}

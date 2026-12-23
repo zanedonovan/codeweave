@@ -3,6 +3,7 @@
 //! routing, package activation, callback identity for a wrapper, or delivery.
 use super::*;
 pub(super) mod android;
+mod forwarder;
 pub(super) mod ios;
 pub(super) mod javascript;
 
@@ -11,6 +12,7 @@ pub(super) struct Send {
     pub module: String,
     pub platform: &'static str,
     pub registration: Option<String>,
+    pub forwarder: Option<(u32, u32)>,
     pub event: String,
     pub site: (u32, u32),
 }
@@ -86,6 +88,9 @@ pub(super) fn join(
             continue;
         };
         for s in &u.events.sends {
+            if s.forwarder.is_some() && !cx.forward_074 {
+                continue;
+            }
             if s.platform == "ios" && u.prefix_modules.contains(&s.module) && !cx.prefix_073 {
                 continue;
             }
@@ -138,6 +143,10 @@ pub(super) fn join(
                 e.metadata = serde_json::json!({"synthesizedBy":"rn-possible-global-event","event":s.event,
                     "module":s.module,"platform":s.platform,"bus":"global-RCTDeviceEventEmitter",
                     "deliveryVerified":false,"hostActivationVerified":false,"subscriptionAt":{"file":file,"line":l.site.0,"column":l.site.1}});
+                if let Some((line, column)) = s.forwarder {
+                    e.metadata["helperEmitAt"] =
+                        serde_json::json!({"file":p,"line":line,"column":column});
+                }
                 result.entry(p.clone()).or_default().push(e);
             }
         }

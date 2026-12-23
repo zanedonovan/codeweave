@@ -1,0 +1,282 @@
+{
+  "observations": {
+    "5908": {
+      "files": {
+        "conduit/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "conduit/apps/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "conduit/apps/signals.py": "99b2cb323921d666468324021d3ebe473db03c796a0e53f6af200264b719171d",
+        "conduit/apps/app.py": "5c89d0bc0b0d7208c77bfde0dca4d4052de301fb5b0902431683f1617e400a54"
+      },
+      "native_cross_file_sites": [
+        [
+          "conduit/apps/app.py",
+          "conduit/apps/app.py",
+          "imports",
+          1,
+          "conduit/apps/signals.py",
+          "conduit/apps/signals.py"
+        ]
+      ],
+      "cpython_chosen": "conduit/apps/signals.py"
+    },
+    "5935": {
+      "files": {
+        "requirements.txt": "f9af3578896a21bdb905c756d9908aa6ef9dde69cbc842b205d684573dbd91f8",
+        "app/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "app/views.py": "09d1771fd0a7bec2612b21d8b98491b39909687d9e857ef6ff23496fc4c1f915",
+        "app/urls.py": "d31821e08a111cbc97a08d59502eb2ab52536c7f645363442caca56c11f7a406",
+        "urls.py": "8a1a36547d84fda56cfe4611eb66e57a7687ac6dc5355aa324d201327701f1a5"
+      },
+      "native_cross_file_sites": [
+        [
+          "app/urls.py",
+          "app/urls.py",
+          "imports",
+          2,
+          "app/__init__.py",
+          "app/__init__.py"
+        ],
+        [
+          "app/urls.py",
+          "app/urls.py",
+          "imports",
+          2,
+          "app/views.py",
+          "app/views.py"
+        ]
+      ],
+      "literal_import_error": "ImportError: cannot import name 'url' from 'django.conf.urls'",
+      "corrected_django_resolver": "app.views",
+      "corrected_native_include_edge": true
+    },
+    "5962": {
+      "files": {
+        "app/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "app/api/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "app/api/routes/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "app/api/dependencies/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "app/api/routes/authentication.py": "a29faa865259955c94e20896517aa90f1715eab71be82416bdf3179a11fba6c2",
+        "app/api/dependencies/authentication.py": "596c163bc0250c2910a43c50094970699871bf21949c3cd88fbc4c45ffaf6b58",
+        "app/api/routes/api.py": "de797917af204d75f00b419a6662b3619a3c934bae2ced7d47919552eeb76ac8"
+      },
+      "native_cross_file_sites": [
+        [
+          "app/api/routes/api.py",
+          "app/api/routes/api.py",
+          "imports",
+          1,
+          "app/api/routes/__init__.py",
+          "app/api/routes/__init__.py"
+        ],
+        [
+          "app/api/routes/api.py",
+          "app/api/routes/api.py",
+          "imports",
+          1,
+          "app/api/routes/authentication.py",
+          "app/api/routes/authentication.py"
+        ]
+      ],
+      "cpython_chosen": "app/api/routes/authentication.py",
+      "warm_reexport_vs_fresh": true
+    },
+    "6373": {
+      "files": {
+        "src/lib.rs": "757ecf69003e5e05ed4bf9479bb6d3f2be9b9f1e915c0de2eb21236c8bf9ac94",
+        "src/http/mod.rs": "8469256d8ac5cc924075dec9f6b6ae91c396d31e7b437db0038730ca06286d82",
+        "src/http/users.rs": "b587bacce121d23e8641db5a1318125967bdaabdd6c2b5034b9330565c33a76e",
+        "src/http/profiles.rs": "313541b6815c6063d0544490a4656e671ca8f6781f989b6a8769c1baefaf059b"
+      },
+      "native_cross_file_sites": [
+        [
+          "src/http/mod.rs",
+          "api_router",
+          "calls",
+          4,
+          "src/http/users.rs",
+          "router"
+        ],
+        [
+          "src/http/mod.rs",
+          "api_router",
+          "calls",
+          5,
+          "src/http/profiles.rs",
+          "router"
+        ]
+      ],
+      "rustc_mir": [
+        "users::router",
+        "profiles::router"
+      ]
+    },
+    "6408": {
+      "files": {
+        "src/lib.rs": "f7b7772c8b79b8f4f21dd4245dfc232a4f8fb4f33aa3f0510beb9b3ddd7b9ba3",
+        "src/database/mod.rs": "a4d39cdb9fed06d046f3e9ae94905fcfc399edce9a88f9d93b4c6f34ec525832",
+        "src/database/profiles.rs": "360909ea863c5c4d406a7c23500d5a507f48fd265c0cb7cbae9659c7b84cb3ce",
+        "src/routes/mod.rs": "ed5f65f5fbf128fd982a2866f17a6264c85d719fe839277381b316f6749c8f63"
+      },
+      "native_cross_file_sites": [
+        [
+          "src/routes/mod.rs",
+          "get_profile",
+          "calls",
+          3,
+          "src/database/profiles.rs",
+          "find"
+        ]
+      ],
+      "rustc_mir": [
+        "find"
+      ]
+    },
+    "6438": {
+      "files": {
+        "src/lib.rs": "6086004fa5ba42ed2510c6d1c15f376d8c482b9dffa3bab390e39d0677b2976a",
+        "src/routes/mod.rs": "589f09efd7839b20e890d483335c77e1ff7f8092f97631105164847ae9ddac7f",
+        "src/routes/users.rs": "09e523b8d4535ca6c7b5e1d4818f7dfcebaa8abc312c90a2fce885d2a2de7af7"
+      },
+      "native_cross_file_sites": [],
+      "rustc_missing": [
+        "routes",
+        "catchers",
+        "rocket"
+      ]
+    },
+    "2809": {
+      "files": {
+        "manifest_startup.h": "77b1c4a9e99a29c3cfe15669191b90fa90d6f62c76b6d8a82a37dd85c4ac676e",
+        "manifest_startup.cpp": "9126512f0d0522f1b67f9f1556dcc90a1613148d0ed0fba1b2e9ff3f1ce51fea",
+        "main.cpp": "6214e711a06bfffa584c6c0d05a1357b86ba979b04bfc94937e49138c7f63f82"
+      },
+      "native_cross_file_sites": [
+        [
+          "main.cpp",
+          "main.cpp",
+          "imports",
+          1,
+          "manifest_startup.h",
+          "manifest_startup.h"
+        ],
+        [
+          "main.cpp",
+          "main.cpp",
+          "imports",
+          1,
+          "manifest_startup.h",
+          "manifest_startup.h"
+        ],
+        [
+          "main.cpp",
+          "run",
+          "calls",
+          3,
+          "manifest_startup.cpp",
+          "simulator::ManifestStartup::Apply"
+        ],
+        [
+          "manifest_startup.cpp",
+          "manifest_startup.cpp",
+          "imports",
+          1,
+          "manifest_startup.h",
+          "manifest_startup.h"
+        ],
+        [
+          "manifest_startup.cpp",
+          "manifest_startup.cpp",
+          "imports",
+          1,
+          "manifest_startup.h",
+          "manifest_startup.h"
+        ]
+      ],
+      "libclang_use": [
+        "call",
+        "main.cpp",
+        3,
+        "c:@N@simulator@S@ManifestStartup@F@Apply#&1$@N@simulator@S@ManifestStartup@S@Input#S",
+        true
+      ],
+      "libclang_definition": [
+        "method",
+        "manifest_startup.cpp",
+        3,
+        "c:@N@simulator@S@ManifestStartup@F@Apply#&1$@N@simulator@S@ManifestStartup@S@Input#S"
+      ],
+      "native_exact_target": true
+    },
+    "3226": {
+      "files": {
+        "lib.hpp": "c3dd739aa85e2f5c8024bad1620cdc77e7a13a3f7ade14fb63c865b3194266d6"
+      },
+      "native_cross_file_sites": [],
+      "libclang_actual_canonical_bases": [
+        [
+          "base",
+          "Widget",
+          "Base",
+          "c:@ST>1#T@Base"
+        ],
+        [
+          "base",
+          "App",
+          "CRTPBase",
+          "c:@ST>1#T@CRTPBase"
+        ],
+        [
+          "base",
+          "Node",
+          "Base",
+          "c:@ST>1#T@Base"
+        ],
+        [
+          "base",
+          "Both",
+          "Base",
+          "c:@ST>1#T@Base"
+        ],
+        [
+          "base",
+          "Both",
+          "Plain",
+          "c:@S@Plain"
+        ]
+      ]
+    },
+    "javac": {
+      "declared_catalog_key": "com.acme::Model",
+      "absent_classpath_rejected": true
+    },
+    "kotlinc": {
+      "compiler": "info: kotlinc-jvm 2.2.21 (JRE 21.0.13.1+2-1-deb13u1-Debian)",
+      "jar_sha256": "0885d5546e3a18d8509ae99aaf735decc7b88e0c33fc0287b5f74bc085a7cff5",
+      "actual_descriptor": "(Lcom/project/types/Entry;Lcom/acme/Model;)I",
+      "actual_methodref": "com/project/types/OtherNameKt.helper:()I",
+      "absent_java_classpath_rejected": true
+    },
+    "typescript": {
+      "winner": "target.ts"
+    }
+  },
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "b567b8af3beaa8ad9d1827aa2e0234b42b4940cbbafbb8fe480376c54859a214",
+  "sdk_sha256": "3a2d13b42a3d35c9cda31146b06abc35e90ee713bafdd9fc9422f960b464476d",
+  "program_sha256": {
+    "verification/explicit_imports22/fixture.cjs": "ffa10a2668fc2323d5c4ffa15ef4a24c5489d83c312cb7831ddc7efe6ad578d5",
+    "verification/explicit_imports22/clang_observations.py": "83790156f7e1d4ad24c2020690d359875c11eaf9d9cfa5455bc37aa94f578e2d",
+    "verification/explicit_imports22/compiler.py": "3687f30378959e47eab25868576e3220db2863807f0f1454013ad8d65299e16a",
+    "verification/local_php_scala/translation_units.py": "812a7e59f2b5149963d0c6b1ac7e2b5802227b0dc5d441f93511c0517b116a64",
+    "verification/local_php_scala/check.py": "b130a3c064af94c8d97fa8d7f5d337b3057dbfe1d7ef9f793f6c288bb3dcaa32"
+  },
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+  "libclang": "Debian clang version 19.1.7 (3+b1)",
+  "javac": "javac 21.0.13.1",
+  "django_wheels": {
+    "Django-4.0-py3-none-any.whl": "59304646ebc6a77b9b6a59adc67d51ecb03c5e3d63ed1f14c909cdfda84e8010",
+    "asgiref-3.8.1-py3-none-any.whl": "3e1e3ecc849832fe52ccf2cb6686b7a55f82bb1d6aee72a58826471390335e47",
+    "sqlparse-0.5.3-py3-none-any.whl": "cf2196ed3418f3ba5de6af7e82c694a9fbdbfecccdfc72e281548517081f16ca"
+  }
+}

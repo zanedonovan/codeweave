@@ -120,8 +120,11 @@ fn pattern<'a>(rule: &str, spelling: &'a str) -> Option<&'a str> {
 impl Paths {
     /// A certified manifest-free workspace admits only relative ordinary-module imports.
     pub fn relative(files: &[GraphFile]) -> Self {
+        Self::inventory(files.iter().map(|f| f.path.clone()))
+    }
+    pub(crate) fn inventory(paths: impl Iterator<Item = String>) -> Self {
         Self {
-            known: files.iter().map(|f| f.path.clone()).collect(),
+            known: paths.collect(),
             ..Self::default()
         }
     }

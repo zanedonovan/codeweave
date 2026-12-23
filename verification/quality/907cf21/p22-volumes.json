@@ -1,0 +1,468 @@
+{
+  "start": {
+    "targets": {
+      "cargo_target": "254:16",
+      "helper_target": "254:16",
+      "linker_tmp": "254:16",
+      "raw_workspace_profiles": "254:16",
+      "raw_external_cli": "254:16",
+      "report_and_merge": "254:16",
+      "verified_elf_overflow": "0:39"
+    },
+    "filesystems": {
+      "254:16": {
+        "capacity_bytes": 20957446144,
+        "free_bytes": 11673870336,
+        "available_bytes": 10583351296,
+        "available_inodes": 1110534,
+        "total_inodes": 1310720,
+        "block_size": 4096
+      },
+      "0:39": {
+        "capacity_bytes": 5225701376,
+        "free_bytes": 5225701376,
+        "available_bytes": 5225701376,
+        "available_inodes": 1275800,
+        "total_inodes": 1275806,
+        "block_size": 4096
+      }
+    }
+  },
+  "filesystems": {
+    "254:16": {
+      "mount": "/workspace",
+      "fs_type": "ext4",
+      "mount_quota_options": [],
+      "quota_tool_available": false,
+      "process_file_size_limit": [
+        -1,
+        -1
+      ],
+      "quota_note": "statvfs available blocks are measured for this caller. Absence of a quota option or utility is not evidence that no external limit exists."
+    },
+    "0:39": {
+      "mount": "/tmp",
+      "fs_type": "tmpfs",
+      "mount_quota_options": [],
+      "quota_tool_available": false,
+      "process_file_size_limit": [
+        -1,
+        -1
+      ],
+      "quota_note": "statvfs available blocks are measured for this caller. Absence of a quota option or utility is not evidence that no external limit exists."
+    }
+  },
+  "terminal": {
+    "targets": {
+      "cargo_target": "254:16",
+      "helper_target": "254:16",
+      "linker_tmp": "254:16",
+      "raw_workspace_profiles": "254:16",
+      "raw_external_cli": "254:16",
+      "report_and_merge": "254:16",
+      "verified_elf_overflow": "0:39"
+    },
+    "filesystems": {
+      "254:16": {
+        "capacity_bytes": 20957446144,
+        "free_bytes": 1686437888,
+        "available_bytes": 595918848,
+        "available_inodes": 1108212,
+        "total_inodes": 1310720,
+        "block_size": 4096
+      },
+      "0:39": {
+        "capacity_bytes": 5225701376,
+        "free_bytes": 698167296,
+        "available_bytes": 698167296,
+        "available_inodes": 1275532,
+        "total_inodes": 1275806,
+        "block_size": 4096
+      }
+    }
+  },
+  "samples": 792,
+  "last_observed_linker": {
+    "helper-build": {
+      "when_unix": 1798039269,
+      "observed": {
+        "targets": {
+          "cargo_target": "254:16",
+          "helper_target": "254:16",
+          "linker_tmp": "254:16",
+          "raw_workspace_profiles": "254:16",
+          "raw_external_cli": "254:16",
+          "report_and_merge": "254:16",
+          "verified_elf_overflow": "0:39"
+        },
+        "filesystems": {
+          "254:16": {
+            "capacity_bytes": 20957446144,
+            "free_bytes": 10610348032,
+            "available_bytes": 9519828992,
+            "available_inodes": 1110343,
+            "total_inodes": 1310720,
+            "block_size": 4096
+          },
+          "0:39": {
+            "capacity_bytes": 5225701376,
+            "free_bytes": 5225701376,
+            "available_bytes": 5225701376,
+            "available_inodes": 1275800,
+            "total_inodes": 1275806,
+            "block_size": 4096
+          }
+        }
+      }
+    },
+    "cargo-compile-and-test": {
+      "when_unix": 1798039620,
+      "observed": {
+        "targets": {
+          "cargo_target": "254:16",
+          "helper_target": "254:16",
+          "linker_tmp": "254:16",
+          "raw_workspace_profiles": "254:16",
+          "raw_external_cli": "254:16",
+          "report_and_merge": "254:16",
+          "verified_elf_overflow": "0:39"
+        },
+        "filesystems": {
+          "254:16": {
+            "capacity_bytes": 20957446144,
+            "free_bytes": 3365621760,
+            "available_bytes": 2275102720,
+            "available_inodes": 1109833,
+            "total_inodes": 1310720,
+            "block_size": 4096
+          },
+          "0:39": {
+            "capacity_bytes": 5225701376,
+            "free_bytes": 1034555392,
+            "available_bytes": 1034555392,
+            "available_inodes": 1275776,
+            "total_inodes": 1275806,
+            "block_size": 4096
+          }
+        }
+      }
+    }
+  },
+  "per_stage_low_water": {
+    "helper-build": {
+      "254:16": {
+        "samples": 29,
+        "available_bytes_low": 8535556096,
+        "available_inodes_low": 1110306
+      },
+      "0:39": {
+        "samples": 29,
+        "available_bytes_low": 5225701376,
+        "available_inodes_low": 1275800
+      }
+    },
+    "helper-build-observed-native-linker": {
+      "254:16": {
+        "samples": 1,
+        "available_bytes_low": 9519828992,
+        "available_inodes_low": 1110343
+      },
+      "0:39": {
+        "samples": 1,
+        "available_bytes_low": 5225701376,
+        "available_inodes_low": 1275800
+      }
+    },
+    "cargo-compile-and-test": {
+      "254:16": {
+        "samples": 191,
+        "available_bytes_low": 1197019136,
+        "available_inodes_low": 1109180
+      },
+      "0:39": {
+        "samples": 191,
+        "available_bytes_low": 1034555392,
+        "available_inodes_low": 1275776
+      }
+    },
+    "cargo-compile-and-test-observed-native-linker": {
+      "254:16": {
+        "samples": 25,
+        "available_bytes_low": 2275102720,
+        "available_inodes_low": 1109833
+      },
+      "0:39": {
+        "samples": 25,
+        "available_bytes_low": 1034555392,
+        "available_inodes_low": 1275776
+      }
+    },
+    "cargo-test-runner-started": {
+      "254:16": {
+        "samples": 17,
+        "available_bytes_low": 1197019136,
+        "available_inodes_low": 1109180
+      },
+      "0:39": {
+        "samples": 17,
+        "available_bytes_low": 1034555392,
+        "available_inodes_low": 1275776
+      }
+    },
+    "early-external-cases": {
+      "254:16": {
+        "samples": 10,
+        "available_bytes_low": 919339008,
+        "available_inodes_low": 1109978
+      },
+      "0:39": {
+        "samples": 10,
+        "available_bytes_low": 1034555392,
+        "available_inodes_low": 1275776
+      }
+    },
+    "external-cases": {
+      "254:16": {
+        "samples": 497,
+        "available_bytes_low": 651157504,
+        "available_inodes_low": 1100549
+      },
+      "0:39": {
+        "samples": 497,
+        "available_bytes_low": 775741440,
+        "available_inodes_low": 1275286
+      }
+    },
+    "restore-for-export": {
+      "254:16": {
+        "samples": 14,
+        "available_bytes_low": 693592064,
+        "available_inodes_low": 1108475
+      },
+      "0:39": {
+        "samples": 14,
+        "available_bytes_low": 698167296,
+        "available_inodes_low": 1275532
+      }
+    },
+    "workspace-and-external-export": {
+      "254:16": {
+        "samples": 6,
+        "available_bytes_low": 691441664,
+        "available_inodes_low": 1108465
+      },
+      "0:39": {
+        "samples": 6,
+        "available_bytes_low": 698167296,
+        "available_inodes_low": 1275532
+      }
+    },
+    "merged-external-export": {
+      "254:16": {
+        "samples": 9,
+        "available_bytes_low": 671305728,
+        "available_inodes_low": 1108455
+      },
+      "0:39": {
+        "samples": 9,
+        "available_bytes_low": 698167296,
+        "available_inodes_low": 1275532
+      }
+    },
+    "post-export-object-restore": {
+      "254:16": {
+        "samples": 12,
+        "available_bytes_low": 601776128,
+        "available_inodes_low": 1108446
+      },
+      "0:39": {
+        "samples": 12,
+        "available_bytes_low": 698167296,
+        "available_inodes_low": 1275532
+      }
+    },
+    "supplemental-line-gaps": {
+      "254:16": {
+        "samples": 5,
+        "available_bytes_low": 615116800,
+        "available_inodes_low": 1108444
+      },
+      "0:39": {
+        "samples": 5,
+        "available_bytes_low": 698167296,
+        "available_inodes_low": 1275532
+      }
+    },
+    "report-generation": {
+      "254:16": {
+        "samples": 18,
+        "available_bytes_low": 595935232,
+        "available_inodes_low": 1108214
+      },
+      "0:39": {
+        "samples": 18,
+        "available_bytes_low": 698167296,
+        "available_inodes_low": 1275532
+      }
+    },
+    "finished": {
+      "254:16": {
+        "samples": 1,
+        "available_bytes_low": 595918848,
+        "available_inodes_low": 1108212
+      },
+      "0:39": {
+        "samples": 1,
+        "available_bytes_low": 698167296,
+        "available_inodes_low": 1275532
+      }
+    }
+  },
+  "per_stage_sampled_write_group_max_bytes": {
+    "helper-build": {
+      "helper_target": 2290319360,
+      "linker_tmp": 4096,
+      "workspace_profraw": 4096,
+      "runtime_profraw": 4096,
+      "verified_elf_overflow": 0
+    },
+    "cargo-compile-and-test": {
+      "coverage_target": 9461911552,
+      "linker_tmp": 13664256,
+      "workspace_profraw": 47419392,
+      "runtime_profraw": 4096,
+      "verified_elf_overflow": 4191145984
+    },
+    "early-external-cases": {
+      "coverage_target": 7913070592,
+      "linker_tmp": 4096,
+      "workspace_profraw": 497160192,
+      "runtime_profraw": 4096,
+      "verified_elf_overflow": 4191145984
+    },
+    "external-cases": {
+      "coverage_target": 7913070592,
+      "linker_tmp": 332091392,
+      "workspace_profraw": 497160192,
+      "runtime_profraw": 917504,
+      "verified_elf_overflow": 4191145984
+    },
+    "restore-for-export": {
+      "coverage_target": 9729138688,
+      "linker_tmp": 8814592,
+      "workspace_profraw": 497160192,
+      "runtime_profraw": 917504,
+      "verified_elf_overflow": 4521897984
+    },
+    "workspace-and-external-export": {
+      "coverage_target": 9729142784,
+      "linker_tmp": 10944512,
+      "workspace_profraw": 497160192,
+      "runtime_profraw": 917504,
+      "verified_elf_overflow": 4521897984
+    },
+    "merged-external-export": {
+      "coverage_target": 9729142784,
+      "linker_tmp": 11010048,
+      "workspace_profraw": 497160192,
+      "runtime_profraw": 917504,
+      "verified_elf_overflow": 4521897984,
+      "merge_and_exports": 139264
+    },
+    "post-export-object-restore": {
+      "coverage_target": 8903475200,
+      "linker_tmp": 8814592,
+      "workspace_profraw": 497160192,
+      "runtime_profraw": 917504,
+      "verified_elf_overflow": 4521897984,
+      "merge_and_exports": 21147648
+    },
+    "supplemental-line-gaps": {
+      "coverage_target": 9729138688,
+      "linker_tmp": 11010048,
+      "workspace_profraw": 497160192,
+      "runtime_profraw": 917504,
+      "verified_elf_overflow": 4521897984,
+      "merge_and_exports": 21147648
+    },
+    "report-generation": {
+      "coverage_target": 8903475200,
+      "linker_tmp": 8814592,
+      "workspace_profraw": 497160192,
+      "runtime_profraw": 917504,
+      "verified_elf_overflow": 4521897984,
+      "merge_and_exports": 21168128,
+      "qa_report": 5439488
+    },
+    "finished": {
+      "coverage_target": 8903475200,
+      "linker_tmp": 8814592,
+      "workspace_profraw": 497160192,
+      "runtime_profraw": 917504,
+      "verified_elf_overflow": 4521897984,
+      "merge_and_exports": 21168128,
+      "qa_report": 5820416
+    }
+  },
+  "stage_intervals": {
+    "helper-build": {
+      "first_observed_unix": 1798039223,
+      "last_observed_unix": 1798039279
+    },
+    "cargo-compile-and-test": {
+      "first_observed_unix": 1798039282,
+      "last_observed_unix": 1798039662
+    },
+    "early-external-cases": {
+      "first_observed_unix": 1798039664,
+      "last_observed_unix": 1798039682
+    },
+    "external-cases": {
+      "first_observed_unix": 1798039685,
+      "last_observed_unix": 1798040678
+    },
+    "restore-for-export": {
+      "first_observed_unix": 1798040680,
+      "last_observed_unix": 1798040706
+    },
+    "workspace-and-external-export": {
+      "first_observed_unix": 1798040708,
+      "last_observed_unix": 1798040718
+    },
+    "merged-external-export": {
+      "first_observed_unix": 1798040721,
+      "last_observed_unix": 1798040737
+    },
+    "post-export-object-restore": {
+      "first_observed_unix": 1798040805,
+      "last_observed_unix": 1798040827
+    },
+    "supplemental-line-gaps": {
+      "first_observed_unix": 1798040829,
+      "last_observed_unix": 1798040838
+    },
+    "report-generation": {
+      "first_observed_unix": 1798040840,
+      "last_observed_unix": 1798040874
+    },
+    "finished": {
+      "first_observed_unix": 1798040876,
+      "last_observed_unix": 1798040876
+    }
+  },
+  "scope": "Distinct filesystem available blocks/inodes, sampled not exact peak; no overlapping free-space sums. du groups can share hardlinks or change concurrently. No unreported quota is assumed. First/last sample times in UTC Unix seconds. Two actual sampled intervals separated by an unmeasured reporting pause; no observations are inferred for the gap.",
+  "sampler_intervals": {
+    "segments": [
+      {
+        "file": "storage-main-sample.json",
+        "sha256": "19d6144a5f2aab78a0a24197620f9e1efbc0d46a8d8d630ab9631abbe8ce363e"
+      },
+      {
+        "file": "storage-report-sample.json",
+        "sha256": "2768479af489f27fbf7704fbbd8b5d588b8e5267b83ed349f69c8f2a1af837fb"
+      }
+    ],
+    "prior_last_observed_unix": 1798040737,
+    "resumed_first_observed_unix": 1798040805
+  }
+}

@@ -1,0 +1,6 @@
+## Design
+Resolve a page's folder inside its nearest eligible package, using the default static SvelteKit route layout only. Authenticate the package version against the tested SDK; do not evaluate project config. Inspect source for an actual top-level, local, named load export, and a real data prop. Check competing files, package boundaries, compiler ownership and unsupported project config. Distinguish the published source relationship from layout inheritance, re-exports, universal loaders or actual page visits.
+
+Re-use the proven Android registration/module owner, exact native SDK imports and source-bound emitter subscription. Require a sole direct invocation of a uniquely declared private nonstatic void forwarder on the current class. Match argument order, exact canonical ReactContext receiver flow, literal event name and the SDK emit call. A possible global-bus relation is neither dynamic dispatch evidence nor an observed delivery. Unknown native package or fake imports fail closed. Keep all original kind/provenance differences visible.
+
+The evidence runner uses unchanged upstream assertions and a source-free structural database projection. It must not synthesize framework-specific source facts, runtime callbacks or expected metadata in the adapter.

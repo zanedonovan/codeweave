@@ -1,0 +1,497 @@
+{
+  "debug/build/spannercg/77c69e8ce6894729/out/reader_cli-77c69e8ce6894729": {
+    "sha256": "d84261a74533b91931f123abeb793182c9c4500bd54d735c8d682a4cfd0ebd45",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/spannercg/e8e14b7a4aad590d/out/lifecycle-e8e14b7a4aad590d": {
+    "sha256": "31a98cf212174e60b4cd0665d3c95b8fba514a9deb698182c0524c96fbc5ae05",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/spannercg/224400c7bc95cd97/out/codeweave-224400c7bc95cd97": {
+    "sha256": "7c8e94ce9245b13c406ef4a081b288f39871ecbd55269c936f756417461b173f",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/spannercg/3f37b36de93b1c76/out/package_identity-3f37b36de93b1c76": {
+    "sha256": "0e1abc1ddd81f415e701186ff9ef0bb9ef9a6ebf9d09255c23c3424d20e74bac",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/spannercg/3b0d21174855f594/out/checkout_profile-3b0d21174855f594": {
+    "sha256": "a33c030a03faa9b38ed264886a77c7de0228551c18949d3efda86d5d40bf6d21",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/spannercg/b3657fdd93340296/out/workflow-b3657fdd93340296": {
+    "sha256": "9a69526dad5882b9b3e52b2f40dd1038254c02928a0563400934acd5f1a6bff7",
+    "test": true,
+    "fresh": true
+  },
+  "debug/spannercg": {
+    "sha256": "4b174891242cde3aebee73843e090fe8a642b1daaa01d6e606d76982732d7e3a",
+    "test": false,
+    "fresh": true
+  },
+  "debug/examples/managed_toml_probe": {
+    "sha256": "3b39ce60377cfba06a15b7596d41ac82fbc8df6d29c909364e10a95c5053e7a2",
+    "test": false,
+    "fresh": true
+  },
+  "debug/codeweave": {
+    "sha256": "34875dbdde58f8fdfd83c031f2f60be5f65dbdcdadb371ee4b96d469be0d5d63",
+    "test": false,
+    "fresh": true
+  },
+  "debug/build/spannercg/574da37c37c33d4e/out/local_compatibility-574da37c37c33d4e": {
+    "sha256": "39d7eb241438306528bab4605b1976e968074966e56b6e18345914734333cc25",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/spannercg/5e5ef26d70c7f685/out/spannercg-5e5ef26d70c7f685": {
+    "sha256": "e26c84f7b2ee97ef9f730cffc4dfd836da6c1bba1d2af61fb0a7db85900b8a7f",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/spannercg/0b2fa5262815e2d5/out/lifecycle_boundaries-0b2fa5262815e2d5": {
+    "sha256": "bda91f33856d4b5169e078a04b58e51b3cc84007ff82155955bd327a75fd9f5d",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/spannercg/1ef9af708458f5bf/out/codeweave_cli-1ef9af708458f5bf": {
+    "sha256": "d37887d528250a4738218cbce965747c513b65065f516609434f3e4db98de4f7",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-indexer/41ba5f9808a9c87f/out/declared_receivers-41ba5f9808a9c87f": {
+    "sha256": "0087ad0e48f685eff4b699c51963be7069e1cf4538c512137dd5e6d4211e1987",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-indexer/3839b097f5d17e5b/out/kotlin_package_collision-3839b097f5d17e5b": {
+    "sha256": "9ef84578355609837e930a6e062f95945cd56dcec08d464b946fe242cd5ce364",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-indexer/47e07392b2441be5/out/recovery_report-47e07392b2441be5": {
+    "sha256": "6f5975d67dac0f4c378d5cdb43121ac7966e7276ecfb66436c049ec13ae7dead",
+    "test": true,
+    "fresh": true
+  },
+  "debug/examples/inspect_cpp_includes": {
+    "sha256": "ed1a1cde2713939ae80bf4ed79093f21b3dbece8f1acaefe848a59008ce73399",
+    "test": false,
+    "fresh": false
+  },
+  "debug/build/cg-indexer/8ff186ce6b4b64fc/out/esm-8ff186ce6b4b64fc": {
+    "sha256": "0b77ba806f41f0e60bec1f9f04d1aafd5eb2eaae46a5da14a7b1b33278ddc286",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-indexer/2a6107438e80e12e/out/mediatr-2a6107438e80e12e": {
+    "sha256": "c73e97c4a5e60c2864043583d9e917dfb1c0c28da8e1a2a01efc1e21cb04aa0b",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-indexer/589f56bf278fa951/out/rn_events-589f56bf278fa951": {
+    "sha256": "7d424406cb4401f321a1f90c147fcd943fed7ccf7a110c819375a5b31a12304e",
+    "test": true,
+    "fresh": true
+  },
+  "debug/examples/inspect_routes": {
+    "sha256": "68a5a6fd8dba77528eebdea2429c180eb19da46e7902aac98697353aaa91683f",
+    "test": false,
+    "fresh": false
+  },
+  "debug/build/cg-indexer/5fe2ee97cf7b9d8c/out/gin_chain-5fe2ee97cf7b9d8c": {
+    "sha256": "67ac353a875eb31260a33562f3e3c67a56ec6e563c2196e1caa61e62c679b6d6",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-indexer/80197612a392002a/out/native_registration_sites-80197612a392002a": {
+    "sha256": "fa17281088099006124b1452926e15b1752768f27cbd5ded21726de57375539b",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-indexer/ec0bc34e128a9936/out/scala_php_factory-ec0bc34e128a9936": {
+    "sha256": "7f0f052032e62d7235e4a3cb4084e36cc56e99a9b68d156901cac3cfa2f45a6e",
+    "test": true,
+    "fresh": true
+  },
+  "debug/examples/scip_inspect": {
+    "sha256": "cb171a54c4baf22008702940ff93fcd9eb716793c32f647ff8bb1cb52a3a7a1a",
+    "test": false,
+    "fresh": false
+  },
+  "debug/build/cg-indexer/425a786cbc3f6c79/out/celery_apps-425a786cbc3f6c79": {
+    "sha256": "898b5a83b380762ad784e7c70e107d295b3c99c33ef0aff81a9a79d03d2e7422",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-indexer/9c9bebf4a051534b/out/infrastructure-9c9bebf4a051534b": {
+    "sha256": "584df3b87adde4be79023c771b24adc00635b4581dc9c18fe43a4400e172b8fb",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-indexer/f2438b229b4eed9a/out/objc_factory_selectors-f2438b229b4eed9a": {
+    "sha256": "61072de6a8fa06e723e06e3bcb0f479a97c3a4bdcda9f12567d2d8ef275587e6",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-indexer/23d874e2f695bc2f/out/spring_events-23d874e2f695bc2f": {
+    "sha256": "7dba4550499cec19d1b76c2a3ef2c4d4dc5bb6bd994db5ed65cffe16a0a2c10b",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-indexer/6cc46e59f1cce244/out/cpp_factory_consumers-6cc46e59f1cce244": {
+    "sha256": "a7c19903c5c9b727de8abc29b0fa1adf2711b30ec7d3f3ce00449be811933f8f",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-indexer/49441de2b8c468ba/out/jsx_render-49441de2b8c468ba": {
+    "sha256": "112dd7d643381bec9b1b2d7c1c58774040d794defd5f1121ea7ad4e762970786",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-indexer/7edd043b61fdb4fc/out/quality_guards-7edd043b61fdb4fc": {
+    "sha256": "797b925359b3fa23ea16bea7f62bd817331e8c12e71579a41c13b5d681076a21",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-indexer/ab72920c8d728962/out/workflow-ab72920c8d728962": {
+    "sha256": "4f673f540b007cd7d11c83f86f522d0abf2273498a4b74051e622fc05385a032",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-indexer/feec165bec838249/out/dispatch_evidence-feec165bec838249": {
+    "sha256": "24d2d33edf3ae5123183339b92d03dc3695fd00d67e05f5df4de04527d78aff0",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-indexer/189cc787401da245/out/laravel_events-189cc787401da245": {
+    "sha256": "20a0d842ccea362be8260071ad2892234818d082e43f3b2e8a767524eafed046",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-indexer/a2c688c443d4272a/out/redux_thunk-a2c688c443d4272a": {
+    "sha256": "8ca93725bef82a88519a9dadc4905304ff0a321e950ef1c6202a92959a78b9ce",
+    "test": true,
+    "fresh": true
+  },
+  "debug/examples/inspect_imports": {
+    "sha256": "27897137148e1aa623769f9c2ffd3f36d100a217ba2c465f7f67ccc33b621cac",
+    "test": false,
+    "fresh": false
+  },
+  "debug/build/cg-indexer/88d56751dda0848f/out/factories-88d56751dda0848f": {
+    "sha256": "c8e158268431abdfc6f3cfd9f1780a73d98d8f138029fa9a521ed526f9bd63ec",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-indexer/93b92d82fc0baf7c/out/native_member_syntax-93b92d82fc0baf7c": {
+    "sha256": "5fd85a46d7ba0d03701ad7f6d5f35c4c6f8b53e94a8aa4c8c46dd417dfba49ad",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-indexer/20db0cc18de22a60/out/rust_modules-20db0cc18de22a60": {
+    "sha256": "a3a7a0a2c9fc76e0060a2c87c918e1144ba6efe57a2e27010edf2be129968705",
+    "test": true,
+    "fresh": true
+  },
+  "debug/examples/mobile_inspect": {
+    "sha256": "8542a78cd9df5ea9ec7ed4472d35e9c7726f493ee6c8f11768ecacd8eebabec2",
+    "test": false,
+    "fresh": false
+  },
+  "debug/build/cg-indexer/c133a5e1c7b6d85e/out/goframe-c133a5e1c7b6d85e": {
+    "sha256": "b95e2f8731a8e6d697a007e2888c9b382dbf413b712216abfb6472f9165a3dcf",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-indexer/ac20adecde851e69/out/nix_lexical-ac20adecde851e69": {
+    "sha256": "be39490088d8acd5ad8b64ee3fa31910c0b2fa522b349504b28bfab3ccd48f58",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-indexer/ec3fb1762da7d498/out/semantic_parity-ec3fb1762da7d498": {
+    "sha256": "9df2bb5808e0a769f5c5178f47fe104013003e0fef46eeb25ba6c0808c27544d",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-indexer/b04065b5167aa955/out/component_links-b04065b5167aa955": {
+    "sha256": "dee1099061e2fdd480c157e4e632df876d08adb11d7b007f032ada9d1730c01d",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-indexer/bc7c5d97bc3f9cbc/out/java_factory-bc7c5d97bc3f9cbc": {
+    "sha256": "b07e2cad1f477c3290b3b198a344b97c5a064acf773b94ee0782c923ea1f1e1b",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-indexer/7fd6ad7e16a16d3e/out/pinia_links-7fd6ad7e16a16d3e": {
+    "sha256": "440b3f1746c7570b850997197eb8a5b8e1657c26bd4b0f98723ae2c8d4eb9dd4",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-indexer/d4105b0e65702bbe/out/vuex_collections-d4105b0e65702bbe": {
+    "sha256": "25a7518bbc52d2af0322f8954c04c7c20c1c29a2e0cb4b76d237d4df04b08d92",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-indexer/70ebf1a596d0d731/out/cpp_links-70ebf1a596d0d731": {
+    "sha256": "aaf40e35fa53a5eae5cb6ff936fbb52295e2c4970223fc60b25e411ea4510c96",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-indexer/7a071624e5173f95/out/jvm_imports-7a071624e5173f95": {
+    "sha256": "bb1c962966055cabf1018888b664a73a53bf708cd5d58c0cb7ef3fb90ec3425c",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-indexer/15bf66abfe216870/out/react_routes-15bf66abfe216870": {
+    "sha256": "704454beb7eb35f9a574d3b8cd813d5508f8c70e391e31635598d2655b809a53",
+    "test": true,
+    "fresh": true
+  },
+  "debug/examples/inspect_census": {
+    "sha256": "6198beba9c5806cde4f3564a8f819d7cc6585eb3972e5d0d56774a930cedfc01",
+    "test": false,
+    "fresh": false
+  },
+  "debug/build/cg-indexer/3b4e70ee8f8080a5/out/erlang_c_links-3b4e70ee8f8080a5": {
+    "sha256": "6146a4c807f5cacd4d5f65f0d2bbbe419617d3e687ab0aedda664c0ec1d58dc1",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-indexer/53ba5cd6adf31c1d/out/lua_table-53ba5cd6adf31c1d": {
+    "sha256": "aaceb84464ba0e96d5d8ad570facb9bf5858b8ac8261b9cc78f113325f989ef8",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-indexer/a47ebf728bc4c9c6/out/registry_dispatch-a47ebf728bc4c9c6": {
+    "sha256": "19363f7fc724fc7c70dc991e35feebf564bf18ba76f17981aaa14f7ac850e3e5",
+    "test": true,
+    "fresh": true
+  },
+  "debug/examples/inspect_php_ref": {
+    "sha256": "cb6184cd8df1b057e199ecc177264734c124c2c7b6ce8be40514a2ff47853315",
+    "test": false,
+    "fresh": false
+  },
+  "debug/build/cg-indexer/3e03a428847b96b0/out/frontend_stores-3e03a428847b96b0": {
+    "sha256": "601062cfd8ae3d66d6762a98f8e85d1d998ea28020d659d103dd7a605eb2ea0e",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-indexer/439368e607ac64e6/out/native_mobile-439368e607ac64e6": {
+    "sha256": "40d24080a0441cb23c672891ef9db20752de9526a22c4368a6b6e77dfa4d3cf6",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-indexer/7e22743b782aa279/out/scala_build_setting-7e22743b782aa279": {
+    "sha256": "34426e40506f2fe01a3e31dcbeff5cd86f4cf53f2001db861eed1d3abf51978b",
+    "test": true,
+    "fresh": true
+  },
+  "debug/examples/observe_c_dispatch": {
+    "sha256": "5d8fc8cfaa97c77b427a56f5b24ef52106366992aec4728a26a6507c164698a1",
+    "test": false,
+    "fresh": false
+  },
+  "debug/build/cg-indexer/5e23a73075093b38/out/android_resource_selection-5e23a73075093b38": {
+    "sha256": "d9f300589c485612f9f3f5004391156462905066097658fb1b40ec4a0ba57109",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-indexer/fb1c53fe1f4da365/out/grpc_registration-fb1c53fe1f4da365": {
+    "sha256": "b61a7cd6d8a60e86fd0d0bdfb0a911039043af5bb00e6ba5a15449212ceb624c",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-indexer/6dcd319bb1c14868/out/nominal_chains-6dcd319bb1c14868": {
+    "sha256": "7dbf1bcd913ad7b1cd65bd3abb2001f2fd68830da3c5613b7f7d180be5a70922",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-indexer/d78134a5a7490031/out/sidekiq_nix-d78134a5a7490031": {
+    "sha256": "517057bc9d155b23c35c39b29948cec403116437bc1b31e7c497cfdcb3842b57",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-indexer/f03575f1f4523e5e/out/corpus_bounds-f03575f1f4523e5e": {
+    "sha256": "d12687ea04b6f1ccfbca2be4209f338a470d42ca82bfb027ac54b2365b61184c",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-indexer/e4c1f1c97f144576/out/java_wiring-e4c1f1c97f144576": {
+    "sha256": "7f2afec5bb89ea6d5b65902a8592583850f651a436c51ca81b86bd27c6b9bf7e",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-indexer/885f944719c08d73/out/python_frameworks-885f944719c08d73": {
+    "sha256": "03ab5ffb9fe9a0ab279cfb6bdc42d75285ecdf2b51dce06ac7af98dcb4d3f148",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-indexer/3010ce58adf6acb4/out/web_routes-3010ce58adf6acb4": {
+    "sha256": "d0fe8c09f690c2fed7b6ab1b41c1eeb859d91f48990d760b3e8d01b0a9c39b9f",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-indexer/94580c8991ed1ff1/out/cg_indexer-94580c8991ed1ff1": {
+    "sha256": "0a357df371ddcb97c03139d186bdedae1d7ebb07babaa80f27bd7f175d261b67",
+    "test": true,
+    "fresh": true
+  },
+  "debug/examples/source_mask": {
+    "sha256": "e608353d515ce05304bedd09777cc8e1a4e6c765824b5235950a064174e2595e",
+    "test": false,
+    "fresh": false
+  },
+  "debug/build/cg-extract/cce3c636db9437eb/out/vitest_source_oracle-cce3c636db9437eb": {
+    "sha256": "3939651ff97a9aa963711f6baa66d7b26a65686ffbb062cf8bd8c6212d416740",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-extract/fbcefcb3e973833e/out/member_syntax-fbcefcb3e973833e": {
+    "sha256": "4d09db65c3cd19e4541301ff5c928f9e8e2b13c7ad913bfe76a9528cdb5dc411",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-extract/7218188ffa10725b/out/extraction-7218188ffa10725b": {
+    "sha256": "99c3e2cb24193f7e5d37ac22a7d9151840d14846be0282fa995906b15c7d55e3",
+    "test": true,
+    "fresh": true
+  },
+  "debug/examples/swift_objc_probe": {
+    "sha256": "eaca0e5ecdaeeb2d9674bb69a007478e6de117582eab919641b49af3c4b9e9a9",
+    "test": false,
+    "fresh": false
+  },
+  "debug/examples/c_family_probe": {
+    "sha256": "7a960be47450bc06f3101d4356df4fb438b7f428fd07c57916879b242ddb24d1",
+    "test": false,
+    "fresh": false
+  },
+  "debug/build/cg-extract/aff49d7dd554c742/out/template_boundaries-aff49d7dd554c742": {
+    "sha256": "122fe7bad52f295818a27b80eff1ec83ff3853bd754704310c2bedd1c201ee81",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-extract/cd6b192a1b86683a/out/kotlin_member_recovery-cd6b192a1b86683a": {
+    "sha256": "e491ef50f75d3f0485b3d421e9cd9cb9b3af0fac4972c8e3ecc73ad1cd5a416c",
+    "test": true,
+    "fresh": true
+  },
+  "debug/examples/portable_body_probe": {
+    "sha256": "3cf78628df4efb90f8cde0f31722f0369915c2e3544c6790d89a7e055f4a85bd",
+    "test": false,
+    "fresh": false
+  },
+  "debug/build/cg-extract/1d6b44ca97a1409e/out/template_oracle-1d6b44ca97a1409e": {
+    "sha256": "d0dd20e9307da9039ce647d9f000d628977e5979af7fb5ad97ce2cb8a60dce5a",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-extract/2ebb54f0610484ce/out/kotlin_sam_recovery-2ebb54f0610484ce": {
+    "sha256": "aa93f7e81bcf258f5bc19ba9b7011dffc238ba0943bf183931aa27a4c1ba862e",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-extract/ce8a105763d2a803/out/cpp_native_repairs-ce8a105763d2a803": {
+    "sha256": "f4a88652d718756a81f4cc875fd425aabe2634d4e0729fbcea6a8288e3ba6b07",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-extract/fb8944f98018b8f1/out/cg_extract-fb8944f98018b8f1": {
+    "sha256": "21c46b36870b906e83bf62fce88ba7771c971932b8e3005a8810fe59ca845975",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-core/b5340a848184b1b8/out/explore_budget-b5340a848184b1b8": {
+    "sha256": "c998cb9466047a8d3756a2fbedbacd0f128abfba37224d0771325aa1cfa4b9cd",
+    "test": true,
+    "fresh": true
+  },
+  "debug/examples/context_policy": {
+    "sha256": "bd5476101e20f45c38f8ef799172dddc652ce1c02578bd366228d9346e279463",
+    "test": false,
+    "fresh": false
+  },
+  "debug/examples/query_syntax": {
+    "sha256": "a2aff76dfb6483b734d8b5ce77921f5899fd035cfd5c02ae58067a7baf72449c",
+    "test": false,
+    "fresh": false
+  },
+  "debug/build/cg-core/8c20711477b6d6b4/out/contract_boundaries-8c20711477b6d6b4": {
+    "sha256": "ac436a9a1337afe139668bd17e8339b79aa39ca952b59e7fb980fc6dd539d083",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-core/c5916cdb7878d874/out/navigation_contract-c5916cdb7878d874": {
+    "sha256": "69cd9e87ee7f6f7ffdb51c494d92cf296aab09c80d2b8304dfd63fe4656e4a97",
+    "test": true,
+    "fresh": true
+  },
+  "debug/examples/identifier_words": {
+    "sha256": "05276c6107a295ddfb45024a26c4fc77c57a2cd80fd78db6f785032aba7e67c7",
+    "test": false,
+    "fresh": false
+  },
+  "debug/build/cg-core/a0533a3b8c5361d2/out/damaged_archives-a0533a3b8c5361d2": {
+    "sha256": "664b134d689810766a3047bb24e556cc8897a98ee7a152f6b117b90b8a6659f6",
+    "test": true,
+    "fresh": true
+  },
+  "debug/examples/bench_text": {
+    "sha256": "c678c330b3ea002eb4369978a3f4dd0a0da0cd6783f5d1c55183a7078956c10d",
+    "test": false,
+    "fresh": false
+  },
+  "debug/examples/prompt_intent": {
+    "sha256": "00440787153386c15aac29b214273cb1eba5bfbad6675a1e73dcd14b364f574c",
+    "test": false,
+    "fresh": false
+  },
+  "debug/build/cg-core/e31afd650464c24a/out/cancelled_publication-e31afd650464c24a": {
+    "sha256": "6c97737d4786a061da0c52cef4abd4a20359e9b1628bca61269809e8c092b007",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-core/b68718c7af0d0bd2/out/graph_store-b68718c7af0d0bd2": {
+    "sha256": "8011db89ce10b2da5ec964cce2c5ab4d5179fab75daedfc44e03371507245b79",
+    "test": true,
+    "fresh": true
+  },
+  "debug/examples/dynamic_scan": {
+    "sha256": "088b3b2fe9600ea5ada6275ee05f4f8ff7b97e891bf398a1e540caba4d508ffd",
+    "test": false,
+    "fresh": false
+  },
+  "debug/build/cg-core/f8e2561ffeba60ac/out/cg_core-f8e2561ffeba60ac": {
+    "sha256": "60a68104902ec78fbad55b91beb96a97dc44a8c033514d2da9ff205ada02ac17",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-core/d04d96cb7629a4a5/out/coverage_edges-d04d96cb7629a4a5": {
+    "sha256": "bbaac96e4e1d86ded54af4fc3589d6787d37e2344dabf4fa0ef384824a070ebf",
+    "test": true,
+    "fresh": true
+  },
+  "debug/build/cg-core/762d5eba47167af8/out/source_search-762d5eba47167af8": {
+    "sha256": "5a05a67f313b3389946d6468dae185db6aa5b3604a01ddabb5350a9f43668ea2",
+    "test": true,
+    "fresh": true
+  },
+  "debug/examples/portal_probe": {
+    "sha256": "37981cb8f920c29fded6f47aaf1efd6426e76745e2b6fb95ffd80a416db59ddd",
+    "test": false,
+    "fresh": false
+  },
+  "debug/build/cg-kernel/95918d96d6b15ad4/out/cg_kernel-95918d96d6b15ad4": {
+    "sha256": "34f53604063fdbf414337bd58be073b691bd971bd8f8957ef4505880b2453763",
+    "test": true,
+    "fresh": true
+  }
+}

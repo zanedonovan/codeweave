@@ -358,3 +358,84 @@ fn java_registered_emitter_requires_unique_factory_and_source_receiver_not_a_sim
         assert!(got.contains(&ios()), "unrelated platform was removed: {b}");
     }
 }
+#[test]
+fn one_hop_private_event_uses_the_registered_receiver_and_true_argument_flow() {
+    const S: &str = include_str!("../../../verification/framework22/sdk/BatteryModule.java");
+    let d = tempfile::tempdir().unwrap();
+    let p = d.path();
+    seed(p);
+    write(p, "BatteryModule.java", S);
+    let mut db = Store::memory().unwrap();
+    let snap = snapshot(p, &mut db);
+    let yes = Links::from([java(), ios()]);
+    assert_eq!(edges(&snap), yes);
+    let forward = snap
+        .files
+        .iter()
+        .flat_map(|f| &f.edges)
+        .find(|e| e.metadata.get("helperEmitAt").is_some())
+        .unwrap();
+    assert_eq!(forward.kind, "possible_event_callback");
+    let helper = &forward.metadata["helperEmitAt"];
+    assert_eq!(helper["file"], "BatteryModule.java");
+    assert_eq!(
+        S.lines()
+            .nth(helper["line"].as_u64().unwrap() as usize - 1)
+            .unwrap()
+            .find("ctx.getJSModule"),
+        helper["column"].as_u64().map(|n| n as usize)
+    );
+    for (from, to) in [
+        ("private void sendEvent", "public void sendEvent"),
+        ("private void sendEvent", "private static void sendEvent"),
+        (
+            "private void sendEvent",
+            "private void sendEvent(java.lang.String k) {}\n  private void sendEvent",
+        ),
+        (
+            "sendEvent(getReactApplicationContext()",
+            "other.sendEvent(getReactApplicationContext()",
+        ),
+        ("sendEvent(getReactApplicationContext()", "sendEvent(null"),
+        (
+            "java.lang.String event, java.lang.Object data",
+            "java.lang.Object event, java.lang.String data",
+        ),
+        (".emit(event, data)", ".emit(\"otherEvent\", data)"),
+        ("ctx.getJSModule", "somewhere.getJSModule"),
+        (
+            "getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter.class)",
+            "getJSModule(Other.RCTDeviceEventEmitter.class)",
+        ),
+        (".emit(event, data)", ".emit(data, event)"),
+        ("void report()", "void report(String event)"),
+    ] {
+        let mut v = S.replace(from, to);
+        if from == "void report()" {
+            v = v.replace("\"batteryTick\", null", "event, null");
+        }
+        write(p, "BatteryModule.java", &v);
+        assert_eq!(
+            edges(&snapshot(p, &mut db)),
+            Links::from([ios()]),
+            "{from}→{to}"
+        );
+    }
+    write(p, "BatteryModule.java", S);
+    edit(
+        p,
+        "BatteryPackage.java",
+        "new BatteryModule(ctx)",
+        "new Another(ctx)",
+    );
+    assert_eq!(edges(&snapshot(p, &mut db)), Links::from([ios()]));
+    write(p, "BatteryPackage.java", FILES[2].1);
+    write(
+        p,
+        "package.json",
+        r#"{"dependencies":{"react-native":"^0.74.0"}}"#,
+    );
+    assert_eq!(edges(&snapshot(p, &mut db)), Links::from([ios()]));
+    write(p, "package.json", FILES[0].1);
+    assert_eq!(edges(&snapshot(p, &mut db)), yes);
+}

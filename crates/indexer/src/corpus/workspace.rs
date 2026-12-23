@@ -70,7 +70,8 @@ pub(super) fn portable(rel: &Path) -> Result<String> {
 }
 pub(super) fn hard_dir(rel: &Path) -> bool {
     let name = rel.file_name().unwrap_or_else(|| OsStr::new(""));
-    BUILTIN.iter().any(|k| name == *k)
+    super::analysis::is_runtime_directory(name)
+        || BUILTIN.iter().any(|k| name == *k)
         || name.to_str().is_some_and(|s| {
             s.ends_with(".egg-info") || s.starts_with("cmake-build-") || s.starts_with("bazel-")
         })

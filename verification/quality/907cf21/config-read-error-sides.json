@@ -1,0 +1,49 @@
+{
+  "file": "crates/cli/src/lifecycle/config.rs",
+  "guard": "e.kind() == io::ErrorKind::NotFound",
+  "participants": [
+    {
+      "subject": "94abbb49374b1f8b5442ea02f512cca80be43534",
+      "llvm_export_sha256": "e6ce892743f08e98f64dc8c0bacce5468c702a9fe1a92b55e94a3ded91972497",
+      "read_body_sha256": "f4e89b74e86eef132bd15b27b51d62a15419e6ff28d9b54900bf901df3040b76",
+      "span": [
+        202,
+        19,
+        202,
+        54
+      ],
+      "number_of_emitted_branch_rows": 2,
+      "true_executed": false,
+      "false_executed": false
+    },
+    {
+      "subject": "8ec75944abf05fcb382c9fa89c34471a7f5f1b89",
+      "llvm_export_sha256": "b160810a53c99de3e4892073877ab90f157d1dc598481d6c34c777b3b3d0599d",
+      "read_body_sha256": "f4e89b74e86eef132bd15b27b51d62a15419e6ff28d9b54900bf901df3040b76",
+      "span": [
+        204,
+        19,
+        204,
+        54
+      ],
+      "number_of_emitted_branch_rows": 2,
+      "true_executed": false,
+      "false_executed": false
+    },
+    {
+      "subject": "907cf21d8d668fb076bad9a60ded605792638caf",
+      "llvm_export_sha256": "5ca3939d432f5e952475acf2f5565561edaf5dbc3a0688714ad468b42fcb57ae",
+      "read_body_sha256": "f4e89b74e86eef132bd15b27b51d62a15419e6ff28d9b54900bf901df3040b76",
+      "span": [
+        204,
+        19,
+        204,
+        54
+      ],
+      "number_of_emitted_branch_rows": 2,
+      "true_executed": true,
+      "false_executed": true
+    }
+  ],
+  "scope": "Absolute source lines shift across versions. The bytes of the read function, the guard text and both columns are identical. Each side is marked hit if any LLVM instantiation at the exact span observed it. This is not a whole-file comparison or additional coverage credit."
+}

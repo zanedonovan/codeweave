@@ -163,7 +163,7 @@ pub(crate) fn register_functions(db: &Connection) -> rusqlite::Result<()> {
         | FunctionFlags::SQLITE_INNOCUOUS
         | FunctionFlags::SQLITE_UTF8;
     db.create_scalar_function("cg_generated", 1, flags, |c| {
-        Ok(looks_generated(c.get_raw(0).as_str()?))
+        Ok(crate::looks_generated(c.get_raw(0).as_str()?))
     })?;
     db.create_scalar_function("cg_distance", 3, flags, |c| {
         let q = c.get_raw(0).as_str()?;
@@ -171,47 +171,6 @@ pub(crate) fn register_functions(db: &Connection) -> rusqlite::Result<()> {
         let budget = if c.get_raw(2).as_str()? == "1" { 1 } else { 2 };
         Ok(crate::query_syntax::bounded_edit_distance(q, &name.to_lowercase(), budget) as i64)
     })
-}
-fn looks_generated(path: &str) -> bool {
-    let basename = path.rsplit('/').next().unwrap_or(path);
-    const SUFFIXES: &[&str] = &[
-        ".pb.go",
-        ".pulsar.go",
-        "_mock.go",
-        "_mocks.go",
-        "_pb2.py",
-        "_pb2_grpc.py",
-        "_pb2.pyi",
-        ".pb.cc",
-        ".pb.h",
-        "Grpc.cs",
-        ".g.cs",
-        "OuterClass.java",
-        "Grpc.java",
-        ".pb.swift",
-        ".g.dart",
-        ".freezed.dart",
-        ".pb.dart",
-        ".pbgrpc.dart",
-        ".chopper.dart",
-        ".generated.rs",
-        ".min.js",
-        ".min.mjs",
-        ".generated.js",
-        ".generated.ts",
-        ".generated.jsx",
-        ".generated.tsx",
-        ".gen.js",
-        ".gen.ts",
-        ".gen.jsx",
-        ".gen.tsx",
-        ".pb.js",
-        ".pb.ts",
-        "_pb.js",
-        "_pb.ts",
-    ];
-    SUFFIXES.iter().any(|s| basename.ends_with(s))
-        || basename.starts_with("mock_") && basename.ends_with(".go")
 }
 pub(crate) fn definitions(
     db: &Connection,

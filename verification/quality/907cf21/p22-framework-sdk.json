@@ -1,0 +1,68 @@
+{
+  "driver_sha256": "b5839f10f7963a92d135a141c4588a0eb8c59c13682c8d605012bde5da1796ab",
+  "fixture_sha256": {
+    "BatteryModule.java": "c5fad9e310fef0caa7b6172cd37481179fb5f9132fe6bd9521f40c7fe07c2aa1",
+    "check.mjs": "80b315390103c86ef67dc94d15404acdcef1be4bcd9eb38f3168daedfe9d75d0",
+    "package.json": "bc4fbb1fad148f5366907ef372cf4a0563ee3b49bfcd91253e80b836791f1b54",
+    "package-lock.json": "c902ca0d8591625430265ac006090460aad955da61a36d7ca008bce42e838312"
+  },
+  "provider_sha256": "3e5367c7e7ed36cb3910f87bcdfc844dc9d768197730537c7844b286bc873649",
+  "references": [
+    "https://repo.maven.apache.org/maven2/com/facebook/react/react-android/0.74.0/",
+    "https://repo.maven.apache.org/maven2/com/google/android/android/4.1.1.4/"
+  ],
+  "artifact_sha256": {
+    "react.module": "342ce53bc581c4ee81c816eb19faae39fa0bb9facb82b2ea5f975076a3b01b53",
+    "react-release.aar": "6d93e66efd306c79dde36f9103f7f37248841fb96ea53a1ca5d837fdaf420adb",
+    "react-classes.jar": "536e86df36390a5ab61e9114d0df69e4b6d7eaedb83e492e0aac44f6a2d616d2",
+    "android.jar": "84072541cbb711eff89f7277100ff854929a446dba7ceb1b195c340e0b4fd3cb"
+  },
+  "npm_versions": {
+    "@sveltejs/kit": "2.20.8",
+    "svelte": "5.28.2",
+    "vite": "6.3.4",
+    "@sveltejs/vite-plugin-svelte": "5.0.3"
+  },
+  "npm_package_integrity": {
+    "@sveltejs/kit": "sha512-ep9qTxL7WALhfm0kFecL3VHeuNew8IccbYGqv5TqL/KSqWRKzEgDG8blNlIu1CkLTTua/kHjI+f5T8eCmWIxKw==",
+    "svelte": "sha512-FbWBxgWOpQfhKvoGJv/TFwzqb4EhJbwCD17dB0tEpQiw1XyUEKZJtgm4nA4xq3LLsMo7hu5UY/BOFmroAxKTMg==",
+    "vite": "sha512-BiReIiMS2fyFqbqNT/Qqt4CVITDU9M9vE+DKcVAsB+ZV0wvTKd+3hMbkpxz1b+NmEDMegpVbisKiAZOnvO92Sw==",
+    "@sveltejs/vite-plugin-svelte": "sha512-MCFS6CrQDu1yGwspm4qtli0e63vaPCehf6V7pIMP15AsWgMKrqDGCPFF/0kn4SP0ii4aySu4Pa62+fIRGFMjgw=="
+  },
+  "kit_source_sha256": {
+    "node_modules/@sveltejs/kit/src/core/config/index.js": "c0e2f1ba49ed204f03cd183eb4f80b45db6fd6f24f75a911550df3e01333f64d",
+    "node_modules/@sveltejs/kit/src/core/sync/create_manifest_data/index.js": "d59e000f1c6b814f6388bf6dd0ad46816804fc3623b360ba70bfcbec595568f2",
+    "node_modules/svelte/src/compiler/index.js": "5fde2f22c811e9333c684e63548cab100c56e9f98fb1a49136afbd417d83f0cb"
+  },
+  "kit": {
+    "routes": [
+      [
+        "/login",
+        "src/routes/login/+page.svelte",
+        "src/routes/login/+page.server.js"
+      ],
+      [
+        "/register",
+        "src/routes/register/+page.svelte",
+        "src/routes/register/+page.server.ts"
+      ]
+    ],
+    "duplicate": "rejected",
+    "override": "original pages not discovered",
+    "pageCompile": [
+      "legacy prop",
+      "runes prop"
+    ],
+    "scope": "official scanner and Svelte component compiler; no project code runs"
+  },
+  "javac": "javac 21.0.13.1",
+  "javac_warning": "warning: unknown enum constant Mode.LOCAL\n  reason: class file for com.facebook.infer.annotation.Nullsafe$Mode not found\n1 warning",
+  "invocations": [
+    "getReactApplicationContext:()Lcom/facebook/react/bridge/ReactApplicationContext;",
+    "sendEvent:(Lcom/facebook/react/bridge/ReactContext;Ljava/lang/String;Ljava/lang/Object;)V",
+    "ReactContext.getJSModule:(Ljava/lang/Class;)Lcom/facebook/react/bridge/JavaScriptModule;",
+    "DeviceEventManagerModule$RCTDeviceEventEmitter.emit:(Ljava/lang/String;Ljava/lang/Object;)V"
+  ],
+  "swapped_payload_rejected": true,
+  "scope": "Official Kit and Svelte scan/compile inert files; real Java type and bytecode check against extracted ReactAndroid classes; no build hooks, Android or HTTP deployment."
+}

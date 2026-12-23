@@ -487,3 +487,43 @@ fn actual_legacy_bridge_names_drop_one_prefix_for_explicit_and_default_without_n
     );
     assert!(links(&snapshot(p, &mut db)).is_empty());
 }
+#[test]
+fn overlong_registered_method_ids_remain_bounded_scoped_and_targetable() {
+    let d = tempdir().unwrap();
+    let p = d.path();
+    seed(p, EXPO);
+    let load = |db: &mut Store| {
+        let s = snapshot(p, db);
+        let pairs = links(&s);
+        let rows = s
+            .files
+            .iter()
+            .flat_map(|f| &f.nodes)
+            .filter(|n| n.id.starts_with("mobile:") && n.kind == "method")
+            .map(|n| (n.name.clone(), n.id.clone()))
+            .collect::<BTreeMap<_, _>>();
+        (pairs, rows)
+    };
+    let mut db = Store::memory().unwrap();
+    let (_, short) = load(&mut db);
+    let (n, i) = short.first_key_value().unwrap();
+    assert_eq!(i,"mobile:ios/HapticsModule.swift:expo-module:ExpoHaptics.uniqueExpoHapticCall:uniqueExpoHapticCall:6:19");
+    let a = "a".repeat(900);
+    let b = format!("{}b", &a[..899]);
+    for f in ["ios/HapticsModule.swift", "src/index.ts"] {
+        edit(p, f, |s| s.replace(n, &a));
+    }
+    let (edges, rows) = load(&mut db);
+    let first = rows[&a].clone();
+    assert!(first.starts_with("mobile:") && first.len() < 64);
+    assert!(edges
+        .iter()
+        .any(|e| e.3 == a && e.4 == "mobile-native-call"));
+    for f in ["ios/HapticsModule.swift", "src/index.ts"] {
+        edit(p, f, |s| s.replace(&a, &b));
+    }
+    let (edges, rows) = load(&mut db);
+    assert_ne!(rows[&b], first);
+    assert!(rows[&b].len() < 64 && edges.iter().any(|e| e.3 == b));
+    assert_eq!((edges, rows), load(&mut Store::memory().unwrap()));
+}

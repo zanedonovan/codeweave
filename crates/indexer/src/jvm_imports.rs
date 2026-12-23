@@ -151,21 +151,27 @@ impl Bridge {
         // A recovery diagnostic is not itself proof. Recompute the same full-file,
         // byte-aligned certificate as the extractor; unrelated malformed JVM files
         // never enter import/type resolution through this path (including cache hits).
-        let repaired = kotlin && f.diagnostics.iter().any(|entry| {
-            serde_json::from_str::<serde_json::Value>(entry).is_ok_and(|d| {
-                d["code"] == "parse_recovery" && d["reason"] == cg_kernel::KOTLIN_MEMBER_RECOVERY
-                    && d["partial"] == true
-            })
-        });
+        let repaired = kotlin
+            && f.diagnostics.iter().any(|entry| {
+                serde_json::from_str::<serde_json::Value>(entry).is_ok_and(|d| {
+                    d["code"] == "parse_recovery"
+                        && d["reason"] == cg_kernel::KOTLIN_MEMBER_RECOVERY
+                        && d["partial"] == true
+                })
+            });
         let Some(tree) = (if repaired {
             cg_kernel::certified_kotlin_member_tree(src)
         } else {
             parse(src, &f.language)
-        }) else { return };
+        }) else {
+            return;
+        };
         if tree.root_node().has_error() {
             return;
         }
-        if kotlin { self.companion.scan(f,tree.root_node(),src); }
+        if kotlin {
+            self.companion.scan(f, tree.root_node(), src);
+        }
         let namespaces: Vec<_> = f
             .nodes
             .iter()
@@ -197,8 +203,8 @@ impl Bridge {
                     if let Some(id) = child(n, "identifier") {
                         let full = txt(id, src);
                         if !txt(n, src).contains('*')
-                            && full.split('.').all(ident)
-                            && full.contains('.')
+                            && crate::import_catalog::jvm_import_key(&f.language, "imports", full)
+                                .is_some()
                         {
                             let alias = child(n, "import_alias")
                                 .and_then(|a| kids(a).next())
@@ -344,7 +350,11 @@ impl Bridge {
     pub fn apply(self, covered: &BTreeSet<&str>) -> BTreeMap<String, Vec<Edge>> {
         let mut out = self.companion.apply(covered);
         for s in self.uses {
-            let Some([def]) = self.defs.get(&s.key).map(Vec::as_slice) else {
+            let Some(def) = self
+                .defs
+                .get(&s.key)
+                .and_then(|v| crate::import_catalog::unique(v.iter()))
+            else {
                 continue;
             };
             if covered.contains(s.path.as_str())

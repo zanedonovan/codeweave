@@ -121,7 +121,7 @@ pub(super) fn edges(g: &GraphFile, s: &str, root: Node) -> Option<Vec<Edge>> {
     if !s.contains("struct") && !wants_array {
         return None;
     }
-    let facts = cg_kernel::cfnptr::scan_file(s, &[]);
+    let facts = cg_kernel::cfnptr::scan_cst_file(s, root, &[])?;
     if facts.dispatch_fields.is_empty() && facts.array_dispatch_names.is_empty() {
         return None;
     }

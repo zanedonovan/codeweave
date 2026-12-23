@@ -1,0 +1,20 @@
+{
+  "product": "907cf21",
+  "verifier": "243375a8bfda4935180e52c575fb70a9c625cd30",
+  "previous_cargo_exit": null,
+  "previous_observed_completed_build_markers": 0,
+  "previous_observed_direct_artifact_records": 308,
+  "previous_observed_linker_rows": 67,
+  "candidate_cargo_output_examples": 0,
+  "workspace_build_started_before_interruption": false,
+  "old_profiles_used": 0,
+  "log_digests": {
+    "resource.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build.log": "ba75fce7e7ae03688fec22ec5b5a428ff00ff570d72846fa028f1ce34964686b",
+    "p22-volumes.json": "80cca7159120ec9fc47028c5838bb513505ef0b289b08835cbec5c9623e4a952",
+    "probes.jsonl": "373038ad157d240f23553a230ac37afae8597f8332ce74ad1540012d0299b232",
+    "link-invocations.jsonl": "8743d6fd4749c68ab83c9559c418f324c50c19f556c40c3fbe736ac322d74164",
+    "build-driver.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "resume": "Previous command session transport disconnected; no process remained. Same source, target cache, flags, compiler and complete 26-example command replayed, letting Cargo reuse valid intermediates. Only confirmed terminal helper outputs used; full independent workspace and external runs subsequently required."
+}

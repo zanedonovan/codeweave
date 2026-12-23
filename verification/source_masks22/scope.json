@@ -1,0 +1,44 @@
+{
+  "owner_source": "05bfc015da8de858bb8088f213897c35a9b6273d",
+  "baseline_source": "8ec75944abf05fcb382c9fa89c34471a7f5f1b89",
+  "scope": "Scoped production paths and exact executed binaries; final full-workspace joint epoch separately verified.",
+  "product_blobs": {
+    "crates/extract/examples/source_mask.rs": "90456c14dddd27b323161c9a6b357f1e3a3b8a6d",
+    "crates/extract/examples/support/mask_io.rs": "ad761ef30a4aca1a1a54c6b6bd993c9badddb866",
+    "crates/extract/src/lib.rs": "4900e52a19ffae5b12ec4f5c3030c4a0f8d6d3f1",
+    "crates/extract/src/templates/data.rs": "20e41c2c5e5fb0174001b718c64ac87a27cedf34",
+    "crates/extract/src/templates/mod.rs": "2b880b52a0463db99f058ca5250e3e15ba4c30c8",
+    "crates/extract/src/templates/theme_sections.rs": "4c140a1ba6b591e3cac6eaa36999f18bb5c62877",
+    "crates/indexer/src/erlang_c_links/c_tables.rs": "e7e215050647766de5d721e483507bdd96f296f4",
+    "crates/indexer/src/resolution.rs": "cf4cbb8df098e0b2d01f546636c61ab43c5ca401",
+    "crates/kernel/src/cfnptr.rs": "a6a8e3248df5248b73d1d811f5720aac2aa7bc1f",
+    "crates/kernel/src/lib.rs": "9c6036c7bd1f583be2db0b07cbbedc41785677e8",
+    "crates/kernel/src/source_mask.rs": "9e20204b265f5c57b457d92b008c9987ea1de105"
+  },
+  "receipts_sha256": {
+    "baseline.json": "c6acc559fbb8650b46fd9dbc83b48240ff89a01cec010860bfe522bfbf69f178",
+    "observed.json": "00d216617cc7dad9d461a7ee2fb0a7237dba00cf00a7c69e4de61dcc062704f9",
+    "controls.json": "cbf3fedc1b3c0acbee9c9a5a94b8190245ddf15548b9648e27e957cec0314446",
+    "legacy-controls.json": "4a3d0a203387e1cbc14baa6dda8b5f1d0447592ebbb0d7d54769ad3f3ff4d130",
+    "mutations.json": "4a32fb888f853b381485e5a8278cba9c008741a19e937a340b150ff19032731a"
+  },
+  "known_regression": {
+    "fixture": "templates/index.json; repeated banner literals",
+    "pre_correction": "temporarily emitted two same-target file dependencies",
+    "correction": "keep earliest direct source witness per target",
+    "historical_oracle_changed": false,
+    "replayed": "passed"
+  },
+  "rust_targeted": {
+    "source_mask_unit": 4,
+    "theme_scope_unit": 2,
+    "template_boundaries": 20,
+    "template_oracle": 1,
+    "pinned_c_stage_a": {
+      "tests": 1,
+      "fixtures": 31
+    }
+  },
+  "optional_napi_executed": false,
+  "coverage_claim": null
+}

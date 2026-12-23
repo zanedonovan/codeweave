@@ -1,0 +1,83 @@
+{
+  "current_verifier_commit": "243375a8bfda4935180e52c575fb70a9c625cd30",
+  "comparator_sha256": "9621b029aceaa0fa2c57ab5226be8990e6fa14486079d2f22514fc2871aea4f9",
+  "current_test_commit": "907cf21d8d668fb076bad9a60ded605792638caf",
+  "current_binary_sha256": "b567b8af3beaa8ad9d1827aa2e0234b42b4940cbbafbb8fe480376c54859a214",
+  "previous_commit": "5322e00c007f032464a4f9f633b98ff9dd9f481c",
+  "previous_binary_sha256": "07971363f69a70723a847e7fe3d9449f24515622123177e0e7d35344d78a6a8d",
+  "cases": {
+    "p14-pending-controls": {
+      "unchanged_script": "verification/watch_pending/control.py",
+      "unchanged_script_sha256": "51cff19357e9dd3b3db5ba0351e0727f22277604892562d8b3a1628160b74836",
+      "previous": {
+        "exit": 0,
+        "observed": {
+          "host": "linux",
+          "reconcile_seconds": 3600,
+          "recovery_deadline_seconds": 6,
+          "original_revision": "cg1-ast:f7076fbeb25f98f79ae7e4ec572577eead98a336ceef8ea28ee8200a13eb3755",
+          "recovered_revision": "cg1-ast:f6cc6f605cb6590c0586638ae351c72b4f274b09395020d861c36bdd6b5b6fdf",
+          "old_revision_readable_during_failed_sync": true,
+          "outside_alias_negative_control": true,
+          "new_named_node_after_outside_only_repair": true,
+          "foreign_decoy_absent": true,
+          "graceful_lease_release": true,
+          "binary_sha256": "07971363f69a70723a847e7fe3d9449f24515622123177e0e7d35344d78a6a8d",
+          "verifier_sha256": "51cff19357e9dd3b3db5ba0351e0727f22277604892562d8b3a1628160b74836",
+          "http_client_sha256": "885bc15ff705899b3f4526ae5042e85845976295573e9d64f1ab0341b9f8349b"
+        },
+        "report_sha256": "82cf8a8685f0677fd4a194ef7b0d5b8b2ea4830530306332e022162bc25e55ef",
+        "published_historical_report_sha256": "82cf8a8685f0677fd4a194ef7b0d5b8b2ea4830530306332e022162bc25e55ef"
+      },
+      "current": {
+        "exit": 1,
+        "observed_error": "Error: refusing linked fixed project input",
+        "at_line": 29,
+        "at_statement": "if p.poll() is not None:raise AssertionError(log.read_text()[-600:])",
+        "stdout_stderr_sha256": "1ba60cd87c3942917b2751f641b93421992f5a657f35e1c0d3f6b647699b1814",
+        "positive_report_written": false
+      }
+    },
+    "p16-watch-controls": {
+      "unchanged_script": "verification/watch_batches/controls.py",
+      "unchanged_script_sha256": "56d50422d56c5caf248b403eda210e02d418e01a4c9b904c07f74c9839c20702",
+      "previous": {
+        "exit": 0,
+        "observed": {
+          "platform": "linux",
+          "control_sha256": "56d50422d56c5caf248b403eda210e02d418e01a4c9b904c07f74c9839c20702",
+          "cli_sha256": "07971363f69a70723a847e7fe3d9449f24515622123177e0e7d35344d78a6a8d",
+          "before_atomic_generation_sha256": "a86b43319630dc2190be383511d33da0a91a8a194c8b1a5f0df19ae81dcc2718",
+          "after_repair_generation_sha256": "ee166496f8edef6f12ab65d577a670832018ac78abed90bacc19bc7a81f64142",
+          "old_reader_survives_retry": true,
+          "same_file_hashes_and_graph_for_new_reader_during_rollback": true,
+          "native_scoped_not_hidden_full": true,
+          "dir_removal_full_incorporates_unobserved_edit": true,
+          "independent_full_counterfactual": true,
+          "failed_final_provenance_write_rolls_back_graph": true,
+          "sqlite_busy_retains_prior_graph": true,
+          "release_retries_without_periodic": true,
+          "root_replacement_rejected": true,
+          "explicit_restart_rebinds": true,
+          "lease_released": true,
+          "persistent_invalid_config_enters_degraded": true,
+          "previous_graph_queryable_while_degraded": true,
+          "unseen_repair_recovers_without_restart": true,
+          "degraded_reconcile_seconds": 2,
+          "scoped_reconcile_seconds": 3600
+        },
+        "report_sha256": "1ed400dd170d78a68ce391d66ae4d16cfbbd179457ab22dba7d2a4ec6f21951a",
+        "published_historical_report_sha256": "decaf8d11b8049b8f9095aa6c6af07105ef958eaf1f5782fbdb4706cb6630351"
+      },
+      "current": {
+        "exit": 1,
+        "observed_error": "Error: refusing linked fixed project input",
+        "at_line": 132,
+        "at_statement": "with w.running(period=2):",
+        "stdout_stderr_sha256": "98ca29954dc2ffbfe20c9a6ec55191a731824a5d94193752cdd4270cdb149862",
+        "positive_report_written": false
+      }
+    }
+  },
+  "scope": "Same two native authored process tests and their genuine outcomes. Both fixtures hardlink spannercg.json before startup. This file is no longer an authorized policy input on the candidate. Their outside-only hardlink-repair expectations are not exercised and do not pass; no upstream-body credit. Supported watcher behavior is tested separately."
+}

@@ -1,0 +1,29 @@
+{
+  "revision": "07bf9bffd328e127f62e4a978908285b0c3c5368",
+  "module_sha256": "2ad129c5c40808fc3905233c5d4e55e52d3560e42e595d287c363f962015516a",
+  "runner_sha256": "4157e6f1b1e26310c26259ae6909a153365610871c52eacaf1a39b60b52e0cf4",
+  "linked_dependencies": {
+    "rmcp": "librmcp-c3872d32cc1ea9df.rlib",
+    "serde_json": "libserde_json-2da2c3a2fc423d29.rlib",
+    "cg_core": "libcg_core-cc1b91a1b9e477c1.rlib",
+    "anyhow": "libanyhow-f557bd60b5afbe98.rlib"
+  },
+  "control": "5 real catalog tests passed",
+  "results": [
+    {
+      "fault": "advertise-unbound-path",
+      "failing_test": "validation_tests::project_path_visibility_is_a_per_session_projection_not_a_shared_grant",
+      "outcome": "killed"
+    },
+    {
+      "fault": "count-unicode-characters-instead-of-bytes",
+      "failing_test": "validation_tests::text_errors_identify_the_field_and_bound_without_reflecting_input",
+      "outcome": "killed"
+    },
+    {
+      "fault": "reflect-unrecognized-field",
+      "failing_test": "validation_tests::text_errors_identify_the_field_and_bound_without_reflecting_input",
+      "outcome": "killed"
+    }
+  ]
+}

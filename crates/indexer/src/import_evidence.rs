@@ -94,6 +94,9 @@ impl Bridge {
     pub fn prepare_headers(&mut self, root: &cap_std::fs::Dir, abs: &Path) -> Vec<Option<String>> {
         self.local_header.prepare(root, abs)
     }
+    pub fn visible_headers(&self) -> &BTreeSet<(String, String)> {
+        &self.local_header.default_scope
+    }
     pub fn apply(self, covered: &Covered<'_>) -> Links {
         let mut out: Links = self
             .ark

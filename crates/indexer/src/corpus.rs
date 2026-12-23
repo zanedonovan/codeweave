@@ -1,4 +1,5 @@
 //! Root-confined source discovery. Ignore files are data, never executed.
+pub mod analysis;
 mod settings;
 mod workspace;
 use anyhow::{bail, Context, Result};
@@ -48,7 +49,6 @@ const BUILTIN: &[&str] = &[
     ".pub-cache",
     ".pytest_cache",
     ".ruff_cache",
-    ".spannercg",
     ".svelte-kit",
     ".svn",
     ".swiftpm",
@@ -94,6 +94,7 @@ pub struct Census {
     pub total_generated: usize,
     pub total_test: usize,
     pub languages: BTreeMap<String, usize>,
+    pub roles_by_language: BTreeMap<String, analysis::RoleCounts>,
     pub recommended_excludes: Vec<String>,
     pub existing_excludes: Vec<String>,
     pub skipped_unsupported: usize,
@@ -402,11 +403,7 @@ impl Scanner<'_> {
                 self.dir.open(&p)?.take(32768).read_to_end(&mut head)?;
             }
             let sample = String::from_utf8_lossy(&head);
-            let Some(lang) = self
-                .extensions
-                .get(&override_key)
-                .map(String::as_str)
-                .or_else(|| cg_extract::detect_language(&s, &sample))
+            let Some(lang) = analysis::source_language(&s, &sample, &self.extensions)
             else {
                 #[cfg(unix)]
                 if ext == "def" && self.aux_paths.len() < 16_384 {
@@ -428,45 +425,16 @@ impl Scanner<'_> {
             };
             self.report.total_files += 1;
             *self.report.languages.entry(lang.into()).or_default() += 1;
-            let mut parts = s.rsplit('/');
-            let file = parts.next().unwrap();
-            if let Some(d) = parts.clone().find(|d| {
-                matches!(
-                    *d,
-                    "__fixtures__" | "__snapshots__" | "__mocks__" | "fixtures"
-                ) || d.eq_ignore_ascii_case("testdata")
-                    || d.eq_ignore_ascii_case("testfixtures")
-            }) {
-                self.report.total_fixture += 1;
-                self.recommend.insert(format!("**/{d}/"));
-            } else if [
-                ".pb.go",
-                "_pb2.py",
-                "_grpc.pb.go",
-                ".generated.rs",
-                ".g.dart",
-                ".g.cs",
-                ".min.js",
-                ".pb.ts",
-                "_mocks.go",
-                "Grpc.java",
-            ]
-            .iter()
-            .any(|x| file.ends_with(x))
-                || file.contains(".generated.")
-            {
-                self.report.total_generated += 1;
-            } else if file.contains(".test.")
-                || file.contains(".spec.")
-                || file.ends_with("_test.go")
-                || file.starts_with("test_")
-                || file.ends_with("_test.py")
-                || file.ends_with("Test.java")
-                || parts.any(|d| matches!(d, "tests" | "__tests__"))
-            {
-                self.report.total_test += 1;
-            } else {
-                self.report.total_code += 1;
+            let role = analysis::classify(&s);
+            self.report.roles_by_language.entry(lang.into()).or_default().observe(&role);
+            match role {
+                analysis::Role::Fixture(pattern) => {
+                    self.report.total_fixture += 1;
+                    self.recommend.insert(pattern);
+                }
+                analysis::Role::Generated => self.report.total_generated += 1,
+                analysis::Role::Test => self.report.total_test += 1,
+                analysis::Role::Code => self.report.total_code += 1,
             }
             self.files.push(Entry {
                 path: s,

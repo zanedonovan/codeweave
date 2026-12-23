@@ -62,12 +62,7 @@ fn observations(
         {
             continue;
         }
-        if !rel.components().any(|c| {
-            matches!(
-                c.as_os_str().to_str(),
-                Some("target" | "node_modules" | ".spannercg")
-            )
-        }) && (!rel.starts_with(".git")
+        if !rel.components().any(|c| crate::watch_scope::ignored_component(c.as_os_str())) && (!rel.starts_with(".git")
             || rel == Path::new(".git/HEAD")
             || rel == Path::new(".git/index")
             || rel.starts_with(".git/refs"))

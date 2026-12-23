@@ -9,6 +9,7 @@ pub(super) struct Evidence {
     headers: BTreeMap<String, Option<Target>>,
     includes: Vec<(Include, Site)>,
     selected: Vec<Option<String>>,
+    pub(super) default_scope: BTreeSet<(String, String)>,
 }
 impl Evidence {
     pub fn file(&mut self, f: &GraphFile, src: &str) -> bool {
@@ -57,6 +58,13 @@ impl Evidence {
             .includes
             .iter()
             .map(|(i, site)| cfg.resolve(&site.path, i, &indexed, root, &mut meta))
+            .collect();
+        self.default_scope = self
+            .includes
+            .iter()
+            .zip(&self.selected)
+            .filter(|((_, site), _)| !cfg.has_explicit_tu(&site.path))
+            .filter_map(|((_, site), target)| Some((site.path.clone(), target.clone()?)))
             .collect();
         self.selected.clone()
     }

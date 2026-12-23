@@ -1,0 +1,248 @@
+{
+  "compiler": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "binary_sha256": "b567b8af3beaa8ad9d1827aa2e0234b42b4940cbbafbb8fe480376c54859a214",
+  "runner_sha256": "4a7515a3424c07c615794f65e26de2876e9e29d71853761c83ef460971f64c9f",
+  "public": {
+    "commit": "f8a0bbff584dd5c055d02b44dff6852efa7d3f27",
+    "indexed": 20,
+    "compiler": {
+      "command": [
+        "cargo",
+        "check",
+        "--offline",
+        "--locked",
+        "-p",
+        "cg-core",
+        "--example",
+        "bench_text",
+        "--message-format=json"
+      ],
+      "exit": 0,
+      "diagnostics": [],
+      "matched_cargo_gate": null
+    },
+    "sha256": {
+      "crates/core/examples/bench_text.rs": "5481226beb11d57d62a4504833863a5a6161e1c7c0acecc66ca783471a8dc667",
+      "crates/core/src/store.rs": "c23e351095e6bfff23d83355da59fbe4a8c50e15f361a4a6cda2b816ef69b5a6",
+      "crates/core/src/query_cancel.rs": "707cdc896e5e04bb49474e4e73787d6f7f13aab99a65e702bfaf538212f3e6b2",
+      "crates/core/src/lib.rs": "79844de24f196a7b29e06560391e691fb6fd5d96994776d89178912aa904ffa2",
+      "crates/core/Cargo.toml": "48c392d606edd1ff5342a7a0e754a7b7b615cfd4e5f599d1456a1ff0b3ccc5fb"
+    },
+    "callSites": [
+      [
+        38,
+        16,
+        "crates/core/src/store.rs",
+        "Store::open",
+        60
+      ],
+      [
+        47,
+        12,
+        "crates/core/src/store.rs",
+        "Store::open_read_only",
+        63
+      ]
+    ],
+    "publicCallees": [
+      [
+        "crates/core/src/store.rs",
+        "open"
+      ],
+      [
+        "crates/core/src/store.rs",
+        "open_read_only"
+      ]
+    ]
+  },
+  "compiler_controls": [
+    {
+      "case": "renamed dev dependency in explicit example",
+      "compiler": {
+        "command": [
+          "cargo",
+          "check",
+          "--offline",
+          "--example",
+          "demo",
+          "--message-format=json"
+        ],
+        "exit": 0,
+        "diagnostics": [],
+        "matched_cargo_gate": null
+      },
+      "source_sha256": "8ee2127ec4dd5dc4d970fbd91dc8ec2ee6337b3506854ccd32d2d27890b69bdb",
+      "edges": [
+        [
+          2,
+          19,
+          "lib/src/inner.rs",
+          "Store::open",
+          2
+        ]
+      ]
+    },
+    {
+      "case": "private associated fn",
+      "compiler": {
+        "command": [
+          "cargo",
+          "check",
+          "--offline",
+          "--example",
+          "demo",
+          "--message-format=json"
+        ],
+        "exit": 101,
+        "diagnostics": [
+          "E0624"
+        ],
+        "matched_cargo_gate": null
+      },
+      "source_sha256": "32249e29554baeda6cb631879e7236fa9012dc58bc5e40e42985d5774bf9c642",
+      "edges": []
+    },
+    {
+      "case": "local alias shadow",
+      "compiler": {
+        "command": [
+          "cargo",
+          "check",
+          "--offline",
+          "--example",
+          "demo",
+          "--message-format=json"
+        ],
+        "exit": 101,
+        "diagnostics": [
+          "E0599"
+        ],
+        "matched_cargo_gate": null
+      },
+      "source_sha256": "b6cf75d9949c4eb1b6b08483aeb1a10ade43b3386a55e7f3a077d110d2cd5ffa",
+      "edges": []
+    },
+    {
+      "case": "wrong argument count",
+      "compiler": {
+        "command": [
+          "cargo",
+          "check",
+          "--offline",
+          "--example",
+          "demo",
+          "--message-format=json"
+        ],
+        "exit": 101,
+        "diagnostics": [
+          "E0061"
+        ],
+        "matched_cargo_gate": null
+      },
+      "source_sha256": "9b24108817fdef5dc2d25129df3fe53820862e9644a5f17eb2f0364bda4bbb7f",
+      "edges": []
+    },
+    {
+      "case": "nongeneric function with turbofish",
+      "compiler": {
+        "command": [
+          "cargo",
+          "check",
+          "--offline",
+          "--example",
+          "demo",
+          "--message-format=json"
+        ],
+        "exit": 101,
+        "diagnostics": [
+          "E0107"
+        ],
+        "matched_cargo_gate": null
+      },
+      "source_sha256": "a86ab0668ba1c6bae4bc65dc28254599cb7cbfba2b0c2c09b544f18d07b552b8",
+      "edges": []
+    },
+    {
+      "case": "restored",
+      "compiler": {
+        "command": [
+          "cargo",
+          "check",
+          "--offline",
+          "--example",
+          "demo",
+          "--message-format=json"
+        ],
+        "exit": 0,
+        "diagnostics": [],
+        "matched_cargo_gate": null
+      },
+      "source_sha256": "8ee2127ec4dd5dc4d970fbd91dc8ec2ee6337b3506854ccd32d2d27890b69bdb",
+      "edges": [
+        [
+          2,
+          19,
+          "lib/src/inner.rs",
+          "Store::open",
+          2
+        ]
+      ]
+    },
+    {
+      "case": "dev-only invalid from bin",
+      "compiler": {
+        "command": [
+          "cargo",
+          "check",
+          "--offline",
+          "--bin",
+          "bad",
+          "--message-format=json"
+        ],
+        "exit": 101,
+        "diagnostics": [
+          "E0432"
+        ],
+        "matched_cargo_gate": null
+      },
+      "edges": []
+    },
+    {
+      "case": "target gated without active features",
+      "compiler": {
+        "command": [
+          "cargo",
+          "check",
+          "--offline",
+          "--example",
+          "demo",
+          "--message-format=json"
+        ],
+        "exit": 101,
+        "diagnostics": [],
+        "matched_cargo_gate": "requires the features:"
+      },
+      "edges": [],
+      "manifest_sha256": "93bccf316fc923187aee3befb2d4892dff7701df682b297036187147abe2b4c0"
+    },
+    {
+      "case": "autoexamples disabled and no explicit target",
+      "compiler": {
+        "command": [
+          "cargo",
+          "check",
+          "--offline",
+          "--example",
+          "demo",
+          "--message-format=json"
+        ],
+        "exit": 101,
+        "diagnostics": [],
+        "matched_cargo_gate": "no example target named"
+      },
+      "edges": [],
+      "manifest_sha256": "0411149d08e59644c87fd44da1bbdce4dcf88d758200db4990f0c2175dff69a7"
+    }
+  ],
+  "scope": "Compilation only; the benchmark and sample applications are never executed. Native rows show navigation from source, not a rustc or runtime trace."
+}

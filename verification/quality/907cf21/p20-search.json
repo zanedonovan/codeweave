@@ -1,0 +1,830 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "b567b8af3beaa8ad9d1827aa2e0234b42b4940cbbafbb8fe480376c54859a214",
+  "probe_sha256": "2104fc70f533b14ad5a0680dbefeb49649f46ac251c4cdfdc5691f8d9279ddcc",
+  "suite_sha256": {
+    "identifier-segments": "07f94278f073ed464a010e0fa9cfc1a91c7a26816137a396793671f56e4d18de",
+    "field-name-retrieval": "1ce91d4ef62ce075c63310617ed8b5d26254d9f3e41375892512995161f9359a",
+    "explore-nl-stopword-collision": "27b0eaa09a44c9f64d3ba3286d5001cbe6620529a5f3130b7ca9e8bd04477cb5"
+  },
+  "harness_sha256": {
+    "identifier_retrieval/original.py": "bb442514a54c7f548158aa6aeec0f57b26b4288a6693758b5a26787197e8b761",
+    "identifier_retrieval/adapter.mjs": "65b256839fd2e382be7cc284e9b8629e4418f89c259c32c00e75f3e3414aa391",
+    "task_context/assertions.mjs": "bb750385bfdc030e23619b177fb5dc1dd5d66526446e546f9a5c29a297495ed5",
+    "file_views/sites.cjs": "62cfdaf6049b773612782ea4f511d892d925cde64e736576ce45b9d8c3a3f559",
+    "portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7"
+  },
+  "scope": "16 real library operations; 5 through real stdio default SDK (text verbatim). Retention is an explicit separate lane.",
+  "cases": [
+    {
+      "file": "identifier-segments.test.ts",
+      "title": "splitIdentifierSegments \u2014 symbol names \u2192 prose words splits camelCase / PascalCase at humps",
+      "line": 18,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "default": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "retained": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "identifier-segments.test.ts",
+      "title": "splitIdentifierSegments \u2014 symbol names \u2192 prose words handles acronym runs \u2014 HTML stays one segment",
+      "line": 23,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "default": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "retained": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "identifier-segments.test.ts",
+      "title": "splitIdentifierSegments \u2014 symbol names \u2192 prose words keeps digits glued to their word",
+      "line": 28,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "default": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "retained": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "identifier-segments.test.ts",
+      "title": "splitIdentifierSegments \u2014 symbol names \u2192 prose words splits snake_case, kebab-case, and dotted file names",
+      "line": 33,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      },
+      "default": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      },
+      "retained": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      }
+    },
+    {
+      "file": "identifier-segments.test.ts",
+      "title": "splitIdentifierSegments \u2014 symbol names \u2192 prose words drops sub-minimum and digit-only fragments, dedupes",
+      "line": 40,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "default": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "retained": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      }
+    },
+    {
+      "file": "identifier-segments.test.ts",
+      "title": "extractProseCandidates \u2014 prompt prose \u2192 lookup words keeps content words, drops short function words, in any Latin language",
+      "line": 48,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "default": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "retained": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "file": "identifier-segments.test.ts",
+      "title": "extractProseCandidates \u2014 prompt prose \u2192 lookup words strips diacritics so loanwords meet ASCII identifier segments",
+      "line": 54,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "default": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "retained": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "identifier-segments.test.ts",
+      "title": "extractProseCandidates \u2014 prompt prose \u2192 lookup words splits on apostrophes \u2014 l'architecture keeps the noun",
+      "line": 59,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "default": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "retained": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "file": "identifier-segments.test.ts",
+      "title": "extractProseCandidates \u2014 prompt prose \u2192 lookup words caps candidates and skips unsegmented-script sentence runs",
+      "line": 65,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "default": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "retained": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      }
+    },
+    {
+      "file": "identifier-segments.test.ts",
+      "title": "extractProseCandidates \u2014 prompt prose \u2192 lookup words drops digit-only and sub-4-char words",
+      "line": 75,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "default": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "retained": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "file": "identifier-segments.test.ts",
+      "title": "segmentLookupVariants \u2014 light plural folding folds trailing s/es so plurals hit singular segments",
+      "line": 81,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "default": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "retained": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      }
+    },
+    {
+      "file": "identifier-segments.test.ts",
+      "title": "segmentLookupVariants \u2014 light plural folding bare-s plurals no longer mint a bogus -es sibling (#1145)",
+      "line": 87,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "default": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "retained": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "identifier-segments.test.ts",
+      "title": "segmentLookupVariants \u2014 light plural folding unambiguous sibilant-es plurals no longer mint a bogus -s sibling (#1145)",
+      "line": 92,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "default": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "retained": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "identifier-segments.test.ts",
+      "title": "segmentLookupVariants \u2014 light plural folding a trailing -ss is a singular, not a plural \u2014 no strip (#1145)",
+      "line": 97,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "default": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "retained": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "identifier-segments.test.ts",
+      "title": "segmentLookupVariants \u2014 light plural folding ambiguous endings emit BOTH candidate keys \u2014 a wrong exclusive guess would lose the real match",
+      "line": 102,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "default": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "retained": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "identifier-segments.test.ts",
+      "title": "segmentLookupVariants \u2014 light plural folding never strips a word below the minimum",
+      "line": 107,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "default": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "retained": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "field-name-retrieval.test.ts",
+      "title": "field-name query retrieval (#1196) a bag of field-name tokens surfaces the files that DEFINE those fields",
+      "line": 89,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      },
+      "default": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      },
+      "retained": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      }
+    },
+    {
+      "file": "field-name-retrieval.test.ts",
+      "title": "field-name query retrieval (#1196) exact-name seeding still wins when the token IS a real symbol",
+      "line": 103,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "default": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "retained": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "explore-nl-stopword-collision.test.ts",
+      "title": "spannercg_explore \u2014 NL-stopword collision guard a bare English word (\"check\") does not tier its namesake above the corroborated answer file",
+      "line": 109,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "default": {
+        "status": "failed",
+        "failure": "AssertionError: expected -1 to be greater than or equal to 0",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "retained": {
+        "status": "failed",
+        "failure": "AssertionError: expected -1 to be greater than or equal to 0",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "explore-nl-stopword-collision.test.ts",
+      "title": "spannercg_explore \u2014 NL-stopword collision guard a sibling bag of bare words (\"check drain fire\") still tiers their shared file first",
+      "line": 120,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "default": {
+        "status": "failed",
+        "failure": "TypeError: .toMatch() expects to receive a string, but got undefined",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "retained": {
+        "status": "failed",
+        "failure": "TypeError: .toMatch() expects to receive a string, but got undefined",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "explore-nl-stopword-collision.test.ts",
+      "title": "spannercg_explore \u2014 NL-stopword collision guard a shape-precise token (camelCase) seeds unconditionally",
+      "line": 128,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "default": {
+        "status": "failed",
+        "failure": "TypeError: .toMatch() expects to receive a string, but got undefined",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "retained": {
+        "status": "failed",
+        "failure": "TypeError: .toMatch() expects to receive a string, but got undefined",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    }
+  ],
+  "exact_fixture_observations": {
+    "default": [
+      {
+        "query": "how does the upgrade flow check the latest version",
+        "source_sha256": {
+          "src/db/valve.ts": "8c1b6e2e3fe879dbdbfe3bb350951eedd5ce80936b89da49f67c5486572df1d1",
+          "src/upgrade/updater.ts": "4642c4467d8753a68668163a035191b7240ce181b9e7bf3e0acd2cd0a80be987"
+        },
+        "response_sha256": "89762fd802f3a0ef1c24886bb1920e699277b65d7752363b7fe43bd663b38a22",
+        "revision": "cg1-ast:16f195d69fb28a2f25a7a7167d7db3e5aab69ef93f03535aad1d25ff80b8df02",
+        "roots": [
+          {
+            "file": "src/upgrade/updater.ts",
+            "name": "resolveLatestVersion",
+            "line": 4,
+            "kind": "function",
+            "available": false
+          },
+          {
+            "file": "src/upgrade/updater.ts",
+            "name": "normalizeVersion",
+            "line": 1,
+            "kind": "function",
+            "available": false
+          },
+          {
+            "file": "src/db/valve.ts",
+            "name": "check",
+            "line": 3,
+            "kind": "method",
+            "available": false
+          },
+          {
+            "file": "src/upgrade/updater.ts",
+            "name": "runUpgrade",
+            "line": 7,
+            "kind": "function",
+            "available": false
+          },
+          {
+            "file": "src/upgrade/updater.ts",
+            "name": "updater.ts",
+            "line": 1,
+            "kind": "file",
+            "available": false
+          }
+        ],
+        "sourceBytes": 0
+      },
+      {
+        "query": "check drain fire",
+        "source_sha256": {
+          "src/db/valve.ts": "8c1b6e2e3fe879dbdbfe3bb350951eedd5ce80936b89da49f67c5486572df1d1",
+          "src/upgrade/updater.ts": "4642c4467d8753a68668163a035191b7240ce181b9e7bf3e0acd2cd0a80be987"
+        },
+        "response_sha256": "ba43cc59ddae6eeae127cb66748c0917969b590f2b3c02e67db32bcb73279cdb",
+        "revision": "cg1-ast:16f195d69fb28a2f25a7a7167d7db3e5aab69ef93f03535aad1d25ff80b8df02",
+        "roots": [
+          {
+            "file": "src/db/valve.ts",
+            "name": "fire",
+            "line": 8,
+            "kind": "method",
+            "available": false
+          },
+          {
+            "file": "src/db/valve.ts",
+            "name": "drain",
+            "line": 12,
+            "kind": "method",
+            "available": false
+          },
+          {
+            "file": "src/db/valve.ts",
+            "name": "check",
+            "line": 3,
+            "kind": "method",
+            "available": false
+          }
+        ],
+        "sourceBytes": 0
+      },
+      {
+        "query": "runUpgrade",
+        "source_sha256": {
+          "src/db/valve.ts": "8c1b6e2e3fe879dbdbfe3bb350951eedd5ce80936b89da49f67c5486572df1d1",
+          "src/upgrade/updater.ts": "4642c4467d8753a68668163a035191b7240ce181b9e7bf3e0acd2cd0a80be987"
+        },
+        "response_sha256": "a5c2f1522885ae2c4204f13560a69dd77ba8b28a074334c0a4c74799f1f39a1d",
+        "revision": "cg1-ast:16f195d69fb28a2f25a7a7167d7db3e5aab69ef93f03535aad1d25ff80b8df02",
+        "roots": [
+          {
+            "file": "src/upgrade/updater.ts",
+            "name": "runUpgrade",
+            "line": 7,
+            "kind": "function",
+            "available": false
+          }
+        ],
+        "sourceBytes": 0
+      },
+      {
+        "query": "profileInfo isTrialEligible quotaInfo billingMethod",
+        "source_sha256": {
+          "controller/profileController.js": "3638c25d6003bf05df0748e9dbc6f816163bf4a4025778241852fa675f19dfcf",
+          "service/billing.js": "bd6889a756746dc660c14d25e8811f4b512dd6e4e1947abaac4239a63eeadb9c",
+          "service/noise1.js": "7b4a28854982b879ae90e100bf2ae298547c4ad5fb17ec53bf8af3e68cef7786",
+          "service/noise2.js": "ad10d56a90fc3504d03ba392e9be94aab88a5d72a248faab704da0c929ffad5e",
+          "service/noise3.js": "8177dd2efb03232b20ff09cb3c9735c4226accc0b810c3aad19985a7c48d5900",
+          "service/noise4.js": "7abd30cfc815c2ebfa8c3c3454ccffda680c1836dae88276219b217896916c9f",
+          "service/noise5.js": "77aad0c28859cef659fe08d842a12e904efdde73d6f7453e3c2c569c12c461b1"
+        },
+        "response_sha256": "dae7c896ecd5ef84064dcecdc2eaea026a4eb4c031cd87546728362922d5c914",
+        "revision": "cg1-ast:5b9bb7066b666f47a4e75e169ebe04c1ac116c738a6f5ddba754bc8057cec81f",
+        "roots": [
+          {
+            "file": "controller/profileController.js",
+            "name": "loadQuotaInfo",
+            "line": 12,
+            "kind": "method",
+            "available": false
+          },
+          {
+            "file": "service/billing.js",
+            "name": "getBillingMethod",
+            "line": 4,
+            "kind": "function",
+            "available": false
+          },
+          {
+            "file": "controller/profileController.js",
+            "name": "getProfileInfo",
+            "line": 4,
+            "kind": "method",
+            "available": false
+          },
+          {
+            "file": "controller/profileController.js",
+            "name": "getProfileInfoV2",
+            "line": 7,
+            "kind": "method",
+            "available": false
+          }
+        ],
+        "sourceBytes": 0
+      },
+      {
+        "query": "getBillingMethod",
+        "source_sha256": {
+          "controller/profileController.js": "3638c25d6003bf05df0748e9dbc6f816163bf4a4025778241852fa675f19dfcf",
+          "service/billing.js": "bd6889a756746dc660c14d25e8811f4b512dd6e4e1947abaac4239a63eeadb9c",
+          "service/noise1.js": "7b4a28854982b879ae90e100bf2ae298547c4ad5fb17ec53bf8af3e68cef7786",
+          "service/noise2.js": "ad10d56a90fc3504d03ba392e9be94aab88a5d72a248faab704da0c929ffad5e",
+          "service/noise3.js": "8177dd2efb03232b20ff09cb3c9735c4226accc0b810c3aad19985a7c48d5900",
+          "service/noise4.js": "7abd30cfc815c2ebfa8c3c3454ccffda680c1836dae88276219b217896916c9f",
+          "service/noise5.js": "77aad0c28859cef659fe08d842a12e904efdde73d6f7453e3c2c569c12c461b1"
+        },
+        "response_sha256": "399b8442d49b6e7034a6c8707caac1d23fbac2eef4b2b6f430c5fb892c7cc788",
+        "revision": "cg1-ast:5b9bb7066b666f47a4e75e169ebe04c1ac116c738a6f5ddba754bc8057cec81f",
+        "roots": [
+          {
+            "file": "service/billing.js",
+            "name": "getBillingMethod",
+            "line": 4,
+            "kind": "function",
+            "available": false
+          }
+        ],
+        "sourceBytes": 0
+      }
+    ],
+    "retained": [
+      {
+        "query": "how does the upgrade flow check the latest version",
+        "source_sha256": {
+          "src/db/valve.ts": "8c1b6e2e3fe879dbdbfe3bb350951eedd5ce80936b89da49f67c5486572df1d1",
+          "src/upgrade/updater.ts": "4642c4467d8753a68668163a035191b7240ce181b9e7bf3e0acd2cd0a80be987"
+        },
+        "response_sha256": "2669f8b35d6248ffb21b5dba0e15d16cf88cf395c3c344aec929bc6a2f797390",
+        "revision": "cg1-ast:76aac08da8a15bd176f02eb6e447de91f16d107fdd04b02e0e489361074ffcad",
+        "roots": [
+          {
+            "file": "src/upgrade/updater.ts",
+            "name": "resolveLatestVersion",
+            "line": 4,
+            "kind": "function",
+            "available": true
+          },
+          {
+            "file": "src/upgrade/updater.ts",
+            "name": "normalizeVersion",
+            "line": 1,
+            "kind": "function",
+            "available": true
+          },
+          {
+            "file": "src/db/valve.ts",
+            "name": "check",
+            "line": 3,
+            "kind": "method",
+            "available": true
+          },
+          {
+            "file": "src/upgrade/updater.ts",
+            "name": "runUpgrade",
+            "line": 7,
+            "kind": "function",
+            "available": true
+          },
+          {
+            "file": "src/upgrade/updater.ts",
+            "name": "updater.ts",
+            "line": 1,
+            "kind": "file",
+            "available": true
+          }
+        ],
+        "sourceBytes": 760
+      },
+      {
+        "query": "check drain fire",
+        "source_sha256": {
+          "src/db/valve.ts": "8c1b6e2e3fe879dbdbfe3bb350951eedd5ce80936b89da49f67c5486572df1d1",
+          "src/upgrade/updater.ts": "4642c4467d8753a68668163a035191b7240ce181b9e7bf3e0acd2cd0a80be987"
+        },
+        "response_sha256": "043b0118978c04e7ccde35eefcfbb38c1b437922bf7f394737cf760dc34d1540",
+        "revision": "cg1-ast:76aac08da8a15bd176f02eb6e447de91f16d107fdd04b02e0e489361074ffcad",
+        "roots": [
+          {
+            "file": "src/db/valve.ts",
+            "name": "fire",
+            "line": 8,
+            "kind": "method",
+            "available": true
+          },
+          {
+            "file": "src/db/valve.ts",
+            "name": "drain",
+            "line": 12,
+            "kind": "method",
+            "available": true
+          },
+          {
+            "file": "src/db/valve.ts",
+            "name": "check",
+            "line": 3,
+            "kind": "method",
+            "available": true
+          }
+        ],
+        "sourceBytes": 203
+      },
+      {
+        "query": "runUpgrade",
+        "source_sha256": {
+          "src/db/valve.ts": "8c1b6e2e3fe879dbdbfe3bb350951eedd5ce80936b89da49f67c5486572df1d1",
+          "src/upgrade/updater.ts": "4642c4467d8753a68668163a035191b7240ce181b9e7bf3e0acd2cd0a80be987"
+        },
+        "response_sha256": "c4cfe134a278048e93a47211397b234a137631a3d7bba9404a500863bc927b5a",
+        "revision": "cg1-ast:76aac08da8a15bd176f02eb6e447de91f16d107fdd04b02e0e489361074ffcad",
+        "roots": [
+          {
+            "file": "src/upgrade/updater.ts",
+            "name": "runUpgrade",
+            "line": 7,
+            "kind": "function",
+            "available": true
+          }
+        ],
+        "sourceBytes": 201
+      },
+      {
+        "query": "profileInfo isTrialEligible quotaInfo billingMethod",
+        "source_sha256": {
+          "controller/profileController.js": "3638c25d6003bf05df0748e9dbc6f816163bf4a4025778241852fa675f19dfcf",
+          "service/billing.js": "bd6889a756746dc660c14d25e8811f4b512dd6e4e1947abaac4239a63eeadb9c",
+          "service/noise1.js": "7b4a28854982b879ae90e100bf2ae298547c4ad5fb17ec53bf8af3e68cef7786",
+          "service/noise2.js": "ad10d56a90fc3504d03ba392e9be94aab88a5d72a248faab704da0c929ffad5e",
+          "service/noise3.js": "8177dd2efb03232b20ff09cb3c9735c4226accc0b810c3aad19985a7c48d5900",
+          "service/noise4.js": "7abd30cfc815c2ebfa8c3c3454ccffda680c1836dae88276219b217896916c9f",
+          "service/noise5.js": "77aad0c28859cef659fe08d842a12e904efdde73d6f7453e3c2c569c12c461b1"
+        },
+        "response_sha256": "57ad46cd3a8e0753d501e817cb3ef1e0da855e9d61b68af06f7596669542cbb8",
+        "revision": "cg1-ast:b6856323eea16fd8ab183a141c7ed1bd7bdda2acf82fb91223dd68fb4b473792",
+        "roots": [
+          {
+            "file": "controller/profileController.js",
+            "name": "loadQuotaInfo",
+            "line": 12,
+            "kind": "method",
+            "available": true
+          },
+          {
+            "file": "service/billing.js",
+            "name": "getBillingMethod",
+            "line": 4,
+            "kind": "function",
+            "available": true
+          },
+          {
+            "file": "controller/profileController.js",
+            "name": "getProfileInfo",
+            "line": 4,
+            "kind": "method",
+            "available": true
+          },
+          {
+            "file": "controller/profileController.js",
+            "name": "getProfileInfoV2",
+            "line": 7,
+            "kind": "method",
+            "available": true
+          }
+        ],
+        "sourceBytes": 641
+      },
+      {
+        "query": "getBillingMethod",
+        "source_sha256": {
+          "controller/profileController.js": "3638c25d6003bf05df0748e9dbc6f816163bf4a4025778241852fa675f19dfcf",
+          "service/billing.js": "bd6889a756746dc660c14d25e8811f4b512dd6e4e1947abaac4239a63eeadb9c",
+          "service/noise1.js": "7b4a28854982b879ae90e100bf2ae298547c4ad5fb17ec53bf8af3e68cef7786",
+          "service/noise2.js": "ad10d56a90fc3504d03ba392e9be94aab88a5d72a248faab704da0c929ffad5e",
+          "service/noise3.js": "8177dd2efb03232b20ff09cb3c9735c4226accc0b810c3aad19985a7c48d5900",
+          "service/noise4.js": "7abd30cfc815c2ebfa8c3c3454ccffda680c1836dae88276219b217896916c9f",
+          "service/noise5.js": "77aad0c28859cef659fe08d842a12e904efdde73d6f7453e3c2c569c12c461b1"
+        },
+        "response_sha256": "ca2aac9948b69588e562aba99cf9ad5a153590816e7d017f617d1055ca73b786",
+        "revision": "cg1-ast:b6856323eea16fd8ab183a141c7ed1bd7bdda2acf82fb91223dd68fb4b473792",
+        "roots": [
+          {
+            "file": "service/billing.js",
+            "name": "getBillingMethod",
+            "line": 4,
+            "kind": "function",
+            "available": true
+          }
+        ],
+        "sourceBytes": 183
+      }
+    ]
+  },
+  "typed_controls": {
+    "default": {
+      "exact fixture paths contain real definer": true,
+      "exact named symbol first": true,
+      "prose outranks incidental namesake": true,
+      "ordinary sibling bag remains first": true,
+      "shape precise identified": true
+    },
+    "retained": {
+      "exact fixture paths contain real definer": true,
+      "exact named symbol first": true,
+      "prose outranks incidental namesake": true,
+      "ordinary sibling bag remains first": true,
+      "shape precise identified": true
+    }
+  },
+  "counts": {
+    "reference": 21,
+    "default": 18,
+    "retained": 18
+  }
+}

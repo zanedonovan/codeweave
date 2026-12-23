@@ -7,6 +7,8 @@ mod config_guard;
 mod graph;
 mod query;
 mod search;
+mod generated;
+pub use generated::looks_generated;
 pub mod query_syntax;
 pub mod context_rank;
 pub mod identifier_words;

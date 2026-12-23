@@ -1,0 +1,1406 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "baseline_module_sha256": "e66da9906879c12030e913050579a57f71d68333fb8f0b21a3f052d4abc30dbd",
+  "mask_probe_sha256": "d9ac55fb73df76d1f987086b917dc8d64a020cfab125138970514aebe2f8de89",
+  "reference_pass": 69,
+  "native_pass": 25,
+  "suite_sha256": {
+    "extraction": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a",
+    "strip-comments": "7049901f1f4f995b94da6683cf3be54ca072b27a8ad5ea714d13ca86186e63c0",
+    "strip-cstyle-differential": "fbe911fab5775561ca1064a94edc608141850df2bf1c4f2ecd94ef9fac1b0ba4"
+  },
+  "probe_sha256": {
+    "cli": "9644ca35b9aa5a57ce4fe1a058f732c21745d76b43ebe0383883ee3098cb8429",
+    "source": "c4131905220becdf2be21e7e5be33d96eb7fa306d2946d23cf1a85498ca52f55",
+    "graph": "536ab58b711f6a1a779f98c49399ba0464b68a4c402108daecc162e9668b7b3c"
+  },
+  "harness_sha256": {
+    "verification/source_masks22/run.py": "c6df0fcad9f54cb2618eb64de1e36fed1fca9978050c51f7b6f01dbf2dbf7109",
+    "verification/source_masks22/adapter.mjs": "ca96345a204af5dbaa55f62d1cce2997c0518cfc9776b36034c89dc21d480a35",
+    "verification/source_masks22/subjects.cjs": "1e883bfe320d866470c89e0336759c904586e9ab15bba5542aabc6223dc4de9b",
+    "verification/extraction_bodies/run_extraction.py": "886596abe7256839645b46ba47541022aae3e6a655c842c7fc9e8d65d1a73ad0",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "verification/member_ownership/adapter.mjs": "da597cd120e4d3937f5e5005af34f5673015341c11e33fa858bd4c2ba6c63f02",
+    "verification/native_dialects/adapter.mjs": "93abc3e97f6a3d86a7054c1fa55747f838d2d072e7ff073890612b88ffa7b2ab",
+    "verification/extraction_bodies/adapter.mjs": "be8ecd8f78cc6baf6839220d905a38c434edf773c653c3931dd74abcd1e3cb2a",
+    "verification/c_family_rules/adapter.mjs": "a05388bb41022964d314678504b560df92f4ece074e739d5cd9cf09f972d1a1d",
+    "verification/graph_bodies/adapter.mjs": "a48ff860ec43a581bbca0e903cce054393da651824d8924013e7a05a60144fb4",
+    "verification/extended_bodies/graph-adapter.mjs": "5f6063200974337d31c180381eb30485ccf326d1281ddecff70eeb3c61316b97",
+    "verification/portable_bodies/adapter.mjs": "afe26663124b8f4de706ea35df062e52c9923101d83539b1af3f752506b03ee5",
+    "crates/extract/examples/c_family_probe.rs": "1b91ddbce450765bb7e9b6d323f7ab7d13bc220e3b4029bdb6fa0ae9b4e7a2b9",
+    "crates/core/examples/graph_query_probe.rs": "fd7d28089e5d1232033c57b1d4389d5e6d380d53a60a2af1e7f656400f6747b7",
+    "verification/source_masks22/baseline.rs": "1b2a1af4647f59502231356bc244eb090a5b784c7f8b834c79e627a910505119",
+    "crates/extract/examples/support/mask_io.rs": "bb512ce6b370e556647b9af7c780975eeb2ec26c3f23ef43e55297c06fd82711",
+    "crates/extract/examples/source_mask.rs": "97e267f62baebad39eaa2af4ac3c2fe45a9ab569f1a92be8a17aff71edab735b"
+  },
+  "cases": [
+    {
+      "file": "extraction.test.ts",
+      "line": 4410,
+      "title": "Import Extraction Liquid imports should extract render tag",
+      "expect_sites": 3,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "raw source API",
+      "phase": "native_observation_failed",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: the given combination of arguments (undefined and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 4420,
+      "title": "Import Extraction Liquid imports should extract section tag",
+      "expect_sites": 3,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "raw source API",
+      "phase": "native_observation_failed",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: the given combination of arguments (undefined and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 4430,
+      "title": "Import Extraction Liquid imports should extract include tag",
+      "expect_sites": 3,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "raw source API",
+      "phase": "native_observation_failed",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: the given combination of arguments (undefined and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 4440,
+      "title": "Import Extraction Liquid imports should extract render with whitespace control",
+      "expect_sites": 2,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 4449,
+      "title": "Import Extraction Liquid imports should extract multiple imports",
+      "expect_sites": 4,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 6294,
+      "title": "Liquid Shopify JSON template section resolution links a Shopify JSON template section `type` to its sections/<type>.liquid",
+      "expect_sites": 4,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "published project",
+      "phase": "native_observation_failed",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: top-level JSON template links its section: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "file": "strip-comments.test.ts",
+      "line": 13,
+      "title": "stripCommentsForRegex python: strips line comments",
+      "expect_sites": 2,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "raw source API",
+      "phase": "native_operation_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeProjectionUnavailable: python"
+      }
+    },
+    {
+      "file": "strip-comments.test.ts",
+      "line": 20,
+      "title": "stripCommentsForRegex python: strips triple-quoted docstrings",
+      "expect_sites": 2,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "raw source API",
+      "phase": "native_operation_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeProjectionUnavailable: python"
+      }
+    },
+    {
+      "file": "strip-comments.test.ts",
+      "line": 31,
+      "title": "stripCommentsForRegex python: keeps # inside strings",
+      "expect_sites": 1,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "raw source API",
+      "phase": "native_operation_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeProjectionUnavailable: python"
+      }
+    },
+    {
+      "file": "strip-comments.test.ts",
+      "line": 37,
+      "title": "stripCommentsForRegex python: handles triple-single-quoted docstrings",
+      "expect_sites": 2,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "raw source API",
+      "phase": "native_operation_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeProjectionUnavailable: python"
+      }
+    },
+    {
+      "file": "strip-comments.test.ts",
+      "line": 44,
+      "title": "stripCommentsForRegex typescript: strips //, /* */",
+      "expect_sites": 2,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "raw source API",
+      "phase": "native_operation_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeProjectionUnavailable: typescript"
+      }
+    },
+    {
+      "file": "strip-comments.test.ts",
+      "line": 52,
+      "title": "stripCommentsForRegex typescript: keeps // inside strings",
+      "expect_sites": 1,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "raw source API",
+      "phase": "native_operation_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeProjectionUnavailable: typescript"
+      }
+    },
+    {
+      "file": "strip-comments.test.ts",
+      "line": 58,
+      "title": "stripCommentsForRegex php: strips //, #, and /* */",
+      "expect_sites": 4,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "raw source API",
+      "phase": "native_operation_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeProjectionUnavailable: php"
+      }
+    },
+    {
+      "file": "strip-comments.test.ts",
+      "line": 68,
+      "title": "stripCommentsForRegex ruby: strips =begin/=end",
+      "expect_sites": 2,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "raw source API",
+      "phase": "native_operation_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeProjectionUnavailable: ruby"
+      }
+    },
+    {
+      "file": "strip-comments.test.ts",
+      "line": 76,
+      "title": "stripCommentsForRegex ruby: strips # comments",
+      "expect_sites": 2,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "raw source API",
+      "phase": "native_operation_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeProjectionUnavailable: ruby"
+      }
+    },
+    {
+      "file": "strip-comments.test.ts",
+      "line": 83,
+      "title": "stripCommentsForRegex rust: handles nested block comments",
+      "expect_sites": 2,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "raw source API",
+      "phase": "native_operation_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeProjectionUnavailable: rust"
+      }
+    },
+    {
+      "file": "strip-comments.test.ts",
+      "line": 91,
+      "title": "stripCommentsForRegex go: keeps backtick raw strings intact, strips // comments",
+      "expect_sites": 2,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "raw source API",
+      "phase": "native_operation_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeProjectionUnavailable: go"
+      }
+    },
+    {
+      "file": "strip-comments.test.ts",
+      "line": 99,
+      "title": "stripCommentsForRegex go: strips block comments containing route-shaped text",
+      "expect_sites": 2,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "raw source API",
+      "phase": "native_operation_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeProjectionUnavailable: go"
+      }
+    },
+    {
+      "file": "strip-comments.test.ts",
+      "line": 106,
+      "title": "stripCommentsForRegex java: strips // and /* */ comments",
+      "expect_sites": 2,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "raw source API",
+      "phase": "native_operation_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeProjectionUnavailable: java"
+      }
+    },
+    {
+      "file": "strip-comments.test.ts",
+      "line": 114,
+      "title": "stripCommentsForRegex csharp: strips // and /* */ comments",
+      "expect_sites": 2,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "raw source API",
+      "phase": "native_operation_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeProjectionUnavailable: csharp"
+      }
+    },
+    {
+      "file": "strip-comments.test.ts",
+      "line": 122,
+      "title": "stripCommentsForRegex swift: strips // and /* */ comments",
+      "expect_sites": 2,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "raw source API",
+      "phase": "native_operation_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeProjectionUnavailable: swift"
+      }
+    },
+    {
+      "file": "strip-comments.test.ts",
+      "line": 130,
+      "title": "stripCommentsForRegex preserves line numbers (newlines retained)",
+      "expect_sites": 2,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "raw source API",
+      "phase": "native_operation_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeProjectionUnavailable: python"
+      }
+    },
+    {
+      "file": "strip-comments.test.ts",
+      "line": 137,
+      "title": "stripCommentsForRegex preserves overall length so source offsets stay valid",
+      "expect_sites": 1,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "raw source API",
+      "phase": "native_operation_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeProjectionUnavailable: python"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 91,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: plain code, no comments (c mode)",
+      "expect_sites": 1,
+      "parameter_id": "plain code, no comments",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 0,
+        "line": 65,
+        "name": "plain code, no comments"
+      },
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 91,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: block comment (c mode)",
+      "expect_sites": 1,
+      "parameter_id": "block comment",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 1,
+        "line": 66,
+        "name": "block comment"
+      },
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 91,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: line comment (c mode)",
+      "expect_sites": 1,
+      "parameter_id": "line comment",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 2,
+        "line": 67,
+        "name": "line comment"
+      },
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 91,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: comment markers inside string (c mode)",
+      "expect_sites": 1,
+      "parameter_id": "comment markers inside string",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 3,
+        "line": 68,
+        "name": "comment markers inside string"
+      },
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 91,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: string inside comment (c mode)",
+      "expect_sites": 1,
+      "parameter_id": "string inside comment",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 4,
+        "line": 69,
+        "name": "string inside comment"
+      },
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 91,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: unterminated block comment (c mode)",
+      "expect_sites": 1,
+      "parameter_id": "unterminated block comment",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 5,
+        "line": 70,
+        "name": "unterminated block comment"
+      },
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 91,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: unterminated string (c mode)",
+      "expect_sites": 1,
+      "parameter_id": "unterminated string",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 6,
+        "line": 71,
+        "name": "unterminated string"
+      },
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 91,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: escape at end of string (c mode)",
+      "expect_sites": 1,
+      "parameter_id": "escape at end of string",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 7,
+        "line": 72,
+        "name": "escape at end of string"
+      },
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 91,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: escape as last char of file (c mode)",
+      "expect_sites": 1,
+      "parameter_id": "escape as last char of file",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 8,
+        "line": 73,
+        "name": "escape as last char of file"
+      },
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 91,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: star at last char (c mode)",
+      "expect_sites": 1,
+      "parameter_id": "star at last char",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 9,
+        "line": 74,
+        "name": "star at last char"
+      },
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 91,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: slash at last char (c mode)",
+      "expect_sites": 1,
+      "parameter_id": "slash at last char",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 10,
+        "line": 75,
+        "name": "slash at last char"
+      },
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 91,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: crlf line comment (c mode)",
+      "expect_sites": 1,
+      "parameter_id": "crlf line comment",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 11,
+        "line": 76,
+        "name": "crlf line comment"
+      },
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 91,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: unicode in comment (c mode)",
+      "expect_sites": 1,
+      "parameter_id": "unicode in comment",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 12,
+        "line": 77,
+        "name": "unicode in comment"
+      },
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 91,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: astral chars in comment (c mode)",
+      "expect_sites": 1,
+      "parameter_id": "astral chars in comment",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 13,
+        "line": 78,
+        "name": "astral chars in comment"
+      },
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 91,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: unicode in string (c mode)",
+      "expect_sites": 1,
+      "parameter_id": "unicode in string",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 14,
+        "line": 79,
+        "name": "unicode in string"
+      },
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 91,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: nested-looking block (c mode)",
+      "expect_sites": 1,
+      "parameter_id": "nested-looking block",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 15,
+        "line": 80,
+        "name": "nested-looking block"
+      },
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 91,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: comment right after string (c mode)",
+      "expect_sites": 1,
+      "parameter_id": "comment right after string",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 16,
+        "line": 81,
+        "name": "comment right after string"
+      },
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 91,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: backtick template (js mode relevance) (c mode)",
+      "expect_sites": 1,
+      "parameter_id": "backtick template (js mode relevance)",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 17,
+        "line": 82,
+        "name": "backtick template (js mode relevance)"
+      },
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 91,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: single quotes with escapes (c mode)",
+      "expect_sites": 1,
+      "parameter_id": "single quotes with escapes",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 18,
+        "line": 83,
+        "name": "single quotes with escapes"
+      },
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 91,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: empty input (c mode)",
+      "expect_sites": 1,
+      "parameter_id": "empty input",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 19,
+        "line": 84,
+        "name": "empty input"
+      },
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 91,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: only a newline (c mode)",
+      "expect_sites": 1,
+      "parameter_id": "only a newline",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 20,
+        "line": 85,
+        "name": "only a newline"
+      },
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 91,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: only a comment (c mode)",
+      "expect_sites": 1,
+      "parameter_id": "only a comment",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 21,
+        "line": 86,
+        "name": "only a comment"
+      },
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 94,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: plain code, no comments (js mode, single-quote strings on)",
+      "expect_sites": 1,
+      "parameter_id": "plain code, no comments",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 0,
+        "line": 65,
+        "name": "plain code, no comments"
+      },
+      "level": "raw source API",
+      "phase": "native_operation_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeProjectionUnavailable: javascript"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 94,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: block comment (js mode, single-quote strings on)",
+      "expect_sites": 1,
+      "parameter_id": "block comment",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 1,
+        "line": 66,
+        "name": "block comment"
+      },
+      "level": "raw source API",
+      "phase": "native_operation_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeProjectionUnavailable: javascript"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 94,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: line comment (js mode, single-quote strings on)",
+      "expect_sites": 1,
+      "parameter_id": "line comment",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 2,
+        "line": 67,
+        "name": "line comment"
+      },
+      "level": "raw source API",
+      "phase": "native_operation_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeProjectionUnavailable: javascript"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 94,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: comment markers inside string (js mode, single-quote strings on)",
+      "expect_sites": 1,
+      "parameter_id": "comment markers inside string",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 3,
+        "line": 68,
+        "name": "comment markers inside string"
+      },
+      "level": "raw source API",
+      "phase": "native_operation_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeProjectionUnavailable: javascript"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 94,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: string inside comment (js mode, single-quote strings on)",
+      "expect_sites": 1,
+      "parameter_id": "string inside comment",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 4,
+        "line": 69,
+        "name": "string inside comment"
+      },
+      "level": "raw source API",
+      "phase": "native_operation_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeProjectionUnavailable: javascript"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 94,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: unterminated block comment (js mode, single-quote strings on)",
+      "expect_sites": 1,
+      "parameter_id": "unterminated block comment",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 5,
+        "line": 70,
+        "name": "unterminated block comment"
+      },
+      "level": "raw source API",
+      "phase": "native_operation_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeProjectionUnavailable: javascript"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 94,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: unterminated string (js mode, single-quote strings on)",
+      "expect_sites": 1,
+      "parameter_id": "unterminated string",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 6,
+        "line": 71,
+        "name": "unterminated string"
+      },
+      "level": "raw source API",
+      "phase": "native_operation_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeProjectionUnavailable: javascript"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 94,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: escape at end of string (js mode, single-quote strings on)",
+      "expect_sites": 1,
+      "parameter_id": "escape at end of string",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 7,
+        "line": 72,
+        "name": "escape at end of string"
+      },
+      "level": "raw source API",
+      "phase": "native_operation_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeProjectionUnavailable: javascript"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 94,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: escape as last char of file (js mode, single-quote strings on)",
+      "expect_sites": 1,
+      "parameter_id": "escape as last char of file",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 8,
+        "line": 73,
+        "name": "escape as last char of file"
+      },
+      "level": "raw source API",
+      "phase": "native_operation_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeProjectionUnavailable: javascript"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 94,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: star at last char (js mode, single-quote strings on)",
+      "expect_sites": 1,
+      "parameter_id": "star at last char",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 9,
+        "line": 74,
+        "name": "star at last char"
+      },
+      "level": "raw source API",
+      "phase": "native_operation_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeProjectionUnavailable: javascript"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 94,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: slash at last char (js mode, single-quote strings on)",
+      "expect_sites": 1,
+      "parameter_id": "slash at last char",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 10,
+        "line": 75,
+        "name": "slash at last char"
+      },
+      "level": "raw source API",
+      "phase": "native_operation_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeProjectionUnavailable: javascript"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 94,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: crlf line comment (js mode, single-quote strings on)",
+      "expect_sites": 1,
+      "parameter_id": "crlf line comment",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 11,
+        "line": 76,
+        "name": "crlf line comment"
+      },
+      "level": "raw source API",
+      "phase": "native_operation_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeProjectionUnavailable: javascript"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 94,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: unicode in comment (js mode, single-quote strings on)",
+      "expect_sites": 1,
+      "parameter_id": "unicode in comment",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 12,
+        "line": 77,
+        "name": "unicode in comment"
+      },
+      "level": "raw source API",
+      "phase": "native_operation_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeProjectionUnavailable: javascript"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 94,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: astral chars in comment (js mode, single-quote strings on)",
+      "expect_sites": 1,
+      "parameter_id": "astral chars in comment",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 13,
+        "line": 78,
+        "name": "astral chars in comment"
+      },
+      "level": "raw source API",
+      "phase": "native_operation_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeProjectionUnavailable: javascript"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 94,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: unicode in string (js mode, single-quote strings on)",
+      "expect_sites": 1,
+      "parameter_id": "unicode in string",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 14,
+        "line": 79,
+        "name": "unicode in string"
+      },
+      "level": "raw source API",
+      "phase": "native_operation_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeProjectionUnavailable: javascript"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 94,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: nested-looking block (js mode, single-quote strings on)",
+      "expect_sites": 1,
+      "parameter_id": "nested-looking block",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 15,
+        "line": 80,
+        "name": "nested-looking block"
+      },
+      "level": "raw source API",
+      "phase": "native_operation_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeProjectionUnavailable: javascript"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 94,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: comment right after string (js mode, single-quote strings on)",
+      "expect_sites": 1,
+      "parameter_id": "comment right after string",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 16,
+        "line": 81,
+        "name": "comment right after string"
+      },
+      "level": "raw source API",
+      "phase": "native_operation_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeProjectionUnavailable: javascript"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 94,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: backtick template (js mode relevance) (js mode, single-quote strings on)",
+      "expect_sites": 1,
+      "parameter_id": "backtick template (js mode relevance)",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 17,
+        "line": 82,
+        "name": "backtick template (js mode relevance)"
+      },
+      "level": "raw source API",
+      "phase": "native_operation_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeProjectionUnavailable: javascript"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 94,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: single quotes with escapes (js mode, single-quote strings on)",
+      "expect_sites": 1,
+      "parameter_id": "single quotes with escapes",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 18,
+        "line": 83,
+        "name": "single quotes with escapes"
+      },
+      "level": "raw source API",
+      "phase": "native_operation_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeProjectionUnavailable: javascript"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 94,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: empty input (js mode, single-quote strings on)",
+      "expect_sites": 1,
+      "parameter_id": "empty input",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 19,
+        "line": 84,
+        "name": "empty input"
+      },
+      "level": "raw source API",
+      "phase": "native_operation_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeProjectionUnavailable: javascript"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 94,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: only a newline (js mode, single-quote strings on)",
+      "expect_sites": 1,
+      "parameter_id": "only a newline",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 20,
+        "line": 85,
+        "name": "only a newline"
+      },
+      "level": "raw source API",
+      "phase": "native_operation_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeProjectionUnavailable: javascript"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 94,
+      "title": "stripCStyle segment-builder vs split-based oracle fixture: only a comment (js mode, single-quote strings on)",
+      "expect_sites": 1,
+      "parameter_id": "only a comment",
+      "parameter_origin": {
+        "binding": "FIXTURES",
+        "index": 21,
+        "line": 86,
+        "name": "only a comment"
+      },
+      "level": "raw source API",
+      "phase": "native_operation_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeProjectionUnavailable: javascript"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 99,
+      "title": "stripCStyle segment-builder vs split-based oracle randomized differential (seeded, 500 cases)",
+      "expect_sites": 2,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "raw source API",
+      "phase": "native_operation_unavailable",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NativeProjectionUnavailable: javascript"
+      }
+    },
+    {
+      "file": "strip-cstyle-differential.test.ts",
+      "line": 120,
+      "title": "stripCStyle segment-builder vs split-based oracle comment-free input returns the identical string (zero-copy path)",
+      "expect_sites": 1,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    }
+  ]
+}

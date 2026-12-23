@@ -1,0 +1,1 @@
+{"name":"codeweave-web-source-control","private":true,"type":"module","dependencies":{"@sveltejs/kit":"2.20.8","svelte":"5.28.2","@sveltejs/vite-plugin-svelte":"5.0.3","vite":"6.3.4"}}

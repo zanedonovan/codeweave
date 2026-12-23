@@ -2,6 +2,7 @@
 //! Cargo identity without a declared module path is not a dependency edge.
 mod associated;
 mod manifest;
+mod standalone;
 mod syntax;
 use super::resolution::ident;
 use cap_std::fs::Dir;
@@ -19,6 +20,7 @@ enum Vis {
 }
 #[derive(Clone)]
 struct Def {
+    ordinary_arity: Option<usize>,
     id: String,
     kind: String,
 }
@@ -56,6 +58,7 @@ impl Site {
 }
 #[derive(Default)]
 struct Unit {
+    standalone_opaque: bool,
     entries: BTreeMap<String, Vec<Entry>>,
     members: Vec<associated::Member>,
     sites: Vec<Site>,
@@ -65,6 +68,7 @@ struct Unit {
 pub(super) struct Bridge {
     units: BTreeMap<String, Unit>,
     projects: Projects,
+    standalone: standalone::Tree,
 }
 type Addr = (String, Vec<String>);
 struct Map<'a> {
@@ -94,6 +98,12 @@ impl Bridge {
     }
     pub fn manifests(&mut self, dir: &Dir) -> anyhow::Result<&BTreeMap<String, String>> {
         self.projects = Projects::read(dir, self.units.keys().cloned())?;
+        self.standalone = standalone::Tree::read(dir, &self.units, &self.projects)?;
+        if let Some(signature) = self.standalone.signature() {
+            self.projects
+                .hashes
+                .insert("\0rustc-explicit-lib-tree".into(), signature);
+        }
         Ok(&self.projects.hashes)
     }
     pub fn managed(&self) -> BTreeSet<&str> {
@@ -102,7 +112,7 @@ impl Bridge {
     /// Expose exactly one declared Cargo module path for each supported root item.
     /// The display alias is not a new symbol ID, export, or proof of visibility.
     pub fn annotate_declarations(&self, covered: &BTreeSet<&str>, files: &mut [GraphFile]) {
-        let map = Map::new(self, covered);
+        let map = Map::new(self, covered, false);
         for f in files.iter_mut().filter(|f| f.language == "rust") {
             let Some([addr]) = map.addresses.get(&f.path).map(Vec::as_slice) else {
                 continue;
@@ -143,7 +153,7 @@ impl Bridge {
         }
     }
     pub fn apply(&self, covered: &BTreeSet<&str>) -> BTreeMap<String, Vec<Edge>> {
-        let map = Map::new(self, covered);
+        let map = Map::new(self, covered, true);
         let methods = associated::Index::new(&map);
         let mut out = BTreeMap::<String, Vec<Edge>>::new();
         for (file, u) in &self.units {
@@ -153,13 +163,34 @@ impl Bridge {
             if covered.contains(file.as_str()) {
                 continue;
             }
+            let source_only = self.standalone.root.as_ref() == Some(&a.0);
+            if source_only
+                && !(0..=a.1.len()).all(|i| {
+                    map.at
+                        .get(&(a.0.clone(), a.1[..i].to_vec()))
+                        .is_some_and(|p| !covered.contains(*p))
+                })
+            {
+                continue;
+            }
             for site in &u.sites {
+                if source_only
+                    && (site.kind != "calls" || site.path.len() < 2 || site.argc.is_none())
+                {
+                    continue;
+                }
                 let mut examined = BTreeSet::new();
                 let target = map
                     .follow(a, &site.path, &mut examined, 0)
-                    .filter(|(_, d)| site.direct || d.kind == "function")
+                    .filter(|(_, d)| {
+                        (site.direct || d.kind == "function")
+                            && (!source_only || d.ordinary_arity == site.argc)
+                    })
                     .map(|(p, d)| (p, d, "rust-declared-binding"))
                     .or_else(|| {
+                        if source_only {
+                            return None;
+                        }
                         methods
                             .target(&map, a, site)
                             .map(|(p, d)| (p, d, "rust-inherent-function"))
@@ -175,7 +206,7 @@ impl Bridge {
                         line: Some(site.line),
                         column: Some(site.col),
                         provenance: "heuristic".into(),
-                        metadata: serde_json::json!({"basis":basis,"runtimeVerified":false}),
+                        metadata: if source_only {serde_json::json!({"basis":"rust-declared-module-tree","conditionalRoot":a.0,"buildVerified":false,"runtimeVerified":false})}else{serde_json::json!({"basis":basis,"runtimeVerified":false})},
                     });
                 }
             }
@@ -184,7 +215,7 @@ impl Bridge {
     }
 }
 impl<'a> Map<'a> {
-    fn new(bridge: &'a Bridge, covered: &'a BTreeSet<&'a str>) -> Self {
+    fn new(bridge: &'a Bridge, covered: &'a BTreeSet<&'a str>, standalone: bool) -> Self {
         let mut m = Self {
             bridge,
             at: BTreeMap::new(),
@@ -196,7 +227,7 @@ impl<'a> Map<'a> {
             for root in &p.roots {
                 if bridge.units.contains_key(root) {
                     q.push_back((
-                        dir.as_str(),
+                        Some(dir.as_str()),
                         (root.clone(), vec![]),
                         root.clone(),
                         parent(root).to_string(),
@@ -204,12 +235,21 @@ impl<'a> Map<'a> {
                 }
             }
         }
+        if let Some(root) = bridge.standalone.root.as_ref().filter(|_| standalone) {
+            q.push_back((
+                None,
+                (root.clone(), vec![]),
+                root.clone(),
+                parent(root).into(),
+            ));
+        }
         while let Some((pkg, a, path, child_dir)) = q.pop_front() {
             let Some((p, u)) = bridge.units.get_key_value(&path) else {
                 continue;
             };
             if u.opaque
-                || bridge.projects.owner.get(&path).map(String::as_str) != Some(pkg)
+                || bridge.projects.owner.get(&path).map(String::as_str) != pkg
+                || (pkg.is_none() && (u.standalone_opaque || covered.contains(path.as_str())))
                 || m.at.contains_key(&a)
                 || a.1.len() > 64
             {
@@ -236,6 +276,9 @@ impl<'a> Map<'a> {
                     .filter(|p| bridge.units.contains_key(*p))
                     .collect();
                 if let [target] = found.as_slice() {
+                    if pkg.is_none() && !bridge.standalone.children.contains(*target) {
+                        continue;
+                    }
                     let mut next = a.clone();
                     next.1.push(name.clone());
                     q.push_back((pkg, next, target.to_string(), base));
@@ -318,6 +361,11 @@ impl<'a> Map<'a> {
                 self.walk(&a, tail, access, seen, n + 1)
             }
             Item::Use(binding) => {
+                if self.bridge.standalone.root.as_ref() == Some(&at.0) && at != access {
+                    // This finite profile accepts local aliases, not exports whose
+                    // effective visibility may differ from that of the final item.
+                    return None;
+                }
                 if at.0 != access.0 && !tail.is_empty() {
                     // A re-export of a namespace needs visibility proof for the namespace
                     // itself, not just for a public function that happens to be beneath it.

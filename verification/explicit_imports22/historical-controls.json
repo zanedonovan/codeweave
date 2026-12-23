@@ -1,0 +1,162 @@
+{
+  "scope": "Literal original vs separately edited/compilable controls, real CLI cold, warm and edit. Compiler results show validity for the named package only; no fixture application executes. No proof of runtime calls.",
+  "pin": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "suite_sha256": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a",
+  "cli_sha256": "2aae46bc21b2d50278a56918640858571fe4b16151b8da5e2301e308d91ffcef",
+  "runner_sha256": "98cb9a1fa18600a1e38a5adc6b346806c551dc1b3aaa733beae2edcd0a0ea74b",
+  "literal_reader_sha256": "ef667258bac5cefca82db27e5bb7c0d66a52c0f26153f609cb4b78e62a69a681",
+  "fixture_sha256": {
+    "8764": {
+      "pkg/foo.py": "f273cb95d8f8797c7ff901ee54b762d7ff49b486992982b300e3c5ea1fbc9e0d",
+      "pkg/bar.py": "c107d6e9eaf3e187698233d6ecfb1f70510aca478e2a29a8d90e07deb5a9a92a"
+    },
+    "8802": {
+      "pkg/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pkg/certs.py": "cfa59c7000bba8e1d218c85094a4bed60d6939930cd2a8be07e8f2fb3cf902ca",
+      "pkg/utils.py": "2f6c2d1c1495ce79dd1a7ab495df956cddb80845bf1138c5e007de1f5698bc8f"
+    },
+    "8893": {
+      "go.mod": "3d99b567a21c84873fa34d9ff7f2ede5ee07e1051954c45166a6755481ef0cd5",
+      "types.go": "e60fb4cc03887e2da9d84e5f097e8c7abc434e5a062798da12980ecd3ec2c5f2",
+      "use.go": "04133d11a0b62301b5b31f69dabb46ff38244fb08ce82c24a83b03d9044c6d6b"
+    },
+    "8911": {
+      "go.mod": "3d99b567a21c84873fa34d9ff7f2ede5ee07e1051954c45166a6755481ef0cd5",
+      "codec/api.go": "c0868e0d8989445cd98917e3329d258ff8fc6519326f93d246e22eca26f7b18e",
+      "codec/json.go": "3f9581aa77c3817aca2584445ffe9569397abc4da09984c9beaa7cca02f4d85d"
+    },
+    "9046": {
+      "p/MyAnno.java": "9bdebc29ff84506e1c94efa2dd647ba492bd4b4e341638ef1fe4eca8a7b836b7",
+      "p/User.java": "fa52652a4419e3468ea7ca2443019f04487440a67ea4648a54d5b486df1f6f55"
+    }
+  },
+  "go": "go version go1.23.12 linux/amd64",
+  "javac": "javac 21.0.13.1",
+  "results": {
+    "8764": {
+      "cold_revision": "cg1-ast:144a6a7e4258637ccf8aeddd5ff0261662dc633502dc2ac5e3e3d5bc373ded5d",
+      "warm_reused": 2,
+      "repo_root_finds_foo": false,
+      "pkg_on_import_path_finds_foo": true,
+      "explicit_relative_repair_links": true
+    },
+    "8802": {
+      "cold_revision": "cg1-ast:6db68edacebff4ed8eecf4c071df11163ed4e4c2c71a6d0439de54fa815cf69f",
+      "warm_reused": 3,
+      "real_import": [
+        [
+          [
+            "pkg/utils.py",
+            "utils.py",
+            "file"
+          ],
+          [
+            "pkg/certs.py",
+            "certs.py",
+            "file"
+          ],
+          "imports",
+          "python-explicit-sibling-module",
+          false,
+          1,
+          14
+        ]
+      ],
+      "initializer_shadow_removes_edge": true
+    },
+    "8893": {
+      "cold_revision": "cg1-ast:c5972e687b00934621120c5eaca35a9b2d45eda9275a21e179e8ab509748dfa0",
+      "warm_reused": 2,
+      "literal_compiles": false,
+      "same_underlying_type_compiles": true,
+      "source_type_reference": [
+        [
+          [
+            "use.go",
+            "run",
+            "function"
+          ],
+          [
+            "types.go",
+            "Wrapped",
+            "struct"
+          ],
+          "references",
+          "go-parenthesized-pointer-type",
+          false,
+          3,
+          23
+        ]
+      ],
+      "rebound_function_value_has_no_type_edge": true
+    },
+    "8911": {
+      "cold_revision": "cg1-ast:0ac7ffce7c836d20d15159c9c287a6e8364de3741cf8e9c428cdd3c0cf8e56bf",
+      "warm_reused": 2,
+      "literal_compatible_registration_compiles": true,
+      "raw_reverse_dependencies": 0,
+      "explicit_interface_use_compiles": true,
+      "wrong_method_parameter_compiles": false,
+      "dispatch_verified": false
+    },
+    "9046": {
+      "cold_revision": "cg1-ast:7f9b9b211b1f02e121a4d0a01c938eb31adc1de5939abcc0990130eaffd723f4",
+      "warm_reused": 2,
+      "java_source_compiles": true,
+      "actual_annotated_owners": [
+        [
+          [
+            "p/User.java",
+            "User",
+            "class"
+          ],
+          [
+            "p/MyAnno.java",
+            "MyAnno",
+            "interface"
+          ],
+          "decorates",
+          "java-same-package-annotation",
+          false,
+          2,
+          0
+        ],
+        [
+          [
+            "p/User.java",
+            "field",
+            "field"
+          ],
+          [
+            "p/MyAnno.java",
+            "MyAnno",
+            "interface"
+          ],
+          "decorates",
+          "java-same-package-annotation",
+          false,
+          4,
+          2
+        ],
+        [
+          [
+            "p/User.java",
+            "go",
+            "method"
+          ],
+          [
+            "p/MyAnno.java",
+            "MyAnno",
+            "interface"
+          ],
+          "decorates",
+          "java-same-package-annotation",
+          false,
+          5,
+          2
+        ]
+      ],
+      "duplicate_package_name_removes_all": true
+    }
+  }
+}

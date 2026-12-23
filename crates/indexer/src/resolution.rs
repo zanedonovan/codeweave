@@ -232,6 +232,24 @@ fn bindings(f: &GraphFile) -> Vec<Binding> {
     }
     out
 }
+pub(crate) fn python_mappings(f: &GraphFile) -> Vec<crate::import_catalog::ImportMapping> {
+    bindings(f)
+        .into_iter()
+        .map(|b| {
+            let local = if b.exported.is_none() && b.local == b.module {
+                b.local.split('.').next().unwrap_or(&b.local).to_owned()
+            } else {
+                b.local
+            };
+            crate::import_catalog::ImportMapping {
+                local_name: local,
+                specifier: b.module,
+                imported_name: b.exported,
+                type_only: false,
+            }
+        })
+        .collect()
+}
 pub(crate) fn module_paths(file: &GraphFile, module: &str) -> Vec<String> {
     let here = Path::new(parent(&file.path));
     let mut roots = vec![];
@@ -784,7 +802,20 @@ pub fn resolve(
                     (n.kind == "function" && n.metadata["celeryTask"] == true)
                         .then_some((id, "celery-dispatch"))
                 };
-                let target = if cfml::manages(f, r) {
+                let target = if f.language == "liquid"
+                    && f.path.ends_with(".json")
+                    && r.reference_kind == "references"
+                {
+                    cg_extract::shopify_section_target(&f.path, &r.reference_name)
+                        .filter(|path| !covered.contains(path.as_str()))
+                        .and_then(|path| {
+                            let name = path.rsplit('/').next()?;
+                            let mut files = lookup.files.get(path.as_str())?.get(name)?.iter()
+                                .filter(|n| n.kind == "file" && n.language == "liquid");
+                            let candidate = files.next()?;
+                            files.next().is_none().then(|| (candidate.id.clone(), "shopify-template-section"))
+                        })
+                } else if cfml::manages(f, r) {
                     cfml.target(f, r, covered)
                 } else if r.reference_kind == "function_ref" {
                     callback.target(r, import_blocked)

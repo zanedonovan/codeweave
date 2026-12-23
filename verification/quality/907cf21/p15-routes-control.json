@@ -1,0 +1,95 @@
+{
+  "cli_sha256": "b567b8af3beaa8ad9d1827aa2e0234b42b4940cbbafbb8fe480376c54859a214",
+  "source_sha256": {
+    "fixtures/View.tsx": "1d1a8ae43fab09979603d809dd8be08e83a0b0da9edb09edfdad32b6cace6136",
+    "fixtures/controller.ts": "d8233ac5e6b7f85d7c713f86c257292708632b51a712b97a28a8488953c27ba5",
+    "fixtures/data.tsx": "442726d33eee4741714d93ef1f2be0a8e938e37a9960b230e128dc6f80842790",
+    "runtime/check.cjs": "1eb2a5f2cebc1ffa60c9d124824b85a60c8198a4026fac58538e9edfbef1b050",
+    "runtime/package-lock.json": "6bef0da57b3c9b53c637e52898765a1c3b40b0a09a04dde17fe99ca6a15677fe",
+    "runtime/package.json": "edfad0a5966d93abee8a9953a5898fc673c1101ae76a2736a1b4a90efebf1bf1",
+    "public.py": "b4cbdde701056e0630b404f2564edce0e56f925429764639e9c18408451375be"
+  },
+  "node": "v24.24.0",
+  "compiler": "Version 5.9.3",
+  "dependencies": {
+    "@nestjs/common": "11.1.3",
+    "@types/node": "22.15.30",
+    "@types/react": "18.3.20",
+    "@types/react-dom": "18.3.6",
+    "jsdom": "26.1.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-router-dom": "6.30.1",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2"
+  },
+  "typecheck": "strict application check, real library declarations, skipLibCheck on dependency internals",
+  "runtime": {
+    "nest": {
+      "prefix": "v1",
+      "path": "ready",
+      "method": "GET",
+      "stackedDecoratorsOverrideStaticPath": "actual-value",
+      "scope": "official decorator metadata; no Nest server"
+    },
+    "router": {
+      "paths": [
+        "/dashboard",
+        "/login"
+      ],
+      "component": "View",
+      "absent": 404,
+      "scope": "official data router + in-process DOM; no server or rendering"
+    }
+  },
+  "public_query": {
+    "dashboard": [
+      [
+        "data.tsx",
+        "/dashboard",
+        5
+      ]
+    ],
+    "login": [
+      [
+        "data.tsx",
+        "/login",
+        6
+      ]
+    ],
+    "ready": [
+      [
+        "controller.ts",
+        "GET /v1/ready",
+        4
+      ]
+    ],
+    "wrong-static-guess": [],
+    "actual-value": []
+  },
+  "typed_edges": [
+    [
+      "controller.ts",
+      "GET /v1/ready",
+      "references",
+      "controller.ts",
+      "ready"
+    ],
+    [
+      "data.tsx",
+      "/dashboard",
+      "references",
+      "View.tsx",
+      "View"
+    ],
+    [
+      "data.tsx",
+      "/login",
+      "references",
+      "View.tsx",
+      "View"
+    ]
+  ],
+  "warm_same_revision": true,
+  "removing_package_bindings_retracts": true
+}

@@ -1,11 +1,13 @@
 //! Evidence-limited C++ method binding. Direct local includes define a
 //! translation unit's visible class identities; an unrelated duplicate class
 //! in another project is never a fallback for an unresolved receiver name.
-//! Deliberately excludes namespaces, templates, implicit conversions and
-//! overload selection by rank. Use compiler SCIP data for those.
+//! Only the qualified_static module handles a restricted namespace/static
+//! aggregate shape. Templates, implicit conversions and overload ranking
+//! remain outside these proofs; use compiler SCIP data for those.
 mod inline_sites;
 mod objc;
 mod parameter_call;
+mod qualified_static;
 mod scan;
 use cg_core::{Edge, GraphFile};
 use std::collections::{BTreeMap, BTreeSet};
@@ -62,6 +64,7 @@ struct ParameterCall {
 }
 #[derive(Default)]
 struct Unit {
+    qualified: qualified_static::Facts,
     inline_sites: Vec<Edge>,
     parameter_calls: Vec<ParameterCall>,
     file_id: String,
@@ -75,6 +78,7 @@ struct Unit {
 pub(crate) struct Bridge {
     units: BTreeMap<String, Unit>,
     objc: objc::Messages,
+    method_definitions: BTreeMap<String, usize>,
 }
 impl Bridge {
     pub(crate) fn scan(&mut self, g: &GraphFile, src: &str) {
@@ -85,12 +89,31 @@ impl Bridge {
         if g.language != "cpp" {
             return;
         }
+        for n in &g.nodes {
+            if n.kind == "method" && n.qualified_name.matches("::").count() >= 2 {
+                *self
+                    .method_definitions
+                    .entry(n.qualified_name.clone())
+                    .or_default() += 1;
+            }
+        }
         if let Some(unit) = scan::unit(g, src) {
             self.units.insert(g.path.clone(), unit);
         }
     }
-    pub(crate) fn apply(self, covered: &BTreeSet<&str>) -> BTreeMap<String, Vec<Edge>> {
+    pub(crate) fn apply(
+        self,
+        covered: &BTreeSet<&str>,
+        headers: &BTreeSet<(String, String)>,
+    ) -> BTreeMap<String, Vec<Edge>> {
         let mut out = self.objc.apply(covered);
+        qualified_static::apply(
+            &self.units,
+            &self.method_definitions,
+            covered,
+            headers,
+            &mut out,
+        );
         // Precompute visibility once; local lexical proofs never consult the filesystem.
         let mut scopes = BTreeMap::new();
         for (path, u) in self

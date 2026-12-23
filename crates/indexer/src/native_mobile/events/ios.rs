@@ -155,6 +155,7 @@ pub(in super::super) fn scan(
             module: module.into(),
             platform: "ios",
             registration: None,
+            forwarder: None,
             event,
             site: at(msg, s),
         });

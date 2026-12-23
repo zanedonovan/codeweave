@@ -8,7 +8,7 @@ fn package<'a>(root: Node<'_>, src: &'a str) -> Option<&'a str> {
     let n = t(p, src);
     (ps.next().is_none() && n.split('.').all(ident)).then_some(n)
 }
-fn named_import(raw: &str, want: &str, im: &BTreeSet<&str>) -> bool {
+pub(super) fn named_import(raw: &str, want: &str, im: &BTreeSet<&str>) -> bool {
     raw == want
         || want.rsplit_once('.').is_some_and(|(_, last)| {
             raw == last
@@ -187,6 +187,18 @@ pub(in super::super) fn sender(
     else {
         return;
     };
+    if let Some((event, helper)) = super::forwarder::inspect(class, m, call, src, im) {
+        u.events.sends.push(Send {
+            module: module.into(),
+            platform: "android",
+            owner: row.id.clone(),
+            registration: Some(format!("{pkg}.{}", t(classname, src))),
+            event,
+            site: at(call, src),
+            forwarder: Some(helper),
+        });
+        return;
+    }
     if !named_call(call, src, "emit") {
         return;
     }
@@ -229,6 +241,7 @@ pub(in super::super) fn sender(
         registration: Some(format!("{pkg}.{}", t(classname, src))),
         event,
         site: at(call, src),
+        forwarder: None,
     });
 }
 fn named_call(n: Node<'_>, s: &str, name: &str) -> bool {

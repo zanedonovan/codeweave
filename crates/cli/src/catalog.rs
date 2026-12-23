@@ -2,6 +2,7 @@
 use anyhow::{bail, ensure, Context, Result};
 use serde_json::{json, Map, Value};
 use std::collections::BTreeSet;
+pub const MAX_TEXT_BYTES: usize = 4096;
 pub const PREFIX: &str = "spannercg_";
 pub const NAMES: &[&str] = &[
     "explore",
@@ -67,14 +68,21 @@ impl Catalog {
     pub fn needs_count(&self, repo: Option<&str>) -> bool {
         self.adaptive && (!self.shared || repo.is_some())
     }
+    #[cfg(test)]
     pub fn list(&self, files: Option<u64>) -> Vec<rmcp::model::Tool> {
+        self.list_scoped(files, false)
+    }
+    pub fn list_scoped(&self, files: Option<u64>, path_alias: bool) -> Vec<rmcp::model::Tool> {
         use rmcp::model::{Tool, ToolAnnotations};
         NAMES
             .iter()
             .filter(|n| self.allowed.contains(**n))
             .filter(|n| !self.adaptive || files.is_none_or(|f| f>=500) || matches!(**n,"explore"|"node"|"search"|"list_repos"))
             .map(|&name| {
-                let (desc, properties, required) = schema(name);
+                let (desc, mut properties, required) = schema(name);
+                if !path_alias {
+                    properties.remove("projectPath");
+                }
                 let desc=match (self.adaptive,name,files) {
                     (true,"explore",Some(f))=>format!("{desc} Budget: make at most {} call(s) for this project ({f} files indexed).",match f{0..500=>1,500..5000=>2,5000..15000=>3,15000..25000=>4,_=>5}),
                     _=>desc.to_owned()
@@ -97,7 +105,7 @@ impl Catalog {
     }
 }
 fn s() -> Value {
-    json!({"type":"string","minLength":1,"maxLength":4096})
+    json!({"type":"string","minLength":1,"maxLength":MAX_TEXT_BYTES,"description":"Nonblank text, at most 4096 UTF-8 bytes."})
 }
 fn i(min: u64, max: u64) -> Value {
     json!({"type":"integer","minimum":min,"maximum":max})
@@ -110,7 +118,9 @@ fn schema(n: &str) -> (&'static str, Map<String, Value>, Vec<&'static str>) {
     let mut r = vec![];
     if n != "list_repos" {
         m.insert("repo".into(), s());
-        m.insert("projectPath".into(), s());
+        let mut alias = s();
+        alias["description"] = json!("Optional absolute path within the configured root; selects its bound repository, never a new checkout. Maximum 4096 UTF-8 bytes.");
+        m.insert("projectPath".into(), alias);
     }
     if matches!(n, "explore" | "search") {
         m.insert("query".into(), s());
@@ -129,7 +139,11 @@ fn schema(n: &str) -> (&'static str, Map<String, Value>, Vec<&'static str>) {
             "Explore matching symbols, relationships and available indexed source across files."
         }
         "search" => {
-            m.insert("kind".into(), s());
+            let mut kind = s();
+            kind["description"] = json!(
+                "Indexed symbol kind; type also matches type_alias. Maximum 4096 UTF-8 bytes."
+            );
+            m.insert("kind".into(), kind);
             m.insert("limit".into(), i(1, 100));
             "Search the published symbols by name."
         }
@@ -156,7 +170,7 @@ fn schema(n: &str) -> (&'static str, Map<String, Value>, Vec<&'static str>) {
             "Read a symbol or indexed file snapshot, not the live filesystem."
         }
         "files" => {
-            m.insert("path".into(),json!({"type":"string","maxLength":4096,"description":"Repository-relative prefix; empty, dot or slash denotes this indexed repository root."}));
+            m.insert("path".into(),json!({"type":"string","maxLength":MAX_TEXT_BYTES,"description":"Repository-relative prefix; empty, dot or slash denotes this indexed repository root. Maximum 4096 UTF-8 bytes."}));
             m.insert("pattern".into(), s());
             m.insert(
                 "format".into(),
@@ -187,16 +201,19 @@ pub fn validate(n: &str, v: &Value) -> Result<()> {
     for (k, v) in obj {
         let spec = props
             .get(k)
-            .with_context(|| format!("unknown argument {k}"))?;
+            .context("unknown argument; consult tools/list")?;
         match spec["type"].as_str() {
             Some("string") => {
                 let v = v
                     .as_str()
                     .with_context(|| format!("{k} must be a string"))?;
                 ensure!(
-                    (!v.trim().is_empty() || (n == "files" && k == "path" && v.is_empty()))
-                        && v.len() <= 4096,
-                    "invalid length for {k}"
+                    v.len() <= MAX_TEXT_BYTES,
+                    "{k} exceeds the maximum length of {MAX_TEXT_BYTES} UTF-8 bytes"
+                );
+                ensure!(
+                    !v.trim().is_empty() || (n == "files" && k == "path" && v.is_empty()),
+                    "{k} must not be blank"
                 );
                 if let Some(e) = spec["enum"].as_array() {
                     ensure!(e.iter().any(|x| x == v), "invalid value for {k}");
@@ -285,6 +302,51 @@ mod surface_tests {
 #[cfg(test)]
 mod validation_tests {
     use super::*;
+    #[test]
+    fn text_errors_identify_the_field_and_bound_without_reflecting_input() {
+        let exactly = "界".repeat(1365) + "a";
+        assert_eq!(exactly.len(), MAX_TEXT_BYTES);
+        assert!(validate("search", &json!({"query": exactly})).is_ok());
+        let err = validate("search", &json!({"query": exactly + "b"})).unwrap_err();
+        assert_eq!(
+            err.to_string(),
+            "query exceeds the maximum length of 4096 UTF-8 bytes"
+        );
+        assert_eq!(
+            validate("search", &json!({"query":"  "}))
+                .unwrap_err()
+                .to_string(),
+            "query must not be blank"
+        );
+        assert_eq!(
+            validate("search", &json!({"query":"x", "private-unknown-key":0}))
+                .unwrap_err()
+                .to_string(),
+            "unknown argument; consult tools/list"
+        );
+        assert!(validate("files", &json!({"path":""})).is_ok());
+        assert!(validate("files", &json!({"path":"  "})).is_err());
+    }
+    #[test]
+    fn project_path_visibility_is_a_per_session_projection_not_a_shared_grant() {
+        let catalog = Catalog::new(Some("search,list_repos")).unwrap();
+        for bound in [true, false, true] {
+            let tools = catalog.list_scoped(None, bound);
+            assert_eq!(tools.len(), 2);
+            let graph = serde_json::to_value(&tools[0]).unwrap();
+            let registry = serde_json::to_value(&tools[1]).unwrap();
+            assert_eq!(
+                graph["inputSchema"]["properties"]
+                    .get("projectPath")
+                    .is_some(),
+                bound
+            );
+            assert_eq!(graph["inputSchema"]["required"], json!(["query"]));
+            assert!(registry["inputSchema"]["properties"]
+                .get("projectPath")
+                .is_none());
+        }
+    }
     #[test]
     fn published_arguments_enforce_type_bounds_required_keys_and_enums() {
         let c = Catalog::new(Some("spannercg_search, search, node,files")).unwrap();

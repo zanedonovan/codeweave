@@ -9,6 +9,11 @@ pub enum Hint {
     Full,
     Named,
 }
+/// These runtime-only components cannot contribute source; unknown paths still invalidate.
+pub(super) fn ignored_component(name: &std::ffi::OsStr) -> bool {
+    matches!(name.to_str(), Some("target" | "node_modules"))
+        || cg_indexer::corpus_analysis::is_runtime_directory(name)
+}
 pub struct HeldRoot {
     fd: File,
     may_ignore_docs: bool,
@@ -67,12 +72,7 @@ impl HeldRoot {
         {
             return Hint::Full;
         }
-        if rel.components().any(|c| {
-            matches!(
-                c.as_os_str().to_str(),
-                Some("target" | "node_modules" | ".spannercg")
-            )
-        }) {
+        if rel.components().any(|c| ignored_component(c.as_os_str())) {
             return Hint::Ignore;
         }
         #[cfg(unix)]
@@ -177,6 +177,18 @@ mod tests {
             fs::write(root.join(p), "").unwrap();
         }
         let held = HeldRoot::open(&root, true).unwrap();
+        for name in [".spannercg-win", ".spannercg-wsl"] {
+            assert_eq!(
+                held.classify(&Path::new(name).join("unopened.ts")),
+                Hint::Ignore
+            );
+        }
+        fs::create_dir(root.join(".spannercg-notes")).unwrap();
+        fs::write(root.join(".spannercg-notes/user.ts"), "").unwrap();
+        assert_ne!(
+            held.classify(Path::new(".spannercg-notes/user.ts")),
+            Hint::Ignore
+        );
         assert_eq!(held.classify(Path::new("source.js")), Hint::Named);
         assert_eq!(held.classify(Path::new("README.md")), Hint::Ignore);
         assert_eq!(

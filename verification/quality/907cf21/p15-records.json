@@ -1,0 +1,43 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "b567b8af3beaa8ad9d1827aa2e0234b42b4940cbbafbb8fe480376c54859a214",
+  "sdk_probe_sha256": "9836c7e6770c556b03ef30f018d84549439122ee5a3cad443cc47c0576742c64",
+  "extract_probe_sha256": "4b4403d8d11b902fed573acc2665ea020cfa0a521080c88e10b275eb3e84d157",
+  "source_sha256": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a",
+  "transport_sha256": {
+    "verification/csharp_type_slots/records-adapter.mjs": "acd6e60581644d10fc8f4cd11cf61865514d8a6e768642edc091a90cf49c9642",
+    "verification/csharp_type_slots/records.py": "fb4c0d6d5ca2ace46fbab8fab775918ab4b0caec39a751ececfddd1395142fc6",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "verification/extended_bodies/select.cjs": "1920c847a5cc1b14aad15503325e27bf9198bc44f7a650ca7633b902b3b36295",
+    "verification/graph_bodies/adapter.mjs": "a48ff860ec43a581bbca0e903cce054393da651824d8924013e7a05a60144fb4",
+    "verification/extended_bodies/graph-adapter.mjs": "5f6063200974337d31c180381eb30485ccf326d1281ddecff70eeb3c61316b97",
+    "verification/portable_bodies/adapter.mjs": "afe26663124b8f4de706ea35df062e52c9923101d83539b1af3f752506b03ee5"
+  },
+  "scope": "Both original C# records bodies, unchanged source. Native first uses canonical raw extraction SDK (no synthesized graph) and second actual CLI index then SDK LocalGraph reverse file dependents. Not evidence of runtime instantiation.",
+  "cases": [
+    {
+      "file": "extraction.test.ts",
+      "title": "C# records (blast-radius recall) extracts a record as a graph node (record class + record struct)",
+      "line": 8937,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "C# records (blast-radius recall) resolves references / instantiations of a record across files",
+      "line": 8943,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    }
+  ]
+}

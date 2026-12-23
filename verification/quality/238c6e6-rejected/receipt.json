@@ -1,0 +1,84 @@
+{
+  "product_commit": "238c6e66bca5a30580731097460a3cdf43a89239",
+  "product_tree": "604f12ff258b59ef9e28e6046b7febc8416aaf97",
+  "verifier_commit": "150dc8aa584876a276892d67836bf4b67d6a1126",
+  "binary_sha256": "34875dbdde58f8fdfd83c031f2f60be5f65dbdcdadb371ee4b96d469be0d5d63",
+  "cargo_exit": 101,
+  "cargo_args": [
+    "test",
+    "--locked",
+    "--offline",
+    "--workspace",
+    "--no-fail-fast",
+    "--message-format=json"
+  ],
+  "complete_build_marker": true,
+  "compiler_artifact_executables": 99,
+  "test_executables": 77,
+  "doctest_suites": 5,
+  "terminal_suite_summaries": 82,
+  "counts": {
+    "passed": 657,
+    "failed": 1,
+    "ignored": 0
+  },
+  "failed": "classification_includes_config_force_and_generated_test_fixture_precedence",
+  "fixture": "crates/indexer/tests/quality_guards.rs:60",
+  "fixture_blob_sha256": "8734cdab3e17cf74edc17f4fb7cce421522c63be2671ca0223a73a0e4f100e1f",
+  "observed": [
+    3,
+    1,
+    1,
+    3
+  ],
+  "expected": [
+    2,
+    1,
+    2,
+    3
+  ],
+  "assertion_excerpt": "thread 'classification_includes_config_force_and_generated_test_fixture_precedence' (962) panicked at crates/indexer/tests/quality_guards.rs:60:5:\nassertion `left == right` failed\n  left: (3, 1, 1, 3)\n right: (2, 1, 2, 3)",
+  "reason": "Legacy generated-role hint missing for x.generated.go; the unchanged test distinguishes this from the prior storage failure.",
+  "recorded_llvm_or_disk_errors": false,
+  "profiles": 564,
+  "empty_profiles": 0,
+  "profile_archive_sha256": "e4761d9c74ac3a93a11816f426c3c7109aa4d41c116df4d54f9b76c3a9aa8b3a",
+  "profile_archive_bytes": 14335895,
+  "files": {
+    "build.log": "8fff134185ce1f15773e6a137238e49eb6c1de74b8bd671bcb2cc58495ea9142",
+    "build.jsonl": "93e26fb214880a96ad392cfbd9e1750a4a0e0f158ce31cf04d4711c16522ea8d",
+    "repack-retry.log": "20126693dd424dc562846779f4c199b3c2a44bfecabb7ecb9b198c8cc6ed3b8c",
+    "retry-cargo-rc": "39b8dc3fc8b44765c8e6f1adee04c5b465e555ab791cc42d0d9e810d5b64297c",
+    "p22-volumes.json": "6217db2e5986bb6bc7ec95a433f54cb34df71b2b1beb817791aeb34a47e2e6b1",
+    "link-invocations.jsonl": "512efc61b53e8a0b61ee6192eb24e6272b756a3360eb49821bc4fafbac7402b9",
+    "workspace-failed": "39b8dc3fc8b44765c8e6f1adee04c5b465e555ab791cc42d0d9e810d5b64297c",
+    "profile-manifest.json": "be2523d02361e6f23cb6512d3b222949163ad4e4c592c5cbacf2356120d62935",
+    "object-manifest.json": "73dc37eff1c6f380c6e240b9a5dd353fd601b16fc2e679d44b9c10eadb15fe6e"
+  },
+  "previous_infrastructure_rejection": {
+    "orchestrator_exit": 1,
+    "cargo_exit": null,
+    "partial_named_observations": {
+      "ok": 634,
+      "FAILED": 20
+    },
+    "terminal_suite_summaries": 76,
+    "profiles": 443,
+    "empty_profiles": 7,
+    "archive_sha256": "9c12f03a7ee7baee5057da13f3e5a4da5c439fd2e43afea1d7c2f3749fcb69af",
+    "logs_sha256": {
+      "build.jsonl": "bdf5104de67b92880833ae18acebf0ce3b30fa05a0aba4f0fb0da47c434d4a95",
+      "build.log": "92757f15dae9a4258dabc954b4dda8930bb8750041a3b800b7f497c5faa06eac",
+      "build-driver.log": "03346c7cf6c6719a826e549748c2554bac384db205666958f0e084f177fa492e",
+      "workspace-failed": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "p22-volumes.json": "3727f33fa3b2ec7b226aa23acdb6207e2578c611fd653c371200f48df21dcc9c",
+      "link-invocations.jsonl": "659031fe23a847ff19b263497140ea36aaac96caaff7ede2f9c3c930269488de",
+      "pre-link-seed-packing.log": "5aba05d267024b49469efc791cefa294c554c58c932f81663773ddd49314a990",
+      "overflow.json": "e1ccf7a7acfc19dff42c2d837ae17c1ae4ee470429008c1906c75b69542f4a2f",
+      "packed-examples.jsonl": "97897580b61302fac041f94a9146951cc4e47ab5f4c8e16a693b2319e6c326d1"
+    }
+  },
+  "external_lanes_started": false,
+  "mutation_lanes_started": false,
+  "scope": "The complete clean workspace run failed one assertion. Neither attempt supplies workspace passes, source coverage, external body results or release evidence for a corrected product."
+}

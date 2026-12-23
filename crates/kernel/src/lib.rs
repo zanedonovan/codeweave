@@ -33,6 +33,7 @@ mod lua;
 mod php;
 mod rlang;
 mod script_imports;
+pub mod source_mask;
 mod ruby;
 mod rustlang;
 mod scala;

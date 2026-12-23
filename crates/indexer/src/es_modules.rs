@@ -58,6 +58,11 @@ fn spec(n: Node<'_>, src: &str) -> Option<(String, String)> {
         .then(|| (orig.to_owned(), alias.to_owned()))
 }
 impl Module {
+    pub(crate) fn declared_imports(&self) -> impl Iterator<Item = (&str, &Binding)> {
+        self.imports
+            .iter()
+            .flat_map(|(name, v)| v.iter().map(move |d| (name.as_str(), d)))
+    }
     pub fn from_file(file: &GraphFile, src: &str) -> Option<Self> {
         if !component_language(&file.language) {
             return Self::parse(&file.language, src);

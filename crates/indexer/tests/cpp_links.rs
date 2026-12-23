@@ -535,3 +535,150 @@ mod compilation_search {
         assert_eq!(snapshot(&mut db, p, &Default::default()).1, expected);
     }
 }
+
+mod qualified_static {
+    use super::*;
+    use std::{fs, path::Path};
+    const H:&str="#pragma once\nnamespace atlas { class Engine { public: struct Request { int x; int y; }; struct Result { int total; }; static Result sum(const Request& req); }; }\n";
+    const D:&str="#include \"api.hpp\"\nnamespace atlas { Engine::Result Engine::sum(const Request& req) { return Result{req.x+req.y}; } }\n";
+    const C:&str="#include \"api.hpp\"\nint calculate() { const auto v = atlas::Engine::sum({3,5}); return v.total; }\n";
+    fn facts(s: &Snapshot) -> Vec<(String, String, u32, u32)> {
+        let nodes = s
+            .files
+            .iter()
+            .flat_map(|f| &f.nodes)
+            .map(|n| (&n.id, n))
+            .collect::<BTreeMap<_, _>>();
+        s.files
+            .iter()
+            .flat_map(|f| &f.edges)
+            .filter(|e| {
+                e.kind == "calls"
+                    && nodes[&e.source].name == "calculate"
+                    && nodes[&e.target].name == "sum"
+            })
+            .map(|e| {
+                assert_eq!(e.metadata["evidence"], "cpp-qualified-static-aggregate");
+                assert_eq!(e.provenance, "heuristic");
+                (
+                    nodes[&e.source].qualified_name.clone(),
+                    format!(
+                        "{}:{}",
+                        nodes[&e.target].file_path, nodes[&e.target].qualified_name
+                    ),
+                    e.line.unwrap(),
+                    e.column.unwrap(),
+                )
+            })
+            .collect()
+    }
+    fn put(r: &Path, p: &str, s: &str) {
+        let p = r.join(p);
+        fs::create_dir_all(p.parent().unwrap()).unwrap();
+        fs::write(p, s).unwrap()
+    }
+    fn update(st: &mut Store, r: &Path) -> Snapshot {
+        index(st, r, "r", &Default::default()).unwrap();
+        st.snapshot("r").unwrap().unwrap()
+    }
+    #[test]
+    fn header_signature_and_visible_unique_body_are_required_at_the_actual_site() {
+        let positive = run(&[
+            ("src/api.hpp", H),
+            ("src/method.cpp", D),
+            ("src/caller.cpp", C),
+        ]);
+        let expected = vec![(
+            "calculate".into(),
+            "src/method.cpp:atlas::Engine::sum".into(),
+            2,
+            C.lines().nth(1).unwrap().find("atlas::").unwrap() as u32,
+        )];
+        assert_eq!(facts(&positive), expected);
+        for (h, d, c) in [
+            (H.replace("public:", "private:"), D.into(), C.into()),
+            (
+                H.replace("static Result sum", "Result sum"),
+                D.into(),
+                C.into(),
+            ),
+            (
+                H.replace(
+                    "static Result sum",
+                    "static Result sum(int); static Result sum",
+                ),
+                D.into(),
+                C.into(),
+            ),
+            (H.replace("int x;", "unsigned x;"), D.into(), C.into()),
+            (
+                H.into(),
+                D.replace("const Request& req", "Request req"),
+                C.into(),
+            ),
+            (H.into(), D.into(), C.replace("{3,5}", "{3,5,7}")),
+            (H.into(), D.into(), C.replace("{3,5}", "{3.5}")),
+            (
+                H.into(),
+                D.into(),
+                C.replace("atlas::Engine::sum", "elsewhere::Engine::sum"),
+            ),
+            (H.into(), D.replace("api.hpp", "missing.hpp"), C.into()),
+            (H.into(), D.into(), C.replace("api.hpp", "other/api.hpp")),
+        ] {
+            let got = run(&[
+                ("src/api.hpp", &h),
+                ("src/other/api.hpp", H),
+                ("src/method.cpp", &d),
+                ("src/caller.cpp", &c),
+            ]);
+            assert!(facts(&got).is_empty(), "{h}\n{d}\n{c}");
+        }
+    }
+    #[test]
+    fn warm_duplicate_dialect_or_compiler_ownership_withdraws_and_regular_repair_restores() {
+        let tmp = tempfile::tempdir().unwrap();
+        let r = tmp.path().join("repo");
+        fs::create_dir(&r).unwrap();
+        for (p, s) in [("api.hpp", H), ("method.cpp", D), ("caller.cpp", C)] {
+            put(&r, p, s)
+        }
+        let mut st = Store::memory().unwrap();
+        let baseline = facts(&update(&mut st, &r));
+        assert_eq!(baseline.len(), 1);
+        put(&r, "other.cpp", D);
+        assert!(facts(&update(&mut st, &r)).is_empty());
+        fs::remove_file(r.join("other.cpp")).unwrap();
+        assert_eq!(facts(&update(&mut st, &r)), baseline);
+        for p in ["method.cpp", "caller.cpp"] {
+            let cfg = serde_json::json!([{"directory":r,"file":p,"arguments":["g++","-std=c++98","-c",p]}]);
+            put(&r, "compile_commands.json", &cfg.to_string());
+            assert!(facts(&update(&mut st, &r)).is_empty());
+            fs::remove_file(r.join("compile_commands.json")).unwrap();
+            assert_eq!(facts(&update(&mut st, &r)), baseline);
+        }
+        for f in ["api.hpp", "caller.cpp", "method.cpp"] {
+            let mut store = Store::memory().unwrap();
+            let len = f.len() as u8;
+            let mut wire = vec![0x12, 2 + len, 0x0a, len];
+            wire.extend_from_slice(f.as_bytes());
+            let scip = tmp.path().join("one.scip");
+            fs::write(&scip, wire).unwrap();
+            let rep = index(
+                &mut store,
+                &r,
+                "r",
+                &cg_indexer::IndexOptions {
+                    scip: vec![scip],
+                    ..Default::default()
+                },
+            )
+            .unwrap();
+            assert_eq!(rep.scip.covered_files, 1);
+            assert!(
+                facts(&store.snapshot("r").unwrap().unwrap()).is_empty(),
+                "{f}"
+            );
+        }
+    }
+}

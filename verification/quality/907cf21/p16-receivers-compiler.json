@@ -1,0 +1,427 @@
+{
+  "cli_sha256": "b567b8af3beaa8ad9d1827aa2e0234b42b4940cbbafbb8fe480376c54859a214",
+  "sdk_probe_sha256": "9836c7e6770c556b03ef30f018d84549439122ee5a3cad443cc47c0576742c64",
+  "fixture_selector_sha256": "e463a26a982751a6310e4f30d3225699fe7e14e109c5740384f4e092e59b5514",
+  "duplicate_go_errors": [
+    "$TMP/repo/duplicate.go:3:2: A redeclared in this block",
+    "$TMP/repo/actual.go:3:6: \tother declaration of A"
+  ],
+  "go": "go version go1.23.12 linux/amd64",
+  "compiler_helper_sha256": "a2eb1bd1a8270c9b0645c77c549bc09f2f1af5f233eb55f79233c121d9b320d0",
+  "runner_sha256": "581a4df21abd5b626e6bfd6b0b67d866d3a16c1b3da8648c134181e123231f1a",
+  "roslyn": "4.11.0-3.25569.22 (3fb752d4)",
+  "original_go": [
+    {
+      "declaration": 2610,
+      "source_sha256": "89044072aa9abf47db59734d12e49b4d6441b6db0d61258fa152d9b41f31d2ad",
+      "compiler": {
+        "calls": [
+          {
+            "Caller": "Write",
+            "Name": "Exec",
+            "Receiver": "DB",
+            "Package": "database/sql",
+            "Line": 13,
+            "Column": 11,
+            "DeclaredLine": 0
+          },
+          {
+            "Caller": "Read",
+            "Name": "QueryRow",
+            "Receiver": "DB",
+            "Package": "database/sql",
+            "Line": 18,
+            "Column": 8,
+            "DeclaredLine": 0
+          },
+          {
+            "Caller": "Save",
+            "Name": "Put",
+            "Receiver": "Store",
+            "Package": "example.local/subject",
+            "Line": 28,
+            "Column": 1,
+            "DeclaredLine": 23
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "declaration": 2683,
+      "source_sha256": "c91ca71b99a2baf36164bb717b53d4277619a31606a926c64f39d120ee6c73f3",
+      "compiler": {
+        "calls": [
+          {
+            "Caller": "handle",
+            "Name": "InsertRoute",
+            "Receiver": "node",
+            "Package": "example.local/subject",
+            "Line": 23,
+            "Column": 1,
+            "DeclaredLine": 7
+          },
+          {
+            "Caller": "dispatch",
+            "Name": "ServeHTTP",
+            "Receiver": "Handler",
+            "Package": "net/http",
+            "Line": 27,
+            "Column": 1,
+            "DeclaredLine": 7
+          }
+        ],
+        "errors": []
+      }
+    }
+  ],
+  "go_cases": [
+    {
+      "label": "nonaddressable-value",
+      "sha256": "b1654029dee384bcfc69df32ffa1805c6cb59c73612317d8303ec5f16c3edac4",
+      "errors": [
+        "$TMP/repo/actual.go:15:24: cannot call pointer method Log on A"
+      ],
+      "observations": {
+        "Local": {
+          "compiler": [
+            {
+              "Caller": "Local",
+              "Name": "Log",
+              "Receiver": "B",
+              "Package": "example.local/subject",
+              "Line": 12,
+              "Column": 20,
+              "DeclaredLine": 6
+            }
+          ],
+          "native_targets": [
+            "B::Log"
+          ]
+        },
+        "Param": {
+          "compiler": [
+            {
+              "Caller": "Param",
+              "Name": "Log",
+              "Receiver": "A",
+              "Package": "example.local/subject",
+              "Line": 13,
+              "Column": 16,
+              "DeclaredLine": 5
+            }
+          ],
+          "native_targets": [
+            "A::Log"
+          ]
+        },
+        "Save": {
+          "compiler": [
+            {
+              "Caller": "Save",
+              "Name": "Log",
+              "Receiver": "A",
+              "Package": "example.local/subject",
+              "Line": 10,
+              "Column": 33,
+              "DeclaredLine": 5
+            }
+          ],
+          "native_targets": [
+            "A::Log"
+          ]
+        },
+        "Temporary": {
+          "compiler": [],
+          "native_targets": []
+        },
+        "Web": {
+          "compiler": [
+            {
+              "Caller": "Web",
+              "Name": "ServeHTTP",
+              "Receiver": "Handler",
+              "Package": "net/http",
+              "Line": 11,
+              "Column": 21,
+              "DeclaredLine": 5
+            }
+          ],
+          "native_targets": []
+        }
+      }
+    },
+    {
+      "label": "pointer-return",
+      "sha256": "62d9cf9f2dcc2e752f90bdc706d51debf9a77cf6f90a997ec20e9fd6905bab55",
+      "errors": [],
+      "observations": {
+        "Local": {
+          "compiler": [
+            {
+              "Caller": "Local",
+              "Name": "Log",
+              "Receiver": "B",
+              "Package": "example.local/subject",
+              "Line": 12,
+              "Column": 20,
+              "DeclaredLine": 6
+            }
+          ],
+          "native_targets": [
+            "B::Log"
+          ]
+        },
+        "Param": {
+          "compiler": [
+            {
+              "Caller": "Param",
+              "Name": "Log",
+              "Receiver": "A",
+              "Package": "example.local/subject",
+              "Line": 13,
+              "Column": 16,
+              "DeclaredLine": 5
+            }
+          ],
+          "native_targets": [
+            "A::Log"
+          ]
+        },
+        "Save": {
+          "compiler": [
+            {
+              "Caller": "Save",
+              "Name": "Log",
+              "Receiver": "A",
+              "Package": "example.local/subject",
+              "Line": 10,
+              "Column": 33,
+              "DeclaredLine": 5
+            }
+          ],
+          "native_targets": [
+            "A::Log"
+          ]
+        },
+        "Temporary": {
+          "compiler": [
+            {
+              "Caller": "Temporary",
+              "Name": "Log",
+              "Receiver": "A",
+              "Package": "example.local/subject",
+              "Line": 15,
+              "Column": 17,
+              "DeclaredLine": 5
+            }
+          ],
+          "native_targets": [
+            "A::Log"
+          ]
+        },
+        "Web": {
+          "compiler": [
+            {
+              "Caller": "Web",
+              "Name": "ServeHTTP",
+              "Receiver": "Handler",
+              "Package": "net/http",
+              "Line": 11,
+              "Column": 21,
+              "DeclaredLine": 5
+            }
+          ],
+          "native_targets": []
+        }
+      }
+    },
+    {
+      "label": "field-retyped",
+      "sha256": "256f8a22283111a919a0348118e64f557adbf85aa06af47372e0b548045f2f47",
+      "errors": [],
+      "observations": {
+        "Local": {
+          "compiler": [
+            {
+              "Caller": "Local",
+              "Name": "Log",
+              "Receiver": "B",
+              "Package": "example.local/subject",
+              "Line": 12,
+              "Column": 20,
+              "DeclaredLine": 6
+            }
+          ],
+          "native_targets": [
+            "B::Log"
+          ]
+        },
+        "Param": {
+          "compiler": [
+            {
+              "Caller": "Param",
+              "Name": "Log",
+              "Receiver": "A",
+              "Package": "example.local/subject",
+              "Line": 13,
+              "Column": 16,
+              "DeclaredLine": 5
+            }
+          ],
+          "native_targets": [
+            "A::Log"
+          ]
+        },
+        "Save": {
+          "compiler": [
+            {
+              "Caller": "Save",
+              "Name": "Log",
+              "Receiver": "B",
+              "Package": "example.local/subject",
+              "Line": 10,
+              "Column": 33,
+              "DeclaredLine": 6
+            }
+          ],
+          "native_targets": [
+            "B::Log"
+          ]
+        },
+        "Temporary": {
+          "compiler": [
+            {
+              "Caller": "Temporary",
+              "Name": "Log",
+              "Receiver": "A",
+              "Package": "example.local/subject",
+              "Line": 15,
+              "Column": 17,
+              "DeclaredLine": 5
+            }
+          ],
+          "native_targets": [
+            "A::Log"
+          ]
+        },
+        "Web": {
+          "compiler": [
+            {
+              "Caller": "Web",
+              "Name": "ServeHTTP",
+              "Receiver": "Handler",
+              "Package": "net/http",
+              "Line": 11,
+              "Column": 21,
+              "DeclaredLine": 5
+            }
+          ],
+          "native_targets": []
+        }
+      }
+    },
+    {
+      "label": "restored",
+      "sha256": "62d9cf9f2dcc2e752f90bdc706d51debf9a77cf6f90a997ec20e9fd6905bab55",
+      "errors": [],
+      "observations": {
+        "Local": {
+          "compiler": [
+            {
+              "Caller": "Local",
+              "Name": "Log",
+              "Receiver": "B",
+              "Package": "example.local/subject",
+              "Line": 12,
+              "Column": 20,
+              "DeclaredLine": 6
+            }
+          ],
+          "native_targets": [
+            "B::Log"
+          ]
+        },
+        "Param": {
+          "compiler": [
+            {
+              "Caller": "Param",
+              "Name": "Log",
+              "Receiver": "A",
+              "Package": "example.local/subject",
+              "Line": 13,
+              "Column": 16,
+              "DeclaredLine": 5
+            }
+          ],
+          "native_targets": [
+            "A::Log"
+          ]
+        },
+        "Save": {
+          "compiler": [
+            {
+              "Caller": "Save",
+              "Name": "Log",
+              "Receiver": "A",
+              "Package": "example.local/subject",
+              "Line": 10,
+              "Column": 33,
+              "DeclaredLine": 5
+            }
+          ],
+          "native_targets": [
+            "A::Log"
+          ]
+        },
+        "Temporary": {
+          "compiler": [
+            {
+              "Caller": "Temporary",
+              "Name": "Log",
+              "Receiver": "A",
+              "Package": "example.local/subject",
+              "Line": 15,
+              "Column": 17,
+              "DeclaredLine": 5
+            }
+          ],
+          "native_targets": [
+            "A::Log"
+          ]
+        },
+        "Web": {
+          "compiler": [
+            {
+              "Caller": "Web",
+              "Name": "ServeHTTP",
+              "Receiver": "Handler",
+              "Package": "net/http",
+              "Line": 11,
+              "Column": 21,
+              "DeclaredLine": 5
+            }
+          ],
+          "native_targets": []
+        }
+      }
+    }
+  ],
+  "csharp": [
+    {
+      "label": "original-private",
+      "compiler_valid": false,
+      "native_targets": [],
+      "source_sha256": "44041ef4321e9a54f8a6ecb2bc8fcfb5e60d0e05b9492334ef48a767d540fc92"
+    },
+    {
+      "label": "corrected-public",
+      "compiler_valid": true,
+      "native_targets": [
+        "Logger::Log"
+      ],
+      "source_sha256": "247a444fee5701682f188c451c205a852fb1756ea1e99c6deca2d6485e702954"
+    }
+  ],
+  "alias_conflict": "# example.local/subject\n./main.go:3:6: C already declared through import of package C (\"example.local/subject/renamed\")\n\t./main.go:2:8: other declaration of C\n./main.go:4:6: C is not a type\n./main.go:5:13: C is not a type\n"
+}

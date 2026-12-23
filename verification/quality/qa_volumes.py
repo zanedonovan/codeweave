@@ -66,7 +66,7 @@ def monitor(root,scratch,output):
                     cwd=(proc.parent/'cwd').readlink()
                     if not cwd.is_relative_to(root):continue
                     update(low,stage+'-observed-native-linker',reading);last_link[stage]=dict(when_unix=int(time.time()),observed=reading);break
-                except (PermissionError,FileNotFoundError):continue
+                except (PermissionError,FileNotFoundError,ProcessLookupError):continue
         if stage!=milestone or t-last>=25 or stage=='finished':
             # Allocated group totals are for this output tree only. They are never added to
             # statvfs free space, and brief peaks between samples can be missed.

@@ -1,0 +1,5 @@
+- [x] Pair 27 pinned original declarations / 57 static assertion sites, with 69 separately identified eligible runtime rows; exclude optional N-API.
+- [x] Check source and UTF-16 projection semantics, C syntax-only compiler and actual callback graph; preserve explicit raw failures.
+- [x] Prove Shopify source location, corrections, cross-theme boundaries and warm/fresh retraction via actual CLI/SQLite.
+- [x] Independent source review and three selected isolated mutation checks; see `verification/source_masks22`.
+- [ ] Independent full-workspace acceptance on the joint epoch (release coordinator).

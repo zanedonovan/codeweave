@@ -263,7 +263,31 @@ fn compiler_owned_router_controller_or_component_has_precedence() {
     ] {
         std::fs::write(p.join(name), src).unwrap();
     }
-    for path in ["http.ts", "data.tsx", "View.ts"] {
+    for (f, data) in [
+        (
+            "package.json",
+            r#"{"dependencies":{"@sveltejs/kit":"2.20.8"}}"#,
+        ),
+        (
+            "src/routes/login/+page.svelte",
+            "<script>export let data;</script>",
+        ),
+        (
+            "src/routes/login/+page.server.js",
+            "export const load = () => ({})",
+        ),
+    ] {
+        let path = p.join(f);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, data).unwrap();
+    }
+    for path in [
+        "http.ts",
+        "data.tsx",
+        "View.ts",
+        "src/routes/login/+page.svelte",
+        "src/routes/login/+page.server.js",
+    ] {
         let artifact = dir.path().join("overlay.scip");
         std::fs::write(
             &artifact,
@@ -288,11 +312,27 @@ fn compiler_owned_router_controller_or_component_has_precedence() {
             },
         )
         .unwrap();
-        let seen = routes(&db.snapshot("r").unwrap().unwrap());
+        let snapshot = db.snapshot("r").unwrap().unwrap();
+        let data_edges = snapshot
+            .files
+            .iter()
+            .flat_map(|f| &f.edges)
+            .filter(|e| e.metadata["synthesizedBy"] == "sveltekit-page-data")
+            .count();
+        assert_eq!(
+            data_edges,
+            if path.starts_with("src/routes/") {
+                0
+            } else {
+                1
+            }
+        );
+        let seen = routes(&snapshot);
         match path {
             "http.ts" => assert!(!seen.contains_key("GET /v1/ready")),
             "data.tsx" => assert!(!seen.contains_key("/dashboard")),
-            _ => assert!(seen["/dashboard"].is_empty()),
+            "View.ts" => assert!(seen["/dashboard"].is_empty()),
+            _ => (),
         }
     }
 }
@@ -570,4 +610,98 @@ fn swiftpm_wrapper_observations_require_real_target_unique_type_and_declaration_
     assert!(facts(&mut st).is_empty());
     std::fs::remove_file(p.join("Sources/M/pieces/Sources/D.swift")).unwrap();
     assert_eq!(facts(&mut st), yes);
+}
+#[test]
+fn sveltekit_data_stays_with_its_own_declared_server_export_and_retracts() {
+    let dir = tempfile::tempdir().unwrap();
+    let p = dir.path();
+    let put = |n: &str, s: &str| {
+        let v = p.join(n);
+        std::fs::create_dir_all(v.parent().unwrap()).unwrap();
+        std::fs::write(v, s).unwrap()
+    };
+    let pkg = r#"{"devDependencies":{"@sveltejs/kit":"2.20.8"}}"#;
+    let page = "<script>export let data;</script>\n<h1>{data.title}</h1>";
+    let loader = "export function load(){return {title:'x'}}";
+    let x = "src/routes/login/+page.svelte";
+    let y = "src/routes/register/+page.svelte";
+    let a = "src/routes/login/+page.server.js";
+    let b = "src/routes/register/+page.server.ts";
+    for (f, s) in [
+        (x, page),
+        (
+            y,
+            "<script>let { data } = $props();</script><p>{data.title}</p>",
+        ),
+        (a, loader),
+        (b, "export const load = () => ({title:'y'});"),
+    ] {
+        put(f, s);
+    }
+    let mut store = Store::memory().unwrap();
+    let inspect = |store: &mut Store| {
+        let s = run(store, p);
+        let mut out = Vec::new();
+        for file in &s.files {
+            for e in &file.edges {
+                if e.metadata["synthesizedBy"] != "sveltekit-page-data" {
+                    continue;
+                }
+                assert_eq!(e.source, format!("file:{}", file.path));
+                assert_eq!(e.kind, "references");
+                assert_eq!(e.metadata["runtimeVerified"], false);
+                let guess = e.metadata["targetFile"].as_str().unwrap();
+                let dest = s.files.iter().find(|f| f.path == guess).unwrap();
+                assert!(dest
+                    .nodes
+                    .iter()
+                    .any(|n| n.id == e.target && n.name == "load"));
+                out.push((file.path.clone(), guess.to_owned()));
+            }
+        }
+        out.sort();
+        out
+    };
+    let yes = vec![(x.to_owned(), a.to_owned()), (y.to_owned(), b.to_owned())];
+    assert!(inspect(&mut store).is_empty());
+    put("package.json", pkg);
+    assert_eq!(inspect(&mut store), yes);
+    for (f, s) in [
+        (x, "<script context='module'>export let data;</script>"),
+        (x, "<script>const data = null;</script>"),
+        (a, "export {load} from './other.js';"),
+        (a, "export default function load(){}"),
+        (a, "function load(){}"),
+        (a, "export const load = 123;"),
+    ] {
+        put(f, s);
+        assert_eq!(inspect(&mut store), yes[1..]);
+        put(x, page);
+        put(a, loader);
+    }
+    for f in [
+        "src/routes/login/+page.server.ts",
+        "src/routes/login/+page.js",
+        "src/routes/login/+page@group.svelte",
+        "src/routes/login/+page@.svelte",
+        "src/routes/login/package.json",
+    ] {
+        put(f, "{}");
+        assert_eq!(inspect(&mut store), yes[1..]);
+        std::fs::remove_file(p.join(f)).unwrap();
+    }
+    put("svelte.config.js", "export default {};");
+    assert_eq!(inspect(&mut store), yes);
+    for cfg in [
+        "export default {kit:{files:{routes:'custom'}}}",
+        "export default dynamic();",
+    ] {
+        put("svelte.config.js", cfg);
+        assert!(inspect(&mut store).is_empty());
+    }
+    std::fs::remove_file(p.join("svelte.config.js")).unwrap();
+    put("package.json", &pkg.replace("2.20.8", "npm:fake@2.20.8"));
+    assert!(inspect(&mut store).is_empty());
+    put("package.json", pkg);
+    assert_eq!(inspect(&mut store), yes);
 }

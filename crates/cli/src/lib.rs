@@ -65,6 +65,12 @@ enum Cmd {
         /// Persist recommended excludes to spannercg.json. Without this flag the census is read-only.
         #[arg(long, short = 'y', visible_alias = "write")]
         yes: bool,
+        /// Report a read-only estimate over admitted files; never applies exclusions.
+        #[arg(long, conflicts_with = "yes")]
+        preview: bool,
+        /// Hypothetical extra ignore rule, in order (requires --preview).
+        #[arg(long = "preview-exclude", requires = "preview")]
+        preview_exclude: Vec<String>,
         #[arg(default_value = ".")]
         path: PathBuf,
         #[arg(long)]
@@ -395,7 +401,16 @@ pub fn run() -> Result<()> {
             let reason = safe_root(&path).err().map(|e| e.to_string());
             return out(json!({"allowed":reason.is_none(), "reason":reason}), compact);
         }
-        Cmd::Census { path, exclude, yes } => {
+        Cmd::Census { path, exclude, yes, preview, preview_exclude } => {
+            if preview {
+                let (report, projection) = cg_indexer::corpus_analysis::census_preview(
+                    &safe_root(&path)?, &exclude, &preview_exclude)?;
+                let mut value = serde_json::to_value(report)?;
+                value["preview"] = serde_json::to_value(projection)?;
+                value["mode"] = json!("preview");
+                value["written"] = json!(false);
+                return out(value, compact);
+            }
             return out(
                 lifecycle::census(&safe_root(&path)?, &exclude, yes)?,
                 compact,

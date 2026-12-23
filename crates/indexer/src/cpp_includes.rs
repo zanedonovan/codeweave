@@ -206,6 +206,10 @@ impl Configuration {
             entries: BTreeMap::new(),
         }
     }
+    /// Header search alone cannot certify language dialect, forced defines or overload behavior.
+    pub(crate) fn has_explicit_tu(&self, tu: &str) -> bool {
+        self.opaque || self.entries.contains_key(tu)
+    }
     fn search(&self, tu: &str) -> Option<Search> {
         if self.opaque {
             None

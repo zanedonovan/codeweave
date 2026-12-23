@@ -1,0 +1,10 @@
+{
+  "actual_published_runtime_source_paths": [
+    ".spannercg-wsl/candidate.ts",
+    "nested/.spannercg-win/candidate.ts"
+  ],
+  "census_generated": 0,
+  "archive_file_count": 8,
+  "cli_sha256": "9644ca35b9aa5a57ce4fe1a058f732c21745d76b43ebe0383883ee3098cb8429",
+  "script_sha256": "11a5e4fb3647e4785c6185645f51f786529e4dab2a1e67530b9a66aa4114f49a"
+}

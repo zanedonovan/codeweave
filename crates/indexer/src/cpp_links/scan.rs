@@ -176,6 +176,7 @@ pub(super) fn unit(g: &GraphFile, s: &str) -> Option<Unit> {
     };
     let fid = g.nodes.iter().find(|n| n.kind == "file")?.id.clone();
     let mut u = Unit {
+        qualified: super::qualified_static::facts(g, s, t.root_node()),
         inline_sites: super::inline_sites::collect(g, s, t.root_node()),
         file_id: fid,
         contains_unmodelled_directives: kids(t.root_node()).any(|n| {

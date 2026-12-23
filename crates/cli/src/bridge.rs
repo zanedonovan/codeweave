@@ -53,7 +53,7 @@ struct ForwardTools {
 }
 impl ServerHandler for ForwardTools {
     fn get_info(&self) -> ServerConfig {
-        rpc::info()
+        rpc::info("Read-only remote snapshot. Use tools/list for the selectors and operations available on the configured service.")
     }
     async fn list_tools(
         &self,

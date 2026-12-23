@@ -214,62 +214,68 @@ fn find_word(s: &[u8], word: &[u8], mut from: usize) -> Option<usize> {
 /// (Comment boundaries — `/*`, `*/`, `//`, quotes, `\n` — are all ASCII, so
 /// the state machine's byte positions always land on char boundaries.)
 pub fn strip_c(src: &[u8]) -> Vec<u8> {
-    let n = src.len();
-    let mut out = Vec::with_capacity(n);
-    let mut copied = 0usize; // src[..copied] already emitted
-    let mut i = 0;
-    {
-        let mut blank_to = |out: &mut Vec<u8>, start: usize, end: usize| {
-            out.extend_from_slice(&src[copied..start]);
-            emit_blank(out, &src[start..end]);
-            copied = end;
-        };
-        while i < n {
-            let c = src[i];
-            let c2 = if i + 1 < n { src[i + 1] } else { 0 };
-            if c == b'/' && c2 == b'*' {
-                let start = i;
-                i += 2;
-                while i < n && !(src[i] == b'*' && i + 1 < n && src[i + 1] == b'/') {
-                    i += 1;
-                }
-                if i < n {
-                    i += 2;
-                }
-                blank_to(&mut out, start, i.min(n));
-                continue;
-            }
-            if c == b'/' && c2 == b'/' {
-                let start = i;
-                while i < n && src[i] != b'\n' {
-                    i += 1;
-                }
-                blank_to(&mut out, start, i);
-                continue;
-            }
-            if c == b'"' || c == b'`' {
-                let quote = c;
-                i += 1;
-                while i < n && src[i] != quote {
-                    if src[i] == b'\\' && i + 1 < n {
-                        i += 2;
-                        continue;
-                    }
-                    if quote != b'`' && src[i] == b'\n' {
-                        break;
-                    }
-                    i += 1;
-                }
-                if i < n && src[i] == quote {
-                    i += 1;
-                }
-                continue;
-            }
-            i += 1;
-        }
-    }
+    let mut out = Vec::with_capacity(src.len());
+    let mut copied = 0;
+    lexical_c_comments(src, false, |r| {
+        out.extend_from_slice(&src[copied..r.start]);
+        emit_blank(&mut out, &src[r.clone()]);
+        copied = r.end;
+    });
     out.extend_from_slice(&src[copied..]);
     out
+}
+
+/// Report original byte ranges, not offsets in the UTF-16 projection.
+pub(super) fn lexical_c_comments(
+    src: &[u8],
+    single_quoted: bool,
+    mut visit: impl FnMut(std::ops::Range<usize>),
+) {
+    let n = src.len();
+    let mut i = 0;
+    while i < n {
+        let c = src[i];
+        let c2 = if i + 1 < n { src[i + 1] } else { 0 };
+        if c == b'/' && c2 == b'*' {
+            let start = i;
+            i += 2;
+            while i < n && !(src[i] == b'*' && i + 1 < n && src[i + 1] == b'/') {
+                i += 1;
+            }
+            if i < n {
+                i += 2;
+            }
+            visit(start..i.min(n));
+            continue;
+        }
+        if c == b'/' && c2 == b'/' {
+            let start = i;
+            while i < n && src[i] != b'\n' {
+                i += 1;
+            }
+            visit(start..i);
+            continue;
+        }
+        if c == b'"' || c == b'`' || (single_quoted && c == b'\'') {
+            let quote = c;
+            i += 1;
+            while i < n && src[i] != quote {
+                if src[i] == b'\\' && i + 1 < n {
+                    i += 2;
+                    continue;
+                }
+                if quote != b'`' && src[i] == b'\n' {
+                    break;
+                }
+                i += 1;
+            }
+            if i < n && src[i] == quote {
+                i += 1;
+            }
+            continue;
+        }
+        i += 1;
+    }
 }
 
 /// One space per UTF-16 code unit (`\n` preserved): ASCII and 2-3-byte chars
@@ -1158,9 +1164,21 @@ fn line_starts(s: &[u8]) -> Vec<usize> {
 /// as the TS side read it; `structs` are the file's struct-node extents.
 pub fn scan_file(raw: &str, structs: &[StructExtent]) -> FileFacts {
     let raw_b = raw.as_bytes();
-    let stripped = strip_c(raw_b);
-    let s: &[u8] = &stripped;
+    scan_masked(raw_b, &strip_c(raw_b), structs)
+}
 
+/// Structural candidate scan used before proving table calls in the actual CST.
+/// Unlike the public compatibility sweep, a C character or C++ raw string
+/// cannot masquerade as an opener/closer for a C comment.
+pub fn scan_cst_file(
+    raw: &str,
+    root: tree_sitter::Node<'_>,
+    structs: &[StructExtent],
+) -> Option<FileFacts> {
+    let mask = crate::source_mask::c_tree_projection(raw, root)?;
+    Some(scan_masked(raw.as_bytes(), mask.as_bytes(), structs))
+}
+fn scan_masked(raw_b: &[u8], s: &[u8], structs: &[StructExtent]) -> FileFacts {
     let mut facts = FileFacts {
         fn_ptr_typedefs: Vec::new(),
         fn_type_typedefs: Vec::new(),

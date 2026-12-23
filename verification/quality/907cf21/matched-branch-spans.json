@@ -1,0 +1,130 @@
+{
+  "previous_product": "8ec75944abf05fcb382c9fa89c34471a7f5f1b89",
+  "current_product": "907cf21d8d668fb076bad9a60ded605792638caf",
+  "previous_export_sha256": "b160810a53c99de3e4892073877ab90f157d1dc598481d6c34c777b3b3d0599d",
+  "current_export_sha256": "5ca3939d432f5e952475acf2f5565561edaf5dbc3a0688714ad468b42fcb57ae",
+  "include_by_group": {
+    "first_party": {
+      "files": 181,
+      "matched_sides": 12434,
+      "previous_hit": 9274,
+      "current_hit": 9280,
+      "gained": 6,
+      "lost": 0
+    },
+    "kernel": {
+      "files": 20,
+      "matched_sides": 5206,
+      "previous_hit": 3702,
+      "current_hit": 3702,
+      "gained": 0,
+      "lost": 0
+    }
+  },
+  "excluded_file_counts": {
+    "physical_spans_not_unique_in_summary": 45,
+    "no_compiled_branches": 9,
+    "changed_blob_or_group": 35,
+    "different_file_domain": 10
+  },
+  "changed_span_sides": [
+    {
+      "file": "crates/cli/src/root_guard.rs",
+      "git_blob": "73fb5398b5f32b7c5817a336a874c4cbc84ac88a",
+      "group": "first_party",
+      "denominator": 20,
+      "previous_hit": 15,
+      "current_hit": 16,
+      "gained": [
+        [
+          39,
+          8,
+          39,
+          22,
+          "true"
+        ]
+      ],
+      "lost": []
+    },
+    {
+      "file": "crates/indexer/src/cpp_factory/consumer.rs",
+      "git_blob": "35eab8ce040670a9cb687a5c50e422f289160879",
+      "group": "first_party",
+      "denominator": 106,
+      "previous_hit": 72,
+      "current_hit": 74,
+      "gained": [
+        [
+          96,
+          8,
+          96,
+          28,
+          "true"
+        ],
+        [
+          204,
+          24,
+          204,
+          57,
+          "true"
+        ]
+      ],
+      "lost": []
+    },
+    {
+      "file": "crates/indexer/src/cpp_includes/commands.rs",
+      "git_blob": "c80914f8c5255d26148866552080baf2c0f11f07",
+      "group": "first_party",
+      "denominator": 62,
+      "previous_hit": 46,
+      "current_hit": 47,
+      "gained": [
+        [
+          112,
+          16,
+          142,
+          15,
+          "true"
+        ]
+      ],
+      "lost": []
+    },
+    {
+      "file": "crates/indexer/src/native_mobile/legacy.rs",
+      "git_blob": "155fdb5595af6d197d570a267e63384a054f6b28",
+      "group": "first_party",
+      "denominator": 284,
+      "previous_hit": 197,
+      "current_hit": 198,
+      "gained": [
+        [
+          105,
+          16,
+          105,
+          59,
+          "true"
+        ]
+      ],
+      "lost": []
+    },
+    {
+      "file": "crates/indexer/src/rust_modules/manifest.rs",
+      "git_blob": "c3efae30c62958616272537dedfe76e82e6d2835",
+      "group": "first_party",
+      "denominator": 152,
+      "previous_hit": 114,
+      "current_hit": 115,
+      "gained": [
+        [
+          233,
+          17,
+          233,
+          26,
+          "false"
+        ]
+      ],
+      "lost": []
+    }
+  ],
+  "scope": "Same Git blob, compiler, per-file LLVM branch denominator and exact source-span/side set in the combined workspace + CLI exports. OR over duplicate physical spans must reproduce both independent LLVM count/hit summaries. Exclusions here affect only this additional paired comparison, never total coverage. These are execution observations, not proof of semantic correctness."
+}

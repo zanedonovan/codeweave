@@ -101,7 +101,7 @@ fn parse<'s>(lang: &str, s: &'s str) -> Option<tree_sitter::Tree> {
 }
 fn node(g: &GraphFile, kind: &str, name: &str, l: u32, c: u32, qual: &str, tag: &str) -> Row {
     Row {
-        id: format!("mobile:{}:{}:{}:{}:{l}:{c}", g.path, tag, qual, name),
+        id: crate::route_candidates::identity::mobile(&g.path,tag,kind,qual,name,l,c),
         name: name.into(),
         kind: kind.into(),
         qualified_name: format!("{}::{qual}", g.path),

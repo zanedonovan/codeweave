@@ -1,0 +1,9 @@
+# Generated Go role: .64 regression
+
+The complete .64 run at `238c6e6` was **657/658**, not green. The independent clean-space failure is preserved in `33b526f`. Its unchanged `crates/indexer/tests/quality_guards.rs` fixture expected (code 2, fixture 1, generated 2, test 3); .64 returned (3,1,1,3).
+
+`python3 check.py CLI OUTPUT` indexes five ordinary Go files with a fresh temp archive and queries the real CLI and read-only SQLite rows. The generated filename sorts *before* the handwritten one lexically, so a passing ranking control cannot be attributed to path sort. It also checks a fixture, an intermediate-marker decoy, a directory-name decoy, full admission and no source retention. Use `--historical` only with the separately identified .64 CLI; `historical.json` records its actual behavior. This is a separate corrective control, not new original-body coverage.
+
+The old census used an explicit suffix list plus an anywhere-in-basename `.generated.` substring. The shared ranker's .64 suffix list covered every old explicit entry (`_grpc.pb.go` is covered by `.pb.go`) but omitted the previously tested `.generated.go` filename. The correction restores that terminal suffix only. `ordinary.generated.notes.go` and paths with a generated-looking directory remain ordinary. A filename hint neither proves generator provenance nor excludes its declarations.
+
+On the exact stamped .65 artifact, the [unchanged Rust guard](focused-rust.json) passes. The [before](historical.json) and [after](candidate.json) CLI receipts preserve five indexed declarations; the “generated” count changes from 0 to 1, the fixture count stays 1, and the handwritten implementation now precedes the generated one. The [31 untouched invocations](corpus-bodies.json) remain 31/31 upstream and 24/31 native; this correction is not a new upstream pass. [Existing operational controls](corpus-controls.json) also passed. Full workspace qualification is separate.

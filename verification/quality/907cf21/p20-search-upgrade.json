@@ -1,0 +1,19 @@
+{
+  "prior_sha256": "07971363f69a70723a847e7fe3d9449f24515622123177e0e7d35344d78a6a8d",
+  "current_sha256": "b567b8af3beaa8ad9d1827aa2e0234b42b4940cbbafbb8fe480376c54859a214",
+  "harness_sha256": "25a695068708369084022e25067ce8bd067ef187d8bb7186b30b1332e5643345",
+  "checks": {
+    "prior indexed exact id reachable by upgraded reader": true,
+    "upgraded reader did not normalize old posting": true,
+    "no code from working tree": true,
+    "actual republished file carries new segments AND old tokens": true,
+    "scope revision advances after source edit": true
+  },
+  "observed": {
+    "original_segments": "base64encode",
+    "after_read": "base64encode",
+    "after_edit_sync": "base64encode base64 encode",
+    "new_symbol_segments": "base64encode alt base64 encode"
+  },
+  "passed": true
+}

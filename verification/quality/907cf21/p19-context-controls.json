@@ -1,0 +1,59 @@
+{
+  "binary_sha256": "b567b8af3beaa8ad9d1827aa2e0234b42b4940cbbafbb8fe480376c54859a214",
+  "harness_sha256": "7a8b279c6fcaab230caf979c9badccdf3f50515d1e49cd8748602912d62ec214",
+  "client_sha256": "6b57fe7e7054a0139d2f51dd0a20f571c99febbbd0b8ebdbbb788c3fc8cdb14c",
+  "checks": {
+    "default no checkout read": true,
+    "positive named seed with real evidence": true,
+    "all edge endpoints survive": true,
+    "two source-backed call sites": true,
+    "real cited retained text": true,
+    "depth zero omits neighbors": true,
+    "maxNodes=0/1": true,
+    "no code means no emitted source": true,
+    "block count and UTF8 byte ceiling 0": true,
+    "block count and UTF8 byte ceiling 20": true,
+    "block count and UTF8 byte ceiling 98": true,
+    "reject excessive --max-nodes": true,
+    "reject excessive --depth": true,
+    "reject excessive --max-code-blocks": true,
+    "reject excessive --max-code-block-size": true,
+    "fence and valid source label": true,
+    "description format parity": true,
+    "safe untrusted query markup": true,
+    "protected key no contents privateRoot": true,
+    "protected key no contents colour": true,
+    "unknown and empty no false roots": true,
+    "dirty checkout ignored": true,
+    "no default context grant": true,
+    "existing MCP sees same published seed/revision": true,
+    "same-spelling sibling projected only on explicit selection": true,
+    "ambiguous database needs repo": true,
+    "sync changes cited revision and source": true,
+    "real UTF-8 compact result bounded": true,
+    "oversize file explicit withheld disposition": true,
+    "retention revocation": true,
+    "unchanged binary": true
+  },
+  "observed": {
+    "retained_revision": "cg1-ast:f420ef5ee4fcaef74128a855696f31ab214c549c6ae8e2d6813e8b2d944ab39c",
+    "modified_revision": "cg1-ast:ed651ded704cd9f442376c18a9a6a0444ded6e3c4275964fb48a2fcfd8f477e3",
+    "root_count": 1,
+    "named_edges": [
+      [
+        "debit",
+        "settle",
+        "calls",
+        5
+      ],
+      [
+        "submit",
+        "debit",
+        "calls",
+        6
+      ]
+    ],
+    "bounded_json_bytes": 16834
+  },
+  "passed": true
+}

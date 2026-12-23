@@ -6,6 +6,8 @@ pub use component::{embedded_component_bindings, embedded_modules};
 mod config_keys;
 mod data;
 mod drupal;
+mod theme_sections;
+pub use theme_sections::target as shopify_section_target;
 pub use data::mybatis_mapper_namespace;
 mod lex;
 use crate::ExtractError;
@@ -292,8 +294,8 @@ pub(super) fn extract(
     let adapter: fn(&mut Writer<'_>, bool) -> Result<(), ExtractError> = match lang {
         "cfml" | "cfscript" | "cfquery" => coldfusion::build,
         "svelte" | "vue" | "astro" | "razor" => component::build,
-        "liquid" | "yaml" | "properties" | "twig" | "xml" => |w, _| {
-            data::build(w);
+        "liquid" | "yaml" | "properties" | "twig" | "xml" => |w, canonical| {
+            data::build(w, canonical);
             Ok(())
         },
         _ => return None,

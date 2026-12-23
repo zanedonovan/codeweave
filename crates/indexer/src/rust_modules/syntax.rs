@@ -294,6 +294,7 @@ fn members(
                 }
                 Some((
                     Def {
+                        ordinary_arity: None,
                         id: raw.id.clone(),
                         kind: raw.kind.clone(),
                     },
@@ -312,6 +313,12 @@ fn members(
 
 pub(super) fn scan(f: &GraphFile, s: &str, root: Node<'_>) -> Unit {
     let mut out = Unit::default();
+    out.standalone_opaque = kids(root).any(|n| {
+        matches!(
+            n.kind(),
+            "attribute_item" | "inner_attribute_item" | "macro_definition" | "macro_invocation"
+        ) || (n.kind() == "expression_statement" && kids(n).any(|k| k.kind() == "macro_invocation"))
+    });
     let mut defs = BTreeMap::<(&str, u32), Vec<_>>::new();
     for n in &f.nodes {
         defs.entry((&n.name, n.start_line)).or_default().push(n);
@@ -394,6 +401,22 @@ pub(super) fn scan(f: &GraphFile, s: &str, root: Node<'_>) -> Unit {
                         .filter(|_| !blocked)
                     {
                         Item::Decl(Def {
+                            ordinary_arity: if n.kind() == "function_item"
+                                && n.child_by_field_name("type_parameters").is_none()
+                                && !kids(n).any(|x| {
+                                    matches!(x.kind(), "where_clause" | "function_modifiers")
+                                }) {
+                                n.child_by_field_name("parameters").and_then(|p| {
+                                    kids(p)
+                                        .all(|arg| {
+                                            arg.kind() == "parameter"
+                                                && !kids(arg).any(|v| v.kind() == "attribute_item")
+                                        })
+                                        .then(|| kids(p).count())
+                                })
+                            } else {
+                                None
+                            },
                             id: node.id.clone(),
                             kind: node.kind.clone(),
                         })

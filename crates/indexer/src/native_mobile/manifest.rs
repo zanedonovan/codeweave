@@ -36,6 +36,7 @@ pub(super) struct Package {
     pub expo: bool,
     pub rn: bool,
     pub prefix_073: bool,
+    pub forward_074: bool,
     pub spec_dir: Option<String>,
     pub providers: BTreeMap<String, String>,
 }
@@ -100,6 +101,14 @@ pub(super) fn project_scopes<'a>(
                             Package {
                                 root: root.clone(),
                                 expo: dep("expo-modules-core"),
+                                forward_074: registry_dep(&doc, "react-native", false)
+                                    && ["dependencies", "peerDependencies", "optionalDependencies"]
+                                        .iter()
+                                        .any(|k| {
+                                            doc[*k]["react-native"].as_str() == Some("0.74.0")
+                                        })
+                                    && doc.get("overrides").is_none()
+                                    && doc.get("resolutions").is_none(),
                                 prefix_073: registry_dep(&doc, "react-native", false)
                                     && ["dependencies", "peerDependencies", "optionalDependencies"]
                                         .iter()

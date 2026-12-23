@@ -1,0 +1,391 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "source_sha256": {
+    "frameworks.test.ts": "2b6550c7537f3d3f763bef460f6a925ac81836d64eda3796c4815cea8cec4c2a",
+    "extraction.test.ts": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a"
+  },
+  "cli_sha256": "b567b8af3beaa8ad9d1827aa2e0234b42b4940cbbafbb8fe480376c54859a214",
+  "sdk_sha256": "e9b969e256ac441eae3747de6b6de48064684be3c8a29fe6660aa220be6fa780",
+  "cases": [
+    {
+      "file": "frameworks.test.ts",
+      "line": 445,
+      "title": "nestjsResolver.detect detects @nestjs/* in package.json",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "line": 456,
+      "title": "nestjsResolver.detect detects @Controller in a *.controller.ts file when package.json is absent",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "line": 468,
+      "title": "nestjsResolver.detect returns false for a non-Nest project",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "line": 492,
+      "title": "nestjsResolver.resolve resolves an injected *Service reference to the class in a *.service.ts file",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be 'class:src/users/users.service.ts:User\u2026' // Object.is equality"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "line": 525,
+      "title": "nestjsResolver.resolve returns null for a name without a provider suffix",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "line": 598,
+      "title": "nestjsResolver.postExtract \u2014 RouterModule prepends RouterModule prefix to a controller route (top-level register)",
+      "expect_sites": 4,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "line": 630,
+      "title": "nestjsResolver.postExtract \u2014 RouterModule resolves nested children \u2014 the issue #459 example",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "line": 667,
+      "title": "nestjsResolver.postExtract \u2014 RouterModule joins module prefix with a non-empty @Controller path and method params",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "line": 689,
+      "title": "nestjsResolver.postExtract \u2014 RouterModule is idempotent \u2014 a second run returns no updates",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "line": 710,
+      "title": "nestjsResolver.postExtract \u2014 RouterModule is a no-op when the project does not use RouterModule",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "line": 728,
+      "title": "nestjsResolver.postExtract \u2014 RouterModule attributes routes to the right controller when one file has two",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to have a length of 2 but got +0"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "line": 758,
+      "title": "nestjsResolver.postExtract \u2014 RouterModule merges RouterModule registrations spread across multiple module files",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to have a length of 2 but got +0"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "line": 785,
+      "title": "nestjsResolver.postExtract \u2014 RouterModule silently skips controllers whose class node is not in the graph",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "line": 1440,
+      "title": "vaporResolver.extract extracts route from app.get with use:",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "line": 1447,
+      "title": "vaporResolver.extract extracts grouped RouteCollection routes with the group prefix and no path arg",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "line": 1471,
+      "title": "vaporResolver.extract handles use: self.handler and non-string path segments",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "TypeError: Cannot read properties of undefined (reading 'name')"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "line": 1478,
+      "title": "vaporResolver.extract ignores non-route .get calls that lack use: (e.g. Environment.get)",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "line": 1536,
+      "title": "svelteResolver.extract (smoke) returns { nodes, references } shape",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "line": 1588,
+      "title": "astroResolver.resolve \u2014 Astro global and virtual modules claims Astro.* global references as framework-provided",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be 'framework' // Object.is equality"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "line": 1597,
+      "title": "astroResolver.resolve \u2014 Astro global and virtual modules claims astro:content virtual module imports",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be 'framework' // Object.is equality"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "line": 1605,
+      "title": "astroResolver.resolve \u2014 Astro global and virtual modules leaves ordinary names alone",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "frameworks.test.ts",
+      "line": 1755,
+      "title": "framework extractors ignore commented-out routes vapor: skips // and /* */ commented app.METHOD calls",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 6560,
+      "title": "Swift property-wrapper attribute type references a Fluent `@Siblings(through: Pivot.self)` links the model to the pivot type",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: @Siblings metatype arg links Acronym to the pivot: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "line": 9067,
+      "title": "Swift property wrappers / attributes (blast-radius recall) links a @propertyWrapper usage to the wrapper type",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to include 'Sources/M/Cmd.swift'"
+      }
+    }
+  ],
+  "transport_sha256": {
+    "verification/quality/phase16_sites.cjs": "5f3690f4a6fd4a3a2343c658f3fe89db397208e3c8f391b55ada9beeaae321f2",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "verification/framework21/adapter.mjs": "83f1d8e568f663298c040d7647f9aa1cfcee2192b91aa7dd1a031d61940926f7",
+    "verification/framework21/run.py": "00eff5451651654ca43560bb97d9872ebc7174d26fd73b6d4e08d78a65c37d5d",
+    "verification/portable_bodies/adapter.mjs": "afe26663124b8f4de706ea35df062e52c9923101d83539b1af3f752506b03ee5",
+    "verification/extended_bodies/graph-adapter.mjs": "5f6063200974337d31c180381eb30485ccf326d1281ddecff70eeb3c61316b97"
+  },
+  "scope": "Full original framework and Swift tests; only supplied source may be indexed. No target synthesized from simulated records, deployment, or native platform runtime."
+}

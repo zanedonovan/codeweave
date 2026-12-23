@@ -1,0 +1,152 @@
+{
+  "implementation": "authored local PHP fixtures only; no Composer/autoloader execution",
+  "runtime": "PHP 8.4.27 (cli) (built: Oct 21 2026 07:53:46) (NTS)",
+  "php_sha256": "c984d1f078b3b0c457520723e36ab0fdf34d53a587495784228e2e52e7e23e44",
+  "binary_sha256": "b567b8af3beaa8ad9d1827aa2e0234b42b4940cbbafbb8fe480376c54859a214",
+  "driver_sha256": "5c464fda176a85df894e7d27b8f9c400d1a6b5771ae12cecf93df5e45c1a7909",
+  "cases": [
+    {
+      "case": "alias-promoted-declared-type-vs-actual-override",
+      "edges": [
+        [
+          "src/API/Contract.php",
+          "Lib::Contract::go",
+          "possible-virtual",
+          6,
+          30
+        ]
+      ],
+      "revision": "cg1-ast:a433a2c06e6298918926600aa5a57a6ab9d0f39dce3e1cd8b877b5d457442cdd",
+      "reused": 0,
+      "extracted": 3,
+      "freshEqualsWarm": true,
+      "phpReflectionAndActualCall": [
+        "Lib\\Contract",
+        true,
+        true,
+        "Lib\\Contract",
+        true,
+        17
+      ]
+    },
+    {
+      "case": "nested-manifest-only-change-retracts",
+      "edges": [],
+      "revision": "cg1-ast:3a876ca30020c1a288035dfd44deb68a0eca5c5a51a727b9f69e99e78c58dcf2",
+      "reused": 3,
+      "extracted": 0,
+      "freshEqualsWarm": true
+    },
+    {
+      "case": "nested-manifest-removed-restores",
+      "edges": [
+        [
+          "src/API/Contract.php",
+          "Lib::Contract::go",
+          "possible-virtual",
+          6,
+          30
+        ]
+      ],
+      "revision": "cg1-ast:a433a2c06e6298918926600aa5a57a6ab9d0f39dce3e1cd8b877b5d457442cdd",
+      "reused": 3,
+      "extracted": 0,
+      "freshEqualsWarm": true
+    },
+    {
+      "case": "nonregular-marker-never-joins",
+      "edges": [],
+      "revision": "cg1-ast:629583ca85e691ccef8b23154736be736310514b226a0b5771a6a14cf9247972",
+      "reused": 3,
+      "extracted": 0,
+      "freshEqualsWarm": true
+    },
+    {
+      "case": "regular-outer-manifest-restored",
+      "edges": [
+        [
+          "src/API/Contract.php",
+          "Lib::Contract::go",
+          "possible-virtual",
+          6,
+          30
+        ]
+      ],
+      "revision": "cg1-ast:a433a2c06e6298918926600aa5a57a6ab9d0f39dce3e1cd8b877b5d457442cdd",
+      "reused": 3,
+      "extracted": 0,
+      "freshEqualsWarm": true
+    },
+    {
+      "case": "sole-private-assignment-is-only-a-candidate",
+      "edges": [
+        [
+          "src/API/Contract.php",
+          "Lib::Contract::go",
+          "possible-virtual",
+          5,
+          30
+        ]
+      ],
+      "revision": "cg1-ast:877902bc4b2015fcda082ed450842d9c506a4430d351e70b26d996b0d4283c6a",
+      "reused": 2,
+      "extracted": 1,
+      "freshEqualsWarm": true,
+      "phpBeforeAfterSetterAndDeclaredPropertyType": [
+        "Error",
+        23,
+        false
+      ]
+    },
+    {
+      "case": "ambient-lib.php",
+      "phpResultsUnderTwoSearchPaths": [
+        17,
+        8
+      ],
+      "fileImports": [],
+      "source_sha256": "2cf24219bf15932d212334596f6fd7ac6e707139de0796c023b4e5c6dc2edaa4",
+      "freshEqualsWarm": true
+    },
+    {
+      "case": "anchored-lib.php",
+      "phpResultsUnderTwoSearchPaths": [
+        17,
+        17
+      ],
+      "fileImports": [
+        [
+          2,
+          0
+        ]
+      ],
+      "source_sha256": "ebf0ed43af2cb8d5c3a5abd96b142386cd04763955252b058cf471b9472315bc",
+      "freshEqualsWarm": true
+    },
+    {
+      "case": "ambient-inc/db.php",
+      "phpResultsUnderTwoSearchPaths": [
+        17,
+        8
+      ],
+      "fileImports": [],
+      "source_sha256": "dacceddabc077643627364d1b27815a0ae2add8b278126bf6f6a7900e2a64b36",
+      "freshEqualsWarm": true
+    },
+    {
+      "case": "anchored-inc/db.php",
+      "phpResultsUnderTwoSearchPaths": [
+        17,
+        17
+      ],
+      "fileImports": [
+        [
+          2,
+          0
+        ]
+      ],
+      "source_sha256": "92d16731d9adf7c2efcd69ff17b03fe15acd56f4a1ca4000ddb6c9405a8ef687",
+      "freshEqualsWarm": true
+    }
+  ]
+}

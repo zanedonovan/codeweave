@@ -1,0 +1,47 @@
+{
+  "binary_sha256": "b567b8af3beaa8ad9d1827aa2e0234b42b4940cbbafbb8fe480376c54859a214",
+  "script_sha256": "269792ed6a511f7fe6df1d144939013da35c7459daefc91cc2c94d0d292aad62",
+  "actual_imports": {
+    "nested.lua": [
+      "direct.name"
+    ],
+    "roblox.luau": [
+      "real.name"
+    ],
+    "local.lua": [],
+    "Rcalls.R": [
+      "./helpers.R",
+      "other",
+      "stats"
+    ],
+    "masked.R": [
+      "real"
+    ]
+  },
+  "local_variable_false_target": false,
+  "direct_target": [
+    [
+      3,
+      14,
+      {
+        "basis": "lua-explicit-checkout-search-pattern",
+        "runtimeVerified": false
+      }
+    ]
+  ],
+  "edited": {
+    "relative": 0,
+    "concatenated": 0,
+    "fallback-search-list": 0,
+    "parent": 0,
+    "outside": 0
+  },
+  "move": {
+    "before": 1,
+    "after": 0,
+    "revision_changed": true
+  },
+  "published_before_invalid_parse_preserved": true,
+  "cold_warm_fresh_equal": true,
+  "fixture_execution": false
+}

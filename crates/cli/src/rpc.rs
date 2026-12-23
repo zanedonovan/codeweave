@@ -29,6 +29,21 @@ pub struct Service {
     pub catalog: Catalog,
 }
 impl Service {
+    fn has_path_alias(&self) -> bool {
+        self.root.is_some() && self.repo.is_some()
+    }
+    fn instructions(&self) -> String {
+        let selection = if self.repo.is_some() {
+            "A default repository is configured; repo selects a published ID in this archive."
+        } else {
+            "Pass a published repo ID unless the archive has exactly one repository."
+        };
+        let mut text = format!("{BASE_INSTRUCTIONS} {selection}");
+        if self.has_path_alias() {
+            text.push_str(" Optional projectPath is a lexical alias within the configured root for its bound repository; it never opens a checkout.");
+        }
+        text
+    }
     pub fn query(&self, name: &str, args: &Value) -> Result<Value> {
         self.query_maybe_cancel(name, args, None, &Default::default())
     }
@@ -132,10 +147,11 @@ impl GraphHandler {
         self
     }
 }
-pub(crate) fn info() -> ServerConfig {
+const BASE_INSTRUCTIONS: &str = "Read-only indexed snapshots, not the live filesystem. Use tools/list for the available operations and selectors.";
+pub(crate) fn info(instructions: impl Into<String>) -> ServerConfig {
     ServerConfig::new(ServerCapabilities::builder().enable_tools().build())
-        .with_server_info(Implementation::new("codeweave",env!("CARGO_PKG_VERSION")))
-        .with_instructions("Read-only code graph. Results come from the most recent indexed snapshot, not the live filesystem. Use spannercg_explore first. Prefer exact repo IDs.")
+        .with_server_info(Implementation::new("codeweave", env!("CARGO_PKG_VERSION")))
+        .with_instructions(instructions)
 }
 pub(crate) fn cancelled() -> ErrorData {
     ErrorData::internal_error("request cancelled", None)
@@ -146,7 +162,7 @@ pub(crate) fn busy() -> ErrorData {
 
 impl ServerHandler for GraphHandler {
     fn get_info(&self) -> ServerConfig {
-        info()
+        info(self.service.instructions())
     }
     async fn list_tools(
         &self,
@@ -176,7 +192,9 @@ impl ServerHandler for GraphHandler {
             None
         };
         Ok(ListToolsResult::with_all_items(
-            self.service.catalog.list(count),
+            self.service
+                .catalog
+                .list_scoped(count, self.service.has_path_alias()),
         ))
     }
     async fn call_tool(

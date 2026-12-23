@@ -1,0 +1,165 @@
+{
+  "binary": "b567b8af3beaa8ad9d1827aa2e0234b42b4940cbbafbb8fe480376c54859a214",
+  "script": "9249ae2e8f68f8b7eb48757c04f9fe7219672517f5d65771aed5ef65ee4baac3",
+  "cold": [
+    [
+      "Main",
+      "handlers/Base.cfc",
+      "Base",
+      "extends"
+    ],
+    [
+      "Main",
+      "types/IFace.cfc",
+      "IFace",
+      "implements"
+    ],
+    [
+      "go",
+      "svc/Service.cfc",
+      "save",
+      "calls"
+    ]
+  ],
+  "edited": {
+    "private": [
+      [
+        "Main",
+        "handlers/Base.cfc",
+        "Base",
+        "extends"
+      ],
+      [
+        "Main",
+        "types/IFace.cfc",
+        "IFace",
+        "implements"
+      ]
+    ],
+    "package": [
+      [
+        "Main",
+        "handlers/Base.cfc",
+        "Base",
+        "extends"
+      ],
+      [
+        "Main",
+        "types/IFace.cfc",
+        "IFace",
+        "implements"
+      ]
+    ],
+    "computed-access": [
+      [
+        "Main",
+        "handlers/Base.cfc",
+        "Base",
+        "extends"
+      ],
+      [
+        "Main",
+        "types/IFace.cfc",
+        "IFace",
+        "implements"
+      ]
+    ],
+    "conditional-declaration": [
+      [
+        "Main",
+        "handlers/Base.cfc",
+        "Base",
+        "extends"
+      ],
+      [
+        "Main",
+        "types/IFace.cfc",
+        "IFace",
+        "implements"
+      ]
+    ],
+    "nearer-competing-root": [
+      [
+        "Main",
+        "handlers/Base.cfc",
+        "Base",
+        "extends"
+      ],
+      [
+        "Main",
+        "types/IFace.cfc",
+        "IFace",
+        "implements"
+      ]
+    ],
+    "case-fold-collision": [
+      [
+        "Main",
+        "handlers/Base.cfc",
+        "Base",
+        "extends"
+      ],
+      [
+        "Main",
+        "types/IFace.cfc",
+        "IFace",
+        "implements"
+      ]
+    ],
+    "reassigned": [
+      [
+        "Main",
+        "handlers/Base.cfc",
+        "Base",
+        "extends"
+      ],
+      [
+        "Main",
+        "types/IFace.cfc",
+        "IFace",
+        "implements"
+      ]
+    ],
+    "unknown-member": [
+      [
+        "Main",
+        "handlers/Base.cfc",
+        "Base",
+        "extends"
+      ],
+      [
+        "Main",
+        "types/IFace.cfc",
+        "IFace",
+        "implements"
+      ]
+    ],
+    "unconfigured-loader-map": [
+      [
+        "Main",
+        "types/IFace.cfc",
+        "IFace",
+        "implements"
+      ],
+      [
+        "go",
+        "svc/Service.cfc",
+        "save",
+        "calls"
+      ]
+    ],
+    "class-is-not-interface": [
+      [
+        "go",
+        "svc/Service.cfc",
+        "save",
+        "calls"
+      ]
+    ]
+  },
+  "noop_and_restore": true,
+  "fresh_equal_at_every_step": true,
+  "no_source_retention": true,
+  "cfml_or_sql_executed": false,
+  "unbound_chain_mistaken_for_local": false
+}

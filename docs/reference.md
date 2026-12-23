@@ -103,3 +103,11 @@ are never read or overwritten, readers never repair them, and a custom database
 path does not change Git policy in its directory. The private default directory
 must be real, same-user-owned, and not writable by other users. The ignore-file
 installation happens after SQLite setup/publication and is not part of that transaction.
+
+### Census versus a preview
+
+`codeweave census .` counts files admitted by the current policy. It does not parse every file or prove it will produce declarations. `rolesByLanguage` splits those files into code, tests, fixtures and generated-looking names. A filename such as `generated/mock_store.go` is a hint, not proof of generated code; it remains searchable. A matching fixture directory takes precedence in the census.
+
+`codeweave census . --preview --preview-exclude 'testData/'` does not edit the checkout or graph. Compare `indexableFiles` (current admission) with `preview.projectedFiles` (after the extra ordered ignore rules). The preview returns at most ten two-component directory groups and a total group count. Limits are 128 additional rules, 100,000 admitted paths, 16 MiB of path names and 4,096 projected directory groups. An over-limit preview is an error, not a purported complete count. Ordinary census results are not silently sampled.
+
+Full scans, scope checks and the watcher treat only the exact conventional runtime components `.spannercg`, `.spannercg-win` and `.spannercg-wsl` as Codeweave data directories. A project folder such as `.spannercg-notes` is not ignored solely for that prefix. This does not select or relocate an archive: pass `--db` to choose another file.

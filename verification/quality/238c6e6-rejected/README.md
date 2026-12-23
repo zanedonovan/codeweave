@@ -1,0 +1,4 @@
+# Rejected .64 workspace run
+The full clean-space retry of product `238c6e6` finished all 77 executable suites and five doctest suites, with **657 passes, one failure and no ignores** (Cargo exit 101). The unchanged `quality_guards` test found that `x.generated.go` was counted as ordinary code. Observed code/fixture/generated/test counts were `3/1/1/3`; expected `2/1/2/3`. This is a product regression: the strict assertion was not changed. The previous run had exhausted its filesystem and its partial results are not counted.
+
+The [receipt](receipt.json) binds the terminal logs, executable, archive, and exact outcomes to this subject. The [object inventory](object-manifest.json) and [profile inventory](profile-manifest.json) are retained for audit. The 564 nonempty retry profiles were compressed and verified separately. Neither run contributes coverage or passes to a corrected product. No external or mutation lane was started on this failed subject.

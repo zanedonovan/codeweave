@@ -5,11 +5,11 @@ mod managed_toml;
 mod project;
 pub(super) use project::{run as project, ProjectArgs};
 mod refresh;
-#[cfg(unix)]
-pub(crate) use refresh::install_archive_ignore;
 use anyhow::{ensure, Context, Result};
 use clap::{Args, ValueEnum};
 pub(super) use discovery::{catalog, discover, prepare, DiscoveryArgs, PrepareArgs};
+#[cfg(unix)]
+pub(crate) use refresh::install_archive_ignore;
 pub(super) use refresh::{run as refresh, RefreshArgs};
 use serde::de::{Deserialize, Deserializer, MapAccess, Visitor};
 use serde_json::{json, value::RawValue, Value};
@@ -396,4 +396,26 @@ pub(in crate::lifecycle) fn census(root: &Path, excludes: &[String], apply: bool
     value["mode"] = json!(if apply { "apply" } else { "dryRun" });
     value["newExcludes"] = json!(added);
     Ok(value)
+}
+
+#[cfg(all(unix, test))]
+mod detach_read_errors {
+    use super::*;
+    #[test]
+    fn missing_leaf_is_unchanged_but_nondirectory_parent_is_an_io_error() {
+        let temp = tempfile::tempdir().unwrap();
+        let missing = detach(temp.path(), "sample", false).unwrap();
+        assert_eq!(missing["changeNeeded"], false);
+        assert_eq!(missing["written"], false);
+        assert_eq!(temp.path().read_dir().unwrap().count(), 0);
+        let file = temp.path().join("plain");
+        std::fs::write(&file, b"preserve").unwrap();
+        let err = detach(&file, "sample", false).unwrap_err();
+        assert_eq!(
+            err.downcast_ref::<io::Error>().unwrap().kind(),
+            io::ErrorKind::NotADirectory
+        );
+        assert_eq!(std::fs::read(&file).unwrap(), b"preserve");
+        assert_eq!(temp.path().read_dir().unwrap().count(), 1);
+    }
 }

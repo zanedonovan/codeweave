@@ -716,3 +716,194 @@ fn custom_dev_target_and_gated_package_bin_withdraw_external_declarations() {
         }
     }
 }
+
+fn declared_standalone(g: &Snapshot) -> BTreeSet<(String, String, u32)> {
+    let ids: BTreeMap<_, _> = g
+        .files
+        .iter()
+        .flat_map(|f| f.nodes.iter())
+        .map(|n| (&n.id, &n.file_path))
+        .collect();
+    g.files
+        .iter()
+        .flat_map(|f| {
+            f.edges
+                .iter()
+                .filter(|e| e.metadata["basis"] == "rust-declared-module-tree")
+                .map(|e| {
+                    assert_eq!(e.metadata["conditionalRoot"], "src/lib.rs");
+                    assert_eq!(e.metadata["buildVerified"], false);
+                    (f.path.clone(), ids[&e.target].clone(), e.line.unwrap())
+                })
+        })
+        .collect()
+}
+#[test]
+fn explicit_src_lib_declared_tree_retracts_on_ignored_competitor_ambiguous_root_or_signature() {
+    let t = tempdir().unwrap();
+    let p = t.path();
+    let mut db = Store::memory().unwrap();
+    put(p, "src/lib.rs", "pub mod api;\npub mod inner;\n");
+    put(p,"src/api.rs","use crate::inner;\npub fn real(){inner::model::go(1);}\npub fn wrong(){inner::model::go();}\n");
+    put(p, "src/inner.rs", "pub mod model;\n");
+    put(p, "src/inner/model.rs", "pub fn go(_: i32) {}\n");
+    put(p, "noise/model.rs", "pub fn go(_: i32) {}\n");
+    put(p, ".gitignore", "src/inner/model/mod.rs\n");
+    let g = publish(p, &mut db);
+    let initial = declared_standalone(&g);
+    assert_eq!(
+        initial,
+        BTreeSet::from([("src/api.rs".to_owned(), "src/inner/model.rs".to_owned(), 2)])
+    );
+    for (extra, src) in [
+        ("src/inner/model/mod.rs", "pub fn go(_: i32) {}"),
+        ("src/main.rs", "fn main(){}"),
+        ("Cargo.toml", "bad = ]"),
+    ] {
+        put(p, extra, src);
+        let warm = publish(p, &mut db);
+        let fresh = publish(p, &mut Store::memory().unwrap());
+        assert_eq!(warm.revision, fresh.revision);
+        assert!(declared_standalone(&warm).is_empty(), "{extra}");
+        assert_eq!(declared_standalone(&warm), declared_standalone(&fresh));
+        fs::remove_file(p.join(extra)).unwrap();
+        assert_eq!(declared_standalone(&publish(p, &mut db)), initial);
+    }
+    put(
+        p,
+        "src/inner.rs",
+        "#[cfg(feature=\"maybe\")]\npub mod model;\n",
+    );
+    assert!(declared_standalone(&publish(p, &mut db)).is_empty());
+}
+#[test]
+fn absolute_sibling_import_requires_full_inert_regular_package_ancestry() {
+    let t = tempdir().unwrap();
+    let p = t.path();
+    let mut db = Store::memory().unwrap();
+    for path in [
+        "pkg/__init__.py",
+        "pkg/routes/__init__.py",
+        "pkg/other/__init__.py",
+    ] {
+        put(p, path, "");
+    }
+    put(
+        p,
+        "pkg/routes/caller.py",
+        "from pkg.routes import endpoints\nVALUE = endpoints\n",
+    );
+    put(p, "pkg/routes/endpoints.py", "def here(): pass\n");
+    put(p, "pkg/other/endpoints.py", "def decoy(): pass\n");
+    let edges = |g: &Snapshot| -> Vec<String> {
+        let ids: BTreeMap<_, _> = g
+            .files
+            .iter()
+            .flat_map(|f| f.nodes.iter())
+            .map(|n| (&n.id, &n.file_path))
+            .collect();
+        g.files
+            .iter()
+            .filter(|f| f.path == "pkg/routes/caller.py")
+            .flat_map(|f| f.edges.iter())
+            .filter(|e| e.metadata["basis"] == "python-same-regular-package")
+            .map(|e| ids[&e.target].clone())
+            .collect()
+    };
+    let yes = edges(&publish(p, &mut db));
+    assert_eq!(yes, ["pkg/routes/endpoints.py"]);
+    for (extra, src, reset) in [
+        ("pkg/__init__.py", "__path__=[]\n", Some("")),
+        ("pkg/routes/__init__.py", "endpoints = object()\n", Some("")),
+        ("pkg/routes/endpoints/__init__.py", "", None),
+    ] {
+        put(p, extra, src);
+        let warm = publish(p, &mut db);
+        let fresh = publish(p, &mut Store::memory().unwrap());
+        assert_eq!(warm.revision, fresh.revision);
+        assert!(edges(&warm).is_empty(), "{extra}");
+        if let Some(reset) = reset {
+            put(p, extra, reset)
+        } else {
+            fs::remove_file(p.join(extra)).unwrap()
+        }
+        assert_eq!(edges(&publish(p, &mut db)), yes);
+    }
+}
+#[test]
+fn authoritative_intermediate_python_initializer_or_standalone_module_withholds_heuristic() {
+    use prost::Message;
+    #[derive(Clone, PartialEq, Message)]
+    struct Doc {
+        #[prost(string, tag = "1")]
+        path: String,
+        #[prost(string, tag = "5")]
+        text: String,
+        #[prost(int32, tag = "6")]
+        encoding: i32,
+    }
+    #[derive(Clone, PartialEq, Message)]
+    struct Index {
+        #[prost(message, repeated, tag = "2")]
+        docs: Vec<Doc>,
+    }
+    let t = tempdir().unwrap();
+    let p = t.path().join("repo");
+    let root = "pub mod inner;\n";
+    let pk = "pass\n";
+    for (f, s) in [
+        ("src/lib.rs", root),
+        ("src/inner.rs", "pub mod target;\nmod caller;\n"),
+        ("src/inner/target.rs", "pub fn read(){}\n"),
+        (
+            "src/inner/caller.rs",
+            "pub fn run(){super::target::read();}\n",
+        ),
+        ("pkg/__init__.py", pk),
+        ("pkg/api/__init__.py", ""),
+        ("pkg/api/modx.py", "def f(): pass\n"),
+        ("pkg/api/c.py", "from pkg.api import modx\n"),
+    ] {
+        put(&p, f, s)
+    }
+    let bases = |g: &Snapshot| {
+        g.files
+            .iter()
+            .flat_map(|f| &f.edges)
+            .filter_map(|e| {
+                e.metadata["basis"]
+                    .as_str()
+                    .filter(|v| {
+                        matches!(
+                            *v,
+                            "rust-declared-module-tree" | "python-same-regular-package"
+                        )
+                    })
+                    .map(str::to_owned)
+            })
+            .collect::<BTreeSet<_>>()
+    };
+    let g = publish(&p, &mut Store::memory().unwrap());
+    assert_eq!(bases(&g).len(), 2);
+    let scip = t.path().join("scoped.scip");
+    let docs = [("src/lib.rs", root), ("pkg/__init__.py", pk)]
+        .map(|(p, s)| Doc {
+            path: p.into(),
+            text: s.into(),
+            encoding: 1,
+        })
+        .to_vec();
+    fs::write(&scip, Index { docs }.encode_to_vec()).unwrap();
+    let mut store = Store::memory().unwrap();
+    index(
+        &mut store,
+        &p,
+        "r",
+        &IndexOptions {
+            scip: vec![scip],
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert!(bases(&store.snapshot("r").unwrap().unwrap()).is_empty());
+}

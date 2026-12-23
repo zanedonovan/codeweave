@@ -1,0 +1,21 @@
+{
+  "scope": "Focused proposer-side tests only, independent complete .65 qualification pending",
+  "frozen_product": "907cf21d8d668fb076bad9a60ded605792638caf",
+  "source_fix": "a92aa686cb2c588bc58284ffb43a471abd173162",
+  "spec": "be32f0cff976813f0be5ab708960be7576c25e84",
+  "historical_rejection": "33b526fe5d872eada0387226a7d8e322b97cbca5",
+  "unchanged_fixture_blob": "d53203754bd1a16035853effe9414018d7bb6785",
+  "unchanged_fixture_sha256": "8734cdab3e17cf74edc17f4fb7cce421522c63be2671ca0223a73a0e4f100e1f",
+  "indexer": {
+    "name": "classification_includes_config_force_and_generated_test_fixture_precedence",
+    "outcome": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out",
+    "binary_sha256": "79508ec113d2e285dc5c44fc6ff5305a135ee44b509a50b7cb6b01c86e3983b9",
+    "log_sha256": "852d114bdde758b4f35a2fdc9553e245d8e1a35bb37ab0911893b7b2ceab14c8"
+  },
+  "core": {
+    "name": "generated::tests::exact_go_marker_is_a_basename_hint_not_a_directory_or_substring_rule",
+    "outcome": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 26 filtered out",
+    "binary_sha256": "bac86ef035f86d4b4f4725d2646ecdd7f4e02ff907f4970e35928e88203bbb53",
+    "log_sha256": "d4512b7038decfc8cb0b752309a04516ef9454552d8a87820930175316cae785"
+  }
+}

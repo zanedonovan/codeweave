@@ -1,0 +1,124 @@
+{
+  "product_commit": "907cf21d8d668fb076bad9a60ded605792638caf",
+  "verifier_commit": "243375a8bfda4935180e52c575fb70a9c625cd30",
+  "product_manifest_sha256": "cfd731daeba7a1abc70fca1be3a868febd93a07460c74110431ffd4e3ac2e8c0",
+  "sampler_sha256": "79dfad60838ba1a9bb666bf0c3e7aa06022829eeeeb26eed97ad93b91391d67d",
+  "samples_sha256": "7c4931ad31410e4293214eae7af75eb09c05182060bb040f829043803cea3897",
+  "linker_driver_sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+  "wrapper_sha256": "711b3b722fff4a040f4b8b3da0333700798025b2cdf16089f06db75e20850b67",
+  "link_samples_sha256": "2b1c3211de8e7890149d947a71cfeb4ecb93bb74eb35e088033029401475c7e5",
+  "links": {
+    "auxiliary_transports": {
+      "count": 93,
+      "last_completed": {
+        "stage": "auxiliary_transports",
+        "output": "probe-target/release/build/spannercg/3a60971685ea3e24/out/watch_queue_probe",
+        "start_ns": 1798039273184551974,
+        "end_ns": 1798039273373821711,
+        "start": {
+          "254:16": [
+            9508937728,
+            1110342
+          ],
+          "0:39": [
+            5225701376,
+            1275800
+          ]
+        },
+        "end": {
+          "254:16": [
+            9504043008,
+            1110341
+          ],
+          "0:39": [
+            5225701376,
+            1275800
+          ]
+        },
+        "exit": 0,
+        "arg_count": 297,
+        "arg_digest": "71124c8a8a6d23af88f010a6633cfdc2aaf9181b20b6ba64aace11564b601c77"
+      },
+      "at_launch_or_exit_min_available_bytes": {
+        "254:16": 9504043008,
+        "0:39": 4853067776
+      },
+      "at_launch_or_exit_min_available_inodes": {
+        "254:16": 1110341,
+        "0:39": 1274665
+      }
+    },
+    "workspace": {
+      "count": 166,
+      "last_completed": {
+        "stage": "workspace",
+        "output": "cov/debug/build/cg-kernel/890dc8253c8fe579/out/cg_kernel-890dc8253c8fe579",
+        "start_ns": 1798039630297096755,
+        "end_ns": 1798039630555591151,
+        "start": {
+          "254:16": [
+            1768804352,
+            1109752
+          ],
+          "0:39": [
+            1034555392,
+            1275776
+          ]
+        },
+        "end": {
+          "254:16": [
+            1671950336,
+            1109751
+          ],
+          "0:39": [
+            1034555392,
+            1275776
+          ]
+        },
+        "exit": 0,
+        "arg_count": 146,
+        "arg_digest": "47f118969eefb7007f8a3791c1718a0d92e945382834f9b5c6e08bd930788ea8"
+      },
+      "at_launch_or_exit_min_available_bytes": {
+        "254:16": 1518149632,
+        "0:39": 1034555392
+      },
+      "at_launch_or_exit_min_available_inodes": {
+        "254:16": 1109751,
+        "0:39": 1275776
+      }
+    }
+  },
+  "profile_location_pilot_sha256": "99a5019884793f1797ea45fbd730568d345ff716c5537444110d328f3a42d35b",
+  "scope": "Separate mounted filesystem observations, never a sum of capacities. Entry/exit samples are actual cc invocations for recognized Rust object arguments, not all toolchain internal commands or instantaneous peak. The separate regular reporter covers tests/external/merge and may miss peaks between observations.",
+  "interruption": {
+    "partial_helper_launch_prefix": 67,
+    "terminal_replay_later_entries": 192,
+    "prefix_sha256": "8743d6fd4749c68ab83c9559c418f324c50c19f556c40c3fbe736ac322d74164",
+    "incomplete_first_sampler_sha256": "80cca7159120ec9fc47028c5838bb513505ef0b289b08835cbec5c9623e4a952",
+    "workspace_and_all_external_results_from_later_session": true,
+    "note": "Earlier entry/exit link boundaries apply to the real partial helper dependency build, not a finished executable inventory. The later sampler and terminal helper/workspace outputs are separate. Device names across the host restart are not capacity to add."
+  },
+  "report_resume": {
+    "reason": "After the three completed LLVM exports, five example executables were already losslessly re-packed before a supplemental llvm-cov --format=lcov pass. The first lcov attempt stopped on its object-presence assertion before producing any line gap output. The same 100 executable identities were restored and verified against the first export; the reporting pass then completed on the original merged profile. No tests, profiles, aggregate coverage, or case outcomes were replaced.",
+    "original_objects_and_exports_sha256": {
+      "all-llvm-objects.json": "111bb79cd48bb585294c8472c20e264a86aa64285c871fd94f93da5abcbd57dc",
+      "coverage-workspace.json": "7ef2531bb6c2eba017a408b012e95863ba5b8f8457820d1bedf6e3ca18fc367a",
+      "coverage-workspace-and-external.json": "9d0f5da8e1d59825af4cbeae3f534f302e1ccc554082509485d6f995b8a996d0",
+      "coverage-runtime-binary.json": "c3ff5916a17c64b458dd3cd5207d6808d40ec4eeead5ab7cbe29577a97c15785",
+      "full-cov.json": "5ca3939d432f5e952475acf2f5565561edaf5dbc3a0688714ad468b42fcb57ae"
+    },
+    "line_gaps_sha256": "9595ada11268ee817bafff02b251d432fa6ff05ae984ae353eb529e5657bb958",
+    "storage_intervals": [
+      {
+        "file": "storage-main-sample.json",
+        "sha256": "19d6144a5f2aab78a0a24197620f9e1efbc0d46a8d8d630ab9631abbe8ce363e"
+      },
+      {
+        "file": "storage-report-sample.json",
+        "sha256": "2768479af489f27fbf7704fbbd8b5d588b8e5267b83ed349f69c8f2a1af837fb"
+      }
+    ],
+    "unmeasured_interval_seconds": 68
+  }
+}

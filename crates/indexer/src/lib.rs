@@ -22,6 +22,7 @@ mod go_unpack;
 mod goframe;
 mod grpc_registration;
 mod iac_links;
+pub mod import_catalog;
 mod import_evidence;
 mod java_factory;
 mod java_wiring;
@@ -63,6 +64,7 @@ mod wire;
 use anyhow::{bail, Context, Result};
 use cg_core::{Snapshot, Store};
 pub use changes::{source_changes, SourceChanges};
+pub use corpus::analysis as corpus_analysis;
 pub use corpus::{
     census, repo_id, repo_id_held, scope, validate_project_settings, Census, ProjectPolicy, Scope,
 };
@@ -73,7 +75,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.63";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.65";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -217,6 +219,7 @@ fn index_impl(
     let mut react_routes = react_routes::Bridge::default();
     let mut nest_mounts = route_candidates::NestMounts::default();
     let mut swift_wrappers = route_candidates::SwiftWrappers::default();
+    let mut kit_pages = route_candidates::KitPages::default();
     let mut pinia = pinia::Bridge::default();
     let mut registry_links = registry_links::Bridge::default();
     let mut erlang_c = erlang_c_links::Bridge::default();
@@ -409,6 +412,9 @@ fn index_impl(
         if lang == "lua" && !docs.contains_key(&path) {
             lua_layouts.scan(&graph, &text);
         }
+        if matches!(lang.as_str(), "svelte" | "typescript" | "javascript") {
+            kit_pages.scan(&graph, &text);
+        }
         if lang == "swift" {
             swift_wrappers.scan(&graph, &text);
         }
@@ -463,8 +469,17 @@ fn index_impl(
     let header_proof = import_evidence.prepare_headers(&corpus.dir, &std::path::absolute(root)?);
     if !header_proof.is_empty() {
         frame(&mut hasher, &serde_json::to_vec(&header_proof)?);
+        frame(&mut hasher, &serde_json::to_vec(import_evidence.visible_headers())?);
     }
     let covered: BTreeSet<_> = docs.keys().map(String::as_str).collect();
+    let kit_links = kit_pages.links(&corpus.dir, &files, &covered)?;
+    if !kit_links.is_empty() {
+        frame(&mut hasher, b"sveltekit-data");
+        frame(&mut hasher, &serde_json::to_vec(&kit_links)?);
+        for (path, edges) in kit_links {
+            local_links.entry(path).or_default().extend(edges);
+        }
+    }
     let swift_proof = swift_wrappers.links(&corpus.dir, &covered)?;
     if !swift_proof.is_empty() {
         frame(&mut hasher, b"swiftpm-wrappers");
@@ -533,7 +548,7 @@ fn index_impl(
         .chain(dispatch.apply(&covered))
         .chain(ts_member_calls.apply(&covered, &es_modules, &js_paths))
         .chain(ts_parameter_props.apply(&files, &covered, &es_modules, &js_paths))
-        .chain(cpp_links.apply(&covered))
+        .chain(cpp_links.apply(&covered, import_evidence.visible_headers()))
         .chain(cpp_factory.apply(&covered))
         .chain(gin.apply(&mut files, &modules, &covered))
         .chain(grpc_registration.apply(&modules, &covered))

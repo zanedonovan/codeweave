@@ -1,0 +1,38 @@
+{
+  "tool": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "source_sha256": {
+    "source_mask.rs": "ab5eabf6d8d721fd49da67a78f41eb5ca82d00a58d0fef017e43178ea7b45c80",
+    "theme_sections.rs": "c23b14c84d0bd6c43e4a96354b5954fb9637d59721b10fa4ba763e64f31d1fda"
+  },
+  "section_sha256": {
+    "projection": "8e2a24e85b8f496c8798584cb67ed4f8bbca0297a838c3d24dd28055dde314ef",
+    "theme_scope": "303560338b2c50acbfa21e0024d25dd7f80da41a6a41b984b828a03cdbf54e13"
+  },
+  "driver_sha256": "8f08fea4520f04aac24c0ce930c914b0e234beb60bf1bf0938e82daf89a493f7",
+  "script_sha256": "d0ac5df76152ae30c1da710164c74c894758d2dce4a89ed550d1e326fca8a188",
+  "baseline": 2,
+  "scope": "isolated unchanged production coordinate projection and theme qualification",
+  "mutations": [
+    {
+      "name": "use-utf8-when-utf16-requested",
+      "status": "killed",
+      "failing": [
+        "scalar_widths_and_newline"
+      ]
+    },
+    {
+      "name": "mask-line-feed",
+      "status": "killed",
+      "failing": [
+        "scalar_widths_and_newline"
+      ]
+    },
+    {
+      "name": "allow-ambiguous-theme-anchor",
+      "status": "killed",
+      "failing": [
+        "scope::tests::exact_theme_scope_and_slug_only"
+      ]
+    }
+  ]
+}

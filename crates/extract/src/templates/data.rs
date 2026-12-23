@@ -1,9 +1,9 @@
 // Copyright 2026 Google LLC; MIT, adapted from Liquid, MyBatis, Spring and Play extractors.
 use super::*;
-pub(super) fn build(w: &mut Writer<'_>) {
+pub(super) fn build(w: &mut Writer<'_>, canonical: bool) {
     match w.lang {
         "xml" => xml(w),
-        "liquid" => liquid(w),
+        "liquid" => liquid(w, canonical),
         "yaml" | "properties" => config(w),
         _ => {}
     }
@@ -212,10 +212,14 @@ fn xml(w: &mut Writer<'_>) {
         }
     }
 }
-fn liquid(w: &mut Writer<'_>) {
+fn liquid(w: &mut Writer<'_>, canonical: bool) {
     let file = w.root(false);
     let src = w.src;
     if w.path.to_ascii_lowercase().ends_with(".json") {
+        if canonical {
+            super::theme_sections::write(w, &file);
+            return;
+        }
         if let Ok(v) = serde_json::from_str::<serde_json::Value>(src) {
             if let Some(sections) = v["sections"].as_object() {
                 for obj in sections.values() {
@@ -289,7 +293,7 @@ fn liquid(w: &mut Writer<'_>) {
             if name.is_empty() {
                 continue;
             }
-            w.child(
+            let id = w.child(
                 &file,
                 "import",
                 name,
@@ -297,6 +301,12 @@ fn liquid(w: &mut Writer<'_>) {
                 format!("{}::import:{name}", w.path),
                 start..stop,
             );
+            // Match the source witness through the literal's closing quote,
+            // not the rest of the tag (which may contain unrelated values).
+            let end = operand.as_ptr() as usize - src.as_ptr() as usize + name.len() + 2;
+            if end - start <= 512 {
+                w.stored(&id).signature = Some(src[start..end].to_owned());
+            }
             let name_key = format!("{key}:{name}");
             w.child(
                 &file,

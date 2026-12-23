@@ -1,0 +1,434 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "9644ca35b9aa5a57ce4fe1a058f732c21745d76b43ebe0383883ee3098cb8429",
+  "suite_sha256": {
+    "integration/mcp-input-limits": "b473335bb8c64a9a13732a799f48066685fcc76985023c62012429c3f3de6fb3",
+    "mcp-require-project-path": "9d1a9e2a69f48a0e4d937d1ce7a0b1ae60f9da444feca7208441880d4e76f874",
+    "mcp-unindexed": "9f6d23a4ac2a7aab053be3e71bddba83724a3d5085d3a8d638f08a54810c0fed"
+  },
+  "harness_sha256": {
+    "mcp_scope/original.py": "fe8c4f918c509fc1ec9255fb7dcd2ca96ad20d0e3ad03cd63aefd083d10bcaf2",
+    "mcp_scope/adapter.mjs": "1cc3fbe7d1422fa6ecb6fbce321ab305fcb39f2b962d9c4cf12a16979c0645dd",
+    "mcp_scope/ordered.py": "cace8546b9c86af2d3230ab1311f90cdbe18a893f41c67209ae44db2daa5741b",
+    "mcp_scope/launcher.cjs": "656d6d2bc372de0d739cda1ad245f00d8c6aa23fe39f3870d6b5142f9aec826d",
+    "mcp_scope/sites.cjs": "8f4a90133fbf4de1f4515d6ef1fed2b0ae1958be9d915c8de1d22fca4038c01a",
+    "task_context/assertions.mjs": "bb750385bfdc030e23619b177fb5dc1dd5d66526446e546f9a5c29a297495ed5",
+    "portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7"
+  },
+  "scope": "23 untouched POSIX cases. Same explicit grants on each endpoint. Original ToolHandler API observes real negotiated native stdio. Direct process tests forward verbatim to rmcp; no injected initialized notification, rootUri routing or native envelope rewrite.",
+  "cases": [
+    {
+      "file": "integration/mcp-input-limits.test.ts",
+      "title": "MCP input size limits accepts a normal-sized query",
+      "line": 52,
+      "expect_sites": 1,
+      "condition": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "rust": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "file": "integration/mcp-input-limits.test.ts",
+      "title": "MCP input size limits rejects an oversize query on spannercg_search",
+      "line": 57,
+      "expect_sites": 2,
+      "condition": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: Native JSON-RPC -32602: invalid length for query",
+        "observed_assertion_calls": 0,
+        "asserted": false
+      }
+    },
+    {
+      "file": "integration/mcp-input-limits.test.ts",
+      "title": "MCP input size limits rejects an oversize query on spannercg_explore",
+      "line": 64,
+      "expect_sites": 2,
+      "condition": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: Native JSON-RPC -32602: invalid length for query",
+        "observed_assertion_calls": 0,
+        "asserted": false
+      }
+    },
+    {
+      "file": "integration/mcp-input-limits.test.ts",
+      "title": "MCP input size limits rejects an oversize symbol on spannercg_callers",
+      "line": 71,
+      "expect_sites": 2,
+      "condition": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: Native JSON-RPC -32602: invalid length for symbol",
+        "observed_assertion_calls": 0,
+        "asserted": false
+      }
+    },
+    {
+      "file": "integration/mcp-input-limits.test.ts",
+      "title": "MCP input size limits rejects an oversize symbol on spannercg_impact",
+      "line": 78,
+      "expect_sites": 2,
+      "condition": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: Native JSON-RPC -32602: invalid length for symbol",
+        "observed_assertion_calls": 0,
+        "asserted": false
+      }
+    },
+    {
+      "file": "integration/mcp-input-limits.test.ts",
+      "title": "MCP input size limits rejects an oversize projectPath",
+      "line": 85,
+      "expect_sites": 2,
+      "condition": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: Native JSON-RPC -32602: invalid length for projectPath",
+        "observed_assertion_calls": 0,
+        "asserted": false
+      }
+    },
+    {
+      "file": "integration/mcp-input-limits.test.ts",
+      "title": "MCP input size limits rejects an oversize path filter on spannercg_files",
+      "line": 95,
+      "expect_sites": 2,
+      "condition": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: Native JSON-RPC -32602: invalid length for path",
+        "observed_assertion_calls": 0,
+        "asserted": false
+      }
+    },
+    {
+      "file": "integration/mcp-input-limits.test.ts",
+      "title": "MCP input size limits rejects an oversize glob pattern on spannercg_files",
+      "line": 102,
+      "expect_sites": 2,
+      "condition": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: Native JSON-RPC -32602: invalid length for pattern",
+        "observed_assertion_calls": 0,
+        "asserted": false
+      }
+    },
+    {
+      "file": "integration/mcp-input-limits.test.ts",
+      "title": "MCP input size limits rejects a non-string projectPath",
+      "line": 109,
+      "expect_sites": 2,
+      "condition": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: Native JSON-RPC -32602: projectPath must be a string",
+        "observed_assertion_calls": 0,
+        "asserted": false
+      }
+    },
+    {
+      "file": "mcp-require-project-path.test.ts",
+      "title": "No-default-project requires projectPath in the schema (#993) marks projectPath required on spannercg_explore when no default project is loaded",
+      "line": 43,
+      "expect_sites": 2,
+      "condition": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [ 'query' ] to include 'projectPath'",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "file": "mcp-require-project-path.test.ts",
+      "title": "No-default-project requires projectPath in the schema (#993) requires projectPath on EVERY exposed tool, incl. ones with no prior required list",
+      "line": 50,
+      "expect_sites": 2,
+      "condition": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [ 'query' ] to include 'projectPath'",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "mcp-require-project-path.test.ts",
+      "title": "No-default-project requires projectPath in the schema (#993) does NOT mutate the shared module-level tools array (purity)",
+      "line": 64,
+      "expect_sites": 1,
+      "condition": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "rust": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "file": "mcp-require-project-path.test.ts",
+      "title": "No-default-project requires projectPath in the schema (#993) a missing projectPath with no default is still SUCCESS-shaped guidance, not isError",
+      "line": 71,
+      "expect_sites": 3,
+      "condition": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected true to be undefined",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "file": "mcp-require-project-path.test.ts",
+      "title": "A default project keeps projectPath OPTIONAL (#993) leaves projectPath optional when a default project is loaded",
+      "line": 99,
+      "expect_sites": 2,
+      "condition": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "rust": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "mcp-require-project-path.test.ts",
+      "title": "A default project keeps projectPath OPTIONAL (#993) a bare call (no projectPath) still falls back to the default project",
+      "line": 105,
+      "expect_sites": 3,
+      "condition": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be undefined",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "file": "mcp-unindexed.test.ts",
+      "title": "No-root-index session policy initialize returns the per-project instructions (not \"inactive\", not the full playbook)",
+      "line": 121,
+      "expect_sites": 5,
+      "condition": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 5,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'Read-only code graph. Results come fr…' to match /projectPath/",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "mcp-unindexed.test.ts",
+      "title": "No-root-index session policy tools/list exposes the tools even when the server root has no index (#964)",
+      "line": 139,
+      "expect_sites": 2,
+      "condition": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "rust": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "mcp-unindexed.test.ts",
+      "title": "No-root-index session policy a query by projectPath reaches an INDEXED sub-project of an unindexed root (monorepo) (#964)",
+      "line": 149,
+      "expect_sites": 3,
+      "condition": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected true to be undefined",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "file": "mcp-unindexed.test.ts",
+      "title": "No-root-index session policy an INDEXED workspace still gets the full playbook and the explore tool",
+      "line": 178,
+      "expect_sites": 4,
+      "condition": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'Read-only code graph. Results come fr…' to match /How to query/",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "file": "mcp-unindexed.test.ts",
+      "title": "No-error policy on expected conditions cross-project query to an unindexed path is SUCCESS-shaped guidance, not isError",
+      "line": 210,
+      "expect_sites": 4,
+      "condition": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected true to be undefined",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "file": "mcp-unindexed.test.ts",
+      "title": "No-error policy on expected conditions no-default-project (working-directory detection miss) is SUCCESS-shaped guidance",
+      "line": 222,
+      "expect_sites": 3,
+      "condition": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected true to be undefined",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    },
+    {
+      "file": "mcp-unindexed.test.ts",
+      "title": "No-error policy on expected conditions sensitive-path refusal stays a hard error (no retry encouragement)",
+      "line": 231,
+      "expect_sites": 2,
+      "condition": "POSIX",
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "rust": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      }
+    },
+    {
+      "file": "mcp-unindexed.test.ts",
+      "title": "search kind filter kind: 'type' (the advertised enum value) finds type aliases",
+      "line": 263,
+      "expect_sites": 3,
+      "condition": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be undefined",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      }
+    }
+  ],
+  "counts": {
+    "reference": 23,
+    "rust": 5
+  }
+}
