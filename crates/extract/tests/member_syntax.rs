@@ -444,3 +444,41 @@ fn c_guards_and_cpp_type_names_do_not_hide_independent_semantics() {
         "operator unsigned int"
     );
 }
+
+#[test]
+fn explicit_dereference_member_is_a_source_use_not_blanket_operator_recovery() {
+    let source = "struct It { int operator*() const { return 1; } };\r\n/* 🧭 */ int read_it(const It &it) { return it.operator *(); }\r\n";
+    let g = extract("fixture.cpp", source, "cpp").unwrap();
+    let r = g
+        .references
+        .iter()
+        .find(|r| r.reference_name == "it.operator*")
+        .unwrap();
+    assert_eq!(
+        (r.line, r.column),
+        (
+            2,
+            source
+                .lines()
+                .nth(1)
+                .unwrap()
+                .split("it.operator")
+                .next()
+                .unwrap()
+                .encode_utf16()
+                .count() as u32
+        )
+    );
+    assert!(g
+        .diagnostics
+        .iter()
+        .any(|d| d.contains("cpp_explicit_member_operator")));
+    for bad in [
+        source.replace("operator *()", "operator *(other)"),
+        source.replace("operator *()", "operator /* ambiguous */ *()"),
+        source.replace("operator *()", "operator **()"),
+        format!("{} int missing = (;", source),
+    ] {
+        assert!(extract("fixture.cpp", &bad, "cpp").is_err(), "{bad}");
+    }
+}

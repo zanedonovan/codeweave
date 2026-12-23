@@ -1,0 +1,404 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "3b3643d6b622e07be259906ffc27980d85db05f3d33d9d152720acfb5fd7aaa3",
+  "suite_sha256": {
+    "explore-output-budget": "a9a7911ec121fe955b68f3ac2e7af221238f4d3c5f3013e0097a82b7f31b38e7",
+    "explore-result-count": "5c2ec8d1507d37f5d11890bdea0f353970ac4b556f9837f5c31c08ebcdb81fb6",
+    "explore-synth-constant-endpoints": "bb380362db43bd78f2d317412811ed1f27c560fc410ce134182bf1c58e3c38bf"
+  },
+  "harness_sha256": {
+    "curated_explore/original.py": "75ebdd110a2d1d38841ad75e665572d4acb2aa8c27b4cc9d3b2c50113effe64f",
+    "curated_explore/adapter.mjs": "e64ddaf84a418696e9ac113c28d728a9b9b6814ba1f157942e177ca7328825dc",
+    "cli_entrypoints/literals.cjs": "d5539e8ab08ed9cbcc00e8359aa7d8a8402db56b9421930718d8e2a2da1d2ef1",
+    "task_context/assertions.mjs": "bb750385bfdc030e23619b177fb5dc1dd5d66526446e546f9a5c29a297495ed5",
+    "portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "config_navigation/adapter.mjs": "edd064c528f58a9d91c00b9f46b5c3bc86f86a6ae05bf08c9cc89eba4a9eb509"
+  },
+  "scope": "Raw native MCP JSON text unchanged, not fabricated Markdown. #195 uses original JS ceiling as independent oracle. A passing absence-of-Markdown predicate is not feature equivalence; see separate typed controls.",
+  "counts": {
+    "reference": {
+      "executed": 19,
+      "passed": 19,
+      "assertion_calls": 57
+    },
+    "rust": {
+      "executed": 9,
+      "passed": 4,
+      "assertion_calls": 13
+    },
+    "retained": {
+      "executed": 9,
+      "passed": 4,
+      "assertion_calls": 13
+    }
+  },
+  "cases": [
+    {
+      "file": "explore-output-budget.test.ts",
+      "title": "getExploreOutputBudget returns a strictly smaller total cap for small projects than for huge ones",
+      "line": 25,
+      "expect_sites": 3,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "rust": null,
+      "retained": null,
+      "unpaired_reason": "JS UTF-16/Markdown renderer and advisory-call policies have no matching native helper ABI"
+    },
+    {
+      "file": "explore-output-budget.test.ts",
+      "title": "getExploreOutputBudget caps total output well under 8000 tokens (~32k chars) on small projects",
+      "line": 33,
+      "expect_sites": 1,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "rust": null,
+      "retained": null,
+      "unpaired_reason": "JS UTF-16/Markdown renderer and advisory-call policies have no matching native helper ABI"
+    },
+    {
+      "file": "explore-output-budget.test.ts",
+      "title": "getExploreOutputBudget caps medium-large projects at the inline tool-result ceiling (~24k) so the result is never externalized",
+      "line": 38,
+      "expect_sites": 2,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "rust": null,
+      "retained": null,
+      "unpaired_reason": "JS UTF-16/Markdown renderer and advisory-call policies have no matching native helper ABI"
+    },
+    {
+      "file": "explore-output-budget.test.ts",
+      "title": "getExploreOutputBudget uses tier breakpoints matching getExploreBudget so call-count and output-budget agree on a project",
+      "line": 48,
+      "expect_sites": 10,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 10,
+        "asserted": true
+      },
+      "rust": null,
+      "retained": null,
+      "unpaired_reason": "JS UTF-16/Markdown renderer and advisory-call policies have no matching native helper ABI"
+    },
+    {
+      "file": "explore-output-budget.test.ts",
+      "title": "getExploreOutputBudget gates off \"Additional relevant files\", completeness signal, and budget note on small projects",
+      "line": 79,
+      "expect_sites": 3,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "rust": null,
+      "retained": null,
+      "unpaired_reason": "JS UTF-16/Markdown renderer and advisory-call policies have no matching native helper ABI"
+    },
+    {
+      "file": "explore-output-budget.test.ts",
+      "title": "getExploreOutputBudget keeps all meta-text on for projects that earn the breadth signal (>=500 files)",
+      "line": 86,
+      "expect_sites": 3,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "rust": null,
+      "retained": null,
+      "unpaired_reason": "JS UTF-16/Markdown renderer and advisory-call policies have no matching native helper ABI"
+    },
+    {
+      "file": "explore-output-budget.test.ts",
+      "title": "getExploreOutputBudget keeps the Relationships section on for medium+ tiers — small tiers drop it to maximize body density",
+      "line": 93,
+      "expect_sites": 4,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 4,
+        "asserted": true
+      },
+      "rust": null,
+      "retained": null,
+      "unpaired_reason": "JS UTF-16/Markdown renderer and advisory-call policies have no matching native helper ABI"
+    },
+    {
+      "file": "explore-output-budget.test.ts",
+      "title": "getExploreOutputBudget caps the per-file header symbol list more tightly on small projects",
+      "line": 104,
+      "expect_sites": 2,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "rust": null,
+      "retained": null,
+      "unpaired_reason": "JS UTF-16/Markdown renderer and advisory-call policies have no matching native helper ABI"
+    },
+    {
+      "file": "explore-output-budget.test.ts",
+      "title": "getExploreOutputBudget uses a tighter clustering gap threshold on small projects to break runaway single clusters",
+      "line": 114,
+      "expect_sites": 1,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "rust": null,
+      "retained": null,
+      "unpaired_reason": "JS UTF-16/Markdown renderer and advisory-call policies have no matching native helper ABI"
+    },
+    {
+      "file": "explore-output-budget.test.ts",
+      "title": "getExploreOutputBudget handles the boundary file counts exactly (off-by-one regression guard)",
+      "line": 120,
+      "expect_sites": 8,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 8,
+        "asserted": true
+      },
+      "rust": null,
+      "retained": null,
+      "unpaired_reason": "JS UTF-16/Markdown renderer and advisory-call policies have no matching native helper ABI"
+    },
+    {
+      "file": "explore-output-budget.test.ts",
+      "title": "spannercg_explore output respects the adaptive budget keeps total output under the small-project cap",
+      "line": 195,
+      "expect_sites": 1,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "rust": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "retained": {
+        "status": "failed",
+        "failure": "AssertionError: expected 13809 to be less than 13500",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "unpaired_reason": null
+    },
+    {
+      "file": "explore-output-budget.test.ts",
+      "title": "spannercg_explore output respects the adaptive budget omits the meta-text gated off for small projects",
+      "line": 204,
+      "expect_sites": 3,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "rust": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "retained": {
+        "status": "passed",
+        "observed_assertion_calls": 3,
+        "asserted": true
+      },
+      "unpaired_reason": null
+    },
+    {
+      "file": "explore-output-budget.test.ts",
+      "title": "spannercg_explore output respects the adaptive budget still includes the Relationships section — it is the cheapest structural signal",
+      "line": 212,
+      "expect_sites": 1,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "retained": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "unpaired_reason": null
+    },
+    {
+      "file": "explore-output-budget.test.ts",
+      "title": "spannercg_explore output respects the adaptive budget prefixes source lines with line numbers by default (cat -n style)",
+      "line": 222,
+      "expect_sites": 1,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "retained": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "unpaired_reason": null
+    },
+    {
+      "file": "explore-output-budget.test.ts",
+      "title": "spannercg_explore output respects the adaptive budget omits line numbers when SPANNERCG_EXPLORE_LINENUMS=0",
+      "line": 230,
+      "expect_sites": 1,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "rust": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "retained": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "unpaired_reason": null
+    },
+    {
+      "file": "explore-output-budget.test.ts",
+      "title": "spannercg_explore output respects the adaptive budget uses language-neutral omission markers (no C-style // in the output)",
+      "line": 243,
+      "expect_sites": 2,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "rust": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "retained": {
+        "status": "passed",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "unpaired_reason": null
+    },
+    {
+      "file": "explore-output-budget.test.ts",
+      "title": "spannercg_explore output respects the adaptive budget does not collapse a whole-file class into just its header (envelope filter)",
+      "line": 252,
+      "expect_sites": 1,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "retained": {
+        "status": "passed",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "unpaired_reason": null
+    },
+    {
+      "file": "explore-result-count.test.ts",
+      "title": "spannercg_explore — curated result count (#1046) header file count equals the number of rendered source sections",
+      "line": 84,
+      "expect_sites": 5,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 5,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected null not to be null",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "retained": {
+        "status": "failed",
+        "failure": "AssertionError: expected null not to be null",
+        "observed_assertion_calls": 1,
+        "asserted": true
+      },
+      "unpaired_reason": null
+    },
+    {
+      "file": "explore-synth-constant-endpoints.test.ts",
+      "title": "spannercg_explore — synthesized constant→constant edges surface on small repos surfaces an RTK thunk→thunk hop (both `constant`) in the Dynamic-dispatch links section",
+      "line": 50,
+      "expect_sites": 5,
+      "parameter_id": null,
+      "reference": {
+        "status": "passed",
+        "observed_assertion_calls": 5,
+        "asserted": true
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"blastRadius\":{\"groups\":[],\"heuristi…' to contain '**Dynamic-dispatch links among your s…'",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "retained": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"blastRadius\":{\"groups\":[],\"heuristi…' to contain '**Dynamic-dispatch links among your s…'",
+        "observed_assertion_calls": 2,
+        "asserted": true
+      },
+      "unpaired_reason": null
+    }
+  ]
+}

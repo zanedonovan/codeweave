@@ -22,6 +22,9 @@ fn main() -> Result<()> {
     let r: Request = serde_json::from_slice(&bytes)?;
     let v = match r.operation.as_str() {
         "descriptor" => cg_indexer::parse_scip_descriptor(&r.descriptor).unwrap_or(Value::Null),
+        "inputs" => json!(cg_indexer::discover_scip_inputs(&r.paths)?),
+        "header" => json!(cg_indexer::scip_header(&r.descriptor)),
+        "group-digest" => json!(cg_indexer::scip_grouping_digest(&r.descriptor)?),
         "documents" => cg_indexer::inspect_scip_documents(&r.paths)?,
         "graph" => {
             let db = cg_core::Store::open_read_only(&r.archive.context("missing archive")?)?;

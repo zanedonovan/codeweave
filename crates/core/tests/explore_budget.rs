@@ -376,3 +376,68 @@ mod caller_sites {
             .contains("harmless"));
     }
 }
+
+#[test]
+fn same_named_files_in_two_repositories_have_independent_display_allowances() {
+    use cg_core::Reference;
+    let key = "rust cargo fixtures 1.0 ExternalTarget().";
+    let file = |nodes: Vec<Node>, references| GraphFile {
+        path: "src/lib.rs".into(),
+        language: "rust".into(),
+        source: Some("x".repeat(3500)),
+        nodes,
+        references,
+        ..GraphFile::default()
+    };
+    let node = |id: &str, scip| Node {
+        id: id.into(),
+        name: id.into(),
+        qualified_name: id.into(),
+        kind: "function".into(),
+        file_path: "src/lib.rs".into(),
+        language: "rust".into(),
+        start_line: 1,
+        end_line: 1,
+        scip_symbol: scip,
+        ..Node::default()
+    };
+    let mut store = Store::memory().unwrap();
+    let mut publish = |repo: &str, f| {
+        store
+            .replace(&Snapshot {
+                repo: repo.into(),
+                revision: "one".into(),
+                files: vec![f],
+            })
+            .unwrap()
+    };
+    publish(
+        "library",
+        file(vec![node("ExternalTarget", Some(key.into()))], vec![]),
+    );
+    publish(
+        "consumer",
+        file(
+            vec![node("ClientEntry", None)],
+            vec![Reference {
+                from_node_id: "ClientEntry".into(),
+                reference_kind: "calls".into(),
+                reference_name: "ExternalTarget".into(),
+                scip_symbol: Some(key.into()),
+                line: 1,
+                column: 10,
+                ..Reference::default()
+            }],
+        ),
+    );
+    let r = store
+        .query(Some("consumer"), "explore", &json!({"query":"ClientEntry"}))
+        .unwrap();
+    assert_eq!(
+        r["counts"],
+        json!({"declarations":2,"nodes":2,"files":2,"filesWithSource":2})
+    );
+    assert_eq!(r["fileSourceByteBudget"], 4800);
+    assert_eq!(r["sourceBytes"], 6400);
+    assert_eq!(r["edges"][0]["provenance"], "scip");
+}

@@ -195,6 +195,9 @@ pub fn decode(raw: EmitOut, path: &str, lang: &str, canonical: bool) -> Result<G
         let v = Reference {
             from_node_id,
             reference_name: a.req(&r, 16)?,
+            // ABI v2 carries no arbitrary path string here: bit 0 selects only
+            // this extraction's own path. Leave ordinary references unmarked.
+            source_file_path: (r.u8(5)? & 1 != 0).then(|| path.to_owned()),
             reference_kind: if k == FUNCTION_REF_CODE {
                 "function_ref"
             } else {

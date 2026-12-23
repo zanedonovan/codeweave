@@ -1,0 +1,39 @@
+{
+  "binary_sha256": "71cfb6ac7212c9d372a9898cfcd62dcbb4479912579b72a274915e9e372b3159",
+  "runner_sha256": "8154f72b48b85da61a168d0ef0bd19bc7812744aebd4ba09e9218b2b8c149613",
+  "fixture_sha256": "0409f837747c127c36758b102c8818c5ee248c4f77b5a835a54711dbda89dd6b",
+  "persisted_definitions": 3000,
+  "normalized_result_bytes": {
+    "1": 463,
+    "100": 24110
+  },
+  "checks": [
+    "3000 distinct persisted fixture definitions",
+    "malformed configured tool fails at startup",
+    "protocol negotiated",
+    "configured subset exactly node and search",
+    "both listed tools annotate four policies",
+    "null query refused through JSON-RPC invalid params",
+    "empty query refused through JSON-RPC invalid params",
+    "excessive limit refused through JSON-RPC invalid params",
+    "negative limit refused through JSON-RPC invalid params",
+    "string limit refused through JSON-RPC invalid params",
+    "unknown tool not enabled refused through JSON-RPC invalid params",
+    "missing symbol/file refused through JSON-RPC invalid params",
+    "object query refused through JSON-RPC invalid params",
+    "no client-supplied path switches checkout",
+    "default repository does not return the sibling marker",
+    "explicit repo switch selects a published sibling in the same DB trust domain",
+    "CLI equals MCP at 1",
+    "result bound and honest truncation at 1",
+    "only unique matching function nodes at 1",
+    "CLI equals MCP at 100",
+    "result bound and honest truncation at 100",
+    "only unique matching function nodes at 100",
+    "exact last indexed function is reachable",
+    "clean stdio shutdown",
+    "other-repo marker not logged",
+    "same executable after probe"
+  ],
+  "scope": "Actual persisted synthetic Python project, real CLI+stdio. A default repo is not an ACL; same physical database is one trust domain; normalized JSON byte counts are not token statistics or a measurement of protocol maximum."
+}

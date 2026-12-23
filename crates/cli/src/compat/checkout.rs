@@ -126,16 +126,19 @@ impl Checkout {
     }
     #[cfg(unix)]
     pub(super) fn read_verified(&self, path: &str, expected: &str) -> Result<String> {
+        Self::matched_bytes(&self.open_existing(path)?, expected)?
+            .context("checkout source differs from the indexed revision; sync first")
+    }
+    #[cfg(unix)]
+    pub(super) fn matched_bytes(file: &std::fs::File, expected: &str) -> Result<Option<String>> {
         use std::io::Read;
-        let file = self.open_existing(path)?;
         let mut data = Vec::new();
         file.take(MAX + 1).read_to_end(&mut data)?;
         ensure!(data.len() as u64 <= MAX, "source exceeds read budget");
-        ensure!(
-            format!("{:x}", Sha256::digest(&data)) == expected,
-            "checkout source differs from the indexed revision; sync first"
-        );
-        Ok(String::from_utf8(data)?)
+        if format!("{:x}", Sha256::digest(&data)) != expected {
+            return Ok(None);
+        }
+        Ok(Some(String::from_utf8(data)?))
     }
     #[cfg(not(unix))]
     pub(super) fn read_verified(&self, _: &str, _: &str) -> Result<String> {

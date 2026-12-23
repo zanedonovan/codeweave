@@ -584,3 +584,158 @@ mod imported_field {
         }
     }
 }
+
+#[test]
+fn mybatis_includes_select_only_a_compatible_source_variant() {
+    let root = tempfile::tempdir().unwrap();
+    let d = root.path();
+    put(d, "pom.xml", "<project/>");
+    let defs = r#"<mapper namespace='demo.Ops'>
+<sql id='cols'>generic</sql>
+<sql id='cols' databaseId='pg'>pg_column</sql>
+<sql id='onlyPg' databaseId='pg'>pg_only</sql>
+</mapper>"#;
+    let calls = r#"<mapper namespace='demo.Read'>
+<select id='pg' databaseId='pg'><include refid='demo.Ops.cols'/></select>
+<select id='mysql' databaseId='mysql'><include refid='demo.Ops.cols'/></select>
+<select id='unknown'><include refid='demo.Ops.cols'/></select>
+<select id='unknownOnly'><include refid='demo.Ops.onlyPg'/></select>
+<select id='wrong' databaseId='mysql'><include refid='demo.Ops.onlyPg'/></select>
+<select id='dynamic' databaseId='${key}'><include refid='demo.Ops.cols'/></select>
+<sql id='inner'><include refid='demo.Ops.cols'/></sql>
+<sql id='innerPg' databaseId='pg'><include refid='demo.Ops.cols'/></sql>
+</mapper>"#;
+    put(d, "a/defs.xml", defs);
+    put(d, "read.xml", calls);
+    let mut store = Store::memory().unwrap();
+    let edges = |s: &Snapshot| -> BTreeSet<(String, u32)> {
+        let nodes = s
+            .files
+            .iter()
+            .flat_map(|f| &f.nodes)
+            .map(|n| (n.id.as_str(), n))
+            .collect::<BTreeMap<_, _>>();
+        s.files
+            .iter()
+            .filter(|f| f.path == "read.xml")
+            .flat_map(|f| &f.edges)
+            .filter(|e| e.kind == "references")
+            .map(|e| {
+                let t = nodes[e.target.as_str()];
+                assert_eq!(t.file_path, "a/defs.xml");
+                assert_eq!(e.metadata["basis"], "mybatis:include");
+                assert_eq!(e.metadata["runtimeVerified"], false);
+                (nodes[e.source.as_str()].name.clone(), t.start_line)
+            })
+            .collect()
+    };
+    let expected = BTreeSet::from([("pg".into(), 3), ("mysql".into(), 2), ("innerPg".into(), 3)]);
+    let local = run(&mut store, d);
+    assert_eq!(edges(&local), expected);
+    put(
+        d,
+        "a/defs.xml",
+        &defs.replace(
+            " databaseId='pg'>pg_column",
+            " databaseId='${vendor}'>pg_column",
+        ),
+    );
+    assert!(edges(&run(&mut store, d)).is_empty());
+    put(d, "a/defs.xml", defs);
+    put(
+        d,
+        "duplicate.xml",
+        "<mapper namespace='demo.Ops'><sql id='cols' databaseId='pg'/></mapper>",
+    );
+    assert!(edges(&run(&mut store, d)).is_empty());
+    fs::remove_file(d.join("duplicate.xml")).unwrap();
+    put(d, "second/pom.xml", "<project/>");
+    put(d, "second/defs.xml", defs);
+    assert_eq!(edges(&run(&mut store, d)), expected);
+    put(
+        d,
+        "a/defs.xml",
+        &defs.replace("<sql id='cols' databaseId='pg'>pg_column</sql>", ""),
+    );
+    let fallback = BTreeSet::from([
+        ("pg".into(), 2),
+        ("mysql".into(), 2),
+        ("unknown".into(), 2),
+        ("inner".into(), 2),
+        ("innerPg".into(), 2),
+    ]);
+    assert_eq!(edges(&run(&mut store, d)), fallback);
+    put(d, "a/defs.xml", defs);
+    assert_eq!(edges(&run(&mut store, d)), expected);
+}
+
+#[test]
+fn dynamic_fragment_id_or_invalid_marker_does_not_certify_an_unconditional_include() {
+    let root = tempfile::tempdir().unwrap();
+    let d = root.path();
+    put(d, "pom.xml", "<project/>");
+    let definition = "<mapper namespace='demo.Ops'><sql id='cols'>default</sql></mapper>";
+    put(d, "defs.xml", definition);
+    put(
+        d,
+        "calls.xml",
+        "<mapper namespace='demo.Ops'><select id='fetch'><include refid='cols'/></select></mapper>",
+    );
+    let mut st = Store::memory().unwrap();
+    let has =
+        |s: Snapshot| pairs(&s).contains(&p("calls.xml:fetch", "references", "defs.xml:cols"));
+    assert!(has(run(&mut st, d)));
+    for conflict in [
+        "<sql id='${some.id}'/>",
+        "<sql id='&#99;ols'/>",
+        "<sql id='demo.Ops.cols'/>",
+        "<sql id='cols' databaseId=''/>",
+        "<sql id='cols' databaseId='${vendor}'/>",
+    ] {
+        put(
+            d,
+            "comp.xml",
+            &format!("<mapper namespace='demo.Ops'>{conflict}</mapper>"),
+        );
+        assert!(!has(run(&mut st, d)), "{conflict}");
+    }
+    fs::remove_file(d.join("comp.xml")).unwrap();
+    fs::remove_file(d.join("pom.xml")).unwrap();
+    assert!(!has(run(&mut st, d)));
+}
+
+#[test]
+fn short_xml_namespace_and_dynamic_refid_are_not_interchangeable() {
+    let root = tempfile::tempdir().unwrap();
+    let d = root.path();
+    put(d, "pom.xml", "<project/>");
+    put(
+        d,
+        "defs.xml",
+        "<mapper namespace='lib'><sql id='cols'>field</sql></mapper>",
+    );
+    let src =
+        "<mapper namespace='app'><select id='fetch'><include refid='lib.cols'/></select></mapper>";
+    put(d, "read.xml", src);
+    let mut store = Store::memory().unwrap();
+    let has = |s: Snapshot| pairs(&s).contains(&p("read.xml:fetch", "references", "defs.xml:cols"));
+    assert!(has(run(&mut store, d)));
+    for bad in ["lib::cols", "lib..cols", "${ns}.cols", "lib.&#99;ols"] {
+        put(d, "read.xml", &src.replace("lib.cols", bad));
+        assert!(!has(run(&mut store, d)), "{bad}");
+    }
+    put(d, "read.xml", src);
+    put(
+        d,
+        "other.xml",
+        "<mapper namespace='${other}'><sql id='cols'/></mapper>",
+    );
+    assert!(!has(run(&mut store, d)));
+    fs::remove_file(d.join("other.xml")).unwrap();
+    put(
+        d,
+        "duplicate.xml",
+        "<mapper namespace='app'><select id='fetch'/></mapper>",
+    );
+    assert!(!has(run(&mut store, d)));
+}

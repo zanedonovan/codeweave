@@ -1,0 +1,44 @@
+{
+  "commit": "2575b5fe167e0df2b08707f48160e440700fab5d",
+  "runs": [
+    {
+      "command": "cargo test --offline --locked -p cg-core --test navigation_contract",
+      "source": "crates/core/tests/navigation_contract.rs",
+      "source_sha256": "450ab51d6e3cc0f31614df912cc83db7a4dd4ed026f58284fcf803a954c68824",
+      "test_output_sha256": "3c5da639e65830176efc75eafa353374ccae2d6c5f7038b5a66bddea2ff9ef40",
+      "passed": [
+        "cancelled_and_corrupt_read_views_do_not_contaminate_other_repositories_or_next_revision",
+        "local_graph_observations::same_view_reports_directed_cycles_context_and_site_counts_not_runtime_claims",
+        "kind_scan_keeps_one_wal_view_and_rejects_partial_results",
+        "local_graph_observations::held_wal_view_stays_scoped_and_fresh_reads_drop_ambiguous_scip_and_removed_paths",
+        "local_graph_observations::multi_parent_and_containment_cycles_never_masquerade_as_unambiguous_depth",
+        "node_file_view_lists_distinct_incoming_files_with_a_truthful_cap",
+        "local_graph_observations::response_budget_rejects_repeated_long_labels_without_discarding_sites_or_small_metrics",
+        "local_graph_observations::bounded_cycle_witnesses_are_real_edges_and_dont_serialize_untrusted_evidence_labels",
+        "retained_observation_checks_identity_before_source_and_scope",
+        "search_treats_unknown_and_empty_fields_as_text_not_permission_to_list_everything",
+        "repeated_call_sites_and_cycle_expose_edge_budget_separately_from_node_budget",
+        "shortest_impact_distance_survives_zero_cost_containment_and_cycles",
+        "structural_call_qualifier_is_retained_and_withdrawn_without_relabeling_compiler_sites",
+        "virtual_dispatch_is_a_site_qualifier_not_execution_or_a_mutable_rowid",
+        "fixed_context_caps_have_honest_truncation_and_closed_edge_endpoints",
+        "local_graph_observations::short_edge_ids_must_not_expand_duplicated_long_paths_without_bound",
+        "local_graph_observations::invalid_archives_legacy_values_and_oversize_fact_rows_fail_closed_but_retained_bytes_are_not_loaded",
+        "ubiquitous_text_exceeds_real_vm_budget_but_a_rare_literal_is_still_available"
+      ],
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "command": "cargo test --offline --locked -p spannercg --lib held_source_changes_never_certify_the_new_visible_name",
+      "source": "crates/cli/src/compat/observation.rs",
+      "source_sha256": "5b9ef0a67b7ea622dfe073f710b41844cf66821a9431b682ae263b6cb5133271",
+      "test_output_sha256": "f173df0b3f977bfa891cfb3501580e314cc54aeb746fb69ace84136057dab72b",
+      "passed": [
+        "compat::observation::tests::held_source_changes_never_certify_the_new_visible_name"
+      ],
+      "failed": 0,
+      "ignored": 0
+    }
+  ]
+}

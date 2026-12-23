@@ -1,0 +1,17 @@
+{
+  "platform": "linux",
+  "periodic_reconcile_seconds": 3600,
+  "initial_revision": "cg1-ast:c3f27e825df46cb8569435b26b5d23e6fc8c6dfd464c634678fcdb162ea1e0fd",
+  "queued_revision": "cg1-ast:fc9a85141f1b3fb44c60ecc9df0c44e23f8b5bcfdcce4e6b3433ea9a26bcbd8c",
+  "repaired_revision": "cg1-ast:099d6e0be303f32ba21a5f9b3d9170e7624ad78933cf68f8c9da26515c9467d5",
+  "busy_message_and_old_reader_unchanged": true,
+  "directory_mutation_events_during_post_unlock_retry": 0,
+  "single_link_invalid_config_reached_degraded": true,
+  "config_repair_from_checkout_not_outside": true,
+  "recovery_observed_in_same_process": true,
+  "pinned_reader_still_sees_initial_marker": true,
+  "separate_linked_config_startup_exit": 1,
+  "linked_config_published_repos": 0,
+  "cli_sha256": "71cfb6ac7212c9d372a9898cfcd62dcbb4479912579b72a274915e9e372b3159",
+  "script_sha256": "deeb2bfe346669c76c6b5d9f11b9dbda1ff6529ef0b8e50c3214ca4c9019e531"
+}

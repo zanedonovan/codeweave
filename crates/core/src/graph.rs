@@ -166,7 +166,7 @@ pub(crate) fn walk_scoped(
             steps.insert(0, (false, Relation::Child, 0));
         }
         for (dir, mode, cost) in steps {
-            let rows = adjacent(db, &key, dir, mode, edge_cap + 1, semantics, local)?;
+            let rows = adjacent(db, &key, dir, mode, edge_cap + 1, &semantics, local)?;
             if rows.len() > edge_cap {
                 out.truncated = true
             }

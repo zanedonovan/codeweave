@@ -1,0 +1,6 @@
+- [x] Implement local source observation and bounded symbol-kind reader; verify same-size drift, no-retention, deleted/linked inputs, protected configuration, unknown scopes, concurrent replacement and same-connection nested reads.
+- [x] Replay unchanged original groups: source-provider.test.ts lines 51,64,80,92,105,112,124,135,150; iterate-nodes-by-kind.test.ts 46,58; foundation.test.ts 118,130,140,149,365,375,386,399. Distinguish actual call counts/projection differences, original schema v10 and explicit repo scope.
+- [x] Exercise scoped clear/optimize, actual transaction/rollback and no-created missing reader with real SQLite. Pin source/ABI/process identity, add selected mutations, and record independent review.
+- [ ] Independent replay on the final integrated immutable snapshot (do not archive yet).
+
+Owner evidence: [source/body results and scope](../../../verification/archive_observations/README.md), [native source and archive controls](../../../verification/archive_observations/controls.json), [two compiled guard mutants](../../../verification/archive_observations/mutations.json). Reference 19/19, raw native 12/19; both unsupported JS callback/prefetch comparisons remain visible.

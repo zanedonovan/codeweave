@@ -69,14 +69,17 @@ pub use corpus::analysis as corpus_analysis;
 pub use corpus::{
     census, repo_id, repo_id_held, scope, validate_project_settings, Census, ProjectPolicy, Scope,
 };
-pub use overlay::{inspect_scip_documents, parse_scip_descriptor, OverlayStats};
+pub use overlay::{
+    discover_scip_inputs, inspect_scip_documents, parse_scip_descriptor, scip_grouping_digest,
+    scip_header, OverlayStats, ScipHeader,
+};
 pub use php_factory::is_php_include_path_ref;
 use prost::Message;
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.66";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.67";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,

@@ -129,9 +129,6 @@
   "extraction.test.ts:3776": {
     "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
   },
-  "kernel-ccpp-parity.test.ts:173": {
-    "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
-  },
   "kernel-ccpp-parity.test.ts:186": {
     "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
   },

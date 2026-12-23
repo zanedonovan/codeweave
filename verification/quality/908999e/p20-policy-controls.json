@@ -1,0 +1,17 @@
+{
+  "binary_sha256": "71cfb6ac7212c9d372a9898cfcd62dcbb4479912579b72a274915e9e372b3159",
+  "ordered_rules": true,
+  "normalized_aliases": true,
+  "config_only_sync_equals_clean": true,
+  "pinned_old_revision": "cg1-ast:bce1fb6c956c504004e8b82579129e2771e7ad8806f9613ea6324d8f24a8f546",
+  "published_revision": "cg1-ast:b6bbf9a4d35ef7718625272889b6c8b32cfb23464fa94ce3d1bb7d9aebe57176",
+  "old_projection_sha256": "fd6b7139b2a368494be1be1c6f8b9bbcc02f6f0e91622e808d52588a3810be2d",
+  "warm_projection_sha256": "5f19c9c3b407692c746cd5485c9936ea41ccd552ef8dc98c7e3ce56149efda9c",
+  "fresh_projection_sha256": "5f19c9c3b407692c746cd5485c9936ea41ccd552ef8dc98c7e3ce56149efda9c",
+  "metadata_only": true,
+  "invalid_types_aliases_size_utf8_rejected": true,
+  "symlink_hardlink_dangling_fifo_dir_unchanged": true,
+  "missing_uses_defaults": true,
+  "explicit_renamed_checkout_rebind": true,
+  "read_alias_refused": true
+}

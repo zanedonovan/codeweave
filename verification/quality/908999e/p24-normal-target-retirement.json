@@ -1,0 +1,13 @@
+{
+  "product": "908999e74055b49cd9128799d2eb2bc963348800",
+  "exact_copied_elves": {
+    "codeweave": "37a5067dc8876d8bee44b66eec2d23af401fb5caf9afdd81e48653a2c484ae6a",
+    "scip_inspect": "8f909485e79cde4d6f4180ccb004da24df2cb039aa4acb2c8f003e79ac4a3504"
+  },
+  "all_live_dependencies_absent": true,
+  "explicit_five_drains": true,
+  "target": "rust/target",
+  "available_before": 6429646848,
+  "available_after": 10076426240,
+  "retired": "only ignored generated shared normal target; sources, all receipt and old artifacts retained"
+}

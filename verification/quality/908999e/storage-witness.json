@@ -1,0 +1,121 @@
+{
+  "product_commit": "908999e74055b49cd9128799d2eb2bc963348800",
+  "verifier_commit": "340b6a7bc0c08ab21136b93d96decfe77cd7a3b3",
+  "product_manifest_sha256": "b4074460c837579ac1d27f81333f3c7b4c44daf7ab8893a7a22f0e48dc9e0bcb",
+  "sampler_sha256": "79dfad60838ba1a9bb666bf0c3e7aa06022829eeeeb26eed97ad93b91391d67d",
+  "samples_sha256": "402e492102fc952f1ef1c7d03f21e08a2e309bbc52fa316034890634b8d4eecb",
+  "linker_driver_sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+  "wrapper_sha256": "711b3b722fff4a040f4b8b3da0333700798025b2cdf16089f06db75e20850b67",
+  "link_samples_sha256": "27ccdd0cda25a55337ca2cf8f02412420bc45354971fe829eec14c2d1889808f",
+  "links": {
+    "auxiliary_transports": {
+      "count": 95,
+      "last_completed": {
+        "stage": "auxiliary_transports",
+        "output": "probe-target/release/build/spannercg/7659a11c88f443a8/out/file_boundary_probe",
+        "start_ns": 1798046484631244314,
+        "end_ns": 1798046484757305415,
+        "start": {
+          "254:16": [
+            9089798144,
+            1111444
+          ],
+          "0:39": [
+            5033369600,
+            1274216
+          ]
+        },
+        "end": {
+          "254:16": [
+            9083142144,
+            1111443
+          ],
+          "0:39": [
+            5033369600,
+            1274216
+          ]
+        },
+        "exit": 0,
+        "arg_count": 297,
+        "arg_digest": "33becbea838cc20927e0a99b889c1e4ae12f3d1722ac92a536142cf21e885d07"
+      },
+      "at_launch_or_exit_min_available_bytes": {
+        "254:16": 9083142144,
+        "0:39": 5033336832
+      },
+      "at_launch_or_exit_min_available_inodes": {
+        "254:16": 1111443,
+        "0:39": 1274196
+      }
+    },
+    "workspace": {
+      "count": 166,
+      "last_completed": {
+        "stage": "workspace",
+        "output": "cov/debug/build/cg-kernel/27ceecc7569f58d2/out/cg_kernel-27ceecc7569f58d2",
+        "start_ns": 1798046835482516578,
+        "end_ns": 1798046835734935890,
+        "start": {
+          "254:16": [
+            1126801408,
+            1110869
+          ],
+          "0:39": [
+            975728640,
+            1274193
+          ]
+        },
+        "end": {
+          "254:16": [
+            1029935104,
+            1110868
+          ],
+          "0:39": [
+            975728640,
+            1274193
+          ]
+        },
+        "exit": 0,
+        "arg_count": 146,
+        "arg_digest": "b3837a7939f6d1469b6217d1ed38b77a9b0b3e391d804983f82aa6381c695b9b"
+      },
+      "at_launch_or_exit_min_available_bytes": {
+        "254:16": 878444544,
+        "0:39": 975728640
+      },
+      "at_launch_or_exit_min_available_inodes": {
+        "254:16": 1110868,
+        "0:39": 1274193
+      }
+    }
+  },
+  "profile_location_pilot_sha256": "99a5019884793f1797ea45fbd730568d345ff716c5537444110d328f3a42d35b",
+  "scope": "Separate mounted filesystem observations, never a sum of capacities. Entry/exit samples are actual cc invocations for recognized Rust object arguments, not all toolchain internal commands or instantaneous peak. The separate regular reporter covers tests/external/merge and may miss peaks between observations.",
+  "setup_resume": {
+    "reason": "After the complete .67 Rust workspace and genuine polyglot/early native checks, five local Python verifier-only tests could not find the pinned original source sibling from the detached verifier checkout. No Rust test or actual original/native body assertion failed due to this setup. The sibling was bound by local symlink to the same pinned upstream tree; no source, assertion or gate was edited. Only the unfinished local validator test and remaining external stages resumed, with all previously completed inputs rehashed unchanged. The external profile file was the same current binary signature and only subsequent legitimate completed lanes appended observations.",
+    "reference_commit": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+    "failed_setup_log_sha256": "13981e8f67448d808eff1fafc1c431e0399970d79c1da736477e78aef9b6d045",
+    "failed_driver_sha256": "b90b5424ef00ff29ec3eb07f7e8688ed72cc0371c6a43e9997a59557d6699a99",
+    "actual_failed_setup_errors": 5,
+    "successful_rerun_log_sha256": "bd5a54924a12ee553f7289dd2a2781f6f950208c39f4fca4cc3c5caba0c7bdee",
+    "raw_workspace_and_completed_cases": "setup-resume-inputs.json",
+    "raw_workspace_and_completed_cases_sha256": "5635831a91e0ef317e028a30e0fb890f3b59b8a20fe8f2c2d5f36bd39c37d4d0",
+    "external_profile_before_resume": {
+      "7113222366550191239_0.profraw": "65d814982d7c5ebbbff39e9bcb0ea175d22f4ce5d36c4c08bf153706670d4011"
+    },
+    "external_profile_after_resume": {
+      "7113222366550191239_0.profraw": "f2b9d72bb9367196dbdc432b0051237cff6132d7216be6b9125e6f46a377cac1"
+    },
+    "storage_intervals": [
+      {
+        "file": "storage-main-sample.json",
+        "sha256": "06526229fc26312bba5f65c03d590e56ceb5548d8ab613d2ff80d1c8e887e5d7"
+      },
+      {
+        "file": "storage-resumed-sample.json",
+        "sha256": "9cf43a78e6ae06dc618a68b84c9fdb5a1851d4e322e200d51ddc48b5808209e6"
+      }
+    ],
+    "unmeasured_interval_seconds": 105
+  }
+}

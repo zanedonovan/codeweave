@@ -62,3 +62,6 @@ pub use node_batch::BatchNode;
 
 #[cfg(feature = "syntax-hints")]
 pub mod dynamic_sites;
+
+mod archive_observation;
+pub use archive_observation::{IndexedSource, ScanEnd, MAX_OBSERVED_SOURCE_BYTES};

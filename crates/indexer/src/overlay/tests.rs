@@ -1,5 +1,6 @@
 use super::*;
 use crate::wire::{Multi, Occurrence, Relation, Single, Symbol, TypedRange};
+use std::fs;
 use std::path::Path;
 use tempfile::tempdir;
 const A: &str = "scip-test repo project v1 A#";

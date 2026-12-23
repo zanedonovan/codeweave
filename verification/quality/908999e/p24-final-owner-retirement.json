@@ -1,0 +1,34 @@
+{
+  "rows": [
+    {
+      "path": "system temporary QA directory codeweave-p24-original-cargo",
+      "scope": "owner-released generated original/diagnostic build; exact canonical addon, lock, patch and compiler log retained",
+      "attestation_sha256": "2d51804c37c1c6f6643afbc9ad4f2e8f7010996a659ad531b0841bd617586442"
+    },
+    {
+      "path": "system temporary QA directory codeweave-p24-patched-nh0x64kw",
+      "scope": "owner-released generated original/diagnostic build; exact canonical addon, lock, patch and compiler log retained",
+      "attestation_sha256": "2d51804c37c1c6f6643afbc9ad4f2e8f7010996a659ad531b0841bd617586442"
+    },
+    {
+      "path": "scip24-final-908999e/codeweave",
+      "scope": "owner-released completed developer copy, source and exact received hashes retained",
+      "sha256": "37a5067dc8876d8bee44b66eec2d23af401fb5caf9afdd81e48653a2c484ae6a",
+      "bytes": 176494888
+    },
+    {
+      "path": "scip24-final-908999e/scip_inspect",
+      "scope": "owner-released completed developer copy, source and exact received hashes retained",
+      "sha256": "8f909485e79cde4d6f4180ccb004da24df2cb039aa4acb2c8f003e79ac4a3504",
+      "bytes": 6413744
+    }
+  ],
+  "available_bytes_before": {
+    "verification-work": 11305328640,
+    "tmp": 4594544640
+  },
+  "available_bytes_after": {
+    "verification-work": 11487072256,
+    "tmp": 5033369600
+  }
+}

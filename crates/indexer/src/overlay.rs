@@ -8,11 +8,11 @@ use serde::Serialize;
 use serde_json::json;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
-use std::fs;
-use std::io::Read;
 use std::path::PathBuf;
-use walkdir::WalkDir;
-const MAX: u64 = 256 * 1024 * 1024;
+mod header;
+pub use header::{scip_grouping_digest, scip_header, ScipHeader};
+mod inputs;
+pub use inputs::discover_scip_inputs;
 #[derive(Default, Serialize, Debug)]
 #[serde(rename_all = "camelCase")]
 pub struct OverlayStats {
@@ -26,46 +26,10 @@ pub struct OverlayStats {
 }
 pub type Docs = BTreeMap<String, Document>;
 pub fn load(paths: &[PathBuf]) -> Result<Docs> {
-    let mut files = BTreeSet::new();
-    for p in paths {
-        let meta = fs::symlink_metadata(p).with_context(|| format!("--scip: {}", p.display()))?;
-        if meta.is_file() {
-            files.insert(p.clone());
-            continue;
-        }
-        ensure!(
-            meta.is_dir(),
-            "--scip: not a real regular file/directory: {}",
-            p.display()
-        );
-        let mut found = false;
-        for e in WalkDir::new(p).follow_links(false) {
-            let e = e?;
-            if e.file_type().is_file() && e.path().extension().is_some_and(|x| x == "scip") {
-                found = true;
-                files.insert(e.into_path());
-            }
-        }
-        ensure!(found, "--scip: no .scip artifacts in {}", p.display());
-    }
+    let inputs = inputs::Inputs::discover(paths)?;
     let mut docs = Docs::new();
-    let mut budget = MAX;
-    for p in files {
-        let f = fs::File::open(&p)?;
-        let n = f.metadata()?.len();
-        ensure!(
-            n > 0 && n <= budget,
-            "SCIP corpus empty or over {MAX} byte limit"
-        );
-        let mut bytes = Vec::new();
-        f.take(budget + 1).read_to_end(&mut bytes)?;
-        let n = bytes.len() as u64;
-        ensure!(
-            n > 0 && n <= budget,
-            "SCIP corpus size changed or exceeds limit"
-        );
-        budget -= n;
-        let index = Index::decode(bytes.as_slice())
+    inputs.parse_each(|p, bytes| {
+        let index = Index::decode(bytes)
             .with_context(|| format!("invalid SCIP protobuf: {}", p.display()))?;
         ensure!(
             !index.docs.is_empty(),
@@ -83,7 +47,8 @@ pub fn load(paths: &[PathBuf]) -> Result<Docs> {
                 }
             }
         }
-    }
+        Ok(())
+    })?;
     Ok(docs)
 }
 fn check_path(p: &str) -> Result<()> {

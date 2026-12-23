@@ -1,6 +1,7 @@
 //! Module-local Java source relations. Package names and explicit annotations
 //! are evidence of declarations, not confirmation of runtime framework wiring.
 mod dispatch;
+mod fragments;
 mod java;
 mod scopes;
 mod typed_fields;
@@ -158,7 +159,7 @@ impl Bridge {
             }
         }
         let mut xml = BTreeMap::<(String, String), Vec<(String, String, bool)>>::new();
-        let mut fragments = BTreeMap::<(String, String), Vec<(String, String)>>::new();
+        let mut fragments = fragments::Catalog::default();
         let mut config = BTreeMap::<(String, String), Vec<(String, String, String)>>::new();
         for f in files.iter() {
             let Some(sc) = self.scope.get(&f.path) else {
@@ -166,19 +167,15 @@ impl Bridge {
             };
             if let Some(ns) = self.mapper.get(&f.path) {
                 for n in f.nodes.iter().filter(|n| n.kind == "method") {
-                    let Some(id) = n.qualified_name.strip_prefix(&format!("{ns}::")) else {
-                        continue;
-                    };
-                    if !crate::resolution::ident(id) {
-                        continue;
-                    }
-                    let key = (sc.clone(), format!("{ns}::{id}"));
-                    if n.signature.as_deref() == Some("<sql>") {
-                        fragments
-                            .entry(key)
-                            .or_default()
-                            .push((f.path.clone(), n.id.clone()));
-                    } else {
+                    fragments.record(sc, ns, n);
+                    if n.signature.as_deref() != Some("<sql>") {
+                        let Some(id) = n.qualified_name.strip_prefix(&format!("{ns}::")) else {
+                            continue;
+                        };
+                        if !crate::resolution::ident(id) {
+                            continue;
+                        }
+                        let key = (sc.clone(), format!("{ns}::{id}"));
                         let ordinary = n
                             .signature
                             .as_deref()
@@ -212,6 +209,8 @@ impl Bridge {
                 out.entry(f.path.clone()).or_default().push(e);
             };
             if let Some(ns) = self.mapper.get(&f.path) {
+                let owners: BTreeMap<&str, &Node> =
+                    f.nodes.iter().map(|n| (n.id.as_str(), n)).collect();
                 for r in &f.references {
                     if r.reference_kind != "references" {
                         continue;
@@ -221,25 +220,26 @@ impl Bridge {
                         continue;
                     };
                     let namespace = namespace.replace("::", ".");
-                    if namespace != *ns && !namespace.contains('.') {
-                        continue;
-                    }
                     if !crate::resolution::ident(id) {
                         continue;
                     }
-                    if let Some([(p, target)]) = fragments
-                        .get(&(sc.clone(), format!("{namespace}::{id}")))
-                        .map(Vec::as_slice)
-                    {
-                        if !covered.contains(p.as_str()) {
-                            add(edge(
-                                &r.from_node_id,
-                                target,
+                    let Some(&owner) = owners.get(r.from_node_id.as_str()) else {
+                        continue;
+                    };
+                    if let Some(target) = fragments.target(sc, ns, &namespace, id, owner) {
+                        if !covered.contains(target.path.as_str()) && target.id != owner.id {
+                            let mut e = edge(
+                                &owner.id,
+                                &target.id,
                                 "references",
                                 r.line,
                                 r.column,
                                 "mybatis:include",
-                            ))
+                            );
+                            if let Some(db) = owner.metadata.get("mybatisDatabaseId") {
+                                e.metadata["sourceDatabaseId"] = db.clone();
+                            }
+                            add(e);
                         }
                     }
                 }

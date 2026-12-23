@@ -1,0 +1,91 @@
+{
+  "diagnostics": [
+    {
+      "source": "src/ccpp/mod.rs",
+      "line": 375,
+      "rustc": "E0433",
+      "unresolved": "env"
+    },
+    {
+      "source": "src/ccpp/mod.rs",
+      "line": 1818,
+      "rustc": "E0433",
+      "unresolved": "env"
+    },
+    {
+      "source": "src/csharp.rs",
+      "line": 1483,
+      "rustc": "E0433",
+      "unresolved": "env"
+    },
+    {
+      "source": "src/dart.rs",
+      "line": 1447,
+      "rustc": "E0433",
+      "unresolved": "env"
+    },
+    {
+      "source": "src/go.rs",
+      "line": 1076,
+      "rustc": "E0433",
+      "unresolved": "env"
+    },
+    {
+      "source": "src/java.rs",
+      "line": 1256,
+      "rustc": "E0433",
+      "unresolved": "env"
+    },
+    {
+      "source": "src/kotlin.rs",
+      "line": 1431,
+      "rustc": "E0433",
+      "unresolved": "env"
+    },
+    {
+      "source": "src/php.rs",
+      "line": 1412,
+      "rustc": "E0433",
+      "unresolved": "env"
+    },
+    {
+      "source": "src/ruby.rs",
+      "line": 1010,
+      "rustc": "E0433",
+      "unresolved": "env"
+    },
+    {
+      "source": "src/rustlang.rs",
+      "line": 1322,
+      "rustc": "E0433",
+      "unresolved": "env"
+    },
+    {
+      "source": "src/scala.rs",
+      "line": 1362,
+      "rustc": "E0433",
+      "unresolved": "env"
+    },
+    {
+      "source": "src/swift.rs",
+      "line": 1449,
+      "rustc": "E0433",
+      "unresolved": "env"
+    },
+    {
+      "source": "src/python.rs",
+      "line": 857,
+      "rustc": "E0433",
+      "unresolved": "env"
+    },
+    {
+      "source": "src/tsjs/mod.rs",
+      "line": 452,
+      "rustc": "E0433",
+      "unresolved": "env"
+    }
+  ],
+  "patch_sha256": "4b50d313eef43a8398b105a16f614f7eea03ea0a84beebcbd7387d41f7012577",
+  "registry_count": 73,
+  "lock_sha256": "8ad52a8e3ea37dc3dc48ef838124bf4f526eac77471edfe1d6fe6aae5125fb6f"
+}

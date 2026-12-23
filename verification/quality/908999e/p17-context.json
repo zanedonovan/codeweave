@@ -1,0 +1,273 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "71cfb6ac7212c9d372a9898cfcd62dcbb4479912579b72a274915e9e372b3159",
+  "probe_sha256": "f5c2c20be21eedc04dc17448fef209c85e053a73a8863f2a77356151674b744c",
+  "harness_sha256": {
+    "ranked_context/original.py": "3be25e24e84e065c2d34b13032b7c8ccd5a38d88d97b0c7712b8c002fd5a293c",
+    "ranked_context/adapter.mjs": "199bc399cfd0dd859e57fe0aee25b22fe5d50c025eb76df5b6c7b6ce698b3fa6",
+    "quality/test_declarations.cjs": "5645ae0cea1d01a122ced849c3f754713ddc9d4ee3cb5f2ab724ec503eb4c929",
+    "config_navigation/adapter.mjs": "edd064c528f58a9d91c00b9f46b5c3bc86f86a6ae05bf08c9cc89eba4a9eb509",
+    "portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7"
+  },
+  "suite_sha256": {
+    "context-ranking": "ec7af24498b2fe09c34df98492bb34c610fa346c03c01d820a6ae81396d09e02",
+    "adaptive-explore-sizing": "8b7683cb004e4bc296e70e188f4e8097d5ca7db5067891fdbe110b430c191438"
+  },
+  "fixture_sha256": {
+    "adaptive/src/auth-interceptor.ts": "2e44c901c227c6dec7fda5fc2cfbb4d1a5569c3be763338e652f29bd0d8fad3f",
+    "adaptive/src/bridge-interceptor.ts": "9d6424394040f43a986fd2bb9afbb0c166fca610b441184942ba1dee16340e7d",
+    "adaptive/src/cache-interceptor.ts": "cef8d1dd5526476f43e53b9a0c58f2fba105305a04dae1c874c7fc6b49c2a8be",
+    "adaptive/src/codec.ts": "65e54a98003afdc4beb3ac79193966c487f89306db1f94eb47a43460cc337088",
+    "adaptive/src/dispatcher.ts": "b469888b2664f52843b6e6f7f3d602a57f8037fee0594ecca660409ca7837cf3",
+    "adaptive/src/formatter.ts": "fd35f1b55f7dd5eeb89cf9ec8073edd617e6948725633afba064d41a622b806f",
+    "adaptive/src/interceptor.ts": "dbebaee1d8247410470f36f508287e7d4df1023f0ace16c18618e7034fd418ed",
+    "adaptive/src/logging-interceptor.ts": "f91f19a3e94256da39df65796d24517d7a104ad9fbbbef09a8ddedd6e17de2c2",
+    "adaptive/src/response-formatter.ts": "527ac0da1bef41e653392fc62fb9799c20f34c312b0734f8481639b354a93216",
+    "adaptive/src/retry-interceptor.ts": "bdca3a6715609c19625c45f9b2d23377f3ae92eaad360f0c702cec100446e723",
+    "ranking/scripts/dataset/download.ts": "ad8332a1db7bf14a6a8a551c51995cb70b70d41045790318f44a5700d0a0ef97",
+    "ranking/src/app/capture/intro.tsx": "d276b587884a979751af3e588c682471e7f57c4e8ff47b441cc8de8a473869d6"
+  },
+  "scope": "Original fixture/expectations. Probe is production Rust lexical functions, native catalog uses indexed evidence; SDK reply is unmodified compact JSON rather than TS Markdown. L79 uses only indexed retained manifests, no local fallback. L190 negative Markdown assertion alone cannot establish renderer equivalence.",
+  "cases": [
+    {
+      "file": "context-ranking.test.ts",
+      "line": 30,
+      "title": "isDistinctiveIdentifier treats plain dictionary words as non-distinctive",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "context-ranking.test.ts",
+      "line": 36,
+      "title": "isDistinctiveIdentifier treats leading-capital-only words (proper nouns / sentence start) as non-distinctive",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "context-ranking.test.ts",
+      "line": 41,
+      "title": "isDistinctiveIdentifier treats camelCase / PascalCase / snake_case / acronyms / digits as distinctive",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "context-ranking.test.ts",
+      "line": 56,
+      "title": "scorePathRelevance per-word scoring (#720) counts a single PascalCase word once per path level, not once per sub-token",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "context-ranking.test.ts",
+      "line": 62,
+      "title": "scorePathRelevance per-word scoring (#720) still splits a word so it matches across naming conventions",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "context-ranking.test.ts",
+      "line": 67,
+      "title": "scorePathRelevance per-word scoring (#720) still credits distinct query words matching different path segments",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "context-ranking.test.ts",
+      "line": 79,
+      "title": "project-name down-weighting in path relevance (#720) derives the project name from go.mod / package.json, skipping short names",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "file": "context-ranking.test.ts",
+      "line": 92,
+      "title": "project-name down-weighting in path relevance (#720) drops a project-name query word from path scoring when other words remain",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "context-ranking.test.ts",
+      "line": 102,
+      "title": "project-name down-weighting in path relevance (#720) keeps the project-name word when it is the ONLY query word (bare query still scores)",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "context-ranking.test.ts",
+      "line": 107,
+      "title": "project-name down-weighting in path relevance (#720) does not affect a query that omits the project name",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "context-ranking.test.ts",
+      "line": 159,
+      "title": "Context ranking \u2014 common-word precision & confidence does not let a common-word exact match (FLAT) outrank a corroborated symbol",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "context-ranking.test.ts",
+      "line": 178,
+      "title": "Context ranking \u2014 common-word precision & confidence flags low confidence and emits the handoff when only common words match",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"blastRadius\":{\"groups\":[],\"heuristi\u2026' to contain '### \u26a0\ufe0f Low-confidence match'"
+      }
+    },
+    {
+      "file": "context-ranking.test.ts",
+      "line": 190,
+      "title": "Context ranking \u2014 common-word precision & confidence does not emit the handoff for a precise, distinctive-symbol query",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "adaptive-explore-sizing.test.ts",
+      "line": 272,
+      "title": "adaptive spannercg_explore sizing \u2014 sibling skeletonization fixture sanity: Interceptor has >=3 implementers, Formatter has <3",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "adaptive-explore-sizing.test.ts",
+      "line": 291,
+      "title": "adaptive spannercg_explore sizing \u2014 sibling skeletonization skeletonizes off-spine polymorphic siblings (bodies elided, signatures kept)",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"adaptiveSpineFiles\":[\"src/dispatche\u2026' to contain '**Flow (call path among the symbols y\u2026'"
+      }
+    },
+    {
+      "file": "adaptive-explore-sizing.test.ts",
+      "line": 312,
+      "title": "adaptive spannercg_explore sizing \u2014 sibling skeletonization keeps the on-spine exemplar full even though it is a sibling",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: logging-interceptor.ts should be present: expected '' not to be '' // Object.is equality"
+      }
+    },
+    {
+      "file": "adaptive-explore-sizing.test.ts",
+      "line": 323,
+      "title": "adaptive spannercg_explore sizing \u2014 sibling skeletonization keeps a distinct step full (off-spine but supertype has < 3 implementers)",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: response-formatter.ts should be present: expected '' not to be '' // Object.is equality"
+      }
+    },
+    {
+      "file": "adaptive-explore-sizing.test.ts",
+      "line": 333,
+      "title": "adaptive spannercg_explore sizing \u2014 sibling skeletonization SPANNERCG_ADAPTIVE_EXPLORE=0 disables skeletonization (siblings render full)",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected '' not to be '' // Object.is equality"
+      }
+    },
+    {
+      "file": "adaptive-explore-sizing.test.ts",
+      "line": 354,
+      "title": "adaptive spannercg_explore sizing \u2014 sibling skeletonization spares an off-spine sibling when the agent NAMED a callable in it (RealCall fix)",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"adaptiveSpineFiles\":[\"src/dispatche\u2026' to contain '**Flow (call path among the symbols y\u2026'"
+      }
+    },
+    {
+      "file": "adaptive-explore-sizing.test.ts",
+      "line": 372,
+      "title": "adaptive spannercg_explore sizing \u2014 sibling skeletonization collapses a base+subclasses family file to a FOCUSED view \u2014 base method body kept, non-named subclasses signature-only (compiler.py)",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: codec.ts should be present: expected '' not to be '' // Object.is equality"
+      }
+    },
+    {
+      "file": "adaptive-explore-sizing.test.ts",
+      "line": 390,
+      "title": "adaptive spannercg_explore sizing \u2014 sibling skeletonization naming a SHARED/polymorphic method does not spare the siblings (uniqueness-aware)",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: a sibling named only via a shared method is not spared: expected '' to contain '\u00b7 skeleton (signatures only'"
+      }
+    }
+  ]
+}

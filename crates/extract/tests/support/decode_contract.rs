@@ -188,3 +188,54 @@ fn text_endpoint_and_lists_and_row_normalization() {
     assert_eq!(g.references[0].from_node_id, "external:caller");
     assert_eq!(g.references[0].candidates, ["alpha", "beta"]);
 }
+
+#[test]
+fn explicit_origin_comes_only_from_the_wire_flag_and_current_file() {
+    for (lang, path, source, expected) in [
+        (
+            "ruby",
+            "lib/widget.rb",
+            "class Widget\n  include Comparable\n  def touch; ping(); end\nend\n",
+            "Comparable",
+        ),
+        (
+            "php",
+            "src/W.php",
+            "<?php\nclass W {\n  use SoftDeletes;\n  function go(){ ping(); }\n}\n",
+            "SoftDeletes",
+        ),
+    ] {
+        let facts = super::super::extract_raw(path, source, lang).unwrap();
+        let mixin = facts
+            .references
+            .iter()
+            .find(|r| r.reference_kind == "implements" && r.reference_name == expected)
+            .unwrap();
+        assert_eq!(mixin.source_file_path.as_deref(), Some(path));
+        assert_eq!(serde_json::to_value(mixin).unwrap()["filePath"], path);
+        let call = facts
+            .references
+            .iter()
+            .find(|r| r.reference_name == "ping")
+            .unwrap();
+        assert_eq!(call.source_file_path, None);
+        assert!(serde_json::to_value(call)
+            .unwrap()
+            .get("filePath")
+            .is_none());
+    }
+}
+
+#[test]
+fn other_reference_flags_do_not_assign_origin_and_old_json_remains_readable() {
+    let mut raw = graph();
+    raw.refs[5] = 2;
+    let f = decode_one(raw).unwrap();
+    assert!(f.references[0].source_file_path.is_none());
+    let record = serde_json::to_value(&f.references[0]).unwrap();
+    assert!(record.get("filePath").is_none());
+    assert_eq!(
+        serde_json::from_value::<Reference>(record).unwrap(),
+        f.references[0]
+    );
+}

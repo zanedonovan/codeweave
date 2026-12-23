@@ -796,7 +796,7 @@ fn explore_mode(
     let mut truncated = hits.len() > 24 || lexical.limited;
     hits.truncate(24);
     let mut keys = BTreeSet::new();
-    let mut files = BTreeSet::new();
+    let mut files = BTreeMap::new();
     let mut selected = Vec::new();
     let mut edges = BTreeSet::new();
     let mut adjacent = Vec::new();
@@ -844,12 +844,12 @@ fn explore_mode(
             break;
         }
         let f = (k.repo.clone(), n.file_path.clone());
-        if !files.contains(&f) && files.len() >= max {
+        if !files.contains_key(&f) && files.len() >= max {
             truncated = true;
             continue;
         }
         keys.insert(k.clone());
-        files.insert(f);
+        let used = files.entry(f).or_insert(0usize);
         let mut item = brief(&k.repo, n);
         if k.repo == repo && hits.iter().any(|root| root.id == n.id) {
             let (exact, count) = policy.evidence(n);
@@ -875,10 +875,18 @@ fn explore_mode(
                 item["code"] = block;
             }
         } else if remaining > 16 {
-            let snippet = display_slice(db, &k.repo, n, remaining.min(3200))?;
-            remaining -= snippet["text"].as_str().map_or(0, str::len);
-            truncated |= snippet["byteTruncated"] == true;
-            item["code"] = snippet;
+            let room = budget.per_file - *used;
+            if room > 16 {
+                let snippet = display_slice(db, &k.repo, n, room.min(remaining).min(3200))?;
+                let charged = snippet["text"].as_str().map_or(0, str::len);
+                *used += charged;
+                remaining -= charged;
+                truncated |= snippet["byteTruncated"] == true;
+                item["code"] = snippet;
+            } else {
+                truncated = true;
+                item["code"] = json!({"available":false,"reason":"file source byte budget"});
+            }
         } else {
             truncated = true;
             item["code"] = json!({"available":false,"reason":"context byte budget"});

@@ -1,5 +1,6 @@
 //! Local upstream-facing CLI profile. Neither the MCP catalog nor HTTP uses this module.
 mod checkout;
+pub(crate) mod observation;
 use anyhow::{ensure, Context, Result};
 use cg_core::{ReadView, Store};
 use checkout::Checkout;

@@ -1,0 +1,11 @@
+{
+  "old_revision": "cg1-ast:bd378f7115a219cbb5cc54a4db26bea4a270638f1bd40cf14c7de24633ac3bcf",
+  "repaired_revision": "cg1-ast:b3db0a1aeddfd0461efca42c0e985579fc48ad6e15e4fc25a6b0cc627016645e",
+  "linux_foreign_inode_access_events": 0,
+  "explicit_and_implicit_refused": true,
+  "old_graph_retained": true,
+  "external_bytes_untouched": true,
+  "regular_selector_recovered": true,
+  "binary_sha256": "71cfb6ac7212c9d372a9898cfcd62dcbb4479912579b72a274915e9e372b3159",
+  "script_sha256": "892a9b0c305f1d08be9bfe2f85eac2f04ed70e35fe7d291d29255a8050b0b9bd"
+}

@@ -1,0 +1,96 @@
+--- a/src/ccpp/mod.rs
++++ b/src/ccpp/mod.rs
+@@ -374,3 +374,3 @@
+     // recovery actually diverges on this language's erroring files.
+-    let no_defer = std::env::var("SPANNERCG_KERNEL_CCPP_ERROR_EXTRACT").or_else(|_| env::var("CODEGRAPH_KERNEL_CCPP_ERROR_EXTRACT")).as_deref() == Ok("1");
++    let no_defer = std::env::var("SPANNERCG_KERNEL_CCPP_ERROR_EXTRACT").or_else(|_| std::env::var("CODEGRAPH_KERNEL_CCPP_ERROR_EXTRACT")).as_deref() == Ok("1");
+     if tree.root_node().has_error() && !no_defer {
+@@ -1817,3 +1817,3 @@
+         }
+-        if std::env::var("SPANNERCG_VALUE_REFS").or_else(|_| env::var("CODEGRAPH_VALUE_REFS")).as_deref() == Ok("0") {
++        if std::env::var("SPANNERCG_VALUE_REFS").or_else(|_| std::env::var("CODEGRAPH_VALUE_REFS")).as_deref() == Ok("0") {
+             return;
+--- a/src/csharp.rs
++++ b/src/csharp.rs
+@@ -1482,3 +1482,3 @@
+         let counts = std::mem::take(&mut self.fs_value_counts);
+-        if std::env::var("SPANNERCG_VALUE_REFS").or_else(|_| env::var("CODEGRAPH_VALUE_REFS")).as_deref() == Ok("0") {
++        if std::env::var("SPANNERCG_VALUE_REFS").or_else(|_| std::env::var("CODEGRAPH_VALUE_REFS")).as_deref() == Ok("0") {
+             return;
+--- a/src/dart.rs
++++ b/src/dart.rs
+@@ -1446,3 +1446,3 @@
+         let counts = std::mem::take(&mut self.fs_value_counts);
+-        if std::env::var("SPANNERCG_VALUE_REFS").or_else(|_| env::var("CODEGRAPH_VALUE_REFS")).as_deref() == Ok("0") {
++        if std::env::var("SPANNERCG_VALUE_REFS").or_else(|_| std::env::var("CODEGRAPH_VALUE_REFS")).as_deref() == Ok("0") {
+             return;
+--- a/src/go.rs
++++ b/src/go.rs
+@@ -1075,3 +1075,3 @@
+         let counts = std::mem::take(&mut self.fs_value_counts);
+-        if std::env::var("SPANNERCG_VALUE_REFS").or_else(|_| env::var("CODEGRAPH_VALUE_REFS")).as_deref() == Ok("0") {
++        if std::env::var("SPANNERCG_VALUE_REFS").or_else(|_| std::env::var("CODEGRAPH_VALUE_REFS")).as_deref() == Ok("0") {
+             return;
+--- a/src/java.rs
++++ b/src/java.rs
+@@ -1255,3 +1255,3 @@
+         let counts = std::mem::take(&mut self.fs_value_counts);
+-        if std::env::var("SPANNERCG_VALUE_REFS").or_else(|_| env::var("CODEGRAPH_VALUE_REFS")).as_deref() == Ok("0") {
++        if std::env::var("SPANNERCG_VALUE_REFS").or_else(|_| std::env::var("CODEGRAPH_VALUE_REFS")).as_deref() == Ok("0") {
+             return;
+--- a/src/kotlin.rs
++++ b/src/kotlin.rs
+@@ -1430,3 +1430,3 @@
+         let counts = std::mem::take(&mut self.fs_value_counts);
+-        if std::env::var("SPANNERCG_VALUE_REFS").or_else(|_| env::var("CODEGRAPH_VALUE_REFS")).as_deref() == Ok("0") {
++        if std::env::var("SPANNERCG_VALUE_REFS").or_else(|_| std::env::var("CODEGRAPH_VALUE_REFS")).as_deref() == Ok("0") {
+             return;
+--- a/src/php.rs
++++ b/src/php.rs
+@@ -1411,3 +1411,3 @@
+         let _counts = std::mem::take(&mut self.fs_value_counts);
+-        if std::env::var("SPANNERCG_VALUE_REFS").or_else(|_| env::var("CODEGRAPH_VALUE_REFS")).as_deref() == Ok("0") {
++        if std::env::var("SPANNERCG_VALUE_REFS").or_else(|_| std::env::var("CODEGRAPH_VALUE_REFS")).as_deref() == Ok("0") {
+             return;
+--- a/src/python.rs
++++ b/src/python.rs
+@@ -856,3 +856,3 @@
+         let counts = std::mem::take(&mut self.fs_value_counts);
+-        if std::env::var("SPANNERCG_VALUE_REFS").or_else(|_| env::var("CODEGRAPH_VALUE_REFS")).as_deref() == Ok("0") {
++        if std::env::var("SPANNERCG_VALUE_REFS").or_else(|_| std::env::var("CODEGRAPH_VALUE_REFS")).as_deref() == Ok("0") {
+             return;
+--- a/src/ruby.rs
++++ b/src/ruby.rs
+@@ -1009,3 +1009,3 @@
+         let counts = std::mem::take(&mut self.fs_value_counts);
+-        if std::env::var("SPANNERCG_VALUE_REFS").or_else(|_| env::var("CODEGRAPH_VALUE_REFS")).as_deref() == Ok("0") {
++        if std::env::var("SPANNERCG_VALUE_REFS").or_else(|_| std::env::var("CODEGRAPH_VALUE_REFS")).as_deref() == Ok("0") {
+             return;
+--- a/src/rustlang.rs
++++ b/src/rustlang.rs
+@@ -1321,3 +1321,3 @@
+         let counts = std::mem::take(&mut self.fs_value_counts);
+-        if std::env::var("SPANNERCG_VALUE_REFS").or_else(|_| env::var("CODEGRAPH_VALUE_REFS")).as_deref() == Ok("0") {
++        if std::env::var("SPANNERCG_VALUE_REFS").or_else(|_| std::env::var("CODEGRAPH_VALUE_REFS")).as_deref() == Ok("0") {
+             return;
+--- a/src/scala.rs
++++ b/src/scala.rs
+@@ -1361,3 +1361,3 @@
+         let counts = std::mem::take(&mut self.fs_value_counts);
+-        if std::env::var("SPANNERCG_VALUE_REFS").or_else(|_| env::var("CODEGRAPH_VALUE_REFS")).as_deref() == Ok("0") {
++        if std::env::var("SPANNERCG_VALUE_REFS").or_else(|_| std::env::var("CODEGRAPH_VALUE_REFS")).as_deref() == Ok("0") {
+             return;
+--- a/src/swift.rs
++++ b/src/swift.rs
+@@ -1448,3 +1448,3 @@
+         let counts = std::mem::take(&mut self.fs_value_counts);
+-        if std::env::var("SPANNERCG_VALUE_REFS").or_else(|_| env::var("CODEGRAPH_VALUE_REFS")).as_deref() == Ok("0") {
++        if std::env::var("SPANNERCG_VALUE_REFS").or_else(|_| std::env::var("CODEGRAPH_VALUE_REFS")).as_deref() == Ok("0") {
+             return;
+--- a/src/tsjs/mod.rs
++++ b/src/tsjs/mod.rs
+@@ -451,3 +451,3 @@
+         let counts = std::mem::take(&mut self.fs_value_counts);
+-        if !self.variant.value_refs() || std::env::var("SPANNERCG_VALUE_REFS").or_else(|_| env::var("CODEGRAPH_VALUE_REFS")).as_deref() == Ok("0") {
++        if !self.variant.value_refs() || std::env::var("SPANNERCG_VALUE_REFS").or_else(|_| std::env::var("CODEGRAPH_VALUE_REFS")).as_deref() == Ok("0") {
+             return;

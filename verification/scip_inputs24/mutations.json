@@ -1,0 +1,34 @@
+{
+  "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "scope": "Three named, compiling diff-based mutations. Not all possible mutations.",
+  "source_sha256": {
+    "header.rs": "1d3fd037caffdf4e02f585a26075a90d43046c1d5ff176c755cb8f88c90c865b",
+    "inputs.rs": "29fbe75a93edeef91d194c3f43eea7d6c3b1197758d932c5bbbb10257f1d55ae"
+  },
+  "script_sha256": "a90c51d6676b0185a3b0483e7043703328cd08b2f0540f2cf126d7ca64436331",
+  "records": [
+    {
+      "baseline": "indexer-overlay",
+      "tests": 22,
+      "binary_sha256": "65e28c178f0a3bb0caf78dcd56b7603f8f1bf4a52953cf5e6953b19a35cceb27"
+    },
+    {
+      "name": "accept-an-empty-only-additional-directory",
+      "test": "overlay::inputs::tests::each_explicit_operand_requires_data_and_discovery_is_not_decode",
+      "state": "killed",
+      "binary_sha256": "346bc685bef4d5ed4577cff45faaf2b22a341ab7a8458062f07c826efe479fd0"
+    },
+    {
+      "name": "trust-stale-discovery-after-decode",
+      "test": "overlay::inputs::tests::a_changed_name_or_zero_length_link_never_proves_stability",
+      "state": "killed",
+      "binary_sha256": "7a5848a6c37cc9bee61fa251f5692db4d95393507f7960416a8aac7e2819e744"
+    },
+    {
+      "name": "collapse-version-before-header-report",
+      "test": "overlay::header::tests::diagnostic_groups_preserve_wire_spelling_while_versioned_symbols_are_distinct",
+      "state": "killed",
+      "binary_sha256": "708884eb60fdb37e4881cc5e3b9d0d5a49698a79e8a1367f8050b04a5a3a1a4a"
+    }
+  ]
+}

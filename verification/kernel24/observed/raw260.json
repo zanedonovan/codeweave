@@ -1,0 +1,64 @@
+{
+  "note": "Historical projection is identical in both engines: node/edge signed multiset, six reference fields, no explicit source path; new origin evidence is separate.",
+  "source": {
+    "id": "kernel-ccpp-parity.test.ts:173",
+    "path": "src/op.cpp",
+    "sha256": "7a3fcd2ec157cfa11cc0d24da6fce0570d410ccd8524cb4987c04d797854d875",
+    "test": "spaced explicit-operator call sites defer to the wasm extractor (#1247 rides an ERROR node)"
+  },
+  "sources": {
+    "cases-000.jsonl": "80a39b805f1b08cf12afbcabae6c9571e6fb413cd86b6da84d6ab2a078b2715b",
+    "cases-001.jsonl": "b6a414bc5be5bc6af6943315b49548af86f697ac372685a39c280336a6cd60a8",
+    "cases-002.jsonl": "e60156b699eb76db691a26d084c034a9e28566540fdaa5f7b4d699688a5dae1a",
+    "cases-003.jsonl": "43dbac407ed1fd97c024ca96e01a7159a4bf575f022e649072830ac327c7c450",
+    "cases-004.jsonl": "11a1225c40531e4912009f1f4369e415709b82eb95ef4c1f6a80555af7b338a2",
+    "cases-005.jsonl": "e06eb6cba80dfce7ff419285b00274f549743472650468d36dced06237958afc",
+    "manifest.json": "6330288409fb61db1fb56f82ea0ceeb138b316cb5d2a11db55ef0b76367740b1"
+  },
+  "before": {
+    "binary_sha256": "3f00f59580243833677b670de1d867031e5c990caae3b4578568182fd50dda76",
+    "exact": 245,
+    "signed_delta_sha256": "86663e537daf8eb5d6e9aad7c4ab36d6e30e30f299baaa29fe949711a45248ac",
+    "recovered_fixture": {
+      "nodes": {
+        "count": 9,
+        "sorted_multiset_sha256": "0e0ae683a1cd2e43689b29cb80947d35da38081a2d6376cc2592e9d7578f915f"
+      },
+      "edges": {
+        "count": 8,
+        "sorted_multiset_sha256": "c42214c4c2100956dcec6bf45c2516022c293c11a5b009255ccd6aea0fb04f6f"
+      },
+      "refs": {
+        "count": 0,
+        "sorted_multiset_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    }
+  },
+  "after": {
+    "binary_sha256": "c666dcae9a147613b3a5f22e3c91f3c776761353c516c9e1d003061d50e19af1",
+    "exact": 246,
+    "signed_delta_sha256": "23029be2123ee7d17b35122abc3b3c1895150bec63718b258b1e99295517d23b",
+    "recovered_fixture": {
+      "nodes": {
+        "count": 9,
+        "sorted_multiset_sha256": "0e0ae683a1cd2e43689b29cb80947d35da38081a2d6376cc2592e9d7578f915f"
+      },
+      "edges": {
+        "count": 8,
+        "sorted_multiset_sha256": "c42214c4c2100956dcec6bf45c2516022c293c11a5b009255ccd6aea0fb04f6f"
+      },
+      "refs": {
+        "count": 0,
+        "sorted_multiset_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    }
+  },
+  "removed_actual": {
+    "parse_error": "cannot extract file: parse tree contains syntax errors; no graph produced"
+  },
+  "unchanged_signed_disagreements": 14,
+  "harness_sha256": [
+    "eb81f575d8eeef3269ba975d0acc8ce4638c75bfe195b354aae6f8d584839de1",
+    "84ca28919e4fad9e146fd891016fdd2f727416d1827aae9bcadcebbff8b477b6"
+  ]
+}

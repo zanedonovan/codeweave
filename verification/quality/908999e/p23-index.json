@@ -1,0 +1,284 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "71cfb6ac7212c9d372a9898cfcd62dcbb4479912579b72a274915e9e372b3159",
+  "original_sha256": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a",
+  "harness_sha256": {
+    "verification/razor_tree23/run.py": "7f7e8b11c89d8833b334f01c7753b07cf60694ed37853e6cf6f4d5d4843ea789",
+    "verification/razor_tree23/adapter.mjs": "a7916cd164f47b4d3b27dc162f6281ea3317f727ec0b197d1ed9bc938f526607",
+    "verification/extended_bodies/select.cjs": "1920c847a5cc1b14aad15503325e27bf9198bc44f7a650ca7633b902b3b36295",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "verification/sync_workspace/adapter.mjs": "8a62069781c462c15569f49d4d7cb37522721a19473603aec853dd86a6b494e2",
+    "verification/resolution_bodies/adapter.mjs": "36e868bef9ee7e2f127b7f9c4b4912fe4fd245ab8d7f313ea78c786ad596b378",
+    "verification/php_members21/adapter.mjs": "b380f6af1a415bf11876f2fbb8f21f8d98520b9d7ac51f61d8db7a9e68a377b8"
+  },
+  "cases": [
+    {
+      "file": "extraction.test.ts",
+      "title": "Razor / Blazor markup extraction links @model and Blazor component tags to their C# types; ignores HTML elements",
+      "line": 6005,
+      "expect_sites": 5,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: @model links the view: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Razor / Blazor markup extraction C# namespaces qualify type names so same-named types are distinct",
+      "line": 6045,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Razor / Blazor markup extraction disambiguates a Razor type ref via @using (incl. folder _Imports.razor)",
+      "line": 6060,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Razor / Blazor markup extraction delegates Blazor @code block C# to cover types used in component logic",
+      "line": 6088,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: @code usage links the component to the service: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Chained method-call resolution (C# extension methods) resolves a chained extension-method call (a.b.Method()) to its definition",
+      "line": 6155,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: chained extension call resolves to its definition: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Directory Exclusion should exclude directories listed in .gitignore",
+      "line": 6882,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Directory Exclusion should exclude nested node_modules via a root .gitignore",
+      "line": 6898,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Directory Exclusion should apply a nested .gitignore only to its own subtree",
+      "line": 6914,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Directory Exclusion should always skip .git directories",
+      "line": 6932,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Directory Exclusion should return forward-slash paths on all platforms",
+      "line": 6946,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Git Submodules should index files inside git submodules (issue #147)",
+      "line": 6970,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Nested gitlink repos (#1031, #1033) indexes a bare gitlink (git add'ed embedded repo, no .gitmodules), recursively",
+      "line": 7038,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Nested gitlink repos (#1031, #1033) indexes a gitlink alongside an active submodule",
+      "line": 7064,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Nested gitlink repos (#1031, #1033) does not index a gitlink under a default-ignored directory (e.g. vendor/)",
+      "line": 7094,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Nested gitlink repos (#1031, #1033) leaves an uninitialized submodule (no checkout on disk) alone",
+      "line": 7113,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Nested gitlink repos (#1031, #1033) does not index a gitlink under a gitignored directory by default (#1065)",
+      "line": 7142,
+      "expect_sites": 5,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Nested gitlink repos (#1031, #1033) re-includes a gitignored gitlink when spannercg.json includeIgnored opts in (#1065)",
+      "line": 7166,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Nested non-submodule git repos should index files in embedded git repos run from a git super-repo (issue #193)",
+      "line": 7197,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Nested non-submodule git repos should respect each embedded repo's own .gitignore",
+      "line": 7234,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Nested non-submodule git repos does not crash on a .gitignore with an uncompilable pattern (#682)",
+      "line": 7258,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Nested non-submodule git repos does not crash on a non-UTF-8 (DLP-encrypted) .gitignore (#682)",
+      "line": 7279,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [Function] to not throw an error but 'Error: NATIVE_SCAN_REFUSED: non-UTF-8\u2026' was thrown"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Nested non-submodule git repos buildDefaultIgnore survives a bad .gitignore and still applies valid rules (#682)",
+      "line": 7296,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    }
+  ]
+}

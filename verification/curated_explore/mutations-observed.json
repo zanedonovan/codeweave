@@ -1,0 +1,38 @@
+{
+  "revision": "436d9c8e8c4af35f45feb225f7146d85888484c9",
+  "module_sha256": {
+    "model": "eb455cd9dd72ed996336a14ee8db82d407a440d7c907f32d6d70dfe4aab4c380",
+    "explore_budget": "ea30f7fa4aa207356b3199b92033c7ccadee077716784548be6866c298b1fe88",
+    "edge_semantics": "f86973c613e7e68ffc4db5b305132e0ecd733813bc76e65d7b11898c717b1eda"
+  },
+  "linked_dependencies": {
+    "serde": "libserde-d609bba91d171a80.rlib",
+    "serde_json": "libserde_json-2da2c3a2fc423d29.rlib",
+    "anyhow": "libanyhow-f557bd60b5afbe98.rlib",
+    "rusqlite": "librusqlite-b1c93d2142d8babd.rlib"
+  },
+  "runner_sha256": "f03f1ff6861058e2bf0cde7f785f463fd2b1d6fab4fbcbb2cfe882213a6bed37",
+  "baseline": "5 passed",
+  "outcomes": [
+    {
+      "fault": "join-files-by-path-only",
+      "failing_test": "explore_budget::tests::final_counts_distinguish_same_paths_across_repos_and_count_only_visible_text",
+      "outcome": "killed"
+    },
+    {
+      "fault": "count-unavailable-source",
+      "failing_test": "explore_budget::tests::final_counts_distinguish_same_paths_across_repos_and_count_only_visible_text",
+      "outcome": "killed"
+    },
+    {
+      "fault": "omit-final-recount-after-fit",
+      "failing_test": "explore_budget::tests::fit_drops_optional_groups_and_lower_body_only_when_over_budget",
+      "outcome": "killed"
+    },
+    {
+      "fault": "tag-unrelated-publisher",
+      "failing_test": "edge_semantics::tests::publisher_and_coordinates_required_and_virtual_or_contract_takes_priority",
+      "outcome": "killed"
+    }
+  ]
+}

@@ -389,3 +389,149 @@ fn structural_call_qualifier_is_retained_and_withdrawn_without_relabeling_compil
     assert!(!read(&store)?.to_string().contains("declared-signature"));
     Ok(())
 }
+
+#[test]
+fn kind_scan_keeps_one_wal_view_and_rejects_partial_results() -> Result<()> {
+    use cg_core::ScanEnd;
+    use std::ops::ControlFlow::{Break, Continue};
+    let temp = tempfile::tempdir()?;
+    let path = temp.path().join("archive");
+    let mut writer = Store::open(&path)?;
+    let old = fixture(
+        vec![
+            node("alpha", "function"),
+            node("beta", "function"),
+            node("C", "class"),
+        ],
+        vec![],
+        None,
+    );
+    writer.replace(&old)?;
+    let mut foreign = fixture(
+        vec![node("alpha", "function"), node("foreign", "function")],
+        vec![],
+        None,
+    );
+    foreign.repo = "other".into();
+    writer.replace(&foreign)?;
+    let mut reader = Store::open_read_only(&path)?;
+    assert!(reader.optimize_planner().is_err());
+    let view = reader.read_view()?;
+    let mut observed = vec![];
+    let mut new = fixture(vec![node("new", "function")], vec![], None);
+    new.revision = "two".into();
+    assert_eq!(
+        view.visit_node_ids_by_kind("r", "function", 2, |id| {
+            if observed.is_empty() {
+                writer.replace_if_revision(&new, Some("one"))?;
+            }
+            let found = view.nodes_by_ids("r", &[id.to_owned()])?;
+            observed.push(found.get(id).unwrap().name.clone());
+            Ok(Continue(()))
+        })?,
+        ScanEnd::Complete
+    );
+    assert_eq!(observed, ["alpha", "beta"]);
+    let mut clipped = vec![];
+    assert_eq!(
+        view.visit_node_ids_by_kind("r", "function", 1, |id| {
+            clipped.push(id.to_owned());
+            Ok(Continue(()))
+        })?,
+        ScanEnd::Limit
+    );
+    assert_eq!(clipped, ["alpha"]);
+    assert_eq!(
+        view.visit_node_ids_by_kind("r", "function", 3, |id| {
+            assert_eq!(id, "alpha");
+            Ok(Break(()))
+        })?,
+        ScanEnd::Stopped
+    );
+    assert!(view
+        .visit_node_ids_by_kind("r", "function", 2, |_| anyhow::bail!("consumer stopped"))
+        .is_err());
+    assert_eq!(
+        view.visit_node_ids_by_kind("r", "unknown", 1, |_| unreachable!())?,
+        ScanEnd::Complete
+    );
+    assert!(view
+        .visit_node_ids_by_kind("missing", "function", 1, |_| unreachable!())
+        .is_err());
+    for bad in [0, 100_001] {
+        assert!(view
+            .visit_node_ids_by_kind("r", "function", bad, |_| unreachable!())
+            .is_err());
+    }
+    assert!(view
+        .visit_node_ids_by_kind("r", "x\n", 1, |_| unreachable!())
+        .is_err());
+    writer.optimize_planner()?;
+    drop(view);
+    let next = reader.read_view()?;
+    assert_eq!(next.snapshot_revision("r")?, "two");
+    let mut names = vec![];
+    next.visit_node_ids_by_kind("r", "function", 2, |id| {
+        names.push(id.to_owned());
+        Ok(Continue(()))
+    })?;
+    assert_eq!(names, ["new"]);
+    assert_eq!(next.snapshot_revision("other")?, "one");
+    Ok(())
+}
+
+#[test]
+fn retained_observation_checks_identity_before_source_and_scope() -> Result<()> {
+    use cg_core::IndexedSource::*;
+    use sha2::{Digest, Sha256};
+    let temp = tempfile::tempdir()?;
+    let p = temp.path().join("archive");
+    let mut db = Store::open(&p)?;
+    let text = "fn legit() {}";
+    let mut s = fixture(vec![], vec![], Some(text.into()));
+    s.files[0].content_hash = format!("{:x}", Sha256::digest(text.as_bytes()));
+    let mut secret = s.files[0].clone();
+    secret.path = "secrets.yaml".into();
+    s.files.push(secret);
+    db.replace(&s)?;
+    let old = db.read_view()?;
+    assert!(matches!(old.indexed_source("r", "absent.rs")?, NotIndexed));
+    assert!(matches!(old.indexed_source("r", "secrets.yaml")?, Withheld));
+    assert!(old.indexed_source("absent", "model.rs").is_err());
+    for bad in [
+        "",
+        "../model.rs",
+        "/model.rs",
+        "C:/model.rs",
+        "model.rs\0",
+        "dir\\file",
+        "./model.rs",
+    ] {
+        assert!(old.indexed_source("r", bad).is_err());
+    }
+    let faults = rusqlite::Connection::open(&p)?;
+    faults.execute(
+        "UPDATE file SET source='DIFFERENT NONPUBLIC BODY' WHERE path='model.rs'",
+        [],
+    )?;
+    assert!(
+        matches!(old.indexed_source("r","model.rs")?,Available{retained:Some(t),..} if t==text)
+    );
+    drop(old);
+    let error = format!(
+        "{:#}",
+        db.read_view()?.indexed_source("r", "model.rs").unwrap_err()
+    );
+    assert!(error.contains("indexed digest") && !error.contains("NONPUBLIC"));
+    faults.execute("UPDATE file SET source=NULL WHERE path='model.rs'", [])?;
+    assert!(matches!(
+        db.read_view()?.indexed_source("r", "model.rs")?,
+        Available { retained: None, .. }
+    ));
+    faults.execute(
+        "UPDATE file SET data=json_set(data,'$.path','other.rs') WHERE path='model.rs'",
+        [],
+    )?;
+    assert!(db.read_view()?.indexed_source("r", "model.rs").is_err());
+    Ok(())
+}

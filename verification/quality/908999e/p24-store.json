@@ -1,0 +1,371 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "71cfb6ac7212c9d372a9898cfcd62dcbb4479912579b72a274915e9e372b3159",
+  "probe_sha256": "bee013a2d6059e5f52e7160ae5912d49ffc095cdf0eedbe851e4d5fef8f1549f",
+  "sources": {
+    "verification/archive_observations/run.py": "93cc7f92bdcd1e06abb2949ff491cdb4a15ab1c7a408a1f5bfce0e880e3c7dbf",
+    "verification/archive_observations/adapter.mjs": "d9b4afdc68eb6a75a02a393a6c195e1d765bec75fa8aa5a0ab96efe0cee48bb3",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "verification/quality/phase16_sites.cjs": "5f3690f4a6fd4a3a2343c658f3fe89db397208e3c8f391b55ada9beeaae321f2",
+    "verification/watch_storage/adapter.mjs": "9d84a241312543683a7312b1e83754dcc9bbe05fff922e9c80853df4e7dd356e",
+    "verification/portable_bodies/adapter.mjs": "afe26663124b8f4de706ea35df062e52c9923101d83539b1af3f752506b03ee5",
+    "verification/watch_storage/supervise.py": "114598a51245c6ea0207b50709ebb3c9d9203ea3d8ff31ab472b4ca34cfde13c",
+    "crates/cli/examples/archive_observation_probe.rs": "a59b4b375fd684392fd9dc732bcc8b27a33f60e1aa20b4e67445ca929262756e"
+  },
+  "suites": {
+    "source-provider.test.ts": "f9f16de91db68b3c67dadd142b7a83a4104df1ffd4cc938012556fb745e93efd",
+    "iterate-nodes-by-kind.test.ts": "9eb7766c34a4ce6d7d4fbdb73eaa1c5a0be594992718cac88eff8eda11239c23",
+    "foundation.test.ts": "b356f18b1112b49a220d02bba6757c16c34a56d0f016f513cd145ce414cd1040"
+  },
+  "cases": [
+    {
+      "file": "source-provider.test.ts",
+      "line": 51,
+      "title": "SourceProvider resolution matrix local present + matches index → fresh, from disk (byte-identical)",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 3
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 3
+      }
+    },
+    {
+      "file": "source-provider.test.ts",
+      "line": 64,
+      "title": "SourceProvider resolution matrix local drifted from index → drifted, serves STORED as-built body",
+      "expect_sites": 4,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 4
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 4
+      }
+    },
+    {
+      "file": "source-provider.test.ts",
+      "line": 80,
+      "title": "SourceProvider resolution matrix local drifted + NO stored body → drifted, falls back to disk bytes",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 3
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected null to be 'export const a = 999;\\n' // Object.is equality",
+        "assertion_calls": 2
+      }
+    },
+    {
+      "file": "source-provider.test.ts",
+      "line": 92,
+      "title": "SourceProvider resolution matrix no local file + stored body → as-built, from stored",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 3
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 3
+      }
+    },
+    {
+      "file": "source-provider.test.ts",
+      "line": 105,
+      "title": "SourceProvider resolution matrix no local file + no stored body → as-built, text null (honest absence)",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 2
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 'unindexed' to be 'as-built' // Object.is equality",
+        "assertion_calls": 1
+      }
+    },
+    {
+      "file": "source-provider.test.ts",
+      "line": 112,
+      "title": "SourceProvider resolution matrix checkout-free (projectRoot null) → always as-built from stored",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 2
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 2
+      }
+    },
+    {
+      "file": "source-provider.test.ts",
+      "line": 124,
+      "title": "SourceProvider resolution matrix path traversal is refused (security chokepoint) → treated as no local file",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 2
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: Error: expected one canonical relative file name",
+        "assertion_calls": 0
+      }
+    },
+    {
+      "file": "source-provider.test.ts",
+      "line": 135,
+      "title": "SourceProvider resolution matrix memoises per path: getStoredContents/getFile called once across text()+freshness()",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": "Injected supplier-call count measures fixture marshalling, not a native callback contract.",
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 1
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 3 to be 1 // Object.is equality",
+        "assertion_calls": 1
+      }
+    },
+    {
+      "file": "source-provider.test.ts",
+      "line": 150,
+      "title": "SourceProvider resolution matrix prefetch warms stored bodies so per-file resolve issues no extra fetch",
+      "expect_sites": 4,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": "No native request-wide prefetch interface; the adapter rejects before a Rust operation.",
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 4
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "Error: NATIVE_API_DIFFERENCE: no request-wide prefetch interface",
+        "assertion_calls": 0
+      }
+    },
+    {
+      "file": "iterate-nodes-by-kind.test.ts",
+      "line": 46,
+      "title": "iterateNodesByKind (#610 streaming) yields exactly the same nodes as the eager getNodesByKind",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 5
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 5
+      }
+    },
+    {
+      "file": "iterate-nodes-by-kind.test.ts",
+      "line": 58,
+      "title": "iterateNodesByKind (#610 streaming) keeps the cursor valid while other queries run mid-iteration",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 3
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 3
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 118,
+      "title": "SpannerCG Foundation Database should create database with correct schema",
+      "expect_sites": 3,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 3
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 3
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 130,
+      "title": "SpannerCG Foundation Database should return correct database size",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 1
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 1
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 140,
+      "title": "SpannerCG Foundation Database should support optimize operation",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 1
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 1
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 149,
+      "title": "SpannerCG Foundation Database should support clear operation",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 2
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 2
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 365,
+      "title": "Database Connection should initialize new database",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 2
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 2
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 375,
+      "title": "Database Connection should get schema version",
+      "expect_sites": 2,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 2
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected 4 to be 10 // Object.is equality",
+        "assertion_calls": 2
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 386,
+      "title": "Database Connection should support transactions",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 1
+      },
+      "rust": {
+        "status": "passed",
+        "assertion_calls": 1
+      }
+    },
+    {
+      "file": "foundation.test.ts",
+      "line": 399,
+      "title": "Database Connection should throw when opening non-existent database",
+      "expect_sites": 1,
+      "condition": null,
+      "parameter_id": null,
+      "parameter_origin": null,
+      "native_exclusion": null,
+      "reference": {
+        "status": "passed",
+        "assertion_calls": 1
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [Function] to throw error matching /not found/i but got 'unable to open database file: /worksp…'",
+        "assertion_calls": 1
+      }
+    }
+  ]
+}

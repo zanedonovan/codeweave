@@ -1,0 +1,85 @@
+{
+  "authority": "root explicitly approved completed generated clone and old example retirement; owners released dev ELF copies",
+  "rows": [
+    {
+      "path": "7163ae0/product",
+      "commit": "7163ae0719424e2d80d171e74e25418ad9928271",
+      "tree": "2ecffc5dee9ac41b8b69ee1dc013a8b3635889de",
+      "scope": "clean generated completed QA clone from retained Git objects and published receipts"
+    },
+    {
+      "path": "7163ae0/verifier",
+      "commit": "76de4f36baeb45ecccb7a01dccfed85939a26ec4",
+      "tree": "8ec7c3a3499fb9838b16156a1ae6388acfcdec01",
+      "scope": "clean generated completed QA clone from retained Git objects and published receipts"
+    },
+    {
+      "path": "7163ae0-selected-mutations/workspace-source",
+      "commit": "7163ae0719424e2d80d171e74e25418ad9928271",
+      "tree": "2ecffc5dee9ac41b8b69ee1dc013a8b3635889de",
+      "scope": "clean generated completed QA clone from retained Git objects and published receipts"
+    },
+    {
+      "path": "7163ae0/packed-examples/inspect_routes.zst",
+      "compressed_sha256": "4915d3612f02a19a4dfd34dba2162cfe2fbd4f9441f657a64f9d430cdeaa8bd1",
+      "original_sha256": "9ded5fd573ca0c4affb418ca0705eab9a07226de3adc17f1f5085234cb05feac",
+      "bytes": 40141225,
+      "scope": "completed instrumented example; retained full export and canonical probe are separate"
+    },
+    {
+      "path": "7163ae0/packed-examples/scip_inspect.zst",
+      "compressed_sha256": "1870ae2cb78b16848d23311dcedfef920e72b38a09a57867ff897a62f0835c67",
+      "original_sha256": "be42a873f3d07cee3178e35aea43b80a265e2cb690c396ef2877abe540046a9e",
+      "bytes": 40143505,
+      "scope": "completed instrumented example; retained full export and canonical probe are separate"
+    },
+    {
+      "path": "7163ae0/packed-examples/inspect_census.zst",
+      "compressed_sha256": "7bc2b0ebea4f2082c85877fdeb820f8641283ea916b95e326fab24b239b131bd",
+      "original_sha256": "08d5b49f3fa9e513dc0ca5b1c1a0e1a14de4c9935e4b94b00dcf33652b35e6bf",
+      "bytes": 40194060,
+      "scope": "completed instrumented example; retained full export and canonical probe are separate"
+    },
+    {
+      "path": "7163ae0/packed-examples/observe_c_dispatch.zst",
+      "compressed_sha256": "f83d700055c3624d50f6919180c4df462a321d865feb336db45d84e87909fafd",
+      "original_sha256": "fffbbbc88e589e57ea4321342c8bc340e794c4ebe6c7317d504c90862722910b",
+      "bytes": 40168803,
+      "scope": "completed instrumented example; retained full export and canonical probe are separate"
+    },
+    {
+      "path": "7163ae0/packed-examples/inspect_cpp_includes.zst",
+      "compressed_sha256": "d892070b48abb801d9105f15997d67131b8a7312e7221f3cead1ca98e38e46c3",
+      "original_sha256": "ac7811f9b0f7d15cbc419e0659f6606acff4e4f00fe22b028d0887e29229bb17",
+      "bytes": 40196715,
+      "scope": "completed instrumented example; retained full export and canonical probe are separate"
+    },
+    {
+      "path": "7163ae0/packed-examples/inspect_php_ref.zst",
+      "compressed_sha256": "22463f76599e51e73220cbb8dcb354192d699f335479b47e5a08cfcd169c6ce8",
+      "original_sha256": "f38549a1734327e443ffa5e6ffc5c4cbf0bd4c1b268bab9dce34c8b31f079feb",
+      "bytes": 40138117,
+      "scope": "completed instrumented example; retained full export and canonical probe are separate"
+    },
+    {
+      "path": "owner-observe24/codeweave",
+      "sha256": "c7a280498d7e609e1bc20031934677b84bb121eaa06a222ef1a9ed3a3db1711c",
+      "bytes": 176484240,
+      "scope": "explicit owner-released completed developer executable, receipt retained"
+    },
+    {
+      "path": "owner-observe24/probe",
+      "sha256": "e4152b89af3896b3c2cb912ab248811515b5f7d905aa393229af84084017dff5",
+      "bytes": 8667568,
+      "scope": "explicit owner-released completed developer executable, receipt retained"
+    },
+    {
+      "path": "explore24/cli",
+      "sha256": "50e7dedea7bbbd59ddc2701bc66783614f137e566eceb2d2fc27e263ca5c6e7b",
+      "bytes": 176492784,
+      "scope": "explicit owner-released completed developer executable, receipt retained"
+    }
+  ],
+  "available_bytes_before": 5658447872,
+  "available_bytes_after": 6612283392
+}

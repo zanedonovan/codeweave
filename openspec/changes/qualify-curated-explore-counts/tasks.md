@@ -1,0 +1,4 @@
+## 1. Product and evidence
+- [x] Enforce per-file byte allowance and truthful final counts; test true boundaries and closed fitted output. Reviewed source `436d9c8`; `explore_budget::tests` plus `same_named_files_in_two_repositories_have_independent_display_allowances`.
+- [x] Compare pinned source tests separately from live CLI/SDK retained/no-retain, protected source, scope and typed relationship controls. See `verification/curated_explore/{original-observed,public-observed}.json`: 19 original / nine paired, 85 live controls; default and retained raw scores kept separate.
+- [x] Record reviewed source, measured assertions, selected mutation outcomes and unresolved differences. See `verification/curated_explore/README.md`, `mutations-observed.json` (four compiling faults) and the separate prior-subject reports. Independent combined-product certification is outside this working change.

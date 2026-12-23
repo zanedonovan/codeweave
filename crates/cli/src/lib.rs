@@ -2,6 +2,7 @@ mod archive_access;
 mod bridge;
 mod catalog;
 mod compat;
+pub use compat::observation::{observe_source, CheckoutEvidence, SourceObservation, SourceOrigin};
 mod dashboard;
 mod entry_args;
 mod http;

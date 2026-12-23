@@ -1,0 +1,87 @@
+{
+  "maven": "org.mybatis:mybatis:3.5.19",
+  "jar_url": "https://repo.maven.apache.org/maven2/org/mybatis/mybatis/3.5.19/mybatis-3.5.19.jar",
+  "jar_sha256": "93eea616ae355751bd5fbabb57f0732713fbe79f3196f33c51a0aeeb4255862a",
+  "fixture_sha256": "34122575ee8b663780f4b3119650282f938e401da5672183a250c77142f78c8a",
+  "driver_sha256": "68faa8805ae6d1cfb1b6ad0597c65945c4ef2c014c876970d4d446442e4ae73f",
+  "class_sha256": "324a4c0b0c974ee7e73cca4b03f80a4410db4f8a6eb1071ebcb4891e07c14756",
+  "javac": "javac 21.0.13.1",
+  "asserted_observations": [
+    [
+      "only-pg",
+      "null",
+      "missing-fragment"
+    ],
+    [
+      "fallback",
+      "null",
+      "generic_column"
+    ],
+    [
+      "fallback-reversed",
+      "null",
+      "generic_column"
+    ],
+    [
+      "nested",
+      "null",
+      "generic_column"
+    ],
+    [
+      "only-pg",
+      "mysql",
+      "missing-fragment"
+    ],
+    [
+      "fallback",
+      "mysql",
+      "generic_column"
+    ],
+    [
+      "fallback-reversed",
+      "mysql",
+      "generic_column"
+    ],
+    [
+      "nested",
+      "mysql",
+      "generic_column"
+    ],
+    [
+      "only-pg",
+      "pg",
+      "pg_column"
+    ],
+    [
+      "fallback",
+      "pg",
+      "pg_column"
+    ],
+    [
+      "fallback-reversed",
+      "pg",
+      "pg_column"
+    ],
+    [
+      "nested",
+      "pg",
+      "pg_column"
+    ],
+    [
+      "qualified-alias",
+      "pg",
+      "pg_column"
+    ],
+    [
+      "empty-override",
+      "pg",
+      "empty"
+    ],
+    [
+      "mismatch",
+      "mysql",
+      "missing-fragment"
+    ]
+  ],
+  "scope": "Bundled DTD and real XMLMapperBuilder, Configuration and BoundSql with synthetic static SQL literals. No JDBC, data source, server or SQL execution."
+}

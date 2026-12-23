@@ -9,6 +9,7 @@ use std::io::{self, Write};
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct Budget {
     pub source: usize,
+    pub per_file: usize,
     pub total: usize,
     pub files: usize,
 }
@@ -26,16 +27,19 @@ impl Budget {
         match files {
             0..150 => Self {
                 source: 13000,
+                per_file: 4800,
                 total: 19500,
                 files: 4,
             },
             150..500 => Self {
                 source: 18000,
+                per_file: 6400,
                 total: 25000,
                 files: 5,
             },
             _ => Self {
                 source: 24000,
+                per_file: 8000,
                 total: 25000,
                 files: 8,
             },
@@ -46,7 +50,12 @@ impl Budget {
     /// orphaned edges and unused cross-repo revision citations, never cut serialized JSON.
     pub(crate) fn fit(self, result: &mut Value) -> Result<()> {
         result["outputByteBudget"] = json!(self.total);
-        while !fits(result, self.total) {
+        result["fileSourceByteBudget"] = json!(self.per_file);
+        loop {
+            account(result)?;
+            if fits(result, self.total) {
+                return Ok(());
+            }
             result["truncated"] = json!(true);
             // Hints refer to displayed source. Drop the whole optional group before
             // trimming any body or its endpoint identity.
@@ -80,15 +89,12 @@ impl Budget {
                 .rev()
                 .find(|n| n["code"]["text"].as_str().is_some_and(|s| !s.is_empty()))
             {
-                let dropped = node["code"]["text"].as_str().map_or(0, str::len);
                 node["code"] = json!({"available":false,"reason":"context byte budget"});
-                discount_source(result, dropped);
                 continue;
             }
             let removed = nodes.pop().context(
                 "explore revision metadata exceeds the output byte budget; use a shorter repository/revision ID"
             )?;
-            discount_source(result, removed["code"]["text"].as_str().map_or(0, str::len));
             let same = |key: &Value| key["repo"] == removed["repo"] && key["id"] == removed["id"];
             if let Some(edges) = result["edges"].as_array_mut() {
                 edges.retain(|e| !same(&e["from"]) && !same(&e["to"]));
@@ -105,13 +111,62 @@ impl Budget {
                 revisions.retain(|k, _| keep.contains(k));
             }
         }
-        Ok(())
     }
 }
 
-fn discount_source(result: &mut Value, bytes: usize) {
-    let previous = result["sourceBytes"].as_u64().unwrap_or_default();
-    result["sourceBytes"] = json!(previous.saturating_sub(bytes as u64));
+/// Numbers describe this projection, not the wider search gather. Call after any
+/// change to the nodes or their bodies and before checking the compact JSON size.
+pub(crate) fn account(result: &mut Value) -> Result<()> {
+    let nodes = result["nodes"]
+        .as_array()
+        .context("missing explore nodes")?;
+    let mut files = BTreeSet::new();
+    let mut sourced = BTreeSet::new();
+    let mut declarations = 0;
+    let mut bytes = 0;
+    for n in nodes {
+        let shown = n["code"]["text"].as_str().map_or(0, str::len);
+        bytes += shown;
+        if let (Some(repo), Some(path)) = (n["repo"].as_str(), n["filePath"].as_str()) {
+            files.insert((repo, path));
+            if shown > 0 {
+                sourced.insert((repo, path));
+            }
+        }
+        // Only named declaration kinds. Path/import/export nodes and synthetic
+        // navigation sites are not declarations just because they have names.
+        if matches!(
+            n["kind"].as_str(),
+            Some(
+                "module"
+                    | "class"
+                    | "struct"
+                    | "interface"
+                    | "trait"
+                    | "protocol"
+                    | "function"
+                    | "method"
+                    | "constructor"
+                    | "property"
+                    | "field"
+                    | "variable"
+                    | "constant"
+                    | "enum"
+                    | "enum_member"
+                    | "type_alias"
+                    | "namespace"
+                    | "parameter"
+                    | "component"
+            )
+        ) {
+            declarations += 1;
+        }
+    }
+    let counts = json!({"nodes":nodes.len(), "declarations":declarations, "files":files.len(),
+        "filesWithSource":sourced.len()});
+    result["counts"] = counts;
+    result["sourceBytes"] = json!(bytes);
+    Ok(())
 }
 
 /// A stopped writer is enough to detect overflow without allocating a second copy.
@@ -154,6 +209,47 @@ mod tests {
         assert!(fits(&v, n));
         assert!(!fits(&v, n - 1));
     }
+    #[test]
+    fn final_counts_distinguish_same_paths_across_repos_and_count_only_visible_text() {
+        let node =
+            |repo, path, kind, code| json!({"repo":repo,"filePath":path,"kind":kind,"code":code});
+        let mut v = json!({"nodes":[
+            node("api", "a.ts", "class", json!({"text":"雪"})),
+            node("api", "a.ts", "method", json!({"text":"method"})),
+            node("lib", "a.ts", "function", json!({"text":"impl"})),
+            node("lib", "b.ts", "file", json!({"available":true,"text":""})),
+            node("lib", "b.ts", "import", json!({"withheld":true})),
+            node("lib", "c.ts", "native_registration_site", json!({"presentation":"signatures"}))]});
+        account(&mut v).unwrap();
+        assert_eq!(
+            v["counts"],
+            json!({"declarations":3, "nodes":6, "files":4,"filesWithSource":2})
+        );
+        assert_eq!(v["sourceBytes"], 13);
+        v["nodes"][2]["code"] = json!({"presentation":"signatures"});
+        account(&mut v).unwrap();
+        assert_eq!(v["counts"]["filesWithSource"], 1);
+        assert_eq!(v["sourceBytes"], 9);
+        assert!(account(&mut json!({"nodes":null})).is_err());
+    }
+
+    #[test]
+    fn fit_drops_optional_groups_and_lower_body_only_when_over_budget() {
+        let node = |i| json!({"id":i,"repo":"r","filePath":format!("{i}.ts"),"kind":"class","code":{"text":if i==3 {"x".repeat(22000)} else {"kept".into()}}});
+        let mut v = json!({"repo":"r","dynamicSites":["x".repeat(1000)],"blastRadius":{"groups":[1,2]},
+            "nodes":(0..4).map(node).collect::<Vec<_>>(), "edges":[],"revisions":{"r":"rev"}});
+        Budget::tier(0).fit(&mut v).unwrap();
+        assert!(v.get("dynamicSites").is_none());
+        assert_eq!(v["blastRadius"], json!({"truncated":true,"groups":[]}));
+        assert_eq!(
+            v["counts"],
+            json!({"nodes":4,"declarations":4,"files":4,"filesWithSource":3})
+        );
+        assert_eq!(v["sourceBytes"], 12);
+        assert_eq!(v["nodes"][3]["code"]["reason"], "context byte budget");
+        assert!(fits(&v, 19500));
+    }
+
     #[test]
     fn trim_preserves_first_body_and_closed_graph_with_matching_revisions() {
         let node =

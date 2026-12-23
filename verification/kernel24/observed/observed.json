@@ -1,0 +1,1945 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "upstream_package_lock_sha256": "809c106c5171d95f84a7459293f643e88f7baea13aa61cbed05cea41667b98f0",
+  "upstream_fixture_tree": "ede3a925a4c3f22f90877786b00046a85e1dfd80",
+  "original_conditional_raw_eligible": 31,
+  "original_conditional_raw_measured": 0,
+  "original_unchanged": {
+    "passed": 0,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 31
+  },
+  "patched_reference": {
+    "passed": 31,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0
+  },
+  "diagnostic_rust_with_independent_wasm": {
+    "passed": 4,
+    "failed": 27,
+    "pending": 0,
+    "skipped": 0
+  },
+  "assertion_calls": {
+    "unchanged": 0,
+    "patched_diagnostic": 141,
+    "rust_diagnostic": 88
+  },
+  "lock_sha256": "8ad52a8e3ea37dc3dc48ef838124bf4f526eac77471edfe1d6fe6aae5125fb6f",
+  "patch_sha256": "4b50d313eef43a8398b105a16f614f7eea03ea0a84beebcbd7387d41f7012577",
+  "patched_addon_sha256": "00c85b7256800358a61808a96361596c42a07ec9fa3f849afd78162912846c59",
+  "attestation_sha256": "2d51804c37c1c6f6643afbc9ad4f2e8f7010996a659ad531b0841bd617586442",
+  "binary_sha256": "c666dcae9a147613b3a5f22e3c91f3c776761353c516c9e1d003061d50e19af1",
+  "source_sha256": {
+    "kernel-tsjs-parity": "e637f15d6ba67ce731bf837a32a0f2a83f3dd9e8b17bc389aceeddbff9f920b5",
+    "kernel-ccpp-parity": "0de3d1630493ed72c437981ef386daa1a31e85770f9d09fe949bdeb901559aae",
+    "kernel-ruby-parity": "9242ef86407a9783ff646336959ee5e99080fc7b932bfb74999f464ae4e56d0b"
+  },
+  "harness_sha256": {
+    "run.py": "8d8ca298a70dbc3d2d321c2c3cdc5ea790ddc0731108ce556ee0d7249b6dc739",
+    "adapter.mjs": "6ba010bfc5bee361135c3611930b5410bb2306c195a2d273d6bf4145c56ab6a4",
+    "projection.mjs": "10cdfdd369c5939d32541d70d38d15b5f55591dcb63c4324a653bd00c61cca75"
+  },
+  "supplementary_facts": [
+    {
+      "path": "fixtures/torture.c",
+      "language": "c",
+      "input_sha256": "5bc44596747b709eec8209ab8e5c335dd529554fb8621928ee672ec6613337a4",
+      "wasm_rows": [
+        40,
+        42,
+        35
+      ],
+      "rust_rows": [
+        40,
+        42,
+        35
+      ],
+      "raw_fields": {
+        "wasm": [
+          "55fd4a4b567b3ef1f54619b45b09a254d08867e6b376b8071dfd74f3007b508c",
+          "491db4751441847cc47e3c01a916c74e987e5198237e6abf88e1681e1ec7cba8",
+          "22a332f976a710679c97f825b5a292f4b6e8865378803557191d9d9df2a7d492"
+        ],
+        "rust": [
+          "55fd4a4b567b3ef1f54619b45b09a254d08867e6b376b8071dfd74f3007b508c",
+          "b6df37b8918f4ff95fb6017d292f4489cac6caa1f168b4502678053799fd6d76",
+          "6ea7dc8cbc12dd5b6a0d5a98c7d09c43239a1983adfe9d07a343d90a5a530b24"
+        ],
+        "equal": false
+      },
+      "two_storage_defaults": {
+        "wasm": [
+          "55fd4a4b567b3ef1f54619b45b09a254d08867e6b376b8071dfd74f3007b508c",
+          "b6df37b8918f4ff95fb6017d292f4489cac6caa1f168b4502678053799fd6d76",
+          "6ea7dc8cbc12dd5b6a0d5a98c7d09c43239a1983adfe9d07a343d90a5a530b24"
+        ],
+        "rust": [
+          "55fd4a4b567b3ef1f54619b45b09a254d08867e6b376b8071dfd74f3007b508c",
+          "b6df37b8918f4ff95fb6017d292f4489cac6caa1f168b4502678053799fd6d76",
+          "6ea7dc8cbc12dd5b6a0d5a98c7d09c43239a1983adfe9d07a343d90a5a530b24"
+        ],
+        "equal": true
+      }
+    },
+    {
+      "path": "fixtures/torture.cpp",
+      "language": "cpp",
+      "input_sha256": "c9622020f693844b0054c92f7d63324e47a8bb4ee140185c412fd3e52a8370c8",
+      "wasm_rows": [
+        38,
+        41,
+        22
+      ],
+      "rust_rows": [
+        38,
+        41,
+        22
+      ],
+      "raw_fields": {
+        "wasm": [
+          "ba4d96a5b9e9f519147496ca38bbcef321a919e44864d8a518b3ecb94a01baa4",
+          "bfdc94f91e88541ffdd8d79ef875ace1512c73f8954e5b98cadde184b0c30dc4",
+          "51d929e3c0c6242590e80862da1b98c53fe57b32cea40df2a0865f89940f7d13"
+        ],
+        "rust": [
+          "ba4d96a5b9e9f519147496ca38bbcef321a919e44864d8a518b3ecb94a01baa4",
+          "ffda0ac0593607e9addc84e314342ec717fe954fe0e41c4a6b9feb9ac98749fb",
+          "1a5840e1ff33f47c0f42b3fed82d4c73bd4c553092a855eb7fda9f48bd5cc5fb"
+        ],
+        "equal": false
+      },
+      "two_storage_defaults": {
+        "wasm": [
+          "ba4d96a5b9e9f519147496ca38bbcef321a919e44864d8a518b3ecb94a01baa4",
+          "ffda0ac0593607e9addc84e314342ec717fe954fe0e41c4a6b9feb9ac98749fb",
+          "1a5840e1ff33f47c0f42b3fed82d4c73bd4c553092a855eb7fda9f48bd5cc5fb"
+        ],
+        "rust": [
+          "ba4d96a5b9e9f519147496ca38bbcef321a919e44864d8a518b3ecb94a01baa4",
+          "ffda0ac0593607e9addc84e314342ec717fe954fe0e41c4a6b9feb9ac98749fb",
+          "1a5840e1ff33f47c0f42b3fed82d4c73bd4c553092a855eb7fda9f48bd5cc5fb"
+        ],
+        "equal": true
+      }
+    },
+    {
+      "path": "fixtures/torture.hpp",
+      "language": "cpp",
+      "input_sha256": "dddfc1be1f38e6c487d0a52f79ff904e706a2c2020a0843ab670fdca745634ea",
+      "wasm_rows": [
+        5,
+        5,
+        3
+      ],
+      "rust_rows": [
+        5,
+        5,
+        3
+      ],
+      "raw_fields": {
+        "wasm": [
+          "9804999c7b9086cf12d793306015b44e8af06c30b279c0af2ab0c5694225bff0",
+          "36e106c75683dceece38b5e1a6eb16e7bbb8ac7e4b33a81b7d5e3ac3afa733df",
+          "7c4a598af50ccab7a12675af0d252568e29c570174f3ebbcccbd04e08cd77593"
+        ],
+        "rust": [
+          "9804999c7b9086cf12d793306015b44e8af06c30b279c0af2ab0c5694225bff0",
+          "f62702833765d35fe466d8903a878aa15824365b5f385019d87f070b46bbb47f",
+          "eccf437d3b8a80ede6cbd8172f6ecd0073db82556b0bcd699770f9b40f4c5070"
+        ],
+        "equal": false
+      },
+      "two_storage_defaults": {
+        "wasm": [
+          "9804999c7b9086cf12d793306015b44e8af06c30b279c0af2ab0c5694225bff0",
+          "f62702833765d35fe466d8903a878aa15824365b5f385019d87f070b46bbb47f",
+          "eccf437d3b8a80ede6cbd8172f6ecd0073db82556b0bcd699770f9b40f4c5070"
+        ],
+        "rust": [
+          "9804999c7b9086cf12d793306015b44e8af06c30b279c0af2ab0c5694225bff0",
+          "f62702833765d35fe466d8903a878aa15824365b5f385019d87f070b46bbb47f",
+          "eccf437d3b8a80ede6cbd8172f6ecd0073db82556b0bcd699770f9b40f4c5070"
+        ],
+        "equal": true
+      }
+    },
+    {
+      "path": "fixtures/shader.metal",
+      "language": "cpp",
+      "input_sha256": "79579f28532ec8d6c5445df2b3819aa6f505043593b4f6d83a3be2ebdad03744",
+      "wasm_rows": [
+        3,
+        2,
+        0
+      ],
+      "rust_rows": [
+        3,
+        2,
+        0
+      ],
+      "raw_fields": {
+        "wasm": [
+          "6e2382d4d946761152cad86be52bad7ff4542ec65272ff3be73269462823489a",
+          "ccb159a628155cd9f3bf0ba7223f05bf8e479d80170a8e25fa48724c57fad1d5",
+          "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        ],
+        "rust": [
+          "6e2382d4d946761152cad86be52bad7ff4542ec65272ff3be73269462823489a",
+          "75bd12a2febcf63db87afa7e5714e9976de419a1dfc3fac523d0529a0d173131",
+          "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        ],
+        "equal": false
+      },
+      "two_storage_defaults": {
+        "wasm": [
+          "6e2382d4d946761152cad86be52bad7ff4542ec65272ff3be73269462823489a",
+          "75bd12a2febcf63db87afa7e5714e9976de419a1dfc3fac523d0529a0d173131",
+          "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        ],
+        "rust": [
+          "6e2382d4d946761152cad86be52bad7ff4542ec65272ff3be73269462823489a",
+          "75bd12a2febcf63db87afa7e5714e9976de419a1dfc3fac523d0529a0d173131",
+          "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        ],
+        "equal": true
+      }
+    },
+    {
+      "path": "fixtures/kern.cu",
+      "language": "cpp",
+      "input_sha256": "0e91bb3f226b95e523d8a6b6616c9f127f675ea5a04fa48a286c8d9b8ee37617",
+      "wasm_rows": [
+        3,
+        2,
+        1
+      ],
+      "rust_rows": [
+        3,
+        2,
+        1
+      ],
+      "raw_fields": {
+        "wasm": [
+          "d20d00d41d45e436b8d8e4202c98bb735c4c6ce2058e15259c3fb03ab1121dda",
+          "a1913715dbd711ced0ada91b2b3809672820edcd77423cc934907260f200e090",
+          "b2b86794a52be9277e8a124ed110b303325fb87034689ce3784886ca21600b7f"
+        ],
+        "rust": [
+          "d20d00d41d45e436b8d8e4202c98bb735c4c6ce2058e15259c3fb03ab1121dda",
+          "13cd67664f7db972af3f4e709137f7109220cdf47bc913e9aedbc788bd7a7461",
+          "53a0788a220548b3bfe2382a0f937932a31a304fe43a1ebbbc0fc9fe8d2ab979"
+        ],
+        "equal": false
+      },
+      "two_storage_defaults": {
+        "wasm": [
+          "d20d00d41d45e436b8d8e4202c98bb735c4c6ce2058e15259c3fb03ab1121dda",
+          "13cd67664f7db972af3f4e709137f7109220cdf47bc913e9aedbc788bd7a7461",
+          "53a0788a220548b3bfe2382a0f937932a31a304fe43a1ebbbc0fc9fe8d2ab979"
+        ],
+        "rust": [
+          "d20d00d41d45e436b8d8e4202c98bb735c4c6ce2058e15259c3fb03ab1121dda",
+          "13cd67664f7db972af3f4e709137f7109220cdf47bc913e9aedbc788bd7a7461",
+          "53a0788a220548b3bfe2382a0f937932a31a304fe43a1ebbbc0fc9fe8d2ab979"
+        ],
+        "equal": true
+      }
+    },
+    {
+      "path": "fixtures/torture.c (crlf)",
+      "language": "c",
+      "input_sha256": "2421c9f53868b836ce115ff9bfeb7a855711c9be43a1ee7d935cf67f0b56fcb2",
+      "wasm_rows": [
+        40,
+        42,
+        35
+      ],
+      "rust_rows": [
+        40,
+        42,
+        35
+      ],
+      "raw_fields": {
+        "wasm": [
+          "1870adc26e1bfc7b6d5fee45a211948793a61dc60bf6fa37b2c07814f0ee2651",
+          "c97a4989e0ad45aa9461e4b43e2337c11cced86b60c2ddca651329b4515c6827",
+          "5e208e61e49d00bd9686a6b5e388e6d02537fad544e2d0e9aa5625d7dba22799"
+        ],
+        "rust": [
+          "1870adc26e1bfc7b6d5fee45a211948793a61dc60bf6fa37b2c07814f0ee2651",
+          "63217c9bc794c6fb1dc3b9c9de976d23b60febe43776f95144d58dc6b580eab0",
+          "6d1c86046fd0b56f2eee67be7d22bb6c4bf666bd688d3f22cc3af003289d7234"
+        ],
+        "equal": false
+      },
+      "two_storage_defaults": {
+        "wasm": [
+          "1870adc26e1bfc7b6d5fee45a211948793a61dc60bf6fa37b2c07814f0ee2651",
+          "63217c9bc794c6fb1dc3b9c9de976d23b60febe43776f95144d58dc6b580eab0",
+          "6d1c86046fd0b56f2eee67be7d22bb6c4bf666bd688d3f22cc3af003289d7234"
+        ],
+        "rust": [
+          "1870adc26e1bfc7b6d5fee45a211948793a61dc60bf6fa37b2c07814f0ee2651",
+          "63217c9bc794c6fb1dc3b9c9de976d23b60febe43776f95144d58dc6b580eab0",
+          "6d1c86046fd0b56f2eee67be7d22bb6c4bf666bd688d3f22cc3af003289d7234"
+        ],
+        "equal": true
+      }
+    },
+    {
+      "path": "fixtures/torture.cpp (crlf)",
+      "language": "cpp",
+      "input_sha256": "b0a483d0cd81ba2c9a39a9c671709bfa3fe9d292c6b70313a6057c598c710a4a",
+      "wasm_rows": [
+        38,
+        41,
+        22
+      ],
+      "rust_rows": [
+        38,
+        41,
+        22
+      ],
+      "raw_fields": {
+        "wasm": [
+          "cca643b44e4c8ecbfbb4fb871a5856c79659f5858820717a09787d368f249f32",
+          "9dd74a74cdcdeb18957ade36cfde0d370cd7343f5dd606ee74bf9b7a076bd412",
+          "fb08e53624c2be1b73aa4f344230a16cc350ad8618c3fe74908125edcb2a2357"
+        ],
+        "rust": [
+          "cca643b44e4c8ecbfbb4fb871a5856c79659f5858820717a09787d368f249f32",
+          "2bdeb94d59f528d0c1bcb427816a8adf5983edb5bdd9d90724129880e52778a6",
+          "e955103a7b1b29bcf857cf5433b47c2ab85833b58f9b9b47e749d91be056f258"
+        ],
+        "equal": false
+      },
+      "two_storage_defaults": {
+        "wasm": [
+          "cca643b44e4c8ecbfbb4fb871a5856c79659f5858820717a09787d368f249f32",
+          "2bdeb94d59f528d0c1bcb427816a8adf5983edb5bdd9d90724129880e52778a6",
+          "e955103a7b1b29bcf857cf5433b47c2ab85833b58f9b9b47e749d91be056f258"
+        ],
+        "rust": [
+          "cca643b44e4c8ecbfbb4fb871a5856c79659f5858820717a09787d368f249f32",
+          "2bdeb94d59f528d0c1bcb427816a8adf5983edb5bdd9d90724129880e52778a6",
+          "e955103a7b1b29bcf857cf5433b47c2ab85833b58f9b9b47e749d91be056f258"
+        ],
+        "equal": true
+      }
+    },
+    {
+      "path": "fixtures/torture.hpp (crlf)",
+      "language": "cpp",
+      "input_sha256": "81c1ef596f97cb7d0ef6106855389fe12c54e02157c274fd705b50f5dfab87f2",
+      "wasm_rows": [
+        5,
+        5,
+        3
+      ],
+      "rust_rows": [
+        5,
+        5,
+        3
+      ],
+      "raw_fields": {
+        "wasm": [
+          "35bcdb916c2edc16f90e34095b593dfdb89c0960380ac5c3c9d09e02c6e85b24",
+          "c135d7760210410f1f4af53d6706893571bd65ee0d10b8c9ee75b9ce1c447dc4",
+          "a6aded90aa2e405fd220c1e6ed61b43ace642d213918a72eeb7cfd88af1db02b"
+        ],
+        "rust": [
+          "35bcdb916c2edc16f90e34095b593dfdb89c0960380ac5c3c9d09e02c6e85b24",
+          "c0093a7ae88930624ad82a682767d889b2e464aa98483a53fc03484918990806",
+          "9ac552f6dd9b4f34bd48d72314215eed436d731b4f8a4591b6522a938591298d"
+        ],
+        "equal": false
+      },
+      "two_storage_defaults": {
+        "wasm": [
+          "35bcdb916c2edc16f90e34095b593dfdb89c0960380ac5c3c9d09e02c6e85b24",
+          "c0093a7ae88930624ad82a682767d889b2e464aa98483a53fc03484918990806",
+          "9ac552f6dd9b4f34bd48d72314215eed436d731b4f8a4591b6522a938591298d"
+        ],
+        "rust": [
+          "35bcdb916c2edc16f90e34095b593dfdb89c0960380ac5c3c9d09e02c6e85b24",
+          "c0093a7ae88930624ad82a682767d889b2e464aa98483a53fc03484918990806",
+          "9ac552f6dd9b4f34bd48d72314215eed436d731b4f8a4591b6522a938591298d"
+        ],
+        "equal": true
+      }
+    },
+    {
+      "path": "src/op.cpp",
+      "language": "cpp",
+      "input_sha256": "7a3fcd2ec157cfa11cc0d24da6fce0570d410ccd8524cb4987c04d797854d875",
+      "wasm_rows": [
+        4,
+        3,
+        1
+      ],
+      "rust_rows": [
+        4,
+        3,
+        1
+      ],
+      "raw_fields": {
+        "wasm": [
+          "567879dbb81bef5c64294fc1f21064c6e730b2c889e528f5d00a25c2e9b5e52c",
+          "7dd0e2f7d617414d1d293d5e511e8b9a19e35f73fcbd70ab77feb4008e78b182",
+          "08710f908bef69f3ac7e5881061747ef4959d40a4bc08710171081fb1e4f86b0"
+        ],
+        "rust": [
+          "567879dbb81bef5c64294fc1f21064c6e730b2c889e528f5d00a25c2e9b5e52c",
+          "f4a30a4fcd075f435e91043244cf51da1bfae761a86839470321b45c481f20c0",
+          "042652e517c8ff2d8ed2da4b71939318fee94e839ba2f2185f01f407c5217764"
+        ],
+        "equal": false
+      },
+      "two_storage_defaults": {
+        "wasm": [
+          "567879dbb81bef5c64294fc1f21064c6e730b2c889e528f5d00a25c2e9b5e52c",
+          "f4a30a4fcd075f435e91043244cf51da1bfae761a86839470321b45c481f20c0",
+          "042652e517c8ff2d8ed2da4b71939318fee94e839ba2f2185f01f407c5217764"
+        ],
+        "rust": [
+          "567879dbb81bef5c64294fc1f21064c6e730b2c889e528f5d00a25c2e9b5e52c",
+          "f4a30a4fcd075f435e91043244cf51da1bfae761a86839470321b45c481f20c0",
+          "042652e517c8ff2d8ed2da4b71939318fee94e839ba2f2185f01f407c5217764"
+        ],
+        "equal": true
+      }
+    },
+    {
+      "path": "src/broken.c",
+      "language": "c",
+      "input_sha256": "89785fb03fa5d1ad52df38f134555f4c437333e5b7e048d8e7071fa574baba46",
+      "wasm_rows": [
+        1,
+        0,
+        0
+      ],
+      "rust_rows": null,
+      "raw_fields": {
+        "wasm": [
+          "e565563027d30c1bc78df5180fb4907a074576daa609e2a3c3f71ae58d7968dd",
+          "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        ],
+        "rust": null,
+        "equal": false
+      },
+      "two_storage_defaults": {
+        "wasm": [
+          "e565563027d30c1bc78df5180fb4907a074576daa609e2a3c3f71ae58d7968dd",
+          "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        ],
+        "rust": null,
+        "equal": false
+      }
+    },
+    {
+      "path": "fixtures/torture.tsx",
+      "language": "tsx",
+      "input_sha256": "643663c40765e2f0a620beb44547860de15d6300dde2dfd5108f263646c4b377",
+      "wasm_rows": [
+        66,
+        70,
+        102
+      ],
+      "rust_rows": [
+        66,
+        70,
+        102
+      ],
+      "raw_fields": {
+        "wasm": [
+          "03ca2d8f914ad589f3f1f8b9ebb30a1cf08d81f9c3e292052daa64c077479bd9",
+          "3cb9768d65363c90182f376eaac19607adbf4e0cb53af66dbe8a4b457536834d",
+          "94752e88b9377228b135a6172451fac9f3d151d37175579f65c6f7986e0df537"
+        ],
+        "rust": [
+          "03ca2d8f914ad589f3f1f8b9ebb30a1cf08d81f9c3e292052daa64c077479bd9",
+          "d6d5a2ca56ac38f4a340e3e3ac9338ffa4328dc896eb3c79cb9946d5c2ed5567",
+          "1358827be11d34bb2d2501ecc3f9c9c3d2736944cf2e14525adf56ecb8ee257f"
+        ],
+        "equal": false
+      },
+      "two_storage_defaults": {
+        "wasm": [
+          "03ca2d8f914ad589f3f1f8b9ebb30a1cf08d81f9c3e292052daa64c077479bd9",
+          "d6d5a2ca56ac38f4a340e3e3ac9338ffa4328dc896eb3c79cb9946d5c2ed5567",
+          "1358827be11d34bb2d2501ecc3f9c9c3d2736944cf2e14525adf56ecb8ee257f"
+        ],
+        "rust": [
+          "03ca2d8f914ad589f3f1f8b9ebb30a1cf08d81f9c3e292052daa64c077479bd9",
+          "d6d5a2ca56ac38f4a340e3e3ac9338ffa4328dc896eb3c79cb9946d5c2ed5567",
+          "1358827be11d34bb2d2501ecc3f9c9c3d2736944cf2e14525adf56ecb8ee257f"
+        ],
+        "equal": true
+      }
+    },
+    {
+      "path": "fixtures/torture.js",
+      "language": "javascript",
+      "input_sha256": "806c6ca53a911615a66ce5b110e52a2517bbcd9379f33dee8fe964dc1b9118c7",
+      "wasm_rows": [
+        20,
+        19,
+        18
+      ],
+      "rust_rows": [
+        20,
+        19,
+        18
+      ],
+      "raw_fields": {
+        "wasm": [
+          "cdde13ebf9bba65ccbc2466475a5a59c9f293d02f689389e8b4f715ea4633968",
+          "bf7903fe9eb971e5c1a8def61f0bdf59e7ebd31d80b4a5cf58148b9318bdc463",
+          "17b053fad3625875ed0a266070c1f434a66f8ad797d2367edb9f65ab139bb03d"
+        ],
+        "rust": [
+          "cdde13ebf9bba65ccbc2466475a5a59c9f293d02f689389e8b4f715ea4633968",
+          "492bd5369709315dfa1b8870de37e40201bf47cdb651441f98d943219ab15278",
+          "f489f04b500b0d70409cbd442629a42659027ec678b2977bc0a153121dbf48dc"
+        ],
+        "equal": false
+      },
+      "two_storage_defaults": {
+        "wasm": [
+          "cdde13ebf9bba65ccbc2466475a5a59c9f293d02f689389e8b4f715ea4633968",
+          "492bd5369709315dfa1b8870de37e40201bf47cdb651441f98d943219ab15278",
+          "f489f04b500b0d70409cbd442629a42659027ec678b2977bc0a153121dbf48dc"
+        ],
+        "rust": [
+          "cdde13ebf9bba65ccbc2466475a5a59c9f293d02f689389e8b4f715ea4633968",
+          "492bd5369709315dfa1b8870de37e40201bf47cdb651441f98d943219ab15278",
+          "f489f04b500b0d70409cbd442629a42659027ec678b2977bc0a153121dbf48dc"
+        ],
+        "equal": true
+      }
+    },
+    {
+      "path": "fixtures/Torture.java",
+      "language": "java",
+      "input_sha256": "4570257e22605a3d461e123a921f6c2fbe1def58e6b9aeef981658afae4036af",
+      "wasm_rows": [
+        52,
+        53,
+        50
+      ],
+      "rust_rows": [
+        52,
+        53,
+        50
+      ],
+      "raw_fields": {
+        "wasm": [
+          "9c589ae6de6e4a63170fe8af902aff780662bb37514488e05bbf8967f345efb4",
+          "1d3d07726237c27a553c294acf8bec8a247071a3473735a8c81c23f0f23bbfa7",
+          "a7d58cf5503c5a795c11ffd749546b57f78f4797941c4902fa4013b4ea78bd24"
+        ],
+        "rust": [
+          "9c589ae6de6e4a63170fe8af902aff780662bb37514488e05bbf8967f345efb4",
+          "12248c093281ff099dca786e86028289ec32b59f003e60aca44d7f59873995e3",
+          "c90b926ccf20ff9fa6d77b07c72422b24962a3796fe8f29f067c6cdd8092ed51"
+        ],
+        "equal": false
+      },
+      "two_storage_defaults": {
+        "wasm": [
+          "9c589ae6de6e4a63170fe8af902aff780662bb37514488e05bbf8967f345efb4",
+          "12248c093281ff099dca786e86028289ec32b59f003e60aca44d7f59873995e3",
+          "c90b926ccf20ff9fa6d77b07c72422b24962a3796fe8f29f067c6cdd8092ed51"
+        ],
+        "rust": [
+          "9c589ae6de6e4a63170fe8af902aff780662bb37514488e05bbf8967f345efb4",
+          "12248c093281ff099dca786e86028289ec32b59f003e60aca44d7f59873995e3",
+          "c90b926ccf20ff9fa6d77b07c72422b24962a3796fe8f29f067c6cdd8092ed51"
+        ],
+        "equal": true
+      }
+    },
+    {
+      "path": "fixtures/torture.py",
+      "language": "python",
+      "input_sha256": "1bd9430d7b7f9016dfe5b19532f7cd19c4c3d0ecd30090e6765b461bfe96e076",
+      "wasm_rows": [
+        20,
+        21,
+        26
+      ],
+      "rust_rows": [
+        20,
+        21,
+        26
+      ],
+      "raw_fields": {
+        "wasm": [
+          "edde394b9e05671f8665a46b27bd2ad7f626da742afa55c3890abc45e1bef6f1",
+          "7e51be905655f41d972696f102865233c601d6fce2d3a1824bf77b92082507d2",
+          "437f7a1701b029eb2262069175e7cfa81dbd0e89f1197a4bec0921918b7841a8"
+        ],
+        "rust": [
+          "edde394b9e05671f8665a46b27bd2ad7f626da742afa55c3890abc45e1bef6f1",
+          "e43ca7c71f5f276e2a4276384babb0eb5084e3652a9dc43832470bcdfa7a30cb",
+          "e2b66a512e5a774e94b194f921fef635aa38fac264422d4123d4b805f75e8fb4"
+        ],
+        "equal": false
+      },
+      "two_storage_defaults": {
+        "wasm": [
+          "edde394b9e05671f8665a46b27bd2ad7f626da742afa55c3890abc45e1bef6f1",
+          "e43ca7c71f5f276e2a4276384babb0eb5084e3652a9dc43832470bcdfa7a30cb",
+          "e2b66a512e5a774e94b194f921fef635aa38fac264422d4123d4b805f75e8fb4"
+        ],
+        "rust": [
+          "edde394b9e05671f8665a46b27bd2ad7f626da742afa55c3890abc45e1bef6f1",
+          "e43ca7c71f5f276e2a4276384babb0eb5084e3652a9dc43832470bcdfa7a30cb",
+          "e2b66a512e5a774e94b194f921fef635aa38fac264422d4123d4b805f75e8fb4"
+        ],
+        "equal": true
+      }
+    },
+    {
+      "path": "fixtures/torture.go",
+      "language": "go",
+      "input_sha256": "001f3756e3c311b09b493531504b1325b80059f1275a6c46a905ea038e12b684",
+      "wasm_rows": [
+        18,
+        19,
+        18
+      ],
+      "rust_rows": [
+        18,
+        19,
+        18
+      ],
+      "raw_fields": {
+        "wasm": [
+          "1850ea3e1de7ae2d63dbb45c292d6ef49ab4470bfe6589186fa2e325d2e0e328",
+          "19a85b3bdae82f1b6dcd77173da73c72ab0f9e3af783c767418093f4cc93369d",
+          "05c940023c1611fbafbe63d2152f16b5505f63fb9678f61f2167999455f4b565"
+        ],
+        "rust": [
+          "1850ea3e1de7ae2d63dbb45c292d6ef49ab4470bfe6589186fa2e325d2e0e328",
+          "8c88462f2bda709342f0929aadd4ca3036cecbc7b9ad04ec498a38f7149f51f6",
+          "efd4312b4a017b50d4e96b391f50c672b90ac660300af3e4eb3c2dc208420076"
+        ],
+        "equal": false
+      },
+      "two_storage_defaults": {
+        "wasm": [
+          "1850ea3e1de7ae2d63dbb45c292d6ef49ab4470bfe6589186fa2e325d2e0e328",
+          "8c88462f2bda709342f0929aadd4ca3036cecbc7b9ad04ec498a38f7149f51f6",
+          "efd4312b4a017b50d4e96b391f50c672b90ac660300af3e4eb3c2dc208420076"
+        ],
+        "rust": [
+          "1850ea3e1de7ae2d63dbb45c292d6ef49ab4470bfe6589186fa2e325d2e0e328",
+          "8c88462f2bda709342f0929aadd4ca3036cecbc7b9ad04ec498a38f7149f51f6",
+          "efd4312b4a017b50d4e96b391f50c672b90ac660300af3e4eb3c2dc208420076"
+        ],
+        "equal": true
+      }
+    },
+    {
+      "path": "src/extraction/kernel/loader.ts",
+      "language": "typescript",
+      "input_sha256": "e5286f3f5a08a231a7ef5238f1237fff01c4162cb3bf12b716b2ca5b695ca4cb",
+      "wasm_rows": [
+        21,
+        23,
+        61
+      ],
+      "rust_rows": [
+        21,
+        23,
+        61
+      ],
+      "raw_fields": {
+        "wasm": [
+          "da6809a38eef75e2c51108deeacf36e051377f79c3762aabfff53b3a43b7d820",
+          "f42b527f14aa9f1723c2f1b2330ba034ef1b1778c97ad361632882a67d677fa3",
+          "464b47fd37caa86b23100cab50bcc5bb87f899143b09c8db1bf91d05dc09ae2f"
+        ],
+        "rust": [
+          "da6809a38eef75e2c51108deeacf36e051377f79c3762aabfff53b3a43b7d820",
+          "7b9872e906a35626f89c5d4d64e2661e5da623c3547f59314c5503ef49baed83",
+          "326c4303ba858a1ab97def553b32ebe0310597bf18ab9be4589b55c75942316e"
+        ],
+        "equal": false
+      },
+      "two_storage_defaults": {
+        "wasm": [
+          "da6809a38eef75e2c51108deeacf36e051377f79c3762aabfff53b3a43b7d820",
+          "7b9872e906a35626f89c5d4d64e2661e5da623c3547f59314c5503ef49baed83",
+          "326c4303ba858a1ab97def553b32ebe0310597bf18ab9be4589b55c75942316e"
+        ],
+        "rust": [
+          "da6809a38eef75e2c51108deeacf36e051377f79c3762aabfff53b3a43b7d820",
+          "7b9872e906a35626f89c5d4d64e2661e5da623c3547f59314c5503ef49baed83",
+          "326c4303ba858a1ab97def553b32ebe0310597bf18ab9be4589b55c75942316e"
+        ],
+        "equal": true
+      }
+    },
+    {
+      "path": "src/extraction/kernel/decode.ts",
+      "language": "typescript",
+      "input_sha256": "9144b507deba46860d43460d714618cb8e188fad62e9947168e695bb1da931ae",
+      "wasm_rows": [
+        10,
+        9,
+        111
+      ],
+      "rust_rows": [
+        10,
+        9,
+        111
+      ],
+      "raw_fields": {
+        "wasm": [
+          "a84e4d9d8e7e272816c7f3fde0844a8866ccbd517446ef627487486f8dcf66e8",
+          "e69653b95f31176706acdc3fd5f8ac45f64a5bacf1ea8b26b9e55c7d6e7f0540",
+          "d5dfafcd4334b9b9c8e703c7c0ed7840f5ace219f86354229482e45f3f60ab7c"
+        ],
+        "rust": [
+          "a84e4d9d8e7e272816c7f3fde0844a8866ccbd517446ef627487486f8dcf66e8",
+          "377f7ad9aec2886e4934696bc0acaea3da9cc831d67f490ebed15a4193e4ede6",
+          "4d2ca570d17654b1af003e92c9170ff849c91dc86f957aec464a4aa2034f1a35"
+        ],
+        "equal": false
+      },
+      "two_storage_defaults": {
+        "wasm": [
+          "a84e4d9d8e7e272816c7f3fde0844a8866ccbd517446ef627487486f8dcf66e8",
+          "377f7ad9aec2886e4934696bc0acaea3da9cc831d67f490ebed15a4193e4ede6",
+          "4d2ca570d17654b1af003e92c9170ff849c91dc86f957aec464a4aa2034f1a35"
+        ],
+        "rust": [
+          "a84e4d9d8e7e272816c7f3fde0844a8866ccbd517446ef627487486f8dcf66e8",
+          "377f7ad9aec2886e4934696bc0acaea3da9cc831d67f490ebed15a4193e4ede6",
+          "4d2ca570d17654b1af003e92c9170ff849c91dc86f957aec464a4aa2034f1a35"
+        ],
+        "equal": true
+      }
+    },
+    {
+      "path": "src/extraction/parse-pool.ts",
+      "language": "typescript",
+      "input_sha256": "c491c077c09397bdc03267494fc52c6e38cac6407fc3d2de87502e600a496910",
+      "wasm_rows": [
+        52,
+        60,
+        166
+      ],
+      "rust_rows": [
+        52,
+        60,
+        166
+      ],
+      "raw_fields": {
+        "wasm": [
+          "6773b64b850d01ce60e66372ef1b131cb98c082f7ec1b8530c17c5a56b005768",
+          "fa6a8ed02b909379738447d606972e18eec4f1608d27825cd66377ea05f05fea",
+          "064b816a8b54df2e8ba6cddd6f43596776aabab1158a1c7b9fffd2c580ef5b93"
+        ],
+        "rust": [
+          "6773b64b850d01ce60e66372ef1b131cb98c082f7ec1b8530c17c5a56b005768",
+          "d0932fec6f5e5ccc7f5b0547396ba0e96430c968d8432f3d0189a167157df506",
+          "41e4e364ada9d5a23c97cb97d1dbdbf5c0e04e875a1130074a70840a70a4d4e4"
+        ],
+        "equal": false
+      },
+      "two_storage_defaults": {
+        "wasm": [
+          "6773b64b850d01ce60e66372ef1b131cb98c082f7ec1b8530c17c5a56b005768",
+          "d0932fec6f5e5ccc7f5b0547396ba0e96430c968d8432f3d0189a167157df506",
+          "41e4e364ada9d5a23c97cb97d1dbdbf5c0e04e875a1130074a70840a70a4d4e4"
+        ],
+        "rust": [
+          "6773b64b850d01ce60e66372ef1b131cb98c082f7ec1b8530c17c5a56b005768",
+          "d0932fec6f5e5ccc7f5b0547396ba0e96430c968d8432f3d0189a167157df506",
+          "41e4e364ada9d5a23c97cb97d1dbdbf5c0e04e875a1130074a70840a70a4d4e4"
+        ],
+        "equal": true
+      }
+    },
+    {
+      "path": "src/extraction/function-ref.ts",
+      "language": "typescript",
+      "input_sha256": "be99e9ce3f59f7117d51fd5d55b1445efd64ca0bb68194602e446d52ac6f883c",
+      "wasm_rows": [
+        36,
+        53,
+        195
+      ],
+      "rust_rows": [
+        36,
+        53,
+        195
+      ],
+      "raw_fields": {
+        "wasm": [
+          "c8cdd62dbb8366358476426c1d9d9a3717cef6b78eed95768e35042fa79b53c4",
+          "8b1818e6d6265c03357953668ee7972160617440393c0bcd096a8d381627e185",
+          "e849a248bbc2632765aa6380c6ebe8cfae25bafe24ed438d4285e2efdd343914"
+        ],
+        "rust": [
+          "c8cdd62dbb8366358476426c1d9d9a3717cef6b78eed95768e35042fa79b53c4",
+          "0af7b4aea1fdc8ed0543ea26e6a52ac289f2d4f753b18531fde1a5b4ceff6e56",
+          "113a5239c0fdc22822013bfb7f6a097d5d025a3e9269362c138c27a606766045"
+        ],
+        "equal": false
+      },
+      "two_storage_defaults": {
+        "wasm": [
+          "c8cdd62dbb8366358476426c1d9d9a3717cef6b78eed95768e35042fa79b53c4",
+          "0af7b4aea1fdc8ed0543ea26e6a52ac289f2d4f753b18531fde1a5b4ceff6e56",
+          "113a5239c0fdc22822013bfb7f6a097d5d025a3e9269362c138c27a606766045"
+        ],
+        "rust": [
+          "c8cdd62dbb8366358476426c1d9d9a3717cef6b78eed95768e35042fa79b53c4",
+          "0af7b4aea1fdc8ed0543ea26e6a52ac289f2d4f753b18531fde1a5b4ceff6e56",
+          "113a5239c0fdc22822013bfb7f6a097d5d025a3e9269362c138c27a606766045"
+        ],
+        "equal": true
+      }
+    },
+    {
+      "path": "src/mcp/tools.ts",
+      "language": "typescript",
+      "input_sha256": "ceb804a2e3ce21dfdf7daec5f7927a5663f96b604f1af3e92db0cbcad88fd542",
+      "wasm_rows": [
+        140,
+        155,
+        1825
+      ],
+      "rust_rows": [
+        140,
+        155,
+        1825
+      ],
+      "raw_fields": {
+        "wasm": [
+          "d09f9af1ec74ac4da26a100646792633f6895006f2ca0d2e33f18894986346bd",
+          "09664765d5daebee227c3c2b1c6270d94826c8e1fabf6e3d9541460c5703d3f0",
+          "047847e240ae3b07227ad7dfd1931e30e623ea306d97902bb0781c50683f04ae"
+        ],
+        "rust": [
+          "d09f9af1ec74ac4da26a100646792633f6895006f2ca0d2e33f18894986346bd",
+          "5815541af63a3cacef32f1770f10d465e7fbd9d2ed7338521b1dc7670c1f9f1d",
+          "b90991b133901a5c89d465e7437c5d089b4cb072bb04499183c330b1ee751375"
+        ],
+        "equal": false
+      },
+      "two_storage_defaults": {
+        "wasm": [
+          "d09f9af1ec74ac4da26a100646792633f6895006f2ca0d2e33f18894986346bd",
+          "5815541af63a3cacef32f1770f10d465e7fbd9d2ed7338521b1dc7670c1f9f1d",
+          "b90991b133901a5c89d465e7437c5d089b4cb072bb04499183c330b1ee751375"
+        ],
+        "rust": [
+          "d09f9af1ec74ac4da26a100646792633f6895006f2ca0d2e33f18894986346bd",
+          "5815541af63a3cacef32f1770f10d465e7fbd9d2ed7338521b1dc7670c1f9f1d",
+          "b90991b133901a5c89d465e7437c5d089b4cb072bb04499183c330b1ee751375"
+        ],
+        "equal": true
+      }
+    },
+    {
+      "path": "fixtures/torture.tsx (crlf)",
+      "language": "tsx",
+      "input_sha256": "d825128c46cb69262bb17a572982c02bca204e9cb96715dde2c7dd7890c31373",
+      "wasm_rows": [
+        66,
+        70,
+        102
+      ],
+      "rust_rows": [
+        66,
+        70,
+        102
+      ],
+      "raw_fields": {
+        "wasm": [
+          "59753eb51db3f803eb672c2d58d7522373ab708bcb19261376dbd60aec5ed39d",
+          "459acecd464e976c26db7fc4fbf320d9eb64cea4e79da02518deb17a49a2144f",
+          "a9b05cf2cde6aca671dc2557d74cbf104726452d7ab35a5b08edb4128082939f"
+        ],
+        "rust": [
+          "59753eb51db3f803eb672c2d58d7522373ab708bcb19261376dbd60aec5ed39d",
+          "d487810f9c2dba7d3e0e5536caea5fdbe53b5035a44d271c0ae478b1c9e5a206",
+          "f9ca118654606432dd3ed688ee681de56470785336042dcdfb0fafa7faf84666"
+        ],
+        "equal": false
+      },
+      "two_storage_defaults": {
+        "wasm": [
+          "59753eb51db3f803eb672c2d58d7522373ab708bcb19261376dbd60aec5ed39d",
+          "d487810f9c2dba7d3e0e5536caea5fdbe53b5035a44d271c0ae478b1c9e5a206",
+          "f9ca118654606432dd3ed688ee681de56470785336042dcdfb0fafa7faf84666"
+        ],
+        "rust": [
+          "59753eb51db3f803eb672c2d58d7522373ab708bcb19261376dbd60aec5ed39d",
+          "d487810f9c2dba7d3e0e5536caea5fdbe53b5035a44d271c0ae478b1c9e5a206",
+          "f9ca118654606432dd3ed688ee681de56470785336042dcdfb0fafa7faf84666"
+        ],
+        "equal": true
+      }
+    },
+    {
+      "path": "fixtures/torture.js (crlf)",
+      "language": "javascript",
+      "input_sha256": "c77ddc82ae30758fee1e2fbc874a9cd46a03fca93f10669cb45edf6f62a71fa8",
+      "wasm_rows": [
+        20,
+        19,
+        18
+      ],
+      "rust_rows": [
+        20,
+        19,
+        18
+      ],
+      "raw_fields": {
+        "wasm": [
+          "d503f4239e8389237f773e6f6c7b04ea61f276d63a45e3cad404f2bc47a0a567",
+          "f0c8d5ef02532597676d93b5cf27d8bb7b772bae7f387368885f4cc52e6c14d2",
+          "6be188d32943f876374e575322fec7eb4c9b47b9a6ab63b881caf64816a16bbd"
+        ],
+        "rust": [
+          "d503f4239e8389237f773e6f6c7b04ea61f276d63a45e3cad404f2bc47a0a567",
+          "e95ad43273b8270a056e2870121026699c7b09d7e5e62fe26bc0f3b7ff4f2f21",
+          "1e1407371efeec041f0cd3ca722e38bc51135cc51f335d46b301eab33b4fd647"
+        ],
+        "equal": false
+      },
+      "two_storage_defaults": {
+        "wasm": [
+          "d503f4239e8389237f773e6f6c7b04ea61f276d63a45e3cad404f2bc47a0a567",
+          "e95ad43273b8270a056e2870121026699c7b09d7e5e62fe26bc0f3b7ff4f2f21",
+          "1e1407371efeec041f0cd3ca722e38bc51135cc51f335d46b301eab33b4fd647"
+        ],
+        "rust": [
+          "d503f4239e8389237f773e6f6c7b04ea61f276d63a45e3cad404f2bc47a0a567",
+          "e95ad43273b8270a056e2870121026699c7b09d7e5e62fe26bc0f3b7ff4f2f21",
+          "1e1407371efeec041f0cd3ca722e38bc51135cc51f335d46b301eab33b4fd647"
+        ],
+        "equal": true
+      }
+    },
+    {
+      "path": "fixtures/Torture.java (crlf)",
+      "language": "java",
+      "input_sha256": "3b77cd070f4a74088d873f579a60426aa102d5af45e0ed7fee4c0a54429a37e4",
+      "wasm_rows": [
+        52,
+        53,
+        50
+      ],
+      "rust_rows": [
+        52,
+        53,
+        50
+      ],
+      "raw_fields": {
+        "wasm": [
+          "7ba0e7024f41164e4d35e19791d63a552daa7f5c01b2ff31c93c0d4f0498a79f",
+          "7d20f9bd0b12c877a30fc2ca74f457946878cf091bb3b47dda1c779534515f13",
+          "78ea75f5aefe01ec960913da0e03d8cde0878fd6f99ca1fa94d510fe662e09f8"
+        ],
+        "rust": [
+          "7ba0e7024f41164e4d35e19791d63a552daa7f5c01b2ff31c93c0d4f0498a79f",
+          "1f96be0b315106c6666871c9c4c005efd7fa154f2aeef122c70f5cc027877d9a",
+          "73256a80332d0ac0497c317cf55b2e40dbcb480f6918d92e909eed1ec5a58e19"
+        ],
+        "equal": false
+      },
+      "two_storage_defaults": {
+        "wasm": [
+          "7ba0e7024f41164e4d35e19791d63a552daa7f5c01b2ff31c93c0d4f0498a79f",
+          "1f96be0b315106c6666871c9c4c005efd7fa154f2aeef122c70f5cc027877d9a",
+          "73256a80332d0ac0497c317cf55b2e40dbcb480f6918d92e909eed1ec5a58e19"
+        ],
+        "rust": [
+          "7ba0e7024f41164e4d35e19791d63a552daa7f5c01b2ff31c93c0d4f0498a79f",
+          "1f96be0b315106c6666871c9c4c005efd7fa154f2aeef122c70f5cc027877d9a",
+          "73256a80332d0ac0497c317cf55b2e40dbcb480f6918d92e909eed1ec5a58e19"
+        ],
+        "equal": true
+      }
+    },
+    {
+      "path": "fixtures/torture.py (crlf)",
+      "language": "python",
+      "input_sha256": "22e72a67dd7fa913bb2ef18a5d53f09aa77cac10d6bbefbf5b5066909476b2ba",
+      "wasm_rows": [
+        20,
+        21,
+        26
+      ],
+      "rust_rows": [
+        20,
+        21,
+        26
+      ],
+      "raw_fields": {
+        "wasm": [
+          "a53f69df1e27fe3cb3b0a2f9d9b0ef372ba56c9f29377b5bee11806c0d32a0d7",
+          "97378cdb2251c6cd1f754886c91bf3070400d25385b30ad727bf5701f3b2c5df",
+          "6b856668d598edc169c8bba71c78ba484dd93184621aaf2465e857e81b7d7faa"
+        ],
+        "rust": [
+          "a53f69df1e27fe3cb3b0a2f9d9b0ef372ba56c9f29377b5bee11806c0d32a0d7",
+          "9053d33657de1dd716c7eb0cf1024f7abf81392505820259b57386da2da4f027",
+          "0a419e1ccb5f9305d33c239cf4e060eccb4dbbc919367c1c35319ac328846086"
+        ],
+        "equal": false
+      },
+      "two_storage_defaults": {
+        "wasm": [
+          "a53f69df1e27fe3cb3b0a2f9d9b0ef372ba56c9f29377b5bee11806c0d32a0d7",
+          "9053d33657de1dd716c7eb0cf1024f7abf81392505820259b57386da2da4f027",
+          "0a419e1ccb5f9305d33c239cf4e060eccb4dbbc919367c1c35319ac328846086"
+        ],
+        "rust": [
+          "a53f69df1e27fe3cb3b0a2f9d9b0ef372ba56c9f29377b5bee11806c0d32a0d7",
+          "9053d33657de1dd716c7eb0cf1024f7abf81392505820259b57386da2da4f027",
+          "0a419e1ccb5f9305d33c239cf4e060eccb4dbbc919367c1c35319ac328846086"
+        ],
+        "equal": true
+      }
+    },
+    {
+      "path": "fixtures/torture.go (crlf)",
+      "language": "go",
+      "input_sha256": "f0e031822ae97f8b5dd331ca49a0389b14704e8442f6c4f7d7849d65a5a1b273",
+      "wasm_rows": [
+        18,
+        19,
+        18
+      ],
+      "rust_rows": [
+        18,
+        19,
+        18
+      ],
+      "raw_fields": {
+        "wasm": [
+          "eda6637cf4f8d258b1d8ca8173f297f3fae9f96c79f48a24c2c5516ef4b71031",
+          "5df3bdd581eabcc34e0c0024f519086f27e1720110497ac8bbfe4abfd42f248b",
+          "ac9eee94b3149f739823d5b1638c3e123b46094a9e5cdd1eb3f7e91a78a880ef"
+        ],
+        "rust": [
+          "eda6637cf4f8d258b1d8ca8173f297f3fae9f96c79f48a24c2c5516ef4b71031",
+          "e54a242fee82f93455b784c2e38d5d5c08316df7738400711e1b0c5e0a95c379",
+          "ecfc5417ab1b83e67454c3f1378cbafb88e4d56c10b13adaa86fd4120b365b82"
+        ],
+        "equal": false
+      },
+      "two_storage_defaults": {
+        "wasm": [
+          "eda6637cf4f8d258b1d8ca8173f297f3fae9f96c79f48a24c2c5516ef4b71031",
+          "e54a242fee82f93455b784c2e38d5d5c08316df7738400711e1b0c5e0a95c379",
+          "ecfc5417ab1b83e67454c3f1378cbafb88e4d56c10b13adaa86fd4120b365b82"
+        ],
+        "rust": [
+          "eda6637cf4f8d258b1d8ca8173f297f3fae9f96c79f48a24c2c5516ef4b71031",
+          "e54a242fee82f93455b784c2e38d5d5c08316df7738400711e1b0c5e0a95c379",
+          "ecfc5417ab1b83e67454c3f1378cbafb88e4d56c10b13adaa86fd4120b365b82"
+        ],
+        "equal": true
+      }
+    },
+    {
+      "path": "src/broken.ts",
+      "language": "typescript",
+      "input_sha256": "670f4237d37f8a5717220c78a996a04dd913e30d56325f7a82af7014d690495b",
+      "wasm_rows": [
+        1,
+        0,
+        0
+      ],
+      "rust_rows": null,
+      "raw_fields": {
+        "wasm": [
+          "88d3653c80574d421df32a0b180b8ad196cd83439e8da239f5d258c35abc87ab",
+          "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        ],
+        "rust": null,
+        "equal": false
+      },
+      "two_storage_defaults": {
+        "wasm": [
+          "88d3653c80574d421df32a0b180b8ad196cd83439e8da239f5d258c35abc87ab",
+          "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        ],
+        "rust": null,
+        "equal": false
+      }
+    },
+    {
+      "path": "src/extraction/kernel/index.ts",
+      "language": "typescript",
+      "input_sha256": "81b6d9c685c4aa969a0b2abca9609346deb25b7ee9902d25d41306f8da3d445c",
+      "wasm_rows": [
+        19,
+        24,
+        95
+      ],
+      "rust_rows": [
+        19,
+        24,
+        95
+      ],
+      "raw_fields": {
+        "wasm": [
+          "a70509ff838ec86d57e4d8004c1d2ed63ca848a3d85fdbc43375ce58a6bfa5c7",
+          "5bc26515e877599f1169e4180cbf47e07a5e3065779debc381586e359025c1f7",
+          "b02d575efae23367e6b5e821a8e65408a3fe90bb011db4845b1c5acfc29acc8d"
+        ],
+        "rust": [
+          "a70509ff838ec86d57e4d8004c1d2ed63ca848a3d85fdbc43375ce58a6bfa5c7",
+          "66bf266a3fdfc6271e6bccbca91288c40f229d4b889dd1cb8705a1a5aa4077ed",
+          "15deacb892f90d0ce37874628ae2895513a8dc0eff625d596f71fb5462782359"
+        ],
+        "equal": false
+      },
+      "two_storage_defaults": {
+        "wasm": [
+          "a70509ff838ec86d57e4d8004c1d2ed63ca848a3d85fdbc43375ce58a6bfa5c7",
+          "66bf266a3fdfc6271e6bccbca91288c40f229d4b889dd1cb8705a1a5aa4077ed",
+          "15deacb892f90d0ce37874628ae2895513a8dc0eff625d596f71fb5462782359"
+        ],
+        "rust": [
+          "a70509ff838ec86d57e4d8004c1d2ed63ca848a3d85fdbc43375ce58a6bfa5c7",
+          "66bf266a3fdfc6271e6bccbca91288c40f229d4b889dd1cb8705a1a5aa4077ed",
+          "15deacb892f90d0ce37874628ae2895513a8dc0eff625d596f71fb5462782359"
+        ],
+        "equal": true
+      }
+    },
+    {
+      "path": "fixtures/torture.rb",
+      "language": "ruby",
+      "input_sha256": "aa4028e3edbc40247bfc1891ae92924c6cec237bb1ec3b134d4751525faae524",
+      "wasm_rows": [
+        57,
+        61,
+        92
+      ],
+      "rust_rows": [
+        57,
+        61,
+        92
+      ],
+      "raw_fields": {
+        "wasm": [
+          "033494a348da29c407c68548bfd44a44b3aec81f6d1869d9e9cdb6438da7c376",
+          "938e8b3cfb9c89963b63abc353823d21f60837865da0f0516de553e5657f3218",
+          "736ff98353bd0c223e6384b3a9d931376f3521408b3bd2912fd886bad813988e"
+        ],
+        "rust": [
+          "033494a348da29c407c68548bfd44a44b3aec81f6d1869d9e9cdb6438da7c376",
+          "3ec0cf10c040211d6346af3420ee365d9b9c97ed885a96c01036b420b81ae165",
+          "e5df7b0a61d9912d4fe596ff9ff86562def210af6895636da06c90ed9852ef12"
+        ],
+        "equal": false
+      },
+      "two_storage_defaults": {
+        "wasm": [
+          "033494a348da29c407c68548bfd44a44b3aec81f6d1869d9e9cdb6438da7c376",
+          "3ec0cf10c040211d6346af3420ee365d9b9c97ed885a96c01036b420b81ae165",
+          "e5df7b0a61d9912d4fe596ff9ff86562def210af6895636da06c90ed9852ef12"
+        ],
+        "rust": [
+          "033494a348da29c407c68548bfd44a44b3aec81f6d1869d9e9cdb6438da7c376",
+          "3ec0cf10c040211d6346af3420ee365d9b9c97ed885a96c01036b420b81ae165",
+          "e5df7b0a61d9912d4fe596ff9ff86562def210af6895636da06c90ed9852ef12"
+        ],
+        "equal": true
+      }
+    },
+    {
+      "path": "fixtures/torture.rb (crlf)",
+      "language": "ruby",
+      "input_sha256": "f1cbe04c257fb493228c9a0649e8d63685c8e9b35f6a67f724a63c05a0d069a8",
+      "wasm_rows": [
+        57,
+        61,
+        92
+      ],
+      "rust_rows": [
+        57,
+        61,
+        92
+      ],
+      "raw_fields": {
+        "wasm": [
+          "f08abc5334deb16e774676cdc08634789b44a55de06e8c612a0d4eb4356c9330",
+          "0121233aaf4b9083e86367e868d8ea285de800bd6fc4de58a7e953c4ef10689d",
+          "70f1eab20a9dd28b00605586960197fdd87552de7d72b7ed95a188441204050f"
+        ],
+        "rust": [
+          "f08abc5334deb16e774676cdc08634789b44a55de06e8c612a0d4eb4356c9330",
+          "bc8dce8faba1dbc75936c63f4192ab05f4ba90e581804ec162f01cbc3bd7f370",
+          "93bb5fa25dcc4c2e8bc8413f52bc346896c19cd3ab92357b0d423a2cafe0d6d9"
+        ],
+        "equal": false
+      },
+      "two_storage_defaults": {
+        "wasm": [
+          "f08abc5334deb16e774676cdc08634789b44a55de06e8c612a0d4eb4356c9330",
+          "bc8dce8faba1dbc75936c63f4192ab05f4ba90e581804ec162f01cbc3bd7f370",
+          "93bb5fa25dcc4c2e8bc8413f52bc346896c19cd3ab92357b0d423a2cafe0d6d9"
+        ],
+        "rust": [
+          "f08abc5334deb16e774676cdc08634789b44a55de06e8c612a0d4eb4356c9330",
+          "bc8dce8faba1dbc75936c63f4192ab05f4ba90e581804ec162f01cbc3bd7f370",
+          "93bb5fa25dcc4c2e8bc8413f52bc346896c19cd3ab92357b0d423a2cafe0d6d9"
+        ],
+        "equal": true
+      }
+    },
+    {
+      "path": "src/widget.rb",
+      "language": "ruby",
+      "input_sha256": "d42ef36c01250256cf344c03b26607fd77f470f577289ca2faa55141a33f9a26",
+      "wasm_rows": [
+        2,
+        1,
+        1
+      ],
+      "rust_rows": [
+        2,
+        1,
+        1
+      ],
+      "raw_fields": {
+        "wasm": [
+          "d78f142cd09c77e0661bb1465682a3f3f51413a78d350c3f5fbd7365fc11415c",
+          "1b98bcc9361520e38c67f31920bb2f14b5b28e4f0256241da48559811c7f9394",
+          "d43d5336a20c8ad8477802cf1397d227d4af7c73f11ffe4df81849e92cc4ecaf"
+        ],
+        "rust": [
+          "d78f142cd09c77e0661bb1465682a3f3f51413a78d350c3f5fbd7365fc11415c",
+          "c21acbdf9a38ca403a6a859f4ae5e77545c4014cd3e023efe1aa65e2a31c89be",
+          "decd0b650705efcc7882d3597009d2e5aafc65e28fe0fad8affd229e15607b9c"
+        ],
+        "equal": false
+      },
+      "two_storage_defaults": {
+        "wasm": [
+          "d78f142cd09c77e0661bb1465682a3f3f51413a78d350c3f5fbd7365fc11415c",
+          "c21acbdf9a38ca403a6a859f4ae5e77545c4014cd3e023efe1aa65e2a31c89be",
+          "decd0b650705efcc7882d3597009d2e5aafc65e28fe0fad8affd229e15607b9c"
+        ],
+        "rust": [
+          "d78f142cd09c77e0661bb1465682a3f3f51413a78d350c3f5fbd7365fc11415c",
+          "c21acbdf9a38ca403a6a859f4ae5e77545c4014cd3e023efe1aa65e2a31c89be",
+          "decd0b650705efcc7882d3597009d2e5aafc65e28fe0fad8affd229e15607b9c"
+        ],
+        "equal": true
+      }
+    },
+    {
+      "path": "src/broken.rb",
+      "language": "ruby",
+      "input_sha256": "5b63305c57af2652d5947489eec7890fc4ead4c0b0b3b6230678fe7c364a60e5",
+      "wasm_rows": [
+        1,
+        0,
+        0
+      ],
+      "rust_rows": null,
+      "raw_fields": {
+        "wasm": [
+          "859e491dc5757f1540d0a0e44cbf49da37920a07199c3aba610fe9ab161308b5",
+          "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        ],
+        "rust": null,
+        "equal": false
+      },
+      "two_storage_defaults": {
+        "wasm": [
+          "859e491dc5757f1540d0a0e44cbf49da37920a07199c3aba610fe9ab161308b5",
+          "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        ],
+        "rust": null,
+        "equal": false
+      }
+    }
+  ],
+  "supplementary_fact_equal": {
+    "raw_fields": 0,
+    "two_storage_defaults": 28
+  },
+  "rows": {
+    "gated_unchanged": [
+      {
+        "file": "kernel-ccpp-parity.test.ts",
+        "title": "kernel C/C++ extraction parity torture fixture (c): fn-ptr tables, typedefs, file-scope consts, value-refs",
+        "status": "skipped",
+        "observed_assertions": 0,
+        "failure": null
+      },
+      {
+        "file": "kernel-ccpp-parity.test.ts",
+        "title": "kernel C/C++ extraction parity torture fixture (cpp): namespaces, out-of-line methods, templates, fn-ptrs, UE macros",
+        "status": "skipped",
+        "observed_assertions": 0,
+        "failure": null
+      },
+      {
+        "file": "kernel-ccpp-parity.test.ts",
+        "title": "kernel C/C++ extraction parity torture fixture (hpp): fwd decls, extern \"C\", header templates, reflection markup",
+        "status": "skipped",
+        "observed_assertions": 0,
+        "failure": null
+      },
+      {
+        "file": "kernel-ccpp-parity.test.ts",
+        "title": "kernel C/C++ extraction parity metal-shaped source (.metal \u2192 cpp): attribute blanks applied on both arms",
+        "status": "skipped",
+        "observed_assertions": 0,
+        "failure": null
+      },
+      {
+        "file": "kernel-ccpp-parity.test.ts",
+        "title": "kernel C/C++ extraction parity cuda-shaped source (.cu \u2192 cpp): specifier + launch blanks applied on both arms",
+        "status": "skipped",
+        "observed_assertions": 0,
+        "failure": null
+      },
+      {
+        "file": "kernel-ccpp-parity.test.ts",
+        "title": "kernel C/C++ extraction parity torture fixture CRLF parity: torture.c",
+        "status": "skipped",
+        "observed_assertions": 0,
+        "failure": null
+      },
+      {
+        "file": "kernel-ccpp-parity.test.ts",
+        "title": "kernel C/C++ extraction parity torture fixture CRLF parity: torture.cpp",
+        "status": "skipped",
+        "observed_assertions": 0,
+        "failure": null
+      },
+      {
+        "file": "kernel-ccpp-parity.test.ts",
+        "title": "kernel C/C++ extraction parity torture fixture CRLF parity: torture.hpp",
+        "status": "skipped",
+        "observed_assertions": 0,
+        "failure": null
+      },
+      {
+        "file": "kernel-ccpp-parity.test.ts",
+        "title": "kernel C/C++ extraction parity spaced explicit-operator call sites defer to the wasm extractor (#1247 rides an ERROR node)",
+        "status": "skipped",
+        "observed_assertions": 0,
+        "failure": null
+      },
+      {
+        "file": "kernel-ccpp-parity.test.ts",
+        "title": "kernel C/C++ extraction parity files with parse errors defer to the wasm extractor (recovery is encoding-dependent)",
+        "status": "skipped",
+        "observed_assertions": 0,
+        "failure": null
+      },
+      {
+        "file": "kernel-ruby-parity.test.ts",
+        "title": "kernel Ruby extraction parity torture fixture: modules/mixins, visibility scan, requires, call zoo, value refs",
+        "status": "skipped",
+        "observed_assertions": 0,
+        "failure": null
+      },
+      {
+        "file": "kernel-ruby-parity.test.ts",
+        "title": "kernel Ruby extraction parity torture fixture CRLF parity",
+        "status": "skipped",
+        "observed_assertions": 0,
+        "failure": null
+      },
+      {
+        "file": "kernel-ruby-parity.test.ts",
+        "title": "kernel Ruby extraction parity mixin implements refs carry filePath through the v2 ref-flag wire path",
+        "status": "skipped",
+        "observed_assertions": 0,
+        "failure": null
+      },
+      {
+        "file": "kernel-ruby-parity.test.ts",
+        "title": "kernel Ruby extraction parity files with parse errors defer to the wasm extractor (recovery is encoding-dependent)",
+        "status": "skipped",
+        "observed_assertions": 0,
+        "failure": null
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity torture fixture (tsx): components, stores, RTK, fn-refs, value-refs, decorators",
+        "status": "skipped",
+        "observed_assertions": 0,
+        "failure": null
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity torture fixture (js): field methods, wrappers, vuex module shape",
+        "status": "skipped",
+        "observed_assertions": 0,
+        "failure": null
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity torture fixture (java): Lombok, anonymous classes, method refs, chains",
+        "status": "skipped",
+        "observed_assertions": 0,
+        "failure": null
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity torture fixture (python): decorators, self fn-refs, imports, shadowing",
+        "status": "skipped",
+        "observed_assertions": 0,
+        "failure": null
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity torture fixture (go): receivers, embedding, interfaces, composite literals",
+        "status": "skipped",
+        "observed_assertions": 0,
+        "failure": null
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity real source parity: src/extraction/kernel/loader.ts",
+        "status": "skipped",
+        "observed_assertions": 0,
+        "failure": null
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity real source parity: src/extraction/kernel/decode.ts",
+        "status": "skipped",
+        "observed_assertions": 0,
+        "failure": null
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity real source parity: src/extraction/parse-pool.ts",
+        "status": "skipped",
+        "observed_assertions": 0,
+        "failure": null
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity real source parity: src/extraction/function-ref.ts",
+        "status": "skipped",
+        "observed_assertions": 0,
+        "failure": null
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity real source parity: src/mcp/tools.ts",
+        "status": "skipped",
+        "observed_assertions": 0,
+        "failure": null
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity torture fixture CRLF parity: torture.tsx",
+        "status": "skipped",
+        "observed_assertions": 0,
+        "failure": null
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity torture fixture CRLF parity: torture.js",
+        "status": "skipped",
+        "observed_assertions": 0,
+        "failure": null
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity torture fixture CRLF parity: Torture.java",
+        "status": "skipped",
+        "observed_assertions": 0,
+        "failure": null
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity torture fixture CRLF parity: torture.py",
+        "status": "skipped",
+        "observed_assertions": 0,
+        "failure": null
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity torture fixture CRLF parity: torture.go",
+        "status": "skipped",
+        "observed_assertions": 0,
+        "failure": null
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity files with parse errors defer to the wasm extractor (recovery is encoding-dependent)",
+        "status": "skipped",
+        "observed_assertions": 0,
+        "failure": null
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity typescript fixture parsed as plain typescript variant",
+        "status": "skipped",
+        "observed_assertions": 0,
+        "failure": null
+      }
+    ],
+    "import_only_patch": [
+      {
+        "file": "kernel-ccpp-parity.test.ts",
+        "title": "kernel C/C++ extraction parity torture fixture (c): fn-ptr tables, typedefs, file-scope consts, value-refs",
+        "status": "passed",
+        "observed_assertions": 5,
+        "failure": null
+      },
+      {
+        "file": "kernel-ccpp-parity.test.ts",
+        "title": "kernel C/C++ extraction parity torture fixture (cpp): namespaces, out-of-line methods, templates, fn-ptrs, UE macros",
+        "status": "passed",
+        "observed_assertions": 5,
+        "failure": null
+      },
+      {
+        "file": "kernel-ccpp-parity.test.ts",
+        "title": "kernel C/C++ extraction parity torture fixture (hpp): fwd decls, extern \"C\", header templates, reflection markup",
+        "status": "passed",
+        "observed_assertions": 5,
+        "failure": null
+      },
+      {
+        "file": "kernel-ccpp-parity.test.ts",
+        "title": "kernel C/C++ extraction parity metal-shaped source (.metal \u2192 cpp): attribute blanks applied on both arms",
+        "status": "passed",
+        "observed_assertions": 5,
+        "failure": null
+      },
+      {
+        "file": "kernel-ccpp-parity.test.ts",
+        "title": "kernel C/C++ extraction parity cuda-shaped source (.cu \u2192 cpp): specifier + launch blanks applied on both arms",
+        "status": "passed",
+        "observed_assertions": 5,
+        "failure": null
+      },
+      {
+        "file": "kernel-ccpp-parity.test.ts",
+        "title": "kernel C/C++ extraction parity torture fixture CRLF parity: torture.c",
+        "status": "passed",
+        "observed_assertions": 5,
+        "failure": null
+      },
+      {
+        "file": "kernel-ccpp-parity.test.ts",
+        "title": "kernel C/C++ extraction parity torture fixture CRLF parity: torture.cpp",
+        "status": "passed",
+        "observed_assertions": 5,
+        "failure": null
+      },
+      {
+        "file": "kernel-ccpp-parity.test.ts",
+        "title": "kernel C/C++ extraction parity torture fixture CRLF parity: torture.hpp",
+        "status": "passed",
+        "observed_assertions": 5,
+        "failure": null
+      },
+      {
+        "file": "kernel-ccpp-parity.test.ts",
+        "title": "kernel C/C++ extraction parity spaced explicit-operator call sites defer to the wasm extractor (#1247 rides an ERROR node)",
+        "status": "passed",
+        "observed_assertions": 2,
+        "failure": null
+      },
+      {
+        "file": "kernel-ccpp-parity.test.ts",
+        "title": "kernel C/C++ extraction parity files with parse errors defer to the wasm extractor (recovery is encoding-dependent)",
+        "status": "passed",
+        "observed_assertions": 2,
+        "failure": null
+      },
+      {
+        "file": "kernel-ruby-parity.test.ts",
+        "title": "kernel Ruby extraction parity torture fixture: modules/mixins, visibility scan, requires, call zoo, value refs",
+        "status": "passed",
+        "observed_assertions": 5,
+        "failure": null
+      },
+      {
+        "file": "kernel-ruby-parity.test.ts",
+        "title": "kernel Ruby extraction parity torture fixture CRLF parity",
+        "status": "passed",
+        "observed_assertions": 5,
+        "failure": null
+      },
+      {
+        "file": "kernel-ruby-parity.test.ts",
+        "title": "kernel Ruby extraction parity mixin implements refs carry filePath through the v2 ref-flag wire path",
+        "status": "passed",
+        "observed_assertions": 3,
+        "failure": null
+      },
+      {
+        "file": "kernel-ruby-parity.test.ts",
+        "title": "kernel Ruby extraction parity files with parse errors defer to the wasm extractor (recovery is encoding-dependent)",
+        "status": "passed",
+        "observed_assertions": 2,
+        "failure": null
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity torture fixture (tsx): components, stores, RTK, fn-refs, value-refs, decorators",
+        "status": "passed",
+        "observed_assertions": 5,
+        "failure": null
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity torture fixture (js): field methods, wrappers, vuex module shape",
+        "status": "passed",
+        "observed_assertions": 5,
+        "failure": null
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity torture fixture (java): Lombok, anonymous classes, method refs, chains",
+        "status": "passed",
+        "observed_assertions": 5,
+        "failure": null
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity torture fixture (python): decorators, self fn-refs, imports, shadowing",
+        "status": "passed",
+        "observed_assertions": 5,
+        "failure": null
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity torture fixture (go): receivers, embedding, interfaces, composite literals",
+        "status": "passed",
+        "observed_assertions": 5,
+        "failure": null
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity real source parity: src/extraction/kernel/loader.ts",
+        "status": "passed",
+        "observed_assertions": 5,
+        "failure": null
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity real source parity: src/extraction/kernel/decode.ts",
+        "status": "passed",
+        "observed_assertions": 5,
+        "failure": null
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity real source parity: src/extraction/parse-pool.ts",
+        "status": "passed",
+        "observed_assertions": 5,
+        "failure": null
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity real source parity: src/extraction/function-ref.ts",
+        "status": "passed",
+        "observed_assertions": 5,
+        "failure": null
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity real source parity: src/mcp/tools.ts",
+        "status": "passed",
+        "observed_assertions": 5,
+        "failure": null
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity torture fixture CRLF parity: torture.tsx",
+        "status": "passed",
+        "observed_assertions": 5,
+        "failure": null
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity torture fixture CRLF parity: torture.js",
+        "status": "passed",
+        "observed_assertions": 5,
+        "failure": null
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity torture fixture CRLF parity: Torture.java",
+        "status": "passed",
+        "observed_assertions": 5,
+        "failure": null
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity torture fixture CRLF parity: torture.py",
+        "status": "passed",
+        "observed_assertions": 5,
+        "failure": null
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity torture fixture CRLF parity: torture.go",
+        "status": "passed",
+        "observed_assertions": 5,
+        "failure": null
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity files with parse errors defer to the wasm extractor (recovery is encoding-dependent)",
+        "status": "passed",
+        "observed_assertions": 2,
+        "failure": null
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity typescript fixture parsed as plain typescript variant",
+        "status": "passed",
+        "observed_assertions": 5,
+        "failure": null
+      }
+    ],
+    "rust_vs_real_wasm": [
+      {
+        "file": "kernel-ccpp-parity.test.ts",
+        "title": "kernel C/C++ extraction parity torture fixture (c): fn-ptr tables, typedefs, file-scope consts, value-refs",
+        "status": "failed",
+        "observed_assertions": 3,
+        "failure": "AssertionError: fixtures/torture.c: edges: expected [ \u2026(42) ] to deeply equal [ \u2026(42) ]"
+      },
+      {
+        "file": "kernel-ccpp-parity.test.ts",
+        "title": "kernel C/C++ extraction parity torture fixture (cpp): namespaces, out-of-line methods, templates, fn-ptrs, UE macros",
+        "status": "failed",
+        "observed_assertions": 3,
+        "failure": "AssertionError: fixtures/torture.cpp: edges: expected [ \u2026(41) ] to deeply equal [ \u2026(41) ]"
+      },
+      {
+        "file": "kernel-ccpp-parity.test.ts",
+        "title": "kernel C/C++ extraction parity torture fixture (hpp): fwd decls, extern \"C\", header templates, reflection markup",
+        "status": "failed",
+        "observed_assertions": 3,
+        "failure": "AssertionError: fixtures/torture.hpp: edges: expected [ \u2026(5) ] to deeply equal [ \u2026(5) ]"
+      },
+      {
+        "file": "kernel-ccpp-parity.test.ts",
+        "title": "kernel C/C++ extraction parity metal-shaped source (.metal \u2192 cpp): attribute blanks applied on both arms",
+        "status": "failed",
+        "observed_assertions": 3,
+        "failure": "AssertionError: fixtures/shader.metal: edges: expected [ \u2026(2) ] to deeply equal [ \u2026(2) ]"
+      },
+      {
+        "file": "kernel-ccpp-parity.test.ts",
+        "title": "kernel C/C++ extraction parity cuda-shaped source (.cu \u2192 cpp): specifier + launch blanks applied on both arms",
+        "status": "failed",
+        "observed_assertions": 3,
+        "failure": "AssertionError: fixtures/kern.cu: edges: expected [ \u2026(2) ] to deeply equal [ \u2026(2) ]"
+      },
+      {
+        "file": "kernel-ccpp-parity.test.ts",
+        "title": "kernel C/C++ extraction parity torture fixture CRLF parity: torture.c",
+        "status": "failed",
+        "observed_assertions": 3,
+        "failure": "AssertionError: fixtures/torture.c (crlf): edges: expected [ \u2026(42) ] to deeply equal [ \u2026(42) ]"
+      },
+      {
+        "file": "kernel-ccpp-parity.test.ts",
+        "title": "kernel C/C++ extraction parity torture fixture CRLF parity: torture.cpp",
+        "status": "failed",
+        "observed_assertions": 3,
+        "failure": "AssertionError: fixtures/torture.cpp (crlf): edges: expected [ \u2026(41) ] to deeply equal [ \u2026(41) ]"
+      },
+      {
+        "file": "kernel-ccpp-parity.test.ts",
+        "title": "kernel C/C++ extraction parity torture fixture CRLF parity: torture.hpp",
+        "status": "failed",
+        "observed_assertions": 3,
+        "failure": "AssertionError: fixtures/torture.hpp (crlf): edges: expected [ \u2026(5) ] to deeply equal [ \u2026(5) ]"
+      },
+      {
+        "file": "kernel-ccpp-parity.test.ts",
+        "title": "kernel C/C++ extraction parity spaced explicit-operator call sites defer to the wasm extractor (#1247 rides an ERROR node)",
+        "status": "failed",
+        "observed_assertions": 1,
+        "failure": "AssertionError: expected { nodes: [ { \u2026(11) }, \u2026(3) ], \u2026(3) } to be null"
+      },
+      {
+        "file": "kernel-ccpp-parity.test.ts",
+        "title": "kernel C/C++ extraction parity files with parse errors defer to the wasm extractor (recovery is encoding-dependent)",
+        "status": "passed",
+        "observed_assertions": 2,
+        "failure": null
+      },
+      {
+        "file": "kernel-ruby-parity.test.ts",
+        "title": "kernel Ruby extraction parity torture fixture: modules/mixins, visibility scan, requires, call zoo, value refs",
+        "status": "failed",
+        "observed_assertions": 3,
+        "failure": "AssertionError: fixtures/torture.rb: edges: expected [ \u2026(61) ] to deeply equal [ \u2026(61) ]"
+      },
+      {
+        "file": "kernel-ruby-parity.test.ts",
+        "title": "kernel Ruby extraction parity torture fixture CRLF parity",
+        "status": "failed",
+        "observed_assertions": 3,
+        "failure": "AssertionError: fixtures/torture.rb (crlf): edges: expected [ \u2026(61) ] to deeply equal [ \u2026(61) ]"
+      },
+      {
+        "file": "kernel-ruby-parity.test.ts",
+        "title": "kernel Ruby extraction parity mixin implements refs carry filePath through the v2 ref-flag wire path",
+        "status": "passed",
+        "observed_assertions": 3,
+        "failure": null
+      },
+      {
+        "file": "kernel-ruby-parity.test.ts",
+        "title": "kernel Ruby extraction parity files with parse errors defer to the wasm extractor (recovery is encoding-dependent)",
+        "status": "passed",
+        "observed_assertions": 2,
+        "failure": null
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity torture fixture (tsx): components, stores, RTK, fn-refs, value-refs, decorators",
+        "status": "failed",
+        "observed_assertions": 3,
+        "failure": "AssertionError: fixtures/torture.tsx: edges: expected [ \u2026(70) ] to deeply equal [ \u2026(70) ]"
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity torture fixture (js): field methods, wrappers, vuex module shape",
+        "status": "failed",
+        "observed_assertions": 3,
+        "failure": "AssertionError: fixtures/torture.js: edges: expected [ \u2026(19) ] to deeply equal [ \u2026(19) ]"
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity torture fixture (java): Lombok, anonymous classes, method refs, chains",
+        "status": "failed",
+        "observed_assertions": 3,
+        "failure": "AssertionError: fixtures/Torture.java: edges: expected [ \u2026(53) ] to deeply equal [ \u2026(53) ]"
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity torture fixture (python): decorators, self fn-refs, imports, shadowing",
+        "status": "failed",
+        "observed_assertions": 3,
+        "failure": "AssertionError: fixtures/torture.py: edges: expected [ \u2026(21) ] to deeply equal [ \u2026(21) ]"
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity torture fixture (go): receivers, embedding, interfaces, composite literals",
+        "status": "failed",
+        "observed_assertions": 3,
+        "failure": "AssertionError: fixtures/torture.go: edges: expected [ \u2026(19) ] to deeply equal [ \u2026(19) ]"
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity real source parity: src/extraction/kernel/loader.ts",
+        "status": "failed",
+        "observed_assertions": 3,
+        "failure": "AssertionError: src/extraction/kernel/loader.ts: edges: expected [ \u2026(23) ] to deeply equal [ \u2026(23) ]"
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity real source parity: src/extraction/kernel/decode.ts",
+        "status": "failed",
+        "observed_assertions": 3,
+        "failure": "AssertionError: src/extraction/kernel/decode.ts: edges: expected [ \u2026(9) ] to deeply equal [ \u2026(9) ]"
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity real source parity: src/extraction/parse-pool.ts",
+        "status": "failed",
+        "observed_assertions": 3,
+        "failure": "AssertionError: src/extraction/parse-pool.ts: edges: expected [ \u2026(60) ] to deeply equal [ \u2026(60) ]"
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity real source parity: src/extraction/function-ref.ts",
+        "status": "failed",
+        "observed_assertions": 3,
+        "failure": "AssertionError: src/extraction/function-ref.ts: edges: expected [ \u2026(53) ] to deeply equal [ \u2026(53) ]"
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity real source parity: src/mcp/tools.ts",
+        "status": "failed",
+        "observed_assertions": 3,
+        "failure": "AssertionError: src/mcp/tools.ts: edges: expected [ \u2026(155) ] to deeply equal [ \u2026(155) ]"
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity torture fixture CRLF parity: torture.tsx",
+        "status": "failed",
+        "observed_assertions": 3,
+        "failure": "AssertionError: fixtures/torture.tsx (crlf): edges: expected [ \u2026(70) ] to deeply equal [ \u2026(70) ]"
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity torture fixture CRLF parity: torture.js",
+        "status": "failed",
+        "observed_assertions": 3,
+        "failure": "AssertionError: fixtures/torture.js (crlf): edges: expected [ \u2026(19) ] to deeply equal [ \u2026(19) ]"
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity torture fixture CRLF parity: Torture.java",
+        "status": "failed",
+        "observed_assertions": 3,
+        "failure": "AssertionError: fixtures/Torture.java (crlf): edges: expected [ \u2026(53) ] to deeply equal [ \u2026(53) ]"
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity torture fixture CRLF parity: torture.py",
+        "status": "failed",
+        "observed_assertions": 3,
+        "failure": "AssertionError: fixtures/torture.py (crlf): edges: expected [ \u2026(21) ] to deeply equal [ \u2026(21) ]"
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity torture fixture CRLF parity: torture.go",
+        "status": "failed",
+        "observed_assertions": 3,
+        "failure": "AssertionError: fixtures/torture.go (crlf): edges: expected [ \u2026(19) ] to deeply equal [ \u2026(19) ]"
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity files with parse errors defer to the wasm extractor (recovery is encoding-dependent)",
+        "status": "passed",
+        "observed_assertions": 2,
+        "failure": null
+      },
+      {
+        "file": "kernel-tsjs-parity.test.ts",
+        "title": "kernel TS/JS extraction parity typescript fixture parsed as plain typescript variant",
+        "status": "failed",
+        "observed_assertions": 3,
+        "failure": "AssertionError: src/extraction/kernel/index.ts: edges: expected [ \u2026(24) ] to deeply equal [ \u2026(24) ]"
+      }
+    ]
+  }
+}

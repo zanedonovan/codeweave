@@ -1,0 +1,137 @@
+{
+  "previous_product": "7163ae0719424e2d80d171e74e25418ad9928271",
+  "current_product": "908999e74055b49cd9128799d2eb2bc963348800",
+  "previous_export_sha256": "dbe742544fb3699f4f81f5029ae1cd1131c6104faf0d148b05321826f76d0d09",
+  "current_export_sha256": "3fb7e6126f343579ac3152eed1fbfee62aa64b08859a7b2f8ed0014b723c10db",
+  "include_by_group": {
+    "first_party": {
+      "files": 207,
+      "matched_sides": 14238,
+      "previous_hit": 10697,
+      "current_hit": 10702,
+      "gained": 6,
+      "lost": 1
+    },
+    "kernel": {
+      "files": 21,
+      "matched_sides": 5222,
+      "previous_hit": 3714,
+      "current_hit": 3714,
+      "gained": 0,
+      "lost": 0
+    }
+  },
+  "excluded_file_counts": {
+    "physical_spans_not_unique_in_summary": 55,
+    "no_compiled_branches": 9,
+    "changed_blob_or_group": 14,
+    "different_file_domain": 5
+  },
+  "changed_span_sides": [
+    {
+      "file": "crates/core/src/dynamic_sites/explore.rs",
+      "git_blob": "c7fb16a87e80d3204c2ad8a1d533374e6c8682a2",
+      "group": "first_party",
+      "denominator": 64,
+      "previous_hit": 50,
+      "current_hit": 51,
+      "gained": [
+        [
+          61,
+          52,
+          61,
+          83,
+          "true"
+        ]
+      ],
+      "lost": []
+    },
+    {
+      "file": "crates/core/src/explore_calls.rs",
+      "git_blob": "d3025732d5ea7f0c72690f28131ae66c15d271a1",
+      "group": "first_party",
+      "denominator": 52,
+      "previous_hit": 42,
+      "current_hit": 41,
+      "gained": [],
+      "lost": [
+        [
+          140,
+          21,
+          140,
+          40,
+          "false"
+        ]
+      ]
+    },
+    {
+      "file": "crates/indexer/src/cpp_links/scan.rs",
+      "git_blob": "22701eaf56addc3d32138e47f68068e2f2a0cbc0",
+      "group": "first_party",
+      "denominator": 118,
+      "previous_hit": 93,
+      "current_hit": 95,
+      "gained": [
+        [
+          107,
+          15,
+          107,
+          33,
+          "false"
+        ],
+        [
+          271,
+          32,
+          271,
+          40,
+          "false"
+        ]
+      ],
+      "lost": []
+    },
+    {
+      "file": "crates/indexer/src/java_wiring/typed_fields.rs",
+      "git_blob": "aa61149b49699dd819c1e417271238cb12ef74a1",
+      "group": "first_party",
+      "denominator": 110,
+      "previous_hit": 87,
+      "current_hit": 89,
+      "gained": [
+        [
+          76,
+          8,
+          76,
+          40,
+          "true"
+        ],
+        [
+          168,
+          32,
+          168,
+          61,
+          "false"
+        ]
+      ],
+      "lost": []
+    },
+    {
+      "file": "crates/indexer/src/php_factory.rs",
+      "git_blob": "dca059e64f170aae8a6df2b32a781bbaf1a5aa21",
+      "group": "first_party",
+      "denominator": 92,
+      "previous_hit": 70,
+      "current_hit": 71,
+      "gained": [
+        [
+          183,
+          16,
+          183,
+          69,
+          "true"
+        ]
+      ],
+      "lost": []
+    }
+  ],
+  "scope": "Same Git blob, compiler, per-file LLVM branch denominator and exact source-span/side set in the combined workspace + CLI exports. OR over duplicate physical spans must reproduce both independent LLVM count/hit summaries. Exclusions here affect only this additional paired comparison, never total coverage. These are execution observations, not proof of semantic correctness."
+}

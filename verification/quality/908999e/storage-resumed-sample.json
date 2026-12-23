@@ -1,0 +1,260 @@
+{
+  "start": {
+    "targets": {
+      "cargo_target": "254:16",
+      "helper_target": "254:16",
+      "linker_tmp": "254:16",
+      "raw_workspace_profiles": "254:16",
+      "raw_external_cli": "254:16",
+      "report_and_merge": "254:16",
+      "verified_elf_overflow": "0:39"
+    },
+    "filesystems": {
+      "254:16": {
+        "capacity_bytes": 20957446144,
+        "free_bytes": 1942405120,
+        "available_bytes": 851886080,
+        "available_inodes": 1110367,
+        "total_inodes": 1310720,
+        "block_size": 4096
+      },
+      "0:39": {
+        "capacity_bytes": 5225701376,
+        "free_bytes": 975728640,
+        "available_bytes": 975728640,
+        "available_inodes": 1274193,
+        "total_inodes": 1275806,
+        "block_size": 4096
+      }
+    }
+  },
+  "filesystems": {
+    "254:16": {
+      "mount": "/workspace",
+      "fs_type": "ext4",
+      "mount_quota_options": [],
+      "quota_tool_available": false,
+      "process_file_size_limit": [
+        -1,
+        -1
+      ],
+      "quota_note": "statvfs available blocks are measured for this caller. Absence of a quota option or utility is not evidence that no external limit exists."
+    },
+    "0:39": {
+      "mount": "/tmp",
+      "fs_type": "tmpfs",
+      "mount_quota_options": [],
+      "quota_tool_available": false,
+      "process_file_size_limit": [
+        -1,
+        -1
+      ],
+      "quota_note": "statvfs available blocks are measured for this caller. Absence of a quota option or utility is not evidence that no external limit exists."
+    }
+  },
+  "terminal": {
+    "targets": {
+      "cargo_target": "254:16",
+      "helper_target": "254:16",
+      "linker_tmp": "254:16",
+      "raw_workspace_profiles": "254:16",
+      "raw_external_cli": "254:16",
+      "report_and_merge": "254:16",
+      "verified_elf_overflow": "0:39"
+    },
+    "filesystems": {
+      "254:16": {
+        "capacity_bytes": 20957446144,
+        "free_bytes": 1747062784,
+        "available_bytes": 656543744,
+        "available_inodes": 1109195,
+        "total_inodes": 1310720,
+        "block_size": 4096
+      },
+      "0:39": {
+        "capacity_bytes": 5225701376,
+        "free_bytes": 694120448,
+        "available_bytes": 694120448,
+        "available_inodes": 1274191,
+        "total_inodes": 1275806,
+        "block_size": 4096
+      }
+    }
+  },
+  "samples": 660,
+  "last_observed_linker": {},
+  "per_stage_low_water": {
+    "external-cases-resumed": {
+      "254:16": {
+        "samples": 580,
+        "available_bytes_low": 279179264,
+        "available_inodes_low": 1101654
+      },
+      "0:39": {
+        "samples": 580,
+        "available_bytes_low": 720732160,
+        "available_inodes_low": 1273831
+      }
+    },
+    "restore-for-export": {
+      "254:16": {
+        "samples": 43,
+        "available_bytes_low": 413282304,
+        "available_inodes_low": 1109490
+      },
+      "0:39": {
+        "samples": 43,
+        "available_bytes_low": 694120448,
+        "available_inodes_low": 1274191
+      }
+    },
+    "workspace-and-external-export": {
+      "254:16": {
+        "samples": 5,
+        "available_bytes_low": 411074560,
+        "available_inodes_low": 1109482
+      },
+      "0:39": {
+        "samples": 5,
+        "available_bytes_low": 694120448,
+        "available_inodes_low": 1274191
+      }
+    },
+    "merged-external-export": {
+      "254:16": {
+        "samples": 8,
+        "available_bytes_low": 392097792,
+        "available_inodes_low": 1109473
+      },
+      "0:39": {
+        "samples": 8,
+        "available_bytes_low": 694120448,
+        "available_inodes_low": 1274191
+      }
+    },
+    "report-and-line-gaps": {
+      "254:16": {
+        "samples": 5,
+        "available_bytes_low": 388182016,
+        "available_inodes_low": 1109466
+      },
+      "0:39": {
+        "samples": 5,
+        "available_bytes_low": 694120448,
+        "available_inodes_low": 1274191
+      }
+    },
+    "report-generation": {
+      "254:16": {
+        "samples": 18,
+        "available_bytes_low": 656818176,
+        "available_inodes_low": 1109203
+      },
+      "0:39": {
+        "samples": 18,
+        "available_bytes_low": 694120448,
+        "available_inodes_low": 1274191
+      }
+    },
+    "finished": {
+      "254:16": {
+        "samples": 1,
+        "available_bytes_low": 656543744,
+        "available_inodes_low": 1109195
+      },
+      "0:39": {
+        "samples": 1,
+        "available_bytes_low": 694120448,
+        "available_inodes_low": 1274191
+      }
+    }
+  },
+  "per_stage_sampled_write_group_max_bytes": {
+    "external-cases-resumed": {
+      "coverage_target": 7745028096,
+      "linker_tmp": 265371648,
+      "workspace_profraw": 508203008,
+      "runtime_profraw": 937984,
+      "verified_elf_overflow": 4057640960
+    },
+    "restore-for-export": {
+      "coverage_target": 10012852224,
+      "linker_tmp": 8814592,
+      "workspace_profraw": 508203008,
+      "runtime_profraw": 937984,
+      "verified_elf_overflow": 4339249152
+    },
+    "workspace-and-external-export": {
+      "coverage_target": 10012852224,
+      "linker_tmp": 11005952,
+      "workspace_profraw": 508203008,
+      "runtime_profraw": 937984,
+      "verified_elf_overflow": 4339249152
+    },
+    "merged-external-export": {
+      "coverage_target": 10012852224,
+      "linker_tmp": 8884224,
+      "workspace_profraw": 508203008,
+      "runtime_profraw": 937984,
+      "verified_elf_overflow": 4339249152,
+      "merge_and_exports": 143360
+    },
+    "report-and-line-gaps": {
+      "coverage_target": 10012852224,
+      "linker_tmp": 8884224,
+      "workspace_profraw": 508203008,
+      "runtime_profraw": 937984,
+      "verified_elf_overflow": 4339249152,
+      "merge_and_exports": 21667840
+    },
+    "report-generation": {
+      "coverage_target": 8732045312,
+      "linker_tmp": 8814592,
+      "workspace_profraw": 508203008,
+      "runtime_profraw": 937984,
+      "verified_elf_overflow": 4339249152,
+      "merge_and_exports": 21692416,
+      "qa_report": 5955584
+    },
+    "finished": {
+      "coverage_target": 8732045312,
+      "linker_tmp": 8814592,
+      "workspace_profraw": 508203008,
+      "runtime_profraw": 937984,
+      "verified_elf_overflow": 4339249152,
+      "merge_and_exports": 21692416,
+      "qa_report": 6492160
+    }
+  },
+  "stage_intervals": {
+    "external-cases-resumed": {
+      "first_observed_unix": 1798046994,
+      "last_observed_unix": 1798048155
+    },
+    "restore-for-export": {
+      "first_observed_unix": 1798048157,
+      "last_observed_unix": 1798048241
+    },
+    "workspace-and-external-export": {
+      "first_observed_unix": 1798048244,
+      "last_observed_unix": 1798048252
+    },
+    "merged-external-export": {
+      "first_observed_unix": 1798048254,
+      "last_observed_unix": 1798048268
+    },
+    "report-and-line-gaps": {
+      "first_observed_unix": 1798048270,
+      "last_observed_unix": 1798048278
+    },
+    "report-generation": {
+      "first_observed_unix": 1798048280,
+      "last_observed_unix": 1798048314
+    },
+    "finished": {
+      "first_observed_unix": 1798048316,
+      "last_observed_unix": 1798048316
+    }
+  },
+  "scope": "Distinct filesystem available blocks/inodes, sampled not exact peak; no overlapping free-space sums. du groups can share hardlinks or change concurrently. No unreported quota is assumed. First/last sample times in UTC Unix seconds."
+}

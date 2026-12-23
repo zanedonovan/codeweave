@@ -1,0 +1,4275 @@
+{
+  "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "71cfb6ac7212c9d372a9898cfcd62dcbb4479912579b72a274915e9e372b3159",
+  "policy_sha256": "e62d980bd62dcf1d010f9becb587b96c0d48369cceb4f7c81da378a1cd2dac28",
+  "cases": [
+    {
+      "id": "router-jsx",
+      "suite": "frameworks-integration.test.ts",
+      "test": "indexes <Route element={<X/>}> routes from a .tsx file and links them to the component",
+      "source_sha256": {
+        "Home.tsx": "05f89cc059d18b3b91bd44ae95fea959bd7477b33953b18f59edd5df422b6c38",
+        "package.json": "c431ea2b24b45c10d6cd1d1254905a748235ae3de1850b29bea8e355731f7eaa",
+        "routes.tsx": "9c74804c914e745f015fd245c87902978e4d6f6d2558009168fdebe9bf4d0835"
+      },
+      "variants": [
+        {
+          "name": "literal",
+          "inputs": {
+            "Home.tsx": "05f89cc059d18b3b91bd44ae95fea959bd7477b33953b18f59edd5df422b6c38",
+            "package.json": "c431ea2b24b45c10d6cd1d1254905a748235ae3de1850b29bea8e355731f7eaa",
+            "routes.tsx": "9c74804c914e745f015fd245c87902978e4d6f6d2558009168fdebe9bf4d0835"
+          },
+          "checks": [
+            {
+              "edge": [
+                [
+                  "routes.tsx",
+                  "function",
+                  "AppRoutes",
+                  3,
+                  9
+                ],
+                "calls",
+                [
+                  "Home.tsx",
+                  "function",
+                  "Home",
+                  1,
+                  1
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "callers": false,
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "routes.tsx",
+                  "function",
+                  "AppRoutes",
+                  3,
+                  9
+                ],
+                "references",
+                [
+                  "Home.tsx",
+                  "function",
+                  "Home",
+                  1,
+                  1
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": true,
+              "synthesized_by": [
+                "jsx-render"
+              ],
+              "walks": {
+                "callers": true,
+                "impact": true
+              }
+            }
+          ],
+          "sites": []
+        },
+        {
+          "name": "no-render",
+          "inputs": {
+            "Home.tsx": "05f89cc059d18b3b91bd44ae95fea959bd7477b33953b18f59edd5df422b6c38",
+            "package.json": "c431ea2b24b45c10d6cd1d1254905a748235ae3de1850b29bea8e355731f7eaa",
+            "routes.tsx": "400745711f436daa58e7369c489a34116c7396d210657539e15eba56014ec258"
+          },
+          "checks": [
+            {
+              "edge": [
+                [
+                  "routes.tsx",
+                  "function",
+                  "AppRoutes",
+                  3,
+                  9
+                ],
+                "calls",
+                [
+                  "Home.tsx",
+                  "function",
+                  "Home",
+                  1,
+                  1
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "callers": false,
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "routes.tsx",
+                  "function",
+                  "AppRoutes",
+                  3,
+                  9
+                ],
+                "references",
+                [
+                  "Home.tsx",
+                  "function",
+                  "Home",
+                  1,
+                  1
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "callers": false,
+                "impact": false
+              }
+            }
+          ],
+          "sites": []
+        }
+      ],
+      "domains": {
+        "cross_file": {
+          "reference": [
+            [
+              [
+                "routes.tsx",
+                "file",
+                "routes.tsx",
+                1,
+                10
+              ],
+              "imports",
+              [
+                "Home.tsx",
+                "function",
+                "Home",
+                1,
+                1
+              ]
+            ],
+            [
+              [
+                "routes.tsx",
+                "function",
+                "AppRoutes",
+                3,
+                9
+              ],
+              "calls",
+              [
+                "Home.tsx",
+                "function",
+                "Home",
+                1,
+                1
+              ]
+            ],
+            [
+              [
+                "routes.tsx",
+                "route",
+                "/home",
+                6,
+                6
+              ],
+              "references",
+              [
+                "Home.tsx",
+                "function",
+                "Home",
+                1,
+                1
+              ]
+            ]
+          ],
+          "missing": [
+            [
+              [
+                "routes.tsx",
+                "function",
+                "AppRoutes",
+                3,
+                9
+              ],
+              "calls",
+              [
+                "Home.tsx",
+                "function",
+                "Home",
+                1,
+                1
+              ]
+            ]
+          ],
+          "raw_facts": {
+            "reference": 3,
+            "exact": 2,
+            "relaxed": 2,
+            "example_not_found": [
+              [
+                "routes.tsx",
+                "function",
+                "AppRoutes",
+                3,
+                9
+              ],
+              "calls",
+              [
+                "Home.tsx",
+                "function",
+                "Home",
+                1,
+                1
+              ]
+            ]
+          }
+        },
+        "reference_synthesis": {
+          "reference": [
+            [
+              [
+                "routes.tsx",
+                "function",
+                "AppRoutes",
+                3,
+                9
+              ],
+              "calls",
+              [
+                "Home.tsx",
+                "function",
+                "Home",
+                1,
+                1
+              ]
+            ]
+          ],
+          "missing": [
+            [
+              [
+                "routes.tsx",
+                "function",
+                "AppRoutes",
+                3,
+                9
+              ],
+              "calls",
+              [
+                "Home.tsx",
+                "function",
+                "Home",
+                1,
+                1
+              ]
+            ]
+          ],
+          "raw_facts": {
+            "reference": 1,
+            "exact": 0,
+            "relaxed": 0,
+            "example_not_found": [
+              [
+                "routes.tsx",
+                "function",
+                "AppRoutes",
+                3,
+                9
+              ],
+              "calls",
+              [
+                "Home.tsx",
+                "function",
+                "Home",
+                1,
+                1
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "hoc-jsx",
+      "suite": "react-hoc-component.test.ts",
+      "test": "emits jsx-render edges so getCallers/getImpactRadius resolve a forwardRef component",
+      "source_sha256": {
+        "button.tsx": "e4bc04825a8127ea162368aa7750701eecffabd9c8328af9e58cbd4f88364875",
+        "page.tsx": "a173a25a7d2b8fd572efabf919eae923606db6611e7b55d7f8292c99c2092ac5"
+      },
+      "variants": [
+        {
+          "name": "literal",
+          "inputs": {
+            "button.tsx": "e4bc04825a8127ea162368aa7750701eecffabd9c8328af9e58cbd4f88364875",
+            "page.tsx": "a173a25a7d2b8fd572efabf919eae923606db6611e7b55d7f8292c99c2092ac5"
+          },
+          "checks": [
+            {
+              "edge": [
+                [
+                  "page.tsx",
+                  "function",
+                  "Page",
+                  2,
+                  4
+                ],
+                "calls",
+                [
+                  "button.tsx",
+                  "component",
+                  "Button",
+                  2,
+                  2
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "callers": false,
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "page.tsx",
+                  "function",
+                  "Page",
+                  2,
+                  4
+                ],
+                "references",
+                [
+                  "button.tsx",
+                  "component",
+                  "Button",
+                  2,
+                  2
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": true,
+              "synthesized_by": [
+                "jsx-render"
+              ],
+              "walks": {
+                "callers": true,
+                "impact": true
+              }
+            }
+          ],
+          "sites": []
+        },
+        {
+          "name": "no-render",
+          "inputs": {
+            "button.tsx": "e4bc04825a8127ea162368aa7750701eecffabd9c8328af9e58cbd4f88364875",
+            "page.tsx": "30804d6c294a3cb751f61db655db78bc6d604b8e7d69e5973288eae3f5e8625a"
+          },
+          "checks": [
+            {
+              "edge": [
+                [
+                  "page.tsx",
+                  "function",
+                  "Page",
+                  2,
+                  4
+                ],
+                "calls",
+                [
+                  "button.tsx",
+                  "component",
+                  "Button",
+                  2,
+                  2
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "callers": false,
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "page.tsx",
+                  "function",
+                  "Page",
+                  2,
+                  4
+                ],
+                "references",
+                [
+                  "button.tsx",
+                  "component",
+                  "Button",
+                  2,
+                  2
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "callers": false,
+                "impact": false
+              }
+            }
+          ],
+          "sites": []
+        }
+      ],
+      "domains": {
+        "cross_file": {
+          "reference": [
+            [
+              [
+                "page.tsx",
+                "file",
+                "page.tsx",
+                1,
+                5
+              ],
+              "imports",
+              [
+                "button.tsx",
+                "component",
+                "Button",
+                2,
+                2
+              ]
+            ],
+            [
+              [
+                "page.tsx",
+                "function",
+                "Page",
+                2,
+                4
+              ],
+              "calls",
+              [
+                "button.tsx",
+                "component",
+                "Button",
+                2,
+                2
+              ]
+            ]
+          ],
+          "missing": [
+            [
+              [
+                "page.tsx",
+                "function",
+                "Page",
+                2,
+                4
+              ],
+              "calls",
+              [
+                "button.tsx",
+                "component",
+                "Button",
+                2,
+                2
+              ]
+            ]
+          ],
+          "raw_facts": {
+            "reference": 2,
+            "exact": 1,
+            "relaxed": 1,
+            "example_not_found": [
+              [
+                "page.tsx",
+                "function",
+                "Page",
+                2,
+                4
+              ],
+              "calls",
+              [
+                "button.tsx",
+                "component",
+                "Button",
+                2,
+                2
+              ]
+            ]
+          }
+        },
+        "reference_synthesis": {
+          "reference": [
+            [
+              [
+                "page.tsx",
+                "function",
+                "Page",
+                2,
+                4
+              ],
+              "calls",
+              [
+                "button.tsx",
+                "component",
+                "Button",
+                2,
+                2
+              ]
+            ]
+          ],
+          "missing": [
+            [
+              [
+                "page.tsx",
+                "function",
+                "Page",
+                2,
+                4
+              ],
+              "calls",
+              [
+                "button.tsx",
+                "component",
+                "Button",
+                2,
+                2
+              ]
+            ]
+          ],
+          "raw_facts": {
+            "reference": 1,
+            "exact": 0,
+            "relaxed": 0,
+            "example_not_found": [
+              [
+                "page.tsx",
+                "function",
+                "Page",
+                2,
+                4
+              ],
+              "calls",
+              [
+                "button.tsx",
+                "component",
+                "Button",
+                2,
+                2
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "rn-objc-event",
+      "suite": "rn-event-channel.test.ts",
+      "test": "synthesizes an edge from ObjC sendEventWithName: to JS addListener handler",
+      "source_sha256": {
+        "App.js": "f0322831ba2edbe6f144cc00f6559ec69266cddb9d9d1b5f001deb0f2bd94033",
+        "Emitter.m": "63403f4d0043c9932227515cf041f9869708b997c47df14d35d5137bc9989855",
+        "package.json": "9802c69fcf20f24d2237cddf82cfb0dfadb9a13ff4b85d874a4fc9ea71b18879"
+      },
+      "variants": [
+        {
+          "name": "literal",
+          "inputs": {
+            "App.js": "f0322831ba2edbe6f144cc00f6559ec69266cddb9d9d1b5f001deb0f2bd94033",
+            "Emitter.m": "63403f4d0043c9932227515cf041f9869708b997c47df14d35d5137bc9989855",
+            "package.json": "9802c69fcf20f24d2237cddf82cfb0dfadb9a13ff4b85d874a4fc9ea71b18879"
+          },
+          "checks": [
+            {
+              "edge": [
+                [
+                  "Emitter.m",
+                  "method",
+                  "reportLocation",
+                  3,
+                  5
+                ],
+                "calls",
+                [
+                  "App.js",
+                  "function",
+                  "onLocation",
+                  2,
+                  4
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "Emitter.m",
+                  "method",
+                  "reportLocation",
+                  3,
+                  5
+                ],
+                "possible_event_callback",
+                [
+                  "App.js",
+                  "function",
+                  "onLocation",
+                  2,
+                  4
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "Emitter.m",
+                  "method",
+                  "reportLocation",
+                  3,
+                  5
+                ],
+                "possible_event_subscription",
+                [
+                  "App.js",
+                  "function",
+                  "onLocation",
+                  2,
+                  4
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            }
+          ],
+          "sites": []
+        },
+        {
+          "name": "bound",
+          "inputs": {
+            "App.js": "072085e2ad23994d8e076bf2c9f73e9bb32e66fa94941d4961b9d950ec1bb63f",
+            "Emitter.m": "b50bef970908b25fafc88c041ad70090759773a5b33211dc7f936f464e5701a1",
+            "package.json": "9802c69fcf20f24d2237cddf82cfb0dfadb9a13ff4b85d874a4fc9ea71b18879"
+          },
+          "checks": [
+            {
+              "edge": [
+                [
+                  "Emitter.m",
+                  "method",
+                  "reportLocation",
+                  8,
+                  8
+                ],
+                "calls",
+                [
+                  "App.js",
+                  "function",
+                  "onLocation",
+                  3,
+                  3
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "Emitter.m",
+                  "method",
+                  "reportLocation",
+                  8,
+                  8
+                ],
+                "possible_event_callback",
+                [
+                  "App.js",
+                  "function",
+                  "onLocation",
+                  3,
+                  3
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": true,
+              "synthesized_by": [
+                "rn-possible-global-event"
+              ],
+              "walks": {
+                "impact": true
+              }
+            },
+            {
+              "edge": [
+                [
+                  "Emitter.m",
+                  "method",
+                  "reportLocation",
+                  8,
+                  8
+                ],
+                "possible_event_subscription",
+                [
+                  "App.js",
+                  "function",
+                  "onLocation",
+                  3,
+                  3
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            }
+          ],
+          "sites": []
+        },
+        {
+          "name": "registration-changed",
+          "inputs": {
+            "App.js": "072085e2ad23994d8e076bf2c9f73e9bb32e66fa94941d4961b9d950ec1bb63f",
+            "Emitter.m": "c3a89ed15acb151650ea933cbb20020e3206f008b0728be2fd5caf07f8b7e324",
+            "package.json": "9802c69fcf20f24d2237cddf82cfb0dfadb9a13ff4b85d874a4fc9ea71b18879"
+          },
+          "checks": [
+            {
+              "edge": [
+                [
+                  "Emitter.m",
+                  "method",
+                  "reportLocation",
+                  8,
+                  8
+                ],
+                "calls",
+                [
+                  "App.js",
+                  "function",
+                  "onLocation",
+                  3,
+                  3
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "Emitter.m",
+                  "method",
+                  "reportLocation",
+                  8,
+                  8
+                ],
+                "possible_event_callback",
+                [
+                  "App.js",
+                  "function",
+                  "onLocation",
+                  3,
+                  3
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "Emitter.m",
+                  "method",
+                  "reportLocation",
+                  8,
+                  8
+                ],
+                "possible_event_subscription",
+                [
+                  "App.js",
+                  "function",
+                  "onLocation",
+                  3,
+                  3
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            }
+          ],
+          "sites": []
+        }
+      ],
+      "domains": {
+        "cross_file": {
+          "reference": [
+            [
+              [
+                "Emitter.m",
+                "method",
+                "reportLocation",
+                3,
+                5
+              ],
+              "calls",
+              [
+                "App.js",
+                "function",
+                "onLocation",
+                2,
+                4
+              ]
+            ]
+          ],
+          "missing": [
+            [
+              [
+                "Emitter.m",
+                "method",
+                "reportLocation",
+                3,
+                5
+              ],
+              "calls",
+              [
+                "App.js",
+                "function",
+                "onLocation",
+                2,
+                4
+              ]
+            ]
+          ],
+          "raw_facts": {
+            "reference": 1,
+            "exact": 0,
+            "relaxed": 0,
+            "example_not_found": [
+              [
+                "Emitter.m",
+                "method",
+                "reportLocation",
+                3,
+                5
+              ],
+              "calls",
+              [
+                "App.js",
+                "function",
+                "onLocation",
+                2,
+                4
+              ]
+            ]
+          }
+        },
+        "reference_synthesis": {
+          "reference": [
+            [
+              [
+                "Emitter.m",
+                "method",
+                "reportLocation",
+                3,
+                5
+              ],
+              "calls",
+              [
+                "App.js",
+                "function",
+                "onLocation",
+                2,
+                4
+              ]
+            ]
+          ],
+          "missing": [
+            [
+              [
+                "Emitter.m",
+                "method",
+                "reportLocation",
+                3,
+                5
+              ],
+              "calls",
+              [
+                "App.js",
+                "function",
+                "onLocation",
+                2,
+                4
+              ]
+            ]
+          ],
+          "raw_facts": {
+            "reference": 1,
+            "exact": 0,
+            "relaxed": 0,
+            "example_not_found": [
+              [
+                "Emitter.m",
+                "method",
+                "reportLocation",
+                3,
+                5
+              ],
+              "calls",
+              [
+                "App.js",
+                "function",
+                "onLocation",
+                2,
+                4
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "rn-wrapper-event",
+      "suite": "rn-event-channel.test.ts",
+      "test": "falls back to enclosing JS function when addListener handler is a parameter (wrapper-API pattern)",
+      "source_sha256": {
+        "Native.m": "514c8a2773d85b9b4bf7ee5daec93374bae98f30f1464be8f01608fc582930b7",
+        "messaging.ts": "8d56edab4462c746a26bc45b28cd6764327e1e621432184bebbe65fa5b49b684",
+        "package.json": "747af0865f99d9017a1cac8e35d784d504af69ba2b7d804c8ff828994c68111e"
+      },
+      "variants": [
+        {
+          "name": "literal",
+          "inputs": {
+            "Native.m": "514c8a2773d85b9b4bf7ee5daec93374bae98f30f1464be8f01608fc582930b7",
+            "messaging.ts": "8d56edab4462c746a26bc45b28cd6764327e1e621432184bebbe65fa5b49b684",
+            "package.json": "747af0865f99d9017a1cac8e35d784d504af69ba2b7d804c8ff828994c68111e"
+          },
+          "checks": [
+            {
+              "edge": [
+                [
+                  "Native.m",
+                  "method",
+                  "pushMessage",
+                  3,
+                  5
+                ],
+                "calls",
+                [
+                  "messaging.ts",
+                  "function",
+                  "onMessage",
+                  4,
+                  6
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "Native.m",
+                  "method",
+                  "pushMessage",
+                  3,
+                  5
+                ],
+                "possible_event_subscription",
+                [
+                  "messaging.ts",
+                  "function",
+                  "onMessage",
+                  4,
+                  6
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "Native.m",
+                  "method",
+                  "pushMessage",
+                  3,
+                  5
+                ],
+                "possible_event_callback",
+                [
+                  "messaging.ts",
+                  "function",
+                  "onMessage",
+                  4,
+                  6
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            }
+          ],
+          "sites": []
+        },
+        {
+          "name": "bound",
+          "inputs": {
+            "Native.m": "41103eb807068cd152ec515e94cca16f55c2d3312caa388fb9e96e65cec2b4f1",
+            "messaging.ts": "8834ccf2c5eb4c15f90adffedca74534da44ed3e058fd96d420328139c875d58",
+            "package.json": "747af0865f99d9017a1cac8e35d784d504af69ba2b7d804c8ff828994c68111e"
+          },
+          "checks": [
+            {
+              "edge": [
+                [
+                  "Native.m",
+                  "method",
+                  "pushMessage",
+                  8,
+                  8
+                ],
+                "calls",
+                [
+                  "messaging.ts",
+                  "function",
+                  "onMessage",
+                  3,
+                  5
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "Native.m",
+                  "method",
+                  "pushMessage",
+                  8,
+                  8
+                ],
+                "possible_event_subscription",
+                [
+                  "messaging.ts",
+                  "function",
+                  "onMessage",
+                  3,
+                  5
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": true,
+              "synthesized_by": [
+                "rn-possible-global-event"
+              ],
+              "walks": {
+                "impact": true
+              }
+            },
+            {
+              "edge": [
+                [
+                  "Native.m",
+                  "method",
+                  "pushMessage",
+                  8,
+                  8
+                ],
+                "possible_event_callback",
+                [
+                  "messaging.ts",
+                  "function",
+                  "onMessage",
+                  3,
+                  5
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            }
+          ],
+          "sites": []
+        },
+        {
+          "name": "registration-changed",
+          "inputs": {
+            "Native.m": "8af0b08e1ecbe1b34b8b259115abc43f51a38a041d00a03a8fdd5f23575c0158",
+            "messaging.ts": "8834ccf2c5eb4c15f90adffedca74534da44ed3e058fd96d420328139c875d58",
+            "package.json": "747af0865f99d9017a1cac8e35d784d504af69ba2b7d804c8ff828994c68111e"
+          },
+          "checks": [
+            {
+              "edge": [
+                [
+                  "Native.m",
+                  "method",
+                  "pushMessage",
+                  8,
+                  8
+                ],
+                "calls",
+                [
+                  "messaging.ts",
+                  "function",
+                  "onMessage",
+                  3,
+                  5
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "Native.m",
+                  "method",
+                  "pushMessage",
+                  8,
+                  8
+                ],
+                "possible_event_subscription",
+                [
+                  "messaging.ts",
+                  "function",
+                  "onMessage",
+                  3,
+                  5
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "Native.m",
+                  "method",
+                  "pushMessage",
+                  8,
+                  8
+                ],
+                "possible_event_callback",
+                [
+                  "messaging.ts",
+                  "function",
+                  "onMessage",
+                  3,
+                  5
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            }
+          ],
+          "sites": []
+        }
+      ],
+      "domains": {
+        "cross_file": {
+          "reference": [
+            [
+              [
+                "Native.m",
+                "method",
+                "pushMessage",
+                3,
+                5
+              ],
+              "calls",
+              [
+                "messaging.ts",
+                "function",
+                "onMessage",
+                4,
+                6
+              ]
+            ]
+          ],
+          "missing": [
+            [
+              [
+                "Native.m",
+                "method",
+                "pushMessage",
+                3,
+                5
+              ],
+              "calls",
+              [
+                "messaging.ts",
+                "function",
+                "onMessage",
+                4,
+                6
+              ]
+            ]
+          ],
+          "raw_facts": {
+            "reference": 1,
+            "exact": 0,
+            "relaxed": 0,
+            "example_not_found": [
+              [
+                "Native.m",
+                "method",
+                "pushMessage",
+                3,
+                5
+              ],
+              "calls",
+              [
+                "messaging.ts",
+                "function",
+                "onMessage",
+                4,
+                6
+              ]
+            ]
+          }
+        },
+        "reference_synthesis": {
+          "reference": [
+            [
+              [
+                "Native.m",
+                "method",
+                "pushMessage",
+                3,
+                5
+              ],
+              "calls",
+              [
+                "messaging.ts",
+                "function",
+                "onMessage",
+                4,
+                6
+              ]
+            ]
+          ],
+          "missing": [
+            [
+              [
+                "Native.m",
+                "method",
+                "pushMessage",
+                3,
+                5
+              ],
+              "calls",
+              [
+                "messaging.ts",
+                "function",
+                "onMessage",
+                4,
+                6
+              ]
+            ]
+          ],
+          "raw_facts": {
+            "reference": 1,
+            "exact": 0,
+            "relaxed": 0,
+            "example_not_found": [
+              [
+                "Native.m",
+                "method",
+                "pushMessage",
+                3,
+                5
+              ],
+              "calls",
+              [
+                "messaging.ts",
+                "function",
+                "onMessage",
+                4,
+                6
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "rn-android-event",
+      "suite": "rn-event-channel.test.ts",
+      "test": "synthesizes an edge from a Java sendEvent(ctx, \"X\", body) wrapper to a JS handler",
+      "source_sha256": {
+        "BatteryModule.java": "ea2536b533e0dcebd35e380c05715cbb92dd91650ead18f8c59606e5d4a0e623",
+        "index.ts": "6fde2f5e59632cc430d9c9800ede2c527d2e7199a2f3f293ddd64d81600cd40a",
+        "package.json": "72c764eaa71c65e50b197f041f416df3f7b65e825134c7418d0c40f39002b66f"
+      },
+      "variants": [
+        {
+          "name": "literal",
+          "inputs": {
+            "BatteryModule.java": "ea2536b533e0dcebd35e380c05715cbb92dd91650ead18f8c59606e5d4a0e623",
+            "index.ts": "6fde2f5e59632cc430d9c9800ede2c527d2e7199a2f3f293ddd64d81600cd40a",
+            "package.json": "72c764eaa71c65e50b197f041f416df3f7b65e825134c7418d0c40f39002b66f"
+          },
+          "checks": [
+            {
+              "edge": [
+                [
+                  "BatteryModule.java",
+                  "method",
+                  "onBatteryChanged",
+                  3,
+                  6
+                ],
+                "calls",
+                [
+                  "index.ts",
+                  "function",
+                  "onBattery",
+                  1,
+                  1
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "BatteryModule.java",
+                  "method",
+                  "onBatteryChanged",
+                  3,
+                  6
+                ],
+                "possible_event_callback",
+                [
+                  "index.ts",
+                  "function",
+                  "onBattery",
+                  1,
+                  1
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "BatteryModule.java",
+                  "method",
+                  "onBatteryChanged",
+                  3,
+                  6
+                ],
+                "possible_event_subscription",
+                [
+                  "index.ts",
+                  "function",
+                  "onBattery",
+                  1,
+                  1
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            }
+          ],
+          "sites": []
+        },
+        {
+          "name": "bound",
+          "inputs": {
+            "BatteryModule.java": "ac7ba0e297e2acff3ea27125540a439384902d3232f936ce0557a9a57af1f5d0",
+            "BatteryPackage.java": "3e5367c7e7ed36cb3910f87bcdfc844dc9d768197730537c7844b286bc873649",
+            "index.ts": "6a07c475e856e6adb887d9601627a71aa5819c8c34fed504a79242533c7b07b4",
+            "package.json": "72c764eaa71c65e50b197f041f416df3f7b65e825134c7418d0c40f39002b66f"
+          },
+          "checks": [
+            {
+              "edge": [
+                [
+                  "BatteryModule.java",
+                  "method",
+                  "onBatteryChanged",
+                  9,
+                  11
+                ],
+                "calls",
+                [
+                  "index.ts",
+                  "function",
+                  "onBattery",
+                  3,
+                  3
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "BatteryModule.java",
+                  "method",
+                  "onBatteryChanged",
+                  9,
+                  11
+                ],
+                "possible_event_callback",
+                [
+                  "index.ts",
+                  "function",
+                  "onBattery",
+                  3,
+                  3
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": true,
+              "synthesized_by": [
+                "rn-possible-global-event"
+              ],
+              "walks": {
+                "impact": true
+              }
+            },
+            {
+              "edge": [
+                [
+                  "BatteryModule.java",
+                  "method",
+                  "onBatteryChanged",
+                  9,
+                  11
+                ],
+                "possible_event_subscription",
+                [
+                  "index.ts",
+                  "function",
+                  "onBattery",
+                  3,
+                  3
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            }
+          ],
+          "sites": []
+        },
+        {
+          "name": "registration-changed",
+          "inputs": {
+            "BatteryModule.java": "ac7ba0e297e2acff3ea27125540a439384902d3232f936ce0557a9a57af1f5d0",
+            "BatteryPackage.java": "eb44eb5bb17fa5ee54dbe82593fef2689d8df8529f2a6b6a390cbb8cf08c721d",
+            "index.ts": "6a07c475e856e6adb887d9601627a71aa5819c8c34fed504a79242533c7b07b4",
+            "package.json": "72c764eaa71c65e50b197f041f416df3f7b65e825134c7418d0c40f39002b66f"
+          },
+          "checks": [
+            {
+              "edge": [
+                [
+                  "BatteryModule.java",
+                  "method",
+                  "onBatteryChanged",
+                  9,
+                  11
+                ],
+                "calls",
+                [
+                  "index.ts",
+                  "function",
+                  "onBattery",
+                  3,
+                  3
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "BatteryModule.java",
+                  "method",
+                  "onBatteryChanged",
+                  9,
+                  11
+                ],
+                "possible_event_callback",
+                [
+                  "index.ts",
+                  "function",
+                  "onBattery",
+                  3,
+                  3
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "BatteryModule.java",
+                  "method",
+                  "onBatteryChanged",
+                  9,
+                  11
+                ],
+                "possible_event_subscription",
+                [
+                  "index.ts",
+                  "function",
+                  "onBattery",
+                  3,
+                  3
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            }
+          ],
+          "sites": []
+        }
+      ],
+      "domains": {
+        "cross_file": {
+          "reference": [
+            [
+              [
+                "BatteryModule.java",
+                "method",
+                "onBatteryChanged",
+                3,
+                6
+              ],
+              "calls",
+              [
+                "index.ts",
+                "function",
+                "onBattery",
+                1,
+                1
+              ]
+            ]
+          ],
+          "missing": [
+            [
+              [
+                "BatteryModule.java",
+                "method",
+                "onBatteryChanged",
+                3,
+                6
+              ],
+              "calls",
+              [
+                "index.ts",
+                "function",
+                "onBattery",
+                1,
+                1
+              ]
+            ]
+          ],
+          "raw_facts": {
+            "reference": 1,
+            "exact": 0,
+            "relaxed": 0,
+            "example_not_found": [
+              [
+                "BatteryModule.java",
+                "method",
+                "onBatteryChanged",
+                3,
+                6
+              ],
+              "calls",
+              [
+                "index.ts",
+                "function",
+                "onBattery",
+                1,
+                1
+              ]
+            ]
+          }
+        },
+        "reference_synthesis": {
+          "reference": [
+            [
+              [
+                "BatteryModule.java",
+                "method",
+                "onBatteryChanged",
+                3,
+                6
+              ],
+              "calls",
+              [
+                "index.ts",
+                "function",
+                "onBattery",
+                1,
+                1
+              ]
+            ]
+          ],
+          "missing": [
+            [
+              [
+                "BatteryModule.java",
+                "method",
+                "onBatteryChanged",
+                3,
+                6
+              ],
+              "calls",
+              [
+                "index.ts",
+                "function",
+                "onBattery",
+                1,
+                1
+              ]
+            ]
+          ],
+          "raw_facts": {
+            "reference": 1,
+            "exact": 0,
+            "relaxed": 0,
+            "example_not_found": [
+              [
+                "BatteryModule.java",
+                "method",
+                "onBatteryChanged",
+                3,
+                6
+              ],
+              "calls",
+              [
+                "index.ts",
+                "function",
+                "onBattery",
+                1,
+                1
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "expo-platforms",
+      "suite": "expo-modules.test.ts",
+      "test": "extracts GENERIC-typed Kotlin AsyncFunction<T> and pairs the iOS + Android impls",
+      "source_sha256": {
+        "android/BatteryModule.kt": "443dad7d904d99be4d1829a637eaa42095966fdcd7c55786637dde4ced82816b",
+        "ios/BatteryModule.swift": "e7827c9ba7830b6d83ddeee74c7a62928c0d6677312e4ecd031debbbb09ce2db",
+        "package.json": "d9e229ea0795483896a4be7e79f50d7cc99e4857807045af71c94d5d92214cf7"
+      },
+      "variants": [
+        {
+          "name": "literal",
+          "inputs": {
+            "android/BatteryModule.kt": "443dad7d904d99be4d1829a637eaa42095966fdcd7c55786637dde4ced82816b",
+            "ios/BatteryModule.swift": "e7827c9ba7830b6d83ddeee74c7a62928c0d6677312e4ecd031debbbb09ce2db",
+            "package.json": "d9e229ea0795483896a4be7e79f50d7cc99e4857807045af71c94d5d92214cf7"
+          },
+          "checks": [
+            {
+              "edge": [
+                [
+                  "android/BatteryModule.kt",
+                  "method",
+                  "getBatteryLevelAsync",
+                  5,
+                  5
+                ],
+                "calls",
+                [
+                  "ios/BatteryModule.swift",
+                  "method",
+                  "getBatteryLevelAsync",
+                  5,
+                  5
+                ]
+              ],
+              "declarations": [
+                false,
+                true
+              ],
+              "public_declarations": [
+                false,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "ios/BatteryModule.swift",
+                  "method",
+                  "getBatteryLevelAsync",
+                  5,
+                  5
+                ],
+                "calls",
+                [
+                  "android/BatteryModule.kt",
+                  "method",
+                  "getBatteryLevelAsync",
+                  5,
+                  5
+                ]
+              ],
+              "declarations": [
+                true,
+                false
+              ],
+              "public_declarations": [
+                true,
+                false
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "callees": false
+              }
+            }
+          ],
+          "sites": [
+            {
+              "node": [
+                "android/BatteryModule.kt",
+                "native_registration_site",
+                "getBatteryLevelAsync",
+                5,
+                5
+              ],
+              "literal_text": "getBatteryLevelAsync",
+              "public_declaration": true,
+              "records": [
+                {
+                  "utf16": [
+                    26,
+                    46
+                  ],
+                  "metadata": {
+                    "synthesizedBy": "native-registration-syntax",
+                    "syntax": "AsyncFunction",
+                    "sourceEvidenceGap": "no_explicit_expo_module_definition_import",
+                    "registrationVerified": false,
+                    "isExported": false,
+                    "callable": false
+                  }
+                }
+              ],
+              "owners": [
+                [
+                  "android/BatteryModule.kt",
+                  "class",
+                  "BatteryModule",
+                  2,
+                  7
+                ]
+              ],
+              "non_containment": [],
+              "same_named_callables": [],
+              "public_same_named_callables": []
+            }
+          ]
+        },
+        {
+          "name": "bound",
+          "inputs": {
+            "android/BatteryModule.kt": "cde3849008d3439d5dea61b6a189def4bff53df8f597b6cf32c77f769764c800",
+            "expo-module.config.json": "3807d6423761f45eed677b08af639330fb96d6a8fe3bc97874f5c775c4a5b965",
+            "ios/BatteryModule.swift": "e7827c9ba7830b6d83ddeee74c7a62928c0d6677312e4ecd031debbbb09ce2db",
+            "package.json": "d9e229ea0795483896a4be7e79f50d7cc99e4857807045af71c94d5d92214cf7",
+            "run.ts": "2c0721b865f68656ffd8c107f1deb6bebfe4fa104499d3f031af4f797f5679c8"
+          },
+          "checks": [
+            {
+              "edge": [
+                [
+                  "android/BatteryModule.kt",
+                  "method",
+                  "getBatteryLevelAsync",
+                  7,
+                  7
+                ],
+                "calls",
+                [
+                  "ios/BatteryModule.swift",
+                  "method",
+                  "getBatteryLevelAsync",
+                  5,
+                  5
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "android/BatteryModule.kt",
+                  "method",
+                  "getBatteryLevelAsync",
+                  7,
+                  7
+                ],
+                "platform_alternative",
+                [
+                  "ios/BatteryModule.swift",
+                  "method",
+                  "getBatteryLevelAsync",
+                  5,
+                  5
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": true,
+              "synthesized_by": [
+                "mobile-platform-alternative"
+              ],
+              "walks": {
+                "impact": true
+              }
+            },
+            {
+              "edge": [
+                [
+                  "ios/BatteryModule.swift",
+                  "method",
+                  "getBatteryLevelAsync",
+                  5,
+                  5
+                ],
+                "calls",
+                [
+                  "android/BatteryModule.kt",
+                  "method",
+                  "getBatteryLevelAsync",
+                  7,
+                  7
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "ios/BatteryModule.swift",
+                  "method",
+                  "getBatteryLevelAsync",
+                  5,
+                  5
+                ],
+                "platform_alternative",
+                [
+                  "android/BatteryModule.kt",
+                  "method",
+                  "getBatteryLevelAsync",
+                  7,
+                  7
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": true,
+              "synthesized_by": [
+                "mobile-platform-alternative"
+              ],
+              "walks": {
+                "impact": true
+              }
+            },
+            {
+              "edge": [
+                [
+                  "run.ts",
+                  "function",
+                  "read",
+                  3,
+                  3
+                ],
+                "calls",
+                [
+                  "android/BatteryModule.kt",
+                  "method",
+                  "getBatteryLevelAsync",
+                  7,
+                  7
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": true,
+              "synthesized_by": [
+                "mobile-native-call"
+              ],
+              "walks": {
+                "impact": true
+              }
+            },
+            {
+              "edge": [
+                [
+                  "run.ts",
+                  "function",
+                  "read",
+                  3,
+                  3
+                ],
+                "calls",
+                [
+                  "ios/BatteryModule.swift",
+                  "method",
+                  "getBatteryLevelAsync",
+                  5,
+                  5
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": true,
+              "synthesized_by": [
+                "mobile-native-call"
+              ],
+              "walks": {
+                "impact": true
+              }
+            }
+          ],
+          "sites": []
+        },
+        {
+          "name": "renamed-platform-module",
+          "inputs": {
+            "android/BatteryModule.kt": "d2b983283c2fb568d88943237a11d8c082a69b8759f74136927e1aadeecd6457",
+            "expo-module.config.json": "3807d6423761f45eed677b08af639330fb96d6a8fe3bc97874f5c775c4a5b965",
+            "ios/BatteryModule.swift": "e7827c9ba7830b6d83ddeee74c7a62928c0d6677312e4ecd031debbbb09ce2db",
+            "package.json": "d9e229ea0795483896a4be7e79f50d7cc99e4857807045af71c94d5d92214cf7",
+            "run.ts": "2c0721b865f68656ffd8c107f1deb6bebfe4fa104499d3f031af4f797f5679c8"
+          },
+          "checks": [
+            {
+              "edge": [
+                [
+                  "android/BatteryModule.kt",
+                  "method",
+                  "getBatteryLevelAsync",
+                  7,
+                  7
+                ],
+                "calls",
+                [
+                  "ios/BatteryModule.swift",
+                  "method",
+                  "getBatteryLevelAsync",
+                  5,
+                  5
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "android/BatteryModule.kt",
+                  "method",
+                  "getBatteryLevelAsync",
+                  7,
+                  7
+                ],
+                "platform_alternative",
+                [
+                  "ios/BatteryModule.swift",
+                  "method",
+                  "getBatteryLevelAsync",
+                  5,
+                  5
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "ios/BatteryModule.swift",
+                  "method",
+                  "getBatteryLevelAsync",
+                  5,
+                  5
+                ],
+                "calls",
+                [
+                  "android/BatteryModule.kt",
+                  "method",
+                  "getBatteryLevelAsync",
+                  7,
+                  7
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "ios/BatteryModule.swift",
+                  "method",
+                  "getBatteryLevelAsync",
+                  5,
+                  5
+                ],
+                "platform_alternative",
+                [
+                  "android/BatteryModule.kt",
+                  "method",
+                  "getBatteryLevelAsync",
+                  7,
+                  7
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "run.ts",
+                  "function",
+                  "read",
+                  3,
+                  3
+                ],
+                "calls",
+                [
+                  "android/BatteryModule.kt",
+                  "method",
+                  "getBatteryLevelAsync",
+                  7,
+                  7
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "run.ts",
+                  "function",
+                  "read",
+                  3,
+                  3
+                ],
+                "calls",
+                [
+                  "ios/BatteryModule.swift",
+                  "method",
+                  "getBatteryLevelAsync",
+                  5,
+                  5
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": true,
+              "synthesized_by": [
+                "mobile-native-call"
+              ],
+              "walks": {
+                "impact": true
+              }
+            }
+          ],
+          "sites": []
+        }
+      ],
+      "domains": {
+        "cross_file": {
+          "reference": [
+            [
+              [
+                "android/BatteryModule.kt",
+                "method",
+                "getBatteryLevelAsync",
+                5,
+                5
+              ],
+              "calls",
+              [
+                "ios/BatteryModule.swift",
+                "method",
+                "getBatteryLevelAsync",
+                5,
+                5
+              ]
+            ],
+            [
+              [
+                "ios/BatteryModule.swift",
+                "method",
+                "getBatteryLevelAsync",
+                5,
+                5
+              ],
+              "calls",
+              [
+                "android/BatteryModule.kt",
+                "method",
+                "getBatteryLevelAsync",
+                5,
+                5
+              ]
+            ]
+          ],
+          "missing": [
+            [
+              [
+                "android/BatteryModule.kt",
+                "method",
+                "getBatteryLevelAsync",
+                5,
+                5
+              ],
+              "calls",
+              [
+                "ios/BatteryModule.swift",
+                "method",
+                "getBatteryLevelAsync",
+                5,
+                5
+              ]
+            ],
+            [
+              [
+                "ios/BatteryModule.swift",
+                "method",
+                "getBatteryLevelAsync",
+                5,
+                5
+              ],
+              "calls",
+              [
+                "android/BatteryModule.kt",
+                "method",
+                "getBatteryLevelAsync",
+                5,
+                5
+              ]
+            ]
+          ],
+          "raw_facts": {
+            "reference": 2,
+            "exact": 0,
+            "relaxed": 0,
+            "example_not_found": [
+              [
+                "android/BatteryModule.kt",
+                "method",
+                "getBatteryLevelAsync",
+                5,
+                5
+              ],
+              "calls",
+              [
+                "ios/BatteryModule.swift",
+                "method",
+                "getBatteryLevelAsync",
+                5,
+                5
+              ]
+            ]
+          }
+        },
+        "reference_synthesis": {
+          "reference": [
+            [
+              [
+                "android/BatteryModule.kt",
+                "method",
+                "getBatteryLevelAsync",
+                5,
+                5
+              ],
+              "calls",
+              [
+                "ios/BatteryModule.swift",
+                "method",
+                "getBatteryLevelAsync",
+                5,
+                5
+              ]
+            ],
+            [
+              [
+                "ios/BatteryModule.swift",
+                "method",
+                "getBatteryLevelAsync",
+                5,
+                5
+              ],
+              "calls",
+              [
+                "android/BatteryModule.kt",
+                "method",
+                "getBatteryLevelAsync",
+                5,
+                5
+              ]
+            ]
+          ],
+          "missing": [
+            [
+              [
+                "android/BatteryModule.kt",
+                "method",
+                "getBatteryLevelAsync",
+                5,
+                5
+              ],
+              "calls",
+              [
+                "ios/BatteryModule.swift",
+                "method",
+                "getBatteryLevelAsync",
+                5,
+                5
+              ]
+            ],
+            [
+              [
+                "ios/BatteryModule.swift",
+                "method",
+                "getBatteryLevelAsync",
+                5,
+                5
+              ],
+              "calls",
+              [
+                "android/BatteryModule.kt",
+                "method",
+                "getBatteryLevelAsync",
+                5,
+                5
+              ]
+            ]
+          ],
+          "raw_facts": {
+            "reference": 2,
+            "exact": 0,
+            "relaxed": 0,
+            "example_not_found": [
+              [
+                "android/BatteryModule.kt",
+                "method",
+                "getBatteryLevelAsync",
+                5,
+                5
+              ],
+              "calls",
+              [
+                "ios/BatteryModule.swift",
+                "method",
+                "getBatteryLevelAsync",
+                5,
+                5
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "rn-legacy",
+      "suite": "react-native-bridge.test.ts",
+      "test": "links the Android (@ReactMethod) and iOS (RCT_EXPORT_METHOD) impls of a JS-called method",
+      "source_sha256": {
+        "RNThing.java": "a805afbd9ab3a29c5755473485e5f3e0bd30f38b7422e4bb97af5eaa43a7daaf",
+        "RNThing.m": "dbe2febbf0b1317ee63949fb5c3b06b9d8ecb2f4ea5359ab95eb74e4b388b8bb",
+        "index.ts": "5ec2b9b71488c8eac4bf20c723d6f7393fff1bf74b0d9fd6c8ed00a6dfa330a6",
+        "package.json": "72c764eaa71c65e50b197f041f416df3f7b65e825134c7418d0c40f39002b66f"
+      },
+      "variants": [
+        {
+          "name": "literal",
+          "inputs": {
+            "RNThing.java": "a805afbd9ab3a29c5755473485e5f3e0bd30f38b7422e4bb97af5eaa43a7daaf",
+            "RNThing.m": "dbe2febbf0b1317ee63949fb5c3b06b9d8ecb2f4ea5359ab95eb74e4b388b8bb",
+            "index.ts": "5ec2b9b71488c8eac4bf20c723d6f7393fff1bf74b0d9fd6c8ed00a6dfa330a6",
+            "package.json": "72c764eaa71c65e50b197f041f416df3f7b65e825134c7418d0c40f39002b66f"
+          },
+          "checks": [
+            {
+              "edge": [
+                [
+                  "RNThing.java",
+                  "method",
+                  "uniquePingMethod",
+                  3,
+                  3
+                ],
+                "calls",
+                [
+                  "RNThing.m",
+                  "method",
+                  "uniquePingMethod",
+                  3,
+                  3
+                ]
+              ],
+              "declarations": [
+                true,
+                false
+              ],
+              "public_declarations": [
+                true,
+                false
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "callees": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "RNThing.m",
+                  "method",
+                  "uniquePingMethod",
+                  3,
+                  3
+                ],
+                "calls",
+                [
+                  "RNThing.java",
+                  "method",
+                  "uniquePingMethod",
+                  3,
+                  3
+                ]
+              ],
+              "declarations": [
+                false,
+                true
+              ],
+              "public_declarations": [
+                false,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "index.ts",
+                  "function",
+                  "ping",
+                  2,
+                  2
+                ],
+                "calls",
+                [
+                  "RNThing.m",
+                  "method",
+                  "uniquePingMethod",
+                  3,
+                  3
+                ]
+              ],
+              "declarations": [
+                true,
+                false
+              ],
+              "public_declarations": [
+                true,
+                false
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "callees": false
+              }
+            }
+          ],
+          "sites": [
+            {
+              "node": [
+                "RNThing.m",
+                "native_registration_site",
+                "uniquePingMethod",
+                3,
+                3
+              ],
+              "literal_text": "uniquePingMethod",
+              "public_declaration": true,
+              "records": [
+                {
+                  "utf16": [
+                    18,
+                    34
+                  ],
+                  "metadata": {
+                    "synthesizedBy": "native-registration-syntax",
+                    "syntax": "RCT_EXPORT_METHOD",
+                    "sourceEvidenceGap": "no_explicit_react_bridge_header",
+                    "registrationVerified": false,
+                    "isExported": false,
+                    "callable": false
+                  }
+                }
+              ],
+              "owners": [
+                [
+                  "RNThing.m",
+                  "class",
+                  "RNThing",
+                  1,
+                  4
+                ]
+              ],
+              "non_containment": [],
+              "same_named_callables": [],
+              "public_same_named_callables": []
+            }
+          ]
+        },
+        {
+          "name": "bound",
+          "inputs": {
+            "RNThing.java": "dde7c5613e8cc6292f089a0ffca6d5c5b39c3a0b582cf5fe0ca415dc58011224",
+            "RNThing.m": "5dab959463e3f792ce4ba9a84af8f1ae6af815f729db3a5633598cf36a75fa6f",
+            "RNThingPackage.java": "4da875b8cf4de9753a2493c74878ee1fee88f9902d7281648008dac2592b9b01",
+            "index.ts": "9c2d3c00556536d45d26417d4e9f071fd4111d255ce2a20ca61bf3b0f07ccafd",
+            "package.json": "72c764eaa71c65e50b197f041f416df3f7b65e825134c7418d0c40f39002b66f"
+          },
+          "checks": [
+            {
+              "edge": [
+                [
+                  "RNThing.m",
+                  "method",
+                  "uniquePingMethod",
+                  6,
+                  6
+                ],
+                "calls",
+                [
+                  "RNThing.java",
+                  "method",
+                  "uniquePingMethod",
+                  9,
+                  9
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "RNThing.m",
+                  "method",
+                  "uniquePingMethod",
+                  6,
+                  6
+                ],
+                "platform_alternative",
+                [
+                  "RNThing.java",
+                  "method",
+                  "uniquePingMethod",
+                  9,
+                  9
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": true,
+              "synthesized_by": [
+                "mobile-platform-alternative"
+              ],
+              "walks": {
+                "impact": true
+              }
+            },
+            {
+              "edge": [
+                [
+                  "RNThing.java",
+                  "method",
+                  "uniquePingMethod",
+                  9,
+                  9
+                ],
+                "calls",
+                [
+                  "RNThing.m",
+                  "method",
+                  "uniquePingMethod",
+                  6,
+                  6
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "RNThing.java",
+                  "method",
+                  "uniquePingMethod",
+                  9,
+                  9
+                ],
+                "platform_alternative",
+                [
+                  "RNThing.m",
+                  "method",
+                  "uniquePingMethod",
+                  6,
+                  6
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": true,
+              "synthesized_by": [
+                "mobile-platform-alternative"
+              ],
+              "walks": {
+                "impact": true
+              }
+            },
+            {
+              "edge": [
+                [
+                  "index.ts",
+                  "function",
+                  "ping",
+                  2,
+                  2
+                ],
+                "calls",
+                [
+                  "RNThing.m",
+                  "method",
+                  "uniquePingMethod",
+                  6,
+                  6
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": true,
+              "synthesized_by": [
+                "mobile-native-call"
+              ],
+              "walks": {
+                "impact": true
+              }
+            },
+            {
+              "edge": [
+                [
+                  "index.ts",
+                  "function",
+                  "ping",
+                  2,
+                  2
+                ],
+                "calls",
+                [
+                  "RNThing.java",
+                  "method",
+                  "uniquePingMethod",
+                  9,
+                  9
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": true,
+              "synthesized_by": [
+                "mobile-native-call"
+              ],
+              "walks": {
+                "impact": true
+              }
+            }
+          ],
+          "sites": []
+        },
+        {
+          "name": "renamed-platform-module",
+          "inputs": {
+            "RNThing.java": "dde7c5613e8cc6292f089a0ffca6d5c5b39c3a0b582cf5fe0ca415dc58011224",
+            "RNThing.m": "86e58088219d5319beb6ed997209d53cd07ecc2f266c4db69a097ff9303e941e",
+            "RNThingPackage.java": "4da875b8cf4de9753a2493c74878ee1fee88f9902d7281648008dac2592b9b01",
+            "index.ts": "9c2d3c00556536d45d26417d4e9f071fd4111d255ce2a20ca61bf3b0f07ccafd",
+            "package.json": "72c764eaa71c65e50b197f041f416df3f7b65e825134c7418d0c40f39002b66f"
+          },
+          "checks": [
+            {
+              "edge": [
+                [
+                  "RNThing.m",
+                  "method",
+                  "uniquePingMethod",
+                  6,
+                  6
+                ],
+                "calls",
+                [
+                  "RNThing.java",
+                  "method",
+                  "uniquePingMethod",
+                  9,
+                  9
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "RNThing.m",
+                  "method",
+                  "uniquePingMethod",
+                  6,
+                  6
+                ],
+                "platform_alternative",
+                [
+                  "RNThing.java",
+                  "method",
+                  "uniquePingMethod",
+                  9,
+                  9
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "RNThing.java",
+                  "method",
+                  "uniquePingMethod",
+                  9,
+                  9
+                ],
+                "calls",
+                [
+                  "RNThing.m",
+                  "method",
+                  "uniquePingMethod",
+                  6,
+                  6
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "RNThing.java",
+                  "method",
+                  "uniquePingMethod",
+                  9,
+                  9
+                ],
+                "platform_alternative",
+                [
+                  "RNThing.m",
+                  "method",
+                  "uniquePingMethod",
+                  6,
+                  6
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "index.ts",
+                  "function",
+                  "ping",
+                  2,
+                  2
+                ],
+                "calls",
+                [
+                  "RNThing.m",
+                  "method",
+                  "uniquePingMethod",
+                  6,
+                  6
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "index.ts",
+                  "function",
+                  "ping",
+                  2,
+                  2
+                ],
+                "calls",
+                [
+                  "RNThing.java",
+                  "method",
+                  "uniquePingMethod",
+                  9,
+                  9
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": true,
+              "synthesized_by": [
+                "mobile-native-call"
+              ],
+              "walks": {
+                "impact": true
+              }
+            }
+          ],
+          "sites": []
+        }
+      ],
+      "domains": {
+        "cross_file": {
+          "reference": [
+            [
+              [
+                "RNThing.java",
+                "method",
+                "uniquePingMethod",
+                3,
+                3
+              ],
+              "calls",
+              [
+                "RNThing.m",
+                "method",
+                "uniquePingMethod",
+                3,
+                3
+              ]
+            ],
+            [
+              [
+                "RNThing.m",
+                "method",
+                "uniquePingMethod",
+                3,
+                3
+              ],
+              "calls",
+              [
+                "RNThing.java",
+                "method",
+                "uniquePingMethod",
+                3,
+                3
+              ]
+            ],
+            [
+              [
+                "index.ts",
+                "function",
+                "ping",
+                2,
+                2
+              ],
+              "calls",
+              [
+                "RNThing.m",
+                "method",
+                "uniquePingMethod",
+                3,
+                3
+              ]
+            ]
+          ],
+          "missing": [
+            [
+              [
+                "RNThing.java",
+                "method",
+                "uniquePingMethod",
+                3,
+                3
+              ],
+              "calls",
+              [
+                "RNThing.m",
+                "method",
+                "uniquePingMethod",
+                3,
+                3
+              ]
+            ],
+            [
+              [
+                "RNThing.m",
+                "method",
+                "uniquePingMethod",
+                3,
+                3
+              ],
+              "calls",
+              [
+                "RNThing.java",
+                "method",
+                "uniquePingMethod",
+                3,
+                3
+              ]
+            ],
+            [
+              [
+                "index.ts",
+                "function",
+                "ping",
+                2,
+                2
+              ],
+              "calls",
+              [
+                "RNThing.m",
+                "method",
+                "uniquePingMethod",
+                3,
+                3
+              ]
+            ]
+          ],
+          "raw_facts": {
+            "reference": 3,
+            "exact": 0,
+            "relaxed": 0,
+            "example_not_found": [
+              [
+                "RNThing.java",
+                "method",
+                "uniquePingMethod",
+                3,
+                3
+              ],
+              "calls",
+              [
+                "RNThing.m",
+                "method",
+                "uniquePingMethod",
+                3,
+                3
+              ]
+            ]
+          }
+        },
+        "reference_synthesis": {
+          "reference": [
+            [
+              [
+                "RNThing.java",
+                "method",
+                "uniquePingMethod",
+                3,
+                3
+              ],
+              "calls",
+              [
+                "RNThing.m",
+                "method",
+                "uniquePingMethod",
+                3,
+                3
+              ]
+            ],
+            [
+              [
+                "RNThing.m",
+                "method",
+                "uniquePingMethod",
+                3,
+                3
+              ],
+              "calls",
+              [
+                "RNThing.java",
+                "method",
+                "uniquePingMethod",
+                3,
+                3
+              ]
+            ]
+          ],
+          "missing": [
+            [
+              [
+                "RNThing.java",
+                "method",
+                "uniquePingMethod",
+                3,
+                3
+              ],
+              "calls",
+              [
+                "RNThing.m",
+                "method",
+                "uniquePingMethod",
+                3,
+                3
+              ]
+            ],
+            [
+              [
+                "RNThing.m",
+                "method",
+                "uniquePingMethod",
+                3,
+                3
+              ],
+              "calls",
+              [
+                "RNThing.java",
+                "method",
+                "uniquePingMethod",
+                3,
+                3
+              ]
+            ]
+          ],
+          "raw_facts": {
+            "reference": 2,
+            "exact": 0,
+            "relaxed": 0,
+            "example_not_found": [
+              [
+                "RNThing.java",
+                "method",
+                "uniquePingMethod",
+                3,
+                3
+              ],
+              "calls",
+              [
+                "RNThing.m",
+                "method",
+                "uniquePingMethod",
+                3,
+                3
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "grpc-stubs",
+      "suite": "frameworks-integration.test.ts",
+      "test": "bridges UnimplementedMsgServer methods to the hand-written keeper impl",
+      "source_sha256": {
+        "msg_server.go": "d7279f669b4cfb883fc535b4978e37afac1dfd3e9f5a61c3f92c6711b1a6fd69",
+        "tx_grpc.pb.go": "6a08d299472a9359165db6ade699228730f0d892ebfa26e6a49f6d36d017d982"
+      },
+      "variants": [
+        {
+          "name": "literal",
+          "inputs": {
+            "msg_server.go": "d7279f669b4cfb883fc535b4978e37afac1dfd3e9f5a61c3f92c6711b1a6fd69",
+            "tx_grpc.pb.go": "6a08d299472a9359165db6ade699228730f0d892ebfa26e6a49f6d36d017d982"
+          },
+          "checks": [
+            {
+              "edge": [
+                [
+                  "tx_grpc.pb.go",
+                  "method",
+                  "MultiSend",
+                  6,
+                  6
+                ],
+                "calls",
+                [
+                  "msg_server.go",
+                  "method",
+                  "MultiSend",
+                  8,
+                  10
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "tx_grpc.pb.go",
+                  "method",
+                  "Send",
+                  5,
+                  5
+                ],
+                "calls",
+                [
+                  "msg_server.go",
+                  "method",
+                  "Send",
+                  5,
+                  7
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            }
+          ],
+          "sites": []
+        },
+        {
+          "name": "registered",
+          "inputs": {
+            "app/register.go": "e1c4f58a856e6a623baf6c24cc5e4062ebfaf7597cab3e6724f6ee57a2b5d6c9",
+            "bankpb/bank.pb.go": "8018bb4a954671f07b84ef0b2234ff6c62449f56d9bdcd5c3ea4ab21b92587cb",
+            "bankpb/bank.proto": "ec2b4e294817d992ac67e7f1b64731ec5828485ad91b1efb205600f82e72c8bb",
+            "bankpb/bank_grpc.pb.go": "c05cb40fd8f74c2bb48af2db2f94bcb71c3ba679c009762d7e1ca840ba89c603",
+            "go.mod": "521d590eb9976018fb3f90cf67a2b24dbd1f9f3c67a3dd12e603d8dd2a006922",
+            "go.sum": "38ad33dcf6d35d00ef79d7fe65db69d4cb58de1b891c1fb63513b782a852ed3f",
+            "keeper/server.go": "8ef0f89ae3ed76e986c8d955fa23f29926b881cf2ecc34d1d1c1818269a4f610"
+          },
+          "checks": [
+            {
+              "edge": [
+                [
+                  "bankpb/bank_grpc.pb.go",
+                  "function",
+                  "_Msg_Send_Handler",
+                  105,
+                  121
+                ],
+                "registered_implementation",
+                [
+                  "keeper/server.go",
+                  "method",
+                  "Send",
+                  10,
+                  12
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": true,
+              "synthesized_by": [
+                "go-grpc-registration"
+              ],
+              "walks": {
+                "impact": true
+              }
+            },
+            {
+              "edge": [
+                [
+                  "bankpb/bank_grpc.pb.go",
+                  "function",
+                  "_Msg_Send_Handler",
+                  105,
+                  121
+                ],
+                "calls",
+                [
+                  "keeper/server.go",
+                  "method",
+                  "Send",
+                  10,
+                  12
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "bankpb/bank_grpc.pb.go",
+                  "method",
+                  "Send",
+                  78,
+                  80
+                ],
+                "calls",
+                [
+                  "keeper/server.go",
+                  "method",
+                  "Send",
+                  10,
+                  12
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "bankpb/bank_grpc.pb.go",
+                  "function",
+                  "_Msg_MultiSend_Handler",
+                  123,
+                  139
+                ],
+                "registered_implementation",
+                [
+                  "keeper/server.go",
+                  "method",
+                  "MultiSend",
+                  14,
+                  16
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": true,
+              "synthesized_by": [
+                "go-grpc-registration"
+              ],
+              "walks": {
+                "impact": true
+              }
+            },
+            {
+              "edge": [
+                [
+                  "bankpb/bank_grpc.pb.go",
+                  "function",
+                  "_Msg_MultiSend_Handler",
+                  123,
+                  139
+                ],
+                "calls",
+                [
+                  "keeper/server.go",
+                  "method",
+                  "MultiSend",
+                  14,
+                  16
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "bankpb/bank_grpc.pb.go",
+                  "method",
+                  "MultiSend",
+                  81,
+                  83
+                ],
+                "calls",
+                [
+                  "keeper/server.go",
+                  "method",
+                  "MultiSend",
+                  14,
+                  16
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            }
+          ],
+          "sites": []
+        },
+        {
+          "name": "no-registration",
+          "inputs": {
+            "app/register.go": "1a4a2e3b1b5590d744f5fca13de96507c87862d32080c65be36326a50f2c5ad7",
+            "bankpb/bank.pb.go": "8018bb4a954671f07b84ef0b2234ff6c62449f56d9bdcd5c3ea4ab21b92587cb",
+            "bankpb/bank.proto": "ec2b4e294817d992ac67e7f1b64731ec5828485ad91b1efb205600f82e72c8bb",
+            "bankpb/bank_grpc.pb.go": "c05cb40fd8f74c2bb48af2db2f94bcb71c3ba679c009762d7e1ca840ba89c603",
+            "go.mod": "521d590eb9976018fb3f90cf67a2b24dbd1f9f3c67a3dd12e603d8dd2a006922",
+            "go.sum": "38ad33dcf6d35d00ef79d7fe65db69d4cb58de1b891c1fb63513b782a852ed3f",
+            "keeper/server.go": "8ef0f89ae3ed76e986c8d955fa23f29926b881cf2ecc34d1d1c1818269a4f610"
+          },
+          "checks": [
+            {
+              "edge": [
+                [
+                  "bankpb/bank_grpc.pb.go",
+                  "function",
+                  "_Msg_Send_Handler",
+                  105,
+                  121
+                ],
+                "registered_implementation",
+                [
+                  "keeper/server.go",
+                  "method",
+                  "Send",
+                  10,
+                  12
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "bankpb/bank_grpc.pb.go",
+                  "function",
+                  "_Msg_Send_Handler",
+                  105,
+                  121
+                ],
+                "calls",
+                [
+                  "keeper/server.go",
+                  "method",
+                  "Send",
+                  10,
+                  12
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "bankpb/bank_grpc.pb.go",
+                  "method",
+                  "Send",
+                  78,
+                  80
+                ],
+                "calls",
+                [
+                  "keeper/server.go",
+                  "method",
+                  "Send",
+                  10,
+                  12
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "bankpb/bank_grpc.pb.go",
+                  "function",
+                  "_Msg_MultiSend_Handler",
+                  123,
+                  139
+                ],
+                "registered_implementation",
+                [
+                  "keeper/server.go",
+                  "method",
+                  "MultiSend",
+                  14,
+                  16
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "bankpb/bank_grpc.pb.go",
+                  "function",
+                  "_Msg_MultiSend_Handler",
+                  123,
+                  139
+                ],
+                "calls",
+                [
+                  "keeper/server.go",
+                  "method",
+                  "MultiSend",
+                  14,
+                  16
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            },
+            {
+              "edge": [
+                [
+                  "bankpb/bank_grpc.pb.go",
+                  "method",
+                  "MultiSend",
+                  81,
+                  83
+                ],
+                "calls",
+                [
+                  "keeper/server.go",
+                  "method",
+                  "MultiSend",
+                  14,
+                  16
+                ]
+              ],
+              "declarations": [
+                true,
+                true
+              ],
+              "public_declarations": [
+                true,
+                true
+              ],
+              "graph": false,
+              "synthesized_by": [],
+              "walks": {
+                "impact": false
+              }
+            }
+          ],
+          "sites": []
+        }
+      ],
+      "domains": {
+        "cross_file": {
+          "reference": [
+            [
+              [
+                "tx_grpc.pb.go",
+                "method",
+                "MultiSend",
+                6,
+                6
+              ],
+              "calls",
+              [
+                "msg_server.go",
+                "method",
+                "MultiSend",
+                8,
+                10
+              ]
+            ],
+            [
+              [
+                "tx_grpc.pb.go",
+                "method",
+                "Send",
+                5,
+                5
+              ],
+              "calls",
+              [
+                "msg_server.go",
+                "method",
+                "Send",
+                5,
+                7
+              ]
+            ]
+          ],
+          "missing": [
+            [
+              [
+                "tx_grpc.pb.go",
+                "method",
+                "MultiSend",
+                6,
+                6
+              ],
+              "calls",
+              [
+                "msg_server.go",
+                "method",
+                "MultiSend",
+                8,
+                10
+              ]
+            ],
+            [
+              [
+                "tx_grpc.pb.go",
+                "method",
+                "Send",
+                5,
+                5
+              ],
+              "calls",
+              [
+                "msg_server.go",
+                "method",
+                "Send",
+                5,
+                7
+              ]
+            ]
+          ],
+          "raw_facts": {
+            "reference": 2,
+            "exact": 0,
+            "relaxed": 0,
+            "example_not_found": [
+              [
+                "tx_grpc.pb.go",
+                "method",
+                "MultiSend",
+                6,
+                6
+              ],
+              "calls",
+              [
+                "msg_server.go",
+                "method",
+                "MultiSend",
+                8,
+                10
+              ]
+            ]
+          }
+        },
+        "reference_synthesis": {
+          "reference": [
+            [
+              [
+                "tx_grpc.pb.go",
+                "method",
+                "MultiSend",
+                6,
+                6
+              ],
+              "calls",
+              [
+                "msg_server.go",
+                "method",
+                "MultiSend",
+                8,
+                10
+              ]
+            ],
+            [
+              [
+                "tx_grpc.pb.go",
+                "method",
+                "Send",
+                5,
+                5
+              ],
+              "calls",
+              [
+                "msg_server.go",
+                "method",
+                "Send",
+                5,
+                7
+              ]
+            ]
+          ],
+          "missing": [
+            [
+              [
+                "tx_grpc.pb.go",
+                "method",
+                "MultiSend",
+                6,
+                6
+              ],
+              "calls",
+              [
+                "msg_server.go",
+                "method",
+                "MultiSend",
+                8,
+                10
+              ]
+            ],
+            [
+              [
+                "tx_grpc.pb.go",
+                "method",
+                "Send",
+                5,
+                5
+              ],
+              "calls",
+              [
+                "msg_server.go",
+                "method",
+                "Send",
+                5,
+                7
+              ]
+            ]
+          ],
+          "raw_facts": {
+            "reference": 2,
+            "exact": 0,
+            "relaxed": 0,
+            "example_not_found": [
+              [
+                "tx_grpc.pb.go",
+                "method",
+                "MultiSend",
+                6,
+                6
+              ],
+              "calls",
+              [
+                "msg_server.go",
+                "method",
+                "MultiSend",
+                8,
+                10
+              ]
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

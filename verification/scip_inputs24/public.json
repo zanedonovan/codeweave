@@ -1,0 +1,42 @@
+{
+  "previous_sha256": "3b3643d6b622e07be259906ffc27980d85db05f3d33d9d152720acfb5fd7aaa3",
+  "candidate_sha256": "37a5067dc8876d8bee44b66eec2d23af401fb5caf9afdd81e48653a2c484ae6a",
+  "driver_sha256": "ef0d3245c1a226d9d98dff5d2375f95d378941854e065b65c2ff14dc4887b745",
+  "compiler_driver_sha256": "53e03e02c6fa5aa7be196bb218f40c64b21bf76e05c5089f901ba573505e4e21",
+  "compiler": {
+    "emitter": "@sourcegraph/scip-typescript@0.6.2",
+    "npm_integrity": "sha512-ABean4n8irltY8YAsaJXaJT2QnsM5ZwYjZXiL028HTrbUoAvw+BsIn3rN09lMhl8qH5EgZoq5is6Ux5odP8JMA==",
+    "compiler": "Version 6.0.3",
+    "compiler_check": "--noEmit succeeded",
+    "lock_sha256": "f6cba3ee9086eb8d169b58a070721f8f980f9c8066ef24db4354a4190b2277f4"
+  },
+  "artifact_sha256": {
+    "consumer.scip": "d418edd9bc7712fda2cad2215df66176c596f74b6e774edb8d7ad480131c9eda",
+    "partial.scip": "219dc989f866ca4e30d7e303d895ae5dc0bd3d48bbc7305242f1a8e2ab652e5c",
+    "supplier2.scip": "6ae75277cff76427081c46e6135256dde339bbbe7dea92e8e0d5f26d83a4789a",
+    "supplier.scip": "482b1edfdcc01900c3290e2eebb1e7c84a0b5e5e005eea4f60ba73a8b6061281"
+  },
+  "supplier_symbols": [
+    "scip-typescript npm qa-invoice 2.0.0 `index.ts`/settleInvoice().",
+    "scip-typescript npm qa-invoice 1.2.3 `index.ts`/settleInvoice()."
+  ],
+  "same_input_previous_refused_mixed": true,
+  "accepted": {
+    "published": true,
+    "documents": 2
+  },
+  "repeat_published": false,
+  "fresh_equals_warm": true,
+  "confirmed_failure_preserves_graph": [
+    "missing",
+    "present-empty-only",
+    "explicit-empty",
+    "missing-previous-document",
+    "no-artifact",
+    "malformed-positive",
+    "conflicting-document",
+    "symlinked-empty-peer"
+  ],
+  "versioned_call_and_function_value": true,
+  "duplicate_exact_version_suppressed": true
+}

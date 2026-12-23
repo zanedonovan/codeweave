@@ -103,7 +103,13 @@ pub fn mybatis_mapper_namespace(src: &str) -> Option<&str> {
     let mut stack = vec![root.name];
     for tag in tags {
         end = tag.span.end;
-        if !quoted_attrs(tag.attrs) {
+        if !quoted_attrs(tag.attrs)
+            || tag.attributes().any(|(k, _)| {
+                ["databaseId", "id", "refid"]
+                    .iter()
+                    .any(|a| k.eq_ignore_ascii_case(a) && k != *a)
+            })
+        {
             return None;
         }
         if stack.is_empty() {
@@ -128,6 +134,79 @@ pub fn mybatis_mapper_namespace(src: &str) -> Option<&str> {
     }
     (stack.is_empty() && xml_boundary(&src[end..], false)).then_some(name)
 }
+// Keep only portable literal provider names; framework property expressions and arbitrary
+// text stay unknown, never treated as the default selector or copied into graph outputs.
+fn literal_database_id(s: &str) -> bool {
+    !s.is_empty()
+        && s.len() <= 96
+        && s.bytes()
+            .all(|c| c.is_ascii_alphanumeric() || b"-_.".contains(&c))
+}
+fn mapper_identifier(s: &str) -> bool {
+    s.split('.').all(|segment| {
+        !segment.is_empty()
+            && segment
+                .bytes()
+                .all(|c| c.is_ascii_alphanumeric() || c == b'_' || c == b'-')
+    })
+}
+struct XmlStatement<'a> {
+    op: lex::Tag<'a>,
+    name: String,
+    qualified: String,
+    includes: Vec<(String, usize)>,
+}
+impl XmlStatement<'_> {
+    fn finish(self, w: &mut Writer<'_>, file: &str, end: usize, mapper: bool) {
+        let Self {
+            op,
+            name,
+            qualified: q,
+            includes: inc,
+        } = self;
+        let id = cg_kernel::node_id(w.path, "method", &q, w.u16off(op.span.start) as u32);
+        let node = w.node("method", &name, q, id, op.span.start..end);
+        let mut sig = if op.name == "sql" {
+            "<sql>".into()
+        } else {
+            op.name.to_uppercase()
+        };
+        if op.name != "sql" {
+            for (a, k) in [
+                ("parameterType", "param"),
+                ("resultType", "result"),
+                ("databaseId", "databaseId"),
+            ] {
+                if let Some(v) = op.attr(a) {
+                    let v = if mapper && a == "databaseId" && !literal_database_id(v) {
+                        "?"
+                    } else {
+                        v
+                    };
+                    sig.push_str(&format!(" {k}={v}"))
+                }
+            }
+        }
+        let stored = w.stored(&node);
+        stored.signature = Some(sig);
+        if mapper {
+            if let Some((_, db)) = op.attributes().find(|(k, _)| *k == "databaseId") {
+                // Only literal, bounded provider names are exposed. A malformed
+                // or substituted selector is marked unknown, never treated as default.
+                stored.metadata["mybatisDatabaseId"] = if literal_database_id(db) {
+                    db.into()
+                } else {
+                    false.into()
+                };
+            }
+        }
+        // Do not retain arbitrary SQL bodies or literals as default node metadata.
+        w.contains(file, &node);
+        for (target, at) in inc {
+            w.reference(&node, &target, "references", at)
+        }
+    }
+}
 fn xml(w: &mut Writer<'_>) {
     let file = w.root(false);
     let markup = lex::scan(w.src, 0);
@@ -143,46 +222,22 @@ fn xml(w: &mut Writer<'_>) {
         return;
     }
     let ns = root.attr("namespace").unwrap_or("");
-    let mut current = None;
+    let mut current: Option<XmlStatement<'_>> = None;
     for t in tags {
         if t.closing && t.name == root.name {
             break;
         }
-        if let Some((kind, _, _, _, _)) = &current {
-            if t.closing && t.name == *kind {
-                let (_, op, name, q, inc): (
-                    &str,
-                    lex::Tag<'_>,
-                    String,
-                    String,
-                    Vec<(String, usize)>,
-                ) = current.take().unwrap();
-                let id = cg_kernel::node_id(w.path, "method", &q, w.u16off(op.span.start) as u32);
-                let node = w.node("method", &name, q, id, op.span.start..t.span.end);
-                let mut sig = if op.name == "sql" {
-                    "<sql>".into()
-                } else {
-                    op.name.to_uppercase()
-                };
-                if op.name != "sql" {
-                    for (a, k) in [
-                        ("parameterType", "param"),
-                        ("resultType", "result"),
-                        ("databaseId", "databaseId"),
-                    ] {
-                        if let Some(v) = op.attr(a) {
-                            sig.push_str(&format!(" {k}={v}"))
-                        }
-                    }
-                }
-                w.stored(&node).signature = Some(sig);
-                // Do not retain arbitrary SQL bodies or literals as default node metadata.
-                w.contains(&file, &node);
-                for (target, at) in inc {
-                    w.reference(&node, &target, "references", at)
-                }
+        if let Some(stmt) = &mut current {
+            if t.closing && t.name == stmt.op.name {
+                current
+                    .take()
+                    .unwrap()
+                    .finish(w, &file, t.span.end, root.name == "mapper");
             } else if !t.closing && t.name == "include" {
-                if let Some(to) = t.attr("refid") {
+                if let Some(to) = t
+                    .attr("refid")
+                    .filter(|to| root.name != "mapper" || mapper_identifier(to))
+                {
                     let target = if to.contains('.') {
                         to.replace('.', "::")
                     } else if ns.is_empty() {
@@ -190,14 +245,14 @@ fn xml(w: &mut Writer<'_>) {
                     } else {
                         format!("{ns}::{to}")
                     };
-                    current.as_mut().unwrap().4.push((target, t.span.start));
+                    stmt.includes.push((target, t.span.start));
                 }
             }
             continue;
         }
         let stmt = matches!(t.name, "select" | "insert" | "update" | "delete" | "sql")
             || (root.name == "sqlMap" && matches!(t.name, "statement" | "procedure"));
-        if t.closing || t.empty || !stmt {
+        if t.closing || !stmt || (t.empty && root.name != "mapper") {
             continue;
         }
         if let Some(id) = t.attr("id").filter(|s| !s.is_empty()) {
@@ -208,7 +263,19 @@ fn xml(w: &mut Writer<'_>) {
             } else {
                 (id.to_string(), id.to_string())
             };
-            current = Some((t.name, t, name, q, vec![]));
+            let end = t.span.end;
+            let empty = t.empty;
+            let item = XmlStatement {
+                op: t,
+                name,
+                qualified: q,
+                includes: vec![],
+            };
+            if empty {
+                item.finish(w, &file, end, root.name == "mapper");
+            } else {
+                current = Some(item);
+            }
         }
     }
 }

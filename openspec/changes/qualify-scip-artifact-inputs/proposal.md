@@ -1,0 +1,2 @@
+# Qualify SCIP artifact discovery and publication
+A directory from a multi-module compiler run can contain an empty unfinished shard beside a complete one. Today one empty shard aborts even when there is real compiler coverage. Separate path/size validation from protobuf admission and snapshot publication. Measure the 20 previously unlinked local/compiler or upstream-only contract bodies without simulating cloud writes or JS worker memory.

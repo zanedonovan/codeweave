@@ -38,6 +38,10 @@ pub struct Reference {
     pub reference_kind: String,
     pub line: u32,
     pub column: u32,
+    /// Optional extracting path explicitly supplied by a source emitter. It
+    /// identifies the observation, not the referenced declaration or a path to read.
+    #[serde(rename = "filePath", skip_serializing_if = "Option::is_none")]
+    pub source_file_path: Option<String>,
     pub candidates: Vec<String>,
     pub scip_symbol: Option<String>,
 }

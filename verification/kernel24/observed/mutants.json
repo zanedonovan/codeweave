@@ -1,0 +1,19 @@
+{
+  "source_sha256": "9fe9f71202514ea39eb8912ce14298665a9739fd10c623b9a7cd99f8dc69a698",
+  "harness_sha256": "8ac331a1818a3f3fdd4e425c69db807b2798de8aca74c59f28811bd569017870",
+  "control_cases": 3,
+  "actual_selected_mutants": [
+    {
+      "fault": "deny-niladic-dereference",
+      "failed_only": [
+        "accept_niladic"
+      ]
+    },
+    {
+      "fault": "accept-arguments-for-dereference",
+      "failed_only": [
+        "reject_other_arity"
+      ]
+    }
+  ]
+}

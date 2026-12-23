@@ -1,0 +1,51 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "original_case": "resolution.test.ts:2809",
+  "original_suite_sha256": "ed1ba17aa8a0cf147176d820688ee300528272cd55a160c23a030c818884ec99",
+  "original_files": {
+    "manifest_startup.h": "77b1c4a9e99a29c3cfe15669191b90fa90d6f62c76b6d8a82a37dd85c4ac676e",
+    "manifest_startup.cpp": "9126512f0d0522f1b67f9f1556dcc90a1613148d0ed0fba1b2e9ff3f1ce51fea",
+    "main.cpp": "6214e711a06bfffa584c6c0d05a1357b86ba979b04bfc94937e49138c7f63f82"
+  },
+  "cli_sha256": "71cfb6ac7212c9d372a9898cfcd62dcbb4479912579b72a274915e9e372b3159",
+  "verifier_sha256": {
+    "control.py": "213e8e28963687ee0e43aed50202d0d3551cae4b3f5ffbbc709ba8cb5cc7c4c0",
+    "fixture.cjs": "ffa10a2668fc2323d5c4ffa15ef4a24c5489d83c312cb7831ddc7efe6ad578d5",
+    "clang_observations.py": "83790156f7e1d4ad24c2020690d359875c11eaf9d9cfa5455bc37aa94f578e2d",
+    "translation_units.py": "812a7e59f2b5149963d0c6b1ac7e2b5802227b0dc5d441f93511c0517b116a64"
+  },
+  "gxx": "g++ (Debian 14.2.0-19) 14.2.0",
+  "compiler_relocatable_link": [
+    "simulator::ManifestStartup::Apply(simulator::ManifestStartup::Input const&)"
+  ],
+  "libclang": "Debian clang version 19.1.7 (3+b1)",
+  "referenced": [
+    "call",
+    "main.cpp",
+    3,
+    "c:@N@simulator@S@ManifestStartup@F@Apply#&1$@N@simulator@S@ManifestStartup@S@Input#S",
+    true
+  ],
+  "definition": [
+    "method",
+    "manifest_startup.cpp",
+    3,
+    "c:@N@simulator@S@ManifestStartup@F@Apply#&1$@N@simulator@S@ManifestStartup@S@Input#S"
+  ],
+  "overload_referenced": [
+    "call",
+    "main.cpp",
+    3,
+    "c:@N@simulator@S@ManifestStartup@F@Apply#I#S",
+    true
+  ],
+  "observed_cli_pairs": [
+    [
+      "main.cpp",
+      "run"
+    ]
+  ],
+  "withdraw_overload": true,
+  "withdraw_missing_header": true,
+  "restore_both": true
+}

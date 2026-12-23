@@ -36,14 +36,15 @@ fn receiver(recv: Node<'_>, access: Node<'_>) -> bool {
         _ => false,
     }
 }
-fn spelling(member: Node<'_>, src: &str) -> Option<()> {
+fn spelling(member: Node<'_>, args: Node<'_>, src: &str) -> Option<()> {
     let keyword = member.child(0)?;
     let op = member.child(1)?;
     let gap = src.as_bytes().get(keyword.end_byte()..op.start_byte())?;
     if keyword.kind() != "operator"
         || gap.len() > 16
         || !gap.iter().all(|c| matches!(c, b' ' | b'\t'))
-        || !matches!(op.kind(), "+" | "[]" | "()" | "==")
+        || !(matches!(op.kind(), "+" | "[]" | "()" | "==")
+            || (op.kind() == "*" && args.child_count() == 2))
         || src.get(op.byte_range())? != op.kind()
     {
         return None;
@@ -75,7 +76,7 @@ fn parts(n: Node<'_>, src: &str) -> Option<Site> {
     {
         return None;
     }
-    spelling(member, src)?;
+    spelling(member, args, src)?;
     Some(Site {
         recv: recv.byte_range(),
         access: access.byte_range(),

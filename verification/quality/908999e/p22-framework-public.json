@@ -1,0 +1,247 @@
+{
+  "previous_sha256": "9644ca35b9aa5a57ce4fe1a058f732c21745d76b43ebe0383883ee3098cb8429",
+  "candidate_sha256": "71cfb6ac7212c9d372a9898cfcd62dcbb4479912579b72a274915e9e372b3159",
+  "driver_sha256": "c43972d34df8c92f432a4c52ad314491b9af8681df834cfb97c48034cc1ea460",
+  "fixture_sha256": {
+    "web/package.json": "dbecb322cb706a47fdfbe39a7196a75574b5484ac3d2e0cea0338bc719a029ff",
+    "web/svelte.config.js": "9aeb8d59b4d483ca6298e9a450fbf37dfd2b4c63990135ab1d040d76314087ec",
+    "web/src/routes/login/+page.svelte": "e0ad7a3bc5c7dd46821c37932930437161031cf401010bad06e5b46197e9e076",
+    "web/src/routes/login/+page.server.js": "10f9baa9559382c04c004c65d63f4cecf5c5854c39da707c68b181c2c3b979dd",
+    "web/src/routes/register/+page.svelte": "2058b30ffab4d4b78bb03b87af65b77c5125e3169e4b79872cff285bdf13c1e2",
+    "web/src/routes/register/+page.server.ts": "10f9baa9559382c04c004c65d63f4cecf5c5854c39da707c68b181c2c3b979dd",
+    "unrelated/package.json": "adcf03784d4a1d8e2d50e0e5c6375a7065a127c17519715f22e891ec24a5a4f0",
+    "unrelated/svelte.config.js": "9aeb8d59b4d483ca6298e9a450fbf37dfd2b4c63990135ab1d040d76314087ec",
+    "unrelated/src/routes/login/+page.svelte": "e0ad7a3bc5c7dd46821c37932930437161031cf401010bad06e5b46197e9e076",
+    "unrelated/src/routes/login/+page.server.js": "10f9baa9559382c04c004c65d63f4cecf5c5854c39da707c68b181c2c3b979dd",
+    "unrelated/src/routes/register/+page.svelte": "2058b30ffab4d4b78bb03b87af65b77c5125e3169e4b79872cff285bdf13c1e2",
+    "unrelated/src/routes/register/+page.server.ts": "10f9baa9559382c04c004c65d63f4cecf5c5854c39da707c68b181c2c3b979dd",
+    "mobile/package.json": "509cb445e5d2dffae0d09ef1a39d10ec974bda3238908f5dfa63cfee501411ce",
+    "mobile/BatteryPackage.java": "3e5367c7e7ed36cb3910f87bcdfc844dc9d768197730537c7844b286bc873649",
+    "mobile/App.ts": "6822293a7af338ad9a5d1dc93153c9b3699770e8d82d0529f72f599d1184ccaf",
+    "mobile/BatteryModule.java": "c5fad9e310fef0caa7b6172cd37481179fb5f9132fe6bd9521f40c7fe07c2aa1",
+    "expo/package.json": "d9e229ea0795483896a4be7e79f50d7cc99e4857807045af71c94d5d92214cf7",
+    "expo/ios/HapticsModule.swift": "47a2274f5d293f9b721d7b399b902ce07b3515ce71ac94d5dfa1adb5b97142c7",
+    "expo/src/index.ts": "2188fe09209c7f6fdc7c65e1b148ded426a671e7a06943d27d765c85cea12dea"
+  },
+  "stage": false,
+  "epochs": [
+    {
+      "revision": "cg1-ast:db12d8b3475f8575fc644148d55d975b3f8e84b123de1dee2a598e974f3840b3",
+      "extracted": 15,
+      "reused": 0,
+      "published": true
+    },
+    {
+      "revision": "cg1-ast:6eafcbb8b2ea64489fb26cbcddfc0f65537332d0cdeff86d82eeae83527dcf20",
+      "extracted": 15,
+      "reused": 0,
+      "published": true
+    },
+    {
+      "revision": "cg1-ast:6eafcbb8b2ea64489fb26cbcddfc0f65537332d0cdeff86d82eeae83527dcf20",
+      "extracted": 15,
+      "reused": 0,
+      "published": true
+    },
+    {
+      "revision": "cg1-ast:6eafcbb8b2ea64489fb26cbcddfc0f65537332d0cdeff86d82eeae83527dcf20",
+      "extracted": 0,
+      "reused": 15,
+      "published": false
+    }
+  ],
+  "previous": {
+    "pages": [],
+    "events": [],
+    "ids": {
+      "impactLong": "mobile:expo/ios/HapticsModule.swift:expo-module:ExpoHaptics.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:7:19",
+      "impactAsync": "mobile:expo/ios/HapticsModule.swift:expo-module:ExpoHaptics.uniqueExpoHapticCall:uniqueExpoHapticCall:6:19"
+    },
+    "calls": {
+      "impactLong": [
+        "expo/src/index.ts",
+        "expo/ios/HapticsModule.swift",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "impactAsync": [
+        "expo/src/index.ts",
+        "expo/ios/HapticsModule.swift",
+        "uniqueExpoHapticCall"
+      ]
+    }
+  },
+  "upgraded": {
+    "pages": [
+      [
+        "web/src/routes/login/+page.svelte",
+        "web/src/routes/login/+page.server.js",
+        1,
+        19,
+        1,
+        16
+      ],
+      [
+        "web/src/routes/register/+page.svelte",
+        "web/src/routes/register/+page.server.ts",
+        1,
+        14,
+        1,
+        16
+      ]
+    ],
+    "events": [
+      [
+        "mobile/BatteryModule.java",
+        "mobile/App.ts",
+        "batteryTick",
+        14,
+        5
+      ]
+    ],
+    "ids": {
+      "impactLong": "mobile:3d68dfccd51895ca8aadcf805b83f076",
+      "impactAsync": "mobile:expo/ios/HapticsModule.swift:expo-module:ExpoHaptics.uniqueExpoHapticCall:uniqueExpoHapticCall:6:19"
+    },
+    "calls": {
+      "impactLong": [
+        "expo/src/index.ts",
+        "expo/ios/HapticsModule.swift",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "impactAsync": [
+        "expo/src/index.ts",
+        "expo/ios/HapticsModule.swift",
+        "uniqueExpoHapticCall"
+      ]
+    }
+  },
+  "fresh": {
+    "pages": [
+      [
+        "web/src/routes/login/+page.svelte",
+        "web/src/routes/login/+page.server.js",
+        1,
+        19,
+        1,
+        16
+      ],
+      [
+        "web/src/routes/register/+page.svelte",
+        "web/src/routes/register/+page.server.ts",
+        1,
+        14,
+        1,
+        16
+      ]
+    ],
+    "events": [
+      [
+        "mobile/BatteryModule.java",
+        "mobile/App.ts",
+        "batteryTick",
+        14,
+        5
+      ]
+    ],
+    "ids": {
+      "impactLong": "mobile:3d68dfccd51895ca8aadcf805b83f076",
+      "impactAsync": "mobile:expo/ios/HapticsModule.swift:expo-module:ExpoHaptics.uniqueExpoHapticCall:uniqueExpoHapticCall:6:19"
+    },
+    "calls": {
+      "impactLong": [
+        "expo/src/index.ts",
+        "expo/ios/HapticsModule.swift",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "impactAsync": [
+        "expo/src/index.ts",
+        "expo/ios/HapticsModule.swift",
+        "uniqueExpoHapticCall"
+      ]
+    }
+  },
+  "controls": {
+    "override": {
+      "routes": [],
+      "events": [
+        [
+          "mobile/BatteryModule.java",
+          "mobile/App.ts",
+          "batteryTick",
+          14,
+          5
+        ]
+      ],
+      "short_id": "mobile:expo/ios/HapticsModule.swift:expo-module:ExpoHaptics.uniqueExpoHapticCall:uniqueExpoHapticCall:6:19",
+      "long_id": "mobile:3d68dfccd51895ca8aadcf805b83f076"
+    },
+    "competing-page": {
+      "routes": [
+        "web/src/routes/register/+page.svelte"
+      ],
+      "events": [
+        [
+          "mobile/BatteryModule.java",
+          "mobile/App.ts",
+          "batteryTick",
+          14,
+          5
+        ]
+      ],
+      "short_id": "mobile:expo/ios/HapticsModule.swift:expo-module:ExpoHaptics.uniqueExpoHapticCall:uniqueExpoHapticCall:6:19",
+      "long_id": "mobile:3d68dfccd51895ca8aadcf805b83f076"
+    },
+    "delete-sibling": {
+      "routes": [
+        "web/src/routes/login/+page.svelte"
+      ],
+      "events": [
+        [
+          "mobile/BatteryModule.java",
+          "mobile/App.ts",
+          "batteryTick",
+          14,
+          5
+        ]
+      ],
+      "short_id": "mobile:expo/ios/HapticsModule.swift:expo-module:ExpoHaptics.uniqueExpoHapticCall:uniqueExpoHapticCall:6:19",
+      "long_id": "mobile:3d68dfccd51895ca8aadcf805b83f076"
+    },
+    "no-provider": {
+      "routes": [
+        "web/src/routes/login/+page.svelte",
+        "web/src/routes/register/+page.svelte"
+      ],
+      "events": [],
+      "short_id": "mobile:expo/ios/HapticsModule.swift:expo-module:ExpoHaptics.uniqueExpoHapticCall:uniqueExpoHapticCall:6:19",
+      "long_id": "mobile:3d68dfccd51895ca8aadcf805b83f076"
+    },
+    "unknown-runtime-version": {
+      "routes": [
+        "web/src/routes/login/+page.svelte",
+        "web/src/routes/register/+page.svelte"
+      ],
+      "events": [],
+      "short_id": "mobile:expo/ios/HapticsModule.swift:expo-module:ExpoHaptics.uniqueExpoHapticCall:uniqueExpoHapticCall:6:19",
+      "long_id": "mobile:3d68dfccd51895ca8aadcf805b83f076"
+    },
+    "retarget-long": {
+      "routes": [
+        "web/src/routes/login/+page.svelte",
+        "web/src/routes/register/+page.svelte"
+      ],
+      "events": [
+        [
+          "mobile/BatteryModule.java",
+          "mobile/App.ts",
+          "batteryTick",
+          14,
+          5
+        ]
+      ],
+      "short_id": "mobile:expo/ios/HapticsModule.swift:expo-module:ExpoHaptics.uniqueExpoHapticCall:uniqueExpoHapticCall:6:19",
+      "long_id": "mobile:264d5ba1ea09db8f56db4c1960926634"
+    }
+  },
+  "scope": "Actual persistent source graph and public CLI node/callee observations. No deployed routes or Android event delivery."
+}

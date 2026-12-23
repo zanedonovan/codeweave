@@ -25,6 +25,7 @@ def run(fresh,old,new):
     return report,b
 if __name__=='__main__':
     fresh,old,new,out=map(lambda s:Path(s).resolve(),sys.argv[1:]);report,b=run(fresh,old,new)
-    assert b==json.loads((R.TESTS/'vitest-known-differences.json').read_bytes())
+    historical=H/'phase16-differences.json';assert R.digest(historical.read_bytes())=='856d24b73a9fdba7452ff8a7df22fdca5dd99b0290adfa4483bbf0d1cf287a22'
+    assert b==json.loads(historical.read_bytes())
     out.write_text(json.dumps(report,indent=2,ensure_ascii=False)+'\n')
     print(report['before']['exact'],report['after']['exact'],report['changed'])

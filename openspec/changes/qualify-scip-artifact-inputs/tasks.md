@@ -1,0 +1,3 @@
+- [x] Bind all 20 exact non-parameterized source bodies and separate actual API transport from reference-only cases.
+- [x] Verify explicit empty vs mixed, bounded path/file policy and stricter document validation using immutable old and new binaries.
+- [x] Verify authentic producer versioned identities, warm equals fresh, conflicting/partial input rollback and selected mutations with independent review.

@@ -1,0 +1,158 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "cli_sha256": "71cfb6ac7212c9d372a9898cfcd62dcbb4479912579b72a274915e9e372b3159",
+  "script_sha256": "cc467a1a1856259231b6f0ca0e92a83e72bf46c6589b3d12c94fe89166a9ff23",
+  "scala_source_sha256": {
+    "Semigroup.scala": "3122d9eb13e1e0cabefdd7bd2026c9956da5835df62ce81b6ebc86c039fd7940",
+    "Monoid.scala": "f15c951fb6bbfd2b99fb0363f2efdb18c3642ff7e558eeb7fc29877f332853f3",
+    "Instances.scala": "a39d12ed30738ac2d099ce27281d9fae008b533154cc980a807f9d3e14273690",
+    "Folding.scala": "8692b8cd2c620f92ea512ca60eb1f628fd6e7216573c46608ae048b72d611a4f"
+  },
+  "cpp_source_sha256": {
+    "decl": "914d070009ccb448598e5ca5f5da8d5e0615d48e1ecff2e1b03fcc70a3aff6b0",
+    "defs": "c6efc55474e83e4340315f1a7911c8e0ba0343ef5319e351039ec0ecde9fddfa",
+    "use": "b1917ebe25bb6ede54c8e0359344f467b2ccf6941058057557a6115243c00a9c"
+  },
+  "scalac": "2.13.16",
+  "gpp": "g++ (Debian 14.2.0-19) 14.2.0",
+  "duplicate_fqn_veto": true,
+  "original_unbound_rejected": true,
+  "corrected_linked": true,
+  "results": {
+    "h": [
+      [
+        [
+          "Folding.scala",
+          "fold"
+        ],
+        [
+          "Monoid.scala",
+          "Monoid"
+        ],
+        "references",
+        4,
+        39
+      ],
+      [
+        [
+          "Instances.scala",
+          "intMonoid"
+        ],
+        [
+          "Monoid.scala",
+          "Monoid"
+        ],
+        "references",
+        4,
+        26
+      ],
+      [
+        [
+          "Monoid.scala",
+          "Monoid"
+        ],
+        [
+          "Semigroup.scala",
+          "Semigroup"
+        ],
+        "extends",
+        3,
+        24
+      ],
+      [
+        [
+          "use.cc",
+          "use"
+        ],
+        [
+          "names.cc",
+          "BuildName"
+        ],
+        "calls",
+        2,
+        53
+      ],
+      [
+        [
+          "use.cc",
+          "use"
+        ],
+        [
+          "names.cc",
+          "TableFileName"
+        ],
+        "calls",
+        2,
+        31
+      ]
+    ],
+    "hpp": [
+      [
+        [
+          "Folding.scala",
+          "fold"
+        ],
+        [
+          "Monoid.scala",
+          "Monoid"
+        ],
+        "references",
+        4,
+        39
+      ],
+      [
+        [
+          "Instances.scala",
+          "intMonoid"
+        ],
+        [
+          "Monoid.scala",
+          "Monoid"
+        ],
+        "references",
+        4,
+        26
+      ],
+      [
+        [
+          "Monoid.scala",
+          "Monoid"
+        ],
+        [
+          "Semigroup.scala",
+          "Semigroup"
+        ],
+        "extends",
+        3,
+        24
+      ],
+      [
+        [
+          "use.cc",
+          "use"
+        ],
+        [
+          "names.cc",
+          "BuildName"
+        ],
+        "calls",
+        2,
+        53
+      ],
+      [
+        [
+          "use.cc",
+          "use"
+        ],
+        [
+          "names.cc",
+          "TableFileName"
+        ],
+        "calls",
+        2,
+        31
+      ]
+    ]
+  },
+  "never_executed_inputs": true
+}

@@ -276,7 +276,6 @@ pub(crate) fn adapt(
         .filter(|n| n["repo"] == repo && n["code"]["available"] == true)
         .filter_map(|n| n["filePath"].as_str().map(str::to_owned))
         .collect();
-    let mut removed = 0;
     let mut any = false;
     for path in paths.difference(&spine.files) {
         let Some(plan) = file_plan(db, repo, path, &words, &spine.files)? else {
@@ -300,7 +299,6 @@ pub(crate) fn adapt(
             if plan.keep.contains(n["id"].as_str().unwrap_or("")) {
                 continue;
             }
-            removed += n["code"]["text"].as_str().map_or(0, str::len);
             n["code"] = json!({"available":false,"presentation":if focused{"focused"}else{"signatures"},"familyId":plan.family});
             if let Some(s) = signature.take() {
                 n["code"]["members"] = json!(s);
@@ -309,10 +307,7 @@ pub(crate) fn adapt(
         }
     }
     if any {
-        changed["sourceBytes"] = json!(view["sourceBytes"]
-            .as_u64()
-            .unwrap_or(0)
-            .saturating_sub(removed as u64));
+        crate::explore_budget::account(&mut changed)?;
         changed["adaptiveSpineFiles"] = json!(spine.files);
         changed["adaptiveSpineSites"] = json!(spine.sites);
         if serde_json::to_vec(&changed)?.len() <= max {

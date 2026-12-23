@@ -1,0 +1,8 @@
+{
+  "product_commit": "908999e74055b49cd9128799d2eb2bc963348800",
+  "product_tree": "8769422c0ae8e8edaadd359f3e2cf38379816f22",
+  "cli_sha256": "37a5067dc8876d8bee44b66eec2d23af401fb5caf9afdd81e48653a2c484ae6a",
+  "sdk_sha256": "8f909485e79cde4d6f4180ccb004da24df2cb039aa4acb2c8f003e79ac4a3504",
+  "verification": "locked offline build; product crates and manifest diff against product_commit empty; independent source review before freeze; exact candidate executed by observed.json and public.json",
+  "coverage": "focused overlay native tests 22 passing; 3 selected compiling mutants caught, no overall mutation score"
+}

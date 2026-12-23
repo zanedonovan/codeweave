@@ -1,0 +1,4 @@
+- [x] Verify the pinned lock and attempt the real native addon. The original source fails with 14 E0433 diagnostics; the 31 conditional tests genuinely skipped and remain unmeasured.
+- [x] Retain the distinct minimal patched-reference diagnostic, independent WASM facts and actual Rust public API outcomes, including the lost expected-null assertion.
+- [x] Check explicit reference origin, certified dereference, malformed rollback and cold/warm/fresh graphs. The signed 260-case evidence contains exactly one additional source-backed match.
+- [x] Independent source review, regression tests and two compiled selected mutants. Reproduction and bounded results: `verification/kernel24/README.md`; `observed/` contains receipts, not an addon.

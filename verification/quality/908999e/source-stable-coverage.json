@@ -1,0 +1,791 @@
+{
+  "previous": "7163ae0719424e2d80d171e74e25418ad9928271",
+  "current": "908999e74055b49cd9128799d2eb2bc963348800",
+  "scope": "First-party and upstream-derived kernel reported separately. Identical source/denominator is per Git blob and metric, not proof the same individual branches executed. Newly measured does not imply newly written. No files are removed from the original reports.",
+  "counts": [
+    {
+      "group": "first_party",
+      "metric": "branches",
+      "basis": "changed_source_or_group",
+      "files": 14,
+      "old_hit": 1044,
+      "old_total": 1270,
+      "new_hit": 1101,
+      "new_total": 1314
+    },
+    {
+      "group": "first_party",
+      "metric": "branches",
+      "basis": "identical_source_and_denominator",
+      "files": 267,
+      "old_hit": 14268,
+      "old_total": 18964,
+      "new_hit": 14273,
+      "new_total": 18964
+    },
+    {
+      "group": "first_party",
+      "metric": "branches",
+      "basis": "newly_measured",
+      "files": 5,
+      "old_hit": 0,
+      "old_total": 0,
+      "new_hit": 93,
+      "new_total": 118
+    },
+    {
+      "group": "first_party",
+      "metric": "lines",
+      "basis": "changed_source_or_group",
+      "files": 14,
+      "old_hit": 3737,
+      "old_total": 3899,
+      "new_hit": 3891,
+      "new_total": 4042
+    },
+    {
+      "group": "first_party",
+      "metric": "lines",
+      "basis": "identical_source_and_denominator",
+      "files": 267,
+      "old_hit": 46080,
+      "old_total": 49714,
+      "new_hit": 46084,
+      "new_total": 49714
+    },
+    {
+      "group": "first_party",
+      "metric": "lines",
+      "basis": "newly_measured",
+      "files": 5,
+      "old_hit": 0,
+      "old_total": 0,
+      "new_hit": 523,
+      "new_total": 579
+    },
+    {
+      "group": "kernel",
+      "metric": "branches",
+      "basis": "identical_source_and_denominator",
+      "files": 25,
+      "old_hit": 4450,
+      "old_total": 6200,
+      "new_hit": 4450,
+      "new_total": 6200
+    },
+    {
+      "group": "kernel",
+      "metric": "lines",
+      "basis": "identical_source_and_denominator",
+      "files": 25,
+      "old_hit": 15481,
+      "old_total": 17355,
+      "new_hit": 15481,
+      "new_total": 17355
+    }
+  ],
+  "changed_counts_or_basis": [
+    {
+      "path": "crates/cli/src/compat.rs",
+      "previous_blob": "c46960274ae13843bd6f13bf70e58c904bf2cc32",
+      "current_blob": "8c010604c50593cdfec633e3231e3d73ea943946",
+      "metrics": {
+        "lines": {
+          "basis": "changed_source_or_group",
+          "old": {
+            "hit": 220,
+            "total": 235
+          },
+          "new": {
+            "hit": 220,
+            "total": 235
+          }
+        },
+        "branches": {
+          "basis": "changed_source_or_group",
+          "old": {
+            "hit": 45,
+            "total": 62
+          },
+          "new": {
+            "hit": 45,
+            "total": 62
+          }
+        }
+      }
+    },
+    {
+      "path": "crates/cli/src/compat/checkout.rs",
+      "previous_blob": "cc8ab72d228c0b4f68e97e3283c76e14ccc85bf1",
+      "current_blob": "b92fdc2990bdaa57d26d7210ff8ee7d0331bcf3f",
+      "metrics": {
+        "lines": {
+          "basis": "changed_source_or_group",
+          "old": {
+            "hit": 79,
+            "total": 83
+          },
+          "new": {
+            "hit": 82,
+            "total": 86
+          }
+        },
+        "branches": {
+          "basis": "changed_source_or_group",
+          "old": {
+            "hit": 16,
+            "total": 20
+          },
+          "new": {
+            "hit": 18,
+            "total": 22
+          }
+        }
+      }
+    },
+    {
+      "path": "crates/cli/src/compat/observation.rs",
+      "previous_blob": null,
+      "current_blob": "8f2958354206b53a9fb7f2ab56b10304290a86d1",
+      "metrics": {
+        "lines": {
+          "basis": "newly_measured",
+          "old": null,
+          "new": {
+            "hit": 78,
+            "total": 120
+          }
+        },
+        "branches": {
+          "basis": "newly_measured",
+          "old": null,
+          "new": {
+            "hit": 3,
+            "total": 14
+          }
+        }
+      }
+    },
+    {
+      "path": "crates/cli/src/lib.rs",
+      "previous_blob": "40185c5ed2c600919f477be4cd338f5103808830",
+      "current_blob": "a663f0c6372a73b24340e9058f319da5bd96034c",
+      "metrics": {
+        "lines": {
+          "basis": "changed_source_or_group",
+          "old": {
+            "hit": 267,
+            "total": 272
+          },
+          "new": {
+            "hit": 267,
+            "total": 272
+          }
+        },
+        "branches": {
+          "basis": "changed_source_or_group",
+          "old": {
+            "hit": 48,
+            "total": 56
+          },
+          "new": {
+            "hit": 48,
+            "total": 56
+          }
+        }
+      }
+    },
+    {
+      "path": "crates/cli/src/lifecycle/watch.rs",
+      "previous_blob": "68c2e07e9df882a4cd7a1a9b300e505a3145bef5",
+      "current_blob": "68c2e07e9df882a4cd7a1a9b300e505a3145bef5",
+      "metrics": {
+        "lines": {
+          "basis": "identical_source_and_denominator",
+          "old": {
+            "hit": 247,
+            "total": 257
+          },
+          "new": {
+            "hit": 246,
+            "total": 257
+          }
+        },
+        "branches": {
+          "basis": "identical_source_and_denominator",
+          "old": {
+            "hit": 60,
+            "total": 68
+          },
+          "new": {
+            "hit": 59,
+            "total": 68
+          }
+        }
+      }
+    },
+    {
+      "path": "crates/core/src/adaptive_context.rs",
+      "previous_blob": "66f84266067e49bc762c2e02968f7db772f6010d",
+      "current_blob": "e31091c34ba084869713a451e5bd15f5f78ef15d",
+      "metrics": {
+        "lines": {
+          "basis": "changed_source_or_group",
+          "old": {
+            "hit": 251,
+            "total": 271
+          },
+          "new": {
+            "hit": 246,
+            "total": 266
+          }
+        },
+        "branches": {
+          "basis": "changed_source_or_group",
+          "old": {
+            "hit": 87,
+            "total": 114
+          },
+          "new": {
+            "hit": 87,
+            "total": 114
+          }
+        }
+      }
+    },
+    {
+      "path": "crates/core/src/archive_observation.rs",
+      "previous_blob": null,
+      "current_blob": "4f931b1c8066900044fd9bac4241d3a9c7cfcf77",
+      "metrics": {
+        "lines": {
+          "basis": "newly_measured",
+          "old": null,
+          "new": {
+            "hit": 79,
+            "total": 84
+          }
+        },
+        "branches": {
+          "basis": "newly_measured",
+          "old": null,
+          "new": {
+            "hit": 27,
+            "total": 34
+          }
+        }
+      }
+    },
+    {
+      "path": "crates/core/src/dynamic_sites/explore.rs",
+      "previous_blob": "c7fb16a87e80d3204c2ad8a1d533374e6c8682a2",
+      "current_blob": "c7fb16a87e80d3204c2ad8a1d533374e6c8682a2",
+      "metrics": {
+        "branches": {
+          "basis": "identical_source_and_denominator",
+          "old": {
+            "hit": 50,
+            "total": 64
+          },
+          "new": {
+            "hit": 51,
+            "total": 64
+          }
+        }
+      }
+    },
+    {
+      "path": "crates/core/src/edge_semantics.rs",
+      "previous_blob": "667cbacdea17e7ff69df8cd25b950640cac7cd3c",
+      "current_blob": "cd200ff6105057820a98ee8cc7b3528900a1b109",
+      "metrics": {
+        "lines": {
+          "basis": "changed_source_or_group",
+          "old": {
+            "hit": 70,
+            "total": 75
+          },
+          "new": {
+            "hit": 125,
+            "total": 127
+          }
+        },
+        "branches": {
+          "basis": "changed_source_or_group",
+          "old": {
+            "hit": 16,
+            "total": 20
+          },
+          "new": {
+            "hit": 25,
+            "total": 26
+          }
+        }
+      }
+    },
+    {
+      "path": "crates/core/src/explore_budget.rs",
+      "previous_blob": "a4fd22046aa74c28eecef333a097f60aecef4b39",
+      "current_blob": "2d2e9a4f9e7a98166e541dd99e3f5bb2ca37e61e",
+      "metrics": {
+        "lines": {
+          "basis": "changed_source_or_group",
+          "old": {
+            "hit": 128,
+            "total": 135
+          },
+          "new": {
+            "hit": 190,
+            "total": 195
+          }
+        },
+        "branches": {
+          "basis": "changed_source_or_group",
+          "old": {
+            "hit": 14,
+            "total": 18
+          },
+          "new": {
+            "hit": 22,
+            "total": 24
+          }
+        }
+      }
+    },
+    {
+      "path": "crates/core/src/explore_calls.rs",
+      "previous_blob": "d3025732d5ea7f0c72690f28131ae66c15d271a1",
+      "current_blob": "d3025732d5ea7f0c72690f28131ae66c15d271a1",
+      "metrics": {
+        "branches": {
+          "basis": "identical_source_and_denominator",
+          "old": {
+            "hit": 42,
+            "total": 52
+          },
+          "new": {
+            "hit": 41,
+            "total": 52
+          }
+        }
+      }
+    },
+    {
+      "path": "crates/core/src/graph.rs",
+      "previous_blob": "e87bcfb1eaf2a11857df554421a7dcadff5ab2fb",
+      "current_blob": "b679b450173908d326fd609a2a8dd755dbaae67b",
+      "metrics": {
+        "lines": {
+          "basis": "changed_source_or_group",
+          "old": {
+            "hit": 134,
+            "total": 135
+          },
+          "new": {
+            "hit": 134,
+            "total": 135
+          }
+        },
+        "branches": {
+          "basis": "changed_source_or_group",
+          "old": {
+            "hit": 36,
+            "total": 36
+          },
+          "new": {
+            "hit": 36,
+            "total": 36
+          }
+        }
+      }
+    },
+    {
+      "path": "crates/core/src/query.rs",
+      "previous_blob": "df3ecfcfbc1ad3c8a5fb4d5a142aef66cee6a361",
+      "current_blob": "2fda899dba0c145eb57d483f711fdd1a5f442cc4",
+      "metrics": {
+        "lines": {
+          "basis": "changed_source_or_group",
+          "old": {
+            "hit": 799,
+            "total": 818
+          },
+          "new": {
+            "hit": 805,
+            "total": 824
+          }
+        },
+        "branches": {
+          "basis": "changed_source_or_group",
+          "old": {
+            "hit": 198,
+            "total": 228
+          },
+          "new": {
+            "hit": 203,
+            "total": 230
+          }
+        }
+      }
+    },
+    {
+      "path": "crates/extract/src/decode.rs",
+      "previous_blob": "b1bb4bfd5404af65d177a6bdc7b6f1700e920177",
+      "current_blob": "100c6e40aa73f73585e47c0571a56d78cc55416f",
+      "metrics": {
+        "lines": {
+          "basis": "changed_source_or_group",
+          "old": {
+            "hit": 198,
+            "total": 202
+          },
+          "new": {
+            "hit": 201,
+            "total": 204
+          }
+        },
+        "branches": {
+          "basis": "changed_source_or_group",
+          "old": {
+            "hit": 38,
+            "total": 42
+          },
+          "new": {
+            "hit": 41,
+            "total": 42
+          }
+        }
+      }
+    },
+    {
+      "path": "crates/extract/src/templates/data.rs",
+      "previous_blob": "20e41c2c5e5fb0174001b718c64ac87a27cedf34",
+      "current_blob": "6480bdce4137cc5512e330aab866d4da9d54c8c4",
+      "metrics": {
+        "lines": {
+          "basis": "changed_source_or_group",
+          "old": {
+            "hit": 324,
+            "total": 349
+          },
+          "new": {
+            "hit": 375,
+            "total": 400
+          }
+        },
+        "branches": {
+          "basis": "changed_source_or_group",
+          "old": {
+            "hit": 152,
+            "total": 180
+          },
+          "new": {
+            "hit": 183,
+            "total": 214
+          }
+        }
+      }
+    },
+    {
+      "path": "crates/indexer/src/cpp_links/parameter_call.rs",
+      "previous_blob": "97c55f0a052e453372ff94debb204cf904d513ce",
+      "current_blob": "97c55f0a052e453372ff94debb204cf904d513ce",
+      "metrics": {
+        "lines": {
+          "basis": "identical_source_and_denominator",
+          "old": {
+            "hit": 84,
+            "total": 91
+          },
+          "new": {
+            "hit": 85,
+            "total": 91
+          }
+        },
+        "branches": {
+          "basis": "identical_source_and_denominator",
+          "old": {
+            "hit": 29,
+            "total": 48
+          },
+          "new": {
+            "hit": 30,
+            "total": 48
+          }
+        }
+      }
+    },
+    {
+      "path": "crates/indexer/src/cpp_links/scan.rs",
+      "previous_blob": "22701eaf56addc3d32138e47f68068e2f2a0cbc0",
+      "current_blob": "22701eaf56addc3d32138e47f68068e2f2a0cbc0",
+      "metrics": {
+        "lines": {
+          "basis": "identical_source_and_denominator",
+          "old": {
+            "hit": 343,
+            "total": 364
+          },
+          "new": {
+            "hit": 345,
+            "total": 364
+          }
+        },
+        "branches": {
+          "basis": "identical_source_and_denominator",
+          "old": {
+            "hit": 93,
+            "total": 118
+          },
+          "new": {
+            "hit": 95,
+            "total": 118
+          }
+        }
+      }
+    },
+    {
+      "path": "crates/indexer/src/java_wiring.rs",
+      "previous_blob": "0f499a4b93714b09eac15d420bd1fc1ae76220dc",
+      "current_blob": "7594b54029e6ab75dbb43a85d8f6fe6447343168",
+      "metrics": {
+        "lines": {
+          "basis": "changed_source_or_group",
+          "old": {
+            "hit": 271,
+            "total": 284
+          },
+          "new": {
+            "hit": 273,
+            "total": 285
+          }
+        },
+        "branches": {
+          "basis": "changed_source_or_group",
+          "old": {
+            "hit": 85,
+            "total": 114
+          },
+          "new": {
+            "hit": 89,
+            "total": 116
+          }
+        }
+      }
+    },
+    {
+      "path": "crates/indexer/src/java_wiring/fragments.rs",
+      "previous_blob": null,
+      "current_blob": "ba0d62e33eb9590becebcecef2905825615ad8ed",
+      "metrics": {
+        "lines": {
+          "basis": "newly_measured",
+          "old": null,
+          "new": {
+            "hit": 96,
+            "total": 99
+          }
+        },
+        "branches": {
+          "basis": "newly_measured",
+          "old": null,
+          "new": {
+            "hit": 28,
+            "total": 32
+          }
+        }
+      }
+    },
+    {
+      "path": "crates/indexer/src/java_wiring/typed_fields.rs",
+      "previous_blob": "aa61149b49699dd819c1e417271238cb12ef74a1",
+      "current_blob": "aa61149b49699dd819c1e417271238cb12ef74a1",
+      "metrics": {
+        "lines": {
+          "basis": "identical_source_and_denominator",
+          "old": {
+            "hit": 196,
+            "total": 209
+          },
+          "new": {
+            "hit": 197,
+            "total": 209
+          }
+        },
+        "branches": {
+          "basis": "identical_source_and_denominator",
+          "old": {
+            "hit": 87,
+            "total": 110
+          },
+          "new": {
+            "hit": 89,
+            "total": 110
+          }
+        }
+      }
+    },
+    {
+      "path": "crates/indexer/src/lib.rs",
+      "previous_blob": "df4b0cb8d4f7402fc638cf31db7a0e7d30afde87",
+      "current_blob": "1fe908b3c6a8aba08ced58fd4142ed05222e42b0",
+      "metrics": {
+        "lines": {
+          "basis": "changed_source_or_group",
+          "old": {
+            "hit": 526,
+            "total": 544
+          },
+          "new": {
+            "hit": 528,
+            "total": 544
+          }
+        },
+        "branches": {
+          "basis": "changed_source_or_group",
+          "old": {
+            "hit": 121,
+            "total": 136
+          },
+          "new": {
+            "hit": 123,
+            "total": 136
+          }
+        }
+      }
+    },
+    {
+      "path": "crates/indexer/src/overlay.rs",
+      "previous_blob": "4117c0db4d224a275cace62c445445557b2babfd",
+      "current_blob": "adaae019d4256c185b7025b7998c54bb95a4602b",
+      "metrics": {
+        "lines": {
+          "basis": "changed_source_or_group",
+          "old": {
+            "hit": 319,
+            "total": 336
+          },
+          "new": {
+            "hit": 293,
+            "total": 308
+          }
+        },
+        "branches": {
+          "basis": "changed_source_or_group",
+          "old": {
+            "hit": 126,
+            "total": 152
+          },
+          "new": {
+            "hit": 117,
+            "total": 142
+          }
+        }
+      }
+    },
+    {
+      "path": "crates/indexer/src/overlay/header.rs",
+      "previous_blob": null,
+      "current_blob": "421b770fc2d87d65284aee89d022c61e923a1cdd",
+      "metrics": {
+        "lines": {
+          "basis": "newly_measured",
+          "old": null,
+          "new": {
+            "hit": 64,
+            "total": 64
+          }
+        },
+        "branches": {
+          "basis": "newly_measured",
+          "old": null,
+          "new": {
+            "hit": 11,
+            "total": 12
+          }
+        }
+      }
+    },
+    {
+      "path": "crates/indexer/src/overlay/inputs.rs",
+      "previous_blob": null,
+      "current_blob": "a058380c87f7cdfb1e5222e69e4bf6f6100cd767",
+      "metrics": {
+        "lines": {
+          "basis": "newly_measured",
+          "old": null,
+          "new": {
+            "hit": 206,
+            "total": 212
+          }
+        },
+        "branches": {
+          "basis": "newly_measured",
+          "old": null,
+          "new": {
+            "hit": 24,
+            "total": 26
+          }
+        }
+      }
+    },
+    {
+      "path": "crates/indexer/src/php_factory.rs",
+      "previous_blob": "dca059e64f170aae8a6df2b32a781bbaf1a5aa21",
+      "current_blob": "dca059e64f170aae8a6df2b32a781bbaf1a5aa21",
+      "metrics": {
+        "lines": {
+          "basis": "identical_source_and_denominator",
+          "old": {
+            "hit": 217,
+            "total": 237
+          },
+          "new": {
+            "hit": 218,
+            "total": 237
+          }
+        },
+        "branches": {
+          "basis": "identical_source_and_denominator",
+          "old": {
+            "hit": 70,
+            "total": 92
+          },
+          "new": {
+            "hit": 71,
+            "total": 92
+          }
+        }
+      }
+    },
+    {
+      "path": "crates/kernel/src/ccpp/member_operator.rs",
+      "previous_blob": "ae2ee550f851867031b4051d798edfe0bf63fa2f",
+      "current_blob": "d348712ae26d420a1777312a3826a2666640f8e1",
+      "metrics": {
+        "lines": {
+          "basis": "changed_source_or_group",
+          "old": {
+            "hit": 151,
+            "total": 160
+          },
+          "new": {
+            "hit": 152,
+            "total": 161
+          }
+        },
+        "branches": {
+          "basis": "changed_source_or_group",
+          "old": {
+            "hit": 62,
+            "total": 92
+          },
+          "new": {
+            "hit": 64,
+            "total": 94
+          }
+        }
+      }
+    }
+  ]
+}
