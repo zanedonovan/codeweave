@@ -22,6 +22,8 @@ The default Codeweave catalog is deterministic: an explicit allowlist lists exac
 
 ### Reading an explore result
 
+For a field bag such as `profileInfo quotaInfo billingMethod`, explore can return published declarations such as `getProfileInfoV2` even if no symbol is named exactly `profileInfo`. This supplementary lookup checks at most 16 normalized words against up to 12 segments per declaration; too-broad matches are dropped and marked truncated. `nameSegment` describes lexical evidence, not a graph relationship or execution. A path-only hit cannot qualify for that evidence. Explicit query filters never fall through to a less restricted lookup. Code is returned only under the existing retention rules.
+
 `entryEvidence` identifies the retained lexical hits. A deliberately spelled identifier or distinct matching name terms can yield `confidence: "high"`; ordinary word matches alone yield `"low"` with a refinement hint. This describes the search match, not runtime behavior or completeness. Project-name down-weighting uses the repository ID and any published root manifests, never the reader's checkout.
 
 When three uniquely named callables form one materialized two-link path, `adaptiveSpineSites` gives the indexed call sites. In a verified type family, off-path interchangeable bodies may be represented by `code.presentation: "signatures"`; `"focused"` retains a named base method. Set `SPANNERCG_ADAPTIVE_EXPLORE=0` on the serving process for ordinary bounded snippets. Ambiguity, insufficient evidence, absent source or output limits can leave the ordinary view unchanged. Raw source retention and the output byte ceiling are unchanged.

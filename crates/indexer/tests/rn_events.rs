@@ -279,3 +279,82 @@ fn ambiguous_provider_unmodelled_class_scope_or_high_fanout_is_not_a_proof() {
         Links::from([ios()])
     );
 }
+
+#[test]
+fn java_registered_emitter_requires_unique_factory_and_source_receiver_not_a_similar_call() {
+    for (file, a, b, expected) in [
+        (
+            "BatteryPackage.java",
+            "new BatteryModule(ctx)",
+            "new com.example.BatteryModule(ctx)",
+            true,
+        ),
+        (
+            "BatteryPackage.java",
+            "Collections.singletonList",
+            "java.util.Collections.singletonList",
+            true,
+        ),
+        (
+            "BatteryPackage.java",
+            "Collections.singletonList(new BatteryModule(ctx))",
+            "Collections.emptyList()",
+            false,
+        ),
+        (
+            "BatteryPackage.java",
+            "public final class BatteryPackage implements ReactPackage",
+            "public class BatteryPackage<T> implements ReactPackage",
+            false,
+        ),
+        (
+            "BatteryPackage.java",
+            "import java.util.Collections;",
+            "import java.util.*;",
+            false,
+        ),
+        (
+            "BatteryPackage.java",
+            "new BatteryModule(ctx)",
+            "new other.BatteryModule(ctx)",
+            false,
+        ),
+        (
+            "BatteryPackage.java",
+            "new BatteryModule(ctx)",
+            "new BatteryModule(null)",
+            false,
+        ),
+        (
+            "BatteryModule.java",
+            "getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter.class)",
+            "getJSModule(OtherEmitter.class)",
+            false,
+        ),
+        (
+            "BatteryModule.java",
+            "getReactApplicationContext().getJSModule",
+            "anotherContext.getJSModule",
+            false,
+        ),
+        (
+            "BatteryModule.java",
+            "emit(\"batteryTick\", null)",
+            "emit(dynamicEvent(), null)",
+            false,
+        ),
+        (
+            "BatteryModule.java",
+            "getReactApplicationContext().getJSModule",
+            "this.getReactApplicationContext().getJSModule",
+            false,
+        ),
+    ] {
+        let d = tempfile::tempdir().unwrap();
+        seed(d.path());
+        edit(d.path(), file, a, b);
+        let got = edges(&snapshot(d.path(), &mut Store::memory().unwrap()));
+        assert_eq!(got.contains(&java()), expected, "{file}: {b}");
+        assert!(got.contains(&ios()), "unrelated platform was removed: {b}");
+    }
+}

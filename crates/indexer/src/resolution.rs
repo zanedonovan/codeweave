@@ -1,6 +1,7 @@
 //! Evidence-based fallback resolution (deliberately less aggressive than
 //! upstream's name matcher). No graph-wide lookup by unqualified name.
 mod callbacks;
+mod cfml;
 mod pascal_constants;
 use crate::corpus::optional_text;
 use anyhow::Result;
@@ -732,6 +733,7 @@ pub fn resolve(
 ) -> (Vec<Vec<Edge>>, usize) {
     let mut attempted = 0;
     let infrastructure = crate::iac_links::Context::new(fs);
+    let cfml = cfml::Files::new(fs);
     let lookup = Lookup::new(fs, pkgs, mods);
     let scope = callbacks::Scope::new(fs);
     let result = fs
@@ -777,7 +779,9 @@ pub fn resolve(
                     (n.kind == "function" && n.metadata["celeryTask"] == true)
                         .then_some((id, "celery-dispatch"))
                 };
-                let target = if r.reference_kind == "function_ref" {
+                let target = if cfml::manages(f, r) {
+                    cfml.target(f, r, covered)
+                } else if r.reference_kind == "function_ref" {
                     callback.target(r, import_blocked)
                 } else if is_module_site(r, &python_modules) {
                     lookup.python_import_file(f, &r.reference_name)
@@ -850,6 +854,8 @@ pub fn resolve(
                             json!({"basis":basis,"fnRef":true,"refKey":ref_key})
                         } else if basis == "terraform-remote-output-candidate" {
                             json!({"basis":basis,"stateVerified":false,"inputsEvaluated":false})
+                        } else if basis.starts_with("cfml-") {
+                            json!({"basis":basis,"runtimeVerified":false})
                         } else if basis == "celery-dispatch" {
                             json!({"basis":basis,"synthesizedBy":basis,"dispatchVerified":false})
                         } else {

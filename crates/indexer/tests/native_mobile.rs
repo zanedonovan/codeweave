@@ -439,3 +439,51 @@ fn exact_scip_document_owns_js_or_native_source_and_cannot_create_uniqueness() {
             .any(|n| n.metadata["synthesizedBy"] == "expo-module"));
     }
 }
+
+#[test]
+fn actual_legacy_bridge_names_drop_one_prefix_for_explicit_and_default_without_name_join() {
+    let d = tempdir().unwrap();
+    let p = d.path();
+    let mut db = Store::memory().unwrap();
+    put(
+        p,
+        "package.json",
+        r#"{"dependencies":{"react-native":"0.73.0"}}"#,
+    );
+    put(p,"entry.ts","import {NativeModules as N} from 'react-native'; export function good(){N.Payments.pay()} export function doubled(){N.RCTBills.pay()} export function wrong(){N.RCTPayments.pay()} export function bare(pay:any){pay()}");
+    let obj = |class: &str, name: &str| {
+        format!("#import <React/RCTBridgeModule.h>\n@implementation {class}\nRCT_EXPORT_MODULE({name})\nRCT_EXPORT_METHOD(pay) {{}}\n@end\n")
+    };
+    put(p, "Pay.m", &obj("Provider", "RCTPayments"));
+    put(p, "Bills.m", &obj("RKRCTBills", ""));
+    let wanted = BTreeSet::from([
+        call("good", "Pay.m", "pay"),
+        call("doubled", "Bills.m", "pay"),
+    ]);
+    assert_eq!(links(&snapshot(p, &mut db)), wanted);
+    put(p, "Empty.m", &obj("Empty", "RCT"));
+    put(p, "Collision.m", &obj("RKPayments", ""));
+    assert_eq!(
+        links(&snapshot(p, &mut db)),
+        BTreeSet::from([call("doubled", "Bills.m", "pay")])
+    );
+    fs::remove_file(p.join("Collision.m")).unwrap();
+    assert_eq!(links(&snapshot(p, &mut db)), wanted);
+    put(
+        p,
+        "package.json",
+        r#"{"dependencies":{"react-native":"*"}}"#,
+    );
+    put(p, "Plain.m", &obj("ProviderOther", "Billing"));
+    put(p,"plain.ts","import {NativeModules as N} from 'react-native'; export function billing(){N.Billing.pay()}");
+    assert_eq!(
+        links(&snapshot(p, &mut db)),
+        BTreeSet::from([call("billing", "Plain.m", "pay")])
+    );
+    put(
+        p,
+        "package.json",
+        r#"{"dependencies":{"react-native":"npm:other@0.73.0"}}"#,
+    );
+    assert!(links(&snapshot(p, &mut db)).is_empty());
+}

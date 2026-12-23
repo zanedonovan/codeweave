@@ -45,7 +45,7 @@ pub use buffers::{EmitOut, KERNEL_ABI_VERSION, META_SIZE, NODE_ROW_SIZE, EDGE_RO
 pub use langs::{grammar_for, LANGUAGES};
 pub use ids::node_id;
 pub use tree_sitter as ts;
-pub use ccpp::{certified_cpp_member_tree,recover_mangled_cpp_name,strip_cpp_template_args};
+pub use ccpp::{certified_include_eof,certified_cpp_member_tree,recover_mangled_cpp_name,strip_cpp_template_args};
 pub use kotlin::{certified_kotlin_member_tree, KOTLIN_MEMBER_RECOVERY};
 
 

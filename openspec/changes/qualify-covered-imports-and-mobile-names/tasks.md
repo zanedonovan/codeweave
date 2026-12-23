@@ -1,0 +1,6 @@
+## Acceptance
+- [x] Replayed all 24 pre-existing SCIP declarations. The reference passes 24, the port passes 13 (up from 12). Only `scip-adapter.test.ts:275` changed. See [final historical replay](../../../verification/mobile20/historical-scip.json).
+- [x] Ran 12 [same-input archive and public CLI checks](../../../verification/mobile20/public.json): previous .61, .62 upgrade, independent fresh, no-op, ambiguous/missing/recovered local import, unchanged raw compiler rows, and seven actual outgoing queries. No runtime JS load is asserted.
+- [x] Checked the 22 unmodified [mobile declarations](../../../verification/mobile20/working-raw.json), 34 static `expect` sites. Original 22 pass, port 13. Eight supplied references lack the JS caller; one Expo property differs from the original's method projection. These remain raw differences.
+- [x] Exercised 7 native-mobile tests, 6 event tests, 2 static import tests and 1 pure mobile candidate test; [SDK source and real compiler](../../../verification/mobile20/sdk-source.json) verified separately. No mobile runtime or deployment claim.
+- [x] Independent read-only product review, [four selected compiling faults caught](../../../verification/mobile20/mutations.json), strict change validation. The combined phase-wide independent release/coverage gate remains separate.

@@ -106,6 +106,9 @@ fn block_veto(root: Node, src: &str) -> (BTreeMap<String, usize>, BTreeSet<Strin
     (counts, writes)
 }
 pub(super) fn scan(u: &mut Unit, g: &GraphFile, src: &str) {
+    scan_inner(u, g, src, false)
+}
+pub(super) fn scan_inner(u: &mut Unit, g: &GraphFile, src: &str, fragment: bool) {
     if !["react-native", "expo-modules-core", "NativeComponent", "<"]
         .iter()
         .any(|x| src.contains(x))
@@ -188,11 +191,12 @@ pub(super) fn scan(u: &mut Unit, g: &GraphFile, src: &str) {
             if !unchanged(q, 0) || !origin(&m, q, "react-native", "codegenNativeComponent") {
                 continue;
             }
-            if !g
-                .path
-                .rsplit('.')
-                .nth(1)
-                .is_some_and(|n| n.ends_with("NativeComponent"))
+            if !fragment
+                && !g
+                    .path
+                    .rsplit('.')
+                    .nth(1)
+                    .is_some_and(|n| n.ends_with("NativeComponent"))
             {
                 continue;
             }
@@ -204,6 +208,9 @@ pub(super) fn scan(u: &mut Unit, g: &GraphFile, src: &str) {
             };
             let (l, literal_col) = at(literal, src);
             let col = literal_col + 1;
+            if fragment {
+                standalone::props(u, g, src, root, v, &first);
+            }
             u.specs
                 .push(node(g, "component", &first, l, col, &first, "fabric-spec"));
         }

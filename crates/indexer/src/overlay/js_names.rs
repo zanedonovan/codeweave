@@ -10,6 +10,7 @@ type Span = (usize, usize, usize);
 pub(super) struct Syntax {
     pub names: Names,
     pub calls: BTreeSet<Span>,
+    pub imports: Vec<super::covered_imports::Site>,
 }
 fn call_name(n: cg_kernel::ts::Node<'_>) -> Option<cg_kernel::ts::Node<'_>> {
     if n.kind() != "call_expression" || n.child_by_field_name("arguments")?.kind() != "arguments" {
@@ -47,7 +48,10 @@ pub(super) fn inspect(f: &GraphFile, src: &str) -> Syntax {
         anchors.entry((p, &n.name)).or_default().push(&n.id);
     }
     let mut todo = vec![t.root_node()];
-    let mut result = Syntax::default();
+    let mut result = Syntax {
+        imports: super::covered_imports::sites(t.root_node(), src),
+        ..Default::default()
+    };
     while let Some(n) = todo.pop() {
         todo.extend(children(n));
         if let Some(id) = call_name(n) {

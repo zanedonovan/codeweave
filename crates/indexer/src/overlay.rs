@@ -118,6 +118,7 @@ pub fn align(docs: Docs, paths: &BTreeSet<&str>) -> Result<(Docs, usize)> {
     }
     Ok((out, misses))
 }
+mod covered_imports;
 mod descriptor;
 mod inspect;
 mod js_names;
@@ -197,6 +198,7 @@ pub fn apply(
         .flat_map(|s| &s.files)
         .map(|f| (f.path.as_str(), f))
         .collect();
+    let import_ids = (!docs.is_empty()).then(|| covered_imports::Ids::new(files));
     for f in files.iter_mut() {
         let Some(d) = docs.get(&f.path) else { continue };
         let src = f
@@ -371,6 +373,9 @@ pub fn apply(
                     stats.unmatched += set.len();
                 }
             }
+        }
+        if let (Some(j), Some(ids)) = (js.as_ref(), import_ids.as_ref()) {
+            ids.append(f, &j.imports);
         }
         f.references = refs;
         stats.references += f.references.len();

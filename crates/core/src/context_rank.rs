@@ -10,9 +10,9 @@ pub fn distinctive(word: &str) -> bool {
         .any(|(i, c)| c == b'_' || c.is_ascii_digit() || (i > 0 && c.is_ascii_uppercase()))
 }
 fn norm(s: &str) -> String {
-    s.bytes()
-        .filter(u8::is_ascii_alphanumeric)
-        .map(|c| c.to_ascii_lowercase() as char)
+    crate::identifier_words::normalize_word(s)
+        .chars()
+        .filter(|c| c.is_alphanumeric())
         .collect()
 }
 pub fn project_tokens(repo: &str, go: Option<&str>, package: Option<&str>) -> BTreeSet<String> {
@@ -54,31 +54,22 @@ pub(crate) fn snapshot_tokens(db: &Connection, repo: &str) -> Result<BTreeSet<St
     ))
 }
 fn terms(word: &str) -> BTreeSet<String> {
-    let mut terms = BTreeSet::new();
-    for piece in word
-        .split(|c: char| !c.is_ascii_alphanumeric())
-        .filter(|s| !s.is_empty())
-    {
-        terms.insert(piece.to_ascii_lowercase());
-        let letters = piece.as_bytes();
-        let mut start = 0;
-        for i in 1..letters.len() {
-            let at_upper = letters[i].is_ascii_uppercase()
-                && (letters[i - 1].is_ascii_lowercase()
-                    || letters.get(i + 1).is_some_and(u8::is_ascii_lowercase)
-                        && letters[i - 1].is_ascii_uppercase());
-            if at_upper {
-                terms.insert(piece[start..i].to_ascii_lowercase());
-                start = i;
-            }
-        }
-        terms.insert(piece[start..].to_ascii_lowercase());
-    }
-    terms
+    let mut keys: BTreeSet<_> = crate::identifier_words::segments(word)
+        .into_iter()
+        .collect();
+    let normalized = crate::identifier_words::normalize_word(word);
+    keys.extend(
+        normalized
+            .split(|c: char| !c.is_alphanumeric())
+            .filter(|v| !v.is_empty())
+            .map(str::to_owned),
+    );
+    keys
 }
 pub struct Ranking {
     words: Vec<(String, BTreeSet<String>)>,
     path_words: Vec<BTreeSet<String>>,
+    alias_group: Vec<usize>,
     test_query: bool,
 }
 impl Ranking {
@@ -102,7 +93,20 @@ impl Ranking {
             filtered
         };
         let q = query.to_ascii_lowercase();
+        let alias_group = crate::identifier_words::alias_groups(
+            &words
+                .iter()
+                .map(|(raw, _)| {
+                    let w = crate::identifier_words::normalize_word(raw);
+                    crate::identifier_words::variants(&w)
+                        .into_iter()
+                        .map(str::to_owned)
+                        .collect()
+                })
+                .collect::<Vec<_>>(),
+        );
         Self {
+            alias_group,
             words,
             path_words,
             test_query: q.contains("test") || q.contains("spec"),
@@ -110,7 +114,7 @@ impl Ranking {
     }
     pub fn path_score(&self, path: &str) -> i32 {
         let test_path = test_name(path);
-        let path = path.to_ascii_lowercase();
+        let path = crate::identifier_words::normalize_word(path);
         let (dir, file) = path.rsplit_once('/').unwrap_or(("", &path));
         let mut score = 0;
         for word in &self.path_words {
@@ -138,12 +142,22 @@ impl Ranking {
         // Each word needs a distinct corroborating constituent. Two words
         // sharing just "logging" are one witness, not two.
         let mut used = BTreeSet::new();
-        for (_, ws) in &self.words {
+        let mut credited = BTreeSet::new();
+        for ((raw, ws), group) in self.words.iter().zip(&self.alias_group) {
+            if credited.contains(group)
+                || !distinctive(raw)
+                    && crate::identifier_words::filler(&crate::identifier_words::normalize_word(
+                        raw,
+                    ))
+            {
+                continue;
+            }
             if let Some(t) = ws
                 .iter()
                 .find(|t| parts.contains(*t) && !used.contains(t.as_str()))
             {
                 used.insert(t.as_str());
+                credited.insert(group);
             }
         }
         let hits = used.len();
@@ -194,5 +208,32 @@ mod tests {
             Ranking::new("GraphAgent backend", &p).path_score("GraphAgentFront/app.js"),
             0
         );
+    }
+}
+#[cfg(test)]
+mod alias_tests {
+    use super::*;
+    #[test]
+    fn plural_spellings_do_not_count_as_independent_evidence() {
+        let n = Node {
+            name: "WidgetsWidget".into(),
+            kind: "class".into(),
+            ..Node::default()
+        };
+        for q in ["widgets widget", "widget widgets", "widget widget"] {
+            assert_eq!(Ranking::new(q, &BTreeSet::new()).evidence(&n), (false, 1));
+        }
+        let n = Node {
+            name: "CachCacheCaches".into(),
+            kind: "class".into(),
+            ..Node::default()
+        };
+        for q in [
+            "cach cache caches",
+            "caches cach cache",
+            "cache caches cach",
+        ] {
+            assert_eq!(Ranking::new(q, &BTreeSet::new()).evidence(&n), (false, 1));
+        }
     }
 }

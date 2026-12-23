@@ -1,0 +1,326 @@
+{
+  "cli_sha256": "f0b6bfce52d2374801a65d5adedf7d56af532372222c3ea2fc8ece40236eb911",
+  "harness_sha256": {
+    "ranked_context/public.py": "05c26cf23ac16e9b7a46b9d79512437b8ef90ce26f8e9a5d5cc95049df22c2e0",
+    "quality/public_mcp.py": "6b57fe7e7054a0139d2f51dd0a20f571c99febbbd0b8ebdbbb788c3fc8cdb14c"
+  },
+  "fixture_sha256": {
+    "ranking/scripts/dataset/download.ts": "ad8332a1db7bf14a6a8a551c51995cb70b70d41045790318f44a5700d0a0ef97",
+    "ranking/src/app/capture/intro.tsx": "d276b587884a979751af3e588c682471e7f57c4e8ff47b441cc8de8a473869d6",
+    "adaptive/src/auth-interceptor.ts": "2e44c901c227c6dec7fda5fc2cfbb4d1a5569c3be763338e652f29bd0d8fad3f",
+    "adaptive/src/bridge-interceptor.ts": "9d6424394040f43a986fd2bb9afbb0c166fca610b441184942ba1dee16340e7d",
+    "adaptive/src/cache-interceptor.ts": "cef8d1dd5526476f43e53b9a0c58f2fba105305a04dae1c874c7fc6b49c2a8be",
+    "adaptive/src/codec.ts": "65e54a98003afdc4beb3ac79193966c487f89306db1f94eb47a43460cc337088",
+    "adaptive/src/dispatcher.ts": "b469888b2664f52843b6e6f7f3d602a57f8037fee0594ecca660409ca7837cf3",
+    "adaptive/src/formatter.ts": "fd35f1b55f7dd5eeb89cf9ec8073edd617e6948725633afba064d41a622b806f",
+    "adaptive/src/interceptor.ts": "dbebaee1d8247410470f36f508287e7d4df1023f0ace16c18618e7034fd418ed",
+    "adaptive/src/logging-interceptor.ts": "f91f19a3e94256da39df65796d24517d7a104ad9fbbbef09a8ddedd6e17de2c2",
+    "adaptive/src/response-formatter.ts": "527ac0da1bef41e653392fc62fb9799c20f34c312b0734f8481639b354a93216",
+    "adaptive/src/retry-interceptor.ts": "bdca3a6715609c19625c45f9b2d23377f3ae92eaad360f0c702cec100446e723"
+  },
+  "responses": {
+    "corroborated": {
+      "bytes": 2213,
+      "sourceBytes": 347,
+      "revisions": {
+        "rank-repo": "cg1-ast:5d68a9bea8b128ea167c1c212dae8239e43d7d2490eef805104e8d89cf6dedd1"
+      },
+      "confidence": "high",
+      "spine": [],
+      "presentations": {},
+      "protocol": "2025-11-25"
+    },
+    "weak": {
+      "bytes": 1162,
+      "sourceBytes": 47,
+      "revisions": {
+        "rank-repo": "cg1-ast:5d68a9bea8b128ea167c1c212dae8239e43d7d2490eef805104e8d89cf6dedd1"
+      },
+      "confidence": "low",
+      "spine": [],
+      "presentations": {},
+      "protocol": "2025-11-25"
+    },
+    "precise": {
+      "bytes": 1232,
+      "sourceBytes": 150,
+      "revisions": {
+        "rank-repo": "cg1-ast:5d68a9bea8b128ea167c1c212dae8239e43d7d2490eef805104e8d89cf6dedd1"
+      },
+      "confidence": "high",
+      "spine": [],
+      "presentations": {},
+      "protocol": "2025-11-25"
+    },
+    "no result": {
+      "bytes": 716,
+      "sourceBytes": 0,
+      "revisions": {
+        "rank-repo": "cg1-ast:5d68a9bea8b128ea167c1c212dae8239e43d7d2490eef805104e8d89cf6dedd1"
+      },
+      "confidence": "low",
+      "spine": [],
+      "presentations": {},
+      "protocol": "2025-11-25"
+    },
+    "adaptive": {
+      "bytes": 12952,
+      "sourceBytes": 2234,
+      "revisions": {
+        "rank-repo": "cg1-ast:55a4e589639eb8c7902a39fe05b4c97b3c439a296e0f9ba84199cf5f00742226"
+      },
+      "confidence": "high",
+      "spine": [
+        {
+          "column": 11,
+          "from": "method:2051efa22d4d82a91c7f02c57ae17772",
+          "kind": "calls",
+          "line": 6,
+          "repo": "rank-repo",
+          "to": "method:f7fcc5fd562a21d62d36e53656365b0c"
+        },
+        {
+          "column": 11,
+          "from": "method:f7fcc5fd562a21d62d36e53656365b0c",
+          "kind": "calls",
+          "line": 13,
+          "repo": "rank-repo",
+          "to": "method:75148241862cc0768bc14153f2ac1154"
+        }
+      ],
+      "presentations": {
+        "src/bridge-interceptor.ts": "signatures",
+        "src/cache-interceptor.ts": "signatures",
+        "src/retry-interceptor.ts": "signatures"
+      },
+      "protocol": "2025-11-25"
+    },
+    "disabled": {
+      "bytes": 13373,
+      "sourceBytes": 3216,
+      "revisions": {
+        "rank-repo": "cg1-ast:55a4e589639eb8c7902a39fe05b4c97b3c439a296e0f9ba84199cf5f00742226"
+      },
+      "confidence": "high",
+      "spine": [],
+      "presentations": {},
+      "protocol": "2025-11-25"
+    },
+    "named exceptions": {
+      "bytes": 16916,
+      "sourceBytes": 2997,
+      "revisions": {
+        "rank-repo": "cg1-ast:55a4e589639eb8c7902a39fe05b4c97b3c439a296e0f9ba84199cf5f00742226"
+      },
+      "confidence": "high",
+      "spine": [
+        {
+          "column": 11,
+          "from": "method:2051efa22d4d82a91c7f02c57ae17772",
+          "kind": "calls",
+          "line": 6,
+          "repo": "rank-repo",
+          "to": "method:f7fcc5fd562a21d62d36e53656365b0c"
+        },
+        {
+          "column": 11,
+          "from": "method:f7fcc5fd562a21d62d36e53656365b0c",
+          "kind": "calls",
+          "line": 13,
+          "repo": "rank-repo",
+          "to": "method:75148241862cc0768bc14153f2ac1154"
+        }
+      ],
+      "presentations": {
+        "src/bridge-interceptor.ts": "signatures",
+        "src/cache-interceptor.ts": "signatures",
+        "src/retry-interceptor.ts": "signatures",
+        "src/codec.ts": "focused"
+      },
+      "protocol": "2025-11-25"
+    },
+    "shared method": {
+      "bytes": 15291,
+      "sourceBytes": 2373,
+      "revisions": {
+        "rank-repo": "cg1-ast:55a4e589639eb8c7902a39fe05b4c97b3c439a296e0f9ba84199cf5f00742226"
+      },
+      "confidence": "high",
+      "spine": [
+        {
+          "column": 11,
+          "from": "method:2051efa22d4d82a91c7f02c57ae17772",
+          "kind": "calls",
+          "line": 6,
+          "repo": "rank-repo",
+          "to": "method:f7fcc5fd562a21d62d36e53656365b0c"
+        },
+        {
+          "column": 11,
+          "from": "method:f7fcc5fd562a21d62d36e53656365b0c",
+          "kind": "calls",
+          "line": 13,
+          "repo": "rank-repo",
+          "to": "method:75148241862cc0768bc14153f2ac1154"
+        }
+      ],
+      "presentations": {
+        "src/bridge-interceptor.ts": "signatures",
+        "src/cache-interceptor.ts": "signatures",
+        "src/retry-interceptor.ts": "signatures",
+        "src/auth-interceptor.ts": "signatures"
+      },
+      "protocol": "2025-11-25"
+    },
+    "controlled virtual_site": {
+      "bytes": 13035,
+      "sourceBytes": 3216,
+      "revisions": {
+        "rank-repo": "cg1-ast:55a4e589639eb8c7902a39fe05b4c97b3c439a296e0f9ba84199cf5f00742226"
+      },
+      "confidence": "high",
+      "spine": [],
+      "presentations": {},
+      "protocol": "2025-11-25"
+    },
+    "controlled contract_site": {
+      "bytes": 13037,
+      "sourceBytes": 3216,
+      "revisions": {
+        "rank-repo": "cg1-ast:55a4e589639eb8c7902a39fe05b4c97b3c439a296e0f9ba84199cf5f00742226"
+      },
+      "confidence": "high",
+      "spine": [],
+      "presentations": {},
+      "protocol": "2025-11-25"
+    },
+    "controlled no_publication": {
+      "bytes": 12228,
+      "sourceBytes": 3216,
+      "revisions": {
+        "rank-repo": "cg1-ast:55a4e589639eb8c7902a39fe05b4c97b3c439a296e0f9ba84199cf5f00742226"
+      },
+      "confidence": "high",
+      "spine": [],
+      "presentations": {},
+      "protocol": "2025-11-25"
+    },
+    "controlled missing_column": {
+      "bytes": 13006,
+      "sourceBytes": 3216,
+      "revisions": {
+        "rank-repo": "cg1-ast:55a4e589639eb8c7902a39fe05b4c97b3c439a296e0f9ba84199cf5f00742226"
+      },
+      "confidence": "high",
+      "spine": [],
+      "presentations": {},
+      "protocol": "2025-11-25"
+    },
+    "ambiguous base": {
+      "bytes": 13373,
+      "sourceBytes": 3216,
+      "revisions": {
+        "rank-repo": "cg1-ast:44bfa0f3e25dd6e61f6c70c444ed71a790f5be37da09e5d2bc0d2a653348b2e6"
+      },
+      "confidence": "high",
+      "spine": [],
+      "presentations": {},
+      "protocol": "2025-11-25"
+    },
+    "missing dispatch": {
+      "bytes": 12717,
+      "sourceBytes": 3156,
+      "revisions": {
+        "rank-repo": "cg1-ast:fdf6b678bae1adbdcefe625b01d0523265f3db370fb746904466d0562cb84c3f"
+      },
+      "confidence": "high",
+      "spine": [],
+      "presentations": {},
+      "protocol": "2025-11-25"
+    },
+    "protected": {
+      "bytes": 1057,
+      "sourceBytes": 0,
+      "revisions": {
+        "rank-repo": "cg1-ast:3d1f7d2bf42c1c5ef930b74ee6532ea7c6f161e45d372b9f3e2c4a63fbcd55cc"
+      },
+      "confidence": "high",
+      "spine": [],
+      "presentations": {},
+      "protocol": "2025-11-25"
+    },
+    "no retained source": {
+      "bytes": 9354,
+      "sourceBytes": 0,
+      "revisions": {
+        "rank-repo": "cg1-ast:b8e703ae72d7c65f339e407cd372ef2e0ab5327881b221ae2b1f9d145b7c9eee"
+      },
+      "confidence": "high",
+      "spine": [],
+      "presentations": {},
+      "protocol": "2025-11-25"
+    }
+  },
+  "assertions": {
+    "corroborated CLI = SDK": true,
+    "corroborated budgets": true,
+    "corroborated ahead of common exact FLAT": true,
+    "weak CLI = SDK": true,
+    "weak budgets": true,
+    "weak has honest next action": true,
+    "precise CLI = SDK": true,
+    "precise budgets": true,
+    "exact survives": true,
+    "no result CLI = SDK": true,
+    "no result budgets": true,
+    "no manufactured answer": true,
+    "adaptive CLI = SDK": true,
+    "adaptive budgets": true,
+    "disabled CLI = SDK": true,
+    "disabled budgets": true,
+    "two exact on-source call sites": true,
+    "bridge bodies absent + signatures present": true,
+    "bridge opt-out restores bytes": true,
+    "cache bodies absent + signatures present": true,
+    "cache opt-out restores bytes": true,
+    "retry bodies absent + signatures present": true,
+    "retry opt-out restores bytes": true,
+    "distinct formatter full": true,
+    "on-spine logging full": true,
+    "smaller retained source, not a token claim": true,
+    "named exceptions CLI = SDK": true,
+    "named exceptions budgets": true,
+    "named unique callable spared": true,
+    "base-method body only": true,
+    "shared method CLI = SDK": true,
+    "shared method budgets": true,
+    "ambiguous method name not exemption": true,
+    "controlled virtual_site CLI = SDK": true,
+    "controlled virtual_site budgets": true,
+    "virtual_site cannot prove a call spine": true,
+    "controlled contract_site CLI = SDK": true,
+    "controlled contract_site budgets": true,
+    "contract_site cannot prove a call spine": true,
+    "controlled no_publication CLI = SDK": true,
+    "controlled no_publication budgets": true,
+    "no_publication cannot prove a call spine": true,
+    "controlled missing_column CLI = SDK": true,
+    "controlled missing_column budgets": true,
+    "missing_column cannot prove a call spine": true,
+    "ambiguous base CLI = SDK": true,
+    "ambiguous base budgets": true,
+    "duplicate type keeps bodies": true,
+    "missing dispatch CLI = SDK": true,
+    "missing dispatch budgets": true,
+    "no edge means no suppression": true,
+    "protected CLI = SDK": true,
+    "protected budgets": true,
+    "protected value withheld from navigation": true,
+    "no retained source CLI = SDK": true,
+    "no retained source budgets": true,
+    "no source no skeleton": true,
+    "tool log omits private marker": true,
+    "binary unchanged": true
+  },
+  "pass": true
+}

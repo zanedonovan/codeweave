@@ -1,0 +1,84 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "scope": "Native CLI index/callers/callees/impact; declaration identity from read-only persisted SQLite rows.",
+  "profile": "graph",
+  "binary_sha256": "f0b6bfce52d2374801a65d5adedf7d56af532372222c3ea2fc8ece40236eb911",
+  "describes": {
+    "graph": [
+      "Graph Queries getCallers() and getCallees()",
+      "Graph Queries getImpactRadius()"
+    ]
+  },
+  "inputs_sha256": {
+    "graph": "a6525d9b789ce10419d5ad1c1e6b256b24203037ba494f1fca1e401ddb86be79"
+  },
+  "adapters_sha256": {
+    "graph-adapter.mjs": "5f6063200974337d31c180381eb30485ccf326d1281ddecff70eeb3c61316b97",
+    "adapter.mjs": "afe26663124b8f4de706ea35df062e52c9923101d83539b1af3f752506b03ee5"
+  },
+  "reference_passed": 5,
+  "native_passed": 5,
+  "total": 5,
+  "cases": [
+    {
+      "file": "graph.test.ts",
+      "title": "Graph Queries getCallers() and getCallees() should get callees of a function",
+      "line": 293,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "graph.test.ts",
+      "title": "Graph Queries getCallers() and getCallees() should get callers of a function",
+      "line": 279,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "graph.test.ts",
+      "title": "Graph Queries getCallers() and getCallees() treats class instantiation as a caller/callee of the class (#774)",
+      "line": 306,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "graph.test.ts",
+      "title": "Graph Queries getImpactRadius() does not drag in sibling members via the structural contains edge (#536)",
+      "line": 341,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "graph.test.ts",
+      "title": "Graph Queries getImpactRadius() should calculate impact radius",
+      "line": 327,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    }
+  ]
+}

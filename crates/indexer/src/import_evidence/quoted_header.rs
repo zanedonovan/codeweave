@@ -2,11 +2,13 @@
 //! directory on conventional toolchains. We index this source relationship,
 //! not the actual compiler invocation or its include path/header maps.
 use super::*;
+use crate::cpp_includes::{directive, Configuration, Include, Metadata};
 
 #[derive(Default)]
 pub(super) struct Evidence {
     headers: BTreeMap<String, Option<Target>>,
-    includes: Vec<(String, Site)>,
+    includes: Vec<(Include, Site)>,
+    selected: Vec<Option<String>>,
 }
 impl Evidence {
     pub fn file(&mut self, f: &GraphFile, src: &str) -> bool {
@@ -30,45 +32,49 @@ impl Evidence {
                     }));
             }
         }
-        src.contains("include") && src.contains('"')
+        src.contains("include")
     }
     pub fn scan(&mut self, f: &GraphFile, root: Node<'_>, src: &str) {
         let refs = References::of(f, "imports", src);
         for n in children(root).filter(|n| n.kind() == "preproc_include") {
-            let Some(path) = n
-                .child_by_field_name("path")
-                .filter(|p| p.kind() == "string_literal")
-            else {
+            let Some(inc) = directive(n, src) else {
                 continue;
             };
-            let Some(name) = text(path, src)
-                .strip_prefix('"')
-                .and_then(|x| x.strip_suffix('"'))
-            else {
+            let Some(r) = refs.at(n, &inc.spelling) else {
                 continue;
             };
-            if name.is_empty()
-                || name.starts_with('.')
-                || !name
-                    .bytes()
-                    .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'.' | b'_' | b'-'))
-            {
-                continue;
-            }
-            let Some(r) = refs.at(n, name) else { continue };
-            let sibling = Path::new(&f.path).with_file_name(name);
-            if let Some(s) = sibling.to_str() {
-                self.includes.push((s.to_owned(), Site::new(f, r)));
-            }
+            self.includes.push((inc, Site::new(f, r)));
         }
     }
+    pub fn prepare(&mut self, root: &cap_std::fs::Dir, abs: &Path) -> Vec<Option<String>> {
+        if self.includes.is_empty() {
+            return vec![];
+        }
+        let cfg = Configuration::load(root, abs);
+        let mut meta = Metadata::default();
+        let indexed = self.headers.keys().map(String::as_str).collect();
+        self.selected = self
+            .includes
+            .iter()
+            .map(|(i, site)| cfg.resolve(&site.path, i, &indexed, root, &mut meta))
+            .collect();
+        self.selected.clone()
+    }
     pub fn link(self, covered: &Covered<'_>, out: &mut Links) {
-        for (path, site) in self.includes {
+        for ((inc, site), selected) in self.includes.into_iter().zip(self.selected) {
+            let Some(path) = selected else { continue };
             if let Some(Some(target)) = self.headers.get(&path) {
                 site.emit(
                     target,
                     "imports",
-                    "c-family-literal-sibling-header",
+                    if inc.quoted
+                        && !inc.spelling.contains('/')
+                        && Path::new(&site.path).with_file_name(&inc.spelling) == Path::new(&path)
+                    {
+                        "c-family-literal-sibling-header"
+                    } else {
+                        "c-family-tu-header"
+                    },
                     covered,
                     out,
                 );

@@ -1,0 +1,48 @@
+{
+  "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "scope": "Four named compiling mutations, not exhaustive.",
+  "source_sha256": {
+    "native_mobile.rs": "f5e5deb76ff1478250af9f79d48db8f41f14c14af2b4548e87cc8a394845277d",
+    "native_mobile/legacy.rs": "191c8117cb53e4eb2dc402d9218574d402770e59ffd8eb9c2501005ed6dd1ec5",
+    "overlay/covered_imports.rs": "4aa51158eab7df6292373edb0ac3109b6ddaf0f6c45ec991e7bd475a5812829f"
+  },
+  "test_sha256": "de9b660ebba066178db5b2baf7303b72f9725897cbd56a36cb93bdf7edbbfdbb",
+  "script_sha256": "3cfd5d3e0c27094fe9099b1f7f3352a36cf0924563d3796d1bfb59dabb855c89",
+  "support_sha256": "db7b9179bff17f0dd91598dad9e96be0a391e95b441cd5d9c5aa0861dc935c8a",
+  "records": [
+    {
+      "baseline": "lib",
+      "tests": 2,
+      "binary_sha256": "47c0e465c670e34018b71107c3adf2a850bfd757fcec7036ac058406646e8713"
+    },
+    {
+      "name": "conflicting-relative-candidates-first",
+      "test": "overlay::covered_imports::tests::exact_source_coordinates_static_only_and_ambiguous_destinations",
+      "state": "killed",
+      "binary_sha256": "ceb024d095e49a4d413bfa4a43078048a62bb9442aaf67937490057c1116f041"
+    },
+    {
+      "name": "re-export-as-static-import",
+      "test": "overlay::covered_imports::tests::exact_source_coordinates_static_only_and_ambiguous_destinations",
+      "state": "killed",
+      "binary_sha256": "8c056d031fbe2fb33455e40c05f1ef0d63a65d280dade997dc7267ad32cc68df"
+    },
+    {
+      "baseline": "integration",
+      "tests": 7,
+      "binary_sha256": "fd6056a0a27e09381ec8230677ace4bd352b332a9371ea2cac4533718f4d578a"
+    },
+    {
+      "name": "retain-legacy-RK-prefix",
+      "test": "actual_legacy_bridge_names_drop_one_prefix_for_explicit_and_default_without_name_join",
+      "state": "killed",
+      "binary_sha256": "0cad3db56375083f184f50b2526c14ca72cdb6ff4add1211ee084bfdf79a0cd5"
+    },
+    {
+      "name": "ignore-prefix-SDK-version",
+      "test": "actual_legacy_bridge_names_drop_one_prefix_for_explicit_and_default_without_name_join",
+      "state": "killed",
+      "binary_sha256": "80500902e9bae1a0f48651a56cfd17dcce73ee46741de308bb76756df84f7acf"
+    }
+  ]
+}

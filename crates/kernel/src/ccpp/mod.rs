@@ -69,6 +69,7 @@
 //! encoding-dependent and the wasm recovery is canonical.
 
 mod eof_include;
+pub use eof_include::certify as certified_include_eof;
 mod member_operator;
 pub use member_operator::certified_cpp_member_tree;
 

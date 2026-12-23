@@ -1,9 +1,12 @@
 //! Root-confined source discovery. Ignore files are data, never executed.
+mod settings;
 mod workspace;
 use anyhow::{bail, Context, Result};
 use cap_std::{ambient_authority, fs::Dir};
 use ignore::gitignore::{Gitignore, GitignoreBuilder};
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
+pub use settings::ProjectPolicy;
+pub(crate) use settings::{read_project_leaf, ProjectLeaf};
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::Read;
 use std::path::Path;
@@ -81,15 +84,6 @@ const BUILTIN: &[&str] = &[
     "venv",
     "web_modules",
 ];
-#[derive(Default, Deserialize)]
-#[serde(default, rename_all = "camelCase")]
-struct Config {
-    value_references: Option<bool>,
-    exclude: Vec<String>,
-    include: Vec<String>,
-    extensions: BTreeMap<String, String>,
-    include_ignored: Vec<String>,
-}
 #[derive(Default, Serialize, Debug)]
 #[serde(rename_all = "camelCase")]
 pub struct Census {
@@ -127,14 +121,7 @@ fn matcher(root: &Path, lines: &[String]) -> Result<Gitignore> {
 /// Validate only the scanner's known settings and its ignore syntax, without
 /// reading a source file. Configuration values never appear in errors.
 pub fn validate_project_settings(text: &str) -> Result<()> {
-    anyhow::ensure!(text.len() <= 1024 * 1024, "project configuration too large");
-    let config: Config = serde_json::from_str(text)
-        .map_err(|_| anyhow::anyhow!("invalid project configuration types or JSON"))?;
-    for rules in [&config.include, &config.exclude, &config.include_ignored] {
-        matcher(Path::new("."), rules)
-            .map_err(|_| anyhow::anyhow!("invalid project ignore pattern"))?;
-    }
-    Ok(())
+    ProjectPolicy::parse(text).map(drop)
 }
 pub(crate) fn read(dir: &Dir, path: &Path, limit: u64) -> Result<Vec<u8>> {
     let f = dir
@@ -176,11 +163,7 @@ fn scan_with(
     mut discovery: Discovery,
     probe: Option<&str>,
 ) -> Result<(Corpus, Scope)> {
-    let cfg = optional_text(&dir, Path::new("spannercg.json"))?
-        .map(|t| serde_json::from_str::<Config>(&t))
-        .transpose()
-        .context("invalid spannercg.json; no changes published")?
-        .unwrap_or_default();
+    let cfg = ProjectPolicy::load(&dir)?;
     let patterns: Vec<_> = cfg
         .exclude
         .into_iter()
@@ -199,11 +182,7 @@ fn scan_with(
         include: matcher(root, &cfg.include)?,
         force_roots: workspace::include_roots(&cfg.include),
         embedded: matcher(root, &cfg.include_ignored)?,
-        extensions: cfg
-            .extensions
-            .into_iter()
-            .map(|(k, v)| (k.trim_start_matches('.').to_ascii_lowercase(), v))
-            .collect(),
+        extensions: cfg.extensions,
         files: vec![],
         aux_paths: BTreeMap::new(),
         report,
@@ -418,13 +397,14 @@ impl Scanner<'_> {
                 continue;
             }
             let mut head = Vec::new();
-            if ext == "h" && !self.extensions.contains_key("h") {
+            let override_key = format!(".{ext}");
+            if ext == "h" && !self.extensions.contains_key(&override_key) {
                 self.dir.open(&p)?.take(32768).read_to_end(&mut head)?;
             }
             let sample = String::from_utf8_lossy(&head);
             let Some(lang) = self
                 .extensions
-                .get(&ext)
+                .get(&override_key)
                 .map(String::as_str)
                 .or_else(|| cg_extract::detect_language(&s, &sample))
             else {
@@ -509,16 +489,7 @@ pub fn repo_id_held(fd: std::fs::File) -> Result<Option<String>> {
     repo_id_from(&Dir::from_std_file(fd))
 }
 fn repo_id_from(dir: &Dir) -> Result<Option<String>> {
-    let data = optional_text(dir, Path::new("spannercg.json"))?;
-    #[derive(Deserialize)]
-    #[serde(rename_all = "camelCase")]
-    struct Identity {
-        repo_id: Option<String>,
-    }
-    data.map(|s| serde_json::from_str::<Identity>(&s))
-        .transpose()
-        .context("invalid spannercg.json")
-        .map(|v| v.and_then(|i| i.repo_id))
+    Ok(ProjectPolicy::load(dir)?.repo_id())
 }
 
 /// Non-source initializer fragments are never indexed themselves. The (device,

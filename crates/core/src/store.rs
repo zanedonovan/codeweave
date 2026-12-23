@@ -45,6 +45,20 @@ fn segments(s: &str) -> String {
         }
         previous = c;
     }
+    // Retain every original token and position (including repeats and terms
+    // after the 12th): the public query command shares this FTS column.
+    // Append only genuinely new normalized postings for bounded explore.
+    let mut extra = crate::identifier_words::segments(s);
+    for legacy in out.split_whitespace() {
+        extra.retain(|word| word != legacy);
+        if extra.is_empty() {
+            break;
+        }
+    }
+    for word in extra {
+        out.push(' ');
+        out.push_str(&word);
+    }
     out
 }
 fn validate(db: &Connection) -> Result<()> {

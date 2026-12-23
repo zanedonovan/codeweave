@@ -45,6 +45,9 @@ pub fn inspect(framework: &str, path: &str, source: &str) -> Result<Candidates> 
     ensure!(valid_path(path), "invalid repository-relative source path");
     let mut result = Candidates::default();
     match framework {
+        "expo" | "fabric" => {
+            return crate::native_mobile::standalone::inspect(framework, path, source)
+        }
         "drupal" => drupal::inspect(path, source, &mut result)?,
         "django" | "flask" | "fastapi" => {
             if cg_extract::detect_language(path, source) == Some("python") {
@@ -94,4 +97,13 @@ fn valid_path(path: &str) -> bool {
 }
 fn metadata(framework: &str) -> serde_json::Value {
     serde_json::json!({"framework":framework,"scope":"syntaxCandidate","registrationVerified":false})
+}
+
+/// Recognize source or manifest spelling, never registration or runtime reachability.
+pub fn react_native_source_signal(path: &str, source: &str) -> Result<bool> {
+    ensure!(
+        valid_path(path) && source.len() <= 1024 * 1024,
+        "invalid mobile input path or size"
+    );
+    Ok(crate::native_mobile::standalone::rn_signal(path, source))
 }

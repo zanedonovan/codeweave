@@ -691,6 +691,14 @@ fn explore_mode(
     // substring match, even if an alphabetically earlier file also matched.
     // Preserve the established database ordering for ties.
     let parsed = crate::query_syntax::parse_native_query(&query);
+    let mut lexical = crate::lexical_retrieval::lookup(db, repo, &parsed)?;
+    let mut seen_ids: BTreeSet<_> = hits.iter().map(|n| n.id.clone()).collect();
+    hits.extend(
+        lexical
+            .nodes
+            .drain(..)
+            .filter(|n| seen_ids.insert(n.id.clone())),
+    );
     let words: Vec<_> = parsed
         .text
         .split_whitespace()
@@ -700,6 +708,7 @@ fn explore_mode(
         &parsed.text,
         &crate::context_rank::snapshot_tokens(db, repo)?,
     );
+    let sibling_files = crate::lexical_retrieval::named_siblings(&words, &hits);
     let legacy_rank = |n: &Node| {
         if words.iter().any(|w| {
             n.name.eq_ignore_ascii_case(w)
@@ -727,7 +736,7 @@ fn explore_mode(
         }
         5
     };
-    let rank = |n: &Node| {
+    let rank = |n: &Node, local: bool| {
         let (exact, count) = policy.evidence(n);
         let legacy = legacy_rank(n);
         // Keep explicit symbol and file choices ahead of prose. A dictionary
@@ -736,7 +745,9 @@ fn explore_mode(
             0
         } else if (1..=4).contains(&legacy) {
             1
-        } else if count >= 2 {
+        } else if local && legacy == 0 && sibling_files.contains(n.file_path.as_str()) {
+            1
+        } else if count >= 2 || local && lexical.scores.contains_key(&n.id) {
             2
         } else if legacy == 0 {
             3
@@ -750,8 +761,8 @@ fn explore_mode(
             std::cmp::Reverse(policy.path_score(&n.file_path)),
         )
     };
-    hits.sort_by_cached_key(&rank);
-    let mut truncated = hits.len() > 24;
+    hits.sort_by_cached_key(|n| rank(n, true));
+    let mut truncated = hits.len() > 24 || lexical.limited;
     hits.truncate(24);
     let mut keys = BTreeSet::new();
     let mut files = BTreeSet::new();
@@ -787,7 +798,7 @@ fn explore_mode(
         .collect();
     // Public entry points in explicitly named files may have arrived through a
     // reference, not the initial symbol lookup. Keep them ahead of boilerplate.
-    candidates.sort_by_cached_key(|(_, n)| rank(n));
+    candidates.sort_by_cached_key(|(k, n)| rank(n, k.repo == repo));
     let mut blocks = 0;
     for (k, n) in candidates {
         if task.is_some() && !crate::task_context::bounded_identity(n) {
@@ -813,8 +824,10 @@ fn explore_mode(
             let (exact, count) = policy.evidence(n);
             item["entryEvidence"] = json!(if exact {
                 "distinctiveExact"
-            } else if count >= 2 {
+            } else if count >= 2 || lexical.scores.get(&n.id).is_some_and(|v| *v >= 2) {
                 "multipleNameTerms"
+            } else if lexical.scores.contains_key(&n.id) {
+                "nameSegment"
             } else {
                 "weakLexical"
             });

@@ -65,6 +65,9 @@ fn decl_call<'a>(n: Node, src: &'a str, swift: bool) -> Option<Reg<'a>> {
     })
 }
 pub(super) fn scan(u: &mut Unit, g: &GraphFile, src: &str) {
+    scan_inner(u, g, src, false)
+}
+pub(super) fn scan_inner(u: &mut Unit, g: &GraphFile, src: &str, fragment: bool) {
     let swift = g.language == "swift";
     let Some(tree) = parse(&g.language, src).filter(|tr| !tr.root_node().has_error()) else {
         return;
@@ -83,17 +86,17 @@ pub(super) fn scan(u: &mut Unit, g: &GraphFile, src: &str) {
             .map(|v| t(v, src).trim().trim_end_matches(';').trim().into())
             .collect()
     };
-    if swift && !imports.contains("import ExpoModulesCore") {
+    if !fragment && swift && !imports.contains("import ExpoModulesCore") {
         return;
     }
-    if !swift && !imports.contains("import expo.modules.kotlin.modules.Module") {
+    if !fragment && !swift && !imports.contains("import expo.modules.kotlin.modules.Module") {
         return;
     }
     let syntax_only =
         !swift && !imports.contains("import expo.modules.kotlin.modules.ModuleDefinition");
     // Only the literal, unambiguous import context is supported for tentative
     // Kotlin registrations. Competing imports/aliases/star scopes are not proof.
-    if syntax_only && imports.len() != 1 {
+    if !fragment && syntax_only && imports.len() != 1 {
         return;
     }
 
@@ -235,6 +238,36 @@ pub(super) fn scan(u: &mut Unit, g: &GraphFile, src: &str) {
                 })
                 .count()
         {
+            continue;
+        }
+        if fragment {
+            let ns = regs.iter().filter(|r| r.kind == "Name").collect::<Vec<_>>();
+            let qualifier = match ns.as_slice() {
+                [] => cname,
+                [r] if !r.has_body => r.name.as_str(),
+                _ => continue,
+            };
+            for r in &regs {
+                if matches!(r.kind, "Function" | "AsyncFunction" | "Property")
+                    && r.has_body
+                    && regs.iter().filter(|q| q.name == r.name).count() == 1
+                {
+                    let kind = if r.kind == "Property" {
+                        "property"
+                    } else {
+                        "method"
+                    };
+                    u.specs.push(node(
+                        g,
+                        kind,
+                        &r.name,
+                        r.l,
+                        r.c,
+                        &format!("{qualifier}.{}", r.name),
+                        "expo-declaration-syntax",
+                    ));
+                }
+            }
             continue;
         }
         let mut names = regs.iter().filter(|r| r.kind == "Name" && !r.has_body);

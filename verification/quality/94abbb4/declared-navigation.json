@@ -1,0 +1,259 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "native_sha256": "f0b6bfce52d2374801a65d5adedf7d56af532372222c3ea2fc8ece40236eb911",
+  "suites_sha256": {
+    "mcp-files-path-normalization": "94659a9b39644cfd4c9d2f60f02b786be887a480794463a45c7df4b14a4166d3",
+    "same-name-disambiguation": "7b2614764d57831b36f597606c44bec9b81de2a0a9002b4723a8f25c29798e29"
+  },
+  "harness_sha256": {
+    "scoped_navigation/original.py": "a27c39e641ab90ef18d7549f12ec3c38e0733d03f3d16e7473294d2a85ec44c9",
+    "scoped_navigation/sites.cjs": "d220fb0eaacc30c25dbd7c7d812084b7dd7f449c69837b9d42bd8355917de216",
+    "scoped_navigation/adapter.mjs": "74324476ae97a7a7b85f5f9c20b7262829b9b656b3fe131e83a880b60332451c",
+    "config_navigation/adapter.mjs": "edd064c528f58a9d91c00b9f46b5c3bc86f86a6ae05bf08c9cc89eba4a9eb509",
+    "portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7"
+  },
+  "sdk_transport_sha256": "edd064c528f58a9d91c00b9f46b5c3bc86f86a6ae05bf08c9cc89eba4a9eb509",
+  "fixture_sha256": {
+    "apps/admin/src/users/user.controller.ts": "4e7e3958d94e4916d75ce9197ffae5817ae1e08674bb55bb48466728edbe0734",
+    "apps/admin/src/users/user.repository.ts": "b20e076896a459a7cc0085ed3e0ba1570de0bf60af400d9a499aba5ea23fe0df",
+    "apps/admin/src/users/user.service.ts": "023467b75f54c4d560e8906a7e88e5a165bb49bdf62713230a61517770a4a83c",
+    "apps/billing/src/users/user.controller.ts": "4e7e3958d94e4916d75ce9197ffae5817ae1e08674bb55bb48466728edbe0734",
+    "apps/billing/src/users/user.repository.ts": "df87154539f899b5b809fbbf6b4217b88bdc943439ed6969cfef450d9ec5700c",
+    "apps/billing/src/users/user.service.ts": "b671a3cdb4f7b26e761c672142d481beb8bb0e13822d439a61d64cd35d32ba0b"
+  },
+  "scope": "Original Vitest expectations, reference ToolHandler vs real native MCP output. Node and incoming-edge API use read-only native graph rows. Six same-name assertions include Markdown rendering and a widening fallback not promised by the native API.",
+  "cases": [
+    {
+      "file": "mcp-files-path-normalization.test.ts",
+      "title": "spannercg_files path normalization does not match sibling directories that share a prefix",
+      "line": 112,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "mcp-files-path-normalization.test.ts",
+      "title": "spannercg_files path normalization matches a real subdirectory prefix",
+      "line": 78,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "mcp-files-path-normalization.test.ts",
+      "title": "spannercg_files path normalization normalizes Windows backslashes",
+      "line": 103,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "mcp-files-path-normalization.test.ts",
+      "title": "spannercg_files path normalization tolerates a leading \"./\" on a real subdirectory",
+      "line": 91,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "mcp-files-path-normalization.test.ts",
+      "title": "spannercg_files path normalization tolerates a leading slash on a real subdirectory",
+      "line": 85,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "mcp-files-path-normalization.test.ts",
+      "title": "spannercg_files path normalization tolerates a trailing slash on a real subdirectory",
+      "line": 97,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "mcp-files-path-normalization.test.ts",
+      "title": "spannercg_files path normalization treats path=\"\" as project root",
+      "line": 70,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "mcp-files-path-normalization.test.ts",
+      "title": "spannercg_files path normalization treats path=\".\" as project root",
+      "line": 70,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "mcp-files-path-normalization.test.ts",
+      "title": "spannercg_files path normalization treats path=\"./\" as project root",
+      "line": 70,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "mcp-files-path-normalization.test.ts",
+      "title": "spannercg_files path normalization treats path=\".//\" as project root",
+      "line": 70,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "mcp-files-path-normalization.test.ts",
+      "title": "spannercg_files path normalization treats path=\"/\" as project root",
+      "line": 70,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "mcp-files-path-normalization.test.ts",
+      "title": "spannercg_files path normalization treats path=\"//\" as project root",
+      "line": 70,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "mcp-files-path-normalization.test.ts",
+      "title": "spannercg_files path normalization treats path=\"\\\\\" as project root",
+      "line": 70,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "same-name-disambiguation.test.ts",
+      "title": "same-named symbols across apps (#764) callees: grouped the same way",
+      "line": 145,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"ambiguous\":true,\"found\":true,\"group\u2026' to contain '2 distinct definitions'"
+      }
+    },
+    {
+      "file": "same-name-disambiguation.test.ts",
+      "title": "same-named symbols across apps (#764) callers: `file` narrows to one definition (flat list, no stale aggregation note)",
+      "line": 118,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "same-name-disambiguation.test.ts",
+      "title": "same-named symbols across apps (#764) callers: a non-matching `file` falls back to all definitions with a note",
+      "line": 129,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"ambiguous\":false,\"found\":false,\"mat\u2026' to contain 'no definition of \"findAll\" matches fi\u2026'"
+      }
+    },
+    {
+      "file": "same-name-disambiguation.test.ts",
+      "title": "same-named symbols across apps (#764) callers: one section per distinct definition, each with only its own callers",
+      "line": 102,
+      "expect_sites": 5,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"ambiguous\":true,\"found\":true,\"group\u2026' to contain '2 distinct definitions'"
+      }
+    },
+    {
+      "file": "same-name-disambiguation.test.ts",
+      "title": "same-named symbols across apps (#764) graph keeps the apps apart: no cross-app edges at all",
+      "line": 90,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "same-name-disambiguation.test.ts",
+      "title": "same-named symbols across apps (#764) impact: separate blast radius per definition, never a merged one",
+      "line": 135,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "native": {
+        "status": "failed",
+        "failure": "AssertionError: expected '{\"ambiguous\":true,\"found\":true,\"group\u2026' to contain '2 distinct definitions'"
+      }
+    }
+  ]
+}

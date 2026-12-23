@@ -9,6 +9,8 @@ mod query;
 mod search;
 pub mod query_syntax;
 pub mod context_rank;
+pub mod identifier_words;
+mod lexical_retrieval;
 mod adaptive_context;
 
 mod affected;

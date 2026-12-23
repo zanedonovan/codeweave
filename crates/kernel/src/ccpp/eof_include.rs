@@ -4,7 +4,7 @@
 //! newline makes the *whole file* error-free.
 use tree_sitter::{Parser, Tree};
 
-pub(super) fn certify(parser: &mut Parser, tree: &Tree, src: &str) -> Option<(usize, usize)> {
+pub fn certify(parser: &mut Parser, tree: &Tree, src: &str) -> Option<(usize, usize)> {
     if src.ends_with('\n') || !src.ends_with(['>', '"']) {
         return None;
     }

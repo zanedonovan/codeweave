@@ -1,0 +1,56 @@
+{
+  "level": "authored local .54 CLI/SQLite source-navigation controls, not an Apple build",
+  "product": "a3406688d1c3d7d7109e698c1194f6db53d044e2",
+  "integrated_sha": "582ad980cd4843be9537cf13792f1102eecaa77f",
+  "cli_sha256": "f0b6bfce52d2374801a65d5adedf7d56af532372222c3ea2fc8ece40236eb911",
+  "runner_sha256": "ef1119667167522cb8a94b6a33a1e7db02f79d94af918e170a540a9bd0774883",
+  "fixtures": {
+    "Chart.swift": "cc8bc7ddae3cc58d98ac1cc346f6951f2ef6699c41df95904765b20575917a9e",
+    "Caller.m": "35f5578f7ddd3cd4d42d4f3885e876d4d2700562e118d0312599d98aac7ccec0"
+  },
+  "results": [
+    {
+      "stage": "cold",
+      "revision": "cg1-ast:20301e03a399932ef61b8e3dfab00b212b0f99785221fa9710d371205395377f",
+      "extracted": 2,
+      "reused": 0,
+      "stored_source": false,
+      "declared_selectors": [
+        "ping:"
+      ],
+      "getter_only": [
+        "title"
+      ],
+      "objc_caller_edges_to_swift": 0,
+      "public_node_read": true
+    },
+    {
+      "stage": "identical",
+      "revision": "cg1-ast:20301e03a399932ef61b8e3dfab00b212b0f99785221fa9710d371205395377f",
+      "extracted": 0,
+      "reused": 2,
+      "stored_source": false,
+      "declared_selectors": [
+        "ping:"
+      ],
+      "getter_only": [
+        "title"
+      ],
+      "objc_caller_edges_to_swift": 0,
+      "public_node_read": true
+    },
+    {
+      "stage": "remove-attribute",
+      "revision": "cg1-ast:051ac1f59e72ca01aa76bc6b90698c7f3053796d48552cbb035ff4f6b1497830",
+      "extracted": 1,
+      "reused": 1,
+      "stored_source": false,
+      "declared_selectors": [],
+      "getter_only": [
+        "title"
+      ],
+      "objc_caller_edges_to_swift": 0,
+      "public_node_read": true
+    }
+  ]
+}

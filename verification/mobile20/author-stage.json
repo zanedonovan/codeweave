@@ -1,0 +1,18 @@
+{
+  "scope": "Author-stage observation before final source freeze; same cohorts as the final reports, not additional tests or a release. The compiled files may be retired.",
+  "cli_sha256": "5f2a2f3d95865c157fc65042bb8a8b2616f6f96e973855a86fbdf07e0f6de1c8",
+  "mobile_sdk_sha256": "e40dab0265ed979782bb2fe8964349ea4204e0d5333489c73eb39d5c35eded62",
+  "scip_sdk_sha256": "73b8954bdf9cc3b3f4e55a52b55bd32749d9d305ae15b0ea96b8601b585a7f7a",
+  "mobile": {
+    "reference": 22,
+    "rust": 13,
+    "total": 22
+  },
+  "historical_scip": {
+    "reference": 24,
+    "rust": 13,
+    "total": 24
+  },
+  "mobile_observation_sha256": "13b3885e852d1159d09477613c009516fcb8c321ae56a456c0ac0ef15167ebdc",
+  "historical_scip_observation_sha256": "713c01e28d1f4043c2fe9cb6ae2745bdfc1e50874c80f330aa100f1071281ad5"
+}

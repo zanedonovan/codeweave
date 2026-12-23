@@ -1,0 +1,4 @@
+- [x] Implement shared source parser, inert per-TU configuration and bounded checkout inspection.
+- [x] Verify file coordinates, search order, ambiguity, authorities, ignored paths, config-only retraction/restoration, no-op and fresh equivalence.
+- [x] Execute thirteen complete upstream cases and real GCC/Clang controls without running repository commands.
+- [x] Obtain independent source review, freeze and document limitations.

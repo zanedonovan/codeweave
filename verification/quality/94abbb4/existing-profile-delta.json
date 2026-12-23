@@ -1,0 +1,31 @@
+{
+  "reference": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "previous_product": "5322e00c007f032464a4f9f633b98ff9dd9f481c",
+  "current_product": "94abbb49374b1f8b5442ea02f512cca80be43534",
+  "counts": {
+    "existing_executed_pairs": 1384,
+    "previous_native_pass": 1224,
+    "current_native_pass": 1225
+  },
+  "gains": [
+    {
+      "profile": "p19-scip",
+      "file": "scip-adapter.test.ts",
+      "line": 275,
+      "case": "applyScipOverlay (write-time partition) consumes covered files’ non-import refs but keeps imports edges",
+      "previous": "failed",
+      "current": "passed"
+    }
+  ],
+  "losses": [],
+  "reference_outcome_changes": [],
+  "overlap_cases_without_passing_current_original": [
+    {
+      "profile": "local-install",
+      "file": null,
+      "line": 129,
+      "case": "Installer targets — contract codex location=global install preserves a pre-existing sibling MCP server (where applicable)"
+    }
+  ],
+  "scope": "Only the same unchanged original test identities in the previous paired profiles; excludes new profiles, not a proof of global nonregression."
+}

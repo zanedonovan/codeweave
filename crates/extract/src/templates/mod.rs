@@ -290,7 +290,7 @@ pub(super) fn extract(
     canonical: bool,
 ) -> Option<Result<GraphFile, ExtractError>> {
     let adapter: fn(&mut Writer<'_>, bool) -> Result<(), ExtractError> = match lang {
-        "cfml" | "cfscript" | "cfquery" => |w, _| coldfusion::build(w),
+        "cfml" | "cfscript" | "cfquery" => coldfusion::build,
         "svelte" | "vue" | "astro" | "razor" => component::build,
         "liquid" | "yaml" | "properties" | "twig" | "xml" => |w, _| {
             data::build(w);

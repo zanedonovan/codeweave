@@ -1,0 +1,22 @@
+{
+  "binary": "07971363f69a70723a847e7fe3d9449f24515622123177e0e7d35344d78a6a8d",
+  "script": "9249ae2e8f68f8b7eb48757c04f9fe7219672517f5d65771aed5ef65ee4baac3",
+  "cold": [],
+  "edited": {
+    "private": [],
+    "package": [],
+    "computed-access": [],
+    "conditional-declaration": [],
+    "nearer-competing-root": [],
+    "case-fold-collision": [],
+    "reassigned": [],
+    "unknown-member": [],
+    "unconfigured-loader-map": [],
+    "class-is-not-interface": []
+  },
+  "noop_and_restore": true,
+  "fresh_equal_at_every_step": true,
+  "no_source_retention": true,
+  "cfml_or_sql_executed": false,
+  "unbound_chain_mistaken_for_local": true
+}

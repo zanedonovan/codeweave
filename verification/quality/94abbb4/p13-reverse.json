@@ -1,0 +1,66 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "f0b6bfce52d2374801a65d5adedf7d56af532372222c3ea2fc8ece40236eb911",
+  "sdk_probe_sha256": "6ebd671e5efc677aa60824f3cdd4dc41567eebfb196bc185e0ffb2ef071138e3",
+  "source_sha256": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a",
+  "transport_sha256": {
+    "verification/rust_examples/adapter.mjs": "b002d9271b077b9fabc8f4693c0ee2fbdf0b0cf1b95b09ca4d6d3b122e1cbe52",
+    "verification/rust_examples/reverse_bodies.py": "a19ce68d33c1289451f7642440480777d7bee8e08f1ccab3addfefdb2d33799d",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "verification/extended_bodies/select.cjs": "1920c847a5cc1b14aad15503325e27bf9198bc44f7a650ca7633b902b3b36295",
+    "verification/graph_bodies/adapter.mjs": "a48ff860ec43a581bbca0e903cce054393da651824d8924013e7a05a60144fb4",
+    "verification/extended_bodies/graph-adapter.mjs": "5f6063200974337d31c180381eb30485ccf326d1281ddecff70eeb3c61316b97",
+    "verification/portable_bodies/adapter.mjs": "afe26663124b8f4de706ea35df062e52c9923101d83539b1af3f752506b03ee5"
+  },
+  "scope": "One entire original Rust cross-module recall suite, exact source and assertions. Checks directed reverse dependencies, not why a particular dependency exists or a Rust function was called. Native uses CLI index and SDK LocalGraph.",
+  "cases": [
+    {
+      "file": "extraction.test.ts",
+      "title": "Rust cross-module recall extracts a struct literal `Foo { .. }` as an instantiation across modules",
+      "line": 8977,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Rust cross-module recall extracts trait method declarations and bridges trait dispatch to the impl",
+      "line": 8992,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Rust cross-module recall links `pub use` re-export hubs to the modules they re-export",
+      "line": 9009,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "Rust cross-module recall resolves a qualified path to the correct module when the leaf name collides",
+      "line": 9025,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    }
+  ]
+}

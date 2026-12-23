@@ -1,0 +1,28 @@
+{
+  "source_sha256": "23f38b2d5eed28e153a210dd7154e2a18e845a5f96d7a040452c77f2428e2b02",
+  "script_sha256": "ef3da755c927a4098847cccc84ccf66fcf2ff5f5e43d1e15b246036fde927920",
+  "baseline_tests": 2,
+  "mutations": [
+    {
+      "name": "bind-bare-at-root",
+      "status": "killed",
+      "failing": [
+        "spelling::tests::relative_bare_and_qualified_do_not_share_a_search_path"
+      ]
+    },
+    {
+      "name": "ignore-escape",
+      "status": "killed",
+      "failing": [
+        "spelling::tests::no_dynamic_absolute_empty_or_postfixed_traversal"
+      ]
+    },
+    {
+      "name": "accept-interior-traversal",
+      "status": "killed",
+      "failing": [
+        "spelling::tests::no_dynamic_absolute_empty_or_postfixed_traversal"
+      ]
+    }
+  ]
+}

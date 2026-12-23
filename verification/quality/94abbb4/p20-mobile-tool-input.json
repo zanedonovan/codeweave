@@ -1,0 +1,17 @@
+{
+  "scope": "Initial auxiliary macro/TS compiler control tried a different installed TypeScript; the verifier rejected its version before checking module resolution. Same script, same frozen SDK source bytes and corrected locked compiler were rerun. No first attempt credited; neither invocation runs the candidate CLI or produces its coverage profile.",
+  "verifier_sha256": "f02badfb3c6eb6863ee380c94ccf0d2ce044ce6766a0cd533d3fd4af673f133a",
+  "rejected_input": {
+    "exit": 1,
+    "actual_version": "Version 5.6.2",
+    "package_sha256": "11b27d70768210c93615f5420e8d67a497ff2e5a49b22ad0f2bf9747067a1566",
+    "log_sha256": "ca3d08a620ae399823309df5e1b3a33187d8f36b8bdffb4d4a10fc73101157ce"
+  },
+  "accepted_input": {
+    "exit": 0,
+    "actual_version": "Version 6.0.3",
+    "package_sha256": "9332e97c30d3e53ed54910b89207ed657fb444066484df6e5b6965bf130865e9",
+    "tsc_sha256": "1c59e77a54b186ec43fa7f3e0d3c4bb15ca5eb5ba43e96b1d3a267139eddd3e3",
+    "report_sha256": "aa978c43a10c4780c82d62d16d796327fd9b814020fed45bb1a60bf498e8aa48"
+  }
+}

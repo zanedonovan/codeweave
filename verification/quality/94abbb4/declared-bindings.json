@@ -1,0 +1,669 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "scope": "49 complete unchanged original Vitest bodies. Real public node lookup/traversal and scoped published graph edge JSON; real SQL residuals (no missing-API skip). Not general language or runtime parity.",
+  "binary_sha256": "f0b6bfce52d2374801a65d5adedf7d56af532372222c3ea2fc8ece40236eb911",
+  "pinned_sources": {
+    "function-ref": "8b8d5415fa9d66f73144cd02657672b1d0282338812a0368779b09e2472689d5",
+    "value-reference-edges": "2d90a30e14819d690ba67d7b18a7aa06d0e4bc3fd7c279e2f5954b8b4d078d8a"
+  },
+  "harness_sha256": {
+    "value_bindings/run.py": "86055d44396d3889694182e6af12b60854a9aeca30986be45e17920c4a1e72fc",
+    "portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "extended_bodies/select.cjs": "1920c847a5cc1b14aad15503325e27bf9198bc44f7a650ca7633b902b3b36295",
+    "value_bindings/adapter.mjs": "d22b441441261c62794de6eacdeb67880a7645223a86718a4ff4d124691460a1",
+    "portable_bodies/adapter.mjs": "afe26663124b8f4de706ea35df062e52c9923101d83539b1af3f752506b03ee5"
+  },
+  "groups": {
+    "function-ref": {
+      "count": 20,
+      "rust": 18,
+      "reference": 20
+    },
+    "value-reference-edges": {
+      "count": 29,
+      "rust": 29,
+      "reference": 29
+    }
+  },
+  "cases": [
+    {
+      "file": "function-ref.test.ts",
+      "title": "Function-as-value capture (#756) C: registration sites produce references edges (the #756 scenario)",
+      "line": 74,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "function-ref.test.ts",
+      "title": "Function-as-value capture (#756) TypeScript: arg / object / array / member / assignment forms",
+      "line": 122,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "function-ref.test.ts",
+      "title": "Function-as-value capture (#756) resolves an imported callback across files via its import",
+      "line": 166,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "function-ref.test.ts",
+      "title": "Function-as-value capture (#756) DECOY: ambiguous cross-file name without an import resolves to NO edge",
+      "line": 196,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "function-ref.test.ts",
+      "title": "Function-as-value capture (#756) SAME-FILE PRIORITY: a same-file definition beats a same-named decoy elsewhere",
+      "line": 221,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "function-ref.test.ts",
+      "title": "Function-as-value capture (#756) KIND FILTER: a class passed as a value gets no function-ref edge",
+      "line": 248,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "function-ref.test.ts",
+      "title": "Function-as-value capture (#756) SELF: a function registering itself produces no self-loop",
+      "line": 273,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "function-ref.test.ts",
+      "title": "Function-as-value capture (#756) C++: &Cls::method member pointers resolve scoped; bare ids are free-function-only",
+      "line": 297,
+      "expect_sites": 6,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "function-ref.test.ts",
+      "title": "Function-as-value capture (#756) Pascal: := event wiring, @addr and bare args",
+      "line": 362,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "function-ref.test.ts",
+      "title": "Function-as-value capture (#756) THIS-MEMBER SCOPING: this.X resolves only to the enclosing class, never elsewhere",
+      "line": 419,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "function-ref.test.ts",
+      "title": "Function-as-value capture (#756) INHERITED this.X: resolves on a supertype via the second pass, never on unrelated classes",
+      "line": 469,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "function-ref.test.ts",
+      "title": "Function-as-value capture (#756) JAVA: Type::method cross-file, this::/super:: scoped, variable:: yields nothing",
+      "line": 509,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "function-ref.test.ts",
+      "title": "Function-as-value capture (#756) KOTLIN: companion-object refs resolve cross-file without imports; decoy companion untouched",
+      "line": 556,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "function-ref.test.ts",
+      "title": "Function-as-value capture (#756) SWIFT SCOPING: bare ids hit only the enclosing type’s methods; top-level bare hits functions only",
+      "line": 601,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "function-ref.test.ts",
+      "title": "Function-as-value capture (#756) C UNGATED TABLES: a command table names handlers defined in OTHER files (redis pattern)",
+      "line": 630,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'server.c' ]",
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "file": "function-ref.test.ts",
+      "title": "Function-as-value capture (#756) PHP: HOF string callables, [$this,…] and [Cls::class,…] arrays; non-HOF strings ignored",
+      "line": 674,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to deeply equal [ 'sorter' ]",
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "file": "function-ref.test.ts",
+      "title": "Function-as-value capture (#756) RUBY HOOKS: before_action/rescue_from symbols resolve class-scoped incl. inherited; validates is excluded",
+      "line": 715,
+      "expect_sites": 5,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "function-ref.test.ts",
+      "title": "Function-as-value capture (#756) PYTHON CLASSES: return / alias / registry dict / arg positions produce references edges (#1478)",
+      "line": 756,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "function-ref.test.ts",
+      "title": "Function-as-value capture (#756) PYTHON KIND FILTER: bare ids still never resolve to methods; unknown names stay silent",
+      "line": 834,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "function-ref.test.ts",
+      "title": "Function-as-value capture (#756) DRAIN: resolvable function_ref rows leave unresolved_refs; re-index is stable",
+      "line": 867,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "value-reference-edges.test.ts",
+      "title": "value-reference edges edges same-file readers to the file-scope const they read (default on)",
+      "line": 57,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "value-reference-edges.test.ts",
+      "title": "value-reference edges surfaces those readers in the impact radius of the const",
+      "line": 75,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "value-reference-edges.test.ts",
+      "title": "value-reference edges does NOT edge a shadowed const — inner re-declaration makes the name ambiguous",
+      "line": 91,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "value-reference-edges.test.ts",
+      "title": "value-reference edges edges readers that use the const only inside JSX (.tsx)",
+      "line": 116,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "value-reference-edges.test.ts",
+      "title": "value-reference edges edges same-file readers to a module-level const/static (Rust)",
+      "line": 135,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "value-reference-edges.test.ts",
+      "title": "value-reference edges does NOT edge a Rust const shadowed by a local let of the same name",
+      "line": 153,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "value-reference-edges.test.ts",
+      "title": "value-reference edges edges same-file readers to a package-level const/var (Go)",
+      "line": 172,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "value-reference-edges.test.ts",
+      "title": "value-reference edges does NOT edge a Go package const shadowed by a local := of the same name",
+      "line": 192,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "value-reference-edges.test.ts",
+      "title": "value-reference edges keeps a conditionally-defined module const (try/except), not a shadow (Python)",
+      "line": 216,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "value-reference-edges.test.ts",
+      "title": "value-reference edges edges readers to a top-level AND a class-internal constant (Ruby)",
+      "line": 238,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "value-reference-edges.test.ts",
+      "title": "value-reference edges edges same-file readers to a file-scope const/table (C)",
+      "line": 269,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "value-reference-edges.test.ts",
+      "title": "value-reference edges does NOT edge a C file const shadowed by a function-local of the same name",
+      "line": 291,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "value-reference-edges.test.ts",
+      "title": "value-reference edges does NOT mint a value target from a macro-prefixed C prototype (return-type misparse)",
+      "line": 313,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "value-reference-edges.test.ts",
+      "title": "value-reference edges edges same-file methods to a class-scope static final constant (Java)",
+      "line": 344,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "value-reference-edges.test.ts",
+      "title": "value-reference edges does NOT edge a Java class const shadowed by a method-local of the same name",
+      "line": 371,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "value-reference-edges.test.ts",
+      "title": "value-reference edges edges same-file methods to a class const / static readonly (C#)",
+      "line": 388,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "value-reference-edges.test.ts",
+      "title": "value-reference edges does NOT edge a C# class const shadowed by a method-local of the same name",
+      "line": 413,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "value-reference-edges.test.ts",
+      "title": "value-reference edges edges same-file readers to a top-level and class const, incl. self:: / Class:: (PHP)",
+      "line": 430,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "value-reference-edges.test.ts",
+      "title": "value-reference edges edges readers to a top-level and object-scope val, not a class instance val (Scala)",
+      "line": 461,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "value-reference-edges.test.ts",
+      "title": "value-reference edges does NOT edge a Scala object val shadowed by a method-local val of the same name",
+      "line": 491,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "value-reference-edges.test.ts",
+      "title": "value-reference edges edges readers to top-level, object, and companion-object constants, not a class val (Kotlin)",
+      "line": 508,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "value-reference-edges.test.ts",
+      "title": "value-reference edges does NOT edge a Kotlin object const shadowed by a method-local val of the same name",
+      "line": 542,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "value-reference-edges.test.ts",
+      "title": "value-reference edges edges readers to a top-level let and static let in enum/struct, not an instance let (Swift)",
+      "line": 559,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "value-reference-edges.test.ts",
+      "title": "value-reference edges does NOT edge a Swift static const shadowed by a function-local let of the same name",
+      "line": 591,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "value-reference-edges.test.ts",
+      "title": "value-reference edges edges readers to a top-level const and a class static const/final (Dart)",
+      "line": 608,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "value-reference-edges.test.ts",
+      "title": "value-reference edges does NOT edge a Dart const shadowed by a method-local const of the same name",
+      "line": 639,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "value-reference-edges.test.ts",
+      "title": "value-reference edges edges same-file functions to a unit-scope const (Pascal)",
+      "line": 656,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "value-reference-edges.test.ts",
+      "title": "value-reference edges does NOT edge a Pascal unit const shadowed by a function-local const of the same name",
+      "line": 689,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "value-reference-edges.test.ts",
+      "title": "value-reference edges emits nothing when SPANNERCG_VALUE_REFS=0",
+      "line": 716,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    }
+  ]
+}

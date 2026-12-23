@@ -5,6 +5,7 @@ mod js;
 mod legacy;
 mod manifest;
 mod sites;
+pub(crate) mod standalone;
 use super::{
     es_modules::{Module, Modules},
     project_paths::Paths,
@@ -45,6 +46,7 @@ struct Unit {
     events: events::Facts,
     defs: Vec<Def>,
     sites: Vec<sites::Site>,
+    prefix_modules: BTreeSet<String>,
     owners: BTreeSet<(Family, String, &'static str, String)>,
     specs: Vec<Row>,
     native_views: Vec<Row>,
@@ -219,6 +221,13 @@ impl Bridge {
         let mut active = BTreeMap::<(&str, Family, &str, &str), Vec<(&str, &Def)>>::new();
         for ((root, fam, modu, method, plat), ds) in definitions {
             let [(path, d)] = ds.as_slice() else { continue };
+            if plat == "ios"
+                && d.family == Family::Legacy
+                && self.units[*path].prefix_modules.contains(modu)
+                && !self.contexts[*path].prefix_073
+            {
+                continue;
+            }
             if owners
                 .get(&(root, fam, modu, plat))
                 .is_none_or(|v| v.len() != 1)

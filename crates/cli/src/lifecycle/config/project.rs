@@ -42,10 +42,7 @@ pub(in crate::lifecycle) fn run(a: ProjectArgs) -> Result<Value> {
         unique,
     };
     use serde_json::json;
-    use std::{
-        collections::{BTreeMap, BTreeSet},
-        os::unix::fs::MetadataExt,
-    };
+    use std::{collections::BTreeSet, os::unix::fs::MetadataExt};
     ensure!(
         a.additions.len() <= 256,
         "too many requested directory additions"
@@ -79,22 +76,8 @@ pub(in crate::lifecycle) fn run(a: ProjectArgs) -> Result<Value> {
         |text| {
             let mut m =
                 unique(text).map_err(|_| anyhow::anyhow!("invalid or ambiguous project object"))?;
-            // Validate the same typed settings as the indexer before reporting a usable policy.
-            cg_indexer::validate_project_settings(text)?;
-            let mut old = m
-                .get("includeIgnored")
-                .map(|v| serde_json::from_str::<Vec<String>>(v.get()))
-                .transpose()?
-                .unwrap_or_default();
-            if let Some(raw) = m.get("extensions") {
-                unique(raw.get())
-                    .map_err(|_| anyhow::anyhow!("invalid or ambiguous extension overrides"))?;
-            }
-            let ext = m
-                .get("extensions")
-                .map(|v| serde_json::from_str::<BTreeMap<String, String>>(v.get()))
-                .transpose()?
-                .unwrap_or_default();
+            let policy = cg_indexer::ProjectPolicy::parse(text)?;
+            let mut old = policy.include_ignored;
             let mut known: BTreeSet<_> = old.iter().cloned().collect();
             let mut added = 0;
             for s in &requested {
@@ -103,7 +86,7 @@ pub(in crate::lifecycle) fn run(a: ProjectArgs) -> Result<Value> {
                     added += 1;
                 }
             }
-            result = json!({"includeIgnored":old,"extensions":ext,"added":added,"written":false});
+            result = json!({"includeIgnored":old,"extensions":policy.extensions,"include":policy.include,"exclude":policy.exclude,"added":added,"written":false});
             if added == 0 {
                 return Ok(Plan::Current);
             }

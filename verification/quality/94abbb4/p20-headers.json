@@ -1,0 +1,227 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "suite_sha256": "ed1ba17aa8a0cf147176d820688ee300528272cd55a160c23a030c818884ec99",
+  "cli_sha256": "f0b6bfce52d2374801a65d5adedf7d56af532372222c3ea2fc8ece40236eb911",
+  "sdk_sha256": "bb57be1733b4445a00c1b8749fafa05a42186cfcefee2e7b68b375e12af5e794",
+  "scope": "Eight explicit-inventory predicates; one source AST; three filesystem inspection cases; one actual public CLI index and SQLite graph case.",
+  "sources": {
+    "verification/cpp_include_search/run.py": "8bb52130189cbe1f4d6f2db0daf3e430964bb13a7240d2c03b6c3d860f79497b",
+    "verification/cpp_include_search/sites.cjs": "964d4e6ea53b2de3f742cfa033bcecbf2ea1921cd565413924b7b42b18397a5c",
+    "verification/cpp_include_search/adapter.mjs": "87e17e6850118418f9f974b5c5882abe2a2e1ac447da80c25634aa9d98cf99a2",
+    "verification/resolution_bodies/adapter.mjs": "36e868bef9ee7e2f127b7f9c4b4912fe4fd245ab8d7f313ea78c786ad596b378",
+    "verification/resolution_bodies/run.py": "6d938af1951fb04cde9659f0f355158058233878a6ee8a01d6818f5ea15886bc",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7"
+  },
+  "cases": [
+    {
+      "file": "resolution.test.ts",
+      "title": "Resolution Module C/C++ Import Resolution should resolve C include to header in same directory",
+      "line": 2871,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "title": "Resolution Module C/C++ Import Resolution should resolve C++ include with .hpp extension",
+      "line": 2893,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "title": "Resolution Module C/C++ Import Resolution should resolve include with subdirectory path",
+      "line": 2916,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "title": "Resolution Module C/C++ Import Resolution should resolve include via include directories",
+      "line": 2938,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "title": "Resolution Module C/C++ Import Resolution should resolve include trying multiple extensions",
+      "line": 2961,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected null to be 'include/myclass.hpp' // Object.is equality",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 2982,
+          "column": 22
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "title": "Resolution Module C/C++ Import Resolution should return null for system headers",
+      "line": 2985,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "title": "Resolution Module C/C++ Import Resolution should return null for single-component third-party paths that cannot be resolved",
+      "line": 3005,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "title": "Resolution Module C/C++ Import Resolution should not filter project headers with path separators",
+      "line": 3029,
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "title": "Resolution Module C/C++ Import Resolution should extract C/C++ import mappings from #include directives",
+      "line": 3052,
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "title": "Resolution Module C/C++ Import Resolution should discover include directories from compile_commands.json",
+      "line": 3083,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "passed",
+        "phase": "body_asserted"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "title": "Resolution Module C/C++ Import Resolution should fall back to heuristic include dirs when no compile_commands.json",
+      "line": 3115,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to include 'include'",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 3129,
+          "column": 22
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "title": "Resolution Module C/C++ Import Resolution heuristic claims any top-level dir containing .h files, including Obj-C",
+      "line": 3145,
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected [] to include 'cppmod'",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 3160,
+          "column": 22
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    },
+    {
+      "file": "resolution.test.ts",
+      "title": "Resolution Module C/C++ Import Resolution connects #include to the real header file via include-dir scan (end-to-end)",
+      "line": 3171,
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed",
+        "phase": "body_asserted"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: main.cpp \u2192 include/utils.h imports edge missing: expected undefined to be defined",
+        "first_source_frame": {
+          "file": "resolution.test.ts",
+          "line": 3208,
+          "column": 85
+        },
+        "failure_count": 1,
+        "phase": "body_assertion_failed"
+      }
+    }
+  ]
+}

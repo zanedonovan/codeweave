@@ -1,10 +1,41 @@
 use super::*;
 use std::path::Path;
+/// Bounded registry version syntax only; dependencies aliased to a different
+/// package, paths, URLs and ambiguous duplicate constraints cannot establish RN ownership.
+pub(super) fn registry_dep(doc: &serde_json::Value, name: &str, dev: bool) -> bool {
+    let sections = [
+        "dependencies",
+        "peerDependencies",
+        "optionalDependencies",
+        "devDependencies",
+    ];
+    let mut vs = sections[..if dev { 4 } else { 3 }]
+        .iter()
+        .filter_map(|s| doc.get(*s)?.get(name));
+    let Some(v) = vs.next().and_then(|v| v.as_str()) else {
+        return false;
+    };
+    if vs.any(|x| x.as_str() != Some(v)) {
+        return false;
+    }
+    if v == "*" {
+        return true;
+    }
+    let c: Vec<_> = v.strip_prefix(['^', '~']).unwrap_or(v).split('.').collect();
+    (1..=3).contains(&c.len())
+        && c.iter().all(|x| {
+            !x.is_empty()
+                && (*x == "0" || !x.starts_with('0'))
+                && x.bytes().all(|b| b.is_ascii_digit())
+                && x.parse::<u32>().is_ok()
+        })
+}
 #[derive(Clone, serde::Serialize)]
 pub(super) struct Package {
     pub root: String,
     pub expo: bool,
     pub rn: bool,
+    pub prefix_073: bool,
     pub spec_dir: Option<String>,
     pub providers: BTreeMap<String, String>,
 }
@@ -69,7 +100,13 @@ pub(super) fn project_scopes<'a>(
                             Package {
                                 root: root.clone(),
                                 expo: dep("expo-modules-core"),
-                                rn: dep("react-native"),
+                                prefix_073: registry_dep(&doc, "react-native", false)
+                                    && ["dependencies", "peerDependencies", "optionalDependencies"]
+                                        .iter()
+                                        .any(|k| {
+                                            doc[*k]["react-native"].as_str() == Some("0.73.0")
+                                        }),
+                                rn: registry_dep(&doc, "react-native", false),
                                 spec_dir: cg["jsSrcsDir"]
                                     .as_str()
                                     .filter(|p| {

@@ -1,0 +1,602 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "reference_pass": 40,
+  "native_pass": 31,
+  "suite_sha256": {
+    "extraction": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a",
+    "cfml-inheritance-resolution": "499c51922e334b91f51ffa4b7906610945defd504b915361719357bcffb6f3e4",
+    "cfml-receiver-inference": "59b247c50d533802e42f2023b31a931d3eed404ebd64430871021044cb45c8b5"
+  },
+  "probe_sha256": {
+    "cli": "f69431cd5b7b6de7b415d06d648efb47c12a2150fe0d9a3533cec8522ee41cd6",
+    "source": "6e0c7c927bbc681a01b7d0060f8062e375be271de5fbcdf6fc6000094d48bcfc",
+    "graph": "50b28f4b20699356ddc1260201c23846c575a4fd6611c807d97c91638405c211"
+  },
+  "harness_sha256": {
+    "verification/cfml_declarations/run.py": "1e1835d4e186890fa659d28c8aaa0c12e616c6c180b6a5fd61d779df89b2769f",
+    "verification/cfml_declarations/adapter.mjs": "5daebc345afa9672f6948b4729e6d1ad8ef9d501b91eb3b19fec4b6456de095e",
+    "verification/extended_bodies/select.cjs": "1920c847a5cc1b14aad15503325e27bf9198bc44f7a650ca7633b902b3b36295",
+    "verification/extraction_bodies/run_extraction.py": "886596abe7256839645b46ba47541022aae3e6a655c842c7fc9e8d65d1a73ad0",
+    "verification/portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "verification/member_ownership/adapter.mjs": "da597cd120e4d3937f5e5005af34f5673015341c11e33fa858bd4c2ba6c63f02",
+    "verification/native_dialects/adapter.mjs": "93abc3e97f6a3d86a7054c1fa55747f838d2d072e7ff073890612b88ffa7b2ab",
+    "verification/extraction_bodies/adapter.mjs": "be8ecd8f78cc6baf6839220d905a38c434edf773c653c3931dd74abcd1e3cb2a",
+    "verification/c_family_rules/adapter.mjs": "a05388bb41022964d314678504b560df92f4ece074e739d5cd9cf09f972d1a1d",
+    "verification/graph_bodies/adapter.mjs": "a48ff860ec43a581bbca0e903cce054393da651824d8924013e7a05a60144fb4",
+    "verification/extended_bodies/graph-adapter.mjs": "5f6063200974337d31c180381eb30485ccf326d1281ddecff70eeb3c61316b97",
+    "verification/portable_bodies/adapter.mjs": "afe26663124b8f4de706ea35df062e52c9923101d83539b1af3f752506b03ee5",
+    "crates/extract/examples/c_family_probe.rs": "1b91ddbce450765bb7e9b6d323f7ab7d13bc220e3b4029bdb6fa0ae9b4e7a2b9",
+    "crates/core/examples/graph_query_probe.rs": "fd7d28089e5d1232033c57b1d4389d5e6d380d53a60a2af1e7f656400f6747b7"
+  },
+  "cases": [
+    {
+      "file": "extraction.test.ts",
+      "title": "CFML Extraction Language detection should detect .cfc/.cfm as cfml and .cfs as cfscript",
+      "line": 9242,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "CFML Extraction Language detection should report cfml and cfscript as supported",
+      "line": 9248,
+      "expect_sites": 4,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "CFML Extraction Bare-script .cfc (component { ... }) should name the component from the file name (the grammar has no name field)",
+      "line": 9277,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "CFML Extraction Bare-script .cfc (component { ... }) should extract methods with visibility and contains edges to the class",
+      "line": 9285,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "CFML Extraction Bare-script .cfc (component { ... }) should extract extends/implements as unresolved references from the class",
+      "line": 9300,
+      "expect_sites": 4,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "CFML Extraction Standalone .cfs (pure CFScript) should also name an anonymous component from the file name",
+      "line": 9313,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "CFML Extraction Standalone .cfs (pure CFScript) should extract top-level imports with no enclosing component",
+      "line": 9328,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "CFML Extraction Tag-based .cfc (<cfcomponent>/<cffunction>) should name the component from the file name when the tag has no name attribute",
+      "line": 9354,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "CFML Extraction Tag-based .cfc (<cfcomponent>/<cffunction>) should prefer an explicit name attribute on the cfcomponent tag",
+      "line": 9361,
+      "expect_sites": 1,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "CFML Extraction Tag-based .cfc (<cfcomponent>/<cffunction>) should extract cffunction tags as methods with access-derived visibility",
+      "line": 9367,
+      "expect_sites": 4,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "CFML Extraction Tag-based .cfc (<cfcomponent>/<cffunction>) should not double-extract symbols from the component body (implicit-end-tag walk)",
+      "line": 9378,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "CFML Extraction Tag-based .cfc (<cfcomponent>/<cffunction>) should delegate <cfscript> tag bodies to the cfscript grammar and attribute calls to the enclosing method",
+      "line": 9386,
+      "expect_sites": 1,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "CFML Extraction Tag-based .cfc (<cfcomponent>/<cffunction>) should produce exactly one correctly-ranged file node, not a leaked snippet-scoped one",
+      "line": 9395,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "CFML Extraction Top-level cffunction with no enclosing cfcomponent (.cfm template) should extract as a top-level function contained by the file",
+      "line": 9409,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "CFML Extraction <cfscript> nested inside control-flow tags (<cfif>/<cfloop>/<cftry>) should delegate a <cfscript> body nested inside <cfif> within a <cffunction>",
+      "line": 9426,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "CFML Extraction <cfscript> nested inside control-flow tags (<cfif>/<cfloop>/<cftry>) should delegate a <cfscript> body nested inside <cfif> at top-level component scope",
+      "line": 9446,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "CFML Extraction <cfquery> SQL bodies (cfquery grammar) should extract a call expression embedded in a #hash# inside the SQL body",
+      "line": 9466,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "CFML Extraction UTF-8 BOM handling (common in CFML saved by Windows editors) should route a BOM-prefixed tag-based .cfc to the tag grammar, not the script grammar",
+      "line": 9491,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "CFML Extraction UTF-8 BOM handling (common in CFML saved by Windows editors) should still treat a BOM-prefixed bare-script .cfc as script",
+      "line": 9500,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "CFML Extraction Unquoted tag attribute values (legal in older CFML) should extract functions and inheritance from unquoted attributes",
+      "line": 9509,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "CFML Extraction Functions in a component-level <cfscript> block should classify them as methods of the component (ColdBox ModuleConfig shape)",
+      "line": 9521,
+      "expect_sites": 3,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "extraction.test.ts",
+      "title": "CFML Extraction Functions in a component-level <cfscript> block should keep kind function for a <cfscript> inside a cffunction body",
+      "line": 9535,
+      "expect_sites": 2,
+      "level": "raw source API",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "cfml-inheritance-resolution.test.ts",
+      "title": "CFML component-path inheritance resolution (#1152) resolves a dotted path whose mapping root is absent from the repo (the ColdBox shape)",
+      "line": 61,
+      "expect_sites": 1,
+      "level": "published project",
+      "phase": "native_observation_failed",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "file": "cfml-inheritance-resolution.test.ts",
+      "title": "CFML component-path inheritance resolution (#1152) disambiguates same-named classes by directory corroboration",
+      "line": 68,
+      "expect_sites": 2,
+      "level": "published project",
+      "phase": "native_observation_failed",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "file": "cfml-inheritance-resolution.test.ts",
+      "title": "CFML component-path inheritance resolution (#1152) compares directories case-insensitively (CFML path resolution is)",
+      "line": 77,
+      "expect_sites": 1,
+      "level": "published project",
+      "phase": "native_observation_failed",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "file": "cfml-inheritance-resolution.test.ts",
+      "title": "CFML component-path inheritance resolution (#1152) creates no edge when the only same-named class has no corroborating directory (out-of-repo supertype)",
+      "line": 84,
+      "expect_sites": 1,
+      "level": "published project",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "cfml-inheritance-resolution.test.ts",
+      "title": "CFML component-path inheritance resolution (#1152) creates no edge on a corroboration tie",
+      "line": 93,
+      "expect_sites": 1,
+      "level": "published project",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "cfml-inheritance-resolution.test.ts",
+      "title": "CFML component-path inheritance resolution (#1152) resolves a relative path against the referencing file (the FW/1 shape)",
+      "line": 101,
+      "expect_sites": 2,
+      "level": "published project",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "cfml-inheritance-resolution.test.ts",
+      "title": "CFML component-path inheritance resolution (#1152) resolves dotted implements to an interface as an implements edge",
+      "line": 110,
+      "expect_sites": 1,
+      "level": "published project",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "cfml-inheritance-resolution.test.ts",
+      "title": "CFML component-path inheritance resolution (#1152) resolves the tag-based extends attribute the same way",
+      "line": 117,
+      "expect_sites": 1,
+      "level": "published project",
+      "phase": "native_observation_failed",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "file": "cfml-inheritance-resolution.test.ts",
+      "title": "CFML component-path inheritance resolution (#1152) lowercase dotted paths still resolve when the file name case matches (framework.one)",
+      "line": 124,
+      "expect_sites": 1,
+      "level": "published project",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "cfml-inheritance-resolution.test.ts",
+      "title": "CFML component-path inheritance resolution (#1152) never treats a dotted calls reference as a component path",
+      "line": 131,
+      "expect_sites": 1,
+      "level": "published project",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "cfml-receiver-inference.test.ts",
+      "title": "CFML receiver-type inference scopes method qualifiedNames under the component in all three extraction paths",
+      "line": 69,
+      "expect_sites": 3,
+      "level": "published project",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "cfml-receiver-inference.test.ts",
+      "title": "CFML receiver-type inference infers a local declared with new, including a dotted component path",
+      "line": 79,
+      "expect_sites": 3,
+      "level": "published project",
+      "phase": "native_observation_failed",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "file": "cfml-receiver-inference.test.ts",
+      "title": "CFML receiver-type inference infers a local declared with createObject (two-arg and single-arg forms)",
+      "line": 99,
+      "expect_sites": 2,
+      "level": "published project",
+      "phase": "native_observation_failed",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "file": "cfml-receiver-inference.test.ts",
+      "title": "CFML receiver-type inference infers a typed cfscript parameter",
+      "line": 118,
+      "expect_sites": 2,
+      "level": "published project",
+      "phase": "native_observation_failed",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "file": "cfml-receiver-inference.test.ts",
+      "title": "CFML receiver-type inference infers a <cfargument> typed argument used inside a <cfscript> body",
+      "line": 132,
+      "expect_sites": 1,
+      "level": "published project",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    },
+    {
+      "file": "cfml-receiver-inference.test.ts",
+      "title": "CFML receiver-type inference infers a variables-scoped field from its pseudoconstructor assignment, even when init sits below the call",
+      "line": 148,
+      "expect_sites": 2,
+      "level": "published project",
+      "phase": "native_observation_failed",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "file": "cfml-receiver-inference.test.ts",
+      "title": "CFML receiver-type inference infers a WireBox-injected property (the ColdBox DI shape)",
+      "line": 166,
+      "expect_sites": 1,
+      "level": "published project",
+      "phase": "native_observation_failed",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "failed",
+        "failure": "AssertionError: expected false to be true // Object.is equality"
+      }
+    },
+    {
+      "file": "cfml-receiver-inference.test.ts",
+      "title": "CFML receiver-type inference creates no method edge when the inferred type does not declare the method",
+      "line": 181,
+      "expect_sites": 1,
+      "level": "published project",
+      "phase": "body_asserted",
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      }
+    }
+  ]
+}

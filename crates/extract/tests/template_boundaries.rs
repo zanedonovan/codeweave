@@ -494,3 +494,68 @@ fn config_identity_comes_from_keys_not_multiline_values_or_unsafe_syntax() {
         "# comment ending in \\\r\napp.name CONTROL_VALUE=not-a-key\r\napp.key: CONTROL_VALUE\\\r\n  CONTROL_VALUE=continuation\r\nname\\:part=CONTROL_VALUE\r\ninvalid\\u003Akey=CONTROL_VALUE\r\n",
         &["app.key","app.name","name:part"]);
 }
+
+#[test]
+fn cfml_literal_metadata_nested_owners_and_source_offsets() {
+    let s="\u{feff}<cfcomponent name='Shown' extends='app.Base'>\r\n<cffunction name='go' access=private returntype='pkg.Type'><cfscript>function inner(){lookup();}</cfscript></cffunction>\r\n</cfcomponent>";
+    let f = extract("named.cfc", s, "cfml").unwrap();
+    let find = |name: &str| f.nodes.iter().find(|n| n.name == name).unwrap();
+    let (class, method, helper) = (find("Shown"), find("go"), find("inner"));
+    assert_eq!(method.qualified_name, "Shown::go");
+    assert_eq!(
+        (
+            &method.metadata["visibility"],
+            &method.metadata["returnType"]
+        ),
+        (
+            &serde_json::json!("private"),
+            &serde_json::json!("pkg.Type")
+        )
+    );
+    assert_eq!(helper.kind, "function");
+    for (a, b) in [(class, method), (method, helper)] {
+        assert!(f
+            .edges
+            .iter()
+            .any(|e| e.kind == "contains" && e.source == a.id && e.target == b.id));
+    }
+    let (l, c) = at(s, "app.Base");
+    assert!(f
+        .references
+        .iter()
+        .any(|r| r.from_node_id == class.id && (r.line, r.column) == (l, c)));
+    let (l, c) = at(s, "lookup");
+    assert!(f
+        .references
+        .iter()
+        .any(|r| r.from_node_id == helper.id && (r.line, r.column) == (l, c)));
+    let s="<cfcomponent extends='A' extends='B'><cffunction name='#dynamic#'><cfscript>notInComponent();</cfscript></cffunction></cfcomponent>";
+    let f = extract("decoy.cfc", s, "cfml").unwrap();
+    assert!(f.references.is_empty(), "{:?}", f.references);
+}
+
+#[test]
+fn cfml_receiver_certificate_requires_straight_line_evidence() {
+    fn hints(body: &str) -> Vec<String> {
+        let s = format!("component {{ function go() {{ {body} }} }}");
+        extract("Main.cfc", &s, "cfml")
+            .unwrap()
+            .references
+            .into_iter()
+            .filter(|r| r.reference_name == "x.save")
+            .flat_map(|r| r.candidates)
+            .collect()
+    }
+    assert_eq!(
+        hints("var x=new svc.Service(); return x.save(1);"),
+        ["cfml-component:svc.Service"]
+    );
+    for s in [
+        "var x=new svc.Service(); x=new decoy.Other(); return x.save(1);",
+        "var x=createObject('component','svc.Service'); return x.save(1);",
+        "var x=new svc.Service(); return x.save(mutate());",
+        "return x.save(1);",
+    ] {
+        assert!(hints(s).is_empty(), "{s}")
+    }
+}

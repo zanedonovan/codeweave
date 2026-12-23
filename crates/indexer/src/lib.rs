@@ -5,6 +5,7 @@ mod celery_apps;
 mod changes;
 mod corpus;
 mod cpp_factory;
+pub mod cpp_includes;
 mod cpp_links;
 mod dispatch_evidence;
 mod django_urls;
@@ -61,14 +62,16 @@ mod wire;
 use anyhow::{bail, Context, Result};
 use cg_core::{Snapshot, Store};
 pub use changes::{source_changes, SourceChanges};
-pub use corpus::{census, repo_id, repo_id_held, scope, validate_project_settings, Census, Scope};
+pub use corpus::{
+    census, repo_id, repo_id_held, scope, validate_project_settings, Census, ProjectPolicy, Scope,
+};
 pub use overlay::{inspect_scip_documents, parse_scip_descriptor, OverlayStats};
 use prost::Message;
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.61";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.62";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -437,6 +440,10 @@ fn index_impl(
     frame(&mut hasher, &serde_json::to_vec(&astro_pages)?);
     let framework_evidence = route_candidates::declared_frameworks(&corpus.dir, &files)?;
     frame(&mut hasher, &serde_json::to_vec(&framework_evidence)?);
+    let header_proof = import_evidence.prepare_headers(&corpus.dir, &std::path::absolute(root)?);
+    if !header_proof.is_empty() {
+        frame(&mut hasher, &serde_json::to_vec(&header_proof)?);
+    }
     let js_paths = project_paths::Paths::load(&corpus.dir, &files)?;
     frame(&mut hasher, &serde_json::to_vec(&js_paths)?); // config-only edits must republish
     let modules = resolution::GoModules::load(&corpus.dir, &files)?;

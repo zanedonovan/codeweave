@@ -6,6 +6,22 @@ fn edges(files: &[(&str, &str, &str)], covered: &[&str]) -> Vec<Edge> {
         let f = cg_extract::extract(p, src, lang).unwrap();
         b.scan(&f, src)
     }
+    if files
+        .iter()
+        .any(|(_, lang, _)| matches!(*lang, "c" | "cpp"))
+    {
+        // Header selection now observes physical competitors, not just indexed filenames.
+        let checkout = tempfile::tempdir().unwrap();
+        for &(name, _, body) in files {
+            let path = checkout.path().join(name);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, body).unwrap();
+        }
+        let root =
+            cap_std::fs::Dir::open_ambient_dir(checkout.path(), cap_std::ambient_authority())
+                .unwrap();
+        b.prepare_headers(&root, checkout.path());
+    }
     b.apply(&covered.iter().copied().collect())
         .into_values()
         .flatten()

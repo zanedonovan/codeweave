@@ -370,13 +370,26 @@ pub(super) fn objc(u: &mut Unit, g: &GraphFile, src: &str) {
             i = end + 1;
             if macro_ == "RCT_EXPORT_MODULE" {
                 let value = if args.is_empty() {
-                    (!class.starts_with("RCT") && !class.starts_with("RK")).then_some(class)
+                    Some(class)
                 } else if args.len() == 1 {
                     ident(args[0].s).then_some(args[0].s)
                 } else {
                     None
                 };
                 registration = Some(macro_at..tokens[end].at + tokens[end].s.len());
+                let raw = value;
+                let value = value
+                    .map(|v| {
+                        v.strip_prefix("RK")
+                            .or_else(|| v.strip_prefix("RCT"))
+                            .unwrap_or(v)
+                    })
+                    .filter(|v| ident(v));
+                if raw != value {
+                    if let Some(s) = value {
+                        u.prefix_modules.insert(s.to_owned());
+                    }
+                }
                 module.push(value);
                 continue;
             }
@@ -485,4 +498,55 @@ pub(super) fn objc(u: &mut Unit, g: &GraphFile, src: &str) {
             });
         }
     }
+}
+
+/// Spelling evidence only, not a certificate that the macro expands or that a module is loaded.
+pub(super) fn registered_macro(s: &str) -> bool {
+    let Some(ts) = toks(s) else { return false };
+    if ts.iter().any(|v| {
+        v.s.starts_with('#') && !v.s.starts_with("#import ") && !v.s.starts_with("#include ")
+    }) {
+        return false;
+    }
+    let mut i = 0;
+    while i + 2 < ts.len() {
+        if ts[i].s != "@" || ts[i + 1].s != "implementation" || !ident(ts[i + 2].s) {
+            i += 1;
+            continue;
+        }
+        i += 3;
+        let mut found = false;
+        while i < ts.len() {
+            if ts[i].s == "@" && ts.get(i + 1).is_some_and(|v| v.s == "end") {
+                if found {
+                    return true;
+                }
+                i += 2;
+                break;
+            }
+            if ts[i].s == "RCT_EXPORT_MODULE" {
+                let Some(j) = close(&ts, i + 1, "(", ")") else {
+                    return false;
+                };
+                found |= j == i + 2 || j == i + 3 && ident(ts[i + 2].s);
+                i = j + 1;
+                continue;
+            }
+            let closing = match ts[i].s {
+                "{" => Some("}"),
+                "(" => Some(")"),
+                "[" => Some("]"),
+                _ => None,
+            };
+            if let Some(end) = closing {
+                let Some(j) = close(&ts, i, ts[i].s, end) else {
+                    return false;
+                };
+                i = j + 1
+            } else {
+                i += 1
+            }
+        }
+    }
+    false
 }

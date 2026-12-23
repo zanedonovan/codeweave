@@ -1,5 +1,6 @@
 // Copyright 2026 Google LLC; native, non-executing CFML/CFScript/CFQuery extraction.
 use super::*;
+mod binding;
 use cg_kernel::ts::{Node as Ast, Parser, Tree};
 fn tree(lang: &str, s: &str) -> Result<Tree, ExtractError> {
     let grammar =
@@ -13,26 +14,54 @@ fn tree(lang: &str, s: &str) -> Result<Tree, ExtractError> {
 fn text<'s>(n: Ast<'_>, src: &'s str) -> &'s str {
     &src[n.byte_range()]
 }
-fn attr<'s>(n: Ast<'_>, src: &'s str, key: &str) -> Option<&'s str> {
+/// None means absent; Some(None) means present but not an unambiguous literal.
+fn literal_attr<'s>(n: Ast<'_>, src: &'s str, key: &str) -> Option<Option<&'s str>> {
     let mut cursor = n.walk();
-    for x in n.named_children(&mut cursor) {
+    let mut hits = n.named_children(&mut cursor).filter_map(|x| {
         let x = if x.kind() == "cf_tag_attributes" {
             x.named_child(0)?
         } else {
             x
         };
-        if !matches!(x.kind(), "component_attribute" | "cf_attribute") {
-            continue;
-        }
-        let Some(k) = x.named_child(0) else { continue };
-        if !text(k, src).eq_ignore_ascii_case(key) {
-            continue;
-        }
-        if let Some(value) = x.named_child(1) {
-            return Some(text(value, src).trim_matches(['"', '\'']));
-        }
+        (matches!(x.kind(), "component_attribute" | "cf_attribute")
+            && text(x.named_child(0)?, src).eq_ignore_ascii_case(key))
+        .then_some(x)
+    });
+    let x = hits.next()?;
+    if hits.next().is_some() {
+        return Some(None);
     }
-    None
+    let Some(value) = x.named_child(1) else {
+        return Some(None);
+    };
+    let raw = text(value, src);
+    let s = match raw.as_bytes().first() {
+        Some(q @ (b'"' | b'\'')) if raw.len() > 1 && raw.as_bytes().last() == Some(q) => {
+            &raw[1..raw.len() - 1]
+        }
+        _ => raw,
+    };
+    Some((!s.is_empty() && !s.contains(['#', '"', '\''])).then_some(s))
+}
+fn attr<'s>(n: Ast<'_>, src: &'s str, key: &str) -> Option<&'s str> {
+    literal_attr(n, src, key).flatten()
+}
+fn identifier(s: &str) -> bool {
+    let mut b = s.bytes();
+    b.next()
+        .is_some_and(|x| x.is_ascii_alphabetic() || x == b'_')
+        && b.all(|x| x.is_ascii_alphanumeric() || x == b'_')
+}
+fn path_name(s: &str) -> bool {
+    s.len() <= 512 && s.split('.').all(identifier)
+}
+fn visibility(w: &mut Writer<'_>, id: &str, access: Option<&str>) {
+    if let Some(v) = access
+        .map(str::to_ascii_lowercase)
+        .filter(|s| matches!(s.as_str(), "private" | "public" | "package" | "remote"))
+    {
+        w.stored(id).metadata["visibility"] = v.into()
+    }
 }
 fn bare(mut s: &str) -> bool {
     loop {
@@ -46,13 +75,23 @@ fn bare(mut s: &str) -> bool {
         }
     }
 }
-fn inherit(w: &mut Writer<'_>, n: Ast<'_>, src: &str, id: &str, at: usize) {
+fn inherit(w: &mut Writer<'_>, n: Ast<'_>, src: &str, id: &str, base: usize) {
     if let Some(v) = attr(n, src, "extends").filter(|s| !s.is_empty()) {
-        w.reference(id, v, "extends", at)
+        w.reference(
+            id,
+            v,
+            "extends",
+            base + (v.as_ptr() as usize - src.as_ptr() as usize),
+        )
     }
     if let Some(v) = attr(n, src, "implements") {
         for x in v.split(',').map(str::trim).filter(|s| !s.is_empty()) {
-            w.reference(id, x, "implements", at)
+            w.reference(
+                id,
+                x,
+                "implements",
+                base + (x.as_ptr() as usize - src.as_ptr() as usize),
+            )
         }
     }
 }
@@ -62,10 +101,11 @@ fn basename<'s>(w: &Writer<'s>) -> &'s str {
         .and_then(|n| n.to_str())
         .unwrap_or(w.path)
 }
-pub(super) fn build(w: &mut Writer<'_>) -> Result<(), ExtractError> {
+pub(super) fn build(w: &mut Writer<'_>, canonical: bool) -> Result<(), ExtractError> {
     let file = w.root(false);
     let raw = w.src;
     let stem = basename(w);
+    let mut component_name = stem;
     if w.lang == "cfquery" || bare(raw) {
         return script(
             w,
@@ -78,10 +118,15 @@ pub(super) fn build(w: &mut Writer<'_>) -> Result<(), ExtractError> {
             },
             raw,
             0,
+            canonical,
+            None,
         );
     }
     let tr = tree("cfml", raw)?;
     let top = tr.root_node();
+    if top.has_error() {
+        w.stored(&file).metadata["cfIncomplete"] = true.into();
+    }
     let mut cursor = top.walk();
     let mut class: Option<String> = None;
     for n in top.named_children(&mut cursor) {
@@ -96,15 +141,18 @@ pub(super) fn build(w: &mut Writer<'_>) -> Result<(), ExtractError> {
                 }
                 sib = t.next_named_sibling();
             }
+            component_name = attr(n, raw, "name")
+                .filter(|s| identifier(s))
+                .unwrap_or(stem);
             let id = w.child(
                 &file,
                 "class",
-                stem,
-                stem,
-                format!("{}::{stem}", w.path),
+                component_name,
+                component_name,
+                format!("{}::{component_name}", w.path),
                 n.start_byte()..end,
             );
-            inherit(w, n, raw, &id, n.start_byte());
+            inherit(w, n, raw, &id, 0);
             class = Some(id);
             continue;
         } else if n.kind() == "cf_component_close_tag" {
@@ -116,13 +164,17 @@ pub(super) fn build(w: &mut Writer<'_>) -> Result<(), ExtractError> {
         while let Some((x, mut id)) = todo.pop() {
             match x.kind() {
                 "cf_function_tag" => {
-                    if let Some(name) = attr(x, raw, "name") {
-                        let kind = if class.is_some() {
+                    if let Some(name) = attr(x, raw, "name").filter(|s| identifier(s)) {
+                        let kind = if class.as_ref() == Some(&id) && x.parent() == Some(top) {
                             "method"
                         } else {
                             "function"
                         };
-                        let parent = if class.is_some() { stem } else { w.path };
+                        let parent = if class.as_ref() == Some(&id) {
+                            component_name
+                        } else {
+                            w.path
+                        };
                         id = w.child(
                             &id,
                             kind,
@@ -131,6 +183,18 @@ pub(super) fn build(w: &mut Writer<'_>) -> Result<(), ExtractError> {
                             format!("{parent}::{name}"),
                             x.byte_range(),
                         );
+                        if let Some(access) = literal_attr(x, raw, "access") {
+                            visibility(w, &id, access);
+                            if w.stored(&id).metadata["visibility"].is_null() {
+                                w.stored(&id).metadata["cfAccessUnproven"] = true.into();
+                            }
+                        }
+                        if let Some(ty) = attr(x, raw, "returntype").filter(|s| path_name(s)) {
+                            w.stored(&id).metadata["returnType"] = ty.into();
+                        }
+                    } else {
+                        // No actual callable owner for this subtree.
+                        continue;
                     }
                 }
                 "cf_script_content" | "cf_query_content" => {
@@ -142,10 +206,17 @@ pub(super) fn build(w: &mut Writer<'_>) -> Result<(), ExtractError> {
                     script(
                         w,
                         &id,
-                        class.as_ref().map(|_| stem),
+                        class
+                            .as_ref()
+                            .filter(|c| {
+                                **c == id && x.parent().and_then(|tag| tag.parent()) == Some(top)
+                            })
+                            .map(|_| component_name),
                         l,
                         text(x, raw),
                         x.start_byte(),
+                        canonical,
+                        binding::tag_argument(x, raw),
                     )?;
                     continue;
                 }
@@ -165,8 +236,14 @@ fn script(
     lang: &str,
     src: &str,
     base: usize,
+    canonical: bool,
+    tag: Option<(&str, &str)>,
 ) -> Result<(), ExtractError> {
     let tr = tree(lang, src)?;
+    if tr.root_node().has_error() {
+        let file = w.g.nodes[0].id.clone();
+        w.stored(&file).metadata["cfIncomplete"] = true.into();
+    }
     let mut pending = vec![(
         tr.root_node(),
         owner.to_string(),
@@ -175,6 +252,14 @@ fn script(
     while let Some((n, mut id, mut class)) = pending.pop() {
         let span = base + n.start_byte()..base + n.end_byte();
         match n.kind() {
+            "import_statement" if n.parent().is_some_and(|p| p.kind() == "program") => {
+                if let Some(v) = n.child_by_field_name("source") {
+                    let path = text(v, src);
+                    if path_name(path) {
+                        w.child(&id, "import", path, path, path.into(), span.clone());
+                    }
+                }
+            }
             "component" => {
                 let name = basename(w);
                 let kind = if text(n, src)
@@ -195,12 +280,15 @@ fn script(
                     span.clone(),
                 );
                 class = Some(name.into());
-                inherit(w, n, src, &id, span.start);
+                inherit(w, n, src, &id, base);
             }
             "function_declaration" | "method_definition" => {
                 if let Some(k) = n.child_by_field_name("name") {
                     let name = text(k, src);
-                    let kind = if class.is_some() {
+                    let kind = if class.is_some()
+                        && n.parent()
+                            .is_some_and(|p| matches!(p.kind(), "program" | "component_body"))
+                    {
                         "method"
                     } else {
                         "function"
@@ -210,6 +298,13 @@ fn script(
                         .map(|x| format!("{x}::{name}"))
                         .unwrap_or_else(|| name.to_string());
                     id = w.child(&id, kind, name, name, q, span.clone());
+                    class = None;
+                    let mut cursor = n.walk();
+                    let access = n
+                        .named_children(&mut cursor)
+                        .find(|c| c.kind() == "access_type")
+                        .map(|c| text(c, src));
+                    visibility(w, &id, access);
                     if let Some(params) = n.child_by_field_name("parameters") {
                         w.stored(&id).signature = Some(text(params, src).to_string())
                     }
@@ -219,9 +314,25 @@ fn script(
                 if let Some(target) = n.child_by_field_name("function") {
                     let name = text(target, src).trim();
                     if re!(r"^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*$").is_match(name) {
+                        let before = w.g.references.len();
                         w.reference(&id, name, "calls", base + target.start_byte());
+                        if canonical && w.g.references.len() != before {
+                            if let Some(ty) = binding::type_for(n, src, tag) {
+                                w.g.references[before]
+                                    .candidates
+                                    .push(format!("cfml-component:{ty}"));
+                            }
+                        }
                     } else if let Some(prop) = target.child_by_field_name("property") {
-                        w.reference(&id, text(prop, src), "calls", base + prop.start_byte())
+                        let before = w.g.references.len();
+                        w.reference(&id, text(prop, src), "calls", base + prop.start_byte());
+                        if canonical && w.g.references.len() != before {
+                            // The raw grammar exposed the final property of a chain; it
+                            // is not a same-file free call to this unqualified name.
+                            w.g.references[before]
+                                .candidates
+                                .push("cfml-unbound-member".into());
+                        }
                     }
                 }
             }

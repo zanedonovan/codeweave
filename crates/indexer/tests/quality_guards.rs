@@ -115,11 +115,53 @@ fn diagnostics_for_invalid_repo_configuration_leave_previous_graph() {
     }
     #[cfg(unix)]
     {
+        use cg_indexer::repo_id_held;
         use std::os::unix::fs::symlink;
-        let s = d.path().join("spannercg.json");
-        fs::remove_file(&s).unwrap();
-        fs::write(d.path().join("foreign.cfg"), r#"{"repoId":"alias"}"#).unwrap();
-        symlink("foreign.cfg", s).unwrap();
-        assert!(repo_id(d.path()).unwrap().is_none());
+        let config = d.path().join("spannercg.json");
+        fs::remove_file(&config).unwrap();
+        let held = fs::File::open(d.path()).unwrap();
+        let held_id = || repo_id_held(held.try_clone().unwrap());
+        for content in [None, Some("{}")] {
+            if let Some(text) = content {
+                fs::write(&config, text).unwrap();
+            }
+            assert_eq!(repo_id(d.path()).unwrap(), None);
+            assert_eq!(held_id().unwrap(), None);
+        }
+        let external = tempdir().unwrap();
+        let foreign = external.path().join("foreign.cfg");
+        let dangling = external.path().join("absent.cfg");
+        let foreign_bytes = br#"{"repoId":"alias","unknown":"private-marker"}"#;
+        fs::write(&foreign, foreign_bytes).unwrap();
+        // Make a successful full index observable rather than relying on a no-op revision.
+        let old = st.snapshot("r").unwrap().unwrap();
+        put(d.path(), "main.py", "def after_repair(): return 2\n");
+        fs::remove_file(&config).unwrap();
+        for target in [&foreign, &dangling] {
+            symlink(target, &config).unwrap();
+            assert!(repo_id(d.path()).is_err());
+            assert!(held_id().is_err());
+            assert!(index(&mut st, d.path(), "r", &Default::default()).is_err());
+            assert_eq!(st.snapshot("r").unwrap().as_ref(), Some(&old));
+            assert!(st.snapshot("alias").unwrap().is_none());
+            assert_eq!(fs::read(&foreign).unwrap(), foreign_bytes);
+            assert!(!dangling.exists());
+            fs::remove_file(&config).unwrap();
+        }
+        fs::write(&config, r#"{"repoId":"r"}"#).unwrap();
+        assert_eq!(repo_id(d.path()).unwrap().as_deref(), Some("r"));
+        assert_eq!(held_id().unwrap().as_deref(), Some("r"));
+        assert!(
+            index(&mut st, d.path(), "r", &Default::default())
+                .unwrap()
+                .published
+        );
+        let repaired = st.snapshot("r").unwrap().unwrap();
+        assert_ne!(old.revision, repaired.revision);
+        assert!(repaired
+            .files
+            .iter()
+            .flat_map(|f| &f.nodes)
+            .any(|n| n.name == "after_repair"));
     }
 }

@@ -1,0 +1,229 @@
+{
+  "previous_product": "5322e00c007f032464a4f9f633b98ff9dd9f481c",
+  "current_product": "94abbb49374b1f8b5442ea02f512cca80be43534",
+  "previous_export_sha256": "8374d1c45eff1f74c34bfdb41863946e85a4e120d403bb86d51835a8e37c979a",
+  "current_export_sha256": "e6ce892743f08e98f64dc8c0bacce5468c702a9fe1a92b55e94a3ded91972497",
+  "include_by_group": {
+    "first_party": {
+      "files": 176,
+      "matched_sides": 12028,
+      "previous_hit": 9062,
+      "current_hit": 9076,
+      "gained": 15,
+      "lost": 1
+    },
+    "kernel": {
+      "files": 19,
+      "matched_sides": 4584,
+      "previous_hit": 3244,
+      "current_hit": 3245,
+      "gained": 1,
+      "lost": 0
+    }
+  },
+  "excluded_file_counts": {
+    "physical_spans_not_unique_in_summary": 41,
+    "no_compiled_branches": 9,
+    "changed_blob_or_group": 24,
+    "different_file_domain": 11
+  },
+  "changed_span_sides": [
+    {
+      "file": "crates/cli/src/lifecycle/config.rs",
+      "git_blob": "486b133792d1d3b02bb328fe3ad4532d07959d3f",
+      "group": "first_party",
+      "denominator": 74,
+      "previous_hit": 52,
+      "current_hit": 51,
+      "gained": [],
+      "lost": [
+        [
+          202,
+          19,
+          202,
+          54,
+          "false"
+        ]
+      ]
+    },
+    {
+      "file": "crates/core/src/adaptive_context.rs",
+      "git_blob": "66f84266067e49bc762c2e02968f7db772f6010d",
+      "group": "first_party",
+      "denominator": 114,
+      "previous_hit": 86,
+      "current_hit": 87,
+      "gained": [
+        [
+          128,
+          12,
+          135,
+          11,
+          "true"
+        ]
+      ],
+      "lost": []
+    },
+    {
+      "file": "crates/indexer/src/corpus/workspace.rs",
+      "git_blob": "bc0e956ddd8093bf179a71c5dd71ba41d72f2a44",
+      "group": "first_party",
+      "denominator": 128,
+      "previous_hit": 110,
+      "current_hit": 111,
+      "gained": [
+        [
+          155,
+          28,
+          155,
+          77,
+          "false"
+        ]
+      ],
+      "lost": []
+    },
+    {
+      "file": "crates/indexer/src/cpp_links/scan.rs",
+      "git_blob": "195a0c8d1fdc636bc45ede1f61028cc821b280f2",
+      "group": "first_party",
+      "denominator": 118,
+      "previous_hit": 92,
+      "current_hit": 93,
+      "gained": [
+        [
+          116,
+          8,
+          116,
+          26,
+          "true"
+        ]
+      ],
+      "lost": []
+    },
+    {
+      "file": "crates/indexer/src/native_mobile/events/android.rs",
+      "git_blob": "9ca8667f4cca3113102973d55f42d1270af78619",
+      "group": "first_party",
+      "denominator": 110,
+      "previous_hit": 64,
+      "current_hit": 75,
+      "gained": [
+        [
+          12,
+          5,
+          12,
+          16,
+          "true"
+        ],
+        [
+          33,
+          8,
+          33,
+          25,
+          "true"
+        ],
+        [
+          53,
+          8,
+          55,
+          42,
+          "true"
+        ],
+        [
+          70,
+          16,
+          70,
+          49,
+          "true"
+        ],
+        [
+          119,
+          16,
+          119,
+          77,
+          "true"
+        ],
+        [
+          131,
+          12,
+          133,
+          84,
+          "true"
+        ],
+        [
+          133,
+          30,
+          133,
+          54,
+          "false"
+        ],
+        [
+          196,
+          9,
+          196,
+          18,
+          "false"
+        ],
+        [
+          200,
+          8,
+          200,
+          34,
+          "true"
+        ],
+        [
+          222,
+          9,
+          222,
+          20,
+          "false"
+        ],
+        [
+          235,
+          5,
+          235,
+          36,
+          "false"
+        ]
+      ],
+      "lost": []
+    },
+    {
+      "file": "crates/indexer/src/native_mobile/sites.rs",
+      "git_blob": "19ef81a5f5fe473be3eccd95501d385e3c07323e",
+      "group": "first_party",
+      "denominator": 30,
+      "previous_hit": 20,
+      "current_hit": 21,
+      "gained": [
+        [
+          86,
+          8,
+          86,
+          99,
+          "true"
+        ]
+      ],
+      "lost": []
+    },
+    {
+      "file": "crates/kernel/src/java.rs",
+      "git_blob": "250aa9cc6ffbde9654f5aa8ae99282b37fc63ba1",
+      "group": "kernel",
+      "denominator": 502,
+      "previous_hit": 341,
+      "current_hit": 342,
+      "gained": [
+        [
+          990,
+          16,
+          990,
+          47,
+          "false"
+        ]
+      ],
+      "lost": []
+    }
+  ],
+  "scope": "Same Git blob, compiler, per-file LLVM branch denominator and exact source-span/side set in the combined workspace + CLI exports. OR over duplicate physical spans must reproduce both independent LLVM count/hit summaries. Exclusions here affect only this additional paired comparison, never total coverage. These are execution observations, not proof of semantic correctness."
+}

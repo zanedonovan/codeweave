@@ -53,6 +53,21 @@ impl Bridge {
         // Extraction can publish diagnostic-bearing partial files, never use
         // their incomplete scopes as evidence for one of these paths.
         if root.has_error() || !f.diagnostics.is_empty() {
+            let eof_only = matches!(f.language.as_str(), "c" | "cpp")
+                && !f.diagnostics.is_empty()
+                && f.diagnostics.iter().all(|d| {
+                    serde_json::from_str::<serde_json::Value>(d)
+                        .ok()
+                        .is_some_and(|j| {
+                            j["code"] == "parse_recovery"
+                                && j["reason"] == "cpp_include_eof_newline"
+                        })
+                });
+            if eof_only && cg_kernel::certified_include_eof(&mut p, &tree, src).is_some() {
+                // Retain original byte/line coordinates. No other resolver sees this partial tree.
+                self.local_header.scan(f, root, src);
+            }
+
             if f.language == "scala" {
                 self.scala.opaque(f);
             }
@@ -75,6 +90,9 @@ impl Bridge {
             "go" => self.go.scan(f, root, src),
             _ => unreachable!(),
         }
+    }
+    pub fn prepare_headers(&mut self, root: &cap_std::fs::Dir, abs: &Path) -> Vec<Option<String>> {
+        self.local_header.prepare(root, abs)
     }
     pub fn apply(self, covered: &Covered<'_>) -> Links {
         let mut out: Links = self

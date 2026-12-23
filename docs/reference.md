@@ -36,6 +36,12 @@ Rust SDK: hold a `Store::read_view()` and call `view.nodes_by_ids(repo, &ids)` t
 
 `codeweave project-config /canonical/checkout` reads only the local `spannercg.json`, not project files or an archive. To preview adding an ignored embedded repository, run `codeweave project-config /canonical/checkout --add packages/plugin`; repeat with `--apply` to persist it. The editor accepts literal, nonhidden relative directories, not glob patterns. It preserves unrelated settings, rejects invalid existing settings, and does not index anything by itself. Use a subsequent `codeweave --repo ID index /canonical/checkout` to publish a new revision. Explicit excludes, built-in exclusions, symlinks and linked Git worktrees still do not become eligible through this setting.
 
+The inspector also reports the effective `include`, `exclude` and `extensions` consumed by the scanner. Include and exclude preserve gitignore ordering, comments, negation and escaped spaces. An include can select an otherwise ignored file; it cannot override an explicit project exclusion. Extension keys match one suffix, case-insensitively: `{"extensions":{"H":"cpp","foo":"typescript"}}` reports `.h` and `.foo`. A mapping changes parsing, not file admission.
+
+A missing config uses defaults. A malformed, oversized or nonregular config, an ambiguous pair such as `h` and `.H`, a compound suffix or an unknown language fails the operation; a failed sync leaves the published graph intact. The policy accepts at most 1 MiB, 4,096 combined rules (4 KiB each) and 256 suffix mappings. Configuration is read relative to the selected checkout; a symlink or hard link is not a substitute for its config. The scanner verifies the open file and its name across the read. It does not lock the entire checkout against subsequent edits.
+
+In the Rust SDK, both `repo_id` and `repo_id_held` return `Ok(None)` for a missing config or a valid config without `repoId`. A linked config, even a dangling link, returns `Err`; it is not “no repository selected.” Providing `--repo` chooses the ID but does not bypass policy validation on a full index.
+
 `index --quiet` suppresses a successful report, not diagnostics on failure. Worktree and immutable Git-object publications record their graph and provenance together. A failed operation does not silently replace the graph or recreate an archive with an unknown schema.
 
 ## Optional prompt hook

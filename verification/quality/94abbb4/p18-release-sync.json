@@ -1,0 +1,711 @@
+{
+  "stamp": {
+    "diagnostic": true,
+    "commit": "94abbb49374b1f8b5442ea02f512cca80be43534",
+    "hosted_attempt": null
+  },
+  "member": {
+    "member_sha256": "f0b6bfce52d2374801a65d5adedf7d56af532372222c3ea2fc8ece40236eb911",
+    "archive_sha256": "dd32be6a4c69d0b7cdef1b9b9606cd87080c33ffd6b76bea5db75693e5dadddb",
+    "local_only": true
+  },
+  "exit": 0,
+  "report": {
+    "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+    "binary_sha256": "f0b6bfce52d2374801a65d5adedf7d56af532372222c3ea2fc8ece40236eb911",
+    "profile": "sync-workspace",
+    "total": 47,
+    "reference_passed": 47,
+    "native_passed": 47,
+    "describes": {
+      "sync": [
+        "Sync Module Sync Functionality",
+        "Sync Module Git-based sync",
+        "Sync Module Incremental sync honors the ignore matcher (#766)",
+        "Sync Module Cross-file module-attribute caller edges survive callee re-index (#899)"
+      ],
+      "multi-repo-workspace": [
+        "multi-repo workspaces (#514) + .gitignore-respect default (#970, #976)"
+      ]
+    },
+    "inputs_sha256": {
+      "sync": "70887940df90f96ed3266c901cf7964fc7d7bade3e269c4a0dfcc93b82ab6745",
+      "multi-repo-workspace": "ec40b0aa63774e60f6a62ee2e471ac24c1d3989593bf0c80b74ccdf5334f77d3"
+    },
+    "manifest_sha256": "c9faaf313586f9eb06d09f7cbdc73f59cb6647e546d49522da78c42007d1c4cc",
+    "transport_sha256": {
+      "extended_bodies/select.cjs": "1920c847a5cc1b14aad15503325e27bf9198bc44f7a650ca7633b902b3b36295",
+      "portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+      "sync_workspace/adapter.mjs": "8a62069781c462c15569f49d4d7cb37522721a19473603aec853dd86a6b494e2",
+      "sync_workspace/run.py": "2ee6aab9e12673ab212affcaee81f7a018e1bcf93250cbc759bec3333d22a9e7"
+    },
+    "not_selected": {
+      "sync.test.ts": {
+        "new_exports": 5,
+        "unimported_global_fallback": 3,
+        "scoped_updates": 4
+      }
+    },
+    "scope": "Real local filesystem and actual local Git fixtures; original TS APIs vs Rust public CLI source changes, workspace scope, query, callers, files and publication. Does not verify internal Git algorithm, OS watcher, cloud, handle caching, optional scoped partial updates or every resolver feature.",
+    "cases": [
+      {
+        "file": "multi-repo-workspace.test.ts",
+        "title": "multi-repo workspaces (#514) + .gitignore-respect default (#970, #976) default: .gitignore is respected (#970, #976) ScopeIgnore: a gitignored dir is fully pruned without opt-in",
+        "line": 101,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "multi-repo-workspace.test.ts",
+        "title": "multi-repo workspaces (#514) + .gitignore-respect default (#970, #976) default: .gitignore is respected (#970, #976) does NOT discover gitignored embedded roots without opt-in",
+        "line": 91,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "multi-repo-workspace.test.ts",
+        "title": "multi-repo workspaces (#514) + .gitignore-respect default (#970, #976) default: .gitignore is respected (#970, #976) does NOT index embedded repos inside a gitignored dir without opt-in",
+        "line": 75,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "multi-repo-workspace.test.ts",
+        "title": "multi-repo workspaces (#514) + .gitignore-respect default (#970, #976) discovery/classifier machinery (exercised under opt-in) buildScopeIgnore: indexed root is itself a gitignored subdir of an enclosing repo (#936)",
+        "line": 390,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "multi-repo-workspace.test.ts",
+        "title": "multi-repo workspaces (#514) + .gitignore-respect default (#970, #976) discovery/classifier machinery (exercised under opt-in) does not search beyond the embedded-repo depth cap (opted-in dir)",
+        "line": 375,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "multi-repo-workspace.test.ts",
+        "title": "multi-repo workspaces (#514) + .gitignore-respect default (#970, #976) discovery/classifier machinery (exercised under opt-in) keeps respecting the parent .gitignore for the parent own (non-repo) dirs",
+        "line": 248,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "multi-repo-workspace.test.ts",
+        "title": "multi-repo workspaces (#514) + .gitignore-respect default (#970, #976) discovery/classifier machinery (exercised under opt-in) never descends into git repos inside node_modules (npm git-dependencies)",
+        "line": 260,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "multi-repo-workspace.test.ts",
+        "title": "multi-repo workspaces (#514) + .gitignore-respect default (#970, #976) discovery/classifier machinery (exercised under opt-in) non-git workspace: walks children and respects each child own .gitignore",
+        "line": 360,
+        "expect_sites": 3,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "multi-repo-workspace.test.ts",
+        "title": "multi-repo workspaces (#514) + .gitignore-respect default (#970, #976) discovery/classifier machinery (exercised under opt-in) skips a submodule worktree instead of indexing it as a duplicate (#945)",
+        "line": 322,
+        "expect_sites": 3,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "multi-repo-workspace.test.ts",
+        "title": "multi-repo workspaces (#514) + .gitignore-respect default (#970, #976) discovery/classifier machinery (exercised under opt-in) skips nested git worktrees instead of indexing them as duplicate embedded repos (#848)",
+        "line": 296,
+        "expect_sites": 3,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "multi-repo-workspace.test.ts",
+        "title": "multi-repo workspaces (#514) + .gitignore-respect default (#970, #976) discovery/classifier machinery (exercised under opt-in) still indexes UNTRACKED embedded repos by default (#193 regression)",
+        "line": 281,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "multi-repo-workspace.test.ts",
+        "title": "multi-repo workspaces (#514) + .gitignore-respect default (#970, #976) findUnindexedIgnoredRepos: the skipped-child-repos hint (#1156) does NOT report nested repos that are NOT gitignored (they already index)",
+        "line": 454,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "multi-repo-workspace.test.ts",
+        "title": "multi-repo workspaces (#514) + .gitignore-respect default (#970, #976) findUnindexedIgnoredRepos: the skipped-child-repos hint (#1156) excludes repos already opted in via includeIgnored (only the rest remain)",
+        "line": 432,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "multi-repo-workspace.test.ts",
+        "title": "multi-repo workspaces (#514) + .gitignore-respect default (#970, #976) findUnindexedIgnoredRepos: the skipped-child-repos hint (#1156) finds repos nested inside a gitignored data dir, not just top-level ones",
+        "line": 474,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "multi-repo-workspace.test.ts",
+        "title": "multi-repo workspaces (#514) + .gitignore-respect default (#970, #976) findUnindexedIgnoredRepos: the skipped-child-repos hint (#1156) names the gitignored child repos a default index skipped",
+        "line": 417,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "multi-repo-workspace.test.ts",
+        "title": "multi-repo workspaces (#514) + .gitignore-respect default (#970, #976) findUnindexedIgnoredRepos: the skipped-child-repos hint (#1156) returns [] for a non-git directory",
+        "line": 483,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "multi-repo-workspace.test.ts",
+        "title": "multi-repo workspaces (#514) + .gitignore-respect default (#970, #976) findUnindexedIgnoredRepos: the skipped-child-repos hint (#1156) returns [] when every gitignored repo is already opted in (nothing to nag)",
+        "line": 444,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "multi-repo-workspace.test.ts",
+        "title": "multi-repo workspaces (#514) + .gitignore-respect default (#970, #976) findUnindexedIgnoredRepos: the skipped-child-repos hint (#1156) skips a gitignored node_modules even when it holds a git repo",
+        "line": 465,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "multi-repo-workspace.test.ts",
+        "title": "multi-repo workspaces (#514) + .gitignore-respect default (#970, #976) opt-in: spannercg.json includeIgnored re-includes a gitignored dir (#622, #699) ScopeIgnore: opted-in embedded files use the child rules; the watcher can descend",
+        "line": 201,
+        "expect_sites": 6,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "multi-repo-workspace.test.ts",
+        "title": "multi-repo workspaces (#514) + .gitignore-respect default (#970, #976) opt-in: spannercg.json includeIgnored re-includes a gitignored dir (#622, #699) child-pattern spelling opts in ONLY the named repo; siblings stay out and stay hinted (#1295)",
+        "line": 153,
+        "expect_sites": 4,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "multi-repo-workspace.test.ts",
+        "title": "multi-repo workspaces (#514) + .gitignore-respect default (#970, #976) opt-in: spannercg.json includeIgnored re-includes a gitignored dir (#622, #699) child-pattern spelling revives repos whose PARENT dir carries the gitignore rule (#1295)",
+        "line": 131,
+        "expect_sites": 4,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "multi-repo-workspace.test.ts",
+        "title": "multi-repo workspaces (#514) + .gitignore-respect default (#970, #976) opt-in: spannercg.json includeIgnored re-includes a gitignored dir (#622, #699) discovers the opted-in ignored root alongside untracked roots",
+        "line": 185,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "multi-repo-workspace.test.ts",
+        "title": "multi-repo workspaces (#514) + .gitignore-respect default (#970, #976) opt-in: spannercg.json includeIgnored re-includes a gitignored dir (#622, #699) indexes embedded repos hidden by the super-repo .gitignore",
+        "line": 115,
+        "expect_sites": 3,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "multi-repo-workspace.test.ts",
+        "title": "multi-repo workspaces (#514) + .gitignore-respect default (#970, #976) opt-in: spannercg.json includeIgnored re-includes a gitignored dir (#622, #699) only re-includes the opted-in dir, not every gitignored dir",
+        "line": 170,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "multi-repo-workspace.test.ts",
+        "title": "multi-repo workspaces (#514) + .gitignore-respect default (#970, #976) opt-in: spannercg.json includeIgnored re-includes a gitignored dir (#622, #699) sync picks up a change inside an opted-in gitignored embedded repo",
+        "line": 223,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "sync.test.ts",
+        "title": "Sync Module Cross-file module-attribute caller edges survive callee re-index (#899) drops incoming edges for a callee that was renamed during re-index",
+        "line": 732,
+        "expect_sites": 4,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "sync.test.ts",
+        "title": "Sync Module Cross-file module-attribute caller edges survive callee re-index (#899) preserves incoming cross-file calls edges when the callee file is re-indexed",
+        "line": 698,
+        "expect_sites": 5,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "sync.test.ts",
+        "title": "Sync Module Git-based sync should detect deleted files via git",
+        "line": 280,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "sync.test.ts",
+        "title": "Sync Module Git-based sync should detect modified files via git",
+        "line": 208,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "sync.test.ts",
+        "title": "Sync Module Git-based sync should detect new untracked files via git",
+        "line": 220,
+        "expect_sites": 3,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "sync.test.ts",
+        "title": "Sync Module Git-based sync should re-index an untracked file when its contents change",
+        "line": 263,
+        "expect_sites": 4,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "sync.test.ts",
+        "title": "Sync Module Git-based sync should report no changes on clean working tree",
+        "line": 305,
+        "expect_sites": 4,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "sync.test.ts",
+        "title": "Sync Module Git-based sync should skip files with unsupported extensions",
+        "line": 292,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "sync.test.ts",
+        "title": "Sync Module Git-based sync should stop reporting untracked files once they are indexed (issue #206)",
+        "line": 236,
+        "expect_sites": 6,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "sync.test.ts",
+        "title": "Sync Module Incremental sync honors the ignore matcher (#766) does not index a new untracked file in an excluded dir",
+        "line": 400,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "sync.test.ts",
+        "title": "Sync Module Incremental sync honors the ignore matcher (#766) does not re-index a modified tracked file in a .gitignored dir",
+        "line": 390,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "sync.test.ts",
+        "title": "Sync Module Incremental sync honors the ignore matcher (#766) does not re-index a modified tracked file in a built-in excluded dir (vendor/)",
+        "line": 380,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "sync.test.ts",
+        "title": "Sync Module Incremental sync honors the ignore matcher (#766) status (getChangedFiles) agrees with sync \u2014 no phantom pending changes",
+        "line": 411,
+        "expect_sites": 5,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "sync.test.ts",
+        "title": "Sync Module Incremental sync honors the ignore matcher (#766) still syncs a normal modified source file (no over-filtering)",
+        "line": 430,
+        "expect_sites": 1,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "sync.test.ts",
+        "title": "Sync Module Incremental sync honors the ignore matcher (#766) the full index excludes both (baseline the sync path must match)",
+        "line": 374,
+        "expect_sites": 3,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "sync.test.ts",
+        "title": "Sync Module Sync Functionality getChangedFiles() should detect added files",
+        "line": 60,
+        "expect_sites": 3,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "sync.test.ts",
+        "title": "Sync Module Sync Functionality getChangedFiles() should detect modified files",
+        "line": 74,
+        "expect_sites": 3,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "sync.test.ts",
+        "title": "Sync Module Sync Functionality getChangedFiles() should detect removed files",
+        "line": 88,
+        "expect_sites": 3,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "sync.test.ts",
+        "title": "Sync Module Sync Functionality sync() should reindex added files",
+        "line": 101,
+        "expect_sites": 4,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "sync.test.ts",
+        "title": "Sync Module Sync Functionality sync() should reindex modified files",
+        "line": 119,
+        "expect_sites": 3,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "sync.test.ts",
+        "title": "Sync Module Sync Functionality sync() should remove nodes from deleted files",
+        "line": 139,
+        "expect_sites": 2,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      },
+      {
+        "file": "sync.test.ts",
+        "title": "Sync Module Sync Functionality sync() should report no changes when nothing changed",
+        "line": 152,
+        "expect_sites": 4,
+        "reference": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        },
+        "rust": {
+          "status": "passed",
+          "phase": "assertions_passed"
+        }
+      }
+    ]
+  }
+}

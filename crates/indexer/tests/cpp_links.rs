@@ -363,3 +363,175 @@ fn translation_unit_local_and_static_members_require_an_inline_accessible_defini
     assert!(!e.contains(&row("a.cpp:useA", "calls", "a.cpp:Logger::log")));
     assert!(e.contains(&row("b.cpp:useB", "calls", "b.cpp:Logger::log")));
 }
+
+mod compilation_search {
+    use super::*;
+    use cg_indexer::IndexOptions;
+    use std::{collections::BTreeSet, fs, path::Path};
+    fn put(root: &Path, p: &str, s: &str) {
+        let p = root.join(p);
+        fs::create_dir_all(p.parent().unwrap()).unwrap();
+        fs::write(p, s).unwrap()
+    }
+    const A: &str = "#include \"api/t.h\"\n#include <api/u.hpp>\nint a(){return 1;}\n";
+    const B: &str = "#include \"api/t.h\"\nint b(){return 2;}\n";
+    fn command(p: &Path, file: &str, args: &[&str]) -> serde_json::Value {
+        serde_json::json!({"directory":p,"file":file,"arguments":args})
+    }
+    fn snapshot(
+        st: &mut Store,
+        p: &Path,
+        opts: &IndexOptions,
+    ) -> (String, BTreeSet<(String, String, u32)>) {
+        index(st, p, "r", opts).unwrap();
+        let s = st.snapshot("r").unwrap().unwrap();
+        let mut links = BTreeSet::new();
+        for f in &s.files {
+            for e in &f.edges {
+                if e.kind == "imports" && e.source == format!("file:{}", f.path) {
+                    if let Some(to) = e.target.strip_prefix("file:") {
+                        links.insert((f.path.clone(), to.into(), e.line.unwrap_or(0)));
+                    }
+                }
+            }
+        }
+        (s.revision, links)
+    }
+    fn wanted(a: &[(&str, &str, u32)]) -> BTreeSet<(String, String, u32)> {
+        a.iter()
+            .map(|(f, t, n)| (f.to_string(), t.to_string(), *n))
+            .collect()
+    }
+    #[test]
+    fn transitive_search_order_is_per_translation_unit_and_shadowed_by_ignored_header() {
+        let tmp = tempfile::tempdir().unwrap();
+        let p = tmp.path();
+        put(p, "src/a.cpp", A);
+        put(p, "src/b.cpp", B);
+        for d in ["q", "i1", "i2"] {
+            for f in ["t.h", "u.hpp"] {
+                put(p, &format!("{d}/api/{f}"), "int declared();\n")
+            }
+        }
+        put(p, ".gitignore", "src/api/\n");
+        let mut db = Store::memory().unwrap();
+        let a = command(
+            p,
+            "src/a.cpp",
+            &["clang++", "-Ii1", "-iquote", "q", "-Ii2", "-c", "src/a.cpp"],
+        );
+        let b = command(
+            &p.join("src"),
+            "b.cpp",
+            &["g++", "-I", p.join("i2").to_str().unwrap(), "-c", "b.cpp"],
+        );
+        let c = p.join("compile_commands.json");
+        let original = serde_json::json!([a, b]).to_string();
+        fs::write(&c, &original).unwrap();
+        let mut check = |w: &[(&str, &str, u32)]| {
+            let s = snapshot(&mut db, p, &Default::default());
+            assert_eq!(s.1, wanted(w));
+            assert_eq!(
+                s,
+                snapshot(&mut Store::memory().unwrap(), p, &Default::default())
+            );
+            s.0
+        };
+        let both = [
+            ("src/a.cpp", "q/api/t.h", 1),
+            ("src/a.cpp", "i1/api/u.hpp", 2),
+            ("src/b.cpp", "i2/api/t.h", 1),
+        ];
+        let initial = check(&both);
+        assert_eq!(initial, check(&both));
+        put(p, "src/api/t.h", "int ignored();\n");
+        let only_angle = check(&[both[1]]);
+        assert_ne!(initial, only_angle);
+        fs::remove_file(p.join("src/api/t.h")).unwrap();
+        assert_eq!(check(&both), initial);
+        let other = command(p, "src/a.cpp", &["g++", "-I", "i2", "-c", "src/a.cpp"]);
+        fs::write(&c, serde_json::json!([other, b]).to_string()).unwrap();
+        check(&[
+            ("src/a.cpp", "i2/api/t.h", 1),
+            ("src/a.cpp", "i2/api/u.hpp", 2),
+            both[2],
+        ]);
+        fs::write(&c, serde_json::json!([a, other, b]).to_string()).unwrap();
+        check(&[both[2]]);
+        fs::write(&c, "{").unwrap();
+        check(&[]);
+        fs::remove_file(&c).unwrap();
+        check(&[]);
+        fs::write(&c, &original).unwrap();
+        assert_eq!(check(&both), initial);
+        let dst = tempfile::tempdir().unwrap();
+        let scip = dst.path().join("a.scip");
+        let file = "q/api/t.h";
+        let mut doc = vec![0x12, 2 + file.len() as u8, 0x0a, file.len() as u8];
+        doc.extend(file.as_bytes());
+        fs::write(&scip, doc).unwrap();
+        assert_eq!(
+            snapshot(
+                &mut db,
+                p,
+                &IndexOptions {
+                    scip: vec![scip],
+                    ..Default::default()
+                }
+            )
+            .1,
+            wanted(&[both[1], both[2]])
+        );
+    }
+    #[cfg(unix)]
+    #[test]
+    fn shell_forms_symlinks_hardlinks_and_unsupported_options_do_not_change_trusted_roots() {
+        use std::os::unix::fs::symlink;
+        let t = tempfile::tempdir().unwrap();
+        let outside = tempfile::tempdir().unwrap();
+        let p = t.path();
+        put(p, "x.cpp", A);
+        put(p, "good/api/t.h", "int found();\n");
+        put(outside.path(), "api/t.h", "int external();\n");
+        let cfg = p.join("compile_commands.json");
+        let mut db = Store::memory().unwrap();
+        for extra in [
+            "-I-",
+            "-include x.h",
+            "-Xclang -load tool",
+            "@other",
+            "-isystem good",
+            "-Ibad -Igood ; echo foreign",
+        ] {
+            let row = serde_json::json!([{"directory":p,"file":"x.cpp","command":format!("clang++ {extra} -Igood -c x.cpp")}]);
+            fs::write(&cfg, row.to_string()).unwrap();
+            assert!(
+                snapshot(&mut db, p, &Default::default()).1.is_empty(),
+                "{extra}"
+            );
+        }
+        let j=serde_json::json!([{"directory":p,"file":"x.cpp","command":"g++ -Ibad -Igood -isystem /usr/include -c x.cpp"}]).to_string();
+        fs::write(&cfg, &j).unwrap();
+        let expected = wanted(&[("x.cpp", "good/api/t.h", 1)]);
+        assert_eq!(snapshot(&mut db, p, &Default::default()).1, expected);
+        symlink(outside.path(), p.join("bad")).unwrap();
+        assert!(snapshot(&mut db, p, &Default::default()).1.is_empty());
+        // A declared working directory must itself resolve under the held checkout,
+        // even if file and -I are otherwise usable absolute paths.
+        let redirected = serde_json::json!([{"directory":p.join("bad"),"file":p.join("x.cpp"),"arguments":["g++","-I",p.join("good"),"-c",p.join("x.cpp")]}]);
+        fs::write(&cfg, redirected.to_string()).unwrap();
+        assert!(snapshot(&mut db, p, &Default::default()).1.is_empty());
+        fs::remove_file(p.join("bad")).unwrap();
+        fs::remove_file(&cfg).unwrap();
+        let foreign = outside.path().join("compile_commands.json");
+        fs::write(&foreign, &j).unwrap();
+        symlink(&foreign, &cfg).unwrap();
+        assert!(snapshot(&mut db, p, &Default::default()).1.is_empty());
+        fs::remove_file(&cfg).unwrap();
+        fs::hard_link(&foreign, &cfg).unwrap();
+        assert!(snapshot(&mut db, p, &Default::default()).1.is_empty());
+        fs::remove_file(&cfg).unwrap();
+        fs::write(&cfg, j).unwrap();
+        assert_eq!(snapshot(&mut db, p, &Default::default()).1, expected);
+    }
+}

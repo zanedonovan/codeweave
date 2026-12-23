@@ -1,0 +1,19 @@
+{
+  "product_commit": "1d7cc11be0e7ddbd7bcfd934957fb3e943595c65",
+  "test_file": "crates/indexer/tests/quality_guards.rs",
+  "test_source_blob": "f913a77877ab84c50dfd430ebd938f555c3f2b0c",
+  "test_file_sha256": "bb80be6b2b7f60ed12ddda3a09daad035a874bb5b8265d4921c09449d36bf249",
+  "test_name": "diagnostics_for_invalid_repo_configuration_leave_previous_graph",
+  "assertion_line": 123,
+  "assertion": "assert!(repo_id(d.path()).unwrap().is_none());",
+  "observed_result": "failed",
+  "test_runner_log_sha256": "db6f28fbf3d304167cb3d3866d648adce6cde7d740c720e46a8936c08db03878",
+  "verbatim_failure": [
+    "thread 'diagnostics_for_invalid_repo_configuration_leave_previous_graph' (18012) panicked at crates/indexer/tests/quality_guards.rs:123:35:",
+    "called `Result::unwrap()` on an `Err` value: cannot open the fixed project config safely",
+    "",
+    "Caused by:",
+    "    Too many levels of symbolic links (os error 40)"
+  ],
+  "scope": "First complete-suite attempt against the unmodified historical .62 source. This specific test failed; the run separately encountered disk exhaustion. Later tests or CLI evidence do not make this old result green. Not an original upstream Vitest body and never counted as a parity gain."
+}

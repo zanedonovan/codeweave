@@ -86,6 +86,9 @@ pub(super) fn join(
             continue;
         };
         for s in &u.events.sends {
+            if s.platform == "ios" && u.prefix_modules.contains(&s.module) && !cx.prefix_073 {
+                continue;
+            }
             if let Some(key) = &s.registration {
                 let Some([provider]) = registrations
                     .get(&(cx.root.as_str(), key))

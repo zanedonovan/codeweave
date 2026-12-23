@@ -231,3 +231,29 @@ fn aggregate_decode_limit_applies_across_parameter_chunks_before_large_hidden_me
     assert_eq!(small["n0"].name, "one");
     assert!(!serde_json::to_string(&small).unwrap().contains("ZZZ"));
 }
+
+#[cfg(unix)]
+#[test]
+fn a_new_untrusted_journal_invalidates_reader_authorization_until_its_name_is_restored() {
+    let d = tempfile::tempdir().unwrap();
+    let p = d.path().join("archive");
+    let mut writer = Store::open(&p).unwrap();
+    writer.replace(&populated("r", "authorized", 4)).unwrap();
+    let old = writer.pinned_reader().unwrap();
+    let pinned = old.store().read_view().unwrap();
+    let private = d.path().join("private");
+    let journal = d.path().join("archive-journal");
+    std::fs::write(&private, b"untouched marker").unwrap();
+    std::fs::hard_link(&private, &journal).unwrap();
+    assert!(writer.verify_writer_identity().is_err());
+    assert!(writer.pinned_reader().is_err());
+    assert!(old.verify_current().is_err());
+    assert_eq!(
+        pinned.nodes_by_ids("r", &["n2".into()]).unwrap()["n2"].name,
+        "authorized"
+    );
+    assert_eq!(std::fs::read(&private).unwrap(), b"untouched marker");
+    std::fs::remove_file(journal).unwrap();
+    old.verify_current().unwrap();
+    assert!(old.same_archive(&writer.pinned_reader().unwrap()));
+}

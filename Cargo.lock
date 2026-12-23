@@ -294,6 +294,8 @@ dependencies = [
  "serde_json",
  "tempfile",
  "unicode-casefold",
+ "unicode-general-category",
+ "unicode-normalization",
 ]
 
 [[package]]
@@ -329,6 +331,7 @@ dependencies = [
  "toml_edit",
  "tree-sitter",
  "walkdir",
+ "winapi-util",
 ]
 
 [[package]]
