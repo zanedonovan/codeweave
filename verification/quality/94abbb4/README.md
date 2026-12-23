@@ -59,3 +59,5 @@ The [additional matched span/side comparison](matched-branch-spans.json) found *
 Of those matched sides, 11 newly hit outcomes occur in unchanged Android event extraction; one side no longer hit occurs in unchanged client-config handling. Neither count proves all paths in that code are correct.
 
 The [compiler-control input diagnostic](p20-mobile-tool-input.json) retains one rejected run with a mismatched installed TypeScript. The unchanged verifier was rerun with the locked 6.0.3 compiler; the earlier attempt was not credited.
+
+On this exact product, [19/19 selected workspace faults](workspace-mutations.json) and [3/3 selected adapter faults](adapter-mutations.json) compiled and were killed by named failing tests. No survivor, timeout, unbuildable or unmatched workspace fault was credited. [Scope and checksums](mutation-manifest.json); not a whole-program mutation score.
