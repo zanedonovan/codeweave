@@ -1,0 +1,7 @@
+{
+  "scope": "Exact durable Cargo registry source inventory, every file SHA/mode verified after restore before selected compiling mutations. Archive removed only after matching full original inventory; original locked crate archives preserved. Go toolchain and two historical npm installs also restored; Go module cache was never packed.",
+  "inventory_sha256": "94153d9bf34225e479e91df3fa5b875097a60ae3be77a81d7ea429dbb5ada799",
+  "packed_manifest_sha256": "53d407424e62639f41a9de56d8b25adaa958bf7b28f450af94a466c4de13f5e4",
+  "archive_sha256": "19c15c4c27e7edc22c87025b962c9b9e8af57f34a285076db423b85f7ba28c21",
+  "available_workspace_before_selected": 8357339136
+}

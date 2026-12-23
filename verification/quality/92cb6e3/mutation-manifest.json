@@ -1,0 +1,21 @@
+{
+  "product_commit": "92cb6e3f60ccd3f5a3e9ec2e7ee0f3ff440a0703",
+  "prior_public_replay": "../908999e/mutation-manifest.json",
+  "mutation_verifier_commit": "92cb6e3f60ccd3f5a3e9ec2e7ee0f3ff440a0703",
+  "workspace_driver_sha256": "b82a28c0b037bfce7cf5cc880b5cb546d0c9eabe30d168a7404f4c36059ff270",
+  "selected_workspace_faults": {
+    "killed": 19,
+    "survived": 0,
+    "timeout": 0,
+    "unviable": 0,
+    "not_applicable": 0
+  },
+  "adapter_baselines_passed": 3,
+  "selected_adapter_faults_killed": 3,
+  "witnesses_sha256": {
+    "workspace-mutations.json": "4ec175af3d19cdc329d5d6139cf8cccc78b5d7c8aa9fe7c8ff7bbb3bfb9e97f0",
+    "adapter-mutations.json": "0dfd3db20f2dcbd0d460605e70dce0194d31ff59ec921f1634dd2151aa965cdb"
+  },
+  "scope": "Two separate mutable scratch trees/targets, never the product or its LLVM target. 22 named faults selected in advance; this is not a whole-program mutation score, release certification, or proof of 100% branch coverage.",
+  "dependency_restoration_receipt_sha256": "6169b33c5d39bfb7cf797d13a937372ff89d08af61a005b6b772d2c4592c5ac6"
+}

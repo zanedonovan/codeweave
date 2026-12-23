@@ -90,3 +90,6 @@ The [separate orchestration recovery](p25-orchestration-resume.json) records an 
 ## Installation integrity summaries
 
 The [installation integrity summary](p25-installation-summary.json) records digest commitments, verified aggregate entry counts and sizes for three privately retained installation inventories and the dependency packing reports. Detailed local installation inventories and per-dependency provenance are not published. All exact original receipts remain retained in the local verification history; the published evidence has no private installation files. This is a reporting-only change; the source, run and coverage totals are unchanged.
+
+On this exact product, [19/19 selected workspace faults](workspace-mutations.json) and [3/3 selected adapter faults](adapter-mutations.json) compiled and were killed by named failing tests. No survivor, timeout, unbuildable or unmatched workspace fault was credited. [Scope and checksums](mutation-manifest.json); not a whole-program mutation score.
+The [dependency restoration commitment](p25-export-dependency-restored.json) records the verified exact Cargo registry source inventory restoration before these selected compiling mutations.
