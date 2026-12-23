@@ -11,6 +11,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import fresh_sync
 import body_controls
 import body_dialect
 import whole_body as Q
@@ -121,7 +122,16 @@ def main():
         result.update(report(sites,pairs))
         result['bounded_subset']=dict(raw=selected['raw_pass'],qualified=selected['release_gate_pass'],counts=selected['counts'])
         result['receipt_sha256']={f.name:Q.digest(f) for f in a.subset.glob('*.json')}
-    except (ValueError,TypeError,KeyError,OSError,subprocess.CalledProcessError) as err:
+        # Fresh subprocess, temporary absent output, and exact already verified
+        # member. A prior worktree receipt cannot be used in place of this run.
+        stamp=read(a.subset/'candidate-run.json')
+        bundle=fresh_sync.measure(a.upstream,a.binary,binding,stamp)
+        result['fresh_sync_workspace']=bundle
+        extra=fresh_sync.validate(bundle,stamp=stamp,member=binding,sites=sites,other=pairs)
+        result.update(report(sites,pairs|extra))
+        result['bounded_paired_declarations']=len(pairs)+len(extra)
+
+    except (ValueError,TypeError,KeyError,OSError,subprocess.SubprocessError) as err:
         result['error']=str(err)
     a.out.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
     print(json.dumps({k:v for k,v in result.items() if k not in ('sites','receipt_sha256')},ensure_ascii=False))

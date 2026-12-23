@@ -9,7 +9,7 @@ fn kids(n: Ast<'_>) -> impl Iterator<Item = Ast<'_>> {
         .filter_map(move |i| n.named_child(i))
         .filter(|n| !n.is_extra())
 }
-fn walk(n: Ast<'_>) -> impl Iterator<Item = Ast<'_>> {
+pub(super) fn walk(n: Ast<'_>) -> impl Iterator<Item = Ast<'_>> {
     let mut stack = vec![n];
     std::iter::from_fn(move || {
         let n = stack.pop()?;
@@ -192,7 +192,7 @@ pub(super) fn edges(f: &GraphFile, s: &str) -> Vec<Edge> {
             ancestor = a.parent();
         }
     }
-    calls.into_iter()
+    let mut edges: Vec<_> = calls.into_iter()
         .filter(|(k, _, _, _)| !blocked.contains(k))
         .map(|(_, caller, target, n)| {
             let b = n.start_byte();
@@ -206,5 +206,8 @@ pub(super) fn edges(f: &GraphFile, s: &str) -> Vec<Edge> {
                 provenance: "heuristic".into(),
                 metadata: serde_json::json!({"basis":"ordinary-local-python-class","runtimeVerified":false}),
             }
-        }).collect()
+        }).collect();
+    let members = super::constructor_members::edges(f, r, s, &edges);
+    edges.extend(members);
+    edges
 }

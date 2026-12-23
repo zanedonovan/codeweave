@@ -1,5 +1,6 @@
 //! Narrow, source-only navigation. File dependence and static type use do not
 //! imply runtime invocation, import-path configuration, or compiler validity.
+mod ark_extend;
 mod cpp_free;
 mod go;
 mod java;
@@ -16,6 +17,7 @@ type Links = BTreeMap<String, Vec<Edge>>;
 type Covered<'a> = BTreeSet<&'a str>;
 #[derive(Default)]
 pub(super) struct Bridge {
+    ark: Links,
     cpp_free: cpp_free::Evidence,
     scala: scala::Evidence,
     py: python::Evidence,
@@ -33,6 +35,7 @@ impl Bridge {
             "c" | "cpp" => {
                 self.local_header.file(f, src) || (f.language == "cpp" && src.contains("<string>"))
             }
+            "arkts" => src.contains("Extend"),
             "java" | "go" | "scala" => true,
             _ => false,
         };
@@ -59,6 +62,12 @@ impl Bridge {
             self.cpp_free.scan(f, root, src);
         }
         match f.language.as_str() {
+            "arkts" => {
+                let e = ark_extend::edges(f, root, src);
+                if !e.is_empty() {
+                    self.ark.insert(f.path.clone(), e);
+                }
+            }
             "scala" => self.scala.scan(f, root, src),
             "python" => self.py.scan(f, root, src),
             "c" | "cpp" => self.local_header.scan(f, root, src),
@@ -68,7 +77,11 @@ impl Bridge {
         }
     }
     pub fn apply(self, covered: &Covered<'_>) -> Links {
-        let mut out = Links::new();
+        let mut out: Links = self
+            .ark
+            .into_iter()
+            .filter(|(p, _)| !covered.contains(p.as_str()))
+            .collect();
         self.cpp_free.link(covered, &mut out);
         self.scala.link(covered, &mut out);
         self.py.link(covered, &mut out);

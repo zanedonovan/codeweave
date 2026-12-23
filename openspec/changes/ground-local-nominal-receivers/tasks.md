@@ -1,0 +1,4 @@
+- [x] Implement and test Python class and Rust struct receiver navigation and the compiler-valid C# correction.
+- [x] Test real factory/Cargo boundary behavior, warm edit, restoration, and authoritative compiler facts.
+- [x] Repeat all 32 unchanged already counted source cases; keep compiler negatives and corrected variants separate.
+- [x] Independent read-only review and native/compiler verification.

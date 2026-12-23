@@ -1,0 +1,30 @@
+{
+  "source_sha256": "d880f65cd1158e8007ba6c5ddef7de6c600eaf7ef0f6cc93cd06e764c719833f",
+  "test_sha256": "904fb95edc5aeac2fdc2e6114f9ecbbc8795a3a6f26cde3a957126a9d5af48c1",
+  "script_sha256": "537a40444c7633ddafcdc2f0e416113a84aeb9ba09a4097454920a575279e6af",
+  "scope": "Three selected Java provider guards, not program-wide mutation score.",
+  "baseline_tests": 3,
+  "mutations": [
+    {
+      "name": "accept-arbitrary-import",
+      "status": "killed",
+      "failing": [
+        "provider_identity_is_not_the_annotation_suffix"
+      ]
+    },
+    {
+      "name": "ignore-local-simple-shadow",
+      "status": "killed",
+      "failing": [
+        "a_local_annotation_declaration_blocks_a_simple_name"
+      ]
+    },
+    {
+      "name": "ignore-local-qualifier-shadow",
+      "status": "killed",
+      "failing": [
+        "the_qualifier_cannot_be_a_locally_declared_type"
+      ]
+    }
+  ]
+}

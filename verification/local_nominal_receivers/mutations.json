@@ -1,0 +1,42 @@
+{
+  "subject": "059686a5766fb3c43f1a817b663d816a6384341d",
+  "verification_sha256": "89f9e71085ff05ca8f5d5fefe1c2e9b7ff05f2d00268caf4257420d2479af714",
+  "dependencies_from_rlib_sha256": "764c14063c659ef2c08bdf305f59aae59c6330f0ce587378f4b3a63afb635d8a",
+  "scope": "Three selected structural guards, not whole-project mutation coverage. The shared normal artifacts are opened read-only; transient linker peak not measured.",
+  "rows": [
+    {
+      "name": "unchanged private build",
+      "result": "passed",
+      "failed": [],
+      "binary_sha256": "b1f142e455053fd461a3dbd9eb8a89ca54cec3833537ea1647c993d273675a12",
+      "measured_private_bytes": 233623552
+    },
+    {
+      "name": "turn-potential-python-into-unqualified-call",
+      "result": "killed_expected_assertion",
+      "failed": [
+        "local_receiver_cases::explicit_local_receivers_retarget_or_retract_and_match_a_fresh_snapshot"
+      ],
+      "binary_sha256": "c789a1afeb744f99a0d94040edaf6f1a48fe072ed4cdb8e238eba1a69a877512",
+      "measured_private_bytes": 233644032
+    },
+    {
+      "name": "skip-rust-struct-construction-check",
+      "result": "killed_expected_assertion",
+      "failed": [
+        "local_receiver_cases::descriptors_wrong_signatures_and_shadowing_do_not_prove_a_method"
+      ],
+      "binary_sha256": "7ea85b49ed5f6a193e8436aa80ad9660c716a4bd350b8580157e4fb960ddfb5b",
+      "measured_private_bytes": 233590784
+    },
+    {
+      "name": "ignore-csharp-global-var-shadow",
+      "result": "killed_expected_assertion",
+      "failed": [
+        "local_receiver_cases::observed_replacement_and_contextual_var_shadow_retract_and_restore"
+      ],
+      "binary_sha256": "ba97f0bca69670a02810d85b5079b9acd5a1caa68a058a5090cbf1c5c2bb4c6e",
+      "measured_private_bytes": 233639936
+    }
+  ]
+}

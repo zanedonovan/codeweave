@@ -3,7 +3,7 @@
 use crate::rpc::Service;
 use anyhow::{Context, Result};
 use serde_json::json;
-fn escape(s: &str) -> String {
+pub(super) fn escape(s: &str) -> String {
     s.replace('&', "&amp;")
         .replace('<', "&lt;")
         .replace('>', "&gt;")
@@ -74,5 +74,5 @@ pub(crate) fn page(
     };
     let sym_sel = if content { "" } else { "selected" };
     let txt_sel = if content { "selected" } else { "" };
-    Ok(format!("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">{refresh}<title>Codeweave</title><style>body{{font:16px system-ui;max-width:76rem;margin:auto;padding:2rem;color:#17233c;background:#fafbfe}}input,select,button{{font:inherit;padding:.45rem;max-width:95%}}td,th{{text-align:left;padding:.45rem;border-bottom:1px solid #ccd}}pre,code{{white-space:pre-wrap;overflow-wrap:anywhere}}table{{display:block;overflow:auto}}</style></head><body><h1>Codeweave</h1><p>Read-only snapshots in this database. Showing the first {} of {} repositories. Registry refreshes every 30 seconds; times are Unix seconds.</p><table><thead><tr><th>Repository</th><th>Files</th><th>Revision</th><th>Indexed at</th></tr></thead><tbody>{rows}</tbody></table><h2>Search the snapshot</h2><form action=\"/dashboard\" method=\"get\"><label>Repository <select name=\"repo\">{options}</select></label> <label>Mode <select name=\"mode\"><option value=\"symbol\" {sym_sel}>Symbols</option><option value=\"content\" {txt_sel}>Stored source</option></select></label> <label>Query <input name=\"q\" required maxlength=\"512\" value=\"{}\"></label> <button>Search</button></form>{results}</body></html>",repos.len().min(200),repos.len(),escape(term)))
+    Ok(format!("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">{refresh}<title>Codeweave</title><style>body{{font:16px system-ui;max-width:76rem;margin:auto;padding:2rem;color:#17233c;background:#fafbfe}}input,select,button{{font:inherit;padding:.45rem;max-width:95%}}td,th{{text-align:left;padding:.45rem;border-bottom:1px solid #ccd}}pre,code{{white-space:pre-wrap;overflow-wrap:anywhere}}table{{display:block;overflow:auto}}</style></head><body><h1>Codeweave</h1><p>Read-only snapshots in this database. Showing the first {} of {} repositories. Registry refreshes every 30 seconds; times are Unix seconds.</p><table><thead><tr><th>Repository</th><th>Files</th><th>Revision</th><th>Indexed at</th></tr></thead><tbody>{rows}</tbody></table><h2>Search the snapshot</h2><form action=\"/dashboard\" method=\"get\"><label>Repository <select name=\"repo\">{options}</select></label> <label>Mode <select name=\"mode\"><option value=\"symbol\" {sym_sel}>Symbols</option><option value=\"content\" {txt_sel}>Stored source</option><option value=\"uses\">Symbol uses</option></select></label> <label>Query <input name=\"q\" required maxlength=\"512\" value=\"{}\"></label> <button>Search</button></form>{results}</body></html>",repos.len().min(200),repos.len(),escape(term)))
 }

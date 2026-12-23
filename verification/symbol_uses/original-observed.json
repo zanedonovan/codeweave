@@ -1,0 +1,287 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "binary_sha256": "79dac5110ecc81942244cb07dc3da172299c015bcfca30ef3e6815453f2c3e97",
+  "probe_sha256": "6d38e7b9ce5abe2b74f2fcaaf36dde1630ea8ce82534168e0e49f14b28b1dac3",
+  "suite_sha256": "c1d5c74c5a1680432e1f49490e87b92d8c46bf07e4ac3cbc353994800143fda6",
+  "harness_sha256": {
+    "symbol_uses/original.py": "cf33460a1f4456412f42d54d43e2f549372b9a53f9697c8c92652f0cc2503e35",
+    "symbol_uses/adapter.mjs": "9e0e6eb409e93a09a2803c8d3d787cc4efd057e26b3e65bd26969ebb3dd1714d",
+    "portable_bodies/run.py": "08cf5294030d4dcd887670113f786e2e8a59e98e005879d9f63a550a64f7b9f7",
+    "file_views/sites.cjs": "62cfdaf6049b773612782ea4f511d892d925cde64e736576ce45b9d8c3a3f559"
+  },
+  "scope": "First six helper and nine injected store tests exercise real Rust algorithms with original fixture rows, not SQLite or any GUI. Separate live CLI/HTTP receipt.",
+  "cases": [
+    {
+      "file": "portal-code-search.test.ts",
+      "line": 42,
+      "title": "findMatchLines matches identifier symbols on word boundaries only",
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "not_attempted": null
+    },
+    {
+      "file": "portal-code-search.test.ts",
+      "line": 47,
+      "title": "findMatchLines falls back to substring for non-identifier symbols",
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "not_attempted": null
+    },
+    {
+      "file": "portal-code-search.test.ts",
+      "line": 54,
+      "title": "buildSnippetBlocks shows 5 lines above and 4 below a match (10-line block)",
+      "expect_sites": 5,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "not_attempted": null
+    },
+    {
+      "file": "portal-code-search.test.ts",
+      "line": 64,
+      "title": "buildSnippetBlocks clamps at file edges",
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "not_attempted": null
+    },
+    {
+      "file": "portal-code-search.test.ts",
+      "line": 71,
+      "title": "buildSnippetBlocks merges matches that fall inside one block window",
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "not_attempted": null
+    },
+    {
+      "file": "portal-code-search.test.ts",
+      "line": 78,
+      "title": "buildSnippetBlocks caps at 4 blocks and never overlaps consecutive blocks",
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "not_attempted": null
+    },
+    {
+      "file": "portal-code-search.test.ts",
+      "line": 103,
+      "title": "suggestSymbols prefix hits rank first, deduped by name, file/import excluded",
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "not_attempted": null
+    },
+    {
+      "file": "portal-code-search.test.ts",
+      "line": 120,
+      "title": "suggestSymbols returns nothing for a blank prefix",
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "not_attempted": null
+    },
+    {
+      "file": "portal-code-search.test.ts",
+      "line": 146,
+      "title": "searchSymbol finds occurrences across definition and usage files, definition first",
+      "expect_sites": 8,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "not_attempted": null
+    },
+    {
+      "file": "portal-code-search.test.ts",
+      "line": 158,
+      "title": "searchSymbol resolves a near-miss query through similarity search",
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "not_attempted": null
+    },
+    {
+      "file": "portal-code-search.test.ts",
+      "line": 171,
+      "title": "searchSymbol reports empty (not an error) for an unknown symbol",
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "not_attempted": null
+    },
+    {
+      "file": "portal-code-search.test.ts",
+      "line": 177,
+      "title": "searchSymbol flags sourceUnavailable when no candidate body is stored",
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "not_attempted": null
+    },
+    {
+      "file": "portal-code-search.test.ts",
+      "line": 187,
+      "title": "searchSymbol pages with a stable order: page 2 continues exactly where page 1 stopped",
+      "expect_sites": 7,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "not_attempted": null
+    },
+    {
+      "file": "portal-code-search.test.ts",
+      "line": 222,
+      "title": "buildSymbolGraph function symbol \u2192 calls mode with callers grouped by node (count + call-site line)",
+      "expect_sites": 6,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": null,
+      "not_attempted": "deferred graph expansion or popularity backend"
+    },
+    {
+      "file": "portal-code-search.test.ts",
+      "line": 250,
+      "title": "buildSymbolGraph type symbol \u2192 refs mode: referencing FILES aggregated across all same-name defs; type outranks function",
+      "expect_sites": 8,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": null,
+      "not_attempted": "deferred graph expansion or popularity backend"
+    },
+    {
+      "file": "portal-code-search.test.ts",
+      "line": 283,
+      "title": "buildSymbolGraph unions callers across every same-name definition (the twin-implementation trap)",
+      "expect_sites": 4,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": null,
+      "not_attempted": "deferred graph expansion or popularity backend"
+    },
+    {
+      "file": "portal-code-search.test.ts",
+      "line": 306,
+      "title": "buildSymbolGraph answers a plain error for an unknown symbol",
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": null,
+      "not_attempted": "deferred graph expansion or popularity backend"
+    },
+    {
+      "file": "portal-code-search.test.ts",
+      "line": 313,
+      "title": "expandCallers expands strictly by node id \u2014 never touches name lookups",
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": null,
+      "not_attempted": "deferred graph expansion or popularity backend"
+    },
+    {
+      "file": "portal-code-search.test.ts",
+      "line": 327,
+      "title": "expandCallers reports a vanished node plainly",
+      "expect_sites": 1,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": null,
+      "not_attempted": "deferred graph expansion or popularity backend"
+    },
+    {
+      "file": "portal-code-search.test.ts",
+      "line": 334,
+      "title": "popularSymbolHint picks the most-called plainly-named function, preferring the repo's own code over vendored",
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": null,
+      "not_attempted": "deferred graph expansion or popularity backend"
+    },
+    {
+      "file": "portal-code-search.test.ts",
+      "line": 355,
+      "title": "getFileForViewer returns the stored body with the symbol match lines",
+      "expect_sites": 3,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "not_attempted": null
+    },
+    {
+      "file": "portal-code-search.test.ts",
+      "line": 365,
+      "title": "getFileForViewer answers content:null when no body is stored",
+      "expect_sites": 2,
+      "reference": {
+        "status": "passed"
+      },
+      "rust": {
+        "status": "passed"
+      },
+      "not_attempted": null
+    }
+  ]
+}

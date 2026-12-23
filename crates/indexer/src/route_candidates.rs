@@ -6,6 +6,7 @@ use serde::Serialize;
 
 mod astro;
 mod constructor;
+mod constructor_members;
 mod go;
 mod manifest;
 pub(crate) use manifest::probe_declaration;

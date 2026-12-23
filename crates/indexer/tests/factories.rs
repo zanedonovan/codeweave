@@ -471,3 +471,44 @@ fn go_field_derivation_never_replaces_compiler_owned_source() {
     .unwrap();
     assert!(!wanted(store.snapshot("r").unwrap().unwrap()));
 }
+
+#[test]
+fn function_literal_with_changed_declaration_signature_does_not_keep_stale_members() {
+    let d = tempdir().unwrap();
+    let mut st = Store::memory().unwrap();
+    let base="package app\ntype C struct{}\nfunc (*C) Ping(){}\nvar factory = func()*C{return &C{}}\nfunc caller(){factory().Ping()}\n";
+    for (src, yes) in [
+        (base.to_owned(), true),
+        (
+            base.replace("var factory =", "var factory func() *C ="),
+            false,
+        ),
+        (
+            base.replace("func()*C{return", "func(i int)*C{return"),
+            false,
+        ),
+        (
+            base.replace("func()*C{return &C{}}", "func()(*C,int){return &C{},0}"),
+            false,
+        ),
+        (base.replace("factory().Ping()", "factory().Ping(2)"), false),
+        (base.replace("factory().Ping()", "factory(2).Ping()"), false),
+        (base.into(), true),
+    ] {
+        put(d.path(), "app.go", &src);
+        index(&mut st, d.path(), "r", &Default::default()).unwrap();
+        let g = st.snapshot("r").unwrap().unwrap();
+        let want = if yes {
+            vec!["C::Ping".into()]
+        } else {
+            Vec::<String>::new()
+        };
+        assert_eq!(links(&g, "caller"), want, "{src}");
+        let mut fresh = Store::memory().unwrap();
+        index(&mut fresh, d.path(), "r", &Default::default()).unwrap();
+        assert_eq!(
+            links(&fresh.snapshot("r").unwrap().unwrap(), "caller"),
+            want
+        );
+    }
+}

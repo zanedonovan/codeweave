@@ -628,3 +628,26 @@ mod examples {
         }
     }
 }
+
+#[test]
+fn example_identity_withdrawn_on_competing_layout_and_manifest_selector_changes() {
+    let d = tempdir().unwrap();
+    let p = d.path();
+    let mut db = Store::memory().unwrap();
+    put(p, "Cargo.toml", PKG);
+    put(p, "src/lib.rs", "pub fn chosen() {}\n");
+    let f = "examples/name.rs";
+    let entry = "use workspace_api::chosen;\nfn entry(){chosen();}\n";
+    put(p, f, entry);
+    for (extra,manifest,enabled)in [
+ (false,PKG.to_string(),true),(true,PKG.into(),false),
+ (true,format!("{PKG}[[example]]\nname='name'\npath='examples/name.rs'\n"),true),
+ (false,format!("{PKG}[[example]]\nname='name'\ncrate-type=['lib']\npath='examples/name.rs'\n"),false),
+ (false,format!("{PKG}[[example]]\nname='name'\npath='../outside.rs'\n"),false),
+ (false,format!("{PKG}[[example]]\nname='name'\npath='examples/name.rs'\n[[example]]\nname='name'\npath='examples/name.rs'\n"),false),
+ (false,format!("{PKG}[[example]]\nname='name'\n"),true),
+ (false,PKG.into(),true),
+ ]{put(p,"Cargo.toml",&manifest);if extra{put(p,"examples/name/main.rs",entry)}else if p.join("examples/name/main.rs").is_file(){fs::remove_file(p.join("examples/name/main.rs")).unwrap()}
+  let w=links(&publish(p,&mut db),f,"calls");assert_eq!(w,if enabled{BTreeSet::from([row("entry","src/lib.rs","chosen")])}else{BTreeSet::new()},"{manifest}"); assert_eq!(w,links(&publish(p,&mut Store::memory().unwrap()),f,"calls"));
+ }
+}

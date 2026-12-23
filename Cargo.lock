@@ -287,6 +287,7 @@ name = "cg-core"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "cg-kernel",
  "globset",
  "rusqlite",
  "serde",

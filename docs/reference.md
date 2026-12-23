@@ -28,6 +28,10 @@ To detach a checkout mapping without destroying a shared database: preview `code
 
 `sync /absolute/checkout --no-store-source` explicitly revokes previous source retention on the next atomic publication, while keeping symbol metadata. It conflicts with `--store-source`. This is logical removal from the active database, not secure erasure of old backups.
 
+Local `status --json` reports the Rust version, selected archive path, and the time of the published revision in UTC (second precision). A missing archive is not created; an existing invalid archive is an error. Querying the MCP status tool does not expose the operator’s local archive path.
+
+Rust SDK: hold a `Store::read_view()` and call `view.nodes_by_ids(repo, &ids)` to read exact IDs from one repository revision. Missing IDs are omitted; duplicates produce one result. Each batch accepts at most 4,096 IDs and 1 MiB of UTF-8 IDs in total. No request decodes more than 16 MiB of stored node records, or any single record over 1 MiB. The projected map is limited to 2 MiB of raw strings including key copies, before serialization. It contains no source, signatures or free-form metadata. Over-budget or corrupt input fails the whole result, not just its tail.
+
 ## Optional prompt hook
 
 `codeweave --db /absolute/team.sqlite --repo acme/payments prompt-hook` reads one local `UserPromptSubmit` JSON event on stdin. Verified indexed symbol names or name segments produce bounded JSON guidance (up to five symbols); no matches produce empty stdout. The hook never exports the input prompt or indexed source, walks an event-supplied directory, writes an index, or auto-installs itself. This is intentionally narrower than upstream's cross-workspace source injection.

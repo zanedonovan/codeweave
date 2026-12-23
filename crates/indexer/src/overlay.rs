@@ -136,26 +136,9 @@ pub fn align(docs: Docs, paths: &BTreeSet<&str>) -> Result<(Docs, usize)> {
     }
     Ok((out, misses))
 }
-fn bare(s: &str) -> Option<&str> {
-    if s.starts_with("local ") || s.split_whitespace().count() < 5 {
-        return None;
-    }
-    let end = if s.ends_with(").") {
-        s.rfind('(')?
-    } else if s.ends_with(['.', '#']) {
-        s.len() - 1
-    } else {
-        return None;
-    };
-    let t = &s[..end];
-    let quote = char::from(96);
-    let name = if let Some(q) = t.strip_suffix(quote) {
-        q.rsplit_once(quote)?.1
-    } else {
-        t.rsplit([' ', '/', '#', '.', quote]).next()?
-    };
-    (!name.is_empty()).then_some(name)
-}
+mod descriptor;
+mod rust_names;
+use descriptor::bare;
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 struct Pos(u32, u32);
 fn byte_column(text: &str, col: i32, enc: i32) -> Result<Option<usize>> {
@@ -255,6 +238,7 @@ pub fn apply(
             .collect::<Vec<_>>();
         let go_callees =
             (f.language == "go").then(|| crate::go_invocations::Callees::from_source(src));
+        let rust_defs = (f.language == "rust").then(|| rust_names::declarations(f, src));
         let mut pins: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
         let mut refs = vec![];
         for o in &d.occurrences {
@@ -282,6 +266,22 @@ pub fn apply(
             };
             let at = Pos(l as u32 + 1, line[..byte].encode_utf16().count() as u32);
             if o.roles & 1 != 0 {
+                if let Some(defs) = &rust_defs {
+                    if el != l {
+                        stats.unmatched += 1;
+                        continue;
+                    }
+                    let token = &line[byte..endbyte];
+                    if let Some(id) = defs.get(&(l as usize, byte, endbyte)).filter(|_| {
+                        token.strip_prefix("r#").unwrap_or(token)
+                            == name.strip_prefix("r#").unwrap_or(name.as_ref())
+                    }) {
+                        pins.entry(id.clone()).or_default().insert(o.symbol.clone());
+                    } else {
+                        stats.unmatched += 1
+                    }
+                    continue;
+                }
                 if let Some(n) = inner(
                     f.nodes
                         .iter()

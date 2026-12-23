@@ -21,6 +21,7 @@ pub const MAX_EXPLORE_FILES: usize = 50;
 
 pub use query::{display_source_allowed, numbered_source, ReadView};
 
+pub mod portal;
 mod source_text;
 
 mod query_cancel;
@@ -47,3 +48,9 @@ pub use local_graph::{LocalEdge, LocalGraph, LocalNode};
 
 mod graph_algorithms;
 pub use graph_algorithms::{LocalDirection, LocalTraverseOptions, LocalWalkOrder};
+
+mod node_batch;
+pub use node_batch::BatchNode;
+
+#[cfg(feature = "syntax-hints")]
+pub mod dynamic_sites;

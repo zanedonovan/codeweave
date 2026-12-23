@@ -252,3 +252,26 @@ fn scala_package_generic_heads_require_unique_visible_trait_and_exact_use() {
     v.push(("demo/D.scala", "scala", unit));
     assert!(links(&v, &[]).is_empty());
 }
+#[test]
+fn arkui_only_binds_same_receiver_local_extension_not_other_properties() {
+    let s = "@Extend(Text) function titleStyle(size: number) {\n  .fontSize(size)\n}\n\n@Component\nstruct Home {\n  build() {\n    Column() {\n      Text(\"hello\")\n        .titleStyle(24)\n        .width(100)\n    }\n    .height(50)\n  }\n}\n";
+    let count = |src: &str, covered: &[&str]| {
+        edges(&[("p.ets", "arkts", src)], covered)
+            .into_iter()
+            .filter(|e| e.metadata["basis"] == "arkui-local-extend")
+            .count()
+    };
+    assert_eq!(count(s, &[]), 1);
+    for x in [
+        s.replace("@Extend(Text)", "@Extend(Row)"),
+        s.replace("titleStyle(24)", "titleStyle()"),
+        s.replace("@Extend(Text)", "@Unknown(Text)")
+            .replace(".fontSize(size)", "return;"),
+        format!("{s}\nfunction Extend(){{}}"),
+        format!("{s}\nfunction titleStyle(){{}}"),
+        s.replace("struct Home", "struct Text"),
+    ] {
+        assert_eq!(count(&x, &[]), 0, "{x}");
+    }
+    assert_eq!(count(s, &["p.ets"]), 0);
+}

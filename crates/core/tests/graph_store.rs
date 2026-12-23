@@ -754,3 +754,6 @@ fn repository_file_prefixes_are_lexical_and_cannot_escape_or_leak_through_siblin
         );
     }
 }
+
+#[path = "support/batch_checks.rs"]
+mod batch_checks;

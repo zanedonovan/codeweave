@@ -25,3 +25,11 @@ The default Codeweave catalog is deterministic: an explicit allowlist lists exac
 `entryEvidence` identifies the retained lexical hits. A deliberately spelled identifier or distinct matching name terms can yield `confidence: "high"`; ordinary word matches alone yield `"low"` with a refinement hint. This describes the search match, not runtime behavior or completeness. Project-name down-weighting uses the repository ID and any published root manifests, never the reader's checkout.
 
 When three uniquely named callables form one materialized two-link path, `adaptiveSpineSites` gives the indexed call sites. In a verified type family, off-path interchangeable bodies may be represented by `code.presentation: "signatures"`; `"focused"` retains a named base method. Set `SPANNERCG_ADAPTIVE_EXPLORE=0` on the serving process for ordinary bounded snippets. Ambiguity, insufficient evidence, absent source or output limits can leave the ordinary view unchanged. Raw source retention and the output byte ceiling are unchanged.
+
+### Symbol uses (CLI and optional dashboard)
+
+`codeweave --db graph.sqlite --repo app symbol-uses dictFind` shows lines containing that spelling in its definition files and graph-related source files. Identifier matching respects ASCII word boundaries; other symbol spellings are literal. A comment or string may match. Results are not a list of proven calls or an exhaustive scan. Ambiguous definitions are listed, not collapsed to a single target. An unambiguous ASCII case variant is allowed, but a different spelling is never guessed.
+
+Use `--offset 10 --at-revision REV` to continue a stable page. Use `--suggest` for names or `--file src/dict.c` for retained viewer text. Only ordinary navigable, explicitly retained source is returned; protected configuration values remain withheld. The raw `code-search` command is unchanged. Up to 40 candidate files, 400 incoming sites, 256 KiB per searched file, 4 MiB scanned overall, ten files per page and four compact blocks per file. Truncation flags and per-file dispositions explain incomplete results; the viewer is limited to 32 KiB.
+
+With `http --dashboard`, use the **Symbol uses** mode or request `/dashboard?mode=uses&format=json&repo=app&q=dictFind` with the existing reader credential; optionally add `offset` and `revision`. This is not a new MCP tool or a broader permission.

@@ -1,0 +1,3 @@
+- [x] Implement the scoped query, suggestions, source view, CLI and authenticated dashboard. See `crates/core/src/portal` and `docs/mcp.md`.
+- [x] Replay 15 whole bodies against both implementations and keep the other seven reference-only. See `verification/symbol_uses/original-observed.json`.
+- [x] Compare fresh, stale, ambiguous, withheld and oversized reads through actual CLI and HTTP; check default stdio inventory separately. See `verification/symbol_uses/public-observed.json` and `portal::tests`.

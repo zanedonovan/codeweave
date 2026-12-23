@@ -1,5 +1,6 @@
 //! Closed, file-local Java static factory dispatch. Infer the *declared* method,
 //! never a concrete virtual target. Neither source nor a JVM classpath is executed.
+mod local;
 use cg_core::{Edge, GraphFile, Reference};
 use std::collections::{BTreeMap, BTreeSet};
 use tree_sitter::Node;
@@ -354,12 +355,14 @@ impl Bridge {
                     .or_default() += 1;
             }
         }
+        let may_construct = s.contains("new");
         let positions = crate::lexical::reference_positions(
             s,
-            f.references
-                .iter()
-                .enumerate()
-                .filter(|(_, r)| r.reference_kind == "calls" && r.reference_name.contains("().")),
+            f.references.iter().enumerate().filter(|(_, r)| {
+                r.reference_kind == "calls"
+                    && (r.reference_name.contains("().")
+                        || (may_construct && r.reference_name.contains('.')))
+            }),
         );
         if positions.is_empty() {
             return;
@@ -407,7 +410,10 @@ impl Bridge {
                 if node.start_byte() != off {
                     break;
                 }
-                if let Some(edge) = unit.propose(node, &f.references[i]) {
+                if let Some(edge) = unit
+                    .propose(node, &f.references[i])
+                    .or_else(|| unit.local(node, &f.references[i]))
+                {
                     self.proposed.entry(f.path.clone()).or_default().push(edge);
                     break;
                 }

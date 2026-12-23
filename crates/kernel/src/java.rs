@@ -14,6 +14,8 @@
 //! contains ERRORS defer to the wasm extractor (encoding-dependent recovery —
 //! see tsjs/mod.rs).
 
+mod lombok;
+
 use crate::buffers::{
     build_meta, edge_kind_index, node_kind_index, Arena, BoolFlags, EdgeRow, EmitOut, NodeRow,
     RefRow, StrRef, Tables, FLAG_IS_STATIC, FUNCTION_REF_CODE, NONE, NONE_STR,
@@ -109,6 +111,7 @@ struct Extra {
     is_static: Option<bool>,
     return_type: Option<String>,
     decorators: Option<Vec<String>>,
+    lombok_projection: bool,
 }
 
 struct ValueScope<'t> {
@@ -128,6 +131,7 @@ struct Cand {
 pub struct Walker<'t> {
     src: &'t str,
     file_path: &'t str,
+    lombok: Option<lombok::Bindings>,
     line_starts: Vec<usize>,
     arena: Arena,
     tables: Tables,
@@ -145,6 +149,10 @@ pub struct Walker<'t> {
 }
 
 pub fn extract(file_path: &str, source: &str) -> Result<EmitOut, String> {
+    extract_mode(file_path, source, false)
+}
+
+pub(super) fn extract_mode(file_path: &str, source: &str, publication: bool) -> Result<EmitOut, String> {
     let grammar = crate::langs::grammar_for("java").ok_or("no java grammar")?;
     let t0 = std::time::Instant::now();
     let mut parser = Parser::new();
@@ -161,6 +169,7 @@ pub fn extract(file_path: &str, source: &str) -> Result<EmitOut, String> {
 
     let mut w = Walker {
         src: source,
+        lombok: publication.then(|| lombok::Bindings::from_source(tree.root_node(), source)),
         file_path,
         line_starts: util::line_starts(source),
         arena: Arena::default(),
@@ -339,6 +348,9 @@ impl<'t> Walker<'t> {
             Some(list) if !list.is_empty() => self.arena.put_list(list),
             _ => NONE_STR,
         };
+        let projection = if extra.lombok_projection && self.lombok.is_some() {
+            self.arena.put(r#"{"model":"lombok-source-projection","processorVerified":false}"#)
+        } else { NONE_STR };
         let row = self.tables.push_node(&NodeRow {
             kind: node_kind_index(kind).unwrap(),
             visibility: extra.visibility.unwrap_or(0),
@@ -355,7 +367,7 @@ impl<'t> Walker<'t> {
             decorators: dec_ref,
             type_parameters: NONE_STR,
             return_type: ret_ref,
-            extra_json: NONE_STR,
+            extra_json: projection,
         });
         self.nodes_meta.push(NodeMeta { kind, name: name.to_string(), qualified_name: qualified });
         self.node_ids.push(id);
@@ -1347,7 +1359,12 @@ impl<'t> Walker<'t> {
             let Some(child) = modifiers.named_child(i) else { continue };
             if matches!(child.kind(), "marker_annotation" | "annotation") {
                 if let Some(name_node) = child.child_by_field_name("name") {
-                    if let Some(simple) = self.text(name_node).trim().rsplit('.').next() {
+                    let raw = self.text(name_node).trim();
+                    let spelling = match &self.lombok {
+                        Some(bindings) => bindings.provider(raw, node),
+                        None => Some(raw),
+                    };
+                    if let Some(simple) = spelling.and_then(|s| s.rsplit('.').next()) {
                         if !simple.is_empty() {
                             names.insert(simple.to_string());
                         }
@@ -1387,6 +1404,23 @@ impl<'t> Walker<'t> {
             return;
         }
 
+        if let Some(bindings) = &self.lombok {
+            // Options (including @Getter(NONE)) and fluent/prefixed Accessors
+            // change names or visibility: don't project the default contract.
+            for owner in std::iter::once(class_node).chain(fields.iter().copied()) {
+                let Some(mods) = self.modifiers_child(owner) else { continue };
+                for i in 0..mods.named_child_count() {
+                    let Some(a) = mods.named_child(i) else { continue };
+                    let Some(name) = a.child_by_field_name("name") else { continue };
+                    if let Some(fqn) = bindings.provider(self.text(name), owner) {
+                        if fqn == "lombok.experimental.Accessors" || a.kind() == "annotation" {
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+
         // Members the source already declares (exact `classQN::name` matches).
         let class_qn = self.nodes_meta[class_row as usize].qualified_name.clone();
         let class_name = self.nodes_meta[class_row as usize].name.clone();
@@ -1422,6 +1456,7 @@ impl<'t> Walker<'t> {
                             signature: Some($sig),
                             docstring: Some(format!("Lombok-generated ({})", $from)),
                             decorators: Some(vec!["lombok".to_string()]),
+                            lombok_projection: true,
                             is_static: $is_static,
                             return_type: $ret,
                         },
@@ -1543,6 +1578,7 @@ impl<'t> Walker<'t> {
                         signature: Some("Logger log".to_string()),
                         docstring: Some(format!("Lombok-generated (@{log_ann})")),
                         decorators: Some(vec!["lombok".to_string()]),
+                        lombok_projection: true,
                         ..Extra::default()
                     },
                 );

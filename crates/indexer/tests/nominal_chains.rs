@@ -257,3 +257,260 @@ fn same_owner_default_private_and_sibling_extension_ambiguity() {
     .unwrap();
     assert!(ids(&snapshot(&mut db, t.path(), "Main.swift")).is_empty());
 }
+
+mod local_receiver_cases {
+    use super::*;
+    const PY:&str="class Logger:\n    def log(self):\n        return 1\nclass Other:\n    def log(self):\n        return 2\ndef use():\n    lg = Logger()\n    return lg.log()\n";
+    const RS:&str="pub struct Logger { n: i32 }\nimpl Logger { pub fn log(&self) -> i32 { self.n } }\npub struct Other { n:i32 }\nimpl Other { pub fn log(&self) -> i32 { self.n } }\npub fn use_it() -> i32 { let lg = Logger { n: 1 }; lg.log() }\npub fn borrowed(o: &Other) -> i32 { o.log() }\n";
+    const CS:&str="class Logger { public void Log() { int a = 1; } }\nclass Use { void Run() { var lg = new Logger(); lg.Log(); } }\n";
+    fn target(g: &GraphFile, caller: &str, basis: &str) -> Vec<(String, Option<String>)> {
+        let ns: std::collections::BTreeMap<_, _> = g.nodes.iter().map(|n| (&n.id, n)).collect();
+        g.edges
+            .iter()
+            .filter(|e| e.metadata["basis"] == basis && ns[&e.source].name == caller)
+            .map(|e| {
+                (
+                    ns[&e.target].qualified_name.clone(),
+                    e.dispatch_semantics().map(str::to_owned),
+                )
+            })
+            .collect()
+    }
+    #[test]
+    fn explicit_local_receivers_retarget_or_retract_and_match_a_fresh_snapshot() {
+        for (ext, base, caller, basis, good, alt, bad, virtual_) in [
+            (
+                "py",
+                PY,
+                "use",
+                "python-constructed-local-member",
+                "Logger::log",
+                PY.replace("= Logger()", "= Other()"),
+                PY.replace("return lg.log()", "lg = Other()\n    return lg.log()"),
+                true,
+            ),
+            (
+                "rs",
+                RS,
+                "use_it",
+                "rust-local-inherent-receiver",
+                "Logger::log",
+                RS.replace("let lg = Logger", "let lg = Other"),
+                RS.replace("lg.log()", "{ let lg = Other{n:2}; lg.log() }"),
+                false,
+            ),
+            (
+                "cs",
+                CS,
+                "Run",
+                "local-nominal-declaration",
+                "Logger::Log",
+                CS.replace("Logger", "Other"),
+                CS.replace("public void Log", "private void Log"),
+                false,
+            ),
+        ] {
+            let d = tempdir().unwrap();
+            let f = format!("app.{ext}");
+            let mut db = Store::memory().unwrap();
+            for (s, want) in [
+                (base, Some(good)),
+                (
+                    &alt,
+                    Some(if ext == "cs" {
+                        "Other::Log"
+                    } else {
+                        "Other::log"
+                    }),
+                ),
+                (&bad, None),
+                (base, Some(good)),
+            ] {
+                fs::write(d.path().join(&f), s).unwrap();
+                let g = snapshot(&mut db, d.path(), &f);
+                let w = target(&g, caller, basis);
+                assert_eq!(
+                    w,
+                    want.into_iter()
+                        .map(|v| (v.to_string(), virtual_.then(|| "possible-virtual".into())))
+                        .collect::<Vec<_>>(),
+                    "{s}"
+                );
+                assert_eq!(
+                    w,
+                    target(
+                        &snapshot(&mut Store::memory().unwrap(), d.path(), &f),
+                        caller,
+                        basis
+                    )
+                );
+                if ext == "rs" && s == base {
+                    assert_eq!(
+                        target(&g, "borrowed", basis),
+                        vec![("Other::log".into(), None)]
+                    )
+                }
+            }
+        }
+    }
+    #[test]
+    fn descriptors_wrong_signatures_and_shadowing_do_not_prove_a_method() {
+        for (ext, s, caller, basis) in [
+            (
+                "py",
+                PY.replace("def log(self):", "@staticmethod\n    def log():"),
+                "use",
+                "python-constructed-local-member",
+            ),
+            (
+                "py",
+                PY.replace("def use():", "def use(Logger):"),
+                "use",
+                "python-constructed-local-member",
+            ),
+            (
+                "py",
+                format!("{PY}\nLogger.log = Other.log\n"),
+                "use",
+                "python-constructed-local-member",
+            ),
+            (
+                "rs",
+                RS.replace("fn log(&self)", "fn log(&mut self)"),
+                "borrowed",
+                "rust-local-inherent-receiver",
+            ),
+            (
+                "rs",
+                RS.replace("n: 1", "absent: 1"),
+                "use_it",
+                "rust-local-inherent-receiver",
+            ),
+            (
+                "rs",
+                format!("use std::fmt::Display;\n{RS}"),
+                "borrowed",
+                "rust-local-inherent-receiver",
+            ),
+            (
+                "rs",
+                RS.replace("pub fn log", "#[cfg(any())] pub fn log"),
+                "use_it",
+                "rust-local-inherent-receiver",
+            ),
+            (
+                "cs",
+                CS.replace("void Log()", "static void Log()"),
+                "Run",
+                "local-nominal-declaration",
+            ),
+            (
+                "cs",
+                CS.replace("void Log()", "void Log(int a)"),
+                "Run",
+                "local-nominal-declaration",
+            ),
+            (
+                "cs",
+                CS.replace("lg.Log();", "lg = new Logger(); lg.Log();"),
+                "Run",
+                "local-nominal-declaration",
+            ),
+        ] {
+            let d = tempdir().unwrap();
+            let f = format!("app.{ext}");
+            fs::write(d.path().join(&f), s).unwrap();
+            assert!(target(
+                &snapshot(&mut Store::memory().unwrap(), d.path(), &f),
+                caller,
+                basis
+            )
+            .is_empty());
+        }
+    }
+    #[test]
+    fn observed_replacement_and_contextual_var_shadow_retract_and_restore() {
+        let d = tempdir().unwrap();
+        let mut db = Store::memory().unwrap();
+        for extra in [
+            "",
+            "\ndef patch(o):\n    setattr(o, 'log', lambda:0)\n",
+            "\ndef patch(o):\n    delattr(o, 'log')\n",
+            "",
+        ] {
+            fs::write(d.path().join("a.py"), format!("{PY}{extra}")).unwrap();
+            let g = snapshot(&mut db, d.path(), "a.py");
+            assert_eq!(
+                !target(&g, "use", "python-constructed-local-member").is_empty(),
+                extra.is_empty()
+            );
+        }
+        fs::write(d.path().join("g.cs"), CS).unwrap();
+        for sibling in [
+            "// harmless\n",
+            "class var {}\n",
+            "global using var = System.String;\n",
+            "// restored\n",
+        ] {
+            fs::write(d.path().join("Other.cs"), sibling).unwrap();
+            let g = snapshot(&mut db, d.path(), "g.cs");
+            assert_eq!(
+                !target(&g, "Run", "local-nominal-declaration").is_empty(),
+                sibling.starts_with("//")
+            );
+        }
+    }
+    #[test]
+    fn covered_source_cannot_add_a_native_local_method() {
+        use prost::Message;
+        #[derive(Clone, PartialEq, Message)]
+        struct Doc {
+            #[prost(string, tag = "1")]
+            path: String,
+            #[prost(string, tag = "5")]
+            text: String,
+            #[prost(int32, tag = "6")]
+            encoding: i32,
+        }
+        #[derive(Clone, PartialEq, Message)]
+        struct Idx {
+            #[prost(message, repeated, tag = "2")]
+            documents: Vec<Doc>,
+        }
+        let d = tempdir().unwrap();
+        let repo = d.path().join("repo");
+        fs::create_dir(&repo).unwrap();
+        let mut docs = vec![];
+        for (p, s) in [("a.py", PY), ("b.rs", RS), ("c.cs", CS)] {
+            fs::write(repo.join(p), s).unwrap();
+            docs.push(Doc {
+                path: p.into(),
+                text: s.into(),
+                encoding: 1,
+            })
+        }
+        let scip = d.path().join("proof.scip");
+        fs::write(&scip, Idx { documents: docs }.encode_to_vec()).unwrap();
+        let mut db = Store::memory().unwrap();
+        index(
+            &mut db,
+            &repo,
+            "s",
+            &IndexOptions {
+                scip: vec![scip],
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        for f in db.snapshot("s").unwrap().unwrap().files {
+            assert!(f.edges.iter().all(|e| !matches!(
+                e.metadata["basis"].as_str(),
+                Some(
+                    "rust-local-inherent-receiver"
+                        | "python-constructed-local-member"
+                        | "local-nominal-declaration"
+                )
+            )));
+        }
+    }
+}

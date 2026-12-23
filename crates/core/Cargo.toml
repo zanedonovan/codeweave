@@ -4,6 +4,7 @@ version="0.1.0"
 edition="2021"
 license="MIT"
 [dependencies]
+cg-kernel={path="../kernel",optional=true}
 anyhow="1"
 rusqlite={version="0.33",features=["bundled","hooks","functions"]}
 serde={version="1",features=["derive"]}
@@ -15,6 +16,7 @@ unicode-casefold="=0.2.0"
 tempfile="3"
 
 [features]
+syntax-hints=["dep:cg-kernel"]
 verification-probes=[]
 
 [[example]]
@@ -36,3 +38,11 @@ required-features=["verification-probes"]
 [[example]]
 name="reopen_probe"
 required-features=["verification-probes"]
+
+[[example]]
+name="batch_store_probe"
+required-features=["verification-probes"]
+
+[[example]]
+name="dynamic_scan"
+required-features=["syntax-hints"]

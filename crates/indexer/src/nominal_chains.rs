@@ -111,6 +111,7 @@ struct Site {
 #[derive(Default)]
 pub(crate) struct Bridge {
     count: BTreeMap<(String, String), u32>,
+    csharp_var_opaque: bool,
     proposed: BTreeMap<String, Vec<(Edge, Vec<(String, String)>)>>,
 }
 type Anchors<'s> = BTreeMap<(usize, &'s str), Vec<&'s cg_core::Node>>;
@@ -253,6 +254,9 @@ impl Bridge {
         if root.has_error() {
             return;
         }
+        if lang == "csharp" && csharp::opaque_var_spelling(root, src) {
+            self.csharp_var_opaque = true;
+        }
         let mut file = File::default();
         let mut sites = vec![];
         match lang {
@@ -263,7 +267,12 @@ impl Bridge {
         for (k, v) in &file.types {
             *self.count.entry((lang.into(), k.clone())).or_default() += v.len() as u32;
         }
-        if sites.is_empty() || file.external {
+        let mut local = if lang == "csharp" {
+            csharp::locals(root, src)
+        } else {
+            Vec::new()
+        };
+        if (sites.is_empty() && local.is_empty()) || file.external {
             return;
         }
         let mut anchors = Anchors::new();
@@ -289,6 +298,7 @@ impl Bridge {
             let r = &g.references[i];
             refs.entry((off, &r.reference_name)).or_default().push(r);
         }
+        let local_count = local.len();
         for s in sites {
             let expected = match (&s.factory, &s.member) {
                 (Some(f), Some(m)) => format!("{}.{f}().{m}", s.first),
@@ -296,14 +306,23 @@ impl Bridge {
                 (None, None) => s.first.clone(),
                 _ => continue,
             };
+            local.push((s, expected));
+        }
+        for (ix, (s, expected)) in local.into_iter().enumerate() {
             let Some(r) = refs.get(&(s.at, &expected)).and_then(|v| single(v)) else {
                 continue;
             };
             let Some(caller) = node_map.get(&r.from_node_id) else {
                 continue;
             };
-            if let Some(v) = decide(&s, r, caller, &file, &anchors, lang) {
-                self.proposed.entry(g.path.clone()).or_default().push(v)
+            if let Some((mut e, need)) = decide(&s, r, caller, &file, &anchors, lang) {
+                if ix < local_count {
+                    e.metadata["receiverBinding"] = "implicit-local".into();
+                }
+                self.proposed
+                    .entry(g.path.clone())
+                    .or_default()
+                    .push((e, need))
             }
         }
     }
@@ -315,7 +334,11 @@ impl Bridge {
                 (
                     p,
                     v.into_iter()
-                        .filter(|(_, need)| need.iter().all(|n| self.count.get(n) == Some(&1)))
+                        .filter(|(e, need)| {
+                            !(self.csharp_var_opaque
+                                && e.metadata["receiverBinding"] == "implicit-local")
+                                && need.iter().all(|n| self.count.get(n) == Some(&1))
+                        })
                         .map(|(e, _)| e)
                         .collect(),
                 )

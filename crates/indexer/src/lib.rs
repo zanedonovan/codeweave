@@ -28,8 +28,11 @@ mod jsx_render;
 mod jvm_imports;
 mod laravel_events;
 mod lexical;
+mod local_rust;
+mod lombok_scope;
 mod lua_tables;
 mod mediatr;
+mod member_evidence;
 mod native_mobile;
 mod nix_lexical;
 mod nix_options;
@@ -65,7 +68,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.59";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.60";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -300,6 +303,15 @@ fn index_impl(
                 let pkg = go_packages.get(&path).map(String::as_str);
                 if lang == "rust" {
                     rust_modules.scan(&graph, &text, tree.root_node());
+                    if !docs.contains_key(&path) {
+                        let edges = local_rust::edges(&graph, &text, tree.root_node());
+                        if !edges.is_empty() {
+                            local_links
+                                .entry(path.clone())
+                                .or_insert_with(Vec::new)
+                                .extend(edges)
+                        }
+                    }
                 }
                 factories.add(&graph, &text, pkg, tree.root_node());
                 if let Some(pkg) = pkg {
@@ -358,7 +370,10 @@ fn index_impl(
             edges.extend(web_routes::extract(&mut graph, &text, &mut celery_apps));
             edges.extend(route_candidates::local_bindings(&mut graph, &text));
             if !edges.is_empty() {
-                local_links.insert(path.clone(), edges);
+                local_links
+                    .entry(path.clone())
+                    .or_insert_with(Vec::new)
+                    .extend(edges);
             }
         }
         if !docs.contains_key(&path) {
@@ -374,6 +389,11 @@ fn index_impl(
             graph.source = Some(text);
         }
         files.push(graph);
+    }
+    let mut vetoed_lombok = lombok_scope::filter(&corpus.dir, &mut files)?;
+    if !vetoed_lombok.is_empty() {
+        frame(&mut hasher, b"nondefault-lombok-scope");
+        frame(&mut hasher, &serde_json::to_vec(&vetoed_lombok)?);
     }
     let indexed: BTreeSet<_> = files.iter().map(|f| f.path.as_str()).collect();
     if docs.keys().any(|p| !indexed.contains(p.as_str())) {
@@ -491,10 +511,18 @@ fn index_impl(
         &rust_modules.managed(),
     );
     let health = selective::Health::measure(&files, &covered, attempted)?;
+    if !vetoed_lombok.is_empty() {
+        // An authoritative SCIP overlay can have independently restored an ID.
+        for n in files.iter().flat_map(|f| &f.nodes) {
+            vetoed_lombok.remove(&n.id);
+        }
+    }
     for (f, mut e) in files.iter_mut().zip(edges) {
         if let Some(mut links) = local_links.remove(&f.path) {
             e.append(&mut links);
         }
+        lombok_scope::remove_dangling(&mut f.edges, &vetoed_lombok);
+        lombok_scope::remove_dangling(&mut e, &vetoed_lombok);
         attach_edges(f, e, &mut report);
     }
     let units = if values_enabled

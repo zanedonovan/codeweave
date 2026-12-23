@@ -426,18 +426,19 @@ jobs:
         with:
           name: candidate-original-body-evidence-${{ github.run_attempt }}
           path: ${{ runner.temp }}/full-subset
-      - name: Inventory actual current-run evidence; no stable release from a 335-case subset
+      - name: Inventory fresh archive evidence; bounded cohorts never authorize stable
         shell: bash
         run: |
           set -euo pipefail
-          (cd .full-reference && npm ci --ignore-scripts --no-audit --no-fund)
+          (cd .full-reference && npm ci --ignore-scripts --no-audit --no-fund && npm run build)
           assets="$RUNNER_TEMP/full-assets"
           tag=$(python3 -c 'import tomllib; print("v"+tomllib.load(open("crates/cli/Cargo.toml","rb"))["package"]["version"])')
           python3 packaging/release.py verify "$tag" "$assets" > "$RUNNER_TEMP/full-sums"
           cmp "$assets/SHA256SUMS" "$RUNNER_TEMP/full-sums"
           archive="$assets/codeweave-$tag-x86_64-unknown-linux-gnu.tar.gz"
           tar -xOzf "$archive" codeweave > "$RUNNER_TEMP/full-cli"
-          python3 -B -m unittest discover -s verification/quality -p test_full_local_parity.py
+          chmod 700 "$RUNNER_TEMP/full-cli"
+          python3 -B -m unittest discover -s verification/quality -p 'test_full_local_parity*.py'
           python3 -B verification/quality/full_local_parity.py --upstream .full-reference --archive "$archive" --checksums "$RUNNER_TEMP/full-sums" \
             --binary "$RUNNER_TEMP/full-cli" --commit "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" \
             --subset "$RUNNER_TEMP/full-subset/body-evidence" --out "$RUNNER_TEMP/full-local-parity.json"

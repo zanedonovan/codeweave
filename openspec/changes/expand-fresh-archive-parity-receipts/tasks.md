@@ -1,0 +1,3 @@
+- [x] Bind a fresh sync/workspace run to the same verified member and run/attempt; preserve its receipt and the remaining red inventory. See `verification/quality/fresh_sync.py` and `full_local_parity.py`.
+- [x] Rehearse all 47 cases on a local executable and reject stale/overlapping/altered evidence in `test_full_local_parity_sync.py`. Local success does not establish a hosted archive pass.
+- [ ] Observe a fresh run on an actual hosted candidate archive. No workflow, draft or release was triggered for this change.

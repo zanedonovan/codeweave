@@ -182,3 +182,91 @@ pub(super) fn scan(root: Node, s: &str, file: &mut File, sites: &mut Vec<Site>) 
         }
     }
 }
+
+/// Only a non-overlapping lexical lifetime is accepted: one implicit local
+/// initialized by a plain niladic constructor and immediately used as receiver.
+pub(super) fn locals(root: Node, s: &str) -> Vec<(Site, String)> {
+    let mut out = vec![];
+    for c in kids(root).filter(|n| n.kind() == "class_declaration") {
+        let Some(members) = f(c, "body") else {
+            continue;
+        };
+        for m in kids(members).filter(|n| n.kind() == "method_declaration") {
+            let row = (|| {
+                let (signature, _) = sig(m, s)?;
+                if !signature.args.is_empty() {
+                    return None;
+                }
+                let b = f(m, "body")?;
+                let stmts: Vec<_> = kids(b).collect();
+                let [decl, stmt] = stmts.as_slice() else {
+                    return None;
+                };
+                if decl.kind() != "local_declaration_statement"
+                    || stmt.kind() != "expression_statement"
+                {
+                    return None;
+                }
+                let v = single(&kids(*decl).collect::<Vec<_>>()).copied()?;
+                if v.kind() != "variable_declaration"
+                    || f(v, "type")?.kind() != "implicit_type"
+                    || kids(v).count() != 2
+                {
+                    return None;
+                }
+                let item = child(v, "variable_declarator")?;
+                let local = name(item, "name", s)?;
+                if kids(item).count() != 2 {
+                    return None;
+                }
+                let make = child(item, "object_creation_expression")?;
+                if kids(make).count() != 2 || kids(f(make, "arguments")?).next().is_some() {
+                    return None;
+                }
+                let t = name(make, "type", s)?;
+                let call = single(&kids(*stmt).collect::<Vec<_>>()).copied()?;
+                if call.kind() != "invocation_expression"
+                    || kids(f(call, "arguments")?).next().is_some()
+                {
+                    return None;
+                }
+                let sel = f(call, "function")?;
+                if sel.kind() != "member_access_expression" || name(sel, "expression", s)? != local
+                {
+                    return None;
+                }
+                let method = name(sel, "name", s)?;
+                Some((
+                    Site {
+                        at: call.start_byte(),
+                        first: t.into(),
+                        factory: None,
+                        args: vec![],
+                        member: Some(method.into()),
+                    },
+                    format!("{local}.{method}"),
+                ))
+            })();
+            out.extend(row);
+        }
+    }
+    out
+}
+
+// A real type or global alias named var can win over contextual type inference.
+// This pass has no assembly classpath, so unknown global alias scopes fail closed.
+pub(super) fn opaque_var_spelling(root: Node, s: &str) -> bool {
+    deep(root).any(|n| {
+        (n.kind() == "using_directive" && token(n, "global"))
+            || (matches!(
+                n.kind(),
+                "class_declaration"
+                    | "interface_declaration"
+                    | "enum_declaration"
+                    | "struct_declaration"
+                    | "record_declaration"
+                    | "delegate_declaration"
+                    | "type_parameter"
+            ) && name(n, "name", s) == Some("var"))
+    })
+}

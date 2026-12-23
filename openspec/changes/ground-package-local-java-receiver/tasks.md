@@ -1,0 +1,2 @@
+- [x] Implement and independently review exact local construction and accessible class member scope.
+- [x] Replay unchanged Java source in the existing 32 rows; separately compare compiler, negative and update controls.

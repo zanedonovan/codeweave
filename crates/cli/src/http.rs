@@ -170,21 +170,68 @@ async fn dash(State(st): State<HttpState>, r: Request) -> Response {
     if raw.len() > 4096 {
         return StatusCode::URI_TOO_LONG.into_response();
     }
-    let (mut repo, mut q) = (None, None);
-    let mut content = false;
+    let mut fields = std::collections::BTreeMap::new();
     for (k, v) in form_urlencoded::parse(raw.as_bytes()) {
-        match &*k {
-            "repo" => repo = Some(v.into_owned()),
-            "q" => q = Some(v.into_owned()),
-            "mode" if v == "content" => content = true,
-            "mode" if v == "symbol" => content = false,
-            _ => return StatusCode::BAD_REQUEST.into_response(),
+        if !matches!(
+            &*k,
+            "q" | "repo" | "mode" | "offset" | "revision" | "format"
+        ) || fields.insert(k, v).is_some()
+        {
+            return StatusCode::BAD_REQUEST.into_response();
         }
+    }
+    let repo = fields.remove("repo").map(|v| v.into_owned());
+    let q = fields.remove("q").map(|v| v.into_owned());
+    let mode = fields
+        .remove("mode")
+        .map(|v| v.into_owned())
+        .unwrap_or_else(|| "symbol".into());
+    let uses = mode == "uses";
+    let content = mode == "content";
+    if !(uses || content || mode == "symbol") {
+        return StatusCode::BAD_REQUEST.into_response();
+    }
+    let mut args = serde_json::json!({"query":q.as_deref().unwrap_or("")});
+    let json_response = match fields.remove("format").as_deref() {
+        None => false,
+        Some("json") if uses => true,
+        _ => return StatusCode::BAD_REQUEST.into_response(),
+    };
+    if !uses && !fields.is_empty() {
+        return StatusCode::BAD_REQUEST.into_response();
+    }
+    if let Some(n) = fields.remove("offset") {
+        let Ok(n) = n.parse::<u32>() else {
+            return StatusCode::BAD_REQUEST.into_response();
+        };
+        args["offset"] = n.into();
+    }
+    if let Some(v) = fields.remove("revision") {
+        args["atRevision"] = v.into_owned().into();
     }
     let permit = match st.slots.try_acquire_owned() {
         Ok(p) => p,
         Err(_) => return StatusCode::SERVICE_UNAVAILABLE.into_response(),
     };
+    if uses {
+        let v = tokio::task::spawn_blocking(move || {
+            let _p = permit;
+            st.access.run(&st.service.db, |db| {
+                db.query(
+                    repo.as_deref().or(st.service.repo.as_deref()),
+                    "symbol_uses",
+                    &args,
+                )
+            })
+        })
+        .await;
+        return match v{
+            Ok(Ok(v)) if json_response=>([(header::CACHE_CONTROL,"no-store"),(header::X_CONTENT_TYPE_OPTIONS,"nosniff")],axum::Json(v)).into_response(),
+            Ok(Ok(v))=>([(header::CONTENT_TYPE,"text/html; charset=utf-8"),(header::CACHE_CONTROL,"no-store"),(header::CONTENT_SECURITY_POLICY,"default-src 'none'; frame-ancestors 'none'; base-uri 'none'"),(header::REFERRER_POLICY,"no-referrer"),(header::X_CONTENT_TYPE_OPTIONS,"nosniff")],format!("<!doctype html><title>Symbol uses</title><h1>Matching lines in graph-related files</h1><pre>{}</pre>",crate::dashboard::escape(&v.to_string()))).into_response(),
+            Ok(Err(_))=>(StatusCode::BAD_REQUEST,"query unavailable; check repository, terms and revision").into_response(),
+            Err(_)=>StatusCode::INTERNAL_SERVER_ERROR.into_response(),
+        };
+    }
     match tokio::task::spawn_blocking(move||{let _p=permit;crate::dashboard::page(&st.access,&st.service,repo,q,content)}).await{
  Ok(Ok(page))=>([(header::CONTENT_TYPE,"text/html; charset=utf-8"),(header::CACHE_CONTROL,"no-store"),(header::X_CONTENT_TYPE_OPTIONS,"nosniff"),
  (header::REFERRER_POLICY,"no-referrer"),(header::CONTENT_SECURITY_POLICY,"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'")],page).into_response(),

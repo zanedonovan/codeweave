@@ -1,0 +1,45 @@
+{
+  "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "scope": "Four selected first-party compiled source mutations, not exhaustive. Actual core library / standalone exact descriptor module on the same negative tests. Separate temporary outputs.",
+  "script_sha256": "7a4be1f0b983cdf1f683a7490f642278247bd703c70fcc85124c7f38d9f7c9dc",
+  "source_sha256": {
+    "crates/core/src/dynamic_sites.rs": "adaf66093ea0fdc8e6a2a8d9cb959d529864eb0940d112476b84b004d223ea71",
+    "crates/indexer/src/overlay/descriptor.rs": "9e95ed0b44dd087f1a5840f9612c242abcc5c5357a11eee1c99580bda2853c9b"
+  },
+  "records": [
+    {
+      "baseline": "descriptor",
+      "tests": 1,
+      "binary_sha256": "5edc9532adc94a96e408bd7c8d0d3bfee636341a01b636f2d24e294a76fc4ce9"
+    },
+    {
+      "name": "do-not-consume-type-parameter",
+      "expected_test": "descriptor::terminal_descriptor_boundaries",
+      "state": "killed",
+      "binary_sha256": "38cac4f06e5e94e570e13d1aaa120e8913906a86e9d5c7eae1781a038b78821e"
+    },
+    {
+      "name": "accept-unclosed-disambiguator",
+      "expected_test": "descriptor::terminal_descriptor_boundaries",
+      "state": "killed",
+      "binary_sha256": "73cbedd740e3d9c5b4cfdeb13d8edbdc010d4119c33acc2d58a8153f0a446f83"
+    },
+    {
+      "baseline": "core",
+      "tests": 3,
+      "binary_sha256": "5bb776606a9200fc659448402d516905eeb0df3558788ae000a801e69a8a74e3"
+    },
+    {
+      "name": "treat-prefix-as-exact",
+      "expected_test": "dynamic_sites::tests::lexical_bindings_and_subtrees_are_not_runtime_dispatch",
+      "state": "killed",
+      "binary_sha256": "f0f41a2d684267df8b9b14718ff51b73ee39351f4ab49992a1018b6d78985df6"
+    },
+    {
+      "name": "remove-three-hint-cap",
+      "expected_test": "dynamic_sites::tests::labels_dedupe_per_key_and_caps_without_raw_target_claims",
+      "state": "killed",
+      "binary_sha256": "838aebe632cca8818d27ec0472388bf2338de27bc6742da117534dd1d68322e3"
+    }
+  ]
+}

@@ -7,6 +7,7 @@ mod http;
 #[cfg(test)]
 mod http_tests;
 mod lifecycle;
+mod local_status;
 mod root_guard;
 use root_guard::safe_root;
 mod rpc;
@@ -132,6 +133,18 @@ enum Cmd {
         filter: Option<String>,
         #[arg(long, short)]
         quiet: bool,
+    },
+    /// Find matching lines in graph-related, retained source (not a semantic call count).
+    SymbolUses {
+        query: String,
+        #[arg(long, conflicts_with_all = ["file","offset"])]
+        suggest: bool,
+        #[arg(long, conflicts_with = "offset")]
+        file: Option<String>,
+        #[arg(long)]
+        offset: Option<u32>,
+        #[arg(long)]
+        at_revision: Option<String>,
     },
     /// Search actual retained source lines; distinct from symbol-name queries.
     #[command(visible_alias = "text-search")]
@@ -560,6 +573,14 @@ pub fn run() -> Result<()> {
             }
             return out(result, compact);
         }
+        Cmd::SymbolUses { query, suggest, file, offset, at_revision } => {
+            let mut args = json!({"query":query});
+            if suggest { args["suggest"] = true.into(); }
+            if let Some(f) = file { args["file"] = f.into(); }
+            if let Some(n) = offset { args["offset"] = n.into(); }
+            if let Some(r) = at_revision { args["atRevision"] = r.into(); }
+            return out(Store::open_read_only(&db)?.query(repo.as_deref(), "symbol_uses", &args)?, compact);
+        }
         Cmd::CodeSearch {
             literal,
             path,
@@ -577,7 +598,7 @@ pub fn run() -> Result<()> {
         Cmd::Repos => ("list_repos", json!({})),
         Cmd::Status {
             dashboard: false, ..
-        } => ("status", json!({})),
+        } => return out(local_status::inspect(&db, repo.as_deref())?, compact),
         Cmd::Explore { query, max_files } => (
             "explore",
             json!({"query":query.join(" "),"maxFiles":max_files}),

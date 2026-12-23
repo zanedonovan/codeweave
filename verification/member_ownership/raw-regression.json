@@ -1,0 +1,29 @@
+{
+  "binary_sha256": "bbcbc32268099e29bbc63d48913646eeae71de2479153a9419518b4fae340197",
+  "exact": 245,
+  "signed_delta_sha256": "86663e537daf8eb5d6e9aad7c4ab36d6e30e30f299baaa29fe949711a45248ac",
+  "recovered_fixture": {
+    "nodes": {
+      "count": 9,
+      "sorted_multiset_sha256": "0e0ae683a1cd2e43689b29cb80947d35da38081a2d6376cc2592e9d7578f915f"
+    },
+    "edges": {
+      "count": 8,
+      "sorted_multiset_sha256": "c42214c4c2100956dcec6bf45c2516022c293c11a5b009255ccd6aea0fb04f6f"
+    },
+    "refs": {
+      "count": 0,
+      "sorted_multiset_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "total": 260,
+  "oracle": "checked-in pinned WASM raw multiset",
+  "seed_files": {
+    "cases-000.jsonl": "80a39b805f1b08cf12afbcabae6c9571e6fb413cd86b6da84d6ab2a078b2715b",
+    "cases-001.jsonl": "b6a414bc5be5bc6af6943315b49548af86f697ac372685a39c280336a6cd60a8",
+    "cases-002.jsonl": "e60156b699eb76db691a26d084c034a9e28566540fdaa5f7b4d699688a5dae1a",
+    "cases-003.jsonl": "43dbac407ed1fd97c024ca96e01a7159a4bf575f022e649072830ac327c7c450",
+    "cases-004.jsonl": "11a1225c40531e4912009f1f4369e415709b82eb95ef4c1f6a80555af7b338a2",
+    "cases-005.jsonl": "e06eb6cba80dfce7ff419285b00274f549743472650468d36dced06237958afc"
+  }
+}

@@ -189,3 +189,74 @@ fn same_package_conflict_and_scip_suppress_heuristics_but_other_package_isolated
     )
     .is_empty());
 }
+
+#[test]
+fn same_unit_package_access_not_a_namesake_or_runtime_promise() {
+    let d = tempdir().unwrap();
+    let mut db = Store::memory().unwrap();
+    let head="class Logger { void log() { int a = 1; } }\nclass Use { void run() { Logger lg = new Logger(); lg.log(); } }\n";
+    let main = d.path().join("Svc.java");
+    fs::write(
+        d.path().join("Decoy.java"),
+        "package fallback; class Logger { void log() {} }",
+    )
+    .unwrap();
+    for (s, want) in [
+        (head.into(), true),
+        (head.replace("void log()", "private void log()"), false),
+        (
+            head.replace(
+                "Logger lg = new Logger();",
+                "Logger lg = new Logger(); lg = new Logger();",
+            ),
+            false,
+        ),
+        (head.replace("void log()", "void log(int n)"), false),
+        (
+            head.replace("void log()", "private Logger(){} void log()"),
+            false,
+        ),
+        (head.into(), true),
+    ] {
+        fs::write(&main, &s).unwrap();
+        for out in [&mut db, &mut Store::memory().unwrap()] {
+            index(out, d.path(), "j", &Default::default()).unwrap();
+            let z = out.snapshot("j").unwrap().unwrap();
+            let g = z.files.iter().find(|f| f.path == "Svc.java").unwrap();
+            let edges: Vec<_> = g
+                .edges
+                .iter()
+                .filter(|e| e.metadata["basis"] == "java-constructed-local-member")
+                .collect();
+            assert_eq!(edges.len(), usize::from(want), "{s}");
+            if let Some(e) = edges.first() {
+                assert_eq!(e.dispatch_semantics(), Some("possible-virtual"));
+                assert!(g
+                    .nodes
+                    .iter()
+                    .any(|n| n.id == e.target && n.qualified_name == "Logger::log"));
+            }
+        }
+    }
+    let d2 = tempdir().unwrap();
+    let scip = d2.path().join("proof.scip");
+    fs::write(&scip, b"\x12\x0a\x0a\x08Svc.java").unwrap();
+    index(
+        &mut db,
+        d.path(),
+        "j",
+        &IndexOptions {
+            scip: vec![scip],
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert!(db
+        .snapshot("j")
+        .unwrap()
+        .unwrap()
+        .files
+        .iter()
+        .flat_map(|f| &f.edges)
+        .all(|e| e.metadata["basis"] != "java-constructed-local-member"));
+}

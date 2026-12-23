@@ -48,6 +48,15 @@ impl Budget {
         result["outputByteBudget"] = json!(self.total);
         while !fits(result, self.total) {
             result["truncated"] = json!(true);
+            // Hints refer to displayed source. Drop the whole optional group before
+            // trimming any body or its endpoint identity.
+            if result
+                .as_object_mut()
+                .and_then(|v| v.remove("dynamicSites"))
+                .is_some()
+            {
+                continue;
+            }
             // Optional call witnesses never displace a ranked source body. Once
             // all groups are gone, pruning node entries cannot orphan a group.
             if let Some(groups) = result

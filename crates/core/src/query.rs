@@ -227,7 +227,7 @@ impl ReadView<'_> {
         let name = tool.strip_prefix("spannercg_").unwrap_or(tool);
         if matches!(
             name,
-            "node" | "search" | "explore" | "callers" | "callees" | "impact" | "affected"
+            "node" | "search" | "explore" | "callers" | "callees" | "impact" | "affected" | "symbol_uses"
         ) {
             crate::config_guard::allow_navigation(tx)?;
         }
@@ -268,6 +268,7 @@ impl ReadView<'_> {
                 ns.truncate(limit);
                 json!({"nodes":ns.iter().map(|n|brief(&repo,n)).collect::<Vec<_>>(),"truncated":truncated})
             }
+            "symbol_uses" => crate::portal::sql::query(tx, &repo, &rev, args)?,
             "text_search" => crate::source_text::query(tx, &repo, args)?,
             "affected" => crate::affected::affected(tx, &repo, args)?,
             "files" => file_list(tx, &repo, args)?,
@@ -290,6 +291,7 @@ impl ReadView<'_> {
             .map(|r| Ok((r.clone(), self.store.revision(&r)?)))
             .collect::<Result<BTreeMap<_, _>>>()?;
         res["revisions"] = json!(revisions);
+        if name=="symbol_uses"{crate::portal::fit(&mut res)?;}
         if let Some(b) = explore_budget {
             let high = |v: &Value| {
                 v["nodes"].as_array().into_iter().flatten().any(|n| {
@@ -799,7 +801,16 @@ fn explore(db: &Connection, repo: &str, a: &Value, budget: Budget) -> Result<Val
         .into_iter()
         .filter(|e| keys.contains(&e.from) && keys.contains(&e.to))
         .collect::<Vec<_>>();
-    Ok(
-        json!({"nodes":selected,"edges":links,"blastRadius":blast,"sourceBytes":budget.source-remaining,"sourceByteBudget":budget.source,"truncated":truncated,"meaning":"ranked static code context from indexed revisions, not a proof of runtime behavior"}),
-    )
+    #[cfg(feature = "syntax-hints")]
+    let diagnostics = crate::dynamic_sites::reports(db, repo, &selected, &hits, &words)?;
+    let result = json!({"nodes":selected,"edges":links,"blastRadius":blast,"sourceBytes":budget.source-remaining,"sourceByteBudget":budget.source,"truncated":truncated,"meaning":"ranked static code context from indexed revisions, not a proof of runtime behavior"});
+    #[cfg(feature = "syntax-hints")]
+    let result = if diagnostics.is_empty() {
+        result
+    } else {
+        let mut r = result;
+        r["dynamicSites"] = json!(diagnostics);
+        r
+    };
+    Ok(result)
 }

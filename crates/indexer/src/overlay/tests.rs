@@ -140,7 +140,7 @@ fn literal_descriptor_and_interval_ambiguity() {
         ("scip-test repo p v1 bad)", None),
         ("scip-test repo p v1 `bad`suffix)", None),
     ] {
-        assert_eq!(bare(s), e, "{s}")
+        assert_eq!(bare(s).as_deref(), e, "{s}")
     }
     let n = |id: &str, sc, ec| Node {
         id: id.into(),
@@ -385,4 +385,16 @@ fn changed_body_with_identical_unembedded_occurrences_refuses_stale_orphaned_ide
             .definitions,
         1
     );
+}
+#[test]
+fn rust_repeated_spelling_in_body_is_not_a_definition() {
+    let s = "struct Store;\nimpl Store {\n  fn put(&self){ self.put(); let _ = \"put\"; }\n}\n";
+    let f = cg_extract::extract("src/lib.rs", s, "rust").unwrap();
+    let defs = rust_names::declarations(&f, s);
+    let line = s.lines().nth(2).unwrap();
+    let offsets: Vec<_> = line.match_indices("put").map(|v| v.0).collect();
+    assert_eq!(offsets.len(), 3);
+    for (i, col) in offsets.iter().copied().enumerate() {
+        assert_eq!(defs.contains_key(&(2, col, col + 3)), i == 0)
+    }
 }
