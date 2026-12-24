@@ -907,3 +907,217 @@ fn authoritative_intermediate_python_initializer_or_standalone_module_withholds_
     .unwrap();
     assert!(bases(&store.snapshot("r").unwrap().unwrap()).is_empty());
 }
+
+#[cfg(target_os = "linux")]
+mod lifetime_crate_calls {
+    use super::*;
+
+    const CLIENT: &str = "pub struct Walker<'a>(&'a i32);\nimpl<'a> Walker<'a> {\n    pub fn run(&self)->i32 {\n        fn pick(n:i32)->i32{n+99}\n        let a = /* 💡 */ crate::api::pick(*self.0);\n        crate::root(a)\n    }\n}\n";
+    const API: &str = "pub(crate) fn pick(n:i32)->i32{n*2}\n";
+
+    fn crate_fixture(p: &Path) {
+        put(p, "Cargo.toml", PKG);
+        put(p, ".gitignore", "src/api/mod.rs\n");
+        put(
+            p,
+            "src/lib.rs",
+            "mod api;\nmod client;\npub(crate) fn root(n:i32)->i32{n+1}\n",
+        );
+        put(p, "src/api.rs", API);
+        put(p, "src/client.rs", CLIENT);
+    }
+
+    fn exact_edges(g: &Snapshot) -> BTreeSet<(String, String, String, u32, u32)> {
+        let ids: BTreeMap<_, _> = g
+            .files
+            .iter()
+            .flat_map(|f| &f.nodes)
+            .map(|n| (&n.id, n))
+            .collect();
+        g.files
+            .iter()
+            .flat_map(|f| &f.edges)
+            .filter(|e| e.metadata["basis"] == "rust-lifetime-impl-explicit-crate")
+            .map(|e| {
+                assert_eq!(e.kind, "calls");
+                assert_eq!(e.provenance, "heuristic");
+                assert_eq!(e.metadata["runtimeVerified"], false);
+                let a = ids[&e.source];
+                let b = ids[&e.target];
+                (
+                    a.qualified_name.clone(),
+                    b.file_path.clone(),
+                    b.name.clone(),
+                    e.line.unwrap(),
+                    e.column.unwrap(),
+                )
+            })
+            .collect()
+    }
+
+    fn all_crate_site_edges(g: &Snapshot) -> Vec<(String, String, String, u32, u32)> {
+        let ids: BTreeMap<_, _> = g
+            .files
+            .iter()
+            .flat_map(|f| &f.nodes)
+            .map(|n| (&n.id, n))
+            .collect();
+        let file = g.files.iter().find(|f| f.path == "src/client.rs").unwrap();
+        let sites: BTreeSet<_> = file
+            .references
+            .iter()
+            .filter(|r| r.reference_kind == "calls" && r.reference_name.starts_with("crate::"))
+            .map(|r| (&r.from_node_id, Some(r.line), Some(r.column)))
+            .collect();
+        let mut edges = file
+            .edges
+            .iter()
+            .filter(|e| e.kind == "calls" && sites.contains(&(&e.source, e.line, e.column)))
+            .map(|e| {
+                let a = ids[&e.source];
+                let b = ids[&e.target];
+                (
+                    a.qualified_name.clone(),
+                    b.file_path.clone(),
+                    b.name.clone(),
+                    e.line.unwrap(),
+                    e.column.unwrap(),
+                )
+            })
+            .collect::<Vec<_>>();
+        edges.sort();
+        edges
+    }
+
+    #[test]
+    fn exact_crate_free_calls_in_lifetime_impl_do_not_use_receiver_or_local_name_guesses() {
+        let t = tempdir().unwrap();
+        let p = t.path();
+        crate_fixture(p);
+        let mut store = Store::memory().unwrap();
+        let g = publish(p, &mut store);
+        let prefix = CLIENT
+            .lines()
+            .nth(4)
+            .unwrap()
+            .split("crate::")
+            .next()
+            .unwrap();
+        let expected = BTreeSet::from([
+            (
+                "Walker::run".into(),
+                "src/api.rs".into(),
+                "pick".into(),
+                5,
+                prefix.encode_utf16().count() as u32,
+            ),
+            (
+                "Walker::run".into(),
+                "src/lib.rs".into(),
+                "root".into(),
+                6,
+                8,
+            ),
+        ]);
+        assert_eq!(exact_edges(&g), expected);
+        assert_eq!(
+            all_crate_site_edges(&g),
+            expected.iter().cloned().collect::<Vec<_>>()
+        );
+        let f = g.files.iter().find(|f| f.path == "src/client.rs").unwrap();
+        for (line, name) in [(5, "crate::api::pick"), (6, "crate::root")] {
+            assert_eq!(
+                f.references
+                    .iter()
+                    .filter(|r| r.reference_kind == "calls"
+                        && r.line == line
+                        && r.reference_name == name)
+                    .count(),
+                1
+            );
+        }
+        let fresh = publish(p, &mut Store::memory().unwrap());
+        assert_eq!(g.revision, fresh.revision);
+        assert_eq!(exact_edges(&fresh), expected);
+        assert!(
+            !index(&mut store, p, "r", &Default::default())
+                .unwrap()
+                .published
+        );
+
+        // Physical competing spelling must retract even if ordinary scope ignores it.
+        put(p, "src/api/mod.rs", "pub(crate) fn pick(n:i32)->i32{n*3}\n");
+        let collided = publish(p, &mut store);
+        assert!(
+            !collided.files.iter().any(|f| f.path == "src/api/mod.rs"),
+            "competitor must be physically present but excluded"
+        );
+        assert_ne!(collided.revision, g.revision);
+        assert_eq!(
+            exact_edges(&collided),
+            expected.iter().filter(|e| e.2 == "root").cloned().collect()
+        );
+        assert_eq!(
+            all_crate_site_edges(&collided),
+            expected
+                .iter()
+                .filter(|e| e.2 == "root")
+                .cloned()
+                .collect::<Vec<_>>()
+        );
+        let collided_fresh = publish(p, &mut Store::memory().unwrap());
+        assert!(!collided_fresh
+            .files
+            .iter()
+            .any(|f| f.path == "src/api/mod.rs"));
+        assert_eq!(collided.revision, collided_fresh.revision);
+        assert_eq!(exact_edges(&collided), exact_edges(&collided_fresh));
+        fs::remove_file(p.join("src/api/mod.rs")).unwrap();
+        assert_eq!(exact_edges(&publish(p, &mut store)), expected);
+        for bad in [
+            "fn pick(n:i32)->i32{n*2}\n",
+            "pub(crate) fn pick(n:i32,m:i32)->i32{n*m}\n",
+        ] {
+            put(p, "src/api.rs", bad);
+            let negative = publish(p, &mut store);
+            assert_eq!(
+                exact_edges(&negative),
+                expected.iter().filter(|e| e.2 == "root").cloned().collect()
+            );
+            assert_eq!(
+                all_crate_site_edges(&negative),
+                expected
+                    .iter()
+                    .filter(|e| e.2 == "root")
+                    .cloned()
+                    .collect::<Vec<_>>()
+            );
+        }
+        put(p, "src/api.rs", API);
+        assert_eq!(exact_edges(&publish(p, &mut store)), expected);
+    }
+
+    #[test]
+    fn strict_lifetime_profile_abstains_on_generic_trait_alias_turbofish_and_conditional_sites() {
+        let t = tempdir().unwrap();
+        let p = t.path();
+        crate_fixture(p);
+        put(
+            p,
+            "src/lib.rs",
+            "mod api; mod client; pub(crate) use api::pick as alias;\n",
+        );
+        put(
+            p,
+            "src/api.rs",
+            "pub(crate) fn pick(n:i32)->i32{n*2}\npub(crate) fn identity<T>(n:T)->T{n}\n",
+        );
+        put(p,"src/client.rs","pub struct Walker<'a>(&'a i32);\nimpl<'a> Walker<'a>{ fn valid(&self)->i32{crate::api::pick(*self.0)} fn via_alias(&self)->i32{crate::alias(1)} fn generic_call(&self)->i32{crate::api::identity::<i32>(1)} unsafe fn unsupported(&self)->i32{crate::api::pick(1)} #[cfg(any())] fn conditional(&self)->i32{crate::api::pick(1)} }\npub struct Generic<T>(T); impl<T> Generic<T>{fn run(&self)->i32{crate::api::pick(1)}}\ntrait Via{fn run(&self)->i32;} impl<'a> Via for Walker<'a>{fn run(&self)->i32{crate::api::pick(1)}}\n");
+        let g = publish(p, &mut Store::memory().unwrap());
+        let e = exact_edges(&g);
+        assert_eq!(e.len(), 1, "{e:?}");
+        assert_eq!(e.iter().next().unwrap().0, "Walker::valid");
+        put(p, "src/client.rs", "pub struct Walker<'a>(&'a i32); unsafe impl<'a> Walker<'a>{fn invalid(&self)->i32{crate::api::pick(1)}}\n");
+        assert!(exact_edges(&publish(p, &mut Store::memory().unwrap())).is_empty());
+    }
+}

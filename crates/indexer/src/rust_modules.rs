@@ -1,7 +1,9 @@
 //! Conservative, non-executing Rust name resolution inside declared local Cargo targets.
 //! Cargo identity without a declared module path is not a dependency edge.
 mod associated;
+mod lifetime_scope;
 mod manifest;
+pub(crate) use lifetime_scope::SourceStamp;
 mod standalone;
 mod syntax;
 use super::resolution::ident;
@@ -59,6 +61,9 @@ impl Site {
 #[derive(Default)]
 struct Unit {
     standalone_opaque: bool,
+    lifetime_opaque: bool,
+    lifetime_sites: Vec<Site>,
+    exact_free_arity: BTreeMap<String, usize>,
     entries: BTreeMap<String, Vec<Entry>>,
     members: Vec<associated::Member>,
     sites: Vec<Site>,
@@ -69,6 +74,8 @@ pub(super) struct Bridge {
     units: BTreeMap<String, Unit>,
     projects: Projects,
     standalone: standalone::Tree,
+    source_stamps: BTreeMap<String, SourceStamp>,
+    lifetime: lifetime_scope::Scope,
 }
 type Addr = (String, Vec<String>);
 struct Map<'a> {
@@ -92,19 +99,40 @@ fn allowed(v: Vis, owner: &Addr, request: &Addr) -> bool {
     }
 }
 impl Bridge {
-    pub fn scan(&mut self, graph: &GraphFile, src: &str, tree: tree_sitter::Node) {
+    pub(super) fn read(dir: &Dir, path: &str) -> Option<(Vec<u8>, SourceStamp)> {
+        lifetime_scope::read(dir, path)
+    }
+    pub fn scan(
+        &mut self,
+        graph: &GraphFile,
+        src: &str,
+        tree: tree_sitter::Node,
+        stamp: Option<SourceStamp>,
+    ) {
+        if let Some(stamp) = stamp {
+            self.source_stamps.insert(graph.path.clone(), stamp);
+        }
         self.units
             .insert(graph.path.clone(), syntax::scan(graph, src, tree));
     }
     pub fn manifests(&mut self, dir: &Dir) -> anyhow::Result<&BTreeMap<String, String>> {
         self.projects = Projects::read(dir, self.units.keys().cloned())?;
         self.standalone = standalone::Tree::read(dir, &self.units, &self.projects)?;
+        self.lifetime = lifetime_scope::Scope::plan(self, dir)?;
+        if let Some(signature) = self.lifetime.signature() {
+            self.projects
+                .hashes
+                .insert("\0rust-lifetime-crate-physical-v1".into(), signature);
+        }
         if let Some(signature) = self.standalone.signature() {
             self.projects
                 .hashes
                 .insert("\0rustc-explicit-lib-tree".into(), signature);
         }
         Ok(&self.projects.hashes)
+    }
+    pub fn recheck_lifetime(&self, dir: &Dir) -> anyhow::Result<()> {
+        self.lifetime.recheck(dir)
     }
     pub fn managed(&self) -> BTreeSet<&str> {
         self.projects.owner.keys().map(String::as_str).collect()
@@ -172,6 +200,22 @@ impl Bridge {
                 })
             {
                 continue;
+            }
+            // The new explicit crate-root profile does not use ordinary alias,
+            // associated, external, or name-based fallback.
+            if !source_only && !u.lifetime_opaque && map.lifetime_chain(a) {
+                for site in &u.lifetime_sites {
+                    if let Some((dest, d)) = map.direct_crate_target(a, site) {
+                        if dest == file || covered.contains(dest) {
+                            continue;
+                        }
+                        out.entry(file.clone()).or_default().push(Edge {
+                            source:site.src.clone(),target:d.id.clone(),kind:site.kind.clone(),
+                            line:Some(site.line),column:Some(site.col),provenance:"heuristic".into(),
+                            metadata:serde_json::json!({"basis":"rust-lifetime-impl-explicit-crate","runtimeVerified":false}),
+                        });
+                    }
+                }
             }
             for site in &u.sites {
                 if source_only
@@ -286,6 +330,55 @@ impl<'a> Map<'a> {
             }
         }
         m
+    }
+    fn lifetime_chain(&self, addr: &Addr) -> bool {
+        (0..=addr.1.len()).all(|i| {
+            let a = (addr.0.clone(), addr.1[..i].to_vec());
+            self.at.get(&a).is_some_and(|p| {
+                !self.covered.contains(*p)
+                    && self.bridge.lifetime.admits(&a, p)
+                    && self
+                        .bridge
+                        .units
+                        .get(*p)
+                        .is_some_and(|u| !u.opaque && !u.lifetime_opaque)
+            })
+        })
+    }
+
+    fn direct_crate_target(&self, access: &Addr, site: &Site) -> Option<(&'a str, &'a Def)> {
+        if site.path.first()?.as_str() != "crate" || site.kind != "calls" || site.path.len() < 2 {
+            return None;
+        }
+        let argc = site.argc?;
+        let mut at = (access.0.clone(), vec![]);
+        for (i, name) in site.path[1..].iter().enumerate() {
+            let p = *self.at.get(&at)?;
+            if self.covered.contains(p) || !self.bridge.lifetime.admits(&at, p) {
+                return None;
+            }
+            let u = self.bridge.units.get(p)?;
+            if u.opaque || u.lifetime_opaque {
+                return None;
+            }
+            let [entry] = u.entries.get(name)?.as_slice() else {
+                return None;
+            };
+            if !allowed(entry.vis, &at, access) {
+                return None;
+            }
+            let last = i + 2 == site.path.len();
+            match (&entry.item, last) {
+                (Item::Module, false) => at.1.push(name.clone()),
+                (Item::Decl(d), true)
+                    if d.kind == "function" && u.exact_free_arity.get(&d.id) == Some(&argc) =>
+                {
+                    return Some((p, d))
+                }
+                _ => return None,
+            }
+        }
+        None
     }
     fn follow(
         &self,

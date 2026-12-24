@@ -95,7 +95,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.75";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.76";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -295,9 +295,11 @@ fn index_impl(
     for entry in corpus.files {
         let path = entry.path;
         let certified_ts = (entry.language == "typescript").then(|| ts_nominal_receivers::Bridge::read(&corpus.dir, &path)).flatten();
-        let (bytes, ts_stamp) = match certified_ts {
-            Some((bytes, stamp)) => (bytes, Some(stamp)),
-            None => (corpus::read(&corpus.dir, Path::new(&path), corpus::SOURCE_LIMIT)?, None),
+        let certified_rust = (entry.language == "rust").then(|| rust_modules::Bridge::read(&corpus.dir, &path)).flatten();
+        let (bytes, ts_stamp, rust_stamp) = match (certified_ts,certified_rust) {
+            (Some((bytes, stamp)), _) => (bytes, Some(stamp), None),
+            (_, Some((bytes, stamp))) => (bytes,None,Some(stamp)),
+            _ => (corpus::read(&corpus.dir, Path::new(&path), corpus::SOURCE_LIMIT)?, None,None),
         };
         let Some(text) = changes::accepted_text(bytes) else {
             report.skipped_binary += 1;
@@ -371,7 +373,7 @@ fn index_impl(
             {
                 let pkg = go_packages.get(&path).map(String::as_str);
                 if lang == "rust" {
-                    rust_modules.scan(&graph, &text, tree.root_node());
+                    rust_modules.scan(&graph, &text, tree.root_node(), rust_stamp);
                     if !docs.contains_key(&path) {
                         let edges = local_rust::edges(&graph, &text, tree.root_node());
                         if !edges.is_empty() {
@@ -731,6 +733,7 @@ fn index_impl(
     report.revision = rev.clone();
     rank.recheck(&corpus.dir)?;
     ts_nominal.recheck(&corpus.dir)?;
+    rust_modules.recheck_lifetime(&corpus.dir)?;
     if previous.as_ref().is_some_and(|s| s.revision == rev)
         && store.has_derivation_evidence(repo, &rev)?
     {

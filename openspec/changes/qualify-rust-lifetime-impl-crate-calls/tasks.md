@@ -1,0 +1,4 @@
+- [ ] Strict OpenSpec validation and independent read-only design review.
+- [ ] Focused valid compiler controls and unsupported/invalid decoys; exact raw source anchors and lifetime-only crate path resolution.
+- [ ] Exact held physical module-name authority, collision/visibility/arity/covered/refusal, same-byte retraction/restoration, warm=fresh/no-op and pinned old reader.
+- [ ] Actual targeted Rust native tests and selected compiling faults; public pinned Rust source comparison of observed exact occurrences without raw-provider credit.
