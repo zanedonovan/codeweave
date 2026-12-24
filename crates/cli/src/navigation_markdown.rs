@@ -403,6 +403,11 @@ fn explore(v: &Value, numbers: bool) -> Result<String> {
     let mut count = groups.len();
     let mut links = true;
     let mut witnesses = v.get("staticFlow").is_some() || v.get("eventDispatch").is_some();
+    let has_blast = v["blastRadius"]["groups"]
+        .as_array()
+        .is_some_and(|g| !g.is_empty())
+        || v["blastRadius"]["truncated"] == true;
+    let mut blast = has_blast;
     loop {
         let result = explore_view(
             v,
@@ -410,7 +415,9 @@ fn explore(v: &Value, numbers: bool) -> Result<String> {
             numbers,
             links,
             witnesses,
+            blast,
             count < groups.len()
+                || (!blast && has_blast)
                 || !links
                 || (!witnesses
                     && (v.get("staticFlow").is_some() || v.get("eventDispatch").is_some())),
@@ -418,7 +425,9 @@ fn explore(v: &Value, numbers: bool) -> Result<String> {
         if result.len() <= limit {
             return Ok(result);
         }
-        if witnesses {
+        if blast {
+            blast = false;
+        } else if witnesses {
             witnesses = false;
         } else if links {
             links = false;
@@ -435,6 +444,7 @@ fn explore_view(
     numbers: bool,
     links: bool,
     witnesses: bool,
+    blast: bool,
     pruned: bool,
 ) -> Result<String> {
     let visible_nodes: Vec<_> = groups.iter().flatten().copied().collect();
@@ -494,6 +504,9 @@ fn explore_view(
             }
         }
     }
+    if blast {
+        blast_radius(v, &visible_nodes, &mut out)?;
+    }
     if witnesses {
         static_flow(v, &visible_nodes, &mut out)?;
     }
@@ -502,6 +515,194 @@ fn explore_view(
     }
     out.push_str("\nUse JSON for detailed graph metadata and call-path witnesses.\n");
     Ok(out)
+}
+
+struct BlastSite<'a> {
+    caller: &'a str,
+    callee: &'a str,
+    file: &'a str,
+    name: &'a str,
+    line: u64,
+    col: u64,
+    provenance: &'a str,
+}
+
+fn blast_field<'a>(v: &'a Value, key: &str, max: usize) -> Option<&'a str> {
+    v[key].as_str().filter(|s| !s.is_empty() && s.len() <= max)
+}
+
+fn blast_site(v: &Value, qualified: bool) -> Option<BlastSite<'_>> {
+    let provenance = blast_field(v, "provenance", 64)?;
+    if !matches!(provenance, "heuristic" | "scip" | "tree-sitter")
+        || (provenance == "heuristic" && !qualified)
+    {
+        return None;
+    }
+    Some(BlastSite {
+        caller: blast_field(v, "callerId", 1024)?,
+        callee: blast_field(v, "calleeId", 1024)?,
+        file: blast_field(v, "callerFile", 1024)?,
+        name: blast_field(v, "callerName", 256)?,
+        line: v["line"]
+            .as_u64()
+            .filter(|n| *n > 0 && *n <= u64::from(u32::MAX))?,
+        col: v["column"].as_u64().filter(|n| *n <= u64::from(u32::MAX))?,
+        provenance,
+    })
+}
+
+fn blast_group(
+    g: &Value,
+    visible: &[&Value],
+    repo: &str,
+    qualified: bool,
+    truncated: bool,
+) -> Option<String> {
+    let root = blast_field(g, "rootId", 1024)?;
+    let name = blast_field(g, "name", 256)?;
+    let file = blast_field(g, "file", 1024)?;
+    if !visible.iter().any(|n| {
+        field(n, "repo") == repo
+            && field(n, "id") == root
+            && field(n, "name") == name
+            && field(n, "filePath") == file
+            && matches!(field(n, "kind"), "function" | "method" | "constructor")
+    }) {
+        return None;
+    }
+    let incomplete = g["incomplete"].as_bool()?;
+    let ds = g["directCallSites"]
+        .as_array()
+        .filter(|a| (1..=12).contains(&a.len()))?;
+    let sites = ds
+        .iter()
+        .map(|s| blast_site(s, qualified))
+        .collect::<Option<Vec<_>>>()?;
+    let mut direct_keys = BTreeSet::new();
+    if sites
+        .iter()
+        .any(|s| s.callee != root || !direct_keys.insert((s.caller, s.callee, s.line, s.col)))
+    {
+        return None;
+    }
+    let ts = g["testFileEvidence"].as_array().filter(|a| a.len() <= 72)?;
+    let mut block = format!(
+        "- {} — {} static caller site(s) ({})\n",
+        span(name),
+        sites.len(),
+        span(file)
+    );
+    for s in &sites {
+        writeln!(
+            block,
+            "  - {} at {}:{}:{} [{}]",
+            span(s.name),
+            span(s.file),
+            s.line,
+            s.col,
+            inline(s.provenance)
+        )
+        .ok()?;
+        if block.len() > EXPLORE_LIMIT {
+            return None;
+        }
+    }
+    let mut seen = BTreeSet::new();
+    for t in ts {
+        let path = blast_field(t, "file", 1024)?;
+        let hops = usize::try_from(t["hops"].as_u64()?).ok()?;
+        let chain = t["calls"]
+            .as_array()
+            .filter(|a| (1..=3).contains(&hops) && a.len() == hops)?;
+        let checked = chain
+            .iter()
+            .map(|s| blast_site(s, qualified))
+            .collect::<Option<Vec<_>>>()?;
+        let mut ids = BTreeSet::from([root]);
+        if !seen.insert(path)
+            || checked.first()?.file != path
+            || checked.last()?.callee != root
+            || !ds.contains(chain.last()?)
+            || checked.windows(2).any(|s| s[0].callee != s[1].caller)
+            || checked.iter().any(|s| !ids.insert(s.caller))
+        {
+            return None;
+        }
+        let first = checked.first()?;
+        writeln!(
+            block,
+            "  - Reported test-like path {}:{}:{} [{}] ({} static caller hop(s); execution unverified)",
+            span(path),
+            first.line,
+            first.col,
+            inline(first.provenance),
+            hops
+        )
+        .ok()?;
+        if block.len() > EXPLORE_LIMIT {
+            return None;
+        }
+    }
+    if ts.is_empty() && qualified && !incomplete && !truncated {
+        block.push_str("  No test-like file links found within 3 admitted static caller hops.\n");
+    }
+    if incomplete || truncated || !qualified {
+        block.push_str(
+            "  Static caller evidence is partial or qualification-limited; no absence claim.\n",
+        );
+    }
+    Some(block)
+}
+
+fn blast_radius(v: &Value, visible: &[&Value], out: &mut String) -> Result<()> {
+    let b = &v["blastRadius"];
+    if b["maxCallerHops"] != 3 {
+        return Ok(());
+    }
+    let (Some(qualified), Some(truncated), Some(gs)) = (
+        b["heuristicSitesQualified"].as_bool(),
+        b["truncated"].as_bool(),
+        b["groups"].as_array().filter(|a| a.len() <= 4),
+    ) else {
+        return Ok(());
+    };
+    if gs
+        .iter()
+        .filter_map(|g| g["testFileEvidence"].as_array())
+        .map(Vec::len)
+        .sum::<usize>()
+        > 72
+    {
+        out.push_str("\nSome static caller evidence was omitted.\n");
+        return Ok(());
+    }
+    let repo = field(v, "repo");
+    let mut block = String::new();
+    let mut omitted = truncated;
+    for g in gs {
+        let id = field(g, "rootId");
+        if gs
+            .iter()
+            .filter(|other| field(other, "rootId") == id)
+            .count()
+            != 1
+        {
+            omitted = true;
+            continue;
+        }
+        match blast_group(g, visible, repo, qualified, truncated) {
+            Some(s) if block.len() + s.len() <= EXPLORE_LIMIT => block.push_str(&s),
+            _ => omitted = true,
+        }
+    }
+    if !block.is_empty() || omitted {
+        out.push_str("\n**Blast radius (static locations; not runtime coverage)**\n");
+        out.push_str(&block);
+        if omitted {
+            out.push_str("Some static caller evidence was omitted.\n");
+        }
+    }
+    Ok(())
 }
 
 fn endpoint(n: &Value) -> String {
@@ -778,7 +979,12 @@ mod tests {
         );
         let s = render("explore", &v, true).unwrap();
         assert!(s.len() <= 650);
-        assert_eq!(s.lines().filter(|l| l.starts_with("**`") && l.contains("** — **Source Code** ")).count(), 1);
+        assert_eq!(
+            s.lines()
+                .filter(|l| l.starts_with("**`") && l.contains("** — **Source Code** "))
+                .count(),
+            1
+        );
         assert!(
             s.contains("Found 1 symbols across 1 files")
                 && s.contains("first")
@@ -927,21 +1133,162 @@ mod tests {
         );
     }
 
+    fn bs(caller: &str, callee: &str, file: &str, name: &str, line: u64, col: u64) -> Value {
+        json!({"callerId":caller,"calleeId":callee,"callerFile":file,"callerName":name,"line":line,"column":col,"provenance":"heuristic"})
+    }
+
+    fn blast_view_fixture() -> Value {
+        let mut a = symbol("r", "deep", "src/util.ts", Value::Null);
+        a["name"] = json!("deepHelper");
+        let mut b = symbol("r", "untested", "src/untested.ts", Value::Null);
+        b["name"] = json!("untestedHelper");
+        let d = bs("mid", "deep", "src/mid.ts", "midCaller", 2, 37);
+        let t = bs("check", "mid", "src/mid.test.ts", "checkMid", 2, 36);
+        let mut v = indexed(vec![a, b], vec![], 25000);
+        v["blastRadius"] = json!({
+            "groups":[
+                {"rootId":"deep","name":"deepHelper","file":"src/util.ts","directCallSites":[d.clone()],"testFileEvidence":[{"file":"src/mid.test.ts","hops":2,"calls":[t,d]}],"incomplete":false},
+                {"rootId":"untested","name":"untestedHelper","file":"src/untested.ts","directCallSites":[bs("u","untested","src/untested.ts","untestedCaller",2,42)],"testFileEvidence":[],"incomplete":false}
+            ],"truncated":false,"maxCallerHops":3,"heuristicSitesQualified":true
+        });
+        v
+    }
+
+    #[test]
+    fn markdown_static_blast_locations_are_scoped_and_not_runtime_coverage() {
+        let v = blast_view_fixture();
+        let s = render("explore", &v, true).unwrap();
+        assert!(s.contains("Found 0 symbols across 0 files") && !s.contains("```"));
+        assert!(s.contains("**Blast radius (static locations; not runtime coverage)**"));
+        assert!(
+            s.contains("- `deepHelper` — 1 static caller site(s)")
+                && s.contains("`midCaller` at `src/mid.ts`:2:37 [heuristic]")
+        );
+        assert!(s.contains(
+            "Reported test-like path `src/mid.test.ts`:2:36 [heuristic] (2 static caller hop(s); execution unverified)"
+        ));
+        assert!(s.contains("No test-like file links found within 3 admitted static caller hops."));
+        assert!(s.find("- `deepHelper` —").unwrap() < s.find("- `untestedHelper` —").unwrap());
+        assert!(!s.contains("tested via callers:") && !s.contains("covering tests found"));
+    }
+
+    #[test]
+    fn markdown_static_blast_refuses_wrong_root_and_broken_chain() {
+        let mut v = blast_view_fixture();
+        v["nodes"][0]["repo"] = json!("s");
+        let s = render("explore", &v, true).unwrap();
+        assert!(
+            !s.contains("- `deepHelper` —")
+                && !s.contains("src/mid.test.ts")
+                && s.contains("Some static caller evidence was omitted")
+        );
+        let mut v = blast_view_fixture();
+        v["blastRadius"]["groups"][0]["testFileEvidence"][0]["calls"][0]["calleeId"] =
+            json!("wrong");
+        let s = render("explore", &v, true).unwrap();
+        assert!(
+            !s.contains("- `deepHelper` —")
+                && !s.contains("src/mid.test.ts")
+                && s.contains("Some static caller evidence was omitted")
+        );
+        let mut v = blast_view_fixture();
+        v["blastRadius"]["groups"][0]["testFileEvidence"][0]["calls"][0]["callerId"] =
+            json!("deep");
+        let s = render("explore", &v, true).unwrap();
+        assert!(!s.contains("- `deepHelper` —") && !s.contains("src/mid.test.ts"));
+        let mut v = blast_view_fixture();
+        let dup = v["blastRadius"]["groups"][0]["directCallSites"][0].clone();
+        v["blastRadius"]["groups"][0]["directCallSites"]
+            .as_array_mut()
+            .unwrap()
+            .push(dup);
+        let s = render("explore", &v, true).unwrap();
+        assert!(
+            !s.contains("- `deepHelper` —")
+                && s.contains("Some static caller evidence was omitted")
+        );
+        let mut v = blast_view_fixture();
+        v["blastRadius"]["groups"][1]["incomplete"] = json!(true);
+        let s = render("explore", &v, true).unwrap();
+        assert!(
+            s.contains("qualification-limited; no absence claim")
+                && !s.contains("No test-like file links found")
+        );
+        let mut v = blast_view_fixture();
+        v["blastRadius"]["heuristicSitesQualified"] = json!(false);
+        v["blastRadius"]["groups"][1]["directCallSites"][0]["provenance"] = json!("scip");
+        let s = render("explore", &v, true).unwrap();
+        assert!(
+            !s.contains("- `deepHelper` —")
+                && s.contains("- `untestedHelper` —")
+                && s.contains("qualification-limited; no absence claim")
+                && !s.contains("No test-like file links found")
+        );
+    }
+
+    #[test]
+    fn markdown_drops_optional_blast_before_ranked_source() {
+        let mut v = blast_view_fixture();
+        v["nodes"][0]["code"] = snippet("1\tKEPT_BODY\n");
+        let mut base = v.clone();
+        base["blastRadius"] = Value::Null;
+        let limit = render("explore", &base, true).unwrap().len() + 100;
+        v["outputByteBudget"] = json!(limit);
+        let s = render("explore", &v, true).unwrap();
+        assert!(
+            s.len() <= limit
+                && s.contains("KEPT_BODY")
+                && s.contains("Bounded result")
+                && !s.contains("**Blast radius")
+        );
+    }
+
     #[test]
     fn retained_source_heading_preserves_ranked_section_and_literal_body() {
         let a = symbol("r", "a", "api/service.ts", snippet("1\tFIRST_BODY\n"));
         let b = symbol("s", "b", "api/service.ts", snippet("1\tSECOND_BODY\n"));
-        let c = symbol("r", "c", "private.ts", json!({"available":true,"withheld":true,"origin":"indexedSnapshot","text":"PRIVATE_SENTINEL"}));
-        let d = symbol("r", "d", "empty.ts", json!({"available":false,"reason":"not retained"}));
+        let c = symbol(
+            "r",
+            "c",
+            "private.ts",
+            json!({"available":true,"withheld":true,"origin":"indexedSnapshot","text":"PRIVATE_SENTINEL"}),
+        );
+        let d = symbol(
+            "r",
+            "d",
+            "empty.ts",
+            json!({"available":false,"reason":"not retained"}),
+        );
         let v = indexed(vec![a, b, c, d], vec![], 25000);
         let s = render("explore", &v, true).unwrap();
-        let headings: Vec<_> = s.lines().filter(|l| l.starts_with("**`") && l.contains("** — **Source Code** ")).collect();
-        assert_eq!(headings, vec!["**`api/service.ts`** — **Source Code** (repo r at v1)", "**`api/service.ts`** — **Source Code** (repo s at v2)"]);
-        let first = s.split(headings[0]).nth(1).unwrap().split(headings[1]).next().unwrap();
+        let headings: Vec<_> = s
+            .lines()
+            .filter(|l| l.starts_with("**`") && l.contains("** — **Source Code** "))
+            .collect();
+        assert_eq!(
+            headings,
+            vec![
+                "**`api/service.ts`** — **Source Code** (repo r at v1)",
+                "**`api/service.ts`** — **Source Code** (repo s at v2)"
+            ]
+        );
+        let first = s
+            .split(headings[0])
+            .nth(1)
+            .unwrap()
+            .split(headings[1])
+            .next()
+            .unwrap();
         assert!(first.contains("```rust\n1\tFIRST_BODY\n```") && !first.contains("SECOND_BODY"));
         assert!(!first.lines().any(|l| l.starts_with("**")));
-        assert!(s.contains("Found 2 symbols across 2 files") && s.contains("Displayed 4 indexed entries across 4 file groups"));
-        assert!(s.contains("Indexed symbols without displayed source: `private.ts`") && s.contains("Indexed symbols without displayed source: `empty.ts`"));
+        assert!(
+            s.contains("Found 2 symbols across 2 files")
+                && s.contains("Displayed 4 indexed entries across 4 file groups")
+        );
+        assert!(
+            s.contains("Indexed symbols without displayed source: `private.ts`")
+                && s.contains("Indexed symbols without displayed source: `empty.ts`")
+        );
         assert!(!s.contains("PRIVATE_SENTINEL"));
         assert_eq!(s.matches("**Source Code**").count(), 2);
     }

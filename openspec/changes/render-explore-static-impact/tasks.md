@@ -1,0 +1,4 @@
+- [ ] Strict OpenSpec validation and independent read-only design review.
+- [ ] Add scoped optional Markdown presentation with exact visible root and caller-chain controls, malformed/partial/no-retain and budget pruning.
+- [ ] Actual old/new CLI and MCP stdio controls with real typed static path evidence; confirm unchanged default typed JSON.
+- [ ] Selected compiling mutation, exact pristine restoration, independent final evidence review. Original raw parity is measured separately.
