@@ -1,5 +1,8 @@
 //! Root-confined source discovery. Ignore files are data, never executed.
 pub mod analysis;
+pub(crate) mod held_names;
+mod csharp_authority;
+pub(crate) use csharp_authority::Authority as CsharpAuthority;
 mod settings;
 mod workspace;
 use anyhow::{bail, Context, Result};
@@ -105,6 +108,42 @@ pub(crate) struct Entry {
     pub path: String,
     pub language: String,
 }
+/// Metadata already observed by admission; never open an omitted source merely
+/// to decide completeness of a source-only C# project certificate.
+#[derive(Default)]
+pub(crate) struct CsharpOmissions {
+    entries: BTreeSet<(std::path::PathBuf, bool)>,
+    incomplete: bool,
+}
+impl CsharpOmissions {
+    fn record(&mut self, path: &Path, subtree: bool) {
+        if self.entries.len() >= 4096 || path.to_str().is_none_or(|p| p.len() > 4096) {
+            self.incomplete = true;
+        } else {
+            self.entries.insert((path.into(), subtree));
+        }
+    }
+
+    pub(crate) fn affects(&self, scope: &str) -> bool {
+        if self.incomplete {
+            return true;
+        }
+        let (root, project) = if let Some(marker) = scope.strip_prefix("project:") {
+            (Path::new(marker).parent().unwrap_or(Path::new("")), true)
+        } else if let Some(dir) = scope.strip_prefix("directory:") {
+            (Path::new(dir), false)
+        } else {
+            return true;
+        };
+        self.entries.iter().any(|(path, subtree)| {
+            if project {
+                path.starts_with(root) || (*subtree && root.starts_with(path))
+            } else {
+                path.parent() == Some(root) || (*subtree && root.starts_with(path))
+            }
+        })
+    }
+}
 pub(crate) struct Corpus {
     pub value_references: bool,
     pub dir: Dir,
@@ -112,6 +151,8 @@ pub(crate) struct Corpus {
     pub rank_stamps: crate::project_rank_hints::RootStamps,
     pub rank_admitted: [bool; 2],
     pub files: Vec<Entry>,
+    pub csharp_omissions: CsharpOmissions,
+    pub csharp_authority: CsharpAuthority,
     pub report: Census,
 }
 fn matcher(root: &Path, lines: &[String]) -> Result<Gitignore> {
@@ -150,14 +191,23 @@ pub(crate) fn optional_text(dir: &Dir, path: &Path) -> Result<Option<String>> {
     }
 }
 pub(crate) fn scan(root: &Path, extra: &[String]) -> Result<Corpus> {
+    scan_mode(root, extra, false)
+}
+pub(super) fn scan_certified(root: &Path, extra: &[String]) -> Result<Corpus> {
+    scan_mode(root, extra, true)
+}
+fn scan_mode(root: &Path, extra: &[String], capture_csharp: bool) -> Result<Corpus> {
     let root = root
         .canonicalize()
         .with_context(|| format!("open repository {}", root.display()))?;
     let dir = Dir::open_ambient_dir(&root, ambient_authority())?;
-    Ok(scan_with(&root, dir, extra, Discovery::default(), None)?.0)
+    Ok(scan_with(&root, dir, extra, Discovery::default(), None, capture_csharp)?.0)
 }
 pub(super) fn scan_pinned(root: &Path, dir: Dir, extra: &[String]) -> Result<Corpus> {
-    Ok(scan_with(root, dir, extra, Discovery::default(), None)?.0)
+    Ok(scan_with(root, dir, extra, Discovery::default(), None, false)?.0)
+}
+pub(super) fn scan_pinned_certified(root: &Path, dir: Dir, extra: &[String]) -> Result<Corpus> {
+    Ok(scan_with(root, dir, extra, Discovery::default(), None, true)?.0)
 }
 fn scan_with(
     root: &Path,
@@ -165,8 +215,10 @@ fn scan_with(
     extra: &[String],
     mut discovery: Discovery,
     probe: Option<&str>,
+    capture_csharp: bool,
 ) -> Result<(Corpus, Scope)> {
     let rank_stamps = crate::project_rank_hints::stamps(&dir)?;
+    let csharp_authority = CsharpAuthority::new(&dir, capture_csharp);
     let cfg = ProjectPolicy::load(&dir)?;
     let patterns: Vec<_> = cfg
         .exclude
@@ -189,6 +241,8 @@ fn scan_with(
         extensions: cfg.extensions,
         files: vec![],
         aux_paths: BTreeMap::new(),
+        csharp_omissions: CsharpOmissions::default(),
+        csharp_authority,
         rank_admitted: [false; 2],
         report,
         recommend: BTreeSet::new(),
@@ -205,6 +259,8 @@ fn scan_with(
     let Scanner {
         discovery,
         mut files,
+        csharp_omissions,
+        csharp_authority,
         aux_paths,
         rank_admitted,
         mut report,
@@ -219,6 +275,8 @@ fn scan_with(
             value_references: cfg.value_references.unwrap_or(true),
             dir,
             files,
+            csharp_omissions,
+            csharp_authority,
             report,
             aux_paths,
             rank_stamps,
@@ -237,6 +295,8 @@ struct Scanner<'a> {
     embedded: Gitignore,
     extensions: BTreeMap<String, String>,
     files: Vec<Entry>,
+    csharp_omissions: CsharpOmissions,
+    csharp_authority: CsharpAuthority,
     aux_paths: BTreeMap<String, AuxIdentity>,
     rank_admitted: [bool; 2],
     report: Census,
@@ -308,6 +368,23 @@ fn android_asset_dir(parent: &Path, name: &std::ffi::OsStr) -> bool {
     })
 }
 impl Scanner<'_> {
+    fn classify(&mut self, path: &Path) -> Result<GitRoot> {
+        self.csharp_authority.classify(self.dir, path);
+        classify_repo(self.dir, path)
+    }
+
+    fn csharp_omission(&mut self, path: &Path, subtree: bool) {
+        let csharp = path.extension().and_then(|e| e.to_str()).is_some_and(|ext| {
+            let ext = ext.to_ascii_lowercase();
+            ext == "cs"
+                || ext == "csproj"
+                || self.extensions.get(&format!(".{ext}")).is_some_and(|s| s == "csharp")
+        });
+        if subtree || csharp || path.to_str().is_none() {
+            self.csharp_omissions.record(path, subtree);
+        }
+    }
+
     fn walk(
         &mut self,
         rel: &Path,
@@ -319,6 +396,7 @@ impl Scanner<'_> {
             bail!("directory nesting limit exceeded; snapshot unchanged");
         }
         let before = stack.len();
+        self.csharp_authority.visit(self.dir, rel);
         add_rules(stack, self.dir, self.root, rel)?;
         let mut entries = self
             .dir
@@ -331,13 +409,20 @@ impl Scanner<'_> {
         entries.sort_by_key(|e| e.file_name());
         for e in entries {
             let ft = e.file_type()?;
-            if ft.is_symlink() || !(ft.is_dir() || ft.is_file()) {
-                continue;
-            }
             let name = e.file_name();
             let p = rel.join(&name);
+            if ft.is_symlink() || !(ft.is_dir() || ft.is_file()) {
+                // A symlink may conceal a participating source subtree. Do not follow it.
+                self.csharp_omission(&p, ft.is_symlink());
+                continue;
+            }
             let abs = self.root.join(&p);
             if ft.is_dir() && hard_dir(&p) {
+                // Repository administrative directories are outside the source domain.
+                // Other pruned subtrees may contain generated C# declarations.
+                if !matches!(name.to_str(), Some(".git" | ".hg" | ".svn" | ".codegraph")) {
+                    self.csharp_omission(&p, true);
+                }
                 continue;
             }
             if self
@@ -345,6 +430,7 @@ impl Scanner<'_> {
                 .matched_path_or_any_parents(&abs, ft.is_dir())
                 .is_ignore()
             {
+                self.csharp_omission(&p, ft.is_dir());
                 continue;
             }
             let android_asset = ft.is_dir() && android_asset_dir(rel, &name);
@@ -352,6 +438,7 @@ impl Scanner<'_> {
             // A typed asset root can be restored by an explicit ignore-file negation,
             // not by force-including an otherwise ignored parent.
             if android_asset && ignored {
+                self.csharp_omission(&p, true);
                 continue;
             }
             let force = self
@@ -361,6 +448,7 @@ impl Scanner<'_> {
             if ft.is_dir() {
                 if ignored && !inherited {
                     for root in self.find_hidden(&p)? {
+                        self.csharp_omission(&root, true);
                         self.discovery
                             .report
                             .embedded_roots
@@ -370,15 +458,21 @@ impl Scanner<'_> {
                 }
                 // A pruned subtree must not incur another marker read after bounded discovery.
                 if ignored && !self.can_force_below(&p) {
+                    self.csharp_omission(&p, true);
                     continue;
                 }
                 let prefix = portable(&p)? + "/";
                 if ignored && self.discovery.report.embedded_roots.contains(&prefix) {
+                    self.csharp_omission(&p, true);
                     continue;
                 }
-                match classify_repo(self.dir, &p)? {
-                    GitRoot::Worktree => (),
+                match self.classify(&p)? {
+                    GitRoot::Worktree => self.csharp_omission(&p, true),
                     GitRoot::Embedded if !ignored => {
+                        // This existing scanner may index a nested checkout, but
+                        // the C# source-only marker resolver cannot equate its scope
+                        // to an enclosing checkout's project.
+                        self.csharp_omission(&p, true);
                         self.discovery.report.embedded_roots.insert(prefix);
                         self.walk(&p, &mut vec![], false, depth + 1)?;
                     }
@@ -390,6 +484,7 @@ impl Scanner<'_> {
                 continue;
             }
             if ignored && !force {
+                self.csharp_omission(&p, false);
                 continue;
             }
             let s = p
@@ -406,7 +501,9 @@ impl Scanner<'_> {
                 .and_then(|e| e.to_str())
                 .unwrap_or("")
                 .to_ascii_lowercase();
-            if e.metadata()?.len() > SOURCE_LIMIT {
+            let entry_meta = e.metadata()?;
+            if entry_meta.len() > SOURCE_LIMIT {
+                self.csharp_omission(&p, false);
                 self.report.skipped_oversized += 1;
                 continue;
             }
@@ -433,9 +530,20 @@ impl Scanner<'_> {
                         );
                     }
                 }
+                if ext != "csproj" {
+                    self.csharp_omission(&p, false);
+                }
                 self.report.skipped_unsupported += 1;
                 continue;
             };
+            if ext == "cs" && lang != "csharp" {
+                // The .cs spelling already proves an omission. Borrow only
+                // this field: lang may borrow the extension overrides.
+                self.csharp_omissions.record(&p, false);
+            }
+            if lang == "csharp" {
+                self.csharp_authority.admit(self.dir, &s, &entry_meta);
+            }
             self.report.total_files += 1;
             *self.report.languages.entry(lang.into()).or_default() += 1;
             let role = analysis::classify(&s);

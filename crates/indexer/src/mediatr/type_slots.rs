@@ -2,6 +2,7 @@
 //! This shares the project/namespace census with dispatch; no assemblies are loaded.
 use super::*;
 use cg_core::{Node, Reference};
+mod qualified;
 
 #[derive(Default)]
 pub(super) struct TypeSlots {
@@ -9,6 +10,7 @@ pub(super) struct TypeSlots {
     pub(super) opaque: bool,
     pub(super) declarations: Vec<(String, usize, Option<String>)>,
     sites: Vec<Use>,
+    qualified: qualified::Unit,
 }
 struct Use {
     owner: String,
@@ -21,6 +23,8 @@ struct Owner {
     ns: String,
     qname: String,
     usable: bool,
+    fq: String,
+    strict_decl: Option<String>,
 }
 
 fn contains(n: N, p: usize) -> bool {
@@ -46,13 +50,18 @@ fn prefix(ns: &str, name: &str) -> String {
         format!("{ns}.{name}")
     }
 }
-fn unsafe_context(root: N) -> (bool, bool) {
+fn unsafe_context(root: N) -> (bool, bool, bool) {
     let mut opaque = false;
     let mut alias = false;
+    let mut global = false;
     let mut c = root.walk();
     loop {
         let n = c.node();
         opaque |= n.kind().starts_with("preproc_");
+        global |= n.kind() == "using_directive"
+            && (0..n.child_count())
+                .filter_map(|i| n.child(i))
+                .any(|x| x.kind() == "global");
         if n.kind() == "extern_alias_directive"
             || n.kind() == "using_directive"
                 && (f(n, "name").is_some()
@@ -70,7 +79,7 @@ fn unsafe_context(root: N) -> (bool, bool) {
                 break;
             }
             if !c.goto_parent() {
-                return (opaque, alias);
+                return (opaque, alias, global);
             }
         }
     }
@@ -80,6 +89,7 @@ fn census(
     out: &mut TypeSlots,
     owners: &mut BTreeMap<usize, Owner>,
     positions: &BTreeMap<usize, Vec<&Node>>,
+    exact: Option<&qualified::Rows>,
     container: N,
     s: &str,
     outer: &str,
@@ -107,6 +117,7 @@ fn census(
             return;
         }
     };
+    out.qualified.namespace(&ns);
     for n in kids(container) {
         if n.kind() == "namespace_declaration" {
             if let (Some(name), Some(body)) = (
@@ -117,6 +128,7 @@ fn census(
                     out,
                     owners,
                     positions,
+                    exact,
                     body,
                     s,
                     &prefix(&ns, &name),
@@ -129,6 +141,12 @@ fn census(
             continue;
         }
         if !declared(n) {
+            if !matches!(
+                n.kind(),
+                "file_scoped_namespace_declaration" | "using_directive" | "extern_alias_directive"
+            ) {
+                out.qualified.opaque = true;
+            }
             continue;
         }
         let Some(name) = f(n, "name").map(|x| t(x, s)).filter(|n| types::word(n)) else {
@@ -158,23 +176,34 @@ fn census(
         let admissible = modifiers.contains("public")
             && !modifiers.iter().any(|m| matches!(*m, "partial" | "file"));
         out.declarations.push((
-            fq,
+            fq.clone(),
             arity,
             unique.filter(|_| admissible).map(|d| d.id.clone()),
         ));
         // Base types can contribute nested types invisible in this bounded source view.
-        let safe = usable
-            && admissible
+        let shape = admissible
             && arity == 0
             && unique.is_some()
             && !kids(n).any(|p| p.kind() == "base_list")
             && !f(n, "body").is_some_and(|b| kids(b).any(declared));
+        let strict_target = unique
+            .filter(|r| {
+                arity == 0
+                    && admissible
+                    && exact.is_some_and(|rows| rows.declaration(&r.id, n, &ns, s))
+            })
+            .map(|r| r.id.clone());
+        if let Some(id) = &strict_target {
+            out.qualified.targets.insert(fq.clone(), id.clone());
+        }
         owners.insert(
             n.id(),
             Owner {
                 ns: ns.clone(),
+                fq,
                 qname,
-                usable: safe,
+                usable: usable && shape,
+                strict_decl: strict_target.filter(|_| shape),
             },
         );
     }
@@ -233,8 +262,8 @@ fn arity_at(leaf: N, slot: N) -> Option<usize> {
         Some(0)
     }
 }
-fn match_owner(owner: N, decl: N, ctx: &Owner, row: &Node, s: &str) -> bool {
-    if !ctx.usable || count_params(owner) != 0 || f(owner, "type_parameters").is_some() {
+fn match_owner(owner: N, decl: N, ctx: &Owner, row: &Node, s: &str, usable: bool) -> bool {
+    if !usable || count_params(owner) != 0 || f(owner, "type_parameters").is_some() {
         return false;
     }
     if owner == decl {
@@ -270,7 +299,7 @@ fn match_owner(owner: N, decl: N, ctx: &Owner, row: &Node, s: &str) -> bool {
 }
 impl TypeSlots {
     pub fn from(gr: &GraphFile, s: &str, root: N) -> Self {
-        let (opaque, alias) = unsafe_context(root);
+        let (opaque, alias, global) = unsafe_context(root);
         let mut out = Self {
             opaque,
             ..Default::default()
@@ -285,11 +314,17 @@ impl TypeSlots {
         ) {
             pos.entry(b).or_default().push(&gr.nodes[i]);
         }
+        let exact = qualified::Rows::from(gr);
+        let profile = exact
+            .as_ref()
+            .and_then(|_| qualified::Profile::from(root, s));
+        out.qualified.opaque = exact.is_none() || global;
         let mut owners = BTreeMap::new();
         census(
             &mut out,
             &mut owners,
             &pos,
+            exact.as_ref(),
             root,
             s,
             "",
@@ -317,19 +352,46 @@ impl TypeSlots {
                 column,
                 ..
             } = &gr.references[i];
-            if b != leaf.start_byte() || t(leaf, s) != name || !types::word(name) {
-                continue;
-            }
-            let Some(arity) = arity_at(leaf, ty) else {
-                continue;
-            };
             let Some(decl) = up(owner).find(|p| declared(*p)) else {
                 continue;
             };
             let (Some(ctx), Some(row)) = (owners.get(&decl.id()), node.get(source.as_str())) else {
                 continue;
             };
-            if !match_owner(owner, decl, ctx, row, s) {
+            if !out.opaque && !out.qualified.opaque && b == ty.start_byte() {
+                if let (Some(rows), Some(profile), Some(decl_id)) =
+                    (&exact, &profile, &ctx.strict_decl)
+                {
+                    if rows.reference(&gr.references[i])
+                        && match_owner(owner, decl, ctx, row, s, true)
+                        && rows.owner(source, owner, decl_id, s)
+                    {
+                        if let Some((fq, alias, terminal_line, terminal_col)) =
+                            profile.site(ty, s, &gr.references[i])
+                        {
+                            out.qualified.sites.push(qualified::Use {
+                                owner: source.clone(),
+                                owner_fq: ctx.fq.clone(),
+                                owner_decl: decl_id.clone(),
+                                ns: ctx.ns.clone(),
+                                fq,
+                                alias,
+                                line: terminal_line,
+                                col: terminal_col,
+                                raw_col: *column,
+                                raw_ordinal: i,
+                            });
+                        }
+                    }
+                }
+            }
+            if b != leaf.start_byte() || t(leaf, s) != name || !types::word(name) {
+                continue;
+            }
+            let Some(arity) = arity_at(leaf, ty) else {
+                continue;
+            };
+            if !match_owner(owner, decl, ctx, row, s, ctx.usable) {
                 continue;
             }
             out.sites.push(Use {
@@ -382,4 +444,15 @@ pub(super) fn edges(
         }
     }
     out
+}
+
+pub(super) fn qualified_edges(
+    units: &BTreeMap<String, Unit>,
+    scopes: &BTreeMap<String, String>,
+    admitted: &BTreeSet<String>,
+    omissions: &crate::corpus::CsharpOmissions,
+    authority: &crate::corpus::CsharpAuthority,
+    covered: &BTreeSet<&str>,
+) -> BTreeMap<String, Vec<Edge>> {
+    qualified::edges(units, scopes, admitted, omissions, authority, covered)
 }

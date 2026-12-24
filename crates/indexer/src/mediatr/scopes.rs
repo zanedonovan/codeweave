@@ -47,3 +47,31 @@ pub(super) fn discover<'a>(
     }
     Ok(out)
 }
+
+/// Match an already known but unread/unadmitted C# path against the existing
+/// source-only marker/directory scope. An ambiguous marker is not a new project.
+pub(super) fn may_participate(scope: &str, path: &str) -> bool {
+    let path = Path::new(path);
+    if let Some(marker) = scope.strip_prefix("project:") {
+        path.starts_with(Path::new(marker).parent().unwrap_or(Path::new("")))
+    } else if let Some(dir) = scope.strip_prefix("directory:") {
+        path.parent() == Some(Path::new(dir))
+    } else {
+        true
+    }
+}
+
+/// Lossy/ambiguous marker spellings from the ordinary discovery are not
+/// authority for the new strict source profile. Keep ordinary discovery intact.
+pub(super) fn qualified_scope_name(scope: &str) -> bool {
+    let path = scope
+        .strip_prefix("project:")
+        .or_else(|| scope.strip_prefix("directory:"));
+    path.is_some_and(|p| {
+        p.len() <= 4096
+            && !p.contains('�')
+            && Path::new(p)
+                .components()
+                .all(|c| matches!(c, std::path::Component::Normal(_)))
+    })
+}

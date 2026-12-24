@@ -189,8 +189,8 @@ fn index_impl(
         bail!("previous snapshot has SCIP; supply --scip or explicitly --no-scip-guard; unchanged")
     }
     let corpus = match held {
-        Some(fd) => corpus::scan_pinned(root, cap_std::fs::Dir::from_std_file(fd), &o.excludes)?,
-        None => corpus::scan(root, &o.excludes)?,
+        Some(fd) => corpus::scan_pinned_certified(root, cap_std::fs::Dir::from_std_file(fd), &o.excludes)?,
+        None => corpus::scan_certified(root, &o.excludes)?,
     };
     let rank = project_rank_hints::Capture::new(&corpus.dir, corpus.rank_stamps, corpus.rank_admitted)?;
     let paths = corpus.files.iter().map(|f| f.path.as_str()).collect();
@@ -292,13 +292,22 @@ fn index_impl(
     let mut java_factory = java_factory::Bridge::default();
     let mut native_mobile = native_mobile::Bridge::default();
     let mut go_packages = BTreeMap::<String, String>::new();
+    let mut csharp_authority = corpus.csharp_authority;
+    let csharp_admitted: BTreeSet<_> = corpus.files
+        .iter()
+        .filter(|e| e.language == "csharp")
+        .map(|e| e.path.clone())
+        .collect();
     for entry in corpus.files {
         let path = entry.path;
         let certified_ts = (entry.language == "typescript").then(|| ts_nominal_receivers::Bridge::read(&corpus.dir, &path)).flatten();
         let certified_rust = (entry.language == "rust").then(|| rust_modules::Bridge::read(&corpus.dir, &path)).flatten();
-        let (bytes, ts_stamp, rust_stamp) = match (certified_ts,certified_rust) {
-            (Some((bytes, stamp)), _) => (bytes, Some(stamp), None),
-            (_, Some((bytes, stamp))) => (bytes,None,Some(stamp)),
+        let certified_csharp = (entry.language == "csharp")
+            .then(|| csharp_authority.read(&corpus.dir, &path)).flatten();
+        let (bytes, ts_stamp, rust_stamp) = match (certified_ts,certified_rust,certified_csharp) {
+            (Some((bytes, stamp)), _, _) => (bytes, Some(stamp), None),
+            (_, Some((bytes, stamp)), _) => (bytes,None,Some(stamp)),
+            (_, _, Some(bytes)) => (bytes,None,None),
             _ => (corpus::read(&corpus.dir, Path::new(&path), corpus::SOURCE_LIMIT)?, None,None),
         };
         let Some(text) = changes::accepted_text(bytes) else {
@@ -596,6 +605,18 @@ fn index_impl(
         &mut hasher,
         &serde_json::to_vec(&mediatr.project_scopes(&corpus.dir)?)?,
     );
+    let qualified_slots =
+        mediatr.qualified_type_slots(&csharp_admitted, &corpus.csharp_omissions, &csharp_authority, &covered);
+    let qualified_scope_fence = mediatr.qualified_scope_fence(&qualified_slots);
+    if !qualified_slots.is_empty() {
+        // A metadata-only omission or marker change can retract this certificate
+        // while all admitted source bytes are unchanged. Frame the actual plan.
+        frame(&mut hasher, b"csharp-qualified-type-slots-v1");
+        frame(&mut hasher, &serde_json::to_vec(&qualified_slots)?);
+        for (path, slots) in qualified_slots {
+            local_links.entry(path).or_default().extend(slots);
+        }
+    }
     rank.frame(&mut hasher);
 
     report.files = files.len();
@@ -734,6 +755,11 @@ fn index_impl(
     rank.recheck(&corpus.dir)?;
     ts_nominal.recheck(&corpus.dir)?;
     rust_modules.recheck_lifetime(&corpus.dir)?;
+    mediatr::Bridge::recheck_qualified_scopes(&corpus.dir, &qualified_scope_fence)?;
+    csharp_authority.recheck(
+        &corpus.dir,
+        &qualified_scope_fence.values().map(String::as_str).collect(),
+    )?;
     if previous.as_ref().is_some_and(|s| s.revision == rev)
         && store.has_derivation_evidence(repo, &rev)?
     {
@@ -771,8 +797,43 @@ fn attach_edges(f: &mut cg_core::GraphFile, e: Vec<cg_core::Edge>, report: &mut 
     report.nodes += f.nodes.len();
     report.structural_edges += f.edges.len();
     report.heuristic_edges += e.len();
+    // The strict C# profile publishes the terminal token, while the
+    // raw observation is anchored at the whole qualified-name span.
+    // Identify its extractor ordinal before callback draining changes ordinals.
+    let resolved: BTreeSet<_> = e
+        .iter()
+        .filter_map(|edge| {
+            let qualified = f.language == "csharp"
+                && edge.kind == "references"
+                && edge.provenance == "heuristic"
+                && edge.metadata["basis"] == "csharp-declared-type-slot"
+                && matches!(
+                    edge.metadata["qualification"].as_str(),
+                    Some("explicit-namespace" | "local-alias")
+                );
+            if !qualified {
+                return Some((&edge.source, edge.line, edge.column));
+            }
+            if edge.metadata["rawOrdinalDomain"] != "extractor-references"
+                || edge.metadata["runtimeVerified"] != false
+                || edge.metadata["classpathVerified"] != false
+            {
+                return None;
+            }
+            let ordinal = usize::try_from(edge.metadata["rawOrdinal"].as_u64()?).ok()?;
+            let raw_col = u32::try_from(edge.metadata["rawColumn"].as_u64()?).ok()?;
+            let raw = f.references.get(ordinal)?;
+            (raw.from_node_id == edge.source
+                && raw.reference_kind == "references"
+                && raw.scip_symbol.is_none()
+                && raw.candidates.is_empty()
+                && raw.source_file_path.as_ref().is_none_or(|p| p == &f.path)
+                && edge.line == Some(raw.line)
+                && raw.column == raw_col)
+                .then_some((&edge.source, edge.line, Some(raw_col)))
+        })
+        .collect();
     resolution::drain_callbacks(f, &e);
-    let resolved: BTreeSet<_> = e.iter().map(|e| (&e.source, e.line, e.column)).collect();
     report.unresolved_references += f
         .references
         .iter()
@@ -783,4 +844,82 @@ fn attach_edges(f: &mut cg_core::GraphFile, e: Vec<cg_core::Edge>, report: &mut 
         })
         .count();
     f.edges.extend(e);
+}
+
+#[cfg(test)]
+mod qualified_type_attachment_tests {
+    use super::*;
+    use cg_core::{Edge, GraphFile, Reference};
+
+    #[test]
+    fn qualified_raw_resolution_uses_extractor_ordinal_before_callback_drain() {
+        let callback = Reference {
+            from_node_id: "setup".into(),
+            reference_name: "Handle".into(),
+            reference_kind: "function_ref".into(),
+            line: 1,
+            column: 10,
+            ..Default::default()
+        };
+        let raw = Reference {
+            from_node_id: "getter".into(),
+            reference_name: "Box".into(),
+            reference_kind: "references".into(),
+            line: 2,
+            column: 40,
+            ..Default::default()
+        };
+        let at_terminal = Reference {
+            from_node_id: "getter".into(),
+            reference_name: "Unrelated".into(),
+            reference_kind: "references".into(),
+            line: 2,
+            column: 46,
+            ..Default::default()
+        };
+        let raw_key = format!(
+            "{:x}",
+            Sha256::digest(serde_json::to_vec(&callback).unwrap())
+        );
+        let callback_edge = Edge {
+            source: "setup".into(),
+            target: "handler".into(),
+            kind: "references".into(),
+            line: Some(1),
+            column: Some(10),
+            provenance: "heuristic".into(),
+            metadata: serde_json::json!({"fnRef":true,"refKey":raw_key}),
+            ..Default::default()
+        };
+        let qualified_edge = Edge {
+            source: "getter".into(),
+            target: "box".into(),
+            kind: "references".into(),
+            line: Some(2),
+            column: Some(46),
+            provenance: "heuristic".into(),
+            metadata: serde_json::json!({"basis":"csharp-declared-type-slot","qualification":"explicit-namespace",
+                "rawColumn":40,"rawOrdinal":1,"rawOrdinalDomain":"extractor-references",
+                "runtimeVerified":false,"classpathVerified":false}),
+        };
+        for valid in [true, false] {
+            let mut file = GraphFile {
+                path: "Use.cs".into(),
+                language: "csharp".into(),
+                references: vec![callback.clone(), raw.clone(), at_terminal.clone()],
+                ..Default::default()
+            };
+            let mut q = qualified_edge.clone();
+            if !valid {
+                q.metadata["rawOrdinal"] = serde_json::json!(0);
+            }
+            let mut report = IndexReport::default();
+            attach_edges(&mut file, vec![callback_edge.clone(), q], &mut report);
+            assert_eq!(file.references, vec![raw.clone(), at_terminal.clone()]);
+            assert_eq!(report.unresolved_references, if valid { 1 } else { 2 });
+            assert_eq!(file.edges[1].column, Some(46));
+            // rawOrdinal=1 denotes the original extraction vector, not the
+            // now-published vector after callback removal.
+        }
+    }
 }

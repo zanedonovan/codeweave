@@ -142,7 +142,7 @@ impl Scanner<'_> {
             {
                 continue;
             }
-            match classify_repo(self.dir, &p)? {
+            match self.classify(&p)? {
                 GitRoot::Worktree => continue,
                 GitRoot::Embedded => {
                     let rel = portable(&p)? + "/";
@@ -307,5 +307,5 @@ pub fn scope(root: &Path, exclude: &[String], hints: bool, path: Option<&str>) -
         list_skipped,
         ..Default::default()
     };
-    Ok(scan_with(&root, dir, exclude, discovery, path)?.1)
+    Ok(scan_with(&root, dir, exclude, discovery, path, false)?.1)
 }

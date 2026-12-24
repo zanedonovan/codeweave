@@ -1,0 +1,321 @@
+//! Held named-object identity shared by strict source certificates. Metadata
+//! reobservations never open source bytes, and never list new directories.
+use cap_std::fs::Dir;
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(crate) enum Kind {
+    Rust,
+    Csharp,
+    Directory,
+    Policy,
+    GitMarker,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, serde::Serialize)]
+pub(crate) enum State {
+    Missing,
+    Regular,
+    Unsafe,
+}
+#[cfg(target_os = "linux")]
+#[derive(Clone, Debug, Eq, PartialEq)]
+struct Stamp {
+    data: (u64, u64, u32, u64, u64, i64, i64, i64, i64),
+    mount: u64,
+}
+#[cfg(not(target_os = "linux"))]
+#[derive(Clone, Debug, Eq, PartialEq)]
+struct Stamp;
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub(crate) struct Observation {
+    pub(crate) state: State,
+    transient: Vec<Stamp>,
+}
+pub(crate) type SourceStamp = Observation;
+impl Observation {
+    fn unsafe_path() -> Self {
+        Self {
+            state: State::Unsafe,
+            transient: vec![],
+        }
+    }
+}
+
+#[cfg(target_os = "linux")]
+mod sys {
+    use super::*;
+    use rustix::fs::{openat, statat, AtFlags, FileType, Mode, OFlags, Stat};
+    use std::{
+        fs::File,
+        io::Read,
+        os::{fd::AsRawFd, unix::fs::MetadataExt},
+    };
+
+    fn mount_id(fd: &File) -> Option<u64> {
+        let mut text = String::new();
+        File::open(format!("/proc/self/fdinfo/{}", fd.as_raw_fd()))
+            .ok()?
+            .take(4097)
+            .read_to_string(&mut text)
+            .ok()?;
+        if text.len() > 4096 {
+            return None;
+        }
+        let mut ids = text.lines().filter_map(|l| l.strip_prefix("mnt_id:"));
+        let id = ids.next()?.trim().parse().ok()?;
+        ids.next().is_none().then_some(id)
+    }
+
+    fn actual(f: &File) -> Option<Stamp> {
+        let m = f.metadata().ok()?;
+        Some(Stamp {
+            data: (
+                m.dev(),
+                m.ino(),
+                m.mode(),
+                m.nlink(),
+                m.len(),
+                m.ctime(),
+                m.ctime_nsec(),
+                m.mtime(),
+                m.mtime_nsec(),
+            ),
+            mount: mount_id(f)?,
+        })
+    }
+
+    fn named(m: Stat) -> (u64, u64, u32, u64, u64, i64, i64, i64, i64) {
+        (
+            m.st_dev as u64,
+            m.st_ino as u64,
+            m.st_mode as u32,
+            m.st_nlink as u64,
+            m.st_size as u64,
+            m.st_ctime as i64,
+            m.st_ctime_nsec as i64,
+            m.st_mtime as i64,
+            m.st_mtime_nsec as i64,
+        )
+    }
+
+    fn rust_path(path: &str) -> bool {
+        path.len() <= 4096
+            && !path.is_empty()
+            && path.split('/').count() <= 16
+            && path.split('/').all(|c| {
+                !c.is_empty()
+                    && !c.starts_with('.')
+                    && c.bytes()
+                        .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-' | b'.'))
+            })
+            && path.ends_with(".rs")
+    }
+
+    fn admitted_path(path: &str, kind: Kind) -> bool {
+        if kind == Kind::Rust {
+            return rust_path(path);
+        }
+        if path.is_empty() {
+            return kind == Kind::Directory;
+        }
+        if path.len() > 4096 || path.split('/').count() > 16 {
+            return false;
+        }
+        let components_ok = path
+            .split('/')
+            .all(|c| !c.is_empty() && c != "." && c != ".." && !c.contains(['\0', '\\']));
+        if !components_ok {
+            return false;
+        }
+        match kind {
+            Kind::Directory | Kind::Csharp => true,
+            Kind::Policy => {
+                matches!(path.rsplit('/').next(), Some(".gitignore" | ".ignore"))
+                    || path == "spannercg.json"
+            }
+            Kind::GitMarker => path.rsplit('/').next() == Some(".git"),
+            Kind::Rust => false,
+        }
+    }
+
+    // Only the initial already-admitted file is opened for reading. A later
+    // competitor probe opens at most O_PATH handles; no listing or source read.
+    fn inspect(
+        dir: &Dir,
+        path: &str,
+        readable: bool,
+        kind: Kind,
+    ) -> Option<(Observation, Option<File>)> {
+        if !admitted_path(path, kind) {
+            return None;
+        }
+        let mut parent = dir.try_clone().ok()?.into_std_file();
+        let root = actual(&parent)?;
+        let mut transient = vec![root.clone()];
+        if path.is_empty() {
+            return Some((
+                Observation {
+                    state: State::Regular,
+                    transient,
+                },
+                Some(parent),
+            ));
+        }
+        let mut parts = path.split('/').peekable();
+        while let Some(p) = parts.next() {
+            let last = parts.peek().is_none();
+            let before = actual(&parent)?;
+            let info = match statat(&parent, p, AtFlags::SYMLINK_NOFOLLOW) {
+                Ok(m) => m,
+                Err(rustix::io::Errno::NOENT) => {
+                    if actual(&parent)? != before {
+                        return None;
+                    }
+                    return Some((
+                        Observation {
+                            state: State::Missing,
+                            transient,
+                        },
+                        None,
+                    ));
+                }
+                Err(_) => return None,
+            };
+            let typ = FileType::from_raw_mode(info.st_mode);
+            let directory = !last
+                || kind == Kind::Directory
+                || (kind == Kind::GitMarker && typ == FileType::Directory);
+            if (directory && typ != FileType::Directory)
+                || (!directory && (typ != FileType::RegularFile || info.st_nlink != 1))
+            {
+                return None;
+            }
+            let mut flags = OFlags::CLOEXEC | OFlags::NOFOLLOW;
+            if last && readable && kind != Kind::Directory {
+                flags |= OFlags::RDONLY | OFlags::NONBLOCK;
+            } else {
+                flags |= OFlags::PATH;
+            }
+            if directory {
+                flags |= OFlags::DIRECTORY;
+            }
+            let child: File = openat(&parent, p, flags, Mode::empty()).ok()?.into();
+            let stamp = actual(&child)?;
+            if stamp.data != named(info)
+                || stamp.mount != root.mount
+                || stamp.data.0 != root.data.0
+                || actual(&parent)? != before
+            {
+                return None;
+            }
+            transient.push(stamp);
+            parent = child;
+        }
+        Some((
+            Observation {
+                state: State::Regular,
+                transient,
+            },
+            Some(parent),
+        ))
+    }
+
+    pub(super) fn observe(dir: &Dir, path: &str, kind: Kind) -> Observation {
+        inspect(dir, path, false, kind)
+            .map(|(o, _)| o)
+            .unwrap_or_else(Observation::unsafe_path)
+    }
+    pub(super) fn read(
+        dir: &Dir,
+        path: &str,
+        kind: Kind,
+        expected: Option<&Observation>,
+    ) -> Option<(Vec<u8>, SourceStamp)> {
+        let (before, file) = inspect(dir, path, true, kind)?;
+        if expected.is_some_and(|prior| prior != &before) {
+            return None;
+        }
+        let file = file?;
+        let mut bytes = Vec::new();
+        if file.metadata().ok()?.len() > crate::corpus::SOURCE_LIMIT {
+            return None;
+        }
+        (&file)
+            .take(crate::corpus::SOURCE_LIMIT + 1)
+            .read_to_end(&mut bytes)
+            .ok()?;
+        let after = actual(&file)?;
+        if bytes.len() as u64 > crate::corpus::SOURCE_LIMIT
+            || bytes.len() as u64 != after.data.4
+            || before.transient.last() != Some(&after)
+            || observe(dir, path, kind) != before
+        {
+            return None;
+        }
+        Some((bytes, before))
+    }
+}
+pub(crate) fn read(dir: &Dir, path: &str, kind: Kind) -> Option<(Vec<u8>, SourceStamp)> {
+    #[cfg(target_os = "linux")]
+    {
+        sys::read(dir, path, kind, None)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = (dir, path, kind);
+        None
+    }
+}
+pub(crate) fn read_csharp(dir: &Dir, path: &str, expected: &Observation) -> Option<Vec<u8>> {
+    #[cfg(target_os = "linux")]
+    {
+        sys::read(dir, path, Kind::Csharp, Some(expected)).map(|(bytes, _)| bytes)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = (dir, path, expected);
+        None
+    }
+}
+pub(crate) fn observe(dir: &Dir, path: &str, kind: Kind) -> Observation {
+    #[cfg(target_os = "linux")]
+    {
+        sys::observe(dir, path, kind)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = (dir, path, kind);
+        Observation::unsafe_path()
+    }
+}
+
+impl Observation {
+    /// The original scanner's named metadata and the held leaf must agree.
+    pub(crate) fn matches_entry(&self, meta: &cap_std::fs::Metadata) -> bool {
+        #[cfg(target_os = "linux")]
+        {
+            use cap_std::fs::MetadataExt;
+            self.state == State::Regular
+                && self.transient.last().is_some_and(|s| {
+                    s.data
+                        == (
+                            meta.dev(),
+                            meta.ino(),
+                            meta.mode(),
+                            meta.nlink(),
+                            meta.len(),
+                            meta.ctime(),
+                            meta.ctime_nsec(),
+                            meta.mtime(),
+                            meta.mtime_nsec(),
+                        )
+                })
+        }
+        #[cfg(not(target_os = "linux"))]
+        {
+            let _ = meta;
+            false
+        }
+    }
+}

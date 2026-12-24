@@ -540,15 +540,12 @@ mod tests {
     use crate::overlay::{apply, Docs};
     use crate::wire::{Document, Occurrence};
     const WALLET: &str =
-        include_str!("../../../../verification/scip_kotlin31/fixture/ledger/Wallet.kt");
-    const CART: &str =
-        include_str!("../../../../verification/scip_kotlin31/fixture/ledger/Cart.kt");
-    const PEER: &str =
-        include_str!("../../../../verification/scip_kotlin31/fixture/ledger/Peer.kt");
+        include_str!("../../tests/fixtures/kotlin_scip_authority_v2/ledger/Wallet.kt");
+    const CART: &str = include_str!("../../tests/fixtures/kotlin_scip_authority_v2/ledger/Cart.kt");
+    const PEER: &str = include_str!("../../tests/fixtures/kotlin_scip_authority_v2/ledger/Peer.kt");
     const COLLISION: &str =
-        include_str!("../../../../verification/scip_kotlin31/fixture/ledger/Collision.kt");
-    const CRLF: &str =
-        include_str!("../../../../verification/scip_kotlin31/fixture/ledger/CrLf.kt");
+        include_str!("../../tests/fixtures/kotlin_scip_authority_v2/ledger/Collision.kt");
+    const CRLF: &str = include_str!("../../tests/fixtures/kotlin_scip_authority_v2/ledger/CrLf.kt");
     const PAY: &str = "scip-java maven . . ledger/Wallet#pay().";
     const PEER_PAY: &str = "scip-java maven . . ledger/Peer#pay().";
 
@@ -557,6 +554,60 @@ mod tests {
         let (start, _) = line.match_indices(token).nth(occurrence).unwrap();
         (row, start, start + token.len())
     }
+    /// Authored fixture anchors are independent of the subject CST/graph.
+    /// Require exactly one literal line, then a complete identifier token.
+    fn fixture_span(s: &str, line_prefix: &str, token: &str, occurrence: usize) -> Span {
+        let mut lines = s
+            .split('\n')
+            .enumerate()
+            .filter(|(_, l)| l.trim_start().starts_with(line_prefix));
+        let (row, line) = lines.next().expect("authored fixture line exists");
+        assert!(
+            lines.next().is_none(),
+            "ambiguous authored line {line_prefix}"
+        );
+        let ident_byte = |b: u8| b.is_ascii_alphanumeric() || b == b'_';
+        let (start, _) = line
+            .match_indices(token)
+            .filter(|(at, _)| {
+                let at = *at;
+                (at == 0 || !ident_byte(line.as_bytes()[at - 1]))
+                    && line
+                        .as_bytes()
+                        .get(at + token.len())
+                        .is_none_or(|b| !ident_byte(*b))
+            })
+            .nth(occurrence)
+            .expect("authored identifier occurrence exists");
+        (row, start, start + token.len())
+    }
+    fn wallet_pay(occurrence: usize) -> Span {
+        fixture_span(WALLET, "fun pay(value: Int)", "pay", occurrence)
+    }
+    fn wallet_label() -> Span {
+        fixture_span(WALLET, "fun pay(label: String)", "pay", 0)
+    }
+    fn peer_pay() -> Span {
+        fixture_span(PEER, "fun pay(value: Int)", "pay", 0)
+    }
+    fn cart_span(name: &str, token: &str) -> Span {
+        fixture_span(CART, &format!("fun {name}("), token, 0)
+    }
+    fn fixture_occ(source: &str, (row, start, end): Span, symbol: &str, roles: i32) -> Occurrence {
+        // For ASCII lines byte and UTF-16 columns agree. For non-ASCII we
+        // supply the same numeric *UTF-16* range to explicit and unknown
+        // encoding cases; unknown must abstain, not guess this encoding.
+        let line = source.split('\n').nth(row).unwrap();
+        let col = |b| i32::try_from(line[..b].encode_utf16().count()).unwrap();
+        occ(
+            i32::try_from(row).unwrap(),
+            col(start),
+            col(end),
+            symbol,
+            roles,
+        )
+    }
+
     fn graph(path: &str, src: &str, lang: &str) -> GraphFile {
         let mut f = cg_extract::extract(path, src, lang).unwrap();
         f.source = Some(src.into());
@@ -593,7 +644,7 @@ mod tests {
     fn exact_kotlin_declarations_owner_terminal_and_canonical_collision() {
         let f = graph("ledger/Wallet.kt", WALLET, "kotlin");
         let s = inspect(&f, WALLET);
-        let class = source_span(WALLET, 2, "Wallet", 0);
+        let class = fixture_span(WALLET, "class Wallet(", "Wallet", 0);
         assert_eq!(
             s.definition(class, "Wallet", "Wallet", "type", &symbol("ledger/Wallet#")),
             Some(node_id(&f, "Wallet"))
@@ -607,8 +658,15 @@ mod tests {
                 &symbol("ledger/Wallet#`<init>`().")
             )
             .is_none());
-        let decl = source_span(WALLET, 3, "pay", 0);
-        let use_at = source_span(WALLET, 3, "pay", 1);
+        let decl = wallet_pay(0);
+        let use_at = wallet_pay(1);
+        assert_eq!(decl.0, use_at.0);
+        assert_ne!(decl, use_at);
+        assert!(WALLET
+            .split('\n')
+            .nth(use_at.0)
+            .unwrap()
+            .contains("else pay("));
         let p = s.definition(decl, "pay", "pay", "method", PAY).unwrap();
         assert!(s.definition(use_at, "pay", "pay", "method", PAY).is_none());
         for wrong in [
@@ -635,7 +693,7 @@ mod tests {
             .is_none());
         let p2 = s
             .definition(
-                source_span(WALLET, 4, "pay", 0),
+                wallet_label(),
                 "pay",
                 "pay",
                 "method",
@@ -645,7 +703,7 @@ mod tests {
         assert_ne!(p, p2);
         assert!(s
             .definition(
-                source_span(WALLET, 2, "seed", 0),
+                fixture_span(WALLET, "class Wallet(", "seed", 0),
                 "seed",
                 "seed",
                 "term",
@@ -675,8 +733,15 @@ mod tests {
             .is_none());
         let c = graph("ledger/Collision.kt", COLLISION, "kotlin");
         let cs = inspect(&c, COLLISION);
-        let a = source_span(COLLISION, 3, "echo", 0);
-        let b = source_span(COLLISION, 3, "echo", 1);
+        let a = fixture_span(COLLISION, "fun echo(value: Int)", "echo", 0);
+        let b = fixture_span(COLLISION, "fun echo(value: Int)", "echo", 1);
+        assert_eq!(a.0, b.0);
+        assert_ne!(a, b);
+        assert!(COLLISION
+            .split('\n')
+            .nth(a.0)
+            .unwrap()
+            .contains("; fun echo("));
         let e1 = cs
             .definition(
                 a,
@@ -726,18 +791,19 @@ mod tests {
     fn explicit_kotlin_call_exact_terminal_and_containing_owner() {
         let f = graph("ledger/Cart.kt", CART, "kotlin");
         let s = inspect(&f, CART);
-        let call = source_span(CART, 4, "pay", 0);
+        let call = cart_span("fromWallet", "pay");
         assert!(s.invoked(call, "pay", "pay", "method", node_id(&f, "fromWallet")));
         assert!(!s.invoked(call, "pay", "pay", "method", node_id(&f, "fromPeer")));
         assert!(!s.invoked(call, "pay", "pay", "term", node_id(&f, "fromWallet")));
         assert!(!s.invoked(call, "pay", "other", "method", node_id(&f, "fromWallet")));
-        let held = source_span(CART, 9, "pay", 0);
+        let held = cart_span("held", "pay");
         assert!(!s.invoked(held, "pay", "pay", "method", node_id(&f, "held")));
-        let getter = source_span(CART, 10, "seed", 0);
+        let getter = cart_span("fields", "seed");
         assert!(!s.invoked(getter, "seed", "getSeed", "method", node_id(&f, "fields")));
-        let ctor = source_span(CART, 7, "Wallet", 0);
+        let ctor = cart_span("fromNew", "Wallet");
+        assert!(CART.split('\n').nth(ctor.0).unwrap()[ctor.2..].starts_with('('));
         assert!(!s.invoked(ctor, "Wallet", "<init>", "method", node_id(&f, "fromNew")));
-        let top = source_span(CART, 2, "top", 0);
+        let top = cart_span("top", "top");
         assert_eq!(
             s.definition(top, "top", "top", "method", &symbol("ledger/top().")),
             Some(node_id(&f, "top"))
@@ -745,12 +811,14 @@ mod tests {
         assert!(s
             .definition(top, "top", "top", "method", &symbol("ledger/CartKt#top()."))
             .is_none());
-        let unicode = source_span(CART, 12, "pay", 0);
+        let unicode = cart_span("unicode", "pay");
         assert!(s.invoked(unicode, "pay", "pay", "method", node_id(&f, "unicode")));
+        assert!(CRLF.contains("\r\n"));
+        assert_eq!(CRLF.matches('\n').count(), CRLF.matches("\r\n").count());
         let crlf = graph("ledger/CrLf.kt", CRLF, "kotlin");
         let cs = inspect(&crlf, CRLF);
         assert!(cs.invoked(
-            source_span(CRLF, 3, "pay", 0),
+            fixture_span(CRLF, "fun ordinary(", "pay", 0),
             "pay",
             "pay",
             "method",
@@ -781,18 +849,22 @@ mod tests {
         let wallet = &f[0];
         let cart = &f[1];
         let peer = &f[2];
-        let (a, b) = if shifted { (56, 59) } else { (8, 11) };
+        let class_decl = fixture_span(WALLET, "class Wallet(", "Wallet", 0);
+        let true_decl = wallet_pay(0);
+        let recursive_site = wallet_pay(1);
+        assert_ne!(true_decl, recursive_site);
+        let claimed_decl = if shifted { recursive_site } else { true_decl };
         [
             doc(
                 wallet,
                 WALLET,
                 0,
                 vec![
-                    occ(2, 6, 12, &symbol("ledger/Wallet#"), 1),
-                    occ(2, 6, 12, &symbol("ledger/Wallet#`<init>`()."), 1),
-                    occ(3, a, b, PAY, 1),
-                    occ(3, 56, 59, PAY, 0),
-                    occ(4, 8, 11, &symbol("ledger/Wallet#pay(+1)."), 1),
+                    fixture_occ(WALLET, class_decl, &symbol("ledger/Wallet#"), 1),
+                    fixture_occ(WALLET, class_decl, &symbol("ledger/Wallet#`<init>`()."), 1),
+                    fixture_occ(WALLET, claimed_decl, PAY, 1),
+                    fixture_occ(WALLET, recursive_site, PAY, 0),
+                    fixture_occ(WALLET, wallet_label(), &symbol("ledger/Wallet#pay(+1)."), 1),
                 ],
             ),
             doc(
@@ -800,14 +872,24 @@ mod tests {
                 CART,
                 encoding,
                 vec![
-                    occ(2, 4, 7, &symbol("ledger/top()."), 1),
-                    occ(4, 39, 42, PAY, if import { 2 } else { 0 }),
-                    occ(5, 35, 38, PEER_PAY, 0),
-                    occ(9, 43, 46, PAY, 0),
-                    occ(12, 57, 60, PAY, 0),
+                    fixture_occ(CART, cart_span("top", "top"), &symbol("ledger/top()."), 1),
+                    fixture_occ(
+                        CART,
+                        cart_span("fromWallet", "pay"),
+                        PAY,
+                        if import { 2 } else { 0 },
+                    ),
+                    fixture_occ(CART, cart_span("fromPeer", "pay"), PEER_PAY, 0),
+                    fixture_occ(CART, cart_span("held", "pay"), PAY, 0),
+                    fixture_occ(CART, cart_span("unicode", "pay"), PAY, 0),
                 ],
             ),
-            doc(peer, PEER, 0, vec![occ(3, 8, 11, PEER_PAY, 1)]),
+            doc(
+                peer,
+                PEER,
+                0,
+                vec![fixture_occ(PEER, peer_pay(), PEER_PAY, 1)],
+            ),
         ]
         .into_iter()
         .map(|d| (d.path.clone(), d))
@@ -820,6 +902,20 @@ mod tests {
             graph("ledger/Cart.kt", CART, "kotlin"),
             graph("ledger/Peer.kt", PEER, "kotlin"),
         ];
+        let unicode_span = cart_span("unicode", "pay");
+        let text = CART.split('\n').nth(unicode_span.0).unwrap();
+        assert!(text[..unicode_span.1].contains('😀'));
+        let actual_range = fixture_occ(CART, unicode_span, PAY, 0).range;
+        assert_ne!(usize::try_from(actual_range[1]).unwrap(), unicode_span.1);
+        for encoding in [0, 2] {
+            let docs = fixture_docs(&files, false, encoding, false);
+            let occurrence = docs["ledger/Cart.kt"]
+                .occurrences
+                .iter()
+                .find(|o| o.symbol == PAY && o.range[0] == actual_range[0])
+                .unwrap();
+            assert_eq!(occurrence.range, actual_range);
+        }
         for (shifted, encoding, import) in [(false, 0, false), (true, 0, false), (false, 2, true)] {
             let mut f = files.clone();
             let docs = fixture_docs(&f, shifted, encoding, import);
@@ -858,13 +954,19 @@ mod tests {
         // actual non-BMP source scalar. No unknown encoding guess is used.
         let mut f = files.clone();
         let mut d = fixture_docs(&f, false, 2, false);
-        let line = CART.split('\n').nth(12).unwrap();
-        let at = line.find('😀').unwrap();
-        let split = line[..at].encode_utf16().count() as i32 + 1;
-        d.get_mut("ledger/Cart.kt")
-            .unwrap()
-            .occurrences
-            .push(occ(12, split, split + 1, PAY, 0));
+        let line = CART.split('\n').nth(unicode_span.0).unwrap();
+        let mut scalars = line.match_indices('😀');
+        let (at, scalar) = scalars.next().unwrap();
+        assert!(scalars.next().is_none());
+        assert_eq!(scalar.encode_utf16().count(), 2);
+        let split = i32::try_from(line[..at].encode_utf16().count()).unwrap() + 1;
+        d.get_mut("ledger/Cart.kt").unwrap().occurrences.push(occ(
+            i32::try_from(unicode_span.0).unwrap(),
+            split,
+            split + 1,
+            PAY,
+            0,
+        ));
         assert!(apply(&mut f, &d, None, 0).is_err());
     }
 
@@ -886,15 +988,18 @@ mod tests {
                 WALLET,
                 0,
                 vec![
-                    occ(3, 8, 11, PAY, 1),
-                    occ(4, 8, 11, &symbol("ledger/Wallet#pay(+1)."), 1),
+                    fixture_occ(WALLET, wallet_pay(0), PAY, 1),
+                    fixture_occ(WALLET, wallet_label(), &symbol("ledger/Wallet#pay(+1)."), 1),
                 ],
             ),
             doc(
                 &f[1],
                 WALLET,
                 0,
-                vec![occ(3, 8, 11, PAY, 1), occ(3, 8, 11, PAY, 1)],
+                vec![
+                    fixture_occ(WALLET, wallet_pay(0), PAY, 1),
+                    fixture_occ(WALLET, wallet_pay(0), PAY, 1),
+                ],
             ),
             doc(
                 &f[2],
@@ -905,7 +1010,12 @@ mod tests {
                     occ(0, j2.1 as i32, j2.2 as i32, &other, 1),
                 ],
             ),
-            doc(&f[3], PEER, 0, vec![occ(3, 8, 11, PEER_PAY, 1)]),
+            doc(
+                &f[3],
+                PEER,
+                0,
+                vec![fixture_occ(PEER, peer_pay(), PEER_PAY, 1)],
+            ),
         ]
         .into_iter()
         .map(|d| (d.path.clone(), d))
@@ -946,8 +1056,8 @@ mod tests {
                 WALLET,
                 0,
                 vec![
-                    occ(3, 8, 11, PAY, 1),
-                    occ(4, 8, 11, &symbol("ledger/Wallet#pay(+1)."), 1),
+                    fixture_occ(WALLET, wallet_pay(0), PAY, 1),
+                    fixture_occ(WALLET, wallet_label(), &symbol("ledger/Wallet#pay(+1)."), 1),
                 ],
             ),
             doc(
@@ -960,7 +1070,12 @@ mod tests {
                     occ(0, oth.1 as i32, oth.2 as i32, &other, 1),
                 ],
             ),
-            doc(&f[2], PEER, 0, vec![occ(3, 8, 11, PEER_PAY, 1)]),
+            doc(
+                &f[2],
+                PEER,
+                0,
+                vec![fixture_occ(PEER, peer_pay(), PEER_PAY, 1)],
+            ),
         ]
         .into_iter()
         .map(|d| (d.path.clone(), d))

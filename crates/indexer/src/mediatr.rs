@@ -297,6 +297,40 @@ impl Bridge {
         self.scopes.retain(|_, s| !ambiguous.contains(s));
         Ok(self.scopes.clone())
     }
+    pub(crate) fn qualified_type_slots(
+        &self,
+        admitted: &BTreeSet<String>,
+        omissions: &crate::corpus::CsharpOmissions,
+        authority: &crate::corpus::CsharpAuthority,
+        covered: &BTreeSet<&str>,
+    ) -> BTreeMap<String, Vec<Edge>> {
+        type_slots::qualified_edges(&self.units, &self.scopes, admitted, omissions, authority, covered)
+    }
+    /// Recheck the existing marker-name evidence for every participating
+    /// source whose scope actually produced a new certificate.
+    pub(crate) fn qualified_scope_fence(
+        &self,
+        links: &BTreeMap<String, Vec<Edge>>,
+    ) -> BTreeMap<String, String> {
+        let active: BTreeSet<_> = links.keys().filter_map(|p| self.scopes.get(p)).collect();
+        self.scopes
+            .iter()
+            .filter(|(_, s)| active.contains(s))
+            .map(|(p, s)| (p.clone(), s.clone()))
+            .collect()
+    }
+    pub(crate) fn recheck_qualified_scopes(
+        dir: &Dir,
+        fence: &BTreeMap<String, String>,
+    ) -> anyhow::Result<()> {
+        if !fence.is_empty() {
+            anyhow::ensure!(
+                &scopes::discover(dir, fence.keys())? == fence,
+                "C# qualified type scope changed before publication; retry"
+            );
+        }
+        Ok(())
+    }
     pub(crate) fn apply(self, covered: &BTreeSet<&str>) -> BTreeMap<String, Vec<Edge>> {
         let mut cat = Catalog::default();
         for (path, u) in &self.units {
