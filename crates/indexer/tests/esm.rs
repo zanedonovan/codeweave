@@ -788,3 +788,6 @@ export class Bus {
     ] {verify(&changed,false);}
     verify(source, true);
 }
+
+#[path = "ts_nominal_cases/mod.rs"]
+mod ts_nominal_cases;

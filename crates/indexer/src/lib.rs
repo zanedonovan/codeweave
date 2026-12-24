@@ -73,6 +73,7 @@ pub use selective::{checkout_identity, is_scoped_source_path, sync_paths, sync_w
 mod sidekiq;
 mod spring_events;
 mod ts_member_calls;
+mod ts_nominal_receivers;
 mod arkts_package;
 mod ts_parameter_props;
 mod web_routes;
@@ -94,7 +95,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.74";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.75";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -281,6 +282,7 @@ fn index_impl(
     let mut direct_calls = BTreeMap::<String,direct_call_evidence::Sites>::new();
     let mut gin = gin::Bridge::default();
     let mut ts_member_calls = ts_member_calls::Links::default();
+    let mut ts_nominal = ts_nominal_receivers::Bridge::default();
     let mut ts_parameter_props = ts_parameter_props::Links::default();
     let mut arkts_package = arkts_package::Bridge::default();
     let has_arkts = corpus.files.iter().any(|e| e.language == "arkts");
@@ -292,7 +294,11 @@ fn index_impl(
     let mut go_packages = BTreeMap::<String, String>::new();
     for entry in corpus.files {
         let path = entry.path;
-        let bytes = corpus::read(&corpus.dir, Path::new(&path), corpus::SOURCE_LIMIT)?;
+        let certified_ts = (entry.language == "typescript").then(|| ts_nominal_receivers::Bridge::read(&corpus.dir, &path)).flatten();
+        let (bytes, ts_stamp) = match certified_ts {
+            Some((bytes, stamp)) => (bytes, Some(stamp)),
+            None => (corpus::read(&corpus.dir, Path::new(&path), corpus::SOURCE_LIMIT)?, None),
+        };
         let Some(text) = changes::accepted_text(bytes) else {
             report.skipped_binary += 1;
             continue;
@@ -330,6 +336,7 @@ fn index_impl(
             iac_attrs.add(&path, &text);
         }
         if let Some(es) = es_modules::Module::from_file(&graph, &text) {
+            ts_nominal.scan(&graph, &text, &es, ts_stamp);
             let typed = ts_member_calls::Links::for_file(&graph, &text, &es);
             let direct = if let Some(unit) = selective::analyze(&graph, &text, &es, &typed) {
                 let direct=unit.direct.clone();
@@ -588,7 +595,7 @@ fn index_impl(
         &serde_json::to_vec(&mediatr.project_scopes(&corpus.dir)?)?,
     );
     rank.frame(&mut hasher);
-    let mut rev = format!("cg1-{flavor}:{:x}", hasher.finalize());
+
     report.files = files.len();
     report.scip = overlay::apply(&mut files, &docs, previous.as_ref(), outside)?;
     for (path, edges) in compiler_java.links(&files, &docs, java_scopes.0, java_scopes.1) {
@@ -605,6 +612,7 @@ fn index_impl(
     nest_mounts.apply(&mut files, &covered, &es_modules, &js_paths);
     rust_modules.annotate_declarations(&covered, &mut files);
     let declared = selective::declared(&files, &ordinary, &es_modules, &js_paths, &covered);
+    let mut ts_nominal = ts_nominal.prepare(&corpus.dir, &files, &covered, &es_modules, &declared, &local_links)?;
     celery_apps.apply(&mut files, &covered);
     let renders = jsx_render.apply(&covered, &es_modules, &js_paths);
     for (path, indices) in frontend_stores.managed_zustand(&es_modules, &js_paths) {
@@ -655,6 +663,15 @@ fn index_impl(
     {
         local_links.entry(p).or_default().append(&mut edges);
     }
+    for (path, indices) in &ts_nominal.vetoes {
+        local_call_vetoes.entry(path.clone()).or_default().extend(indices.iter().map(|i| (*i, None)));
+    }
+    ts_nominal.drain(&files, &mut local_links);
+    if ts_nominal.cap_abstained() {
+        report.warnings.push("bounded TypeScript nominal source certificate unavailable; no new receiver targets".into());
+    }
+    ts_nominal.frame(&mut hasher)?;
+    let mut rev = format!("cg1-{flavor}:{:x}", hasher.finalize());
     let (edges, attempted) = resolution::resolve(
         &files,
         &covered,
@@ -685,7 +702,7 @@ fn index_impl(
         lombok_scope::remove_dangling(&mut e, &vetoed_lombok);
         attach_edges(f, e, &mut report);
     }
-    let units = if !rank.present() && values_enabled
+    let units = if !ts_nominal.full_only() && !rank.present() && values_enabled
         && selective::profile(&corpus.dir, &files, &ordinary, o, &report)
         && selective::matches(&raw, &ordinary, &files)?
     {
@@ -713,6 +730,7 @@ fn index_impl(
     report.publication_scan = Some(publication_scan::measure(&report, &files)?);
     report.revision = rev.clone();
     rank.recheck(&corpus.dir)?;
+    ts_nominal.recheck(&corpus.dir)?;
     if previous.as_ref().is_some_and(|s| s.revision == rev)
         && store.has_derivation_evidence(repo, &rev)?
     {
