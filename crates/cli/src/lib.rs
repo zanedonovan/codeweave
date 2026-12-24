@@ -10,6 +10,7 @@ mod http;
 #[cfg(test)]
 mod http_tests;
 mod lifecycle;
+mod local_index_cli;
 mod local_status;
 mod local_maintenance;
 mod managed_archive;
@@ -185,6 +186,12 @@ enum Cmd {
         yes: bool,
     },
     Repos,
+    /// Inspect exact local metadata from one explicitly selected published view (JSON stdin/stdout).
+    InspectIndex {
+        /// Require this exact current published revision.
+        #[arg(long)]
+        revision: Option<String>,
+    },
     Status {
         #[arg(long)]
         dashboard: bool,
@@ -860,6 +867,23 @@ pub fn run() -> Result<()> {
             );
         }
         Cmd::Repos => ("list_repos", json!({})),
+        Cmd::InspectIndex { revision } => {
+            let selected = |id| {
+                matches!(
+                    matches.value_source(id),
+                    Some(clap::parser::ValueSource::CommandLine | clap::parser::ValueSource::EnvVariable)
+                )
+            };
+            ensure!(
+                selected("db") && selected("repo"),
+                "inspect-index requires explicit --db and --repo (or SPANNERCG_DB and SPANNERCG_REPO)"
+            );
+            return local_index_cli::run(
+                &db,
+                repo.as_deref().context("missing explicit repo")?,
+                revision.as_deref(),
+            );
+        }
         Cmd::Status {
             dashboard: false, ..
         } => return out(local_status::inspect(&db, repo.as_deref())?, compact),
