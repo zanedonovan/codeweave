@@ -118,6 +118,16 @@ fn git(root: &Path, args: &[&str]) -> String {
             "core.hooksPath=/dev/null",
             "-c",
             "commit.gpgsign=false",
+            // These disposable fixtures exercise Git object/worktree semantics,
+            // not repository maintenance. Keep fixture subprocesses synchronous.
+            "-c",
+            "maintenance.auto=false",
+            "-c",
+            "gc.auto=0",
+            "-c",
+            "maintenance.autoDetach=false",
+            "-c",
+            "gc.autoDetach=false",
         ])
         .args(args)
         .env("GIT_CONFIG_NOSYSTEM", "1")
