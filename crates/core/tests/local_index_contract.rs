@@ -489,5 +489,386 @@ fn histogram_and_same_repo_scan_refuse_before_unbounded_grouping() -> Result<()>
     .unwrap_err()
     .to_string()
     .contains("file node count exceeds scan budget"));
+    assert!(inspect(&reader, "large", inventory(&["missing.ts"]))
+        .unwrap_err()
+        .to_string()
+        .contains("local SCIP pin census"));
+    Ok(())
+}
+
+const SCIP_KEY: &str = "scip-ts npm sample 1.0.0 Target#";
+const SCIP_VERSION: &str = "scip-ts npm sample 2.0.0 Target#";
+const SCIP_CASE: &str = "scip-ts npm sample 1.0.0 target#";
+const SCIP_MISSING: &str = "scip-ts npm other 1.0.0 Missing#";
+
+fn pin(id: &str, path: &str, key: Option<&str>) -> Node {
+    let mut n = node(id, id, "class", path);
+    n.scip_symbol = key.map(str::to_owned);
+    n
+}
+fn stored_ref(owner: &str, key: Option<&str>, kind: &str, line: u32) -> Reference {
+    Reference {
+        from_node_id: owner.into(),
+        reference_kind: kind.into(),
+        reference_name: "unused-name".into(),
+        scip_symbol: key.map(str::to_owned),
+        line,
+        column: 7,
+        source_file_path: Some("not-the-relational-owner.ts".into()),
+        ..Default::default()
+    }
+}
+fn scip_fixture(repo: &str, revision: &str) -> Snapshot {
+    let a = "src/a.ts";
+    let b = "src/ab.ts";
+    let mut z = pin("z", a, Some(SCIP_VERSION));
+    z.start_line = 1;
+    Snapshot {
+        repo: repo.into(),
+        revision: revision.into(),
+        files: vec![
+            GraphFile {
+                path: a.into(),
+                language: "typescript".into(),
+                source: Some("private-source-marker".into()),
+                nodes: vec![
+                    z,
+                    pin("a", a, Some(SCIP_KEY)),
+                    pin("local", a, Some("local 42")),
+                    pin("short", a, Some("short")),
+                    pin("plain", a, None),
+                ],
+                references: vec![
+                    stored_ref("a", Some(SCIP_KEY), "calls", 8),
+                    stored_ref("a", Some(SCIP_KEY), "calls", 8),
+                    stored_ref("a", Some(SCIP_KEY), "calls", 10),
+                    stored_ref("a", Some(SCIP_KEY), "type_ref", 7),
+                    stored_ref("a", Some(SCIP_KEY), "overrides", 13),
+                    stored_ref("a", Some(SCIP_VERSION), "calls", 11),
+                    stored_ref("a", Some(SCIP_CASE), "calls", 6),
+                    stored_ref("a", Some(SCIP_MISSING), "calls", 9),
+                    stored_ref("local", Some("local 42"), "calls", 5),
+                    stored_ref("short", Some("short"), "calls", 5),
+                    stored_ref("plain", None, "calls", 5),
+                ],
+                ..Default::default()
+            },
+            GraphFile {
+                path: b.into(),
+                language: "typescript".into(),
+                nodes: vec![pin("b", b, Some(SCIP_KEY)), pin("case", b, Some(SCIP_CASE))],
+                references: vec![
+                    stored_ref("b", Some(SCIP_KEY), "calls", 2),
+                    // The stored owner is z in a.ts, not the GraphFile carrying
+                    // this reference or its optional extracting-file label.
+                    stored_ref("z", Some(SCIP_KEY), "calls", 3),
+                ],
+                ..Default::default()
+            },
+        ],
+    }
+}
+fn inventory(paths: &[&str]) -> LocalIndexRequest {
+    LocalIndexRequest::ScipInventory {
+        paths: paths.iter().map(|p| (*p).to_owned()).collect(),
+    }
+}
+fn group(path: &str, key: &str, kind: &str, records: u64, line: Option<u32>, pins: u64) -> Value {
+    json!({"ownerFilePath":path,"symbolFull":key,"kind":kind,"storedRecordCount":records,
+        "firstStoredLine":line,"localStoredPinCount":pins})
+}
+
+#[test]
+fn exact_scip_inventory_stored_owner_keys_multiplicity_and_nulls() -> Result<()> {
+    let dir = tempfile::tempdir()?;
+    let db = dir.path().join("inventory.sqlite");
+    let mut w = Store::open(&db)?;
+    w.replace(&scip_fixture("r", "old"))?;
+    w.replace(&scip_fixture("peer", "p"))?;
+    let conn = rusqlite::Connection::open(&db)?;
+    // SQL permits absent lines in stored references. The public publication
+    // model uses u32, so use actual relational NULLs for this archive control.
+    assert_eq!(
+        conn.execute(
+            "UPDATE ref SET line=NULL WHERE repo='r' AND src='a' AND kind='calls' AND line=10",
+            []
+        )?,
+        1
+    );
+    assert_eq!(
+        conn.execute(
+            "UPDATE ref SET line=NULL WHERE repo='r' AND scip=?",
+            [SCIP_MISSING]
+        )?,
+        1
+    );
+    let r = Store::open_read_only(&db)?;
+    let request: LocalIndexRequest = serde_json::from_value(
+        json!({"operation":"scipInventory","paths":["src/a.ts","src/a.ts","src/no.ts","SRC/a.ts"]}),
+    )?;
+    let actual = inspect(&r, "r", request)?;
+    assert_eq!(
+        actual,
+        json!({"repo":"r","revision":"old","operation":"scipInventory",
+        "pins":[
+            {"ownerFilePath":"src/a.ts","nodeId":"a","kind":"class","symbolFull":SCIP_KEY,"startLine":2},
+            {"ownerFilePath":"src/a.ts","nodeId":"z","kind":"class","symbolFull":SCIP_VERSION,"startLine":1}
+        ],"referenceGroups":[
+            group("src/a.ts",SCIP_MISSING,"calls",1,None,0),
+            group("src/a.ts",SCIP_KEY,"calls",4,Some(3),2),
+            group("src/a.ts",SCIP_KEY,"overrides",1,Some(13),2),
+            group("src/a.ts",SCIP_KEY,"type_ref",1,Some(7),2),
+            group("src/a.ts",SCIP_CASE,"calls",1,Some(6),1),
+            group("src/a.ts",SCIP_VERSION,"calls",1,Some(11),1)
+        ]})
+    );
+    assert!(!actual.to_string().contains("private-source-marker"));
+    assert!(!actual.to_string().contains("not-the-relational-owner"));
+    let both = inspect(&r, "r", inventory(&["src/ab.ts", "src/a.ts"]))?;
+    assert_eq!(both["pins"].as_array().unwrap().len(), 4);
+    assert_eq!(
+        both["referenceGroups"][6],
+        group("src/ab.ts", SCIP_KEY, "calls", 1, Some(2), 2)
+    );
+    for paths in [&[][..], &["src/no.ts"][..], &["SRC/A.ts"][..]] {
+        assert_eq!(
+            inspect(&r, "r", inventory(paths))?,
+            json!({"repo":"r","revision":"old","operation":"scipInventory","pins":[],"referenceGroups":[]})
+        );
+    }
+    for p in [
+        "../outside",
+        "/absolute",
+        "src//a.ts",
+        "src/./a.ts",
+        "src\\a.ts",
+    ] {
+        assert!(inspect(&r, "r", inventory(&[p])).is_err());
+    }
+    assert!(inspect(&r, "r", inventory(&["src/a.ts"; 65])).is_err());
+    assert!(inspect(&r, "r", inventory(&[&"x".repeat(2049), &"x".repeat(2049)])).is_err());
+    assert!(inspect(&r, "absent", inventory(&["src/a.ts"])).is_err());
+    assert!(
+        serde_json::from_value::<LocalIndexRequest>(json!({"operation":"scipInventory"})).is_err()
+    );
+    assert!(serde_json::from_value::<LocalIndexRequest>(
+        json!({"operation":"scipInventory","paths":[],"source":true})
+    )
+    .is_err());
+    let stats = inspect(&r, "r", LocalIndexRequest::Stats)?;
+    // The relationship anchor is a stored reference, not a synthesized edge.
+    assert_eq!(stats["stats"]["referenceSites"], 13);
+    assert_eq!(stats["stats"]["explicitEdges"], 0);
+    assert_eq!(stats["stats"]["nodes"], 7);
+    Ok(())
+}
+
+#[test]
+fn scip_inventory_pinned_retraction_and_independent_fresh() -> Result<()> {
+    let dir = tempfile::tempdir()?;
+    let db = dir.path().join("inventory.sqlite");
+    let mut w = Store::open(&db)?;
+    let original = scip_fixture("r", "old");
+    let peer = scip_fixture("peer", "p");
+    w.replace(&original)?;
+    w.replace(&peer)?;
+    let reader = Store::open_read_only(&db)?;
+    let old = reader.read_view()?;
+    let q = inventory(&["src/a.ts"]);
+    let before = serde_json::to_value(old.inspect_index("r", &q)?)?;
+    assert_eq!(before["referenceGroups"][1]["localStoredPinCount"], 2);
+    let mut current = original;
+    current.revision = "new".into();
+    current.files[1].nodes.retain(|n| n.id != "b");
+    current.files[1]
+        .references
+        .retain(|r| r.from_node_id != "b");
+    w.replace_if_revision(&current, Some("old"))?;
+    assert_eq!(serde_json::to_value(old.inspect_index("r", &q)?)?, before);
+    drop(old);
+    let got = inspect(&reader, "r", inventory(&["src/a.ts"]))?;
+    assert_eq!(got["revision"], "new");
+    assert_eq!(got["referenceGroups"][1]["localStoredPinCount"], 1);
+    let mut fresh = Store::open(dir.path().join("fresh.sqlite"))?;
+    fresh.replace(&peer)?;
+    fresh.replace(&current)?;
+    assert_eq!(inspect(&fresh, "r", inventory(&["src/a.ts"]))?, got);
+    // Republish identical stored input: inventory is read-only and repeatable.
+    w.replace_if_revision(&current, Some("new"))?;
+    assert_eq!(inspect(&reader, "r", inventory(&["src/a.ts"]))?, got);
+    assert_eq!(
+        inspect(&reader, "peer", inventory(&["src/a.ts"]))?["referenceGroups"][1]
+            ["localStoredPinCount"],
+        2
+    );
+    w.create_repository("pending")?;
+    assert!(inspect(&reader, "pending", inventory(&[])).is_err());
+    w.drop_repo("r")?;
+    assert!(inspect(&reader, "r", inventory(&["src/a.ts"])).is_err());
+    assert_eq!(
+        inspect(&reader, "peer", inventory(&["src/a.ts"]))?["revision"],
+        "p"
+    );
+    Ok(())
+}
+
+#[test]
+fn scip_inventory_refuses_invalid_selected_owner_metadata_and_incomplete_key_census() -> Result<()>
+{
+    let dir = tempfile::tempdir()?;
+    let db = dir.path().join("inventory.sqlite");
+    let mut w = Store::open(&db)?;
+    w.replace(&scip_fixture("r", "old"))?;
+    w.replace(&scip_fixture("peer", "p"))?;
+    let c = rusqlite::Connection::open(&db)?;
+    let r = Store::open_read_only(&db)?;
+    let reject = || inspect(&r, "r", inventory(&["src/a.ts"])).is_err();
+    // Selected relational and encoded owner need to agree.
+    c.execute("UPDATE node SET data=json_set(data,'$.filePath','src/forged.ts') WHERE repo='r' AND id='a'",[])?;
+    assert!(reject());
+    c.execute(
+        "UPDATE node SET data=json_set(data,'$.filePath','src/a.ts') WHERE repo='r' AND id='a'",
+        [],
+    )?;
+    // Null-key selected rows still require valid kind/line/column.
+    for (column, bad, good) in [
+        ("line", "0", "5"),
+        ("col", "-1", "7"),
+        ("kind", "'bad kind'", "'calls'"),
+    ] {
+        assert_eq!(
+            c.execute(
+                &format!("UPDATE ref SET {column}={bad} WHERE repo='r' AND src='plain'"),
+                []
+            )?,
+            1
+        );
+        assert!(reject(), "invalid selected reference {column}");
+        c.execute(
+            &format!("UPDATE ref SET {column}={good} WHERE repo='r' AND src='plain'"),
+            [],
+        )?;
+    }
+    c.execute(
+        "UPDATE ref SET scip=x'ff' WHERE repo='r' AND src='plain'",
+        [],
+    )?;
+    assert!(reject());
+    c.execute(
+        "UPDATE ref SET scip=NULL WHERE repo='r' AND src='plain'",
+        [],
+    )?;
+    // Nonselected malformed keys cannot be silently ignored when counting all
+    // local pins, even for an empty/missing selected path.
+    for key in ["", "contains\ncontrol", &"x".repeat(4097)] {
+        c.execute("UPDATE node SET scip=? WHERE repo='r' AND id='b'", [key])?;
+        assert!(inspect(&r, "r", inventory(&["missing.ts"])).is_err());
+    }
+    c.execute("UPDATE node SET scip=x'ff' WHERE repo='r' AND id='b'", [])?;
+    assert!(reject());
+    c.execute(
+        "UPDATE node SET scip=CAST(x'ff' AS TEXT) WHERE repo='r' AND id='b'",
+        [],
+    )?;
+    assert!(reject());
+    c.execute(
+        "UPDATE node SET scip=? WHERE repo='r' AND id='b'",
+        [SCIP_KEY],
+    )?;
+    assert!(inspect(&r, "r", inventory(&["src/a.ts"])).is_ok());
+    // Keep an actual selected node with no local file even when a peer has
+    // that exact path. No cross-repo substitute may make it look complete.
+    c.execute_batch(
+        "PRAGMA foreign_keys=OFF; DELETE FROM file WHERE repo='r' AND path='src/a.ts';",
+    )?;
+    assert!(reject());
+    assert_eq!(
+        inspect(&r, "peer", inventory(&["src/a.ts"]))?["pins"]
+            .as_array()
+            .unwrap()
+            .len(),
+        2
+    );
+    Ok(())
+}
+
+#[test]
+fn scip_inventory_counts_null_records_before_projection_and_bounds_serialized_reply() -> Result<()>
+{
+    let mut w = Store::memory()?;
+    let mut f = fixture("bounded", "old");
+    f.files.truncate(1);
+    f.files[0].edges.clear();
+    f.files[0].references = vec![stored_ref("a", None, "calls", 2); 4093];
+    w.replace(&f)?;
+    let v = inspect(&w, "bounded", inventory(&["src/a.ts"]))?;
+    assert_eq!(v["pins"], json!([]));
+    assert_eq!(v["referenceGroups"], json!([]));
+    f.files[0]
+        .references
+        .push(stored_ref("a", None, "calls", 2));
+    w.replace(&f)?;
+    assert!(inspect(&w, "bounded", inventory(&["src/a.ts"]))
+        .unwrap_err()
+        .to_string()
+        .contains("exceeds budget"));
+    f.files[0].references.clear();
+    f.files[0].nodes = (0..4097)
+        .map(|i| node(&format!("n{i:04}"), "f", "function", "src/a.ts"))
+        .collect();
+    w.replace(&f)?;
+    assert!(inspect(&w, "bounded", inventory(&["src/a.ts"]))
+        .unwrap_err()
+        .to_string()
+        .contains("exceeds budget"));
+    f.files[0].nodes = vec![node("a", "f", "function", "src/a.ts")];
+    let prefix = "scip-ts npm sample 1.0.0 ";
+    let max_key = format!("{prefix}{}", "x".repeat(4096 - prefix.len()));
+    // One small grouped reply cannot hide over 2 MiB of raw projected rows.
+    f.files[0].references = vec![stored_ref("a", Some(&max_key), "calls", 2); 513];
+    w.replace(&f)?;
+    assert!(inspect(&w, "bounded", inventory(&["src/a.ts"]))
+        .unwrap_err()
+        .to_string()
+        .contains("exceeds budget"));
+    f.files[0].references.clear();
+    let key = format!("scip-ts npm sample 1.0.0 {}#", "\\\"".repeat(1900));
+    f.files[0].nodes = (0..100)
+        .map(|i| pin(&format!("n{i:03}"), "src/a.ts", Some(&key)))
+        .collect();
+    w.replace(&f)?;
+    assert!(inspect(&w, "bounded", inventory(&["src/a.ts"]))
+        .unwrap_err()
+        .to_string()
+        .contains("serialized reply"));
+    Ok(())
+}
+
+#[test]
+fn scip_inventory_bounds_all_local_key_bytes_even_without_selected_rows() -> Result<()> {
+    let mut w = Store::memory()?;
+    let mut f = fixture("keybytes", "old");
+    f.files.truncate(1);
+    f.files[0].edges.clear();
+    f.files[0].references.clear();
+    let prefix = "scip-ts npm sample 1.0.0 ";
+    let key = format!("{prefix}{}", "x".repeat(4096 - prefix.len()));
+    // 8192*4096 is exactly the local key-byte cap, not the selected-row cap.
+    f.files[0].nodes = (0..8192)
+        .map(|i| pin(&format!("n{i:04}"), "src/a.ts", Some(&key)))
+        .collect();
+    w.replace(&f)?;
+    assert_eq!(
+        inspect(&w, "keybytes", inventory(&["missing.ts"]))?["pins"],
+        json!([])
+    );
+    f.files[0]
+        .nodes
+        .push(pin("overflow", "src/a.ts", Some(SCIP_KEY)));
+    w.replace(&f)?;
+    assert!(inspect(&w, "keybytes", inventory(&["missing.ts"]))
+        .unwrap_err()
+        .to_string()
+        .contains("local SCIP pin census"));
     Ok(())
 }

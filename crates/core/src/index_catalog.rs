@@ -2,7 +2,7 @@
 //! normalized LocalGraph navigation. All operations use one explicit pinned repo.
 use crate::ReadView;
 use anyhow::{ensure, Context, Result};
-use rusqlite::{params_from_iter, Connection};
+use rusqlite::{params, params_from_iter, types::ValueRef, Connection};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::{self, Write};
@@ -35,6 +35,10 @@ pub enum LocalIndexRequest {
         paths: Vec<String>,
     },
     NamesByFiles {
+        paths: Vec<String>,
+    },
+    /// Stored SCIP metadata only; does not resolve a target or read source.
+    ScipInventory {
         paths: Vec<String>,
     },
 }
@@ -108,6 +112,29 @@ pub struct CatalogFile {
     pub node_count: u64,
     pub source_retained: bool,
 }
+/// One selected node carrying a non-null relational SCIP key.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CatalogScipPin {
+    pub owner_file_path: String,
+    pub node_id: String,
+    pub kind: String,
+    pub symbol_full: String,
+    pub start_line: u32,
+}
+/// Stored reference rows, not compiler occurrence ranges or resolved edges.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CatalogScipReferenceGroup {
+    pub owner_file_path: String,
+    pub symbol_full: String,
+    pub kind: String,
+    pub stored_record_count: u64,
+    pub first_stored_line: Option<u32>,
+    /// Exact same-repository count, including unselected files. Zero is not
+    /// evidence of external ownership and one is not resolution authority.
+    pub local_stored_pin_count: u64,
+}
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CatalogStats {
@@ -122,11 +149,26 @@ pub struct CatalogStats {
 #[derive(Debug, Serialize)]
 #[serde(tag = "operation", rename_all = "camelCase")]
 pub enum LocalIndexSelection {
-    Stats { stats: CatalogStats },
-    Nodes { nodes: Vec<CatalogNode> },
-    Edges { edges: Vec<CatalogEdge> },
-    Files { files: Vec<CatalogFile> },
-    NamesByFiles { names: Vec<String> },
+    Stats {
+        stats: CatalogStats,
+    },
+    Nodes {
+        nodes: Vec<CatalogNode>,
+    },
+    Edges {
+        edges: Vec<CatalogEdge>,
+    },
+    Files {
+        files: Vec<CatalogFile>,
+    },
+    NamesByFiles {
+        names: Vec<String>,
+    },
+    ScipInventory {
+        pins: Vec<CatalogScipPin>,
+        #[serde(rename = "referenceGroups")]
+        reference_groups: Vec<CatalogScipReferenceGroup>,
+    },
 }
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -659,6 +701,155 @@ fn files(
     }
     Ok(out)
 }
+fn stored_scip(value: ValueRef<'_>) -> Result<Option<&str>> {
+    if matches!(value, ValueRef::Null) {
+        return Ok(None);
+    }
+    let key = value.as_str()?;
+    text(key, 4096)?;
+    Ok(Some(key))
+}
+
+// Check the complete local key domain before fetching key strings. The
+// repo-leading path index includes null keys and never scans a peer's keys.
+fn scip_census(db: &Connection, repo: &str) -> Result<()> {
+    let (rows, bytes, invalid): (u64, u64, u64) = db.query_row(
+        "SELECT count(*),coalesce(sum(bytes),0),coalesce(sum(bad),0)
+         FROM (SELECT coalesce(octet_length(scip),0) bytes,
+                      CASE WHEN scip IS NULL OR (typeof(scip)='text' AND octet_length(scip) BETWEEN 1 AND 4096)
+                      THEN 0 ELSE 1 END bad
+               FROM node INDEXED BY node_path WHERE repo=? LIMIT ?)",
+        params![repo, NODES + 1],
+        |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+    )?;
+    ensure!(
+        rows <= NODES && bytes <= REPO_METADATA_BYTES && invalid == 0,
+        "invalid or over-budget local SCIP pin census"
+    );
+    Ok(())
+}
+
+fn scip_inventory(
+    db: &Connection,
+    repo: &str,
+    paths: &[String],
+    budget: &mut Budget,
+) -> Result<LocalIndexSelection> {
+    let paths = filters(paths, path)?;
+    scip_census(db, repo)?;
+    let owners = node_rows(db, repo, &in_clause("n.path", &paths), &paths, budget)?;
+
+    // Every selected-owner record counts before key filtering or grouping.
+    // There is no inner join that can hide an invalid selected owner, and no
+    // conjectured file for unrelated/orphan rows without a selected owner.
+    let mut census_refs = db.prepare(
+        "SELECT count(*),coalesce(sum(raw),0),coalesce(sum(bad),0)
+         FROM (SELECT octet_length(src)+octet_length(kind)+coalesce(octet_length(scip),0) raw,
+               CASE WHEN typeof(kind)='text' AND octet_length(kind) BETWEEN 1 AND 128
+                     AND (scip IS NULL OR (typeof(scip)='text' AND octet_length(scip) BETWEEN 1 AND 4096))
+                    THEN 0 ELSE 1 END bad
+               FROM ref INDEXED BY ref_out WHERE repo=? AND src=? LIMIT ?)",
+    )?;
+    for owner in &owners {
+        let remaining = RECORDS - budget.records;
+        let (rows, bytes, invalid): (usize, usize, u64) = census_refs
+            .query_row(params![repo, owner.id, (remaining + 1) as u64], |r| {
+                Ok((r.get(0)?, r.get(1)?, r.get(2)?))
+            })?;
+        budget.add(rows, bytes, 0)?;
+        ensure!(invalid == 0, "invalid selected SCIP reference scalar");
+    }
+
+    let mut by_id = db.prepare("SELECT scip FROM node WHERE repo=? AND id=?")?;
+    let mut by_owner = db.prepare(
+        "SELECT src,kind,line,col,scip FROM ref INDEXED BY ref_out WHERE repo=? AND src=?",
+    )?;
+    let mut pins = Vec::new();
+    let mut groups = BTreeMap::<(String, String, String), (u64, Option<u32>)>::new();
+    for owner in &owners {
+        let mut rows = by_id.query(params![repo, owner.id])?;
+        let row = rows
+            .next()?
+            .context("selected SCIP node identity disappeared")?;
+        // store::scip intentionally persists local/incomplete symbols as NULL,
+        // even if the embedded node JSON retains an original symbol string.
+        if let Some(key) = stored_scip(row.get_ref(0)?)? {
+            budget.add(0, key.len(), 0)?;
+            pins.push(CatalogScipPin {
+                owner_file_path: owner.file_path.clone(),
+                node_id: owner.id.clone(),
+                kind: owner.kind.clone(),
+                symbol_full: key.to_owned(),
+                start_line: owner.start_line,
+            });
+        }
+        let mut rows = by_owner.query(params![repo, owner.id])?;
+        while let Some(row) = rows.next()? {
+            ensure!(
+                row.get_ref(0)?.as_str()? == owner.id,
+                "invalid SCIP reference owner"
+            );
+            let kind = row.get_ref(1)?.as_str()?;
+            token(kind)?;
+            let line: Option<u32> = row.get(2)?;
+            let _column: Option<u32> = row.get(3)?;
+            ensure!(line != Some(0), "invalid indexed reference line");
+            let Some(key) = stored_scip(row.get_ref(4)?)? else {
+                continue;
+            };
+            use std::collections::btree_map::Entry;
+            let entry = groups.entry((owner.file_path.clone(), key.to_owned(), kind.to_owned()));
+            let (count, first) = match entry {
+                Entry::Occupied(entry) => entry.into_mut(),
+                Entry::Vacant(entry) => {
+                    budget.add(0, owner.file_path.len(), 0)?;
+                    entry.insert((0, None))
+                }
+            };
+            *count += 1;
+            if let Some(line) = line {
+                *first = Some(first.map_or(line, |old| old.min(line)));
+            }
+        }
+    }
+    pins.sort_by(|a, b| (&a.owner_file_path, &a.node_id).cmp(&(&b.owner_file_path, &b.node_id)));
+
+    // The preflight bounds the entire repository key census. Borrow each
+    // stored key and validate it, even when there are no requested groups.
+    // Only keys in the bounded selected output need a materialized counter.
+    let mut counts: BTreeMap<String, u64> =
+        groups.keys().map(|(_, key, _)| (key.clone(), 0)).collect();
+    let mut scan = db.prepare("SELECT scip FROM node INDEXED BY node_path WHERE repo=?")?;
+    let mut rows = scan.query([repo])?;
+    while let Some(row) = rows.next()? {
+        if let Some(key) = stored_scip(row.get_ref(0)?)? {
+            if let Some(count) = counts.get_mut(key) {
+                *count += 1;
+            }
+        }
+    }
+    let reference_groups = groups
+        .into_iter()
+        .map(
+            |((owner_file_path, symbol_full, kind), (stored_record_count, first_stored_line))| {
+                let local_stored_pin_count = counts[&symbol_full];
+                CatalogScipReferenceGroup {
+                    owner_file_path,
+                    symbol_full,
+                    kind,
+                    stored_record_count,
+                    first_stored_line,
+                    local_stored_pin_count,
+                }
+            },
+        )
+        .collect();
+    Ok(LocalIndexSelection::ScipInventory {
+        pins,
+        reference_groups,
+    })
+}
+
 fn histogram(db: &Connection, repo: &str, table: &str, col: &str) -> Result<BTreeMap<String, u64>> {
     ensure!(
         matches!(
@@ -751,6 +942,9 @@ impl ReadView<'_> {
             LocalIndexRequest::Files { paths } => LocalIndexSelection::Files {
                 files: files(db, repo, paths, &mut budget)?,
             },
+            LocalIndexRequest::ScipInventory { paths } => {
+                scip_inventory(db, repo, paths, &mut budget)?
+            }
             LocalIndexRequest::NamesByFiles { paths } => LocalIndexSelection::NamesByFiles {
                 names: nodes(
                     db,

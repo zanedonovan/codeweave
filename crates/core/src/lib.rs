@@ -65,7 +65,8 @@ pub use node_batch::BatchNode;
 mod index_catalog;
 pub use index_catalog::{
     CatalogEdge, CatalogEdgeLeg, CatalogEdgeScope, CatalogFile, CatalogNode, CatalogNodeSelector,
-    CatalogProvenance, CatalogStats, LocalIndexRequest, LocalIndexResult, LocalIndexSelection,
+    CatalogProvenance, CatalogScipPin, CatalogScipReferenceGroup, CatalogStats, LocalIndexRequest,
+    LocalIndexResult, LocalIndexSelection,
 };
 
 #[cfg(feature = "syntax-hints")]
