@@ -1,0 +1,4 @@
+- [ ] Strict OpenSpec validation and independent read-only design review before product edits.
+- [ ] Change only retained-source heading and exercise ordered same-name groups, withheld/no-retain and budget pruning.
+- [ ] Actual original representative cases in reference and explicit retained/no-retain modes (default separately); actual CLI/MCP controls.
+- [ ] Selected compiling exact-heading mutation and independent final evidence review.

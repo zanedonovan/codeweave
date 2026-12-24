@@ -460,7 +460,7 @@ fn explore_view(
         if body {
             writeln!(
                 out,
-                "\n**{}** (repo {} at {})\n**Source Code**",
+                "\n**{}** — **Source Code** (repo {} at {})",
                 span(path),
                 inline(repo),
                 inline(rev)
@@ -778,6 +778,7 @@ mod tests {
         );
         let s = render("explore", &v, true).unwrap();
         assert!(s.len() <= 650);
+        assert_eq!(s.lines().filter(|l| l.starts_with("**`") && l.contains("** — **Source Code** ")).count(), 1);
         assert!(
             s.contains("Found 1 symbols across 1 files")
                 && s.contains("first")
@@ -924,6 +925,25 @@ mod tests {
             rendered.lines().filter(|line| *line == "```").count(),
             shown
         );
+    }
+
+    #[test]
+    fn retained_source_heading_preserves_ranked_section_and_literal_body() {
+        let a = symbol("r", "a", "api/service.ts", snippet("1\tFIRST_BODY\n"));
+        let b = symbol("s", "b", "api/service.ts", snippet("1\tSECOND_BODY\n"));
+        let c = symbol("r", "c", "private.ts", json!({"available":true,"withheld":true,"origin":"indexedSnapshot","text":"PRIVATE_SENTINEL"}));
+        let d = symbol("r", "d", "empty.ts", json!({"available":false,"reason":"not retained"}));
+        let v = indexed(vec![a, b, c, d], vec![], 25000);
+        let s = render("explore", &v, true).unwrap();
+        let headings: Vec<_> = s.lines().filter(|l| l.starts_with("**`") && l.contains("** — **Source Code** ")).collect();
+        assert_eq!(headings, vec!["**`api/service.ts`** — **Source Code** (repo r at v1)", "**`api/service.ts`** — **Source Code** (repo s at v2)"]);
+        let first = s.split(headings[0]).nth(1).unwrap().split(headings[1]).next().unwrap();
+        assert!(first.contains("```rust\n1\tFIRST_BODY\n```") && !first.contains("SECOND_BODY"));
+        assert!(!first.lines().any(|l| l.starts_with("**")));
+        assert!(s.contains("Found 2 symbols across 2 files") && s.contains("Displayed 4 indexed entries across 4 file groups"));
+        assert!(s.contains("Indexed symbols without displayed source: `private.ts`") && s.contains("Indexed symbols without displayed source: `empty.ts`"));
+        assert!(!s.contains("PRIVATE_SENTINEL"));
+        assert_eq!(s.matches("**Source Code**").count(), 2);
     }
 
     #[test]
