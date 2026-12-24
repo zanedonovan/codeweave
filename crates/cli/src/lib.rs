@@ -2,6 +2,7 @@ mod archive_access;
 mod bridge;
 mod catalog;
 mod compat;
+mod selected_file_local;
 pub use compat::observation::{observe_source, CheckoutEvidence, SourceObservation, SourceOrigin};
 mod dashboard;
 mod entry_args;
@@ -465,6 +466,7 @@ pub fn run() -> Result<()> {
     let matches = Cli::command().get_matches_from(entry_args::normalize(std::env::args_os().collect()));
     let explicit_db = matches.value_source("db") == Some(clap::parser::ValueSource::CommandLine);
     let explicit_repo = matches.value_source("repo") == Some(clap::parser::ValueSource::CommandLine);
+    let explicit_sync_root = matches.subcommand_matches("sync").is_some_and(|m| m.value_source("path") == Some(clap::parser::ValueSource::CommandLine));
     let Cli {
         db,
         repo,
@@ -561,6 +563,14 @@ pub fn run() -> Result<()> {
             );
         }
         Cmd::Sync { index, selected, defer_wal } if !selected.is_empty() => {
+            if selected.iter().all(|p|cg_indexer::file_local_language(p).is_some()) {
+                ensure!(explicit_db&&explicit_repo&&explicit_sync_root,"selected file-local sync requires explicit --db, --repo, checkout and --path");
+                ensure!(!defer_wal&&index.exclude.is_empty()&&index.scip.is_empty()&&!index.store_source&&!index.no_store_source&&!index.no_scip_guard,"unsupported selected file-local sync option");
+                let id=selected_repo(&index.path,repo.as_deref())?;
+                return out(selected_file_local::sync(&db,&id,&index.path,&selected)?,compact);
+            }
+            // Unsupported mixed scopes do not enter the ordinary writer.
+            ensure!(selected.iter().all(|p|cg_indexer::is_scoped_source_path(p)),"full sync required: unsupported selected source or mixed profile");
             ensure!(
                 db.is_file(),
                 "full sync required: graph database does not exist"

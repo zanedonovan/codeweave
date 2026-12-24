@@ -61,6 +61,10 @@ pub(crate) fn state_from_row(
                 ensure!(!proof, "unindexed repository contains publication evidence");
             }
         }
+        if crate::context_rank::valid_table(db)? {
+            let proof: bool = db.query_row("SELECT EXISTS(SELECT 1 FROM project_rank_hint WHERE repo=?)", [repo], |r| r.get(0))?;
+            ensure!(!proof, "unindexed repository contains rank evidence");
+        }
         if scan_table(db)? {
             let proof: bool = db.query_row(
                 "SELECT EXISTS(SELECT 1 FROM publication_scan WHERE repo=?)",

@@ -183,6 +183,42 @@ and stale revisions; it does not drop the repo or erase unrelated rows. An
 existing read transaction can still see its previous snapshot. Clear is not
 physical secure erasure of SQLite pages, backups or readers' copies.
 
+On supported Linux hosts, an explicitly selected file-local publication may
+start an absent archive or an existing unindexed repo without a full scan:
+
+```sh
+codeweave --db /absolute/graph.sqlite --repo project \
+  sync /absolute/checkout --path app.yaml --path view.twig
+```
+
+The initial profile accepts `.yaml`, `.yml`, `.twig` and `.properties` only
+when both the native language detector and the file-local syntax/fact
+certifier agree. YAML must be syntactically complete without tags, anchors,
+aliases or directives; properties must have explicit simple keys; Twig is
+limited to literal text and simple identifier/member substitutions. The
+published graph contains only source-free file tracking and certified local
+configuration key nodes, not application-wide resolution. The checkout and
+archive parent must already be canonical, the archive outside the checkout,
+and the explicit selected scope must have no unsupported policy, manifest,
+links or ambiguous names. Entry spelling, held inode and directory casefold
+state must be proved on supported Linux filesystems; other platforms are not
+currently supported by this profile. Ordinary index and sync are unchanged.
+
+Each publication is bounded to 256 named files, reads only those admitted
+source bodies, does not enumerate unselected siblings, and stores neither source
+text nor full-scan, rank or compiler-overlay qualifications. Status reports
+`index.state: publishedUnqualified`, `index.scan: null`, and
+`index.scope.kind: fileLocalSelected` with the admitted count. This is not a
+whole-checkout completeness or freshness claim. A same-set repeat can update
+or no-op the exact selected publication; different paths, stale or invalid
+proof, incompatible archive, policy, content or identity cause refusal.
+An explicit normal full `index /absolute/checkout` can replace this scope
+under the normal full publication policy. `repair-derived` requires its own
+ordinary full-publication proof and cannot treat this selected scope as one.
+A pinned reader retains its own prior transaction. Publication fences the
+held source and archive through the last precommit check, which does not make
+filesystem changes after that check atomic with SQLite.
+
 Status `index.state` is `unindexed`, `publishedUnqualified`, `complete` or
 `partial`. A full publisher attaches bounded scan accounting in the same graph
 transaction. The count of considered files is the sum of actually indexed,

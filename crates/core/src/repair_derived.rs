@@ -47,12 +47,12 @@ struct Admission {
     scan: ScanAccounting,
 }
 
-fn digest(s: &str) -> bool {
+pub(crate) fn digest(s: &str) -> bool {
     s.len() == 64
         && s.bytes()
             .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
-fn bounded_key(s: &str) -> bool {
+pub(crate) fn bounded_key(s: &str) -> bool {
     !s.is_empty() && s.len() <= 4096 && !s.chars().any(char::is_control)
 }
 fn ordinary_path(path: &str, language: &str) -> bool {
@@ -116,17 +116,32 @@ fn catalog(db: &Connection) -> Result<Schema> {
     Ok(out)
 }
 fn canonical_schema(db: &Connection) -> Result<()> {
+    canonical_schema_impl(db, false)
+}
+
+pub(crate) fn canonical_schema_for_selection(db: &Connection) -> Result<()> {
+    canonical_schema_impl(db, true)
+}
+
+fn canonical_schema_impl(db: &Connection, selected: bool) -> Result<()> {
     crate::store::validate(db)?;
     let fk: bool = db.pragma_query_value(None, "foreign_keys", |r| r.get(0))?;
     ensure!(fk, "repair requires enforced foreign keys");
     let expected = Connection::open_in_memory()?;
     expected.execute_batch(include_str!("schema.sql"))?;
     expected.execute_batch(include_str!("source_text_schema.sql"))?;
-    expected.execute_batch("CREATE TABLE provenance (repo TEXT PRIMARY KEY REFERENCES repo(id) ON DELETE CASCADE, data TEXT NOT NULL); CREATE TABLE derivation_evidence(repo TEXT PRIMARY KEY NOT NULL REFERENCES repo(id) ON DELETE CASCADE,data TEXT NOT NULL)")?;
-    expected.execute_batch(crate::repository::SCAN_SCHEMA)?;
+    expected.execute_batch("CREATE TABLE provenance (repo TEXT PRIMARY KEY REFERENCES repo(id) ON DELETE CASCADE, data TEXT NOT NULL)")?;
+    let actual = catalog(db)?;
+    // Fresh/current explicitly unindexed archives may legitimately lack these
+    // two optional publication tables. Repair still requires both, unchanged.
+    if !selected || actual.contains_key("derivation_evidence") {
+        expected.execute_batch("CREATE TABLE derivation_evidence(repo TEXT PRIMARY KEY NOT NULL REFERENCES repo(id) ON DELETE CASCADE,data TEXT NOT NULL)")?;
+    }
+    if !selected || actual.contains_key("publication_scan") {
+        expected.execute_batch(crate::repository::SCAN_SCHEMA)?;
+    }
     crate::config_guard::prepare(&expected)?;
     crate::edge_semantics::prepare(&expected)?;
-    let actual = catalog(db)?;
     if actual.contains_key("project_rank_hint") {
         expected.execute_batch(RANK_HINT_SQL)?;
     }
@@ -196,7 +211,7 @@ impl Ownership<'_> {
         Ok(())
     }
 }
-fn ownership(db: &Connection, selected: &str) -> Result<()> {
+pub(crate) fn ownership(db: &Connection, selected: &str) -> Result<()> {
     let mut scan = Ownership {
         db,
         remaining: MAX_OWNERSHIP_BYTES,
@@ -233,7 +248,9 @@ fn ownership(db: &Connection, selected: &str) -> Result<()> {
         "publication_scan",
         "qualified_call_publication",
     ] {
-        scan.visit(table, &["repo"], |_| Ok(()))?;
+        if !matches!(table,"derivation_evidence"|"publication_scan") || crate::repository::has_table(db,table)? {
+            scan.visit(table, &["repo"], |_| Ok(()))?;
+        }
     }
     if crate::repository::has_table(db, "project_rank_hint")? {
         scan.visit("project_rank_hint", &["repo"], |_| Ok(()))?;
@@ -251,7 +268,7 @@ fn no_scip_or_source(db: &Connection, repo: &str) -> Result<()> {
     );
     Ok(())
 }
-fn bounded_payload(db: &Connection, table: &str, repo: &str, limit: u64) -> Result<()> {
+pub(crate) fn bounded_payload(db: &Connection, table: &str, repo: &str, limit: u64) -> Result<()> {
     let sql = format!("SELECT count(*),coalesce(sum(octet_length(data)),0) FROM (SELECT data FROM {table} WHERE repo=? LIMIT {})", MAX_ROWS + 1);
     let (n, bytes): (u64, u64) = db.query_row(&sql, [repo], |r| Ok((r.get(0)?, r.get(1)?)))?;
     ensure!(
@@ -260,7 +277,7 @@ fn bounded_payload(db: &Connection, table: &str, repo: &str, limit: u64) -> Resu
     );
     Ok(())
 }
-fn canonical_json(db: &Connection, table: &str, repo: &str, cap: u64) -> Result<Value> {
+pub(crate) fn canonical_json(db: &Connection, table: &str, repo: &str, cap: u64) -> Result<Value> {
     let sql =
         format!("SELECT CASE WHEN octet_length(data)<=?1 THEN data END FROM {table} WHERE repo=?2");
     let raw: Option<String> = db
@@ -496,7 +513,7 @@ fn bound_candidate(p: &DerivedRepairPublication) -> Result<()> {
     serialized(&p.evidence, MAX_PROOF as usize)?;
     Ok(())
 }
-fn data_version(db: &Connection) -> Result<i64> {
+pub(crate) fn data_version(db: &Connection) -> Result<i64> {
     Ok(db.pragma_query_value(None, "data_version", |r| r.get(0))?)
 }
 

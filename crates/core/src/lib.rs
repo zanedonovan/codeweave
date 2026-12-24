@@ -80,5 +80,9 @@ pub use maintenance::wal_soft_mib;
 mod repository;
 pub use repository::ScanAccounting;
 
+mod selected_file_local;
+#[cfg(unix)]
+pub use selected_file_local::{SelectedAdmission, SelectedWriter};
+pub use selected_file_local::SelectedOutcome;
 mod repair_derived;
 pub use repair_derived::{DerivedRepairInput, DerivedRepairPublication};

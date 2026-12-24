@@ -2,6 +2,8 @@
 //! IR replace live reads of unselected code. Never reconstruct source text from graph facts.
 mod ordinary;
 mod policy;
+#[cfg(all(target_os="linux",any(target_arch="x86_64",target_arch="aarch64")))]
+pub(super) mod file_local;
 use super::*;
 use anyhow::{ensure, Context};
 use cg_core::{GraphFile, Snapshot, Store};

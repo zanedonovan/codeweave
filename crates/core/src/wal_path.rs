@@ -55,7 +55,35 @@ impl WalFile {
     pub(crate) fn existing_writer(path: &Path) -> Result<(Connection, Self)> {
         Self::open_as(path, false, false)
     }
-    fn open_as(path: &Path, read_only: bool, create: bool) -> Result<(Connection, Self)> {
+    #[cfg(unix)]
+    pub(crate) fn selected_created(path:&Path,parent:&fs::File,main:&fs::File)->Result<(Connection,Self)> {
+        Self::selected_created_impl(path,parent,main,||Ok(()))
+    }
+    #[cfg(unix)]
+    fn selected_created_impl(path:&Path,parent:&fs::File,main:&fs::File,before_open:impl FnOnce()->Result<()>)->Result<(Connection,Self)> {
+        let parent_name=path.parent().context("missing selected archive parent")?;
+        let pm=parent.metadata()?;let mm=main.metadata()?;
+        use std::os::unix::fs::MetadataExt;
+        ensure!(path.is_absolute()&&parent_name.canonicalize()?==parent_name&&pm.is_dir()&&mm.is_file()&&mm.nlink()==1&&mm.len()==0,"invalid exclusively-created selected archive");
+        let expected=Self{main:path.to_owned(),parent:identity(&pm),original:identity(&mm)};
+        // Check the caller-held main and parent against the actual SQLite open,
+        // prior to invoking any schema initialization or writer maintenance.
+        Self::open_as_bound_impl(path,false,false,Some((&expected,true)),before_open)
+    }
+    #[cfg(unix)]
+    pub(crate) fn selected_existing(&self)->Result<(Connection,Self)> {
+        Self::open_as_bound(&self.main,false,false,Some((self,false)))
+    }
+    fn open_as(path:&Path,read_only:bool,create:bool)->Result<(Connection,Self)> {
+        #[cfg(unix)] {Self::open_as_bound(path,read_only,create,None)}
+        #[cfg(not(unix))] {Self::open_as_bound(path,read_only,create)}
+    }
+    fn open_as_bound(path: &Path, read_only: bool, create: bool, #[cfg(unix)] expected: Option<(&Self,bool)>) -> Result<(Connection, Self)> {
+        #[cfg(unix)] {Self::open_as_bound_impl(path,read_only,create,expected,||Ok(()))}
+        #[cfg(not(unix))] {Self::open_as_bound_impl(path,read_only,create,||Ok(()))}
+    }
+    fn open_as_bound_impl(path: &Path, read_only: bool, create: bool, #[cfg(unix)] expected: Option<(&Self,bool)>, before_open:impl FnOnce()->Result<()>) -> Result<(Connection, Self)> {
+
         let parent = path
             .parent()
             .filter(|p| !p.as_os_str().is_empty())
@@ -66,9 +94,15 @@ impl WalFile {
         let main = parent.join(path.file_name().context("missing archive filename")?);
         let before = regular(&main)?;
         ensure!(create || before.is_some(), "cannot open absent archive");
+        #[cfg(unix)]
+        if let Some((held, fresh)) = expected {
+            ensure!(held.main==main&&held.parent==parent_identity&&before.as_ref().is_some_and(|m|identity(m)==held.original)&&(!fresh||before.as_ref().is_some_and(|m|m.len()==0)),"selected archive was replaced before SQLite open");
+            if fresh {for suffix in ["-wal","-shm","-journal"] {ensure!(regular(&sibling(&main,suffix))?.is_none(),"stale selected archive sidecar");}}
+        }
         for suffix in ["-wal", "-shm", "-journal"] {
             regular(&sibling(&main, suffix))?;
         }
+        before_open()?;
         let db = Connection::open_with_flags(
             &main,
             (if read_only {
@@ -100,6 +134,11 @@ impl WalFile {
                 identity(&b) == identity(&after),
                 "archive was replaced during open"
             );
+        }
+        #[cfg(unix)]
+        if let Some((held,fresh))=expected {
+            ensure!(identity(&after)==held.original&&identity(&fs::metadata(&parent)?)==held.parent&&parent.canonicalize()?==parent&&!native_file_moved(&db)?&&(!fresh||after.len()==0),"selected archive was replaced during SQLite open");
+            if fresh{for suffix in ["-wal","-shm","-journal"]{ensure!(regular(&sibling(&main,suffix))?.is_none(),"stale selected archive sidecar");}}
         }
         #[cfg(not(unix))]
         let _ = (&before, &after);
@@ -177,4 +216,25 @@ pub(crate) fn native_file_moved(db: &Connection) -> Result<bool> {
         "cannot verify native archive identity"
     );
     Ok(moved != 0)
+}
+
+#[cfg(all(test,unix))]
+mod selected_open_tests {
+    use super::*;
+    use std::fs::{File,OpenOptions};
+    #[test]
+    fn replace_between_held_precheck_and_actual_sqlite_open_never_initializes_replacement() {
+        let t=tempfile::tempdir().unwrap();let p=t.path().canonicalize().unwrap().join("graph.sqlite");let old=t.path().canonicalize().unwrap().join("created-old.sqlite");
+        let parent=File::open(t.path()).unwrap();let main=OpenOptions::new().read(true).write(true).create_new(true).open(&p).unwrap();
+        let result=WalFile::selected_created_impl(&p,&parent,&main,||{fs::rename(&p,&old)?;fs::write(&p,b"unrelated selected replacement")?;Ok(())});
+        assert!(result.is_err());assert_eq!(main.metadata().unwrap().len(),0);assert_eq!(fs::read(&old).unwrap(),b"");assert_eq!(fs::read(&p).unwrap(),b"unrelated selected replacement");
+        for suffix in ["-wal","-shm","-journal"]{assert!(!sibling(&p,suffix).exists());}
+    }
+    #[test]
+    fn replace_between_reader_precheck_and_actual_sqlite_writer_open_refuses() {
+        let t=tempfile::tempdir().unwrap();let p=t.path().canonicalize().unwrap().join("graph.sqlite");let old=t.path().canonicalize().unwrap().join("previous.sqlite");let s=crate::Store::open(&p).unwrap();drop(s);
+        let reader=crate::ReadOnlyArchive::open(&p).unwrap();let bytes=fs::read(&p).unwrap();
+        let result=WalFile::open_as_bound_impl(&p,false,false,Some((&reader.file,false)),||{fs::rename(&p,&old)?;fs::write(&p,b"replacement outside selected authority")?;Ok(())});
+        assert!(result.is_err());assert_eq!(fs::read(&old).unwrap(),bytes);assert_eq!(fs::read(&p).unwrap(),b"replacement outside selected authority");
+    }
 }

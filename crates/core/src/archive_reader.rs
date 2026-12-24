@@ -13,7 +13,8 @@ pub enum ArchivePathState {
 /// Holds one read-only SQLite connection. Never switches files unless the local owner asks.
 pub struct ReadOnlyArchive {
     store: Store,
-    file: WalFile,
+    pub(crate) file: WalFile,
+    pub(crate) instance: std::sync::Arc<()>,
 }
 impl ReadOnlyArchive {
     pub fn open(path: impl AsRef<Path>) -> Result<Self> {
@@ -21,6 +22,7 @@ impl ReadOnlyArchive {
         let this = Self {
             store: Store::init(db, true, None)?,
             file,
+            instance: std::sync::Arc::new(()),
         };
         this.verify_current()?;
         Ok(this)

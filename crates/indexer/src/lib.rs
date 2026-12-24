@@ -65,6 +65,10 @@ mod selective;
 mod repair_derived;
 #[cfg(unix)]
 pub use repair_derived::{authorize_derived_repair, reconstruct_derived};
+#[cfg(all(target_os="linux",any(target_arch="x86_64",target_arch="aarch64")))]
+pub use selective::file_local::{prepare_file_local, PreparedFileLocal};
+pub use cg_extract::file_local_language;
+pub fn file_local_derivation_version() -> &'static str { DERIVATION }
 pub use selective::{checkout_identity, is_scoped_source_path, sync_paths, sync_watch_paths, FullScopeRequired};
 mod sidekiq;
 mod spring_events;

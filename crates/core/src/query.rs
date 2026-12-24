@@ -445,9 +445,10 @@ fn status(db: &Connection, repo: &str) -> Result<Value> {
             }
         }
     }
-    Ok(
-        json!({"counts":c,"resolutionHealth":health,"frameworkEvidence":frameworks,"indexedAtUnix":ts,"provenance":provenance,"repositoryState":if ts.is_none(){"unindexed"}else{"published"},"index":{"state":state,"scan":scan},"sourceState":if ts.is_none(){"initialized; no indexed snapshot"}else{"indexed snapshot; current checkout not inspected"}}),
-    )
+    let files_count = c["files"];
+    let mut result = json!({"counts":c,"resolutionHealth":health,"frameworkEvidence":frameworks,"indexedAtUnix":ts,"provenance":provenance,"repositoryState":if ts.is_none(){"unindexed"}else{"published"},"index":{"state":state,"scan":scan},"sourceState":if ts.is_none(){"initialized; no indexed snapshot"}else{"indexed snapshot; current checkout not inspected"}});
+    if let Some(scope)=crate::selected_file_local::reported_scope(db,repo,&repo_state.revision,files_count)? {result["index"]["scope"]=scope;}
+    Ok(result)
 }
 /// Canonical prefix in the indexed namespace, never an operating-system path.
 fn indexed_prefix(input: &str) -> Result<String> {

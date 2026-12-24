@@ -682,3 +682,66 @@ fn cfml_literal_factory_abstains_on_shadowing_dynamics_and_other_source_shapes()
     assert_eq!(hints(&yes, "X.CFC"), ["cfml-literal-factory:0:svc.One"]);
     assert!(hints(&yes, "X.cfm").is_empty());
 }
+
+use cg_extract::certified_file_local;
+
+#[test]
+fn actual_file_local_certifiers_accept_native_tracking_and_structural_keys() {
+    for (path, lang, body) in [
+        ("app.yaml", "yaml", "name: test\n"),
+        ("view.twig", "twig", "{{ title }}\n"),
+        ("application.properties", "properties", "server.port=8080\n"),
+        (
+            "application-crlf.properties",
+            "properties",
+            "server.port=8080\r\n",
+        ),
+        ("application.yaml", "yaml", "service:\n  name: demo\n"),
+        ("nested/view.twig", "twig", "<p>{{ item.title }}</p>\n"),
+    ] {
+        let graph = certified_file_local(path, body, lang).unwrap();
+        assert_eq!((graph.path.as_str(), graph.language.as_str()), (path, lang));
+        assert!(
+            graph.source.is_none()
+                && graph.references.is_empty()
+                && graph.edges.is_empty()
+                && graph.diagnostics.is_empty()
+        );
+        if path.starts_with("application") {
+            assert_eq!(graph.nodes.len(), 1);
+            let n = &graph.nodes[0];
+            assert_eq!(n.kind, "constant");
+            assert_eq!(
+                n.metadata,
+                serde_json::json!({"configKeyOrigin":"structural-v1"})
+            );
+            assert_eq!(n.signature.as_deref(), Some(n.qualified_name.as_str()));
+            assert!(n.docstring.is_none() && n.scip_symbol.is_none());
+        } else {
+            assert!(graph.nodes.is_empty());
+        }
+    }
+}
+
+#[test]
+fn require_actual_complete_admitted_shape_not_empty_native_output() {
+    for (path, lang, body) in [
+        ("app.yaml", "yaml", "x: [\n"),
+        ("application.yaml", "yaml", "x: ok\n---\nx: [\n"),
+        ("app.yaml", "yaml", "x: &anchor demo\ny: *anchor\n"),
+        ("app.yaml", "yaml", "x: !include outside.yaml\n"),
+        ("view.twig", "twig", "{% include 'outside.twig' %}\n"),
+        ("view.twig", "twig", "{{ broken\n"),
+        ("view.twig", "twig", "{{ item|escape }}\n"),
+        ("application.properties", "properties", "x=v\\\nnext=\n"),
+        ("application.properties", "properties", "ok=1\runsupported key =value\n"),
+        ("conf/routes", "yaml", ""),
+        ("app.routes", "yaml", ""),
+        ("app.YAML", "yaml", "x: ok\n"),
+        ("app.yaml", "properties", "x=y\n"),
+        ("view.twig", "twig", "a\0b"),
+        ("site.routing.yml", "yaml", "module.story:\n  path: '/story'\n  defaults:\n    _controller: '\\Drupal\\example\\Controller::show'\n"),
+    ] {
+        assert!(certified_file_local(path, body, lang).is_err(), "unexpected selected shape: {path}/{lang}");
+    }
+}

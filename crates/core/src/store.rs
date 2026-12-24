@@ -27,7 +27,7 @@ fn scip(s: Option<&str>) -> Option<&str> {
     }
     (!p.next()?.trim().is_empty()).then_some(s)
 }
-fn segments(s: &str) -> String {
+pub(crate) fn segments(s: &str) -> String {
     let mut out = String::new();
     let mut previous = ' ';
     let mut chars = s.chars().peekable();
@@ -106,9 +106,18 @@ impl Store {
         Self::init(Connection::open_in_memory()?, false, None)
     }
     pub(crate) fn init(
-        mut db: Connection,
+        db: Connection,
         ro: bool,
         wal_file: Option<crate::wal_path::WalFile>,
+    ) -> Result<Self> {
+        Self::init_impl(db, ro, wal_file, false)
+    }
+    #[cfg(unix)]
+    pub(crate) fn init_selected_created(db: Connection, file: crate::wal_path::WalFile) -> Result<Self> {
+        Self::init_impl(db, false, Some(file), true)
+    }
+    fn init_impl(
+        mut db: Connection, ro: bool, wal_file: Option<crate::wal_path::WalFile>, selected_created: bool,
     ) -> Result<Self> {
         // A rejected foreign/damaged archive must not run a SQLite last-close
         // checkpoint as a side effect of testing its schema.
@@ -123,6 +132,11 @@ impl Store {
             db.pragma_update(None, "query_only", true)?;
             validate(&db)?
         } else {
+            #[cfg(unix)]
+            if selected_created {
+                let file=wal_file.as_ref().context("missing selected archive identity")?;
+                ensure!(file.state()?==crate::ArchivePathState::Same&&!crate::wal_path::native_file_moved(&db)?,"selected archive changed before initialization");
+            }
             let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
             let a: i64 = tx.pragma_query_value(None, "application_id", |r| r.get(0))?;
             let count: i64 = tx.query_row(
@@ -130,6 +144,13 @@ impl Store {
                 [],
                 |r| r.get(0),
             )?;
+            if selected_created {
+                ensure!(a == 0 && count == 0, "created selected archive is not empty");
+                #[cfg(unix)] {
+                    let file=wal_file.as_ref().context("missing selected archive identity")?;
+                    ensure!(file.state()?==crate::ArchivePathState::Same&&!crate::wal_path::native_file_moved(&tx)?,"selected archive changed before schema initialization");
+                }
+            }
             if a == 0 && count == 0 {
                 tx.execute_batch(include_str!("schema.sql"))?;
                 tx.pragma_update(None, "application_id", 0x43475253)?;
@@ -146,18 +167,38 @@ impl Store {
                 tx.execute_batch("CREATE TABLE provenance (repo TEXT PRIMARY KEY REFERENCES repo(id) ON DELETE CASCADE, data TEXT NOT NULL); PRAGMA user_version=4;")?;
             }
             validate(&tx)?;
+            #[cfg(unix)]
+            if selected_created {
+                let file = wal_file.as_ref().context("missing selected archive identity")?;
+                ensure!(file.state()? == crate::ArchivePathState::Same && !crate::wal_path::native_file_moved(&tx)?, "selected archive identity changed during initialization");
+            }
             crate::config_guard::prepare(&tx)?;
             crate::edge_semantics::prepare(&tx)?;
+            #[cfg(unix)]
+            if selected_created {
+                let file = wal_file.as_ref().context("missing selected archive identity")?;
+                ensure!(file.state()? == crate::ArchivePathState::Same && !crate::wal_path::native_file_moved(&tx)?, "selected archive identity changed before schema commit");
+            }
             tx.commit()?;
+            #[cfg(unix)]
+            if selected_created {
+                let file = wal_file.as_ref().context("missing selected archive identity")?;
+                ensure!(file.state()? == crate::ArchivePathState::Same && !crate::wal_path::native_file_moved(&db)?, "selected archive identity changed before WAL setup");
+            }
             db.pragma_update(None, "journal_mode", "WAL")?;
         }
         let mut store = Self { db, wal_file };
-        if !ro {
+        if !ro && !selected_created {
             store.configure_writer_wal()?;
             store.db.set_db_config(
                 rusqlite::config::DbConfig::SQLITE_DBCONFIG_NO_CKPT_ON_CLOSE,
                 false,
             )?;
+        }
+        if selected_created {
+            store.verify_writer_identity()?;
+            // NO_CKPT_ON_CLOSE remains enabled. A selected writer never runs
+            // implicit WAL healing against a rebound pathname.
         }
         Ok(store)
     }

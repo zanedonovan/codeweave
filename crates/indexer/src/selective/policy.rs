@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 use std::fs::File;
 use std::path::Path;
 
-pub(super) fn path(s: &str) -> Result<()> {
+pub(super) fn canonical_components(s: &str) -> Result<()> {
     ensure!(
         s.len() <= 4096
             && !s.is_empty()
@@ -16,6 +16,10 @@ pub(super) fn path(s: &str) -> Result<()> {
                     .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-' | b'.'))),
         "noncanonical or unsupported scoped file path"
     );
+    Ok(())
+}
+pub(super) fn path(s: &str) -> Result<()> {
+    canonical_components(s)?;
     ensure!(
         (s.ends_with(".ts") && !s.ends_with(".d.ts")) || s.ends_with(".js"),
         "scope supports plain .ts and .js source only"

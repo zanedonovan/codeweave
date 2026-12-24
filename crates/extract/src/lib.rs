@@ -3,6 +3,8 @@
 mod decode;
 mod delphi_forms;
 mod identity;
+mod file_local;
+pub use file_local::{certified_file_local, file_local_language};
 mod language;
 mod preparse;
 pub use preparse::CFamilyRule;

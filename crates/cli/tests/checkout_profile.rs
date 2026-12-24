@@ -294,3 +294,190 @@ fn replacing_checkout_at_same_absolute_name_requires_rebinding_even_when_source_
         .ok(&["node", "-p", f.path(), "src/util.ts"])
         .contains("source-only-marker"));
 }
+
+#[cfg(all(
+    target_os = "linux",
+    any(target_arch = "x86_64", target_arch = "aarch64")
+))]
+mod selected_first {
+    use super::*;
+    fn cmd(db: &std::path::Path, args: &[&str]) -> Output {
+        Command::new(env!("CARGO_BIN_EXE_codeweave"))
+            .arg("--db")
+            .arg(db)
+            .args(args)
+            .env_remove("SPANNERCG_REPO")
+            .env_remove("SPANNERCG_DB")
+            .output()
+            .unwrap()
+    }
+    fn ok(db: &std::path::Path, args: &[&str]) -> Value {
+        let o = cmd(db, args);
+        assert!(
+            o.status.success(),
+            "{args:?}: {}",
+            String::from_utf8_lossy(&o.stderr)
+        );
+        serde_json::from_slice(&o.stdout).unwrap()
+    }
+    fn fail(db: &std::path::Path, args: &[&str]) {
+        let o = cmd(db, args);
+        assert!(
+            !o.status.success(),
+            "unexpected selected publication {args:?}"
+        );
+    }
+    fn setup() -> (TempDir, PathBuf, PathBuf) {
+        let t = tempdir().unwrap();
+        let root = t.path().join("checkout");
+        fs::create_dir(&root).unwrap();
+        let root = root.canonicalize().unwrap();
+        let db = t.path().canonicalize().unwrap().join("graph.sqlite");
+        fs::write(root.join("app.yaml"), "name: test\n").unwrap();
+        fs::write(root.join("view.twig"), "{{ title }}\n").unwrap();
+        fs::write(root.join("application.properties"), "server.port=8080\n").unwrap();
+        fs::write(root.join("unselected.yaml"), "other: true\n").unwrap();
+        (t, root, db)
+    }
+    #[test]
+    fn actual_selected_first_warm_and_explicit_full_transition() {
+        let (_t, root, db) = setup();
+        let root = root.to_str().unwrap();
+        let args = [
+            "--repo",
+            "r",
+            "sync",
+            root,
+            "--path",
+            "app.yaml",
+            "--path",
+            "view.twig",
+            "--path",
+            "application.properties",
+        ];
+        let first = ok(&db, &args);
+        assert_eq!(first["published"], true);
+        assert_eq!(first["files"], 3);
+        assert_eq!(first["nodes"], 1);
+        assert_eq!(first["skippedUnsupported"], 0);
+        assert_eq!(first["selectedScope"]["kind"], "fileLocalSelected");
+        assert!(first.get("publicationScan").is_none());
+        let store = cg_core::Store::open_read_only(&db).unwrap();
+        let snap = store.snapshot("r").unwrap().unwrap();
+        assert_eq!(
+            snap.files
+                .iter()
+                .map(|f| f.path.as_str())
+                .collect::<Vec<_>>(),
+            ["app.yaml", "application.properties", "view.twig"]
+        );
+        assert!(snap.files.iter().all(|f| f.source.is_none()));
+        let status = ok(&db, &["--repo", "r", "--json", "status"]);
+        assert_eq!(status["index"]["state"], "publishedUnqualified");
+        assert!(status["index"]["scan"].is_null());
+        assert_eq!(status["index"]["scope"]["files"], 3);
+        let pin = store.read_view().unwrap();
+        let noop = ok(&db, &args);
+        assert_eq!(noop["published"], false);
+        assert_eq!(noop["revision"], first["revision"]);
+        fs::write(std::path::Path::new(root).join("app.yaml"), "name: rest\n").unwrap();
+        let warm = ok(&db, &args);
+        assert_eq!(warm["published"], true);
+        assert_ne!(warm["revision"], first["revision"]);
+        assert_eq!(
+            pin.snapshot_revision("r").unwrap(),
+            first["revision"].as_str().unwrap()
+        );
+        fail(&db, &["--repo", "r", "sync", root, "--path", "app.yaml"]);
+        fail(
+            &db,
+            &[
+                "--repo",
+                "r",
+                "repair-derived",
+                root,
+                "--at-revision",
+                warm["revision"].as_str().unwrap(),
+                "--yes",
+            ],
+        );
+        let full = ok(&db, &["--repo", "r", "index", root]);
+        assert_eq!(full["files"], 4);
+        assert_ne!(full["revision"], warm["revision"]);
+        let fresh = db.with_file_name("fresh.sqlite");
+        let independent = ok(&fresh, &["--repo", "r", "index", root]);
+        assert_eq!(full["revision"], independent["revision"]);
+        assert_eq!(
+            cg_core::Store::open_read_only(&db)
+                .unwrap()
+                .snapshot("r")
+                .unwrap()
+                .unwrap()
+                .files,
+            cg_core::Store::open_read_only(&fresh)
+                .unwrap()
+                .snapshot("r")
+                .unwrap()
+                .unwrap()
+                .files
+        );
+        assert_eq!(
+            pin.snapshot_revision("r").unwrap(),
+            first["revision"].as_str().unwrap()
+        );
+    }
+    #[test]
+    fn invalid_fresh_selected_has_no_db_or_lease_and_cannot_erase_existing_scope() {
+        let (_t, root, db) = setup();
+        let p = root.to_str().unwrap();
+        let lease = db.with_file_name("graph.sqlite.writer.lock");
+        let args = [
+            "--repo",
+            "r",
+            "sync",
+            p,
+            "--path",
+            "app.yaml",
+            "--path",
+            "view.twig",
+        ];
+        fs::write(root.join("view.twig"), "{% include 'other.twig' %}").unwrap();
+        fail(&db, &args);
+        assert!(!db.exists() && !lease.exists());
+        fs::write(root.join("view.twig"), "{{ title }}\n").unwrap();
+        let side = db.with_file_name("graph.sqlite-wal");
+        fs::write(&side, b"stale").unwrap();
+        fail(&db, &args);
+        assert!(!db.exists() && !lease.exists());
+        assert_eq!(fs::read(&side).unwrap(), b"stale");
+        fs::remove_file(side).unwrap();
+        fail(&db, &["sync", p, "--path", "app.yaml"]);
+        assert!(!db.exists() && !lease.exists());
+        let initial = ok(&db, &["setup", "--create-repo", "r"]);
+        let other = ok(&db, &["setup", "--create-repo", "peer"]);
+        fail(&db, &["--repo", "unknown", "sync", p, "--path", "app.yaml"]);
+        let reader = cg_core::Store::open_read_only(&db).unwrap();
+        let pin = reader.read_view().unwrap();
+        let first = ok(&db, &args);
+        assert_eq!(first["files"], 2);
+        assert_eq!(
+            pin.snapshot_revision("r").unwrap(),
+            initial["revision"].as_str().unwrap()
+        );
+        assert_eq!(
+            pin.snapshot_revision("peer").unwrap(),
+            other["revision"].as_str().unwrap()
+        );
+        fs::remove_file(root.join("view.twig")).unwrap();
+        fail(&db, &args);
+        let fresh = cg_core::Store::open_read_only(&db).unwrap();
+        assert_eq!(
+            fresh.revision("r").unwrap().as_deref(),
+            first["revision"].as_str()
+        );
+        assert_eq!(
+            fresh.revision("peer").unwrap().as_deref(),
+            other["revision"].as_str()
+        );
+    }
+}
