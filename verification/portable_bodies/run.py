@@ -83,7 +83,8 @@ def checked_cases(result, code, stderr, base, expected_count=14, files=FILES):
 
 def lane(base, upstream, exe, port, pinned, *, pattern=PATTERN, expected_count=14,
          adapter_path=HERE/"adapter.mjs", support_modules=None, require_assertions=False, allow_watch=False,
-         alias_names=("../src/extraction/grammars","../src/project-config","../src/extraction","../src/index","../src")):
+         alias_names=("../src/extraction/grammars","../src/project-config","../src/extraction","../src/index","../src"),
+         vitest_runner=None):
     root=base/("native" if port else "reference")
     tests=root/"__tests__";tests.mkdir(parents=True)
     (root/"node_modules").symlink_to(upstream/"node_modules")
@@ -114,7 +115,8 @@ def lane(base, upstream, exe, port, pinned, *, pattern=PATTERN, expected_count=1
              SPANNERCG_NO_DAEMON="1",SPANNERCG_NO_WATCH="0" if allow_watch else "1",SPANNERCG_WORKERS="1",
              NO_COLOR="1")
     out=root/"result.json"
-    r=subprocess.run(["node",upstream/"node_modules/vitest/vitest.mjs","run","--root",root,
+    run_vitest = subprocess.run if vitest_runner is None else vitest_runner
+    r=run_vitest(["node",upstream/"node_modules/vitest/vitest.mjs","run","--root",root,
                       "--config",root/"vitest.config.mjs","--reporter=json","--outputFile",out,
                       "--testNamePattern",pattern,*bodies],env=env,cwd=root,capture_output=True,timeout=240)
     if not out.exists():raise RuntimeError(r.stderr.decode()[-1500:])
