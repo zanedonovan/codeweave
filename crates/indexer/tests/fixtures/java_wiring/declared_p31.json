@@ -1,0 +1,798 @@
+[
+  {
+    "name": "qualified_literal_overloads",
+    "files": {
+      "pom.xml": "<project/>\n",
+      "src/main/java/api/Port.java": "package api;\npublic interface Port {\n  Data read(int count, Data input);\n  int read(Data input, int count);\n  void stop();\n}\n",
+      "src/main/java/api/Data.java": "package api;\npublic class Data {}\n",
+      "src/main/java/impl/Driver.java": "package impl;\nimport api.Port;\nimport api.Data;\nimport org.springframework.stereotype.Service;\n@Service(value=\"driver\")\npublic final class Driver implements Port {\n  @Override public Data read(int count, Data input) {return input;}\n  public int read(Data input, int count) {return count;}\n  public void stop() {}\n}\n"
+    },
+    "candidates": [
+      [
+        "src/main/java/api/Port.java",
+        3,
+        "src/main/java/impl/Driver.java",
+        7
+      ],
+      [
+        "src/main/java/api/Port.java",
+        4,
+        "src/main/java/impl/Driver.java",
+        8
+      ],
+      [
+        "src/main/java/api/Port.java",
+        5,
+        "src/main/java/impl/Driver.java",
+        9
+      ]
+    ],
+    "compiler_accepts": true
+  },
+  {
+    "name": "unannotated_typed_overloads",
+    "files": {
+      "pom.xml": "<project/>\n",
+      "src/main/java/api/Port.java": "package api;\npublic interface Port {\n  Data read(int count, Data input);\n  int read(Data input, int count);\n  void stop();\n}\n",
+      "src/main/java/api/Data.java": "package api;\npublic class Data {}\n",
+      "src/main/java/impl/Driver.java": "package impl;\nimport api.Port;\nimport api.Data;\nimport org.springframework.stereotype.Service;\n// no stereotype\npublic final class Driver implements Port {\n  @Override public Data read(int count, Data input) {return input;}\n  public int read(Data input, int count) {return count;}\n  public void stop() {}\n}\n"
+    },
+    "candidates": [
+      [
+        "src/main/java/api/Port.java",
+        3,
+        "src/main/java/impl/Driver.java",
+        7
+      ],
+      [
+        "src/main/java/api/Port.java",
+        4,
+        "src/main/java/impl/Driver.java",
+        8
+      ],
+      [
+        "src/main/java/api/Port.java",
+        5,
+        "src/main/java/impl/Driver.java",
+        9
+      ]
+    ],
+    "compiler_accepts": true
+  },
+  {
+    "name": "qualified_repository_marker",
+    "files": {
+      "pom.xml": "<project/>\n",
+      "src/main/java/api/Port.java": "package api;\npublic interface Port {\n  Data read(int count, Data input);\n  int read(Data input, int count);\n  void stop();\n}\n",
+      "src/main/java/api/Data.java": "package api;\npublic class Data {}\n",
+      "src/main/java/impl/Driver.java": "package impl;\nimport api.Port;\nimport api.Data;\nimport org.springframework.stereotype.Service;\n@org.springframework.stereotype.Repository\npublic final class Driver implements Port {\n  @Override public Data read(int count, Data input) {return input;}\n  public int read(Data input, int count) {return count;}\n  public void stop() {}\n}\n"
+    },
+    "candidates": [
+      [
+        "src/main/java/api/Port.java",
+        3,
+        "src/main/java/impl/Driver.java",
+        7
+      ],
+      [
+        "src/main/java/api/Port.java",
+        4,
+        "src/main/java/impl/Driver.java",
+        8
+      ],
+      [
+        "src/main/java/api/Port.java",
+        5,
+        "src/main/java/impl/Driver.java",
+        9
+      ]
+    ],
+    "compiler_accepts": true
+  },
+  {
+    "name": "qualified_controller_marker",
+    "files": {
+      "pom.xml": "<project/>\n",
+      "src/main/java/api/Port.java": "package api;\npublic interface Port {\n  Data read(int count, Data input);\n  int read(Data input, int count);\n  void stop();\n}\n",
+      "src/main/java/api/Data.java": "package api;\npublic class Data {}\n",
+      "src/main/java/impl/Driver.java": "package impl;\nimport api.Port;\nimport api.Data;\nimport org.springframework.stereotype.Service;\n@org.springframework.stereotype.Controller\npublic final class Driver implements Port {\n  @Override public Data read(int count, Data input) {return input;}\n  public int read(Data input, int count) {return count;}\n  public void stop() {}\n}\n"
+    },
+    "candidates": [
+      [
+        "src/main/java/api/Port.java",
+        3,
+        "src/main/java/impl/Driver.java",
+        7
+      ],
+      [
+        "src/main/java/api/Port.java",
+        4,
+        "src/main/java/impl/Driver.java",
+        8
+      ],
+      [
+        "src/main/java/api/Port.java",
+        5,
+        "src/main/java/impl/Driver.java",
+        9
+      ]
+    ],
+    "compiler_accepts": true
+  },
+  {
+    "name": "qualified_component_value",
+    "files": {
+      "pom.xml": "<project/>\n",
+      "src/main/java/api/Port.java": "package api;\npublic interface Port {\n  Data read(int count, Data input);\n  int read(Data input, int count);\n  void stop();\n}\n",
+      "src/main/java/api/Data.java": "package api;\npublic class Data {}\n",
+      "src/main/java/impl/Driver.java": "package impl;\nimport api.Port;\nimport api.Data;\nimport org.springframework.stereotype.Service;\n@org.springframework.stereotype.Component(\"driver\")\npublic final class Driver implements Port {\n  @Override public Data read(int count, Data input) {return input;}\n  public int read(Data input, int count) {return count;}\n  public void stop() {}\n}\n"
+    },
+    "candidates": [
+      [
+        "src/main/java/api/Port.java",
+        3,
+        "src/main/java/impl/Driver.java",
+        7
+      ],
+      [
+        "src/main/java/api/Port.java",
+        4,
+        "src/main/java/impl/Driver.java",
+        8
+      ],
+      [
+        "src/main/java/api/Port.java",
+        5,
+        "src/main/java/impl/Driver.java",
+        9
+      ]
+    ],
+    "compiler_accepts": true
+  },
+  {
+    "name": "empty_annotation_arguments",
+    "files": {
+      "pom.xml": "<project/>\n",
+      "src/main/java/api/Port.java": "package api;\npublic interface Port {\n  Data read(int count, Data input);\n  int read(Data input, int count);\n  void stop();\n}\n",
+      "src/main/java/api/Data.java": "package api;\npublic class Data {}\n",
+      "src/main/java/impl/Driver.java": "package impl;\nimport api.Port;\nimport api.Data;\nimport org.springframework.stereotype.Service;\n@Service()\npublic final class Driver implements Port {\n  @Override public Data read(int count, Data input) {return input;}\n  public int read(Data input, int count) {return count;}\n  public void stop() {}\n}\n"
+    },
+    "candidates": [
+      [
+        "src/main/java/api/Port.java",
+        3,
+        "src/main/java/impl/Driver.java",
+        7
+      ],
+      [
+        "src/main/java/api/Port.java",
+        4,
+        "src/main/java/impl/Driver.java",
+        8
+      ],
+      [
+        "src/main/java/api/Port.java",
+        5,
+        "src/main/java/impl/Driver.java",
+        9
+      ]
+    ],
+    "compiler_accepts": true
+  },
+  {
+    "name": "unrelated_unsupported_method",
+    "files": {
+      "pom.xml": "<project/>\n",
+      "src/main/java/api/Port.java": "package api;\npublic interface Port {\n  Data read(int count, Data input);\n  int read(Data input, int count);\n  void stop();\n}\n",
+      "src/main/java/api/Data.java": "package api;\npublic class Data {}\n",
+      "src/main/java/impl/Driver.java": "package impl;\nimport api.Port;\nimport api.Data;\nimport org.springframework.stereotype.Service;\n@Service(value=\"driver\")\npublic final class Driver implements Port {\n  @Override public Data read(int count, Data input) {return input;}\n  public int read(Data input, int count) {return count;}\n  public void stop() {}\n  public String unrelated(String x) { return x; }\n}\n"
+    },
+    "candidates": [
+      [
+        "src/main/java/api/Port.java",
+        3,
+        "src/main/java/impl/Driver.java",
+        7
+      ],
+      [
+        "src/main/java/api/Port.java",
+        4,
+        "src/main/java/impl/Driver.java",
+        8
+      ],
+      [
+        "src/main/java/api/Port.java",
+        5,
+        "src/main/java/impl/Driver.java",
+        9
+      ]
+    ],
+    "compiler_accepts": true
+  },
+  {
+    "name": "unknown_annotation",
+    "files": {
+      "pom.xml": "<project/>\n",
+      "src/main/java/api/Port.java": "package api;\npublic interface Port {\n  Data read(int count, Data input);\n  int read(Data input, int count);\n  void stop();\n}\n",
+      "src/main/java/api/Data.java": "package api;\npublic class Data {}\n",
+      "src/main/java/impl/Driver.java": "package impl;\nimport api.Port;\nimport api.Data;\nimport company.Service;\n@Service(value=\"driver\")\npublic final class Driver implements Port {\n  @Override public Data read(int count, Data input) {return input;}\n  public int read(Data input, int count) {return count;}\n  public void stop() {}\n}\n",
+      "src/main/java/company/Service.java": "package company; public @interface Service { String value() default \"\"; }\n"
+    },
+    "candidates": [],
+    "compiler_accepts": true
+  },
+  {
+    "name": "counterfeit_provider_with_trivia",
+    "files": {
+      "pom.xml": "<project/>\n",
+      "src/main/java/api/Port.java": "package api;\npublic interface Port {\n  Data read(int count, Data input);\n  int read(Data input, int count);\n  void stop();\n}\n",
+      "src/main/java/api/Data.java": "package api;\npublic class Data {}\n",
+      "src/main/java/impl/Driver.java": "package impl;\nimport api.Port;\nimport api.Data;\nimport org.springframework.stereotype.Service;\n@Service(value=\"driver\")\npublic final class Driver implements Port {\n  @Override public Data read(int count, Data input) {return input;}\n  public int read(Data input, int count) {return count;}\n  public void stop() {}\n}\n",
+      "src/main/java/org/springframework/stereotype/Service.java": "package org /*owner*/ . springframework . stereotype;\npublic @interface Service { String value() default \"\"; }\n"
+    },
+    "candidates": [],
+    "compiler_accepts": true
+  },
+  {
+    "name": "same_package_annotation_shadow",
+    "files": {
+      "pom.xml": "<project/>\n",
+      "src/main/java/api/Port.java": "package api;\npublic interface Port {\n  Data read(int count, Data input);\n  int read(Data input, int count);\n  void stop();\n}\n",
+      "src/main/java/api/Data.java": "package api;\npublic class Data {}\n",
+      "src/main/java/impl/Driver.java": "package impl;\nimport api.Port;\nimport api.Data;\nimport org.springframework.stereotype.Service;\n@Service(value=\"driver\")\npublic final class Driver implements Port {\n  @Override public Data read(int count, Data input) {return input;}\n  public int read(Data input, int count) {return count;}\n  public void stop() {}\n}\n",
+      "src/main/java/impl/Service.java": "package impl; public @interface Service { String value() default \"\"; }\n"
+    },
+    "candidates": [],
+    "compiler_accepts": true
+  },
+  {
+    "name": "wildcard_import",
+    "files": {
+      "pom.xml": "<project/>\n",
+      "src/main/java/api/Port.java": "package api;\npublic interface Port {\n  Data read(int count, Data input);\n  int read(Data input, int count);\n  void stop();\n}\n",
+      "src/main/java/api/Data.java": "package api;\npublic class Data {}\n",
+      "src/main/java/impl/Driver.java": "package impl;\nimport api.Port;\nimport api.Data;\nimport org.springframework.stereotype.*;\n@Service(value=\"driver\")\npublic final class Driver implements Port {\n  @Override public Data read(int count, Data input) {return input;}\n  public int read(Data input, int count) {return count;}\n  public void stop() {}\n}\n"
+    },
+    "candidates": [],
+    "compiler_accepts": true
+  },
+  {
+    "name": "computed_annotation_argument",
+    "files": {
+      "pom.xml": "<project/>\n",
+      "src/main/java/api/Port.java": "package api;\npublic interface Port {\n  Data read(int count, Data input);\n  int read(Data input, int count);\n  void stop();\n}\n",
+      "src/main/java/api/Data.java": "package api;\npublic class Data {}\n",
+      "src/main/java/impl/Driver.java": "package impl;\nimport api.Port;\nimport api.Data;\nimport org.springframework.stereotype.Service;\n@Service(\"dr\"+\"iver\")\npublic final class Driver implements Port {\n  @Override public Data read(int count, Data input) {return input;}\n  public int read(Data input, int count) {return count;}\n  public void stop() {}\n}\n"
+    },
+    "candidates": [],
+    "compiler_accepts": true
+  },
+  {
+    "name": "escaped_annotation_argument",
+    "files": {
+      "pom.xml": "<project/>\n",
+      "src/main/java/api/Port.java": "package api;\npublic interface Port {\n  Data read(int count, Data input);\n  int read(Data input, int count);\n  void stop();\n}\n",
+      "src/main/java/api/Data.java": "package api;\npublic class Data {}\n",
+      "src/main/java/impl/Driver.java": "package impl;\nimport api.Port;\nimport api.Data;\nimport org.springframework.stereotype.Service;\n@Service(\"dr\\u0069ver\")\npublic final class Driver implements Port {\n  @Override public Data read(int count, Data input) {return input;}\n  public int read(Data input, int count) {return count;}\n  public void stop() {}\n}\n"
+    },
+    "candidates": [],
+    "compiler_accepts": true
+  },
+  {
+    "name": "duplicate_annotation",
+    "files": {
+      "pom.xml": "<project/>\n",
+      "src/main/java/api/Port.java": "package api;\npublic interface Port {\n  Data read(int count, Data input);\n  int read(Data input, int count);\n  void stop();\n}\n",
+      "src/main/java/api/Data.java": "package api;\npublic class Data {}\n",
+      "src/main/java/impl/Driver.java": "package impl;\nimport api.Port;\nimport api.Data;\nimport org.springframework.stereotype.Service;\n@Service @Service\npublic final class Driver implements Port {\n  @Override public Data read(int count, Data input) {return input;}\n  public int read(Data input, int count) {return count;}\n  public void stop() {}\n}\n"
+    },
+    "candidates": [],
+    "compiler_accepts": false
+  },
+  {
+    "name": "wrong_order_or_primitive",
+    "files": {
+      "pom.xml": "<project/>\n",
+      "src/main/java/api/Port.java": "package api;\npublic interface Port {\n  Data read(int count, Data input);\n  int read(Data input, int count);\n  void stop();\n}\n",
+      "src/main/java/api/Data.java": "package api;\npublic class Data {}\n",
+      "src/main/java/impl/Driver.java": "package impl;\nimport api.Port;\nimport api.Data;\nimport org.springframework.stereotype.Service;\n@Service(value=\"driver\")\npublic final class Driver implements Port {\n  @Override public Data read(long count, Data input) {return input;}\n  public int read(Data input, int count) {return count;}\n  public void stop() {}\n}\n"
+    },
+    "candidates": [],
+    "compiler_accepts": false
+  },
+  {
+    "name": "wrong_nominal_type",
+    "files": {
+      "pom.xml": "<project/>\n",
+      "src/main/java/api/Port.java": "package api;\npublic interface Port {\n  Data read(int count, Data input);\n  int read(Data input, int count);\n  void stop();\n}\n",
+      "src/main/java/api/Data.java": "package api;\npublic class Data {}\n",
+      "src/main/java/impl/Driver.java": "package impl;\nimport api.Port;\nimport api.Data;\nimport org.springframework.stereotype.Service;\n@Service(value=\"driver\")\npublic final class Driver implements Port {\n  @Override public Data read(int count, other.Data input) {return input;}\n  public int read(Data input, int count) {return count;}\n  public void stop() {}\n}\n",
+      "src/main/java/other/Data.java": "package other; public class Data {}\n"
+    },
+    "candidates": [],
+    "compiler_accepts": false
+  },
+  {
+    "name": "wrong_return_type",
+    "files": {
+      "pom.xml": "<project/>\n",
+      "src/main/java/api/Port.java": "package api;\npublic interface Port {\n  Data read(int count, Data input);\n  int read(Data input, int count);\n  void stop();\n}\n",
+      "src/main/java/api/Data.java": "package api;\npublic class Data {}\n",
+      "src/main/java/impl/Driver.java": "package impl;\nimport api.Port;\nimport api.Data;\nimport org.springframework.stereotype.Service;\n@Service(value=\"driver\")\npublic final class Driver implements Port {\n  @Override public Object read(int count, Data input) {return input;}\n  public int read(Data input, int count) {return count;}\n  public void stop() {}\n}\n"
+    },
+    "candidates": [],
+    "compiler_accepts": false
+  },
+  {
+    "name": "private_requirement",
+    "files": {
+      "pom.xml": "<project/>\n",
+      "src/main/java/api/Port.java": "package api;\npublic interface Port {\n  Data read(int count, Data input);\n  int read(Data input, int count);\n  void stop();\n}\n",
+      "src/main/java/api/Data.java": "package api;\npublic class Data {}\n",
+      "src/main/java/impl/Driver.java": "package impl;\nimport api.Port;\nimport api.Data;\nimport org.springframework.stereotype.Service;\n@Service(value=\"driver\")\npublic final class Driver implements Port {\n  @Override public Data read(int count, Data input) {return input;}\n  public int read(Data input, int count) {return count;}\n  private void stop() {}\n}\n"
+    },
+    "candidates": [],
+    "compiler_accepts": false
+  },
+  {
+    "name": "static_requirement",
+    "files": {
+      "pom.xml": "<project/>\n",
+      "src/main/java/api/Port.java": "package api;\npublic interface Port {\n  Data read(int count, Data input);\n  int read(Data input, int count);\n  void stop();\n}\n",
+      "src/main/java/api/Data.java": "package api;\npublic class Data {}\n",
+      "src/main/java/impl/Driver.java": "package impl;\nimport api.Port;\nimport api.Data;\nimport org.springframework.stereotype.Service;\n@Service(value=\"driver\")\npublic final class Driver implements Port {\n  @Override public Data read(int count, Data input) {return input;}\n  public int read(Data input, int count) {return count;}\n  public static void stop() {}\n}\n"
+    },
+    "candidates": [],
+    "compiler_accepts": false
+  },
+  {
+    "name": "missing_requirement",
+    "files": {
+      "pom.xml": "<project/>\n",
+      "src/main/java/api/Port.java": "package api;\npublic interface Port {\n  Data read(int count, Data input);\n  int read(Data input, int count);\n  void stop();\n}\n",
+      "src/main/java/api/Data.java": "package api;\npublic class Data {}\n",
+      "src/main/java/impl/Driver.java": "package impl;\nimport api.Port;\nimport api.Data;\nimport org.springframework.stereotype.Service;\n@Service(value=\"driver\")\npublic final class Driver implements Port {\n  @Override public Data read(int count, Data input) {return input;}\n  public int read(Data input, int count) {return count;}\n\n}\n"
+    },
+    "candidates": [],
+    "compiler_accepts": false
+  },
+  {
+    "name": "unbound_extra_overload",
+    "files": {
+      "pom.xml": "<project/>\n",
+      "src/main/java/api/Port.java": "package api;\npublic interface Port {\n  Data read(int count, Data input);\n  int read(Data input, int count);\n  void stop();\n}\n",
+      "src/main/java/api/Data.java": "package api;\npublic class Data {}\n",
+      "src/main/java/impl/Driver.java": "package impl;\nimport api.Port;\nimport api.Data;\nimport org.springframework.stereotype.Service;\n@Service(value=\"driver\")\npublic final class Driver implements Port {\n  @Override public Data read(int count, Data input) {return input;}\n  public int read(Data input, int count) {return count;}\n  public void stop() {}\n  public String read(String x) { return x; }\n}\n"
+    },
+    "candidates": [],
+    "compiler_accepts": true
+  },
+  {
+    "name": "generic_extra_overload",
+    "files": {
+      "pom.xml": "<project/>\n",
+      "src/main/java/api/Port.java": "package api;\npublic interface Port {\n  Data read(int count, Data input);\n  int read(Data input, int count);\n  void stop();\n}\n",
+      "src/main/java/api/Data.java": "package api;\npublic class Data {}\n",
+      "src/main/java/impl/Driver.java": "package impl;\nimport api.Port;\nimport api.Data;\nimport org.springframework.stereotype.Service;\n@Service(value=\"driver\")\npublic final class Driver implements Port {\n  @Override public Data read(int count, Data input) {return input;}\n  public int read(Data input, int count) {return count;}\n  public <X> X read(X x) {return x;}\n  public void stop() {}\n}\n"
+    },
+    "candidates": [],
+    "compiler_accepts": true
+  },
+  {
+    "name": "array_extra_overload",
+    "files": {
+      "pom.xml": "<project/>\n",
+      "src/main/java/api/Port.java": "package api;\npublic interface Port {\n  Data read(int count, Data input);\n  int read(Data input, int count);\n  void stop();\n}\n",
+      "src/main/java/api/Data.java": "package api;\npublic class Data {}\n",
+      "src/main/java/impl/Driver.java": "package impl;\nimport api.Port;\nimport api.Data;\nimport org.springframework.stereotype.Service;\n@Service(value=\"driver\")\npublic final class Driver implements Port {\n  @Override public Data read(int count, Data input) {return input;}\n  public int read(Data input, int count) {return count;}\n  public int read(byte[] x){return 1;}\n  public void stop() {}\n}\n"
+    },
+    "candidates": [],
+    "compiler_accepts": true
+  },
+  {
+    "name": "varargs_extra_overload",
+    "files": {
+      "pom.xml": "<project/>\n",
+      "src/main/java/api/Port.java": "package api;\npublic interface Port {\n  Data read(int count, Data input);\n  int read(Data input, int count);\n  void stop();\n}\n",
+      "src/main/java/api/Data.java": "package api;\npublic class Data {}\n",
+      "src/main/java/impl/Driver.java": "package impl;\nimport api.Port;\nimport api.Data;\nimport org.springframework.stereotype.Service;\n@Service(value=\"driver\")\npublic final class Driver implements Port {\n  @Override public Data read(int count, Data input) {return input;}\n  public int read(Data input, int count) {return count;}\n  public int read(byte... x){return 1;}\n  public void stop() {}\n}\n"
+    },
+    "candidates": [],
+    "compiler_accepts": true
+  },
+  {
+    "name": "same_line_overload_collision",
+    "files": {
+      "pom.xml": "<project/>\n",
+      "src/main/java/api/Port.java": "package api;\npublic interface Port {\n  Data read(int count, Data input);\n  int read(Data input, int count);\n  void stop();\n}\n",
+      "src/main/java/api/Data.java": "package api;\npublic class Data {}\n",
+      "src/main/java/impl/Driver.java": "package impl;\nimport api.Port;\nimport api.Data;\nimport org.springframework.stereotype.Service;\n@Service(value=\"driver\")\npublic final class Driver implements Port {\n  @Override public Data read(int count, Data input) {return input;} public int read(Data input, int count) {return count;}\n  public void stop() {}\n}\n"
+    },
+    "candidates": [],
+    "compiler_accepts": true
+  },
+  {
+    "name": "inaccessible_cross_package",
+    "files": {
+      "pom.xml": "<project/>\n",
+      "src/main/java/api/Port.java": "package api;\npublic interface Port {\n  Data read(int count, Data input);\n  int read(Data input, int count);\n  void stop();\n}\n",
+      "src/main/java/api/Data.java": "package api;\nclass Data {}\n",
+      "src/main/java/impl/Driver.java": "package impl;\nimport api.Port;\nimport api.Data;\nimport org.springframework.stereotype.Service;\n@Service(value=\"driver\")\npublic final class Driver implements Port {\n  @Override public Data read(int count, Data input) {return input;}\n  public int read(Data input, int count) {return count;}\n  public void stop() {}\n}\n"
+    },
+    "candidates": [],
+    "compiler_accepts": false
+  },
+  {
+    "name": "duplicate_nominal_declaration",
+    "files": {
+      "pom.xml": "<project/>\n",
+      "src/main/java/api/Port.java": "package api;\npublic interface Port {\n  Data read(int count, Data input);\n  int read(Data input, int count);\n  void stop();\n}\n",
+      "src/main/java/api/Data.java": "package api;\npublic class Data {}\n",
+      "src/main/java/impl/Driver.java": "package impl;\nimport api.Port;\nimport api.Data;\nimport org.springframework.stereotype.Service;\n@Service(value=\"driver\")\npublic final class Driver implements Port {\n  @Override public Data read(int count, Data input) {return input;}\n  public int read(Data input, int count) {return count;}\n  public void stop() {}\n}\n",
+      "src/main/java/otherroot/Data.java": "package api; class Data {}\n"
+    },
+    "candidates": [],
+    "compiler_accepts": false
+  },
+  {
+    "name": "nonmatching_source_set",
+    "files": {
+      "pom.xml": "<project/>\n",
+      "src/main/java/api/Port.java": "package api;\npublic interface Port {\n  Data read(int count, Data input);\n  int read(Data input, int count);\n  void stop();\n}\n",
+      "src/test/java/api/Data.java": "package api;\npublic class Data {}\n",
+      "src/main/java/impl/Driver.java": "package impl;\nimport api.Port;\nimport api.Data;\nimport org.springframework.stereotype.Service;\n@Service(value=\"driver\")\npublic final class Driver implements Port {\n  @Override public Data read(int count, Data input) {return input;}\n  public int read(Data input, int count) {return count;}\n  public void stop() {}\n}\n"
+    },
+    "candidates": [],
+    "compiler_accepts": true
+  },
+  {
+    "name": "unrelated_same_named_type_shadow",
+    "files": {
+      "pom.xml": "<project/>\n",
+      "src/main/java/api/Port.java": "package api;\npublic interface Port {\n  Data read(int count, Data input);\n  int read(Data input, int count);\n  void stop();\n}\n",
+      "src/main/java/api/Data.java": "package api;\npublic class Data {}\n",
+      "src/main/java/impl/Driver.java": "package impl;\nimport api.Port;\nimport api.Data;\nimport org.springframework.stereotype.Service;\n@Service(value=\"driver\")\npublic final class Driver implements Port {\n  @Override public Data read(int count, Data input) {return input;}\n  public int read(Data input, int count) {return count;}\n  public void stop() {}\n}\n",
+      "src/main/java/impl/Data.java": "package impl; public class Data {}\n"
+    },
+    "candidates": [],
+    "compiler_accepts": true
+  },
+  {
+    "name": "local_nested_nominal_shadow",
+    "files": {
+      "pom.xml": "<project/>\n",
+      "src/main/java/api/Port.java": "package api;\npublic interface Port {\n  Data read(int count, Data input);\n  int read(Data input, int count);\n  void stop();\n}\n",
+      "src/main/java/api/Data.java": "package api;\npublic class Data {}\n",
+      "src/main/java/impl/Driver.java": "package impl;\nimport api.Port;\nimport api.Data;\nimport org.springframework.stereotype.Service;\n@Service(value=\"driver\")\npublic final class Driver implements Port {\n  @Override public Data read(int count, Data input) {return input;}\n  public int read(Data input, int count) {return count;}\n  public void stop() {} class Service {}\n}\n"
+    },
+    "candidates": [],
+    "compiler_accepts": true
+  },
+  {
+    "name": "no_implements",
+    "files": {
+      "pom.xml": "<project/>\n",
+      "src/main/java/api/Port.java": "package api;\npublic interface Port {\n  Data read(int count, Data input);\n  int read(Data input, int count);\n  void stop();\n}\n",
+      "src/main/java/api/Data.java": "package api;\npublic class Data {}\n",
+      "src/main/java/impl/Driver.java": "package impl;\nimport api.Port;\nimport api.Data;\nimport org.springframework.stereotype.Service;\n@Service(value=\"driver\")\npublic final class Driver {\n  public Data read(int count, Data input) {return input;}\n  public int read(Data input, int count) {return count;}\n  public void stop() {}\n}\n"
+    },
+    "candidates": [],
+    "compiler_accepts": true
+  },
+  {
+    "name": "unknown_return_on_annotated_niladic",
+    "files": {
+      "pom.xml": "<project/>\n",
+      "src/main/java/api/Port.java": "package api;\npublic interface Port { java.lang.String read(); }\n",
+      "src/main/java/impl/Driver.java": "package impl;\nimport api.Port;\n@org.springframework.stereotype.Service\npublic class Driver implements Port { public java.lang.String read(){return \"\";} }\n"
+    },
+    "candidates": [],
+    "compiler_accepts": true
+  },
+  {
+    "name": "old_unannotated_niladic_unbound_different_packages",
+    "files": {
+      "pom.xml": "<project/>\n",
+      "src/main/java/api/Port.java": "package api;\npublic interface Port { String read(); }\n",
+      "src/main/java/impl/Driver.java": "package impl;\nimport api.Port;\npublic class Driver implements Port { public String read(){return \"\";} }\n"
+    },
+    "candidates": [],
+    "compiler_accepts": true
+  },
+  {
+    "name": "old_unannotated_niladic_qualified",
+    "files": {
+      "pom.xml": "<project/>\n",
+      "src/main/java/api/Port.java": "package api;\npublic interface Port { java.lang.String read(); }\n",
+      "src/main/java/impl/Driver.java": "package impl;\nimport api.Port;\npublic class Driver implements Port { public java.lang.String read(){return \"\";} }\n"
+    },
+    "candidates": [
+      [
+        "src/main/java/api/Port.java",
+        2,
+        "src/main/java/impl/Driver.java",
+        3
+      ]
+    ],
+    "compiler_accepts": true
+  },
+  {
+    "name": "same_package_private_nominal",
+    "files": {
+      "pom.xml": "<project/>\n",
+      "src/main/java/api/Port.java": "package api;\npublic interface Port {\n  Data read(int count, Data input);\n  int read(Data input, int count);\n  void stop();\n}\n",
+      "src/main/java/api/Data.java": "package api;\nclass Data {}\n",
+      "src/main/java/api/Driver.java": "package api;\n// same package\n// same package\nimport org.springframework.stereotype.Service;\n@Service(value=\"driver\")\npublic final class Driver implements Port {\n  @Override public Data read(int count, Data input) {return input;}\n  public int read(Data input, int count) {return count;}\n  public void stop() {}\n}\n"
+    },
+    "candidates": [
+      [
+        "src/main/java/api/Port.java",
+        3,
+        "src/main/java/api/Driver.java",
+        7
+      ],
+      [
+        "src/main/java/api/Port.java",
+        4,
+        "src/main/java/api/Driver.java",
+        8
+      ],
+      [
+        "src/main/java/api/Port.java",
+        5,
+        "src/main/java/api/Driver.java",
+        9
+      ]
+    ],
+    "compiler_accepts": true
+  },
+  {
+    "name": "complete_bound_32",
+    "files": {
+      "pom.xml": "<project/>\n",
+      "src/main/java/api/Port.java": "package api;\npublic interface Port {\n  int m0(int n);\n  int m1(int n);\n  int m2(int n);\n  int m3(int n);\n  int m4(int n);\n  int m5(int n);\n  int m6(int n);\n  int m7(int n);\n  int m8(int n);\n  int m9(int n);\n  int m10(int n);\n  int m11(int n);\n  int m12(int n);\n  int m13(int n);\n  int m14(int n);\n  int m15(int n);\n  int m16(int n);\n  int m17(int n);\n  int m18(int n);\n  int m19(int n);\n  int m20(int n);\n  int m21(int n);\n  int m22(int n);\n  int m23(int n);\n  int m24(int n);\n  int m25(int n);\n  int m26(int n);\n  int m27(int n);\n  int m28(int n);\n  int m29(int n);\n  int m30(int n);\n  int m31(int n);\n}\n",
+      "src/main/java/impl/Driver.java": "package impl;\nimport api.Port;\n@org.springframework.stereotype.Service\npublic class Driver implements Port {\n  public int m0(int n){return n;}\n  public int m1(int n){return n;}\n  public int m2(int n){return n;}\n  public int m3(int n){return n;}\n  public int m4(int n){return n;}\n  public int m5(int n){return n;}\n  public int m6(int n){return n;}\n  public int m7(int n){return n;}\n  public int m8(int n){return n;}\n  public int m9(int n){return n;}\n  public int m10(int n){return n;}\n  public int m11(int n){return n;}\n  public int m12(int n){return n;}\n  public int m13(int n){return n;}\n  public int m14(int n){return n;}\n  public int m15(int n){return n;}\n  public int m16(int n){return n;}\n  public int m17(int n){return n;}\n  public int m18(int n){return n;}\n  public int m19(int n){return n;}\n  public int m20(int n){return n;}\n  public int m21(int n){return n;}\n  public int m22(int n){return n;}\n  public int m23(int n){return n;}\n  public int m24(int n){return n;}\n  public int m25(int n){return n;}\n  public int m26(int n){return n;}\n  public int m27(int n){return n;}\n  public int m28(int n){return n;}\n  public int m29(int n){return n;}\n  public int m30(int n){return n;}\n  public int m31(int n){return n;}\n}\n"
+    },
+    "candidates": [
+      [
+        "src/main/java/api/Port.java",
+        3,
+        "src/main/java/impl/Driver.java",
+        5
+      ],
+      [
+        "src/main/java/api/Port.java",
+        4,
+        "src/main/java/impl/Driver.java",
+        6
+      ],
+      [
+        "src/main/java/api/Port.java",
+        5,
+        "src/main/java/impl/Driver.java",
+        7
+      ],
+      [
+        "src/main/java/api/Port.java",
+        6,
+        "src/main/java/impl/Driver.java",
+        8
+      ],
+      [
+        "src/main/java/api/Port.java",
+        7,
+        "src/main/java/impl/Driver.java",
+        9
+      ],
+      [
+        "src/main/java/api/Port.java",
+        8,
+        "src/main/java/impl/Driver.java",
+        10
+      ],
+      [
+        "src/main/java/api/Port.java",
+        9,
+        "src/main/java/impl/Driver.java",
+        11
+      ],
+      [
+        "src/main/java/api/Port.java",
+        10,
+        "src/main/java/impl/Driver.java",
+        12
+      ],
+      [
+        "src/main/java/api/Port.java",
+        11,
+        "src/main/java/impl/Driver.java",
+        13
+      ],
+      [
+        "src/main/java/api/Port.java",
+        12,
+        "src/main/java/impl/Driver.java",
+        14
+      ],
+      [
+        "src/main/java/api/Port.java",
+        13,
+        "src/main/java/impl/Driver.java",
+        15
+      ],
+      [
+        "src/main/java/api/Port.java",
+        14,
+        "src/main/java/impl/Driver.java",
+        16
+      ],
+      [
+        "src/main/java/api/Port.java",
+        15,
+        "src/main/java/impl/Driver.java",
+        17
+      ],
+      [
+        "src/main/java/api/Port.java",
+        16,
+        "src/main/java/impl/Driver.java",
+        18
+      ],
+      [
+        "src/main/java/api/Port.java",
+        17,
+        "src/main/java/impl/Driver.java",
+        19
+      ],
+      [
+        "src/main/java/api/Port.java",
+        18,
+        "src/main/java/impl/Driver.java",
+        20
+      ],
+      [
+        "src/main/java/api/Port.java",
+        19,
+        "src/main/java/impl/Driver.java",
+        21
+      ],
+      [
+        "src/main/java/api/Port.java",
+        20,
+        "src/main/java/impl/Driver.java",
+        22
+      ],
+      [
+        "src/main/java/api/Port.java",
+        21,
+        "src/main/java/impl/Driver.java",
+        23
+      ],
+      [
+        "src/main/java/api/Port.java",
+        22,
+        "src/main/java/impl/Driver.java",
+        24
+      ],
+      [
+        "src/main/java/api/Port.java",
+        23,
+        "src/main/java/impl/Driver.java",
+        25
+      ],
+      [
+        "src/main/java/api/Port.java",
+        24,
+        "src/main/java/impl/Driver.java",
+        26
+      ],
+      [
+        "src/main/java/api/Port.java",
+        25,
+        "src/main/java/impl/Driver.java",
+        27
+      ],
+      [
+        "src/main/java/api/Port.java",
+        26,
+        "src/main/java/impl/Driver.java",
+        28
+      ],
+      [
+        "src/main/java/api/Port.java",
+        27,
+        "src/main/java/impl/Driver.java",
+        29
+      ],
+      [
+        "src/main/java/api/Port.java",
+        28,
+        "src/main/java/impl/Driver.java",
+        30
+      ],
+      [
+        "src/main/java/api/Port.java",
+        29,
+        "src/main/java/impl/Driver.java",
+        31
+      ],
+      [
+        "src/main/java/api/Port.java",
+        30,
+        "src/main/java/impl/Driver.java",
+        32
+      ],
+      [
+        "src/main/java/api/Port.java",
+        31,
+        "src/main/java/impl/Driver.java",
+        33
+      ],
+      [
+        "src/main/java/api/Port.java",
+        32,
+        "src/main/java/impl/Driver.java",
+        34
+      ],
+      [
+        "src/main/java/api/Port.java",
+        33,
+        "src/main/java/impl/Driver.java",
+        35
+      ],
+      [
+        "src/main/java/api/Port.java",
+        34,
+        "src/main/java/impl/Driver.java",
+        36
+      ]
+    ],
+    "compiler_accepts": true
+  },
+  {
+    "name": "complete_bound_33",
+    "files": {
+      "pom.xml": "<project/>\n",
+      "src/main/java/api/Port.java": "package api;\npublic interface Port {\n  int m0(int n);\n  int m1(int n);\n  int m2(int n);\n  int m3(int n);\n  int m4(int n);\n  int m5(int n);\n  int m6(int n);\n  int m7(int n);\n  int m8(int n);\n  int m9(int n);\n  int m10(int n);\n  int m11(int n);\n  int m12(int n);\n  int m13(int n);\n  int m14(int n);\n  int m15(int n);\n  int m16(int n);\n  int m17(int n);\n  int m18(int n);\n  int m19(int n);\n  int m20(int n);\n  int m21(int n);\n  int m22(int n);\n  int m23(int n);\n  int m24(int n);\n  int m25(int n);\n  int m26(int n);\n  int m27(int n);\n  int m28(int n);\n  int m29(int n);\n  int m30(int n);\n  int m31(int n);\n  int m32(int n);\n}\n",
+      "src/main/java/impl/Driver.java": "package impl;\nimport api.Port;\n@org.springframework.stereotype.Service\npublic class Driver implements Port {\n  public int m0(int n){return n;}\n  public int m1(int n){return n;}\n  public int m2(int n){return n;}\n  public int m3(int n){return n;}\n  public int m4(int n){return n;}\n  public int m5(int n){return n;}\n  public int m6(int n){return n;}\n  public int m7(int n){return n;}\n  public int m8(int n){return n;}\n  public int m9(int n){return n;}\n  public int m10(int n){return n;}\n  public int m11(int n){return n;}\n  public int m12(int n){return n;}\n  public int m13(int n){return n;}\n  public int m14(int n){return n;}\n  public int m15(int n){return n;}\n  public int m16(int n){return n;}\n  public int m17(int n){return n;}\n  public int m18(int n){return n;}\n  public int m19(int n){return n;}\n  public int m20(int n){return n;}\n  public int m21(int n){return n;}\n  public int m22(int n){return n;}\n  public int m23(int n){return n;}\n  public int m24(int n){return n;}\n  public int m25(int n){return n;}\n  public int m26(int n){return n;}\n  public int m27(int n){return n;}\n  public int m28(int n){return n;}\n  public int m29(int n){return n;}\n  public int m30(int n){return n;}\n  public int m31(int n){return n;}\n  public int m32(int n){return n;}\n}\n"
+    },
+    "candidates": [],
+    "compiler_accepts": true
+  },
+  {
+    "name": "local_override_shadow",
+    "files": {
+      "pom.xml": "<project/>\n",
+      "src/main/java/api/Port.java": "package api;\npublic interface Port {\n  Data read(int count, Data input);\n  int read(Data input, int count);\n  void stop();\n}\n",
+      "src/main/java/api/Data.java": "package api;\npublic class Data {}\n",
+      "src/main/java/impl/Driver.java": "package impl;\nimport api.Port;\nimport api.Data;\nimport org.springframework.stereotype.Service;\n@Service(value=\"driver\")\npublic final class Driver implements Port {\n  @Override public Data read(int count, Data input) {return input;}\n  public int read(Data input, int count) {return count;}\n  public void stop() {}\n}\n",
+      "src/main/java/impl/Override.java": "package impl; public @interface Override {}\n"
+    },
+    "candidates": [],
+    "compiler_accepts": true
+  },
+  {
+    "name": "imported_counterfeit_override",
+    "files": {
+      "pom.xml": "<project/>\n",
+      "src/main/java/api/Port.java": "package api;\npublic interface Port {\n  Data read(int count, Data input);\n  int read(Data input, int count);\n  void stop();\n}\n",
+      "src/main/java/api/Data.java": "package api;\npublic class Data {}\n",
+      "src/main/java/impl/Driver.java": "package impl;\nimport api.Port;\nimport api.Data;\nimport org.springframework.stereotype.Service;\nimport other.Override;\n@Service(value=\"driver\")\npublic final class Driver implements Port {\n  @Override public Data read(int count, Data input) {return input;}\n  public int read(Data input, int count) {return count;}\n  public void stop() {}\n}\n",
+      "src/main/java/other/Override.java": "package other; public @interface Override {}\n"
+    },
+    "candidates": [],
+    "compiler_accepts": true
+  },
+  {
+    "name": "qualified_override_shadow",
+    "files": {
+      "pom.xml": "<project/>\n",
+      "src/main/java/api/Port.java": "package api;\npublic interface Port {\n  Data read(int count, Data input);\n  int read(Data input, int count);\n  void stop();\n}\n",
+      "src/main/java/api/Data.java": "package api;\npublic class Data {}\n",
+      "src/main/java/impl/Driver.java": "package impl;\nimport api.Port;\nimport api.Data;\nimport org.springframework.stereotype.Service;\n@Service(value=\"driver\")\npublic final class Driver implements Port {\n  @java.lang.Override public Data read(int count, Data input) {return input;}\n  public int read(Data input, int count) {return count;}\n  public void stop() {}\n}\n",
+      "src/main/java/impl/java.java": "package impl; public class java { public static class lang { public @interface Override {} } }\n"
+    },
+    "candidates": [],
+    "compiler_accepts": true
+  }
+]

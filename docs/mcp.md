@@ -16,6 +16,16 @@ Only `spannercg_explore` is enabled by default. Use `--tools all` or comma-separ
 
 A request body is limited to 64 KiB, serialized graph output to 2 MiB, and the graph reader pool to eight jobs. The bridge bounds JSON bodies and SSE events to 3 MiB on the wire. Cancellation marks that request's SQLite progress callback; an already-running bounded Rust operation may finish after a client disconnects. Its worker slot remains occupied until it really exits.
 
+### Optional bounded read queue
+
+By default, an occupied read pool returns its existing busy response immediately. For short bursts from concurrent agents, add `--queue-reads` to `serve --mcp`, `http`, or `connect`. Each configured admission stage permits up to eight pending requests and waits up to one second for an existing active slot. The eight active operation limit, body size/deadline, token/Origin checks and tool allowlist are unchanged. The HTTP ingress and graph stages are separate; the one-second limit is per stage, not a total request deadline. Pending HTTP bodies are not read by the application until admitted. Cancelled or dropped waiters release their waiting capacity; running blocking graph work retains its active slot until it exits. Excess or expired waiters receive the existing retryable busy/error response, with no automatic retry.
+
+### Abandoned stdio startup
+
+On Unix, `serve --mcp` and `connect` bound the wait for initial input on inherited FIFOs and connected Unix-domain stream sockets, including the socketpair used by Node launchers. Set `SPANNERCG_STARTUP_HANDSHAKE_TIMEOUT_MS` to 1–8 ASCII digits up to 86,400,000 milliseconds (default 900,000, or 15 minutes). `0` disables the guard. Malformed values fail on eligible descriptors; other streams are unchanged.
+
+This limits no-input startup only: the first available byte admits the process, but the SDK still owns parsing and negotiation. EOF and protocol errors retain SDK behavior. The bridge validates the URL and credential first, then waits for local input or EOF readiness before opening a remote connection. An open idle input reaches the deadline without any remote connection; EOF preserves the existing SDK path. HTTP listeners, active sessions, and writer/watch lifecycles are unchanged.
+
 ### Optional upstream discovery
 
 The default Codeweave catalog is deterministic: an explicit allowlist lists exactly those tools, even on tiny projects. To approximate the pinned upstream discovery behavior, pass `--upstream-surface` to `serve` or `http`. If a default repository has fewer than 500 files, discovery lists only the configured intersection with explore, search, node and list_repos. This is a listing hint, not a permission rule: an explicitly allowed but hidden tool remains callable by name, and a disabled tool is always denied. The explore description recommends 1–5 calls according to upstream file-count tiers (500, 5,000, 15,000 and 25,000). On shared HTTP, enabling this option without an explicit allowlist also permits registry discovery (list_repos) **in that DB's trust domain only**. Use an explicit allowlist to override that default. A shared server without a default repo does not guess another repository's size.
@@ -46,3 +56,13 @@ codeweave --db graph.sqlite --repo billing context 'Checkout bug' --description 
 `context` returns the query, repository and revision, ranked entry points, related nodes, and the static edges still connecting them. Every hop stays inside the selected repository. It uses the same ranker as explore; an entry point is not evidence that the program executed it. Use `--no-code` to omit snippets. Otherwise they require explicitly retained, displayable source and carry indexed path and line numbers. Configuration values, files larger than 256 KiB and unretained content are not read from the checkout.
 
 Limits: at most 32 nodes, two hops, eight code blocks and 4,096 UTF‑8 bytes per block. The structured result is capped at 25,000 compact JSON bytes; pretty printing or Markdown is a different representation. This is a local CLI command, not a new MCP grant.
+
+
+### Optional indexed Markdown responses
+
+```sh
+codeweave --db graph.sqlite --repo app serve --mcp --response-format markdown
+codeweave --db graph.sqlite --repo app http --listen 127.0.0.1:7317 --token-file reader.token --response-format markdown
+```
+
+The operator explicitly chooses Markdown for `node` and `explore`. All other tools return JSON; default `serve` and `http`, tool grants, authentication, and the foreground daemon's default output are unchanged. The official MCP response contains the real indexed text rather than a new tool or a live checkout read. Explicit file-source retention and protected configuration rules still apply. An authorized local worktree mismatch notice remains visible, and watcher metadata remains separate. See [explore](explore.md#optional-markdown) for limits and line numbering.

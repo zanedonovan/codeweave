@@ -1,5 +1,6 @@
 //! Conventional, same-checkout Kotlin source-set declaration evidence.
 //! Source directories do not attest a Gradle target or executed implementation.
+mod aliases;
 use super::{child, ident, kids, point, txt, Ast};
 use cg_core::{Edge, GraphFile, Reference};
 use std::collections::{BTreeMap, BTreeSet};
@@ -86,12 +87,24 @@ fn simple_type(n: Ast, src: &str) -> Option<String> {
 }
 fn signature(n: Ast, src: &str, expected: Option<Role>, body: bool) -> Option<Signature> {
     let mut cs = kids(n);
-    if let Some(role_expected) = expected {
+    let name = if let Some(role_expected) = expected {
         if role(n, src) != Some(role_expected) || cs.next()?.kind() != "modifiers" {
             return None;
         }
-    }
-    let name = cs.next()?;
+        cs.next()?
+    } else {
+        let first = cs.next()?;
+        // Only ordinary provider methods use role=None with a body.
+        if body
+            && first.kind() == "modifiers"
+            && txt(first, src) == "public"
+            && kids(first).count() == 1
+        {
+            cs.next()?
+        } else {
+            first
+        }
+    };
     if name.kind() != "simple_identifier" || !ident(txt(name, src)) {
         return None;
     }
@@ -196,6 +209,7 @@ struct Use {
 }
 #[derive(Default)]
 pub(super) struct Kmp {
+    aliases: aliases::Bridge,
     census: BTreeMap<Key, Vec<String>>,
     defs: BTreeMap<Key, Def>,
     uses: Vec<Use>,
@@ -256,14 +270,65 @@ fn source_args(n: Ast, src: &str) -> Option<Vec<String>> {
         })
         .collect()
 }
+fn import_bindings(root: Ast, src: &str) -> Option<BTreeMap<String, Vec<String>>> {
+    let mut imports = BTreeMap::<String, Vec<String>>::new();
+    if let Some(list) = child(root, "import_list") {
+        for n in kids(list) {
+            if n.kind() != "import_header" || txt(n, src).contains('*') {
+                return None;
+            }
+            let Some(id) = child(n, "identifier") else {
+                return None;
+            };
+            let full = txt(id, src);
+            if !full.split('.').all(ident) {
+                return None;
+            }
+            let alias = child(n, "import_alias")
+                .and_then(|a| kids(a).next())
+                .map(|a| txt(a, src))
+                .or_else(|| full.rsplit('.').next());
+            let Some(alias) = alias.filter(|a| ident(a)) else {
+                return None;
+            };
+            imports.entry(alias.into()).or_default().push(full.into());
+        }
+    }
+    Some(imports)
+}
+// Escaped source identifiers with the same ordinary ASCII spelling are
+// competing declarations, never eligible source certificates themselves.
+fn census_ident(s: &str) -> Option<&str> {
+    if ident(s) {
+        return Some(s);
+    }
+    let inner = s.strip_prefix('`')?.strip_suffix('`')?;
+    let mut chars = inner.bytes();
+    let first = chars.next()?;
+    ((first.is_ascii_alphabetic() || first == b'_')
+        && chars.all(|c| c.is_ascii_alphanumeric() || c == b'_'))
+    .then_some(inner)
+}
+fn census_package(s: &str) -> Option<String> {
+    Some(
+        s.split('.')
+            .map(census_ident)
+            .collect::<Option<Vec<_>>>()?
+            .join("."),
+    )
+}
 impl Kmp {
     pub(super) fn census(&mut self, f: &GraphFile) {
-        if f.language != "kotlin" {
-            return;
-        }
         let Some(sc) = scope(&f.path) else {
             return;
         };
+        if f.language == "java" {
+            self.aliases.census_java(f, &sc);
+            return;
+        }
+        if f.language != "kotlin" {
+            return;
+        }
         for n in &f.nodes {
             if !matches!(
                 n.kind.as_str(),
@@ -272,9 +337,9 @@ impl Kmp {
                 continue;
             }
             if let Some((pkg, name)) = n.qualified_name.split_once("::") {
-                if pkg.split('.').all(ident) && ident(name) {
+                if let (Some(pkg), Some(name)) = (census_package(pkg), census_ident(name)) {
                     if PRIMITIVES.contains(&name) {
-                        self.primitive_conflicts.insert((sc.0.clone(), pkg.into()));
+                        self.primitive_conflicts.insert((sc.0.clone(), pkg.clone()));
                     }
                     self.census
                         .entry((sc.clone(), format!("{pkg}.{name}")))
@@ -301,6 +366,9 @@ impl Kmp {
             return;
         }
         let primitive_opaque = primitive_import_conflict(root, src);
+        if !primitive_opaque {
+            self.aliases.scan(f, root, src, &sc, &pkg);
+        }
         for n in kids(root) {
             if primitive_opaque {
                 continue;
@@ -333,7 +401,9 @@ impl Kmp {
             let Some(node) = candidates.next() else {
                 continue;
             };
-            if candidates.next().is_some() {
+            if candidates.next().is_some()
+                || f.nodes.iter().filter(|n| n.id == node.id).count() != 1
+            {
                 continue;
             }
             self.defs.insert(
@@ -351,29 +421,9 @@ impl Kmp {
         if sc.1 != "commonMain" {
             return;
         }
-        let mut imports = BTreeMap::<String, Vec<String>>::new();
-        if let Some(list) = child(root, "import_list") {
-            for n in kids(list) {
-                if n.kind() != "import_header" || txt(n, src).contains('*') {
-                    return;
-                }
-                let Some(id) = child(n, "identifier") else {
-                    return;
-                };
-                let full = txt(id, src);
-                if !full.split('.').all(ident) {
-                    return;
-                }
-                let alias = child(n, "import_alias")
-                    .and_then(|a| kids(a).next())
-                    .map(|a| txt(a, src))
-                    .or_else(|| full.rsplit('.').next());
-                let Some(alias) = alias.filter(|a| ident(a)) else {
-                    return;
-                };
-                imports.entry(alias.into()).or_default().push(full.into());
-            }
-        }
+        let Some(imports) = import_bindings(root, src) else {
+            return;
+        };
         let mut masked = BTreeSet::new();
         let mut calls = BTreeMap::<(u32, u32, &str), Vec<String>>::new();
         let mut pending = vec![root];
@@ -438,26 +488,30 @@ impl Kmp {
             });
         }
     }
-    fn unique(&self, k: &Key) -> Option<&Def> {
+    fn unique_id(&self, k: &Key, id: &str) -> bool {
         if self.opaque.contains(&k.0) {
-            return None;
+            return false;
         }
-        let (pkg, _) = k.1.rsplit_once('.')?;
-        // A plain type token in another recognized source set of the same
-        // module can shadow the language primitive on one compile target.
+        let Some((pkg, _)) = k.1.rsplit_once('.') else {
+            return false;
+        };
+        // Primitive type spellings must remain unambiguous in the module.
         if self
             .primitive_conflicts
             .contains(&(k.0 .0.clone(), pkg.into()))
         {
-            return None;
+            return false;
         }
-        let [id] = self.census.get(k)?.as_slice() else {
-            return None;
-        };
-        self.defs.get(k).filter(|d| &d.id == id)
+        self.census
+            .get(k)
+            .is_some_and(|ids| matches!(ids.as_slice(),[one]if one==id))
+    }
+    fn unique(&self, k: &Key) -> Option<&Def> {
+        let d = self.defs.get(k)?;
+        self.unique_id(k, &d.id).then_some(d)
     }
     pub(super) fn apply(self, covered: &BTreeSet<&str>) -> BTreeMap<String, Vec<Edge>> {
-        let mut out = BTreeMap::<String, Vec<Edge>>::new();
+        let mut out = self.aliases.apply(&self, covered);
         for (k, a) in &self.defs {
             if a.role != Role::Actual || covered.contains(a.path.as_str()) {
                 continue;

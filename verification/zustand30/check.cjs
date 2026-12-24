@@ -1,0 +1,10 @@
+// Actual TypeScript checker and emit for exact fixture bytes, no mocked declarations.
+const fs=require('fs'),path=require('path');const root=path.resolve(process.argv[2]),up=path.resolve(process.argv[3]),sdk=path.resolve(process.argv[4]);
+const ts=require(path.join(up,'node_modules/typescript'));let names=JSON.parse(fs.readFileSync(0,'utf8')).map(p=>path.join(root,p));
+const opts={target:ts.ScriptTarget.ES2020,module:ts.ModuleKind.Node16,moduleResolution:ts.ModuleResolutionKind.Node16,strict:true,esModuleInterop:true,skipLibCheck:false,types:[],rootDir:root,outDir:path.join(root,'out')};
+const prog=ts.createProgram(names,opts);const checker=prog.getTypeChecker();
+function relative(f){const p=path.resolve(f);if(p.startsWith(root+path.sep))return path.relative(root,p).replaceAll(path.sep,'/');if(p.startsWith(sdk+path.sep))return 'sdk/'+path.relative(sdk,p).replaceAll(path.sep,'/');if(p.startsWith(up+path.sep))return 'toolchain/'+path.relative(up,p).replaceAll(path.sep,'/');return '<external-toolchain>';}
+const diag=ts.getPreEmitDiagnostics(prog).map(d=>({code:d.code,file:d.file?relative(d.file.fileName):null,line:d.file&&d.start!==undefined?d.file.getLineAndCharacterOfPosition(d.start).line+1:null,message:ts.flattenDiagnosticMessageText(d.messageText,'\n').replaceAll(root,'<fixture-root>').replaceAll(sdk,'<sdk>').replaceAll(up,'<toolchain>')}));
+let calls=[];for(const f of prog.getSourceFiles()){if(!names.includes(f.fileName))continue;function walk(n){if(ts.isCallExpression(n)){const sig=checker.getResolvedSignature(n),decl=sig?.declaration,expr=n.expression.getText(f),at=f.getLineAndCharacterOfPosition(n.getStart(f));if(sig&&decl){let bound=decl.name?.getText(decl.getSourceFile())||checker.signatureToString(sig);calls.push({file:relative(f.fileName),line:at.line+1,column:at.character,expression:expr,declarationFile:relative(decl.getSourceFile().fileName),declarationName:bound,signature:checker.signatureToString(sig)});}}ts.forEachChild(n,walk)}walk(f)}
+if(diag.length===0){const emitted=prog.emit();if(emitted.emitSkipped)throw Error('emit skipped');}
+process.stdout.write(JSON.stringify({version:ts.version,diagnostics:diag,calls}));

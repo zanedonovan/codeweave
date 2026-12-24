@@ -1,0 +1,4 @@
+- [x] Verify primary dialect contract and exact frozen original receiver/body ledger; independently review the scope.
+- [x] Implement and test bounded native factory certificate and explicit authority/target negative cases.
+- [x] Replay unchanged fixed 40 bodies, exercise actual CLI graph with cold/warm/fresh/retraction and compiler guards; run selected compiling guard faults and record exact receipts.
+- [x] Obtain independent source review, freeze scoped product/tests and preserve remaining raw differences.

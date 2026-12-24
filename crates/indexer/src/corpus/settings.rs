@@ -166,12 +166,16 @@ pub(crate) enum ProjectLeaf {
     Settings,
     CompileCommands,
     OhPackage,
+    GoMod,
+    PackageJson,
 }
 fn open_project_leaf(dir: &Dir, leaf: ProjectLeaf) -> Result<Option<std::fs::File>> {
     let name = match leaf {
         ProjectLeaf::Settings => "spannercg.json",
         ProjectLeaf::CompileCommands => "compile_commands.json",
         ProjectLeaf::OhPackage => "oh-package.json5",
+        ProjectLeaf::GoMod => "go.mod",
+        ProjectLeaf::PackageJson => "package.json",
     };
     #[cfg(unix)]
     let opened: std::io::Result<std::fs::File> = {

@@ -8,6 +8,8 @@ mod cpp_factory;
 pub mod cpp_includes;
 mod cpp_links;
 mod dispatch_evidence;
+mod direct_call_evidence;
+mod event_bus;
 mod django_urls;
 mod drupal_routes;
 mod erlang_c_links;
@@ -47,8 +49,10 @@ mod pascal_receivers;
 mod php_factory;
 mod pinia;
 mod project_paths;
+mod project_rank_hints;
 mod publication_scan;
 mod react_routes;
+mod r6_receivers;
 mod receivers;
 mod redux;
 mod registry_links;
@@ -57,7 +61,11 @@ pub mod route_candidates;
 mod rust_modules;
 mod scala_factory;
 mod selective;
-pub use selective::{checkout_identity, is_scoped_source_path, sync_paths, FullScopeRequired};
+#[cfg(unix)]
+mod repair_derived;
+#[cfg(unix)]
+pub use repair_derived::{authorize_derived_repair, reconstruct_derived};
+pub use selective::{checkout_identity, is_scoped_source_path, sync_paths, sync_watch_paths, FullScopeRequired};
 mod sidekiq;
 mod spring_events;
 mod ts_member_calls;
@@ -82,7 +90,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.69";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.74";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -179,6 +187,7 @@ fn index_impl(
         Some(fd) => corpus::scan_pinned(root, cap_std::fs::Dir::from_std_file(fd), &o.excludes)?,
         None => corpus::scan(root, &o.excludes)?,
     };
+    let rank = project_rank_hints::Capture::new(&corpus.dir, corpus.rank_stamps, corpus.rank_admitted)?;
     let paths = corpus.files.iter().map(|f| f.path.as_str()).collect();
     let (docs, outside) = overlay::align(overlay::load(&o.scip)?, &paths)?;
     if !o.scip.is_empty() && docs.is_empty() {
@@ -245,6 +254,7 @@ fn index_impl(
     let mut go_interface_bindings = go_interface_bindings::Bridge::default();
     let mut go_unpack = go_unpack::Bridge::default();
     let mut nominal_chains = nominal_chains::Bridge::default();
+    let mut r6_receivers = r6_receivers::Bridge::default();
     let mut factories = factories::Groups::default();
     let django_urls_present = corpus
         .files
@@ -263,12 +273,16 @@ fn index_impl(
     let mut cpp_links = cpp_links::Bridge::default();
     let mut rust_modules = rust_modules::Bridge::default();
     let mut dispatch = dispatch_evidence::Bridge::default();
+    let mut event_bus = event_bus::Bridge::default();
+    let mut direct_calls = BTreeMap::<String,direct_call_evidence::Sites>::new();
     let mut gin = gin::Bridge::default();
     let mut ts_member_calls = ts_member_calls::Links::default();
     let mut ts_parameter_props = ts_parameter_props::Links::default();
     let mut arkts_package = arkts_package::Bridge::default();
     let has_arkts = corpus.files.iter().any(|e| e.language == "arkts");
     let mut java_wiring = java_wiring::Bridge::default();
+    let mut compiler_java = overlay::java_dispatch::Catalog::default();
+    let has_java_scip = docs.keys().any(|p| p.ends_with(".java"));
     let mut java_factory = java_factory::Bridge::default();
     let mut native_mobile = native_mobile::Bridge::default();
     let mut go_packages = BTreeMap::<String, String>::new();
@@ -313,9 +327,13 @@ fn index_impl(
         }
         if let Some(es) = es_modules::Module::from_file(&graph, &text) {
             let typed = ts_member_calls::Links::for_file(&graph, &text, &es);
-            if let Some(unit) = selective::analyze(&graph, &text, &es, &typed) {
+            let direct = if let Some(unit) = selective::analyze(&graph, &text, &es, &typed) {
+                let direct=unit.direct.clone();
                 ordinary.insert(path.clone(), unit);
-            }
+                direct
+            } else { direct_call_evidence::Sites::parse(&graph,&text) };
+            direct_calls.insert(path.clone(),direct);
+            event_bus.scan(&graph,&text,&es);
             ts_member_calls.merge(typed);
             frontend_stores.scan(&graph, &text, &es);
             jsx_render.scan(&graph, &text, &es);
@@ -374,8 +392,11 @@ fn index_impl(
         if lang == "php" {
             php_factory.scan(&graph, &text);
         }
-        if matches!(lang.as_str(), "csharp" | "swift" | "dart") {
+        if matches!(lang.as_str(), "csharp" | "swift" | "dart" | "ruby") {
             nominal_chains.scan(&graph, &text);
+        }
+        if lang == "r" {
+            r6_receivers.scan(&graph, &text);
         }
         if lang == "java" {
             java_factory.scan(&graph, &text);
@@ -396,6 +417,9 @@ fn index_impl(
         }
 
         java_wiring.scan(&graph, &text);
+        if has_java_scip && lang == "java" {
+            compiler_java.scan(&graph, &text);
+        }
         native_mobile.scan(&graph, &text);
         drupal.scan(&graph, &text);
         laravel_events.scan(&graph, &text);
@@ -469,10 +493,8 @@ fn index_impl(
     }
     report.source_changes = SourceChanges::published(previous.as_ref(), &files);
     report.deleted = report.source_changes.removed.len();
-    frame(
-        &mut hasher,
-        &serde_json::to_vec(&java_wiring.scopes(&corpus.dir)?)?,
-    );
+    let java_scopes = java_wiring.scopes(&corpus.dir)?;
+    frame(&mut hasher, &serde_json::to_vec(&java_scopes)?);
     frame(
         &mut hasher,
         &serde_json::to_vec(&native_mobile.project_scopes(&corpus.dir)?)?,
@@ -497,6 +519,11 @@ fn index_impl(
         &mut hasher,
         &serde_json::to_vec(&nest_mounts.scopes(&corpus.dir)?)?,
     );
+    let zustand_scopes = frontend_stores.zustand_scopes(&corpus.dir)?;
+    if !zustand_scopes.is_empty() {
+        frame(&mut hasher, b"zustand-local-scopes");
+        frame(&mut hasher, &serde_json::to_vec(&zustand_scopes)?);
+    }
     let astro_pages = route_candidates::AstroPages::load(&corpus.dir, &files)?;
     frame(&mut hasher, &serde_json::to_vec(&astro_pages)?);
     let framework_evidence = route_candidates::declared_frameworks(&corpus.dir, &files)?;
@@ -556,9 +583,13 @@ fn index_impl(
         &mut hasher,
         &serde_json::to_vec(&mediatr.project_scopes(&corpus.dir)?)?,
     );
+    rank.frame(&mut hasher);
     let mut rev = format!("cg1-{flavor}:{:x}", hasher.finalize());
     report.files = files.len();
     report.scip = overlay::apply(&mut files, &docs, previous.as_ref(), outside)?;
+    for (path, edges) in compiler_java.links(&files, &docs, java_scopes.0, java_scopes.1) {
+        local_links.entry(path).or_default().extend(edges);
+    }
     for f in &mut files {
         if !o.store_source {
             f.source = None
@@ -572,6 +603,11 @@ fn index_impl(
     let declared = selective::declared(&files, &ordinary, &es_modules, &js_paths, &covered);
     celery_apps.apply(&mut files, &covered);
     let renders = jsx_render.apply(&covered, &es_modules, &js_paths);
+    for (path, indices) in frontend_stores.managed_zustand(&es_modules, &js_paths) {
+        if !covered.contains(path.as_str()) {
+            local_call_vetoes.entry(path).or_default().extend(indices.into_iter().map(|i| (i, None)));
+        }
+    }
     for (p, mut edges) in frameworks
         .apply(&mut files, &modules, &covered)
         .into_iter()
@@ -602,6 +638,7 @@ fn index_impl(
         .chain(scala_factory.apply(&covered))
         .chain(php_factory.apply(&covered))
         .chain(nominal_chains.apply(&covered))
+        .chain(r6_receivers.apply(&covered))
         .chain(native_mobile.apply(&mut files, &covered, &es_modules, &js_paths))
         .chain(drupal.apply(&covered))
         .chain(laravel_events.apply(&covered))
@@ -609,6 +646,7 @@ fn index_impl(
         .chain(import_evidence.apply(&covered))
         .chain(lang_deps.apply(&files, &covered))
         .chain(frontend_stores.apply(&mut files, &covered, &es_modules, &js_paths))
+        .chain(event_bus.apply(&files,&covered,&es_modules,&js_paths))
         .chain(pinia.apply(&mut files, &covered, &es_modules, &js_paths))
     {
         local_links.entry(p).or_default().append(&mut edges);
@@ -635,6 +673,7 @@ fn index_impl(
         }
     }
     for (f, mut e) in files.iter_mut().zip(edges) {
+        if !covered.contains(f.path.as_str()) {if let Some(direct)=direct_calls.get(&f.path){direct.mark(&mut e);}}
         if let Some(mut links) = local_links.remove(&f.path) {
             e.append(&mut links);
         }
@@ -642,7 +681,7 @@ fn index_impl(
         lombok_scope::remove_dangling(&mut e, &vetoed_lombok);
         attach_edges(f, e, &mut report);
     }
-    let units = if values_enabled
+    let units = if !rank.present() && values_enabled
         && selective::profile(&corpus.dir, &files, &ordinary, o, &report)
         && selective::matches(&raw, &ordinary, &files)?
     {
@@ -669,6 +708,7 @@ fn index_impl(
     }
     report.publication_scan = Some(publication_scan::measure(&report, &files)?);
     report.revision = rev.clone();
+    rank.recheck(&corpus.dir)?;
     if previous.as_ref().is_some_and(|s| s.revision == rev)
         && store.has_derivation_evidence(repo, &rev)?
     {
@@ -686,7 +726,7 @@ fn index_impl(
         revision: rev,
         files,
     };
-    store.replace_with_scan_evidence(
+    store.replace_with_ranked_scan_evidence(
         &snapshot,
         previous.as_ref().map(|s| s.revision.as_str()),
         &raw,
@@ -696,6 +736,7 @@ fn index_impl(
             .publication_scan
             .as_ref()
             .context("missing full scan receipt")?,
+        rank.hints(),
     )?;
     report.published = true;
     Ok(report)

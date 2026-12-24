@@ -144,6 +144,38 @@ initialize an absent named scope with `setup --create-repo ID`. Its status is
 but there is no published scan or checkout binding. An unknown repository
 remains an error. Index or sync normally to publish it.
 
+On macOS and Linux, an explicit owner can reconstruct damaged derived rows of a
+currently certified metadata-only ordinary native JS/TS publication:
+
+```sh
+codeweave --db /absolute/graph.sqlite --repo project \
+  repair-derived /absolute/checkout --at-revision cg1-ast:EXACT_PUBLISHED_DIGEST --yes
+```
+
+This is deliberately narrower than reindexing. All paths and selection flags
+must be explicit; the archive already exists, its schema and current ordinary
+full-publication certificate must be recognized, and the same bound checkout
+must have exactly the unchanged admitted path/language/content manifest. The
+first tranche is a bounded plain ordinary JS/TS checkout with no other inputs
+except unconditional scanner-hard-excluded directories. Config, manifests,
+auxiliary inputs, unsupported source, links among admitted files, retained
+source, SCIP, stale proof, target rank hints and ambiguous cascade ownership
+are refusal cases. A different repo's correctly scoped retained facts or rank
+hint are not modified. No implicit archive creation, schema migration, global
+deduplication/FTS salvage, source retention, automatic sync/daemon repair or
+remote tool is added.
+
+The command re-extracts all certified ordinary sources, bypassing old raw
+cache and the no-change publication shortcut. It requires fresh ordinary
+proof equality and reconstructs attributable rows in one existing-writer
+transaction, with exact same-revision and external-commit fences. New readers
+see rebuilt SQL projection and the same source revision; an already pinned
+SQLite reader retains its earlier snapshot. An observed precommit source or
+archive identity change or actual SQLite failure aborts the transaction. This
+is not an all-filesystem atomic snapshot, a promise to heal arbitrary database
+corruption, or a claim that checkout contents remain fresh after the final
+successful source sample.
+
 On macOS and Linux, `clear-repo ID --at-revision REV --yes` logically removes
 that selected scope's graph, retained source and associated evidence, leaving
 a fresh unindexed identity. It refuses missing, changed or invalid archives

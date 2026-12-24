@@ -19,6 +19,8 @@ pub(crate) struct Unit {
     #[serde(default)]
     pub(super) local_call_vetoes: lexical::local_calls::Guard,
     pub(super) statics: StaticGuard,
+    #[serde(default)]
+    pub(crate) direct: crate::direct_call_evidence::Sites,
     /// Source-certified local concrete class -> niladic ordinary public method -> declaration ID.
     pub(super) scoped: bool,
     local: local_members::Facts,
@@ -197,6 +199,7 @@ pub(crate) fn analyze(f: &GraphFile, s: &str, module: &Module, typed: &Links) ->
         .ok()?;
     let tree = parser.parse(s, None)?;
     let root = tree.root_node();
+    if crate::event_bus::requires_full(root,s) {return None;}
     let scoped = simple(root, s, &f.path, false);
     if root.has_error() || (!scoped && !simple(root, s, &f.path, true)) {
         return None;
@@ -358,6 +361,7 @@ pub(crate) fn analyze(f: &GraphFile, s: &str, module: &Module, typed: &Links) ->
         scoped,
         local,
         statics: typed.static_guard(module),
+        direct: crate::direct_call_evidence::Sites::from_tree(f,s,root),
         module: module.clone(),
         blocked,
         local_call_vetoes: lexical::local_calls::from_parsed(f, s, root),

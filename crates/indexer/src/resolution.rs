@@ -782,6 +782,12 @@ pub fn resolve(
             let mut dedup = BTreeSet::new();
             for (i, r) in f.references.iter().enumerate() {
                 attempted += 1;
+                // The XML extractor emits references only for SQL-map includes.
+                // All such sites belong to the source-certified Java/XML bridge;
+                // bare-name fallback would otherwise bypass its authority census.
+                if f.language == "xml" && r.reference_kind == "references" {
+                    continue;
+                }
                 let local_guard = local_call_vetoes.get(&f.path).and_then(|sites| sites.get(&i));
                 if local_guard.is_some_and(Option::is_none) {
                     continue;
@@ -838,7 +844,7 @@ pub fn resolve(
                         .or_else(celery)
                         .or_else(|| {
                             factories
-                                .target(f, r)
+                                .target(f, r, covered)
                                 .filter(|id| {
                                     lookup
                                         .nodes

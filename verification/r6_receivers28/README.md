@@ -1,0 +1,29 @@
+# Source-qualified R6 local method navigation
+
+The exact pinned original R fixture is `resolution.test.ts:1970`, `cases[15]` (origin 1963), two static expect sites. The .70 fixed cohort has 27/32 native passes; this invocation is original-pass/native-fail. The coordinated fixed32 comparison is shared with the Luau receiver repair; no new original declaration or invocation denominator.
+
+The native raw extractor already provides the R6 class, its method declaration and the generic constructor/member call spellings. This slice does not reinterpret raw class extraction or assert that R executes a constructor in the graph. It uses the actual explicit R6::R6Class generator binding and literal public method declarations, a closed source-local niladic constructor/member receiver and exact raw node/owner/call anchors. The project-wide bounded binding/escape census includes all admitted R sources, including cache hits and compiler-owned files; shadowed or duplicate generators, dynamic or opaque authority and uncertain source scopes abstain. A class display string is not a generator identity. Method navigation is possible-virtual, runtimeVerified false; no load order, external code execution or completeness claim.
+
+## Actual runtime evidence
+
+`observed/sdk.json` binds isolated official Debian trixie R base 4.5.0-3 and R6 2.6.1-1 to the authenticated distribution release signatures, index and package digests. Both official package payloads were verified; no system install or maintainer scripts. `observed/runtime.json` confirms actual R 4.5.0 and R6 2.6.1 execution for 18 reviewed source scenarios. The exact original returns 1; its R6 generator and constructed instance method have identical actual bodies and source references (1:53–1:64). Other controlled inputs distinguish generator/display alias, actual decoy classes, qualified base list, harmless unrelated writes, Unicode, wrong/custom provider, internal namespace, initialized/active/private members, computed/arity variants, list/operator shadowing, local rebound receiver and mutation through a generator alias. The genuine alias mutation returns 2, not the original 1. Only those reviewed pure fixture sources were executed, not any analyzed application or external app package scripts.
+
+## Actual pre-epoch native and public evidence
+
+The scoped source is independently read-only reviewed. Grouped native indexer library tests pass 77/77, including all four R6 tests (exact source/graph/UTF-16, unsupported syntax/source authority, covered/uncertain project binding census and malformed/budget/graph-anchor vetoes).
+
+`observed/preflight-public.json` records 36 actual CLI/graph-SDK warm/fresh snapshots and two SCIP synthetic authority controls against the immutable group pre-epoch executable. The exact .70 original had no call into Logger::log; the candidate has its actual possible-virtual relation at 2:40. The Unicode source has the exact 1:111 UTF-16 position. The alias mutation retracts the relation while the unchanged svc.R file is reused. Both public reverse callers and the production Rust graph query agree. A compiler-owned source suppresses its heuristic; a compiler-owned competing generator still blocks uniqueness. This is a pre-epoch copy only; the same-epoch migration did not publish and a fresh candidate DB was used. Final stamped migration is measured separately.
+
+`observed/preflight-raw33.json` replays the prior native script extraction and actual module navigation profile unchanged: 33 original passes, 32 native passes, identical source/harness hashes and no status changes. All eight actual R extraction bodies remain green, including source cases #9181 (seven assertions) and #9209 (four). The earlier unbound Lua/Roblox module case #6332 stays a raw mismatch, not a new inference.
+
+`observed/mutants.json` records five baseline actual native R syntax/census controls and four individually compiling selected source guard faults killed, using the exact pinned native R grammar and the production certificate/census portion. This is not a whole-project mutation percentage.
+
+## Final stamped product
+
+`observed/final-comparison.json` binds the immutable .71 product `cdbef32eef4b3d0188bad66162bc21d33f9abf7d`, tree and three exact executable digests to `observed/final-public.json` and `observed/final-raw33.json`.
+
+The .70 database migrates and publishes on its first .71 sync; the unchanged second sync does not publish. All 36 actual snapshots match independent fresh indexes, with two SCIP authority controls and identical source-linked calls to the prior candidate. The original source obtains the potential `Logger::log` relation at 2:40; its Unicode control obtains 1:111. Generator alias mutation retracts the relation while the original source is reused. Removing the mutation restores the original published graph. Raw extraction remains 32/33 against the same 33 original passes, with identical full case outcomes, input suite and harness identity to the sealed .70 receipt. All eight R bodies pass. The unbound Lua/Roblox case remains explicitly unsupported.
+
+The four previously killed, compiling R6 source guard faults still bind to the exact final production module, Cargo lock and unchanged native parser kernel. No extra mutation runs or credit are claimed.
+
+The shared exact fixed32 comparator is owned by the coordinated Luau/R6 replay, not rerun by this slice. Its final immutable receipt is `verification/luau_receiver28/final-fixed32.json` (SHA-256 `fca8ed4bcde132d6c60e6fb0bac10753df51324485f370ad8d4ff21a699ed60e`). The previously failing R original now asserts successfully in both implementations, with unchanged source identity and both static expectation sites: `resolution.test.ts:1970`, `cases[15]`, origin 1963. Across the same 32 invocations, native passes improve 27→29 (+2/−0, R and Luau); the fixed24 subset improves 19→21. No new declaration or invocation denominator is counted.

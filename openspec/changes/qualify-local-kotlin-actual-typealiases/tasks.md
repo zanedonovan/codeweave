@@ -1,0 +1,3 @@
+- [x] Bind the 17 exact prior original invocations, including incompatible external alias and its true compiler diagnostic.
+- [x] Establish actual local source-set typealias/provider identity and compiler-backed positive/negative controls; independently review exact implementation and warm/fresh/SCIP tests.
+- [x] Record fixed prior comparison, authored public declaration impact controls and selected compiling guard faults, with no new original credit.

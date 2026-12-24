@@ -139,3 +139,120 @@ fn replacement_is_refused_before_any_graph_revision_is_created() {
         result["revision"].as_str()
     );
 }
+
+#[cfg(unix)]
+#[test]
+fn automatic_alias_admission_falls_back_but_manual_scope_does_not() {
+    use super::{directory_identity, publish, HeldRoot, Store};
+    use serde_json::json;
+    use std::fs;
+    let t = tempfile::tempdir().unwrap();
+    let repo = t.path().join("repo");
+    fs::create_dir(&repo).unwrap();
+    let repo = repo.canonicalize().unwrap();
+    let api = repo.join("api.ts");
+    let entry = repo.join("entry.ts");
+    let alias = t.path().join("alias.ts");
+    fs::write(&api, "export function oldSymbol(){return 1}").unwrap();
+    fs::write(
+        &entry,
+        "import {oldSymbol} from './api'; export function call(){return oldSymbol()}",
+    )
+    .unwrap();
+    let identity = directory_identity(&repo).unwrap();
+    let held = HeldRoot::open(&repo, true).unwrap();
+    let mut store = Store::memory().unwrap();
+    let opts = Default::default();
+    let (_, full) = publish(&mut store, &repo, &held, identity, "r", &opts, None).unwrap();
+    assert!(full);
+    let first = store.revision("r").unwrap().unwrap();
+    let chosen = ["entry.ts".into()];
+    fs::hard_link(&api, &alias).unwrap();
+    fs::write(&alias, "export function viaAlias(){return 2}").unwrap();
+    fs::write(
+        &entry,
+        "import {viaAlias} from './api'; export function call(){return viaAlias()}",
+    )
+    .unwrap();
+    let err = cg_indexer::sync_watch_paths(
+        &mut store,
+        held.duplicate().unwrap(),
+        &repo,
+        "r",
+        &first,
+        &chosen,
+    )
+    .unwrap_err();
+    assert!(
+        err.is::<cg_indexer::FullScopeRequired>()
+            && err.to_string().contains("aliased previously indexed")
+    );
+    assert_eq!(
+        store.revision("r").unwrap().as_deref(),
+        Some(first.as_str())
+    );
+    let manual = cg_indexer::sync_paths(
+        &mut store,
+        held.duplicate().unwrap(),
+        &repo,
+        "r",
+        &first,
+        &chosen,
+    )
+    .unwrap();
+    assert!(manual.published && manual.source_changes.files_checked == 1);
+    assert_eq!(
+        store
+            .query(Some("r"), "search", &json!({"query":"viaAlias"}))
+            .unwrap()["nodes"],
+        json!([])
+    );
+    let (observed, full) = publish(
+        &mut store,
+        &repo,
+        &held,
+        identity,
+        "r",
+        &opts,
+        Some(&chosen),
+    )
+    .unwrap();
+    assert!(full && observed["published"] == true);
+    let revision = store.revision("r").unwrap().unwrap();
+    let nodes = store
+        .query(Some("r"), "search", &json!({"query":"viaAlias"}))
+        .unwrap();
+    assert_eq!(nodes["nodes"][0]["name"], "viaAlias");
+    assert_eq!(nodes["nodes"][0]["filePath"], "api.ts");
+    // Link count is only a sampled admission signal, not source freshness.
+    // The broken unselected file remains intentionally unread after the unlink.
+    fs::write(&alias, "export function broken( {").unwrap();
+    fs::remove_file(&alias).unwrap();
+    fs::write(
+        &entry,
+        "import {viaAlias} from './api'; export function revised(){return viaAlias()}",
+    )
+    .unwrap();
+    let (observed, full) = publish(
+        &mut store,
+        &repo,
+        &held,
+        identity,
+        "r",
+        &opts,
+        Some(&chosen),
+    )
+    .unwrap();
+    assert!(!full && observed["published"] == true);
+    assert_eq!(observed["sourceChanges"]["filesChecked"], 1);
+    assert_ne!(
+        store.revision("r").unwrap().as_deref(),
+        Some(revision.as_str())
+    );
+    assert_eq!(
+        store
+            .query(Some("r"), "search", &json!({"query":"viaAlias"}))
+            .unwrap()["nodes"][0]["name"],
+        "viaAlias"
+    );
+}

@@ -1,6 +1,6 @@
 # Verification
 
-[Latest independent verification: 702/702 Rust workspace tests passed; 1665/1996 paired upstream invocations passed](quality/92cb6e3/README.md). Full parity and 100% Rust coverage remain open. The [verification index](quality/README.md) retains the prior failing snapshot and its evidence.
+[Latest **local** independent verification: 833/833 distinct actual Rust tests passed; 1693/2006 paired upstream invocations passed](quality/623ae87/README.md). The full recovery Cargo wrapper exited 101 and is not qualified; the historical mutation qualifier failed. Local measured evidence only; not a published stable release. Full parity, 100% Rust coverage and token benchmark remain open. The [verification index](quality/README.md) retains earlier snapshots.
 
 ## Historical 22-language snapshot
 

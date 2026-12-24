@@ -44,6 +44,17 @@ pub(crate) fn prepare(db: &Connection) -> Result<()> {
           repo TEXT NOT NULL REFERENCES repo(id) ON DELETE CASCADE,
           src TEXT NOT NULL,dst TEXT NOT NULL,line INTEGER NOT NULL,col INTEGER NOT NULL,
           PRIMARY KEY(repo,src,dst,line,col)) WITHOUT ROWID;
+        CREATE TABLE IF NOT EXISTS direct_call_site (
+          repo TEXT NOT NULL REFERENCES repo(id) ON DELETE CASCADE,
+          src TEXT NOT NULL,dst TEXT NOT NULL,line INTEGER NOT NULL,col INTEGER NOT NULL,
+          certified INTEGER NOT NULL CHECK(certified IN (0,1)),
+          PRIMARY KEY(repo,src,dst,line,col)) WITHOUT ROWID;
+        CREATE TABLE IF NOT EXISTS event_bus_site (
+          repo TEXT NOT NULL REFERENCES repo(id) ON DELETE CASCADE,
+          src TEXT NOT NULL,dst TEXT NOT NULL,line INTEGER NOT NULL,col INTEGER NOT NULL,
+          registration_line INTEGER NOT NULL,registration_col INTEGER NOT NULL,event_key TEXT,
+          certified INTEGER NOT NULL CHECK(certified IN (0,1)),
+          PRIMARY KEY(repo,src,dst,line,col)) WITHOUT ROWID;
         CREATE TABLE IF NOT EXISTS qualified_call_publication(
           repo TEXT PRIMARY KEY REFERENCES repo(id) ON DELETE CASCADE,
           revision TEXT NOT NULL) WITHOUT ROWID",
@@ -69,7 +80,28 @@ pub(crate) fn has_published_qualifiers(db: &Connection, repo: &str) -> Result<bo
     Ok(db.query_row("SELECT EXISTS(SELECT 1 FROM repo JOIN qualified_call_publication q ON q.repo=repo.id AND q.revision=repo.revision WHERE repo.id=?)",[repo],|r|r.get(0))?)
 }
 
-pub(crate) fn record(db: &Connection, repo: &str, e: &Edge) -> Result<()> {
+pub(crate) fn record(db: &Connection, repo: &str, e: &Edge, ordinary_origin: bool) -> Result<()> {
+    if e.kind == "calls" && ordinary_origin {
+        if let (Some(line), Some(column)) = (e.line.filter(|n| *n > 0), e.column) {
+            // Negative records dominate contradictory positive evidence at the same
+            // durable site; absence of a dispatch tag is not a direct certificate.
+            let ordinary = ordinary_origin && e.provenance == "heuristic"
+                && e.metadata.as_object().is_some_and(|m| m.len() == 2)
+                && e.metadata["ordinaryDirect"] == true
+                && matches!(e.metadata["basis"].as_str(), Some("same-file" | "esm-export"));
+            db.prepare_cached("INSERT INTO direct_call_site VALUES(?,?,?,?,?,?) ON CONFLICT(repo,src,dst,line,col) DO UPDATE SET certified=min(certified,excluded.certified)")?.execute(params![repo,e.source,e.target,line,column,ordinary])?;
+        }
+    }
+    if e.kind == "possible_event_callback" {
+        if let (Some(line),Some(column))=(e.line.filter(|n|*n>0),e.column) {
+            let reg_line=e.metadata["registrationLine"].as_u64().and_then(|n|u32::try_from(n).ok()).filter(|n|*n>0);
+            let reg_col=e.metadata["registrationColumn"].as_u64().and_then(|n|u32::try_from(n).ok());
+            let key=e.metadata["eventKey"].as_str().filter(|v| valid_event_key(v));
+            let shape = e.metadata.as_object().is_some_and(|m| m.keys().all(|k| matches!(k.as_str(),"synthesizedBy"|"registrationExecutionVerified"|"registrationLine"|"registrationColumn"|"eventKey")) && (!m.contains_key("eventKey") || key.is_some()));
+            let supported=ordinary_origin && e.provenance=="heuristic" && shape && e.metadata["synthesizedBy"]=="ts-singleton-event" && e.metadata["registrationExecutionVerified"]==false && reg_line.is_some() && reg_col.is_some();
+            db.prepare_cached("INSERT INTO event_bus_site VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(repo,src,dst,line,col) DO UPDATE SET certified=CASE WHEN certified=1 AND excluded.certified=1 AND registration_line=excluded.registration_line AND registration_col=excluded.registration_col AND event_key IS excluded.event_key THEN 1 ELSE 0 END,event_key=CASE WHEN certified=1 AND excluded.certified=1 AND registration_line=excluded.registration_line AND registration_col=excluded.registration_col AND event_key IS excluded.event_key THEN event_key ELSE NULL END")?.execute(params![repo,e.source,e.target,line,column,reg_line.unwrap_or(0),reg_col.unwrap_or(0),key.filter(|_|supported),supported])?;
+        }
+    }
     if let Some(tag) = e.dispatch_semantics() {
         let sql = if tag == "redux-thunk-dispatch" {
             "INSERT OR IGNORE INTO redux_dispatch_site VALUES(?,?,?,?,?)"
@@ -116,6 +148,10 @@ pub(crate) fn qualifier_sql(db: &Connection) -> Result<String> {
     } else {
         format!("CASE WHEN e.kind='calls' AND e.provenance='heuristic' THEN CASE{cases} END END")
     })
+}
+
+pub(crate) fn valid_event_key(v:&str)->bool {
+    !v.is_empty() && v.len()<=128 && !v.starts_with("__") && v.bytes().all(|b|b.is_ascii_alphanumeric()||matches!(b,b'_'|b'.'|b':'|b'-')) && !["constructor","prototype","toString","toLocaleString","valueOf","hasOwnProperty","isPrototypeOf","propertyIsEnumerable"].contains(&v)
 }
 
 #[cfg(test)]

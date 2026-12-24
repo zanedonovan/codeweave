@@ -550,12 +550,135 @@ fn cfml_receiver_certificate_requires_straight_line_evidence() {
         hints("var x=new svc.Service(); return x.save(1);"),
         ["cfml-component:svc.Service"]
     );
+    // This previously unsupported direct literal factory is now a separate
+    // source certificate; computed factories remain unsupported.
+    assert_eq!(
+        hints("var x=createObject('component','svc.Service'); return x.save(1);"),
+        ["cfml-literal-factory:1:svc.Service"]
+    );
     for s in [
         "var x=new svc.Service(); x=new decoy.Other(); return x.save(1);",
-        "var x=createObject('component','svc.Service'); return x.save(1);",
+        "var x=createObject('component',componentName); return x.save(1);",
         "var x=new svc.Service(); return x.save(mutate());",
         "return x.save(1);",
     ] {
         assert!(hints(s).is_empty(), "{s}")
     }
+}
+
+#[test]
+fn cfml_literal_factory_certificates_preserve_raw_shape_and_source_coordinates() {
+    let source = "/* 🦀 CreateObject() */ component {\r\n /* 🐋 */ function classic(){var x=createObject(\"COMPONENT\", \"svc.One\");return x.save(1); }\r\n function modern(){var y=CreateObject('svc.Two');return y.save();} }";
+    let canonical = extract("handler/Run.cfc", source, "cfml").unwrap();
+    let raw = cg_extract::extract_raw("handler/Run.cfc", source, "cfml").unwrap();
+    for (name, hint, owner) in [
+        ("x.save", "cfml-literal-factory:1:svc.One", "classic"),
+        ("y.save", "cfml-literal-factory:0:svc.Two", "modern"),
+    ] {
+        let r = canonical
+            .references
+            .iter()
+            .find(|r| r.reference_name == name)
+            .unwrap();
+        assert_eq!(r.candidates, [hint]);
+        assert_eq!((r.line, r.column), at(source, name));
+        assert!(canonical
+            .nodes
+            .iter()
+            .any(|n| n.id == r.from_node_id && n.name == owner));
+        let raw_ref = raw
+            .references
+            .iter()
+            .find(|r| r.reference_name == name)
+            .unwrap();
+        assert!(raw_ref.candidates.is_empty());
+        assert_eq!((raw_ref.line, raw_ref.column), (r.line, r.column));
+    }
+    let raw_methods = raw.nodes.iter().filter(|n| n.kind == "method");
+    assert!(raw_methods
+        .into_iter()
+        .all(|n| n.metadata["cfFactoryArity"].is_null()));
+    for (body, arity) in [
+        ("function work(){}", Some(0)),
+        (
+            "public function work(required string key, any value){}",
+            Some(2),
+        ),
+        ("function work(any a, any A){}", None),
+        ("function work(any a = 1){}", None),
+        ("static function work(any a){}", None),
+        ("public private function work(any a){}", None),
+        ("function work(any a,/* comment */ any b){}", None),
+    ] {
+        let f = extract("svc/X.cfc", &format!("component {{ {body} }}"), "cfml").unwrap();
+        let n = f.nodes.iter().find(|n| n.name == "work").unwrap();
+        assert_eq!(n.metadata["cfFactoryArity"].as_u64(), arity, "{body}");
+    }
+}
+
+#[test]
+fn cfml_literal_factory_abstains_on_shadowing_dynamics_and_other_source_shapes() {
+    fn hints(source: &str, path: &str) -> Vec<String> {
+        extract(path, source, "cfml")
+            .unwrap()
+            .references
+            .into_iter()
+            .flat_map(|r| r.candidates)
+            .filter(|c| c.starts_with("cfml-literal-factory:"))
+            .collect()
+    }
+    let go = "function go(){ var x=CreateObject('svc.One'); return x.save(); }";
+    for competing in [
+        "function createOBJECT() { return 1; }",
+        "function replace(){var CREATEOBJECT=other;}",
+        "function replace(any CreateObject){return 1;}",
+        "function replace(){var alias=createObject;}",
+        "function replace(){variables[dynamicName]=other;}",
+        "function replace(){var alias=variables;}",
+        "function replace(){setVariable('Create' & 'Object',other);}",
+        "function replace(){evaluate('dynamic');}",
+        "function replace(){include 'bootstrap.cfm';}",
+        "property name='createObject';",
+        "variables.createObject=other;",
+    ] {
+        let s = format!("component {{ {competing} {go} }}");
+        assert!(hints(&s, "X.cfc").is_empty(), "{s}");
+    }
+    for init in [
+        "CreateObject('svc.' & name)",
+        "CreateObject('java','svc.One')",
+        "CreateObject('component','svc.One',opts)",
+        "CreateObject(name='svc.One')",
+        "CreateObject('#value#')",
+        "CreateObject('One')",
+        "CreateObject('../svc/One')",
+        "CreateObject('svc..One')",
+        "CreateObject('component')",
+        "factory.CreateObject('svc.One')",
+        "(CreateObject('svc.One'))",
+    ] {
+        let s = format!("component {{ function go(){{ var x={init}; return x.save(); }} }}");
+        assert!(hints(&s, "X.cfc").is_empty(), "{s}");
+    }
+    for s in [
+        format!("component extends=\"Base\" {{ {go} }}"),
+        format!("interface {{ {go} }}"),
+        format!("<cfcomponent><cfscript>{go}</cfscript></cfcomponent>"),
+        "component {function go(){var x=CreateObject('svc.One');x=other;return x.save();}}".into(),
+        "component {function go(){x=CreateObject('svc.One');return x.save();}}".into(),
+        format!("component {{ function outer(){{ {go} }} }}"),
+        format!("component {{ {go} "),
+        format!(
+            "component {{ function many() {{ {} }} {go} }}",
+            "ping();".repeat(7_000)
+        ),
+    ] {
+        assert!(
+            hints(&s, "X.cfc").is_empty(),
+            "unsupported authority/source shape"
+        );
+    }
+    let yes = format!("component {{ {go} }}");
+    assert_eq!(hints(&yes, "X.CFC"), ["cfml-literal-factory:0:svc.One"]);
+    assert!(hints(&yes, "X.cfm").is_empty());
 }

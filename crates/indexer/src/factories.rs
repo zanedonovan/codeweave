@@ -4,6 +4,8 @@
 use cg_core::{GraphFile, Reference};
 use std::collections::{BTreeMap, BTreeSet};
 use tree_sitter::Node;
+mod site;
+use site::Arity;
 
 fn kids(n: Node<'_>) -> impl Iterator<Item = Node<'_>> {
     (0..n.named_child_count())
@@ -64,31 +66,6 @@ fn literal_result<'s>(spec: Node<'_>, s: &'s str) -> Option<(&'s str, bool)> {
     let r = f.child_by_field_name("result")?;
     Some((ty(r, s, true)?, r.kind() == "pointer_type"))
 }
-fn literal_site(n: Node<'_>, s: &str) -> Option<(u32, u32, String)> {
-    if n.kind() != "call_expression" || !empty_field(n, "arguments") {
-        return None;
-    }
-    let sel = n.child_by_field_name("function")?;
-    if sel.kind() != "selector_expression" {
-        return None;
-    }
-    let inner = sel.child_by_field_name("operand")?;
-    if inner.kind() != "call_expression" || !empty_field(inner, "arguments") {
-        return None;
-    }
-    let head = inner.child_by_field_name("function")?;
-    let method = sel.child_by_field_name("field")?;
-    if head.kind() != "identifier" || method.kind() != "field_identifier" {
-        return None;
-    }
-    let point = n.start_position();
-    let offset = n.start_byte();
-    Some((
-        point.row as u32 + 1,
-        s[offset - point.column..offset].encode_utf16().count() as u32,
-        format!("{}().{}", text(head, s), text(method, s)),
-    ))
-}
 fn mutation_names(n: Node<'_>, src: &str, out: &mut BTreeSet<String>) {
     let mut stack = vec![n];
     while let Some(n) = stack.pop() {
@@ -101,25 +78,44 @@ fn mutation_names(n: Node<'_>, src: &str, out: &mut BTreeSet<String>) {
         }
     }
 }
-type Members = BTreeMap<(String, String), Vec<String>>;
+#[derive(Clone)]
+struct Factory {
+    path: String,
+    result: String,
+    pointer: bool,
+    arity: Option<usize>,
+}
+#[derive(Clone)]
+struct Member {
+    id: String,
+    pointer: bool,
+    arity: Option<usize>,
+}
+struct Parent {
+    name: String,
+    pointer: bool,
+}
+type Members = BTreeMap<(String, String), Vec<Member>>;
 #[derive(Default)]
 struct Scope {
-    types: BTreeMap<String, usize>,
-    factories: BTreeMap<String, Vec<String>>,
+    types: BTreeMap<String, Vec<String>>,
+    builtin_underlying: BTreeMap<String, String>,
+    package_names: BTreeMap<String, usize>,
+    opaque_types: BTreeSet<String>,
+    factories: BTreeMap<String, Vec<Factory>>,
     members: Members,
-    parents: BTreeMap<String, Vec<String>>,
+    parents: BTreeMap<String, Vec<Parent>>,
     blockers: BTreeSet<(String, String)>,
     literal_origins: BTreeMap<String, Vec<String>>,
     mutated: BTreeSet<String>,
-    pointer_results: BTreeSet<String>,
-    method_receiver: BTreeMap<(String, String), Vec<(bool, bool)>>,
 }
+type CallSites = BTreeMap<(u32, u32, String), Vec<Arity>>;
 #[derive(Default)]
 pub struct Groups {
     groups: BTreeMap<String, Scope>,
     files: BTreeMap<String, (String, BTreeSet<String>)>,
     nested_module_sites: BTreeSet<(String, u32, u32)>,
-    literal_calls: BTreeMap<String, BTreeSet<(u32, u32, String)>>,
+    sites: BTreeMap<String, CallSites>,
 }
 fn add_method(
     scope: &mut Scope,
@@ -127,6 +123,9 @@ fn add_method(
     n: Node<'_>,
     src: &str,
     ids: &BTreeMap<(&str, u32), Vec<&str>>,
+    go: bool,
+    pointer: bool,
+    unproved: bool,
 ) {
     let Some(method) = name(n, "name", src) else {
         return;
@@ -144,7 +143,15 @@ fn add_method(
         .members
         .entry((owner.into(), method.into()))
         .or_default()
-        .push((*id).into());
+        .push(Member {
+            id: (*id).into(),
+            pointer,
+            arity: if unproved {
+                None
+            } else {
+                site::declared(n, go, true)
+            },
+        });
 }
 impl Groups {
     pub fn add(&mut self, file: &GraphFile, src: &str, pkg: Option<&str>, root: Node) {
@@ -161,6 +168,16 @@ impl Groups {
         } else {
             return;
         };
+        let go_unproved =
+            go && (site::go_unproved(&file.path, src) || site::go_unknown_import(root, src));
+        let file_unproved = !go && site::rust_file_unproved(root, src);
+        let rust_unproved = |n| !go && (file_unproved || site::rust_unproved(n, src));
+        let raw_sites: BTreeSet<_> = file
+            .references
+            .iter()
+            .filter(|r| r.reference_kind == "calls" && r.reference_name.contains("()."))
+            .map(|r| (r.line, r.column, r.reference_name.as_str()))
+            .collect();
         if !go {
             // Inline modules introduce their own item/import namespace. Only the
             // file-root namespace is modeled here; never reach through a mod boundary.
@@ -185,13 +202,66 @@ impl Groups {
                 }
             }
         }
+        let mut id_counts = BTreeMap::<&str, usize>::new();
+        for n in &file.nodes {
+            *id_counts.entry(&n.id).or_default() += 1;
+        }
         let mut ids = BTreeMap::<(&str, u32), Vec<&str>>::new();
-        for n in file.nodes.iter().filter(|n| n.kind == "method") {
+        for n in file.nodes.iter().filter(|n| {
+            n.kind == "method"
+                && n.file_path == file.path
+                && n.language == file.language
+                && id_counts.get(n.id.as_str()) == Some(&1)
+        }) {
             ids.entry((&n.qualified_name, n.start_line))
                 .or_default()
                 .push(&n.id);
         }
         let scope = self.groups.entry(key.clone()).or_default();
+        if go {
+            for decl in kids(root) {
+                match decl.kind() {
+                    "function_declaration" => {
+                        if let Some(n) = name(decl, "name", src) {
+                            *scope.package_names.entry(n.into()).or_default() += 1;
+                        }
+                    }
+                    "type_declaration" => {
+                        for n in kids(decl).filter_map(|x| name(x, "name", src)) {
+                            *scope.package_names.entry(n.into()).or_default() += 1;
+                        }
+                    }
+                    "var_declaration" | "const_declaration" => {
+                        let mut pending = vec![decl];
+                        while let Some(n) = pending.pop() {
+                            match n.kind() {
+                                "var_spec" | "const_spec" => {
+                                    for x in global_names(n, src) {
+                                        *scope.package_names.entry(x.into()).or_default() += 1;
+                                    }
+                                }
+                                "var_declaration" | "const_declaration" | "var_spec_list"
+                                | "const_spec_list" => pending.extend(kids(n)),
+                                _ => {}
+                            }
+                        }
+                    }
+                    _ => {}
+                }
+            }
+        }
+        let mut rust_traits = BTreeMap::<&str, usize>::new();
+        let mut opaque_traits = BTreeSet::new();
+        if !go {
+            for t in kids(root).filter(|x| x.kind() == "trait_item") {
+                if let Some(n) = name(t, "name", src) {
+                    *rust_traits.entry(n).or_default() += 1;
+                    if rust_unproved(t) || t.child_by_field_name("type_parameters").is_some() {
+                        opaque_traits.insert(n);
+                    }
+                }
+            }
+        }
         let mut shadow = BTreeSet::<String>::new();
         let mut stack = vec![root];
         while let Some(n) = stack.pop() {
@@ -199,13 +269,19 @@ impl Groups {
             // File-level veto is intentionally conservative: an ident shadowed
             // in a sibling function may cause a miss but never an invented link.
             let mut vars = vec![];
-            if go {
-                if let Some(site) = literal_site(n, src) {
-                    self.literal_calls
+            if n.kind() == "call_expression" && !go_unproved {
+                if let Some((key, arity)) = site::call(n, src, go).filter(|(k, _)| {
+                    raw_sites.contains(&(k.0, k.1, k.2.as_str())) && !rust_unproved(n)
+                }) {
+                    self.sites
                         .entry(file.path.clone())
                         .or_default()
-                        .insert(site);
+                        .entry(key)
+                        .or_default()
+                        .push(arity);
                 }
+            }
+            if go {
                 if n.kind() == "var_spec" && go_global_var(n, root) {
                     let ns = global_names(n, src);
                     let result = (ns.len() == 1).then(|| literal_result(n, src)).flatten();
@@ -222,14 +298,12 @@ impl Groups {
                             .is_some_and(u8::is_ascii_lowercase)
                             .then_some(result)
                             .flatten();
-                        if concrete.is_some_and(|t| t.1) {
-                            scope.pointer_results.insert(k.into());
-                        }
-                        scope
-                            .factories
-                            .entry(k.into())
-                            .or_default()
-                            .push(concrete.map_or("", |t| t.0).into());
+                        scope.factories.entry(k.into()).or_default().push(Factory {
+                            path: file.path.clone(),
+                            result: concrete.map_or("", |t| t.0).into(),
+                            pointer: concrete.is_some_and(|t| t.1),
+                            arity: (!go_unproved && concrete.is_some()).then_some(0),
+                        });
                     }
                     continue;
                 }
@@ -268,7 +342,17 @@ impl Groups {
                     vars.extend(n.child_by_field_name("alias"));
                 }
                 "import_spec" if go => {
-                    vars.extend(n.child_by_field_name("name"));
+                    if let Some(alias) = n.child_by_field_name("name") {
+                        vars.push(alias);
+                    } else if !go_unproved {
+                        if let Some(path) = n.child_by_field_name("path") {
+                            if let Some(id) =
+                                text(path, src).trim_matches(['"', '`']).rsplit('/').next()
+                            {
+                                shadow.insert(id.into());
+                            }
+                        }
+                    }
                 }
                 "short_var_declaration" | "range_clause" | "receive_statement" if go => {
                     if let Some(v) = n.child_by_field_name("left") {
@@ -310,7 +394,57 @@ impl Groups {
                             let Some(t) = name(decl, "name", src) else {
                                 continue;
                             };
-                            *scope.types.entry(t.into()).or_default() += 1;
+                            scope
+                                .types
+                                .entry(t.into())
+                                .or_default()
+                                .push(file.path.clone());
+                            let unknown_underlying =
+                                decl.child_by_field_name("type")
+                                    .is_none_or(|n| match n.kind() {
+                                        "type_identifier" => !matches!(
+                                            text(n, src),
+                                            "bool"
+                                                | "string"
+                                                | "byte"
+                                                | "rune"
+                                                | "int"
+                                                | "int8"
+                                                | "int16"
+                                                | "int32"
+                                                | "int64"
+                                                | "uint"
+                                                | "uint8"
+                                                | "uint16"
+                                                | "uint32"
+                                                | "uint64"
+                                                | "uintptr"
+                                                | "float32"
+                                                | "float64"
+                                                | "complex64"
+                                                | "complex128"
+                                        ),
+                                        "interface_type" | "qualified_type" | "generic_type"
+                                        | "pointer_type" => true,
+                                        _ => false,
+                                    });
+                            if !unknown_underlying {
+                                if let Some(underlying) = decl
+                                    .child_by_field_name("type")
+                                    .filter(|n| n.kind() == "type_identifier")
+                                {
+                                    scope
+                                        .builtin_underlying
+                                        .insert(t.into(), text(underlying, src).into());
+                                }
+                            }
+                            if go_unproved
+                                || unknown_underlying
+                                || decl.kind() != "type_spec"
+                                || decl.child_by_field_name("type_parameters").is_some()
+                            {
+                                scope.opaque_types.insert(t.into());
+                            }
                             let Some(st) = decl
                                 .child_by_field_name("type")
                                 .filter(|st| st.kind() == "struct_type")
@@ -334,30 +468,46 @@ impl Groups {
                                         }
                                     }
                                 } else {
-                                    scope.parents.entry(t.into()).or_default().push(
-                                        f.child_by_field_name("type")
-                                            .and_then(|n| ty(n, src, true))
-                                            .unwrap_or("")
-                                            .into(),
-                                    );
+                                    // The Go grammar represents an embedded `*T` with an
+                                    // unnamed `*` token, not with a pointer_type node.
+                                    let parent = f
+                                        .child_by_field_name("type")
+                                        .filter(|n| n.kind() == "type_identifier")
+                                        .map(|n| text(n, src))
+                                        .unwrap_or("");
+                                    let pointer = (0..f.child_count())
+                                        .any(|i| f.child(i).is_some_and(|n| n.kind() == "*"));
+                                    // An embedded field has its own selector name, too.
+                                    if !parent.is_empty() {
+                                        scope.blockers.insert((t.into(), parent.into()));
+                                    }
+                                    scope.parents.entry(t.into()).or_default().push(Parent {
+                                        name: parent.into(),
+                                        pointer,
+                                    });
                                 }
                             }
                         }
                     }
                     "function_declaration" => {
                         if let Some(f) = name(n, "name", src) {
-                            if n.child_by_field_name("result")
-                                .is_some_and(|r| r.kind() == "pointer_type")
-                            {
-                                scope.pointer_results.insert(f.into());
-                            }
-                            scope.factories.entry(f.into()).or_default().push(
-                                n.child_by_field_name("result")
+                            scope.factories.entry(f.into()).or_default().push(Factory {
+                                path: file.path.clone(),
+                                result: n
+                                    .child_by_field_name("result")
                                     .filter(|_| n.child_by_field_name("type_parameters").is_none())
                                     .and_then(|t| ty(t, src, true))
                                     .unwrap_or("")
                                     .into(),
-                            );
+                                pointer: n
+                                    .child_by_field_name("result")
+                                    .is_some_and(|r| r.kind() == "pointer_type"),
+                                arity: if go_unproved {
+                                    None
+                                } else {
+                                    site::declared(n, true, false)
+                                },
+                            });
                         }
                     }
                     "method_declaration" => {
@@ -367,21 +517,12 @@ impl Groups {
                             .and_then(|p| p.child_by_field_name("type"))
                             .and_then(|t| ty(t, src, true))
                         {
-                            if let Some(method) = name(n, "name", src) {
-                                let r = n
-                                    .child_by_field_name("receiver")
-                                    .and_then(|p| p.named_child(0))
-                                    .and_then(|p| p.child_by_field_name("type"));
-                                scope
-                                    .method_receiver
-                                    .entry((recv.into(), method.into()))
-                                    .or_default()
-                                    .push((
-                                        r.is_some_and(|t| t.kind() == "pointer_type"),
-                                        empty_field(n, "parameters"),
-                                    ));
-                            }
-                            add_method(scope, recv, n, src, &ids);
+                            let pointer = n
+                                .child_by_field_name("receiver")
+                                .and_then(|p| p.named_child(0))
+                                .and_then(|p| p.child_by_field_name("type"))
+                                .is_some_and(|t| t.kind() == "pointer_type");
+                            add_method(scope, recv, n, src, &ids, true, pointer, go_unproved);
                         }
                     }
                     _ => (),
@@ -389,12 +530,29 @@ impl Groups {
             }
         } else {
             for n in kids(root) {
+                let unproved_impl = n.kind() == "impl_item"
+                    && (n.child_by_field_name("type_parameters").is_some()
+                        || n.child_by_field_name("trait").is_some_and(|tr| {
+                            ty(tr, src, false).is_none_or(|t| {
+                                rust_traits.get(t) != Some(&1) || opaque_traits.contains(t)
+                            })
+                        }));
                 let t = match n.kind() {
                     "struct_item" | "enum_item" | "trait_item" | "union_item" | "type_item" => {
                         let Some(t) = name(n, "name", src) else {
                             continue;
                         };
-                        *scope.types.entry(t.into()).or_default() += 1;
+                        scope
+                            .types
+                            .entry(t.into())
+                            .or_default()
+                            .push(file.path.clone());
+                        if rust_unproved(n)
+                            || n.child_by_field_name("type_parameters").is_some()
+                            || n.kind() == "type_item"
+                        {
+                            scope.opaque_types.insert(t.into());
+                        }
                         if n.kind() != "trait_item" {
                             continue;
                         }
@@ -405,11 +563,15 @@ impl Groups {
                             continue;
                         };
                         if let Some(tr) = n.child_by_field_name("trait") {
-                            scope
-                                .parents
-                                .entry(t.into())
-                                .or_default()
-                                .push(ty(tr, src, false).unwrap_or("").into());
+                            scope.parents.entry(t.into()).or_default().push(Parent {
+                                name: if rust_unproved(n) || unproved_impl {
+                                    ""
+                                } else {
+                                    ty(tr, src, false).unwrap_or("")
+                                }
+                                .into(),
+                                pointer: false,
+                            });
                         };
                         t
                     }
@@ -433,7 +595,16 @@ impl Groups {
                                 .is_some_and(|v| text(v, src) == "self")
                     }) {
                         if fun.kind() == "function_item" {
-                            add_method(scope, t, fun, src, &ids)
+                            add_method(
+                                scope,
+                                t,
+                                fun,
+                                src,
+                                &ids,
+                                false,
+                                false,
+                                rust_unproved(fun) || unproved_impl,
+                            )
                         } else {
                             scope.blockers.insert((t.into(), f.into()));
                         }
@@ -455,7 +626,16 @@ impl Groups {
                             .factories
                             .entry(format!("{t}::{f}"))
                             .or_default()
-                            .push(if target == "Self" { t } else { target }.into());
+                            .push(Factory {
+                                path: file.path.clone(),
+                                result: if target == "Self" { t } else { target }.into(),
+                                pointer: false,
+                                arity: if rust_unproved(fun) {
+                                    None
+                                } else {
+                                    site::declared(fun, false, false)
+                                },
+                            });
                     }
                 }
             }
@@ -463,7 +643,12 @@ impl Groups {
         self.files.insert(file.path.clone(), (key, shadow));
     }
 
-    pub fn target(&self, file: &GraphFile, r: &Reference) -> Option<String> {
+    pub fn target(
+        &self,
+        file: &GraphFile,
+        r: &Reference,
+        covered: &BTreeSet<&str>,
+    ) -> Option<String> {
         if r.reference_kind != "calls" {
             return None;
         }
@@ -474,7 +659,7 @@ impl Groups {
         let (key, shadow) = self.files.get(&file.path)?;
         let group = self.groups.get(key)?;
         let head = if file.language == "go" {
-            if !super::resolution::ident(factory) {
+            if !super::resolution::ident(factory) || group.package_names.get(factory) != Some(&1) {
                 return None;
             };
             if let Some(origins) = group.literal_origins.get(factory) {
@@ -488,7 +673,8 @@ impl Groups {
             let (t, f) = factory.split_once("::")?;
             if !super::resolution::ident(t)
                 || !super::resolution::ident(f)
-                || group.types.get(t) != Some(&1)
+                || !group.types.get(t).is_some_and(|p| p.len() == 1)
+                || group.opaque_types.contains(t)
             {
                 return None;
             };
@@ -501,64 +687,80 @@ impl Groups {
         {
             return None;
         }
-        let [result] = group.factories.get(factory)?.as_slice() else {
+        let [proof] = group.factories.get(factory)?.as_slice() else {
             return None;
         };
+        let site = (r.line, r.column, r.reference_name.clone());
+        let [arity] = self.sites.get(&file.path)?.get(&site)?.as_slice() else {
+            return None;
+        };
+        if proof.arity != Some(arity.inner) || covered.contains(proof.path.as_str()) {
+            return None;
+        }
+        let result = proof.result.as_str();
+        let go = file.language == "go";
         if group.literal_origins.contains_key(factory) {
-            // The added literal path verifies both argument lists, a direct method on the
-            // concrete result and Go's addressability rule. No promotion or varargs guess.
-            let site = (r.line, r.column, r.reference_name.clone());
-            if !self
-                .literal_calls
-                .get(&file.path)
-                .is_some_and(|s| s.contains(&site))
-            {
-                return None;
-            }
-            let [(pointer, true)] = group
-                .method_receiver
-                .get(&(result.clone(), method.into()))?
+            // Preserve the deliberately direct, niladic func-literal profile.
+            let [member] = group
+                .members
+                .get(&(proof.result.clone(), method.into()))?
                 .as_slice()
             else {
                 return None;
             };
-            if *pointer && !group.pointer_results.contains(factory) {
+            if arity.inner != 0
+                || arity.outer != 0
+                || member.arity != Some(0)
+                || (member.pointer && !proof.pointer)
+            {
                 return None;
             }
         }
-        let mut level = vec![result.as_str()];
+        let mut level = vec![(result, proof.pointer)];
         let mut seen = BTreeSet::new();
         while !level.is_empty() {
             let mut matches = vec![];
             let mut next = vec![];
-            for owner in level {
-                if group.types.get(owner) != Some(&1) || !seen.insert(owner) || seen.len() > 128 {
+            for (owner, pointer_route) in level {
+                let [path] = group.types.get(owner)?.as_slice() else {
+                    return None;
+                };
+                if covered.contains(path.as_str())
+                    || (go
+                        && group
+                            .builtin_underlying
+                            .get(owner)
+                            .is_some_and(|n| group.package_names.contains_key(n)))
+                    || (go && group.package_names.get(owner) != Some(&1))
+                    || group.opaque_types.contains(owner)
+                    || !seen.insert(owner)
+                    || seen.len() > 128
+                {
                     return None;
                 }
                 let key = (owner.to_string(), method.to_string());
                 if group.blockers.contains(&key) {
                     return None;
                 }
-                if let Some(ids) = group.members.get(&key) {
-                    // A named factory's non-pointer result is not addressable. When
-                    // promotion through an embedded pointer is unproven, abstain.
-                    if file.language == "go"
-                        && !group.pointer_results.contains(factory)
-                        && group
-                            .method_receiver
-                            .get(&key)
-                            .is_some_and(|v| v.iter().any(|(pointer, _)| *pointer))
-                    {
-                        return None;
-                    }
-                    matches.extend(ids)
+                if let Some(members) = group.members.get(&key) {
+                    // Ineligible members still shadow a deeper declaration and
+                    // remain competitors at this depth.
+                    matches.extend(members.iter().map(|m| (m, pointer_route)));
                 }
                 if let Some(parents) = group.parents.get(owner) {
-                    next.extend(parents.iter().map(String::as_str))
+                    next.extend(
+                        parents
+                            .iter()
+                            .map(|p| (p.name.as_str(), pointer_route || p.pointer)),
+                    );
                 }
             }
             if !matches.is_empty() {
-                return (matches.len() == 1).then(|| matches[0].clone());
+                let [(m, pointer_route)] = matches.as_slice() else {
+                    return None;
+                };
+                return (m.arity == Some(arity.outer) && (!go || !m.pointer || *pointer_route))
+                    .then(|| m.id.clone());
             }
             level = next;
         }

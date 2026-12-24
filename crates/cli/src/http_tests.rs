@@ -536,9 +536,12 @@ async fn bridge_rejects_bad_credentials_and_does_not_follow_redirects() {
     let a = l.local_addr().unwrap();
     let app = tokio::spawn(async move { axum::serve(l, redirect.merge(noauth)).await.unwrap() });
     for path in ["jump", "mcp"] {
-        let error = crate::bridge::run(&format!("http://{a}/{path}"), &tf)
-            .await
-            .unwrap_err();
+        let error = crate::bridge::run(
+            crate::bridge::ValidatedEndpoint::new(&format!("http://{a}/{path}"), &tf).unwrap(),
+            false,
+        )
+        .await
+        .unwrap_err();
         assert_eq!(
             error.to_string(),
             "could not initialize authenticated MCP endpoint"
@@ -547,9 +550,12 @@ async fn bridge_rejects_bad_credentials_and_does_not_follow_redirects() {
     }
     app.abort();
     let _ = app.await;
-    assert!(crate::bridge::run(&format!("http://{a}/mcp"), &tf)
-        .await
-        .is_err());
+    assert!(crate::bridge::run(
+        crate::bridge::ValidatedEndpoint::new(&format!("http://{a}/mcp"), &tf).unwrap(),
+        false,
+    )
+    .await
+    .is_err());
     assert_eq!(
         count.load(Ordering::Relaxed),
         0,
@@ -706,18 +712,18 @@ async fn private_token_file_contract_and_listener_errors() {
         assert_eq!(load_token(&token).unwrap(), s.as_bytes());
     }
     let any = SocketAddr::new(IpAddr::V4(Ipv4Addr::UNSPECIFIED), 0);
-    assert!(serve(service.clone(), any, &token, false)
+    assert!(serve(service.clone(), any, &token, false, false)
         .await
         .unwrap_err()
         .to_string()
         .contains("loopback"));
     let taken = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = taken.local_addr().unwrap();
-    assert!(serve(service.clone(), addr, &token, false)
+    assert!(serve(service.clone(), addr, &token, false, false)
         .await
         .unwrap_err()
         .to_string()
         .contains("graph"));
     drop(Store::open(&graph).unwrap());
-    assert!(serve(service, addr, &token, false).await.is_err());
+    assert!(serve(service, addr, &token, false, false).await.is_err());
 }

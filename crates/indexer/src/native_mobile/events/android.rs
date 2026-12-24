@@ -136,9 +136,113 @@ pub(in super::super) fn providers(u: &mut Unit, root: Node<'_>, src: &str, im: &
             continue;
         }
         if let Some(key) = f(new, "type").and_then(|n| full_type(t(n, src), pkg, im)) {
+            if qualified_kotlin_provider(c, *m, root, src, im)
+                && f(new, "type").is_some_and(|n| n.kind() == "type_identifier")
+            {
+                if let Some(name) = f(c, "name").map(|v| t(v, src)).filter(|n| ident(n)) {
+                    u.kotlin_qualified_providers
+                        .push((key.clone(), format!("{pkg}.{name}")));
+                }
+            }
             u.events.packages.push(key);
         }
     }
+}
+/// Extra narrow Kotlin bridge factory profile. Existing event publication
+/// keeps its previous supported Java factory semantics.
+fn qualified_kotlin_provider(
+    c: Node<'_>,
+    m: Node<'_>,
+    root: Node<'_>,
+    src: &str,
+    im: &BTreeSet<&str>,
+) -> bool {
+    let Some(mods) = find(c, "modifiers") else {
+        return false;
+    };
+    let flags: Vec<_> = (0..mods.child_count())
+        .filter_map(|i| mods.child(i))
+        .filter(|v| !v.is_extra())
+        .map(|v| v.kind())
+        .collect();
+    if flags.len() != 2
+        || !flags.contains(&"public")
+        || !flags.contains(&"final")
+        || src.contains("\\u")
+        || kids(root)
+            .filter(|n| n.kind() == "import_declaration")
+            .any(|n| {
+                (0..n.child_count())
+                    .filter_map(|i| n.child(i))
+                    .any(|p| p.kind() == "static")
+            })
+    {
+        return false;
+    }
+    let Some(body) = f(c, "body") else {
+        return false;
+    };
+    let ms: Vec<_> = kids(body).collect();
+    if ms.len() != 2 || ms.iter().any(|v| v.kind() != "method_declaration") {
+        return false;
+    }
+    let Some(other) = ms.into_iter().find(|v| *v != m) else {
+        return false;
+    };
+    if !public_instance(other)
+        || f(other, "type_parameters").is_some()
+        || !f(other, "name").is_some_and(|v| t(v, src) == "createViewManagers")
+    {
+        return false;
+    }
+    for method in [m, other] {
+        let Some(param) = f(method, "parameters").and_then(only) else {
+            return false;
+        };
+        let ps: Vec<_> = kids(param).collect();
+        if param.kind() != "formal_parameter"
+            || ps.len() != 2
+            || f(param, "type") != Some(ps[0])
+            || f(param, "name") != Some(ps[1])
+            || matches!(t(ps[1], src), "Collections" | "java")
+            || f(method, "dimensions").is_some()
+        {
+            return false;
+        }
+    }
+    let Some(param) = f(other, "parameters").and_then(only) else {
+        return false;
+    };
+    if !f(param, "type")
+        .is_some_and(|v| named_import(t(v, src), &format!("{BRIDGE}ReactApplicationContext"), im))
+    {
+        return false;
+    }
+    let Some(ty) = f(other, "type").filter(|v| v.kind() == "generic_type") else {
+        return false;
+    };
+    let ts: Vec<_> = kids(ty).collect();
+    let [list, args] = ts.as_slice() else {
+        return false;
+    };
+    if !named_import(t(*list, src), "java.util.List", im)
+        || !only(*args).is_some_and(|n| {
+            named_import(t(n, src), "com.facebook.react.uimanager.ViewManager", im)
+        })
+    {
+        return false;
+    }
+    let Some(call) = f(other, "body")
+        .and_then(only)
+        .filter(|v| v.kind() == "return_statement")
+        .and_then(only)
+    else {
+        return false;
+    };
+    call.kind() == "method_invocation"
+        && f(call, "name").is_some_and(|v| t(v, src) == "emptyList")
+        && f(call, "object").is_some_and(|v| named_import(t(v, src), "java.util.Collections", im))
+        && f(call, "arguments").is_some_and(|v| kids(v).next().is_none())
 }
 /// Recognize only the actual SDK receiver chain as the sole statement of this
 /// source method. A random object with a method called emit is not evidence.

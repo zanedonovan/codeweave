@@ -1,0 +1,4 @@
+- [x] Verify and independently review exact .70 source case, runtime authority and bounded design.
+- [x] Implement native R6 source receiver candidate and exact graph/ownership/census negative controls.
+- [x] Verify authenticated R/R6 runtime behavior on reviewed literals, fixed32 original replay, existing raw R regressions, actual CLI/SQLite cold/warm/fresh/SCIP and selected compiling faults.
+- [x] Independently review/freeze source and receipts; no new original-site credit.

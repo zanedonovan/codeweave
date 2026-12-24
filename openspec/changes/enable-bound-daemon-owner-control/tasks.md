@@ -1,0 +1,5 @@
+- [x] Independent OpenSpec approval and explicit private owner-control authority boundaries.
+- [x] Native held-directory generation, ready ticket, no-replace request and read-only status.
+- [x] Actual foreground graceful lifecycle/termination/rollback, bind failure and stale restart controls with no graph transport authority.
+- [x] Exact original source/reference-only accounting (no fabricated PID registry parity), selected mutations, independent read-only review.
+- [x] Source and test freeze; exact final immutable replay separate from owner preflight.

@@ -1,0 +1,3 @@
+- [x] Verify exact prior #1970/#2115 literal source and actual Luau analyzer/compiler/VM controls.
+- [x] Implement independently reviewed closed numeric prototype profile with source identity, mutation, type, warm/fresh and SCIP controls.
+- [x] Record fixed prior receiver cohort comparison and selected concrete guard fault; no new declaration credit or false typed-parameter edge.

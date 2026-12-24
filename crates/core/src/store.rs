@@ -203,10 +203,10 @@ impl Store {
         Ok(self.db.execute("DELETE FROM repo WHERE id=?", [repo])? != 0)
     }
     pub fn replace(&mut self, s: &Snapshot) -> Result<()> {
-        self.write(s, None, &[], None, None, None)
+        self.write(s, None, &[], None, None, None, None)
     }
     pub fn replace_if_revision(&mut self, s: &Snapshot, previous: Option<&str>) -> Result<()> {
-        self.write(s, Some(previous), &[], None, None, None)
+        self.write(s, Some(previous), &[], None, None, None, None)
     }
     pub fn replace_with_cache(
         &mut self,
@@ -214,7 +214,7 @@ impl Store {
         previous: Option<&str>,
         raw: &[(String, GraphFile)],
     ) -> Result<()> {
-        self.write(s, Some(previous), raw, None, None, None)
+        self.write(s, Some(previous), raw, None, None, None, None)
     }
     /// Optional versioned derivation proof, committed in the same transaction as the graph.
     pub fn replace_with_evidence(
@@ -225,7 +225,7 @@ impl Store {
         evidence: &serde_json::Value,
         provenance: Option<&serde_json::Value>,
     ) -> Result<()> {
-        self.write(s, Some(previous), raw, Some(evidence), provenance, None)
+        self.write(s, Some(previous), raw, Some(evidence), provenance, None, None)
     }
     /// Full native publisher: include a small actual scan receipt in the same graph transaction.
     pub fn replace_with_scan_evidence(
@@ -244,7 +244,16 @@ impl Store {
             Some(evidence),
             provenance,
             Some(scan),
+            None,
         )
+    }
+    /// A full scan can certify revision-bound private ranking metadata.
+    pub fn replace_with_ranked_scan_evidence(
+        &mut self, s: &Snapshot, previous: Option<&str>, raw: &[(String, GraphFile)],
+        evidence: &serde_json::Value, provenance: Option<&serde_json::Value>,
+        scan: &crate::ScanAccounting, hints: Option<&crate::context_rank::ProjectRankHints>,
+    ) -> Result<()> {
+        self.write(s, Some(previous), raw, Some(evidence), provenance, Some(scan), hints)
     }
     pub fn has_derivation_evidence(&self, repo: &str, rev: &str) -> Result<bool> {
         if !has_evidence(&self.db)? {
@@ -267,6 +276,7 @@ impl Store {
         evidence: Option<&serde_json::Value>,
         provenance: Option<&serde_json::Value>,
         scan: Option<&crate::ScanAccounting>,
+        hints: Option<&crate::context_rank::ProjectRankHints>,
     ) -> Result<()> {
         ensure!(
             !s.repo.trim().is_empty() && !s.revision.trim().is_empty(),
@@ -279,13 +289,34 @@ impl Store {
         let tx = self
             .db
             .transaction_with_behavior(TransactionBehavior::Immediate)?;
-        let actual = crate::repository::read_state(&tx, &s.repo)?.map(|s| s.revision);
+        Self::write_snapshot(&tx, s, expected, raw, evidence, provenance, scan, false)?;
+        if let Some(hints) = hints {
+            crate::context_rank::publish_hints(&tx, &s.repo, &s.revision, hints)?;
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
+    /// The common publication body, used only inside an existing write transaction.
+    /// A repair must refuse an unassignable FTS row at a newly allocated node SID.
+    pub(crate) fn write_snapshot(
+        tx: &Connection,
+        s: &Snapshot,
+        expected: Option<Option<&str>>,
+        raw: &[(String, GraphFile)],
+        evidence: Option<&serde_json::Value>,
+        provenance: Option<&serde_json::Value>,
+        scan: Option<&crate::ScanAccounting>,
+        protect_unassigned_names: bool,
+    ) -> Result<()> {
+        let actual = crate::repository::read_state(tx, &s.repo)?.map(|s| s.revision);
         if let Some(expected) = expected {
             ensure!(
                 actual.as_deref() == expected,
                 "publication conflict: repository changed while indexing"
             );
         }
+        crate::context_rank::valid_table(&tx)?;
         tx.execute("DELETE FROM repo WHERE id=?", [&s.repo])?;
         tx.execute(
             "INSERT INTO repo VALUES(?,?,unixepoch())",
@@ -341,8 +372,16 @@ impl Store {
                         serde_json::to_string(node)?
                     ])
                     .with_context(|| format!("persist node {} in {}", node.id, file.path))?;
+                    let sid = tx.last_insert_rowid();
+                    if protect_unassigned_names {
+                        let occupied: bool = tx.query_row(
+                            "SELECT EXISTS(SELECT 1 FROM names WHERE rowid=?)",
+                            [sid], |r| r.get(0),
+                        )?;
+                        ensure!(!occupied, "unassignable name row prevents derived repair");
+                    }
                     ft.execute(params![
-                        tx.last_insert_rowid(),
+                        sid,
                         node.name,
                         node.qualified_name,
                         file.path,
@@ -355,6 +394,9 @@ impl Store {
             let mut e = tx.prepare_cached("INSERT INTO edge VALUES(?,?,?,?,?,?,?)")?;
             let mut r = tx.prepare_cached("INSERT INTO ref VALUES(?,?,?,?,?,?)")?;
             for f in &s.files {
+                let ordinary_origins: std::collections::BTreeSet<_> = f.nodes.iter()
+                    .filter(|n| n.kind == "function" && crate::static_flow::js(&n.language) && n.file_path == f.path)
+                    .map(|n| n.id.as_str()).collect();
                 for edge in crate::edge_identity::unique(&f.edges) {
                     e.execute(params![
                         s.repo,
@@ -368,7 +410,7 @@ impl Store {
                     .with_context(|| {
                         format!("{}: edge {} -> {}", f.path, edge.source, edge.target)
                     })?;
-                    crate::edge_semantics::record(&tx, &s.repo, edge)?;
+                    crate::edge_semantics::record(&tx, &s.repo, edge, ordinary_origins.contains(edge.source.as_str()))?;
                 }
                 for rf in &f.references {
                     r.execute(params![
@@ -406,7 +448,6 @@ impl Store {
         if let Some(scan) = scan {
             crate::repository::record_scan(&tx, s, scan)?;
         }
-        tx.commit()?;
         Ok(())
     }
     /// Attach local origin information only if it still describes this published revision.

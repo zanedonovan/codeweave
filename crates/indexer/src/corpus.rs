@@ -109,6 +109,8 @@ pub(crate) struct Corpus {
     pub value_references: bool,
     pub dir: Dir,
     pub aux_paths: BTreeMap<String, AuxIdentity>,
+    pub rank_stamps: crate::project_rank_hints::RootStamps,
+    pub rank_admitted: [bool; 2],
     pub files: Vec<Entry>,
     pub report: Census,
 }
@@ -164,6 +166,7 @@ fn scan_with(
     mut discovery: Discovery,
     probe: Option<&str>,
 ) -> Result<(Corpus, Scope)> {
+    let rank_stamps = crate::project_rank_hints::stamps(&dir)?;
     let cfg = ProjectPolicy::load(&dir)?;
     let patterns: Vec<_> = cfg
         .exclude
@@ -186,6 +189,7 @@ fn scan_with(
         extensions: cfg.extensions,
         files: vec![],
         aux_paths: BTreeMap::new(),
+        rank_admitted: [false; 2],
         report,
         recommend: BTreeSet::new(),
     };
@@ -202,6 +206,7 @@ fn scan_with(
         discovery,
         mut files,
         aux_paths,
+        rank_admitted,
         mut report,
         recommend,
         ..
@@ -216,6 +221,8 @@ fn scan_with(
             files,
             report,
             aux_paths,
+            rank_stamps,
+            rank_admitted,
         },
         discovery.report,
     ))
@@ -231,6 +238,7 @@ struct Scanner<'a> {
     extensions: BTreeMap<String, String>,
     files: Vec<Entry>,
     aux_paths: BTreeMap<String, AuxIdentity>,
+    rank_admitted: [bool; 2],
     report: Census,
     recommend: BTreeSet<String>,
 }
@@ -388,6 +396,11 @@ impl Scanner<'_> {
                 .to_str()
                 .context("non-UTF8 source path")?
                 .replace(std::path::MAIN_SEPARATOR, "/");
+            match s.as_str() {
+                "go.mod" => self.rank_admitted[0] = true,
+                "package.json" => self.rank_admitted[1] = true,
+                _ => {}
+            }
             let ext = p
                 .extension()
                 .and_then(|e| e.to_str())
@@ -517,6 +530,12 @@ impl AuxIdentity {
             Ok(Some(bytes))
         }
     }
+}
+
+/// The repair-only strict census may skip only the shared unconditional hard directories.
+#[cfg(unix)]
+pub(crate) fn hard_repair_dir(path: &Path) -> bool {
+    hard_dir(path)
 }
 
 pub(crate) fn hard_scope_dir(parent: &Path, piece: &str) -> bool {

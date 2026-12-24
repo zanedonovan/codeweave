@@ -2,6 +2,7 @@
 mod events;
 mod expo;
 mod js;
+mod kotlin_legacy;
 mod legacy;
 mod manifest;
 mod sites;
@@ -52,6 +53,12 @@ struct Unit {
     native_views: Vec<Row>,
     calls: Vec<Call>,
     renders: Vec<Render>,
+    kotlin_legacy: BTreeMap<String, String>,
+    kotlin_defs: Vec<Def>,
+    kotlin_literal_modules: Vec<String>,
+    kotlin_factory_refs: Vec<(String, bool)>,
+    kotlin_qualified_providers: Vec<(String, String)>,
+    kotlin_opaque: bool,
 }
 fn kids(n: Node<'_>) -> impl Iterator<Item = Node<'_>> {
     (0..n.named_child_count())
@@ -101,7 +108,7 @@ fn parse<'s>(lang: &str, s: &'s str) -> Option<tree_sitter::Tree> {
 }
 fn node(g: &GraphFile, kind: &str, name: &str, l: u32, c: u32, qual: &str, tag: &str) -> Row {
     Row {
-        id: crate::route_candidates::identity::mobile(&g.path,tag,kind,qual,name,l,c),
+        id: crate::route_candidates::identity::mobile(&g.path, tag, kind, qual, name, l, c),
         name: name.into(),
         kind: kind.into(),
         qualified_name: format!("{}::{qual}", g.path),
@@ -139,12 +146,26 @@ fn edge(src: &str, dst: &str, kind: &str, site: (u32, u32), tag: &str, key: &str
 pub(crate) struct Bridge {
     units: BTreeMap<String, Unit>,
     contexts: BTreeMap<String, manifest::Package>,
+    jvm: BTreeMap<String, kotlin_legacy::JvmCensus>,
 }
 impl Bridge {
     pub(crate) fn scan(&mut self, g: &GraphFile, s: &str) {
         let mut u = Unit::default();
+        if matches!(g.language.as_str(), "java" | "kotlin") {
+            self.jvm
+                .insert(g.path.clone(), kotlin_legacy::JvmCensus::inspect(g, s));
+        }
         match g.language.as_str() {
-            "kotlin" | "swift" if s.contains("Module") => expo::scan(&mut u, g, s),
+            "kotlin" => {
+                if s.contains("Module") {
+                    expo::scan(&mut u, g, s);
+                }
+                if s.contains("getName") {
+                    kotlin_legacy::scan(&mut u, g, s);
+                }
+                u.kotlin_opaque |= kotlin_legacy::uncertain_kotlin_provider(s);
+            }
+            "swift" if s.contains("Module") => expo::scan(&mut u, g, s),
             "java" if s.contains("ReactContextBaseJavaModule") || s.contains("ReactPackage") => {
                 legacy::java(&mut u, g, s);
             }
@@ -159,13 +180,34 @@ impl Bridge {
             && u.renders.is_empty()
             && u.native_views.is_empty()
             && u.events.is_empty()
-            && u.sites.is_empty())
+            && u.sites.is_empty()
+            && u.kotlin_literal_modules.is_empty()
+            && u.kotlin_factory_refs.is_empty()
+            && !u.kotlin_opaque)
         {
             self.units.insert(g.path.clone(), u);
         }
     }
     pub(crate) fn project_scopes(&mut self, dir: &Dir) -> anyhow::Result<BTreeMap<String, String>> {
-        self.contexts = manifest::project_scopes(dir, self.units.keys())?;
+        let kotlin = self.units.values().any(|u| !u.kotlin_legacy.is_empty());
+        let keys = self
+            .units
+            .iter()
+            .filter(|(_, u)| {
+                kotlin
+                    || !u.defs.is_empty()
+                    || !u.owners.is_empty()
+                    || !u.specs.is_empty()
+                    || !u.calls.is_empty()
+                    || !u.renders.is_empty()
+                    || !u.native_views.is_empty()
+                    || !u.events.is_empty()
+                    || !u.sites.is_empty()
+            })
+            .map(|(p, _)| p)
+            .chain(self.jvm.keys().filter(|_| kotlin))
+            .collect::<BTreeSet<_>>();
+        self.contexts = manifest::project_scopes(dir, keys.into_iter())?;
         self.contexts
             .iter()
             .map(|(p, d)| Ok((p.clone(), serde_json::to_string(d)?)))
@@ -218,6 +260,7 @@ impl Bridge {
         }
         // Keep ambiguities in the census even when a candidate is compiler-owned:
         // SCIP covering one duplicate must not make another same-name declaration unique.
+        let kotlin = kotlin_legacy::Authority::new(&self.jvm, &self.units, &self.contexts);
         let mut active = BTreeMap::<(&str, Family, &str, &str), Vec<(&str, &Def)>>::new();
         for ((root, fam, modu, method, plat), ds) in definitions {
             let [(path, d)] = ds.as_slice() else { continue };
@@ -239,6 +282,31 @@ impl Bridge {
                 .entry((root, fam, modu, method))
                 .or_default()
                 .push((*path, *d));
+        }
+        // A newly supported Kotlin witness cannot change legacy Java/ObjC or
+        // Expo admission. Qualify it independently after the old owner census.
+        for (path, u) in &self.units {
+            let Some(cx) = self.contexts.get(path) else {
+                continue;
+            };
+            for d in &u.kotlin_defs {
+                let Some(fqn) = u.kotlin_legacy.get(&d.owner) else {
+                    continue;
+                };
+                if owners.contains_key(&(
+                    cx.root.as_str(),
+                    Family::Legacy,
+                    d.module.as_str(),
+                    "android",
+                )) || !kotlin.permits(path, cx, d, fqn, covered)
+                {
+                    continue;
+                }
+                active
+                    .entry((&cx.root, Family::Legacy, &d.module, &d.method))
+                    .or_default()
+                    .push((path, d));
+            }
         }
         let mut native_by_path: BTreeMap<&str, Vec<&Def>> = BTreeMap::new();
         for defs in active.values() {
@@ -349,16 +417,26 @@ impl Bridge {
                     c.module.as_str(),
                     c.method.as_str(),
                 )) {
-                    for (_, d) in defs {
+                    for (target_path, d) in defs {
                         if seen.insert((&c.owner, &d.row.id, c.line, c.col)) {
-                            result.push(edge(
+                            let mut edge = edge(
                                 &c.owner,
                                 &d.row.id,
                                 "calls",
                                 (c.line, c.col),
                                 "mobile-native-call",
                                 &format!("{}.{}", c.module, c.method),
-                            ))
+                            );
+                            if self.units[*target_path]
+                                .kotlin_legacy
+                                .contains_key(&d.owner)
+                            {
+                                edge.metadata["basis"] =
+                                    serde_json::json!("kotlin-explicit-legacy-factory");
+                                edge.metadata["runtimeVerified"] = serde_json::json!(false);
+                                edge.metadata["hostActivationVerified"] = serde_json::json!(false);
+                            }
+                            result.push(edge)
                         }
                     }
                 }

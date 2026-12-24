@@ -514,3 +514,241 @@ mod local_receiver_cases {
         }
     }
 }
+
+mod ruby_dart_local {
+    use super::*;
+    const RUBY: &str =
+        "class Logger\n  def log\n    1\n  end\nend\ndef use\n  lg = Logger.new\n  lg.log\nend\n";
+    const DART: &str = "class Logger { int log() { return 1; } }\nint use() { var lg = Logger(); return lg.log(); }\n";
+    const TYPED: &str = "class Logger { int log() { return 1; } }\nclass Other { int log() { return 2; } }\nint useIt(Logger lg) { return lg.log(); }\nint useOther(Other o) { return o.log(); }\n";
+    const RUBY_BASIS: &str = "ruby-local-constructed-receiver";
+    const DART_BASIS: &str = "dart-local-declared-receiver";
+    type Row = (String, String, u32, u32);
+    fn rows(f: &GraphFile, basis: &str) -> BTreeSet<Row> {
+        let map: std::collections::BTreeMap<_, _> =
+            f.nodes.iter().map(|n| (&n.id, &n.qualified_name)).collect();
+        f.edges
+            .iter()
+            .filter(|e| e.metadata["basis"] == basis)
+            .map(|e| {
+                assert_eq!(e.kind, "calls");
+                assert_eq!(e.provenance, "heuristic");
+                assert_eq!(e.metadata["runtimeVerified"], false);
+                assert_eq!(e.dispatch_semantics(), Some("possible-virtual"));
+                (
+                    map[&e.source].to_string(),
+                    map[&e.target].to_string(),
+                    e.line.unwrap(),
+                    e.column.unwrap(),
+                )
+            })
+            .collect()
+    }
+    fn row(a: &str, b: &str, line: u32, col: u32) -> Row {
+        (a.into(), b.into(), line, col)
+    }
+    fn put(root: &Path, name: &str, s: &str) {
+        fs::write(root.join(name), s).unwrap();
+    }
+    #[test]
+    fn ruby_actual_constructed_receiver_preserves_instantiation_and_exact_method_site() {
+        let d = tempdir().unwrap();
+        let p = d.path();
+        let mut store = Store::memory().unwrap();
+        put(p, "svc.rb", RUBY);
+        let got = snapshot(&mut store, p, "svc.rb");
+        assert_eq!(
+            rows(&got, RUBY_BASIS),
+            BTreeSet::from([row("use", "Logger::log", 8, 2)])
+        );
+        let caller = got
+            .nodes
+            .iter()
+            .find(|n| n.qualified_name == "use")
+            .unwrap();
+        let ty = got
+            .nodes
+            .iter()
+            .find(|n| n.qualified_name == "Logger")
+            .unwrap();
+        let inst: Vec<_> = got
+            .edges
+            .iter()
+            .filter(|e| e.kind == "instantiates" && e.source == caller.id && e.target == ty.id)
+            .collect();
+        assert_eq!(inst.len(), 1);
+        assert_eq!((inst[0].line, inst[0].column), (Some(7), Some(7)));
+        let extra = "class Other\n  def log\n    2\n  end\nend\ndef useOther\n  o = Other.new\n  o.log\nend\n";
+        // Separate same-named member in the same source, not a global lookup.
+        put(p, "svc.rb", &format!("{RUBY}{extra}"));
+        let got = snapshot(&mut store, p, "svc.rb");
+        assert_eq!(
+            rows(&got, RUBY_BASIS),
+            BTreeSet::from([
+                row("use", "Logger::log", 8, 2),
+                row("useOther", "Other::log", 17, 2)
+            ])
+        );
+    }
+    #[test]
+    fn ruby_visible_mutation_constructor_and_binding_withhold_then_restore() {
+        let d = tempdir().unwrap();
+        let p = d.path();
+        let mut store = Store::memory().unwrap();
+        put(p, "svc.rb", RUBY);
+        let base = rows(&snapshot(&mut store, p, "svc.rb"), RUBY_BASIS);
+        assert_eq!(base.len(), 1);
+        for extra in [
+            "class Logger\n  def log; 2; end\nend\n",
+            "def Logger.new; Other.new; end\n",
+            "Logger.class_eval { define_method(:log) { 2 } }\n",
+            "require 'opaque'\n",
+            "Logger, Other = Other, Logger\n",
+            "Logger ||= Other\n",
+            "Logger += 1\n",
+            "for Logger in [Other]; end\n",
+        ] {
+            put(p, "patch.rb", extra);
+            let graph = snapshot(&mut store, p, "svc.rb");
+            assert!(rows(&graph, RUBY_BASIS).is_empty(), "{extra}");
+            fs::remove_file(p.join("patch.rb")).unwrap();
+            assert_eq!(rows(&snapshot(&mut store, p, "svc.rb"), RUBY_BASIS), base);
+        }
+        for altered in [
+            RUBY.replace("  def log", "  private\n  def log"),
+            RUBY.replace("  def log", "  def initialize; end\n  def log"),
+            RUBY.replace("  lg.log", "  lg = Logger.new\n  lg.log"),
+            RUBY.replace("lg.log", "lg.log(1)"),
+            RUBY.replace("lg.log", "lg&.log"),
+            RUBY.replace("def use\n", "def use(lg)\n"),
+            RUBY.replace("class Logger\n", "class Logger < Unknown\n"),
+        ] {
+            put(p, "svc.rb", &altered);
+            assert!(
+                rows(&snapshot(&mut store, p, "svc.rb"), RUBY_BASIS).is_empty(),
+                "{altered}"
+            );
+        }
+        put(p, "svc.rb", RUBY);
+        let warm = snapshot(&mut store, p, "svc.rb");
+        let fresh = snapshot(&mut Store::memory().unwrap(), p, "svc.rb");
+        assert_eq!(rows(&warm, RUBY_BASIS), rows(&fresh, RUBY_BASIS));
+        assert_eq!(rows(&warm, RUBY_BASIS), base);
+    }
+    #[test]
+    fn dart_actual_fresh_local_and_typed_parameters_route_only_to_their_owner() {
+        let d = tempdir().unwrap();
+        let p = d.path();
+        let mut store = Store::memory().unwrap();
+        put(p, "svc.dart", DART);
+        let f = snapshot(&mut store, p, "svc.dart");
+        assert_eq!(
+            rows(&f, DART_BASIS),
+            BTreeSet::from([row("use", "Logger::log", 2, 44)])
+        );
+        put(p, "svc.dart", TYPED);
+        let f = snapshot(&mut store, p, "svc.dart");
+        assert_eq!(
+            rows(&f, DART_BASIS),
+            BTreeSet::from([
+                row("useIt", "Logger::log", 3, 36),
+                row("useOther", "Other::log", 4, 36)
+            ])
+        );
+        let changed = TYPED.replace("useIt(Logger lg)", "useIt(Other lg)");
+        put(p, "svc.dart", &changed);
+        let f = snapshot(&mut store, p, "svc.dart");
+        assert_eq!(
+            rows(&f, DART_BASIS),
+            BTreeSet::from([
+                row("useIt", "Other::log", 3, 35),
+                row("useOther", "Other::log", 4, 36)
+            ])
+        );
+    }
+    #[test]
+    fn dart_nullable_dynamic_rebound_or_unproved_constructor_withhold_then_restore() {
+        let d = tempdir().unwrap();
+        let p = d.path();
+        let mut store = Store::memory().unwrap();
+        put(p, "svc.dart", DART);
+        let base = rows(&snapshot(&mut store, p, "svc.dart"), DART_BASIS);
+        assert_eq!(base.len(), 1);
+        for bad in [
+            DART.replace("var lg = Logger();", "var lg = Logger(); lg = Logger();"),
+            DART.replace("class Logger {", "class Logger { Logger.named();"),
+            DART.replace("int log()", "int log(int arg)"),
+            DART.replace("int log()", "int log<T>()"),
+            DART.replace("int log()", "int? log()"),
+            DART.replace("int log() {", "int log() async {"),
+            DART.replace("int log() { return 1; }", "String log() { return 'a'; }"),
+            DART.replace("lg.log()", "lg.log(1)"),
+            DART.replace("class Logger {", "class Logger extends Unknown {"),
+            DART.replace("var lg = Logger()", "var lg = Logger(7)"),
+            format!(
+                "{}\nclass Other {{ static int log() {{ return 2; }} }}",
+                DART.replace("return lg.log();", "return Other.log();")
+            ),
+        ] {
+            put(p, "svc.dart", &bad);
+            assert!(
+                rows(&snapshot(&mut store, p, "svc.dart"), DART_BASIS).is_empty(),
+                "{bad}"
+            );
+        }
+        for bad in [
+            TYPED.replace("Logger lg", "Logger? lg"),
+            TYPED.replace("Logger lg", "dynamic lg"),
+            TYPED.replace("Logger lg", "{required Logger lg}"),
+            TYPED
+                .replace("Logger lg", "Logger lg")
+                .replace("return lg.log();", "lg = Logger(); return lg.log();"),
+        ] {
+            put(p, "svc.dart", &bad);
+            let f = snapshot(&mut store, p, "svc.dart");
+            assert!(
+                !rows(&f, DART_BASIS).iter().any(|r| r.0 == "useIt"),
+                "{bad}"
+            );
+        }
+        put(p, "svc.dart", DART);
+        put(p, "decoy.dart", "class Logger { int log() { return 2; } }");
+        assert!(rows(&snapshot(&mut store, p, "svc.dart"), DART_BASIS).is_empty());
+        fs::remove_file(p.join("decoy.dart")).unwrap();
+        let warm = snapshot(&mut store, p, "svc.dart");
+        let fresh = snapshot(&mut Store::memory().unwrap(), p, "svc.dart");
+        assert_eq!(rows(&warm, DART_BASIS), rows(&fresh, DART_BASIS));
+        assert_eq!(rows(&warm, DART_BASIS), base);
+    }
+    #[test]
+    fn ruby_and_dart_compiler_owned_source_never_gets_possible_local_edges() {
+        let d = tempdir().unwrap();
+        let p = d.path();
+        put(p, "svc.rb", RUBY);
+        put(p, "svc.dart", DART);
+        let mut db = Store::memory().unwrap();
+        let proof = p.join("proof.scip");
+        for (path, basis) in [("svc.rb", RUBY_BASIS), ("svc.dart", DART_BASIS)] {
+            let mut bytes = vec![0x12, 2 + path.len() as u8, 0x0a, path.len() as u8];
+            bytes.extend(path.as_bytes());
+            fs::write(&proof, bytes).unwrap();
+            let mut authority = Store::memory().unwrap();
+            index(
+                &mut authority,
+                p,
+                "sample",
+                &IndexOptions {
+                    scip: vec![proof.clone()],
+                    ..Default::default()
+                },
+            )
+            .unwrap();
+            let snap = authority.snapshot("sample").unwrap().unwrap();
+            let f = snap.files.iter().find(|f| f.path == path).unwrap();
+            assert!(rows(f, basis).is_empty());
+        }
+        fs::remove_file(proof).unwrap();
+        assert_eq!(rows(&snapshot(&mut db, p, "svc.rb"), RUBY_BASIS).len(), 1);
+        assert_eq!(rows(&snapshot(&mut db, p, "svc.dart"), DART_BASIS).len(), 1);
+    }
+}

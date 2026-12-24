@@ -1,0 +1,3 @@
+- [x] Bind exact prior fixture bytes/graph and real checksum-verified Zustand v4 TypeScript/type-check and controlled runtime witnesses (actual 15, 13 accepted and executed, 2 compiler rejected; sealed .72 graph missed two relations).
+- [x] Implement source-scoped producer/action and exact caller/initializer certificates, revision/SCIP/selective guards; independent RO approved, actual corrected native3/3 and pre-epoch public15+2 controls green.
+- [x] Re-run exactly the existing 15/53 cohort (14/15 versus 13/15), actual compiler/runtime15, final public15+2 and real old→new archive migration; three selected compiled guards killed on pre-epoch runtime with exact source binding, no new original credit. Independent full acceptance remains separate.

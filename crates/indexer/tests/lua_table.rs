@@ -163,3 +163,179 @@ fn constructed_local_prototypes_use_exact_module_and_receiver_sites() {
     .unwrap();
     assert!(hits(&store).is_empty());
 }
+
+#[test]
+fn luau_closed_numeric_prototype_uses_fresh_local_not_unbound_structural_type() {
+    let d = tempdir().unwrap();
+    let path = d.path().join("app.luau");
+    let base="local Logger = {}\nLogger.__index = Logger\nfunction Logger.new() return setmetatable({}, Logger) end\nfunction Logger:log(): number return 1 end\nlocal function use(): number local lg = Logger.new(); return lg:log() end\nreturn use\n";
+    let both=base.replace("local function use()", "local Other = {}\nOther.__index = Other\nfunction Other.new() return setmetatable({}, Other) end\nfunction Other:log(): number return 2 end\nlocal function use()");
+    let mut store = Store::memory().unwrap();
+    let hits = |st: &Store| {
+        let s = st.snapshot("luau").unwrap().unwrap();
+        let f = s.files.iter().find(|f| f.path == "app.luau").unwrap();
+        let mut rows = f
+            .edges
+            .iter()
+            .filter(|e| e.metadata["basis"] == "luau-local-numeric-prototype")
+            .map(|e| {
+                assert_eq!(e.dispatch_semantics(), Some("possible-virtual"));
+                let source = f.nodes.iter().find(|n| n.id == e.source).unwrap();
+                let target = f.nodes.iter().find(|n| n.id == e.target).unwrap();
+                (
+                    source.name.clone(),
+                    target.qualified_name.clone(),
+                    e.line,
+                    e.column,
+                )
+            })
+            .collect::<Vec<_>>();
+        rows.sort();
+        rows
+    };
+    fs::write(&path, base).unwrap();
+    index(&mut store, d.path(), "luau", &Default::default()).unwrap();
+    assert_eq!(
+        hits(&store),
+        vec![("use".into(), "Logger::log".into(), Some(5), Some(61))]
+    );
+    for (label, bad) in [
+        (
+            "foreign metatable",
+            both.replace("setmetatable({}, Logger)", "setmetatable({}, Other)"),
+        ),
+        (
+            "rebinding",
+            both.replace("return lg:log()", "lg=Other.new(); return lg:log()"),
+        ),
+        (
+            "non-numeric annotation",
+            base.replace("log(): number", "log(): string"),
+        ),
+        (
+            "non-numeric caller annotation",
+            base.replace("use(): number", "use(): string"),
+        ),
+        (
+            "numeric annotation but string body",
+            base.replace("return 1 end", "return \"one\" end"),
+        ),
+        (
+            "unsupported constructor annotation",
+            base.replace("Logger.new() return", "Logger.new(): any return"),
+        ),
+        (
+            "unbound receiver type",
+            base.replace(
+                "use(): number local lg = Logger.new();",
+                "use(lg: Logger): number",
+            ),
+        ),
+        (
+            "caller no terminal return",
+            base.replace("return lg:log()", "lg:log()"),
+        ),
+        (
+            "global factory shadow",
+            format!("local setmetatable = {{}}\n{base}"),
+        ),
+        (
+            "member mutation",
+            both.replace("return use", "Logger.log=Other.log\nreturn use"),
+        ),
+        ("escaped table", base.replace("return use", "return Logger")),
+    ] {
+        fs::write(&path, bad).unwrap();
+        index(&mut store, d.path(), "luau", &Default::default()).unwrap();
+        assert!(hits(&store).is_empty(), "{label}: {:?}", hits(&store));
+    }
+    fs::write(
+        &path,
+        both.replace("local lg = Logger.new()", "local lg = Other.new()"),
+    )
+    .unwrap();
+    index(&mut store, d.path(), "luau", &Default::default()).unwrap();
+    assert_eq!(
+        hits(&store),
+        vec![("use".into(), "Other::log".into(), Some(9), Some(60))]
+    );
+    fs::write(&path, base).unwrap();
+    index(&mut store, d.path(), "luau", &Default::default()).unwrap();
+    let mut fresh = Store::memory().unwrap();
+    index(&mut fresh, d.path(), "luau", &Default::default()).unwrap();
+    assert_eq!(hits(&store), hits(&fresh));
+    let proof = d.path().join("authority.scip");
+    fs::write(&proof, b"\x12\x0a\x0a\x08app.luau").unwrap();
+    index(
+        &mut store,
+        d.path(),
+        "luau",
+        &cg_indexer::IndexOptions {
+            scip: vec![proof],
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert!(hits(&store).is_empty());
+}
+
+#[test]
+fn luau_valid_but_opaque_local_and_prototype_mutations_abstain_then_restore() {
+    let d = tempdir().unwrap();
+    let path = d.path().join("guard.luau");
+    let mut db = Store::memory().unwrap();
+    let base="local Logger = {}\nLogger.__index = Logger\nfunction Logger.new() return setmetatable({}, Logger) end\nfunction Logger:log(): number return 1 end\nlocal function use(): number local lg = Logger.new(); return lg:log() end\nreturn use\n";
+    let hit = |s: &Store| {
+        s.snapshot("guard")
+            .unwrap()
+            .unwrap()
+            .files
+            .iter()
+            .flat_map(|f| &f.edges)
+            .filter(|e| e.metadata["basis"] == "luau-local-numeric-prototype")
+            .count()
+    };
+    fs::write(&path, base).unwrap();
+    index(&mut db, d.path(), "guard", &Default::default()).unwrap();
+    assert_eq!(hit(&db), 1);
+    for (label, bad) in [
+        (
+            "module-name local shadow",
+            base.replace(
+                "local lg = Logger.new(); return lg:log()",
+                "local Logger = Logger.new(); return Logger:log()",
+            ),
+        ),
+        (
+            "duplicate receiver local",
+            base.replace(
+                "local lg = Logger.new();",
+                "local lg = Logger.new(); local lg = Logger.new();",
+            ),
+        ),
+        (
+            "duplicate index assignment",
+            base.replace(
+                "Logger.__index = Logger\n",
+                "Logger.__index = Logger\nLogger.__index = Logger\n",
+            ),
+        ),
+        (
+            "metamethod",
+            base.replace(
+                "local function use()",
+                "function Logger:__call(): number return 1 end\nlocal function use()",
+            ),
+        ),
+    ] {
+        fs::write(&path, &bad).unwrap();
+        index(&mut db, d.path(), "guard", &Default::default()).unwrap();
+        assert_eq!(hit(&db), 0, "{label}: {bad}");
+    }
+    fs::write(&path, base).unwrap();
+    index(&mut db, d.path(), "guard", &Default::default()).unwrap();
+    assert_eq!(hit(&db), 1);
+    let mut fresh = Store::memory().unwrap();
+    index(&mut fresh, d.path(), "guard", &Default::default()).unwrap();
+    assert_eq!(hit(&db), hit(&fresh));
+}

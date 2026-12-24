@@ -1,0 +1,25 @@
+# CFML direct literal component factory navigation
+
+Fixed source comparison only: the existing 40 pinned original CFML bodies (83 static `expect` sites) include eight receiver cases (15 sites: 69, 79, 99, 118, 132, 148, 166, 181 in `cfml-receiver-inference.test.ts`). The sealed .69 artifact `3f9f53f` in `verification/quality/3f9f53f/p20-cfml.json` reports original 40/40 and native 31/40, receivers 3/8. No new original source/body denominator.
+
+Case 99 has direct two- and one-argument literal factories with actual qualified CFC targets. The latter is not a guessed convenience overload: Adobe ColdFusion's official CreateObject [history](https://helpx.adobe.com/coldfusion/cfml-reference/coldfusion-functions/functions-c-d/CreateObject.html) documents the optional type, the [component contract](https://helpx.adobe.com/coldfusion/cfml-reference/coldfusion-functions/functions-c-d/CreateObjectcomponentobject.html) identifies the default, and the [Lucee 6.2 Java implementation](https://github.com/lucee/Lucee/blob/6.2/core/src/main/java/lucee/runtime/functions/other/CreateObject.java) explicitly supports a direct single-name overload. These do not imply that dynamic invocation or external mappings are supported by this indexer.
+
+Canonical extraction uses a bounded whole-component authority check, actual fixed-position literal arguments and straight-line local call evidence. Structurally ordinary target CFCs only receive exact fixed positional instance-method arity evidence; duplicate, static, default/complex, unsupported tag and ambiguous source declarations do not establish factory targets. Existing relative/root ambiguity, code-owner, visibility and SCIP guard policies are preserved. References identify the exact original UTF-16 member call location, with `basis=cfml-literal-factory` and `runtimeVerified=false`. Raw extraction remains unchanged. This is possible static source navigation, not a loaded runtime builtin or result guarantee; broader declaration/evaluation/loader scopes intentionally abstain.
+
+## Actual preflight evidence
+
+- `observed/baseline-controls.json`: exact sealed instrumented .69 executable; both literal factory member edges absent, constructor control retained; 23 warm/fresh snapshots and 3 real SCIP-owned document boundary checks.
+- `observed/preflight-controls.json`: shared provisional native executable, not the final stamped candidate. Both exact factory member edges present (classic 2:80, modern 3:58), no unrelated same-named edges; all 23 snapshot transitions including shadow, computed path, wrong type, reassignment, active target replacement, inherited scope, wrong arity, static/default/private/duplicate/tag/nearer/case-fold target, remove and restore agreed with fresh index. Three actual SCIP document overlays suppress the corresponding source/target heuristics. The unchanged constructor control is measured separately.
+- Source syntax observations execute the pinned upstream CFScript WASM parser over the exact authored source bytes, not the indexed code, component or SQL interpreter. The fixtures, runtime, grammar, executable and verifier are hash-bound. No CF compiler/runtime success is claimed.
+- `observed/mutants.json`: real native parser, complete production binding module plus exact helper source, 4/4 selected baseline tests, three individually compiling selected faults killed. Does not provide a whole-subsystem mutation score.
+- Grouped focused product tests: 27 extractor library, 22 template boundaries, one template oracle, 73 indexer library = 123/123. See independent final workspace run for full acceptance.
+
+## Final unchanged-body replay
+
+The exact joint .70 product `8a76e8fd5ec0ea018b90284bb12c0790a402f70c` (tree `df976dd2621a9adf068f66f2964c9075c54c858b`) was replayed on the immutable copied CLI and verified helpers. `observed/final-bodies.json` reports **32/40 native, 40/40 original**, versus 31/40 at .69; the only status transition is the genuine literal factory case #99, so the fixed receiver subset changes 3/8 to 4/8. All 40 source identities, 83 static assertion sites, suite source SHA-256 and harness SHA-256 maps match the sealed prior evidence. `observed/final-controls.json` contains all 23 actual warm/fresh snapshots and three SCIP ownership controls, exactly reproducing named preflight calls, UTF-16 locations and retractions on the final executable. `observed/final-comparison.json` binds both receipts to the exact product, source and binary identities. The other eight raw discrepancies remain explicit; neither implicit component mapping roots, external/unimported bare type names, assumed `init()` execution nor WireBox registry names are treated as source binding.
+
+```sh
+python3 verification/cfml_declarations/run.py ../upstream PATH_TO_CLI PATH_TO_C_FAMILY_PROBE PATH_TO_GRAPH_QUERY_PROBE final-bodies.json
+python3 verification/cfml_factory27/controls.py ../upstream PATH_TO_CLI final-factory-controls.json
+python3 verification/cfml_factory27/mutate.py PATH_TO_EXACT_NATIVE_KERNEL_RLIB target selected-faults.json
+```

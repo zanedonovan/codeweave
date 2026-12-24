@@ -58,7 +58,7 @@ def monitor(root,scratch,output):
             if b'Running ' in chunk:tests_began=True
             if tests_began:update(low,'cargo-test-runner-started',reading)
         update(low,stage,reading);sample_count+=1
-        likely=stage in ('cargo-compile-and-test','helper-build')
+        likely=stage in ('cargo-compile-and-test','cargo-link-only','helper-build')
         if likely:
             for proc in Path('/proc').glob('[0-9]*/comm'):
                 try:

@@ -1,0 +1,3 @@
+- [x] Bind the four targeted prior literal invocations and replay the 32-case comparator.
+- [x] Verify authentic Ruby/Dart compiler and interpreter source controls; implement only reviewed bounded receiver evidence with actual source, decoy, shadow, compiler-owned and warm/fresh tests.
+- [x] Record exact fixed-denominator native outcomes and selected compiling guard faults, preserving all remaining nonpasses.

@@ -24,12 +24,11 @@ export class CodeGraph extends Base{
 }
 export default CodeGraph;
 export function deriveProjectNameTokens(root){
- // The native product derives tokens from an operator ID and *published, retained*
- // fixed manifest bodies. Do not silently substitute disk reads for missing data.
+ // The original fixture uses actual no-retain indexing and the same
+ // published snapshot ranking policy as production, not a local file reader.
  const cg=new CodeGraph(root);
  try{
- cg.indexAll();
- const fetch=p=>cg.rows('SELECT source FROM file WHERE repo=? AND path=? AND length(CAST(source AS BLOB)) <=65536','isolated-project',p)[0]?.source??null;
- return new Set(primitive({op:'projectTokens',path:path.basename(root),go:fetch('go.mod'),package:fetch('package.json')}));
+ execFileSync(process.env.CODEWEAVE_BODY_BINARY,[...cg.args,'index',root],{timeout:45000,stdio:['ignore','pipe','pipe']});
+ return new Set(primitive({op:'snapshotProjectTokens',db:cg.db,repo:'isolated-project'}));
  }finally{cg.close()}
 }

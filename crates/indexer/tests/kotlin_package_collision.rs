@@ -374,3 +374,282 @@ import other.String",
         assert!(links(&covered, basis).is_empty());
     }
 }
+
+mod local_kmp_alias {
+    use super::*;
+    use std::{collections::BTreeSet, fs, path::Path};
+    const EXPECT: &str = "package demo\n\nexpect class Lock {\n    fun acquire()\n}\n";
+    const LOCAL: &str = "package demo\n\nclass LocalLock {\n    fun acquire() {}\n}\n";
+    const ALIAS: &str = "package demo\n\nactual typealias Lock = LocalLock\n";
+    const COMMON: &str = "src/commonMain/kotlin/demo/Lock.kt";
+    const ACTUAL: &str = "src/jvmMain/kotlin/demo/Lock.kt";
+    const PROVIDER: &str = "src/jvmMain/kotlin/demo/LocalLock.kt";
+    const IMPL: &str = "src/jvmMain/kotlin/demo/impl/LocalLock.kt";
+    const CONSUMER: &str = "src/commonMain/kotlin/app/Caller.kt";
+    type Row = (String, String, String, String, String, u32, u32);
+    fn put(root: &Path, p: &str, s: &str) {
+        let f = root.join(p);
+        fs::create_dir_all(f.parent().unwrap()).unwrap();
+        fs::write(f, s).unwrap();
+    }
+    fn base(root: &Path) {
+        put(root, COMMON, EXPECT);
+        put(root, ACTUAL, ALIAS);
+        put(root, PROVIDER, LOCAL);
+        put(
+            root,
+            CONSUMER,
+            "package app\n\nimport demo.Lock\n\nfun forward(lock: Lock) {\n    lock.acquire()\n}\n",
+        );
+    }
+    fn links(s: &Snapshot) -> BTreeSet<Row> {
+        let ns = s
+            .files
+            .iter()
+            .flat_map(|f| &f.nodes)
+            .map(|n| (&n.id, n))
+            .collect::<std::collections::BTreeMap<_, _>>();
+        s.files
+            .iter()
+            .flat_map(|f| &f.edges)
+            .filter(|e| e.metadata["basis"] == "kotlin-local-actual-typealias")
+            .map(|e| {
+                assert_eq!(e.kind, "references");
+                assert_eq!(e.provenance, "heuristic");
+                assert_eq!(e.metadata["runtimeVerified"], false);
+                assert_eq!(e.metadata["classpathVerified"], false);
+                let (a, b) = (ns[&e.source], ns[&e.target]);
+                (
+                    a.file_path.clone(),
+                    a.qualified_name.clone(),
+                    b.file_path.clone(),
+                    b.qualified_name.clone(),
+                    e.metadata["relation"].as_str().unwrap().into(),
+                    e.line.unwrap(),
+                    e.column.unwrap(),
+                )
+            })
+            .collect()
+    }
+    fn refresh(root: &Path, db: &mut Store) -> Snapshot {
+        index(db, root, "alias", &Default::default()).unwrap();
+        db.snapshot("alias").unwrap().unwrap()
+    }
+    fn expected(provider: &str, q: &str, alias_line: u32) -> BTreeSet<Row> {
+        BTreeSet::from([
+            (
+                COMMON.into(),
+                "demo::Lock".into(),
+                ACTUAL.into(),
+                "demo::Lock".into(),
+                "expect-to-alias".into(),
+                3,
+                0,
+            ),
+            (
+                ACTUAL.into(),
+                "demo::Lock".into(),
+                provider.into(),
+                q.into(),
+                "alias-to-provider".into(),
+                alias_line,
+                24,
+            ),
+        ])
+    }
+    #[test]
+    fn actual_local_typealias_references_ordinary_provider_and_common_expect() {
+        let d = tempfile::tempdir().unwrap();
+        let p = d.path();
+        base(p);
+        let mut db = Store::memory().unwrap();
+        let got = refresh(p, &mut db);
+        assert!(got.files.iter().all(|f| f.source.is_none()));
+        assert_eq!(links(&got), expected(PROVIDER, "demo::LocalLock", 3));
+        // Explicit public syntax and extra ordinary members are genuine
+        // Kotlin compiler-valid actualization, not exact class body equality.
+        for src in [
+            LOCAL
+                .replace("class LocalLock", "public class LocalLock")
+                .replace("fun acquire()", "public fun acquire()"),
+            LOCAL.replace("fun acquire() {}", "fun acquire() {}\n    fun release() {}"),
+        ] {
+            put(p, PROVIDER, &src);
+            assert_eq!(
+                links(&refresh(p, &mut db)),
+                expected(PROVIDER, "demo::LocalLock", 3)
+            );
+        }
+        fs::remove_file(p.join(PROVIDER)).unwrap();
+        put(p, IMPL, &LOCAL.replace("package demo", "package demo.impl"));
+        put(
+            p,
+            ACTUAL,
+            &ALIAS.replace("= LocalLock", "= demo.impl.LocalLock"),
+        );
+        assert_eq!(
+            links(&refresh(p, &mut db)),
+            expected(IMPL, "demo.impl::LocalLock", 3)
+        );
+        put(
+            p,
+            ACTUAL,
+            "package demo\n\nimport demo.impl.LocalLock\n\nactual typealias Lock = LocalLock\n",
+        );
+        assert_eq!(
+            links(&refresh(p, &mut db)),
+            expected(IMPL, "demo.impl::LocalLock", 5)
+        );
+        // A compiler-valid competing import is conservatively withheld,
+        // never rebound to the same-package namesake.
+        put(p, PROVIDER, LOCAL);
+        assert!(links(&refresh(p, &mut db)).is_empty());
+        fs::remove_file(p.join(PROVIDER)).unwrap();
+        assert_eq!(
+            links(&refresh(p, &mut db)),
+            expected(IMPL, "demo.impl::LocalLock", 5)
+        );
+    }
+    #[test]
+    fn incompatible_alias_provider_and_ambiguous_source_set_retract_atomically() {
+        let d = tempfile::tempdir().unwrap();
+        let p = d.path();
+        base(p);
+        let mut db = Store::memory().unwrap();
+        let wanted = expected(PROVIDER, "demo::LocalLock", 3);
+        assert_eq!(links(&refresh(p, &mut db)), wanted);
+        for bad in [
+            LOCAL.replace("acquire()", "release()"),
+            LOCAL.replace("fun acquire()", "private fun acquire()"),
+            LOCAL.replace("acquire()", "acquire(n: Int)"),
+            LOCAL.replace("acquire() {}", "acquire(): Int = 1"),
+            LOCAL.replace("class LocalLock", "internal class LocalLock"),
+            LOCAL.replace("class LocalLock", "class LocalLock(n: Int)"),
+            LOCAL.replace("class LocalLock", "class LocalLock<T>"),
+            LOCAL.replace("class LocalLock", "class LocalLock : Unknown()"),
+            LOCAL.replace(
+                "fun acquire() {}",
+                "fun acquire() {}\n    fun acquire(n: Int) {}",
+            ),
+        ] {
+            put(p, PROVIDER, &bad);
+            assert!(links(&refresh(p, &mut db)).is_empty(), "{bad}");
+        }
+        put(p, PROVIDER, LOCAL);
+        for bad in [
+            ALIAS.replace("= LocalLock", "= LocalLock<Int>"),
+            ALIAS.replace("= LocalLock", "= java.util.concurrent.locks.ReentrantLock"),
+            ALIAS.replace("= LocalLock", "= Lock"),
+            ALIAS.replace("actual typealias", "typealias"),
+            "package demo\n\nimport other.*\n\nactual typealias Lock = LocalLock\n".into(),
+        ] {
+            put(p, ACTUAL, &bad);
+            assert!(links(&refresh(p, &mut db)).is_empty(), "{bad}");
+        }
+        put(p, ACTUAL, ALIAS);
+        for (path, src) in [
+            ("src/jvmMain/kotlin/demo/Duplicate.kt", LOCAL),
+            (
+                "src/jvmMain/kotlin/demo/Backtick.kt",
+                "package demo\n\nclass `LocalLock` {\n    fun acquire() {}\n}\n",
+            ),
+            (
+                "src/jvmMain/kotlin/demo/BacktickPackage.kt",
+                "package `demo`\n\nclass LocalLock {\n    fun acquire() {}\n}\n",
+            ),
+            (
+                "src/jvmMain/java/demo/LocalLock.java",
+                "package demo; public class LocalLock { public void acquire() {} }",
+            ),
+            ("src/jvmMain/kotlin/demo/DuplicateAlias.kt", ALIAS),
+            ("src/commonMain/kotlin/demo/Counterfeit.kt", LOCAL),
+        ] {
+            put(p, path, src);
+            assert!(links(&refresh(p, &mut db)).is_empty(), "{path}");
+            fs::remove_file(p.join(path)).unwrap();
+            assert_eq!(links(&refresh(p, &mut db)), wanted);
+        }
+        fs::remove_file(p.join(PROVIDER)).unwrap();
+        for other in [
+            "other/src/jvmMain/kotlin/demo/LocalLock.kt",
+            "src/androidMain/kotlin/demo/LocalLock.kt",
+        ] {
+            put(p, other, LOCAL);
+            assert!(links(&refresh(p, &mut db)).is_empty(), "{other}");
+            fs::remove_file(p.join(other)).unwrap();
+        }
+        put(p, PROVIDER, LOCAL);
+        let warm = refresh(p, &mut db);
+        let fresh = refresh(p, &mut Store::memory().unwrap());
+        assert_eq!(links(&warm), wanted);
+        assert_eq!(warm, fresh);
+    }
+    #[test]
+    fn compiler_ownership_of_any_alias_endpoint_withholds_both_derived_references() {
+        let d = tempfile::tempdir().unwrap();
+        let p = d.path();
+        base(p);
+        for path in [COMMON, ACTUAL, PROVIDER] {
+            let proof = p.join("proof.scip");
+            let mut bytes = vec![0x12, 2 + path.len() as u8, 0x0a, path.len() as u8];
+            bytes.extend_from_slice(path.as_bytes());
+            fs::write(&proof, bytes).unwrap();
+            let mut db = Store::memory().unwrap();
+            index(
+                &mut db,
+                p,
+                "alias",
+                &IndexOptions {
+                    scip: vec![proof],
+                    ..Default::default()
+                },
+            )
+            .unwrap();
+            assert!(
+                links(&db.snapshot("alias").unwrap().unwrap()).is_empty(),
+                "{path}"
+            );
+        }
+    }
+    #[test]
+    fn alias_import_name_and_extra_provider_shape_remain_distinct() {
+        let d = tempfile::tempdir().unwrap();
+        let p = d.path();
+        base(p);
+        fs::remove_file(p.join(PROVIDER)).unwrap();
+        let provider = LOCAL.replace("package demo", "package demo.impl");
+        let alias="package demo\n\nimport demo.impl.LocalLock as LockImpl\n\nactual typealias Lock = LockImpl\n";
+        put(p, IMPL, &provider);
+        put(p, ACTUAL, alias);
+        let mut db = Store::memory().unwrap();
+        let good = expected(IMPL, "demo.impl::LocalLock", 5);
+        assert_eq!(links(&refresh(p, &mut db)), good);
+        put(
+            p,
+            IMPL,
+            &provider.replace("fun acquire() {}", "fun acquire() {}\n    val extra = 1"),
+        );
+        assert!(links(&refresh(p, &mut db)).is_empty());
+        put(p, IMPL, &provider);
+        let competitor = "src/jvmMain/kotlin/other/LocalLock.kt";
+        put(
+            p,
+            competitor,
+            &LOCAL.replace("package demo", "package other"),
+        );
+        put(
+            p,
+            ACTUAL,
+            &alias.replace(
+                "\n\nactual typealias",
+                "\nimport other.LocalLock as LockImpl\n\nactual typealias",
+            ),
+        );
+        assert!(links(&refresh(p, &mut db)).is_empty());
+        put(p, ACTUAL, alias);
+        fs::remove_file(p.join(competitor)).unwrap();
+        assert_eq!(links(&refresh(p, &mut db)), good);
+        let mut fresh = Store::memory().unwrap();
+        assert_eq!(links(&refresh(p, &mut fresh)), good);
+    }
+}

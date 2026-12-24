@@ -21,6 +21,8 @@ mod adaptive_context;
 mod affected;
 mod explore_budget;
 mod explore_calls;
+mod static_flow;
+mod event_dispatch;
 
 mod file_window;
 /// Maximum number of distinct files in one explore response.
@@ -71,3 +73,6 @@ pub use maintenance::wal_soft_mib;
 
 mod repository;
 pub use repository::ScanAccounting;
+
+mod repair_derived;
+pub use repair_derived::{DerivedRepairInput, DerivedRepairPublication};

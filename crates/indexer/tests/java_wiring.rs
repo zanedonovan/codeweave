@@ -82,11 +82,27 @@ fn literal_module_scoped_resource_chain_and_interface_contract_have_different_re
     ] {
         assert!(got.contains(&t), "{t:?} missing in {got:?}")
     }
-    assert!(!got.contains(&p(
+    // The explicit annotated implements declaration is a possible navigation
+    // candidate, not an ordinary invocation or selected runtime Spring bean.
+    let candidate = p(
         "service/UserService.java:toLogin",
         "calls",
-        "service/impl/UserServiceImpl.java:toLogin"
-    )));
+        "service/impl/UserServiceImpl.java:toLogin",
+    );
+    assert!(got.contains(&candidate));
+    let iface = s
+        .files
+        .iter()
+        .find(|f| f.path == "service/UserService.java")
+        .unwrap();
+    let edge = iface
+        .edges
+        .iter()
+        .find(|e| e.metadata["evidence"] == "declared-direct-implements")
+        .unwrap();
+    assert_eq!(edge.dispatch_semantics(), Some("possible-virtual"));
+    assert_eq!(edge.metadata["runtimeVerified"], false);
+    assert!(edge.metadata.get("derivedFrom").is_none());
     // A second bean does not silently select a runtime implementation.
     put(d,"another/Other.java","package x;\nimport com.example.user.service.UserService;\npublic class Other implements UserService { public void toLogin(){} }\n");
     let got = pairs(&run(&mut store, d));
@@ -398,6 +414,9 @@ fn compiler_covered_java_or_mapper_is_authoritative() {
 
 #[path = "java_wiring/declared_dispatch.rs"]
 mod declared_dispatch;
+
+#[path = "java_wiring/annotated_dispatch.rs"]
+mod annotated_dispatch;
 
 mod imported_field {
     use super::*;
@@ -865,3 +884,5 @@ fn actual_static_field_reference_is_not_a_call_or_capitalization_guess() {
         );
     }
 }
+
+mod ibatis_controls;

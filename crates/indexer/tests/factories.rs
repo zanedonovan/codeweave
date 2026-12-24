@@ -549,3 +549,294 @@ fn generic_factory_and_inherent_shadow_do_not_reuse_prior_concrete_result() {
         );
     }
 }
+
+#[test]
+fn named_go_factory_tracks_pointer_on_actual_unique_promotion_route() {
+    let d = tempdir().unwrap();
+    let p = d.path();
+    let mut db = Store::memory().unwrap();
+    let base="package p\ntype Base struct{}\nfunc (*Base) Work(){}\ntype W struct{ *Base }\nfunc New() W{return W{&Base{}}}\nfunc caller(){New().Work()}\n";
+    for (label,src,wanted) in [
+        ("direct pointer embedding",base.into(),Some("Base::Work")),
+        ("nonaddressable value",base.replace("struct{ *Base }","struct{ Base }").replace("W{&Base{}}","W{Base{}}"),None),
+        ("pointer result",base.replace("New() W{return W","New() *W{return &W"),Some("Base::Work")),
+        ("nested value to pointer",base.replace("type W struct{ *Base }","type Mid struct{ *Base }\ntype W struct{ Mid }").replace("W{&Base{}}","W{Mid{&Base{}}}"),Some("Base::Work")),
+        ("nested pointer to value",base.replace("type W struct{ *Base }","type Mid struct{ Base }\ntype W struct{ *Mid }").replace("W{&Base{}}","W{&Mid{Base{}}}"),Some("Base::Work")),
+        ("equal-depth ambiguity",base.replace("type W struct{ *Base }","type Left struct{ *Base }\ntype Right struct{ *Base }\ntype W struct{ Left; Right }").replace("W{&Base{}}","W{Left{&Base{}},Right{&Base{}}}"),None),
+        ("unknown competing embedding",base.replace("struct{ *Base }","struct{ *Base; Other.Unknown }").replace("W{&Base{}}","W{Base:&Base{}}"),None),
+        ("embedded interface competing method",base.replace("type W struct{ *Base }","type Contract interface{ Work() }\ntype W struct{ Contract; *Base }").replace("W{&Base{}}","W{nil,&Base{}}"),None),
+        ("nearer method shadows both embedded selectors",base.replace("type W struct{ *Base }","type Contract interface{ Work() }\ntype W struct{ Contract; *Base }").replace("W{&Base{}}","W{nil,&Base{}}").replace("func New()","func (W) Work(){}\nfunc New()"),Some("W::Work")),
+        ("named pointer is not a legal embedding",base.replace("type W struct{ *Base }","type Contract *Base\ntype W struct{ Contract; *Base }").replace("W{&Base{}}","W{nil,&Base{}}"),None),
+        ("nearer field blocker",base.replace("struct{ *Base }","struct{ *Base; Work int }").replace("W{&Base{}}","W{&Base{},0}"),None),
+        ("nearer value method",base.replace("func New()","func (W) Work(){}\nfunc New()"),Some("W::Work")),
+        ("nearer wrong arity not deeper method",base.replace("func New()","func (W) Work(n int){}\nfunc New()"),None),
+        ("unsupported generic embed",base.replace("type Base struct{}","type Base[T any] struct{}").replace("*Base)","*Base[T])").replace("*Base }","*Base[int] }").replace("&Base{}","&Base[int]{}"),None),
+        ("restored",base.into(),Some("Base::Work")),
+    ] {
+        put(p,"source.go",&src);index(&mut db,p,"r",&Default::default()).unwrap();let actual=links(&db.snapshot("r").unwrap().unwrap(),"caller");
+        assert_eq!(actual,wanted.into_iter().map(str::to_owned).collect::<Vec<_>>(),"{label}: {src}");
+        let mut fresh=Store::memory().unwrap();index(&mut fresh,p,"r",&Default::default()).unwrap();assert_eq!(actual,links(&fresh.snapshot("r").unwrap().unwrap(),"caller"));
+    }
+}
+
+#[test]
+fn named_factory_requires_both_observed_ordinary_argument_lists() {
+    let d = tempdir().unwrap();
+    let p = d.path();
+    let mut db = Store::memory().unwrap();
+    let go="package p\ntype Config struct{}\ntype W struct{}\nfunc (*W) Work(c Config){}\nfunc New(c Config) *W{return &W{}}\nfunc caller(){New(Config{}).Work(Config{})}\n";
+    for (label, s, want) in [
+        ("ordinary", go.into(), true),
+        (
+            "factory missing",
+            go.replace("caller(){New(Config{})", "caller(){New()"),
+            false,
+        ),
+        (
+            "member missing",
+            go.replace(".Work(Config{})", ".Work()"),
+            false,
+        ),
+        (
+            "factory extra",
+            go.replace("caller(){New(Config{})", "caller(){New(Config{},Config{})"),
+            false,
+        ),
+        (
+            "member extra",
+            go.replace(".Work(Config{})", ".Work(Config{},Config{})"),
+            false,
+        ),
+        (
+            "grouped declaration counts every name",
+            go.replace("Work(c Config)", "Work(a,b Config)")
+                .replace("New(c Config)", "New(a,b Config)")
+                .replace(
+                    "caller(){New(Config{}).Work(Config{})",
+                    "caller(){New(Config{},Config{}).Work(Config{},Config{})",
+                ),
+            true,
+        ),
+        (
+            "grouped mismatch",
+            go.replace("Work(c Config)", "Work(a,b Config)"),
+            false,
+        ),
+        (
+            "unnamed grouped parameters",
+            go.replace("Work(c Config)", "Work(Config,Config)")
+                .replace("New(c Config)", "New(Config,Config)")
+                .replace(
+                    "caller(){New(Config{}).Work(Config{})",
+                    "caller(){New(Config{},Config{}).Work(Config{},Config{})",
+                ),
+            true,
+        ),
+        (
+            "variadic factory",
+            go.replace("New(c Config)", "New(c ...Config)"),
+            false,
+        ),
+        (
+            "variadic member",
+            go.replace("Work(c Config)", "Work(c ...Config)"),
+            false,
+        ),
+        (
+            "tuple expansion",
+            go.replace("New(c Config)", "New(a,b Config)")
+                .replace(
+                    "func caller()",
+                    "func pair()(Config,Config){return Config{},Config{}}\nfunc caller()",
+                )
+                .replace("caller(){New(Config{})", "caller(){New(pair())"),
+            false,
+        ),
+        (
+            "spread",
+            go.replace("New(c Config)", "New(c ...Config)")
+                .replace("caller(){New(Config{})", "caller(){New([]Config{}...)"),
+            false,
+        ),
+        (
+            "conditional file",
+            format!("//go:build custom\n\n{go}"),
+            false,
+        ),
+        (
+            "unknown default import",
+            go.replace("package p\n", "package p\nimport \"example.com/opaque\"\n"),
+            false,
+        ),
+        (
+            "explicit alias is a known binding",
+            go.replace("package p\n", "package p\nimport _ \"fmt\"\n"),
+            true,
+        ),
+        ("restored", go.into(), true),
+    ] {
+        put(p, "source.go", &s);
+        index(&mut db, p, "g", &Default::default()).unwrap();
+        let actual = links(&db.snapshot("g").unwrap().unwrap(), "caller");
+        assert_eq!(
+            actual,
+            if want { vec!["W::Work"] } else { vec![] },
+            "{label}: {s}"
+        );
+    }
+    fs::remove_file(p.join("source.go")).unwrap();
+    let rs="struct C;\nstruct W{n:i32}\nimpl W {fn new(c:C)->Self { W{n:1} } fn work(&self,c:C){}}\nfn caller(){W::new(C).work(C);}\n";
+    for (label, s, want) in [
+        ("ordinary", rs.into(), true),
+        (
+            "factory missing",
+            rs.replace("caller(){W::new(C)", "caller(){W::new()"),
+            false,
+        ),
+        ("member missing", rs.replace(".work(C)", ".work()"), false),
+        (
+            "factory extra",
+            rs.replace("caller(){W::new(C)", "caller(){W::new(C,C)"),
+            false,
+        ),
+        ("member extra", rs.replace(".work(C)", ".work(C,C)"), false),
+        (
+            "two ordinary parameters",
+            rs.replace("new(c:C)", "new(a:C,b:C)")
+                .replace("work(&self,c:C)", "work(&self,a:C,b:C)")
+                .replace(
+                    "caller(){W::new(C).work(C)",
+                    "caller(){W::new(C,C).work(C,C)",
+                ),
+            true,
+        ),
+        (
+            "conditional parameter",
+            rs.replace("new(c:C)", "new(#[cfg(any())] c:C)")
+                .replace("caller(){W::new(C)", "caller(){W::new()"),
+            false,
+        ),
+        (
+            "conditional member",
+            rs.replace("} fn work", "}\n#[cfg(any())]\nfn work"),
+            false,
+        ),
+        (
+            "unknown trait implementation",
+            rs.replace("} fn work", "}}\nimpl Unknown for W{fn work"),
+            false,
+        ),
+        (
+            "generic member",
+            rs.replace("fn work(&self", "fn work<T>(&self"),
+            false,
+        ),
+        (
+            "unsupported explicit self",
+            rs.replace("fn work(&self", "fn work(self: &Self"),
+            false,
+        ),
+        ("restored", rs.into(), true),
+    ] {
+        put(p, "source.rs", &s);
+        index(&mut db, p, "rs", &Default::default()).unwrap();
+        let actual = links(&db.snapshot("rs").unwrap().unwrap(), "caller");
+        assert_eq!(
+            actual,
+            if want { vec!["W::work"] } else { vec![] },
+            "{label}: {s}"
+        );
+        let mut fresh = Store::memory().unwrap();
+        index(&mut fresh, p, "rs", &Default::default()).unwrap();
+        assert_eq!(
+            actual,
+            links(&fresh.snapshot("rs").unwrap().unwrap(), "caller")
+        );
+    }
+}
+
+#[test]
+fn named_go_pointer_route_uses_same_package_unique_declarations_and_compiler_authority() {
+    let d = tempdir().unwrap();
+    let p = d.path().join("project");
+    let head="package p\ntype Base struct{}\nfunc (*Base) Work(){}\ntype W struct{ *Base }\nfunc New() W{return W{&Base{}}}\n";
+    let caller = "package p\nfunc caller(){New().Work()}\n";
+    let types = "package p\ntype Base struct{}\nfunc (*Base) Work(){}\n";
+    let embedding = "package p\ntype W struct{ *Base }\n";
+    let factory = "package p\nfunc New() W{return W{&Base{}}}\n";
+    put(&p, "provider.go", types);
+    put(&p, "embedding.go", embedding);
+    put(&p, "factory.go", factory);
+    put(&p, "consumer.go", caller);
+    put(&p, "other/provider.go", head);
+    let mut db = Store::memory().unwrap();
+    let hit = |s: &Store| links(&s.snapshot("r").unwrap().unwrap(), "caller");
+    index(&mut db, &p, "r", &Default::default()).unwrap();
+    assert_eq!(hit(&db), vec!["Base::Work"]);
+    // A package declaration of the apparent builtin can turn a named
+    // embedding into an interface. Full census is required across files.
+    put(
+        &p,
+        "embedding.go",
+        "package p\ntype Contract string\ntype W struct{ Contract; *Base }\n",
+    );
+    put(
+        &p,
+        "factory.go",
+        "package p\nfunc New() W{return W{Contract(\"x\"),&Base{}}}\n",
+    );
+    index(&mut db, &p, "r", &Default::default()).unwrap();
+    assert_eq!(hit(&db), vec!["Base::Work"]);
+    put(
+        &p,
+        "builtin.go",
+        "package p\ntype string interface{ Work() }\n",
+    );
+    put(
+        &p,
+        "factory.go",
+        "package p\nfunc New() W{return W{nil,&Base{}}}\n",
+    );
+    index(&mut db, &p, "r", &Default::default()).unwrap();
+    assert!(hit(&db).is_empty());
+    fs::remove_file(p.join("builtin.go")).unwrap();
+    put(&p, "embedding.go", embedding);
+    put(&p, "factory.go", factory);
+    for (path, src) in [
+        ("competing.go", "package p\nconst New=1\n"),
+        ("competing.go", "package p\ntype Base struct{}\n"),
+        ("competing.go", "package p\nfunc (Base) Work(){}\n"),
+    ] {
+        put(&p, path, src);
+        index(&mut db, &p, "r", &Default::default()).unwrap();
+        assert!(hit(&db).is_empty(), "{src}");
+        fs::remove_file(p.join(path)).unwrap();
+    }
+    index(&mut db, &p, "r", &Default::default()).unwrap();
+    assert_eq!(hit(&db), vec!["Base::Work"]);
+    for file in ["provider.go", "embedding.go", "factory.go", "consumer.go"] {
+        let proof = d.path().join(format!("{file}.scip"));
+        let mut bytes = vec![0x12, 2 + file.len() as u8, 0x0a, file.len() as u8];
+        bytes.extend(file.as_bytes());
+        fs::write(&proof, bytes).unwrap();
+        let mut authority = Store::memory().unwrap();
+        index(&mut authority, &p, "r", &Default::default()).unwrap();
+        index(
+            &mut authority,
+            &p,
+            "r",
+            &cg_indexer::IndexOptions {
+                scip: vec![proof],
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert!(hit(&authority).is_empty(), "{file}");
+    }
+    fs::remove_file(p.join("provider.go")).unwrap();
+    index(&mut db, &p, "r", &Default::default()).unwrap();
+    assert!(hit(&db).is_empty());
+    put(&p, "provider.go", types);
+    index(&mut db, &p, "r", &Default::default()).unwrap();
+    assert_eq!(hit(&db), vec!["Base::Work"]);
+}

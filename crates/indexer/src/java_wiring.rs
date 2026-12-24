@@ -2,6 +2,7 @@
 //! are evidence of declarations, not confirmation of runtime framework wiring.
 mod dispatch;
 mod fragments;
+mod ibatis;
 mod java;
 mod local_fields;
 mod scopes;
@@ -21,6 +22,8 @@ pub(super) struct Bridge {
     paths: BTreeSet<String>,
     units: BTreeMap<String, Java>,
     mapper: BTreeMap<String, String>,
+    unproven_mapper: BTreeSet<String>,
+    ibatis: ibatis::Catalog,
     scope: BTreeMap<String, String>,
 }
 #[derive(Default)]
@@ -108,10 +111,15 @@ impl Bridge {
                 self.units.insert(f.path.clone(), unit);
             }
             "xml" => {
-                if let Some(ns) = cg_extract::mybatis_mapper_namespace(src) {
-                    self.mapper.insert(f.path.clone(), ns.into());
-                } else {
-                    return;
+                self.ibatis.scan(f, src);
+                match cg_extract::mybatis_mapper_authority(src) {
+                    Ok(Some(ns)) => {
+                        self.mapper.insert(f.path.clone(), ns.into());
+                    }
+                    Err(_) => {
+                        self.unproven_mapper.insert(f.path.clone());
+                    }
+                    Ok(None) => return,
                 }
             }
             "yaml" | "properties" if f.nodes.iter().any(|n| n.kind == "constant") => (),
@@ -135,6 +143,9 @@ impl Bridge {
         covered: &BTreeSet<&str>,
     ) -> BTreeMap<String, Vec<Edge>> {
         let mut out = self.declared.apply(&self.scope, covered);
+        for (path, rows) in self.ibatis.apply(covered) {
+            out.entry(path).or_default().extend(rows);
+        }
         for (p, es) in self
             .static_reads
             .apply(files, &self.scope, &self.unmarked, covered)
@@ -184,12 +195,21 @@ impl Bridge {
         }
         let mut xml = BTreeMap::<(String, String), Vec<(String, String, bool)>>::new();
         let mut fragments = fragments::Catalog::default();
+        let unproven_scopes: BTreeSet<_> = self
+            .unproven_mapper
+            .iter()
+            .filter_map(|path| self.scope.get(path).map(String::as_str))
+            .collect();
         let mut config = BTreeMap::<(String, String), Vec<(String, String, String)>>::new();
         for f in files.iter() {
             let Some(sc) = self.scope.get(&f.path) else {
                 continue;
             };
-            if let Some(ns) = self.mapper.get(&f.path) {
+            if let Some(ns) = self
+                .mapper
+                .get(&f.path)
+                .filter(|_| !unproven_scopes.contains(sc.as_str()))
+            {
                 for n in f.nodes.iter().filter(|n| n.kind == "method") {
                     fragments.record(sc, ns, n);
                     if n.signature.as_deref() != Some("<sql>") {
@@ -232,7 +252,11 @@ impl Bridge {
             let mut add = |e: Edge| {
                 out.entry(f.path.clone()).or_default().push(e);
             };
-            if let Some(ns) = self.mapper.get(&f.path) {
+            if let Some(ns) = self
+                .mapper
+                .get(&f.path)
+                .filter(|_| !unproven_scopes.contains(sc.as_str()))
+            {
                 let owners: BTreeMap<&str, &Node> =
                     f.nodes.iter().map(|n| (n.id.as_str(), n)).collect();
                 for r in &f.references {

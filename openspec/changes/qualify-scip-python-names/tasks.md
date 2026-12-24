@@ -1,0 +1,4 @@
+- [x] Review exact source/coordinate design, bind prior 13/50 and replay all 24 original bodies.
+- [x] Implement clean Python-only declaration and call certificates; authored source, invalid, duplicate, position and precedence tests.
+- [x] Verify a genuine pinned compiler artifact and separate altered artifact, warm/fresh/no-op and explicit authority removal.
+- [x] Record native compiler-backed controls, selected compiling guard faults, and unchanged raw results; no new denominator credit.

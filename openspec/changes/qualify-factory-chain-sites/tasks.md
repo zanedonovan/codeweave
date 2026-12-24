@@ -1,0 +1,3 @@
+- [x] Capture exact frozen graph and compiler/type identity on fixed inert source controls; preserve invalid source and prior original identities.
+- [x] Implement source-site/arity and Go pointer-promotion route proofs, independently review exact code and native warm/fresh/SCIP/negative controls before freezing.
+- [x] Re-run the exact prior resolution cohort, authored public/SDK/migration controls and selected compiling guards with frozen candidate, no new original credit.

@@ -47,6 +47,8 @@ pub(crate) fn state_from_row(
             "virtual_site",
             "contract_site",
             "redux_dispatch_site",
+            "direct_call_site",
+            "event_bus_site",
             "qualified_call_publication",
         ] {
             if has_table(db, name)? {
@@ -137,14 +139,14 @@ impl ReadView<'_> {
         scan(&self.transaction, repo)
     }
 }
-fn has_table(db: &Connection, name: &str) -> Result<bool> {
+pub(crate) fn has_table(db: &Connection, name: &str) -> Result<bool> {
     Ok(db.query_row(
         "SELECT EXISTS(SELECT 1 FROM sqlite_schema WHERE name=? AND type='table')",
         [name],
         |r| r.get(0),
     )?)
 }
-const SCAN_SCHEMA:&str="CREATE TABLE publication_scan(repo TEXT PRIMARY KEY NOT NULL REFERENCES repo(id) ON DELETE CASCADE,revision TEXT NOT NULL,data TEXT NOT NULL)";
+pub(crate) const SCAN_SCHEMA:&str="CREATE TABLE publication_scan(repo TEXT PRIMARY KEY NOT NULL REFERENCES repo(id) ON DELETE CASCADE,revision TEXT NOT NULL,data TEXT NOT NULL)";
 fn scan_table(db: &Connection) -> Result<bool> {
     let obj: Option<(String, Option<String>)> = db
         .query_row(

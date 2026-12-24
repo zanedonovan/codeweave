@@ -1,4 +1,5 @@
 use super::*;
+pub(super) mod local;
 fn modifiers<'s>(n: Node, s: &'s str) -> BTreeSet<&'s str> {
     child(n, "modifiers")
         .into_iter()

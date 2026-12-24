@@ -1,0 +1,1026 @@
+//! Presentation only: render the already-authorized indexed response without
+//! another query, checkout read, or alteration of its typed JSON contract.
+use anyhow::{bail, ensure, Context, Result};
+use serde_json::Value;
+use std::{collections::BTreeSet, fmt::Write as _};
+
+const NODE_LIMIT: usize = 128 * 1024;
+const EXPLORE_LIMIT: usize = 25_000;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, clap::ValueEnum)]
+pub(crate) enum ResponseFormat {
+    #[default]
+    Json,
+    Markdown,
+}
+
+pub(crate) fn number_lines() -> bool {
+    std::env::var("SPANNERCG_EXPLORE_LINENUMS").as_deref() != Ok("0")
+}
+
+pub(crate) fn render(tool: &str, value: &Value, numbers: bool) -> Result<String> {
+    match tool {
+        "node" => node(value),
+        "explore" => explore(value, numbers),
+        _ => bail!("Markdown is unavailable for this indexed operation"),
+    }
+}
+
+fn field<'a>(v: &'a Value, key: &str) -> &'a str {
+    v[key].as_str().unwrap_or("")
+}
+
+fn visible(s: &str, body: bool) -> String {
+    let mut out = String::new();
+    for c in s.chars() {
+        if body && matches!(c, '\n' | '\t') {
+            out.push(c);
+        } else if c.is_control()
+            || matches!(c, '\u{061c}' | '\u{200b}'..='\u{200f}' | '\u{2028}'..='\u{202e}' | '\u{2060}'..='\u{206f}' | '\u{feff}')
+        {
+            write!(out, "\\u{{{:x}}}", c as u32).expect("String formatting cannot fail");
+        } else {
+            out.push(c);
+        }
+    }
+    out
+}
+
+fn inline(s: &str) -> String {
+    let mut out = String::new();
+    for c in visible(s, false).chars() {
+        match c {
+            '&' => out.push_str("&amp;"),
+            '<' => out.push_str("&lt;"),
+            '>' => out.push_str("&gt;"),
+            '\\' | '[' | ']' | '(' | ')' | '*' | '_' | '#' | '!' | '|' | '~' | '`' | '"' | '+'
+            | '-' | '.' | ':' | '@' => {
+                out.push('\\');
+                out.push(c);
+            }
+            _ => out.push(c),
+        }
+    }
+    out
+}
+
+fn longest_backticks(s: &str) -> usize {
+    s.split(|c| c != '`').map(str::len).max().unwrap_or(0)
+}
+
+fn span(s: &str) -> String {
+    let body = visible(s, false);
+    let delimiter = "`".repeat(longest_backticks(&body) + 1);
+    let pad = if body.starts_with([' ', '`']) || body.ends_with([' ', '`']) {
+        " "
+    } else {
+        ""
+    };
+    format!("{delimiter}{pad}{body}{pad}{delimiter}")
+}
+
+fn fenced(text: &str, lang: &str, numbers: bool) -> String {
+    let body = if numbers {
+        visible(text, true)
+    } else {
+        // Strip only the actual numbered-line prefix supplied by the index.
+        text.split_inclusive('\n')
+            .map(|line| match line.split_once('\t') {
+                Some((n, rest)) if !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()) => rest,
+                _ => line,
+            })
+            .map(|line| visible(line, true))
+            .collect::<String>()
+    };
+    let fence = "`".repeat((longest_backticks(&body) + 1).max(3));
+    let lang = if lang.len() <= 24 && lang.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-') {
+        lang
+    } else {
+        ""
+    };
+    let newline = if body.ends_with('\n') { "" } else { "\n" };
+    format!("\n{fence}{lang}\n{body}{newline}{fence}\n\n")
+}
+
+fn key(v: &Value) -> (&str, &str) {
+    (field(v, "repo"), field(v, "id"))
+}
+
+fn file_key(v: &Value) -> (&str, &str) {
+    (field(v, "repo"), field(v, "filePath"))
+}
+
+fn text(code: &Value) -> Option<&str> {
+    (code["available"] == true && code["withheld"] != true && code["origin"] == "indexedSnapshot")
+        .then(|| code["text"].as_str())
+        .flatten()
+        .filter(|s| !s.is_empty())
+}
+
+fn reason(code: &Value) -> String {
+    inline(code["reason"].as_str().unwrap_or("not displayed"))
+}
+
+fn snapshot(v: &Value) -> String {
+    let mut out = format!(
+        "Snapshot: {} at {}\n",
+        inline(field(v, "repo")),
+        inline(field(v, "revision"))
+    );
+    if let Some(notice) = v["worktreeNotice"].as_str() {
+        writeln!(out, "**Worktree notice:** {}", inline(notice))
+            .expect("String formatting cannot fail");
+    }
+    out
+}
+
+fn revision<'a>(v: &'a Value, repo: &str) -> Result<&'a str> {
+    v["revisions"][repo]
+        .as_str()
+        .context("missing displayed repository revision")
+}
+
+fn location(n: &Value) -> String {
+    format!(
+        "{}:{}–{}",
+        span(field(n, "filePath")),
+        n["startLine"],
+        n["endLine"]
+    )
+}
+
+fn node(v: &Value) -> Result<String> {
+    let mut out = snapshot(v);
+    if let Some(path) = v["file"].as_str() {
+        writeln!(out, "\n**{}**", span(path))?;
+        let c = &v["code"];
+        if c["available"] == true && c["origin"] == "indexedSnapshot" && c["withheld"] != true {
+            if c["pastEnd"] == true {
+                writeln!(
+                    out,
+                    "Offset is past the end of the indexed file ({} lines).",
+                    c["totalLines"]
+                )?;
+            } else if let Some(body) = text(c) {
+                let block = fenced(body, "text", true);
+                if out.len() + block.len() + 512 <= NODE_LIMIT {
+                    writeln!(
+                        out,
+                        "Indexed lines {}–{} of {}.",
+                        c["startLine"], c["endLine"], c["totalLines"]
+                    )?;
+                    out.push_str(&block);
+                } else {
+                    out.push_str(
+                        "Source window omitted by render ceiling; use a smaller offset/limit.\n",
+                    );
+                }
+                if c["byteTruncated"] == true {
+                    out.push_str("Indexed window clipped by source budget.\n");
+                }
+                if c["complete"] != true {
+                    out.push_str("This is not the complete indexed file.\n");
+                }
+            } else {
+                out.push_str("No source lines displayed.\n");
+            }
+        } else if !c.is_null() {
+            writeln!(out, "Source: {}.", reason(c))?;
+        }
+        if let Some(nodes) = v["nodes"].as_array() {
+            validate_nodes(v, nodes)?;
+            out.push_str("\n**Symbols**\n");
+            let mut shown = 0;
+            for n in nodes {
+                let line = format!(
+                    "- {} ({}) line {}\n",
+                    inline(field(n, "name")),
+                    inline(field(n, "kind")),
+                    n["startLine"]
+                );
+                if out.len() + line.len() + 256 > NODE_LIMIT {
+                    break;
+                }
+                out.push_str(&line);
+                shown += 1;
+            }
+            if shown < nodes.len() || v["truncated"] == true {
+                writeln!(
+                    out,
+                    "Displayed {shown} symbols; additional indexed symbols omitted."
+                )?;
+            }
+        }
+        let mut seen = BTreeSet::new();
+        let deps: Vec<_> = v["localDependentFiles"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .filter(|p| seen.insert(*p))
+            .collect();
+        let mut rendered = String::new();
+        let mut shown = 0;
+        for p in &deps {
+            let line = format!("- {}\n", span(p));
+            if out.len() + rendered.len() + line.len() + 256 > NODE_LIMIT {
+                break;
+            }
+            rendered.push_str(&line);
+            shown += 1;
+        }
+        let at_least = if v["dependentFilesTruncated"] == true || shown < deps.len() {
+            "at least "
+        } else {
+            ""
+        };
+        writeln!(
+            out,
+            "\nUsed by {at_least}{shown} indexed dependent file{} (static).",
+            if shown == 1 { "" } else { "s" }
+        )?;
+        out.push_str(&rendered);
+    } else if let Some(paths) = v["files"].as_array() {
+        if paths.is_empty() {
+            out.push_str("No indexed file matches.\n");
+        } else {
+            out.push_str("Multiple indexed file candidates; select an exact path.\n");
+            let mut shown = 0;
+            for path in paths.iter().filter_map(Value::as_str) {
+                let line = format!("- {}\n", span(path));
+                if out.len() + line.len() + 256 > NODE_LIMIT {
+                    break;
+                }
+                out.push_str(&line);
+                shown += 1;
+            }
+            if shown < paths.len() || v["truncated"] == true {
+                out.push_str("Additional candidates omitted.\n");
+            }
+        }
+    } else {
+        let nodes = v["nodes"]
+            .as_array()
+            .context("missing indexed definitions")?;
+        validate_nodes(v, nodes)?;
+        if nodes.is_empty() {
+            out.push_str("No indexed symbol matches.\n");
+        } else {
+            let mut blocks = Vec::new();
+            let mut len = out.len();
+            for n in nodes {
+                let (repo, _) = key(n);
+                let rev = revision(v, repo)?;
+                let mut block = format!(
+                    "\n**{} ({})**\n**Location:** {} (repo {} at {})\n",
+                    inline(field(n, "name")),
+                    inline(field(n, "kind")),
+                    location(n),
+                    inline(repo),
+                    inline(rev)
+                );
+                let c = &n["code"];
+                if let Some(body) = text(c) {
+                    block.push_str(&fenced(body, field(n, "language"), true));
+                    if c["byteTruncated"] == true {
+                        block.push_str("Indexed snippet clipped by source budget.\n");
+                    }
+                } else {
+                    writeln!(block, "Source: {}.", reason(c))?;
+                }
+                if len + block.len() + 1024 > NODE_LIMIT {
+                    break;
+                }
+                len += block.len();
+                blocks.push(block);
+            }
+            let partial = blocks.len() < nodes.len() || v["truncated"] == true;
+            let name = field(&nodes[0], "name");
+            if nodes.iter().all(|n| field(n, "name") == name) {
+                writeln!(
+                    out,
+                    "{}{} definitions named \"{}\".",
+                    if partial { "At least " } else { "" },
+                    blocks.len(),
+                    inline(name)
+                )?;
+            } else {
+                writeln!(out, "{} returned definitions.", blocks.len())?;
+            }
+            if v["ambiguous"] == true {
+                out.push_str("Ambiguous result; specify file or line.\n");
+            }
+            if partial {
+                out.push_str("Additional indexed definitions omitted.\n");
+            }
+            for b in blocks {
+                out.push_str(&b);
+            }
+        }
+    }
+    out.push_str("\nUse JSON for detailed graph metadata.\n");
+    ensure!(
+        out.len() <= NODE_LIMIT,
+        "rendered node exceeds byte ceiling; narrow query"
+    );
+    Ok(out)
+}
+
+type Group<'a> = Vec<&'a Value>;
+fn validate_nodes(v: &Value, nodes: &[Value]) -> Result<()> {
+    let mut identities = BTreeSet::new();
+    for n in nodes {
+        let (repo, id) = key(n);
+        ensure!(
+            !repo.is_empty() && !id.is_empty() && !field(n, "filePath").is_empty(),
+            "missing indexed node identity"
+        );
+        ensure!(
+            identities.insert((repo, id)),
+            "duplicate indexed node identity"
+        );
+        revision(v, repo)?;
+        ensure!(
+            n["startLine"].is_u64() && n["endLine"].is_u64(),
+            "missing indexed node coordinates"
+        );
+    }
+    Ok(())
+}
+
+fn groups(v: &Value) -> Result<Vec<Group<'_>>> {
+    let mut out: Vec<Group<'_>> = Vec::new();
+    let nodes = v["nodes"].as_array().context("missing explore nodes")?;
+    validate_nodes(v, nodes)?;
+    for n in nodes {
+        if let Some(g) = out.iter_mut().find(|g| file_key(g[0]) == file_key(n)) {
+            g.push(n);
+        } else {
+            out.push(vec![n]);
+        }
+    }
+    Ok(out)
+}
+
+fn declared(v: &Value) -> bool {
+    matches!(
+        field(v, "kind"),
+        "module"
+            | "class"
+            | "struct"
+            | "interface"
+            | "trait"
+            | "protocol"
+            | "function"
+            | "method"
+            | "constructor"
+            | "property"
+            | "field"
+            | "variable"
+            | "constant"
+            | "enum"
+            | "enum_member"
+            | "type_alias"
+            | "namespace"
+            | "parameter"
+            | "component"
+    )
+}
+
+fn explore(v: &Value, numbers: bool) -> Result<String> {
+    let groups = groups(v)?;
+    // Underlying source snippets are already constrained by sourceByteBudget.
+    // Presentation overhead and safety escapes are governed by a separate total.
+    let limit = usize::try_from(
+        v["outputByteBudget"]
+            .as_u64()
+            .context("missing output budget")?,
+    )?;
+    ensure!(
+        limit > 0 && limit <= EXPLORE_LIMIT,
+        "invalid explore budget"
+    );
+    let mut count = groups.len();
+    let mut links = true;
+    let mut witnesses = v.get("staticFlow").is_some() || v.get("eventDispatch").is_some();
+    loop {
+        let result = explore_view(
+            v,
+            &groups[..count],
+            numbers,
+            links,
+            witnesses,
+            count < groups.len()
+                || !links
+                || (!witnesses
+                    && (v.get("staticFlow").is_some() || v.get("eventDispatch").is_some())),
+        )?;
+        if result.len() <= limit {
+            return Ok(result);
+        }
+        if witnesses {
+            witnesses = false;
+        } else if links {
+            links = false;
+        } else {
+            ensure!(count > 0, "rendered snapshot metadata exceeds byte ceiling");
+            count -= 1;
+        }
+    }
+}
+
+fn explore_view(
+    v: &Value,
+    groups: &[Group<'_>],
+    numbers: bool,
+    links: bool,
+    witnesses: bool,
+    pruned: bool,
+) -> Result<String> {
+    let visible_nodes: Vec<_> = groups.iter().flatten().copied().collect();
+    let source_files = groups
+        .iter()
+        .filter(|g| g.iter().any(|n| text(&n["code"]).is_some()))
+        .count();
+    let symbols = visible_nodes
+        .iter()
+        .filter(|n| declared(n) && text(&n["code"]).is_some())
+        .map(|n| key(n))
+        .collect::<BTreeSet<_>>()
+        .len();
+    let mut out = format!("Found {symbols} symbols across {source_files} files. (Displayed source only.)\n\n{}Displayed {} indexed entries across {} file groups, including metadata without source.\nStatic indexed evidence; not proof of runtime behavior.\n",
+        snapshot(v), visible_nodes.len(), groups.len());
+    if pruned || v["truncated"] == true {
+        out.push_str("Bounded result: additional indexed evidence or source was omitted.\n");
+    }
+    for g in groups {
+        let (repo, path) = file_key(g[0]);
+        let rev = revision(v, repo)?;
+        let body = g.iter().any(|n| text(&n["code"]).is_some());
+        if body {
+            writeln!(
+                out,
+                "\n**{}** (repo {} at {})\n**Source Code**",
+                span(path),
+                inline(repo),
+                inline(rev)
+            )?;
+        } else {
+            writeln!(
+                out,
+                "\nIndexed symbols without displayed source: {} (repo {} at {})",
+                span(path),
+                inline(repo),
+                inline(rev)
+            )?;
+        }
+        for n in g {
+            writeln!(
+                out,
+                "- {} ({}) lines {}–{}",
+                inline(field(n, "name")),
+                inline(field(n, "kind")),
+                n["startLine"],
+                n["endLine"]
+            )?;
+            let c = &n["code"];
+            if let Some(s) = text(c) {
+                out.push_str(&fenced(s, field(n, "language"), numbers));
+                if c["byteTruncated"] == true {
+                    out.push_str("Indexed snippet clipped by source budget.\n");
+                }
+            } else {
+                writeln!(out, "  Source: {}", reason(c))?;
+            }
+        }
+    }
+    if witnesses {
+        static_flow(v, &visible_nodes, &mut out)?;
+    }
+    if links {
+        relationships(v, &visible_nodes, &mut out, witnesses)?;
+    }
+    out.push_str("\nUse JSON for detailed graph metadata and call-path witnesses.\n");
+    Ok(out)
+}
+
+fn endpoint(n: &Value) -> String {
+    format!(
+        "{} ({}:{})",
+        inline(field(n, "qualifiedName")),
+        inline(field(n, "repo")),
+        location(n)
+    )
+}
+
+fn static_flow(v: &Value, visible: &[&Value], out: &mut String) -> Result<()> {
+    let flow = &v["staticFlow"];
+    if flow["kind"] != "ordinary-indexed-call-path"
+        || flow["runtimeVerified"] != false
+        || flow["repo"] != v["repo"]
+    {
+        return Ok(());
+    }
+    let Some(sites) = flow["sites"]
+        .as_array()
+        .filter(|s| (2..=3).contains(&s.len()))
+    else {
+        return Ok(());
+    };
+    let mut block = String::new();
+    let mut previous = None;
+    let mut seen = BTreeSet::new();
+    for site in sites {
+        let (Some(from), Some(to), Some(line), Some(column)) = (
+            site["from"].as_str(),
+            site["to"].as_str(),
+            site["line"].as_u64(),
+            site["column"].as_u64(),
+        ) else {
+            return Ok(());
+        };
+        if line == 0
+            || from == to
+            || previous.is_some_and(|p| p != from)
+            || !seen.insert(from)
+            || seen.contains(to)
+        {
+            return Ok(());
+        }
+        let exact = |n: &&Value, id: &str| {
+            n["repo"] == flow["repo"] && n["id"] == id && n["kind"] == "function"
+        };
+        let (Some(f), Some(t)) = (
+            visible.iter().find(|n| exact(n, from)),
+            visible.iter().find(|n| exact(n, to)),
+        ) else {
+            return Ok(());
+        };
+        if !matches!((f["startLine"].as_u64(),f["endLine"].as_u64()),(Some(a),Some(b)) if (a..=b).contains(&line))
+        {
+            return Ok(());
+        }
+        writeln!(
+            block,
+            "- {} → {} @ {}:{line}:{column} (zero-based column)",
+            endpoint(f),
+            endpoint(t),
+            inline(field(f, "filePath"))
+        )?;
+        previous = Some(to);
+    }
+    out.push_str("\n**Flow** (static indexed call sites; not runtime order)\n");
+    out.push_str(&block);
+    Ok(())
+}
+
+fn event_links(v: &Value, visible: &[&Value], out: &mut String) -> Result<()> {
+    let events = &v["eventDispatch"];
+    if events["kind"] != "possible_event_callback"
+        || events["registrationExecutionVerified"] != false
+        || events["repo"] != v["repo"]
+    {
+        return Ok(());
+    }
+    let Some(sites) = events["sites"].as_array().filter(|s| s.len() <= 8) else {
+        return Ok(());
+    };
+    let mut block = String::new();
+    for site in sites {
+        let (Some(from), Some(to), Some(line), Some(column), Some(reg_line), Some(reg_col)) = (
+            site["from"].as_str(),
+            site["to"].as_str(),
+            site["line"].as_u64(),
+            site["column"].as_u64(),
+            site["registration"]["line"].as_u64(),
+            site["registration"]["column"].as_u64(),
+        ) else {
+            return Ok(());
+        };
+        let exact = |n: &&Value, id: &str| {
+            n["repo"] == events["repo"] && n["id"] == id && n["kind"] == "function"
+        };
+        let (Some(f), Some(t)) = (
+            visible.iter().find(|n| exact(n, from)),
+            visible.iter().find(|n| exact(n, to)),
+        ) else {
+            return Ok(());
+        };
+        if line == 0
+            || reg_line == 0
+            || site["registration"]["filePath"] != t["filePath"]
+            || !matches!((f["startLine"].as_u64(),f["endLine"].as_u64()),(Some(a),Some(b)) if (a..=b).contains(&line))
+        {
+            return Ok(());
+        }
+        let key = site["eventKey"]
+            .as_str()
+            .filter(|s| {
+                !s.is_empty()
+                    && s.len() <= 128
+                    && s.bytes().all(|b| {
+                        b.is_ascii_alphanumeric() || matches!(b, b'_' | b'.' | b':' | b'-')
+                    })
+            })
+            .map(|s| format!(" {}", inline(s)))
+            .unwrap_or_default();
+        writeln!(block,"- {} → {} [possible event{key}; registration execution unverified] @ {}:{line}:{column}; registration {}:{reg_line}:{reg_col} (zero-based columns)",inline(field(f,"name")),inline(field(t,"name")),inline(field(f,"filePath")),inline(field(t,"filePath")))?;
+    }
+    out.push_str(&block);
+    Ok(())
+}
+
+fn relationships(v: &Value, visible: &[&Value], out: &mut String, witnesses: bool) -> Result<()> {
+    let mut dynamic = String::new();
+    if witnesses {
+        event_links(v, visible, &mut dynamic)?;
+    }
+    let mut ordinary = String::new();
+    for e in v["edges"].as_array().context("missing explore edges")? {
+        let Some(f) = visible.iter().find(|n| key(n) == key(&e["from"])) else {
+            continue;
+        };
+        let Some(t) = visible.iter().find(|n| key(n) == key(&e["to"])) else {
+            continue;
+        };
+        let kind = field(e, "kind");
+        let provenance = field(e, "provenance");
+        let sem = e["semantics"].as_str();
+        let site = match (e["line"].as_u64().filter(|n| *n > 0), e["column"].as_u64()) {
+            (Some(l), Some(c)) => Some(format!(
+                "{}:{l}:{c} (zero-based column)",
+                inline(field(f, "filePath"))
+            )),
+            _ => None,
+        };
+        if let ("calls", "heuristic", Some("redux-thunk-dispatch"), Some(site)) =
+            (kind, provenance, sem, site.as_deref())
+        {
+            writeln!(
+                dynamic,
+                "- {} → {} [dynamic: redux thunk @ {}; stored calls, heuristic] — {} → {}",
+                inline(field(f, "name")),
+                inline(field(t, "name")),
+                site,
+                endpoint(f),
+                endpoint(t)
+            )?;
+        } else {
+            writeln!(
+                ordinary,
+                "- {} → {} [{}; {}{}]{}",
+                endpoint(f),
+                endpoint(t),
+                inline(kind),
+                inline(provenance),
+                sem.map(|s| format!("; {}", inline(s))).unwrap_or_default(),
+                site.as_deref()
+                    .map(|s| format!(" @ {s}"))
+                    .unwrap_or_default()
+            )?;
+        }
+    }
+    if !dynamic.is_empty() {
+        out.push_str("\n**Dynamic-dispatch links among your symbols**\n");
+        out.push_str(&dynamic);
+    }
+    if !ordinary.is_empty() {
+        out.push_str("\n**Relationships**\n");
+        out.push_str(&ordinary);
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn snippet(s: &str) -> Value {
+        json!({"available":true,"origin":"indexedSnapshot","text":s,"startLine":1,"endLine":2,"byteTruncated":false})
+    }
+
+    fn symbol(repo: &str, id: &str, path: &str, body: Value) -> Value {
+        json!({"repo":repo,"id":id,"filePath":path,"name":"run","qualifiedName":"Run::run","kind":"method","language":"rust","startLine":1,"endLine":2,"code":body})
+    }
+
+    fn indexed(nodes: Vec<Value>, edges: Vec<Value>, budget: usize) -> Value {
+        json!({"repo":"r","revision":"v1","revisions":{"r":"v1","s":"v2"},"nodes":nodes,"edges":edges,"sourceByteBudget":1000,"outputByteBudget":budget,"truncated":false})
+    }
+
+    fn relation(semantics: Option<&str>, provenance: &str) -> Value {
+        json!({"from":{"repo":"r","id":"a"},"to":{"repo":"s","id":"b"},"kind":"calls","semantics":semantics,"line":2,"column":0,"provenance":provenance})
+    }
+
+    #[test]
+    fn fenced_file_window_is_always_numbered_and_past_end_has_no_code() {
+        let mut v = json!({"repo":"r","revision":"v1","file":"src/x.rs","localDependentFiles":["d.rs","d.rs"],"code":{"available":true,"origin":"indexedSnapshot","text":"2\t``` <script>\n3\t雪\n","startLine":2,"endLine":3,"totalLines":5,"complete":false,"byteTruncated":true}});
+        let s = render("node", &v, false).unwrap();
+        assert!(s.contains("````text\n2\t``` <script>\n3\t雪\n````"));
+        assert!(s.contains("Indexed lines 2–3 of 5"));
+        assert!(s.contains("clipped") && s.contains("Used by 1 indexed dependent file"));
+        v["code"] = json!({"available":true,"origin":"indexedSnapshot","text":"SHOULD NOT SHOW","pastEnd":true,"totalLines":5});
+        let s = render("node", &v, true).unwrap();
+        assert!(s.contains("past the end") && !s.contains("SHOULD NOT SHOW"));
+    }
+
+    #[test]
+    fn withheld_and_untrusted_origin_cannot_render_source_even_if_text_is_present() {
+        for code in [
+            json!({"available":true,"withheld":true,"origin":"indexedSnapshot","text":"SECRET_SENTINEL","reason":"withheld"}),
+            json!({"available":true,"origin":"liveCheckout","text":"SECRET_SENTINEL"}),
+        ] {
+            let v = indexed(vec![symbol("r", "a", "src/x.rs", code)], vec![], 18000);
+            let n = render("node", &v, true).unwrap();
+            let e = render("explore", &v, true).unwrap();
+            assert!(!n.contains("SECRET_SENTINEL") && !e.contains("SECRET_SENTINEL"));
+            assert!(
+                e.contains("Found 0 symbols across 0 files")
+                    && e.contains("without displayed source")
+            );
+        }
+    }
+
+    #[test]
+    fn qualified_relationships_require_both_visible_identities_and_provenance() {
+        let a = symbol("r", "a", "src/a.rs", snippet("1\talpha\n"));
+        let b = symbol("s", "b", "src/a.rs", snippet("1\tbeta\n"));
+        let good = relation(Some("redux-thunk-dispatch"), "heuristic");
+        let unqualified = relation(None, "heuristic");
+        let wrong_provenance = relation(Some("redux-thunk-dispatch"), "import");
+        let orphan = json!({"from":{"repo":"r","id":"a"},"to":{"repo":"s","id":"unknown"},"kind":"calls","provenance":"heuristic","semantics":"redux-thunk-dispatch","line":1,"column":0});
+        let v = indexed(
+            vec![a, b],
+            vec![good, unqualified, wrong_provenance, orphan],
+            25000,
+        );
+        let s = render("explore", &v, false).unwrap();
+        assert!(s.contains("Found 2 symbols across 2 files"));
+        assert!(s.contains("repo r at v1") && s.contains("repo s at v2"));
+        assert_eq!(s.matches("[dynamic: redux thunk").count(), 1);
+        assert!(s.contains("Relationships") && !s.contains("unknown"));
+        assert!(s.contains("\nalpha\n") && !s.contains("1\talpha"));
+    }
+
+    #[test]
+    fn whole_groups_are_pruned_and_counts_are_recomputed() {
+        let a = symbol("r", "a", "a.rs", snippet("1\tfirst\n"));
+        let b = symbol(
+            "s",
+            "b",
+            "b.rs",
+            snippet(&format!("1\t{}\n", "雪".repeat(800))),
+        );
+        let v = indexed(
+            vec![a, b],
+            vec![relation(Some("redux-thunk-dispatch"), "heuristic")],
+            650,
+        );
+        let s = render("explore", &v, true).unwrap();
+        assert!(s.len() <= 650);
+        assert!(
+            s.contains("Found 1 symbols across 1 files")
+                && s.contains("first")
+                && !s.contains("雪")
+        );
+        assert!(s.contains("omitted") && !s.contains("redux thunk") && !s.contains("repo s at v2"));
+    }
+
+    #[test]
+    fn metadata_controls_and_markup_are_not_active() {
+        let mut n = symbol(
+            "r",
+            "a",
+            "p<script>\u{202e}\u{1b}.rs",
+            snippet("1\t```\n2\t\u{202e}\u{1b}\n"),
+        );
+        n["name"] = json!("[x](https://bad)\n# heading");
+        let v = indexed(vec![n], vec![], 25000);
+        let s = render("explore", &v, true).unwrap();
+        assert!(!s.contains('\u{202e}') && !s.contains('\u{1b}'));
+        assert!(s.contains("**`p<script>") && s.contains(".rs`**") && s.contains("\\[x\\]"));
+        assert!(s.contains("````rust") && s.contains("\\u{202e}"));
+    }
+
+    #[test]
+    fn ambiguous_definitions_keep_distinct_locations_and_no_fabricated_code() {
+        let v = indexed(
+            vec![
+                symbol("r", "a", "a.rs", Value::Null),
+                symbol("s", "b", "b.rs", Value::Null),
+            ],
+            vec![],
+            1000,
+        );
+        let s = render("node", &v, true).unwrap();
+        assert!(s.contains("2 definitions named \"run\""));
+        assert!(s.contains("repo r at v1") && s.contains("repo s at v2"));
+        assert_eq!(s.matches("**Location:**").count(), 2);
+        assert!(!s.contains("```"));
+    }
+
+    #[test]
+    fn complete_and_escaped_file_windows_never_claim_omitted_source() {
+        let mut v = json!({"repo":"r","revision":"v1","file":"src/x.rs","code":{"available":true,"origin":"indexedSnapshot","text":"1\tfn run() {}\n","startLine":1,"endLine":1,"totalLines":1,"complete":true}});
+        let normal = render("node", &v, true).unwrap();
+        assert!(normal.contains("Indexed lines 1–1 of 1") && !normal.contains("not the complete"));
+        v["code"]["text"] = json!(format!("1\t{}\n", "\u{1b}".repeat(40000)));
+        let bounded = render("node", &v, true).unwrap();
+        assert!(
+            bounded.len() <= NODE_LIMIT
+                && bounded.contains("Source window omitted by render ceiling")
+        );
+        assert!(!bounded.contains("Indexed lines") && !bounded.contains('\u{1b}'));
+        v["code"] = json!({"available":false,"reason":"not retained","text":"MUST_NOT_DISPLAY"});
+        let unavailable = render("node", &v, true).unwrap();
+        assert!(unavailable.contains("not retained") && !unavailable.contains("MUST_NOT_DISPLAY"));
+        assert!(span("`edge ").starts_with("`` ") && span("`edge ").ends_with(" ``"));
+    }
+
+    fn long_path(n: usize) -> String {
+        format!("p{n}/{}/same.ts", vec!["x".repeat(240); 14].join("/"))
+    }
+
+    #[test]
+    fn dense_symbol_and_dependency_lists_prune_whole_rows_truthfully() {
+        let nodes: Vec<_> = (0..256)
+            .map(|i| {
+                let mut n = symbol("r", &format!("id{i}"), "same.ts", Value::Null);
+                n["name"] = json!(format!("n{i}_{}", "_".repeat(480)));
+                n
+            })
+            .collect();
+        let v = json!({"repo":"r","revision":"v1","revisions":{"r":"v1"},"file":"same.ts","nodes":nodes});
+        let rendered = render("node", &v, true).unwrap();
+        let shown = rendered
+            .lines()
+            .filter(|line| line.starts_with("- "))
+            .count();
+        assert!(shown > 0 && shown < 256 && rendered.len() <= NODE_LIMIT);
+        assert!(rendered.contains(&format!(
+            "Displayed {shown} symbols; additional indexed symbols omitted."
+        )));
+        assert!(rendered
+            .lines()
+            .filter(|line| line.starts_with("- "))
+            .all(|line| line.ends_with("line 1")));
+        let deps: Vec<_> = (0..64).map(long_path).collect();
+        let dep = json!({"repo":"r","revision":"v1","file":"same.ts","localDependentFiles":deps,"dependentFilesTruncated":true});
+        let rendered = render("node", &dep, true).unwrap();
+        let shown = rendered
+            .lines()
+            .filter(|line| line.starts_with("- "))
+            .count();
+        assert!(shown > 0 && shown < 64 && rendered.len() <= NODE_LIMIT);
+        assert!(rendered.contains(&format!("Used by at least {shown} indexed dependent files")));
+        assert!(rendered
+            .lines()
+            .filter(|line| line.starts_with("- "))
+            .all(|line| line.ends_with("/same.ts`")));
+    }
+
+    #[test]
+    fn file_and_definition_ambiguity_preserve_complete_displayed_rows() {
+        let paths: Vec<_> = (0..64).map(long_path).collect();
+        let v = json!({"repo":"r","revision":"v1","files":paths,"truncated":true});
+        let rendered = render("node", &v, true).unwrap();
+        let shown = rendered
+            .lines()
+            .filter(|line| line.starts_with("- "))
+            .count();
+        assert!(shown > 0 && shown < 64 && rendered.len() <= NODE_LIMIT);
+        assert!(rendered.contains("Additional candidates omitted."));
+        assert!(rendered
+            .lines()
+            .filter(|line| line.starts_with("- "))
+            .all(|line| line.ends_with("/same.ts`")));
+        let empty = indexed(vec![], vec![], 25000);
+        assert!(render("node", &empty, true)
+            .unwrap()
+            .contains("No indexed symbol matches."));
+        let nodes = (0..64)
+            .map(|i| {
+                let mut c = snippet("1\tfn run() {}\n");
+                c["byteTruncated"] = true.into();
+                symbol("r", &format!("sym{i}"), &long_path(i), c)
+            })
+            .collect();
+        let v = indexed(nodes, vec![], 25000);
+        let rendered = render("node", &v, true).unwrap();
+        let shown = rendered.matches("**Location:**").count();
+        assert!(shown > 0 && shown < 64 && rendered.len() <= NODE_LIMIT);
+        assert!(rendered.contains(&format!("At least {shown} definitions named")));
+        assert_eq!(
+            rendered
+                .matches("Indexed snippet clipped by source budget.")
+                .count(),
+            shown
+        );
+        assert_eq!(
+            rendered.lines().filter(|line| *line == "```rust").count(),
+            shown
+        );
+        assert_eq!(
+            rendered.lines().filter(|line| *line == "```").count(),
+            shown
+        );
+    }
+
+    #[test]
+    fn same_file_explore_groups_clipped_and_withheld_metadata_without_resurrection() {
+        let mut retained = snippet("1\tfn run() {}\n");
+        retained["byteTruncated"] = true.into();
+        let a = symbol("r", "a", "same.ts", retained);
+        let b = symbol(
+            "r",
+            "b",
+            "same.ts",
+            json!({"available":true,"origin":"indexedSnapshot","withheld":true,"text":"PRIVATE_SENTINEL"}),
+        );
+        let v = indexed(vec![a, b], vec![], 25000);
+        let rendered = render("explore", &v, true).unwrap();
+        assert!(
+            rendered.contains("Found 1 symbols across 1 files")
+                && rendered.contains("Displayed 2 indexed entries across 1 file groups")
+        );
+        assert_eq!(rendered.matches("**Source Code**").count(), 1);
+        assert!(
+            rendered.contains("Indexed snippet clipped by source budget")
+                && !rendered.contains("PRIVATE_SENTINEL")
+        );
+    }
+
+    #[test]
+    fn malformed_identity_and_budget_never_render_unqualified_source() {
+        let good = symbol("r", "a", "a.rs", snippet("1\tfixture\n"));
+        for (field, value) in [
+            ("repo", json!("")),
+            ("id", json!("")),
+            ("filePath", json!("")),
+            ("startLine", json!("1")),
+            ("endLine", Value::Null),
+            ("repo", json!("missing-revision")),
+        ] {
+            let mut bad = good.clone();
+            bad[field] = value;
+            let v = indexed(vec![bad], vec![], 25000);
+            for tool in ["node", "explore"] {
+                assert!(render(tool, &v, true).is_err());
+            }
+        }
+        let v = indexed(vec![good.clone()], vec![], 25000);
+        assert!(render("search", &v, true).is_err());
+        for bad in [0, EXPLORE_LIMIT + 1] {
+            let v = indexed(vec![good.clone()], vec![], bad);
+            assert!(render("explore", &v, true).is_err());
+        }
+        let mut v = indexed(vec![], vec![], 20);
+        v["worktreeNotice"] = json!("a bounded but longer worktree notice");
+        assert!(render("explore", &v, true)
+            .unwrap_err()
+            .to_string()
+            .contains("metadata exceeds byte ceiling"));
+    }
+
+    #[test]
+    fn relationship_without_exact_site_is_not_presented_as_dynamic_dispatch() {
+        let a = symbol("r", "a", "a.ts", snippet("1\tfunction run(){}\n"));
+        let mut b = symbol("s", "b", "b.ts", snippet("1\tfunction other(){}\n"));
+        b["name"] = json!("other");
+        let mut edge = relation(Some("redux-thunk-dispatch"), "heuristic");
+        edge["line"] = 0.into();
+        let mut absent_source = edge.clone();
+        absent_source["from"]["id"] = json!("not-visible");
+        let mut plain = relation(None, "import");
+        plain["kind"] = json!("references");
+        let mut v = indexed(vec![a, b], vec![edge, absent_source, plain], 25000);
+        v["ambiguous"] = true.into();
+        let node = render("node", &v, true).unwrap();
+        assert!(node.contains("2 returned definitions") && node.contains("Ambiguous result"));
+        let explore = render("explore", &v, true).unwrap();
+        assert!(
+            explore.contains("**Relationships**")
+                && !explore.contains("[dynamic: redux thunk")
+                && !explore.contains("not-visible")
+        );
+        assert!(explore.contains("[references; import]"));
+    }
+
+    #[test]
+    fn worktree_warning_retained_and_duplicate_identity_refused() {
+        let a = symbol("r", "a", "a.rs", snippet("1\told\n"));
+        let mut v = indexed(vec![a.clone()], vec![], 25000);
+        v["worktreeNotice"] = json!("different git worktree\n# <unsafe>\u{202e}");
+        for tool in ["node", "explore"] {
+            let s = render(tool, &v, true).unwrap();
+            assert!(s.contains("**Worktree notice:** different git worktree"));
+            assert!(s.contains("&lt;unsafe&gt;") && !s.contains('\u{202e}'));
+        }
+        v["nodes"].as_array_mut().unwrap().push(a);
+        assert!(render("explore", &v, true)
+            .unwrap_err()
+            .to_string()
+            .contains("duplicate"));
+        assert!(render("node", &v, true).is_err());
+    }
+}

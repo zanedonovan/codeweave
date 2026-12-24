@@ -86,7 +86,7 @@ pub(super) fn revision(files: &[GraphFile]) -> String {
     }
     format!("cg1-ast:{:x}", h.finalize())
 }
-fn derive(
+pub(super) fn derive(
     mut files: Vec<GraphFile>,
     units: &BTreeMap<String, Unit>,
     report: &mut IndexReport,
@@ -127,6 +127,7 @@ fn derive(
     let mut declared = ordinary::declared(&files, units, &modules, &paths, &covered);
     let health = Health::measure(&files, &covered, attempted)?;
     for (f, mut e) in files.iter_mut().zip(edges) {
+        if let Some(unit)=units.get(&f.path){unit.direct.mark(&mut e);}
         e.append(&mut declared.remove(&f.path).unwrap_or_default());
         super::attach_edges(f, e, report);
     }
@@ -145,6 +146,18 @@ pub(super) fn matches(
     )?
     .is_some_and(|(graph, _)| graph == full))
 }
+/// The exact source analyzer used by both ordinary selected updates and repair.
+pub(super) fn ordinary_unit(f: &GraphFile, text: &str) -> Result<Unit> {
+    let es = es_modules::Module::from_file(f, text)
+        .context(FullScopeRequired("unsupported source module"))?;
+    let typed = ts_member_calls::Links::for_file(f, text, &es);
+    analyze(f, text, &es, &typed)
+        .filter(|u| u.scoped)
+        .context(FullScopeRequired("selected file uses syntax outside the ordinary-module proof"))
+}
+/// Shared canonical ordinary file policy without granting a read.
+#[cfg(unix)]
+pub(super) fn repair_path(path: &str) -> Result<()> { policy::path(path) }
 /// The same descriptor-based origin key used by full index and local read-through.
 pub fn checkout_identity(root: &Path, fd: &File) -> Result<String> {
     #[cfg(unix)]
@@ -186,6 +199,29 @@ pub fn sync_paths(
     repo: &str,
     expected: &str,
     paths: &[String],
+) -> Result<IndexReport> {
+    sync_paths_impl(store, root, checkout_name, repo, expected, paths, false)
+}
+/// Automatic watcher admission also samples known unselected source metadata.
+/// The caller may fall back on FullScopeRequired, never on an arbitrary I/O error.
+pub fn sync_watch_paths(
+    store: &mut Store,
+    root: File,
+    checkout_name: &Path,
+    repo: &str,
+    expected: &str,
+    paths: &[String],
+) -> Result<IndexReport> {
+    sync_paths_impl(store, root, checkout_name, repo, expected, paths, true)
+}
+fn sync_paths_impl(
+    store: &mut Store,
+    root: File,
+    checkout_name: &Path,
+    repo: &str,
+    expected: &str,
+    paths: &[String],
+    automatic_watch: bool,
 ) -> Result<IndexReport> {
     ensure!(
         !paths.is_empty() && paths.len() <= 4096,
@@ -239,6 +275,9 @@ pub fn sync_paths(
         .cloned()
         .chain(chosen.iter().cloned())
         .collect::<BTreeSet<_>>();
+    if automatic_watch {
+        policy::watch_ready(&root, checkout_name, &observed, &chosen)?;
+    }
     ensure!(
         policy::ready(&root, &observed)?,
         FullScopeRequired("checkout selection or resolution policy unsupported")
@@ -277,14 +316,7 @@ pub fn sync_paths(
             .with_context(|| format!("failed to extract {p}; snapshot unchanged"))?;
         f.content_hash = hash;
         f.source = None;
-        let es = es_modules::Module::from_file(&f, &text)
-            .context(FullScopeRequired("unsupported source module"))?;
-        let typed = ts_member_calls::Links::for_file(&f, &text, &es);
-        let u = analyze(&f, &text, &es, &typed)
-            .filter(|u| u.scoped)
-            .context(FullScopeRequired(
-                "selected file uses syntax outside the ordinary-module proof",
-            ))?;
+        let u = ordinary_unit(&f, &text)?;
         units.insert(p.clone(), u);
         raw.insert(p.clone(), (k, f));
         report.extracted += 1;
@@ -308,6 +340,10 @@ pub fn sync_paths(
     report.source_changes.files_checked = chosen.len();
     report.deleted = report.source_changes.removed.len();
     report.revision = revision(&files);
+    if automatic_watch {
+        policy::watch_ready(&root, checkout_name, &observed, &chosen)?;
+    }
+    ensure!(policy::ready(&root, &observed)?, FullScopeRequired("checkout policy changed before publication"));
     if report.revision == expected {
         ensure!(
             store.revision(repo)?.as_deref() == Some(expected),

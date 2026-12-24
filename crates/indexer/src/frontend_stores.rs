@@ -2,6 +2,7 @@
 //! MIT, adapted from the RTK Query and Vuex cases of SpannerCG's callback synthesizer.
 mod rtk;
 mod vuex;
+mod zustand;
 use super::{
     es_modules::{Module, Modules},
     project_paths::Paths,
@@ -151,6 +152,7 @@ pub(crate) struct Bridge {
     hooks: BTreeMap<String, rtk::Hooks>,
     hook_calls: BTreeMap<String, Vec<rtk::Consumer>>,
     vuex: vuex::State,
+    zustand: zustand::State,
 }
 impl Bridge {
     pub(crate) fn scan(&mut self, f: &GraphFile, src: &str, esm: &Module) {
@@ -165,7 +167,8 @@ impl Bridge {
         let vuex = ["vuex", "namespaced", "dispatch", "commit"]
             .iter()
             .any(|k| src.contains(k));
-        if !rtk && !vuex && !hook_calls {
+        let zustand = zustand::State::relevant(src, esm);
+        if !rtk && !vuex && !hook_calls && !zustand {
             return;
         }
         let mut parser = Parser::new();
@@ -174,6 +177,9 @@ impl Bridge {
             .and_then(|_| parser.parse(src, None))
             .filter(|t| !t.root_node().has_error())
         else {
+            if zustand {
+                self.zustand.opaque_file(f, esm);
+            }
             return;
         };
         if rtk {
@@ -194,6 +200,22 @@ impl Bridge {
         if vuex {
             self.vuex.scan(f, src, esm, tree.root_node())
         }
+        if zustand {
+            self.zustand.scan(f, src, tree.root_node(), esm);
+        }
+    }
+    pub(crate) fn managed_zustand(
+        &self,
+        modules: &Modules,
+        paths: &Paths,
+    ) -> BTreeMap<String, BTreeSet<usize>> {
+        self.zustand.managed(modules, paths)
+    }
+    pub(crate) fn zustand_scopes(
+        &mut self,
+        dir: &cap_std::fs::Dir,
+    ) -> anyhow::Result<BTreeMap<String, String>> {
+        self.zustand.project_scopes(dir)
     }
     pub(crate) fn apply(
         self,
@@ -203,6 +225,9 @@ impl Bridge {
         paths: &Paths,
     ) -> BTreeMap<String, Vec<Edge>> {
         let mut result = self.vuex.apply(covered, modules, paths);
+        for (f, edges) in self.zustand.apply(covered, modules, paths) {
+            result.entry(f).or_default().extend(edges);
+        }
         for (f, rows) in self.rtk {
             if !covered.contains(f.as_str()) {
                 result.entry(f).or_default().extend(rows)

@@ -20,6 +20,7 @@ struct Component<'a> {
     path: &'a str,
     class: &'a Node,
     members: BTreeMap<String, Option<&'a Node>>,
+    unique_members: BTreeMap<&'a str, &'a Node>,
 }
 impl<'a> Component<'a> {
     fn parse(f: &'a GraphFile) -> Option<Self> {
@@ -53,10 +54,16 @@ impl<'a> Component<'a> {
                 .and_modify(|v| *v = None)
                 .or_insert(Some(n));
         }
+        let unique_members = members
+            .values()
+            .filter_map(|n| *n)
+            .map(|n| (n.id.as_str(), n))
+            .collect();
         Some(Self {
             path: &f.path,
             class,
             members,
+            unique_members,
         })
     }
 }
@@ -90,9 +97,9 @@ impl<'a> Files<'a> {
         covered: &BTreeSet<&str>,
     ) -> Option<(String, &'static str)> {
         let src = self.entries.get(&f.path.to_ascii_lowercase())?.as_ref()?;
-        let (ty, member) = match r.reference_kind.as_str() {
+        let (ty, member, factory_arity) = match r.reference_kind.as_str() {
             "extends" | "implements" if r.from_node_id == src.class.id => {
-                (r.reference_name.as_str(), None)
+                (r.reference_name.as_str(), None, None)
             }
             "calls" => {
                 let [hint] = r.candidates.as_slice() else {
@@ -102,7 +109,26 @@ impl<'a> Files<'a> {
                 if !ident(m) {
                     return None;
                 }
-                (hint.strip_prefix("cfml-component:")?, Some(m))
+                if let Some(ty) = hint.strip_prefix("cfml-component:") {
+                    (ty, Some(m), None)
+                } else {
+                    let (arity, ty) = hint
+                        .strip_prefix("cfml-literal-factory:")?
+                        .split_once(':')?;
+                    let arity = arity.parse::<u64>().ok().filter(|n| *n <= 32)?;
+                    if !ty.contains('.')
+                        || !ty.split('.').all(ident)
+                        || covered.contains(src.path)
+                        || r.source_file_path.as_deref().is_some_and(|p| p != src.path)
+                    {
+                        return None;
+                    }
+                    let caller = src.unique_members.get(r.from_node_id.as_str())?;
+                    if !(caller.start_line..=caller.end_line).contains(&r.line) {
+                        return None;
+                    }
+                    (ty, Some(m), Some(arity))
+                }
             }
             _ => return None,
         };
@@ -132,7 +158,18 @@ impl<'a> Files<'a> {
             {
                 return None;
             }
-            Some((target.id.clone(), "cfml-declared-receiver"))
+            let basis = if let Some(arity) = factory_arity {
+                if src.class.kind != "class"
+                    || dst.class.kind != "class"
+                    || target.metadata["cfFactoryArity"].as_u64() != Some(arity)
+                {
+                    return None;
+                }
+                "cfml-literal-factory"
+            } else {
+                "cfml-declared-receiver"
+            };
+            Some((target.id.clone(), basis))
         } else {
             if src.path == dst.path {
                 return None;
@@ -185,5 +222,91 @@ mod tests {
                 .target(&src, receiver, &BTreeSet::from(["svc/One.cfc"]))
                 .is_none());
         }
+    }
+    #[test]
+    fn literal_factory_requires_unique_ordinary_member_arity_and_owner() {
+        let source =
+            "component { function go(){ var x=CreateObject('svc.One'); return x.ping(1); } }";
+        let src = cg_extract::extract("handler/Run.cfc", source, "cfml").unwrap();
+        let receiver = src
+            .references
+            .iter()
+            .find(|r| r.reference_name == "x.ping")
+            .unwrap();
+        assert_eq!(receiver.candidates, ["cfml-literal-factory:1:svc.One"]);
+        let make = |body: &str| cg_extract::extract("svc/One.cfc", body, "cfml").unwrap();
+        for (body, expected) in [
+            ("component { function ping(any n) { return n; } }", true),
+            ("component { function ping(any n) { return arguments.n; } }", true),
+            ("component { function ping(any n) { return n; } this.ping=function(z){return z;}; }", false),
+            ("component extends='Base' { function ping(any n) { return n; } }", false),
+            ("component { public function ping(required string n) { return n; } }", true),
+            ("component { private function ping(any n) { return n; } }", false),
+            ("component { package function ping(any n) { return n; } }", false),
+            ("component { public static any function ping(any n) { return n; } }", false),
+            ("component { function ping() { return 1; } }", false),
+            ("component { function ping(any n, any m) { return n; } }", false),
+            ("component { function ping(any n=1) { return n; } }", false),
+            ("component { function ping(any n) { return n; } function PING() { return 1; } }", false),
+            ("component { function ping(any n) { return n; } static function PING(any n) { return n; } }", false),
+            ("component { function different(any n){return n;} }", false),
+            ("interface { function ping(any n); }", false),
+            ("<cfcomponent><cffunction name='ping'><cfreturn 1></cffunction></cfcomponent>", false),
+        ] {
+            let fs = [src.clone(), make(body)];
+            let index = Files::new(&fs);
+            let result = index.target(&src, receiver, &BTreeSet::new());
+            assert_eq!(result.is_some(), expected, "{body}");
+            if let Some((id, kind)) = result {
+                assert_eq!(kind, "cfml-literal-factory");
+                assert!(fs[1].nodes.iter().any(|n| n.id == id && n.name == "ping"));
+            }
+            for covered in ["handler/Run.cfc", "svc/One.cfc"] {
+                assert!(index.target(&src, receiver, &BTreeSet::from([covered])).is_none());
+            }
+        }
+        let dst = make("component { function ping(any n) { return n; } }");
+        let fs = [src.clone(), dst.clone()];
+        let index = Files::new(&fs);
+        for bad in [
+            Reference {
+                source_file_path: Some("Other.cfc".into()),
+                ..receiver.clone()
+            },
+            Reference {
+                line: 999,
+                ..receiver.clone()
+            },
+            Reference {
+                from_node_id: "missing-member".into(),
+                ..receiver.clone()
+            },
+            Reference {
+                candidates: vec!["cfml-literal-factory:1:One".into()],
+                ..receiver.clone()
+            },
+            Reference {
+                candidates: vec!["cfml-literal-factory:33:svc.One".into()],
+                ..receiver.clone()
+            },
+        ] {
+            assert!(index.target(&src, &bad, &BTreeSet::new()).is_none());
+        }
+        let duplicate = cg_extract::extract(
+            "handler/Run.cfc",
+            &source.replace(" } }", " } function GO(){return 1;} }"),
+            "cfml",
+        )
+        .unwrap();
+        let ambiguous = [duplicate.clone(), dst];
+        let index = Files::new(&ambiguous);
+        let reference = duplicate
+            .references
+            .iter()
+            .find(|r| r.reference_name == "x.ping")
+            .unwrap();
+        assert!(index
+            .target(&duplicate, reference, &BTreeSet::new())
+            .is_none());
     }
 }

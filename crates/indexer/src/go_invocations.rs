@@ -3,19 +3,12 @@
 //! symbol's Method descriptor. Never count type arguments, indices, function
 //! values or variables of function type as calls to their declarations.
 use std::collections::BTreeSet;
-use tree_sitter::{Node, Parser};
+use tree_sitter::{Node, Tree};
 
 #[derive(Default)]
 pub struct Callees(BTreeSet<(usize, usize, usize)>);
 impl Callees {
-    pub fn from_source(src: &str) -> Self {
-        let mut parser = Parser::new();
-        let Some(tree) = cg_kernel::grammar_for("go")
-            .and_then(|grammar| parser.set_language(&grammar).ok())
-            .and_then(|_| parser.parse(src, None))
-        else {
-            return Self::default();
-        };
+    pub fn from_tree(tree: &Tree) -> Self {
         let mut result = Self::default();
         let mut cursor = tree.walk();
         loop {
@@ -43,8 +36,8 @@ impl Callees {
     }
     /// In SCIP the terminal `name(disambiguator).` descriptor is a method or
     /// free function; `name#` is a type and plain `name.` is a value.
-    pub fn contains(&self, symbol: &str, row: usize, start: usize, end: usize) -> bool {
-        symbol.ends_with(").") && self.0.contains(&(row, start, end))
+    pub fn contains(&self, shape: &str, row: usize, start: usize, end: usize) -> bool {
+        shape == "method" && self.0.contains(&(row, start, end))
     }
 }
 fn callee_name(mut expr: Node<'_>) -> Option<Node<'_>> {

@@ -261,3 +261,190 @@ pub(super) fn scan(root: Node, s: &str, file: &mut File, sites: &mut Vec<Site>) 
         }
     }
 }
+
+/// A closed top-level function body. Only supported local declarations or
+/// a nonnullable, ordinary parameter qualify the receiver. Exact call and
+/// constructor coordinates are joined with the raw graph by the bridge.
+pub(super) struct Local {
+    pub site: Site,
+    pub expected: String,
+    pub caller_at: usize,
+    pub caller: String,
+    pub construction: Option<(usize, String)>,
+}
+fn ordinary_local_type(n: Node, s: &str) -> Option<(String, BTreeMap<String, String>)> {
+    if n.kind() != "class_definition"
+        || n.children(&mut n.walk()).find(|x| !x.is_extra())?.kind() != "class"
+        || kids(n).count() != 2
+    {
+        return None;
+    }
+    let body = f(n, "body")?;
+    let decls = kids(body).collect::<Vec<_>>();
+    // This local profile does not model fields, explicit constructors,
+    // inherited classes, extension types, or bodyless/unsupported members.
+    if decls.len() % 2 != 0 {
+        return None;
+    }
+    let mut results = BTreeMap::new();
+    for pair in decls.chunks_exact(2) {
+        let [method, body] = [pair[0], pair[1]];
+        if method.kind() != "method_signature"
+            || kids(method).count() != 1
+            || method
+                .children(&mut method.walk())
+                .any(|n| !n.is_extra() && n.kind() != "function_signature")
+            || marker(method, "static")
+            || body.kind() != "function_body"
+            || token(body, "async")
+            || token(body, "sync")
+            || kids(body).count() != 1
+            || child(body, "block").is_none()
+        {
+            return None;
+        }
+        let sig = child(method, "function_signature")?;
+        let parts = kids(sig).collect::<Vec<_>>();
+        let [result, name, params] = parts.as_slice() else {
+            return None;
+        };
+        if params.kind() != "formal_parameter_list" || f(sig, "name") != Some(*name) {
+            return None;
+        }
+        let result = ordinary_identifier(*result, s, "type_identifier")?;
+        let name = ordinary_identifier(*name, s, "identifier")?;
+        if results.insert(name.into(), result.into()).is_some() {
+            return None;
+        }
+    }
+    let k = name(n, "name", s)?;
+    ctype(n, s)?;
+    Some((k.into(), results))
+}
+fn ordinary_identifier<'s>(n: Node, s: &'s str, kind: &str) -> Option<&'s str> {
+    let v = txt(n, s);
+    (n.kind() == kind && crate::resolution::ident(v)).then_some(v)
+}
+fn local_call<'s>(n: Node, s: &'s str) -> Option<(&'s str, &'s str, usize)> {
+    if n.kind() != "return_statement" {
+        return None;
+    }
+    let seq = kids(n).collect::<Vec<_>>();
+    let [id, member, selector] = seq.as_slice() else {
+        return None;
+    };
+    let receiver = ordinary_identifier(*id, s, "identifier")?;
+    let m = access(*member, s)?;
+    if !crate::resolution::ident(m) || m.starts_with('_') {
+        return None;
+    }
+    let (at, params) = args(*selector, s)?;
+    if !params.is_empty() {
+        return None;
+    }
+    Some((receiver, m, at))
+}
+fn fresh_local<'s>(n: Node, s: &'s str) -> Option<(&'s str, &'s str, usize)> {
+    if n.kind() != "local_variable_declaration" || kids(n).count() != 1 {
+        return None;
+    }
+    let decl = child(n, "initialized_variable_definition")?;
+    let seq = kids(decl).collect::<Vec<_>>();
+    let [inference, local, ty, ctor] = seq.as_slice() else {
+        return None;
+    };
+    if inference.kind() != "inferred_type"
+        || txt(*inference, s) != "var"
+        || f(decl, "name") != Some(*local)
+    {
+        return None;
+    }
+    let local = ordinary_identifier(*local, s, "identifier")?;
+    let ty = ordinary_identifier(*ty, s, "identifier")?;
+    let (at, params) = args(*ctor, s)?;
+    if !params.is_empty() {
+        return None;
+    }
+    Some((local, ty, at))
+}
+fn typed<'s>(n: Node, s: &'s str) -> Option<(&'s str, &'s str)> {
+    if n.kind() != "formal_parameter" || token(n, "?") || token(n, "=") {
+        return None;
+    }
+    let seq = kids(n).collect::<Vec<_>>();
+    let [ty, local] = seq.as_slice() else {
+        return None;
+    };
+    if f(n, "name") != Some(*local) {
+        return None;
+    }
+    Some((
+        ordinary_identifier(*local, s, "identifier")?,
+        ordinary_identifier(*ty, s, "type_identifier")?,
+    ))
+}
+pub(super) fn locals(root: Node, s: &str) -> Vec<Local> {
+    let types = kids(root)
+        .filter_map(|n| ordinary_local_type(n, s))
+        .collect::<BTreeMap<_, _>>();
+    let mut out = Vec::new();
+    for sig in kids(root).filter(|n| n.kind() == "function_signature") {
+        let row = (|| {
+            let seq = kids(sig).collect::<Vec<_>>();
+            let [result, caller, params] = seq.as_slice() else {
+                return None;
+            };
+            if params.kind() != "formal_parameter_list" || f(sig, "name") != Some(*caller) {
+                return None;
+            }
+            let result = ordinary_identifier(*result, s, "type_identifier")?;
+            let caller = ordinary_identifier(*caller, s, "identifier")?;
+            let body = sig.next_named_sibling()?;
+            if body.kind() != "function_body"
+                || token(body, "async")
+                || token(body, "sync")
+                || kids(body).count() != 1
+            {
+                return None;
+            }
+            let statements = kids(child(body, "block")?).collect::<Vec<_>>();
+            let ps = kids(*params).collect::<Vec<_>>();
+            let (local, ty, construction, return_stmt) =
+                match (ps.as_slice(), statements.as_slice()) {
+                    ([], [binding, statement]) => {
+                        let (l, t, at) = fresh_local(*binding, s)?;
+                        (l, t, Some((at, t.into())), *statement)
+                    }
+                    ([param], [statement]) => {
+                        let (l, t) = typed(*param, s)?;
+                        (l, t, None, *statement)
+                    }
+                    _ => return None,
+                };
+            if local == ty {
+                return None;
+            }
+            let (receiver, member, at) = local_call(return_stmt, s)?;
+            if receiver != local || types.get(ty)?.get(member)?.as_str() != result {
+                return None;
+            }
+            Some(Local {
+                site: Site {
+                    at,
+                    first: ty.into(),
+                    factory: None,
+                    args: vec![],
+                    member: Some(member.into()),
+                },
+                expected: format!("{local}.{member}"),
+                caller_at: sig.start_byte(),
+                caller: caller.into(),
+                construction,
+            })
+        })();
+        if let Some(row) = row {
+            out.push(row);
+        }
+    }
+    out
+}

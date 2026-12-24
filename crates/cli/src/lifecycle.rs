@@ -1,6 +1,8 @@
 //! Explicit, local-only lifecycle. Agent-side MCP remains read-only.
 mod config;
+mod daemon_control;
 mod git;
+mod git_hooks;
 mod watch;
 #[cfg(unix)]
 pub(crate) use config::install_archive_ignore;
@@ -29,6 +31,14 @@ pub(crate) enum Commands {
         #[arg(long, short = 'f', visible_alias = "force")]
         apply: bool,
     },
+    /// Explicit local Git event hook plan/status and optional apply.
+    GitHooks(git_hooks::HookArgs),
+    /// Internal exact-bound invocation from a managed local Git hook.
+    #[command(hide = true)]
+    GitHookRefresh {
+        #[arg(long)]
+        binding: String,
+    },
     /// Read one local hook event from stdin. Never installs a hook or starts an index.
     PromptHook,
 
@@ -44,7 +54,17 @@ pub(crate) enum Commands {
         token_file: PathBuf,
         #[arg(long)]
         dashboard: bool,
+        /// Allow bounded opt-in waiting for a read slot; no owner control authority.
+        #[arg(long)]
+        queue_reads: bool,
+        /// Existing private owner-control directory, disjoint from checkout and archive.
+        #[arg(long)]
+        control_dir: Option<PathBuf>,
     },
+    /// Inspect one explicitly configured local daemon generation; no graph open.
+    DaemonStatus(daemon_control::StatusArgs),
+    /// Request graceful stop of the exact selected local daemon generation.
+    DaemonStop(daemon_control::StopArgs),
     /// Report whether a cooperating process owns this graph's writer lease.
     WriterStatus,
     /// Report the read-only SQLite connection settings; does not initialize or alter the archive.
@@ -92,7 +112,7 @@ fn options(o: &IndexArgs) -> cg_indexer::IndexOptions {
         no_scip_guard: o.no_scip_guard,
     }
 }
-fn lock_name(db: &Path) -> Result<PathBuf> {
+pub(super) fn lock_name(db: &Path) -> Result<PathBuf> {
     let m = db
         .symlink_metadata()
         .context("open the graph first (setup)")?;
@@ -188,6 +208,10 @@ pub(crate) fn run(cmd: Commands, db: &Path, repo: Option<&str>, compact: bool) -
             )?,
             compact,
         ),
+        Commands::GitHooks(a) => out(git_hooks::run(a, db, repo)?, compact),
+        Commands::GitHookRefresh { binding } => {
+            out(git_hooks::refresh(&binding, db, repo)?, compact)
+        }
         Commands::PromptHook => prompt_hook::run(db, repo),
 
         Commands::ClientList { select } => out(config::catalog(&select)?, compact),
@@ -203,7 +227,14 @@ pub(crate) fn run(cmd: Commands, db: &Path, repo: Option<&str>, compact: bool) -
             let tmp = git::materialize(&root, &commit)?;
             let id = selected_repo(tmp.path(), repo)?;
             let p = json!({"origin":"gitObject","commit":commit.to_ascii_lowercase(),"immutable":true,"gitState":"immutable","excluded":"symlinks and submodules"});
-            let r = cg_indexer::index_with_provenance(&mut store, tmp.path(), None, &id, &options(&index), || Ok(p.clone()))?;
+            let r = cg_indexer::index_with_provenance(
+                &mut store,
+                tmp.path(),
+                None,
+                &id,
+                &options(&index),
+                || Ok(p.clone()),
+            )?;
             managed.finish(&store)?;
             let mut v = serde_json::to_value(r)?;
             v["provenance"] = p;
@@ -242,7 +273,22 @@ pub(crate) fn run(cmd: Commands, db: &Path, repo: Option<&str>, compact: bool) -
             listen,
             token_file,
             dashboard,
-        } => watch::supervise(db, repo, watch, Some((listen, token_file, dashboard))),
+            queue_reads,
+            control_dir,
+        } => watch::supervise(
+            db,
+            repo,
+            watch,
+            Some(watch::Endpoint {
+                addr: listen,
+                token_path: token_file,
+                dashboard,
+                queue_reads,
+                control_dir,
+            }),
+        ),
+        Commands::DaemonStatus(a) => out(daemon_control::status(&a.control_dir)?, compact),
+        Commands::DaemonStop(a) => out(daemon_control::stop(a)?, compact),
     }
 }
 

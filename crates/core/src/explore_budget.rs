@@ -171,7 +171,7 @@ pub(crate) fn account(result: &mut Value) -> Result<()> {
 
 /// A stopped writer is enough to detect overflow without allocating a second copy.
 /// Only serde_json::Value (infallible except for I/O) enters this path.
-fn fits(result: &Value, limit: usize) -> bool {
+pub(crate) fn fits(result: &Value, limit: usize) -> bool {
     struct Remaining(usize);
     impl Write for Remaining {
         fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {

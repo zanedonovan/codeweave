@@ -167,6 +167,12 @@ impl Store {
     }
 }
 impl ReadView<'_> {
+    /// Verification-only snapshot witness; not a public query or MCP field.
+    #[cfg(feature = "verification-probes")]
+    pub fn project_rank_tokens(&self, repo: &str) -> Result<BTreeSet<String>> {
+        self.snapshot_revision(repo)?;
+        crate::context_rank::snapshot_tokens(&self.transaction, repo)
+    }
     /// Local CLI only: return the one repository bound to this checkout, at this same WAL snapshot.
     /// No filesystem paths or read-through flags are accepted through the graph query surface.
     pub fn checkout_repo(&self, requested: Option<&str>, binding: &str) -> Result<String> {
@@ -353,6 +359,8 @@ impl ReadView<'_> {
             if std::env::var("SPANNERCG_ADAPTIVE_EXPLORE").as_deref() != Ok("0") {
                 crate::adaptive_context::adapt(tx, &repo, req(args, "query")?, &mut res, b.total)?;
             }
+            crate::static_flow::append(tx, &repo, req(args, "query")?, &mut res, b.total)?;
+            crate::event_dispatch::append(tx, &repo, req(args, "query")?, &mut res, b.total)?;
         }
         Ok(res)
     }
@@ -806,8 +814,8 @@ fn explore_mode(
         }
         5
     };
-    let rank = |n: &Node, local: bool| {
-        let (exact, count) = policy.evidence(n);
+    let rank = |n: &Node, local: bool, rank_policy: &crate::context_rank::Ranking| {
+        let (exact, count) = rank_policy.evidence(n);
         let legacy = legacy_rank(n);
         // Keep explicit symbol and file choices ahead of prose. A dictionary
         // word like "flat" alone is not confirmation of a prose intent.
@@ -828,10 +836,10 @@ fn explore_mode(
             tier,
             legacy.min(4).max(1),
             std::cmp::Reverse(count),
-            std::cmp::Reverse(policy.path_score(&n.file_path)),
+            std::cmp::Reverse(rank_policy.path_score(&n.file_path)),
         )
     };
-    hits.sort_by_cached_key(|n| rank(n, true));
+    hits.sort_by_cached_key(|n| rank(n, true, &policy));
     let mut truncated = hits.len() > 24 || lexical.limited;
     hits.truncate(24);
     let mut keys = BTreeSet::new();
@@ -868,7 +876,15 @@ fn explore_mode(
         .collect();
     // Public entry points in explicitly named files may have arrived through a
     // reference, not the initial symbol lookup. Keep them ahead of boilerplate.
-    candidates.sort_by_cached_key(|(k, n)| rank(n, k.repo == repo));
+    let mut scoped_policies = BTreeMap::new();
+    for (key, _) in &candidates {
+        if key.repo != repo && !scoped_policies.contains_key(&key.repo) {
+            scoped_policies.insert(key.repo.clone(), crate::context_rank::Ranking::new(
+                &parsed.text, &crate::context_rank::snapshot_tokens(db, &key.repo)?));
+        }
+    }
+    candidates.sort_by_cached_key(|(k, n)| rank(n, k.repo == repo,
+        scoped_policies.get(&k.repo).unwrap_or(&policy)));
     let mut blocks = 0;
     for (k, n) in candidates {
         if task.is_some() && !crate::task_context::bounded_identity(n) {

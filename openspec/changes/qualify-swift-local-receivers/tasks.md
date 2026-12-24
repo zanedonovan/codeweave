@@ -1,0 +1,4 @@
+- [x] Verify exact prior missing source and authenticate actual official Swift compiler; baseline unchanged source compiles with real owner-qualified SIL.
+- [x] Independently review scoped source design and implement bounded immutable Swift local receiver evidence.
+- [x] Add independent read-only reviewed native Swift controls and test-only R6 boundary tests; verify compiler and real public source/SCIP/warm/fresh/upgrade, selected mutations and fixed32 actual replay.
+- [x] Freeze scoped source and evidence; preserve exact prior raw results, no new denominator or runtime claim.

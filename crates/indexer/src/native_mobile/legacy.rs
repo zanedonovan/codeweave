@@ -18,6 +18,7 @@ pub(super) fn java(u: &mut Unit, g: &GraphFile, src: &str) {
             imports.insert(t(path, src));
         }
     }
+    kotlin_legacy::java_witnesses(u, root, src, &imports);
     if kids(root)
         .filter(|n| {
             matches!(

@@ -476,6 +476,26 @@ fn go_compiler_call_sites_are_not_function_values_or_type_conversions() {
     assert_eq!(result.scip.covered_files, 1);
     let snap = store.snapshot("go-scip").unwrap().unwrap();
     let file = &snap.files[0];
+    let prefix = "scip-go gomod example.invalid/invocations v1.2.3 `example.invalid/invocations`/";
+    for (name, descriptor) in [
+        ("Token", "Token#"),
+        ("Wallet", "Wallet#"),
+        ("Pay", "Wallet#Pay()."),
+        ("Number", "Token#Number()."),
+        ("Value", "Value()."),
+        ("Scalar", "Scalar()."),
+        ("Callback", "Callback."),
+        ("Callbacks", "Callbacks."),
+    ] {
+        let mut rows = file.nodes.iter().filter(|n| n.name == name);
+        let row = rows.next().unwrap();
+        assert!(rows.next().is_none(), "{name}");
+        assert_eq!(
+            row.scip_symbol.as_deref(),
+            Some(format!("{prefix}{descriptor}").as_str())
+        );
+    }
+
     let refs = |owner: &str, kind: &str| {
         let n = file.nodes.iter().find(|n| n.name == owner).unwrap();
         let mut names = file

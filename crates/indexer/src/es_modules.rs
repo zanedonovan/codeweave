@@ -63,6 +63,12 @@ impl Module {
             .iter()
             .flat_map(|(name, v)| v.iter().map(move |d| (name.as_str(), d)))
     }
+    /// Literal forwarded value bindings; consumers may use these as a veto,
+    /// not as a proof of local singleton identity.
+    pub(crate) fn forwarded_values(&self) -> impl Iterator<Item = Binding> + '_ {
+        self.named.values().flatten().filter_map(|(e,ty)|match e {Export::Remote(b) if !*ty && !b.type_only=>Some(b.clone()),_=>None})
+            .chain(self.stars.iter().filter(|(_,ty)|!*ty).map(|(module,_)|Binding{module:module.clone(),name:"*".into(),type_only:false}))
+    }
     pub fn from_file(file: &GraphFile, src: &str) -> Option<Self> {
         if !component_language(&file.language) {
             return Self::parse(&file.language, src);

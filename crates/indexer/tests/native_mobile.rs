@@ -295,6 +295,71 @@ fn legacy_sdk_imports_and_export_macro_have_per_module_identity_and_suppress_unr
     );
 }
 #[test]
+fn legacy_java_explicit_qualified_sdk_and_export_guard_transitions() {
+    let d = tempdir().unwrap();
+    let p = d.path();
+    seed(p, RN);
+    add_rn_sdk(p);
+    fs::remove_file(p.join("RNThing.m")).unwrap();
+    let path = "RNThing.java";
+    let j = fs::read_to_string(p.join(path)).unwrap();
+    let expected = BTreeSet::from([call("ping", path, "uniquePingMethod")]);
+    let mut db = Store::memory().unwrap();
+    assert_eq!(links(&snapshot(p, &mut db)), expected);
+    let qualified = j
+        .replace(
+            "import com.facebook.react.bridge.ReactContextBaseJavaModule;\n",
+            "",
+        )
+        .replace("import com.facebook.react.bridge.ReactMethod;\n", "")
+        .replace(
+            "extends ReactContextBaseJavaModule",
+            "extends com.facebook.react.bridge.ReactContextBaseJavaModule",
+        )
+        .replace("@ReactMethod", "@com.facebook.react.bridge.ReactMethod")
+        .replace("public String getName", "public java.lang.String getName");
+    put(p, path, &qualified);
+    assert_eq!(links(&snapshot(p, &mut db)), expected);
+    for changed in [
+        j.replace(
+            "import com.facebook.react.bridge.ReactMethod;",
+            "import com.facebook.react.bridge.*;",
+        ),
+        j.replace("public String getName()", "private String getName()"),
+        j.replace("public String getName()", "public static String getName()"),
+        j.replace(
+            "public String getName()",
+            "public String getName(int ignored)",
+        ),
+        j.replace("public String getName()", "public Object getName()"),
+        j.replace(
+            "return \"RNThing\";",
+            "int observed = 0; return \"RNThing\";",
+        ),
+        j.replace("return \"RNThing\";", "return \"RN\" + \"Thing\";"),
+        j.replace("@ReactMethod public void", "@ReactMethod private void"),
+        j.replace(
+            "@ReactMethod public void",
+            "@ReactMethod public static void",
+        ),
+        j.replace("@ReactMethod public void", "public void"),
+        j.replace(
+            "@ReactMethod public void",
+            "public String getName(int unused) { return \"RNThing\"; }\n @ReactMethod public void",
+        ),
+    ] {
+        put(p, path, &changed);
+        assert!(links(&snapshot(p, &mut db)).is_empty(), "{changed}");
+    }
+    put(p, path, &j);
+    assert_eq!(links(&snapshot(p, &mut db)), expected);
+    assert_eq!(
+        snapshot(p, &mut db),
+        snapshot(p, &mut Store::memory().unwrap())
+    );
+}
+
+#[test]
 fn fabric_spec_is_not_its_native_implementation_require_exact_project_provider_class_and_spec_directory(
 ) {
     let d = tempdir().unwrap();
@@ -526,4 +591,341 @@ fn overlong_registered_method_ids_remain_bounded_scoped_and_targetable() {
     assert_ne!(rows[&b], first);
     assert!(rows[&b].len() < 64 && edges.iter().any(|e| e.3 == b));
     assert_eq!((edges, rows), load(&mut Store::memory().unwrap()));
+}
+
+mod kotlin_legacy_exports {
+    use super::*;
+    const MODULE: &str = "android/bridge/BluetoothModule.kt";
+    const PROVIDER: &str = "android/bridge/BluetoothPackage.java";
+    const KT: &str =
+        include_str!("../../../verification/kotlin_rn28/fixture/android/bridge/BluetoothModule.kt");
+    const JAVA: &str = include_str!(
+        "../../../verification/kotlin_rn28/fixture/android/bridge/BluetoothPackage.java"
+    );
+    const JS: &str = include_str!("../../../verification/kotlin_rn28/fixture/index.ts");
+    const PKG: &str = include_str!("../../../verification/kotlin_rn28/fixture/package.json");
+    fn populate(p: &Path) {
+        for (f, s) in [
+            (MODULE, KT),
+            (PROVIDER, JAVA),
+            ("index.ts", JS),
+            ("package.json", PKG),
+        ] {
+            put(p, f, s);
+        }
+    }
+    fn qualified(s: &Snapshot) -> BTreeSet<(String, String)> {
+        let ids: BTreeMap<_, _> = s
+            .files
+            .iter()
+            .flat_map(|f| &f.nodes)
+            .map(|n| (&n.id, n))
+            .collect();
+        s.files
+            .iter()
+            .flat_map(|f| &f.edges)
+            .filter(|e| e.metadata["basis"] == "kotlin-explicit-legacy-factory")
+            .map(|e| {
+                assert_eq!(e.kind, "calls");
+                assert_eq!(e.metadata["runtimeVerified"], false);
+                assert_eq!(e.metadata["hostActivationVerified"], false);
+                assert_eq!(ids[&e.target].file_path, MODULE);
+                assert!(
+                    ids[&e.target]
+                        .qualified_name
+                        .starts_with("com.example::BluetoothModule::")
+                );
+                assert!(e.line.is_some() && e.column.is_some());
+                (ids[&e.source].name.clone(), ids[&e.target].name.clone())
+            })
+            .collect()
+    }
+    fn expected() -> BTreeSet<(String, String)> {
+        BTreeSet::from([
+            ("scan".into(), "startScan".into()),
+            ("stop".into(), "stopScan".into()),
+        ])
+    }
+    #[test]
+    fn exact_kotlin_legacy_exports_require_factory_and_both_source_identities() {
+        let d = tempdir().unwrap();
+        let p = d.path();
+        populate(p);
+        let mut db = Store::memory().unwrap();
+        let initial = snapshot(p, &mut db);
+        assert_eq!(qualified(&initial), expected());
+        assert_eq!(qualified(&snapshot(p, &mut db)), expected());
+        for body in [
+            KT.replace(
+                "import com.facebook.react.bridge.ReactMethod",
+                "import fake.ReactMethod",
+            ),
+            KT.replace("class BluetoothModule", "open class BluetoothModule"),
+            KT.replace(
+                "ReactContextBaseJavaModule(ctx)",
+                "ReactContextBaseJavaModule(other)",
+            ),
+            KT.replace("override fun getName(): String", "fun getName(): String"),
+            KT.replace("BluetoothManager", "WrongModule"),
+        ] {
+            put(p, MODULE, &body);
+            assert!(qualified(&snapshot(p, &mut db)).is_empty(), "{body}");
+        }
+        for body in [
+            KT.replace(
+                "@ReactMethod fun startScan",
+                "@ReactMethod internal fun startScan",
+            ),
+            KT.replace(
+                "@ReactMethod fun startScan",
+                "@ReactMethod @JvmName(\"renamed\") fun startScan",
+            ),
+            KT.replace(
+                "@ReactMethod fun startScan",
+                "@ReactMethod suspend fun startScan",
+            ),
+            KT.replace(
+                "@ReactMethod fun startScan",
+                "@ReactMethod private fun startScan",
+            ),
+            KT.replace("cb: Callback", "cb: Callback?"),
+            KT.replace("cb: Callback", "cb: Callback = cb"),
+            KT.replace("@ReactMethod fun startScan", "fun startScan"),
+            KT.replace(
+                "@ReactMethod() public fun stopScan(): Unit {}",
+                "@ReactMethod() public fun stopScan(): Unit {}\n  fun `startScan`() {}",
+            ),
+        ] {
+            put(p, MODULE, &body);
+            assert_eq!(
+                qualified(&snapshot(p, &mut db)),
+                BTreeSet::from([("stop".into(), "stopScan".into())]),
+                "{body}"
+            );
+        }
+        put(p, MODULE, KT);
+        for body in [
+            JAVA.replace("new BluetoothModule(ctx)", "new other.BluetoothModule(ctx)"),
+            JAVA.replace("Collections.singletonList", "Collections.emptyList"),
+            JAVA.replace("public final class", "public abstract class"),
+            JAVA.replace("createViewManagers", "differentViewManagers"),
+        ] {
+            put(p, PROVIDER, &body);
+            assert!(qualified(&snapshot(p, &mut db)).is_empty(), "{body}");
+        }
+        fs::remove_file(p.join(PROVIDER)).unwrap();
+        assert!(qualified(&snapshot(p, &mut db)).is_empty());
+        put(p, PROVIDER, JAVA);
+        for manifest in [
+            "{\"dependencies\":{\"react-native\":\"0.73.0\"}}",
+            "{\"dependencies\":{\"react-native\":\"npm:fake@0.74.0\"}}",
+            "{\"dependencies\":{\"react-native\":\"0.74.0\"},\"overrides\":{}}",
+        ] {
+            put(p, "package.json", manifest);
+            assert!(qualified(&snapshot(p, &mut db)).is_empty());
+        }
+        put(p, "package.json", PKG);
+        put(p, "android/package.json", "{}");
+        assert!(qualified(&snapshot(p, &mut db)).is_empty());
+        fs::remove_file(p.join("android/package.json")).unwrap();
+        put(p, "index.ts", &JS.replace("'react-native'", "'fake-rn'"));
+        assert!(qualified(&snapshot(p, &mut db)).is_empty());
+        put(p, "index.ts", JS);
+        let warm = snapshot(p, &mut db);
+        let fresh = snapshot(p, &mut Store::memory().unwrap());
+        assert_eq!(qualified(&warm), expected());
+        assert_eq!(warm, fresh);
+    }
+    #[test]
+    fn kotlin_legacy_supported_signature_and_provider_boundaries_retract_and_restore() {
+        let d = tempdir().unwrap();
+        let p = d.path();
+        populate(p);
+        let mut db = Store::memory().unwrap();
+        assert_eq!(qualified(&snapshot(p, &mut db)), expected());
+        // Valid but outside the deliberately narrow source profile, or
+        // intentional invalid/missing source authority, must not overclaim.
+        let stop_only = BTreeSet::from([("stop".into(), "stopScan".into())]);
+        for body in [
+            KT.replace("import com.facebook.react.bridge.Callback\n", ""),
+            KT.replace(
+                "fun startScan(cb: Callback) {cb.invoke(\"ok\")}",
+                "fun startScan(cb: Callback): Int {return 1}",
+            ),
+            KT.replace(
+                "fun startScan(cb: Callback) {cb.invoke(\"ok\")}",
+                "fun startScan(cb: Callback) = cb.invoke(\"ok\")",
+            ),
+            KT.replace(
+                "@ReactMethod fun startScan",
+                "@ReactMethod @JvmName(\"startScan\") fun startScan",
+            ),
+        ] {
+            put(p, MODULE, &body);
+            assert_eq!(qualified(&snapshot(p, &mut db)), stop_only, "{body}");
+        }
+        for body in [
+            KT.replace("getName(): String = \"BluetoothManager\"", "getName(): String {return \"BluetoothManager\"}"),
+            KT.replace("getName(): String = \"BluetoothManager\"", "getName(): String = \"BluetoothManager\"\n fun getName(ignored: Int): String = \"BluetoothManager\""),
+            KT.replace("BluetoothModule(ctx: ReactApplicationContext)", "BluetoothModule(val ctx: ReactApplicationContext)"),
+            KT.replace("BluetoothModule(ctx: ReactApplicationContext)", "BluetoothModule(ctx: ReactApplicationContext, unused: Int)"),
+            KT.replace("  override fun getName()", "  val other = 1\n  override fun getName()"),
+            KT.replace("@ReactMethod fun startScan", "@ReactMethod @JvmName(name = \"renamed\") fun startScan"),
+        ] {
+            put(p, MODULE, &body);
+            assert!(qualified(&snapshot(p, &mut db)).is_empty(), "{body}");
+        }
+        put(p, MODULE, KT);
+        put(
+            p,
+            PROVIDER,
+            &JAVA.replace(
+                "Collections.emptyList()",
+                "java.util.Collections.emptyList()",
+            ),
+        );
+        assert_eq!(qualified(&snapshot(p, &mut db)), expected());
+        for body in [
+            JAVA.replace("public final class", "public class"),
+            JAVA.replace(
+                "Collections.emptyList()",
+                "new java.util.ArrayList<ViewManager>()",
+            ),
+        ] {
+            put(p, PROVIDER, &body);
+            assert!(qualified(&snapshot(p, &mut db)).is_empty(), "{body}");
+        }
+        put(p, PROVIDER, JAVA);
+        let warm = snapshot(p, &mut db);
+        assert_eq!(qualified(&warm), expected());
+        assert_eq!(warm, snapshot(p, &mut Store::memory().unwrap()));
+    }
+    #[test]
+    fn ineligible_competitors_and_compiler_authority_cannot_make_kotlin_provider_unique() {
+        let d = tempdir().unwrap();
+        let p = d.path();
+        populate(p);
+        let mut db = Store::memory().unwrap();
+        assert_eq!(qualified(&snapshot(p, &mut db)), expected());
+        for (path, src) in [
+            (
+                "Other.kt",
+                KT.replace("BluetoothModule", "Other")
+                    .replace("class Other", "open class Other"),
+            ),
+            (
+                "Duplicate.kt",
+                "package com.example\nclass `BluetoothModule` {}\n".into(),
+            ),
+            (
+                "Other.java",
+                "package com.example; record BluetoothModule(int v) {}\n".into(),
+            ),
+            (
+                "SdkFake.kt",
+                "package com.facebook.react.bridge\nannotation class ReactMethod\n".into(),
+            ),
+            (
+                "OtherPackage.java",
+                JAVA.replace("BluetoothPackage", "OtherPackage")
+                    .replace("Collections.singletonList", "List.of"),
+            ),
+        ] {
+            put(p, path, &src);
+            assert!(qualified(&snapshot(p, &mut db)).is_empty(), "{path}");
+            fs::remove_file(p.join(path)).unwrap();
+            assert_eq!(qualified(&snapshot(p, &mut db)), expected(), "{path}");
+        }
+        for path in [MODULE, PROVIDER, "index.ts"] {
+            let proof = p.join("proof.scip");
+            let mut bytes = vec![0x12, 2 + path.len() as u8, 0x0a, path.len() as u8];
+            bytes.extend_from_slice(path.as_bytes());
+            fs::write(&proof, bytes).unwrap();
+            let opts = IndexOptions {
+                scip: vec![proof.clone()],
+                ..Default::default()
+            };
+            let mut separate = Store::memory().unwrap();
+            index(&mut separate, p, "mobile", &opts).unwrap();
+            assert!(
+                qualified(&separate.snapshot("mobile").unwrap().unwrap()).is_empty(),
+                "{path}"
+            );
+            fs::remove_file(proof).unwrap();
+        }
+        // Covering an otherwise unsupported competitor must not make the
+        // remaining Kotlin identity unique.
+        put(
+            p,
+            "Other.kt",
+            &KT.replace("BluetoothModule", "Other")
+                .replace("class Other", "open class Other"),
+        );
+        let path = "Other.kt";
+        let proof = p.join("proof.scip");
+        let mut bytes = vec![0x12, 2 + path.len() as u8, 0x0a, path.len() as u8];
+        bytes.extend_from_slice(path.as_bytes());
+        fs::write(&proof, bytes).unwrap();
+        let mut separate = Store::memory().unwrap();
+        index(
+            &mut separate,
+            p,
+            "mobile",
+            &IndexOptions {
+                scip: vec![proof],
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert!(qualified(&separate.snapshot("mobile").unwrap().unwrap()).is_empty());
+    }
+    #[test]
+    fn reflected_export_names_duplicate_manifest_and_unsupported_registration_abstain() {
+        let d = tempdir().unwrap();
+        let p = d.path();
+        populate(p);
+        let mut db = Store::memory().unwrap();
+        assert_eq!(qualified(&snapshot(p, &mut db)), expected());
+        for annotation in [
+            "@JvmName(\"stopScan\")",
+            "@`JvmName`(\"stopScan\")",
+            "@kotlin.jvm . JvmName(\"stopScan\")",
+        ] {
+            put(
+                p,
+                MODULE,
+                &KT.replace(
+                    "@ReactMethod fun startScan",
+                    &format!("@ReactMethod {annotation} fun startScan"),
+                ),
+            );
+            assert!(qualified(&snapshot(p, &mut db)).is_empty(), "{annotation}");
+        }
+        put(p, MODULE, KT);
+        put(
+            p,
+            "package.json",
+            r#"{"dependencies":{"react-native":"0.73.0","react-native":"0.74.0"}}"#,
+        );
+        assert!(qualified(&snapshot(p, &mut db)).is_empty());
+        put(p, "package.json", PKG);
+        for (path,src) in [
+            ("DuplicateProvider.java","package com.example; class BluetoothPackage {}
+".into()),
+            ("Other.kt",KT.replace("BluetoothModule","Other").replace("\"BluetoothManager\"","\"Bluetooth\" + \"Manager\"")),
+            ("OtherProvider.kt","package com.example
+import com.facebook.react.ReactPackage
+import com.facebook.react.bridge.NativeModule
+import com.facebook.react.bridge.ReactApplicationContext
+import com.facebook.react.uimanager.ViewManager
+class OtherProvider : ReactPackage {
+ override fun `createNativeModules`(ctx: ReactApplicationContext): List<NativeModule> = listOf(BluetoothModule(ctx))
+ override fun createViewManagers(ctx: ReactApplicationContext): List<ViewManager<*, *>> = emptyList()
+}
+".into()),
+        ]{
+            put(p,path,&src);assert!(qualified(&snapshot(p,&mut db)).is_empty(),"{path}");
+            fs::remove_file(p.join(path)).unwrap();assert_eq!(qualified(&snapshot(p,&mut db)),expected());
+        }
+    }
 }

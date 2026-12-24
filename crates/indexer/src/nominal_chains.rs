@@ -2,6 +2,7 @@
 //! a language type checker. An ambiguous declaration is a veto, not a tie.
 mod csharp;
 mod dart;
+mod ruby;
 mod swift;
 use cg_core::{Edge, GraphFile, Reference};
 use std::collections::{BTreeMap, BTreeSet};
@@ -112,6 +113,8 @@ struct Site {
 pub(crate) struct Bridge {
     count: BTreeMap<(String, String), u32>,
     csharp_var_opaque: bool,
+    ruby_opaque: bool,
+    swift_local: swift::local::Bridge,
     proposed: BTreeMap<String, Vec<(Edge, Vec<(String, String)>)>>,
 }
 type Anchors<'s> = BTreeMap<(usize, &'s str), Vec<&'s cg_core::Node>>;
@@ -158,6 +161,7 @@ fn decide(
     u: &File,
     anchors: &Anchors,
     lang: &str,
+    declared_parameter: bool,
 ) -> Option<(Edge, Vec<(String, String)>)> {
     let mut need = BTreeSet::new();
     let c = resolve(u, &s.first, &mut need)?;
@@ -192,7 +196,7 @@ fn decide(
             return None;
         }
         result = factory.result.as_ref()?;
-    } else {
+    } else if !declared_parameter {
         constructor(u, &s.first, caller_owner, &s.args, &mut need)?;
     }
     let (at, target, kind) = if let Some(member) = &s.member {
@@ -240,7 +244,7 @@ fn decide(
 impl Bridge {
     pub fn scan(&mut self, g: &GraphFile, src: &str) {
         let lang = g.language.as_str();
-        if !matches!(lang, "csharp" | "swift" | "dart") {
+        if !matches!(lang, "csharp" | "swift" | "dart" | "ruby") {
             return;
         }
         let mut p = tree_sitter::Parser::new();
@@ -248,10 +252,30 @@ impl Bridge {
             .and_then(|l| p.set_language(&l).ok())
             .and_then(|_| p.parse(src, None))
         else {
+            self.ruby_opaque |= lang == "ruby";
+            if lang == "swift" {
+                self.swift_local.invalidate();
+            }
             return;
         };
         let root = tree.root_node();
         if root.has_error() {
+            self.ruby_opaque |= lang == "ruby";
+            if lang == "swift" {
+                self.swift_local.invalidate();
+            }
+            return;
+        }
+        if lang == "ruby" {
+            let ruby = ruby::scan(g, root, src);
+            self.ruby_opaque |= ruby.opaque;
+            for (name, count) in ruby.counts {
+                *self.count.entry((lang.into(), name)).or_default() += count;
+            }
+            self.proposed
+                .entry(g.path.clone())
+                .or_default()
+                .extend(ruby.edges);
             return;
         }
         if lang == "csharp" && csharp::opaque_var_spelling(root, src) {
@@ -264,6 +288,9 @@ impl Bridge {
             "swift" => swift::scan(root, src, &mut file, &mut sites),
             _ => dart::scan(root, src, &mut file, &mut sites),
         }
+        if lang == "swift" {
+            self.swift_local.scan(g, root, src, file.external);
+        }
         for (k, v) in &file.types {
             *self.count.entry((lang.into(), k.clone())).or_default() += v.len() as u32;
         }
@@ -272,7 +299,12 @@ impl Bridge {
         } else {
             Vec::new()
         };
-        if (sites.is_empty() && local.is_empty()) || file.external {
+        let dart_locals = if lang == "dart" {
+            dart::locals(root, src)
+        } else {
+            Vec::new()
+        };
+        if (sites.is_empty() && local.is_empty() && dart_locals.is_empty()) || file.external {
             return;
         }
         let mut anchors = Anchors::new();
@@ -315,7 +347,7 @@ impl Bridge {
             let Some(caller) = node_map.get(&r.from_node_id) else {
                 continue;
             };
-            if let Some((mut e, need)) = decide(&s, r, caller, &file, &anchors, lang) {
+            if let Some((mut e, need)) = decide(&s, r, caller, &file, &anchors, lang, false) {
                 if ix < local_count {
                     e.metadata["receiverBinding"] = "implicit-local".into();
                 }
@@ -325,9 +357,71 @@ impl Bridge {
                     .push((e, need))
             }
         }
+        for local in dart_locals {
+            let s = &local.site;
+            let Some(r) = refs
+                .get(&(s.at, local.expected.as_str()))
+                .and_then(|v| single(v))
+            else {
+                continue;
+            };
+            let Some(caller) = node_map.get(&r.from_node_id) else {
+                continue;
+            };
+            let Some(declared_caller) = anchors
+                .get(&(local.caller_at, local.caller.as_str()))
+                .and_then(|v| single(v))
+            else {
+                continue;
+            };
+            if caller.id != declared_caller.id
+                || caller.kind != "function"
+                || caller.qualified_name != local.caller
+            {
+                continue;
+            }
+            if let Some((at, ty)) = &local.construction {
+                let Some(ctor) = refs.get(&(*at, ty.as_str())).and_then(|v| single(v)) else {
+                    continue;
+                };
+                if ctor.from_node_id != caller.id {
+                    continue;
+                }
+            }
+            let declared_parameter = local.construction.is_none();
+            if let Some((mut e, need)) =
+                decide(s, r, caller, &file, &anchors, lang, declared_parameter)
+            {
+                let expected_target = format!("{}::{}", s.first, s.member.as_deref().unwrap_or(""));
+                if e.kind != "calls"
+                    || !node_map
+                        .get(&e.target)
+                        .is_some_and(|n| n.qualified_name == expected_target)
+                    || [&e.source, &e.target]
+                        .iter()
+                        .any(|id| g.nodes.iter().filter(|n| &n.id == *id).count() != 1)
+                {
+                    continue;
+                }
+                e.metadata["basis"] = "dart-local-declared-receiver".into();
+                e.metadata["receiverBinding"] = if declared_parameter {
+                    "typed-parameter"
+                } else {
+                    "implicit-local"
+                }
+                .into();
+                e.metadata["dispatch"] = "possible-virtual".into();
+                self.proposed
+                    .entry(g.path.clone())
+                    .or_default()
+                    .push((e, need));
+            }
+        }
     }
     pub fn apply(self, covered: &BTreeSet<&str>) -> BTreeMap<String, Vec<Edge>> {
-        self.proposed
+        let local = self.swift_local.apply(covered);
+        let mut result: BTreeMap<String, Vec<Edge>> = self
+            .proposed
             .into_iter()
             .filter(|(p, _)| !covered.contains(p.as_str()))
             .map(|(p, v)| {
@@ -336,13 +430,19 @@ impl Bridge {
                     v.into_iter()
                         .filter(|(e, need)| {
                             !(self.csharp_var_opaque
+                                && e.metadata["language"] == "csharp"
                                 && e.metadata["receiverBinding"] == "implicit-local")
+                                && !(self.ruby_opaque && e.metadata["language"] == "ruby")
                                 && need.iter().all(|n| self.count.get(n) == Some(&1))
                         })
                         .map(|(e, _)| e)
                         .collect(),
                 )
             })
-            .collect()
+            .collect();
+        for (path, edges) in local {
+            result.entry(path).or_default().extend(edges);
+        }
+        result
     }
 }

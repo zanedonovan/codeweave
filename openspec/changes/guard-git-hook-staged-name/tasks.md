@@ -1,0 +1,4 @@
+- [x] Independent OpenSpec approval.
+- [x] Held staging descriptor, exact prepublish identity and owned-only cleanup.
+- [x] Actual deterministic sentinel tests and selected compiled mutation; independent read-only review.
+- [x] Exact final source freeze and historical evidence retained.

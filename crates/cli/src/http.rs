@@ -1,4 +1,5 @@
 //! Self-hosted, read-only MCP. No network publisher route or path-based source reads.
+use crate::read_admission::ReadAdmission;
 use crate::rpc::{GraphHandler, Service, REQUEST_LIMIT, SLOTS};
 use anyhow::{ensure, Context, Result};
 use axum::middleware::{self, Next};
@@ -64,6 +65,7 @@ pub async fn serve(
     addr: SocketAddr,
     token_file: &Path,
     dashboard: bool,
+    queue_reads: bool,
 ) -> Result<()> {
     ensure!(
         addr.ip().is_loopback(),
@@ -83,7 +85,7 @@ pub async fn serve(
     }
     axum::serve(
         listener,
-        router_pinned(service, token, dashboard, pool, None),
+        router_pinned(service, token, dashboard, pool, None, queue_reads),
     )
     .with_graceful_shutdown(async {
         let _ = tokio::signal::ctrl_c().await;
@@ -94,7 +96,7 @@ pub async fn serve(
 #[cfg(test)]
 pub(crate) fn router(service: Service, token: Vec<u8>, dashboard: bool) -> Router {
     let pool = crate::archive_access::Pool::open(&service.db).unwrap();
-    router_pinned(service, token, dashboard, pool, None)
+    router_pinned(service, token, dashboard, pool, None, false)
 }
 pub(crate) fn router_pinned(
     service: Service,
@@ -102,6 +104,7 @@ pub(crate) fn router_pinned(
     dashboard: bool,
     pool: Arc<crate::archive_access::Pool>,
     watch: Option<Arc<crate::watch_queue::Queue>>,
+    queue_reads: bool,
 ) -> Router {
     let access = crate::archive_access::ReadAccess(Some(pool));
     let st = HttpState {
@@ -111,6 +114,7 @@ pub(crate) fn router_pinned(
         slots: Arc::new(Semaphore::new(SLOTS)),
     };
     let graph = GraphHandler::new(service, st.slots.clone())
+        .with_queue(queue_reads)
         .with_access(access)
         .with_watch(watch);
     let endpoint = |json: bool| {
@@ -132,7 +136,10 @@ pub(crate) fn router_pinned(
         .route_service("/mcp", endpoint(true))
         .route_service("/mcp/sse", endpoint(false))
         .layer(middleware::from_fn_with_state(
-            (st.secret.clone(), Arc::new(Semaphore::new(SLOTS))),
+            (
+                st.secret.clone(),
+                ReadAdmission::new(Arc::new(Semaphore::new(SLOTS)), queue_reads),
+            ),
             guard,
         ));
     if dashboard {
@@ -270,7 +277,7 @@ async fn dash(State(st): State<HttpState>, r: Request) -> Response {
 /// Verify identity and bound the incoming body *before* handing it to the SDK.
 /// Its endpoint performs host, version, method & Accept negotiation itself.
 async fn guard(
-    State((secret, read_slots)): State<(Arc<[u8]>, Arc<Semaphore>)>,
+    State((secret, read_slots)): State<(Arc<[u8]>, ReadAdmission)>,
     r: Request,
     next: Next,
 ) -> Response {
@@ -292,7 +299,7 @@ async fn guard(
         )
             .into_response();
     }
-    let Ok(_permit) = read_slots.try_acquire_owned() else {
+    let Ok(_permit) = read_slots.acquire(None).await else {
         return (
             StatusCode::SERVICE_UNAVAILABLE,
             [(header::RETRY_AFTER, "1")],
@@ -324,7 +331,7 @@ mod stream_tests {
         let app = Router::new()
             .route("/", post(|body: Bytes| async move { body }))
             .layer(middleware::from_fn_with_state(
-                (secret, slots.clone()),
+                (secret, ReadAdmission::new(slots.clone(), false)),
                 guard,
             ));
         let request = |body| {
@@ -388,6 +395,130 @@ mod stream_tests {
             StatusCode::PAYLOAD_TOO_LARGE
         );
     }
+    #[tokio::test]
+    async fn authorized_pending_bodies_are_bounded_and_authority_precedes_admission() {
+        use crate::read_admission::{PENDING_LIMIT, WAIT_LIMIT};
+        let slots = Arc::new(Semaphore::new(SLOTS));
+        let admission = ReadAdmission::new(slots.clone(), true);
+        let secret: Arc<[u8]> = Arc::from(&b"fixture-token"[..]);
+        let app = Router::new()
+            .route("/", post(|body: Bytes| async move { body }))
+            .layer(middleware::from_fn_with_state(
+                (secret, admission.clone()),
+                guard,
+            ));
+        let authorized = |body| {
+            Request::builder()
+                .method("POST")
+                .uri("/")
+                .header(header::AUTHORIZATION, "Bearer fixture-token")
+                .body(body)
+                .unwrap()
+        };
+        let mut active = Vec::new();
+        for _ in 0..SLOTS {
+            let (writer, reader) = tokio::io::duplex(16);
+            let task = tokio::spawn(app.clone().oneshot(authorized(Body::from_stream(
+                FramedRead::new(reader, BytesCodec::new()),
+            ))));
+            active.push((writer, task));
+        }
+        tokio::time::timeout(Duration::from_secs(2), async {
+            while slots.available_permits() != 0 {
+                tokio::task::yield_now().await;
+            }
+        })
+        .await
+        .unwrap();
+        let mut waiters = Vec::new();
+        for _ in 0..PENDING_LIMIT {
+            let task = tokio::spawn(app.clone().oneshot(authorized(Body::from("fixture"))));
+            waiters.push(task);
+        }
+        tokio::time::timeout(Duration::from_secs(2), async {
+            while admission.pending_available() != Some(0) {
+                tokio::task::yield_now().await;
+            }
+        })
+        .await
+        .unwrap();
+        assert_eq!(slots.available_permits(), 0);
+        let unauthorized = Request::builder()
+            .method("POST")
+            .uri("/")
+            .body(Body::empty())
+            .unwrap();
+        assert_eq!(
+            app.clone().oneshot(unauthorized).await.unwrap().status(),
+            StatusCode::UNAUTHORIZED
+        );
+        let mut origin = authorized(Body::empty());
+        origin
+            .headers_mut()
+            .insert(header::ORIGIN, "http://127.0.0.1".parse().unwrap());
+        assert_eq!(
+            app.clone().oneshot(origin).await.unwrap().status(),
+            StatusCode::FORBIDDEN
+        );
+        let overflow = app
+            .clone()
+            .oneshot(authorized(Body::empty()))
+            .await
+            .unwrap();
+        assert_eq!(overflow.status(), StatusCode::SERVICE_UNAVAILABLE);
+        assert_eq!(overflow.headers()[header::RETRY_AFTER], "1");
+        assert_eq!(slots.available_permits(), 0);
+        assert_eq!(admission.pending_available(), Some(0));
+        // Abort one queued future; it must not consume capacity after it is dropped.
+        let dropped = waiters.pop().unwrap();
+        dropped.abort();
+        assert!(dropped.await.unwrap_err().is_cancelled());
+        assert_eq!(admission.pending_available(), Some(1));
+        // A held body ends, releasing its actual active permit. Remaining queued
+        // requests can be admitted before their individual deadlines.
+        let (writer, task) = active.pop().unwrap();
+        drop(writer);
+        assert_eq!(task.await.unwrap().unwrap().status(), StatusCode::OK);
+        for waiter in waiters {
+            let response = waiter.await.unwrap().unwrap();
+            assert_eq!(response.status(), StatusCode::OK);
+            assert_eq!(
+                &to_bytes(response.into_body(), REQUEST_LIMIT).await.unwrap()[..],
+                b"fixture"
+            );
+        }
+        assert_eq!(admission.pending_available(), Some(PENDING_LIMIT));
+        for (writer, task) in active {
+            drop(writer);
+            assert_eq!(task.await.unwrap().unwrap().status(), StatusCode::OK);
+        }
+        assert_eq!(slots.available_permits(), SLOTS);
+        // Separately acquire every active permit without a body to test the real
+        // middleware pending deadline without waiting for the body timeout.
+        let mut held = Vec::new();
+        for _ in 0..SLOTS {
+            held.push(slots.clone().acquire_owned().await.unwrap());
+        }
+        let start = std::time::Instant::now();
+        let timeout = app
+            .clone()
+            .oneshot(authorized(Body::from("never read")))
+            .await
+            .unwrap();
+        assert_eq!(timeout.status(), StatusCode::SERVICE_UNAVAILABLE);
+        assert!(start.elapsed() >= WAIT_LIMIT);
+        assert_eq!(slots.available_permits(), 0);
+        assert_eq!(admission.pending_available(), Some(PENDING_LIMIT));
+        drop(held);
+        assert_eq!(
+            app.oneshot(authorized(Body::empty()))
+                .await
+                .unwrap()
+                .status(),
+            StatusCode::OK
+        );
+    }
+
     #[tokio::test]
     async fn busy_dashboard_never_opens_unconfigured_database() {
         let d = tempfile::tempdir().unwrap();

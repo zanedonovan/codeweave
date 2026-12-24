@@ -1,0 +1,4 @@
+- [x] Review exact source-coordinate/descriptor design and preserve fixed prior SCIP replay.
+- [x] Implement Go declaration and invocation certificates with original extractor/other languages unchanged, and focused native controls.
+- [x] Verify genuine pinned compiler evidence and separate altered artifact, warm/fresh/no-op and authority transitions.
+- [x] Seal actual raw/source controls and selected compiling fault receipts without denominator expansion.

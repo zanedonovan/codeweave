@@ -12,9 +12,13 @@ mod lifecycle;
 mod local_status;
 mod local_maintenance;
 mod managed_archive;
+mod navigation_markdown;
 mod root_guard;
+mod repair_derived;
 use root_guard::safe_root;
+mod read_admission;
 mod rpc;
+mod stdio_startup;
 pub mod watch_policy;
 mod watch_queue;
 mod watch_scope;
@@ -42,7 +46,7 @@ pub mod verification_file_boundaries {
 }
 use anyhow::{ensure, Context, Result};
 use cg_core::Store;
-use clap::{Args, Parser, Subcommand};
+use clap::{Args, CommandFactory, FromArgMatches, Parser, Subcommand};
 use serde_json::{json, Value};
 use std::{
     fs, io,
@@ -157,6 +161,14 @@ enum Cmd {
         #[arg(long)]
         yes: bool,
     },
+    /// Explicit same-source-revision repair of one certified ordinary native projection.
+    RepairDerived {
+        checkout: PathBuf,
+        #[arg(long)]
+        at_revision: String,
+        #[arg(long)]
+        yes: bool,
+    },
     /// Clear one known repository at an exact revision, leaving a new unindexed scope.
     ClearRepo {
         id: String,
@@ -259,6 +271,9 @@ enum Cmd {
         query: Vec<String>,
         #[arg(long)]
         max_files: Option<u32>,
+        /// Render the held indexed result as Markdown instead of JSON.
+        #[arg(long, conflicts_with = "json")]
+        markdown: bool,
     },
     Callers(SymbolArgs),
     Callees(SymbolArgs),
@@ -286,6 +301,9 @@ enum Cmd {
         include_code: bool,
         #[arg(long)]
         symbols_only: bool,
+        /// Render the held indexed result as Markdown instead of JSON.
+        #[arg(long, conflicts_with_all = ["json", "checkout"])]
+        markdown: bool,
     },
     Files {
         #[arg(long)]
@@ -317,6 +335,12 @@ enum Cmd {
         /// Diagnose a different local working tree. Requires a revision-bound --repo and --project-root.
         #[arg(long, requires = "project_root")]
         worktree_start: Option<PathBuf>,
+        /// Presentation for node and explore; other tools remain JSON.
+        #[arg(long, value_enum, default_value = "json")]
+        response_format: navigation_markdown::ResponseFormat,
+        /// Wait briefly for a read slot instead of failing immediately when busy.
+        #[arg(long)]
+        queue_reads: bool,
     },
     /// Bearer-authenticated, loopback-only read-only MCP server at POST /mcp.
     Http {
@@ -331,6 +355,12 @@ enum Cmd {
         /// Mirror upstream's size-adaptive tool listing without weakening the allowlist.
         #[arg(long)]
         upstream_surface: bool,
+        /// Presentation for node and explore; other tools remain JSON.
+        #[arg(long, value_enum, default_value = "json")]
+        response_format: navigation_markdown::ResponseFormat,
+        /// Wait briefly for a read slot instead of failing immediately when busy.
+        #[arg(long)]
+        queue_reads: bool,
     },
     /// Stdio client for the shared service; never reads a local graph.
     Connect {
@@ -338,6 +368,9 @@ enum Cmd {
         url: String,
         #[arg(long, env = "SPANNERCG_TOKEN_FILE")]
         token_file: PathBuf,
+        /// Wait briefly before forwarding a busy read.
+        #[arg(long)]
+        queue_reads: bool,
     },
     /// Print a snippet for an agent; never writes its configuration.
     ClientConfig {
@@ -429,13 +462,16 @@ fn selected_repo(root: &Path, explicit: Option<&str>) -> Result<String> {
 }
 /// Entry point shared by the primary binary and the upstream-compatible name.
 pub fn run() -> Result<()> {
+    let matches = Cli::command().get_matches_from(entry_args::normalize(std::env::args_os().collect()));
+    let explicit_db = matches.value_source("db") == Some(clap::parser::ValueSource::CommandLine);
+    let explicit_repo = matches.value_source("repo") == Some(clap::parser::ValueSource::CommandLine);
     let Cli {
         db,
         repo,
         json: compact,
         no_color: _,
         cmd,
-    } = Cli::parse_from(entry_args::normalize(std::env::args_os().collect()));
+    } = Cli::from_arg_matches(&matches).unwrap_or_else(|e| e.exit());
     let service = |list: Option<&str>, root: Option<PathBuf>| -> Result<rpc::Service> {
         ensure!(
             root.is_none() || repo.is_some(),
@@ -449,6 +485,10 @@ pub fn run() -> Result<()> {
         })
     };
     let quiet_index = matches!(&cmd, Cmd::Index { quiet: true, .. });
+    let markdown = matches!(
+        &cmd,
+        Cmd::Node { markdown: true, .. } | Cmd::Explore { markdown: true, .. }
+    );
     let (tool, mut args) = match cmd {
         Cmd::Version => {
             println!("codeweave {}", env!("CARGO_PKG_VERSION"));
@@ -572,6 +612,11 @@ pub fn run() -> Result<()> {
             #[cfg(not(unix))]
             anyhow::bail!("identity-bound index repair requires Unix");
         }
+        Cmd::RepairDerived { checkout,at_revision,yes } => {
+            ensure!(yes && explicit_db && explicit_repo,
+                "derived repair requires explicit --db, --repo, checkout, --at-revision and --yes");
+            return out(repair_derived::run(&db,repo.as_deref().context("missing explicit repo")?,&checkout,&at_revision)?,compact);
+        }
         Cmd::ClearRepo {
             id,
             at_revision,
@@ -612,12 +657,22 @@ pub fn run() -> Result<()> {
             project_root,
             worktree_start,
             upstream_surface,
+            response_format,
+            queue_reads,
         } => {
             let handler = rpc::GraphHandler::new(
-                service(tools.as_deref(), project_root)?.with_surface(upstream_surface, false),
+                service(tools.as_deref(), project_root)?
+                    .with_surface(upstream_surface, false)
+                    .with_response_format(response_format),
                 std::sync::Arc::new(tokio::sync::Semaphore::new(rpc::SLOTS)),
             );
-            return runtime()?.block_on(rpc::stdio(handler.with_local_worktree(worktree_start)?));
+            let handler = handler
+                .with_queue(queue_reads)
+                .with_local_worktree(worktree_start)?;
+            if !stdio_startup::admit()? {
+                return Ok(());
+            }
+            return runtime()?.block_on(rpc::stdio(handler));
         }
         Cmd::Status {
             dashboard: true,
@@ -633,6 +688,7 @@ pub fn run() -> Result<()> {
                     listen,
                     &token_file.context("--dashboard requires --token-file")?,
                     true,
+                    false,
                 ))
         }
         Cmd::Http {
@@ -641,20 +697,33 @@ pub fn run() -> Result<()> {
             tools,
             dashboard,
             upstream_surface,
+            response_format,
+            queue_reads,
         } => {
             return tokio::runtime::Builder::new_multi_thread()
                 .worker_threads(2)
                 .enable_all()
                 .build()?
                 .block_on(http::serve(
-                    service(tools.as_deref(), None)?.with_surface(upstream_surface, true),
+                    service(tools.as_deref(), None)?
+                        .with_surface(upstream_surface, true)
+                        .with_response_format(response_format),
                     listen,
                     &token_file,
                     dashboard,
+                    queue_reads,
                 ))
         }
-        Cmd::Connect { url, token_file } => {
-            return runtime()?.block_on(bridge::run(&url, &token_file));
+        Cmd::Connect {
+            url,
+            token_file,
+            queue_reads,
+        } => {
+            let endpoint = bridge::ValidatedEndpoint::new(&url, &token_file)?;
+            if !stdio_startup::admit()? {
+                return Ok(());
+            }
+            return runtime()?.block_on(bridge::run(endpoint, queue_reads));
         }
         Cmd::ClientConfig { client, all_tools } => {
             let db = std::path::absolute(db)?
@@ -781,7 +850,7 @@ pub fn run() -> Result<()> {
         Cmd::Status {
             dashboard: false, ..
         } => return out(local_status::inspect(&db, repo.as_deref())?, compact),
-        Cmd::Explore { query, max_files } => (
+        Cmd::Explore { query, max_files, .. } => (
             "explore",
             json!({"query":query.join(" "),"maxFiles":max_files}),
         ),
@@ -824,6 +893,7 @@ pub fn run() -> Result<()> {
             limit,
             include_code,
             symbols_only,
+            ..
         } => {
             let mut args =
                 json!({"line":line,"offset":offset,"limit":limit,"symbolsOnly":symbols_only});
@@ -854,7 +924,13 @@ pub fn run() -> Result<()> {
         ),
     };
     args.as_object_mut().unwrap().retain(|_, v| !v.is_null());
-    out(service(Some("all"), None)?.query(tool, &args)?, compact)
+    let response = service(Some("all"), None)?.query(tool, &args)?;
+    if markdown {
+        print!("{}", navigation_markdown::render(tool, &response, navigation_markdown::number_lines())?);
+        Ok(())
+    } else {
+        out(response, compact)
+    }
 }
 
 fn runtime() -> Result<tokio::runtime::Runtime> {

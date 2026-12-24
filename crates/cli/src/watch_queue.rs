@@ -6,6 +6,9 @@ use std::{
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 use tokio::{sync::Notify, time::Instant};
+mod backend;
+pub(crate) use backend::Action as SubscriptionAction;
+use backend::{Backend, Work, POLLING_INTERVAL};
 
 const MAX_PATHS: usize = 256;
 const MAX_PATH_BYTES: usize = 1024;
@@ -41,6 +44,15 @@ struct State {
     periodic: Instant,
     retry: Option<Instant>,
     failures: u8,
+    backend: Backend,
+}
+
+fn advance(s: &mut State) -> u64 {
+    s.generation = s
+        .generation
+        .checked_add(1)
+        .expect("watch generation exhausted");
+    s.generation
 }
 
 /// Names, if present, were copied under the same lock as the generation fence.
@@ -51,6 +63,7 @@ pub struct Batch {
 pub struct Queue {
     state: Mutex<State>,
     changed: Notify,
+    backend_changed: Notify,
     quiet: Duration,
     interval: Duration,
     fast_small_default: bool,
@@ -75,16 +88,32 @@ impl Queue {
                 periodic: Instant::now() + interval,
                 retry: None,
                 failures: 0,
+                backend: Backend::default(),
             }),
             changed: Notify::new(),
+            backend_changed: Notify::new(),
             quiet,
             interval,
             fast_small_default,
         }
     }
     /// Receives only a root-relative notification; unknown path or overflow means rescan.
-    /// The kernel callback can write observations even while an earlier scan is executing.
+    /// Standalone scheduler tests/probes have no enrolled native subscription.
+    #[cfg(any(test, feature = "verification-probes"))]
     pub fn observe(&self, path: Option<&Path>) {
+        self.observe_current(None, path);
+    }
+    pub(crate) fn observe_subscription(&self, epoch: u64, path: Option<&Path>) {
+        self.observe_current(Some(epoch), path);
+    }
+    pub(crate) fn accepts_subscription(&self, epoch: u64) -> bool {
+        self.state
+            .lock()
+            .expect("watch scheduler poisoned")
+            .backend
+            .accepts(epoch)
+    }
+    fn observe_current(&self, epoch: Option<u64>, path: Option<&Path>) {
         let path = path.and_then(|p| {
             let text = p.to_str()?;
             (!text.is_empty()
@@ -93,12 +122,10 @@ impl Queue {
             .then_some(text)
         });
         let mut s = self.state.lock().expect("watch scheduler poisoned");
-        // Even a billion events a second cannot reach u64::MAX in a process lifetime.
-        s.generation = s
-            .generation
-            .checked_add(1)
-            .expect("watch generation exhausted");
-        let g = s.generation;
+        if epoch.is_some_and(|e| !s.backend.accepts(e)) {
+            return;
+        }
+        let g = advance(&mut s);
         if let Some(key) = path
             .filter(|k| s.full.is_none() && (s.paths.len() < MAX_PATHS || s.paths.contains_key(*k)))
         {
@@ -125,6 +152,104 @@ impl Queue {
         s.due = Some(Instant::now() + delay);
         drop(s);
         self.changed.notify_one();
+    }
+    fn force_backend_full(&self, s: &mut State, now: Instant) -> u64 {
+        let g = advance(s);
+        s.paths.clear();
+        s.full = Some(g);
+        let due = now + self.quiet.min(POLLING_INTERVAL);
+        s.due = Some(s.due.map_or(due, |old| old.min(due)));
+        s.periodic = s.periodic.min(now + self.interval.min(POLLING_INTERVAL));
+        g
+    }
+    pub(crate) fn begin_subscription(&self, previous: Option<u64>) -> Option<u64> {
+        let mut s = self.state.lock().expect("watch scheduler poisoned");
+        s.backend.begin(previous, Instant::now())
+    }
+    pub(crate) fn subscription_registered(&self, epoch: u64) -> bool {
+        let mut s = self.state.lock().expect("watch scheduler poisoned");
+        if !s.backend.registering(epoch) {
+            return false;
+        }
+        let fence = self.force_backend_full(&mut s, Instant::now());
+        s.backend.registered(fence);
+        drop(s);
+        self.changed.notify_one();
+        true
+    }
+    pub(crate) fn live_subscription(&self, epoch: u64) -> bool {
+        self.state
+            .lock()
+            .expect("watch scheduler poisoned")
+            .backend
+            .live(epoch)
+    }
+    pub(crate) fn subscription_reconciled(&self) -> bool {
+        self.state
+            .lock()
+            .expect("watch scheduler poisoned")
+            .backend
+            .reconciled()
+    }
+    pub(crate) fn subscription_fault(&self, epoch: u64) -> bool {
+        let mut s = self.state.lock().expect("watch scheduler poisoned");
+        let now = Instant::now();
+        if !s.backend.fault(epoch, now) {
+            return false;
+        }
+        self.force_backend_full(&mut s, now);
+        drop(s);
+        self.backend_changed.notify_one();
+        self.changed.notify_one();
+        true
+    }
+    pub(crate) fn subscription_retirement_due(&self, epoch: u64) -> bool {
+        self.state
+            .lock()
+            .expect("watch scheduler poisoned")
+            .backend
+            .work(Instant::now())
+            == Work::Action(SubscriptionAction::Retire(epoch))
+    }
+    pub(crate) fn subscription_retired(&self, epoch: u64) -> bool {
+        let mut s = self.state.lock().expect("watch scheduler poisoned");
+        if !s.backend.retired(epoch) {
+            return false;
+        }
+        drop(s);
+        self.backend_changed.notify_one();
+        true
+    }
+    /// Single supervisor, observational action until it actually retires or
+    /// starts the backend. A canceled select branch cannot lose an action.
+    pub(crate) async fn next_subscription_action(&self) -> SubscriptionAction {
+        loop {
+            let work = self
+                .state
+                .lock()
+                .expect("watch scheduler poisoned")
+                .backend
+                .work(Instant::now());
+            match work {
+                Work::Action(action) => return action,
+                Work::WaitUntil(deadline) => {
+                    tokio::select! { _=self.backend_changed.notified()=>(),_=tokio::time::sleep_until(deadline)=>() }
+                }
+                Work::Idle => self.backend_changed.notified().await,
+            }
+        }
+    }
+    /// First reconciliation is run by startup before service readiness, with
+    /// exactly the same publication fence as all later asynchronous batches.
+    pub(crate) fn initial_batch(&self, epoch: u64) -> Option<Batch> {
+        let mut s = self.state.lock().expect("watch scheduler poisoned");
+        if !s.backend.live(epoch) || s.in_flight.is_some() {
+            return None;
+        }
+        let fence = s.generation;
+        s.in_flight = Some(fence);
+        s.due = None;
+        Some(Batch { fence, paths: None })
     }
     #[cfg(any(test, feature = "verification-probes"))]
     pub async fn next(&self) -> u64 {
@@ -157,9 +282,11 @@ impl Queue {
                     let fence = s.generation;
                     s.in_flight = Some(fence);
                     s.due = None;
-                    let paths =
-                        (s.full.is_none() && !s.paths.is_empty() && s.periodic > Instant::now())
-                            .then(|| s.paths.keys().cloned().collect());
+                    let paths = (s.full.is_none()
+                        && !s.paths.is_empty()
+                        && !s.backend.uncertain()
+                        && s.periodic > Instant::now())
+                    .then(|| s.paths.keys().cloned().collect());
                     return Batch { fence, paths };
                 }
                 when
@@ -176,11 +303,17 @@ impl Queue {
         assert_eq!(s.in_flight.take(), Some(fence));
         let now = Instant::now();
         if full_scan && outcome == Outcome::Published {
-            s.periodic = now + self.interval;
+            s.backend.full_published(fence);
+            let interval = if s.backend.uncertain() {
+                self.interval.min(POLLING_INTERVAL)
+            } else {
+                self.interval
+            };
+            s.periodic = now + interval;
         }
         if outcome == Outcome::Published {
             s.paths.retain(|_, entry| entry.generation > fence);
-            if s.full.is_some_and(|g| g <= fence) {
+            if full_scan && s.full.is_some_and(|g| g <= fence) {
                 s.full = None;
             }
             s.failures = 0;
@@ -218,6 +351,8 @@ impl Queue {
             "publicationRunning": s.in_flight.is_some(),
             "retryPending": s.retry.is_some(),
             "degraded": s.failures > MAX_PROMPT_RETRIES,
+            "subscriptionState": s.backend.state(),
+            "subscriptionRetryPending": s.backend.retry_pending(),
             "observationIsNotFreshnessProof": true,
             "sample": "afterIndexedRead",
         })
@@ -415,4 +550,124 @@ fn observation_counts_named_and_full_without_path_or_freshness_claim() {
     assert!(v["namedPending"].is_null());
     assert_eq!(v["fullReconcilePending"], true);
     assert!(!v.to_string().contains("private-name"));
+}
+
+#[cfg(test)]
+mod subscription_tests {
+    use super::*;
+    use tokio::time::timeout;
+    const SHORT: Duration = Duration::from_millis(25);
+    const SECOND: Duration = Duration::from_secs(1);
+
+    fn started(q: &Queue) -> (u64, Batch) {
+        let epoch = q.begin_subscription(None).unwrap();
+        assert_eq!(q.read_receipt()["subscriptionState"], "starting");
+        assert!(q.subscription_registered(epoch));
+        let batch = q.initial_batch(epoch).unwrap();
+        (epoch, batch)
+    }
+
+    #[tokio::test]
+    async fn successful_publication_never_repairs_a_faulted_or_superseded_subscription() {
+        let q = Queue::new(SHORT, SECOND * 3600);
+        assert_eq!(q.read_receipt()["subscriptionState"], "untracked");
+        let (old, initial) = started(&q);
+        // A fault after capture must survive an otherwise successful full scan.
+        assert!(q.subscription_fault(old));
+        q.finish_as(initial.fence, Outcome::Published, true);
+        assert_eq!(q.read_receipt()["subscriptionState"], "recovering");
+        assert_eq!(q.read_receipt()["fullReconcilePending"], true);
+        assert_eq!(q.read_receipt()["degraded"], false);
+        assert_eq!(
+            q.next_subscription_action().await,
+            SubscriptionAction::Retire(old)
+        );
+        assert!(q.subscription_retired(old));
+        let generation = q.state.lock().unwrap().generation;
+        q.observe_subscription(old, Some(Path::new("private-old.ts")));
+        assert!(!q.subscription_fault(old));
+        assert_eq!(q.state.lock().unwrap().generation, generation);
+        // Full polling while no backend is registered may update the graph,
+        // but the subscription receipt remains uncertain and polling is capped.
+        let poll = timeout(SECOND, q.next_batch()).await.unwrap();
+        assert!(poll.paths.is_none());
+        q.finish_as(poll.fence, Outcome::Published, true);
+        let receipt = q.read_receipt();
+        assert_eq!(receipt["subscriptionState"], "polling");
+        assert_eq!(receipt["subscriptionRetryPending"], true);
+        assert_eq!(receipt["fullReconcilePending"], false);
+        assert!(q.state.lock().unwrap().periodic <= Instant::now() + SECOND * 30);
+        assert!(timeout(SHORT, q.next_subscription_action()).await.is_err());
+        assert_eq!(
+            timeout(SECOND * 2, q.next_subscription_action())
+                .await
+                .unwrap(),
+            SubscriptionAction::Rearm(old)
+        );
+        let new = q.begin_subscription(Some(old)).unwrap();
+        assert_ne!(old, new);
+        assert!(q.subscription_registered(new));
+        q.observe_subscription(old, None);
+        assert!(!q.subscription_fault(old));
+        assert_eq!(q.read_receipt()["subscriptionState"], "reconciling");
+        let repair = timeout(SECOND, q.next_batch()).await.unwrap();
+        assert!(repair.paths.is_none());
+        q.finish_as(repair.fence, Outcome::Published, true);
+        assert_eq!(q.read_receipt()["subscriptionState"], "subscribed");
+        assert_eq!(q.read_receipt()["subscriptionRetryPending"], false);
+        assert!(q.state.lock().unwrap().periodic >= Instant::now() + SECOND * 3590);
+        assert!(q.read_receipt().to_string().len() <= 512);
+        assert!(!q.read_receipt().to_string().contains("private-old"));
+    }
+
+    #[tokio::test]
+    async fn registration_epoch_requires_new_full_and_fault_retry_is_not_postponed() {
+        let q = Queue::new(SHORT, SECOND * 60);
+        let (old, initial) = started(&q);
+        assert!(q.begin_subscription(None).is_none());
+        // Partial/scoped publication cannot certify the first registration.
+        q.finish_as(initial.fence, Outcome::Published, false);
+        assert_eq!(q.read_receipt()["subscriptionState"], "reconciling");
+        assert_eq!(q.read_receipt()["fullReconcilePending"], true);
+        assert!(q.subscription_fault(old));
+        let first = q.state.lock().unwrap().backend.work(Instant::now());
+        assert_eq!(first, Work::Action(SubscriptionAction::Retire(old)));
+        assert_eq!(
+            q.next_subscription_action().await,
+            SubscriptionAction::Retire(old)
+        );
+        // Merely polling an action does not consume it; the actual retirement
+        // must be acknowledged by its single owner.
+        assert_eq!(
+            q.next_subscription_action().await,
+            SubscriptionAction::Retire(old)
+        );
+        assert!(q.subscription_retired(old));
+        assert!(!q.subscription_retired(old));
+        let due = q.state.lock().unwrap().backend.work(Instant::now());
+        assert!(matches!(due, Work::WaitUntil(_)));
+        for _ in 0..5 {
+            assert!(!q.subscription_fault(old));
+            q.observe_subscription(old, None);
+        }
+        assert_eq!(q.state.lock().unwrap().backend.work(Instant::now()), due);
+        assert!(q.begin_subscription(Some(old)).is_none());
+        assert_eq!(
+            timeout(SECOND * 2, q.next_subscription_action())
+                .await
+                .unwrap(),
+            SubscriptionAction::Rearm(old)
+        );
+        let new = q.begin_subscription(Some(old)).unwrap();
+        assert!(q.begin_subscription(Some(old)).is_none());
+        assert!(q.subscription_fault(new)); // failed registration; no success witness
+        assert!(!q.subscription_registered(new));
+        assert!(q.subscription_retired(new));
+        let retry = q.state.lock().unwrap().backend.work(Instant::now());
+        let Work::WaitUntil(deadline) = retry else {
+            panic!("expected bounded second retry")
+        };
+        assert!(deadline.saturating_duration_since(Instant::now()) > SECOND);
+        assert!(deadline.saturating_duration_since(Instant::now()) <= SECOND * 2);
+    }
 }

@@ -1,9 +1,223 @@
-//! Strict straight-line receiver evidence. No interpretation of CFML, getInstance,
-//! CreateObject, WireBox injection, application mappings, or init() side effects.
+//! Strict straight-line source receiver evidence. No CFML evaluation, WireBox
+//! or application mappings, dynamic loaders, or init() side effects.
 use super::{attr, identifier, path_name, text, Ast};
 
 fn one(n: Ast<'_>, k: &str) -> bool {
     n.named_child_count() == 1 && n.named_child(0).is_some_and(|x| x.kind() == k)
+}
+
+const MAX_AUTHORITY_NODES: usize = 32_768;
+
+pub(super) enum Evidence<'s> {
+    Declared(&'s str),
+    LiteralFactory { path: &'s str, arity: usize },
+}
+
+impl Evidence<'_> {
+    pub(super) fn candidate(self) -> String {
+        match self {
+            Self::Declared(path) => format!("cfml-component:{path}"),
+            Self::LiteralFactory { path, arity } => format!("cfml-literal-factory:{arity}:{path}"),
+        }
+    }
+}
+
+fn direct_factory_callee(n: Ast<'_>, src: &str) -> bool {
+    n.kind() == "identifier"
+        && text(n, src).eq_ignore_ascii_case("createObject")
+        && n.parent().is_some_and(|p| {
+            p.kind() == "call_expression" && p.child_by_field_name("function") == Some(n)
+        })
+}
+
+pub(super) fn ordinary_component(root: Ast<'_>) -> Option<Ast<'_>> {
+    if root.has_error() || root.named_child_count() > MAX_AUTHORITY_NODES {
+        return None;
+    }
+    let mut cursor = root.walk();
+    let mut top = root
+        .named_children(&mut cursor)
+        .filter(|n| n.kind() != "comment");
+    let component = top.next()?;
+    if top.next().is_some()
+        || component.kind() != "component"
+        || component.child(0)?.kind() != "component"
+    {
+        return None;
+    }
+    let body = component.child_by_field_name("body")?;
+    if body.named_child_count() > MAX_AUTHORITY_NODES {
+        return None;
+    }
+    let mut cursor = component.walk();
+    if component
+        .named_children(&mut cursor)
+        .any(|n| n != body && n.kind() != "comment")
+    {
+        return None;
+    }
+    let mut cursor = body.walk();
+    if body
+        .named_children(&mut cursor)
+        .any(|n| !matches!(n.kind(), "function_declaration" | "comment"))
+    {
+        return None;
+    }
+    Some(body)
+}
+
+/// A source-level authority certificate, computed once for a complete component.
+/// A known spelling anywhere outside direct call position (including method,
+/// parameter, alias, or string key) defeats it. Explicit scopes or opaque
+/// evaluation/mutation are deliberately unsupported; this isn't a runtime
+/// proof against code outside the indexed source.
+pub(super) fn factory_authority(root: Ast<'_>, src: &str) -> bool {
+    if root.has_error() || ordinary_component(root).is_none() {
+        return false;
+    }
+    let mut cursor = root.walk();
+    for _ in 0..MAX_AUTHORITY_NODES {
+        let n = cursor.node();
+        if matches!(n.kind(), "include_statement" | "tag_statement") {
+            return false;
+        }
+        if n.child_count() == 0 && n.kind() != "comment" {
+            let word = text(n, src);
+            if word.eq_ignore_ascii_case("createObject") && !direct_factory_callee(n, src) {
+                return false;
+            }
+            if [
+                "arguments",
+                "local",
+                "variables",
+                "this",
+                "super",
+                "caller",
+                "attributes",
+                "request",
+                "application",
+                "session",
+                "server",
+                "client",
+                "cookie",
+                "form",
+                "url",
+                "cgi",
+                "thread",
+                "evaluate",
+                "invoke",
+                "setVariable",
+                "getVariable",
+                "isDefined",
+                "include",
+                "cfinclude",
+                "onMissingMethod",
+            ]
+            .iter()
+            .any(|w| word.eq_ignore_ascii_case(w))
+            {
+                return false;
+            }
+        }
+        if cursor.goto_first_child() {
+            continue;
+        }
+        while !cursor.goto_next_sibling() {
+            if !cursor.goto_parent() {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+fn literal<'s>(n: Ast<'_>, src: &'s str) -> Option<&'s str> {
+    if n.kind() != "string" || !one(n, "string_fragment") {
+        return None;
+    }
+    let raw = text(n, src);
+    let content = text(n.named_child(0)?, src);
+    let q = *raw.as_bytes().first()?;
+    (matches!(q, b'\'' | b'"')
+        && raw.as_bytes().last() == Some(&q)
+        && raw.get(1..raw.len().checked_sub(1)?) == Some(content))
+    .then_some(content)
+}
+
+fn literal_factory<'s>(init: Ast<'_>, src: &'s str) -> Option<&'s str> {
+    if init.kind() != "call_expression"
+        || !direct_factory_callee(init.child_by_field_name("function")?, src)
+    {
+        return None;
+    }
+    let args = init.child_by_field_name("arguments")?;
+    let path = match args.named_child_count() {
+        1 => literal(args.named_child(0)?, src)?,
+        2 if literal(args.named_child(0)?, src)?.eq_ignore_ascii_case("component") => {
+            literal(args.named_child(1)?, src)?
+        }
+        _ => return None,
+    };
+    (path.contains('.') && path_name(path)).then_some(path)
+}
+
+/// Fixed positional arity of a native, ordinary script method with a real
+/// body. Do not treat a static modifier, defaults, complex parameters or an
+/// opaque tag signature as a compatible instance method.
+pub(super) fn factory_target_arity(method: Ast<'_>, src: &str) -> Option<usize> {
+    if method.kind() != "function_declaration"
+        || method.parent()?.kind() != "component_body"
+        || method.child_by_field_name("body")?.kind() != "statement_block"
+        || method.has_error()
+    {
+        return None;
+    }
+    let mut cursor = method.walk();
+    let mut specs = method
+        .named_children(&mut cursor)
+        .filter(|n| n.kind() == "access_type");
+    if let Some(spec) = specs.next() {
+        if specs.next().is_some()
+            || !["public", "private", "package", "remote"]
+                .iter()
+                .any(|s| text(spec, src).eq_ignore_ascii_case(s))
+        {
+            return None;
+        }
+    }
+    let params = method.child_by_field_name("parameters")?;
+    if params.byte_range().len() > 4096 {
+        return None;
+    }
+    let spelling = text(params, src)
+        .strip_prefix('(')?
+        .strip_suffix(')')?
+        .trim();
+    if spelling.is_empty() {
+        return Some(0);
+    }
+    let mut names = std::collections::BTreeSet::new();
+    for parameter in spelling.split(',') {
+        if names.len() == 32 {
+            return None;
+        }
+        let mut words = parameter.split_ascii_whitespace();
+        let first = words.next()?;
+        let name = match (words.next(), words.next(), words.next()) {
+            (None, None, None) if identifier(first) => first,
+            (Some(name), None, None) if path_name(first) && identifier(name) => name,
+            (Some(ty), Some(name), None)
+                if first.eq_ignore_ascii_case("required") && path_name(ty) && identifier(name) =>
+            {
+                name
+            }
+            _ => return None,
+        };
+        if !names.insert(name.to_ascii_lowercase()) {
+            return None;
+        }
+    }
+    Some(names.len())
 }
 
 /// The function body must be exactly (typed parameter + return), or a local
@@ -14,7 +228,8 @@ pub(super) fn type_for<'s>(
     call: Ast<'_>,
     src: &'s str,
     tag: Option<(&'s str, &'s str)>,
-) -> Option<&'s str> {
+    factory_allowed: bool,
+) -> Option<Evidence<'s>> {
     let member = call.child_by_field_name("function")?;
     let obj = member.child_by_field_name("object")?;
     let prop = member.child_by_field_name("property")?;
@@ -62,7 +277,7 @@ pub(super) fn type_for<'s>(
             }
             (text(p, src), text(t, src))
         };
-        return (name.eq_ignore_ascii_case(key) && path_name(ty)).then_some(ty);
+        return (name.eq_ignore_ascii_case(key) && path_name(ty)).then_some(Evidence::Declared(ty));
     }
     if block.kind() != "statement_block"
         || block.named_child_count() != 2
@@ -78,14 +293,28 @@ pub(super) fn type_for<'s>(
     if !text(var.child_by_field_name("name")?, src).eq_ignore_ascii_case(name) {
         return None;
     }
-    let new = var.child_by_field_name("value")?;
-    if new.kind() != "new_expression"
-        || new.child_by_field_name("arguments")?.named_child_count() != 0
+    let init = var.child_by_field_name("value")?;
+    if init.kind() == "new_expression" {
+        if init.child_by_field_name("arguments")?.named_child_count() != 0 {
+            return None;
+        }
+        let ty = text(init.child_by_field_name("constructor")?, src);
+        return path_name(ty).then_some(Evidence::Declared(ty));
+    }
+    if !factory_allowed || decl.child(0)?.kind() != "var" {
+        return None;
+    }
+    let method = block.parent()?;
+    if method.kind() != "function_declaration"
+        || method.parent()?.kind() != "component_body"
+        || method.child_by_field_name("body") != Some(block)
     {
         return None;
     }
-    let ty = text(new.child_by_field_name("constructor")?, src);
-    path_name(ty).then_some(ty)
+    Some(Evidence::LiteralFactory {
+        path: literal_factory(init, src)?,
+        arity: args.named_child_count(),
+    })
 }
 
 /// A tag script receives a typed argument only if the containing function has

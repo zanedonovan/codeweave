@@ -163,7 +163,39 @@ fn local_calls<'s>(
     }
     Some(sites)
 }
-fn scan<'s>(root: Node, s: &'s str) -> Option<Vec<Site<'s>>> {
+// Luau's value/type namespaces differ. Only the exact primitive numeric
+// annotation (not a structural type, alias, generic or receiver annotation)
+// can enter this additional validated profile.
+fn luau_header(n: Node, s: &str, numeric: bool) -> bool {
+    let v = children(n).collect::<Vec<_>>();
+    let Some(name) = n.child_by_field_name("name") else {
+        return false;
+    };
+    let Some(params) = n.child_by_field_name("parameters") else {
+        return false;
+    };
+    let Some(body) = n.child_by_field_name("body") else {
+        return false;
+    };
+    match (numeric, v.as_slice()) {
+        (false, [a, b, c]) => [*a, *b, *c] == [name, params, body] && !token(n, ":"),
+        (true, [a, b, t, c]) => {
+            [*a, *b, *c] == [name, params, body]
+                && t.kind() == "builtin_type"
+                && txt(*t, s) == "number"
+                && token(n, ":")
+        }
+        _ => false,
+    }
+}
+fn numeric_body(n: Option<Node>) -> bool {
+    n.and_then(returned).is_some_and(|v| v.kind() == "number")
+}
+fn numeric_caller(n: Option<Node>) -> bool {
+    n.and_then(|b| children(b).filter(|n| n.kind() != "empty_statement").last())
+        .is_some_and(|p| p.kind() == "return_statement")
+}
+fn scan<'s>(root: Node, s: &'s str, luau: bool) -> Option<Vec<Site<'s>>> {
     if root.kind() != "chunk" || root.has_error() {
         return None;
     }
@@ -200,6 +232,9 @@ fn scan<'s>(root: Node, s: &'s str) -> Option<Vec<Site<'s>>> {
             let name = p.child_by_field_name("name")?;
             let body = p.child_by_field_name("body");
             if token(p, "local") {
+                if luau && (!luau_header(p, s, true) || !numeric_caller(body)) {
+                    return None;
+                }
                 let name = ident(name, s)?;
                 if !names.insert(name) {
                     return None;
@@ -207,12 +242,18 @@ fn scan<'s>(root: Node, s: &'s str) -> Option<Vec<Site<'s>>> {
                 functions.insert(name);
                 sites.extend(local_calls(p, name, s, &tables, &names)?);
             } else if let Some((ty, "new")) = dot(name, s) {
+                if luau && !luau_header(p, s, false) {
+                    return None;
+                }
                 let t = tables.get_mut(ty)?;
                 if !t.index || t.constructor || !factory(body?, ty, s) {
                     return None;
                 }
                 t.constructor = true;
             } else if let Some((ty, m)) = colon(name, s) {
+                if luau && (!luau_header(p, s, true) || !numeric_body(body)) {
+                    return None;
+                }
                 let t = tables.get_mut(ty)?;
                 if m.starts_with("__")
                     || m == "new"
@@ -240,12 +281,13 @@ fn scan<'s>(root: Node, s: &'s str) -> Option<Vec<Site<'s>>> {
     Some(sites)
 }
 pub(super) fn edges(file: &GraphFile, src: &str, root: Node) -> Vec<Edge> {
-    // Lua 5.4 experimentally qualified. Luau's structural type annotations,
-    // builtins and module lookup cannot be validated by the Lua interpreter.
-    if file.language != "lua" {
+    // Lua's prior profile is unchanged. Luau's closed numeric prototype
+    // profile is separately checked by the authentic Luau analyzer and VM.
+    let luau = file.language == "luau";
+    if !matches!(file.language.as_str(), "lua" | "luau") {
         return vec![];
     }
-    let Some(sites) = scan(root, src) else {
+    let Some(sites) = scan(root, src, luau) else {
         return vec![];
     };
     let mut nodes = BTreeMap::<(usize, &str), Vec<&cg_core::Node>>::new();
@@ -278,10 +320,11 @@ pub(super) fn edges(file: &GraphFile, src: &str, root: Node) -> Vec<Edge> {
         let [r]=refs.get(&(s.at,s.name))?.as_slice()else{return None;};
         if source.kind!="function" || target.kind!="method" || target.qualified_name!=format!("{ty}::{m}")
             || r.from_node_id!=source.id || r.source_file_path.as_deref().is_some_and(|p|p!=file.path) {return None;}
+        if luau && [source,target].iter().any(|id|file.nodes.iter().filter(|n|n.id==id.id).count()!=1){return None;}
         Some(Edge{
             source:source.id.clone(), target:target.id.clone(),kind:"calls".into(),
             line:Some(r.line),column:Some(r.column),provenance:"heuristic".into(),
-            metadata:serde_json::json!({"basis":"lua-local-prototype","dispatch":"possible-virtual","runtimeVerified":false})
+            metadata:serde_json::json!({"basis":if luau {"luau-local-numeric-prototype"}else{"lua-local-prototype"},"dispatch":"possible-virtual","runtimeVerified":false})
         })
     }).collect()
 }

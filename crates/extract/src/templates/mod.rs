@@ -8,7 +8,11 @@ mod data;
 mod drupal;
 mod theme_sections;
 pub use theme_sections::target as shopify_section_target;
-pub use data::mybatis_mapper_namespace;
+mod xml_authority;
+pub use xml_authority::{
+    legacy_sql_map, mybatis_mapper_authority, mybatis_mapper_namespace, LegacyDeclaration,
+    LegacyInclude, LegacySqlMap, UnprovenSqlMap,
+};
 mod lex;
 use crate::ExtractError;
 use cg_core::{Edge, GraphFile, Node, Reference};

@@ -240,6 +240,18 @@ fn script(
     tag: Option<(&str, &str)>,
 ) -> Result<(), ExtractError> {
     let tr = tree(lang, src)?;
+    let whole_component_script = canonical
+        && base == 0
+        && lang == "cfscript"
+        && w.lang == "cfml"
+        && Path::new(w.path)
+            .extension()
+            .and_then(|x| x.to_str())
+            .is_some_and(|x| x.eq_ignore_ascii_case("cfc"));
+    let ordinary_factory_component =
+        whole_component_script && binding::ordinary_component(tr.root_node()).is_some();
+    let factory_allowed =
+        ordinary_factory_component && binding::factory_authority(tr.root_node(), src);
     if tr.root_node().has_error() {
         let file = w.g.nodes[0].id.clone();
         w.stored(&file).metadata["cfIncomplete"] = true.into();
@@ -308,6 +320,11 @@ fn script(
                     if let Some(params) = n.child_by_field_name("parameters") {
                         w.stored(&id).signature = Some(text(params, src).to_string())
                     }
+                    if ordinary_factory_component && kind == "method" {
+                        if let Some(arity) = binding::factory_target_arity(n, src) {
+                            w.stored(&id).metadata["cfFactoryArity"] = arity.into();
+                        }
+                    }
                 }
             }
             "call_expression" => {
@@ -317,10 +334,9 @@ fn script(
                         let before = w.g.references.len();
                         w.reference(&id, name, "calls", base + target.start_byte());
                         if canonical && w.g.references.len() != before {
-                            if let Some(ty) = binding::type_for(n, src, tag) {
-                                w.g.references[before]
-                                    .candidates
-                                    .push(format!("cfml-component:{ty}"));
+                            if let Some(evidence) = binding::type_for(n, src, tag, factory_allowed)
+                            {
+                                w.g.references[before].candidates.push(evidence.candidate());
                             }
                         }
                     } else if let Some(prop) = target.child_by_field_name("property") {

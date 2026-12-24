@@ -1,5 +1,6 @@
 //! Application handlers only. rmcp owns all wire parsing, lifecycle and cancellation.
 use crate::catalog::{self, Catalog};
+use crate::read_admission::{Denial, ReadAdmission};
 use anyhow::{ensure, Context, Result};
 use rmcp::{
     model::{
@@ -42,6 +43,9 @@ impl Service {
         if self.has_path_alias() {
             text.push_str(" Optional projectPath is a lexical alias within the configured root for its bound repository; it never opens a checkout.");
         }
+        if self.catalog.response_format() == crate::navigation_markdown::ResponseFormat::Markdown {
+            text.push_str(" Node and explore return Markdown rendered from indexed evidence; source is never loaded from checkout. Other tools return JSON.");
+        }
         text
     }
     pub fn query(&self, name: &str, args: &Value) -> Result<Value> {
@@ -51,6 +55,13 @@ impl Service {
         if enabled {
             self.catalog.enable_upstream_surface(shared)
         }
+        self
+    }
+    pub(crate) fn with_response_format(
+        mut self,
+        format: crate::navigation_markdown::ResponseFormat,
+    ) -> Self {
+        self.catalog.set_response_format(format);
         self
     }
     pub(crate) fn query_maybe_cancel(
@@ -118,7 +129,7 @@ impl Service {
 pub struct GraphHandler {
     service: Service,
     access: crate::archive_access::ReadAccess,
-    slots: Arc<Semaphore>,
+    admission: ReadAdmission,
     local_worktree: Option<Arc<crate::worktree::LocalRoots>>,
     watch: Option<Arc<crate::watch_queue::Queue>>,
 }
@@ -126,11 +137,19 @@ impl GraphHandler {
     pub fn new(service: Service, slots: Arc<Semaphore>) -> Self {
         Self {
             service,
-            slots,
+            admission: ReadAdmission::new(slots, false),
             access: Default::default(),
             local_worktree: None,
             watch: None,
         }
+    }
+    pub(crate) fn with_queue(mut self, enabled: bool) -> Self {
+        self.admission = self.admission.with_queue(enabled);
+        self
+    }
+    #[cfg(test)]
+    pub(crate) fn pending_available(&self) -> Option<usize> {
+        self.admission.pending_available()
     }
     pub(crate) fn with_local_worktree(mut self, path: Option<PathBuf>) -> Result<Self> {
         if let Some(start) = path {
@@ -185,7 +204,7 @@ impl ServerHandler for GraphHandler {
         {
             let service = self.service.clone();
             let access = self.access.clone();
-            run_job(self.slots.clone(), ctx.ct, move |_| {
+            run_job(self.admission.clone(), ctx.ct, move |_| {
                 access
                     .run(&service.db, |store| {
                         store.selected_file_count(service.repo.as_deref())
@@ -216,10 +235,22 @@ impl ServerHandler for GraphHandler {
         let access = self.access.clone();
         let working = self.local_worktree.clone();
         let watch = self.watch.clone();
-        let reply = run_job(self.slots.clone(), ctx.ct, move |ct| {
+        let reply = run_job(self.admission.clone(), ctx.ct, move |ct| {
             let response =
                 service.query_from_local(name, &args, Some(ct), &access, working.as_deref())?;
             let text = bounded_json(&response)?;
+            let text = if service.catalog.response_format()
+                == crate::navigation_markdown::ResponseFormat::Markdown
+                && matches!(name, "node" | "explore")
+            {
+                crate::navigation_markdown::render(
+                    name,
+                    &response,
+                    crate::navigation_markdown::number_lines(),
+                )?
+            } else {
+                text
+            };
             let meta = watch
                 .as_ref()
                 .filter(|_| {
@@ -268,16 +299,26 @@ fn bounded_json(response: &Value) -> Result<String> {
     Ok(String::from_utf8(buffer.0)?)
 }
 
+pub(crate) fn admission_error(denial: Denial) -> ErrorData {
+    match denial {
+        Denial::Busy => busy(),
+        Denial::Cancelled => cancelled(),
+    }
+}
+
 async fn run_job<T: Send + 'static>(
-    slots: Arc<Semaphore>,
+    admission: ReadAdmission,
     parent: CancellationToken,
     job: impl FnOnce(CancellationToken) -> T + Send + 'static,
 ) -> Result<T, ErrorData> {
-    let permit = slots.try_acquire_owned().map_err(|_| busy())?;
     // The blocking worker owns the permit, including after the outer future
     // returns or the socket disappears. An SDK drop cancels its own child.
     let ct = parent.child_token();
     let _on_drop = ct.clone().drop_guard();
+    let permit = admission
+        .acquire(Some(&ct))
+        .await
+        .map_err(admission_error)?;
     let worker_ct = ct.clone();
     if ct.is_cancelled() {
         return Err(cancelled());
@@ -323,13 +364,21 @@ mod tests {
         let (entered, started) = tokio::sync::oneshot::channel();
         let (release, hold) = std::sync::mpsc::channel();
         let (done, finished) = tokio::sync::oneshot::channel();
-        let task = tokio::spawn(run_job(slots.clone(), ct.clone(), move |token| {
-            entered.send(()).unwrap();
-            hold.recv_timeout(Duration::from_secs(3)).unwrap();
-            done.send(token.is_cancelled()).unwrap();
-        }));
+        let task = tokio::spawn(run_job(
+            ReadAdmission::new(slots.clone(), false),
+            ct.clone(),
+            move |token| {
+                entered.send(()).unwrap();
+                hold.recv_timeout(Duration::from_secs(3)).unwrap();
+                done.send(token.is_cancelled()).unwrap();
+            },
+        ));
         started.await.unwrap();
-        assert!(run_job(slots.clone(), ct.clone(), |_| ()).await.is_err());
+        assert!(
+            run_job(ReadAdmission::new(slots.clone(), false), ct.clone(), |_| ())
+                .await
+                .is_err()
+        );
         ct.cancel();
         assert!(task.await.unwrap().is_err());
         assert_eq!(slots.available_permits(), 0);
@@ -340,16 +389,55 @@ mod tests {
             .unwrap()
             .unwrap();
         drop(permit);
-        assert!(run_job(slots, ct, |_| panic!("pre-cancelled work started"))
-            .await
-            .is_err());
+        assert!(run_job(ReadAdmission::new(slots, false), ct, |_| panic!(
+            "pre-cancelled work started"
+        ))
+        .await
+        .is_err());
     }
+    #[tokio::test]
+    async fn queued_cancellation_never_starts_work_and_active_worker_retains_slot() {
+        use std::sync::atomic::{AtomicBool, Ordering};
+        let slots = Arc::new(Semaphore::new(1));
+        let admission = ReadAdmission::new(slots.clone(), true);
+        let active_ct = CancellationToken::new();
+        let (entered, started) = tokio::sync::oneshot::channel();
+        let (release, hold) = std::sync::mpsc::channel();
+        let active = tokio::spawn(run_job(admission.clone(), active_ct.clone(), move |_| {
+            entered.send(()).unwrap();
+            hold.recv_timeout(Duration::from_secs(3)).unwrap();
+        }));
+        started.await.unwrap();
+        let waiting_ct = CancellationToken::new();
+        let ran = Arc::new(AtomicBool::new(false));
+        let seen = ran.clone();
+        let mut waiting = Box::pin(run_job(admission.clone(), waiting_ct.clone(), move |_| {
+            seen.store(true, Ordering::SeqCst)
+        }));
+        tokio::select! { biased; _ = &mut waiting => panic!("queued worker ran early"), _ = tokio::task::yield_now() => {} }
+        waiting_ct.cancel();
+        assert_eq!(waiting.await.unwrap_err().message, cancelled().message);
+        assert!(!ran.load(Ordering::SeqCst));
+        active_ct.cancel();
+        assert!(active.await.unwrap().is_err());
+        assert_eq!(slots.available_permits(), 0);
+        let seen = ran.clone();
+        let mut later = Box::pin(run_job(admission, CancellationToken::new(), move |_| {
+            seen.store(true, Ordering::SeqCst)
+        }));
+        tokio::select! { biased; _ = &mut later => panic!("cancelled active worker released slot early"), _ = tokio::task::yield_now() => {} }
+        release.send(()).unwrap();
+        later.await.unwrap();
+        assert!(ran.load(Ordering::SeqCst));
+        assert_eq!(slots.available_permits(), 1);
+    }
+
     #[tokio::test]
     async fn dropped_sdk_future_and_panicking_worker_return_permits() {
         let slots = Arc::new(Semaphore::new(1));
         let (tx, rx) = tokio::sync::oneshot::channel();
         let task = tokio::spawn(run_job(
-            slots.clone(),
+            ReadAdmission::new(slots.clone(), false),
             CancellationToken::new(),
             move |token| {
                 tx.send(()).unwrap();
@@ -368,9 +456,11 @@ mod tests {
             .unwrap()
             .unwrap();
         drop(permit);
-        let err = run_job(slots.clone(), CancellationToken::new(), |_| {
-            panic!("worker fixture")
-        })
+        let err = run_job(
+            ReadAdmission::new(slots.clone(), false),
+            CancellationToken::new(),
+            |_| panic!("worker fixture"),
+        )
         .await
         .unwrap_err();
         assert!(err.message.contains("worker failed"));

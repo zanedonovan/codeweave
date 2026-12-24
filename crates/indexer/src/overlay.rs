@@ -85,8 +85,13 @@ pub fn align(docs: Docs, paths: &BTreeSet<&str>) -> Result<(Docs, usize)> {
 }
 mod covered_imports;
 mod descriptor;
+mod go_names;
 mod inspect;
+mod java_names;
+pub(crate) mod java_dispatch;
 mod js_names;
+mod kotlin_names;
+mod python_names;
 mod suffix;
 pub use inspect::{inspect_scip_documents, parse_scip_descriptor};
 mod rust_names;
@@ -164,6 +169,11 @@ pub fn apply(
         .map(|f| (f.path.as_str(), f))
         .collect();
     let import_ids = (!docs.is_empty()).then(|| covered_imports::Ids::new(files));
+    let kotlin_enabled = files
+        .iter()
+        .any(|f| f.language == "kotlin" && docs.contains_key(&f.path));
+    let mut kotlin_claims = kotlin_names::Claims::default();
+    let mut applied_pins = BTreeSet::new();
     for f in files.iter_mut() {
         let Some(d) = docs.get(&f.path) else { continue };
         let src = f
@@ -189,19 +199,24 @@ pub fn apply(
             .split('\n')
             .map(|s| s.strip_suffix('\r').unwrap_or(s))
             .collect::<Vec<_>>();
-        let go_callees =
-            (f.language == "go").then(|| crate::go_invocations::Callees::from_source(src));
+        let go = (f.language == "go").then(|| go_names::inspect(f, src));
+        let java = (f.language == "java").then(|| java_names::inspect(f, src));
+        let kotlin = (f.language == "kotlin").then(|| kotlin_names::inspect(f, src));
         let js = matches!(
             f.language.as_str(),
             "javascript" | "jsx" | "typescript" | "tsx"
         )
         .then(|| js_names::inspect(f, src));
         let rust = (f.language == "rust").then(|| rust_names::declarations(f, src));
-        let defs = rust.as_ref().or_else(|| js.as_ref().map(|j| &j.names));
+        let python = (f.language == "python").then(|| python_names::inspect(f, src));
+        let defs = rust
+            .as_ref()
+            .or_else(|| js.as_ref().map(|j| &j.names))
+            .or_else(|| python.as_ref().map(|p| &p.names));
         let mut pins: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
         let mut refs = vec![];
         for o in &d.occurrences {
-            let Some(name) = bare(&o.symbol) else {
+            let Some((name, shape)) = descriptor::full(&o.symbol) else {
                 continue;
             };
             let (l, c, el, ec) = o.span().context("missing SCIP symbol range")?;
@@ -225,6 +240,54 @@ pub fn apply(
             };
             let at = Pos(l as u32 + 1, line[..byte].encode_utf16().count() as u32);
             if o.roles & 1 != 0 {
+                if let Some(kotlin) = &kotlin {
+                    if l == el {
+                        if let Some(id) = kotlin.definition(
+                            (l as usize, byte, endbyte),
+                            &line[byte..endbyte],
+                            &name,
+                            shape,
+                            &o.symbol,
+                        ) {
+                            kotlin_claims.kotlin(&o.symbol);
+                            pins.entry(id.into()).or_default().insert(o.symbol.clone());
+                            continue;
+                        }
+                    }
+                    stats.unmatched += 1;
+                    continue;
+                }
+                if let Some(java) = &java {
+                    if l == el {
+                        if let Some(id) = java.definition(
+                            (l as usize, byte, endbyte),
+                            &line[byte..endbyte],
+                            &name,
+                            shape,
+                        ) {
+                            pins.entry(id.into()).or_default().insert(o.symbol.clone());
+                            continue;
+                        }
+                    }
+                    stats.unmatched += 1;
+                    continue;
+                }
+                if let Some(go) = &go {
+                    if el == l && &line[byte..endbyte] == name.as_ref() {
+                        if let Some(def) = go
+                            .names
+                            .get(&(l as usize, byte, endbyte))
+                            .filter(|def| def.shape == shape)
+                        {
+                            pins.entry(def.id.clone())
+                                .or_default()
+                                .insert(o.symbol.clone());
+                            continue;
+                        }
+                    }
+                    stats.unmatched += 1;
+                    continue;
+                }
                 if let Some(defs) = defs {
                     if el != l {
                         stats.unmatched += 1;
@@ -288,8 +351,21 @@ pub fn apply(
                 let spelled = if el == l { &line[byte..endbyte] } else { "" };
                 let invoked = if let Some(j) = &js {
                     l == el && j.calls.contains(&(l as usize, byte, endbyte))
-                } else if let Some(callees) = &go_callees {
-                    l == el && callees.contains(&o.symbol, l as usize, byte, endbyte)
+                } else if let Some(go) = &go {
+                    l == el && go.calls.contains(shape, l as usize, byte, endbyte)
+                } else if let Some(java) = &java {
+                    l == el && java.invoked((l as usize, byte, endbyte), spelled, &name, shape)
+                } else if let Some(p) = &python {
+                    l == el && p.calls.contains(&(l as usize, byte, endbyte))
+                } else if let Some(kotlin) = &kotlin {
+                    l == el
+                        && kotlin.invoked(
+                            (l as usize, byte, endbyte),
+                            spelled,
+                            &name,
+                            shape,
+                            &caller.id,
+                        )
                 } else {
                     let matching_call_site = f.references.iter().any(|r| {
                         r.from_node_id == caller.id
@@ -323,6 +399,9 @@ pub fn apply(
                 });
             }
         }
+        if kotlin_enabled {
+            kotlin_claims.candidates(&f.path, &pins);
+        }
         for n in &mut f.nodes {
             if n.kind == "file" {
                 if !n.metadata.is_object() {
@@ -333,6 +412,9 @@ pub fn apply(
             if let Some(set) = pins.get(&n.id) {
                 if set.len() == 1 {
                     n.scip_symbol = set.first().cloned();
+                    if kotlin_enabled {
+                        applied_pins.insert((f.path.clone(), n.id.clone()));
+                    }
                     stats.definitions += 1
                 } else {
                     stats.unmatched += set.len();
@@ -346,6 +428,9 @@ pub fn apply(
         stats.references += f.references.len();
         stats.covered_files += 1;
     }
+    let (removed, total) = kotlin_claims.retract(files, &applied_pins);
+    stats.definitions -= removed;
+    stats.unmatched += total;
     let mut types: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     for n in files.iter().flat_map(|f| &f.nodes) {
         if let Some(k) = &n.scip_symbol {

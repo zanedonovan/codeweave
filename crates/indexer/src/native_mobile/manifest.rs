@@ -30,6 +30,57 @@ pub(super) fn registry_dep(doc: &serde_json::Value, name: &str, dev: bool) -> bo
                 && x.parse::<u32>().is_ok()
         })
 }
+// New Kotlin eligibility must not depend on a duplicate-key JSON last-wins
+// interpretation. The existing older manifest profiles remain unchanged.
+fn unique_keys(text: &str) -> bool {
+    use serde::de::{Error, MapAccess, SeqAccess, Visitor};
+    struct Unique;
+    impl<'de> serde::Deserialize<'de> for Unique {
+        fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+            struct V;
+            impl<'de> Visitor<'de> for V {
+                type Value = Unique;
+                fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                    f.write_str("JSON without duplicate keys")
+                }
+                fn visit_bool<E: Error>(self, _: bool) -> Result<Unique, E> {
+                    Ok(Unique)
+                }
+                fn visit_i64<E: Error>(self, _: i64) -> Result<Unique, E> {
+                    Ok(Unique)
+                }
+                fn visit_u64<E: Error>(self, _: u64) -> Result<Unique, E> {
+                    Ok(Unique)
+                }
+                fn visit_f64<E: Error>(self, _: f64) -> Result<Unique, E> {
+                    Ok(Unique)
+                }
+                fn visit_str<E: Error>(self, _: &str) -> Result<Unique, E> {
+                    Ok(Unique)
+                }
+                fn visit_unit<E: Error>(self) -> Result<Unique, E> {
+                    Ok(Unique)
+                }
+                fn visit_seq<A: SeqAccess<'de>>(self, mut a: A) -> Result<Unique, A::Error> {
+                    while a.next_element::<Unique>()?.is_some() {}
+                    Ok(Unique)
+                }
+                fn visit_map<A: MapAccess<'de>>(self, mut a: A) -> Result<Unique, A::Error> {
+                    let mut keys = BTreeSet::<String>::new();
+                    while let Some(k) = a.next_key::<String>()? {
+                        if !keys.insert(k) {
+                            return Err(A::Error::custom("duplicate project key"));
+                        }
+                        a.next_value::<Unique>()?;
+                    }
+                    Ok(Unique)
+                }
+            }
+            d.deserialize_any(V)
+        }
+    }
+    serde_json::from_str::<Unique>(text).is_ok()
+}
 #[derive(Clone, serde::Serialize)]
 pub(super) struct Package {
     pub root: String,
@@ -37,6 +88,7 @@ pub(super) struct Package {
     pub rn: bool,
     pub prefix_073: bool,
     pub forward_074: bool,
+    pub kotlin_074: bool,
     pub spec_dir: Option<String>,
     pub providers: BTreeMap<String, String>,
 }
@@ -76,8 +128,10 @@ pub(super) fn project_scopes<'a>(
                         docs.insert(root.clone(), None);
                     }
                     Ok(_) => {
-                        let json = super::super::corpus::optional_text(d, &name)?
-                            .and_then(|v| serde_json::from_str::<serde_json::Value>(&v).ok());
+                        let text = super::super::corpus::optional_text(d, &name)?;
+                        let json = text
+                            .as_deref()
+                            .and_then(|v| serde_json::from_str::<serde_json::Value>(v).ok());
                         let pkg = json.filter(|x| x.is_object()).map(|doc| {
                             let dep = |id: &str| {
                                 ["dependencies", "peerDependencies", "optionalDependencies"]
@@ -98,17 +152,17 @@ pub(super) fn project_scopes<'a>(
                                     }
                                 }
                             }
+                            let forward_074 = registry_dep(&doc, "react-native", false)
+                                && ["dependencies", "peerDependencies", "optionalDependencies"]
+                                    .iter()
+                                    .any(|k| doc[*k]["react-native"].as_str() == Some("0.74.0"))
+                                && doc.get("overrides").is_none()
+                                && doc.get("resolutions").is_none();
                             Package {
                                 root: root.clone(),
                                 expo: dep("expo-modules-core"),
-                                forward_074: registry_dep(&doc, "react-native", false)
-                                    && ["dependencies", "peerDependencies", "optionalDependencies"]
-                                        .iter()
-                                        .any(|k| {
-                                            doc[*k]["react-native"].as_str() == Some("0.74.0")
-                                        })
-                                    && doc.get("overrides").is_none()
-                                    && doc.get("resolutions").is_none(),
+                                forward_074,
+                                kotlin_074: forward_074 && text.as_deref().is_some_and(unique_keys),
                                 prefix_073: registry_dep(&doc, "react-native", false)
                                     && ["dependencies", "peerDependencies", "optionalDependencies"]
                                         .iter()

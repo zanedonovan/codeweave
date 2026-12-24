@@ -399,3 +399,244 @@ fn rust_repeated_spelling_in_body_is_not_a_definition() {
         assert_eq!(defs.contains_key(&(2, col, col + 3)), i == 0)
     }
 }
+
+#[test]
+fn python_shifted_definition_range_does_not_bind_same_spelled_recursive_use() {
+    // Distinct exact producer identity and synthetic range change. In particular
+    // a shifted definition must not inherit the recursive caller's body span.
+    let src = "def f(x): return (f)(x) if x else 0\r\n";
+    let at = |s: &str| {
+        s.match_indices("f")
+            .map(|(c, _)| c as i32)
+            .collect::<Vec<_>>()
+    };
+    let positions = at(src);
+    let definition = positions[1]; // "def" also contains f
+    let invocation = positions[2];
+    let actual = "scip-python python p 1 x/f().";
+    let mut d = doc("x.py");
+    d.text = src.into();
+    d.encoding = 1;
+    d.occurrences = vec![
+        occ(actual, 0, definition, definition + 1, 1),
+        occ(actual, 0, invocation, invocation + 1, 0),
+    ];
+    let run = |d: Document| {
+        let mut f = vec![all(src)];
+        let stats = apply(&mut f, &[("x.py".into(), d)].into_iter().collect(), None, 0).unwrap();
+        (f.pop().unwrap(), stats)
+    };
+    let (g, stats) = run(d.clone());
+    assert_eq!(stats.definitions, 1);
+    assert_eq!(
+        g.nodes
+            .iter()
+            .find(|n| n.name == "f")
+            .unwrap()
+            .scip_symbol
+            .as_deref(),
+        Some(actual)
+    );
+    assert_eq!(g.references.len(), 1);
+    assert_eq!(g.references[0].reference_kind, "calls");
+    assert_eq!(g.references[0].scip_symbol.as_deref(), Some(actual));
+
+    // Genuine scip-python reports the whole (f) range for this call.
+    let mut wrapped = d.clone();
+    wrapped.occurrences[1] = occ(actual, 0, invocation - 1, invocation + 2, 0);
+    let (wrapped, _) = run(wrapped);
+    assert_eq!(wrapped.references[0].reference_kind, "calls");
+
+    d.occurrences[0] = occ(actual, 0, invocation, invocation + 1, 1);
+    let (g, stats) = run(d.clone());
+    assert_eq!((stats.definitions, stats.unmatched), (0, 1));
+    assert!(g.nodes.iter().all(|n| n.scip_symbol.is_none()));
+    assert_eq!(g.references[0].reference_kind, "calls");
+
+    // Import roles remain authoritative even at an invocation-shaped site.
+    d.occurrences[1].roles = 2;
+    let (g, _) = run(d);
+    assert_eq!(g.references[0].reference_kind, "imports");
+}
+
+#[test]
+fn go_shifted_definition_range_and_descriptor_kind_cannot_bind() {
+    // All ranges in this test are authored counterfactuals, not emitted
+    // producer evidence. The separate workflow test uses real scip-go.
+    let src = "package p\nfunc Pay(x int) int { return Pay(x) }\n";
+    let at = src
+        .lines()
+        .nth(1)
+        .unwrap()
+        .match_indices("Pay")
+        .map(|(c, _)| c as i32)
+        .collect::<Vec<_>>();
+    let sym = "scip-go gomod example.invalid/p v1 p/Pay().";
+    let mut d = doc("x.go");
+    d.text = src.into();
+    d.encoding = 1;
+    d.occurrences = vec![
+        occ(sym, 1, at[0], at[0] + 3, 1),
+        occ(sym, 1, at[1], at[1] + 3, 0),
+    ];
+    let run = |d: Document| {
+        let mut f = cg_extract::extract("x.go", src, "go").unwrap();
+        f.source = Some(src.into());
+        let mut files = vec![f];
+        let stats = apply(
+            &mut files,
+            &[("x.go".into(), d)].into_iter().collect(),
+            None,
+            0,
+        )
+        .unwrap();
+        (files.pop().unwrap(), stats)
+    };
+    let (g, stats) = run(d.clone());
+    assert_eq!(stats.definitions, 1);
+    assert_eq!(
+        g.nodes
+            .iter()
+            .find(|n| n.name == "Pay")
+            .unwrap()
+            .scip_symbol
+            .as_deref(),
+        Some(sym)
+    );
+    assert_eq!(g.references.len(), 1);
+    assert_eq!(g.references[0].reference_kind, "calls");
+    assert_eq!(g.references[0].scip_symbol.as_deref(), Some(sym));
+    for wrong in [
+        occ(sym, 1, at[1], at[1] + 3, 1),
+        occ(
+            "scip-go gomod example.invalid/p v1 p/Pay#",
+            1,
+            at[0],
+            at[0] + 3,
+            1,
+        ),
+        occ(sym, 1, at[0], at[0] + 2, 1),
+        occ(
+            "scip-go gomod example.invalid/p v1 p/Other().",
+            1,
+            at[0],
+            at[0] + 3,
+            1,
+        ),
+    ] {
+        d.occurrences[0] = wrong;
+        let (g, stats) = run(d.clone());
+        assert_eq!((stats.definitions, stats.unmatched), (0, 1));
+        assert!(g.nodes.iter().all(|n| n.scip_symbol.is_none()));
+        assert_eq!(g.references[0].reference_kind, "calls");
+    }
+    d.occurrences[0] = occ("local 1", 1, at[0], at[0] + 3, 1);
+    d.occurrences[1].roles = 2;
+    let (g, stats) = run(d.clone());
+    assert_eq!(stats.definitions, 0);
+    assert_eq!(g.references[0].reference_kind, "imports");
+    d.occurrences[1] = occ(
+        "scip-go gomod example.invalid/p v1 p/Pay.",
+        1,
+        at[1],
+        at[1] + 3,
+        0,
+    );
+    let (g, _) = run(d);
+    assert_eq!(g.references[0].reference_kind, "references");
+}
+
+#[test]
+fn java_overlay_requires_actual_source_names_and_terminal_invocation() {
+    // Deliberately authored counterfactual wire occurrences exercise the
+    // exact source gate; the separate authenticated compiler fixture covers
+    // actual plugin identities and source ranges.
+    let source = "class A {\n A() {}\n int pay(int n){return n==0?1:pay(n-1);}\n int f(A a){return a.pay(2);}\n Object held(A a){return a::pay;}\n int construct(){return new A().pay(2);}\n}\n";
+    let make = |row: usize, token: &str, occurrence: usize, suffix: &str, roles| {
+        let start = source
+            .lines()
+            .nth(row)
+            .unwrap()
+            .match_indices(token)
+            .nth(occurrence)
+            .unwrap()
+            .0;
+        Occurrence {
+            range: vec![row as i32, start as i32, (start + token.len()) as i32],
+            roles,
+            symbol: format!("scip-java maven . . A#{suffix}"),
+            ..Default::default()
+        }
+    };
+    let raw = cg_extract::extract("A.java", source, "java").unwrap();
+    let mut f = raw.clone();
+    f.source = Some(source.into());
+    let mut d = doc("A.java");
+    d.occurrences = vec![
+        // implicit constructor at type name, mismatched terminal term and
+        // shifted definition at the body use cannot attach to pay.
+        make(0, "A", 0, "`<init>`().", 1),
+        make(1, "A", 0, "`<init>`().", 1),
+        make(2, "pay", 0, "pay.", 1),
+        make(2, "pay", 1, "pay().", 1),
+        make(3, "pay", 0, "pay().", 0),
+        make(3, "pay", 0, "pay(+9).", 2),
+        make(3, "pay", 0, "pay.", 0),
+        make(4, "pay", 0, "pay().", 0),
+        make(5, "A", 0, "`<init>`().", 0),
+        make(5, "pay", 0, "pay().", 0),
+    ];
+    let run = |f: &mut GraphFile, d: Document| {
+        apply(
+            std::slice::from_mut(f),
+            &BTreeMap::from([(d.path.clone(), d)]),
+            None,
+            0,
+        )
+        .unwrap()
+    };
+    let stats = run(&mut f, d.clone());
+    assert_eq!(stats.definitions, 1);
+    let ctor = f
+        .nodes
+        .iter()
+        .find(|n| n.name == "A" && n.kind == "method")
+        .unwrap();
+    assert_eq!(
+        ctor.scip_symbol.as_deref(),
+        Some("scip-java maven . . A#`<init>`().")
+    );
+    assert!(f
+        .nodes
+        .iter()
+        .find(|n| n.name == "pay" && n.kind == "method")
+        .unwrap()
+        .scip_symbol
+        .is_none());
+    let at = |owner: &str, kind: &str, symbol: &str| {
+        let n = f
+            .nodes
+            .iter()
+            .find(|n| n.name == owner && n.kind == "method")
+            .unwrap();
+        f.references.iter().any(|r| {
+            r.from_node_id == n.id
+                && r.reference_kind == kind
+                && r.scip_symbol.as_deref() == Some(symbol)
+        })
+    };
+    assert!(at("f", "calls", "scip-java maven . . A#pay()."));
+    assert!(at("f", "imports", "scip-java maven . . A#pay(+9)."));
+    assert!(at("f", "references", "scip-java maven . . A#pay."));
+    assert!(at("held", "references", "scip-java maven . . A#pay()."));
+    assert!(!at("held", "calls", "scip-java maven . . A#pay()."));
+    assert!(at(
+        "construct",
+        "references",
+        "scip-java maven . . A#`<init>`()."
+    ));
+    let mut good = raw;
+    good.source = Some(source.into());
+    d.occurrences = vec![make(2, "pay", 0, "pay().", 1)];
+    assert_eq!(run(&mut good, d).definitions, 1);
+}

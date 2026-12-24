@@ -21,6 +21,7 @@ pub struct Catalog {
     explicit: bool,
     adaptive: bool,
     shared: bool,
+    response_format: crate::navigation_markdown::ResponseFormat,
 }
 impl Catalog {
     pub fn new(list: Option<&str>) -> Result<Self> {
@@ -30,6 +31,7 @@ impl Catalog {
             explicit,
             adaptive: false,
             shared: false,
+            response_format: Default::default(),
         };
         let list = list
             .map(str::trim)
@@ -51,6 +53,12 @@ impl Catalog {
             );
         }
         Ok(build(out))
+    }
+    pub(crate) fn set_response_format(&mut self, format: crate::navigation_markdown::ResponseFormat) {
+        self.response_format = format;
+    }
+    pub(crate) fn response_format(&self) -> crate::navigation_markdown::ResponseFormat {
+        self.response_format
     }
     pub fn authorize(&self, name: &str) -> Result<&'static str> {
         name.strip_prefix(PREFIX)

@@ -12,6 +12,10 @@ use cg_core::GraphFile;
 pub use cg_kernel::LANGUAGES as NATIVE_LANGUAGES;
 pub use language::detect_language;
 pub use templates::shopify_section_target;
+pub use templates::{
+    legacy_sql_map, mybatis_mapper_authority, LegacyDeclaration, LegacyInclude, LegacySqlMap,
+    UnprovenSqlMap,
+};
 use std::fmt;
 pub use templates::{embedded_component_bindings, embedded_modules, is_play_routes, mybatis_mapper_namespace};
 
