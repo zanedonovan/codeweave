@@ -408,6 +408,8 @@ fn explore(v: &Value, numbers: bool) -> Result<String> {
         .is_some_and(|g| !g.is_empty())
         || v["blastRadius"]["truncated"] == true;
     let mut blast = has_blast;
+    let has_dynamic = v["dynamicSites"].as_array().is_some_and(|s| !s.is_empty());
+    let mut dynamic = has_dynamic;
     loop {
         let result = explore_view(
             v,
@@ -416,7 +418,9 @@ fn explore(v: &Value, numbers: bool) -> Result<String> {
             links,
             witnesses,
             blast,
+            dynamic,
             count < groups.len()
+                || (!dynamic && has_dynamic)
                 || (!blast && has_blast)
                 || !links
                 || (!witnesses
@@ -425,7 +429,9 @@ fn explore(v: &Value, numbers: bool) -> Result<String> {
         if result.len() <= limit {
             return Ok(result);
         }
-        if blast {
+        if dynamic {
+            dynamic = false;
+        } else if blast {
             blast = false;
         } else if witnesses {
             witnesses = false;
@@ -445,6 +451,7 @@ fn explore_view(
     links: bool,
     witnesses: bool,
     blast: bool,
+    dynamic: bool,
     pruned: bool,
 ) -> Result<String> {
     let visible_nodes: Vec<_> = groups.iter().flatten().copied().collect();
@@ -504,6 +511,9 @@ fn explore_view(
             }
         }
     }
+    if dynamic {
+        dynamic_boundaries(v, &visible_nodes, &mut out)?;
+    }
     if blast {
         blast_radius(v, &visible_nodes, &mut out)?;
     }
@@ -515,6 +525,129 @@ fn explore_view(
     }
     out.push_str("\nUse JSON for detailed graph metadata and call-path witnesses.\n");
     Ok(out)
+}
+
+fn visible_callable<'a>(
+    visible: &[&'a Value],
+    repo: &str,
+    id: &str,
+    path: &str,
+) -> Option<&'a Value> {
+    visible.iter().copied().find(|n| {
+        key(n) == (repo, id)
+            && field(n, "filePath") == path
+            && matches!(field(n, "kind"), "function" | "method")
+    })
+}
+
+fn dynamic_boundaries(v: &Value, visible: &[&Value], out: &mut String) -> Result<()> {
+    let repo = field(v, "repo");
+    let Some(sites) = v["dynamicSites"].as_array().filter(|s| s.len() <= 4) else {
+        return Ok(());
+    };
+    let mut block = String::new();
+    for site in sites {
+        if site["repo"] != repo || site["evidence"] != "source syntax only; not a call edge" {
+            continue;
+        }
+        let form = match site["form"].as_str() {
+            Some("computed-call") => "computed member call",
+            Some("var-key-dispatch") => "variable-key dispatch syntax",
+            Some("getattr-call" | "getattr-assign") => "getattr syntax",
+            Some("ruby-send") => "Ruby send syntax",
+            Some("typed-bus") => "typed bus syntax",
+            Some("reflection") => "reflection syntax",
+            _ => continue,
+        };
+        let (Some(id), Some(path), Some(line), Some(col)) = (
+            site["ownerId"].as_str().filter(|x| !x.is_empty()),
+            site["filePath"]
+                .as_str()
+                .filter(|x| !x.is_empty() && x.len() <= 1024),
+            site["line"].as_u64().filter(|n| *n > 0),
+            site["column"].as_u64(),
+        ) else {
+            continue;
+        };
+        let Some(n) = visible_callable(visible, repo, id, path) else {
+            continue;
+        };
+        let c = &n["code"];
+        if text(c).is_none()
+            || c["byteTruncated"] != false
+            || c["startLine"] != n["startLine"]
+            || c["endLine"] != n["endLine"]
+            || !matches!((n["startLine"].as_u64(), n["endLine"].as_u64()), (Some(a), Some(b)) if (a..=b).contains(&line))
+        {
+            continue;
+        }
+        let literal = match (site.get("key"), site.get("keyBasis")) {
+            (None, None) => None,
+            (Some(k), Some(b)) => match (k.as_str(), b.as_str()) {
+                (Some(k), Some(b @ ("literal spelling" | "literal prefix" | "type spelling")))
+                    if !k.is_empty()
+                        && k.len() <= 96
+                        && k.bytes()
+                            .all(|x| x.is_ascii_alphanumeric() || b"_$-.:".contains(&x)) =>
+                {
+                    Some((k, b))
+                }
+                _ => continue,
+            },
+            _ => continue,
+        };
+        let name = field(n, "name");
+        if name.is_empty() || name.len() > 256 {
+            continue;
+        }
+        write!(
+            block,
+            "- {} — {form} at {} (zero-based column)",
+            span(name),
+            span(&format!("{path}:{line}:{col}"))
+        )?;
+        if let Some((k, b)) = literal {
+            write!(block, "; {b} {}", span(k))?;
+        }
+        if let Some(more) = site["moreSites"]
+            .as_u64()
+            .filter(|n| (1..=10_000).contains(n))
+        {
+            write!(block, "; {more} further matching syntax site(s)")?;
+        }
+        block.push('\n');
+        if literal.is_some() {
+            if let Some([peer]) = site["lexicalSuggestions"].as_array().map(Vec::as_slice) {
+                let (pid, pname, pfile) = (
+                    field(peer, "id"),
+                    field(peer, "name"),
+                    field(peer, "filePath"),
+                );
+                if peer["basis"] == "named in query; lexical match only"
+                    && !pid.is_empty()
+                    && pid != id
+                    && !pname.is_empty()
+                    && pname.len() <= 256
+                    && !pfile.is_empty()
+                    && pfile.len() <= 1024
+                    && visible_callable(visible, repo, pid, pfile)
+                        .is_some_and(|m| field(m, "name") == pname)
+                {
+                    writeln!(
+                        block,
+                        "  - Named lexical match: {} ({}) — not a resolved target.",
+                        span(pname),
+                        span(pfile)
+                    )?;
+                }
+            }
+        }
+    }
+    if !block.is_empty() {
+        out.push_str("\n**Dynamic boundaries (indexed syntax; not resolved targets)**\n");
+        out.push_str(&block);
+    }
+    Ok(())
 }
 
 struct BlastSite<'a> {
@@ -1240,6 +1373,103 @@ mod tests {
                 && s.contains("KEPT_BODY")
                 && s.contains("Bounded result")
                 && !s.contains("**Blast radius")
+        );
+    }
+
+    fn dynamic_view() -> Value {
+        let mut a = symbol(
+            "r",
+            "route",
+            "router.ts",
+            snippet("1\texport function routeSave(x:number) {\n2\t  table['save'](x); }\n"),
+        );
+        a["kind"] = json!("function");
+        a["name"] = json!("routeSave");
+        a["language"] = json!("typescript");
+        let mut b = symbol("r", "peer", "handlers.ts", Value::Null);
+        b["kind"] = json!("function");
+        b["name"] = json!("onSave");
+        let mut v = indexed(vec![a, b], vec![], 25000);
+        v["dynamicSites"] = json!([{"repo":"r","ownerId":"route","filePath":"router.ts","line":2,"column":2,"form":"computed-call","moreSites":0,"evidence":"source syntax only; not a call edge","key":"save","keyBasis":"literal spelling","lexicalSuggestions":[{"id":"peer","name":"onSave","filePath":"handlers.ts","basis":"named in query; lexical match only"}]}]);
+        v
+    }
+
+    #[test]
+    fn markdown_dynamic_site_is_syntax_and_peer_only_a_lexical_match() {
+        let mut v = dynamic_view();
+        let s = render("explore", &v, true).unwrap();
+        assert!(s.contains("**Dynamic boundaries (indexed syntax; not resolved targets)**"));
+        assert!(s.contains("`routeSave` — computed member call at `router.ts:2:2` (zero-based column); literal spelling `save`"));
+        assert!(
+            s.contains("Named lexical match: `onSave` (`handlers.ts`) — not a resolved target.")
+        );
+        assert!(!s.contains("candidates for key") && !s.contains("routeSave → onSave"));
+        v["nodes"][1]["repo"] = json!("s");
+        let s = render("explore", &v, true).unwrap();
+        assert!(s.contains("computed member call") && !s.contains("Named lexical match:"));
+        let mut v = dynamic_view();
+        let site = v["dynamicSites"][0].as_object_mut().unwrap();
+        for k in ["key", "keyBasis", "lexicalSuggestions"] {
+            site.remove(k);
+        }
+        site.insert("form".into(), json!("var-key-dispatch"));
+        let s = render("explore", &v, true).unwrap();
+        assert!(
+            s.contains("variable-key dispatch syntax")
+                && !s.contains("literal spelling")
+                && !s.contains("Named lexical match:")
+        );
+        let mut v = dynamic_view();
+        v["dynamicSites"][0]["form"] = json!("getattr-call");
+        v["dynamicSites"][0]["keyBasis"] = json!("literal prefix");
+        v["dynamicSites"][0]["moreSites"] = json!(2);
+        let s = render("explore", &v, true).unwrap();
+        assert!(
+            s.contains("getattr syntax")
+                && s.contains("literal prefix `save`")
+                && s.contains("2 further matching syntax site(s)")
+        );
+    }
+
+    #[test]
+    fn markdown_dynamic_site_refuses_unqualified_or_undisplayed_source() {
+        let mut a = dynamic_view();
+        a["nodes"][0]["code"]["withheld"] = json!(true);
+        let mut b = dynamic_view();
+        b["nodes"][0]["code"]["byteTruncated"] = json!(true);
+        let mut c = dynamic_view();
+        c["nodes"][0]["code"] = json!({"available":false,"reason":"not retained"});
+        let mut d = dynamic_view();
+        d["dynamicSites"][0]["repo"] = json!("s");
+        let mut e = dynamic_view();
+        e["dynamicSites"][0]["line"] = json!(99);
+        let mut f = dynamic_view();
+        f["dynamicSites"][0]["evidence"] = json!("guessed target");
+        let mut g = dynamic_view();
+        g["dynamicSites"][0]["filePath"] = json!("other.ts");
+        let mut h = dynamic_view();
+        h["dynamicSites"][0]["keyBasis"] = json!("resolved registration");
+        let mut j = dynamic_view();
+        j.as_object_mut().unwrap().remove("dynamicSites");
+        for v in [a, b, c, d, e, f, g, h, j] {
+            let s = render("explore", &v, true).unwrap();
+            assert!(!s.contains("**Dynamic boundaries") && !s.contains("Named lexical match:"));
+        }
+    }
+
+    #[test]
+    fn markdown_drops_new_syntax_block_before_retained_source() {
+        let mut v = dynamic_view();
+        let mut base = v.clone();
+        base.as_object_mut().unwrap().remove("dynamicSites");
+        let ceiling = render("explore", &base, true).unwrap().len() + 100;
+        v["outputByteBudget"] = json!(ceiling);
+        let s = render("explore", &v, true).unwrap();
+        assert!(
+            s.len() <= ceiling
+                && s.contains("1\texport function routeSave")
+                && s.contains("Bounded result")
+                && !s.contains("**Dynamic boundaries")
         );
     }
 

@@ -1,0 +1,3 @@
+- [ ] Validate the OpenSpec change and independent design review.
+- [ ] Focused renderer controls, negative cases and a selected compiling mutation with restoration.
+- [ ] Actual old/new held-source CLI and MCP controls; default JSON and typed edges remain unchanged.
