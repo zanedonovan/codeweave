@@ -1,5 +1,6 @@
 //! Original two-part call coordinates and ordinary arity. Not a type checker.
 use super::{kids, name, text};
+use std::collections::BTreeSet;
 use tree_sitter::Node;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -9,13 +10,83 @@ pub(super) struct Arity {
 }
 const MAX_ARGS: usize = 32;
 
-/// Count actual parameter positions, including one declaration with several Go
-/// names. Variadic parameters and cfg-dependent Rust parameters are opaque.
-pub(super) fn declared(n: Node, go: bool, member: bool) -> Option<usize> {
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum DeclaredArity {
+    Fixed(usize),
+    GoVariadic { min: usize },
+}
+impl DeclaredArity {
+    pub(super) fn accepts(self, observed: usize) -> bool {
+        observed <= MAX_ARGS
+            && match self {
+                Self::Fixed(count) => observed == count,
+                Self::GoVariadic { min } => observed >= min,
+            }
+    }
+}
+
+/// Only a final single named variadic parameter with a simple element type.
+/// The preceding ordinary named parameters count individually, including
+/// grouped names. This certifies a count, not parameter type compatibility.
+fn go_variadic(ps: Node, src: &str) -> Option<DeclaredArity> {
+    if ps.has_error() {
+        return None;
+    }
+    let mut names = BTreeSet::new();
+    let mut min = 0usize;
+    let mut params = kids(ps).peekable();
+    while let Some(p) = params.next() {
+        let tail = p.kind() == "variadic_parameter_declaration";
+        if !tail && p.kind() != "parameter_declaration" {
+            return None;
+        }
+        let ty = p.child_by_field_name("type")?;
+        let mut count = 0usize;
+        for i in 0..p.child_count() {
+            if p.field_name_for_child(i as u32) != Some("name") {
+                continue;
+            }
+            let id = p.child(i)?;
+            if id.kind() != "identifier" || id.is_missing() {
+                return None;
+            }
+            let id = text(id, src);
+            if id != "_" && !names.insert(id) {
+                return None;
+            }
+            count = count.checked_add(1)?;
+            if count > MAX_ARGS {
+                return None;
+            }
+        }
+        if count == 0 || ty.is_missing() {
+            return None;
+        }
+        if tail {
+            return (params.peek().is_none()
+                && count == 1
+                && ty.kind() == "type_identifier"
+                && min.checked_add(1)? <= MAX_ARGS)
+                .then_some(DeclaredArity::GoVariadic { min });
+        }
+        min = min.checked_add(count)?;
+        if min >= MAX_ARGS {
+            return None;
+        }
+    }
+    None
+}
+
+/// Count declared parameter positions, including one declaration with several
+/// Go names. Keep the existing fixed proof; only Go has a bounded new tail.
+pub(super) fn declared(n: Node, src: &str, go: bool, member: bool) -> Option<DeclaredArity> {
     if n.child_by_field_name("type_parameters").is_some() {
         return None;
     }
     let ps = n.child_by_field_name("parameters")?;
+    if go && kids(ps).any(|p| p.kind() == "variadic_parameter_declaration") {
+        return go_variadic(ps, src);
+    }
     let mut count = 0usize;
     let mut receiver = false;
     for (i, p) in kids(ps).enumerate() {
@@ -42,7 +113,7 @@ pub(super) fn declared(n: Node, go: bool, member: bool) -> Option<usize> {
             return None;
         }
     }
-    (go || member == receiver).then_some(count)
+    (go || member == receiver).then_some(DeclaredArity::Fixed(count))
 }
 
 /// A Go direct function-valued argument can be a tuple expansion. Without a

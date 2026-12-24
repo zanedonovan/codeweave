@@ -491,6 +491,7 @@ fn function_literal_with_changed_declaration_signature_does_not_keep_stale_membe
             base.replace("func()*C{return &C{}}", "func()(*C,int){return &C{},0}"),
             false,
         ),
+        (base.replace("Ping(){}", "Ping(rest ...int){}"), false),
         (base.replace("factory().Ping()", "factory().Ping(2)"), false),
         (base.replace("factory().Ping()", "factory(2).Ping()"), false),
         (base.into(), true),
@@ -635,12 +636,12 @@ fn named_factory_requires_both_observed_ordinary_argument_lists() {
         (
             "variadic factory",
             go.replace("New(c Config)", "New(c ...Config)"),
-            false,
+            true,
         ),
         (
             "variadic member",
             go.replace("Work(c Config)", "Work(c ...Config)"),
-            false,
+            true,
         ),
         (
             "tuple expansion",
@@ -839,4 +840,450 @@ fn named_go_pointer_route_uses_same_package_unique_declarations_and_compiler_aut
     put(&p, "provider.go", types);
     index(&mut db, &p, "r", &Default::default()).unwrap();
     assert_eq!(hit(&db), vec!["Base::Work"]);
+}
+
+
+// The first nine sources below reproduce the exact authored compiler/type
+// controls for fixed-prefix direct tails; no runtime/type-equivalence claim.
+#[test]
+fn named_go_variadic_direct_tails_observe_minima_and_exact_sites() {
+    let d = tempdir().unwrap();
+    let p = d.path();
+    let mut warm = Store::memory().unwrap();
+    let base = "package p\ntype Config struct{}\ntype W struct{}\nfunc (*W) Work(c Config){}\nfunc New(c Config) *W{return &W{}}\nfunc caller(){New(Config{}).Work(Config{})}\n";
+    let factory = base.replace("New(c Config)", "New(first, second Config, rest ...Config)");
+    let member = base.replace("Work(c Config)", "Work(first Config, rest ...Config)");
+    let args = |n: usize| vec!["Config{}"; n].join(",");
+    let mut cases = Vec::new();
+    for (n, want) in [(2, true), (3, true), (5, true), (1, false)] {
+        cases.push((
+            factory.replace(
+                "New(Config{}).Work(Config{})",
+                &format!("New({}).Work(Config{{}})", args(n)),
+            ),
+            want,
+        ));
+    }
+    for (n, want) in [(1, true), (2, true), (4, true), (0, false)] {
+        cases.push((
+            member.replace(
+                "New(Config{}).Work(Config{})",
+                &format!("New(Config{{}}).Work({})", args(n)),
+            ),
+            want,
+        ));
+    }
+    cases.push((
+        base.replace("New(c Config)", "New(c ...Config)").replace(
+            "func caller(){New(Config{}).Work(Config{})}",
+            "func caller(){items:=[]Config{{}};New(items...).Work(Config{})}",
+        ),
+        false,
+    ));
+    // Extra native-only control with an astral scalar before the raw call.
+    let astral = factory.replace(
+        "func caller(){New(Config{})",
+        "func caller(){/* 🧪 */New(Config{},Config{})",
+    );
+    cases.push((astral, true));
+    for (src, want) in cases {
+        put(p, "source.go", &src);
+        let report = index(&mut warm, p, "r", &Default::default()).unwrap();
+        assert!(report.published, "{src}");
+        let snap = warm.snapshot("r").unwrap().unwrap();
+        let expected = if want {
+            vec!["W::Work".to_owned()]
+        } else {
+            vec![]
+        };
+        assert_eq!(links(&snap, "caller"), expected, "{src}");
+        if want {
+            let (line, call) = src
+                .lines()
+                .enumerate()
+                .find(|(_, l)| l.starts_with("func caller()"))
+                .unwrap();
+            let col = call[..call.find("New(").unwrap()].encode_utf16().count() as u32;
+            let line = line as u32 + 1;
+            let raws = warm.raw_cache("r").unwrap();
+            let [(_, raw)] = raws.as_slice() else {
+                panic!("expected one raw file: {src}")
+            };
+            let caller = raw.nodes.iter().find(|n| n.name == "caller").unwrap();
+            let sites = raw
+                .references
+                .iter()
+                .filter(|r| {
+                    r.from_node_id == caller.id
+                        && r.reference_kind == "calls"
+                        && r.reference_name == "New().Work"
+                })
+                .map(|r| (r.line, r.column))
+                .collect::<Vec<_>>();
+            assert_eq!(sites, vec![(line, col)], "raw call: {src}");
+            let edge = snap.files[0]
+                .edges
+                .iter()
+                .filter(|e| e.metadata["basis"] == "scoped-factory-result" && e.source == caller.id)
+                .map(|e| (e.line, e.column))
+                .collect::<Vec<_>>();
+            assert_eq!(
+                edge,
+                vec![(Some(line), Some(col))],
+                "exact edge site: {src}"
+            );
+        }
+        let mut fresh = Store::memory().unwrap();
+        index(&mut fresh, p, "r", &Default::default()).unwrap();
+        let fresh = fresh.snapshot("r").unwrap().unwrap();
+        assert_eq!(snap.revision, fresh.revision);
+        assert_eq!(snap.files, fresh.files, "warm/fresh: {src}");
+    }
+    // The final positive input remains exact and is an actual no-op.
+    let before = warm.snapshot("r").unwrap().unwrap();
+    let again = index(&mut warm, p, "r", &Default::default()).unwrap();
+    assert!(!again.published);
+    assert_eq!((again.extracted, again.reused), (0, 1));
+    let after = warm.snapshot("r").unwrap().unwrap();
+    assert_eq!(before.revision, after.revision);
+    assert_eq!(before.files, after.files);
+}
+
+#[test]
+fn named_go_variadic_declaration_shape_and_argument_bounds() {
+    let d = tempdir().unwrap();
+    let p = d.path();
+    let mut db = Store::memory().unwrap();
+    let header = "package p\ntype Config struct{}\ntype W struct{}\nfunc (*W) Work(c Config){}\n";
+    let make = |params: &str, call: &str| {
+        format!("{header}func New({params}) *W{{return &W{{}}}}\nfunc caller(){{{call}.Work(Config{{}})}}\n")
+    };
+    let positive = make("c ...Config", "New(Config{})");
+    let entries = [
+        ("ordinary named tail", positive.clone(), true),
+        (
+            "blank names repeat legally",
+            make("_, _ Config, _ ...Config", "New(Config{},Config{})"),
+            true,
+        ),
+        ("unnamed tail", make("...Config", "New(Config{})"), false),
+        (
+            "unnamed member tail",
+            positive.replace("Work(c Config)", "Work(...Config)"),
+            false,
+        ),
+        (
+            "pointer tail element",
+            make("c ...*Config", "New(&Config{})"),
+            false,
+        ),
+        (
+            "slice tail element",
+            make("c ...[]Config", "New([]Config{})"),
+            false,
+        ),
+        (
+            "unnamed prefix",
+            make("Config, c ...Config", "New(Config{})"),
+            false,
+        ),
+        (
+            "duplicate named prefix and tail",
+            make("c Config, c ...Config", "New(Config{})"),
+            false,
+        ),
+        (
+            "duplicate grouped prefix",
+            make("a,a Config, tail ...Config", "New(Config{},Config{})"),
+            false,
+        ),
+        (
+            "nonfinal tail",
+            make("rest ...Config, head Config", "New(Config{})"),
+            false,
+        ),
+        (
+            "multiple tails",
+            make("a ...Config, b ...Config", "New(Config{})"),
+            false,
+        ),
+        (
+            "multiple-name tail",
+            make("a,b ...Config", "New(Config{})"),
+            false,
+        ),
+        (
+            "generic factory",
+            positive
+                .replace("func New(", "func New[T any](")
+                .replace("New(Config{}).Work", "New[Config](Config{}).Work"),
+            false,
+        ),
+        (
+            "tuple expansion",
+            make("a,b Config, rest ...Config", "New(pair())").replace(
+                "func caller()",
+                "func pair()(Config,Config){return Config{},Config{}}\nfunc caller()",
+            ),
+            false,
+        ),
+        (
+            "member explicit spread",
+            positive
+                .replace("Work(c Config)", "Work(rest ...Config)")
+                .replace(".Work(Config{})", ".Work([]Config{}...)"),
+            false,
+        ),
+    ];
+    for (label, src, want) in entries {
+        put(p, "source.go", &src);
+        let old = db.snapshot("r").unwrap();
+        match index(&mut db, p, "r", &Default::default()) {
+            Ok(_) => assert_eq!(
+                links(&db.snapshot("r").unwrap().unwrap(), "caller"),
+                if want {
+                    vec!["W::Work".to_owned()]
+                } else {
+                    vec![]
+                },
+                "{label}: {src}"
+            ),
+            Err(err) => {
+                assert!(
+                    matches!(
+                        label,
+                        "unnamed prefix"
+                            | "duplicate named prefix and tail"
+                            | "duplicate grouped prefix"
+                            | "nonfinal tail"
+                            | "multiple tails"
+                            | "multiple-name tail"
+                    ),
+                    "unexpected refusal for {label}: {err}"
+                );
+                // A malformed declaration can be refused, but valid unsupported
+                // declarations and argument syntax must still index.
+                let before = old.unwrap();
+                let after = db.snapshot("r").unwrap().unwrap();
+                assert_eq!(before.revision, after.revision);
+                assert_eq!(before.files, after.files);
+            }
+        }
+    }
+    let args = |n: usize| vec!["Config{}"; n].join(",");
+    let assert_raw_site = |db: &Store, label: &str| {
+        let raws = db.raw_cache("r").unwrap();
+        let [(_, raw)] = raws.as_slice() else {
+            panic!("expected one raw file: {label}");
+        };
+        let caller = raw.nodes.iter().find(|n| n.name == "caller").unwrap();
+        let sites = raw
+            .references
+            .iter()
+            .filter(|r| {
+                r.from_node_id == caller.id
+                    && r.reference_kind == "calls"
+                    && r.reference_name == "New().Work"
+            })
+            .map(|r| (r.line, r.column))
+            .collect::<Vec<_>>();
+        assert_eq!(sites, vec![(6, 14)], "{label}");
+    };
+    // The pinned Go grammar can parse a long grouped prefix as unnamed
+    // parameters even without an error node. Preserve the exact old grouped
+    // fixture: a valid Go spelling is not proof of the missing named fields.
+    let grouped = (0..31)
+        .map(|i| format!("p{i}"))
+        .collect::<Vec<_>>()
+        .join(",");
+    let declaration = format!("{grouped} Config, rest ...Config");
+    let src = make(&declaration, &format!("New({})", args(31)));
+    put(p, "source.go", &src);
+    index(&mut db, p, "r", &Default::default()).unwrap();
+    assert!(links(&db.snapshot("r").unwrap().unwrap(), "caller").is_empty());
+    assert_raw_site(&db, "parser-opaque grouped 31/31");
+
+    // Individually typed names isolate the declaration/observed count bounds
+    // from that parser ambiguity; small grouped-name positives remain above.
+    let named_prefix = |n: usize| {
+        (0..n)
+            .map(|i| format!("p{i} Config"))
+            .collect::<Vec<_>>()
+            .join(",")
+    };
+    for (prefix, observed, want) in [
+        (31, 30, false),
+        (31, 31, true),
+        (31, 32, true),
+        (31, 33, false),
+        (32, 32, false),
+    ] {
+        let declaration = format!("{}, rest ...Config", named_prefix(prefix));
+        let call = format!("New({})", args(observed));
+        let src = make(&declaration, &call);
+        put(p, "source.go", &src);
+        index(&mut db, p, "r", &Default::default()).unwrap();
+        assert_eq!(
+            links(&db.snapshot("r").unwrap().unwrap(), "caller"),
+            if want {
+                vec!["W::Work".to_owned()]
+            } else {
+                vec![]
+            },
+            "factory {prefix}/{observed}"
+        );
+        assert_raw_site(&db, &format!("factory {prefix}/{observed}"));
+        let src=format!("package p\ntype Config struct{{}}\ntype W struct{{}}\nfunc (*W) Work({declaration}){{}}\nfunc New() *W{{return &W{{}}}}\nfunc caller(){{New().Work({})}}\n",args(observed));
+        put(p, "source.go", &src);
+        index(&mut db, p, "r", &Default::default()).unwrap();
+        assert_eq!(
+            links(&db.snapshot("r").unwrap().unwrap(), "caller"),
+            if want {
+                vec!["W::Work".to_owned()]
+            } else {
+                vec![]
+            },
+            "member {prefix}/{observed}"
+        );
+        assert_raw_site(&db, &format!("member {prefix}/{observed}"));
+    }
+    put(p, "source.go", &positive);
+    index(&mut db, p, "r", &Default::default()).unwrap();
+    assert_eq!(
+        links(&db.snapshot("r").unwrap().unwrap(), "caller"),
+        vec!["W::Work"]
+    );
+}
+
+#[test]
+fn named_go_variadic_nearest_and_compiler_authority_retract_in_pinned_view() {
+    use cg_core::{CatalogEdgeScope, LocalIndexRequest};
+    let d = tempdir().unwrap();
+    let p = d.path().join("project");
+    let provider="package p\ntype Config struct{}\ntype Base struct{}\nfunc (*Base) Work(rest ...Config){}\n";
+    let embedding = "package p\ntype W struct{ *Base }\n";
+    let factory = "package p\nfunc New(rest ...Config) W{return W{&Base{}}}\n";
+    let caller = "package p\nfunc caller(){New().Work()}\n";
+    for (file, src) in [
+        ("provider.go", provider),
+        ("embedding.go", embedding),
+        ("factory.go", factory),
+        ("consumer.go", caller),
+    ] {
+        put(&p, file, src);
+    }
+    let path = d.path().join("graph.sqlite");
+    let mut w = Store::open(&path).unwrap();
+    index(&mut w, &p, "r", &Default::default()).unwrap();
+    let old = w.snapshot("r").unwrap().unwrap();
+    assert_eq!(links(&old, "caller"), vec!["Base::Work"]);
+    let caller_id = old
+        .files
+        .iter()
+        .flat_map(|f| &f.nodes)
+        .find(|n| n.name == "caller")
+        .unwrap()
+        .id
+        .clone();
+    let target_id = old
+        .files
+        .iter()
+        .flat_map(|f| &f.nodes)
+        .find(|n| n.qualified_name == "Base::Work")
+        .unwrap()
+        .id
+        .clone();
+    let query = LocalIndexRequest::Edges {
+        ids: vec![caller_id],
+        scope: CatalogEdgeScope::Outgoing,
+        kinds: vec!["calls".into()],
+    };
+    let reader = Store::open_read_only(&path).unwrap();
+    let pinned = reader.read_view().unwrap();
+    let prior = serde_json::to_value(pinned.inspect_index("r", &query).unwrap()).unwrap();
+    assert!(prior["edges"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|e| e["target"] == target_id));
+    // The closer declaration still competes even when its minimum is unmet
+    // or its variadic element is outside the supported declaration profile.
+    for nearer in [
+        "func (W) Work(head Config, rest ...Config){}",
+        "func (W) Work(rest ...*Config){}",
+    ] {
+        put(&p, "embedding.go", &format!("{embedding}{nearer}\n"));
+        index(&mut w, &p, "r", &Default::default()).unwrap();
+        assert!(
+            links(&w.snapshot("r").unwrap().unwrap(), "caller").is_empty(),
+            "{nearer}"
+        );
+        assert_eq!(
+            serde_json::to_value(pinned.inspect_index("r", &query).unwrap()).unwrap(),
+            prior
+        );
+        let current =
+            serde_json::to_value(w.read_view().unwrap().inspect_index("r", &query).unwrap())
+                .unwrap();
+        assert_ne!(current["revision"], prior["revision"]);
+        assert!(current["edges"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|e| e["target"] != target_id));
+        let mut fresh = Store::memory().unwrap();
+        index(&mut fresh, &p, "r", &Default::default()).unwrap();
+        assert_eq!(
+            w.snapshot("r").unwrap().unwrap().files,
+            fresh.snapshot("r").unwrap().unwrap().files
+        );
+    }
+    drop(pinned);
+    put(&p, "embedding.go", embedding);
+    index(&mut w, &p, "r", &Default::default()).unwrap();
+    assert_eq!(
+        links(&w.snapshot("r").unwrap().unwrap(), "caller"),
+        vec!["Base::Work"]
+    );
+    for file in ["provider.go", "embedding.go", "factory.go", "consumer.go"] {
+        let proof = d.path().join(format!("{file}.scip"));
+        let mut bytes = vec![0x12, 2 + file.len() as u8, 0x0a, file.len() as u8];
+        bytes.extend(file.as_bytes());
+        fs::write(&proof, bytes).unwrap();
+        let mut authority = Store::memory().unwrap();
+        index(&mut authority, &p, "r", &Default::default()).unwrap();
+        assert_eq!(
+            links(&authority.snapshot("r").unwrap().unwrap(), "caller"),
+            vec!["Base::Work"]
+        );
+        index(
+            &mut authority,
+            &p,
+            "r",
+            &cg_indexer::IndexOptions {
+                scip: vec![proof],
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert!(
+            links(&authority.snapshot("r").unwrap().unwrap(), "caller").is_empty(),
+            "{file}"
+        );
+    }
+    fs::remove_file(p.join("provider.go")).unwrap();
+    index(&mut w, &p, "r", &Default::default()).unwrap();
+    assert!(links(&w.snapshot("r").unwrap().unwrap(), "caller").is_empty());
+    put(&p, "provider.go", provider);
+    index(&mut w, &p, "r", &Default::default()).unwrap();
+    assert_eq!(
+        links(&w.snapshot("r").unwrap().unwrap(), "caller"),
+        vec!["Base::Work"]
+    );
+    let mut fresh = Store::memory().unwrap();
+    index(&mut fresh, &p, "r", &Default::default()).unwrap();
+    assert_eq!(
+        w.snapshot("r").unwrap().unwrap().files,
+        fresh.snapshot("r").unwrap().unwrap().files
+    );
 }

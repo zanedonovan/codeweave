@@ -5,7 +5,7 @@ use cg_core::{GraphFile, Reference};
 use std::collections::{BTreeMap, BTreeSet};
 use tree_sitter::Node;
 mod site;
-use site::Arity;
+use site::{Arity, DeclaredArity};
 
 fn kids(n: Node<'_>) -> impl Iterator<Item = Node<'_>> {
     (0..n.named_child_count())
@@ -83,13 +83,13 @@ struct Factory {
     path: String,
     result: String,
     pointer: bool,
-    arity: Option<usize>,
+    arity: Option<DeclaredArity>,
 }
 #[derive(Clone)]
 struct Member {
     id: String,
     pointer: bool,
-    arity: Option<usize>,
+    arity: Option<DeclaredArity>,
 }
 struct Parent {
     name: String,
@@ -149,7 +149,7 @@ fn add_method(
             arity: if unproved {
                 None
             } else {
-                site::declared(n, go, true)
+                site::declared(n, src, go, true)
             },
         });
 }
@@ -302,7 +302,8 @@ impl Groups {
                             path: file.path.clone(),
                             result: concrete.map_or("", |t| t.0).into(),
                             pointer: concrete.is_some_and(|t| t.1),
-                            arity: (!go_unproved && concrete.is_some()).then_some(0),
+                            arity: (!go_unproved && concrete.is_some())
+                                .then_some(DeclaredArity::Fixed(0)),
                         });
                     }
                     continue;
@@ -505,7 +506,7 @@ impl Groups {
                                 arity: if go_unproved {
                                     None
                                 } else {
-                                    site::declared(n, true, false)
+                                    site::declared(n, src, true, false)
                                 },
                             });
                         }
@@ -633,7 +634,7 @@ impl Groups {
                                 arity: if rust_unproved(fun) {
                                     None
                                 } else {
-                                    site::declared(fun, false, false)
+                                    site::declared(fun, src, false, false)
                                 },
                             });
                     }
@@ -694,7 +695,9 @@ impl Groups {
         let [arity] = self.sites.get(&file.path)?.get(&site)?.as_slice() else {
             return None;
         };
-        if proof.arity != Some(arity.inner) || covered.contains(proof.path.as_str()) {
+        if !proof.arity.is_some_and(|a| a.accepts(arity.inner))
+            || covered.contains(proof.path.as_str())
+        {
             return None;
         }
         let result = proof.result.as_str();
@@ -710,7 +713,8 @@ impl Groups {
             };
             if arity.inner != 0
                 || arity.outer != 0
-                || member.arity != Some(0)
+                || proof.arity != Some(DeclaredArity::Fixed(0))
+                || member.arity != Some(DeclaredArity::Fixed(0))
                 || (member.pointer && !proof.pointer)
             {
                 return None;
@@ -759,7 +763,8 @@ impl Groups {
                 let [(m, pointer_route)] = matches.as_slice() else {
                     return None;
                 };
-                return (m.arity == Some(arity.outer) && (!go || !m.pointer || *pointer_route))
+                return (m.arity.is_some_and(|a| a.accepts(arity.outer))
+                    && (!go || !m.pointer || *pointer_route))
                     .then(|| m.id.clone());
             }
             level = next;
