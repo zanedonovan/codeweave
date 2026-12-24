@@ -13,6 +13,11 @@ On supported identity-bound local hosts, `sync ROOT --path PATH...` MAY first in
 - **THEN** the new branch refuses without silently creating, clearing, rebinding, replacing or fully scanning that repository, without returning a successful partial result
 - **AND** a failing initial source/policy preflight creates no database or lease, a previously absent main archive with any stale sidecar name is not authorized for initialization, and an already-created empty archive on later failure is not claimed to have been physically removed.
 
+#### Scenario: Preserve the ordinary scoped lexical rejection before writer admission
+- **WHEN** a selected request is not an exclusively supported file-local profile and contains an invalid ordinary scoped path or mixes ordinary and file-local paths
+- **THEN** the CLI uses the existing ordinary lexical validator before opening the writer, preserves its precise rejection cause (noncanonical, excluded or unsupported plain source) alongside the full-sync context, and refuses the complete batch
+- **AND** the refusal creates no database or writer lease for an absent archive, changes no published graph or revision for an existing archive, and does not normalize or broaden source acquisition.
+
 #### Scenario: Explicitly widen selected scope
 - **WHEN** an operator requests a different selected set or a tracked path has become missing, or an explicitly configured full reconciliation is separately requested
 - **THEN** the initial selected-only profile refuses unsupported selected changes rather than deleting unrelated facts or broadening its source reads

@@ -7,9 +7,11 @@
 - [ ] Actual unchanged complete original 48-body final replay through same transport, preserve exact prior raw and report two possible gains only if observed. Actual targeted named tests covering existing meaningful missed paths, viable compiled selected mutants and actual restored baselines. No synthetic green or duplicate denominator.
 - [ ] Independent final source and QA receipt RO, scoped local commits, exact current artifact source/CLI/probe hash, resource drain and final integration replay. No user DB, remote, stable-release or token-efficiency claim. Whole independent qualification remains separate.
 
-Owner-stage evidence (`verification/selected_file_local32/stage.json`):
+Owner-stage evidence:
 - Actual old `.74` full48 receipt was 46/48; both expected old refusals independently bound. Synthetic old no-read controls actual.
 - Actual selected-first core/VFS/extractor/acquisition/CLI tests: 37/37. Exact same-set edit/no-op, pinned reader, explicit full transition equal to independent full fresh, changed set/selected missing refusal, old repair refusal, actual archive and scope negatives.
 - Actual bounded Linux inotify selected reads and no unselected open/access or directory enumeration; actual compiled extra acquisition mutation killed, pristine recompiled green. Actual external-commit admission and transaction fence rollback checked.
 - Actual unchanged two-body repeat: reference 2/2, native 2/2. Initial bootstrap harness rejection is retained separately. The complete unchanged 48-body integrated replay has not yet run.
 - Remaining: independent same-set selected warm/fresh equality, dedicated selected-profile SQLite/FK and cancellation controls; no Mac-insensitive-volume test or Mac support claim. Full integrated source/CLI/probes and qualification remain pending.
+
+- [ ] Correct the observed integrated ordinary lexical diagnostic regression; exercise fresh and warm refusal of unsafe, excluded, unsupported and mixed selected paths before writer acquisition. Preserve the unchanged prior failing test.

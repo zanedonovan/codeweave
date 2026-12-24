@@ -570,7 +570,10 @@ pub fn run() -> Result<()> {
                 return out(selected_file_local::sync(&db,&id,&index.path,&selected)?,compact);
             }
             // Unsupported mixed scopes do not enter the ordinary writer.
-            ensure!(selected.iter().all(|p|cg_indexer::is_scoped_source_path(p)),"full sync required: unsupported selected source or mixed profile");
+            for path in &selected {
+                cg_indexer::validate_scoped_source_path(path)
+                    .context("full sync required: unsupported selected source or mixed profile")?;
+            }
             ensure!(
                 db.is_file(),
                 "full sync required: graph database does not exist"

@@ -340,6 +340,55 @@ mod selected_first {
         (t, root, db)
     }
     #[test]
+    fn selected_dispatch_preserves_lexical_causes_before_writer() {
+        let (t, root, db) = setup();
+        fs::write(root.join("ordinary.ts"), "export function ordinary(){return 1;}\n").unwrap();
+        let outside = t.path().join("external.ts");
+        fs::write(&outside, "UNREAD_EXTERNAL_MARKER_9284").unwrap();
+        let root = root.to_str().unwrap();
+        let cases: &[(&[&str], &str)] = &[
+            (&["../external.ts"], "noncanonical"),
+            (&["src//x.ts"], "noncanonical"),
+            (&[".hidden.ts"], "noncanonical"),
+            (&["node_modules/x.ts"], "excluded"),
+            (&["src/x.tsx"], "plain .ts"),
+            (&["types.d.ts"], "plain .ts"),
+            (&["ordinary.ts", "app.yaml"], "plain .ts"),
+            (&["app.yaml", "ordinary.ts"], "plain .ts"),
+        ];
+        let reject = |paths: &[&str], cause: &str| {
+            let mut args = vec!["--repo", "r", "sync", root];
+            for path in paths {
+                args.extend(["--path", *path]);
+            }
+            let o = cmd(&db, &args);
+            let stderr = String::from_utf8_lossy(&o.stderr);
+            assert!(!o.status.success(), "{args:?}");
+            assert!(
+                stderr.contains("full sync required") && stderr.contains(cause),
+                "{args:?}: {stderr}"
+            );
+            assert!(o.stdout.is_empty(), "{args:?}");
+            assert_eq!(fs::read_to_string(&outside).unwrap(), "UNREAD_EXTERNAL_MARKER_9284");
+        };
+        for &(paths, cause) in cases {
+            reject(paths, cause);
+            assert!(!db.exists());
+            for suffix in ["graph.sqlite.writer.lock", "graph.sqlite-wal", "graph.sqlite-shm", "graph.sqlite-journal"] {
+                assert!(!db.with_file_name(suffix).exists(), "{suffix}");
+            }
+        }
+        let first = ok(&db, &["--repo", "r", "--json", "index", root]);
+        let old = first["revision"].as_str().unwrap().to_owned();
+        let main = fs::read(&db).unwrap();
+        for &(paths, cause) in cases {
+            reject(paths, cause);
+            assert_eq!(fs::read(&db).unwrap(), main);
+            assert_eq!(cg_core::Store::open_read_only(&db).unwrap().revision("r").unwrap().unwrap(), old);
+        }
+    }
+
+    #[test]
     fn actual_selected_first_warm_and_explicit_full_transition() {
         let (_t, root, db) = setup();
         let root = root.to_str().unwrap();

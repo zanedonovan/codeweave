@@ -182,7 +182,13 @@ pub fn checkout_identity(root: &Path, fd: &File) -> Result<String> {
 }
 /// Lexical admission only. Being a candidate never certifies a checkout, file or snapshot.
 pub fn is_scoped_source_path(path: &str) -> bool {
-    policy::path(path).is_ok()
+    validate_scoped_source_path(path).is_ok()
+}
+
+/// Lexical admission with the exact ordinary profile rejection cause.
+/// This performs no filesystem acquisition or writer operation.
+pub fn validate_scoped_source_path(path: &str) -> Result<()> {
+    policy::path(path)
 }
 /// This rejection precedes publication: a watcher may safely try a full scan.
 #[derive(Debug)]
