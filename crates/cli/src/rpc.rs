@@ -174,9 +174,15 @@ impl GraphHandler {
 }
 const BASE_INSTRUCTIONS: &str = "Read-only indexed snapshots, not the live filesystem. Use tools/list for the available operations and selectors.";
 pub(crate) fn info(instructions: impl Into<String>) -> ServerConfig {
-    ServerConfig::new(ServerCapabilities::builder().enable_tools().build())
-        .with_server_info(Implementation::new("codeweave", env!("CARGO_PKG_VERSION")))
-        .with_instructions(instructions)
+    ServerConfig::new(
+        ServerCapabilities::builder()
+            .enable_tools()
+            .enable_resources()
+            .enable_prompts()
+            .build(),
+    )
+    .with_server_info(Implementation::new("codeweave", env!("CARGO_PKG_VERSION")))
+    .with_instructions(instructions)
 }
 pub(crate) fn cancelled() -> ErrorData {
     ErrorData::internal_error("request cancelled", None)

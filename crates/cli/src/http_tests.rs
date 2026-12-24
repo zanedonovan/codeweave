@@ -281,6 +281,73 @@ async fn dashboard_literal_mode_queries_only_its_own_stored_source() {
     assert!(!body.contains("def team_marker(): pass"));
 }
 
+/// Empty discovery is a negotiated SDK capability, not access to content.
+pub(crate) async fn assert_empty_inventories(
+    peer: &rmcp::service::Peer<rmcp::RoleClient>,
+    version: &rmcp::model::ProtocolVersion,
+) {
+    use rmcp::{
+        model::{
+            ErrorCode, GetPromptRequestParams, ReadResourceRequestParams, SubscribeRequestParams,
+            SubscriptionFilter, UnsubscribeRequestParams,
+        },
+        ServiceError,
+    };
+    fn unavailable<T>(result: Result<T, ServiceError>, method: &str) {
+        match result {
+            Err(ServiceError::McpError(error)) => {
+                assert_eq!(error.code, ErrorCode::METHOD_NOT_FOUND);
+                assert_eq!(error.message, method);
+                assert!(error.data.is_none());
+            }
+            _ => panic!("expected SDK method-not-found response"),
+        }
+    }
+    let resources = peer.list_resources(None).await.unwrap();
+    assert!(resources.resources.is_empty());
+    assert!(resources.next_cursor.is_none());
+    let templates = peer.list_resource_templates(None).await.unwrap();
+    assert!(templates.resource_templates.is_empty());
+    assert!(templates.next_cursor.is_none());
+    let prompts = peer.list_prompts(None).await.unwrap();
+    assert!(prompts.prompts.is_empty());
+    assert!(prompts.next_cursor.is_none());
+    let uri = "file:///not-an-indexed-resource";
+    unavailable(
+        peer.read_resource_once(ReadResourceRequestParams::new(uri))
+            .await,
+        "resources/read",
+    );
+    unavailable(
+        peer.get_prompt_once(GetPromptRequestParams::new("not-an-indexed-prompt"))
+            .await,
+        "prompts/get",
+    );
+    if version.has_initialize() {
+        #[allow(deprecated)]
+        {
+            unavailable(
+                peer.subscribe(SubscribeRequestParams::new(uri)).await,
+                "resources/subscribe",
+            );
+            unavailable(
+                peer.unsubscribe(UnsubscribeRequestParams::new(uri)).await,
+                "resources/unsubscribe",
+            );
+        }
+    } else {
+        unavailable(
+            peer.listen(
+                SubscriptionFilter::builder()
+                    .resource_subscription(uri)
+                    .build(),
+            )
+            .await,
+            "subscriptions/listen",
+        );
+    }
+}
+
 /// A real rmcp client speaks to a TCP server, not a local mock dispatcher.
 #[tokio::test]
 async fn official_client_discovers_and_calls_graph_over_json_and_sse() {
@@ -322,7 +389,16 @@ async fn official_client_discovers_and_calls_graph_over_json_and_sse() {
                 .serve_with_lifecycle(transport, mode)
                 .await
                 .unwrap();
-            assert_eq!(client.peer_info().unwrap().protocol_version, version);
+            let info = client.peer_info().unwrap();
+            assert_eq!(info.protocol_version, version);
+            let resources = info.capabilities.resources.as_ref().unwrap();
+            assert_ne!(resources.subscribe, Some(true));
+            assert_ne!(resources.list_changed, Some(true));
+            assert_ne!(
+                info.capabilities.prompts.as_ref().unwrap().list_changed,
+                Some(true)
+            );
+            assert_empty_inventories(client.peer(), &version).await;
             let tools = client.list_tools(None).await.unwrap();
             assert_eq!(tools.tools.len(), 9);
             let cp = CallToolRequestParams::new("spannercg_node").with_arguments(
@@ -340,6 +416,37 @@ async fn official_client_discovers_and_calls_graph_over_json_and_sse() {
         }
     }
     server.abort();
+}
+
+#[tokio::test]
+async fn inventory_discovery_preserves_http_authorization_and_origin() {
+    let dir = tempdir().unwrap();
+    let token = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    let app = domain(&dir.path().join("graph"), "repo", "m", token);
+    for route in ["/mcp", "/mcp/sse"] {
+        for method in ["resources/list", "resources/templates/list", "prompts/list"] {
+            let body = json!({"jsonrpc":"2.0","id":1,"method":method});
+            for auth in [None, Some("Bearer wrong-token")] {
+                assert_eq!(
+                    req(&app, "POST", route, auth, body.clone(), None).await.0,
+                    StatusCode::UNAUTHORIZED
+                );
+            }
+            assert_eq!(
+                req(
+                    &app,
+                    "POST",
+                    route,
+                    Some(&format!("Bearer {token}")),
+                    body,
+                    Some(("origin", "https://untrusted.example"))
+                )
+                .await
+                .0,
+                StatusCode::FORBIDDEN
+            );
+        }
+    }
 }
 
 #[tokio::test]

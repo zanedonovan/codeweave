@@ -169,6 +169,209 @@ mod forward_tests {
     use crate::{catalog::Catalog, rpc::GraphHandler};
     use rmcp::{model::RequestId, ServiceExt};
     #[tokio::test]
+    async fn remote_inventories_are_not_forwarded() {
+        use rmcp::model::{
+            ErrorCode, GetPromptRequestParams, GetPromptResponse, ListPromptsResult,
+            ListResourceTemplatesResult, ListResourcesResult, Prompt, ReadResourceRequestParams,
+            ReadResourceResponse, Resource, ResourceTemplate, ServerCapabilities,
+            SubscribeRequestParams, UnsubscribeRequestParams,
+        };
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        #[derive(Clone, Default)]
+        struct InventoryServer(Arc<AtomicUsize>);
+        impl InventoryServer {
+            fn denied<T>(&self) -> Result<T, ErrorData> {
+                self.0.fetch_add(1, Ordering::SeqCst);
+                Err(ErrorData::invalid_params("remote observed request", None))
+            }
+        }
+        impl ServerHandler for InventoryServer {
+            fn get_info(&self) -> ServerConfig {
+                ServerConfig::new(
+                    ServerCapabilities::builder()
+                        .enable_resources()
+                        .enable_prompts()
+                        .build(),
+                )
+            }
+            async fn list_resources(
+                &self,
+                _: Option<PaginatedRequestParams>,
+                _: RequestContext<RoleServer>,
+            ) -> Result<ListResourcesResult, ErrorData> {
+                self.0.fetch_add(1, Ordering::SeqCst);
+                let mut result = ListResourcesResult::default();
+                result
+                    .resources
+                    .push(Resource::new("fixture://remote", "remote"));
+                Ok(result)
+            }
+            async fn list_resource_templates(
+                &self,
+                _: Option<PaginatedRequestParams>,
+                _: RequestContext<RoleServer>,
+            ) -> Result<ListResourceTemplatesResult, ErrorData> {
+                self.0.fetch_add(1, Ordering::SeqCst);
+                let mut result = ListResourceTemplatesResult::default();
+                result
+                    .resource_templates
+                    .push(ResourceTemplate::new("fixture://{name}", "remote"));
+                Ok(result)
+            }
+            async fn list_prompts(
+                &self,
+                _: Option<PaginatedRequestParams>,
+                _: RequestContext<RoleServer>,
+            ) -> Result<ListPromptsResult, ErrorData> {
+                self.0.fetch_add(1, Ordering::SeqCst);
+                let mut result = ListPromptsResult::default();
+                result
+                    .prompts
+                    .push(Prompt::new("remote", None::<String>, None));
+                Ok(result)
+            }
+            async fn read_resource(
+                &self,
+                _: ReadResourceRequestParams,
+                _: RequestContext<RoleServer>,
+            ) -> Result<ReadResourceResponse, ErrorData> {
+                self.denied()
+            }
+            async fn get_prompt(
+                &self,
+                _: GetPromptRequestParams,
+                _: RequestContext<RoleServer>,
+            ) -> Result<GetPromptResponse, ErrorData> {
+                self.denied()
+            }
+            async fn subscribe(
+                &self,
+                _: SubscribeRequestParams,
+                _: RequestContext<RoleServer>,
+            ) -> Result<(), ErrorData> {
+                self.denied()
+            }
+            async fn unsubscribe(
+                &self,
+                _: UnsubscribeRequestParams,
+                _: RequestContext<RoleServer>,
+            ) -> Result<(), ErrorData> {
+                self.denied()
+            }
+        }
+        fn direct_denied<T>(result: Result<T, ServiceError>, code: ErrorCode) {
+            match result {
+                Err(ServiceError::McpError(error)) => assert_eq!(error.code, code),
+                _ => panic!("expected remote control error"),
+            }
+        }
+        // The configured bridge exposes the SDK stdio Initialize transport.
+        // Modern Discover is exercised by the actual HTTP/SSE test, not forced
+        // over this SDK async-rw stream where it is unsupported.
+        let version = ProtocolVersion::V_2025_11_25;
+        let identity = || {
+            let mut cfg = ClientConfig::default();
+            cfg.protocol_version = version.clone();
+            cfg
+        };
+        let server = InventoryServer::default();
+        let calls = server.0.clone();
+        let (a, b) = tokio::io::duplex(32768);
+        let (remote_server, remote_client) = tokio::time::timeout(Duration::from_secs(5), async {
+            tokio::join!(
+                server.serve(a),
+                identity().serve_with_lifecycle(b, ClientLifecycleMode::Initialize)
+            )
+        })
+        .await
+        .expect("remote handshake");
+        let (remote_server, remote_client) = (remote_server.unwrap(), remote_client.unwrap());
+        let peer = remote_client.peer();
+        // Prove the remote would observe every request; a default -32601
+        // on both ends would otherwise hide accidental forwarding.
+        assert_eq!(peer.list_resources(None).await.unwrap().resources.len(), 1);
+        assert_eq!(
+            peer.list_resource_templates(None)
+                .await
+                .unwrap()
+                .resource_templates
+                .len(),
+            1
+        );
+        assert_eq!(peer.list_prompts(None).await.unwrap().prompts.len(), 1);
+        direct_denied(
+            peer.read_resource_once(ReadResourceRequestParams::new("fixture://remote"))
+                .await,
+            ErrorCode::INVALID_PARAMS,
+        );
+        direct_denied(
+            peer.get_prompt_once(GetPromptRequestParams::new("remote"))
+                .await,
+            ErrorCode::INVALID_PARAMS,
+        );
+        #[allow(deprecated)]
+        {
+            direct_denied(
+                peer.subscribe(SubscribeRequestParams::new("fixture://remote"))
+                    .await,
+                ErrorCode::INVALID_PARAMS,
+            );
+            direct_denied(
+                peer.unsubscribe(UnsubscribeRequestParams::new("fixture://remote"))
+                    .await,
+                ErrorCode::INVALID_PARAMS,
+            );
+        }
+        let expected = 7;
+        assert_eq!(calls.load(Ordering::SeqCst), expected);
+        let bridge = ForwardTools {
+            remote: peer.clone(),
+            admission: ReadAdmission::new(Arc::new(Semaphore::new(1)), true),
+        };
+        let (a, b) = tokio::io::duplex(32768);
+        let (local_server, local_client) = tokio::time::timeout(Duration::from_secs(5), async {
+            tokio::join!(
+                bridge.serve(a),
+                identity().serve_with_lifecycle(b, ClientLifecycleMode::Initialize)
+            )
+        })
+        .await
+        .expect("local bridge handshake");
+        let (local_server, local_client) = (local_server.unwrap(), local_client.unwrap());
+        let info = local_client.peer_info().unwrap();
+        assert_eq!(info.protocol_version, version);
+        assert!(info.capabilities.resources.is_some());
+        assert!(info.capabilities.prompts.is_some());
+        tokio::time::timeout(
+            Duration::from_secs(5),
+            crate::http_tests::assert_empty_inventories(local_client.peer(), &version),
+        )
+        .await
+        .expect("bridge inventory and denied methods");
+        assert_eq!(
+            calls.load(Ordering::SeqCst),
+            expected,
+            "inventory/content/subscription requests must not be forwarded"
+        );
+        tokio::time::timeout(Duration::from_secs(5), local_client.cancel())
+            .await
+            .expect("local client cancel")
+            .unwrap();
+        tokio::time::timeout(Duration::from_secs(5), local_server.waiting())
+            .await
+            .expect("local server drain")
+            .unwrap();
+        tokio::time::timeout(Duration::from_secs(5), remote_client.cancel())
+            .await
+            .expect("remote client cancel")
+            .unwrap();
+        tokio::time::timeout(Duration::from_secs(5), remote_server.waiting())
+            .await
+            .expect("remote server drain")
+            .unwrap();
+    }
+
+    #[tokio::test]
     async fn actual_sdk_queued_cancellation_and_forwarded_indexed_read() {
         use crate::read_admission::{PENDING_LIMIT, WAIT_LIMIT};
         use rmcp::{
