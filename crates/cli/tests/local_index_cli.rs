@@ -754,3 +754,6 @@ fn local_catalog_legacy_configuration_guard_applies_to_catalog_and_batch() -> Re
     assert_archive_unchanged(&db, before)?;
     Ok(())
 }
+
+#[path = "local_index_cli/navigation.rs"]
+mod navigation;

@@ -11,6 +11,8 @@ mod http;
 mod http_tests;
 mod lifecycle;
 mod local_index_cli;
+mod local_navigation_cli;
+mod local_transport;
 mod local_status;
 mod local_maintenance;
 mod managed_archive;
@@ -188,6 +190,12 @@ enum Cmd {
     Repos,
     /// Inspect exact local metadata from one explicitly selected published view (JSON stdin/stdout).
     InspectIndex {
+        /// Require this exact current published revision.
+        #[arg(long)]
+        revision: Option<String>,
+    },
+    /// Navigate exact source-free graph evidence in one explicitly selected view (JSON stdin/stdout).
+    NavigateIndex {
         /// Require this exact current published revision.
         #[arg(long)]
         revision: Option<String>,
@@ -868,17 +876,16 @@ pub fn run() -> Result<()> {
         }
         Cmd::Repos => ("list_repos", json!({})),
         Cmd::InspectIndex { revision } => {
-            let selected = |id| {
-                matches!(
-                    matches.value_source(id),
-                    Some(clap::parser::ValueSource::CommandLine | clap::parser::ValueSource::EnvVariable)
-                )
-            };
-            ensure!(
-                selected("db") && selected("repo"),
-                "inspect-index requires explicit --db and --repo (or SPANNERCG_DB and SPANNERCG_REPO)"
-            );
+            local_transport::require_explicit_selection(&matches, "inspect-index")?;
             return local_index_cli::run(
+                &db,
+                repo.as_deref().context("missing explicit repo")?,
+                revision.as_deref(),
+            );
+        }
+        Cmd::NavigateIndex { revision } => {
+            local_transport::require_explicit_selection(&matches, "navigate-index")?;
+            return local_navigation_cli::run(
                 &db,
                 repo.as_deref().context("missing explicit repo")?,
                 revision.as_deref(),

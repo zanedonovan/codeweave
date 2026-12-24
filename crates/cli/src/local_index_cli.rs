@@ -1,39 +1,14 @@
 //! Local stdin/stdout transport for source-free metadata from one published view.
-use anyhow::{ensure, Context, Result};
+#[cfg(test)]
+use super::local_transport::REQUEST_BYTES;
+use super::local_transport::{self, object};
+use anyhow::Result;
 use cg_core::{BatchNode, CatalogEdgeScope, CatalogNodeSelector, LocalIndexRequest, ReadView};
-use serde::de::{value::MapAccessDeserializer, MapAccess, Visitor};
-use serde::{Deserialize, Deserializer, Serialize};
-use std::{
-    collections::BTreeMap,
-    fmt,
-    io::{self, Read, Write},
-    marker::PhantomData,
-    path::Path,
-};
+use serde::{Deserialize, Serialize};
+use std::{collections::BTreeMap, io::Read, path::Path};
 
-const REQUEST_BYTES: usize = 2 * 1024 * 1024;
 const CATALOG_REPLY_BYTES: usize = 512 * 1024;
 const BATCH_REPLY_BYTES: usize = 4 * 1024 * 1024;
-
-// Require objects, not serde's alternative sequence representations of structs.
-// Deserialize the map directly so duplicate (including escaped) keys survive.
-fn object<'de, D, T>(d: D) -> std::result::Result<T, D::Error>
-where
-    D: Deserializer<'de>,
-    T: Deserialize<'de>,
-{
-    struct Object<T>(PhantomData<T>);
-    impl<'de, T: Deserialize<'de>> Visitor<'de> for Object<T> {
-        type Value = T;
-        fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-            f.write_str("a JSON object")
-        }
-        fn visit_map<A: MapAccess<'de>>(self, map: A) -> std::result::Result<T, A::Error> {
-            T::deserialize(MapAccessDeserializer::new(map))
-        }
-    }
-    d.deserialize_map(Object(PhantomData))
-}
 
 // The transport has one extra operation and deliberately uses an empty struct
 // for stats (rejecting unexpected fields even for an otherwise unit variant).
@@ -84,47 +59,10 @@ impl From<WireRequest> for Request {
     }
 }
 fn read_request(input: impl Read) -> Result<Request> {
-    let mut bytes = Vec::new();
-    input
-        .take((REQUEST_BYTES + 1) as u64)
-        .read_to_end(&mut bytes)?;
-    ensure!(
-        bytes.len() <= REQUEST_BYTES,
-        "inspect-index request exceeds 2 MiB"
-    );
-    let mut decoder = serde_json::Deserializer::from_slice(&bytes);
-    let wire: WireRequest = object(&mut decoder)?;
-    decoder.end()?;
-    Ok(wire.into())
-}
-
-struct ReplyBuffer {
-    bytes: Vec<u8>,
-    limit: usize,
-}
-impl Write for ReplyBuffer {
-    fn write(&mut self, data: &[u8]) -> io::Result<usize> {
-        if data.len() > self.limit - self.bytes.len() {
-            return Err(io::Error::other(
-                "encoded inspect-index reply exceeds budget",
-            ));
-        }
-        self.bytes.extend_from_slice(data);
-        Ok(data.len())
-    }
-    fn flush(&mut self) -> io::Result<()> {
-        Ok(())
-    }
+    Ok(local_transport::read::<WireRequest>(input, "inspect-index")?.into())
 }
 fn encode(value: &impl Serialize, limit: usize) -> Result<Vec<u8>> {
-    let mut reply = ReplyBuffer {
-        bytes: Vec::new(),
-        limit,
-    };
-    serde_json::to_writer(&mut reply, value)
-        .context("cannot encode a complete bounded inspect-index reply")?;
-    reply.bytes.push(b'\n');
-    Ok(reply.bytes)
+    local_transport::encode(value, limit, "inspect-index")
 }
 #[derive(Serialize)]
 struct BatchResult<'a> {
@@ -133,26 +71,7 @@ struct BatchResult<'a> {
     operation: &'static str,
     nodes: BTreeMap<String, BatchNode>,
 }
-fn authority_text(value: &str) -> Result<()> {
-    ensure!(
-        !value.trim().is_empty() && value.len() <= 4096 && !value.chars().any(char::is_control),
-        "invalid repository or revision"
-    );
-    Ok(())
-}
-fn reply(
-    view: &ReadView<'_>,
-    repo: &str,
-    expected: Option<&str>,
-    request: Request,
-) -> Result<Vec<u8>> {
-    let revision = view.snapshot_revision(repo)?;
-    ensure!(!view.unindexed(repo)?, "repository is not published");
-    authority_text(&revision)?;
-    ensure!(
-        expected.is_none_or(|value| value == revision),
-        "expected revision does not match the current published view"
-    );
+fn reply(view: &ReadView<'_>, repo: &str, revision: &str, request: Request) -> Result<Vec<u8>> {
     match request {
         Request::Catalog(request) => {
             encode(&view.inspect_index(repo, &request)?, CATALOG_REPLY_BYTES)
@@ -160,7 +79,7 @@ fn reply(
         Request::Batch(ids) => encode(
             &BatchResult {
                 repo,
-                revision: &revision,
+                revision,
                 operation: "nodesByIds",
                 nodes: view.nodes_by_ids(repo, &ids)?,
             },
@@ -169,25 +88,14 @@ fn reply(
     }
 }
 pub(super) fn run(db: &Path, repo: &str, expected: Option<&str>) -> Result<()> {
-    ensure!(
-        db != Path::new(":memory:") && db.is_file(),
-        "inspect-index requires an existing regular archive file"
-    );
-    authority_text(repo)?;
-    if let Some(revision) = expected {
-        authority_text(revision)?;
-    }
-    let request = read_request(io::stdin().lock())?;
-    let output = {
-        let store = super::archive_access::published(db)?;
-        let view = store.read_view()?;
-        reply(&view, repo, expected, request)?
-    };
-    // No bytes reach stdout until the exact held result is fully encoded.
-    let mut stdout = io::stdout().lock();
-    stdout.write_all(&output)?;
-    stdout.flush()?;
-    Ok(())
+    local_transport::run(
+        db,
+        repo,
+        expected,
+        "inspect-index",
+        |input| read_request(input),
+        reply,
+    )
 }
 
 #[cfg(test)]
