@@ -62,6 +62,12 @@ pub use graph_algorithms::{LocalDirection, LocalTraverseOptions, LocalWalkOrder}
 mod node_batch;
 pub use node_batch::BatchNode;
 
+mod index_catalog;
+pub use index_catalog::{
+    CatalogEdge, CatalogEdgeLeg, CatalogEdgeScope, CatalogFile, CatalogNode, CatalogNodeSelector,
+    CatalogProvenance, CatalogStats, LocalIndexRequest, LocalIndexResult, LocalIndexSelection,
+};
+
 #[cfg(feature = "syntax-hints")]
 pub mod dynamic_sites;
 
