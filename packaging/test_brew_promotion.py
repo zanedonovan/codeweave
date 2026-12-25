@@ -1,7 +1,6 @@
 """Offline gate tests. Archive headers and GitHub responses are controlled fixtures; no stable release is published."""
 import contextlib
 import copy
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -89,7 +88,7 @@ class StableGate(unittest.TestCase):
         for text in ['  version "0.2.0"','  version "0.1.0"\nmanual drift',"unknown formula"]:
             with self.assertRaises(ValueError):promotion.transition(text,generated,TAG)
 
-    def test_prepare_real_git_tag_and_archives_then_reject_changed_candidate_bytes(self):
+    def test_prepare_real_git_tag_and_archives_blocks_new_assets_until_stable_install_qualified(self):
         with tempfile.TemporaryDirectory() as work:
             w=Path(work); src=w/"source";src.mkdir();public=w/"public";cert=w/"cert";binary=w/"native-fixture"
             for t in TARGETS:
@@ -122,10 +121,10 @@ class StableGate(unittest.TestCase):
                     shutil.copy(cert,Path(argv[-1])/"SHA256SUMS")
                 else:raise AssertionError(argv)
             with contextlib.chdir(src), patch.dict(os.environ,env), patch.object(promotion,"gh_json",side_effect=inputs.__getitem__), patch("subprocess.run",side_effect=command):
-                promotion.prepare(w/"accepted")
-                tested=(w/"accepted/stage/codeweave.rb").read_text()
-                self.assertIn('if build.head?',tested);self.assertEqual(tested.count('releases/download/v0.1.0/'),4)
-                self.assertIn("formula="+hashlib.sha256(tested.encode()).hexdigest(),(w/"outputs").read_text())
+                with self.assertRaisesRegex(ValueError,"stable client asset installation pending"):
+                    promotion.prepare(w/"pending")
+                self.assertFalse((w/"pending/stage/codeweave.rb").exists())
+                self.assertFalse((w/"outputs").exists())
                 cert.write_text("changed candidate bytes\n")
                 with self.assertRaisesRegex(ValueError,"candidate evidence"):promotion.prepare(w/"blocked")
                 self.assertFalse((w/"blocked/stage/codeweave.rb").exists())

@@ -68,6 +68,9 @@ jobs:
           python3 verification/clients/plugin_stdio.py target/release/codeweave
           cargo metadata --format-version 1 --locked --filter-platform "$TARGET" > "$RUNNER_TEMP/cargo-metadata.json"
           python3 packaging/release.py pack "$TAG" "$TARGET" target/release/codeweave dist --metadata "$RUNNER_TEMP/cargo-metadata.json"
+          python3 packaging/release.py unpack "$TAG" "$TARGET" dist "$RUNNER_TEMP/packaged"
+          test "$("$RUNNER_TEMP/packaged/codeweave" --version)" = "codeweave ${TAG#v}"
+          python3 verification/clients/plugin_stdio.py "$RUNNER_TEMP/packaged/codeweave" --plugin "$RUNNER_TEMP/packaged/plugin"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: native-${{ github.run_attempt }}-${{ matrix.target }}

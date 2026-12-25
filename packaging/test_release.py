@@ -1,10 +1,15 @@
 """Small synthetic binary headers exercise verification; these are not native builds."""
+import gzip
+import io
 import pathlib
+import tarfile
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 
-from release import TARGETS, architecture, dependency_notices, digest, name, pack, stable_formula, verify, version_tag
+from client_assets import asset_manifest
+from release import TARGETS, CARGO_CATALOG, MAX_MEMBER_BYTES, MAX_TRAILING_PAD, architecture, dependency_notices, digest, name, pack, stable_formula, unpack, verify, verify_archive, version_tag
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
@@ -59,16 +64,11 @@ class ReleaseTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "does not match"):
             pack(self.tag, b, self.binary, ROOT, self.out)
 
-    def test_formula_requires_actual_verified_hashes(self):
-        rendered=stable_formula(self.tag,self.out)
-        for target in TARGETS:
-            n=name(self.tag,target)
-            self.assertIn(f"/download/{self.tag}/{n}",rendered)
-            self.assertIn(f'sha256 "{digest(self.out/n)}"',rendered)
-        self.assertIn("on_macos",rendered)
-        self.assertIn("on_linux",rendered)
+    def test_formula_requires_verified_hashes_and_new_asset_install_qualification(self):
+        with self.assertRaisesRegex(ValueError, "stable client asset installation pending"):
+            stable_formula(self.tag, self.out)
         next(self.out.glob("*.sha256")).write_text("invalid")
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, "SHA256 mismatch"):
             stable_formula(self.tag,self.out)
 
     def test_notice_inventory_retains_text_and_does_not_follow_links(self):
@@ -90,10 +90,158 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(verify(self.tag,self.out),expected)
         for f in self.out.glob("*.sha256"): f.unlink()
         self.assertEqual(verify(self.tag,self.out),expected)
-        self.assertIn("Codeweave < Formula",stable_formula(self.tag,self.out))
+        with self.assertRaisesRegex(ValueError, "stable client asset installation pending"):
+            stable_formula(self.tag, self.out)
         published.write_text(expected.replace("a","b",1))
         with self.assertRaisesRegex(ValueError,"published SHA256SUMS"):
             verify(self.tag,self.out)
+
+    def archive(self):
+        target = next(iter(TARGETS))
+        return target, self.out / name(self.tag, target)
+
+    def rewrite(self, asset, *, add=None, omit=None, change=None):
+        with tarfile.open(asset, "r:gz") as src:
+            rows = [(m, src.extractfile(m).read()) for m in src.getmembers()]
+        with tarfile.open(asset, "w:gz", format=tarfile.USTAR_FORMAT) as dst:
+            for m, content in rows:
+                if m.name == omit:
+                    continue
+                if change and m.name == change[0]:
+                    content = change[1]
+                    m.size = len(content)
+                dst.addfile(m, io.BytesIO(content))
+            if add:
+                m, content = add
+                dst.addfile(m, io.BytesIO(content) if m.isfile() else None)
+        asset.with_name(asset.name + ".sha256").write_text(f"{digest(asset)}  {asset.name}\n")
+
+    def test_exact_native_assets_and_unpack(self):
+        paths = asset_manifest(ROOT)
+        for target in TARGETS:
+            asset = self.out / name(self.tag, target)
+            with tarfile.open(asset,"r:gz") as tg:
+                for path in paths:
+                    m = tg.getmember(path)
+                    self.assertEqual((m.mode,m.uid,m.gid,m.mtime,m.uname,m.gname),(0o644,0,0,0,"",""))
+                    self.assertEqual(tg.extractfile(m).read(),(ROOT/path).read_bytes())
+                self.assertEqual(tg.getmember("codeweave").mode,0o755)
+            self.assertTrue(set(paths).issubset(verify_archive(asset,target)))
+        target,asset = self.archive()
+        dest = self.work / "unpacked"
+        unpack(self.tag,target,self.out,dest)
+        self.assertTrue((dest/"codeweave").is_file())
+        self.assertEqual((dest/"codeweave").stat().st_mode & 0o777, 0o755)
+        self.assertTrue(set(paths).issubset({p.relative_to(dest).as_posix() for p in dest.rglob("*") if p.is_file()}))
+        for path in paths:
+            self.assertEqual((dest/path).read_bytes(),(ROOT/path).read_bytes())
+        with self.assertRaisesRegex(ValueError,"already exist"):
+            unpack(self.tag,target,self.out,dest)
+        asset.with_name(asset.name+".sha256").write_text("invalid")
+        missing = self.work/"not-created"
+        with self.assertRaisesRegex(ValueError,"SHA256 mismatch"):
+            unpack(self.tag,target,self.out,missing)
+        self.assertFalse(missing.exists())
+
+    def test_recomputed_outer_checksum_cannot_authorize_unsafe_or_extra_members(self):
+        target,asset = self.archive()
+        old = asset.read_bytes()
+        for path,kind,reason in [
+            ("plugin/.mcp.json",tarfile.REGTYPE,"duplicate"),
+            ("plugin/../private",tarfile.REGTYPE,"unsafe"),
+            ("/absolute",tarfile.REGTYPE,"unsafe"),
+            ("plugin//extra",tarfile.REGTYPE,"unsafe"),
+            ("plugin/readme.MD",tarfile.REGTYPE,"casefold"),
+            ("plugin/PI/new.json",tarfile.REGTYPE,"casefold"),
+            ("plugin/extra.js",tarfile.REGTYPE,"unexpected"),
+            ("licenses/cargo/undeclared/LICENSE",tarfile.REGTYPE,"unexpected"),
+            ("plugin/alias",tarfile.SYMTYPE,"unsafe"),
+            ("plugin/alias",tarfile.LNKTYPE,"unsafe"),
+        ]:
+            with self.subTest(path=path,kind=kind):
+                asset.write_bytes(old)
+                member = tarfile.TarInfo(path)
+                member.mode = 0o644
+                member.type = kind
+                if not member.isfile():member.linkname = "plugin/.mcp.json"
+                self.rewrite(asset,add=(member,b""))
+                with self.assertRaisesRegex(ValueError,reason):
+                    verify(self.tag,self.out)
+                dest=self.work/"refused"
+                with self.assertRaisesRegex(ValueError,reason):
+                    unpack(self.tag,target,self.out,dest)
+                self.assertFalse(dest.exists())
+        for missing in ("plugin/.mcp.json","LICENSE",CARGO_CATALOG):
+            asset.write_bytes(old)
+            self.rewrite(asset,omit=missing)
+            with self.assertRaises(ValueError):
+                verify(self.tag,self.out)
+        asset.write_bytes(old)
+        self.rewrite(asset,change=("plugin/.mcp.json",b"corrupted"))
+        with self.assertRaisesRegex(ValueError,"source member differs"):
+            verify(self.tag,self.out)
+
+    def test_cargo_inventory_requires_exact_declared_notice_members(self):
+        target,asset = self.archive()
+        old=asset.read_bytes()
+        catalog=[{"package":"demo","version":"1.0.0","spdx":"MIT","noticeFiles":["LICENSE"]}]
+        self.rewrite(asset,change=(CARGO_CATALOG,json.dumps(catalog).encode()))
+        with self.assertRaisesRegex(ValueError,"incomplete or unexpected"):
+            verify_archive(asset,target)
+        member=tarfile.TarInfo("licenses/cargo/demo-1.0.0/LICENSE")
+        member.mode=0o644;member.size=3
+        self.rewrite(asset,add=(member,b"MIT"))
+        self.assertIn(member.name,verify_archive(asset,target))
+        asset.write_bytes(old)
+        catalog[0]["noticeFiles"]=["../LICENSE"]
+        self.rewrite(asset,change=(CARGO_CATALOG,json.dumps(catalog).encode()))
+        with self.assertRaisesRegex(ValueError,"unsafe"):
+            verify_archive(asset,target)
+
+    def test_physical_ustar_refuses_hidden_extensions_and_trailing_records_before_parse(self):
+        target,asset = self.archive()
+        original = gzip.decompress(asset.read_bytes())
+        with tarfile.open(asset,"r:gz") as tg:
+            last = tg.getmembers()[-1]
+            end = last.offset_data + ((last.size+511)//512)*512
+        member = tarfile.TarInfo("hidden")
+        member.mode = 0o644
+        # All are genuine physical headers. The declared payload is deliberately
+        # not provided: reject their type before attempting a body read or
+        # letting tarfile consume pseudo-members as name/metadata extensions.
+        extension_types = [tarfile.XHDTYPE, tarfile.XGLTYPE, tarfile.GNUTYPE_LONGNAME,
+                           tarfile.GNUTYPE_LONGLINK, tarfile.GNUTYPE_SPARSE]
+        bad = []
+        for kind in extension_types:
+            member.type=kind
+            member.size=MAX_MEMBER_BYTES+1
+            bad.append((member.tobuf(format=tarfile.USTAR_FORMAT)+bytes(1024),"extended physical"))
+        member.type=tarfile.REGTYPE
+        member.size=MAX_MEMBER_BYTES+1
+        bad.append((member.tobuf(format=tarfile.USTAR_FORMAT)+bytes(1024),"member exceeds budget"))
+        member.size=0
+        bad.append((original+member.tobuf(format=tarfile.USTAR_FORMAT)+bytes(1024),"trailing physical"))
+        bad.append((original+bytes(MAX_TRAILING_PAD+512),"trailing physical"))
+        bad.append((original[:end]+bytes(512),"incomplete physical"))
+        bad_header=bytearray(original[:512]);bad_header[100]=ord("7")
+        bad.append((bytes(bad_header)+original[512:],"header checksum"))
+        bad_header=bytearray(original[:512]);bad_header[124:136]=b"0000000000x\0"
+        bad_header[148:156]=b"        "
+        bad_header[148:156]=f"{sum(bad_header):06o}\0 ".encode("ascii")
+        bad.append((bytes(bad_header)+original[512:],"numeric field"))
+        for payload, reason in bad:
+            with self.subTest(reason=reason):
+                asset.write_bytes(gzip.compress(payload,mtime=0))
+                asset.with_name(asset.name+".sha256").write_text(f"{digest(asset)}  {asset.name}\n")
+                # If physical preflight fails, no logical-parser invocation
+                # or staging operation is allowed to see the malicious bytes.
+                with patch("release.tarfile.open",side_effect=AssertionError("logical tar parser opened unsafe stream")):
+                    with self.assertRaisesRegex(ValueError,reason):
+                        verify_archive(asset,target)
+                    dest=self.work/"physical-refused"
+                    with self.assertRaisesRegex(ValueError,reason):
+                        unpack(self.tag,target,self.out,dest)
+                    self.assertFalse(dest.exists())
 
     def test_ref_and_header_validation(self):
         for bad in ["v0.01.0", "v../path", "main", "v1.0.0-rc1", "v1.0.0;echo"]:
