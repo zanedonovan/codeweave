@@ -621,3 +621,324 @@ fn multi_component_qualified_type_intermediate_prefix_veto() {
     fs::remove_file(root.join("outer/inner.java")).unwrap();
     assert_eq!(read(&mut store, root), before);
 }
+
+const MULTI_CALLER: &str = "package svc;\nimport model.User;\npublic class UserService {\n    private final User user;\n    private final audit.Audit audit;\n    public UserService(User user, audit.Audit audit) {\n        this.user = user;\n        this.audit = audit;\n    }\n    public String describe() {\n        audit.setActive(true);\n        return this.user.getName();\n    }\n}\n";
+fn multi_fixture(root: &Path) {
+    fixture(root, USER);
+    write(root, "svc/UserService.java", MULTI_CALLER);
+    write(
+        root,
+        "audit/Audit.java",
+        &USER
+            .replace("package model;", "package audit;")
+            .replace("class User", "class Audit"),
+    );
+    write(
+        root,
+        "other/Audit.java",
+        &USER
+            .replace("package model;", "package other;")
+            .replace("class User", "class Audit"),
+    );
+}
+type MultiRow = (String, String, String, u32, u32);
+fn multi_links(s: &Snapshot) -> BTreeSet<MultiRow> {
+    let ids: std::collections::BTreeMap<_, _> = s
+        .files
+        .iter()
+        .flat_map(|f| &f.nodes)
+        .map(|n| (&n.id, n))
+        .collect();
+    s.files
+        .iter()
+        .flat_map(|f| &f.edges)
+        .filter(|e| {
+            matches!(
+                e.metadata["basis"].as_str(),
+                Some("java-imported-field-member" | "java-qualified-field-member")
+            )
+        })
+        .map(|e| {
+            assert_eq!(e.kind, "calls");
+            assert_eq!(e.metadata["runtimeVerified"], false);
+            assert_eq!(e.metadata["dispatch"], "possible-virtual");
+            assert_eq!(ids[&e.source].file_path, "svc/UserService.java");
+            (
+                ids[&e.target].file_path.clone(),
+                ids[&e.target].name.clone(),
+                e.metadata["basis"].as_str().unwrap().into(),
+                e.line.unwrap(),
+                e.column.unwrap(),
+            )
+        })
+        .collect()
+}
+fn multi_expected() -> BTreeSet<MultiRow> {
+    BTreeSet::from([
+        (
+            "audit/Audit.java".into(),
+            "setActive".into(),
+            "java-qualified-field-member".into(),
+            11,
+            8,
+        ),
+        (
+            "model/User.java".into(),
+            "getName".into(),
+            "java-imported-field-member".into(),
+            12,
+            15,
+        ),
+    ])
+}
+#[test]
+fn multiple_constructor_fields_choose_each_receiver_independently() {
+    let d = tempfile::tempdir().unwrap();
+    let root = d.path();
+    multi_fixture(root);
+    let mut store = Store::memory().unwrap();
+    let first = read(&mut store, root);
+    assert_eq!(multi_links(&first), multi_expected());
+    let raw = store.raw_cache("r").unwrap();
+    let source = &raw
+        .iter()
+        .find(|(_, f)| f.path == "svc/UserService.java")
+        .unwrap()
+        .1;
+    let refs: BTreeSet<_> = source
+        .references
+        .iter()
+        .filter(|r| r.reference_kind == "calls")
+        .map(|r| (r.reference_name.as_str(), r.line, r.column))
+        .collect();
+    assert!(refs.contains(&("audit.setActive", 11, 8)) && refs.contains(&("user.getName", 12, 15)));
+    assert_eq!(
+        first
+            .files
+            .iter()
+            .find(|f| f.path == source.path)
+            .unwrap()
+            .references,
+        source.references
+    );
+    assert_eq!(first, read(&mut Store::memory().unwrap(), root));
+    assert!(
+        !cg_indexer::index(&mut store, root, "r", &Default::default())
+            .unwrap()
+            .published
+    );
+    // Reversing parameter and assignment order does not change binding.
+    write(
+        root,
+        "svc/UserService.java",
+        &MULTI_CALLER
+            .replace(
+                "User user, audit.Audit audit",
+                "audit.Audit audit, User user",
+            )
+            .replace(
+                "this.user = user;\n        this.audit = audit;",
+                "this.audit = audit;\n        this.user = user;",
+            ),
+    );
+    assert_eq!(multi_links(&read(&mut store, root)), multi_expected());
+    // Each call independently selects its field in a single method.
+    write(
+        root,
+        "svc/UserService.java",
+        &MULTI_CALLER.replace("audit.setActive(true);", "this.user.setActive(true);"),
+    );
+    let changed = read(&mut store, root);
+    assert_eq!(
+        multi_links(&changed),
+        BTreeSet::from([
+            (
+                "model/User.java".into(),
+                "setActive".into(),
+                "java-imported-field-member".into(),
+                11,
+                8
+            ),
+            (
+                "model/User.java".into(),
+                "getName".into(),
+                "java-imported-field-member".into(),
+                12,
+                15
+            )
+        ])
+    );
+    assert_eq!(changed, read(&mut Store::memory().unwrap(), root));
+    write(root, "svc/UserService.java", MULTI_CALLER);
+    assert_eq!(read(&mut store, root), first);
+    assert!(
+        !cg_indexer::index(&mut store, root, "r", &Default::default())
+            .unwrap()
+            .published
+    );
+}
+#[test]
+fn multiple_constructor_assignments_require_one_to_one_binding() {
+    let d = tempfile::tempdir().unwrap();
+    let root = d.path();
+    multi_fixture(root);
+    let mut store = Store::memory().unwrap();
+    let first = read(&mut store, root);
+    assert_eq!(multi_links(&first), multi_expected());
+    for src in [
+        MULTI_CALLER.replace("this.audit = audit;", "this.user = user;"),
+        MULTI_CALLER.replace("this.audit = audit;", "this.audit = user;"),
+        MULTI_CALLER.replace("this.audit = audit;", "audit = audit;"),
+        MULTI_CALLER.replace("this.audit = audit;", ""),
+        MULTI_CALLER.replace(
+            "this.audit = audit;",
+            "this.audit = audit; audit.setActive(true);",
+        ),
+        MULTI_CALLER.replace(
+            "User user, audit.Audit audit)",
+            "User user, audit.Audit audit, boolean unused)",
+        ),
+        MULTI_CALLER.replace(
+            "private final audit.Audit audit;",
+            "private audit.Audit audit;",
+        ),
+        MULTI_CALLER.replace(
+            "private final audit.Audit audit;",
+            "private final audit.Audit audit, other;",
+        ),
+        MULTI_CALLER.replace("describe()", "describe(audit.Audit audit)"),
+        MULTI_CALLER.replace(
+            "audit.setActive(true);",
+            "audit.Audit audit = new audit.Audit(); audit.setActive(true);",
+        ),
+    ] {
+        write(root, "svc/UserService.java", &src);
+        assert!(multi_links(&read(&mut store, root)).is_empty(), "{src}");
+    }
+    write(root, "svc/UserService.java", MULTI_CALLER);
+    assert_eq!(read(&mut store, root), first);
+    // Two fields with the same declared type are still separately consumed.
+    let same = MULTI_CALLER
+        .replace("audit.Audit audit", "User audit")
+        .replace("this.audit = audit;", "this.audit = user;");
+    write(root, "svc/UserService.java", &same);
+    assert!(
+        multi_links(&read(&mut store, root)).is_empty(),
+        "reused parameter"
+    );
+    let valid = same.replace("this.audit = user;", "this.audit = audit;");
+    write(root, "svc/UserService.java", &valid);
+    assert_eq!(
+        multi_links(&read(&mut store, root)),
+        BTreeSet::from([
+            (
+                "model/User.java".into(),
+                "setActive".into(),
+                "java-imported-field-member".into(),
+                11,
+                8
+            ),
+            (
+                "model/User.java".into(),
+                "getName".into(),
+                "java-imported-field-member".into(),
+                12,
+                15
+            ),
+        ])
+    );
+}
+#[test]
+fn multiple_field_target_uncertainty_retracts_only_affected_site() {
+    let d = tempfile::tempdir().unwrap();
+    let root = d.path();
+    multi_fixture(root);
+    let mut store = Store::memory().unwrap();
+    let first = read(&mut store, root);
+    assert_eq!(multi_links(&first), multi_expected());
+    let audit = USER
+        .replace("package model;", "package audit;")
+        .replace("class User", "class Audit");
+    write(
+        root,
+        "audit/Audit.java",
+        &audit.replace("public void setActive", "private void setActive"),
+    );
+    let partial = read(&mut store, root);
+    assert_eq!(
+        multi_links(&partial),
+        BTreeSet::from([(
+            "model/User.java".into(),
+            "getName".into(),
+            "java-imported-field-member".into(),
+            12,
+            15
+        )])
+    );
+    assert_eq!(partial, read(&mut Store::memory().unwrap(), root));
+    write(root, "audit/Audit.java", &audit);
+    assert_eq!(read(&mut store, root), first);
+}
+
+#[test]
+fn multiple_field_compiler_authority_is_endpoint_specific() {
+    use prost::Message;
+    #[derive(Clone, PartialEq, Message)]
+    struct Doc {
+        #[prost(string, tag = "1")]
+        path: String,
+        #[prost(string, tag = "5")]
+        text: String,
+        #[prost(int32, tag = "6")]
+        encoding: i32,
+    }
+    #[derive(Clone, PartialEq, Message)]
+    struct Index {
+        #[prost(message, repeated, tag = "2")]
+        docs: Vec<Doc>,
+    }
+    let d = tempfile::tempdir().unwrap();
+    let root = d.path().join("repo");
+    multi_fixture(&root);
+    for path in ["audit/Audit.java", "svc/UserService.java"] {
+        let artifact = d.path().join("one.scip");
+        fs::write(
+            &artifact,
+            Index {
+                docs: vec![Doc {
+                    path: path.into(),
+                    text: fs::read_to_string(root.join(path)).unwrap(),
+                    encoding: 1,
+                }],
+            }
+            .encode_to_vec(),
+        )
+        .unwrap();
+        let mut store = Store::memory().unwrap();
+        cg_indexer::index(
+            &mut store,
+            &root,
+            "r",
+            &cg_indexer::IndexOptions {
+                scip: vec![artifact],
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        let got = multi_links(&store.snapshot("r").unwrap().unwrap());
+        if path == "audit/Audit.java" {
+            assert_eq!(
+                got,
+                BTreeSet::from([(
+                    "model/User.java".into(),
+                    "getName".into(),
+                    "java-imported-field-member".into(),
+                    12,
+                    15
+                )])
+            );
+        } else {
+            assert!(got.is_empty());
+        }
+    }
+}

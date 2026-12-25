@@ -484,7 +484,9 @@ fn type_binding(
     Some((target, TypeAuthority::Qualified { prefix_competitors }))
 }
 fn parameter<'s>(params: Ast<'_>, src: &'s str) -> Option<Receiver<'s>> {
-    let param = only(params)?;
+    formal_parameter(only(params)?, src)
+}
+fn formal_parameter<'s>(param: Ast<'_>, src: &'s str) -> Option<Receiver<'s>> {
     if param.kind() != "formal_parameter" || kids(param).count() != 2 {
         return None;
     }
@@ -503,18 +505,14 @@ fn this_field(n: Ast<'_>, src: &str, name: &str) -> bool {
         && n.child_by_field_name("field")
             .is_some_and(|f| f.kind() == "identifier" && text(f, src) == name)
 }
-fn imported_field<'s>(
+fn declared_field<'s>(
     f: &GraphFile,
     class: &Node,
-    body: Ast<'_>,
+    declaration: Ast<'_>,
     src: &'s str,
     key: &str,
-) -> Option<Receiver<'s>> {
-    // Limit this proof to one ordinary final field and one exact initializing
-    // constructor. Other fields, initializers or constructor logic abstain.
-    let mut fields = kids(body).filter(|n| n.kind() == "field_declaration");
-    let declaration = fields.next()?;
-    if fields.next().is_some() || modifier(declaration, src)? != "private final" {
+) -> Option<(&'s str, TypeSyntax<'s>, String)> {
+    if modifier(declaration, src)? != "private final" {
         return None;
     }
     let ty = TypeSyntax::parse(declaration.child_by_field_name("type")?, src)?;
@@ -540,6 +538,26 @@ fn imported_field<'s>(
     {
         return None;
     }
+    Some((name, ty, node.id.clone()))
+}
+fn constructor_fields<'s>(
+    f: &GraphFile,
+    class: &Node,
+    body: Ast<'_>,
+    src: &'s str,
+    key: &str,
+) -> Option<BTreeMap<&'s str, Receiver<'s>>> {
+    const MAX_FIELDS: usize = 16;
+    let mut fields = BTreeMap::new();
+    for declaration in kids(body).filter(|n| n.kind() == "field_declaration") {
+        let (name, ty, field_id) = declared_field(f, class, declaration, src, key)?;
+        if fields.len() == MAX_FIELDS || fields.insert(name, (ty, field_id)).is_some() {
+            return None;
+        }
+    }
+    if fields.is_empty() {
+        return None;
+    }
     let mut constructors = kids(body).filter(|n| n.kind() == "constructor_declaration");
     let ctor = constructors.next()?;
     let (_, class_name) = key.rsplit_once("::")?;
@@ -555,39 +573,87 @@ fn imported_field<'s>(
     {
         return None;
     }
-    let param = parameter(ctor.child_by_field_name("parameters")?, src)?;
-    if param.ty.spelling != type_name {
-        return None;
-    }
-    let assignment = only(ctor.child_by_field_name("body")?)?;
-    if assignment.kind() != "expression_statement" {
-        return None;
-    }
-    let assignment = only(assignment)?;
-    if assignment.kind() != "assignment_expression"
-        || field(assignment, "operator", src)? != "="
-        || !this_field(assignment.child_by_field_name("left")?, src, name)
-        || !assignment
-            .child_by_field_name("right")
-            .is_some_and(|n| n.kind() == "identifier" && text(n, src) == param.name)
-    {
-        return None;
-    }
     let constructor = anchor(f, ctor, src, &format!("{key}::{class_name}"), "method")?;
-    if !owned(f, &class.id, &constructor.id)
-        || ty.qualified()
-            && (!ty.raw_segments(f, &node.id) || !param.ty.raw_segments(f, &constructor.id))
-    {
+    if !owned(f, &class.id, &constructor.id) {
         return None;
     }
-    Some(Receiver {
-        name,
-        ty,
-        field: Some(FieldOrigin {
-            field_id: node.id.clone(),
-            constructor_id: constructor.id.clone(),
-        }),
-    })
+    let mut params = BTreeMap::new();
+    for param in kids(ctor.child_by_field_name("parameters")?) {
+        let param = formal_parameter(param, src)?;
+        if params.len() == MAX_FIELDS || params.insert(param.name, param.ty).is_some() {
+            return None;
+        }
+    }
+    if params.len() != fields.len() {
+        return None;
+    }
+    // Consume every field and constructor parameter exactly once by name, not
+    // declaration or statement position. No initialization behavior is inferred.
+    let mut receivers = BTreeMap::new();
+    for statement in kids(ctor.child_by_field_name("body")?) {
+        if statement.kind() != "expression_statement" {
+            return None;
+        }
+        let assignment = only(statement)?;
+        if assignment.kind() != "assignment_expression"
+            || field(assignment, "operator", src)? != "="
+        {
+            return None;
+        }
+        let left = assignment.child_by_field_name("left")?;
+        let name = field(left, "field", src)?;
+        if !this_field(left, src, name) {
+            return None;
+        }
+        let right = assignment.child_by_field_name("right")?;
+        if right.kind() != "identifier" {
+            return None;
+        }
+        let (ty, field_id) = fields.remove(name)?;
+        let param = params.remove(text(right, src))?;
+        if param.spelling != ty.spelling
+            || ty.qualified()
+                && (!ty.raw_segments(f, &field_id) || !param.raw_segments(f, &constructor.id))
+        {
+            return None;
+        }
+        receivers.insert(
+            name,
+            Receiver {
+                name,
+                ty,
+                field: Some(FieldOrigin {
+                    field_id,
+                    constructor_id: constructor.id.clone(),
+                }),
+            },
+        );
+    }
+    (fields.is_empty() && params.is_empty()).then_some(receivers)
+}
+enum ReceiverSet<'a, 's> {
+    Parameter(Receiver<'s>),
+    Fields(&'a BTreeMap<&'s str, Receiver<'s>>),
+}
+impl<'a, 's> ReceiverSet<'a, 's> {
+    fn choose(&self, object: Ast<'_>, src: &str) -> Option<&Receiver<'s>> {
+        match self {
+            Self::Parameter(param) => {
+                (object.kind() == "identifier" && text(object, src) == param.name).then_some(param)
+            }
+            Self::Fields(fields) => {
+                if object.kind() == "identifier" {
+                    fields.get(text(object, src))
+                } else {
+                    let name = field(object, "field", src)?;
+                    if !this_field(object, src, name) {
+                        return None;
+                    }
+                    fields.get(name)
+                }
+            }
+        }
+    }
 }
 fn sites(
     f: &GraphFile,
@@ -608,7 +674,7 @@ fn sites(
     };
     let params_only =
         kids(body).all(|n| matches!(n.kind(), "field_declaration" | "method_declaration"));
-    let field_receiver = if !params_only
+    let field_receivers = if !params_only
         && public_source(f, src, key)
         && kids(body).all(|n| {
             matches!(
@@ -616,7 +682,7 @@ fn sites(
                 "field_declaration" | "method_declaration" | "constructor_declaration"
             )
         }) {
-        imported_field(f, class_node, body, src, key)
+        constructor_fields(f, class_node, body, src, key)
     } else {
         None
     };
@@ -625,15 +691,15 @@ fn sites(
         let Some(params) = method.child_by_field_name("parameters") else {
             continue;
         };
-        let receiver = if params_only {
-            parameter(params, src)
+        let receivers = if params_only {
+            parameter(params, src).map(ReceiverSet::Parameter)
         } else if kids(params).next().is_none() {
-            field_receiver.clone()
+            field_receivers.as_ref().map(ReceiverSet::Fields)
         } else {
             None
         };
-        let Some(receiver) = receiver else { continue };
-        let Some(collect) = method_sites(f, method, src, pkg, key, bindings, receiver) else {
+        let Some(receivers) = receivers else { continue };
+        let Some(collect) = method_sites(f, method, src, pkg, key, bindings, receivers) else {
             continue;
         };
         if collect
@@ -652,7 +718,7 @@ fn method_sites(
     pkg: &str,
     key: &str,
     bindings: &BTreeMap<String, String>,
-    receiver: Receiver<'_>,
+    receivers: ReceiverSet<'_, '_>,
 ) -> Option<Vec<Site>> {
     if modifier(method, src) != Some("public")
         || method.child_by_field_name("type_parameters").is_some()
@@ -662,7 +728,6 @@ fn method_sites(
     }
     let name = field(method, "name", src)?;
     let owner = anchor(f, method, src, &format!("{key}::{name}"), "method")?;
-    let (target, authority) = type_binding(f, src, pkg, key, bindings, &receiver, owner)?;
     let ret = Ty::parse(method.child_by_field_name("type")?, src)?;
     let body = method.child_by_field_name("body")?;
     let stmts: Vec<_> = kids(body).collect();
@@ -686,10 +751,8 @@ fn method_sites(
             return None;
         }
         let object = call.child_by_field_name("object")?;
-        let bare = object.kind() == "identifier" && text(object, src) == receiver.name;
-        if !bare && !(receiver.field.is_some() && this_field(object, src, receiver.name)) {
-            return None;
-        }
+        let receiver = receivers.choose(object, src)?;
+        let (target, authority) = type_binding(f, src, pkg, key, bindings, receiver, owner)?;
         let member = field(call, "name", src)?;
         let mut args = kids(call.child_by_field_name("arguments")?);
         let arg = if let Some(a) = args.next() {
