@@ -1,4 +1,4 @@
-//! A typed, fixed, file-scope function-pointer array initializer. This is a
+//! Typed, fixed, file-scope function-pointer initializer values. This is a
 //! declared function VALUE, never a dispatch/call or inferred pointer flow.
 use super::*;
 
@@ -130,28 +130,200 @@ fn typed_array<'t>(d: Node<'t>, src: &str, dialect: Dialect) -> Option<(Signatur
     let mut ids = Vec::new();
     let mut seen = BTreeSet::new();
     for item in items {
-        let id = match item.kind() {
-            "identifier" => item,
-            "pointer_expression"
-                if item
-                    .child_by_field_name("operator")
-                    .is_some_and(|o| o.kind() == "&")
-                    && punctuation(item, &["&"]) =>
-            {
-                let a = item.child_by_field_name("argument")?;
-                if !children(item).eq([a]) {
-                    return None;
-                }
-                a
-            }
-            _ => return None,
-        };
-        if id.kind() != "identifier" || !ident(text(id, src)) || !seen.insert(text(id, src)) {
+        let id = callback_identifier(item, src)?;
+        if !seen.insert(text(id, src)) {
             return None;
         }
         ids.push(id);
     }
     Some((signature, ids))
+}
+/// C-only positional registration table with a local, complete two-field
+/// struct. Do not infer typedefs, named/designated slots or layout from labels.
+fn struct_table<'t>(
+    structure: Node<'t>,
+    table: Node<'t>,
+    src: &str,
+) -> Option<(Signature, Vec<Node<'t>>)> {
+    let tag = structure.child_by_field_name("name")?;
+    let fields = structure.child_by_field_name("body")?;
+    if structure.kind() != "struct_specifier"
+        || tag.kind() != "type_identifier"
+        || !ident(text(tag, src))
+        || fields.kind() != "field_declaration_list"
+        || !children(structure).eq([tag, fields])
+        || !punctuation(structure, &["struct"])
+        || !punctuation(fields, &["{", "}"])
+    {
+        return None;
+    }
+    let members = children(fields).collect::<Vec<_>>();
+    let [label, callback] = members.as_slice() else {
+        return None;
+    };
+    if label.kind() != "field_declaration" || callback.kind() != "field_declaration" {
+        return None;
+    }
+    let label_id = label_field(*label, src)?;
+    let (callback_id, signature) = callback_field(*callback, src)?;
+    if text(label_id, src) == text(callback_id, src) {
+        return None;
+    }
+    let (name, list, count) = table_initializer(table, tag, src)?;
+    let rows = children(list).collect::<Vec<_>>();
+    if rows.len() != count || !positional_list(list, rows.len()) {
+        return None;
+    }
+    let mut ids = Vec::new();
+    let mut seen = BTreeSet::new();
+    for row in rows {
+        let values = children(row).collect::<Vec<_>>();
+        let [label, value] = values.as_slice() else {
+            return None;
+        };
+        if row.kind() != "initializer_list" || !positional_list(row, 2) {
+            return None;
+        }
+        // No encoding prefixes, escapes, concatenation or macro expressions.
+        let spelling = text(*label, src).strip_prefix('"')?.strip_suffix('"')?;
+        if label.kind() != "string_literal"
+            || spelling.is_empty()
+            || !spelling
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-'))
+        {
+            return None;
+        }
+        let id = callback_identifier(*value, src)?;
+        if text(id, src) == text(name, src) || !seen.insert(text(id, src)) {
+            return None;
+        }
+        ids.push(id);
+    }
+    Some((signature, ids))
+}
+fn label_field<'t>(label: Node<'t>, src: &str) -> Option<Node<'t>> {
+    // const char *label; only one unqualified pointer and a distinct field.
+    let label_ty = label.child_by_field_name("type")?;
+    let label_ptr = label.child_by_field_name("declarator")?;
+    let label_fields = children(label).collect::<Vec<_>>();
+    let [qualifier, ty, ptr] = label_fields.as_slice() else {
+        return None;
+    };
+    let label_id = label_ptr.child_by_field_name("declarator")?;
+    if qualifier.kind() != "type_qualifier"
+        || text(*qualifier, src) != "const"
+        || *ty != label_ty
+        || label_ty.kind() != "primitive_type"
+        || text(label_ty, src) != "char"
+        || *ptr != label_ptr
+        || label_ptr.kind() != "pointer_declarator"
+        || label_id.kind() != "field_identifier"
+        || !ident(text(label_id, src))
+        || !children(label_ptr).eq([label_id])
+        || !punctuation(label_ptr, &["*"])
+        || !punctuation(label, &[";"])
+    {
+        return None;
+    }
+    Some(label_id)
+}
+fn callback_field<'t>(callback: Node<'t>, src: &str) -> Option<(Node<'t>, Signature)> {
+    // void|int (*callback)(int,...); exact field declarator and signature.
+    let result_ty = callback.child_by_field_name("type")?;
+    let fun = callback.child_by_field_name("declarator")?;
+    let parens = fun.child_by_field_name("declarator")?;
+    let params = fun.child_by_field_name("parameters")?;
+    let pointer = parens.named_child(0)?;
+    let callback_id = pointer.child_by_field_name("declarator")?;
+    if !children(callback).eq([result_ty, fun])
+        || !punctuation(callback, &[";"])
+        || fun.kind() != "function_declarator"
+        || !children(fun).eq([parens, params])
+        || !punctuation(fun, &[])
+        || parens.kind() != "parenthesized_declarator"
+        || !children(parens).eq([pointer])
+        || !punctuation(parens, &["(", ")"])
+        || pointer.kind() != "pointer_declarator"
+        || !children(pointer).eq([callback_id])
+        || !punctuation(pointer, &["*"])
+        || callback_id.kind() != "field_identifier"
+        || !ident(text(callback_id, src))
+    {
+        return None;
+    }
+    Some((callback_id, signature(result_ty, params, src, Dialect::C)?))
+}
+fn table_initializer<'t>(
+    table: Node<'t>,
+    tag: Node<'t>,
+    src: &str,
+) -> Option<(Node<'t>, Node<'t>, usize)> {
+    // A single, explicitly static, fixed array of that same complete local
+    // tag. No other objects, member roles or storage classes are inferred.
+    let table_ty = table.child_by_field_name("type")?;
+    let init = table.child_by_field_name("declarator")?;
+    let storage = children(table).next()?;
+    let reference_tag = table_ty.child_by_field_name("name")?;
+    let array = init.child_by_field_name("declarator")?;
+    let list = init.child_by_field_name("value")?;
+    let name = array.child_by_field_name("declarator")?;
+    let extent = array.child_by_field_name("size")?;
+    if table.kind() != "declaration"
+        || storage.kind() != "storage_class_specifier"
+        || text(storage, src) != "static"
+        || !children(table).eq([storage, table_ty, init])
+        || !punctuation(table, &[";"])
+        || table_ty.kind() != "struct_specifier"
+        || reference_tag.kind() != "type_identifier"
+        || text(reference_tag, src) != text(tag, src)
+        || !children(table_ty).eq([reference_tag])
+        || !punctuation(table_ty, &["struct"])
+        || init.kind() != "init_declarator"
+        || !children(init).eq([array, list])
+        || !punctuation(init, &["="])
+        || array.kind() != "array_declarator"
+        || name.kind() != "identifier"
+        || !ident(text(name, src))
+        || !children(array).eq([name, extent])
+        || !punctuation(array, &["[", "]"])
+        || list.kind() != "initializer_list"
+    {
+        return None;
+    }
+    Some((name, list, array_size(extent, src)?))
+}
+fn positional_list(list: Node<'_>, count: usize) -> bool {
+    if count == 0 {
+        return false;
+    }
+    let mut separators = vec!["{"];
+    separators.extend(std::iter::repeat_n(",", count - 1));
+    separators.push("}");
+    if punctuation(list, &separators) {
+        return true;
+    }
+    separators.insert(separators.len() - 1, ",");
+    punctuation(list, &separators)
+}
+fn callback_identifier<'t>(item: Node<'t>, src: &str) -> Option<Node<'t>> {
+    let id = match item.kind() {
+        "identifier" => item,
+        "pointer_expression"
+            if item
+                .child_by_field_name("operator")
+                .is_some_and(|o| o.kind() == "&")
+                && punctuation(item, &["&"]) =>
+        {
+            let argument = item.child_by_field_name("argument")?;
+            if !children(item).eq([argument]) {
+                return None;
+            }
+            argument
+        }
+        _ => return None,
+    };
+    (id.kind() == "identifier" && ident(text(id, src))).then_some(id)
 }
 fn collect(f: &GraphFile, root: Node<'_>, src: &str, dialect: Dialect) -> Option<Vec<Value>> {
     let mut top = children(root);
@@ -167,6 +339,11 @@ fn collect(f: &GraphFile, root: Node<'_>, src: &str, dialect: Dialect) -> Option
     }
     let header = Path::new(&f.path).with_file_name(name).to_str()?.to_owned();
     let mut selected = None;
+    let mut top = top.peekable();
+    if dialect == Dialect::C && top.peek().is_some_and(|n| n.kind() == "struct_specifier") {
+        let structure = top.next()?;
+        selected = Some(struct_table(structure, top.next()?, src)?);
+    }
     for item in top {
         match item.kind() {
             "declaration" if selected.is_none() => {

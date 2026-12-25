@@ -1,6 +1,6 @@
 //! Source reference evidence for explicitly shared-header primitive function values.
 use cg_core::{Edge, Snapshot, Store};
-use cg_indexer::{index, IndexOptions};
+use cg_indexer::{IndexOptions, index};
 use serde_json::json;
 use sha2::{Digest, Sha256};
 use std::{fs, path::Path};
@@ -292,5 +292,257 @@ fn shared_header_callback_values_refuse_unproved_header_duplicate_and_scip() {
         let absent = st.snapshot("r").unwrap().unwrap();
         assert_eq!(count(&absent, "c/use.c"), 0, "{path}");
         assert_eq!(count(&absent, "cpp/use.cpp"), 2);
+    }
+}
+
+const TABLE_H: &str = include_str!("fixtures/c_family_declared_callbacks/c_table/callbacks.h");
+const TABLE_IMPL: &str = include_str!("fixtures/c_family_declared_callbacks/c_table/impl.c");
+const TABLE_USE: &str = include_str!("fixtures/c_family_declared_callbacks/c_table/use.c");
+const TABLE_SITES: &[(&str, u32, u32)] = &[("handle_get", 4, 13), ("handle_set", 5, 23)];
+
+fn seed_table(root: &Path) {
+    for (p, body) in [
+        ("callbacks.h", TABLE_H),
+        ("impl.c", TABLE_IMPL),
+        ("use.c", TABLE_USE),
+    ] {
+        put(root, p, body);
+    }
+}
+
+#[test]
+fn c_struct_table_values_preserve_exact_raw_identity_and_revision() {
+    let t = tempfile::tempdir().unwrap();
+    let root = t.path();
+    seed_table(root);
+    let mut st = Store::memory().unwrap();
+    let base = snap(&mut st, root);
+    assert_exact(&st, &base, "use.c", "impl.c", TABLE_SITES);
+    assert!(base.files.iter().all(|f| f.source.is_none()));
+    assert_eq!(snap(&mut Store::memory().unwrap(), root), base);
+    assert!(
+        !index(&mut st, root, "r", &Default::default())
+            .unwrap()
+            .published
+    );
+
+    let raw = st.raw_cache("r").unwrap();
+    put(root, "spannercg.json", r#"{"valueReferences":false}"#);
+    let disabled = snap(&mut st, root);
+    assert!(values(&disabled).is_empty());
+    assert_eq!(st.raw_cache("r").unwrap(), raw);
+    let file = disabled.files.iter().find(|f| f.path == "use.c").unwrap();
+    let raw_file = &raw.iter().find(|(_, f)| f.path == "use.c").unwrap().1;
+    assert_eq!(
+        file.references
+            .iter()
+            .filter(|r| r.reference_kind == "function_ref")
+            .collect::<Vec<_>>(),
+        raw_file
+            .references
+            .iter()
+            .filter(|r| r.reference_kind == "function_ref")
+            .collect::<Vec<_>>()
+    );
+    fs::remove_file(root.join("spannercg.json")).unwrap();
+    assert_eq!(snap(&mut st, root), base);
+
+    for (path, body) in [
+        ("callbacks.h", TABLE_H),
+        ("impl.c", TABLE_IMPL),
+        ("use.c", TABLE_USE),
+    ] {
+        put(root, path, &body.replace("handle_set", "handle_new"));
+    }
+    let changed = snap(&mut st, root);
+    assert_exact(
+        &st,
+        &changed,
+        "use.c",
+        "impl.c",
+        &[("handle_get", 4, 13), ("handle_new", 5, 23)],
+    );
+    assert_eq!(snap(&mut Store::memory().unwrap(), root), changed);
+    seed_table(root);
+    assert_eq!(snap(&mut st, root), base);
+}
+
+#[test]
+fn c_struct_table_values_refuse_unproved_layout_and_initializer() {
+    let t = tempfile::tempdir().unwrap();
+    let root = t.path();
+    seed_table(root);
+    let mut st = Store::memory().unwrap();
+    let base = snap(&mut st, root);
+    assert_eq!(count(&base, "use.c"), 2);
+    for bad in [
+        TABLE_USE.replace("void (*proc)(int)", "int (*proc)(int)"),
+        TABLE_USE.replace("void (*proc)(int)", "void (*proc)(long)"),
+        TABLE_USE.replace(
+            "const char *name; void (*proc)(int);",
+            "void (*proc)(int); const char *name;",
+        ),
+        TABLE_USE.replace("const char *name;", "const char *name; int flags;"),
+        TABLE_USE.replace("const char *name", "char *name"),
+        TABLE_USE.replace("table[2]", "table[3]"),
+        TABLE_USE.replace("table[2]", "table[]"),
+        TABLE_USE
+            .replace("table[2]", "handle_get[2]")
+            .replace("table[0]", "handle_get[0]"),
+        TABLE_USE.replace("static struct command", "struct command"),
+        TABLE_USE.replace("static struct command", "static struct another"),
+        TABLE_USE.replace("&handle_set", "&handle_get"),
+        TABLE_USE.replace("&handle_set", "(void (*)(int)) handle_set"),
+        TABLE_USE.replace("&handle_set", "0"),
+        TABLE_USE.replace(
+            "{ \"get\", handle_get }",
+            "{ .name = \"get\", .proc = handle_get }",
+        ),
+        TABLE_USE.replace("\"get\"", "\"g\" \"et\""),
+        TABLE_USE
+            .replace(
+                "static struct command table[2] = {",
+                "#if 1\nstatic struct command table[2] = {",
+            )
+            .replace("};\nint main", "};\n#endif\nint main"),
+    ] {
+        assert_ne!(bad, TABLE_USE);
+        put(root, "use.c", &bad);
+        let absent = snap(&mut st, root);
+        assert_eq!(count(&absent, "use.c"), 0, "{bad}");
+        assert_eq!(snap(&mut Store::memory().unwrap(), root), absent);
+        put(root, "use.c", TABLE_USE);
+        assert_eq!(snap(&mut st, root), base);
+    }
+    let cpp = t.path().join("cpp-only");
+    put(&cpp, "callbacks.hpp", TABLE_H);
+    put(
+        &cpp,
+        "impl.cpp",
+        &TABLE_IMPL.replace("callbacks.h", "callbacks.hpp"),
+    );
+    put(
+        &cpp,
+        "use.cpp",
+        &TABLE_USE.replace("callbacks.h", "callbacks.hpp"),
+    );
+    let outside = snap(&mut Store::memory().unwrap(), &cpp);
+    assert_eq!(count(&outside, "use.cpp"), 0);
+}
+
+#[test]
+fn c_struct_table_values_refuse_unproved_shared_header_ambiguity_and_scip() {
+    let t = tempfile::tempdir().unwrap();
+    let root = t.path().join("checkout");
+    seed_table(&root);
+    let mut st = Store::memory().unwrap();
+    let base = snap(&mut st, &root);
+    assert_eq!(count(&base, "use.c"), 2);
+    put(
+        &root,
+        "use.c",
+        &TABLE_USE.replace("#include \"callbacks.h\"\n", ""),
+    );
+    assert_eq!(count(&snap(&mut st, &root), "use.c"), 0);
+    seed_table(&root);
+    put(&root, "other.h", TABLE_H);
+    put(&root, "use.c", &TABLE_USE.replace("callbacks.h", "other.h"));
+    assert_eq!(count(&snap(&mut st, &root), "use.c"), 0);
+    fs::remove_file(root.join("other.h")).unwrap();
+    seed_table(&root);
+    assert_eq!(snap(&mut st, &root), base);
+    for path in ["callbacks.h", "impl.c"] {
+        put(&root, ".gitignore", &format!("{path}\n"));
+        assert_eq!(count(&snap(&mut st, &root), "use.c"), 0);
+        fs::remove_file(root.join(".gitignore")).unwrap();
+        assert_eq!(snap(&mut st, &root), base);
+    }
+    put(
+        &root,
+        "duplicate.c",
+        "void handle_get(int v) { (void)v; }\n",
+    );
+    let ambiguous = snap(&mut st, &root);
+    assert_eq!(count(&ambiguous, "use.c"), 1);
+    let target = ambiguous
+        .files
+        .iter()
+        .find(|f| f.path == "impl.c")
+        .unwrap()
+        .nodes
+        .iter()
+        .find(|n| n.name == "handle_set" && n.kind == "function")
+        .unwrap();
+    let remaining = values(&ambiguous);
+    assert_eq!(remaining.len(), 1);
+    assert_eq!(remaining[0].target, target.id);
+    let published = ambiguous.files.iter().find(|f| f.path == "use.c").unwrap();
+    assert!(
+        published
+            .references
+            .iter()
+            .any(|r| r.reference_kind == "function_ref" && r.reference_name == "handle_get")
+    );
+    fs::remove_file(root.join("duplicate.c")).unwrap();
+    assert_eq!(snap(&mut st, &root), base);
+    put(
+        &root,
+        "compile_commands.json",
+        &json!([{"directory":root,"file":"use.c","arguments":["cc","-c","use.c"]}]).to_string(),
+    );
+    assert_eq!(count(&snap(&mut st, &root), "use.c"), 0);
+    fs::remove_file(root.join("compile_commands.json")).unwrap();
+    assert_eq!(snap(&mut st, &root), base);
+
+    use prost::Message;
+    #[derive(Clone, PartialEq, Message)]
+    struct Doc {
+        #[prost(string, tag = "1")]
+        path: String,
+        #[prost(string, tag = "5")]
+        text: String,
+        #[prost(int32, tag = "6")]
+        encoding: i32,
+    }
+    #[derive(Clone, PartialEq, Message)]
+    struct Scip {
+        #[prost(message, repeated, tag = "2")]
+        docs: Vec<Doc>,
+    }
+    let artifact = t.path().join("synthetic.scip");
+    for (path, body) in [
+        ("callbacks.h", TABLE_H),
+        ("impl.c", TABLE_IMPL),
+        ("use.c", TABLE_USE),
+    ] {
+        let mut st = Store::memory().unwrap();
+        assert_eq!(count(&snap(&mut st, &root), "use.c"), 2);
+        fs::write(
+            &artifact,
+            Scip {
+                docs: vec![Doc {
+                    path: path.into(),
+                    text: body.into(),
+                    encoding: 1,
+                }],
+            }
+            .encode_to_vec(),
+        )
+        .unwrap();
+        index(
+            &mut st,
+            &root,
+            "r",
+            &IndexOptions {
+                scip: vec![artifact.clone()],
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(
+            count(&st.snapshot("r").unwrap().unwrap(), "use.c"),
+            0,
+            "{path}"
+        );
     }
 }

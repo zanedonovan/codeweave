@@ -252,3 +252,27 @@ marker is written. A writer killed before commit leaves the old revision intact.
 ### Declared Nuxt 3 component navigation
 
 On Linux/macOS, a full scan can link a literal Vue template component tag to its unique admitted default Nuxt 3 source path (for example `MediaCard` to `components/media/Card.vue`). This is a static `possible_module_source_target` hint at the extracted tag coordinate, not a synthesized import, invocation or verified runtime registration. It is available for root `components/`, `pages/`, `layouts/` and `app.vue` in a bounded project declaring a single exact/caret/tilde Nuxt 3 version. Configuration must be absent or a literal empty/default `nuxt.config.ts`; workspace/module/plugin/layer markers, custom configuration, unsupported path/casing, local/import bindings, complex template/script syntax, nested package boundaries, unsafe or omitted component entries and SCIP-covered endpoints abstain. The initial subset accepts a top-level literal template and absent or simple const-only setup script. The fixed component directory inventory is metadata-only and capped at 256 entries and 64 eligible Vue sources, with at most eight nested directories and 256 KiB per accepted Vue source. The reused declaration reader is bounded to 1 MiB before the stricter acceptance limit. Only already admitted source bytes are verified against their indexed digest; excluded component bodies are not loaded. Existing generic explicit-import edges take precedence. No Node/Nuxt project command runs, no source-retention policy changes, and no selected-file/derived-repair authority is granted.
+
+### Declared C registration-table navigation
+
+A narrow static C registration table can provide a reference from the table's
+file to a compatible handler in another translation unit. The consumer and
+provider must include the same admitted literal sibling header declaring the
+handler. The supported local layout is a pointer-to-const-char label
+followed by one primitive function-pointer field, with a fixed-size static array
+and exact positional rows containing simple string labels and handler names or
+addresses. For example:
+
+```c
+#include "callbacks.h"
+struct command { const char *name; void (*proc)(int); };
+static struct command table[2] = {
+    { "get", handle_get },
+    { "set", &handle_set },
+};
+```
+
+The relation is a heuristic function-value reference at the original identifier,
+not a call or proof of runtime dispatch. Other layouts, C++ aggregates, macros,
+casts, missing or ambiguous declarations, conflicting source authority and
+disabled value references remain outside this profile.
