@@ -5,6 +5,7 @@ mod cpp_free;
 mod go;
 mod java;
 mod python;
+pub(crate) mod python_roots;
 mod quoted_header;
 mod scala;
 
@@ -21,17 +22,28 @@ pub(super) struct Bridge {
     cpp_free: cpp_free::Evidence,
     scala: scala::Evidence,
     py: python::Evidence,
+    py_root: Option<(python_roots::Manifest, python_roots::Evidence)>,
     java: java::Evidence,
     go: go::Evidence,
     local_header: quoted_header::Evidence,
 }
 impl Bridge {
+    pub fn declared_python_root(&mut self, manifest: &python_roots::Manifest) {
+        self.py_root = Some((manifest.clone(), Default::default()));
+    }
+    pub fn declared_python_links(&self, files: &[GraphFile], covered: &Covered<'_>) -> Vec<python_roots::PendingLink> {
+        self.py_root.as_ref().map_or_else(Vec::new, |(m, e)| e.pending(m, files, covered))
+    }
+    #[cfg(test)]
     pub fn scan(&mut self, f: &GraphFile, src: &str) {
+        self.scan_with_declared_source(f, src, false);
+    }
+    pub fn scan_with_declared_source(&mut self, f: &GraphFile, src: &str, declared_source: bool) {
         if matches!(f.language.as_str(), "c" | "cpp") {
             self.cpp_free.census(f);
         }
         let needed = match f.language.as_str() {
-            "python" => self.py.file(f),
+            "python" => self.py.file(f) || declared_source && self.py_root.as_ref().is_some_and(|(m, _)| m.module_for_path(&f.path).is_some()),
             "c" | "cpp" => {
                 self.local_header.file(f, src)
                     || (cpp_free::header_file(f) && src.len() <= 128 * 1024)
@@ -86,7 +98,14 @@ impl Bridge {
                 }
             }
             "scala" => self.scala.scan(f, root, src),
-            "python" => self.py.scan(f, root, src),
+            "python" => {
+                self.py.scan(f, root, src);
+                if declared_source {
+                    if let Some((manifest, evidence)) = &mut self.py_root {
+                        evidence.scan(manifest, f, src, root);
+                    }
+                }
+            }
             "c" | "cpp" => self.local_header.scan(f, root, src),
             "java" => self.java.scan(f, root, src),
             "go" => self.go.scan(f, root, src),

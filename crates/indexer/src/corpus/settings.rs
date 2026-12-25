@@ -168,6 +168,7 @@ pub(crate) enum ProjectLeaf {
     OhPackage,
     GoMod,
     PackageJson,
+    PyProject,
 }
 fn open_project_leaf(dir: &Dir, leaf: ProjectLeaf) -> Result<Option<std::fs::File>> {
     let name = match leaf {
@@ -176,6 +177,7 @@ fn open_project_leaf(dir: &Dir, leaf: ProjectLeaf) -> Result<Option<std::fs::Fil
         ProjectLeaf::OhPackage => "oh-package.json5",
         ProjectLeaf::GoMod => "go.mod",
         ProjectLeaf::PackageJson => "package.json",
+        ProjectLeaf::PyProject => "pyproject.toml",
     };
     #[cfg(unix)]
     let opened: std::io::Result<std::fs::File> = {

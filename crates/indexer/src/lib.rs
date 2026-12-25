@@ -96,7 +96,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.84";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.85";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -279,6 +279,9 @@ fn index_impl(
     let mut laravel_events = laravel_events::Bridge::default();
     let mut mediatr = mediatr::Bridge::default();
     let mut import_evidence = import_evidence::Bridge::default();
+    if let Some(capture) = &corpus.python_manifest {
+        import_evidence.declared_python_root(&capture.manifest);
+    }
     let mut frontend_stores = frontend_stores::Bridge::default();
     let mut celery_apps = celery_apps::Apps::default();
     let mut cpp_factory = cpp_factory::Bridge::default();
@@ -337,17 +340,20 @@ fn index_impl(
         let certified_arkui = (entry.language == "arkts" && arkts_package::route_source(&path)
             && !docs.contains_key(&path) && !arkui_capture_overflow)
             .then(|| held_names::read(&corpus.dir, &path, Kind::ArkuiSource)).flatten();
+        let certified_python = corpus.python_manifest.as_ref().and_then(|capture| capture.read(&corpus.dir, &path));
+        let declared_python_source = certified_python.is_some();
         let (bytes, ts_stamp, rust_stamp, arkui_stamp) = match (
             certified_ts,
             certified_rust,
             certified_csharp,
             certified_express,
             certified_arkui,
+            certified_python,
         ) {
-            (Some((bytes, stamp)), _, _, _, _) => (bytes, Some(stamp), None, None),
-            (_, Some((bytes, stamp)), _, _, _) => (bytes, None, Some(stamp), None),
-            (_, _, Some(bytes), _, _) | (_, _, _, Some(bytes), _) => (bytes, None, None, None),
-            (_, _, _, _, Some((bytes, stamp))) => (bytes, None, None, Some(stamp)),
+            (Some((bytes, stamp)), _, _, _, _, _) => (bytes, Some(stamp), None, None),
+            (_, Some((bytes, stamp)), _, _, _, _) => (bytes, None, Some(stamp), None),
+            (_, _, Some(bytes), _, _, _) | (_, _, _, Some(bytes), _, _) | (_, _, _, _, _, Some(bytes)) => (bytes, None, None, None),
+            (_, _, _, _, Some((bytes, stamp)), _) => (bytes, None, None, Some(stamp)),
             _ => (
                 corpus::read(&corpus.dir, Path::new(&path), corpus::SOURCE_LIMIT)?,
                 None,
@@ -386,7 +392,7 @@ fn index_impl(
                     .push(path.chars().take(512).collect());
             }
         }
-        import_evidence.scan(&graph, &text);
+        import_evidence.scan_with_declared_source(&graph, &text, declared_python_source);
         razor_types.scan(&graph, &text);
         if lang == "terraform" && !docs.contains_key(&path) {
             iac_attrs.add(&path, &text);
@@ -620,6 +626,10 @@ fn index_impl(
         frame(&mut hasher, &serde_json::to_vec(import_evidence.visible_headers())?);
     }
     let covered: BTreeSet<_> = docs.keys().map(String::as_str).collect();
+    let mut declared_python_links = BTreeMap::<String, Vec<_>>::new();
+    for link in import_evidence.declared_python_links(&files, &covered) {
+        declared_python_links.entry(link.source_path.clone()).or_default().push(link);
+    }
     let razor_links = razor_types.links(&corpus.dir, &files, &covered, &mediatr)?;
     if !razor_links.is_empty() {
         frame(&mut hasher, b"razor-field-type");
@@ -769,7 +779,6 @@ fn index_impl(
         report.warnings.push("bounded TypeScript nominal source certificate unavailable; no new receiver targets".into());
     }
     ts_nominal.frame(&mut hasher)?;
-    let mut rev = format!("cg1-{flavor}:{:x}", hasher.finalize());
     let (edges, attempted) = resolution::resolve(
         &files,
         &covered,
@@ -785,6 +794,10 @@ fn index_impl(
         &rust_modules.managed(),
     );
     let health = selective::Health::measure(&files, &covered, attempted)?;
+    if let Some(capture) = &corpus.python_manifest {
+        frame(&mut hasher, b"python-declared-source-root-v1");
+        frame(&mut hasher, capture.digest());
+    }
     if !vetoed_lombok.is_empty() {
         // An authoritative SCIP overlay can have independently restored an ID.
         for n in files.iter().flat_map(|f| &f.nodes) {
@@ -796,11 +809,28 @@ fn index_impl(
         if let Some(mut links) = local_links.remove(&f.path) {
             e.append(&mut links);
         }
+        // Preserve the existing resolver result if any other relation already
+        // claims this exact ordinary module observation. No duplicate or
+        // competing declared-source relation is added.
+        if let Some(links) = declared_python_links.remove(&f.path) {
+            let mut selected = Vec::new();
+            for link in links {
+                if !f.edges.iter().chain(&e).chain(&selected).any(|edge| link.same_site(edge)) {
+                    selected.push(link.edge());
+                }
+            }
+            if !selected.is_empty() {
+                frame(&mut hasher, b"python-declared-module-source-hints");
+                frame(&mut hasher, &serde_json::to_vec(&selected)?);
+                e.extend(selected);
+            }
+        }
         lombok_scope::remove_dangling(&mut f.edges, &vetoed_lombok);
         lombok_scope::remove_dangling(&mut e, &vetoed_lombok);
         attach_edges(f, e, &mut report);
     }
-    let units = if !arkui_routes_used && !ts_nominal.full_only() && !rank.present() && values_enabled
+    let mut rev = format!("cg1-{flavor}:{:x}", hasher.finalize());
+    let units = if corpus.python_manifest.is_none() && !arkui_routes_used && !ts_nominal.full_only() && !rank.present() && values_enabled
         && selective::profile(&corpus.dir, &files, &ordinary, o, &report)
         && selective::matches(&raw, &ordinary, &files)?
     {
@@ -828,6 +858,9 @@ fn index_impl(
     report.publication_scan = Some(publication_scan::measure(&report, &files)?);
     report.revision = rev.clone();
     rank.recheck(&corpus.dir)?;
+    if let Some(capture) = &corpus.python_manifest {
+        capture.recheck(&corpus.dir)?;
+    }
     if express_typescript_used {
         anyhow::ensure!(
             express_publication::typescript_configs(&corpus.dir) == express_ts_configs,
@@ -896,7 +929,7 @@ fn attach_edges(f: &mut cg_core::GraphFile, e: Vec<cg_core::Edge>, report: &mut 
         .filter_map(|edge| {
             // Static page/render hints are navigation, not resolution of an
             // ordinary call/reference sharing the source coordinate.
-            if matches!(edge.kind.as_str(), "possible_render_impact" | "possible_page_source_target") {
+            if matches!(edge.kind.as_str(), "possible_render_impact" | "possible_page_source_target" | "possible_module_source_target") {
                 return None;
             }
             let qualified = f.language == "csharp"

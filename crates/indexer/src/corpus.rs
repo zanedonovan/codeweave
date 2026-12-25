@@ -151,6 +151,7 @@ pub(crate) struct Corpus {
     pub aux_paths: BTreeMap<String, AuxIdentity>,
     pub rank_stamps: crate::project_rank_hints::RootStamps,
     pub rank_admitted: [bool; 2],
+    pub python_manifest: Option<crate::import_evidence::python_roots::Capture>,
     pub files: Vec<Entry>,
     pub csharp_omissions: CsharpOmissions,
     pub csharp_authority: CsharpAuthority,
@@ -219,6 +220,7 @@ fn scan_with(
     capture_csharp: bool,
 ) -> Result<(Corpus, Scope)> {
     let rank_stamps = crate::project_rank_hints::stamps(&dir)?;
+    let python_manifest = crate::import_evidence::python_roots::Admission::before_walk(&dir, capture_csharp);
     let csharp_authority = CsharpAuthority::new(&dir, capture_csharp);
     let cfg = ProjectPolicy::load(&dir)?;
     let patterns: Vec<_> = cfg
@@ -246,6 +248,7 @@ fn scan_with(
         csharp_authority,
         capture_express: capture_csharp && rank_stamps[1].is_some(),
         rank_admitted: [false; 2],
+        python_manifest,
         report,
         recommend: BTreeSet::new(),
     };
@@ -265,11 +268,16 @@ fn scan_with(
         csharp_authority,
         aux_paths,
         rank_admitted,
+        python_manifest,
         mut report,
         recommend,
         ..
     } = s;
     files.sort_by(|a, b| a.path.cmp(&b.path));
+    let python_manifest = python_manifest.capture(&dir).filter(|capture| {
+        capture.manifest.admitted(&files)
+            && !discovery.report.embedded_roots.contains(&format!("{}/", capture.manifest.root()))
+    });
     report.recommended_excludes = recommend.into_iter().collect();
     report.indexable_files = files.len();
     Ok((
@@ -283,6 +291,7 @@ fn scan_with(
             aux_paths,
             rank_stamps,
             rank_admitted,
+            python_manifest,
         },
         discovery.report,
     ))
@@ -302,6 +311,7 @@ struct Scanner<'a> {
     capture_express: bool,
     aux_paths: BTreeMap<String, AuxIdentity>,
     rank_admitted: [bool; 2],
+    python_manifest: crate::import_evidence::python_roots::Admission,
     report: Census,
     recommend: BTreeSet<String>,
 }
@@ -518,6 +528,7 @@ impl Scanner<'_> {
             let sample = String::from_utf8_lossy(&head);
             let Some(lang) = analysis::source_language(&s, &sample, &self.extensions)
             else {
+                self.python_manifest.observe_admitted(&s, &entry_meta);
                 #[cfg(unix)]
                 if ext == "def" && self.aux_paths.len() < 16_384 {
                     use cap_std::fs::MetadataExt;
@@ -546,6 +557,9 @@ impl Scanner<'_> {
             }
             if lang == "csharp" {
                 self.csharp_authority.admit(self.dir, &s, &entry_meta);
+            }
+            if lang == "python" {
+                self.python_manifest.observe_source(&s, &entry_meta);
             }
             self.report.total_files += 1;
             *self.report.languages.entry(lang.into()).or_default() += 1;
