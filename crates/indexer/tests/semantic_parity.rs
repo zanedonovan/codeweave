@@ -696,3 +696,6 @@ mod java_imported_callback_cases {
         );
     }
 }
+
+#[path = "semantic_parity/lexical_member_callbacks.rs"]
+mod lexical_member_callbacks;
