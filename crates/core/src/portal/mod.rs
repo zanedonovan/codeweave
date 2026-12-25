@@ -428,4 +428,227 @@ mod tests {
         let mut bad = json!({"revision":hostile});
         assert!(fit(&mut bad).is_err());
     }
+
+    // Source and recorded calls mirror the existing public dictFind fixture.
+    // These are explicit graph facts for the reader, not extraction or runtime
+    // assertions. The real Store writer/SQLite query path is exercised below.
+    fn lexical_file(path: &str, name: &str, body: String, calls: usize) -> GraphFile {
+        use sha2::{Digest, Sha256};
+        let id = format!("{path}::{name}");
+        let start = if calls == 0 { 1 } else { 2 };
+        let end = if calls == 0 { 1 } else { calls as u32 + 3 };
+        GraphFile {
+            path: path.into(),
+            language: "typescript".into(),
+            content_hash: format!("{:x}", Sha256::digest(body.as_bytes())),
+            nodes: vec![Node {
+                id: id.clone(),
+                kind: "function".into(),
+                name: name.into(),
+                qualified_name: name.into(),
+                file_path: path.into(),
+                language: "typescript".into(),
+                start_line: start,
+                end_line: end,
+                ..Default::default()
+            }],
+            edges: (0..calls)
+                .map(|i| crate::Edge {
+                    source: id.clone(),
+                    target: "dict.ts::dictFind".into(),
+                    kind: "calls".into(),
+                    line: Some(i as u32 + 3),
+                    column: Some(2),
+                    provenance: "tree-sitter".into(),
+                    ..Default::default()
+                })
+                .collect(),
+            source: Some(body),
+            ..Default::default()
+        }
+    }
+
+    fn lexical_graph() -> Snapshot {
+        let mut files = vec![lexical_file(
+            "dict.ts",
+            "dictFind",
+            "export function dictFind(x:number) { return x+1; }\n\
+// dictFindByHash must not match\n\
+// <b>dictFind</b> is a lexical mention only\n"
+                .into(),
+            0,
+        )];
+        for i in 0..15 {
+            let name = format!("entry{i}");
+            let calls = 16 - i;
+            let source = format!(
+                "import {{dictFind}} from './dict';\nexport function {name}() {{\n{}}}\n",
+                "  dictFind(1);\n".repeat(calls)
+            );
+            files.push(lexical_file(&format!("u{i:02}.ts"), &name, source, calls));
+        }
+        files.push(lexical_file(
+            "other.ts",
+            "decoy",
+            "export function decoy() {}\n// dictFind is not graph-related\n".into(),
+            0,
+        ));
+        Snapshot {
+            repo: "r".into(),
+            revision: "lexical-one".into(),
+            files,
+        }
+    }
+
+    #[test]
+    fn lexical_pages_are_disjoint_revision_bound_and_count_matching_lines() {
+        let mut store = Store::memory().unwrap();
+        let mut graph = lexical_graph();
+        store.replace(&graph).unwrap();
+        let page1 = store
+            .query(Some("r"), "symbol_uses", &json!({"query":"dictFind"}))
+            .unwrap();
+        let page2 = store
+            .query(
+                Some("r"),
+                "symbol_uses",
+                &json!({"query":"dictFind","offset":10,"atRevision":"lexical-one"}),
+            )
+            .unwrap();
+        assert_eq!(page1["definitions"], json!([{"path":"dict.ts","line":1}]));
+        assert_eq!(page1["files"][0]["occurrences"], 2);
+        assert_eq!(
+            page1["files"][0]["blocks"][0]["matchLines"],
+            json!([1, 3])
+        );
+        assert_eq!(page1["files"][0]["isDefinition"], true);
+        assert_eq!(page1["files"][1]["occurrences"], 17);
+        let paths = |page: &Value| {
+            page["files"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|file| file["path"].as_str().unwrap().to_owned())
+                .collect::<Vec<_>>()
+        };
+        let expected = ["dict.ts".to_owned()]
+            .into_iter()
+            .chain((0..15).map(|i| format!("u{i:02}.ts")))
+            .collect::<Vec<_>>();
+        assert_eq!(paths(&page1), expected[..10]);
+        assert_eq!(paths(&page2), expected[10..]);
+        for page in [&page1, &page2] {
+            assert_eq!(page["revision"], "lexical-one");
+            assert_eq!(page["totalFiles"], 16);
+            assert_eq!(page["totalOccurrences"], 152);
+            assert_eq!(page["truncated"], false);
+            assert_eq!(page["sourceUnavailable"], false);
+            assert!(serde_json::to_vec(page).unwrap().len() <= 256 * 1024);
+        }
+        assert_eq!(page1["offset"], 0);
+        assert_eq!(page2["offset"], 10);
+        assert_eq!(
+            store
+                .query(Some("r"), "symbol_uses", &json!({"query":"dictFind"}))
+                .unwrap(),
+            page1
+        );
+        // Changed retained content is deliberately republished as a new
+        // snapshot. An old second-page pin is never silently relabelled.
+        graph.files[0] = lexical_file(
+            "dict.ts",
+            "dictFind",
+            "export function dictFind(x:number) { return x+2; }\n".into(),
+            0,
+        );
+        graph.revision = "lexical-two".into();
+        store.replace(&graph).unwrap();
+        assert!(store
+            .query(
+                Some("r"),
+                "symbol_uses",
+                &json!({"query":"dictFind","offset":10,"atRevision":"lexical-one"}),
+            )
+            .unwrap_err()
+            .to_string()
+            .contains("snapshot revision changed"));
+        let fresh = store
+            .query(Some("r"), "symbol_uses", &json!({"query":"dictFind"}))
+            .unwrap();
+        assert_eq!(fresh["revision"], "lexical-two");
+        assert_eq!(fresh["totalOccurrences"], 151);
+        assert_eq!(paths(&fresh), expected[..10]);
+    }
+
+    #[test]
+    fn lexical_sources_and_case_ambiguity_have_distinct_dispositions() {
+        let mut store = Store::memory().unwrap();
+        let mut graph = lexical_graph();
+        graph.files.push(lexical_file(
+            "large.ts",
+            "big",
+            format!(
+                "import {{dictFind}} from './dict';\nexport function big() {{\n  dictFind(1);\n}}\n//{}",
+                "a".repeat(263_000)
+            ),
+            1,
+        ));
+        store.replace(&graph).unwrap();
+        let read = |s: &Store, args| s.query(Some("r"), "symbol_uses", &args).unwrap();
+        let bounded = read(&store, json!({"query":"dictFind"}));
+        assert_eq!(bounded["totalFiles"], 16);
+        assert_eq!(bounded["totalOccurrences"], 152);
+        assert_eq!(bounded["truncated"], true);
+        assert_eq!(
+            bounded["sourceDispositions"],
+            json!([{"path":"large.ts","sourceState":"overLimit"}])
+        );
+        assert_eq!(
+            read(&store, json!({"query":"dictFind","file":"large.ts"}))["sourceState"],
+            "overLimit"
+        );
+        let fallback = read(&store, json!({"query":"dictfind"}));
+        assert_eq!(fallback["resolvedFrom"], "dictfind");
+        assert_eq!(fallback["symbol"], "dictFind");
+        let suggest = read(&store, json!({"query":"dictF","suggest":true}));
+        assert_eq!(suggest["items"][0]["name"], "dictFind");
+        graph.files.push(lexical_file(
+            "twin.ts",
+            "DictFind",
+            "export function DictFind() {}\n".into(),
+            0,
+        ));
+        graph.revision = "lexical-twin".into();
+        store.replace(&graph).unwrap();
+        let ambiguous = read(&store, json!({"query":"dictfind"}));
+        assert_eq!(ambiguous["ambiguousSpelling"], true);
+        assert_eq!(ambiguous["definitions"], json!([]));
+        assert_eq!(ambiguous["files"], json!([]));
+        assert_eq!(ambiguous["sourceUnavailable"], false);
+        assert_eq!(
+            read(&store, json!({"query":"dictFind"}))["definitions"],
+            json!([{"path":"dict.ts","line":1}])
+        );
+        for file in &mut graph.files {
+            file.source = None;
+        }
+        graph.revision = "lexical-no-retention".into();
+        store.replace(&graph).unwrap();
+        let missing = read(&store, json!({"query":"dictFind"}));
+        assert_eq!(missing["sourceUnavailable"], true);
+        assert_eq!(missing["files"], json!([]));
+        assert_eq!(missing["totalOccurrences"], 0);
+        assert_eq!(missing["truncated"], false);
+        let dispositions = missing["sourceDispositions"].as_array().unwrap();
+        assert_eq!(dispositions.len(), 17);
+        assert!(dispositions.iter().all(|d| d["sourceState"] == "notStored"));
+        assert_eq!(
+            read(&store, json!({"query":"dictFind","file":"dict.ts"}))["content"],
+            Value::Null
+        );
+        assert_eq!(
+            read(&store, json!({"query":"unknown"}))["sourceUnavailable"],
+            false
+        );
+    }
 }
