@@ -457,3 +457,415 @@ fn eof_before_negotiation_is_a_failed_start_not_an_empty_success() {
     assert!(String::from_utf8_lossy(&r.stderr).contains("MCP startup failed"));
     assert!(!db.exists());
 }
+
+#[cfg(unix)]
+mod worktree_controls {
+    use super::*;
+    use std::{
+        io::{Read, Seek, SeekFrom},
+        path::PathBuf,
+        process::{Child, ChildStdin, Output},
+        sync::mpsc::{self, Receiver},
+        thread::{self, JoinHandle},
+        time::{Duration, Instant},
+    };
+
+    const MAIN: &str = "export function branchMainOnly(){return 1}\n";
+    const FEATURE: &str = "export function branchFeatureOnly(){return 2}\n";
+    // No unattended Git activity belongs to this tiny synthetic corpus.
+    const NO_AUTO_GIT: &[(&str, &str)] = &[
+        ("maintenance.auto", "false"),
+        ("maintenance.autoDetach", "false"),
+        ("gc.auto", "0"),
+        ("gc.autoDetach", "false"),
+    ];
+
+    // Capture ordinary command output in private files so waiting for a child
+    // cannot deadlock on a full pipe. All commands are explicit local fixture
+    // operations, with no inherited Git hooks, credentials, or configuration.
+    fn bounded(mut command: Command) -> Output {
+        let mut stdout = tempfile::tempfile().unwrap();
+        let mut stderr = tempfile::tempfile().unwrap();
+        let mut child = command
+            .stdin(Stdio::null())
+            .stdout(Stdio::from(stdout.try_clone().unwrap()))
+            .stderr(Stdio::from(stderr.try_clone().unwrap()))
+            .spawn()
+            .unwrap();
+        let deadline = Instant::now() + Duration::from_secs(30);
+        let status = loop {
+            if let Some(status) = child.try_wait().unwrap() {
+                break status;
+            }
+            if Instant::now() >= deadline {
+                // A successfully polled live, owned direct child only.
+                let _ = child.kill();
+                let _ = child.wait();
+                panic!("fixture command exceeded deadline: {command:?}");
+            }
+            thread::sleep(Duration::from_millis(10));
+        };
+        let collect = |file: &mut fs::File| {
+            file.seek(SeekFrom::Start(0)).unwrap();
+            let mut bytes = Vec::new();
+            file.read_to_end(&mut bytes).unwrap();
+            bytes
+        };
+        Output {
+            status,
+            stdout: collect(&mut stdout),
+            stderr: collect(&mut stderr),
+        }
+    }
+    fn checked(command: Command) -> Vec<u8> {
+        let output = bounded(command);
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        output.stdout
+    }
+    struct Fixture {
+        _dir: tempfile::TempDir,
+        base: PathBuf,
+        home: PathBuf,
+        hooks: PathBuf,
+        main: PathBuf,
+        feature: PathBuf,
+        db: PathBuf,
+    }
+    impl Fixture {
+        fn command(&self, program: &str) -> Command {
+            let mut c = Command::new(program);
+            c.current_dir(&self.base)
+                .env_clear()
+                .env("PATH", std::env::var_os("PATH").unwrap_or_default())
+                .env("HOME", &self.home)
+                .env("XDG_CONFIG_HOME", self.home.join("config"))
+                .env("XDG_CACHE_HOME", self.home.join("cache"))
+                .env("LC_ALL", "C")
+                .env("GIT_CONFIG_NOSYSTEM", "1")
+                .env("GIT_CONFIG_GLOBAL", "/dev/null")
+                .env("GIT_CONFIG_SYSTEM", "/dev/null")
+                .env("GIT_TERMINAL_PROMPT", "0")
+                .env("GIT_ATTR_NOSYSTEM", "1")
+                .env("DO_NOT_TRACK", "1")
+                .env("SPANNERCG_NO_DAEMON", "1")
+                .env("SPANNERCG_TELEMETRY", "0");
+            c
+        }
+        fn git(&self, root: &Path) -> Command {
+            let mut c = self.command("git");
+            for (key, value) in NO_AUTO_GIT {
+                c.arg("-c").arg(format!("{key}={value}"));
+            }
+            c.args([
+                "-c",
+                "user.name=fixture",
+                "-c",
+                "user.email=fixture@localhost",
+                "-c",
+                "commit.gpgsign=false",
+                "-c",
+            ])
+            .arg(format!("core.hooksPath={}", self.hooks.display()))
+            .arg("-C")
+            .arg(root);
+            c
+        }
+        fn cli(&self, db: &Path) -> Command {
+            let mut c = self.command(env!("CARGO_BIN_EXE_codeweave"));
+            c.arg("--db").arg(db);
+            c
+        }
+        fn publish(&self, repo: &str, path: &Path) -> Value {
+            let mut c = self.cli(&self.db);
+            c.args(["--repo", repo, "index"])
+                .arg(path)
+                .arg("--store-source");
+            serde_json::from_slice(&checked(c)).unwrap()
+        }
+        fn new() -> Self {
+            let dir = tempdir().unwrap();
+            let base = dir.path().canonicalize().unwrap();
+            let f = Self {
+                _dir: dir,
+                main: base.join("main"),
+                feature: base.join("feature"),
+                home: base.join("home"),
+                hooks: base.join("hooks"),
+                db: base.join("graph.sqlite"),
+                base,
+            };
+            for d in [&f.main, &f.home, &f.hooks] {
+                fs::create_dir(d).unwrap();
+            }
+            let template = f.base.join("empty-template");
+            fs::create_dir(&template).unwrap();
+            let mut init = f.git(&f.main);
+            init.args(["init", "-q", "--template"]).arg(&template);
+            checked(init);
+            // Codeweave invokes Git with a clean environment and its own
+            // command-line settings, so keep the same fixture-local policy
+            // in the repository shared by both linked working trees.
+            for (key, value) in NO_AUTO_GIT {
+                let mut config = f.git(&f.main);
+                config.args(["config", "--local", key, value]);
+                checked(config);
+            }
+            fs::write(f.main.join("entry.ts"), MAIN).unwrap();
+            let mut add = f.git(&f.main);
+            add.args(["add", "entry.ts"]);
+            checked(add);
+            let mut commit = f.git(&f.main);
+            commit.args(["commit", "-qm", "fixture"]);
+            checked(commit);
+            // Publish before the linked checkout is introduced; both roots
+            // are siblings rather than a nested directory inside the corpus.
+            assert_eq!(f.publish("alpha", &f.main)["files"], 1);
+            let mut link = f.git(&f.main);
+            link.args(["worktree", "add", "-qb", "fixture-feature"])
+                .arg(&f.feature);
+            checked(link);
+            fs::write(f.feature.join("entry.ts"), FEATURE).unwrap();
+            let head = |root: &Path| {
+                let mut c = f.git(root);
+                c.args(["rev-parse", "HEAD"]);
+                checked(c)
+            };
+            assert_eq!(head(&f.main), head(&f.feature));
+            assert_eq!(f.publish("beta", &f.feature)["files"], 1);
+            f
+        }
+    }
+
+    struct Session {
+        child: Child,
+        input: Option<ChildStdin>,
+        replies: Receiver<Result<Value, String>>,
+        reader: Option<JoinHandle<()>>,
+    }
+    impl Session {
+        fn start(f: &Fixture, index: &Path, working: &Path) -> Self {
+            let mut c = f.cli(&f.db);
+            c.args([
+                "--repo",
+                "alpha",
+                "serve",
+                "--mcp",
+                "--tools",
+                "all",
+                "--project-root",
+            ])
+            .arg(index)
+            .arg("--worktree-start")
+            .arg(working)
+            // Metadata attribution must not depend on executing Git.
+            .env("PATH", "")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null());
+            let mut child = c.spawn().unwrap();
+            let input = child.stdin.take().unwrap();
+            let stdout = child.stdout.take().unwrap();
+            let (send, replies) = mpsc::channel();
+            let reader = thread::spawn(move || {
+                for line in BufReader::new(stdout).lines() {
+                    let parsed = line
+                        .map_err(|e| e.to_string())
+                        .and_then(|line| serde_json::from_str(&line).map_err(|e| e.to_string()));
+                    if send.send(parsed).is_err() {
+                        break;
+                    }
+                }
+            });
+            let mut s = Self {
+                child,
+                input: Some(input),
+                replies,
+                reader: Some(reader),
+            };
+            assert!(s.request(init())["result"]["protocolVersion"].is_string());
+            s.send(json!({"jsonrpc":"2.0","method":"notifications/initialized"}));
+            s
+        }
+        fn send(&mut self, req: Value) {
+            let tx = self.input.as_mut().unwrap();
+            writeln!(tx, "{req}").unwrap();
+            tx.flush().unwrap();
+        }
+        fn request(&mut self, req: Value) -> Value {
+            let id = req["id"].clone();
+            self.send(req);
+            let deadline = Instant::now() + Duration::from_secs(10);
+            loop {
+                let left = deadline.saturating_duration_since(Instant::now());
+                let reply = self
+                    .replies
+                    .recv_timeout(left)
+                    .expect("fixture MCP response deadline or EOF")
+                    .expect("valid SDK JSON frame");
+                if reply["id"] == id {
+                    return reply;
+                }
+                assert!(reply.get("id").is_none(), "unexpected response {reply}");
+            }
+        }
+        fn finish(mut self) {
+            self.input.take();
+            let deadline = Instant::now() + Duration::from_secs(5);
+            loop {
+                if let Some(status) = self.child.try_wait().unwrap() {
+                    assert!(status.success(), "{status}");
+                    break;
+                }
+                assert!(Instant::now() < deadline, "fixture MCP did not drain");
+                thread::sleep(Duration::from_millis(10));
+            }
+            if let Some(reader) = self.reader.take() {
+                reader.join().unwrap();
+            }
+        }
+    }
+    impl Drop for Session {
+        fn drop(&mut self) {
+            self.input.take();
+            // Always drain on assertion/timeout. Never signal an already
+            // reaped PID, and don't wait indefinitely on a failed ownership check.
+            let drained = match self.child.try_wait() {
+                Ok(Some(_)) => true,
+                Ok(None) => {
+                    let _ = self.child.kill();
+                    self.child.wait().is_ok()
+                }
+                Err(_) => false,
+            };
+            if drained {
+                if let Some(reader) = self.reader.take() {
+                    let _ = reader.join();
+                }
+            }
+        }
+    }
+    fn names(v: &Value) -> Vec<&str> {
+        v["nodes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|n| n["name"].as_str())
+            .collect()
+    }
+    fn refused(reply: &Value, secret: &str) {
+        assert_eq!(reply["result"]["isError"], true, "{reply}");
+        assert!(!reply.to_string().contains(secret), "{reply}");
+    }
+
+    #[test]
+    fn actual_worktree_wrapper_scopes_notices_and_refuses_live_binding_replacement() {
+        let f = Fixture::new();
+        // Pure metadata wrapper: even the nonexistent database parent must not
+        // be created by worktree-check.
+        let missing = f.base.join("never-created/graph.sqlite");
+        let mut check = f.cli(&missing);
+        check
+            .arg("worktree-check")
+            .arg("--start")
+            .arg(&f.feature)
+            .arg("--index-root")
+            .arg(&f.main);
+        let topology: Value = serde_json::from_slice(&checked(check)).unwrap();
+        assert_eq!(
+            topology["mismatch"],
+            json!({"indexRoot":f.main,"worktreeRoot":f.feature})
+        );
+        assert_eq!(
+            topology["working"]["commonDir"],
+            topology["indexed"]["commonDir"]
+        );
+        assert!(topology["warning"]
+            .as_str()
+            .unwrap()
+            .contains("different git working tree"));
+        assert!(!missing.parent().unwrap().exists());
+        let mut same = f.cli(&missing);
+        same.arg("worktree-check")
+            .arg("--start")
+            .arg(&f.main)
+            .arg("--index-root")
+            .arg(&f.main);
+        let topology: Value = serde_json::from_slice(&checked(same)).unwrap();
+        assert!(topology["mismatch"].is_null() && topology["warning"].is_null());
+        assert!(!missing.parent().unwrap().exists());
+
+        let mut s = Session::start(&f, &f.main, &f.feature);
+        let main = value(&s.request(call(21, "search", json!({"query":"branchMainOnly"}))));
+        assert!(names(&main).contains(&"branchMainOnly"));
+        let compact = main["worktreeNotice"].as_str().unwrap();
+        assert!(
+            compact.contains("different git worktree")
+                && !compact.contains("different git working tree")
+        );
+        for root in [&f.main, &f.feature] {
+            assert!(compact.contains(root.to_str().unwrap()));
+        }
+        let status = value(&s.request(call(22, "status", json!({}))));
+        assert!(status["worktreeNotice"]
+            .as_str()
+            .unwrap()
+            .contains("different git working tree"));
+        let missing = value(&s.request(call(23, "search", json!({"query":"branchFeatureOnly"}))));
+        assert!(!names(&missing).contains(&"branchFeatureOnly"));
+        let peer = value(&s.request(call(
+            24,
+            "search",
+            json!({"repo":"beta","query":"branchFeatureOnly"}),
+        )));
+        assert!(
+            names(&peer).contains(&"branchFeatureOnly") && peer.get("worktreeNotice").is_none()
+        );
+        let list = value(&s.request(call(25, "list_repos", json!({}))));
+        assert!(list.get("worktreeNotice").is_none());
+
+        // Re-publication does not silently rebind an already negotiated session.
+        f.publish("alpha", &f.feature);
+        refused(
+            &s.request(call(26, "search", json!({"query":"branchFeatureOnly"}))),
+            "branchFeatureOnly",
+        );
+        let peer = value(&s.request(call(
+            27,
+            "search",
+            json!({"repo":"beta","query":"branchFeatureOnly"}),
+        )));
+        assert!(
+            names(&peer).contains(&"branchFeatureOnly") && peer.get("worktreeNotice").is_none()
+        );
+        s.finish();
+
+        let mut reopened = Session::start(&f, &f.feature, &f.feature);
+        let current =
+            value(&reopened.request(call(31, "search", json!({"query":"branchFeatureOnly"}))));
+        assert!(
+            names(&current).contains(&"branchFeatureOnly")
+                && current.get("worktreeNotice").is_none()
+        );
+        assert_ne!(current["revision"], main["revision"]);
+        // Keep the original held directory and its inode alive; byte-identical
+        // source and Git marker at the same path do not grant its old identity.
+        let moved = f.base.join("held-feature");
+        let marker = fs::read(f.feature.join(".git")).unwrap();
+        fs::rename(&f.feature, &moved).unwrap();
+        fs::create_dir(&f.feature).unwrap();
+        fs::write(f.feature.join("entry.ts"), FEATURE).unwrap();
+        fs::write(f.feature.join(".git"), marker).unwrap();
+        let rejected = reopened.request(call(32, "search", json!({"query":"branchFeatureOnly"})));
+        refused(&rejected, "branchFeatureOnly");
+        assert!(rejected
+            .to_string()
+            .contains("configured checkout replaced"));
+        reopened.finish();
+        fs::remove_dir_all(&f.feature).unwrap();
+        fs::rename(moved, &f.feature).unwrap();
+    }
+}
