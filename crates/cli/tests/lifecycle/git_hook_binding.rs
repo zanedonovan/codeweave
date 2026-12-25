@@ -436,6 +436,139 @@ fn actual_scip_overlay_blocks_install_and_existing_hook_refresh_but_allows_remov
     assert_eq!(f.snapshot(), protected);
 }
 
+// Managed hooks deliberately clear ambient environment, including the
+// collector's LLVM_PROFILE_FILE. Real instrumented child processes can then
+// emit default raw profiles in their actual Git working tree. Preserve those
+// exact generated leaves in the existing collector directory before asking
+// Git to remove a worktree normally. Never ignore arbitrary untracked files.
+fn capture_hook_profiles(f: &Fixture, root: &Path, event: &str) {
+    if let Some(pattern) = std::env::var_os("LLVM_PROFILE_FILE").map(PathBuf::from) {
+        capture_hook_profiles_at(f, root, event, &pattern);
+    }
+}
+
+fn capture_hook_profiles_at(f: &Fixture, root: &Path, event: &str, pattern: &Path) {
+    use std::io::{Read, Write};
+
+    if !pattern.is_absolute()
+        || pattern.file_name().and_then(|n| n.to_str()) != Some("%m-%p.profraw")
+    {
+        return;
+    }
+    let parent = pattern.parent().unwrap();
+    let Ok(profiles) = parent.canonicalize() else {
+        return;
+    };
+    if profiles != parent || !profiles.is_dir() {
+        return;
+    }
+    let fixture = f
+        .root
+        .parent()
+        .unwrap()
+        .file_name()
+        .unwrap()
+        .to_str()
+        .unwrap();
+    let mut count = 0;
+    for entry in fs::read_dir(root).unwrap() {
+        let entry = entry.unwrap();
+        let name = entry.file_name();
+        let Some(name) = name.to_str() else { continue };
+        let Some(parts) = name
+            .strip_prefix("default_")
+            .and_then(|s| s.strip_suffix(".profraw"))
+        else {
+            continue;
+        };
+        let fields = parts.split('_').collect::<Vec<_>>();
+        if fields.len() != 3
+            || !fields
+                .iter()
+                .all(|s| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit()))
+        {
+            continue;
+        }
+        count += 1;
+        assert!(count <= 16, "unexpected profile count");
+        let path = entry.path();
+        let m = path.symlink_metadata().unwrap();
+        const CAP: u64 = 16 * 1024 * 1024;
+        assert!(m.is_file() && m.nlink() == 1 && (1..=CAP).contains(&m.len()));
+        let mut input = fs::File::open(&path).unwrap();
+        let opened = input.metadata().unwrap();
+        assert_eq!((opened.dev(), opened.ino()), (m.dev(), m.ino()));
+        let mut bytes = Vec::new();
+        (&mut input).take(CAP + 1).read_to_end(&mut bytes).unwrap();
+        assert_eq!(bytes.len() as u64, m.len());
+        let target = profiles.join(format!("hook-{fixture}-{event}-{name}"));
+        let mut output = fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&target)
+            .unwrap();
+        output.write_all(&bytes).unwrap();
+        output.sync_all().unwrap();
+        drop(output);
+        assert_eq!(fs::read(&target).unwrap(), bytes);
+        let current = path.symlink_metadata().unwrap();
+        assert_eq!(
+            (current.dev(), current.ino(), current.nlink(), current.len()),
+            (m.dev(), m.ino(), 1, m.len())
+        );
+        fs::remove_file(path).unwrap();
+    }
+}
+
+#[test]
+fn git_hook_profile_capture_preserves_selected_leaf_and_leaves_decoys_visible_to_git() {
+    // These are authored copy/selection fixture bytes, not real LLVM profiles.
+    // The actual instrumented hook event test exercises generated profiles.
+    let f = Fixture::new();
+    let profiles = f.root.parent().unwrap().join("collector");
+    fs::create_dir(&profiles).unwrap();
+    let owned = f.root.join("default_123_0_1.profraw");
+    let decoy = f.root.join("default_123_0_notpid.profraw");
+    fs::write(&owned, b"authored profile fixture").unwrap();
+    fs::write(&decoy, b"other untracked file").unwrap();
+    let original = leaf(&owned);
+    let unrelated = leaf(&decoy);
+    for wrong in [
+        profiles.join("other-%m-%p.profraw"),
+        profiles.join("../collector/%m-%p.profraw"),
+    ] {
+        capture_hook_profiles_at(&f, &f.root, "unit", &wrong);
+        assert_eq!(leaf(&owned), original);
+        assert_eq!(leaf(&decoy), unrelated);
+        assert_eq!(fs::read_dir(&profiles).unwrap().count(), 0);
+    }
+
+    capture_hook_profiles_at(&f, &f.root, "unit", &profiles.join("%m-%p.profraw"));
+    assert!(leaf(&owned).is_none());
+    assert_eq!(leaf(&decoy), unrelated);
+    let destinations = fs::read_dir(&profiles)
+        .unwrap()
+        .collect::<Result<Vec<_>, _>>()
+        .unwrap();
+    assert_eq!(destinations.len(), 1);
+    let destination = destinations[0].path();
+    assert!(destination
+        .file_name()
+        .unwrap()
+        .to_str()
+        .unwrap()
+        .ends_with("-unit-default_123_0_1.profraw"));
+    assert_eq!(fs::read(&destination).unwrap(), b"authored profile fixture");
+
+    let out = f
+        .isolated("/usr/bin/git", &f.root)
+        .args(["status", "--porcelain", "--untracked-files=all"])
+        .output()
+        .unwrap();
+    assert!(out.status.success());
+    assert_eq!(out.stdout, b"?? default_123_0_notpid.profraw\n");
+}
+
 #[test]
 fn installed_git_hooks_refuse_shared_worktree_events_without_breaking_git_then_recover() {
     let f = Fixture::new();
@@ -524,6 +657,17 @@ fn installed_git_hooks_refuse_shared_worktree_events_without_breaking_git_then_r
     );
     unchanged();
 
+    capture_hook_profiles(&f, &peer, "linked");
+    capture_hook_profiles(&f, &f.root, "shared-main");
+    // All non-profile untracked or modified files remain visible to Git.
+    let clean = f
+        .isolated("/usr/bin/git", &peer)
+        .args(["status", "--porcelain", "--untracked-files=all"])
+        .output()
+        .unwrap();
+    assert!(clean.status.success());
+    assert!(clean.stdout.is_empty(), "linked checkout is not clean");
+
     // Git versions may leave an empty administration directory behind.
     // Remove only that explicitly empty test-owned directory, if needed;
     // recovery is conditional on the original direct topology returning.
@@ -537,6 +681,7 @@ fn installed_git_hooks_refuse_shared_worktree_events_without_breaking_git_then_r
     let err = run_git(&f.root, &["switch", "-q", "-c", "recovered"]);
     assert!(!err.contains(warning), "{err}");
     assert!(err.contains(&marker(&f.root)), "{err}");
+    capture_hook_profiles(&f, &f.root, "recovered-main");
     let after = f.snapshot();
     assert_ne!(after.revision, before.revision);
     let names = after
