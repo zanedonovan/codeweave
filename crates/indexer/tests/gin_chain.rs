@@ -357,3 +357,190 @@ func setup() {
             .contains_key("GET /uninitialized")
     );
 }
+
+#[test]
+fn nested_gin_receiver_rebinding_retracts_until_explicit_reinitialization() {
+    // The local module supplies the Gin-shaped source and handler signatures.
+    // These are static registration observations, not runtime dispatch proof.
+    const LIBRARY_EXTRA: &str = "\nfunc New() *Engine { return &Engine{} }\ntype RouterGroup struct{}\nfunc(e *Engine) Group(s string,h ...HandlerFunc) *RouterGroup { return &RouterGroup{} }\nfunc(r *RouterGroup) GET(s string,h ...HandlerFunc) {}\n";
+    const SOURCE: &str = r#"package main
+import g "github.com/gin-gonic/gin"
+func Before(c *g.Context){}
+func After(c *g.Context){}
+func Restored(c *g.Context){}
+func GroupBefore(c *g.Context){}
+func GroupAfter(c *g.Context){}
+func GroupRestored(c *g.Context){}
+func setup(toggle bool) {
+    r := g.New()
+    r.GET("/before", Before)
+    if toggle {}
+    r.GET("/after", After)
+    r = g.New()
+    r.GET("/restored", Restored)
+    grp := r.Group("/v1")
+    grp.GET("/known", GroupBefore)
+    if toggle { }
+    grp.GET("/after-group", GroupAfter)
+    grp = r.Group("/stable")
+    grp.GET("/fixed", GroupRestored)
+}
+func main(){}
+"#;
+    let t = tempdir().unwrap();
+    let p = t.path();
+    put(p, "go.mod", "module github.com/gin-gonic/gin\ngo 1.21\n");
+    let library = format!("{CORE}{LIBRARY_EXTRA}");
+    put(p, "gin.go", &library);
+    put(p, "examples/main.go", SOURCE);
+    // Similar handler spellings in another package are never the owner.
+    put(
+        p,
+        "decoy/handlers.go",
+        &SOURCE[..SOURCE.find("func setup").unwrap()].replace("package main", "package decoy"),
+    );
+
+    let sites = [
+        ("r.GET", "/before", "/before", "Before", true),
+        ("r.GET", "/after", "/after", "After", false),
+        ("r.GET", "/restored", "/restored", "Restored", true),
+        ("grp.GET", "/known", "/v1/known", "GroupBefore", true),
+        (
+            "grp.GET",
+            "/after-group",
+            "/v1/after-group",
+            "GroupAfter",
+            false,
+        ),
+        ("grp.GET", "/fixed", "/stable/fixed", "GroupRestored", true),
+    ];
+    let check = |db: &mut Store, changed: bool| {
+        let f = facts(db, p);
+        let s = db.snapshot("test").unwrap().unwrap();
+        let wanted = sites.iter().filter(|x| !changed || x.4);
+        assert_eq!(
+            f.route,
+            wanted
+                .clone()
+                .map(|x| (
+                    format!("GET {}", x.2),
+                    "examples/main.go".into(),
+                    x.3.into()
+                ))
+                .collect::<BTreeSet<(String, String, String)>>()
+        );
+        assert_eq!(
+            f.dispatch,
+            wanted
+                .clone()
+                .map(|x| ("gin.go".into(), "examples/main.go".into(), x.3.into()))
+                .collect::<BTreeSet<(String, String, String)>>()
+        );
+        assert_eq!(
+            f.routes,
+            wanted
+                .map(|x| (format!("GET {}", x.2), true))
+                .collect::<BTreeMap<String, bool>>()
+        );
+        let app = s
+            .files
+            .iter()
+            .find(|f| f.path == "examples/main.go")
+            .unwrap();
+        let nodes = s.files.iter().flat_map(|f| &f.nodes).collect::<Vec<_>>();
+        let owner = app.nodes.iter().find(|n| n.name == "setup").unwrap();
+        for (raw, declared, _, handler, survives) in sites {
+            let needle = format!("{raw}(\"{declared}\"");
+            let line = SOURCE.lines().position(|l| l.contains(&needle)).unwrap() as u32 + 1;
+            let col = 4;
+            let qualified = !changed || survives;
+
+            // The unambiguous extracted site remains even when the derived
+            // receiver proof is withdrawn by a nested rebinding.
+            let refs = app
+                .references
+                .iter()
+                .filter(|r| {
+                    r.reference_kind == "calls"
+                        && r.line == line
+                        && r.column == col
+                        && r.reference_name == raw
+                        && r.from_node_id == owner.id
+                })
+                .count();
+            assert_eq!(refs, 1, "{raw}:{line}");
+            let registrations = app
+                .edges
+                .iter()
+                .filter(|e| {
+                    e.metadata["basis"] == "gin-typed-registration"
+                        && e.line == Some(line)
+                        && e.column == Some(col)
+                })
+                .collect::<Vec<_>>();
+            assert_eq!(registrations.len(), usize::from(qualified), "{raw}:{line}");
+            for e in registrations {
+                assert_eq!(e.source, owner.id);
+                assert_eq!(e.kind, "calls");
+                assert_eq!(e.provenance, "heuristic");
+                let target = nodes.iter().find(|n| n.id == e.target).unwrap();
+                assert_eq!(target.name, "GET");
+                assert_eq!(target.file_path, "gin.go");
+                let method = if raw == "r.GET" {
+                    "func (e *Engine) GET("
+                } else {
+                    "func(r *RouterGroup) GET("
+                };
+                let expected_line =
+                    library.lines().position(|l| l.contains(method)).unwrap() as u32 + 1;
+                assert_eq!(target.start_line, expected_line, "{raw}:{line}");
+            }
+            let dispatched = s
+                .files
+                .iter()
+                .flat_map(|f| &f.edges)
+                .filter(|e| {
+                    e.metadata["synthesizedBy"] == "gin-middleware-chain"
+                        && e.metadata["registeredAt"] == format!("examples/main.go:{line}")
+                })
+                .collect::<Vec<_>>();
+            assert_eq!(dispatched.len(), usize::from(qualified), "{handler}:{line}");
+            for e in dispatched {
+                let source = nodes.iter().find(|n| n.id == e.source).unwrap();
+                let next_line = library
+                    .lines()
+                    .position(|l| l.contains("func (c *Context) Next("))
+                    .unwrap() as u32
+                    + 1;
+                assert_eq!(
+                    (
+                        source.name.as_str(),
+                        source.file_path.as_str(),
+                        source.start_line
+                    ),
+                    ("Next", "gin.go", next_line)
+                );
+                assert_eq!(e.provenance, "heuristic");
+                let target = nodes.iter().find(|n| n.id == e.target).unwrap();
+                assert_eq!(target.name, handler);
+                assert_eq!(target.file_path, "examples/main.go");
+                assert_eq!(e.metadata["registrationVerified"], false);
+            }
+        }
+        let mut fresh = Store::memory().unwrap();
+        facts(&mut fresh, p);
+        assert_eq!(s, fresh.snapshot("test").unwrap().unwrap());
+        assert!(!index(db, p, "test", &Default::default()).unwrap().published);
+        s
+    };
+    let mut store = Store::memory().unwrap();
+    let positive = check(&mut store, false);
+    let changed = SOURCE
+        .replace("if toggle {}", "if toggle { r = g.New() }")
+        .replace("if toggle { }", "if toggle { grp = r.Group(\"/v2\") }");
+    put(p, "examples/main.go", &changed);
+    let negative = check(&mut store, true);
+    assert_ne!(negative.revision, positive.revision);
+    put(p, "examples/main.go", SOURCE);
+    assert_eq!(check(&mut store, false), positive);
+}
