@@ -1,5 +1,6 @@
 //! Class::factory(literal)->member(literal), in a single directory / namespace.
 //! Evidence is a declaration, not proof Composer's runtime loaded that class.
+mod callbacks;
 mod local;
 mod property;
 use super::factory_sites::*;
@@ -28,6 +29,7 @@ struct Use {
 #[derive(Default)]
 pub(super) struct Bridge {
     properties: property::Batch,
+    callbacks: callbacks::Evidence,
     locals: BTreeMap<String, Vec<(String, Edge)>>,
     definitions: BTreeMap<String, usize>,
     uncertain: BTreeSet<String>,
@@ -104,8 +106,10 @@ impl Bridge {
         if f.language != "php" {
             return;
         }
+        self.callbacks.file(f);
         let dir = f.path.rsplit_once('/').map_or("", |x| x.0).to_string();
         let Some(t) = tree("php", s) else {
+            self.callbacks.reject();
             self.uncertain.extend(
                 f.nodes
                     .iter()
@@ -133,6 +137,7 @@ impl Bridge {
             }
         }
         while let Some((n, ns)) = queue.pop() {
+            self.callbacks.observe(n, s);
             if matches!(
                 n.kind(),
                 "class_declaration"
@@ -146,6 +151,7 @@ impl Bridge {
             }
             queue.extend(children(n).map(|c| (c, ns)));
         }
+        self.callbacks.scan(f, s, root);
         self.properties.scan(f, s, root);
         let namespaces: Vec<_> = children(root)
             .filter(|n| n.kind() == "namespace_definition")
@@ -244,7 +250,7 @@ impl Bridge {
             .insert((dir.clone(), f.path.clone()), declarations);
         self.uses.insert(f.path.clone(), (dir, uses));
     }
-    pub fn apply(self, covered: &BTreeSet<&str>) -> BTreeMap<String, Vec<Edge>> {
+    pub fn apply(self, covered: &BTreeSet<&str>, values_enabled: bool) -> BTreeMap<String, Vec<Edge>> {
         let mut in_scope = BTreeMap::new();
         for ((dir, path), defs) in &self.by_dir {
             if covered.contains(path.as_str()) {
@@ -261,6 +267,7 @@ impl Bridge {
         let mut out = self
             .properties
             .apply(covered, &self.definitions, &self.uncertain);
+        self.callbacks.apply(covered, values_enabled, &mut out);
         for (path, xs) in self.locals {
             if covered.contains(path.as_str()) {
                 continue;

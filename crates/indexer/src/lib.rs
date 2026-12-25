@@ -96,7 +96,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.86";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.87";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -756,7 +756,7 @@ fn index_impl(
         .chain(go_receivers.apply(&covered))
         .chain(go_interface_bindings.apply(&modules, &covered))
         .chain(scala_factory.apply(&covered))
-        .chain(php_factory.apply(&covered))
+        .chain(php_factory.apply(&covered, values_enabled))
         .chain(nominal_chains.apply(&covered))
         .chain(r6_receivers.apply(&covered))
         .chain(native_mobile.apply(&mut files, &covered, &es_modules, &js_paths))
