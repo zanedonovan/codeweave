@@ -96,3 +96,67 @@ class Individual(unittest.TestCase):
         self.assertFalse(C.compile_ok(C.plans()[2],{"compiler":"valid"},v["compiler"]))
         self.working["cli_sha256"]="0"*64
         with self.assertRaisesRegex(ValueError,"artifact"):self.apply()
+
+    def test_go_invalid_exit_compatibility_requires_exact_independent_controls(self):
+        # Actual hosted P91 run 51844577023, original L4043 literal compiler
+        # observation; applied to the frozen control fixture only to exercise
+        # decision rules, not to manufacture a new hosted measurement.
+        observed={"kind":"go","version":"go version go1.26.11 linux/amd64","exit":2,
+                  "diagnostics":["main.go:6:17: multiple-value With(Config{}) (value of type (*Foo, error)) in single-value context"]}
+        plan=next(p for p in C.plans() if p["line"]==4043)
+        literal=next(v for v in plan["variants"] if v["name"]=="literal")
+        valid=next(v for v in plan["variants"] if v["name"]=="corrected")
+
+        def hosted_status():
+            self.setUp()
+            case=next(r for r in self.working["cases"] if r["line"]==4043)
+            for variant in case["variants"]:
+                variant["compiler"]["version"]=observed["version"]
+            case["variants"][0]["compiler"]=copy.deepcopy(observed)
+            return case
+
+        case=hosted_status()
+        original_raw=copy.deepcopy(self.raw)
+        out=self.apply()
+        self.assertIn(4043,[r["line"] for r in out["semantic_qualifications"]])
+        self.assertEqual(self.raw,original_raw)
+        self.assertEqual(out["raw_failures"],original_raw["raw_failures"])
+        self.assertFalse(out["raw_pass"])
+        # Frozen historical report still has other unresolved assertions.
+        self.assertFalse(out["release_gate_pass"])
+        self.assertTrue(C.compile_ok(plan,literal,dict(observed,exit=1)))
+        self.assertTrue(C.compile_ok(plan,valid,dict(observed,exit=0,diagnostics=[])))
+
+        for fault in (
+            dict(observed,exit=0),dict(observed,exit=3),dict(observed,exit=127),
+            dict(observed,exit=-9),dict(observed,exit=True),dict(observed,exit=2.0),
+            dict(observed,kind="roslyn"),dict(observed,diagnostics=[]),
+            dict(observed,diagnostics=["unrelated failure"]),
+            dict(observed,diagnostics=observed["diagnostics"]*2),
+        ):
+            with self.subTest(fault=fault):
+                self.assertFalse(C.compile_ok(plan,literal,fault))
+        self.assertFalse(C.compile_ok(plan,valid,dict(observed,exit=2,diagnostics=[])))
+        self.assertFalse(C.compile_ok(plan,valid,dict(observed,exit=0)))
+
+        for fault in ("wrong-exit","different-diagnostic","multiple-diagnostics",
+                      "literal-link","corrected-compiler","corrected-graph","corrected-callees",
+                      "corrected-callers","corrected-body","no-call-link"):
+            with self.subTest(fault=fault):
+                case=hosted_status()
+                variants={v["name"]:v for v in case["variants"]}
+                if fault=="wrong-exit":variants["literal"]["compiler"]["exit"]=3
+                elif fault=="different-diagnostic":variants["literal"]["compiler"]["diagnostics"]=["unrelated failure"]
+                elif fault=="multiple-diagnostics":variants["literal"]["compiler"]["diagnostics"]*=2
+                elif fault=="literal-link":variants["literal"]["links"][0]["graph"]=True
+                elif fault=="corrected-compiler":variants["corrected"]["compiler"]["exit"]=2
+                elif fault=="corrected-graph":variants["corrected"]["links"][0]["graph"]=False
+                elif fault=="corrected-callees":variants["corrected"]["links"][0]["callees"]=False
+                elif fault=="corrected-callers":variants["corrected"]["links"][0]["callers"]=False
+                elif fault=="corrected-body":case["corrected_body"]={"status":"failed"}
+                elif fault=="no-call-link":variants["no-call"]["links"][0]["graph"]=True
+                self.assertNotIn(4043,[r["line"] for r in self.apply()["semantic_qualifications"]])
+
+        # This portability rule is Go-specific; C# invalid exit2 stays red.
+        cp=C.plans()[0];cv=cp["variants"][0]
+        self.assertFalse(C.compile_ok(cp,cv,dict(self.working["cases"][0]["variants"][0]["compiler"],exit=2)))

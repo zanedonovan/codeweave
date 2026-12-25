@@ -7,6 +7,8 @@ CASES=(
  ("preserve_raw_failure_source_line","body_controls.py",'frame=={"file":"resolution.test.ts","line":p["failure_line"],"column":p["column"]}','True','Individual.test_wrong_actual_assertion_diagnostic_or_index_refusal_never_qualifies'),
  ("require_corrected_original_assertions","body_controls.py",'if r["corrected_body"]!={"status":"passed"}:','if False:','Individual.test_all_independent_decoy_public_and_corrected_body_mandatory'),
  ("enforce_correct_compiler_on_pass","body_controls.py",'and c["kind"] in (("go",) if p["file"]=="main.go" else ("roslyn","mono"))','and True','Individual.test_swapping_compiler_kind_or_successful_artifact_cannot_qualify'),
+ ("accept_observed_go_invalid_exit_two","body_controls.py",'c["exit"] in (1,2)','c["exit"]==1','Individual.test_go_invalid_exit_compatibility_requires_exact_independent_controls'),
+ ("reject_other_go_invalid_exits","body_controls.py",'c["exit"] in (1,2)','c["exit"]!=0','Individual.test_go_invalid_exit_compatibility_requires_exact_independent_controls'),
  ("require_same_four_scala_compiler_results","body_dialect.py",'if p["compiler"]!=read(old):','if False:','Dialect.test_compiler_identity_and_raw_origin_cannot_be_substituted'),
  ("require_warm_graph_and_two_public_directions","body_dialect.py",'and r["links"]==expected','and True','Dialect.test_warm_withdrawal_edition_provenance_and_both_public_directions_required'),
  ("require_both_scala_corrected_bodies","body_dialect.py",'if p["corrected_bodies"]!={"scala3":{"status":"passed"},"case-class-scala2":{"status":"passed"}}:','if False:','Dialect.test_warm_withdrawal_edition_provenance_and_both_public_directions_required'))

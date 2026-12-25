@@ -27,10 +27,14 @@ def body_sources(up,p):
 def compile_ok(p,v,c):
     diagnostics=c["diagnostics"]
     if v["compiler"]=="valid":return c["exit"]==0 and not diagnostics and c["kind"] in (("go",) if p["file"]=="main.go" else ("roslyn","mono"))
-    if c["exit"]!=1 or not diagnostics:return False
+    if not diagnostics:return False
     if p["file"]=="main.go":
-        return c["kind"]=="go" and len(diagnostics)==1 and bool(re.fullmatch(
+        # Actual go tool compile returned 1 under Go 1.23.12 and 2 under
+        # hosted Go 1.26.11 for this same exact invalid-source diagnostic.
+        # Preserve its real status and reject every other exit/diagnostic.
+        return type(c["exit"]) is int and c["exit"] in (1,2) and c["kind"]=="go" and len(diagnostics)==1 and bool(re.fullmatch(
             r"main\.go:6:17: multiple-value With\(Config\{\}\) \(value of type \(\*Foo, error\)\) in single-value context",diagnostics[0]))
+    if c["exit"]!=1:return False
     expected=v["compiler"].split(":",1)[1]
     member={"Foo.Create":"Foo.Create()","Foo.Make":"Foo.Make(Config)","Foo.Bar":"Foo.Bar()","Foo.Build":"Foo.Build()"}[expected]
     column={"Foo.Create":22,"Foo.Make":22,"Foo.Bar":31,"Foo.Build":41}[expected]
