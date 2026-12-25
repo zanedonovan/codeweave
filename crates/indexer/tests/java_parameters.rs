@@ -24,6 +24,12 @@ fn read(db: &mut Store, root: &Path) -> Snapshot {
 }
 type Row = (String, String, u32, u32, bool);
 fn links(s: &Snapshot) -> BTreeSet<Row> {
+    links_for(s, "java-imported-parameter-member")
+}
+fn field_links(s: &Snapshot) -> BTreeSet<Row> {
+    links_for(s, "java-imported-field-member")
+}
+fn links_for(s: &Snapshot, basis: &str) -> BTreeSet<Row> {
     let nodes = s
         .files
         .iter()
@@ -34,7 +40,7 @@ fn links(s: &Snapshot) -> BTreeSet<Row> {
     s.files
         .iter()
         .flat_map(|f| &f.edges)
-        .filter(|e| e.metadata["basis"] == "java-imported-parameter-member")
+        .filter(|e| e.metadata["basis"] == basis)
         .map(|e| {
             assert_eq!(e.kind, "calls");
             assert_eq!(e.provenance, "heuristic");
@@ -217,31 +223,206 @@ fn compiler_owned_either_endpoint_withholds_source_candidate() {
     let d = tempfile::tempdir().unwrap();
     let root = d.path().join("repo");
     fixture(&root, USER);
-    for (path, text) in [("svc/UserService.java", CALLER), ("model/User.java", USER)] {
-        let artifact = d.path().join("one.scip");
-        fs::write(
-            &artifact,
-            Index {
-                docs: vec![Doc {
-                    path: path.into(),
-                    text: text.into(),
-                    encoding: 1,
-                }],
-            }
-            .encode_to_vec(),
-        )
-        .unwrap();
-        let mut store = Store::memory().unwrap();
-        cg_indexer::index(
-            &mut store,
-            &root,
-            "r",
-            &cg_indexer::IndexOptions {
-                scip: vec![artifact],
-                ..Default::default()
-            },
-        )
-        .unwrap();
-        assert!(links(&store.snapshot("r").unwrap().unwrap()).is_empty());
+    for caller in [CALLER, FIELD_CALLER] {
+        write(&root, "svc/UserService.java", caller);
+        for (path, text) in [("svc/UserService.java", caller), ("model/User.java", USER)] {
+            let artifact = d.path().join("one.scip");
+            fs::write(
+                &artifact,
+                Index {
+                    docs: vec![Doc {
+                        path: path.into(),
+                        text: text.into(),
+                        encoding: 1,
+                    }],
+                }
+                .encode_to_vec(),
+            )
+            .unwrap();
+            let mut store = Store::memory().unwrap();
+            cg_indexer::index(
+                &mut store,
+                &root,
+                "r",
+                &cg_indexer::IndexOptions {
+                    scip: vec![artifact],
+                    ..Default::default()
+                },
+            )
+            .unwrap();
+            let snapshot = store.snapshot("r").unwrap().unwrap();
+            assert!(links(&snapshot).is_empty());
+            assert!(field_links(&snapshot).is_empty());
+        }
     }
+}
+
+const FIELD_CALLER: &str = "package svc;\nimport model.User;\npublic class UserService {\n    private final User user;\n    public UserService(User user) { this.user = user; }\n    public String describe() { return this.user.getName(); }\n    public void activate() { user.setActive(true); }\n}\n";
+fn field_fixture(root: &Path, model: &str) {
+    fixture(root, model);
+    write(root, "svc/UserService.java", FIELD_CALLER);
+}
+fn expected_fields(modeled: bool) -> BTreeSet<Row> {
+    BTreeSet::from([
+        (
+            "svc::UserService::describe".into(),
+            "model::User::getName".into(),
+            6,
+            38,
+            modeled,
+        ),
+        (
+            "svc::UserService::activate".into(),
+            "model::User::setActive".into(),
+            7,
+            29,
+            modeled,
+        ),
+    ])
+}
+#[test]
+fn explicit_imported_instance_field_binds_this_and_bare_receiver() {
+    let d = tempfile::tempdir().unwrap();
+    let root = d.path();
+    field_fixture(root, USER);
+    let mut store = Store::memory().unwrap();
+    let first = read(&mut store, root);
+    assert_eq!(field_links(&first), expected_fields(false));
+    assert!(links(&first).is_empty());
+    let raw = store.raw_cache("r").unwrap();
+    let source = &raw
+        .iter()
+        .find(|(_, f)| f.path == "svc/UserService.java")
+        .unwrap()
+        .1;
+    let refs: BTreeSet<_> = source
+        .references
+        .iter()
+        .filter(|r| r.reference_kind == "calls")
+        .map(|r| (r.reference_name.as_str(), r.line, r.column))
+        .collect();
+    assert!(refs.contains(&("user.getName", 6, 38)) && refs.contains(&("user.setActive", 7, 29)));
+    let published = first.files.iter().find(|f| f.path == source.path).unwrap();
+    assert_eq!(published.references, source.references);
+    assert!(
+        !cg_indexer::index(&mut store, root, "r", &Default::default())
+            .unwrap()
+            .published
+    );
+    let qualified = FIELD_CALLER
+        .replace("import model.User;\n", "")
+        .replace("final User user", "final model.User user")
+        .replace("UserService(User user)", "UserService(model.User user)");
+    write(root, "svc/UserService.java", &qualified);
+    let absent = read(&mut store, root);
+    assert!(field_links(&absent).is_empty());
+    assert_eq!(absent, read(&mut Store::memory().unwrap(), root));
+    write(root, "svc/UserService.java", FIELD_CALLER);
+    assert_eq!(read(&mut store, root), first);
+    assert_eq!(first, read(&mut Store::memory().unwrap(), root));
+}
+#[test]
+fn imported_field_constructor_and_binding_vetoes() {
+    let d = tempfile::tempdir().unwrap();
+    let root = d.path();
+    field_fixture(root, USER);
+    let mut store = Store::memory().unwrap();
+    let first = read(&mut store, root);
+    assert_eq!(field_links(&first), expected_fields(false));
+    for caller in [
+        FIELD_CALLER.replace("private final User user;", "private User user;"),
+        FIELD_CALLER.replace("private final User user;", "private static User user;"),
+        FIELD_CALLER.replace(
+            "private final User user;",
+            "private final User user = new User();",
+        ),
+        FIELD_CALLER.replace(
+            "private final User user;",
+            "private final User user, other;",
+        ),
+        FIELD_CALLER.replace("private final User user;", "private final User[] user;"),
+        FIELD_CALLER.replace("this.user = user;", "this.user = new User();"),
+        FIELD_CALLER.replace(
+            "this.user = user;",
+            "this.user = user; user.setActive(true);",
+        ),
+        FIELD_CALLER.replace(
+            "UserService(User user)",
+            "UserService(User user, boolean flag)",
+        ),
+        FIELD_CALLER.replace(
+            "import model.User;",
+            "import model.User; import other.User;",
+        ),
+        FIELD_CALLER.replace("class UserService {", "class UserService extends Base {"),
+    ] {
+        write(root, "svc/UserService.java", &caller);
+        assert!(field_links(&read(&mut store, root)).is_empty(), "{caller}");
+    }
+    write(
+        root,
+        "svc/UserService.java",
+        &FIELD_CALLER.replace("void activate()", "void activate(User user)"),
+    );
+    let shadowed = field_links(&read(&mut store, root));
+    assert_eq!(shadowed.len(), 1);
+    assert!(shadowed.iter().all(|r| r.0.ends_with("describe")));
+    write(
+        root,
+        "svc/UserService.java",
+        &FIELD_CALLER.replace(
+            "user.setActive(true);",
+            "User user = new User(); user.setActive(true);",
+        ),
+    );
+    let local = field_links(&read(&mut store, root));
+    assert_eq!(local, shadowed);
+    write(root, "svc/UserService.java", FIELD_CALLER);
+    write(root, "svc/User.java", "package svc; public class User {}");
+    assert!(field_links(&read(&mut store, root)).is_empty());
+    fs::remove_file(root.join("svc/User.java")).unwrap();
+    assert_eq!(read(&mut store, root), first);
+    fs::rename(
+        root.join("model/User.java"),
+        root.join("model/Renamed.java"),
+    )
+    .unwrap();
+    assert!(field_links(&read(&mut store, root)).is_empty());
+    fs::rename(
+        root.join("model/Renamed.java"),
+        root.join("model/User.java"),
+    )
+    .unwrap();
+    assert_eq!(read(&mut store, root), first);
+}
+#[test]
+fn imported_field_reuses_target_visibility_signature_and_projection() {
+    let d = tempfile::tempdir().unwrap();
+    let root = d.path();
+    field_fixture(root, USER);
+    let mut store = Store::memory().unwrap();
+    assert_eq!(field_links(&read(&mut store, root)), expected_fields(false));
+    write(
+        root,
+        "model/User.java",
+        &USER.replace("public String getName()", "private String getName()"),
+    );
+    let one = field_links(&read(&mut store, root));
+    assert_eq!(one.len(), 1);
+    assert!(one.iter().all(|r| r.1.ends_with("setActive")));
+    write(
+        root,
+        "model/User.java",
+        &USER.replace(
+            "public void setActive(boolean active)",
+            "public void setActive(int active)",
+        ),
+    );
+    let one = field_links(&read(&mut store, root));
+    assert_eq!(one.len(), 1);
+    assert!(one.iter().all(|r| r.1.ends_with("getName")));
+    write(root, "model/User.java", DATA);
+    let modeled = read(&mut store, root);
+    assert_eq!(field_links(&modeled), expected_fields(true));
+    assert_eq!(modeled, read(&mut Store::memory().unwrap(), root));
 }

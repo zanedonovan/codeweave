@@ -101,7 +101,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.96";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.97";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -796,7 +796,7 @@ fn index_impl(
         report.warnings.push("bounded TypeScript nominal source certificate unavailable; no new receiver targets".into());
     }
     ts_nominal.frame(&mut hasher)?;
-    let mut java_parameter_links = java_parameters.finish(&files, &covered);
+    let mut java_imported_receiver_links = java_parameters.finish(&files, &covered);
     let (edges, attempted) = resolution::resolve(
         &files,
         &covered,
@@ -851,13 +851,13 @@ fn index_impl(
                 e.extend(selected);
             }
         }
-        if let Some(links) = java_parameter_links.remove(&f.path) {
+        if let Some(links) = java_imported_receiver_links.remove(&f.path) {
             let selected: Vec<_> = links.into_iter().filter(|link| {
                 !f.edges.iter().chain(&e).any(|edge| edge.kind == "calls"
                     && edge.source == link.source && edge.line == link.line && edge.column == link.column)
             }).collect();
             if !selected.is_empty() {
-                frame(&mut hasher, b"java-imported-parameter-member");
+                frame(&mut hasher, b"java-imported-receiver-member");
                 frame(&mut hasher, &serde_json::to_vec(&selected)?);
                 e.extend(selected);
             }

@@ -1,4 +1,4 @@
-//! Bounded Java calls through a directly imported, statically typed parameter.
+//! Bounded Java calls through directly imported typed parameters and fields.
 //! Existing field-backed Lombok projections are navigation evidence, not
 //! proof of annotation processing or concrete virtual dispatch.
 use cg_core::{Edge, GraphFile, Node};
@@ -38,12 +38,24 @@ struct Member {
 struct Provider {
     file: String,
     class: String,
+    field_safe: bool,
     members: BTreeMap<String, Vec<Member>>,
+}
+#[derive(Clone)]
+struct FieldOrigin {
+    field_id: String,
+    constructor_id: String,
+}
+struct Receiver<'s> {
+    name: &'s str,
+    type_name: &'s str,
+    field: Option<FieldOrigin>,
 }
 struct Site {
     file: String,
     owner: String,
     origin: String,
+    field: Option<FieldOrigin>,
     target: String,
     local_key: String,
     name: String,
@@ -307,7 +319,123 @@ fn provider(
     Some(Provider {
         file: f.path.clone(),
         class: class_node.id.clone(),
+        field_safe: public_source(f, src, key),
         members,
+    })
+}
+fn public_source(f: &GraphFile, src: &str, key: &str) -> bool {
+    let Some((_, name)) = key.rsplit_once("::") else {
+        return false;
+    };
+    !src.contains("\\u") && f.path.rsplit('/').next() == Some(format!("{name}.java").as_str())
+}
+fn parameter<'s>(params: Ast<'_>, src: &'s str) -> Option<Receiver<'s>> {
+    let param = only(params)?;
+    if param.kind() != "formal_parameter" || kids(param).count() != 2 {
+        return None;
+    }
+    let ty = param.child_by_field_name("type")?;
+    if ty.kind() != "type_identifier" {
+        return None;
+    }
+    Some(Receiver {
+        name: field(param, "name", src)?,
+        type_name: text(ty, src),
+        field: None,
+    })
+}
+fn this_field(n: Ast<'_>, src: &str, name: &str) -> bool {
+    n.kind() == "field_access"
+        && kids(n).count() == 2
+        && n.child_by_field_name("object")
+            .is_some_and(|o| o.kind() == "this")
+        && n.child_by_field_name("field")
+            .is_some_and(|f| f.kind() == "identifier" && text(f, src) == name)
+}
+fn imported_field<'s>(
+    f: &GraphFile,
+    class: &Node,
+    body: Ast<'_>,
+    src: &'s str,
+    key: &str,
+) -> Option<Receiver<'s>> {
+    // Limit this proof to one ordinary final field and one exact initializing
+    // constructor. Other fields, initializers or constructor logic abstain.
+    let mut fields = kids(body).filter(|n| n.kind() == "field_declaration");
+    let declaration = fields.next()?;
+    if fields.next().is_some() || modifier(declaration, src)? != "private final" {
+        return None;
+    }
+    let ty = declaration.child_by_field_name("type")?;
+    if ty.kind() != "type_identifier" {
+        return None;
+    }
+    let type_name = text(ty, src);
+    let mut declarators = kids(declaration).filter(|n| n.kind() == "variable_declarator");
+    let declarator = declarators.next()?;
+    if declarators.next().is_some()
+        || kids(declarator).count() != 1
+        || declarator.child_by_field_name("value").is_some()
+        || declarator.child_by_field_name("dimensions").is_some()
+    {
+        return None;
+    }
+    let name = field(declarator, "name", src)?;
+    if !ident(name) || !ident(type_name) {
+        return None;
+    }
+    let node = anchor(f, declarator, src, &format!("{key}::{name}"), "field")?;
+    if !owned(f, &class.id, &node.id)
+        || node.signature.as_deref() != Some(format!("{type_name} {name}").as_str())
+        || node.metadata["visibility"] != "private"
+        || node.metadata["isStatic"] != false
+    {
+        return None;
+    }
+    let mut constructors = kids(body).filter(|n| n.kind() == "constructor_declaration");
+    let ctor = constructors.next()?;
+    let (_, class_name) = key.rsplit_once("::")?;
+    if constructors.next().is_some()
+        || modifier(ctor, src)? != "public"
+        || field(ctor, "name", src)? != class_name
+        || kids(ctor).any(|n| {
+            !matches!(
+                n.kind(),
+                "modifiers" | "identifier" | "formal_parameters" | "constructor_body"
+            )
+        })
+    {
+        return None;
+    }
+    let param = parameter(ctor.child_by_field_name("parameters")?, src)?;
+    if param.type_name != type_name {
+        return None;
+    }
+    let assignment = only(ctor.child_by_field_name("body")?)?;
+    if assignment.kind() != "expression_statement" {
+        return None;
+    }
+    let assignment = only(assignment)?;
+    if assignment.kind() != "assignment_expression"
+        || field(assignment, "operator", src)? != "="
+        || !this_field(assignment.child_by_field_name("left")?, src, name)
+        || !assignment
+            .child_by_field_name("right")
+            .is_some_and(|n| n.kind() == "identifier" && text(n, src) == param.name)
+    {
+        return None;
+    }
+    let constructor = anchor(f, ctor, src, &format!("{key}::{class_name}"), "method")?;
+    if !owned(f, &class.id, &constructor.id) {
+        return None;
+    }
+    Some(Receiver {
+        name,
+        type_name,
+        field: Some(FieldOrigin {
+            field_id: node.id.clone(),
+            constructor_id: constructor.id.clone(),
+        }),
     })
 }
 fn sites(
@@ -324,15 +452,41 @@ fn sites(
     let Some(body) = class.child_by_field_name("body") else {
         return Vec::new();
     };
-    if kids(body).any(|n| !matches!(n.kind(), "field_declaration" | "method_declaration")) {
-        return Vec::new();
-    }
     let Some(class_node) = anchor(f, class, src, key, "class") else {
         return Vec::new();
     };
+    let params_only =
+        kids(body).all(|n| matches!(n.kind(), "field_declaration" | "method_declaration"));
+    let field_receiver = if !params_only
+        && public_source(f, src, key)
+        && kids(body).all(|n| {
+            matches!(
+                n.kind(),
+                "field_declaration" | "method_declaration" | "constructor_declaration"
+            )
+        }) {
+        imported_field(f, class_node, body, src, key)
+    } else {
+        None
+    };
     let mut result = Vec::new();
     for method in kids(body).filter(|n| n.kind() == "method_declaration") {
-        let Some(collect) = method_sites(f, method, src, pkg, key, bindings) else {
+        let Some(params) = method.child_by_field_name("parameters") else {
+            continue;
+        };
+        let receiver = if params_only {
+            parameter(params, src)
+        } else if kids(params).next().is_none() {
+            field_receiver.as_ref().map(|r| Receiver {
+                name: r.name,
+                type_name: r.type_name,
+                field: r.field.clone(),
+            })
+        } else {
+            None
+        };
+        let Some(receiver) = receiver else { continue };
+        let Some(collect) = method_sites(f, method, src, pkg, key, bindings, receiver) else {
             continue;
         };
         if collect
@@ -351,6 +505,7 @@ fn method_sites(
     pkg: &str,
     key: &str,
     bindings: &BTreeMap<String, String>,
+    receiver: Receiver<'_>,
 ) -> Option<Vec<Site>> {
     if modifier(method, src) != Some("public")
         || method.child_by_field_name("type_parameters").is_some()
@@ -358,15 +513,7 @@ fn method_sites(
     {
         return None;
     }
-    let param = only(method.child_by_field_name("parameters")?)?;
-    if param.kind() != "formal_parameter" || kids(param).count() != 2 {
-        return None;
-    }
-    let ty = param.child_by_field_name("type")?;
-    if ty.kind() != "type_identifier" {
-        return None;
-    }
-    let type_name = text(ty, src);
+    let type_name = receiver.type_name;
     let target = bindings.get(type_name)?;
     let import_name = target.replace("::", ".");
     if f.references
@@ -381,7 +528,6 @@ fn method_sites(
     {
         return None;
     }
-    let receiver = field(param, "name", src)?;
     let name = field(method, "name", src)?;
     let owner = anchor(f, method, src, &format!("{key}::{name}"), "method")?;
     let ret = Ty::parse(method.child_by_field_name("type")?, src)?;
@@ -403,9 +549,12 @@ fn method_sites(
         let call = only(*stmt)?;
         if call.kind() != "method_invocation"
             || call.child_by_field_name("type_arguments").is_some()
-            || call.child_by_field_name("object")?.kind() != "identifier"
-            || field(call, "object", src)? != receiver
         {
+            return None;
+        }
+        let object = call.child_by_field_name("object")?;
+        let bare = object.kind() == "identifier" && text(object, src) == receiver.name;
+        if !bare && !(receiver.field.is_some() && this_field(object, src, receiver.name)) {
             return None;
         }
         let member = field(call, "name", src)?;
@@ -419,7 +568,7 @@ fn method_sites(
             None
         };
         let (line, column) = point(call, src);
-        let reference_name = format!("{receiver}.{member}");
+        let reference_name = format!("{}.{member}", receiver.name);
         let mut refs = f.references.iter().filter(|r| {
             r.from_node_id == owner.id
                 && r.reference_kind == "calls"
@@ -436,6 +585,7 @@ fn method_sites(
             file: f.path.clone(),
             owner: owner.id.clone(),
             origin: key.into(),
+            field: receiver.field.clone(),
             target: target.clone(),
             local_key: format!("{pkg}::{type_name}"),
             name: member.into(),
@@ -552,6 +702,37 @@ impl Bridge {
             {
                 continue;
             }
+            if let Some(field) = &site.field {
+                if !p.field_safe
+                    || !owned(source_file, &origin.id, &field.field_id)
+                    || !owned(source_file, &origin.id, &field.constructor_id)
+                {
+                    continue;
+                }
+                let mut fields = source_file.nodes.iter().filter(|n| n.id == field.field_id);
+                let Some(node) = fields.next() else { continue };
+                if fields.next().is_some()
+                    || node.kind != "field"
+                    || node.scip_symbol.is_some()
+                    || node.metadata["visibility"] != "private"
+                    || node.metadata["isStatic"] != false
+                {
+                    continue;
+                }
+                let mut constructors = source_file
+                    .nodes
+                    .iter()
+                    .filter(|n| n.id == field.constructor_id);
+                let Some(ctor) = constructors.next() else {
+                    continue;
+                };
+                if constructors.next().is_some()
+                    || ctor.kind != "method"
+                    || ctor.scip_symbol.is_some()
+                {
+                    continue;
+                }
+            }
             let Some([member]) = p.members.get(&site.name).map(Vec::as_slice) else {
                 continue;
             };
@@ -585,7 +766,12 @@ impl Bridge {
             {
                 continue;
             }
-            let mut metadata = serde_json::json!({"basis":"java-imported-parameter-member","dispatch":"possible-virtual","runtimeVerified":false});
+            let basis = if site.field.is_some() {
+                "java-imported-field-member"
+            } else {
+                "java-imported-parameter-member"
+            };
+            let mut metadata = serde_json::json!({"basis":basis,"dispatch":"possible-virtual","runtimeVerified":false});
             if member.projected {
                 metadata["processorVerified"] = false.into();
             }
