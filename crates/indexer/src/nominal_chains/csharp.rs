@@ -1,4 +1,190 @@
 use super::*;
+pub(super) const NAMESPACE_CENSUS: &str = "csharp-block-namespace-types";
+pub(super) const NAMESPACE_BASIS: &str = "csharp-block-namespace-nominal-declaration";
+const MAX_NAMESPACE_NODES: usize = 32_768;
+
+fn type_declaration(k: &str) -> bool {
+    matches!(
+        k,
+        "class_declaration"
+            | "struct_declaration"
+            | "interface_declaration"
+            | "record_declaration"
+            | "record_struct_declaration"
+            | "delegate_declaration"
+            | "enum_declaration"
+    )
+}
+fn namespace_spelling<'s>(n: Node, s: &'s str) -> Option<&'s str> {
+    let spelling = txt(f(n, "name")?, s);
+    (spelling.len() <= 512 && spelling.split('.').all(crate::resolution::ident)).then_some(spelling)
+}
+
+/// Separate conservative name census for the new namespace profile only.
+/// Count every admitted type spelling (even nested/unsupported classes), not
+/// just supported providers. A global using or escaped/opaque source cannot
+/// establish a complete source-only declaration census.
+pub(super) fn namespace_census(root: Node, s: &str) -> Option<Vec<String>> {
+    if root.has_error() || s.contains("\\u") || s.contains("\\U") {
+        return None;
+    }
+    let mut names = Vec::new();
+    for (i, n) in deep(root).enumerate() {
+        if i >= MAX_NAMESPACE_NODES
+            || n.kind().starts_with("preproc_")
+            || (n.kind() == "using_directive"
+                && (token(n, "global") || txt(n, s).trim_start().starts_with("global")))
+        {
+            return None;
+        }
+        if type_declaration(n.kind()) {
+            let name = name(n, "name", s)?;
+            if !crate::resolution::ident(name) {
+                return None;
+            }
+            names.push(name.into());
+        } else if matches!(
+            n.kind(),
+            "namespace_declaration" | "file_scoped_namespace_declaration"
+        ) {
+            names.extend(namespace_spelling(n, s)?.split('.').map(str::to_owned));
+        }
+    }
+    Some(names)
+}
+
+struct Owner {
+    class_at: usize,
+    method_at: usize,
+    class: String,
+    method: String,
+}
+pub(super) struct BlockNamespace {
+    pub name: String,
+    at: usize,
+    owners: BTreeMap<usize, Owner>,
+}
+impl BlockNamespace {
+    // Do not strip arbitrary namespace prefixes from graph labels: the caller
+    // must use exactly this certified namespace and a direct class/method QN.
+    pub(super) fn method_owner<'a>(&self, n: &'a cg_core::Node) -> Option<&'a str> {
+        let prefix = format!("{}::", self.name);
+        let local = n.qualified_name.strip_prefix(prefix.as_str())?;
+        let (owner, method) = local.split_once("::")?;
+        (n.kind == "method"
+            && crate::resolution::ident(owner)
+            && crate::resolution::ident(method)
+            && n.name == method)
+            .then_some(local)
+    }
+    pub(super) fn owns_site(
+        &self,
+        site: &Site,
+        caller: &cg_core::Node,
+        target: &cg_core::Node,
+        file: &File,
+        anchors: &Anchors,
+        graph: &GraphFile,
+    ) -> bool {
+        (|| {
+            let owner = self.owners.get(&site.at)?;
+            let roots = graph
+                .nodes
+                .iter()
+                .filter(|n| n.kind == "file")
+                .collect::<Vec<_>>();
+            let root = *single(&roots)?;
+            let ns = *single(anchors.get(&(self.at, self.name.as_str()))?)?;
+            let contains = |a: &cg_core::Node, b: &cg_core::Node| {
+                graph
+                    .edges
+                    .iter()
+                    .filter(|e| e.kind == "contains" && e.target == b.id)
+                    .map(|e| e.source.as_str())
+                    .eq([a.id.as_str()])
+            };
+            let owns_class = |class: &cg_core::Node, name: &str| {
+                class.kind == "class"
+                    && class.name == name
+                    && class.qualified_name == format!("{}::{name}", self.name)
+                    && contains(ns, class)
+            };
+            let cls = *single(anchors.get(&(owner.class_at, owner.class.as_str()))?)?;
+            let method = *single(anchors.get(&(owner.method_at, owner.method.as_str()))?)?;
+            let (dst_name, _) = self.method_owner(target)?.split_once("::")?;
+            let dst = single(file.types.get(dst_name)?)?.as_ref()?;
+            let dst_cls = *single(anchors.get(&(dst.at, dst_name))?)?;
+            Some(
+                root.file_path == graph.path
+                    && ns.kind == "namespace"
+                    && ns.qualified_name == self.name
+                    && contains(root, ns)
+                    && owns_class(cls, &owner.class)
+                    && caller.id == method.id
+                    && self.method_owner(caller)? == format!("{}::{}", owner.class, owner.method)
+                    && contains(cls, caller)
+                    && owns_class(dst_cls, dst_name)
+                    && contains(dst_cls, target)
+                    && [ns, cls, caller, dst_cls, target]
+                        .into_iter()
+                        .all(|n| n.file_path == graph.path),
+            )
+        })()
+        .unwrap_or(false)
+    }
+}
+fn block_namespace<'t>(root: Node<'t>, s: &str) -> Option<(Node<'t>, Node<'t>, BlockNamespace)> {
+    let ns = *single(&kids(root).collect::<Vec<_>>())?;
+    if ns.kind() != "namespace_declaration" {
+        return None;
+    }
+    let body = f(ns, "body")?;
+    if body.kind() != "declaration_list" || kids(body).any(|n| n.kind() != "class_declaration") {
+        return None;
+    }
+    Some((
+        ns,
+        body,
+        BlockNamespace {
+            name: namespace_spelling(ns, s)?.into(),
+            at: ns.start_byte(),
+            owners: BTreeMap::new(),
+        },
+    ))
+}
+fn namespace_call_owner(n: Node, scope: Node, s: &str) -> Option<Owner> {
+    let mut p = n.parent()?;
+    loop {
+        match p.kind() {
+            "method_declaration" => {
+                let c = p.parent()?.parent()?;
+                let body = f(p, "body")?;
+                sig(p, s)?;
+                if body.kind() != "block"
+                    || n.start_byte() < body.start_byte()
+                    || n.end_byte() > body.end_byte()
+                    || c.kind() != "class_declaration"
+                    || c.parent() != Some(scope)
+                    || f(c, "body") != p.parent()
+                {
+                    return None;
+                }
+                return Some(Owner {
+                    class_at: c.start_byte(),
+                    method_at: p.start_byte(),
+                    class: name(c, "name", s)?.into(),
+                    method: name(p, "name", s)?.into(),
+                });
+            }
+            "lambda_expression"
+            | "anonymous_method_expression"
+            | "local_function_statement"
+            | "class_declaration" => return None,
+            _ => p = p.parent()?,
+        }
+    }
+}
+
 fn modifiers<'s>(n: Node, s: &'s str) -> BTreeSet<&'s str> {
     kids(n)
         .filter(|c| c.kind() == "modifier")
@@ -132,7 +318,14 @@ fn call(n: Node, s: &str) -> Option<Site> {
     })
 }
 pub(super) fn scan(root: Node, s: &str, file: &mut File, sites: &mut Vec<Site>) {
-    for c in kids(root).filter(|n| n.kind() == "class_declaration") {
+    let block = block_namespace(root, s);
+    let (namespace, scope) = if let Some((ns, body, proof)) = block {
+        file.csharp_namespace = Some(proof);
+        (Some(ns), body)
+    } else {
+        (None, root)
+    };
+    for c in kids(scope).filter(|n| n.kind() == "class_declaration") {
         if let Some(k) = name(c, "name", s) {
             file.add(k, class(c, s));
         }
@@ -142,11 +335,10 @@ pub(super) fn scan(root: Node, s: &str, file: &mut File, sites: &mut Vec<Site>) 
         if k.starts_with("preproc_")
             || matches!(
                 k,
-                "using_directive"
-                    | "extern_alias_directive"
-                    | "namespace_declaration"
-                    | "file_scoped_namespace_declaration"
+                "using_directive" | "extern_alias_directive" | "file_scoped_namespace_declaration"
             )
+            || (k == "namespace_declaration" && Some(n) != namespace)
+            || (namespace.is_some() && type_declaration(k) && n.parent() != Some(scope))
         {
             file.external = true;
         }
@@ -161,15 +353,19 @@ pub(super) fn scan(root: Node, s: &str, file: &mut File, sites: &mut Vec<Site>) 
                 | "method_declaration"
                 | "event_declaration"
                 | "foreach_statement"
-        ) || (matches!(
-            k,
-            "class_declaration"
-                | "struct_declaration"
-                | "interface_declaration"
-                | "record_declaration"
-                | "delegate_declaration"
-                | "enum_declaration"
-        ) && n.parent() != Some(root))
+        ) || ((if namespace.is_some() {
+            type_declaration(k)
+        } else {
+            matches!(
+                k,
+                "class_declaration"
+                    | "struct_declaration"
+                    | "interface_declaration"
+                    | "record_declaration"
+                    | "delegate_declaration"
+                    | "enum_declaration"
+            )
+        }) && n.parent() != Some(scope))
         {
             if let Some(k) = name(n, "name", s) {
                 file.shadows.insert(k.into());
@@ -177,6 +373,12 @@ pub(super) fn scan(root: Node, s: &str, file: &mut File, sites: &mut Vec<Site>) 
         }
         if k == "invocation_expression" {
             if let Some(site) = call(n, s) {
+                if let Some(proof) = &mut file.csharp_namespace {
+                    let Some(owner) = namespace_call_owner(n, scope, s) else {
+                        continue;
+                    };
+                    proof.owners.insert(site.at, owner);
+                }
                 sites.push(site)
             }
         }

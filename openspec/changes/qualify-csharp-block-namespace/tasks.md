@@ -1,0 +1,4 @@
+- [x] Specify bounded same-file namespace authority and preserve actual old compiler/CLI baseline.
+- [x] Implement parser/graph ownership certificate and exact namespace chain linking.
+- [x] Add positive and negative regression, convergence and honest changelog; advance derivation.
+- [x] Independently review and run focused actual native/CLI/compiler checks, mutation/restoration and strict OpenSpec.

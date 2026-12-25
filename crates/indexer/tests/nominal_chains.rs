@@ -851,3 +851,255 @@ fn ruby_explicit_local_mixin_warm_fresh_and_impact() {
     assert!(check(&mut db, &excluded).1.is_empty());
     assert_eq!(check(&mut db, &opts).1, retargeted);
 }
+
+const CS_NS_BASIS: &str = "csharp-block-namespace-nominal-declaration";
+fn block_ns(s: &str) -> String {
+    format!("namespace Product {{\n{s}}}\n")
+}
+fn namespace_links(g: &GraphFile) -> Vec<&cg_core::Edge> {
+    g.edges
+        .iter()
+        .filter(|e| e.metadata["basis"] == CS_NS_BASIS)
+        .collect()
+}
+fn check_ns(g: &GraphFile, db: &Store, factory: &str, member: &str) {
+    let links = namespace_links(g);
+    let [e] = links.as_slice() else {
+        panic!("expected one namespace link")
+    };
+    let caller = g
+        .nodes
+        .iter()
+        .find(|n| n.qualified_name == "Product::Caller::Run")
+        .unwrap();
+    let target_qn = format!("Product::Foo::{member}");
+    let target = g
+        .nodes
+        .iter()
+        .find(|n| n.qualified_name == target_qn)
+        .unwrap();
+    assert_eq!(
+        (
+            &e.source,
+            &e.target,
+            e.kind.as_str(),
+            e.provenance.as_str(),
+            e.line,
+            e.column
+        ),
+        (
+            &caller.id,
+            &target.id,
+            "calls",
+            "heuristic",
+            Some(8),
+            Some(17)
+        )
+    );
+    assert_eq!(
+        e.metadata,
+        serde_json::json!({"basis":CS_NS_BASIS,"language":"csharp","namespace":"Product","runtimeVerified":false})
+    );
+    let raw = db.raw_cache("sample").unwrap();
+    let f = &raw.iter().find(|(_, f)| f.path == "Main.cs").unwrap().1;
+    let raw_name = format!("Foo.{factory}().{member}");
+    let refs = f
+        .references
+        .iter()
+        .filter(|r| {
+            r.from_node_id == caller.id
+                && r.reference_name == raw_name
+                && r.reference_kind == "calls"
+        })
+        .collect::<Vec<_>>();
+    let [r] = refs.as_slice() else {
+        panic!("expected exact raw site: {refs:?}")
+    };
+    assert_eq!((r.line, r.column), (8, 17));
+    assert!(r.scip_symbol.is_none());
+    assert_eq!(
+        g.edges
+            .iter()
+            .filter(|a| a.kind == "calls"
+                && a.source == caller.id
+                && a.line == Some(r.line)
+                && a.column == Some(r.column)
+                && g.nodes.iter().any(|n| n.id == a.target && n.name == member))
+            .count(),
+        1
+    );
+}
+#[test]
+fn csharp_block_namespace_exact_factory_and_warm_fresh() {
+    for (source, factory, member) in [(CS, "Create", "Bar"), (CA, "Make", "Build")] {
+        let d = tempdir().unwrap();
+        let p = d.path().join("Main.cs");
+        let mut db = Store::memory().unwrap();
+        let wrapped = block_ns(source);
+        fs::write(&p, &wrapped).unwrap();
+        let g = snapshot(&mut db, d.path(), "Main.cs");
+        check_ns(&g, &db, factory, member);
+        let first = db.snapshot("sample").unwrap().unwrap();
+        assert_eq!(
+            snapshot(&mut Store::memory().unwrap(), d.path(), "Main.cs"),
+            g
+        );
+        assert!(
+            !index(&mut db, d.path(), "sample", &Default::default())
+                .unwrap()
+                .published
+        );
+        fs::write(&p, source).unwrap();
+        let unwrapped = snapshot(&mut db, d.path(), "Main.cs");
+        assert!(namespace_links(&unwrapped).is_empty());
+        assert!(ids(&unwrapped).contains(&(
+            "Caller::Run".into(),
+            "calls".into(),
+            format!("Foo::{member}")
+        )));
+        assert_ne!(
+            db.snapshot("sample").unwrap().unwrap().revision,
+            first.revision
+        );
+        let private = wrapped.replace(
+            &format!(
+                "{} void {member}",
+                if factory == "Create" {
+                    "public"
+                } else {
+                    "internal"
+                }
+            ),
+            &format!("private void {member}"),
+        );
+        assert_ne!(private, wrapped);
+        fs::write(&p, &private).unwrap();
+        let absent = snapshot(&mut db, d.path(), "Main.cs");
+        assert!(namespace_links(&absent).is_empty());
+        assert_eq!(
+            snapshot(&mut Store::memory().unwrap(), d.path(), "Main.cs"),
+            absent
+        );
+        fs::write(&p, &wrapped).unwrap();
+        assert_eq!(snapshot(&mut db, d.path(), "Main.cs"), g);
+        assert_eq!(db.snapshot("sample").unwrap().unwrap(), first);
+        assert!(
+            !index(&mut db, d.path(), "sample", &Default::default())
+                .unwrap()
+                .published
+        );
+    }
+}
+#[test]
+fn csharp_block_namespace_refuses_ambiguous_or_opaque_authority() {
+    let d = tempdir().unwrap();
+    let p = d.path().join("Main.cs");
+    let mut db = Store::memory().unwrap();
+    let wrapped = block_ns(CS);
+    fs::write(&p, &wrapped).unwrap();
+    let before = snapshot(&mut db, d.path(), "Main.cs");
+    check_ns(&before, &db, "Create", "Bar");
+    for source in [
+        format!("namespace Outer {{\n{wrapped}}}\n"),
+        format!("using System;\n{wrapped}"),
+        wrapped.replace("class Foo {", "partial class Foo {"),
+        wrapped.replace("class Caller {", "class Parent {} class Caller : Parent {"),
+        wrapped.replace("class Foo {", "class Foo { class Nested {}"),
+        wrapped
+            .replace(
+                "class Caller {",
+                "class OtherFactory { public Foo Create() { return new Foo(); } } class Caller {",
+            )
+            .replace("void Run()", "void Run(OtherFactory Foo)"),
+        wrapped.replace(
+            "public void Bar()",
+            "public void Bar(int x) {} public void Bar()",
+        ),
+        wrapped.replace(
+            "Foo.Create().Bar();",
+            "System.Action action = () => Foo.Create().Bar();",
+        ),
+        format!("{wrapped}namespace Other {{ class Decoy {{}} }}\n"),
+    ] {
+        fs::write(&p, &source).unwrap();
+        let graph = snapshot(&mut db, d.path(), "Main.cs");
+        assert!(namespace_links(&graph).is_empty(), "{source}");
+    }
+    fs::write(&p, &wrapped).unwrap();
+    let decoy = d.path().join("Decoy.cs");
+    fs::write(
+        &decoy,
+        "namespace Other { class Decoy { public void Bar() {} } }\n",
+    )
+    .unwrap();
+    let stable = snapshot(&mut db, d.path(), "Main.cs");
+    check_ns(&stable, &db, "Create", "Bar");
+    // Even a namesake type under another namespace defeats this deliberately
+    // conservative project census. A same-named member on a different type does not.
+    for source in [
+        "namespace Other { class Foo {} }\n",
+        "namespace Product { partial class Foo {} }\n",
+        "namespace Other { class Container { class Foo {} } }\n",
+    ] {
+        fs::write(&decoy, source).unwrap();
+        let blocked = snapshot(&mut db, d.path(), "Main.cs");
+        assert!(namespace_links(&blocked).is_empty(), "{source}");
+        assert_eq!(
+            snapshot(&mut Store::memory().unwrap(), d.path(), "Main.cs"),
+            blocked
+        );
+    }
+    fs::remove_file(&decoy).unwrap();
+    assert_eq!(snapshot(&mut db, d.path(), "Main.cs"), before);
+}
+#[test]
+fn csharp_block_namespace_covered_source_and_target_are_not_heuristic() {
+    use prost::Message;
+    #[derive(Clone, PartialEq, Message)]
+    struct Doc {
+        #[prost(string, tag = "1")]
+        path: String,
+        #[prost(string, tag = "5")]
+        text: String,
+        #[prost(int32, tag = "6")]
+        encoding: i32,
+    }
+    #[derive(Clone, PartialEq, Message)]
+    struct Idx {
+        #[prost(message, repeated, tag = "2")]
+        documents: Vec<Doc>,
+    }
+    let d = tempdir().unwrap();
+    let root = d.path().join("repo");
+    fs::create_dir(&root).unwrap();
+    let wrapped = block_ns(CS);
+    fs::write(root.join("Main.cs"), &wrapped).unwrap();
+    let mut db = Store::memory().unwrap();
+    let g = snapshot(&mut db, &root, "Main.cs");
+    check_ns(&g, &db, "Create", "Bar");
+    let scip = d.path().join("test.scip");
+    fs::write(
+        &scip,
+        Idx {
+            documents: vec![Doc {
+                path: "Main.cs".into(),
+                text: wrapped,
+                encoding: 1,
+            }],
+        }
+        .encode_to_vec(),
+    )
+    .unwrap();
+    index(
+        &mut db,
+        &root,
+        "sample",
+        &IndexOptions {
+            scip: vec![scip],
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let snap = db.snapshot("sample").unwrap().unwrap();
+    assert!(snap.files.iter().all(|f| namespace_links(f).is_empty()));
+}

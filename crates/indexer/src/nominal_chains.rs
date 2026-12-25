@@ -96,6 +96,7 @@ struct File {
     types: BTreeMap<String, Vec<Option<Class>>>,
     shadows: BTreeSet<String>,
     external: bool,
+    csharp_namespace: Option<csharp::BlockNamespace>,
 }
 impl File {
     fn add(&mut self, n: &str, c: Option<Class>) {
@@ -113,6 +114,7 @@ struct Site {
 pub(crate) struct Bridge {
     count: BTreeMap<(String, String), u32>,
     csharp_var_opaque: bool,
+    csharp_namespace_opaque: bool,
     ruby_opaque: bool,
     swift_local: swift::local::Bridge,
     proposed: BTreeMap<String, Vec<(Edge, Vec<(String, String)>)>>,
@@ -165,11 +167,12 @@ fn decide(
 ) -> Option<(Edge, Vec<(String, String)>)> {
     let mut need = BTreeSet::new();
     let c = resolve(u, &s.first, &mut need)?;
-    let caller_owner = caller
-        .qualified_name
-        .rsplit_once("::")
-        .map(|(o, _)| o)
-        .unwrap_or("");
+    let caller_qn = if let Some(namespace) = &u.csharp_namespace {
+        namespace.method_owner(caller)?
+    } else {
+        caller.qualified_name.as_str()
+    };
+    let caller_owner = caller_qn.rsplit_once("::").map(|(o, _)| o).unwrap_or("");
     // A caller whose enclosing type/inheritance is not understood can have
     // inherited values that hide an apparent type spelling in the expression.
     if !caller_owner.is_empty() && lang != "dart" {
@@ -238,7 +241,19 @@ fn decide(
             provenance: "heuristic".into(),
             metadata: serde_json::json!({"basis":"local-nominal-declaration","language":lang,"runtimeVerified":false}),
         },
-        need.into_iter().map(|n| (lang.into(), n)).collect(),
+        need.into_iter()
+            .map(|n| {
+                (
+                    if u.csharp_namespace.is_some() {
+                        csharp::NAMESPACE_CENSUS
+                    } else {
+                        lang
+                    }
+                    .into(),
+                    n,
+                )
+            })
+            .collect(),
     ))
 }
 impl Bridge {
@@ -253,6 +268,7 @@ impl Bridge {
             .and_then(|_| p.parse(src, None))
         else {
             self.ruby_opaque |= lang == "ruby";
+            self.csharp_namespace_opaque |= lang == "csharp";
             if lang == "swift" {
                 self.swift_local.invalidate();
             }
@@ -261,6 +277,7 @@ impl Bridge {
         let root = tree.root_node();
         if root.has_error() {
             self.ruby_opaque |= lang == "ruby";
+            self.csharp_namespace_opaque |= lang == "csharp";
             if lang == "swift" {
                 self.swift_local.invalidate();
             }
@@ -278,8 +295,19 @@ impl Bridge {
                 .extend(ruby.edges);
             return;
         }
-        if lang == "csharp" && csharp::opaque_var_spelling(root, src) {
-            self.csharp_var_opaque = true;
+        if lang == "csharp" {
+            self.csharp_var_opaque |= csharp::opaque_var_spelling(root, src);
+            if let Some(names) = csharp::namespace_census(root, src) {
+                for name in names {
+                    let count = self
+                        .count
+                        .entry((csharp::NAMESPACE_CENSUS.into(), name))
+                        .or_default();
+                    *count = count.saturating_add(1);
+                }
+            } else {
+                self.csharp_namespace_opaque = true;
+            }
         }
         let mut file = File::default();
         let mut sites = vec![];
@@ -291,8 +319,10 @@ impl Bridge {
         if lang == "swift" {
             self.swift_local.scan(g, root, src, file.external);
         }
-        for (k, v) in &file.types {
-            *self.count.entry((lang.into(), k.clone())).or_default() += v.len() as u32;
+        if file.csharp_namespace.is_none() {
+            for (k, v) in &file.types {
+                *self.count.entry((lang.into(), k.clone())).or_default() += v.len() as u32;
+            }
         }
         let mut local = if lang == "csharp" {
             csharp::locals(root, src)
@@ -348,6 +378,16 @@ impl Bridge {
                 continue;
             };
             if let Some((mut e, need)) = decide(&s, r, caller, &file, &anchors, lang, false) {
+                if let Some(namespace) = &file.csharp_namespace {
+                    let Some(target) = node_map.get(&e.target) else {
+                        continue;
+                    };
+                    if !namespace.owns_site(&s, caller, target, &file, &anchors, g) {
+                        continue;
+                    }
+                    e.metadata["basis"] = csharp::NAMESPACE_BASIS.into();
+                    e.metadata["namespace"] = namespace.name.clone().into();
+                }
                 if ix < local_count {
                     e.metadata["receiverBinding"] = "implicit-local".into();
                 }
@@ -433,6 +473,8 @@ impl Bridge {
                                 && e.metadata["language"] == "csharp"
                                 && e.metadata["receiverBinding"] == "implicit-local")
                                 && !(self.ruby_opaque && e.metadata["language"] == "ruby")
+                                && !(self.csharp_namespace_opaque
+                                    && e.metadata["basis"] == csharp::NAMESPACE_BASIS)
                                 && need.iter().all(|n| self.count.get(n) == Some(&1))
                         })
                         .map(|(e, _)| e)
