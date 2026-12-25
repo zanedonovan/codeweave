@@ -44,6 +44,7 @@ mod member_evidence;
 mod native_mobile;
 mod nix_lexical;
 mod nix_options;
+mod nuxt_components;
 mod nominal_chains;
 mod overlay;
 mod pascal_receivers;
@@ -96,7 +97,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.87";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.88";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -636,6 +637,8 @@ fn index_impl(
         frame(&mut hasher, &serde_json::to_vec(&razor_links)?);
         for (path, links) in razor_links { local_links.entry(path).or_default().extend(links); }
     }
+    let nuxt_links = nuxt_components::prepare(&corpus.dir, &files, &covered, &es_modules);
+    let mut nuxt_selected = nuxt_links.clone();
     let kit_links = kit_pages.links(&corpus.dir, &files, &covered)?;
     if !kit_links.is_empty() {
         frame(&mut hasher, b"sveltekit-data");
@@ -825,6 +828,14 @@ fn index_impl(
                 e.extend(selected);
             }
         }
+        if let Some(links) = nuxt_selected.remove(&f.path) {
+            let selected: Vec<_> = links.into_iter().filter(|link| !f.edges.iter().chain(&e).any(|edge| edge.source == link.source && edge.line == link.line && edge.column == link.column)).collect();
+            if !selected.is_empty() {
+                frame(&mut hasher, b"nuxt-default-component-path");
+                frame(&mut hasher, &serde_json::to_vec(&selected)?);
+                e.extend(selected);
+            }
+        }
         lombok_scope::remove_dangling(&mut f.edges, &vetoed_lombok);
         lombok_scope::remove_dangling(&mut e, &vetoed_lombok);
         attach_edges(f, e, &mut report);
@@ -858,6 +869,9 @@ fn index_impl(
     report.publication_scan = Some(publication_scan::measure(&report, &files)?);
     report.revision = rev.clone();
     rank.recheck(&corpus.dir)?;
+    if !nuxt_links.is_empty() {
+        anyhow::ensure!(nuxt_components::prepare(&corpus.dir, &files, &covered, &es_modules) == nuxt_links, "Nuxt component evidence changed before publication; retry");
+    }
     if let Some(capture) = &corpus.python_manifest {
         capture.recheck(&corpus.dir)?;
     }
