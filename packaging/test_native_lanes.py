@@ -18,18 +18,22 @@ def route_condition(name):
 
 STRICT = "github.event_name == 'workflow_dispatch' && (inputs.strict_acceptance || inputs.stage_draft)"
 COVERAGE = "(github.event_name == 'push' && startsWith(github.ref, 'refs/heads/qa/coverage-'))"
+REFERENCE = "(github.event_name == 'push' && startsWith(github.ref, 'refs/heads/qa/reference-'))"
 NATIVE_EXCLUDED = {
     "native": ("refs/heads/qa/head-brew-", "refs/heads/qa/coverage-"),
-    "brew-native": ("refs/heads/qa/binaries-", "refs/heads/qa/coverage-"),
+    "brew-native": ("refs/heads/qa/binaries-", "refs/heads/qa/coverage-", "refs/heads/qa/reference-"),
 }
 
 
-def runs(name, event, ref, *, strict=False, stage=False):
+def runs(name, event, ref, *, strict=False, stage=False, verify_success=True, cancelled=False):
     if event == "push":
         t = "branches" if ref.startswith("refs/heads/") else "tags"
         short = ref.split("/", 2)[-1]
         pats = re.search(r"^    " + t + r": \[(.+?)\]$", CANDIDATE, re.M).group(1)
-        if not any(fnmatchcase(short, x.strip(" '")) for x in pats.split(",")):
+        # GitHub's single '*' does not match '/', unlike Python fnmatch.
+        patterns = [x.strip(" '") for x in pats.split(",")]
+        if not any(short.count("/") == pattern.count("/") and fnmatchcase(short, pattern)
+                   for pattern in patterns):
             return False
     elif event != "workflow_dispatch":
         raise ValueError(f"unmodeled workflow event: {event}")
@@ -50,6 +54,23 @@ def runs(name, event, ref, *, strict=False, stage=False):
         return (event == "workflow_dispatch" and (strict or stage)) or (
             event == "push" and ref.startswith("refs/heads/qa/coverage-")
         )
+    if name in ("source-truth", "whole-bodies", "full-local-parity", "mutation"):
+        scoped = (event == "workflow_dispatch" and (strict or stage)) or (
+            event == "push" and ref.startswith("refs/heads/qa/reference-")
+        )
+        expected = f"({STRICT}) || {REFERENCE}"
+        if name == "mutation":
+            if cond != STRICT:
+                raise ValueError(f"unmodeled mutation condition: {cond}")
+            return event == "workflow_dispatch" and (strict or stage)
+        if name == "full-local-parity":
+            full = "${{ !cancelled() && (" + expected + ") && needs.verify.result == 'success' }}"
+            if cond != full:
+                raise ValueError(f"unmodeled full-local-parity condition: {cond}")
+            return scoped and verify_success and not cancelled
+        if cond != expected:
+            raise ValueError(f"unmodeled {name} condition: {cond}")
+        return scoped and verify_success and not cancelled
     raise ValueError(f"unmodeled job: {name}")
 
 
@@ -60,6 +81,8 @@ class NativeLanes(unittest.TestCase):
             ("push", "refs/heads/qa/binaries-abc", False, False, (True, False, False)),
             ("push", "refs/heads/qa/head-brew-abc", False, False, (False, True, False)),
             ("push", "refs/heads/qa/coverage-abc", False, False, (False, False, True)),
+            ("push", "refs/heads/qa/reference-abc", False, False, (True, False, False)),
+            ("push", "refs/heads/qa/reference", False, False, (False, False, False)),
             ("push", "refs/heads/main", False, False, (False, False, False)),
             ("push", "refs/heads/qa/unlisted", False, False, (False, False, False)),
             ("push", "refs/heads/qa/coverage", False, False, (False, False, False)),
@@ -67,6 +90,8 @@ class NativeLanes(unittest.TestCase):
             ("workflow_dispatch", "refs/heads/qa/head-brew-abc", False, False, (True, True, False)),
             ("workflow_dispatch", "refs/heads/qa/coverage-abc", False, False, (True, True, False)),
             ("workflow_dispatch", "refs/heads/qa/coverage-abc", True, False, (True, True, True)),
+            ("workflow_dispatch", "refs/heads/qa/reference-abc", False, False, (True, True, False)),
+            ("workflow_dispatch", "refs/heads/qa/reference-abc", True, False, (True, True, True)),
             ("workflow_dispatch", "refs/tags/v1.2.3", False, False, (True, True, False)),
             ("workflow_dispatch", "refs/tags/v1.2.3", True, False, (True, True, True)),
             ("workflow_dispatch", "refs/tags/v1.2.3", False, True, (True, True, True)),
@@ -87,11 +112,12 @@ class NativeLanes(unittest.TestCase):
         )
         self.assertIsNone(route_condition("verify"))
         self.assertIn("needs: [native]", job(CANDIDATE, "verify"))
-        for name in ("source-truth", "whole-bodies", "mutation"):
-            self.assertEqual(route_condition(name), STRICT)
+        for name in ("source-truth", "whole-bodies"):
+            self.assertEqual(route_condition(name), f"({STRICT}) || {REFERENCE}")
+        self.assertEqual(route_condition("mutation"), STRICT)
         self.assertEqual(
             route_condition("full-local-parity"),
-            "${{ !cancelled() && " + STRICT + " && needs.verify.result == 'success' }}",
+            "${{ !cancelled() && ((" + STRICT + ") || " + REFERENCE + ") && needs.verify.result == 'success' }}",
         )
         coverage = job(CANDIDATE, "coverage")
         self.assertIn("python3 verification/quality/coverage.py run", coverage)
@@ -100,6 +126,48 @@ class NativeLanes(unittest.TestCase):
         self.assertIn("if: always()", coverage)
         self.assertIn("path: ${{ runner.temp }}/candidate-coverage.json", coverage)
         self.assertNotIn("continue-on-error", coverage)
+
+    def test_reference_route_requires_verified_native_and_preserves_strict_gate_scope(self):
+        names = ("source-truth", "whole-bodies", "full-local-parity", "mutation")
+        for event, ref, strict, stage, expected in [
+            ("push", "refs/heads/qa/reference-abc", False, False, (True, True, True, False)),
+            ("push", "refs/heads/qa/reference", False, False, (False, False, False, False)),
+            ("push", "refs/heads/qa/reference-abc/nested", False, False, (False, False, False, False)),
+            ("push", "refs/heads/main", False, False, (False, False, False, False)),
+            ("push", "refs/heads/qa/native-abc", False, False, (False, False, False, False)),
+            ("push", "refs/heads/qa/binaries-abc", False, False, (False, False, False, False)),
+            ("push", "refs/heads/qa/head-brew-abc", False, False, (False, False, False, False)),
+            ("push", "refs/heads/qa/coverage-abc", False, False, (False, False, False, False)),
+            ("push", "refs/tags/v1.2.3", False, False, (False, False, False, False)),
+            ("workflow_dispatch", "refs/heads/qa/reference-abc", False, False, (False, False, False, False)),
+            ("workflow_dispatch", "refs/heads/qa/reference-abc", True, False, (True, True, True, True)),
+            ("workflow_dispatch", "refs/tags/v1.2.3", False, True, (True, True, True, True)),
+        ]:
+            with self.subTest(event=event, ref=ref, strict=strict, stage=stage):
+                self.assertEqual(
+                    tuple(runs(n, event, ref, strict=strict, stage=stage) for n in names),
+                    expected,
+                )
+        for name in names[:-1]:
+            self.assertFalse(runs(name, "push", "refs/heads/qa/reference-abc", verify_success=False))
+            self.assertFalse(runs(name, "push", "refs/heads/qa/reference-abc", cancelled=True))
+        for name in ("source-truth", "whole-bodies"):
+            block = job(CANDIDATE, name)
+            self.assertIn("needs: [verify]", block)
+            self.assertIn("name: verified-native-candidates-${{ github.run_attempt }}", block)
+            self.assertIn("if: always()", block)
+        source = job(CANDIDATE, "source-truth")
+        self.assertIn("name: candidate-exact-reference", source)
+        self.assertIn('"$rc" > "$evidence/raw-exit-code"', source)
+        whole = job(CANDIDATE, "whole-bodies")
+        self.assertIn("name: candidate-original-body-evidence-${{ github.run_attempt }}", whole)
+        self.assertIn("candidate-run.json", whole)
+        full = job(CANDIDATE, "full-local-parity")
+        self.assertIn("needs: [verify, whole-bodies]", full)
+        self.assertNotIn("needs.whole-bodies.result == 'success'", full)
+        self.assertIn("name: candidate-original-body-evidence-${{ github.run_attempt }}", full)
+        self.assertIn("name: candidate-full-local-parity-${{ github.run_attempt }}", full)
+        self.assertIn("if: always()", full)
 
     def test_real_native_dependencies_and_test_boundaries(self):
         head=job(CANDIDATE,"brew-native")

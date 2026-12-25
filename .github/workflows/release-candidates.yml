@@ -1,7 +1,7 @@
 name: Native release candidates
 on:
   push:
-    branches: ['qa/native-*', 'qa/binaries-*', 'qa/head-brew-*', 'qa/coverage-*']
+    branches: ['qa/native-*', 'qa/binaries-*', 'qa/head-brew-*', 'qa/coverage-*', 'qa/reference-*']
     tags: ['v*.*.*']
   workflow_dispatch:
     inputs:
@@ -78,7 +78,7 @@ jobs:
           if-no-files-found: error
   brew-native:
     name: brew-native (${{ matrix.target }})
-    if: github.event_name != 'push' || (!startsWith(github.ref, 'refs/heads/qa/binaries-') && !startsWith(github.ref, 'refs/heads/qa/coverage-'))
+    if: github.event_name != 'push' || (!startsWith(github.ref, 'refs/heads/qa/binaries-') && !startsWith(github.ref, 'refs/heads/qa/coverage-') && !startsWith(github.ref, 'refs/heads/qa/reference-'))
     # Exercise the actual HEAD formula without racing GitHub's moving main.
     # Only the test source URL is replaced; fetch/install/test are unmodified.
     strategy:
@@ -225,7 +225,7 @@ jobs:
             ${{ runner.temp }}/workspace-coverage/operational-controls/*.stderr
           if-no-files-found: warn
   source-truth:
-    if: github.event_name == 'workflow_dispatch' && (inputs.strict_acceptance || inputs.stage_draft)
+    if: (github.event_name == 'workflow_dispatch' && (inputs.strict_acceptance || inputs.stage_draft)) || (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/qa/reference-'))
     needs: [verify]
     runs-on: ubuntu-24.04
     timeout-minutes: 90
@@ -356,7 +356,7 @@ jobs:
           if-no-files-found: warn
   whole-bodies:
     # Separate from the 81 source-relationship projects and coverage; cannot be satisfied by either.
-    if: github.event_name == 'workflow_dispatch' && (inputs.strict_acceptance || inputs.stage_draft)
+    if: (github.event_name == 'workflow_dispatch' && (inputs.strict_acceptance || inputs.stage_draft)) || (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/qa/reference-'))
     needs: [verify]
     runs-on: ubuntu-24.04
     timeout-minutes: 90
@@ -428,7 +428,7 @@ jobs:
           if-no-files-found: warn
   full-local-parity:
     # Not an aggregate of green finite subsets. Currently reports uncovered sites and fails closed.
-    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && (inputs.strict_acceptance || inputs.stage_draft) && needs.verify.result == 'success' }}
+    if: ${{ !cancelled() && ((github.event_name == 'workflow_dispatch' && (inputs.strict_acceptance || inputs.stage_draft)) || (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/qa/reference-'))) && needs.verify.result == 'success' }}
     needs: [verify, whole-bodies]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
