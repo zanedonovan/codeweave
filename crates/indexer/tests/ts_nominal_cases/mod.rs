@@ -363,3 +363,128 @@ fn ts_nominal_opaque_module_spelling_and_compiler_authority_abstain() {
         );
     }
 }
+
+#[cfg(target_os = "linux")]
+#[test]
+fn ts_nominal_transitive_owner_and_type_only_contract_remain_exact() {
+    // All variants are ordinary TypeScript source. The published call links
+    // are conservative possible-virtual evidence, not compiler or runtime
+    // dispatch claims.
+    const ROOT_BASE: &str = "export class Base {\n  run(): void {}\n}\n";
+    const ROOT_NUMBER: &str = "export class Base {\n  run(): number { return 1; }\n}\n";
+    const MIDDLE: &str =
+        "import { Base as Parent } from '../core/base';\nexport class Middle extends Parent {}\n";
+    const CONTRACT: &str = "export interface Runner { run(): void; }\n";
+    const LEAF: &str = "import { Middle } from './middle';\nimport type { Runner as Contract } from '../contracts/runner';\n\nexport class Worker extends Middle implements Contract {\n  start(): void {\n    this.run();\n  }\n}\n";
+    const ENTRY: &str = "import { Worker } from './services/worker';\n\nexport function main(): void {\n  const w = new Worker();\n  w.run();\n}\n";
+    let d = tempdir().unwrap();
+    let root = d.path();
+    for (p, s) in [
+        ("src/core/base.ts", ROOT_BASE),
+        ("src/services/middle.ts", MIDDLE),
+        ("src/contracts/runner.ts", CONTRACT),
+        ("src/services/worker.ts", LEAF),
+        ("src/main.ts", ENTRY),
+        // Same exported class/method spelling; not the source-imported base.
+        ("src/decoy/base.ts", ROOT_BASE),
+    ] {
+        put(root, p, s);
+    }
+    let sites = [
+        ("src/main.ts", 5, 2, "w.run", "main"),
+        ("src/services/worker.ts", 6, 4, "run", "Worker::start"),
+    ];
+    let raw = |snapshot: &Snapshot| {
+        for (path, line, col, spelling, caller) in sites {
+            let f = snapshot.files.iter().find(|f| f.path == path).unwrap();
+            let refs = f
+                .references
+                .iter()
+                .filter(|r| r.reference_kind == "calls" && r.line == line && r.column == col)
+                .collect::<Vec<_>>();
+            assert_eq!(refs.len(), 1, "{path}:{line}:{col}");
+            assert_eq!(refs[0].reference_name, spelling);
+            assert_eq!(name(snapshot, &refs[0].from_node_id), caller);
+        }
+    };
+    let qualified = |db: &Store, snapshot: &Snapshot| {
+        raw(snapshot);
+        for (path, line, col, _, caller) in sites {
+            candidate(snapshot, path, line, col, "Base::run");
+            let rows = at(snapshot, path, line, col);
+            let e = rows[0].1;
+            let target = snapshot
+                .files
+                .iter()
+                .flat_map(|f| &f.nodes)
+                .find(|n| n.id == e.target)
+                .unwrap();
+            assert_eq!(target.file_path, "src/core/base.ts");
+            assert_eq!(name(snapshot, &e.source), caller);
+            let response = db
+                .query(
+                    Some("r"),
+                    "callees",
+                    &serde_json::json!({"symbol":caller,"file":path,"depth":1}),
+                )
+                .unwrap();
+            assert!(
+                response["nodes"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|n| { n["id"] == e.target && n["filePath"] == "src/core/base.ts" }),
+                "{response}"
+            );
+            assert!(
+                response["edges"].as_array().unwrap().iter().any(|edge| {
+                    edge["to"]["id"] == e.target
+                        && edge["kind"] == "calls"
+                        && edge["semantics"] == "possible-virtual"
+                        && edge["provenance"] == "heuristic"
+                        && edge["line"] == line
+                        && edge["column"] == col
+                }),
+                "{response}"
+            );
+        }
+    };
+    let mut st = Store::memory().unwrap();
+    let first = consistent(&mut st, root);
+    qualified(&st, &first);
+    assert!(first.files.iter().all(|f| f.source.is_none()));
+
+    // TypeScript allows a method returning a value to satisfy a void-returning
+    // interface. This source-only nominal profile deliberately needs an exact
+    // contract return signature, so both inherited receiver links are withheld.
+    // The raw lexical observations remain; no same-name fallback may replace
+    // either one, including an identically spelled unrelated Base::run.
+    put(root, "src/core/base.ts", ROOT_NUMBER);
+    let mismatched = consistent(&mut st, root);
+    assert_ne!(mismatched.revision, first.revision);
+    raw(&mismatched);
+    for (path, line, col, _, caller) in sites {
+        assert!(
+            at(&mismatched, path, line, col).is_empty(),
+            "{path}:{line}:{col}"
+        );
+        let response = st
+            .query(
+                Some("r"),
+                "callees",
+                &serde_json::json!({"symbol":caller,"file":path,"depth":1}),
+            )
+            .unwrap();
+        assert!(
+            !response["edges"].as_array().unwrap().iter().any(|edge| {
+                edge["kind"] == "calls" && edge["line"] == line && edge["column"] == col
+            }),
+            "{response}"
+        );
+    }
+
+    put(root, "src/core/base.ts", ROOT_BASE);
+    let restored = consistent(&mut st, root);
+    assert_eq!(restored, first);
+    qualified(&st, &restored);
+}
