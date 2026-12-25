@@ -1,0 +1,3 @@
+- [x] Specify verification-only exact literal action-key predicate and raw-site controls.
+- [x] Add dedicated actual index test with same-name decoys and warm/fresh/no-op restoration.
+- [x] Independently review and run focused suite, exact compiled mutation, pristine restoration and strict OpenSpec.

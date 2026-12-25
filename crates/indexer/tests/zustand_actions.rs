@@ -323,3 +323,125 @@ fn compiler_ownership_and_scoped_rollback() {
     assert_eq!(read(&mut db, &d), fresh);
     assert!(relations(&fresh).is_empty());
 }
+
+#[test]
+fn literal_internal_setter_cannot_replace_declared_action() {
+    let t = tempfile::tempdir().unwrap();
+    let d = t.path();
+    fixture(d);
+    // Ordinary Partial<S> update with a real, declared non-action field. Keep
+    // the three existing call coordinates unchanged in both variants.
+    let safe = STORE
+        .replace("interface S {", "interface S { count: number;")
+        .replace(
+            "  reset: () => set({}),",
+            "  count: 0,\n  reset: () => set({count: 0}),",
+        );
+    let replaced = safe.replace("set({count: 0})", "set({reset: () => {}})");
+    assert_ne!(safe, replaced);
+    put(d, "store.ts", &safe);
+    put(
+        d,
+        "decoy.ts",
+        "export function reset() {}\nexport async function fetchUser() {}\n",
+    );
+    put(
+        d,
+        "caller.ts",
+        &format!("{CALLER}\nexport function reset() {{}}\n"),
+    );
+
+    // Join the exact raw sites rather than counting only the framework basis:
+    // an ordinary resolver must not invent a call to a same-name declaration
+    // when the specialized store authority is revoked.
+    fn raw_sites(db: &Store) -> Vec<cg_core::Reference> {
+        let raw = db.raw_cache("r").unwrap();
+        [
+            ("caller.ts", "loginFlow", "fetchUser", 4, 8),
+            ("caller.ts", "hardReset", "reset", 7, 2),
+            ("store.ts", "fetchUser", "reset", 4, 27),
+        ]
+        .into_iter()
+        .map(|(path, owner, name, line, col)| {
+            let f = &raw.iter().find(|(_, f)| f.path == path).unwrap().1;
+            let mut rows = f.references.iter().filter(|r| {
+                r.reference_kind == "calls"
+                    && r.reference_name == name
+                    && (r.line, r.column) == (line, col)
+                    && f.nodes
+                        .iter()
+                        .any(|n| n.id == r.from_node_id && n.name == owner)
+            });
+            let r = rows.next().expect("missing exact raw managed site");
+            assert!(rows.next().is_none());
+            r.clone()
+        })
+        .collect()
+    }
+    let mut db = Store::memory().unwrap();
+    let before = read(&mut db, d);
+    assert_eq!(relations(&before), expected());
+    let sites = raw_sites(&db);
+    let assert_site_edges = |s: &Snapshot, want: bool| {
+        for r in &sites {
+            let hits = s
+                .files
+                .iter()
+                .flat_map(|f| &f.edges)
+                .filter(|e| {
+                    e.kind == "calls"
+                        && e.source == r.from_node_id
+                        && (e.line, e.column) == (Some(r.line), Some(r.column))
+                })
+                .collect::<Vec<_>>();
+            if want {
+                let [e] = hits.as_slice() else {
+                    panic!("expected one exact call: {r:?}: {hits:?}")
+                };
+                let dst = s
+                    .files
+                    .iter()
+                    .flat_map(|f| &f.nodes)
+                    .find(|n| n.id == e.target)
+                    .unwrap();
+                assert_eq!(
+                    (dst.file_path.as_str(), dst.name.as_str()),
+                    ("store.ts", r.reference_name.as_str())
+                );
+                assert_eq!(e.metadata["basis"], BASIS);
+                assert_eq!(e.metadata["runtimeVerified"], false);
+            } else {
+                assert!(
+                    hits.is_empty(),
+                    "replacement must veto all call bases: {r:?}: {hits:?}"
+                );
+                assert!(
+                    s.files.iter().any(|f| f.references.contains(r)),
+                    "unresolved raw observation disappeared: {r:?}"
+                );
+            }
+        }
+    };
+    assert_site_edges(&before, true);
+    put(d, "store.ts", &replaced);
+    let after = read(&mut db, d);
+    assert_ne!(after.revision, before.revision);
+    assert_eq!(raw_sites(&db), sites);
+    assert_site_edges(&after, false);
+    assert!(relations(&after).is_empty());
+    assert_eq!(read(&mut Store::memory().unwrap(), d), after);
+    assert!(
+        !cg_indexer::index(&mut db, d, "r", &Default::default())
+            .unwrap()
+            .published
+    );
+    put(d, "store.ts", &safe);
+    assert_eq!(read(&mut db, d), before);
+    assert_eq!(raw_sites(&db), sites);
+    assert_eq!(read(&mut Store::memory().unwrap(), d), before);
+    assert!(
+        !cg_indexer::index(&mut db, d, "r", &Default::default())
+            .unwrap()
+            .published
+    );
+}
