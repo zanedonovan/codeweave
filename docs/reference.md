@@ -70,13 +70,30 @@ Literal search is single-line, 3 Unicode characters minimum, 256 UTF-8 bytes max
 
 Reflection, dependency injection, runtime routing and incomplete compiler indexes can hide real callers. `truncated` indicates a known limit, not a guarantee of graph completeness when false. See [verification](../verification/README.md) for corpus-specific measurements and counterexamples.
 
-### Repository-local graph inspection (Rust SDK)
+### Repository-local graph inspection
+
+Use the explicit, read-only local graph adapter for a published repository:
+
+```sh
+printf '%s\n' '{"operation":"dependencies","path":"src/a.ts"}' |
+  codeweave --db graph.sqlite --repo demo navigate-index
+printf '%s\n' '{"operation":"cycles"}' |
+  codeweave --db graph.sqlite --repo demo navigate-index
+```
+
+Add `--revision REV` to require the exact current published revision (not a
+historical lookup). The reply contains `repo`, `revision`, `partial` and
+`result`. The same adapter is available through the
+[explicit local MCP navigation grant](mcp.md#optional-local-graph-navigation).
 
 Call `store.read_view()?.local_graph(repo)?` for one read-only, revision-pinned model.
 `graph.inspect(op, &args)` accepts `context`, `ancestors`, `children` and `metrics`
 with `{"id":"…"}`; `dependencies` and `dependents` with `{"path":"src/a.ts"}`;
 `cycles` with `{}`; and `unreferenced` with optional `{"kinds":["function"]}`.
-Use the recorded ID, not an ambiguous short name. No source text is needed.
+Use the recorded ID, not an ambiguous short name. On CLI/MCP include the
+`operation` field, use an exact indexed repository-relative path, and omit
+`kinds` for function/method/class or supply an empty array for none. No source
+text is needed.
 
 These are observations of the indexed repository, not observed runtime calls.
 File dependencies exclude self and containment. A returned cycle follows real

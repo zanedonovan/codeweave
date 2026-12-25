@@ -39,9 +39,38 @@ enum WireRequest {
     Usages {
         id: String,
     },
+    Context {
+        id: String,
+    },
+    Ancestors {
+        id: String,
+    },
+    Children {
+        id: String,
+    },
+    Metrics {
+        id: String,
+    },
+    Dependencies {
+        path: String,
+    },
+    Dependents {
+        path: String,
+    },
+    Cycles {},
+    Unreferenced {
+        #[serde(default = "unreferenced_kinds")]
+        kinds: Vec<String>,
+    },
 }
 fn call_depth() -> usize {
     2
+}
+fn unreferenced_kinds() -> Vec<String> {
+    ["function", "method", "class"]
+        .into_iter()
+        .map(String::from)
+        .collect()
 }
 
 struct Request {
@@ -125,30 +154,49 @@ pub(super) fn mcp_tool() -> rmcp::model::Tool {
             "nodeKinds":kinds.clone(), "edgeKinds":kinds.clone()
         }
     });
-    let branch = |operation: &str, extra: &[(&str, Value)], required: &[&str]| {
-        let mut properties = Map::from_iter([
-            (
-                "operation".into(),
-                json!({"type":"string","const":operation}),
-            ),
-            ("id".into(), identity.clone()),
-        ]);
+    let indexed_path = json!({"type":"string","minLength":1,"maxLength":4096,"description":"Exact indexed repository-relative path, at most 4096 UTF-8 bytes; no empty, dot or parent segments, backslashes, colon or control characters."});
+    let mut unreferenced_filter = kinds.clone();
+    unreferenced_filter["default"] = json!(unreferenced_kinds());
+    unreferenced_filter["items"]["description"] =
+        json!("Nonempty kind, at most 128 UTF-8 bytes, no control characters.");
+    let branch = |operation: &str,
+                  selector: Option<(&str, &Value)>,
+                  extra: &[(&str, Value)],
+                  required: &[&str]| {
+        let mut properties = Map::from_iter([(
+            "operation".into(),
+            json!({"type":"string","const":operation}),
+        )]);
+        let mut mandatory = vec!["operation"];
+        if let Some((name, schema)) = selector {
+            properties.insert(name.into(), schema.clone());
+            mandatory.push(name);
+        }
         properties.extend(
             extra
                 .iter()
                 .map(|(name, value)| ((*name).into(), value.clone())),
         );
-        let mut mandatory = vec!["operation", "id"];
         mandatory.extend_from_slice(required);
         json!({"type":"object","properties":properties,"required":mandatory,"additionalProperties":false})
     };
+    let id = Some(("id", &identity));
+    let path = Some(("path", &indexed_path));
     let request = json!({"oneOf":[
-        branch("bfs", &[("options",options.clone())], &[]),
-        branch("dfs", &[("options",options)], &[]),
-        branch("path", &[("to",identity.clone()),("edgeKinds",kinds)], &["to"]),
-        branch("hierarchy", &[], &[]),
-        branch("callGraph", &[("depth",bound(2))], &[]),
-        branch("usages", &[], &[])
+        branch("bfs", id, &[("options",options.clone())], &[]),
+        branch("dfs", id, &[("options",options)], &[]),
+        branch("path", id, &[("to",identity.clone()),("edgeKinds",kinds)], &["to"]),
+        branch("hierarchy", id, &[], &[]),
+        branch("callGraph", id, &[("depth",bound(2))], &[]),
+        branch("usages", id, &[], &[]),
+        branch("context", id, &[], &[]),
+        branch("ancestors", id, &[], &[]),
+        branch("children", id, &[], &[]),
+        branch("metrics", id, &[], &[]),
+        branch("dependencies", path, &[], &[]),
+        branch("dependents", path, &[], &[]),
+        branch("cycles", None, &[], &[]),
+        branch("unreferenced", None, &[("kinds",unreferenced_filter)], &[])
     ]});
     let shape = Map::from_iter([
         ("type".into(), json!("object")),
@@ -161,7 +209,7 @@ pub(super) fn mcp_tool() -> rmcp::model::Tool {
     ]);
     Tool::new(
         MCP_TOOL_NAME,
-        "Read indexed graph by exact ID and current revision in the configured local repository; source-free static evidence, partial results possible.",
+        "Inspect or navigate the configured local indexed graph at the exact current revision. Use exact node IDs, indexed file paths or repository-wide static summaries; no source text or runtime verification. Partial results possible.",
         shape,
     )
     .with_annotations(
@@ -176,6 +224,22 @@ pub(super) fn mcp_tool() -> rmcp::model::Tool {
 fn identity(id: &str) -> Result<()> {
     ensure!(valid_identity(id), "invalid graph node id");
     Ok(())
+}
+fn indexed_path(path: &str) -> Result<()> {
+    ensure!(
+        valid_identity(path)
+            && !path.contains(['\\', ':'])
+            && path.split('/').all(|part| !matches!(part, "" | "." | "..")),
+        "invalid indexed file path"
+    );
+    Ok(())
+}
+fn path_request(operation: &'static str, path: String) -> Result<Request> {
+    indexed_path(&path)?;
+    Ok(Request {
+        operation,
+        arguments: json!({"path":path}),
+    })
 }
 fn kinds(values: &[String]) -> Result<()> {
     ensure!(
@@ -222,6 +286,29 @@ impl WireRequest {
                 ("callGraph", id, json!({"depth": depth}))
             }
             Self::Usages { id } => ("usages", id, json!({})),
+            Self::Context { id } => ("context", id, json!({})),
+            Self::Ancestors { id } => ("ancestors", id, json!({})),
+            Self::Children { id } => ("children", id, json!({})),
+            Self::Metrics { id } => ("metrics", id, json!({})),
+            Self::Dependencies { path } => return path_request("dependencies", path),
+            Self::Dependents { path } => return path_request("dependents", path),
+            Self::Cycles {} => {
+                return Ok(Request {
+                    operation: "cycles",
+                    arguments: json!({}),
+                })
+            }
+            Self::Unreferenced { kinds: values } => {
+                kinds(&values)?;
+                ensure!(
+                    values.iter().all(|v| !v.chars().any(char::is_control)),
+                    "invalid graph kind filter"
+                );
+                return Ok(Request {
+                    operation: "unreferenced",
+                    arguments: json!({"kinds":values}),
+                });
+            }
         };
         identity(&id)?;
         let mut arguments = fields;
@@ -254,6 +341,35 @@ pub(super) fn run(db: &Path, repo: &str, expected: Option<&str>) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn inspection_request_bounds_and_default_are_exact() {
+        let absent = read_request(br#"{"operation":"unreferenced"}"#.as_slice()).unwrap();
+        assert_eq!(
+            absent.arguments,
+            json!({"kinds":["function","method","class"]})
+        );
+        let empty = read_request(br#"{"operation":"unreferenced","kinds":[]}"#.as_slice()).unwrap();
+        assert_eq!(empty.arguments, json!({"kinds":[]}));
+        assert_eq!(
+            read_request(br#"{"operation":"cycles"}"#.as_slice())
+                .unwrap()
+                .arguments,
+            json!({})
+        );
+        for request in [
+            json!({"operation":"dependencies","path":"é".repeat(2048)}),
+            json!({"operation":"unreferenced","kinds":vec!["x".repeat(128);64]}),
+        ] {
+            assert!(read_request(serde_json::to_vec(&request).unwrap().as_slice()).is_ok());
+        }
+        for request in [
+            json!({"operation":"dependencies","path":"é".repeat(2049)}),
+            json!({"operation":"unreferenced","kinds":vec!["n";65]}),
+        ] {
+            assert!(read_request(serde_json::to_vec(&request).unwrap().as_slice()).is_err());
+        }
+    }
 
     #[test]
     fn mcp_decoded_arguments_require_exact_revision_and_typed_operation() {

@@ -4,6 +4,9 @@
 use super::*;
 use cg_core::{Edge, LocalGraph, Reference};
 use std::collections::BTreeSet;
+mod inspection_fixture {
+    include!("inspection_fixture.rs");
+}
 
 // graph.test.ts:36-123, upstream 0be8aa41994daa80a3f2262bed4c6ff12dc4494b.
 // Preserve all leading/trailing newlines and literal bytes. These are static
@@ -474,7 +477,7 @@ fn local_navigation_rejects_nested_wire_shapes_and_bounds() -> Result<()> {
         br#"{"operation":"path","id":"n","to":"m","edgeKinds":null}"#,
         br#"{"operation":"hierarchy","id":"n","options":{}}"#,
         br#"{"operation":"callGraph","id":"n","depth":null}"#,
-        br#"{"operation":"context","id":"n"}"#,
+        br#"{"operation":"unsupportedGraphOperation","id":"n"}"#,
         br#"{"operation":"usages","id":"n","includeCode":true}"#,
         br#"{"operation":"bfs","id":"n"} {"operation":"bfs","id":"n"}"#,
     ] {
@@ -693,6 +696,12 @@ fn local_navigation_partial_parallel_truncated_and_scip_ambiguity() -> Result<()
     let reader = Store::open_read_only(&db)?;
     let view = reader.read_view()?;
     let graph = view.local_graph("dense")?;
+    let metrics = json!({"operation":"metrics","id":"A"});
+    let inspected = nav(d.path(), &db, "dense", Some(&graph.revision), &metrics)?;
+    assert_eq!(inspected, inspection_fixture::expected(&graph, &metrics)?);
+    assert_eq!(inspected["partial"], true);
+    assert_eq!(inspected["result"]["partial"], true);
+    assert_eq!(inspected["result"]["callCount"], 2050);
     let q = json!({"operation":"bfs","id":"A","options":{"maxDepth":1,"edgeKinds":["calls"]}});
     let dense_result = authored_equal(d.path(), &db, &graph, &q)?;
     assert_eq!(dense_result["partial"], true);
@@ -821,6 +830,14 @@ fn local_navigation_enforces_sdk_load_reply_and_legacy_guards() -> Result<()> {
     let out = nav_output(d.path(), &db, "large", None, &serde_json::to_vec(&q)?)?;
     assert!(String::from_utf8_lossy(&out.stderr).contains("response exceeds byte budget"));
     refuse(out);
+    let q = json!({"operation":"context","id":"large"});
+    assert!(inspection_fixture::expected(&graph, &q)
+        .unwrap_err()
+        .to_string()
+        .contains("response exceeds byte budget"));
+    let out = nav_output(d.path(), &db, "large", None, &serde_json::to_vec(&q)?)?;
+    assert!(String::from_utf8_lossy(&out.stderr).contains("response exceeds byte budget"));
+    refuse(out);
     assert!(view
         .local_graph("many")
         .err()
@@ -865,6 +882,124 @@ fn local_navigation_enforces_sdk_load_reply_and_legacy_guards() -> Result<()> {
     )?;
     assert!(String::from_utf8_lossy(&out.stderr).contains("withheld"));
     refuse(out);
+    drop(view);
+    drop(reader);
+    assert_archive_unchanged(&db, before)?;
+    Ok(())
+}
+
+#[test]
+fn local_inspection_cli_matches_independent_sdk_and_refuses_inexact_authority() -> Result<()> {
+    let d = tempdir()?;
+    let db = d.path().join("inspect.sqlite");
+    let primary = d.path().join("primary");
+    let peer = d.path().join("peer");
+    inspection_fixture::put(&primary, false)?;
+    inspection_fixture::put(&peer, true)?;
+    assert_eq!(
+        index(d.path(), &db, "r", &primary, "index", false)?["files"],
+        2
+    );
+    assert_eq!(
+        index(d.path(), &db, "peer", &peer, "index", false)?["files"],
+        1
+    );
+    let mut writer = Store::open(&db)?;
+    writer.replace(&inspection_fixture::many_cycles())?;
+    writer.create_repository("empty")?;
+    drop(writer);
+    fs::rename(&primary, d.path().join("moved-primary"))?;
+    let before = archive_bytes(&db)?;
+    let reader = Store::open_read_only(&db)?;
+    assert!(reader
+        .snapshot("r")?
+        .unwrap()
+        .files
+        .iter()
+        .all(|f| f.source.is_none()));
+    let view = reader.read_view()?;
+    let graph = view.local_graph("r")?;
+    let peer_graph = view.local_graph("peer")?;
+    assert!(!graph.partial());
+    let foreign = inspection_fixture::id(&peer_graph, "PeerOnly", "class", "src/peer.ts");
+    for q in &inspection_fixture::requests(&graph) {
+        let output = nav_output(
+            d.path(),
+            &db,
+            "r",
+            Some(&graph.revision),
+            &serde_json::to_vec(q)?,
+        )?;
+        assert!(output.stdout.len() <= 512 * 1024 + 1);
+        inspection_fixture::check(&graph, q, &compact(output)?)?;
+    }
+    for (q, message) in [
+        (
+            json!({"operation":"context","id":"missing-id"}),
+            "Node not found",
+        ),
+        (
+            json!({"operation":"metrics","id":foreign}),
+            "Node not found",
+        ),
+        (
+            json!({"operation":"dependents","path":"src/peer.ts"}),
+            "File not found",
+        ),
+    ] {
+        let out = nav_output(
+            d.path(),
+            &db,
+            "r",
+            Some(&graph.revision),
+            &serde_json::to_vec(&q)?,
+        )?;
+        assert!(String::from_utf8_lossy(&out.stderr).contains(message));
+        refuse(out);
+    }
+    for q in inspection_fixture::invalid() {
+        refuse(nav_output(
+            d.path(),
+            &db,
+            "r",
+            Some(&graph.revision),
+            &serde_json::to_vec(&q)?,
+        )?);
+    }
+    for raw in [
+        br#"{"operation":"dependencies","path":"src/a.ts","p\u0061th":"src/b.ts"}"#.as_slice(),
+        br#"{"operation":"unreferenced","kinds":[],"kinds":["function"]}"#,
+        br#"{"operation":"cycles","operation":"cycles"}"#,
+    ] {
+        refuse(nav_output(d.path(), &db, "r", Some(&graph.revision), raw)?);
+    }
+    refuse(nav_output(
+        d.path(),
+        &db,
+        "r",
+        Some("stale"),
+        br#"{"operation":"cycles"}"#,
+    )?);
+    refuse(nav_output(
+        d.path(),
+        &db,
+        "unknown",
+        None,
+        br#"{"operation":"cycles"}"#,
+    )?);
+    refuse(nav_output(
+        d.path(),
+        &db,
+        "empty",
+        None,
+        br#"{"operation":"cycles"}"#,
+    )?);
+    let cycles = view.local_graph("many-cycles")?;
+    let q = json!({"operation":"cycles"});
+    let v = nav(d.path(), &db, "many-cycles", Some(&cycles.revision), &q)?;
+    assert_eq!(v, inspection_fixture::expected(&cycles, &q)?);
+    assert_eq!(v["result"]["truncated"], true);
+    assert_eq!(v["result"]["cycles"].as_array().unwrap().len(), 128);
     drop(view);
     drop(reader);
     assert_archive_unchanged(&db, before)?;

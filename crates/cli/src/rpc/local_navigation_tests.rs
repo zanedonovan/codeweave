@@ -11,6 +11,9 @@ use rmcp::{
 use serde_json::json;
 use std::{collections::BTreeSet, fs, time::Duration};
 use tempfile::{tempdir, TempDir};
+mod inspection_fixture {
+    include!("../../tests/local_index_cli/inspection_fixture.rs");
+}
 
 const NAV: &str = "spannercg_navigate_index";
 const RETAINED: &str = "P43_PRIVATE_RETAINED_TEXT";
@@ -421,7 +424,7 @@ async fn local_navigation_mcp_grant_is_separate_from_catalog() -> Result<()> {
                         .as_array()
                         .unwrap()
                         .len(),
-                    6
+                    14
                 );
                 assert_eq!(tool["annotations"]["readOnlyHint"], true);
                 compare(s.peer(), &graph, &q).await?;
@@ -683,7 +686,10 @@ async fn local_navigation_mcp_refuses_wrong_revision_and_decoded_wire_shapes() -
             &json!({"operation":"path","id":root,"to":"x","edgeKinds":null}),
         ),
         args(rev, &json!({"operation":"usages","id":null})),
-        args(rev, &json!({"operation":"context","id":root})),
+        args(
+            rev,
+            &json!({"operation":"unsupportedGraphOperation","id":root}),
+        ),
         args(
             rev,
             &json!({"operation":"callGraph","id":"absent","depth":4097}),
@@ -880,6 +886,15 @@ async fn local_navigation_mcp_preserves_partial_parallel_truncated_and_bounded_r
     .await?;
     assert_eq!(small["partial"], true);
     assert_eq!(small["result"]["truncated"], false);
+    let q = json!({"operation":"metrics","id":"A"});
+    let inspected: Value = serde_json::from_str(&one_text(
+        send(s.peer(), args(&graph.revision, &q)).await?,
+        false,
+    ))?;
+    assert_eq!(inspected, inspection_fixture::expected(&graph, &q)?);
+    assert_eq!(inspected["partial"], true);
+    assert_eq!(inspected["result"]["partial"], true);
+    assert_eq!(inspected["result"]["callCount"], 2050);
     s.finish().await;
     let graph = view.local_graph("large")?;
     let q = json!({"operation":"bfs","id":"large","options":{"maxDepth":0}});
@@ -897,6 +912,15 @@ async fn local_navigation_mcp_preserves_partial_parallel_truncated_and_bounded_r
         Arc::new(Semaphore::new(SLOTS)),
     ))
     .await;
+    assert!(
+        one_text(send(s.peer(), args(&graph.revision, &q)).await?, true)
+            .contains("response exceeds byte budget")
+    );
+    let q = json!({"operation":"context","id":"large"});
+    assert!(inspection_fixture::expected(&graph, &q)
+        .unwrap_err()
+        .to_string()
+        .contains("response exceeds byte budget"));
     assert!(
         one_text(send(s.peer(), args(&graph.revision, &q)).await?, true)
             .contains("response exceeds byte budget")
@@ -979,5 +1003,177 @@ async fn local_navigation_mcp_queued_cancellation_keeps_admission_and_recovers()
     drop(view);
     drop(reader);
     unchanged(&f.db, before)?;
+    Ok(())
+}
+
+#[tokio::test]
+async fn local_inspection_mcp_matches_independent_sdk_and_discovery() -> Result<()> {
+    let d = tempdir()?;
+    let db = d.path().join("inspect.sqlite");
+    let primary = d.path().join("primary");
+    let peer = d.path().join("peer");
+    inspection_fixture::put(&primary, false)?;
+    inspection_fixture::put(&peer, true)?;
+    let mut writer = Store::open(&db)?;
+    let p = cg_indexer::index(&mut writer, &primary, "r", &Default::default())?;
+    assert!(p.published);
+    assert_eq!(p.files, 2);
+    let p = cg_indexer::index(&mut writer, &peer, "peer", &Default::default())?;
+    assert!(p.published);
+    assert_eq!(p.files, 1);
+    writer.replace(&inspection_fixture::many_cycles())?;
+    drop(writer);
+    fs::rename(&primary, d.path().join("moved-primary"))?;
+    let before = archive_bytes(&db)?;
+    let reader = Store::open_read_only(&db)?;
+    assert!(reader
+        .snapshot("r")?
+        .unwrap()
+        .files
+        .iter()
+        .all(|f| f.source.is_none()));
+    let view = reader.read_view()?;
+    let graph = view.local_graph("r")?;
+    let peer_graph = view.local_graph("peer")?;
+    assert!(!graph.partial());
+    let s = Session::start(handler(
+        &db,
+        "r",
+        None,
+        false,
+        true,
+        Arc::new(Semaphore::new(SLOTS)),
+    ))
+    .await;
+    let tools = s.peer().list_tools(None).await?;
+    assert_eq!(tools.tools.len(), 2);
+    let tool = serde_json::to_value(tools.tools.iter().find(|t| t.name.as_ref() == NAV).unwrap())?;
+    let branches = tool["inputSchema"]["properties"]["request"]["oneOf"]
+        .as_array()
+        .unwrap();
+    assert_eq!(branches.len(), 14);
+    for (operation, required, properties) in [
+        ("context", vec!["operation", "id"], vec!["operation", "id"]),
+        (
+            "ancestors",
+            vec!["operation", "id"],
+            vec!["operation", "id"],
+        ),
+        ("children", vec!["operation", "id"], vec!["operation", "id"]),
+        ("metrics", vec!["operation", "id"], vec!["operation", "id"]),
+        (
+            "dependencies",
+            vec!["operation", "path"],
+            vec!["operation", "path"],
+        ),
+        (
+            "dependents",
+            vec!["operation", "path"],
+            vec!["operation", "path"],
+        ),
+        ("cycles", vec!["operation"], vec!["operation"]),
+        (
+            "unreferenced",
+            vec!["operation"],
+            vec!["operation", "kinds"],
+        ),
+    ] {
+        let hits: Vec<_> = branches
+            .iter()
+            .filter(|b| b["properties"]["operation"]["const"] == operation)
+            .collect();
+        assert_eq!(hits.len(), 1);
+        let b = hits[0];
+        assert_eq!(b["additionalProperties"], false);
+        assert_eq!(b["required"], json!(required));
+        assert_eq!(
+            b["properties"]
+                .as_object()
+                .unwrap()
+                .keys()
+                .map(String::as_str)
+                .collect::<BTreeSet<_>>(),
+            properties.into_iter().collect::<BTreeSet<_>>()
+        );
+        if operation == "unreferenced" {
+            assert_eq!(
+                b["properties"]["kinds"]["default"],
+                json!(["function", "method", "class"])
+            );
+        }
+    }
+    let queries = inspection_fixture::requests(&graph);
+    for q in &queries {
+        let text = one_text(send(s.peer(), args(&graph.revision, q)).await?, false);
+        assert!(text.len() <= 512 * 1024 && !text.contains('\n'));
+        let actual: Value = serde_json::from_str(&text)?;
+        inspection_fixture::check(&graph, q, &actual)?;
+    }
+    let foreign = inspection_fixture::id(&peer_graph, "PeerOnly", "class", "src/peer.ts");
+    for (q, message) in [
+        (
+            json!({"operation":"context","id":"missing-id"}),
+            "Node not found",
+        ),
+        (
+            json!({"operation":"metrics","id":foreign}),
+            "Node not found",
+        ),
+        (
+            json!({"operation":"dependents","path":"src/peer.ts"}),
+            "File not found",
+        ),
+    ] {
+        assert!(one_text(send(s.peer(), args(&graph.revision, &q)).await?, true).contains(message));
+    }
+    for q in inspection_fixture::invalid() {
+        invalid(send(s.peer(), args(&graph.revision, &q)).await);
+    }
+    let q = json!({"operation":"cycles"});
+    assert!(one_text(send(s.peer(), args("stale", &q)).await?, true).contains("expected revision"));
+    invalid(
+        send(
+            s.peer(),
+            json!({"atRevision":graph.revision,"request":q,"repo":"peer"}),
+        )
+        .await,
+    );
+    s.finish().await;
+    let s = Session::start(handler(
+        &db,
+        "r",
+        Some("all"),
+        false,
+        false,
+        Arc::new(Semaphore::new(SLOTS)),
+    ))
+    .await;
+    assert_eq!(
+        invalid(send(s.peer(), args(&graph.revision, &queries[0])).await),
+        "unknown or disabled tool"
+    );
+    s.finish().await;
+    let cycles = view.local_graph("many-cycles")?;
+    let s = Session::start(handler(
+        &db,
+        "many-cycles",
+        None,
+        false,
+        true,
+        Arc::new(Semaphore::new(SLOTS)),
+    ))
+    .await;
+    let q = json!({"operation":"cycles"});
+    let v: Value = serde_json::from_str(&one_text(
+        send(s.peer(), args(&cycles.revision, &q)).await?,
+        false,
+    ))?;
+    assert_eq!(v, inspection_fixture::expected(&cycles, &q)?);
+    assert_eq!(v["result"]["truncated"], true);
+    assert_eq!(v["result"]["cycles"].as_array().unwrap().len(), 128);
+    s.finish().await;
+    drop(view);
+    drop(reader);
+    unchanged(&db, before)?;
     Ok(())
 }

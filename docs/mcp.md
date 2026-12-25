@@ -16,6 +16,29 @@ Only `spannercg_explore` is enabled by default. Use `--tools all` or comma-separ
 
 A request body is limited to 64 KiB, serialized graph output to 2 MiB, and the graph reader pool to eight jobs. The bridge bounds JSON bodies and SSE events to 3 MiB on the wire. Cancellation marks that request's SQLite progress callback; an already-running bounded Rust operation may finish after a client disconnects. Its worker slot remains occupied until it really exits.
 
+### Optional local graph navigation
+
+For an explicitly selected local database and repository only:
+
+```sh
+codeweave --db graph.sqlite --repo demo serve --mcp --local-navigation
+```
+
+This appends `spannercg_navigate_index` to the chosen local catalog. It is not
+enabled by `--tools all` alone. Supply the exact published revision as
+`atRevision` and a typed request, for example:
+
+```json
+{"atRevision":"REV","request":{"operation":"dependents","path":"src/a.ts"}}
+```
+
+Use the revision returned by the selected index. The fourteen operations cover
+BFS, DFS, paths, hierarchy, call graph, usages, context, ancestors, children,
+dependencies, dependents, cycles, unreferenced symbols and metrics. See the
+[local query reference](reference.md#repository-local-graph-inspection) for
+static-evidence limits. The grant does not apply to HTTP, connect, worktree
+attribution, retained source or an alternate repository.
+
 ### Optional bounded read queue
 
 By default, an occupied read pool returns its existing busy response immediately. For short bursts from concurrent agents, add `--queue-reads` to `serve --mcp`, `http`, or `connect`. Each configured admission stage permits up to eight pending requests and waits up to one second for an existing active slot. The eight active operation limit, body size/deadline, token/Origin checks and tool allowlist are unchanged. The HTTP ingress and graph stages are separate; the one-second limit is per stage, not a total request deadline. Pending HTTP bodies are not read by the application until admitted. Cancelled or dropped waiters release their waiting capacity; running blocking graph work retains its active slot until it exits. Excess or expired waiters receive the existing retryable busy/error response, with no automatic retry.

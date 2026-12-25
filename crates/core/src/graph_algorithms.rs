@@ -355,6 +355,8 @@ impl LocalGraph {
                 }
                 checked_graph_value(&Rows { rows, truncated })?
             }
+            "context" | "ancestors" | "children" | "dependencies" | "dependents" | "cycles"
+            | "unreferenced" | "metrics" => self.inspect(op, args)?,
             _ => bail!("unknown local traversal operation: {op}"),
         };
         self.envelope(value)
