@@ -752,3 +752,102 @@ mod ruby_dart_local {
         assert_eq!(rows(&snapshot(&mut db, p, "svc.dart"), DART_BASIS).len(), 1);
     }
 }
+
+#[test]
+fn ruby_explicit_local_mixin_warm_fresh_and_impact() {
+    const MODEL: &str = "require_relative 'concerns'\nclass Model\n  include Trackable\n  prepend Cacheable\n  extend Loggable\nend\n";
+    const CONCERNS: &str = "module Trackable\n  def track; end\nend\n\nmodule Cacheable\n  def cache; end\nend\n\nmodule Loggable\n  def log; end\nend\n";
+    let tmp = tempdir().unwrap();
+    let root = tmp.path();
+    fs::create_dir(root.join("lib")).unwrap();
+    let model = root.join("lib/model.rb");
+    let concerns = root.join("lib/concerns.rb");
+    fs::write(&model, MODEL).unwrap();
+    fs::write(&concerns, CONCERNS).unwrap();
+    let rows = |db: &mut Store, options: &IndexOptions| {
+        let report = index(db, root, "sample", options).unwrap();
+        let graph = db.snapshot("sample").unwrap().unwrap();
+        assert!(graph.files.iter().all(|f| f.source.is_none()));
+        let names: std::collections::BTreeMap<_, _> = graph
+            .files
+            .iter()
+            .flat_map(|f| f.nodes.iter())
+            .map(|n| (&n.id, n))
+            .collect();
+        let rows: BTreeSet<_> = graph
+            .files
+            .iter()
+            .flat_map(|f| &f.edges)
+            .filter(|e| e.metadata["basis"] == "ruby-explicit-local-mixin")
+            .map(|e| {
+                assert_eq!(names[&e.source].name, "Model");
+                assert_eq!(names[&e.source].file_path, "lib/model.rb");
+                assert_eq!(e.kind, "implements");
+                assert_eq!(e.metadata["runtimeVerified"], false);
+                (
+                    names[&e.target].name.clone(),
+                    names[&e.target].file_path.clone(),
+                    e.metadata["mixinKind"].as_str().unwrap().to_string(),
+                )
+            })
+            .collect();
+        (report.revision, rows)
+    };
+    let mut db = Store::memory().unwrap();
+    let opts = IndexOptions::default();
+    let check = |db: &mut Store, options: &IndexOptions| {
+        let warm = rows(db, options);
+        assert_eq!(warm, rows(&mut Store::memory().unwrap(), options));
+        warm
+    };
+    let base = check(&mut db, &opts);
+    let expected: BTreeSet<_> = [
+        ("Trackable", "include"),
+        ("Cacheable", "prepend"),
+        ("Loggable", "extend"),
+    ]
+    .into_iter()
+    .map(|(n, op)| (n.to_string(), "lib/concerns.rb".to_string(), op.to_string()))
+    .collect();
+    assert_eq!(base.1, expected);
+    assert_eq!(rows(&mut db, &opts), base);
+    let noop = index(&mut db, root, "sample", &opts).unwrap();
+    assert!(!noop.published);
+    assert_eq!(noop.revision, base.0);
+    for name in ["Trackable", "Cacheable", "Loggable"] {
+        let impact = db
+            .query(
+                Some("sample"),
+                "impact",
+                &serde_json::json!({"symbol":name,"file":"lib/concerns.rb","depth":1}),
+            )
+            .unwrap();
+        assert_eq!(impact["root"]["name"], name);
+        assert!(impact["edges"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|e| e["kind"] == "implements"));
+    }
+    fs::remove_file(&concerns).unwrap();
+    assert!(check(&mut db, &opts).1.is_empty());
+    fs::write(&concerns, CONCERNS).unwrap();
+    assert_eq!(check(&mut db, &opts).1, expected);
+    let renamed = root.join("lib/renamed.rb");
+    fs::rename(&concerns, &renamed).unwrap();
+    assert!(check(&mut db, &opts).1.is_empty());
+    fs::write(&model, MODEL.replace("'concerns'", "'renamed'")).unwrap();
+    let retargeted = check(&mut db, &opts).1;
+    assert_eq!(retargeted.len(), 3);
+    assert!(retargeted.iter().all(|(_, p, _)| p == "lib/renamed.rb"));
+    fs::write(root.join("extra.rb"), "module Trackable; end").unwrap();
+    assert_eq!(check(&mut db, &opts).1.len(), 2);
+    fs::remove_file(root.join("extra.rb")).unwrap();
+    assert_eq!(check(&mut db, &opts).1, retargeted);
+    let excluded = IndexOptions {
+        excludes: vec!["lib/renamed.rb".into()],
+        ..Default::default()
+    };
+    assert!(check(&mut db, &excluded).1.is_empty());
+    assert_eq!(check(&mut db, &opts).1, retargeted);
+}

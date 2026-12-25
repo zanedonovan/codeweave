@@ -2,6 +2,7 @@
 //! lookups, package loaders, preprocessors, external schemes, or global joins.
 mod dart;
 mod directives;
+mod ruby_mixins;
 use cg_core::{Edge, GraphFile, Node as Symbol};
 use serde_json::json;
 use std::collections::{BTreeMap, BTreeSet};
@@ -11,6 +12,7 @@ use tree_sitter::{Node, Parser};
 pub(super) struct Dependencies {
     units: BTreeMap<String, Unit>,
     ruby_loader_shadow: bool,
+    ruby_mixins: ruby_mixins::Evidence,
 }
 #[derive(Default)]
 struct Unit {
@@ -133,29 +135,34 @@ impl Dependencies {
             return;
         }
         if s.len() > 4 * 1024 * 1024 {
-            if g.language == "ruby" && s.contains("require_relative") {
-                self.ruby_loader_shadow = true;
+            if g.language == "ruby" {
+                self.ruby_mixins.invalidate();
+                if s.contains("require_relative") {
+                    self.ruby_loader_shadow = true;
+                }
             }
-            return;
-        }
-        if g.language == "ruby" && !s.contains("require_relative") {
             return;
         }
         if g.language == "pascal" && (!g.path.ends_with(".pas") || !s.contains('$')) {
             return;
         }
         let mut p = Parser::new();
-        let Some(l) = cg_kernel::grammar_for(&g.language) else {
+        let Some(t) = cg_kernel::grammar_for(&g.language)
+            .and_then(|l| p.set_language(&l).ok())
+            .and_then(|_| p.parse(s, None))
+        else {
+            if g.language == "ruby" {
+                self.ruby_mixins.invalidate();
+            }
             return;
         };
-        if p.set_language(&l).is_err() {
-            return;
-        }
-        let Some(t) = p.parse(s, None) else { return };
         let root = t.root_node();
         if root.has_error() {
-            if g.language == "ruby" && s.contains("require_relative") {
-                self.ruby_loader_shadow = true
+            if g.language == "ruby" {
+                self.ruby_mixins.invalidate();
+                if s.contains("require_relative") {
+                    self.ruby_loader_shadow = true;
+                }
             }
             return;
         }
@@ -165,6 +172,9 @@ impl Dependencies {
             "ruby" => directives::ruby(g, s, root, &spans, &mut self.ruby_loader_shadow),
             _ => directives::pascal(g, s, root, &spans),
         };
+        if g.language == "ruby" {
+            self.ruby_mixins.scan(g, root, s, &spans, unit.as_ref());
+        }
         if let Some(unit) = unit {
             self.units.insert(g.path.clone(), unit);
         }
@@ -253,6 +263,7 @@ impl Dependencies {
                 out.insert(src.clone(), edges);
             }
         }
+        self.ruby_mixins.apply(fs, covered, self.ruby_loader_shadow, &mut out);
         out
     }
 }
@@ -312,6 +323,148 @@ mod tests {
         assert!(check("Base"));
         assert!(!check("foreign.Base"));
         assert!(!check("foreign. /* prefix still present */ Base"));
+    }
+    const MODEL: &str = "require_relative 'concerns'\nclass Model\n  include Trackable\n  prepend Cacheable\n  extend Loggable\nend\n";
+    const CONCERNS: &str = "module Trackable\n  def track; end\nend\n\nmodule Cacheable\n  def cache; end\nend\n\nmodule Loggable\n  def log; end\nend\n";
+    fn ruby_facts(inputs: &[(&str, &str)], covered: &[&str]) -> (Vec<GraphFile>, Vec<Edge>) {
+        let fs: Vec<_> = inputs
+            .iter()
+            .map(|(p, s)| cg_extract::extract(p, s, "ruby").unwrap())
+            .collect();
+        let mut deps = Dependencies::default();
+        for (f, (_, s)) in fs.iter().zip(inputs) {
+            deps.scan(f, s);
+        }
+        let edges = deps
+            .apply(&fs, &covered.iter().copied().collect())
+            .into_values()
+            .flatten()
+            .collect();
+        (fs, edges)
+    }
+    fn mixin_count(inputs: &[(&str, &str)]) -> usize {
+        ruby_facts(inputs, &[])
+            .1
+            .iter()
+            .filter(|e| e.metadata["basis"] == "ruby-explicit-local-mixin")
+            .count()
+    }
+    #[test]
+    fn ruby_explicit_local_mixin_declaration_sites_are_exact() {
+        let inputs = [("lib/model.rb", MODEL), ("lib/concerns.rb", CONCERNS)];
+        let (fs, edges) = ruby_facts(&inputs, &[]);
+        let owner = fs[0].nodes.iter().find(|n| n.name == "Model").unwrap();
+        let mixins: Vec<_> = edges
+            .iter()
+            .filter(|e| e.metadata["basis"] == "ruby-explicit-local-mixin")
+            .collect();
+        assert_eq!(mixins.len(), 3);
+        for (name, operation, line) in [
+            ("Trackable", "include", 3),
+            ("Cacheable", "prepend", 4),
+            ("Loggable", "extend", 5),
+        ] {
+            let target = fs[1].nodes.iter().find(|n| n.name == name).unwrap();
+            let e = mixins.iter().find(|e| e.target == target.id).unwrap();
+            assert_eq!(e.source, owner.id);
+            assert_eq!(e.kind, "implements");
+            assert_eq!((e.line, e.column), (Some(line), Some(2)));
+            assert_eq!(e.metadata["mixinKind"], operation);
+            assert_eq!(e.metadata["runtimeVerified"], false);
+            assert_eq!(e.provenance, "heuristic");
+        }
+        assert!(edges
+            .iter()
+            .any(|e| e.metadata["basis"] == "ruby-require-relative-candidate"));
+        for covered in ["lib/model.rb", "lib/concerns.rb"] {
+            assert!(ruby_facts(&inputs, &[covered])
+                .1
+                .iter()
+                .all(|e| e.metadata["basis"] != "ruby-explicit-local-mixin"));
+        }
+    }
+    #[test]
+    fn ruby_explicit_local_mixin_withholds_ambiguous_or_unproved_sources() {
+        for source in [
+            MODEL.replace("require_relative", "require"),
+            MODEL.replace("'concerns'", "name"),
+            MODEL.replace("'concerns'", "'concerns' if true"),
+            MODEL.replace("require_relative 'concerns'\n", "") + "require_relative 'concerns'\n",
+            MODEL.replace("'concerns'", "'../../concerns'"),
+            MODEL.replace("class Model", "class Model < Parent"),
+            MODEL.replace("include Trackable", "include Outer::Trackable"),
+            MODEL.replace("include Trackable", "include Trackable if true"),
+            MODEL.replace("include Trackable", "include Trackable, Cacheable"),
+            MODEL.replace("include Trackable", "self.include Trackable"),
+            MODEL.replace("include Trackable", "include x"),
+            MODEL.replace(
+                "include Trackable",
+                "def include(x); end\n  include Trackable",
+            ),
+            MODEL.replace(
+                "include Trackable",
+                "Trackable = Module.new\n  include Trackable",
+            ),
+        ] {
+            assert_eq!(
+                mixin_count(&[("lib/model.rb", &source), ("lib/concerns.rb", CONCERNS)]),
+                0,
+                "{source}"
+            );
+        }
+        for target in [
+            "class Trackable; end",
+            "module Outer; module Trackable; end; end",
+            "require 'unknown'\nmodule Trackable; end",
+            "module Other; end",
+        ] {
+            assert_eq!(
+                mixin_count(&[("lib/model.rb", MODEL), ("lib/concerns.rb", target)]),
+                0,
+                "{target}"
+            );
+        }
+        for competing in [
+            "module Trackable; end",
+            "class Trackable; end",
+            "Trackable = Module.new",
+            "module Outer; module Trackable; end; end",
+        ] {
+            assert_eq!(
+                mixin_count(&[
+                    ("lib/model.rb", MODEL),
+                    ("lib/concerns.rb", CONCERNS),
+                    ("extra.rb", competing)
+                ]),
+                2,
+                "{competing}"
+            );
+        }
+        for shadow in [
+            "def require_relative(x); end",
+            "def prepend(x); end",
+            "alias include replacement",
+            "eval('Trackable = nil')",
+        ] {
+            assert_eq!(
+                mixin_count(&[
+                    ("lib/model.rb", MODEL),
+                    ("lib/concerns.rb", CONCERNS),
+                    ("extra.rb", shadow)
+                ]),
+                0,
+                "{shadow}"
+            );
+        }
+        assert_eq!(
+            mixin_count(&[
+                ("lib/model.rb", MODEL),
+                ("lib/concerns.rb", CONCERNS),
+                ("lib/Concerns.rb", "module Other; end")
+            ]),
+            0
+        );
+        assert_eq!(mixin_count(&[("lib/model.rb", MODEL)]), 0);
     }
     #[test]
     fn rewritten_or_undefined_loader_is_not_a_relative_import() {
