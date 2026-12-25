@@ -4,7 +4,7 @@
 - [x] Run focused native Linux tests: exact exited/unreaped leader, normal TERM/deadline, ignored TERM/KILL, lost wait ownership, saturated/silent/partial/EOF pipes and sequential shared deadlines; preserve fail-closed controls.
 - [x] Run portable watch descriptor and publication, worktree backlink and Unix socket tests on Linux; retain negative controls and real EOF read.
 - [x] Repeat the CLI library controls on hosted Intel macOS (145/145).
-- [ ] Repeat these controls on hosted ARM macOS.
+- [x] Repeat CLI library controls on hosted ARM macOS (145/145 on P59).
 - [ ] Run full hosted macOS ARM native workspace on exact candidate; every previously failed test must pass and no other regressions, without skips or softened product guards.
 - [x] Run existing Linux native workspace on exact P56 candidate (both x86_64 and aarch64 hosted jobs passed).
 - [x] Compile a safe selected fault that rejects proven exited-child cleanup before sending a signal; the intended test fails and restored native Linux CLI library passes. Never mutate lost-child handling into sending guessed process signals.

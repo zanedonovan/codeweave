@@ -224,22 +224,25 @@ fn scoped_checked_revision_and_capability_root_are_both_required() {
     put(&d, "src/b.ts", "export function greet(){return 22;}");
     let updated = selected(&d, &["src/b.ts"]);
     assert_ne!(updated["revision"], old);
-    let root = || fs::File::open(&d.root).unwrap();
+    // The local CLI binds the descriptor together with the canonical checkout
+    // name, including on systems with a symlinked temporary-directory prefix.
+    let checkout = d.root.canonicalize().unwrap();
+    let root = || fs::File::open(&checkout).unwrap();
     let mut store = Store::open(&d.db).unwrap();
-    let err = cg_indexer::sync_paths(&mut store, root(), &d.root, "r", &old, &["src/b.ts".into()])
+    let err = cg_indexer::sync_paths(&mut store, root(), &checkout, "r", &old, &["src/b.ts".into()])
         .unwrap_err();
-    assert!(err.to_string().contains("conflict"));
+    assert!(err.to_string().contains("conflict"), "{err:#}");
     let wrong = empty();
     let err = cg_indexer::sync_paths(
         &mut store,
         fs::File::open(&wrong.root).unwrap(),
-        &d.root,
+        &checkout,
         "r",
         &rev(&d),
         &["src/b.ts".into()],
     )
     .unwrap_err();
-    assert!(err.to_string().contains("bound"));
+    assert!(err.to_string().contains("bound"), "{err:#}");
     assert_eq!(rev(&d), updated["revision"].as_str().unwrap());
     // Manual writer snapshots have no attempt receipt. Unknown is not zero.
     let snap = store.snapshot("r").unwrap().unwrap();
