@@ -10,3 +10,7 @@ After the workspace test run, use the same actual instrumented ordinary CLI for 
 ## Local acceptance
 
 The exact-source and target/inventory tests pass. The operational evidence and real child-supervision controls pass, including the separate-session adopted descendant and direct timeout. A naturally exited adopted descendant still makes the operational control red; an observed drain is not control acceptance. The initial local test incorrectly required a signal even when the finite adopted child had already exited; that expectation is corrected without changing the product guard or evidence gate. The full hosted instrumented run, counters and operational receipts are pending on the exact candidate. The prior P51 measured values remain incomplete and are not promoted to current coverage.
+
+## Hosted measurement
+
+The exact publicly pushed candidate `f03d7730e6116e33825171e2b2b50d38b944f78f` ran coverage-only CI `51772796904`. The verified report records 109 workspace objects, 1,093 profiles and 524 tracked Rust paths (508 measured and 16 individually classified as absent; no unclassified production paths). Strict first-party line counters: 78,179/85,051; branch counters: 21,763/30,146. All three operational controls passed with 94 assertions and 200 actual direct profile records from the same instrumented executable. The numeric gate is red. These observed counters do not establish full coverage or reference parity.

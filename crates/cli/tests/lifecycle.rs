@@ -37,7 +37,7 @@ fn config_dry_run_atomic_idempotent_roundtrip_and_collisions() {
     use std::os::unix::fs::PermissionsExt;
     let d = tempdir().unwrap();
     let db = d.path().join("graph");
-    let target = d.path().join("mcp.json");
+    let target = d.path().canonicalize().unwrap().join("mcp.json");
     let p = target.to_str().unwrap();
     let original =
         r#"{"mcpServers":{"other":{"x":true}},"untouched":[123456789012345678901234567890]}"#;
@@ -90,7 +90,7 @@ fn config_dry_run_atomic_idempotent_roundtrip_and_collisions() {
 fn codex_toml_comments_survive_and_modified_entries_not_removed() {
     let d = tempdir().unwrap();
     let db = d.path().join("graph");
-    let target = d.path().join("config.toml");
+    let target = d.path().canonicalize().unwrap().join("config.toml");
     let p = target.to_str().unwrap();
     let original = "# retain top comment\n[model]\nname = 'other'  # retain inline comment\n";
     fs::write(&target, original).unwrap();

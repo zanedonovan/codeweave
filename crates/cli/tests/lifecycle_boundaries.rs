@@ -45,11 +45,12 @@ fn denied(db: &Path, args: &[&str], why: &str) {
 fn config_clients_use_their_own_sections_preserve_others_and_match_repo_before_remove() {
     let t = tempdir().unwrap();
     let db = t.path().join("graph");
+    let root = t.path().canonicalize().unwrap();
     for client in [
         "codex", "pi", "agy", "claude", "cursor", "gemini", "kiro", "opencode",
     ] {
         let suffix = if client == "codex" { "toml" } else { "json" };
-        let target = t.path().join(format!("{client}.{suffix}"));
+        let target = root.join(format!("{client}.{suffix}"));
         let p = target.to_str().unwrap();
         let add = [
             "--repo", "scope", "install", "--client", client, "--target", p, "--apply",
@@ -120,7 +121,7 @@ fn config_clients_use_their_own_sections_preserve_others_and_match_repo_before_r
 fn nonregular_oversized_foreign_or_concurrently_locked_config_is_never_rewritten() {
     let t = tempdir().unwrap();
     let db = t.path().join("graph");
-    let target = t.path().join("config.toml");
+    let target = t.path().canonicalize().unwrap().join("config.toml");
     let p = target.to_str().unwrap();
     let add = ["install", "--target", p, "--client", "codex", "--apply"];
     for (body, reason) in [

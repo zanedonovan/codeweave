@@ -10,4 +10,5 @@
 
 ## 3. Actual measurement
 
-- [ ] Run current hosted coverage on the exact candidate; report measured integer denominators and missing/failed controls separately. No coverage or parity success until actually qualified; record verified changelog evidence.
+- [x] Run hosted coverage on exact f03d773; record measured integer denominators, actual target/source classification, and all three passed operational controls. Numeric gate remains red.
+- [ ] Close the remaining actual uncovered Rust lines and branches; do not claim complete coverage or parity until they actually qualify.
