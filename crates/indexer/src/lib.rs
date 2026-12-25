@@ -31,6 +31,7 @@ mod iac_links;
 pub mod import_catalog;
 mod import_evidence;
 mod java_factory;
+mod java_parameters;
 mod java_wiring;
 mod jsx_render;
 mod jvm_imports;
@@ -100,7 +101,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.94";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.95";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -306,6 +307,7 @@ fn index_impl(
     let mut compiler_java = overlay::java_dispatch::Catalog::default();
     let has_java_scip = docs.keys().any(|p| p.ends_with(".java"));
     let mut java_factory = java_factory::Bridge::default();
+    let mut java_parameters = java_parameters::Bridge::default();
     let mut native_mobile = native_mobile::Bridge::default();
     let mut go_packages = BTreeMap::<String, String>::new();
     let mut csharp_authority = corpus.csharp_authority;
@@ -477,6 +479,7 @@ fn index_impl(
         }
         if lang == "java" {
             java_factory.scan(&graph, &text);
+            java_parameters.scan(&graph, &text);
         }
         jvm_imports.scan(&graph, &text);
         dispatch.scan(&graph, &text);
@@ -793,6 +796,7 @@ fn index_impl(
         report.warnings.push("bounded TypeScript nominal source certificate unavailable; no new receiver targets".into());
     }
     ts_nominal.frame(&mut hasher)?;
+    let mut java_parameter_links = java_parameters.finish(&files, &covered);
     let (edges, attempted) = resolution::resolve(
         &files,
         &covered,
@@ -843,6 +847,17 @@ fn index_impl(
             let selected: Vec<_> = links.into_iter().filter(|link| !f.edges.iter().chain(&e).any(|edge| edge.source == link.source && edge.line == link.line && edge.column == link.column)).collect();
             if !selected.is_empty() {
                 frame(&mut hasher, b"nuxt-default-component-path");
+                frame(&mut hasher, &serde_json::to_vec(&selected)?);
+                e.extend(selected);
+            }
+        }
+        if let Some(links) = java_parameter_links.remove(&f.path) {
+            let selected: Vec<_> = links.into_iter().filter(|link| {
+                !f.edges.iter().chain(&e).any(|edge| edge.kind == "calls"
+                    && edge.source == link.source && edge.line == link.line && edge.column == link.column)
+            }).collect();
+            if !selected.is_empty() {
+                frame(&mut hasher, b"java-imported-parameter-member");
                 frame(&mut hasher, &serde_json::to_vec(&selected)?);
                 e.extend(selected);
             }
