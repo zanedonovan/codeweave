@@ -808,3 +808,347 @@ fn task_context_stays_inside_selected_repo_even_when_a_scip_link_exists() {
     assert!(!v.to_string().contains("other_repository_marker"));
     assert_eq!(v["revisions"], json!({"app":"rev-local"}));
 }
+
+mod task_context_controls {
+    use super::*;
+    use std::collections::BTreeSet;
+
+    const REPO: &str = "tasks";
+    const ROOT: &str = "dispatchRoot";
+    fn source_file(
+        id: &str,
+        name: &str,
+        path: &str,
+        source: Option<String>,
+        to: &[&str],
+    ) -> GraphFile {
+        GraphFile {
+            path: path.into(),
+            language: "rust".into(),
+            source,
+            nodes: vec![node(id, name, path, 1)],
+            edges: to.iter().map(|t| edge(id, t)).collect(),
+            ..Default::default()
+        }
+    }
+    fn store(files: Vec<GraphFile>) -> Store {
+        let mut store = Store::memory().unwrap();
+        store
+            .replace(&Snapshot {
+                repo: REPO.into(),
+                revision: "triggered<&>".into(),
+                files,
+            })
+            .unwrap();
+        store
+    }
+    fn view(store: &Store, args: Value) -> Value {
+        q(store, REPO, "task_context", args)
+    }
+    fn ids(view: &Value) -> BTreeSet<&str> {
+        view["nodes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|n| n["id"].as_str().unwrap())
+            .collect()
+    }
+    fn assert_connected(view: &Value) {
+        let key = |n: &Value| {
+            (
+                n["repo"].as_str().unwrap().to_string(),
+                n["id"].as_str().unwrap().to_string(),
+            )
+        };
+        let keys: BTreeSet<_> = view["nodes"].as_array().unwrap().iter().map(key).collect();
+        let roots: BTreeSet<_> = view["entryPoints"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(key)
+            .collect();
+        assert!(roots.is_subset(&keys));
+        assert_eq!(
+            roots,
+            view["nodes"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|n| n["entryEvidence"].is_string())
+                .map(key)
+                .collect()
+        );
+        let pairs: Vec<_> = view["edges"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|e| (key(&e["from"]), key(&e["to"])))
+            .collect();
+        assert!(pairs
+            .iter()
+            .all(|(f, t)| keys.contains(f) && keys.contains(t)));
+        let mut reached = roots;
+        loop {
+            let count = reached.len();
+            for (f, t) in &pairs {
+                if reached.contains(f) {
+                    reached.insert(t.clone());
+                }
+                if reached.contains(t) {
+                    reached.insert(f.clone());
+                }
+            }
+            if reached.len() == count {
+                break;
+            }
+        }
+        assert_eq!(
+            reached, keys,
+            "related code must retain a visible path from an entry"
+        );
+        assert!(serde_json::to_vec(view).unwrap().len() <= 25_000);
+    }
+    #[test]
+    fn task_context_real_depth_code_and_utf8_limits_are_independent() {
+        let db = store(vec![
+            source_file(
+                "root",
+                ROOT,
+                "entry.rs",
+                Some("/* 雪雪雪雪雪雪雪雪 */ fn dispatchRoot() { verifyPolicy(); }".into()),
+                &["middle"],
+            ),
+            source_file(
+                "middle",
+                "verifyPolicy",
+                "policy.rs",
+                Some("fn verifyPolicy() { persistRecord(); }".into()),
+                &["leaf"],
+            ),
+            source_file(
+                "leaf",
+                "persistRecord",
+                "persistence.rs",
+                Some("fn persistRecord() {}".into()),
+                &[],
+            ),
+            source_file(
+                "unrelated",
+                "separateWidget",
+                "widget.rs",
+                Some("unrelated marker".into()),
+                &[],
+            ),
+        ]);
+        for (depth, expected) in [
+            (0, vec!["root"]),
+            (1, vec!["root", "middle"]),
+            (2, vec!["root", "middle", "leaf"]),
+        ] {
+            let v = view(
+                &db,
+                json!({"query":ROOT,"depth":depth,"maxCodeBlocks":1,"maxCodeBlockSize":11}),
+            );
+            assert_eq!(ids(&v), expected.into_iter().collect());
+            assert_eq!(v["depthLimit"], depth);
+            let ns = v["nodes"].as_array().unwrap();
+            let root = ns.iter().find(|n| n["id"] == "root").unwrap();
+            assert_eq!(root["code"]["text"], "1\t/* 雪\n");
+            assert_eq!(root["code"]["byteTruncated"], true);
+            assert_eq!(root["code"]["origin"], "indexedSnapshot");
+            assert_eq!(
+                ns.iter()
+                    .filter(|n| n["code"]["text"].as_str().is_some_and(|s| !s.is_empty()))
+                    .count(),
+                1
+            );
+            assert_eq!(v["truncated"], true);
+            assert_connected(&v);
+        }
+        let no_code = view(&db, json!({"query":ROOT,"depth":2,"includeCode":false}));
+        assert_eq!(
+            ids(&no_code),
+            ["root", "middle", "leaf"].into_iter().collect()
+        );
+        assert_eq!(no_code["includeCode"], false);
+        assert!(no_code["nodes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|n| n.get("code").is_none()));
+        assert_connected(&no_code);
+        let capped = view(
+            &db,
+            json!({"query":ROOT,"depth":2,"maxNodes":1,"maxCodeBlocks":0}),
+        );
+        assert_eq!(ids(&capped), ["root"].into_iter().collect());
+        assert_eq!(capped["edges"], json!([]));
+        assert_eq!(capped["truncated"], true);
+        assert_connected(&capped);
+        let zero = view(&db, json!({"query":ROOT,"maxNodes":0,"maxCodeBlockSize":0}));
+        assert_eq!(zero["nodes"], json!([]));
+        assert_eq!(zero["entryPoints"], json!([]));
+        assert_connected(&zero);
+        for bad in [
+            json!({"query":ROOT,"maxNodes":33}),
+            json!({"query":ROOT,"depth":3}),
+            json!({"query":ROOT,"maxCodeBlocks":9}),
+            json!({"query":ROOT,"maxCodeBlockSize":4097}),
+            json!({"query":ROOT,"maxCodeBlockSize":-1}),
+            json!({"query":ROOT,"depth":1.5}),
+            json!({"query":ROOT,"includeCode":"false"}),
+            json!({"query":ROOT,"checkout":"."}),
+        ] {
+            assert!(db.query(Some(REPO), "task_context", &bad).is_err(), "{bad}");
+        }
+        assert!(db.query(Some(REPO), "task_context", &json!({})).is_err());
+        let blank = view(&db, json!({"query":"  ","includeCode":true}));
+        assert_eq!(blank["entryPoints"], json!([]));
+        assert_eq!(blank["truncated"], false);
+        assert!(cg_core::task_context::markdown(&blank)
+            .unwrap()
+            .contains("No displayable source blocks"));
+    }
+
+    #[test]
+    fn task_context_rejects_unavailable_protected_and_oversized_retained_source() {
+        let oversize = source_file(
+            "large",
+            "largePayload",
+            "large.rs",
+            Some(format!(
+                "fn largePayload() {{ /* {} */ }}",
+                "x".repeat(256 * 1024)
+            )),
+            &[],
+        );
+        let missing = source_file("missing", "unretainedPayload", "missing.rs", None, &[]);
+        let mut protected = source_file(
+            "secret",
+            "settingKey",
+            "settings.yaml",
+            Some("settingKey: PRIVATE_CONFIG_TEST_VALUE".into()),
+            &[],
+        );
+        protected.language = "yaml".into();
+        protected.nodes[0].language = "yaml".into();
+        protected.nodes[0].kind = "constant".into();
+        protected.nodes[0].signature = Some("PRIVATE_CONFIG_TEST_VALUE".into());
+        let mut long_id = source_file(
+            "normal",
+            "externalIdentity",
+            "external.rs",
+            Some("fn externalIdentity(){}".into()),
+            &[],
+        );
+        long_id.nodes[0].id = "x".repeat(1025);
+        // A legacy constant with no structural-key provenance blocks
+        // navigation across the entire archive, even for an unrelated symbol.
+        let legacy = store(vec![
+            protected,
+            source_file(
+                "ordinary",
+                "ordinarySymbol",
+                "ordinary.rs",
+                Some("fn ordinarySymbol() {}".into()),
+                &[],
+            ),
+        ]);
+        for query in ["settingKey", "ordinarySymbol"] {
+            let error = legacy
+                .query(Some(REPO), "task_context", &json!({"query":query}))
+                .unwrap_err()
+                .to_string();
+            assert!(error.contains("navigation withheld: legacy unverified configuration keys"));
+            assert!(!error.contains("PRIVATE_CONFIG_TEST_VALUE"));
+        }
+        let db = store(vec![oversize, missing, long_id]);
+        for (query, id, reason) in [
+            (
+                "largePayload",
+                "large",
+                "indexed file exceeds context source limit",
+            ),
+            ("unretainedPayload", "missing", "source not retained"),
+        ] {
+            let v = view(&db, json!({"query":query}));
+            let n = v["nodes"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|n| n["id"] == id)
+                .unwrap();
+            assert_eq!(n["code"], json!({"available":false,"reason":reason}));
+            assert!(!v.to_string().contains("PRIVATE_CONFIG_TEST_VALUE"));
+            let md = cg_core::task_context::markdown(&v).unwrap();
+            assert!(md.contains("No displayable source blocks"));
+            assert!(!md.contains("PRIVATE_CONFIG_TEST_VALUE"));
+            assert_connected(&v);
+        }
+        let v = view(&db, json!({"query":"externalIdentity"}));
+        assert_eq!(v["nodes"], json!([]));
+        assert_eq!(v["truncated"], true);
+        assert_connected(&v);
+    }
+
+    #[test]
+    fn task_context_compact_budget_prunes_generated_metadata_without_orphan_links() {
+        // Many same-named generated bindings with long type signatures are a
+        // normal high-fanout retrieval stressor. Use real stored declarations.
+        let mut files = Vec::new();
+        for group in 0..4 {
+            let path = format!("src/group{group}.rs");
+            let mut rows = Vec::new();
+            let mut links = Vec::new();
+            let mut body = String::new();
+            for i in 0..6 {
+                let id = format!("binding{group}-{i}");
+                let mut n = node(&id, "buildReport", &path, i + 1);
+                n.qualified_name = format!(
+                    "{}::group{group}::binding{i}::buildReport",
+                    "LongNamespace::".repeat(60)
+                );
+                n.signature = Some(format!(
+                    "buildReport({}) -> Result<(), Error>",
+                    (0..30)
+                        .map(|p| format!("arg{p}: LongGeneratedType"))
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                ));
+                rows.push(n);
+                if i > 0 {
+                    links.push(edge(&format!("binding{group}-{}", i - 1), &id));
+                }
+                body.push_str(&format!(
+                    "mod binding{i} {{ fn buildReport() {{ /* {} */ }} }}\n",
+                    "雪\\\"".repeat(500)
+                ));
+            }
+            files.push(GraphFile {
+                path,
+                language: "rust".into(),
+                source: Some(body),
+                nodes: rows,
+                edges: links,
+                ..Default::default()
+            });
+        }
+        let db = store(files);
+        let v = view(
+            &db,
+            json!({"query":"buildReport","depth":2,"maxNodes":32,"maxCodeBlocks":8,"maxCodeBlockSize":4096}),
+        );
+        let ns = v["nodes"].as_array().unwrap();
+        assert!(!ns.is_empty());
+        assert!(
+            ns.len() < 24,
+            "the actual metadata should exceed the compact cap before pruning"
+        );
+        assert!(ns
+            .iter()
+            .any(|n| n["code"]["reason"] == "context output limit"));
+        assert!(ns.iter().all(|n| n["code"]["text"].as_str().is_none()));
+        assert_eq!(v["truncated"], true);
+        assert_connected(&v);
+    }
+}

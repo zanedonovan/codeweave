@@ -757,3 +757,163 @@ fn local_catalog_legacy_configuration_guard_applies_to_catalog_and_batch() -> Re
 
 #[path = "local_index_cli/navigation.rs"]
 mod navigation;
+
+#[test]
+fn task_context_cli_uses_only_indexed_revision_and_matches_public_store() -> Result<()> {
+    let dir = tempdir()?;
+    let root_retained = dir.path().join("retained");
+    let root_bare = dir.path().join("bare");
+    let db = dir.path().join("archive.sqlite3");
+    let relative = "report[scope].ts";
+    let source = "export function contextRoot(): number {\n  /* P63_INDEXED_CONTEXT ```` <tag> */\n  return contextHelper();\n}\nfunction contextHelper(): number { return 7; }\n";
+    for (root, repo, retain) in [
+        (&root_retained, "with-source", true),
+        (&root_bare, "without-source", false),
+    ] {
+        fs::create_dir(root)?;
+        fs::write(root.join(relative), source)?;
+        // Let the actual structural YAML extractor/writer attest the key.
+        fs::write(
+            root.join("application.yaml"),
+            "guardedSetting: P63_PRIVATE_CONFIG_TEST_VALUE\n",
+        )?;
+        let indexed = index(dir.path(), &db, repo, root, "index", retain)?;
+        assert_eq!(indexed["files"], 2);
+    }
+    // A changed retained checkout and an entirely removed unretained source
+    // are both outside the archived query's authority.
+    fs::write(
+        root_retained.join(relative),
+        "export function contextRoot() { /* P63_DIRTY_CHECKOUT */ }",
+    )?;
+    fs::remove_file(root_bare.join(relative))?;
+    let before = archive_bytes(&db)?;
+    let args = json!({"query":"contextRoot","includeCode":true,"maxNodes":24,"depth":1,"maxCodeBlocks":3,"maxCodeBlockSize":2000});
+    for repo in ["with-source", "without-source"] {
+        let o = selected(dir.path(), &db, repo)
+            .args(["--json", "context", "contextRoot"])
+            .output()?;
+        assert!(o.stdout.len() <= 25_001, "compact JSON plus final newline");
+        let value = compact(o)?;
+        let store = Store::open_read_only(&db)?;
+        assert_eq!(value, store.query(Some(repo), "task_context", &args)?);
+        drop(store);
+        let ns = value["nodes"].as_array().unwrap();
+        let entry = ns
+            .iter()
+            .find(|n| n["name"] == "contextRoot")
+            .expect("root declaration");
+        assert_eq!(entry["filePath"], relative);
+        assert_eq!(entry["repo"], repo);
+        assert!(entry["entryEvidence"].is_string());
+        assert!(!value.to_string().contains("P63_DIRTY_CHECKOUT"));
+        assert_eq!(value["includeCode"], true);
+        if repo == "with-source" {
+            assert_eq!(entry["code"]["origin"], "indexedSnapshot");
+            assert!(entry["code"]["text"]
+                .as_str()
+                .unwrap()
+                .contains("P63_INDEXED_CONTEXT"));
+            assert!(ns.iter().any(|n| n["name"] == "contextHelper"));
+        } else {
+            assert_eq!(entry["code"]["reason"], "source not retained");
+            assert!(!value.to_string().contains("P63_INDEXED_CONTEXT"));
+        }
+        let md = selected(dir.path(), &db, repo)
+            .args(["context", "contextRoot", "--markdown"])
+            .output()?;
+        assert!(
+            md.status.success(),
+            "{}",
+            String::from_utf8_lossy(&md.stderr)
+        );
+        let rendered = String::from_utf8(md.stdout)?;
+        assert_eq!(rendered, cg_core::task_context::markdown(&value)?);
+        assert!(!rendered.contains("P63_DIRTY_CHECKOUT"));
+        assert!(rendered.contains("report\\[scope\\].ts"));
+        if repo == "with-source" {
+            assert!(rendered.contains("`````typescript\n"));
+            assert!(rendered.contains("P63_INDEXED_CONTEXT ```` <tag>"));
+        } else {
+            assert!(rendered.contains("No displayable source blocks"));
+            assert!(!rendered.contains("P63_INDEXED_CONTEXT"));
+        }
+    }
+    for repo in ["with-source", "without-source"] {
+        let o = selected(dir.path(), &db, repo)
+            .args(["--json", "context", "guardedSetting"])
+            .output()?;
+        let protected = compact(o)?;
+        let reader = Store::open_read_only(&db)?;
+        let snapshot = reader.snapshot(repo)?.unwrap();
+        let config = snapshot
+            .files
+            .iter()
+            .find(|f| f.path == "application.yaml")
+            .unwrap();
+        assert_eq!(config.source.is_some(), repo == "with-source");
+        assert!(config.nodes.iter().any(
+            |n| n.name == "guardedSetting" && n.metadata["configKeyOrigin"] == "structural-v1"
+        ));
+        assert_eq!(
+            protected,
+            reader.query(
+                Some(repo),
+                "task_context",
+                &json!({"query":"guardedSetting"})
+            )?
+        );
+        drop(reader);
+        let key = protected["nodes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|n| n["name"] == "guardedSetting")
+            .unwrap();
+        assert_eq!(
+            key["code"],
+            json!({"available":false,"reason":"configuration values withheld"})
+        );
+        assert!(!protected
+            .to_string()
+            .contains("P63_PRIVATE_CONFIG_TEST_VALUE"));
+        let md = selected(dir.path(), &db, repo)
+            .args(["context", "guardedSetting", "--markdown"])
+            .output()?;
+        assert!(
+            md.status.success(),
+            "{}",
+            String::from_utf8_lossy(&md.stderr)
+        );
+        let rendered = String::from_utf8(md.stdout)?;
+        assert_eq!(rendered, cg_core::task_context::markdown(&protected)?);
+        assert!(rendered.contains("No displayable source blocks"));
+        assert!(!rendered.contains("P63_PRIVATE_CONFIG_TEST_VALUE"));
+    }
+    let escaped = selected(dir.path(), &db, "with-source")
+        .args([
+            "context",
+            "contextRoot",
+            "--description",
+            "<note> [x](y) & text",
+            "--markdown",
+            "--no-code",
+        ])
+        .output()?;
+    assert!(
+        escaped.status.success(),
+        "{}",
+        String::from_utf8_lossy(&escaped.stderr)
+    );
+    let markdown = String::from_utf8(escaped.stdout)?;
+    assert!(markdown.contains("**Query:** contextRoot: &lt;note&gt; \\[x\\]\\(y\\) &amp; text"));
+    assert!(!markdown.contains("### Code\n"));
+    assert!(!markdown.contains("P63_INDEXED_CONTEXT"));
+    refuse(
+        selected(dir.path(), &db, "with-source")
+            .args(["context", "contextRoot", "--max-nodes", "33"])
+            .output()?,
+    );
+    assert_archive_unchanged(&db, before)?;
+    Ok(())
+}
