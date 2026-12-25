@@ -22,6 +22,7 @@ mod root_guard;
 mod repair_derived;
 use root_guard::safe_root;
 mod read_admission;
+mod project_alias;
 mod rpc;
 mod stdio_startup;
 pub mod watch_policy;
@@ -352,6 +353,9 @@ enum Cmd {
         upstream_surface: bool,
         #[arg(long, visible_alias = "path")]
         project_root: Option<PathBuf>,
+        /// Exact local archive alias PATH=REPO; repeat for distinct published repositories.
+        #[arg(long = "project-alias", conflicts_with = "project_root")]
+        project_aliases: Vec<String>,
         /// Append bounded local navigation for the explicitly selected published repository.
         #[arg(long, conflicts_with_all = ["project_root", "worktree_start"])]
         local_navigation: bool,
@@ -710,6 +714,7 @@ pub fn run() -> Result<()> {
             no_watch: _,
             tools,
             project_root,
+            project_aliases,
             worktree_start,
             local_navigation,
             task_context,
@@ -752,6 +757,13 @@ pub fn run() -> Result<()> {
                     "invalid repository"
                 );
             }
+            let aliases = if project_aliases.is_empty() {
+                None
+            } else {
+                ensure!(explicit_db, "serve --project-alias requires explicit --db");
+                ensure!(db.is_file(), "project aliases require an existing archive");
+                Some(project_alias::ProjectAliases::new(&project_aliases, &db)?)
+            };
             let freshness_root = if source_freshness {
                 project_root.as_deref()
             } else {
@@ -765,6 +777,7 @@ pub fn run() -> Result<()> {
             );
             let handler = handler
                 .with_queue(queue_reads)
+                .with_project_aliases(aliases)
                 .with_local_navigation(local_navigation)
                 .with_task_context(task_context)
                 .with_tool_validation_result(tool_validation_result)

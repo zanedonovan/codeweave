@@ -152,3 +152,15 @@ checkout refuses the query. If the diagnostic exceeds the explore output
 budget, narrow the query. Other repositories, default serving, HTTP,
 connect, catalog authorization and caller-supplied paths are unchanged.
 This profile is separate from local worktree attribution and graph navigation.
+
+### Explicit multi-repository aliases (local stdio)
+
+For one existing archive containing several indexed repositories, configure exact lexical aliases when launching local MCP, with no default repository required:
+
+```sh
+codeweave --db /abs/graph.sqlite serve --mcp --tools all \
+  --project-alias /workspace/billing=billing \
+  --project-alias /workspace/admin=admin
+```
+
+An ordinary authorized tool may select `projectPath: "/workspace/billing"`; the result is the published `billing` revision. Supplying `repo` too is allowed only if it matches the alias. Ordinary `repo` selectors remain available. Aliases never open a checkout, do not imply workspace freshness, and cannot make unretained text available. The archive target must be published at startup and when queried. The exact path spelling is required: child paths and parent directories are not aliases. Paths use Unix absolute lexical syntax (no root-only, empty, dot or parent components, backslashes or controls). At most 32 aliases (4096 UTF-8 bytes per path, 32 KiB total arguments) are accepted; duplicate or overlapping paths are refused. The final `=` separates the path and repository ID. There is no auto-discovery, no path listing or remote alias configuration. This mode cannot be combined with the separately configured `--project-root` and its worktree/source-freshness profiles. The separate local navigation/task-context tools still require explicit repository and exact revision selection and never accept `projectPath`.

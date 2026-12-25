@@ -71,7 +71,7 @@ impl Service {
         cancel: Option<CancellationToken>,
         access: &crate::archive_access::ReadAccess,
     ) -> Result<Value> {
-        self.query_from_local(name, args, cancel, access, None, None)
+        self.query_from_local(name, args, cancel, access, None, None, None)
     }
     fn query_from_local(
         &self,
@@ -81,9 +81,18 @@ impl Service {
         access: &crate::archive_access::ReadAccess,
         working: Option<&crate::worktree::LocalRoots>,
         freshness: Option<&crate::compat::freshness::LocalFreshness>,
+        aliases: Option<&crate::project_alias::ProjectAliases>,
     ) -> Result<Value> {
         catalog::validate(name, args)?;
         if let Some(path) = args["projectPath"].as_str() {
+            if let Some(aliases) = aliases {
+                let selected = aliases.select(path, args["repo"].as_str())?;
+                return access.run(&self.db, |store| {
+                    store.query_published_cancellable(selected, name, args, move || {
+                        cancel.as_ref().is_some_and(|ct| ct.is_cancelled())
+                    })
+                });
+            }
             let root = self
                 .root
                 .as_ref()
@@ -139,6 +148,7 @@ pub struct GraphHandler {
     access: crate::archive_access::ReadAccess,
     admission: ReadAdmission,
     local_worktree: Option<Arc<crate::worktree::LocalRoots>>,
+    project_aliases: Option<Arc<crate::project_alias::ProjectAliases>>,
     local_navigation: bool,
     task_context: bool,
     tool_validation_result: bool,
@@ -152,6 +162,7 @@ impl GraphHandler {
             admission: ReadAdmission::new(slots, false),
             access: Default::default(),
             local_worktree: None,
+            project_aliases: None,
             local_navigation: false,
             task_context: false,
             tool_validation_result: false,
@@ -161,6 +172,13 @@ impl GraphHandler {
     }
     pub(crate) fn with_queue(mut self, enabled: bool) -> Self {
         self.admission = self.admission.with_queue(enabled);
+        self
+    }
+    pub(crate) fn with_project_aliases(
+        mut self,
+        aliases: Option<crate::project_alias::ProjectAliases>,
+    ) -> Self {
+        self.project_aliases = aliases.map(Arc::new);
         self
     }
     /// Only the explicitly selected local stdio serve path enables this tool.
@@ -255,6 +273,9 @@ pub(crate) fn busy() -> ErrorData {
 impl ServerHandler for GraphHandler {
     fn get_info(&self) -> ServerConfig {
         let mut instructions = self.service.instructions();
+        if self.project_aliases.is_some() {
+            instructions.push_str(" Optional projectPath selects an exact operator-configured lexical alias to an already published repository; it never opens a checkout. Otherwise select repo by ID as before.");
+        }
         if self.local_navigation {
             instructions.push_str(" Local navigation accepts exact node IDs and the current revision only in the configured repository; it never reads source from a checkout.");
         }
@@ -293,10 +314,11 @@ impl ServerHandler for GraphHandler {
         } else {
             None
         };
-        let mut tools = self
-            .service
-            .catalog
-            .list_scoped(count, self.service.has_path_alias());
+        let mut tools = self.service.catalog.list_scoped(
+            count,
+            self.service.has_path_alias(),
+            self.project_aliases.is_some(),
+        );
         if self.local_navigation {
             tools.push(crate::local_navigation_cli::mcp_tool());
         }
@@ -346,6 +368,7 @@ impl ServerHandler for GraphHandler {
         let access = self.access.clone();
         let working = self.local_worktree.clone();
         let freshness = self.local_freshness.clone();
+        let aliases = self.project_aliases.clone();
         let watch = self.watch.clone();
         let reply = run_job(self.admission.clone(), ctx.ct, move |ct| {
             let response = service.query_from_local(
@@ -355,6 +378,7 @@ impl ServerHandler for GraphHandler {
                 &access,
                 working.as_deref(),
                 freshness.as_deref(),
+                aliases.as_deref(),
             )?;
             let text = bounded_json(&response)?;
             let text = if service.catalog.response_format()

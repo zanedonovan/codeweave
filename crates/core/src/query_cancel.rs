@@ -18,6 +18,27 @@ impl Store {
         self.cancellable_read_view(tool, stop, |view| view.query(repo, tool, args))
     }
 
+    /// An exact operator-selected published repository, checked in the same read view.
+    pub fn query_published_cancellable(
+        &self,
+        repo: &str,
+        tool: &str,
+        args: &Value,
+        stop: impl Fn() -> bool + Send + 'static,
+    ) -> Result<Value> {
+        ensure!(
+            !matches!(tool, "list_repos" | "spannercg_list_repos"),
+            "alias is repository scoped"
+        );
+        self.cancellable_read_view(tool, stop, |view| {
+            ensure!(
+                view.unindexed(repo).is_ok_and(|unindexed| !unindexed),
+                "project alias requires a published repository"
+            );
+            view.query(Some(repo), tool, args)
+        })
+    }
+
     /// Local library callback over a graph response and the same pinned read view.
     /// No new query or filesystem authority is accepted by the graph surface.
     pub fn query_observed_cancellable(

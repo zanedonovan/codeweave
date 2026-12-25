@@ -2107,3 +2107,147 @@ async fn local_task_context_queued_cancellation_recovers() -> Result<()> {
     unchanged(&f.db, before)?;
     Ok(())
 }
+
+#[cfg(unix)]
+#[tokio::test]
+async fn local_project_aliases_route_exact_published_archives_without_source_reads() -> Result<()> {
+    let d = tempdir()?;
+    let db = d.path().join("graph.sqlite");
+    let billing = d.path().join("billing");
+    let admin = d.path().join("admin");
+    let mut writer = Store::open(&db)?;
+    let mut revisions = Vec::new();
+    for (root, repo, marker, retain) in [
+        (&billing, "billing", "BILLING_ARCHIVE", true),
+        (&admin, "admin", "ADMIN_PRIVATE", false),
+    ] {
+        fs::create_dir(root)?;
+        fs::write(
+            root.join("same.ts"),
+            format!("export function sharedName(): string {{ return '{marker}'; }}\n"),
+        )?;
+        let published = cg_indexer::index(
+            &mut writer,
+            root,
+            repo,
+            &cg_indexer::IndexOptions {
+                store_source: retain,
+                ..Default::default()
+            },
+        )?;
+        assert!(published.published);
+        revisions.push(published.revision);
+        fs::remove_dir_all(root)?;
+    }
+    writer.create_repository("empty")?;
+    drop(writer);
+    let alias = |path: &Path, repo: &str| format!("{}={repo}", path.display());
+    let entries = [alias(&billing, "billing"), alias(&admin, "admin")];
+    let aliases = crate::project_alias::ProjectAliases::new(&entries, &db)?;
+    let handler = || {
+        GraphHandler::new(
+            Service {
+                db: db.clone(),
+                repo: None,
+                root: None,
+                catalog: Catalog::new(Some("all")).unwrap(),
+            },
+            Arc::new(Semaphore::new(SLOTS)),
+        )
+    };
+    let q = json!({"symbol":"sharedName","includeCode":true});
+    let baseline = Session::start(handler()).await;
+    let catalog = baseline.peer().list_tools(None).await?.tools;
+    assert_eq!(catalog.len(), 9);
+    assert!(catalog
+        .iter()
+        .all(
+            |tool| serde_json::to_value(tool).unwrap()["inputSchema"]["properties"]
+                .get("projectPath")
+                .is_none()
+        ));
+    baseline.finish().await;
+    let session = Session::start(handler().with_project_aliases(Some(aliases))).await;
+    let peer = session.peer();
+    let catalog = peer.list_tools(None).await?.tools;
+    assert_eq!(catalog.len(), 9);
+    for tool in &catalog {
+        let schema = serde_json::to_value(tool)?;
+        let property = &schema["inputSchema"]["properties"]["projectPath"];
+        assert_eq!(property.is_object(), tool.name != "spannercg_list_repos");
+        if property.is_object() {
+            assert!(property["description"]
+                .as_str()
+                .unwrap()
+                .contains("Exact operator-configured"));
+        }
+    }
+    let snapshot = archive_bytes(&db)?;
+    for (i, root, repo, retained) in [(0, &billing, "billing", true), (1, &admin, "admin", false)] {
+        let direct = Store::open_read_only(&db)?.query(Some(repo), "node", &q)?;
+        for args in [
+            json!({"symbol":"sharedName","includeCode":true,"projectPath":root}),
+            json!({"symbol":"sharedName","includeCode":true,"repo":repo,"projectPath":root}),
+            json!({"symbol":"sharedName","includeCode":true,"repo":repo}),
+        ] {
+            let response = validation_call(peer, "spannercg_node", args).await?;
+            let actual: Value = serde_json::from_str(&one_text(response, false))?;
+            assert_eq!(actual, direct);
+            assert_eq!(actual["repo"], repo);
+            assert_eq!(actual["revision"], revisions[i]);
+            assert_eq!(actual["nodes"][0]["code"]["available"], retained);
+            assert_eq!(actual.to_string().contains("BILLING_ARCHIVE"), retained);
+            assert!(!actual.to_string().contains("ADMIN_PRIVATE"));
+        }
+    }
+    for (path, repo, message) in [
+        (billing.clone(), Some("admin"), "different repositories"),
+        (billing.join("nested"), None, "not a configured alias"),
+        (d.path().join("elsewhere"), None, "not a configured alias"),
+        (billing.join("../admin"), None, "invalid absolute lexical"),
+    ] {
+        let mut args = json!({"symbol":"sharedName","projectPath":path});
+        if let Some(repo) = repo {
+            args["repo"] = json!(repo);
+        }
+        assert!(
+            one_text(validation_call(peer, "spannercg_node", args).await?, true).contains(message)
+        );
+    }
+    session.finish().await;
+    unchanged(&db, snapshot)?;
+
+    // Unknown, unindexed, duplicated and overlapping entries are startup errors.
+    for invalid in [
+        vec![alias(&billing, "missing")],
+        vec![alias(&billing, "empty")],
+        vec![entries[0].clone(), entries[0].clone()],
+        vec![entries[0].clone(), alias(&billing.join("nested"), "admin")],
+        vec!["relative=billing".into()],
+        vec!["/a/../b=billing".into()],
+        vec!["/a//=billing".into()],
+        vec!["/a/=billing".into()],
+        vec!["/a=\n".into()],
+        vec![format!("/{}=billing", "x".repeat(4096))],
+        (0..33).map(|i| format!("/alias{i}=billing")).collect(),
+        (0..20)
+            .map(|i| format!("/{}{}=billing", i, "x".repeat(2000)))
+            .collect(),
+    ] {
+        assert!(crate::project_alias::ProjectAliases::new(&invalid, &db).is_err());
+    }
+    let aliases = crate::project_alias::ProjectAliases::new(&entries, &db)?;
+    let session = Session::start(handler().with_project_aliases(Some(aliases))).await;
+    let mut writer = Store::open(&db)?;
+    writer.clear_repository("admin", &revisions[1])?;
+    drop(writer);
+    let reply = validation_call(
+        session.peer(),
+        "spannercg_node",
+        json!({"symbol":"sharedName","projectPath":admin}),
+    )
+    .await?;
+    assert!(one_text(reply, true).contains("requires a published repository"));
+    session.finish().await;
+    Ok(())
+}

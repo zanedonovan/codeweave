@@ -81,9 +81,14 @@ impl Catalog {
     }
     #[cfg(test)]
     pub fn list(&self, files: Option<u64>) -> Vec<rmcp::model::Tool> {
-        self.list_scoped(files, false)
+        self.list_scoped(files, false, false)
     }
-    pub fn list_scoped(&self, files: Option<u64>, path_alias: bool) -> Vec<rmcp::model::Tool> {
+    pub fn list_scoped(
+        &self,
+        files: Option<u64>,
+        path_alias: bool,
+        exact_alias: bool,
+    ) -> Vec<rmcp::model::Tool> {
         use rmcp::model::{Tool, ToolAnnotations};
         NAMES
             .iter()
@@ -91,8 +96,12 @@ impl Catalog {
             .filter(|n| !self.adaptive || files.is_none_or(|f| f>=500) || matches!(**n,"explore"|"node"|"search"|"list_repos"))
             .map(|&name| {
                 let (desc, mut properties, required) = schema(name);
-                if !path_alias {
+                if !path_alias && !exact_alias {
                     properties.remove("projectPath");
+                } else if exact_alias {
+                    if let Some(alias) = properties.get_mut("projectPath") {
+                        alias["description"] = json!("Exact operator-configured absolute lexical alias to a published repository, never a checkout. Maximum 4096 UTF-8 bytes.");
+                    }
                 }
                 let desc=match (self.adaptive,name,files) {
                     (true,"explore",Some(f))=>format!("{desc} Budget: make at most {} call(s) for this project ({f} files indexed).",match f{0..500=>1,500..5000=>2,5000..15000=>3,15000..25000=>4,_=>5}),
@@ -424,7 +433,7 @@ mod validation_tests {
     fn project_path_visibility_is_a_per_session_projection_not_a_shared_grant() {
         let catalog = Catalog::new(Some("search,list_repos")).unwrap();
         for bound in [true, false, true] {
-            let tools = catalog.list_scoped(None, bound);
+            let tools = catalog.list_scoped(None, bound, false);
             assert_eq!(tools.len(), 2);
             let graph = serde_json::to_value(&tools[0]).unwrap();
             let registry = serde_json::to_value(&tools[1]).unwrap();
