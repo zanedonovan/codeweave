@@ -40,6 +40,7 @@ mod lexical;
 mod local_rust;
 mod lombok_scope;
 mod lua_paths;
+mod luau_relative;
 mod lua_tables;
 mod mediatr;
 mod member_evidence;
@@ -99,7 +100,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.93";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.94";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -665,6 +666,14 @@ fn index_impl(
             local_links.entry(p).or_default().extend(es);
         }
     }
+    let luau_relative = luau_relative::prepare(&corpus.dir, &files, &covered);
+    if !luau_relative.links.is_empty() {
+        frame(&mut hasher, b"luau-relative-source-module");
+        frame(&mut hasher, &serde_json::to_vec(&luau_relative.links)?);
+        for (path, links) in &luau_relative.links {
+            local_links.entry(path.clone()).or_default().extend(links.iter().cloned());
+        }
+    }
     let js_paths = project_paths::Paths::load(&corpus.dir, &files)?;
     frame(&mut hasher, &serde_json::to_vec(&js_paths)?); // config-only edits must republish
     let modules = resolution::GoModules::load(&corpus.dir, &files)?;
@@ -871,6 +880,7 @@ fn index_impl(
     report.publication_scan = Some(publication_scan::measure(&report, &files)?);
     report.revision = rev.clone();
     rank.recheck(&corpus.dir)?;
+    luau_relative.recheck(&corpus.dir)?;
     if !nuxt_links.is_empty() {
         anyhow::ensure!(nuxt_components::prepare(&corpus.dir, &files, &covered, &es_modules) == nuxt_links, "Nuxt component evidence changed before publication; retry");
     }

@@ -1,0 +1,2 @@
+# Qualify explicit standalone Luau sibling module source navigation
+The canonical extractor records a direct one-argument `require("./helper")` as a raw import, but current Luau indexing deliberately supplies no file target. Add a tightly bounded Linux held-checkout source navigation profile for the exact admitted sibling `.luau`, not a runtime loader or a Roblox/Rojo hierarchy guess. Retain the actual old baseline and earlier separately authenticated standalone loader witness without claiming new runtime execution or unchanged-original parity.

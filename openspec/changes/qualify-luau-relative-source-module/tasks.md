@@ -1,0 +1,4 @@
+- [x] Specify strict bounded source-navigation profile and actual old raw/public gap.
+- [x] Implement held source/directory identity, exact raw site and sibling authority.
+- [x] Add positive/negative, retraction/convergence tests, derivation and product changelog.
+- [x] Independently review and run focused native/CLI controls, selected mutation/restoration and strict OpenSpec.

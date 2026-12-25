@@ -10,6 +10,8 @@ pub(crate) enum Kind {
     ExpressManifest,
     ExpressConfig,
     ArkuiSource,
+    #[cfg(target_os = "linux")]
+    LuauSource,
     ArkuiConfig,
     Directory,
     Policy,
@@ -142,6 +144,7 @@ mod sys {
             Kind::ExpressManifest => path == "package.json",
             Kind::ExpressConfig => matches!(path, "tsconfig.json" | "jsconfig.json"),
             Kind::ArkuiSource => crate::arkts_package::route_source(path),
+            Kind::LuauSource => crate::luau_relative::source_path(path),
             Kind::ArkuiConfig => path.rsplit('/').next().is_some_and(crate::arkts_package::route_config_name),
             Kind::Policy => {
                 matches!(path.rsplit('/').next(), Some(".gitignore" | ".ignore"))
@@ -234,6 +237,42 @@ mod sys {
         ))
     }
 
+    /// Metadata-only bounded enumeration through the exact held directory.
+    /// A named entry is never opened; directory identity is fenced on both sides.
+    pub(super) fn directory_names(
+        dir: &Dir,
+        path: &str,
+        limit: usize,
+    ) -> Option<(Vec<String>, Observation)> {
+        let (before, held) = inspect(dir, path, false, Kind::Directory)?;
+        let held = held?;
+        let readable: File = openat(
+            &held,
+            ".",
+            OFlags::RDONLY | OFlags::DIRECTORY | OFlags::NOFOLLOW | OFlags::CLOEXEC,
+            Mode::empty(),
+        )
+        .ok()?
+        .into();
+        if before.transient.last() != Some(&actual(&readable)?) {
+            return None;
+        }
+        let readable = Dir::from_std_file(readable);
+        let mut names = Vec::new();
+        for entry in readable.entries().ok()? {
+            if names.len() == limit {
+                return None;
+            }
+            names.push(entry.ok()?.file_name().into_string().ok()?);
+        }
+        if before.transient.last() != Some(&actual(&readable.into_std_file())?)
+            || observe(dir, path, Kind::Directory) != before
+        {
+            return None;
+        }
+        Some((names, before))
+    }
+
     pub(super) fn observe(dir: &Dir, path: &str, kind: Kind) -> Observation {
         inspect(dir, path, false, kind)
             .map(|(o, _)| o)
@@ -269,6 +308,18 @@ mod sys {
         }
         Some((bytes, before))
     }
+}
+#[cfg(target_os = "linux")]
+pub(crate) fn directory_names(
+    dir: &Dir,
+    path: &str,
+    limit: usize,
+) -> Option<(Vec<String>, Observation)> {
+    sys::directory_names(dir, path, limit)
+}
+#[cfg(target_os = "linux")]
+pub(crate) fn read_luau(dir: &Dir, path: &str, limit: u64) -> Option<(Vec<u8>, SourceStamp)> {
+    sys::read(dir, path, Kind::LuauSource, None, limit)
 }
 pub(crate) fn read(dir: &Dir, path: &str, kind: Kind) -> Option<(Vec<u8>, SourceStamp)> {
     #[cfg(target_os = "linux")]
