@@ -6,5 +6,5 @@
 ## 2. Verification
 - [x] 2.1 Add synthetic native-header archive controls for exact asset bytes, notices, changed/duplicate/colliding/unsafe members and checksum refusal.
 - [x] 2.2 Run local controls, independent review and actual single native archive smoke.
-- [ ] 2.3 Qualify the exact hosted four-platform native matrix.
+- [x] 2.3 Qualify the exact hosted four-platform native matrix (revision `18090f8`, run `51843541369`).
 - [ ] 2.4 Qualify updated stable installation separately.
