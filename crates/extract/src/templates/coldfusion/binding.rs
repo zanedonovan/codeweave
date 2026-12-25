@@ -1,6 +1,7 @@
 //! Strict straight-line source receiver evidence. No CFML evaluation, WireBox
 //! or application mappings, dynamic loaders, or init() side effects.
 use super::{attr, identifier, path_name, text, Ast};
+use std::{borrow::Cow, collections::BTreeMap};
 
 fn one(n: Ast<'_>, k: &str) -> bool {
     n.named_child_count() == 1 && n.named_child(0).is_some_and(|x| x.kind() == k)
@@ -39,10 +40,14 @@ pub(super) fn ordinary_component(root: Ast<'_>) -> Option<Ast<'_>> {
         .named_children(&mut cursor)
         .filter(|n| n.kind() != "comment");
     let component = top.next()?;
-    if top.next().is_some()
-        || component.kind() != "component"
-        || component.child(0)?.kind() != "component"
-    {
+    if top.next().is_some() {
+        return None;
+    }
+    ordinary_body(component)
+}
+
+fn ordinary_body(component: Ast<'_>) -> Option<Ast<'_>> {
+    if component.kind() != "component" || component.child(0)?.kind() != "component" {
         return None;
     }
     let body = component.child_by_field_name("body")?;
@@ -64,6 +69,171 @@ pub(super) fn ordinary_component(root: Ast<'_>) -> Option<Ast<'_>> {
         return None;
     }
     Some(body)
+}
+
+/// The pinned grammar recognizes only lowercase `import`, while CFScript
+/// keywords are case-insensitive. Normalize *only* exact leading named import
+/// (or unsupported wildcard-import) keywords before parsing. Never rewrite a
+/// path, body, string, comment or byte offset; all graph text uses the original.
+pub(super) fn import_header_for_parser(src: &str) -> Cow<'_, str> {
+    let mut rewritten = None;
+    let mut tail = src;
+    for _ in 0..MAX_AUTHORITY_NODES {
+        tail = tail.trim_start_matches(|c: char| c.is_whitespace() || c == '\u{feff}');
+        if let Some(comment) = tail.strip_prefix("//") {
+            tail = comment.split_once('\n').map_or("", |(_, rest)| rest);
+            continue;
+        }
+        if let Some(comment) = tail.strip_prefix("/*") {
+            let Some((_, rest)) = comment.split_once("*/") else {
+                break;
+            };
+            tail = rest;
+            continue;
+        }
+        let Some(keyword) = tail.get(..6) else { break };
+        if !keyword.eq_ignore_ascii_case("import")
+            || !tail.as_bytes().get(6).is_some_and(u8::is_ascii_whitespace)
+        {
+            break;
+        }
+        let Some(end) = tail.find(';') else { break };
+        let path = tail[6..end].trim();
+        let named = path.contains('.') && path_name(path);
+        let wildcard = path.strip_suffix(".*").is_some_and(path_name);
+        if !named && !wildcard {
+            break;
+        }
+        if keyword != "import" {
+            let start = src.len() - tail.len();
+            rewritten
+                .get_or_insert_with(|| src.to_owned())
+                .replace_range(start..start + 6, "import");
+        }
+        tail = &tail[end + 1..];
+    }
+    rewritten.map_or(Cow::Borrowed(src), Cow::Owned)
+}
+
+/// Complete script-level named-import profile. An opaque import census cannot
+/// authorize a new target or fall back to a possible locally shadowed alias.
+pub(super) enum NamedImports<'s> {
+    Absent,
+    Unsupported,
+    Exact(BTreeMap<String, &'s str>),
+}
+
+impl NamedImports<'_> {
+    pub(super) fn candidate(&self, evidence: Evidence<'_>, call: Ast<'_>) -> Option<String> {
+        let Evidence::Declared(ty) = evidence else {
+            return Some(evidence.candidate());
+        };
+        if ty.contains('.') {
+            return Some(evidence.candidate());
+        }
+        match self {
+            Self::Absent => Some(evidence.candidate()),
+            Self::Unsupported => None,
+            Self::Exact(imports) => match imports.get(&ty.to_ascii_lowercase()) {
+                None => Some(evidence.candidate()),
+                Some(path) => {
+                    let method = call.parent()?.parent()?.parent()?;
+                    if method.kind() != "function_declaration"
+                        || method.parent()?.kind() != "component_body"
+                    {
+                        return None;
+                    }
+                    Some(format!("cfml-imported-component:{path}"))
+                }
+            },
+        }
+    }
+}
+
+pub(super) fn named_imports<'s>(root: Ast<'_>, src: &'s str) -> NamedImports<'s> {
+    // Census includes nested imports, even when the raw import-node extractor
+    // only records direct program statements.
+    let mut cursor = root.walk();
+    let mut count = 0;
+    for _ in 0..MAX_AUTHORITY_NODES {
+        let n = cursor.node();
+        if n.kind() == "import_statement" {
+            if n.parent() != Some(root) {
+                return NamedImports::Unsupported;
+            }
+            count += 1;
+        } else if matches!(n.kind(), "identifier" | "import")
+            && text(n, src).eq_ignore_ascii_case("import")
+            && !n.parent().is_some_and(|p| p.kind() == "import_statement")
+        {
+            // A mixed-case keyword outside the certified header can appear
+            // as an identifier or an error token in this grammar. It cannot
+            // establish a complete import census or authorize local fallback.
+            return NamedImports::Unsupported;
+        }
+        if cursor.goto_first_child() {
+            continue;
+        }
+        while !cursor.goto_next_sibling() {
+            if !cursor.goto_parent() {
+                return if count == 0 {
+                    NamedImports::Absent
+                } else {
+                    exact_imports(root, src, count)
+                        .map_or(NamedImports::Unsupported, NamedImports::Exact)
+                };
+            }
+        }
+    }
+    NamedImports::Unsupported
+}
+
+fn exact_imports<'s>(
+    root: Ast<'_>,
+    src: &'s str,
+    count: usize,
+) -> Option<BTreeMap<String, &'s str>> {
+    if root.has_error() || count > 128 || root.named_child_count() > MAX_AUTHORITY_NODES {
+        return None;
+    }
+    let mut cursor = root.walk();
+    let mut top = root
+        .named_children(&mut cursor)
+        .filter(|n| n.kind() != "comment");
+    let mut imports = BTreeMap::new();
+    for _ in 0..count {
+        let n = top.next()?;
+        if n.kind() != "import_statement" {
+            return None;
+        }
+        let path = text(n.child_by_field_name("source")?, src);
+        let (_, alias) = path.rsplit_once('.')?;
+        let spelling = text(n, src).trim().strip_suffix(';')?.trim();
+        let mut words = spelling.split_ascii_whitespace();
+        if !path_name(path)
+            || !words.next()?.eq_ignore_ascii_case("import")
+            || words.next()? != path
+            || words.next().is_some()
+            || imports.insert(alias.to_ascii_lowercase(), path).is_some()
+        {
+            return None;
+        }
+    }
+    let body = ordinary_body(top.next()?)?;
+    if top.next().is_some() {
+        return None;
+    }
+    let mut cursor = body.walk();
+    for method in body
+        .named_children(&mut cursor)
+        .filter(|n| n.kind() == "function_declaration")
+    {
+        let name = text(method.child_by_field_name("name")?, src);
+        if imports.contains_key(&name.to_ascii_lowercase()) {
+            return None;
+        }
+    }
+    Some(imports)
 }
 
 /// A source-level authority certificate, computed once for a complete component.

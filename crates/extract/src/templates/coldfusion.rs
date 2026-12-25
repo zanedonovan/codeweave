@@ -239,7 +239,6 @@ fn script(
     canonical: bool,
     tag: Option<(&str, &str)>,
 ) -> Result<(), ExtractError> {
-    let tr = tree(lang, src)?;
     let whole_component_script = canonical
         && base == 0
         && lang == "cfscript"
@@ -248,6 +247,17 @@ fn script(
             .extension()
             .and_then(|x| x.to_str())
             .is_some_and(|x| x.eq_ignore_ascii_case("cfc"));
+    let parsed = if whole_component_script {
+        binding::import_header_for_parser(src)
+    } else {
+        std::borrow::Cow::Borrowed(src)
+    };
+    let tr = tree(lang, &parsed)?;
+    let imports = if whole_component_script {
+        binding::named_imports(tr.root_node(), src)
+    } else {
+        binding::NamedImports::Absent
+    };
     let ordinary_factory_component =
         whole_component_script && binding::ordinary_component(tr.root_node()).is_some();
     let factory_allowed =
@@ -336,7 +346,9 @@ fn script(
                         if canonical && w.g.references.len() != before {
                             if let Some(evidence) = binding::type_for(n, src, tag, factory_allowed)
                             {
-                                w.g.references[before].candidates.push(evidence.candidate());
+                                if let Some(candidate) = imports.candidate(evidence, n) {
+                                    w.g.references[before].candidates.push(candidate);
+                                }
                             }
                         }
                     } else if let Some(prop) = target.child_by_field_name("property") {

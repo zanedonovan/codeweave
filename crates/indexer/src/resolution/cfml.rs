@@ -97,9 +97,9 @@ impl<'a> Files<'a> {
         covered: &BTreeSet<&str>,
     ) -> Option<(String, &'static str)> {
         let src = self.entries.get(&f.path.to_ascii_lowercase())?.as_ref()?;
-        let (ty, member, factory_arity) = match r.reference_kind.as_str() {
+        let (ty, member, factory_arity, named_import) = match r.reference_kind.as_str() {
             "extends" | "implements" if r.from_node_id == src.class.id => {
-                (r.reference_name.as_str(), None, None)
+                (r.reference_name.as_str(), None, None, false)
             }
             "calls" => {
                 let [hint] = r.candidates.as_slice() else {
@@ -110,7 +110,42 @@ impl<'a> Files<'a> {
                     return None;
                 }
                 if let Some(ty) = hint.strip_prefix("cfml-component:") {
-                    (ty, Some(m), None)
+                    (ty, Some(m), None, false)
+                } else if let Some(ty) = hint.strip_prefix("cfml-imported-component:") {
+                    let (prefix, alias) = ty.rsplit_once('.')?;
+                    if !prefix.split('.').all(ident)
+                        || !ident(alias)
+                        || covered.contains(src.path)
+                        || r.scip_symbol.is_some()
+                        || r.source_file_path.as_deref().is_some_and(|p| p != src.path)
+                        || self.entries.contains_key(&file_key(src.path, alias)?)
+                    {
+                        return None;
+                    }
+                    let caller = src.unique_members.get(r.from_node_id.as_str())?;
+                    if (r.line, r.column) < (caller.start_line, caller.start_column)
+                        || (r.line, r.column) >= (caller.end_line, caller.end_column)
+                    {
+                        return None;
+                    }
+                    let file = f.nodes.iter().find(|n| n.kind == "file")?;
+                    let mut imports = f.nodes.iter().filter(|n| {
+                        n.kind == "import"
+                            && n.name
+                                .rsplit_once('.')
+                                .is_some_and(|(_, name)| name.eq_ignore_ascii_case(alias))
+                    });
+                    let import = imports.next()?;
+                    if imports.next().is_some()
+                        || import.name != ty
+                        || import.qualified_name != ty
+                        || (import.end_line, import.end_column)
+                            > (src.class.start_line, src.class.start_column)
+                        || !contains(&f.edges, &file.id, &import.id)
+                    {
+                        return None;
+                    }
+                    (ty, Some(m), None, true)
                 } else {
                     let (arity, ty) = hint
                         .strip_prefix("cfml-literal-factory:")?
@@ -127,7 +162,7 @@ impl<'a> Files<'a> {
                     if !(caller.start_line..=caller.end_line).contains(&r.line) {
                         return None;
                     }
-                    (ty, Some(m), Some(arity))
+                    (ty, Some(m), Some(arity), false)
                 }
             }
             _ => return None,
@@ -166,6 +201,11 @@ impl<'a> Files<'a> {
                     return None;
                 }
                 "cfml-literal-factory"
+            } else if named_import {
+                if src.class.kind != "class" || dst.class.kind != "class" {
+                    return None;
+                }
+                "cfml-named-import-receiver"
             } else {
                 "cfml-declared-receiver"
             };
@@ -223,6 +263,70 @@ mod tests {
                 .is_none());
         }
     }
+    #[test]
+    fn named_import_requires_source_owner_import_and_uncovered_endpoints() {
+        let src = cg_extract::extract(
+            "handlers/Run.cfc",
+            "import svc.One;\ncomponent { function go(required One x) { return x.ping(1); } }",
+            "cfml",
+        )
+        .unwrap();
+        let r = src
+            .references
+            .iter()
+            .find(|r| r.reference_name == "x.ping")
+            .unwrap();
+        let dst = cg_extract::extract(
+            "svc/One.cfc",
+            "component { function ping(any n) { return n; } }",
+            "cfml",
+        )
+        .unwrap();
+        let fs = [src.clone(), dst.clone()];
+        let idx = Files::new(&fs);
+        assert_eq!(
+            idx.target(&src, r, &BTreeSet::new()).unwrap().1,
+            "cfml-named-import-receiver"
+        );
+        for path in ["handlers/Run.cfc", "svc/One.cfc"] {
+            assert!(idx.target(&src, r, &BTreeSet::from([path])).is_none());
+        }
+        for bad in [
+            Reference {
+                line: 999,
+                ..r.clone()
+            },
+            Reference {
+                source_file_path: Some("Other.cfc".into()),
+                ..r.clone()
+            },
+            Reference {
+                from_node_id: "missing-member".into(),
+                ..r.clone()
+            },
+            Reference {
+                scip_symbol: Some("foreign".into()),
+                ..r.clone()
+            },
+            Reference {
+                candidates: vec!["cfml-imported-component:One".into()],
+                ..r.clone()
+            },
+            Reference {
+                candidates: vec!["cfml-imported-component:other.One".into()],
+                ..r.clone()
+            },
+        ] {
+            assert!(idx.target(&src, &bad, &BTreeSet::new()).is_none());
+        }
+        let mut missing = src.clone();
+        missing.nodes.retain(|n| n.kind != "import");
+        let fs = [missing.clone(), dst];
+        assert!(Files::new(&fs)
+            .target(&missing, r, &BTreeSet::new())
+            .is_none());
+    }
+
     #[test]
     fn literal_factory_requires_unique_ordinary_member_arity_and_owner() {
         let source =

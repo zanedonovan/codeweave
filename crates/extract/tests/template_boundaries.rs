@@ -745,3 +745,67 @@ fn require_actual_complete_admitted_shape_not_empty_native_output() {
         assert!(certified_file_local(path, body, lang).is_err(), "unexpected selected shape: {path}/{lang}");
     }
 }
+
+#[test]
+fn cfml_named_import_receiver_source_certificate() {
+    let body = "component { function go(required UserService svc) { return svc.save(1); } }";
+    let hints = |s: &str| {
+        extract("handlers/Run.cfc", s, "cfml")
+            .unwrap()
+            .references
+            .into_iter()
+            .filter(|r| r.reference_name == "svc.save")
+            .flat_map(|r| r.candidates)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        hints(&format!("import svc.UserService;\n{body}")),
+        ["cfml-imported-component:svc.UserService"]
+    );
+    assert_eq!(
+        hints(&format!("IMPORT svc.UserService;\n{body}")),
+        ["cfml-imported-component:svc.UserService"]
+    );
+    let mixed = format!("// IMPORT decoy.Fake;\n/* untouched */ iMpOrT svc.UserService;\n{body}");
+    assert_eq!(hints(&mixed), ["cfml-imported-component:svc.UserService"]);
+    let parsed = extract("handlers/Run.cfc", &mixed, "cfml").unwrap();
+    let imports = parsed
+        .nodes
+        .iter()
+        .filter(|n| n.kind == "import")
+        .collect::<Vec<_>>();
+    assert_eq!(imports.len(), 1);
+    assert_eq!(
+        (
+            imports[0].name.as_str(),
+            imports[0].start_line,
+            imports[0].start_column
+        ),
+        ("svc.UserService", 2, 16)
+    );
+    assert_eq!(hints(body), ["cfml-component:UserService"]);
+    assert_eq!(
+        hints(&format!("import svc.Other;\n{body}")),
+        ["cfml-component:UserService"]
+    );
+    for prefix in [
+        "import svc.*;\n",
+        "IMPORT svc.*;\n",
+        "IMPORT svc.UserService as UserService;\n",
+        "import svc.UserService;\nIMPORT other.USERSERVICE;\n",
+        "import svc.UserService;\nimport other.USERSERVICE;\n",
+        "import svc.UserService;\nimport svc.UserService;\n",
+    ] {
+        assert!(hints(&format!("{prefix}{body}")).is_empty(), "{prefix}");
+    }
+    let nested = format!(
+        "import svc.UserService;\n{}",
+        body.replace(
+            "component {",
+            "component { function other(){ IMPORT other.UserService; }"
+        )
+    );
+    assert!(hints(&nested).is_empty());
+    let dotted = body.replace("UserService", "svc.UserService");
+    assert_eq!(hints(&dotted), ["cfml-component:svc.UserService"]);
+}
