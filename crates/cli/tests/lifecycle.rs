@@ -464,3 +464,6 @@ fn project_config_refuses_bad_types_alias_and_private_values_without_opening_arc
     assert_eq!(preview["written"], false);
     assert!(!path.exists());
 }
+
+#[path = "lifecycle/git_hook_binding.rs"]
+mod git_hook_binding;

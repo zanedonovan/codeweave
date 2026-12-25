@@ -1,0 +1,437 @@
+//! Exercise the real local CLI and its actual generated hook binding in a
+//! disposable checkout. No user's Git configuration or installed hook is read.
+use super::BIN;
+use cg_core::{Snapshot, Store};
+use serde_json::{json, Value};
+use std::fs;
+use std::os::unix::fs::{MetadataExt, PermissionsExt};
+use std::path::{Path, PathBuf};
+use std::process::{Command, Output};
+use tempfile::{tempdir, TempDir};
+
+struct Fixture {
+    _temp: TempDir,
+    root: PathBuf,
+    home: PathBuf,
+    db: PathBuf,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+struct Leaf {
+    bytes: Vec<u8>,
+    identity: (u64, u64),
+    mode: u32,
+}
+
+fn leaf(p: &Path) -> Option<Leaf> {
+    match fs::symlink_metadata(p) {
+        Ok(m) => {
+            assert!(m.is_file() && m.nlink() == 1, "{p:?}");
+            Some(Leaf {
+                bytes: fs::read(p).unwrap(),
+                identity: (m.dev(), m.ino()),
+                mode: m.permissions().mode(),
+            })
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
+        Err(e) => panic!("{p:?}: {e}"),
+    }
+}
+
+fn success(out: Output) -> Value {
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    serde_json::from_slice(&out.stdout).unwrap()
+}
+
+fn denied(out: Output, why: &str) {
+    assert!(!out.status.success());
+    assert!(out.stdout.is_empty(), "refusal emitted a partial reply");
+    let err = String::from_utf8_lossy(&out.stderr);
+    assert!(err.contains(why), "expected {why:?}: {err}");
+}
+
+impl Fixture {
+    fn new() -> Self {
+        let temp = tempdir().unwrap();
+        let base = temp.path().canonicalize().unwrap();
+        let root = base.join("checkout");
+        let home = base.join("home");
+        fs::create_dir(&root).unwrap();
+        fs::create_dir(&home).unwrap();
+        let f = Self {
+            _temp: temp,
+            root,
+            home,
+            db: base.join("graph.sqlite"),
+        };
+        f.init_git(&f.root);
+        f.source("original");
+        f.git(&f.root, &["add", "entry.py"]);
+        f.git(&f.root, &["commit", "-qm", "initial"]);
+        success(
+            f.cli(&f.root, "r")
+                .arg("index")
+                .arg(&f.root)
+                .output()
+                .unwrap(),
+        );
+        f
+    }
+
+    fn isolated(&self, exe: &str, cwd: &Path) -> Command {
+        let mut c = Command::new(exe);
+        c.current_dir(cwd);
+        // Keep the collector's existing LLVM_PROFILE_FILE, but never inherit
+        // a caller's repo selection or Git configuration.
+        for (k, _) in std::env::vars_os() {
+            let kstr = k.to_string_lossy();
+            if kstr.starts_with("GIT_")
+                || kstr.starts_with("CODEWEAVE_")
+                || kstr.starts_with("SPANNERCG_")
+            {
+                c.env_remove(k);
+            }
+        }
+        c.env("HOME", &self.home)
+            .env("XDG_CONFIG_HOME", &self.home)
+            .env("XDG_CACHE_HOME", self.home.join("cache"))
+            .env("GIT_CONFIG_NOSYSTEM", "1")
+            .env("GIT_CONFIG_GLOBAL", "/dev/null");
+        c
+    }
+
+    fn git(&self, cwd: &Path, args: &[&str]) {
+        let out = self
+            .isolated("/usr/bin/git", cwd)
+            .args(args)
+            .output()
+            .unwrap();
+        assert!(
+            out.status.success(),
+            "{args:?}: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+    }
+
+    fn init_git(&self, root: &Path) {
+        self.git(root, &["init", "-q", "-b", "main"]);
+        for (k, v) in [
+            ("user.name", "Codeweave Fixture"),
+            ("user.email", "fixture@example.invalid"),
+            ("commit.gpgsign", "false"),
+            ("maintenance.auto", "false"),
+            ("maintenance.autoDetach", "false"),
+            ("gc.auto", "0"),
+            ("gc.autoDetach", "false"),
+        ] {
+            self.git(root, &["config", "--local", k, v]);
+        }
+    }
+
+    fn cli(&self, cwd: &Path, repo: &str) -> Command {
+        let mut c = self.isolated(BIN, cwd);
+        c.arg("--db").arg(&self.db).args(["--repo", repo]);
+        c
+    }
+
+    fn hooks(&self, cwd: &Path, repo: &str, action: &str, args: &[&str]) -> Output {
+        self.cli(cwd, repo)
+            .arg("git-hooks")
+            .arg(cwd)
+            .args(["--action", action])
+            .args(args)
+            .output()
+            .unwrap()
+    }
+
+    fn hook(&self, name: &str) -> PathBuf {
+        self.root.join(".git/hooks").join(name)
+    }
+
+    fn lock(&self) -> PathBuf {
+        self.root.join(".git/.codeweave-git-hooks.lock")
+    }
+
+    fn source(&self, name: &str) {
+        fs::write(
+            self.root.join("entry.py"),
+            format!("def {name}():\n    return 1\n"),
+        )
+        .unwrap();
+    }
+
+    fn snapshot(&self) -> Snapshot {
+        Store::open_read_only(&self.db)
+            .unwrap()
+            .snapshot("r")
+            .unwrap()
+            .unwrap()
+    }
+
+    fn install_commit(&self) {
+        let result = success(self.hooks(
+            &self.root,
+            "r",
+            "install",
+            &["--hook", "post-commit", "--apply"],
+        ));
+        assert_eq!(result["changed"], json!(["post-commit"]));
+        assert_eq!(result["installed"], json!(["post-commit"]));
+        assert_eq!(result["written"], true);
+    }
+
+    // Consume the exact token emitted by the product's managed hook. Never
+    // manufacture a token, infer another root or invoke a fixture application.
+    fn binding(&self) -> String {
+        let hook = fs::read_to_string(self.hook("post-commit")).unwrap();
+        let (_, tail) = hook.split_once("git-hook-refresh --binding '").unwrap();
+        let (token, _) = tail.split_once('\'').unwrap();
+        assert!(
+            !token.is_empty()
+                && token
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-'))
+        );
+        token.into()
+    }
+
+    fn refresh(&self, cwd: &Path, repo: &str, token: &str) -> Output {
+        self.cli(cwd, repo)
+            .args(["git-hook-refresh", "--binding", token])
+            .output()
+            .unwrap()
+    }
+
+    fn untouched(&self, before: &Snapshot, commit: &Option<Leaf>, lock: &Option<Leaf>) {
+        assert_eq!(&self.snapshot(), before);
+        assert_eq!(&leaf(&self.hook("post-commit")), commit);
+        assert_eq!(&leaf(&self.lock()), lock);
+        assert!(leaf(&self.hook("post-merge")).is_none());
+        assert!(leaf(&self.hook("post-checkout")).is_none());
+    }
+}
+
+#[test]
+fn explicit_git_hook_subset_and_refused_options_never_change_local_state() {
+    let f = Fixture::new();
+    let before = f.snapshot();
+    let lock = leaf(&f.lock());
+    assert!(lock.is_none());
+    let absent = success(f.hooks(&f.root, "r", "status", &[]));
+    assert_eq!(absent["installed"], json!([]));
+    let refused = [
+        ("status", vec!["--apply"], "status is always read-only"),
+        (
+            "status",
+            vec!["--exclude", "ignored.py"],
+            "refresh profile applies only to installation",
+        ),
+        (
+            "remove",
+            vec!["--store-source", "--apply"],
+            "refresh profile applies only to installation",
+        ),
+        (
+            "install",
+            vec!["--hook", "post-commit", "--hook", "post-commit", "--apply"],
+            "duplicate Git hook selection",
+        ),
+    ];
+    for (action, args, why) in &refused {
+        denied(f.hooks(&f.root, "r", action, args), why);
+        f.untouched(&before, &None, &lock);
+    }
+    f.install_commit();
+    let commit = leaf(&f.hook("post-commit"));
+    assert!(commit.is_some());
+    let lock = leaf(&f.lock());
+    let selected = success(f.hooks(
+        &f.root,
+        "r",
+        "status",
+        &["--hook", "post-merge", "--hook", "post-checkout"],
+    ));
+    assert_eq!(selected["installed"], json!([]));
+    assert_eq!(selected["written"], false);
+    let status = success(f.hooks(&f.root, "r", "status", &[]));
+    assert_eq!(status["installed"], json!(["post-commit"]));
+    let preview = success(f.hooks(&f.root, "r", "install", &["--hook", "post-merge"]));
+    assert_eq!(preview["planned"], json!(["post-merge"]));
+    assert_eq!(preview["installed"], json!([]));
+    assert_eq!(preview["changed"], json!([]));
+    assert_eq!(preview["written"], false);
+    f.untouched(&before, &commit, &lock);
+    for (action, args, why) in &refused {
+        denied(f.hooks(&f.root, "r", action, args), why);
+        f.untouched(&before, &commit, &lock);
+    }
+    let absent = success(f.hooks(
+        &f.root,
+        "r",
+        "remove",
+        &["--hook", "post-checkout", "--apply"],
+    ));
+    assert_eq!(absent["changed"], json!([]));
+    assert_eq!(absent["written"], false);
+    f.untouched(&before, &commit, &lock);
+    let removed = success(f.hooks(
+        &f.root,
+        "r",
+        "remove",
+        &["--hook", "post-commit", "--apply"],
+    ));
+    assert_eq!(removed["changed"], json!(["post-commit"]));
+    assert!(leaf(&f.hook("post-commit")).is_none());
+    assert_eq!(f.snapshot(), before);
+}
+
+#[test]
+fn exact_git_hook_binding_refuses_other_repo_root_and_remapped_checkout_then_recovers() {
+    let f = Fixture::new();
+    f.install_commit();
+    let before = f.snapshot();
+    let commit = leaf(&f.hook("post-commit"));
+    let lock = leaf(&f.lock());
+    let token = f.binding();
+    denied(
+        f.hooks(
+            &f.root,
+            "other",
+            "remove",
+            &["--hook", "post-commit", "--apply"],
+        ),
+        "installed Git hook does not match the selected checkout/archive/repository",
+    );
+    f.untouched(&before, &commit, &lock);
+    f.source("after_authorized_refresh");
+    denied(
+        f.refresh(&f.root, "other", &token),
+        "installed Git hook does not match the selected checkout/archive/repository",
+    );
+    f.untouched(&before, &commit, &lock);
+
+    let foreign = f.root.parent().unwrap().join("foreign");
+    fs::create_dir(&foreign).unwrap();
+    f.init_git(&foreign);
+    let copied = foreign.join(".git/hooks/post-commit");
+    fs::copy(f.hook("post-commit"), &copied).unwrap();
+    let other_leaf = leaf(&copied);
+    denied(
+        f.hooks(
+            &foreign,
+            "r",
+            "remove",
+            &["--hook", "post-commit", "--apply"],
+        ),
+        "installed Git hook does not match the selected checkout/archive/repository",
+    );
+    assert_eq!(leaf(&copied), other_leaf);
+    assert!(leaf(&foreign.join(".git/.codeweave-git-hooks.lock")).is_none());
+    denied(
+        f.refresh(&foreign, "r", &token),
+        "Git hook must run from its exact bound checkout",
+    );
+    f.untouched(&before, &commit, &lock);
+
+    let config = f.root.join("spannercg.json");
+    fs::write(&config, r#"{"repoId":"other"}"#).unwrap();
+    denied(
+        f.refresh(&f.root, "r", &token),
+        "checkout config selects another repository",
+    );
+    f.untouched(&before, &commit, &lock);
+    fs::remove_file(config).unwrap();
+    let result = success(f.refresh(&f.root, "r", &token));
+    assert_eq!(result["published"], true);
+    let after = f.snapshot();
+    assert_ne!(after.revision, before.revision);
+    assert!(after
+        .files
+        .iter()
+        .flat_map(|x| &x.nodes)
+        .any(|n| n.name == "after_authorized_refresh"));
+    assert!(!after
+        .files
+        .iter()
+        .flat_map(|x| &x.nodes)
+        .any(|n| n.name == "original"));
+    assert_eq!(leaf(&f.hook("post-commit")), commit);
+    assert_eq!(leaf(&copied), other_leaf);
+}
+
+// This is an authored SCIP wire-format fixture, not a compiler-run claim. Its
+// ordinary CLI publication is the overlay guard's real governing precondition.
+fn var(mut n: usize) -> Vec<u8> {
+    let mut out = vec![];
+    while n > 127 {
+        out.push((n as u8 & 127) | 128);
+        n >>= 7;
+    }
+    out.push(n as u8);
+    out
+}
+fn field(tag: usize, bytes: &[u8]) -> Vec<u8> {
+    [var(tag * 8 + 2), var(bytes.len()), bytes.to_vec()].concat()
+}
+fn scip_entry() -> Vec<u8> {
+    let occ = field(
+        2,
+        &[
+            field(1, &[0, 4, 12]),
+            field(2, b"scip-python pip local 1 module/original()."),
+            vec![3 * 8, 1],
+        ]
+        .concat(),
+    );
+    field(2, &[field(1, b"entry.py"), occ, vec![6 * 8, 1]].concat())
+}
+
+#[test]
+fn actual_scip_overlay_blocks_install_and_existing_hook_refresh_but_allows_removal() {
+    let f = Fixture::new();
+    f.install_commit();
+    let token = f.binding();
+    let commit = leaf(&f.hook("post-commit"));
+    let lock = leaf(&f.lock());
+    let artifact = f.root.parent().unwrap().join("authored.scip");
+    fs::write(&artifact, scip_entry()).unwrap();
+    let report = success(
+        f.cli(&f.root, "r")
+            .arg("index")
+            .arg(&f.root)
+            .arg("--scip")
+            .arg(&artifact)
+            .output()
+            .unwrap(),
+    );
+    assert_eq!(report["scip"]["coveredFiles"], 1);
+    let protected = f.snapshot();
+    assert!(protected.revision.starts_with("cg1-scip:"));
+    f.source("not_authorized_without_explicit_overlay_sync");
+    let why = "Git hooks cannot refresh a compiler-overlay snapshot; use explicit sync";
+    denied(
+        f.hooks(
+            &f.root,
+            "r",
+            "install",
+            &["--hook", "post-merge", "--apply"],
+        ),
+        why,
+    );
+    f.untouched(&protected, &commit, &lock);
+    denied(f.refresh(&f.root, "r", &token), why);
+    f.untouched(&protected, &commit, &lock);
+    let removed = success(f.hooks(
+        &f.root,
+        "r",
+        "remove",
+        &["--hook", "post-commit", "--apply"],
+    ));
+    assert_eq!(removed["changed"], json!(["post-commit"]));
+    assert!(leaf(&f.hook("post-commit")).is_none());
+    assert_eq!(f.snapshot(), protected);
+}
