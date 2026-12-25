@@ -1,0 +1,69 @@
+{
+  "scope": "QA-only requalification of the same 29 unchanged original receiver-resolution invocations across nine declarations; no new denominator or overall parity claim",
+  "product_commit": "7cab10fa5b2cf47187807d7b9e54a4b8030595bc",
+  "product_tree": "1e6383b30b07e2e857eb64aea23808bee7ab14d9",
+  "binary_sha256": "c01cb9bb7183bc42454009cdc52e59aa533de0a43c5b63fcd2f6e5c901c308d3",
+  "historical_report_sha256": "33388d143fdd98ddb18612c20dd92bfe72da38e732dc122bc2787911412166ad",
+  "comparison_sha256": "dd54e7772f6510747f7565e9693889edd84fc5f3ea5ac470b5beb48df0efa8f8",
+  "actual_rejected_terminal_sha256": "9652d0f1a2cd770b1195fc2f87b867bce57baf14d0e6781a1829c746a1839d60",
+  "offline_revalidation_terminal_sha256": "d0d6975a969b8b529b4577789459722bade6737b10415c0739107ac57a779ca7",
+  "recovery": "Both actual lanes finished; a dictionary-valued parameter identity caused a host postprocess TypeError. The original rejection is preserved. Canonical JSON identity, raw Vitest outputs, exact child ownership and final source/dependency/binary fence were revalidated offline without invoking a new test.",
+  "postprocess_new_test_launches": 0,
+  "invocations": 29,
+  "reference_passed": 29,
+  "historical_native_passed": 17,
+  "current_native_passed": 27,
+  "declarations": 9,
+  "historical_all_passing_declarations": 5,
+  "current_all_passing_declarations": 7,
+  "regressions": 0,
+  "actual_lanes": [
+    {
+      "label": "reference",
+      "actual_rc": 0,
+      "ownership_qualified": true,
+      "owned_drain": true,
+      "adopted_count": 0,
+      "stdout_sha256": "4520840684b0deb41504c8205a73c9ec58d948678ff79b83a8c65535ce222cbf",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "samples_sha256": "b69bc8aeed8e02d7d8bfe873fd6a746adb9af8086242779772d069ba64523a67",
+      "copied_cli": "c01cb9bb7183bc42454009cdc52e59aa533de0a43c5b63fcd2f6e5c901c308d3",
+      "raw_reporter_sha256": "04559186fc932fed7f1bcbb24fcdd0049896a0e5e7a154b9fcb64f5e6ae734df",
+      "lifecycle_sha256": "b4b290d856ccc3e026313eea65edc86283b59d1ff6fe774dbed968e4cd66d3bf",
+      "config_sha256": "1adb657794e18a83132d09df7e37f8e07a2c1166c9ecf5bf1b1e951dab23e66e",
+      "has_assertions_guard": true
+    },
+    {
+      "label": "native",
+      "actual_rc": 1,
+      "ownership_qualified": true,
+      "owned_drain": true,
+      "adopted_count": 0,
+      "stdout_sha256": "aefe8f71dd228c510ed647669656c10f46228d52a162ddd929c5a17127784319",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "samples_sha256": "d631341319bd5915086805ae2e4807dc169965ebb9e8152a50f9f547107fd514",
+      "copied_cli": "c01cb9bb7183bc42454009cdc52e59aa533de0a43c5b63fcd2f6e5c901c308d3",
+      "raw_reporter_sha256": "bea3f42c1780ffb2ca078d338c28b43dc7818cb2d0b5900deeed330204d434bc",
+      "lifecycle_sha256": "4c248caf83781eadf2a1845e995f23b7e21a3f0c355ce514cf05346b5c766ef3",
+      "config_sha256": "c8623d1e45193bd884ef76ebc81f8d984b881bccdcd5512f27c090630fe208f6",
+      "has_assertions_guard": true
+    }
+  ],
+  "remaining_raw_failures": [
+    {
+      "line": 1970,
+      "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a local-variable method call — C# (var x = new T)",
+      "old": "failed",
+      "new": "failed",
+      "new_phase": "body_assertion_failed"
+    },
+    {
+      "line": 2115,
+      "title": "Resolution Module Local-variable receiver-type inference (#1108) resolves a PascalCase method call without self-matching the annotation pattern — Luau (#1124)",
+      "old": "failed",
+      "new": "failed",
+      "new_phase": "body_assertion_failed"
+    }
+  ],
+  "interpretation": "Cumulative changes since the historical snapshot, not attributed to the latest product commit. Raw assertion failures remain red."
+}
