@@ -29,6 +29,17 @@ def launch_config(plugin):
     return versions.pop(), tuple(server["args"])
 
 
+def launch_binary(binary, alias=None):
+    """Keep the caller's validated private launcher path when explicitly requested."""
+    resolved = binary.resolve(strict=True)
+    if alias is None:
+        return resolved
+    if (not alias.is_absolute() or alias.name != "codeweave" or not alias.is_symlink()
+            or alias.resolve(strict=True) != resolved):
+        raise ValueError("launch alias must name the exact requested binary")
+    return alias
+
+
 def smoke(binary, plugin):
     version, args = launch_config(plugin)
     with tempfile.TemporaryDirectory(prefix="codeweave-plugin-") as directory:
@@ -82,5 +93,6 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binary",type=Path)
     parser.add_argument("--plugin", type=Path, default=ROOT/"plugin", help="matching installed or source plugin directory")
+    parser.add_argument("--launch-alias", type=Path, help="explicit private codeweave alias to the exact binary")
     opt=parser.parse_args()
-    smoke(opt.binary.resolve(strict=True), opt.plugin.resolve(strict=True))
+    smoke(launch_binary(opt.binary, opt.launch_alias), opt.plugin.resolve(strict=True))

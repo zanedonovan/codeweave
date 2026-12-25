@@ -59,5 +59,23 @@ def run(cli,pkg):
                     A=a,B_changed_local_source_without_reinstall=b,remove_preserves_source_unregisters_both=True,
                     qualification='Linux, Pi install/list/remove plus its real fresh resource loader; controlled local package mutable in place. The returned descriptor was separately exercised over stdio (not a model session or an archive upgrade); Pi mcp list reads direct configs, not an oracle for extension registration. No real user profile, external network for Pi, or AGY test.')
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('binary',type=Path);p.add_argument('pi_package',type=Path);p.add_argument('output',type=Path);a=p.parse_args()
-    d=run(a.binary.resolve(),a.pi_package.resolve());a.output.write_text(json.dumps(d,indent=2)+'\n');print(d['version'],d['remove_preserves_source_unregisters_both'])
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('binary',type=Path);p.add_argument('pi_package',type=Path);p.add_argument('output',type=Path)
+    p.add_argument('--exact-assets',type=Path,help='verify current matching source/installed/archive assets instead of synthetic A/B variants')
+    p.add_argument('--node',type=Path,help='explicit trusted Node executable for current-assets mode')
+    for flag in ('binary','node','pi-cli','pi-manifest'):
+        p.add_argument('--'+flag+'-sha256')
+    a=p.parse_args()
+    pins={'binary':a.binary_sha256,'node':a.node_sha256,'piCli':a.pi_cli_sha256,'piManifest':a.pi_manifest_sha256}
+    if a.exact_assets is not None:
+        if a.node is None or any(v is None for v in pins.values()):
+            p.error('current-assets mode requires --node and all four SHA256 values')
+        if a.output.exists() or a.output.is_symlink():p.error('current-assets receipt path must not already exist')
+        from pi_current import run as run_current
+        d=run_current(a.binary,a.pi_package,a.node,a.exact_assets,pins)
+        with a.output.open('x') as out:out.write(json.dumps(d,indent=2)+'\n')
+        print(d['version'],d['installedListedLoadedRemoved'])
+    else:
+        if a.node is not None or any(v is not None for v in pins.values()):
+            p.error('explicit runtime pins require --exact-assets')
+        d=run(a.binary.resolve(),a.pi_package.resolve());a.output.write_text(json.dumps(d,indent=2)+'\n');print(d['version'],d['remove_preserves_source_unregisters_both'])
