@@ -1,5 +1,6 @@
-//! Local upstream-facing CLI profile. Neither the MCP catalog nor HTTP uses this module.
+//! Local operator profiles. Checkout reads are never enabled by an MCP request or HTTP.
 mod checkout;
+pub(crate) mod freshness;
 pub(crate) mod observation;
 use anyhow::{ensure, Context, Result};
 use cg_core::{ReadView, Store};

@@ -18,6 +18,32 @@ impl Store {
         self.cancellable_read_view(tool, stop, |view| view.query(repo, tool, args))
     }
 
+    /// Local library callback over a graph response and the same pinned read view.
+    /// No new query or filesystem authority is accepted by the graph surface.
+    pub fn query_observed_cancellable(
+        &self,
+        repo: &str,
+        tool: &str,
+        args: &Value,
+        stop: impl Fn() -> bool + Send + 'static,
+        observe: impl FnOnce(&ReadView<'_>, &mut Value) -> Result<()>,
+    ) -> Result<Value> {
+        ensure!(matches!(tool, "node" | "explore"), "invalid observed tool");
+        self.cancellable_read_view(tool, stop, |view| {
+            let mut response = view.query(Some(repo), tool, args)?;
+            observe(view, &mut response)?;
+            if tool == "explore" {
+                crate::explore_budget::account(&mut response)?;
+                let budget = crate::explore_budget::Budget::for_repo(&view.transaction, repo)?;
+                ensure!(
+                    crate::explore_budget::fits(&response, budget.total),
+                    "source freshness diagnostic exceeds explore output budget; narrow query"
+                );
+            }
+            Ok(response)
+        })
+    }
+
     /// Authorize an operator-selected local checkout and read its graph in a single WAL snapshot.
     pub fn query_checkout_cancellable(
         &self,

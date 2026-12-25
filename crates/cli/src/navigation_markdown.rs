@@ -136,7 +136,29 @@ fn snapshot(v: &Value) -> String {
         writeln!(out, "**Worktree notice:** {}", inline(notice))
             .expect("String formatting cannot fail");
     }
+    if v.get("sourceFreshness").is_some() {
+        out.push_str("Source freshness: sampled checkout files only; all graph locations and any displayed source refer to the indexed revision, not current live text. Unchecked locations may be shifted.\n");
+    }
     out
+}
+
+fn freshness_note(v: &Value, repo: &str, path: &str) -> Option<&'static str> {
+    let freshness = v.get("sourceFreshness")?;
+    let result = if v["repo"] == repo {
+        freshness["files"]
+            .as_array()?
+            .iter()
+            .find(|f| f["path"] == path)
+            .and_then(|f| f["checkout"].as_str())
+    } else {
+        None
+    };
+    Some(match result {
+        Some("matched") => "Checkout bytes matched the indexed digest when sampled.",
+        Some("drifted") => "File changed on disk after it was last indexed; line references may be shifted. Sync first.",
+        Some("absent") => "Indexed file is absent from checkout; sync first.",
+        _ => "Checkout freshness not inspected; source and locations are archived only.",
+    })
 }
 
 fn revision<'a>(v: &'a Value, repo: &str) -> Result<&'a str> {
@@ -228,6 +250,9 @@ fn node(v: &Value) -> Result<String> {
     let mut out = snapshot(v);
     if let Some(path) = v["file"].as_str() {
         writeln!(out, "\n**{}**", span(path))?;
+        if let Some(note) = freshness_note(v, field(v, "repo"), path) {
+            writeln!(out, "{note}")?;
+        }
         let dependency_header_at = out.len();
         let c = &v["code"];
         if c["available"] == true && c["origin"] == "indexedSnapshot" && c["withheld"] != true {
@@ -327,6 +352,9 @@ fn node(v: &Value) -> Result<String> {
                     inline(repo),
                     inline(rev)
                 );
+                if let Some(note) = freshness_note(v, repo, field(n, "filePath")) {
+                    writeln!(block, "{note}")?;
+                }
                 let c = &n["code"];
                 if let Some(body) = text(c) {
                     block.push_str(&fenced(body, field(n, "language"), true));
@@ -725,6 +753,9 @@ fn explore_view(
                 inline(repo),
                 inline(rev)
             )?;
+        }
+        if let Some(note) = freshness_note(v, repo, path) {
+            writeln!(out, "{note}")?;
         }
         for n in g {
             writeln!(

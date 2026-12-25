@@ -71,7 +71,7 @@ impl Service {
         cancel: Option<CancellationToken>,
         access: &crate::archive_access::ReadAccess,
     ) -> Result<Value> {
-        self.query_from_local(name, args, cancel, access, None)
+        self.query_from_local(name, args, cancel, access, None, None)
     }
     fn query_from_local(
         &self,
@@ -80,6 +80,7 @@ impl Service {
         cancel: Option<CancellationToken>,
         access: &crate::archive_access::ReadAccess,
         working: Option<&crate::worktree::LocalRoots>,
+        freshness: Option<&crate::compat::freshness::LocalFreshness>,
     ) -> Result<Value> {
         catalog::validate(name, args)?;
         if let Some(path) = args["projectPath"].as_str() {
@@ -116,6 +117,13 @@ impl Service {
                 });
             }
         }
+        if let (Some(freshness), Some(selected)) = (freshness, self.repo.as_deref()) {
+            if repo == Some(selected) && matches!(name, "node" | "explore") {
+                return access.run(&self.db, |store| {
+                    freshness.query(store, selected, name, args, cancel)
+                });
+            }
+        }
         access.run(&self.db, |store| match cancel {
             Some(ct) => store.query_cancellable(repo, name, args, move || ct.is_cancelled()),
             None => store.query(repo, name, args),
@@ -133,6 +141,7 @@ pub struct GraphHandler {
     local_worktree: Option<Arc<crate::worktree::LocalRoots>>,
     local_navigation: bool,
     tool_validation_result: bool,
+    local_freshness: Option<Arc<crate::compat::freshness::LocalFreshness>>,
     watch: Option<Arc<crate::watch_queue::Queue>>,
 }
 impl GraphHandler {
@@ -144,6 +153,7 @@ impl GraphHandler {
             local_worktree: None,
             local_navigation: false,
             tool_validation_result: false,
+            local_freshness: None,
             watch: None,
         }
     }
@@ -160,6 +170,13 @@ impl GraphHandler {
     pub(crate) fn with_tool_validation_result(mut self, enabled: bool) -> Self {
         self.tool_validation_result = enabled;
         self
+    }
+    pub(crate) fn with_local_freshness(mut self, root: Option<&Path>) -> Result<Self> {
+        self.local_freshness = root
+            .map(crate::compat::freshness::LocalFreshness::new)
+            .transpose()?
+            .map(Arc::new);
+        Ok(self)
     }
     #[cfg(test)]
     pub(crate) fn pending_available(&self) -> Option<usize> {
@@ -210,6 +227,9 @@ impl ServerHandler for GraphHandler {
         let mut instructions = self.service.instructions();
         if self.local_navigation {
             instructions.push_str(" Local navigation accepts exact node IDs and the current revision only in the configured repository; it never reads source from a checkout.");
+        }
+        if self.local_freshness.is_some() {
+            instructions.push_str(" Local node/explore may additionally sample returned indexed files in the operator-bound checkout for digest freshness; snippets and line references remain archived evidence, never live text.");
         }
         info(instructions)
     }
@@ -290,10 +310,17 @@ impl ServerHandler for GraphHandler {
         let service = self.service.clone();
         let access = self.access.clone();
         let working = self.local_worktree.clone();
+        let freshness = self.local_freshness.clone();
         let watch = self.watch.clone();
         let reply = run_job(self.admission.clone(), ctx.ct, move |ct| {
-            let response =
-                service.query_from_local(name, &args, Some(ct), &access, working.as_deref())?;
+            let response = service.query_from_local(
+                name,
+                &args,
+                Some(ct),
+                &access,
+                working.as_deref(),
+                freshness.as_deref(),
+            )?;
             let text = bounded_json(&response)?;
             let text = if service.catalog.response_format()
                 == crate::navigation_markdown::ResponseFormat::Markdown

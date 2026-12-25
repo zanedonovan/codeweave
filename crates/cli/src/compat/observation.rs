@@ -42,7 +42,16 @@ pub fn observe_source(
     root: Option<&Path>,
 ) -> Result<SourceObservation> {
     let dir = root.map(Checkout::open).transpose()?;
-    if let Some(dir) = &dir {
+    observe_held(view, repo, path, dir.as_ref())
+}
+
+pub(super) fn observe_held(
+    view: &ReadView<'_>,
+    repo: &str,
+    path: &str,
+    dir: Option<&Checkout>,
+) -> Result<SourceObservation> {
+    if let Some(dir) = dir {
         view.checkout_repo(Some(repo), &dir.binding()?)?;
     }
     let revision = view.snapshot_revision(repo)?;
@@ -56,7 +65,7 @@ pub fn observe_source(
         IndexedSource::NotIndexed => result.origin = SourceOrigin::NotIndexed,
         IndexedSource::Withheld => result.origin = SourceOrigin::Withheld,
         IndexedSource::Available { sha256, retained } => {
-            if let Some(dir) = &dir {
+            if let Some(dir) = dir {
                 #[cfg(unix)]
                 match sample(dir, path, |file| Checkout::matched_bytes(file, &sha256))? {
                     Some(Some(text)) => {

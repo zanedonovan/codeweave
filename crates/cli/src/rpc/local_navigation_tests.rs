@@ -1401,3 +1401,290 @@ async fn local_tool_validation_result_preserves_checks_and_preworker_authority()
     unchanged(&f.db, before)?;
     Ok(())
 }
+
+#[cfg(unix)]
+fn freshness_handler(
+    db: &Path,
+    root: &Path,
+    enabled: bool,
+    markdown: bool,
+) -> Result<GraphHandler> {
+    let service = Service {
+        db: db.to_owned(),
+        repo: Some("fresh".into()),
+        root: Some(root.canonicalize()?),
+        catalog: Catalog::new(Some("all"))?,
+    };
+    let service = if markdown {
+        service.with_response_format(crate::navigation_markdown::ResponseFormat::Markdown)
+    } else {
+        service
+    };
+    GraphHandler::new(service, Arc::new(Semaphore::new(SLOTS)))
+        .with_local_freshness(enabled.then_some(root))
+}
+
+#[cfg(unix)]
+async fn freshness_text(peer: &Peer<RoleClient>, tool: &str, a: Value) -> Result<String> {
+    Ok(one_text(validation_call(peer, tool, a).await?, false))
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn local_source_freshness_samples_bytes_same_size_mtime_and_resync() -> Result<()> {
+    use std::fs::{File, FileTimes};
+    const OLD: &str = "export function freshnessTarget(): string {\n  return 'ARCHIVED_ONLY';\n}\n";
+    const NEW: &str = "export function freshnessTarget(): string {\n  return 'CURRENT__ONLY';\n}\n";
+    assert_eq!(OLD.len(), NEW.len());
+    for store_source in [false, true] {
+        let d = tempdir()?;
+        let root = d.path().canonicalize()?.join("repo");
+        fs::create_dir(&root)?;
+        let file = root.join("a.ts");
+        fs::write(&file, OLD)?;
+        let indexed_mtime = file.metadata()?.modified()?;
+        let db = d.path().join("graph.sqlite");
+        let options = cg_indexer::IndexOptions {
+            store_source,
+            ..Default::default()
+        };
+        let mut writer = Store::open(&db)?;
+        cg_indexer::index_held(
+            &mut writer,
+            &root,
+            fs::File::open(&root)?,
+            "fresh",
+            &options,
+        )?;
+        drop(writer);
+        let s = Session::start(freshness_handler(&db, &root, true, false)?).await;
+        let m = Session::start(freshness_handler(&db, &root, true, true)?).await;
+        let default = Session::start(freshness_handler(&db, &root, false, false)?).await;
+        let node = json!({"symbol":"freshnessTarget","includeCode":true});
+        let explore = json!({"query":"freshnessTarget"});
+        let read = |text: String| -> Value { serde_json::from_str(&text).unwrap() };
+        let initial = read(freshness_text(s.peer(), "spannercg_node", node.clone()).await?);
+        assert_eq!(
+            initial["sourceFreshness"]["files"],
+            json!([{"path":"a.ts","checkout":"matched"}])
+        );
+        assert_eq!(initial["sourceFreshness"]["revision"], initial["revision"]);
+        assert_eq!(initial["nodes"][0]["code"]["available"], store_source);
+        assert_eq!(initial.to_string().contains("ARCHIVED_ONLY"), store_source);
+        let rev = initial["revision"].clone();
+        fs::write(&file, OLD)?;
+        let identical = read(freshness_text(s.peer(), "spannercg_node", node.clone()).await?);
+        assert_eq!(identical, initial);
+
+        fs::write(&file, NEW)?;
+        File::options()
+            .write(true)
+            .open(&file)?
+            .set_times(FileTimes::new().set_modified(indexed_mtime))?;
+        assert_eq!(file.metadata()?.len(), OLD.len() as u64);
+        assert_eq!(file.metadata()?.modified()?, indexed_mtime);
+        let drifted = read(freshness_text(s.peer(), "spannercg_node", node.clone()).await?);
+        assert_eq!(drifted["revision"], rev);
+        assert_eq!(
+            drifted["sourceFreshness"]["files"],
+            json!([{"path":"a.ts","checkout":"drifted"}])
+        );
+        assert_eq!(drifted["nodes"][0]["code"]["available"], false);
+        assert!(!drifted.to_string().contains("ARCHIVED_ONLY"));
+        assert!(!drifted.to_string().contains("CURRENT__ONLY"));
+        let ex = read(freshness_text(s.peer(), "spannercg_explore", explore.clone()).await?);
+        assert_eq!(ex["revision"], rev);
+        assert_eq!(
+            ex["sourceFreshness"]["files"],
+            json!([{"path":"a.ts","checkout":"drifted"}])
+        );
+        assert_eq!(ex["sourceBytes"], 0);
+        assert_eq!(ex["counts"]["filesWithSource"], 0);
+        assert!(
+            !ex.to_string().contains("ARCHIVED_ONLY") && !ex.to_string().contains("CURRENT__ONLY")
+        );
+        for (tool, args) in [
+            ("spannercg_node", node.clone()),
+            ("spannercg_explore", explore.clone()),
+        ] {
+            let text = freshness_text(m.peer(), tool, args).await?;
+            assert!(text.contains("changed on disk after it was last indexed"));
+            assert!(text.contains("line references may be shifted"));
+            assert!(!text.contains("ARCHIVED_ONLY") && !text.contains("CURRENT__ONLY"));
+        }
+        let ordinary = read(freshness_text(default.peer(), "spannercg_node", node.clone()).await?);
+        assert!(ordinary.get("sourceFreshness").is_none());
+        assert_eq!(ordinary.to_string().contains("ARCHIVED_ONLY"), store_source);
+        assert!(!ordinary.to_string().contains("CURRENT__ONLY"));
+
+        fs::remove_file(&file)?;
+        let absent = read(freshness_text(s.peer(), "spannercg_node", node.clone()).await?);
+        assert_eq!(
+            absent["sourceFreshness"]["files"],
+            json!([{"path":"a.ts","checkout":"absent"}])
+        );
+        fs::write(&file, NEW)?;
+        let mut writer = Store::open(&db)?;
+        cg_indexer::index_held(
+            &mut writer,
+            &root,
+            fs::File::open(&root)?,
+            "fresh",
+            &options,
+        )?;
+        drop(writer);
+        let fresh = read(freshness_text(s.peer(), "spannercg_node", node.clone()).await?);
+        assert_ne!(fresh["revision"], rev);
+        assert_eq!(
+            fresh["sourceFreshness"]["files"],
+            json!([{"path":"a.ts","checkout":"matched"}])
+        );
+        assert_eq!(fresh.to_string().contains("CURRENT__ONLY"), store_source);
+        assert!(!fresh.to_string().contains("ARCHIVED_ONLY"));
+        s.finish().await;
+        m.finish().await;
+        default.finish().await;
+    }
+    Ok(())
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn local_source_freshness_refuses_unbound_checkout_and_keeps_foreign_repo_archive_only(
+) -> Result<()> {
+    let d = tempdir()?;
+    let primary = d.path().canonicalize()?.join("selected");
+    let other = d.path().canonicalize()?.join("other");
+    for root in [&primary, &other] {
+        fs::create_dir(root)?;
+        fs::write(
+            root.join("a.ts"),
+            "export function freshnessTarget() { return 1; }\n",
+        )?;
+    }
+    let db = d.path().join("graph.sqlite");
+    let mut store = Store::open(&db)?;
+    let opts = cg_indexer::IndexOptions {
+        store_source: false,
+        ..Default::default()
+    };
+    cg_indexer::index_held(
+        &mut store,
+        &primary,
+        fs::File::open(&primary)?,
+        "fresh",
+        &opts,
+    )?;
+    cg_indexer::index_held(
+        &mut store,
+        &other,
+        fs::File::open(&other)?,
+        "foreign",
+        &opts,
+    )?;
+    drop(store);
+    let s = Session::start(freshness_handler(&db, &primary, true, false)?).await;
+    let u = Session::start(freshness_handler(&db, &other, true, false)?).await;
+    let args = json!({"symbol":"freshnessTarget","includeCode":true});
+    let error = one_text(
+        validation_call(u.peer(), "spannercg_node", args.clone()).await?,
+        true,
+    );
+    assert!(error.contains("checkout is not uniquely bound"));
+    let text = freshness_text(
+        s.peer(),
+        "spannercg_node",
+        json!({
+            "repo":"foreign","symbol":"freshnessTarget","includeCode":true
+        }),
+    )
+    .await?;
+    let foreign: Value = serde_json::from_str(&text)?;
+    assert_eq!(foreign["repo"], "foreign");
+    assert!(foreign.get("sourceFreshness").is_none());
+    assert_eq!(foreign["nodes"][0]["code"]["available"], false);
+    let denied = validation_call(
+        s.peer(),
+        "spannercg_node",
+        json!({
+            "projectPath":other,"symbol":"freshnessTarget","includeCode":true
+        }),
+    )
+    .await?;
+    assert!(one_text(denied, true).contains("outside configured project root"));
+    // Replacing an indexed file with a symlink is not a match and cannot expose bytes.
+    fs::remove_file(primary.join("a.ts"))?;
+    std::os::unix::fs::symlink(other.join("a.ts"), primary.join("a.ts"))?;
+    let response: Value =
+        serde_json::from_str(&freshness_text(s.peer(), "spannercg_node", args).await?)?;
+    assert_eq!(
+        response["sourceFreshness"]["files"],
+        json!([{"path":"a.ts","checkout":"notInspected"}])
+    );
+    assert_eq!(response["nodes"][0]["code"]["available"], false);
+    s.finish().await;
+    u.finish().await;
+    Ok(())
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn local_source_freshness_limits_distinct_paths_and_withholds_config() -> Result<()> {
+    let d = tempdir()?;
+    let root = d.path().canonicalize()?.join("repo");
+    fs::create_dir(&root)?;
+    for index in 0..6 {
+        fs::write(
+            root.join(format!("f{index}.ts")),
+            format!("export function sharedFreshness() {{ return {index}; }}\n"),
+        )?;
+    }
+    fs::write(root.join("protected.yml"), "password: P77_CONFIG_PRIVATE\n")?;
+    let db = d.path().join("graph.sqlite");
+    let mut store = Store::open(&db)?;
+    let opts = cg_indexer::IndexOptions {
+        store_source: false,
+        ..Default::default()
+    };
+    cg_indexer::index_held(&mut store, &root, fs::File::open(&root)?, "fresh", &opts)?;
+    drop(store);
+    let s = Session::start(freshness_handler(&db, &root, true, false)?).await;
+    let value: Value = serde_json::from_str(
+        &freshness_text(
+            s.peer(),
+            "spannercg_node",
+            json!({
+                "symbol":"sharedFreshness", "includeCode":true
+            }),
+        )
+        .await?,
+    )?;
+    assert_eq!(value["nodes"].as_array().unwrap().len(), 6);
+    let observations = value["sourceFreshness"]["files"].as_array().unwrap();
+    assert_eq!(observations.len(), 4);
+    assert_eq!(value["sourceFreshness"]["omittedFiles"], 2);
+    assert!(observations.iter().all(|f| f["checkout"] == "matched"));
+    let paths = observations
+        .iter()
+        .map(|f| f["path"].as_str().unwrap())
+        .collect::<BTreeSet<_>>();
+    assert_eq!(paths.len(), 4);
+    let protected: Value = serde_json::from_str(
+        &freshness_text(
+            s.peer(),
+            "spannercg_node",
+            json!({
+                "file":"protected.yml"
+            }),
+        )
+        .await?,
+    )?;
+    assert_eq!(
+        protected["sourceFreshness"]["files"],
+        json!([{"path":"protected.yml","checkout":"notInspected"}])
+    );
+    assert_eq!(protected["code"]["withheld"], true);
+    assert!(!protected.to_string().contains("P77_CONFIG_PRIVATE"));
+    s.finish().await;
+    Ok(())
+}

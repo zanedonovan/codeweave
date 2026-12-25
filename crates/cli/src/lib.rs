@@ -357,6 +357,13 @@ enum Cmd {
         /// Present rejected normal tool arguments as MCP tool errors (local stdio only).
         #[arg(long)]
         tool_validation_result: bool,
+        /// Sample indexed node/explore files in the fixed operator-selected checkout.
+        #[arg(
+            long,
+            requires = "project_root",
+            conflicts_with_all = ["local_navigation", "worktree_start"]
+        )]
+        source_freshness: bool,
         /// Diagnose a different local working tree. Requires a revision-bound --repo and --project-root.
         #[arg(long, requires = "project_root")]
         worktree_start: Option<PathBuf>,
@@ -702,6 +709,7 @@ pub fn run() -> Result<()> {
             worktree_start,
             local_navigation,
             tool_validation_result,
+            source_freshness,
             upstream_surface,
             response_format,
             queue_reads,
@@ -717,8 +725,24 @@ pub fn run() -> Result<()> {
                     "invalid repository"
                 );
             }
+            if source_freshness {
+                local_transport::require_explicit_selection(&matches, "serve --source-freshness")?;
+                ensure!(
+                    db != Path::new(":memory:") && db.is_file(),
+                    "source freshness requires an existing archive"
+                );
+                ensure!(
+                    repo.as_deref().is_some_and(local_transport::valid_identity),
+                    "invalid repository"
+                );
+            }
+            let freshness_root = if source_freshness {
+                project_root.as_deref()
+            } else {
+                None
+            };
             let handler = rpc::GraphHandler::new(
-                service(tools.as_deref(), project_root)?
+                service(tools.as_deref(), project_root.clone())?
                     .with_surface(upstream_surface, false)
                     .with_response_format(response_format),
                 std::sync::Arc::new(tokio::sync::Semaphore::new(rpc::SLOTS)),
@@ -727,6 +751,7 @@ pub fn run() -> Result<()> {
                 .with_queue(queue_reads)
                 .with_local_navigation(local_navigation)
                 .with_tool_validation_result(tool_validation_result)
+                .with_local_freshness(freshness_root)?
                 .with_local_worktree(worktree_start)?;
             if !stdio_startup::admit()? {
                 return Ok(());

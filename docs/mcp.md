@@ -106,3 +106,27 @@ codeweave --db graph.sqlite --repo app http --listen 127.0.0.1:7317 --token-file
 ```
 
 The operator explicitly chooses Markdown for `node` and `explore`. All other tools return JSON; default `serve` and `http`, tool grants, authentication, and the foreground daemon's default output are unchanged. The official MCP response contains the real indexed text rather than a new tool or a live checkout read. Explicit file-source retention and protected configuration rules still apply. An authorized local worktree mismatch notice remains visible, and watcher metadata remains separate. See [explore](explore.md#optional-markdown) for limits and line numbering.
+
+### Optional local source freshness
+
+```sh
+codeweave --db graph.sqlite --repo demo serve --mcp --tools all \
+  --project-root /absolute/checkout --source-freshness
+```
+
+This Unix local-stdio-only profile checks the actual digest of up to four
+distinct primary-repository files returned by node or explore (at most four
+MiB each). The operator-selected checkout is held and must be bound to the
+indexed repository at the same revision. The check is per result, not a
+whole-checkout freshness guarantee; an edit after the sample can invalidate
+it. JSON includes `sourceFreshness` with that revision, sampled paths and
+`matched`, `drifted`, `absent` or `notInspected` verdicts. Additional eligible
+files are counted as omitted. Markdown labels the sampled files and warns
+that indexed lines may be shifted. Known drift or absence omits retained
+bodies; all remaining source and positions refer to the archived revision.
+Even a matched file does not grant live text or waive source retention.
+Protected/unsafe/over-budget files remain uninspected, and an unbound
+checkout refuses the query. If the diagnostic exceeds the explore output
+budget, narrow the query. Other repositories, default serving, HTTP,
+connect, catalog authorization and caller-supplied paths are unchanged.
+This profile is separate from local worktree attribution and graph navigation.
