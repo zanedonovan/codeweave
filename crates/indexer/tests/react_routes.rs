@@ -705,3 +705,9 @@ fn sveltekit_data_stays_with_its_own_declared_server_export_and_retracts() {
     put("package.json", pkg);
     assert_eq!(inspect(&mut store), yes);
 }
+
+#[path = "react_routes/express_candidates.rs"]
+mod express_candidates;
+#[cfg(target_os = "linux")]
+#[path = "react_routes/express_publication.rs"]
+mod express_publication;

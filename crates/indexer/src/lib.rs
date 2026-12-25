@@ -10,6 +10,7 @@ mod cpp_links;
 mod dispatch_evidence;
 mod direct_call_evidence;
 mod event_bus;
+mod express_publication;
 mod django_urls;
 mod drupal_routes;
 mod erlang_c_links;
@@ -95,7 +96,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.77";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.78";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -242,6 +243,12 @@ fn index_impl(
     let mut redux = redux::Bridge::default();
     let mut jsx_render = jsx_render::Bridge::default();
     let mut react_routes = react_routes::Bridge::default();
+    let mut express_sources = BTreeMap::new();
+    let mut express_typescript_used = false;
+    let express_ts_configs = (rank.express_mode().is_some()
+        && corpus.files.iter().any(|e| e.language == "typescript" && e.express_stamp.is_some()))
+        .then(|| express_publication::typescript_configs(&corpus.dir))
+        .flatten();
     let mut nest_mounts = route_candidates::NestMounts::default();
     let mut swift_wrappers = route_candidates::SwiftWrappers::default();
     let mut kit_pages = route_candidates::KitPages::default();
@@ -300,15 +307,45 @@ fn index_impl(
         .collect();
     for entry in corpus.files {
         let path = entry.path;
+        // Observe the admitted name before the existing TypeScript held read.
+        // Its certified bytes can serve both consumers, without a second body read.
+        use corpus::held_names::{self, Kind};
+        let express_admission = entry.express_stamp.filter(|stamp| {
+            rank.express_mode().is_some()
+                && !docs.contains_key(&path)
+                && (entry.language != "typescript" || express_ts_configs.is_some())
+                && held_names::observe(&corpus.dir, &path, Kind::Express).eq(stamp)
+        });
         let certified_ts = (entry.language == "typescript").then(|| ts_nominal_receivers::Bridge::read(&corpus.dir, &path)).flatten();
+        let certified_express = if certified_ts.is_none() {
+            express_admission
+                .as_ref()
+                .and_then(|stamp| held_names::read_express(&corpus.dir, &path, stamp))
+        } else {
+            None
+        };
+        let express_stamp = express_admission.filter(|stamp| {
+            (certified_ts.as_ref().is_some_and(|(_, actual)| actual.matches_express(stamp))
+                || certified_express.is_some())
+                && held_names::observe(&corpus.dir, &path, Kind::Express).eq(stamp)
+        });
         let certified_rust = (entry.language == "rust").then(|| rust_modules::Bridge::read(&corpus.dir, &path)).flatten();
         let certified_csharp = (entry.language == "csharp")
             .then(|| csharp_authority.read(&corpus.dir, &path)).flatten();
-        let (bytes, ts_stamp, rust_stamp) = match (certified_ts,certified_rust,certified_csharp) {
-            (Some((bytes, stamp)), _, _) => (bytes, Some(stamp), None),
-            (_, Some((bytes, stamp)), _) => (bytes,None,Some(stamp)),
-            (_, _, Some(bytes)) => (bytes,None,None),
-            _ => (corpus::read(&corpus.dir, Path::new(&path), corpus::SOURCE_LIMIT)?, None,None),
+        let (bytes, ts_stamp, rust_stamp) = match (
+            certified_ts,
+            certified_rust,
+            certified_csharp,
+            certified_express,
+        ) {
+            (Some((bytes, stamp)), _, _, _) => (bytes, Some(stamp), None),
+            (_, Some((bytes, stamp)), _, _) => (bytes, None, Some(stamp)),
+            (_, _, Some(bytes), _) | (_, _, _, Some(bytes)) => (bytes, None, None),
+            _ => (
+                corpus::read(&corpus.dir, Path::new(&path), corpus::SOURCE_LIMIT)?,
+                None,
+                None,
+            ),
         };
         let Some(text) = changes::accepted_text(bytes) else {
             report.skipped_binary += 1;
@@ -454,6 +491,17 @@ fn index_impl(
             _ => (),
         }
         raw.push((key, graph.clone()));
+        if !docs.contains_key(&path) {
+            if let (Some(stamp), Some(mode)) = (express_stamp, rank.express_mode()) {
+                if let Some(edges) =
+                    express_publication::publish(&mut graph, &text, mode, &mut hasher)?
+                {
+                    express_sources.insert(path.clone(), stamp);
+                    express_typescript_used |= lang == "typescript";
+                    local_links.entry(path.clone()).or_default().extend(edges);
+                }
+            }
+        }
         if !values_enabled {
             graph.edges.retain(|e| e.metadata["valueRef"] != true);
         }
@@ -753,6 +801,21 @@ fn index_impl(
     report.publication_scan = Some(publication_scan::measure(&report, &files)?);
     report.revision = rev.clone();
     rank.recheck(&corpus.dir)?;
+    if express_typescript_used {
+        anyhow::ensure!(
+            express_publication::typescript_configs(&corpus.dir) == express_ts_configs,
+            "Express TypeScript config absence changed before publication; retry"
+        );
+    }
+    if !express_sources.is_empty() {
+        rank.recheck_express_manifest(&corpus.dir)?;
+    }
+    for (path, stamp) in &express_sources {
+        anyhow::ensure!(
+            corpus::held_names::observe(&corpus.dir, path, corpus::held_names::Kind::Express).eq(stamp),
+            "Express declaration source changed before publication; retry"
+        );
+    }
     ts_nominal.recheck(&corpus.dir)?;
     rust_modules.recheck_lifetime(&corpus.dir)?;
     mediatr::Bridge::recheck_qualified_scopes(&corpus.dir, &qualified_scope_fence)?;

@@ -69,6 +69,27 @@ pub(super) struct Stamp {
 }
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(crate) struct SourceStamp(Vec<Stamp>, u64);
+impl SourceStamp {
+    pub(crate) fn matches_express(&self, expected: &crate::corpus::held_names::Observation) -> bool {
+        #[cfg(target_os = "linux")]
+        {
+            let [root, source] = self.0.as_slice() else {
+                return false;
+            };
+            // Same actual descriptor fields as held_names, in its field order.
+            let held = |s: &Stamp| {
+                let (dev, ino, links, len, mode, ctime, ctime_ns, mtime, mtime_ns) = s.data;
+                (dev, ino, mode, links, len, ctime, ctime_ns, mtime, mtime_ns)
+            };
+            expected.matches_root_source([held(root), held(source)], self.1)
+        }
+        #[cfg(not(target_os = "linux"))]
+        {
+            let _ = expected;
+            false
+        }
+    }
+}
 #[derive(Debug, Eq, PartialEq)]
 struct Inspection {
     disposition: Vec<String>,

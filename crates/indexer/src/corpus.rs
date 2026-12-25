@@ -107,6 +107,7 @@ pub struct Census {
 pub(crate) struct Entry {
     pub path: String,
     pub language: String,
+    pub express_stamp: Option<held_names::Observation>,
 }
 /// Metadata already observed by admission; never open an omitted source merely
 /// to decide completeness of a source-only C# project certificate.
@@ -243,6 +244,7 @@ fn scan_with(
         aux_paths: BTreeMap::new(),
         csharp_omissions: CsharpOmissions::default(),
         csharp_authority,
+        capture_express: capture_csharp && rank_stamps[1].is_some(),
         rank_admitted: [false; 2],
         report,
         recommend: BTreeSet::new(),
@@ -297,6 +299,7 @@ struct Scanner<'a> {
     files: Vec<Entry>,
     csharp_omissions: CsharpOmissions,
     csharp_authority: CsharpAuthority,
+    capture_express: bool,
     aux_paths: BTreeMap<String, AuxIdentity>,
     rank_admitted: [bool; 2],
     report: Census,
@@ -557,9 +560,18 @@ impl Scanner<'_> {
                 analysis::Role::Test => self.report.total_test += 1,
                 analysis::Role::Code => self.report.total_code += 1,
             }
+            let express_stamp = if self.capture_express
+                && crate::express_publication::root_source(&s, lang)
+            {
+                let stamp = held_names::observe(self.dir, &s, held_names::Kind::Express);
+                stamp.matches_entry(&entry_meta).then_some(stamp)
+            } else {
+                None
+            };
             self.files.push(Entry {
                 path: s,
                 language: lang.into(),
+                express_stamp,
             });
         }
         stack.truncate(before);

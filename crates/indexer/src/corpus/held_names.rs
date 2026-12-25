@@ -6,6 +6,9 @@ use cap_std::fs::Dir;
 pub(crate) enum Kind {
     Rust,
     Csharp,
+    Express,
+    ExpressManifest,
+    ExpressConfig,
     Directory,
     Policy,
     GitMarker,
@@ -130,6 +133,12 @@ mod sys {
         }
         match kind {
             Kind::Directory | Kind::Csharp => true,
+            Kind::Express => !path.contains('/')
+                && !path.chars().any(char::is_control)
+                && !path.ends_with(".d.ts")
+                && (path.ends_with(".js") || path.ends_with(".ts")),
+            Kind::ExpressManifest => path == "package.json",
+            Kind::ExpressConfig => matches!(path, "tsconfig.json" | "jsconfig.json"),
             Kind::Policy => {
                 matches!(path.rsplit('/').next(), Some(".gitignore" | ".ignore"))
                     || path == "spannercg.json"
@@ -231,6 +240,7 @@ mod sys {
         path: &str,
         kind: Kind,
         expected: Option<&Observation>,
+        limit: u64,
     ) -> Option<(Vec<u8>, SourceStamp)> {
         let (before, file) = inspect(dir, path, true, kind)?;
         if expected.is_some_and(|prior| prior != &before) {
@@ -238,15 +248,15 @@ mod sys {
         }
         let file = file?;
         let mut bytes = Vec::new();
-        if file.metadata().ok()?.len() > crate::corpus::SOURCE_LIMIT {
+        if file.metadata().ok()?.len() > limit {
             return None;
         }
         (&file)
-            .take(crate::corpus::SOURCE_LIMIT + 1)
+            .take(limit + 1)
             .read_to_end(&mut bytes)
             .ok()?;
         let after = actual(&file)?;
-        if bytes.len() as u64 > crate::corpus::SOURCE_LIMIT
+        if bytes.len() as u64 > limit
             || bytes.len() as u64 != after.data.4
             || before.transient.last() != Some(&after)
             || observe(dir, path, kind) != before
@@ -259,7 +269,7 @@ mod sys {
 pub(crate) fn read(dir: &Dir, path: &str, kind: Kind) -> Option<(Vec<u8>, SourceStamp)> {
     #[cfg(target_os = "linux")]
     {
-        sys::read(dir, path, kind, None)
+        sys::read(dir, path, kind, None, crate::corpus::SOURCE_LIMIT)
     }
     #[cfg(not(target_os = "linux"))]
     {
@@ -267,10 +277,36 @@ pub(crate) fn read(dir: &Dir, path: &str, kind: Kind) -> Option<(Vec<u8>, Source
         None
     }
 }
+/// The admitted root manifest is read once with its own tighter bound, using
+/// the same held device, full leaf identity and mount proof as source bytes.
+pub(crate) fn read_express_manifest(dir: &Dir, limit: u64) -> Option<(Vec<u8>, Observation)> {
+    #[cfg(target_os = "linux")]
+    {
+        sys::read(dir, "package.json", Kind::ExpressManifest, None, limit)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = (dir, limit);
+        None
+    }
+}
+pub(crate) fn read_express(dir: &Dir, path: &str, expected: &Observation) -> Option<Vec<u8>> {
+    #[cfg(target_os = "linux")]
+    {
+        sys::read(dir, path, Kind::Express, Some(expected), crate::corpus::SOURCE_LIMIT)
+            .map(|(bytes, _)| bytes)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = (dir, path, expected);
+        None
+    }
+}
 pub(crate) fn read_csharp(dir: &Dir, path: &str, expected: &Observation) -> Option<Vec<u8>> {
     #[cfg(target_os = "linux")]
     {
-        sys::read(dir, path, Kind::Csharp, Some(expected)).map(|(bytes, _)| bytes)
+        sys::read(dir, path, Kind::Csharp, Some(expected), crate::corpus::SOURCE_LIMIT)
+            .map(|(bytes, _)| bytes)
     }
     #[cfg(not(target_os = "linux"))]
     {
@@ -291,6 +327,21 @@ pub(crate) fn observe(dir: &Dir, path: &str, kind: Kind) -> Observation {
 }
 
 impl Observation {
+    /// Bind an already-read root TypeScript leaf to this exact admission
+    /// observation; compare the root and source descriptors, including mount.
+    #[cfg(target_os = "linux")]
+    pub(crate) fn matches_root_source(
+        &self,
+        stamps: [(u64, u64, u32, u64, u64, i64, i64, i64, i64); 2],
+        mount: u64,
+    ) -> bool {
+        self.state == State::Regular
+            && self.transient.len() == stamps.len()
+            && self.transient.iter().zip(stamps).all(|(s, data)| {
+                s.data == data && s.mount == mount
+            })
+    }
+
     /// The original scanner's named metadata and the held leaf must agree.
     pub(crate) fn matches_entry(&self, meta: &cap_std::fs::Metadata) -> bool {
         #[cfg(target_os = "linux")]

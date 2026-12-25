@@ -1,6 +1,10 @@
 //! Capture the fixed auxiliary leaves only after corpus admission. No manifest
 //! content is retained or read by a query.
-use crate::corpus::{read_project_leaf, ProjectLeaf};
+use crate::corpus::{
+    held_names::{self, Kind, Observation},
+    read_project_leaf, ProjectLeaf,
+};
+use crate::route_candidates::ExpressMode;
 use anyhow::{ensure, Result};
 use cap_std::fs::Dir;
 use cg_core::context_rank::{go_token, npm_token, ProjectRankHints};
@@ -66,6 +70,8 @@ pub(crate) struct Capture {
     admitted: [bool; 2],
     hashes: [Option<[u8; 32]>; 2],
     hints: ProjectRankHints,
+    express_mode: Option<ExpressMode>,
+    express_manifest: Option<Observation>,
 }
 impl Capture {
     pub(crate) fn new(dir: &Dir, initial: RootStamps, admitted: [bool; 2]) -> Result<Self> {
@@ -75,19 +81,35 @@ impl Capture {
         );
         let mut hashes = [None, None];
         let mut hints = ProjectRankHints::default();
+        let mut express_mode = None;
+        let mut express_manifest = None;
         for (i, leaf) in LEAVES.into_iter().enumerate() {
             // No content read for an excluded, unrecognized or unsafe entry.
             // Non-Unix metadata lacks the complete identity census used here.
             if !admitted[i] || !cfg!(unix) {
                 continue;
             }
-            if let Ok(Some(bytes)) = read_project_leaf(dir, leaf, LIMIT, || {}) {
+            // Try the same-mount held representation for the admitted package
+            // leaf. If unavailable, keep the old rank read but grant no Express
+            // authority. The successful held path supplies both consumers.
+            let held = (i == 1)
+                .then(|| held_names::read_express_manifest(dir, LIMIT))
+                .flatten();
+            let (bytes, manifest_proof) = match held {
+                Some((bytes, proof)) => (Some(bytes), Some(proof)),
+                None => (read_project_leaf(dir, leaf, LIMIT, || {}).ok().flatten(), None),
+            };
+            if let Some(bytes) = bytes {
                 hashes[i] = Some(Sha256::digest(&bytes).into());
                 let text = std::str::from_utf8(&bytes).ok();
                 if i == 0 {
                     hints.go_token = text.and_then(go_token);
                 } else {
                     hints.npm_token = text.and_then(npm_token);
+                    if let Some(proof) = manifest_proof {
+                        express_mode = crate::express_publication::manifest_mode(&bytes);
+                        express_manifest = express_mode.map(|_| proof);
+                    }
                 }
             }
         }
@@ -100,7 +122,21 @@ impl Capture {
             admitted,
             hashes,
             hints,
+            express_mode,
+            express_manifest,
         })
+    }
+    pub(crate) fn express_mode(&self) -> Option<ExpressMode> {
+        self.express_mode
+    }
+    pub(crate) fn recheck_express_manifest(&self, dir: &Dir) -> Result<()> {
+        ensure!(
+            self.express_manifest.as_ref().is_some_and(|proof| {
+                held_names::observe(dir, "package.json", Kind::ExpressManifest).eq(proof)
+            }),
+            "Express root manifest identity changed before publication; retry"
+        );
+        Ok(())
     }
     pub(crate) fn present(&self) -> bool {
         self.initial[..2].iter().any(Option::is_some)

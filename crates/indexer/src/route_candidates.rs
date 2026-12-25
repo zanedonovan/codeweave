@@ -21,6 +21,7 @@ pub(crate) use swift_wrappers::SwiftWrappers;
 pub(crate) mod rest;
 mod vapor;
 mod web;
+pub(crate) use web::{qualified_express, ExpressMode};
 pub use go::declares_goframe;
 pub(crate) use manifest::{declared_frameworks, DeclaredFramework};
 pub(crate) use mounts::NestMounts;
