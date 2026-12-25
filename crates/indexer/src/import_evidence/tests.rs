@@ -291,3 +291,168 @@ fn arkui_only_binds_same_receiver_local_extension_not_other_properties() {
     }
     assert_eq!(count(s, &["p.ets"]), 0);
 }
+
+fn primitive_links(files: &[(&str, &str, &str)], covered: &[&str]) -> Vec<Edge> {
+    edges(files, covered)
+        .into_iter()
+        .filter(|e| e.metadata["basis"] == "c-family-shared-header-primitive-call")
+        .collect()
+}
+
+const C_HEADER: &str = "#pragma once\nint Name(int);\nvoid Set(int);\n";
+const C_IMPL: &str = "#include \"api.h\"\nint Name(int x){return x;}\nvoid Set(int x){(void)x;}\n";
+const C_USER: &str =
+    "#include \"api.h\"\nint use(void){return Name(7);}\nvoid run(void){Set(9);}\n";
+const CPP_HEADER: &str = "#pragma once\nint Name(int);\n";
+const CPP_IMPL: &str = "#include \"api.hpp\"\nint Name(int x){return x;}\n";
+const CPP_USER: &str = "#include \"api.hpp\"\nint use(){return Name(7);}\n";
+
+#[test]
+fn shared_header_primitive_calls_keep_c_and_cpp_identities_separate() {
+    let files = [
+        ("c/api.h", "c", C_HEADER),
+        ("c/impl.c", "c", C_IMPL),
+        ("c/user.c", "c", C_USER),
+        ("cpp/api.hpp", "cpp", CPP_HEADER),
+        ("cpp/impl.cpp", "cpp", CPP_IMPL),
+        ("cpp/user.cpp", "cpp", CPP_USER),
+    ];
+    let got = primitive_links(&files, &[]);
+    assert_eq!(got.len(), 3);
+    let node_id = |file: usize, name: &str| {
+        let (path, lang, src) = files[file];
+        cg_extract::extract(path, src, lang)
+            .unwrap()
+            .nodes
+            .into_iter()
+            .find(|n| n.kind == "function" && n.name == name)
+            .unwrap()
+            .id
+    };
+    for (from, caller, to, target, line, col) in [
+        (2, "use", 1, "Name", 2, 21),
+        (2, "run", 1, "Set", 3, 15),
+        (5, "use", 4, "Name", 2, 17),
+    ] {
+        let source_id = node_id(from, caller);
+        let target_id = node_id(to, target);
+        let found = got
+            .iter()
+            .filter(|e| e.source == source_id && e.target == target_id)
+            .collect::<Vec<_>>();
+        let [edge] = found.as_slice() else {
+            panic!("missing exact {caller}->{target}")
+        };
+        assert_eq!(
+            (edge.kind.as_str(), edge.line, edge.column),
+            ("calls", Some(line), Some(col))
+        );
+        assert_eq!(edge.provenance, "heuristic");
+        assert_eq!(edge.metadata["runtimeVerified"], false);
+    }
+    for (i, (path, _, _)) in files.iter().enumerate() {
+        assert_eq!(
+            primitive_links(&files, &[*path]).len(),
+            if i < 3 { 1 } else { 2 }
+        );
+    }
+}
+
+#[test]
+fn shared_header_primitive_withholds_unproved_signatures_and_calls() {
+    let files = [
+        ("api.h", "c", "int Name(int);\n"),
+        (
+            "impl.c",
+            "c",
+            "#include \"api.h\"\nint Name(int x){return x;}\n",
+        ),
+        (
+            "user.c",
+            "c",
+            "#include \"api.h\"\nint use(void){return Name(7);}\n",
+        ),
+    ];
+    assert_eq!(primitive_links(&files, &[]).len(), 1);
+    for (i, src) in [
+        (0, "void Name(int);\n"),
+        (0, "int Name(void);\n"),
+        (0, "int Name();\n"),
+        (0, "int Name(int*);\n"),
+        (0, "int Name(int,...);\n"),
+        (0, "static int Name(int);\n"),
+        (0, "#if FLAG\nint Name(int);\n#endif\n"),
+        (0, "int Name(int);\nint Name(int);\n"),
+        (1, "int Name(int x){return x;}\n"),
+        (1, "#include \"api.h\"\nvoid Name(int x){(void)x;}\n"),
+        (1, "#include \"other.h\"\nint Name(int x){return x;}\n"),
+        (2, "int use(void){return Name(7);}\n"),
+        (2, "#include \"api.h\"\nint use(){return Name(7);}\n"),
+        (2, "#include \"api.h\"\nint use(void){return Name(7,8);}\n"),
+        (
+            2,
+            "#include \"api.h\"\nint use(void){return Name(2147483648);}\n",
+        ),
+        (2, "#include \"api.h\"\nint use(void){return Name(7.0);}\n"),
+        (2, "#include \"api.h\"\nint use(void){return Name(-7);}\n"),
+        (2, "#include \"api.h\"\nint use(int x){return Name(x);}\n"),
+        (
+            2,
+            "#include \"api.h\"\nint use(void){int (*Name)(int)=0;return Name(7);}\n",
+        ),
+        (2, "#include \"api.h\"\nint use(void){return Name(7)+1;}\n"),
+        (
+            2,
+            "#include \"api.h\"\nint use(void){return Name(Name(7));}\n",
+        ),
+        (2, "#include \"api.h\"\nvoid use(void){Name(7);}\n"),
+    ] {
+        let mut v = files;
+        v[i].2 = src;
+        assert!(primitive_links(&v, &[]).is_empty(), "{src}");
+    }
+    assert!(primitive_links(&files[1..], &[]).is_empty());
+    let mut duplicates = files.to_vec();
+    duplicates.push(("duplicate.c", "c", files[1].2));
+    assert!(primitive_links(&duplicates, &[]).is_empty());
+}
+
+#[test]
+fn shared_header_primitive_no_arguments_respect_dialect_and_exact_result() {
+    let c = [
+        ("api.h", "c", "int Value(void);\n"),
+        (
+            "impl.c",
+            "c",
+            "#include \"api.h\"\nint Value(void){return 1;}\n",
+        ),
+        (
+            "user.c",
+            "c",
+            "#include \"api.h\"\nint use(void){/*💡*/return Value();}\n",
+        ),
+    ];
+    let yes = primitive_links(&c, &[]);
+    assert_eq!(yes.len(), 1);
+    assert_eq!(
+        yes[0].column,
+        Some("int use(void){/*💡*/return ".encode_utf16().count() as u32)
+    );
+    let cpp = [
+        ("api.hpp", "cpp", "int Value();\n"),
+        (
+            "impl.cpp",
+            "cpp",
+            "#include \"api.hpp\"\nint Value(){return 1;}\n",
+        ),
+        (
+            "user.cpp",
+            "cpp",
+            "#include \"api.hpp\"\nint use(){return Value();}\n",
+        ),
+    ];
+    assert_eq!(primitive_links(&cpp, &[]).len(), 1);
+    let mut mixed = cpp;
+    mixed[0].1 = "c";
+    assert!(primitive_links(&mixed, &[]).is_empty());
+}

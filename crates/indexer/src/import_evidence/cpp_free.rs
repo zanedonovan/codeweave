@@ -7,15 +7,62 @@ enum Arg {
     String,
     Int,
 }
+
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
+enum Dialect {
+    C,
+    Cpp,
+}
+impl Dialect {
+    fn of(f: &GraphFile) -> Option<Self> {
+        match f.language.as_str() {
+            "c" => Some(Self::C),
+            "cpp" => Some(Self::Cpp),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum ResultTy {
+    String,
+    Int,
+    Void,
+}
 type Args = Vec<Arg>;
-type Names = BTreeMap<String, Args>;
-type Definition = (String, Target, Args);
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+struct Signature {
+    result: ResultTy,
+    args: Args,
+}
+impl Signature {
+    fn primitive(&self) -> bool {
+        self.result != ResultTy::String && self.args.iter().all(|a| *a == Arg::Int)
+    }
+}
+type Names = BTreeMap<String, Signature>;
+type Identity = (Dialect, String);
+
+struct Definition {
+    header: String,
+    target: Target,
+    signature: Signature,
+}
+struct Call {
+    dialect: Dialect,
+    header: String,
+    name: String,
+    signature: Signature,
+    site: Site,
+}
+
 #[derive(Default)]
 pub(super) struct Evidence {
-    headers: BTreeMap<String, Names>,
-    defs: BTreeMap<String, Vec<Definition>>,
-    counts: BTreeMap<String, usize>,
-    calls: Vec<(String, String, Args, Site)>,
+    headers: BTreeMap<Identity, Names>,
+    defs: BTreeMap<Identity, Vec<Definition>>,
+    counts: BTreeMap<Identity, usize>,
+    calls: Vec<Call>,
 }
 fn named(n: Node<'_>, k: &str) -> bool {
     n.kind() == k
@@ -54,7 +101,7 @@ fn arg(p: Node, s: &str) -> Option<Arg> {
     }
     Some(Arg::String)
 }
-fn sig(n: Node, s: &str) -> Option<(String, Args)> {
+fn sig(n: Node, s: &str, dialect: Dialect) -> Option<(String, Signature)> {
     let t = n.child_by_field_name("type")?;
     let f = n.child_by_field_name("declarator")?;
     if !named(f, "function_declarator")
@@ -67,10 +114,17 @@ fn sig(n: Node, s: &str) -> Option<(String, Args)> {
         .filter(|c| named(*c, "identifier"))?;
     let ps = f.child_by_field_name("parameters")?;
     let mut extra = children(f).filter(|c| *c != id && *c != ps);
-    if !string_ty(t, s) {
+    let result = if named(t, "primitive_type") && text(t, s) == "int" {
+        ResultTy::Int
+    } else if named(t, "primitive_type") && text(t, s) == "void" {
+        ResultTy::Void
+    } else if dialect == Dialect::Cpp && string_ty(t, s) {
+        ResultTy::String
+    } else {
         let tail = extra.next()?;
         let desc = tail.named_child(0)?;
-        if text(t, s) != "auto"
+        if dialect != Dialect::Cpp
+            || text(t, s) != "auto"
             || !named(tail, "trailing_return_type")
             || !named(desc, "type_descriptor")
             || desc.named_child_count() != 1
@@ -78,14 +132,33 @@ fn sig(n: Node, s: &str) -> Option<(String, Args)> {
         {
             return None;
         }
-    }
+        ResultTy::String
+    };
     if extra.next().is_some() || !plain_list(ps) {
         return None;
     }
-    Some((
-        text(id, s).into(),
-        children(ps).map(|p| arg(p, s)).collect::<Option<_>>()?,
-    ))
+    let params = children(ps).collect::<Vec<_>>();
+    let args = match params.as_slice() {
+        [] if dialect == Dialect::C => return None,
+        [p] if result != ResultTy::String && void_parameter(*p, s) => vec![],
+        _ => params
+            .into_iter()
+            .map(|p| arg(p, s))
+            .collect::<Option<_>>()?,
+    };
+    let signature = Signature { result, args };
+    if result != ResultTy::String && !signature.primitive() {
+        return None;
+    }
+    Some((text(id, s).into(), signature))
+}
+
+fn void_parameter(p: Node, s: &str) -> bool {
+    named(p, "parameter_declaration")
+        && p.child_by_field_name("declarator").is_none()
+        && p.child_by_field_name("type").is_some_and(|t| {
+            named(t, "primitive_type") && text(t, s) == "void" && children(p).eq([t])
+        })
 }
 fn plain_list(n: Node) -> bool {
     (0..n.child_count())
@@ -107,20 +180,92 @@ fn literal(n: Node, s: &str) -> Option<Arg> {
         _ => None,
     }
 }
-fn header_file(f: &GraphFile) -> bool {
+pub(super) fn header_file(f: &GraphFile) -> bool {
     matches!(f.path.rsplit('.').next(), Some("h" | "hpp" | "hxx" | "hh"))
 }
+
+fn primitive_header(f: &GraphFile, dialect: Dialect) -> bool {
+    match dialect {
+        Dialect::C => f.path.ends_with(".h"),
+        Dialect::Cpp => matches!(f.path.rsplit('.').next(), Some("hpp" | "hxx" | "hh")),
+    }
+}
+
+fn primitive_unit(f: &GraphFile, dialect: Dialect) -> bool {
+    match dialect {
+        Dialect::C => f.path.ends_with(".c"),
+        Dialect::Cpp => matches!(
+            f.path.rsplit('.').next(),
+            Some("cpp" | "cc" | "cxx" | "c++" | "C")
+        ),
+    }
+}
+
+/// A primitive caller contains only one direct return or expression call.
+/// The caller's known result type is the required callee result type.
+fn primitive_call(
+    body: Node,
+    src: &str,
+    result: ResultTy,
+    refs: &References<'_>,
+    f: &GraphFile,
+    owner: &str,
+) -> Option<(String, Signature, Site)> {
+    let mut statements = children(body);
+    let stmt = statements.next()?;
+    if statements.next().is_some()
+        || !named(
+            stmt,
+            match result {
+                ResultTy::Int => "return_statement",
+                ResultTy::Void => "expression_statement",
+                ResultTy::String => return None,
+            },
+        )
+    {
+        return None;
+    }
+    let mut expressions = children(stmt);
+    let call = expressions.next()?;
+    if expressions.next().is_some() || !named(call, "call_expression") {
+        return None;
+    }
+    let id = call
+        .child_by_field_name("function")
+        .filter(|n| named(*n, "identifier"))?;
+    let xs = call.child_by_field_name("arguments")?;
+    if !plain_list(xs) {
+        return None;
+    }
+    let args = children(xs)
+        .map(|x| literal(x, src))
+        .collect::<Option<Vec<_>>>()?;
+    let signature = Signature { result, args };
+    if !signature.primitive() {
+        return None;
+    }
+    let name = text(id, src);
+    let reference = refs.at(call, name).filter(|r| r.from_node_id == owner)?;
+    Some((name.into(), signature, Site::new(f, reference)))
+}
+
 impl Evidence {
     pub fn census(&mut self, f: &GraphFile) {
+        let Some(dialect) = Dialect::of(f) else {
+            return;
+        };
         if !header_file(f) {
             for n in &f.nodes {
                 if n.kind == "function" {
-                    *self.counts.entry(n.name.clone()).or_default() += 1
+                    *self.counts.entry((dialect, n.name.clone())).or_default() += 1;
                 }
             }
         }
     }
     pub fn scan(&mut self, f: &GraphFile, root: Node, s: &str) {
+        let Some(dialect) = Dialect::of(f) else {
+            return;
+        };
         if s.len() > 128 * 1024 {
             return;
         }
@@ -137,7 +282,7 @@ impl Evidence {
                         return;
                     };
                     let path = text(p, s);
-                    if path == "<string>" {
+                    if dialect == Dialect::Cpp && path == "<string>" {
                         standard = true;
                         continue;
                     }
@@ -171,19 +316,25 @@ impl Evidence {
             }
         }
         if header {
-            if !standard {
-                return;
-            }
             let mut names = Names::new();
             for n in declarations {
-                let Some((name, args)) = sig(n, s) else {
+                let Some((name, signature)) = sig(n, s, dialect) else {
                     return;
                 };
-                if names.insert(name, args).is_some() {
+                if names.insert(name, signature).is_some() {
                     return;
                 }
             }
-            self.headers.insert(f.path.clone(), names);
+            // Keep the historical all-String header profile exact. Primitive
+            // declarations need no standard include, and never mix profiles.
+            let supported = if standard {
+                names.values().all(|s| s.result == ResultTy::String)
+            } else {
+                primitive_header(f, dialect) && names.values().all(Signature::primitive)
+            };
+            if supported && !names.is_empty() {
+                self.headers.insert((dialect, f.path.clone()), names);
+            }
             return;
         }
         let Some(h) = included else { return };
@@ -195,35 +346,67 @@ impl Evidence {
             if n.kind().starts_with("preproc_")
                 && (n.kind() != "preproc_include" || n.parent() != Some(root))
             {
-                conditional = true
+                conditional = true;
             }
         });
         if conditional {
             return;
         }
         for n in declarations {
-            let Some((name, args)) = sig(n, s) else {
+            let Some((name, signature)) = sig(n, s, dialect) else {
                 continue;
             };
             let Some(owner) = declared.single(n.start_position().row, &name) else {
                 continue;
             };
-            self.defs.entry(name).or_default().push((
-                h.clone(),
-                Target {
-                    path: f.path.clone(),
-                    id: owner.id.clone(),
-                },
-                args.clone(),
-            ));
+            if signature.primitive() {
+                let pos = n.start_position();
+                let column = s[n.start_byte() - pos.column..n.start_byte()]
+                    .encode_utf16()
+                    .count() as u32;
+                if standard
+                    || !primitive_unit(f, dialect)
+                    || owner.file_path != f.path
+                    || owner.language != f.language
+                    || owner.qualified_name != name
+                    || owner.start_column != column
+                {
+                    continue;
+                }
+            }
+            self.defs
+                .entry((dialect, name))
+                .or_default()
+                .push(Definition {
+                    header: h.clone(),
+                    target: Target {
+                        path: f.path.clone(),
+                        id: owner.id.clone(),
+                    },
+                    signature: signature.clone(),
+                });
             // The supported caller has no local/parameter scope that could
             // shadow a function. Do not model lambdas, captures or assignment.
-            if !args.is_empty() {
+            if !signature.args.is_empty() {
                 continue;
             }
             let Some(body) = n.child_by_field_name("body") else {
                 continue;
             };
+            if signature.primitive() {
+                if let Some((name, signature, site)) =
+                    primitive_call(body, s, signature.result, &refs, f, &owner.id)
+                {
+                    self.calls.push(Call {
+                        dialect,
+                        header: h.clone(),
+                        name,
+                        signature,
+                        site,
+                    });
+                }
+                continue;
+            }
             let mut ok = true;
             let mut sites = vec![];
             walk(body, |v| match v.kind() {
@@ -243,7 +426,16 @@ impl Evidence {
                         let r = refs.at(v, name).filter(|r| r.from_node_id == owner.id)?;
                         Some((name.to_owned(), args, Site::new(f, r)))
                     })() {
-                        sites.push((h.clone(), callee, args, site));
+                        sites.push(Call {
+                            dialect,
+                            header: h.clone(),
+                            name: callee,
+                            signature: Signature {
+                                result: ResultTy::String,
+                                args,
+                            },
+                            site,
+                        });
                     }
                 }
                 _ if v.is_named() => ok = false,
@@ -254,25 +446,37 @@ impl Evidence {
             }
         }
     }
-    pub fn link(self, covered: &Covered, out: &mut Links) {
-        for (h, name, args, site) in self.calls {
-            if covered.contains(h.as_str())
-                || self.counts.get(&name) != Some(&1)
-                || self.headers.get(&h).and_then(|ds| ds.get(&name)) != Some(&args)
+    pub fn link(self, covered: &Covered, visible: &BTreeSet<(String, String)>, out: &mut Links) {
+        for call in self.calls {
+            let identity = (call.dialect, call.name);
+            let header = (call.dialect, call.header.clone());
+            if covered.contains(call.header.as_str())
+                || self.counts.get(&identity) != Some(&1)
+                || self.headers.get(&header).and_then(|ds| ds.get(&identity.1))
+                    != Some(&call.signature)
             {
                 continue;
             }
-            if let Some([(decl, target, actual)]) = self.defs.get(&name).map(Vec::as_slice) {
-                if *decl == h && *actual == args {
-                    site.emit(
-                        target,
-                        "calls",
-                        "cpp-shared-header-free-function",
-                        covered,
-                        out,
-                    );
-                }
+            let Some([def]) = self.defs.get(&identity).map(Vec::as_slice) else {
+                continue;
+            };
+            if def.header != call.header || def.signature != call.signature {
+                continue;
             }
+            let basis = if call.signature.primitive() {
+                // Both TUs must have the same header admitted by the actual
+                // default include resolver; lexical basename equality alone
+                // cannot override explicit compiler configuration.
+                if !visible.contains(&(call.site.path.clone(), call.header.clone()))
+                    || !visible.contains(&(def.target.path.clone(), call.header.clone()))
+                {
+                    continue;
+                }
+                "c-family-shared-header-primitive-call"
+            } else {
+                "cpp-shared-header-free-function"
+            };
+            call.site.emit(&def.target, "calls", basis, covered, out);
         }
     }
 }

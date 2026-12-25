@@ -1,0 +1,12 @@
+## Decision
+Reuse the existing ordinary free-function evidence parser and exact references, extending its signature identity with result type and translation-unit dialect. Add a separate primitive profile for supported C `.h` and C++ `.hpp`/`.hh`/`.hxx` direct-prototype headers, same-language source units, optional exact pragma once and fixed `int` arguments. C zero parameters require `(void)`; C++ may use `()` or `(void)`. Keep the prior all-string-result C++ declaration path and basis unchanged.
+
+Require both endpoints to have the exact literal adjacent header admitted by the existing default include-scope resolver, which withholds explicit/opaque compilation database entries and physical alternatives. Match one complete declaration, one exact ordinary definition with a unique source node and dialect-local name census, and a caller with exactly one direct return of an int call or one direct void call statement. The raw reference must belong to that same caller and coordinate. Emit a distinct heuristic basis with runtimeVerified false.
+
+Limit literals to the existing nonnegative decimal int vocabulary in i32 bounds. Reject mismatched result and arguments, duplicates, conditional or unknown directives, cross-dialect definitions, unknown parameter shapes, local shadows, conversions, nested calls and compiler-covered header or endpoints. This is a conservative static navigation proof rather than compiler validity or linkage analysis. A declared definition body is not checked by a compiler in production.
+
+Persisted warm and fresh indexing must agree as the header, duplicate definition or explicit TU configuration appears/disappears. Original invalid or undeclared calls remain separate red rows; synthetic controls carry no original-denominator credit.
+
+## Observed acceptance
+
+The compiler-valid six-file C17/C++17 fixture previously indexed its headers but no three expected cross-file function edges. Advancing derivation epoch to .79 and syncing the unchanged source rebuilt the old published graph, producing all three exact edges. The next sync is a true no-op and the independent fresh graph has the same nodes and edges. Four focused resolver tests and thirteen existing C/C++ integration tests pass. Removing exact definition signature equality compiles but is killed by the mismatched-return assertion; the four restored resolver tests pass. This adds a supported source profile but earns no literal original-case credit for the invalid/unproved references.

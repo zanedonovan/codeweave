@@ -27,13 +27,15 @@ pub(super) struct Bridge {
 }
 impl Bridge {
     pub fn scan(&mut self, f: &GraphFile, src: &str) {
-        if f.language == "cpp" {
+        if matches!(f.language.as_str(), "c" | "cpp") {
             self.cpp_free.census(f);
         }
         let needed = match f.language.as_str() {
             "python" => self.py.file(f),
             "c" | "cpp" => {
-                self.local_header.file(f, src) || (f.language == "cpp" && src.contains("<string>"))
+                self.local_header.file(f, src)
+                    || (cpp_free::header_file(f) && src.len() <= 128 * 1024)
+                    || (f.language == "cpp" && src.contains("<string>"))
             }
             "arkts" => src.contains("Extend"),
             "java" | "go" | "scala" => true,
@@ -73,7 +75,7 @@ impl Bridge {
             }
             return;
         }
-        if f.language == "cpp" {
+        if matches!(f.language.as_str(), "c" | "cpp") {
             self.cpp_free.scan(f, root, src);
         }
         match f.language.as_str() {
@@ -103,7 +105,7 @@ impl Bridge {
             .into_iter()
             .filter(|(p, _)| !covered.contains(p.as_str()))
             .collect();
-        self.cpp_free.link(covered, &mut out);
+        self.cpp_free.link(covered, &self.local_header.default_scope, &mut out);
         self.scala.link(covered, &mut out);
         self.py.link(covered, &mut out);
         self.java.link(covered, &mut out);

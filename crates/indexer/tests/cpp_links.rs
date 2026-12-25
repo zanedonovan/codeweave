@@ -682,3 +682,61 @@ mod qualified_static {
         }
     }
 }
+
+#[test]
+fn shared_primitive_header_calls_withdraw_and_recover_on_warm_index() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    let header = "int Name(int);\n";
+    let impl_ = "#include \"api.h\"\nint Name(int x){return x;}\n";
+    let caller = "#include \"api.h\"\nint use(void){return Name(7);}\n";
+    let write = |path: &str, body: &str| std::fs::write(root.join(path), body).unwrap();
+    write("api.h", header);
+    write("impl.c", impl_);
+    write("user.c", caller);
+    let mut store = Store::memory().unwrap();
+    let update = |s: &mut Store| {
+        index(s, root, "r", &Default::default()).unwrap();
+        s.snapshot("r").unwrap().unwrap()
+    };
+    let facts = |s: &Snapshot| {
+        s.files
+            .iter()
+            .flat_map(|f| f.edges.iter())
+            .filter(|e| e.metadata["basis"] == "c-family-shared-header-primitive-call")
+            .cloned()
+            .collect::<Vec<_>>()
+    };
+    let first = update(&mut store);
+    let baseline = facts(&first);
+    assert_eq!(baseline.len(), 1);
+    let noop = update(&mut store);
+    assert_eq!(noop.revision, first.revision);
+    assert_eq!(facts(&noop), baseline);
+    assert_eq!(facts(&update(&mut Store::memory().unwrap())), baseline);
+
+    // Header edits/removal, duplicate implementations, and explicit TU
+    // configurations must withdraw only this static source proof.
+    write("api.h", "void Name(int);\n");
+    assert!(facts(&update(&mut store)).is_empty());
+    assert!(facts(&update(&mut Store::memory().unwrap())).is_empty());
+    write("api.h", header);
+    assert_eq!(facts(&update(&mut store)), baseline);
+    std::fs::remove_file(root.join("api.h")).unwrap();
+    assert!(facts(&update(&mut store)).is_empty());
+    write("api.h", header);
+    assert_eq!(facts(&update(&mut store)), baseline);
+    write("duplicate.c", impl_);
+    assert!(facts(&update(&mut store)).is_empty());
+    std::fs::remove_file(root.join("duplicate.c")).unwrap();
+    assert_eq!(facts(&update(&mut store)), baseline);
+    for path in ["impl.c", "user.c"] {
+        let config = serde_json::json!([{"directory":root,"file":path,
+            "arguments":["cc","-std=c17","-c",path]}]);
+        write("compile_commands.json", &config.to_string());
+        assert!(facts(&update(&mut store)).is_empty());
+        assert!(facts(&update(&mut Store::memory().unwrap())).is_empty());
+        std::fs::remove_file(root.join("compile_commands.json")).unwrap();
+        assert_eq!(facts(&update(&mut store)), baseline);
+    }
+}
