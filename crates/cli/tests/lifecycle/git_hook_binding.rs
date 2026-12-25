@@ -435,3 +435,140 @@ fn actual_scip_overlay_blocks_install_and_existing_hook_refresh_but_allows_remov
     assert!(leaf(&f.hook("post-commit")).is_none());
     assert_eq!(f.snapshot(), protected);
 }
+
+#[test]
+fn installed_git_hooks_refuse_shared_worktree_events_without_breaking_git_then_recover() {
+    let f = Fixture::new();
+    let checkout = f.hook("post-checkout");
+    let user_hook = "#!/bin/sh\nprintf 'fixture checkout cwd: %s\\n' \"$PWD\" >&2\n";
+    fs::write(&checkout, user_hook).unwrap();
+    fs::set_permissions(&checkout, fs::Permissions::from_mode(0o700)).unwrap();
+    let original = leaf(&checkout).unwrap();
+    let installed = success(f.hooks(
+        &f.root,
+        "r",
+        "install",
+        &[
+            "--hook",
+            "post-checkout",
+            "--hook",
+            "post-commit",
+            "--apply",
+        ],
+    ));
+    assert_eq!(
+        installed["changed"],
+        json!(["post-checkout", "post-commit"])
+    );
+    let managed = leaf(&checkout).unwrap();
+    assert!(managed
+        .bytes
+        .ends_with(user_hook.strip_prefix("#!/bin/sh\n").unwrap().as_bytes()));
+    assert_eq!(managed.mode, original.mode);
+    let commit = leaf(&f.hook("post-commit"));
+    let lock = leaf(&f.lock());
+    let before = f.snapshot();
+
+    let run_git = |cwd: &Path, args: &[&str]| {
+        let out = f.isolated("/usr/bin/git", cwd).args(args).output().unwrap();
+        let err = String::from_utf8_lossy(&out.stderr);
+        assert!(out.status.success(), "{args:?}: {err}");
+        err.into_owned()
+    };
+    let unchanged = || {
+        assert_eq!(f.snapshot(), before, "shared checkout event published");
+        assert_eq!(leaf(&checkout).as_ref(), Some(&managed));
+        assert_eq!(leaf(&f.hook("post-commit")), commit);
+        assert_eq!(leaf(&f.lock()), lock);
+    };
+    let marker = |cwd: &Path| format!("fixture checkout cwd: {}", cwd.display());
+    let warning = "Codeweave refresh failed; run sync explicitly.";
+
+    // A real worktree-add invokes the same shared post-checkout hook from
+    // the linked checkout. The existing user's script still runs there.
+    let peer = f.root.parent().unwrap().join("linked");
+    let err = run_git(
+        &f.root,
+        &[
+            "worktree",
+            "add",
+            "-q",
+            "-b",
+            "linked",
+            peer.to_str().unwrap(),
+        ],
+    );
+    unchanged();
+    assert!(err.contains(warning), "{err}");
+    assert!(err.contains(&marker(&peer)), "{err}");
+    assert!(peer.join(".git").is_file());
+    let shared = f.root.join(".git/worktrees");
+    assert!(shared.is_dir());
+
+    let err = run_git(&peer, &["switch", "-q", "-c", "linked-alternate"]);
+    unchanged();
+    assert!(err.contains(warning), "{err}");
+    assert!(err.contains(&marker(&peer)), "{err}");
+
+    // Even the original bound checkout loses direct-topology authority
+    // while a linked worktree exists. A real Git commit must succeed,
+    // but must not publish the changed symbol into the existing archive.
+    f.source("main_change_while_shared");
+    f.git(&f.root, &["add", "entry.py"]);
+    let err = run_git(&f.root, &["commit", "-qm", "change while shared"]);
+    unchanged();
+    assert!(err.contains(warning), "{err}");
+    denied(
+        f.refresh(&f.root, "r", &f.binding()),
+        "shared Git administrative directory is unsupported",
+    );
+    unchanged();
+
+    // Git versions may leave an empty administration directory behind.
+    // Remove only that explicitly empty test-owned directory, if needed;
+    // recovery is conditional on the original direct topology returning.
+    f.git(&f.root, &["worktree", "remove", peer.to_str().unwrap()]);
+    assert!(!peer.exists());
+    if shared.exists() {
+        assert_eq!(fs::read_dir(&shared).unwrap().count(), 0);
+        fs::remove_dir(&shared).unwrap();
+    }
+    unchanged();
+    let err = run_git(&f.root, &["switch", "-q", "-c", "recovered"]);
+    assert!(!err.contains(warning), "{err}");
+    assert!(err.contains(&marker(&f.root)), "{err}");
+    let after = f.snapshot();
+    assert_ne!(after.revision, before.revision);
+    let names = after
+        .files
+        .iter()
+        .flat_map(|file| &file.nodes)
+        .map(|node| node.name.as_str())
+        .collect::<Vec<_>>();
+    assert!(names.contains(&"main_change_while_shared"));
+    assert!(!names.contains(&"original"));
+    assert_eq!(leaf(&checkout).as_ref(), Some(&managed));
+    assert_eq!(leaf(&f.hook("post-commit")), commit);
+    assert_eq!(leaf(&f.lock()), lock);
+
+    // Explicit uninstall restores the exact original compatible user hook
+    // rather than deleting it or leaving the managed prefix behind.
+    let removed = success(f.hooks(
+        &f.root,
+        "r",
+        "remove",
+        &[
+            "--hook",
+            "post-checkout",
+            "--hook",
+            "post-commit",
+            "--apply",
+        ],
+    ));
+    assert_eq!(removed["changed"], json!(["post-checkout", "post-commit"]));
+    let restored = leaf(&checkout).unwrap();
+    assert_eq!(restored.bytes, original.bytes);
+    assert_eq!(restored.mode, original.mode);
+    assert!(leaf(&f.hook("post-commit")).is_none());
+    assert_eq!(f.snapshot(), after);
+}
