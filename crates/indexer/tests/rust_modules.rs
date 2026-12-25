@@ -1121,3 +1121,90 @@ mod lifetime_crate_calls {
         assert!(exact_edges(&publish(p, &mut Store::memory().unwrap())).is_empty());
     }
 }
+
+#[test]
+fn rust_declared_binding_vetoes_local_glob_and_pattern_shadow() {
+    // All five calls are valid Rust: a u8 result distinguishes the imported
+    // logic function, and () distinguishes each shadowing callable.
+    let t = tempdir().unwrap();
+    let p = t.path();
+    put(
+        p,
+        "Cargo.toml",
+        "[package]\nname='p126_fixture'\nversion='1.0.0'\nedition='2021'\n",
+    );
+    put(
+        p,
+        "src/lib.rs",
+        "pub mod logic;\npub mod decoy;\npub mod caller;\n",
+    );
+    put(p, "src/logic.rs", "pub fn run() -> u8 { 1 }\n");
+    put(p, "src/decoy.rs", "pub fn run() {}\n");
+    let caller = "use crate::logic::run;\npub fn direct() { let _: u8 = run(); }\npub fn local_glob() { use crate::decoy::*; let _: () = run(); }\npub fn closure() { let invoke = |run: fn()| { let _: () = run(); }; invoke(crate::decoy::run); }\npub fn loop_binding() { for run in [crate::decoy::run as fn()] { let _: () = run(); } }\npub fn match_binding() { match Some(crate::decoy::run as fn()) { Some(run) => { let _: () = run(); }, None => {} } }\n";
+    put(p, "src/caller.rs", caller);
+    let mut store = Store::memory().unwrap();
+    let first = publish(p, &mut store);
+    assert_eq!(
+        links(&first, "src/caller.rs", "calls"),
+        BTreeSet::from([row("direct", "src/logic.rs", "run")])
+    );
+    let raw = store.raw_cache("r").unwrap();
+    let source = &raw
+        .iter()
+        .find(|(_, f)| f.path == "src/caller.rs")
+        .unwrap()
+        .1;
+    let ids: BTreeMap<_, _> = source
+        .nodes
+        .iter()
+        .map(|n| (n.id.as_str(), n.name.as_str()))
+        .collect();
+    let refs: BTreeSet<_> = source
+        .references
+        .iter()
+        .filter(|r| r.reference_kind == "calls" && r.reference_name == "run")
+        .map(|r| (ids[&*r.from_node_id], r.line, r.column))
+        .collect();
+    assert_eq!(
+        refs,
+        BTreeSet::from([
+            ("direct", 2, 30),
+            ("local_glob", 3, 55),
+            ("closure", 4, 58),
+            ("loop_binding", 5, 77),
+            ("match_binding", 6, 92)
+        ])
+    );
+    let published = first.files.iter().find(|f| f.path == source.path).unwrap();
+    assert_eq!(published.references, source.references);
+    assert_eq!(first, publish(p, &mut Store::memory().unwrap()));
+    assert!(
+        !index(&mut store, p, "r", &Default::default())
+            .unwrap()
+            .published
+    );
+
+    // Remove the local glob and adjust the result type. Only that call can
+    // now refer to the unchanged imported function.
+    let edited = caller.replace(
+        "use crate::decoy::*; let _: () = run();",
+        "let _: u8 = run();",
+    );
+    put(p, "src/caller.rs", &edited);
+    let second = publish(p, &mut store);
+    assert_eq!(
+        links(&second, "src/caller.rs", "calls"),
+        BTreeSet::from([
+            row("direct", "src/logic.rs", "run"),
+            row("local_glob", "src/logic.rs", "run")
+        ])
+    );
+    assert_eq!(second, publish(p, &mut Store::memory().unwrap()));
+    put(p, "src/caller.rs", caller);
+    assert_eq!(publish(p, &mut store), first);
+    assert!(
+        !index(&mut store, p, "r", &Default::default())
+            .unwrap()
+            .published
+    );
+}

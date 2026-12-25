@@ -1,0 +1,105 @@
+{
+  "scope": "QA-only regression evidence for existing Rust declared-binding lexical shadowing; no new product behavior or raw parity credit",
+  "product_commit": "62aea01c87ba5c8e5b4cfb1f24671a6b4afaa983",
+  "product_tree": "284d591f1dc5386f7c911f5a7fa5c43866945a4c",
+  "ordinary_binary_sha256": "3448bad7ad95491888466a825cca9c0ed63c58efcdb420a9d0d2f813a1165c25",
+  "compiler_sha256": "4b5fa0c9e8728ad557ac46724cfeee63b8e5849dd3c3e93f9f21ff32967730df",
+  "compiler_version": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\nLLVM version: 23.1.5\n",
+  "original_terminal_sha256": "9ca0c707266bafe4f901a223f644c68424f1ac22e71c7642a0da573251f2c19b",
+  "edited_convergence_terminal_sha256": "08a6887408e6fa6bb886369cde2eff8ac16aeb867d13e635482f5461a36ba863",
+  "focused_terminal_sha256": "2a0d7e2995f8237c3e7ca3f57a914c7ccf45e334284aa8cf91f51fb2a5a82bc8",
+  "selected_mutation_terminal_sha256": "0b519802d8362af104138cf01a071c6a33ab2f713df026f2d6e094ef64926e08",
+  "original_metadata_sha256": "b9dabe520530dc52e69875d1f0bc998fd4e40c2671929064364f161a6a9923da",
+  "edited_metadata_sha256": "fd4f3f00484d47927e0b80620d1bf756de09f760850b7ef8eca66472e2ffc99a",
+  "original_actual_children": 5,
+  "edited_actual_children": 17,
+  "focused_tests_passed": 1,
+  "compiled_mutation_killed": true,
+  "original_input_hashes": {
+    "Cargo.toml": "579de560d248dece1bf25d9a1b5360a16c967246c3fc7275cd1d6728569c4ea5",
+    "src/lib.rs": "df65f961641c3d477426154024cebb58809ee7aac8ef688a8b66abc11412e514",
+    "src/logic.rs": "da634fb05ddb3730b63b5402f5bb4c2c06a797c5d1d921e1bd179f37d264dfa9",
+    "src/decoy.rs": "e768a5a9fc60f28420c16e273f146bab45c8dbd1abe6523b878250e20e71e5fc",
+    "src/caller.rs": "9c72cc12a8ed24f6adeef60168541e8f093d5d289aae0195be38f9e3f574ec90"
+  },
+  "original_sites": [
+    {
+      "source_function": "direct",
+      "raw_reference": "run",
+      "line": 2,
+      "column": 30,
+      "declared_target": "run"
+    },
+    {
+      "source_function": "local_glob",
+      "raw_reference": "run",
+      "line": 3,
+      "column": 55,
+      "declared_target": null
+    },
+    {
+      "source_function": "closure",
+      "raw_reference": "run",
+      "line": 4,
+      "column": 58,
+      "declared_target": null
+    },
+    {
+      "source_function": "loop_binding",
+      "raw_reference": "run",
+      "line": 5,
+      "column": 77,
+      "declared_target": null
+    },
+    {
+      "source_function": "match_binding",
+      "raw_reference": "run",
+      "line": 6,
+      "column": 92,
+      "declared_target": null
+    }
+  ],
+  "edit_sites": [
+    {
+      "source_function": "direct",
+      "raw_reference": "run",
+      "line": 2,
+      "column": 30,
+      "declared_target": "run"
+    },
+    {
+      "source_function": "local_glob",
+      "raw_reference": "run",
+      "line": 3,
+      "column": 34,
+      "declared_target": "run"
+    },
+    {
+      "source_function": "closure",
+      "raw_reference": "run",
+      "line": 4,
+      "column": 58,
+      "declared_target": null
+    },
+    {
+      "source_function": "loop_binding",
+      "raw_reference": "run",
+      "line": 5,
+      "column": 77,
+      "declared_target": null
+    },
+    {
+      "source_function": "match_binding",
+      "raw_reference": "run",
+      "line": 6,
+      "column": 92,
+      "declared_target": null
+    }
+  ],
+  "convergence": {
+    "fresh_equals_edited": true,
+    "restored_equals_original": true,
+    "restore_noop_published": false
+  },
+  "execution": "Rust metadata/type check only; actual CLI graph/index/sync/callers; no execution of analyzed code."
+}
