@@ -917,3 +917,185 @@ fn task_context_cli_uses_only_indexed_revision_and_matches_public_store() -> Res
     assert_archive_unchanged(&db, before)?;
     Ok(())
 }
+
+#[test]
+fn markdown_witnesses_preserve_indexed_flow_and_event_registration_locations() -> Result<()> {
+    // All witnesses are produced by ordinary source indexing; no SQL rows or
+    // renderer response metadata are constructed by this test.
+    const BUS: &str = "type Handler = (p: unknown) => void;\nexport class EventBus {\n  private listeners: Record<string, Handler[]> = {};\n  on(event: string, fn: Handler) { (this.listeners[event] ??= []).push(fn); }\n  emit(event: string, payload: unknown) { for (const fn of this.listeners[event] ?? []) fn(payload); }\n}\nexport const bus = new EventBus();";
+    const BILLING: &str = "import { bus } from './bus';\nexport function settleInvoice(payload: unknown) { /* EVENT_ARCHIVED_MARKER */ return payload; }\n\nbus.on('invoice.settled', settleInvoice);";
+    const CHECKOUT: &str = "import { bus } from './bus';\nexport function completeCheckout(order: unknown) {\n  bus.emit('invoice.settled', order);\n}";
+    const A: &str = "import {mid} from './b';\nexport function first(){\n  return mid()\n}";
+    const B: &str = "import {last} from './c';\nexport function mid(){\n  return last()\n}";
+    const C: &str = "export function last(){ return 'FLOW_ARCHIVED_MARKER' }\n";
+    let t = tempdir()?;
+    let root = t.path().join("repo");
+    fs::create_dir(&root)?;
+    for (p, s) in [
+        ("bus.ts", BUS),
+        ("billing.ts", BILLING),
+        ("checkout.ts", CHECKOUT),
+        ("a.ts", A),
+        ("b.ts", B),
+        ("c.ts", C),
+    ] {
+        fs::write(root.join(p), s)?;
+    }
+    let db = t.path().join("graph.sqlite");
+    let run =
+        |db: &Path, terms: &str, format: &str, files: &str, numbers: &str| -> Result<Output> {
+            Ok(selected(t.path(), db, "r")
+                .env("SPANNERCG_EXPLORE_LINENUMS", numbers)
+                .env("SPANNERCG_ADAPTIVE_EXPLORE", "1")
+                .args(["explore", terms, "--max-files", files, format])
+                .output()?)
+        };
+    let json_view = |db: &Path, terms: &str, files: &str| ok(run(db, terms, "--json", files, "1")?);
+    let markdown = |db: &Path, terms: &str, files: &str, numbers: &str| -> Result<String> {
+        let o = run(db, terms, "--markdown", files, numbers)?;
+        assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+        Ok(String::from_utf8(o.stdout)?)
+    };
+    let flow_terms = "first last";
+    let event_terms = "completeCheckout settleInvoice";
+    let coordinates = |view: &Value, id: &Value| {
+        view["nodes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|n| &n["id"] == id)
+            .unwrap()["filePath"]
+            .as_str()
+            .unwrap()
+            .to_owned()
+    };
+    let check = |retain: bool| -> Result<(Value, String, Value, String)> {
+        let flow = json_view(&db, flow_terms, "6")?;
+        assert_eq!(flow["staticFlow"]["kind"], "ordinary-indexed-call-path");
+        assert_eq!(flow["staticFlow"]["runtimeVerified"], false);
+        let hops = flow["staticFlow"]["sites"].as_array().unwrap();
+        assert_eq!(hops.len(), 2);
+        for (hop, from, to) in [(&hops[0], "a.ts", "b.ts"), (&hops[1], "b.ts", "c.ts")] {
+            assert_eq!(coordinates(&flow, &hop["from"]), from);
+            assert_eq!(coordinates(&flow, &hop["to"]), to);
+            assert_eq!(hop["line"], 3);
+            assert_eq!(hop["column"], 9);
+        }
+        let flow_md = markdown(&db, flow_terms, "6", "1")?;
+        assert!(
+            flow_md.contains("**Flow** (static indexed call sites; not runtime order)"),
+            "{flow_md}"
+        );
+        for site in [
+            " @ a\\.ts:3:9 (zero-based column)",
+            " @ b\\.ts:3:9 (zero-based column)",
+        ] {
+            assert!(flow_md.contains(site), "{flow_md}");
+        }
+        assert_eq!(flow_md.contains("FLOW_ARCHIVED_MARKER"), retain);
+        assert!(flow_md.len() as u64 <= flow["outputByteBudget"].as_u64().unwrap());
+
+        let event = json_view(&db, event_terms, "6")?;
+        assert_eq!(event["eventDispatch"]["kind"], "possible_event_callback");
+        assert_eq!(
+            event["eventDispatch"]["registrationExecutionVerified"],
+            false
+        );
+        let sites = event["eventDispatch"]["sites"].as_array().unwrap();
+        assert_eq!(sites.len(), 1);
+        let site = &sites[0];
+        assert_eq!(coordinates(&event, &site["from"]), "checkout.ts");
+        assert_eq!(coordinates(&event, &site["to"]), "billing.ts");
+        assert_eq!(site["line"], 3);
+        assert_eq!(site["column"], 2);
+        assert_eq!(
+            site["registration"],
+            json!({"filePath":"billing.ts","line":4,"column":0})
+        );
+        if retain {
+            assert_eq!(site["eventKey"], "invoice.settled");
+        } else {
+            assert!(site.get("eventKey").is_none());
+        }
+        let event_md = markdown(&db, event_terms, "6", "1")?;
+        assert!(
+            event_md.contains("**Dynamic-dispatch links among your symbols**"),
+            "{event_md}"
+        );
+        let witness = if retain {
+            "[possible event invoice\\.settled; registration execution unverified]"
+        } else {
+            "[possible event; registration execution unverified]"
+        };
+        let witness_line = format!(
+            "{witness} @ checkout\\.ts:3:2; registration billing\\.ts:4:0 (zero-based columns)"
+        );
+        assert!(event_md.contains(&witness_line), "{event_md}");
+        assert_eq!(event_md.contains("EVENT_ARCHIVED_MARKER"), retain);
+        assert!(event_md.len() as u64 <= event["outputByteBudget"].as_u64().unwrap());
+        if retain {
+            let without_numbers = markdown(&db, event_terms, "6", "0")?;
+            assert!(without_numbers.contains(&witness_line), "{without_numbers}");
+            assert!(event_md.contains("2\texport function settleInvoice"));
+            assert!(!without_numbers.contains("2\texport function settleInvoice"));
+            assert!(without_numbers.contains("EVENT_ARCHIVED_MARKER"));
+        } else {
+            assert!(!event_md.contains("invoice\\.settled"));
+            assert!(!event_md.contains("invoice.settled"));
+            assert!(!event_md.contains("```"));
+            assert!(!flow_md.contains("```"));
+        }
+        Ok((flow, flow_md, event, event_md))
+    };
+    index(t.path(), &db, "r", &root, "index", false)?;
+    check(false)?;
+    index(t.path(), &db, "r", &root, "sync", true)?;
+    let retained = check(true)?;
+
+    // The real query ceiling excludes at least one endpoint of each witness.
+    // The renderer must not recreate it from unrelated visible relationships.
+    for (terms, field, heading) in [
+        (flow_terms, "staticFlow", "**Flow**"),
+        (event_terms, "eventDispatch", "[possible event"),
+    ] {
+        let bounded = json_view(&db, terms, "1")?;
+        assert!(bounded[field].is_null(), "{bounded}");
+        let text = markdown(&db, terms, "1", "1")?;
+        assert!(!text.contains(heading), "{text}");
+        assert!(text.len() as u64 <= bounded["outputByteBudget"].as_u64().unwrap());
+    }
+
+    // Ordinary read-only Markdown keeps the archived revision even after a
+    // source edit; only explicit sync changes the graph and its witnesses.
+    fs::write(
+        root.join("billing.ts"),
+        BILLING.replace("bus.on('invoice.settled', settleInvoice);", ""),
+    )?;
+    fs::write(
+        root.join("b.ts"),
+        B.replace("return last()", "return 'UPDATED_FLOW_MARKER'"),
+    )?;
+    assert_eq!(check(true)?, retained);
+    index(t.path(), &db, "r", &root, "sync", true)?;
+    for (terms, field, heading) in [
+        (flow_terms, "staticFlow", "**Flow**"),
+        (event_terms, "eventDispatch", "[possible event"),
+    ] {
+        let view = json_view(&db, terms, "6")?;
+        assert!(view[field].is_null(), "{view}");
+        let text = markdown(&db, terms, "6", "1")?;
+        assert!(!text.contains(heading), "{text}");
+    }
+
+    let fresh = t.path().join("fresh.sqlite");
+    index(t.path(), &fresh, "r", &root, "index", true)?;
+    assert_eq!(
+        Store::open_read_only(&db)?.snapshot("r")?,
+        Store::open_read_only(&fresh)?.snapshot("r")?
+    );
+    fs::write(root.join("billing.ts"), BILLING)?;
+    fs::write(root.join("b.ts"), B)?;
+    index(t.path(), &db, "r", &root, "sync", true)?;
+    assert_eq!(check(true)?, retained);
+    Ok(())
+}
