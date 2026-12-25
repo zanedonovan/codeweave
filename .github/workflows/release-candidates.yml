@@ -58,6 +58,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 -B -m unittest discover -s packaging -p 'test_fixture_inputs.py'
           cargo test --locked --workspace
           python3 -m unittest discover -s packaging -p 'test_*.py'
           cargo clean --profile dev
@@ -186,6 +187,7 @@ jobs:
           git diff --exit-code HEAD --
           test -z "$(git status --porcelain --untracked-files=all -- . ':!.coverage-reference')"
           rustup toolchain install 1.100.1 --profile minimal --component llvm-tools-preview
+          python3 -B -m unittest discover -s packaging -p 'test_fixture_inputs.py'
           python3 verification/quality/coverage.py run --root "$PWD" --upstream "$PWD/.coverage-reference" \
             --work "$RUNNER_TEMP/workspace-coverage" --output "$RUNNER_TEMP/candidate-coverage.json"
           python3 packaging/coverage_evidence.py "$RUNNER_TEMP/candidate-coverage.json" --revision "$GITHUB_SHA"
