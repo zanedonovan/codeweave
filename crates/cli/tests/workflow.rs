@@ -576,6 +576,12 @@ mod worktree_controls {
         }
         fn cli(&self, db: &Path) -> Command {
             let mut c = self.command(env!("CARGO_BIN_EXE_codeweave"));
+            // Instrumented child processes must use the collector's existing
+            // profile naming pattern. Do not invent one in ordinary tests or
+            // pass it to unrelated Git commands.
+            if let Some(profile) = std::env::var_os("LLVM_PROFILE_FILE") {
+                c.env("LLVM_PROFILE_FILE", profile);
+            }
             c.arg("--db").arg(db);
             c
         }
@@ -764,6 +770,20 @@ mod worktree_controls {
     #[test]
     fn actual_worktree_wrapper_scopes_notices_and_refuses_live_binding_replacement() {
         let f = Fixture::new();
+        // Keep the exact optional inherited profiling pattern only on real
+        // Codeweave child processes, including live MCP.
+        let configured_profile = |command: Command| {
+            command
+                .get_envs()
+                .find(|(key, _)| *key == "LLVM_PROFILE_FILE")
+                .and_then(|(_, value)| value)
+                .map(ToOwned::to_owned)
+        };
+        assert_eq!(
+            configured_profile(f.cli(&f.db)),
+            std::env::var_os("LLVM_PROFILE_FILE")
+        );
+        assert_eq!(configured_profile(f.git(&f.main)), None);
         // Pure metadata wrapper: even the nonexistent database parent must not
         // be created by worktree-check.
         let missing = f.base.join("never-created/graph.sqlite");
