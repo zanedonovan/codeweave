@@ -188,6 +188,7 @@ jobs:
           test -z "$(git status --porcelain --untracked-files=all -- . ':!.coverage-reference')"
           rustup toolchain install 1.100.1 --profile minimal --component llvm-tools-preview
           python3 -B -m unittest discover -s packaging -p 'test_fixture_inputs.py'
+          python3 -B -m unittest discover -s packaging -p 'test_coverage_failure.py'
           python3 verification/quality/coverage.py run --root "$PWD" --upstream "$PWD/.coverage-reference" \
             --work "$RUNNER_TEMP/workspace-coverage" --output "$RUNNER_TEMP/candidate-coverage.json"
           python3 packaging/coverage_evidence.py "$RUNNER_TEMP/candidate-coverage.json" --revision "$GITHUB_SHA"
@@ -197,6 +198,13 @@ jobs:
         with:
           name: candidate-workspace-coverage
           path: ${{ runner.temp }}/candidate-coverage.json
+          if-no-files-found: warn
+      - name: Preserve bounded Cargo failure diagnostics (no raw stdout)
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: candidate-cargo-failure-diagnostic
+          path: ${{ runner.temp }}/workspace-coverage/cargo-failure-diagnostic.json
           if-no-files-found: warn
       - name: Preserve confined operational control receipts
         if: always()

@@ -2,7 +2,7 @@
 """Measure workspace-local Rust line/branch/function/region coverage using rustc and its matching LLVM.
 Two commands: 'run' builds/runs tests at the requested checkout; 'summarize' reads an existing run.
 Never modify production files. Use an empty disposable work directory. All omitted files are reported."""
-import argparse,collections,ctypes,hashlib,json,os,signal,subprocess,sys,tempfile,time
+import argparse,collections,ctypes,hashlib,json,os,re,signal,subprocess,sys,tempfile,time
 from pathlib import Path
 KEYS=['lines','branches','regions','functions']
 WRAPPER='''#!/bin/sh
@@ -20,13 +20,123 @@ def host_scope():
     return {'host':host,'target':host,'rustc_cfg':sorted(cfg),
             'cargo_argv':['cargo','test','--workspace','--locked','--target',host,'--message-format=json']}
 
+# Never upload the raw Cargo stream: a panic or test output may carry sensitive
+# values. Keep a bounded, structured failure diagnostic of libtest facts only.
+FAILURE_TAIL_BYTES = 256 * 1024
+FAILURE_ITEMS = 64
+TEST_NAME = r"[A-Za-z0-9_]+(?:::[A-Za-z0-9_]+)*"
+# Fixed public repository identifiers, not merely syntax-valid log text.
+# Unknown identifiers remain count-only until a new explicit review adds them.
+KNOWN_FAILURE_TEST_FILES = {
+    **{
+        "git_hook_binding::" + name: "crates/cli/tests/lifecycle/git_hook_binding.rs"
+        for name in (
+            "explicit_git_hook_subset_and_refused_options_never_change_local_state",
+            "exact_git_hook_binding_refuses_other_repo_root_and_remapped_checkout_then_recovers",
+            "actual_scip_overlay_blocks_install_and_existing_hook_refresh_but_allows_removal",
+            "installed_git_hooks_refuse_shared_worktree_events_without_breaking_git_then_recover",
+            "git_hook_profile_capture_preserves_selected_leaf_and_leaves_decoys_visible_to_git",
+        )
+    },
+    **{
+        name: "crates/cli/tests/lifecycle.rs"
+        for name in (
+            "config_dry_run_atomic_idempotent_roundtrip_and_collisions",
+            "codex_toml_comments_survive_and_modified_entries_not_removed",
+            "immutable_commit_uses_git_object_bytes_dirty_is_never_an_immutable_pin",
+            "daemon_single_writer_real_events_failure_graceful_stop_and_restart",
+            "linked_worktree_git_commit_works_but_an_unverified_gitdir_pointer_is_rejected",
+            "watcher_restarts_with_bad_config_preserves_snapshot_then_recovers_and_honors_sigint",
+            "project_config_refuses_bad_types_alias_and_private_values_without_opening_archive",
+        )
+    },
+}
+FAILURE_CLASSES = {
+    "git-worktree-not-clean": "contains modified or untracked files",
+    "timeout": "test timed out",
+    "disk-full": "No space left on device",
+}
+
+
+def cargo_failure_diagnostic(build, returncode):
+    if not isinstance(returncode, int) or returncode == 0:
+        raise ValueError("failure diagnostic requires nonzero Cargo status")
+    with build.open("rb") as stream:
+        size = os.fstat(stream.fileno()).st_size
+        skipped = max(0, size - FAILURE_TAIL_BYTES)
+        stream.seek(skipped)
+        data = stream.read(FAILURE_TAIL_BYTES)
+    if skipped:
+        # The first line may be a partial record.
+        data = data.partition(b"\n")[2]
+    items = {"failed_tests": [], "panic_locations": [], "failure_classes": [], "test_result": []}
+    overflow = False
+    unknown = 0
+
+    def add(key, value):
+        nonlocal overflow
+        if value not in items[key]:
+            if len(items[key]) >= FAILURE_ITEMS:
+                overflow = True
+            else:
+                items[key].append(value)
+
+    for line in data.decode("utf-8", errors="replace").splitlines():
+        # Bound each retained field and only permit exact libtest name syntax.
+        for expression in (rf"test ({TEST_NAME}) \.\.\. FAILED", rf"---- ({TEST_NAME}) stdout ----"):
+            match = re.fullmatch(expression, line)
+            if match:
+                if match[1] in KNOWN_FAILURE_TEST_FILES:
+                    add("failed_tests", match[1])
+                else:
+                    unknown += 1
+        match = re.fullmatch(
+            rf"thread '({TEST_NAME})'(?: \(\d+\))? panicked at "
+            r"(crates/[A-Za-z0-9_./-]{1,200}\.rs):(\d{1,8}):(\d{1,8}):",
+            line,
+        )
+        if match:
+            if KNOWN_FAILURE_TEST_FILES.get(match[1]) == match[2]:
+                add("panic_locations", {"test": match[1], "file": KNOWN_FAILURE_TEST_FILES[match[1]], "line": int(match[3]), "column": int(match[4])})
+            else:
+                unknown += 1
+        match = re.fullmatch(
+            r"test result: FAILED\. (\d{1,8}) passed; (\d{1,8}) failed; (\d{1,8}) ignored;"
+            r" (\d{1,8}) measured; (\d{1,8}) filtered out; finished in [0-9.]+s", line,
+        )
+        if match:
+            add("test_result", dict(zip(("passed", "failed", "ignored", "measured", "filtered_out"), map(int, match.groups()))))
+        for label, literal in FAILURE_CLASSES.items():
+            if literal in line:
+                add("failure_classes", label)
+    return {
+        "cargo_actual_rc": returncode,
+        "build_log_bytes": size,
+        "build_log_sha256": digest(build),
+        "tail_truncated": bool(skipped),
+        "item_limit_reached": overflow,
+        "unknown_failure_records": unknown,
+        **items,
+    }
+
+
 def run(root,work):
     work.mkdir(parents=True,exist_ok=False);(work/'profiles').mkdir()
     wrapper=work/'instrument-rust';wrapper.write_text(WRAPPER);wrapper.chmod(0o700)
     env=dict(os.environ,CARGO_TARGET_DIR=str(work/'target'),CARGO_INCREMENTAL='0',CARGO_BUILD_JOBS='1',RUSTC_WORKSPACE_WRAPPER=str(wrapper),LLVM_PROFILE_FILE=str(work/'profiles/%m-%p.profraw'),RUSTC_BOOTSTRAP='1',CARGO_PROFILE_DEV_DEBUG='1',CARGO_PROFILE_TEST_DEBUG='1')
     scope=host_scope()
-    with open(work/'build.jsonl','w') as log:
-        subprocess.run(scope['cargo_argv'],cwd=root,stdout=log,check=True,env=env)
+    build = work/'build.jsonl'
+    try:
+        with build.open('w') as log:
+            subprocess.run(scope['cargo_argv'],cwd=root,stdout=log,check=True,env=env)
+    except subprocess.CalledProcessError as failure:
+        try:
+            report = cargo_failure_diagnostic(build, failure.returncode)
+            (work/'cargo-failure-diagnostic.json').write_text(json.dumps(report, indent=2)+'\n')
+        except OSError:
+            # Keep the actual original Cargo failure if evidence cannot be written.
+            print("Unable to preserve bounded Cargo failure diagnostic", file=sys.stderr)
+        raise
     if host_scope()!=scope:
         raise RuntimeError('Rust target facts changed during coverage build')
     controls=operational_controls(root,work)
