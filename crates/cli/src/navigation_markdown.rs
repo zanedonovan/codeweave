@@ -18,10 +18,15 @@ pub(crate) fn number_lines() -> bool {
     std::env::var("SPANNERCG_EXPLORE_LINENUMS").as_deref() != Ok("0")
 }
 
+pub(crate) fn supports(tool: &str) -> bool {
+    matches!(tool, "node" | "explore" | "callers" | "callees" | "impact")
+}
+
 pub(crate) fn render(tool: &str, value: &Value, numbers: bool) -> Result<String> {
     match tool {
         "node" => node(value),
         "explore" => explore(value, numbers),
+        "callers" | "callees" | "impact" => traversal(value, tool),
         _ => bail!("Markdown is unavailable for this indexed operation"),
     }
 }
@@ -365,6 +370,193 @@ fn node(v: &Value) -> Result<String> {
     ensure!(
         out.len() <= NODE_LIMIT,
         "rendered node exceeds byte ceiling; narrow query"
+    );
+    Ok(out)
+}
+
+/// A separate presentation of one returned traversal, never a new graph walk.
+fn traversal_group(v: &Value, g: &Value, tool: &str) -> Result<String> {
+    let root = &g["root"];
+    validate_nodes(v, std::slice::from_ref(root))?;
+    let nodes = g["nodes"]
+        .as_array()
+        .filter(|a| a.len() <= 256)
+        .context("missing or oversized traversal nodes")?;
+    validate_nodes(v, nodes)?;
+    ensure!(
+        nodes.iter().all(|n| key(n) != key(root)),
+        "traversal root repeated among related nodes"
+    );
+    let edges = g["edges"]
+        .as_array()
+        .filter(|a| a.len() <= 1024)
+        .context("missing or oversized traversal edges")?;
+    let truncated = g["truncated"]
+        .as_bool()
+        .context("missing traversal bound")?;
+    let lookup = |k| {
+        std::iter::once(root)
+            .chain(nodes.iter())
+            .find(|n| key(n) == k)
+    };
+    let mut block = format!(
+        "\n**{} ({})** — {} (repo {} at {})\n",
+        span(field(root, "qualifiedName")),
+        inline(field(root, "kind")),
+        location(root),
+        inline(field(root, "repo")),
+        inline(revision(v, field(root, "repo"))?)
+    );
+    let lower = if truncated { "at least " } else { "" };
+    if tool == "impact" {
+        writeln!(
+            block,
+            "Indexed static traversal affects {lower}{} symbols (runtime impact unverified).",
+            nodes.len()
+        )?;
+    } else {
+        writeln!(
+            block,
+            "{lower}{} related indexed symbols (static evidence).",
+            nodes.len()
+        )?;
+    }
+    for n in nodes {
+        let depth = n["depth"].as_u64().context("missing traversal depth")?;
+        writeln!(
+            block,
+            "- {} ({}) (repo {} at {}; depth {depth})",
+            span(field(n, "qualifiedName")),
+            location(n),
+            inline(field(n, "repo")),
+            inline(revision(v, field(n, "repo"))?)
+        )?;
+    }
+    for e in edges {
+        let f = lookup(key(&e["from"])).context("missing traversal edge source")?;
+        let t = lookup(key(&e["to"])).context("missing traversal edge target")?;
+        let kind = field(e, "kind");
+        let provenance = field(e, "provenance");
+        ensure!(
+            !kind.is_empty() && !provenance.is_empty(),
+            "missing traversal edge type or provenance"
+        );
+        write!(
+            block,
+            "- {} → {} [{}; {}{}]",
+            endpoint(f),
+            endpoint(t),
+            inline(kind),
+            inline(provenance),
+            e["semantics"]
+                .as_str()
+                .map(|s| format!("; {}", inline(s)))
+                .unwrap_or_default()
+        )?;
+        if let (Some(line), Some(column)) =
+            (e["line"].as_u64().filter(|n| *n > 0), e["column"].as_u64())
+        {
+            write!(
+                block,
+                " @ {}:{line}:{column} (zero-based column)",
+                span(field(f, "filePath"))
+            )?;
+        }
+        block.push('\n');
+    }
+    if truncated {
+        block.push_str("Bounded traversal: additional indexed evidence may be omitted.\n");
+    }
+    Ok(block)
+}
+
+fn traversal(v: &Value, tool: &str) -> Result<String> {
+    let mut out = snapshot(v);
+    out.push_str("Static indexed evidence; absence is not proof of no runtime dependency.\n");
+    if v["found"] == false {
+        ensure!(
+            v["matches"].as_array().is_some_and(Vec::is_empty)
+                && v.get("groups").is_none()
+                && v.get("root").is_none(),
+            "invalid traversal miss"
+        );
+        let message = match field(v, "reason") {
+            "no definition matched the selected file" => {
+                "No definition matched the selected file; no wider lookup was performed."
+            }
+            _ => "No indexed definition matches.",
+        };
+        writeln!(out, "{message}")?;
+    } else {
+        let grouped = v.get("groups").is_some();
+        let gs = if grouped {
+            ensure!(
+                v["ambiguous"] == true && v["found"] == true,
+                "missing ambiguous traversal status"
+            );
+            v["groups"]
+                .as_array()
+                .filter(|g| !g.is_empty() && g.len() <= 8)
+                .context("invalid traversal groups")?
+                .as_slice()
+        } else {
+            std::slice::from_ref(v)
+        };
+        let matches = if grouped {
+            let m = v["matches"]
+                .as_array()
+                .filter(|a| a.len() >= gs.len() && a.len() <= 64)
+                .context("missing traversal matches")?;
+            validate_nodes(v, m)?;
+            Some(m)
+        } else {
+            None
+        };
+        let mut roots = BTreeSet::new();
+        let mut blocks = Vec::new();
+        let mut bytes = out.len();
+        let mut bounded = v["truncated"]
+            .as_bool()
+            .context("missing traversal bound")?;
+        for g in gs {
+            let root = &g["root"];
+            ensure!(
+                roots.insert(key(root)) && matches.is_none_or(|m| m.contains(root)),
+                "duplicate or unmatched traversal root"
+            );
+            let block = traversal_group(v, g, tool)?;
+            bounded |= g["truncated"] == true;
+            if bytes + block.len() + 512 > NODE_LIMIT {
+                bounded = true;
+                break;
+            }
+            bytes += block.len();
+            blocks.push(block);
+        }
+        if grouped {
+            let partial = blocks.len() < gs.len()
+                || matches.is_some_and(|m| m.len() > gs.len())
+                || v["groupsTruncated"] != false
+                || v["matchesTruncated"] != false;
+            bounded |= partial;
+            writeln!(
+                out,
+                "{}{} distinct definitions displayed separately.",
+                if partial { "At least " } else { "" },
+                blocks.len()
+            )?;
+        }
+        for block in blocks {
+            out.push_str(&block);
+        }
+        if bounded {
+            out.push_str("Bounded result: additional indexed definitions or evidence omitted.\n");
+        }
+    }
+    out.push_str("\nUse JSON for detailed graph metadata.\n");
+    ensure!(
+        out.len() <= NODE_LIMIT,
+        "rendered traversal exceeds byte ceiling; narrow query"
     );
     Ok(out)
 }
@@ -1087,6 +1279,99 @@ mod tests {
 
     fn relation(semantics: Option<&str>, provenance: &str) -> Value {
         json!({"from":{"repo":"r","id":"a"},"to":{"repo":"s","id":"b"},"kind":"calls","semantics":semantics,"line":2,"column":0,"provenance":provenance})
+    }
+
+    fn traversal_fixture() -> Value {
+        let group = |app: &str| {
+            let mut root = symbol(
+                "r",
+                app,
+                &format!("apps/{app}/users.service.ts"),
+                Value::Null,
+            );
+            let mut caller = symbol(
+                "r",
+                &format!("{app}-caller"),
+                &format!("apps/{app}/users.controller.ts"),
+                Value::Null,
+            );
+            root["name"] = json!("findAll");
+            root["qualifiedName"] = json!("UserService.findAll");
+            caller["depth"] = json!(1);
+            json!({"root":root,"nodes":[caller],"edges":[{
+                "from":{"repo":"r","id":format!("{app}-caller")},
+                "to":{"repo":"r","id":app},"kind":"calls","provenance":"tree-sitter","line":2,"column":0}],
+                "truncated":false})
+        };
+        let groups = [group("admin"), group("billing")];
+        json!({"repo":"r","revision":"v1","revisions":{"r":"v1"},
+            "ambiguous":true,"found":true,"matches":[groups[0]["root"],groups[1]["root"]],
+            "groups":groups,"truncated":false,"matchesTruncated":false,"groupsTruncated":false})
+    }
+
+    #[test]
+    fn traversal_markdown_keeps_homonym_groups_separate() {
+        let v = traversal_fixture();
+        for tool in ["callers", "callees", "impact"] {
+            let rendered = render(tool, &v, true).unwrap();
+            assert!(rendered.contains("2 distinct definitions"));
+            let billing = &rendered[rendered.find("apps/billing/users.service.ts").unwrap()..];
+            assert!(billing.contains("apps/billing/users.controller.ts"));
+            assert!(!billing.contains("apps/admin/users.controller.ts"));
+            assert!(rendered.contains("tree\\-sitter"));
+            if tool == "impact" {
+                assert_eq!(
+                    rendered
+                        .matches("affects 1 symbols (runtime impact unverified)")
+                        .count(),
+                    2
+                );
+            }
+        }
+        let mut one = v["groups"][1].clone();
+        for key in ["repo", "revision", "revisions"] {
+            one[key] = v[key].clone();
+        }
+        let rendered = render("callers", &one, true).unwrap();
+        assert!(!rendered.contains("distinct definitions") && !rendered.contains("apps/admin/"));
+    }
+
+    #[test]
+    fn traversal_markdown_preserves_miss_and_refuses_malformed_edges() {
+        let miss = json!({"repo":"r","revision":"v1","found":false,"matches":[],"truncated":false,"reason":"no definition matched the selected file"});
+        assert!(render("callers", &miss, true)
+            .unwrap()
+            .contains("no wider lookup was performed"));
+        let mut v = traversal_fixture();
+        v["groups"][1]["edges"][0]["from"]["id"] = json!("admin-caller");
+        assert!(render("callers", &v, true).is_err());
+        let mut v = traversal_fixture();
+        v["groups"][1]["root"]["id"] = json!("admin");
+        assert!(render("impact", &v, true).is_err());
+    }
+
+    #[test]
+    fn traversal_markdown_has_honest_bounds_and_escapes_text() {
+        let mut v = traversal_fixture();
+        v["groups"][1]["truncated"] = json!(true);
+        v["truncated"] = json!(true);
+        let rendered = render("impact", &v, true).unwrap();
+        assert!(
+            rendered.contains("affects at least 1 symbols")
+                && rendered.contains("additional indexed evidence")
+        );
+        let hostile = "apps/evil\n**fake**\u{202e}.ts";
+        v["groups"][1]["root"]["filePath"] = json!(hostile);
+        v["matches"][1]["filePath"] = json!(hostile);
+        let rendered = render("impact", &v, true).unwrap();
+        assert!(!rendered.contains(hostile) && rendered.contains(&span(hostile)));
+        v["groups"][1]["nodes"][0]["qualifiedName"] = json!("x".repeat(NODE_LIMIT));
+        let rendered = render("impact", &v, true).unwrap();
+        assert!(
+            rendered.len() <= NODE_LIMIT && rendered.contains("At least 1 distinct definitions")
+        );
+        assert!(!rendered.contains("apps/billing/users.controller.ts"));
+        assert!(rendered.contains("Bounded result:"));
     }
 
     #[test]

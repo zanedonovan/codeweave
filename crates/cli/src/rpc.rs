@@ -44,7 +44,7 @@ impl Service {
             text.push_str(" Optional projectPath is a lexical alias within the configured root for its bound repository; it never opens a checkout.");
         }
         if self.catalog.response_format() == crate::navigation_markdown::ResponseFormat::Markdown {
-            text.push_str(" Node and explore return Markdown rendered from indexed evidence; source is never loaded from checkout. Other tools return JSON.");
+            text.push_str(" Node, explore, callers, callees and impact return Markdown rendered from indexed evidence; source is never loaded from checkout. Other tools return JSON.");
         }
         text
     }
@@ -284,7 +284,7 @@ impl ServerHandler for GraphHandler {
             let text = bounded_json(&response)?;
             let text = if service.catalog.response_format()
                 == crate::navigation_markdown::ResponseFormat::Markdown
-                && matches!(name, "node" | "explore")
+                && crate::navigation_markdown::supports(name)
             {
                 crate::navigation_markdown::render(
                     name,

@@ -1,0 +1,15 @@
+## Existing evidence
+
+The pinned upstream suite is same-name-disambiguation.test.ts SHA256 7b2614764d57831b36f597606c44bec9b81de2a0a9002b4723a8f25c29798e29. Real historical paired receipt 8f79ddbfc57c9741972ce340bd3105a9934f0736e3f4b05b423881cb51ffba94 records the three original reference-green, native-JSON-red cases: L102 (separate callers), L135 (per-definition impact counts), L145 (grouped callees). L118 is the strict selected-file control. L129 requests wider fallback on a mismatching path and is not accepted. The current source still explicitly routes only node/explore through Markdown in rpc.rs and has no traversal --markdown flag. This is source-level missing-capability evidence, not a new binary observation.
+
+## Design
+
+Route the existing explicit profile through one renderer over the already returned traversal. Validate unique repository/definition identities and revisions. Each group uses its exact root, related nodes, edge endpoints and provenance; never join groups. Show impact cardinality from returned static nodes only, with an explicit unverified-runtime qualifier. Preserve source-free metadata, strict miss disposition and default JSON. Bound by the existing node render ceiling, omit whole groups with a bounded notice, never truncate arbitrary Markdown bytes. Reuse existing protected text/spans and citation helpers. No source body or signature is emitted.
+
+## Verification
+
+Run the three exact original test bodies against the old and new explicit profiles on synthetic indexed fixtures, unchanged selector and adapter except transport configuration. On old CLI show unsupported --markdown and old MCP explicit profile yields typed JSON; record actual assertion counts separately from static sites. L118 (strict narrowed one definition) and L129 (intentional no-fallback) get direct transport controls. Compare old/new default typed JSON byte-for-byte, check source-free and retained response equality for metadata-only output, authorization and stdio/HTTP profile routing. Focused native renderer tests cover malformed identity/edge endpoints, distinct roots, bounds, escaping and source absence. Selected mutation: remove the per-group edge membership check; the foreign-endpoint negative must fail, then pristine tests return green. No global parity or projected row gains.
+
+## Observed acceptance
+
+The three unchanged original tests passed in the explicit Markdown profile on the current candidate (previously 0/3; now 3/3 with all 10 actual assertions). The reference also passed all three. Direct CLI and SDK checks preserve default typed JSON, separate same-name definitions, retain strict file-selection misses and produce the same explicit Markdown over stdio and authenticated local HTTP. Source-free and retained output agree apart from exact revision citations. All 26 focused renderer tests pass; the selected cross-group edge-membership fault fails its named test and the restored implementation passes. This is explicit presentation compatibility, not a default JSON or whole-product raw gain.

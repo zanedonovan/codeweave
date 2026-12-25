@@ -299,6 +299,9 @@ enum Cmd {
         depth: Option<u32>,
         #[arg(long, short)]
         file: Option<String>,
+        /// Render the held indexed result as Markdown instead of JSON.
+        #[arg(long, conflicts_with = "json")]
+        markdown: bool,
     },
     Node {
         /// Use the original local CLI output contract with this explicitly indexed checkout.
@@ -354,7 +357,7 @@ enum Cmd {
         /// Diagnose a different local working tree. Requires a revision-bound --repo and --project-root.
         #[arg(long, requires = "project_root")]
         worktree_start: Option<PathBuf>,
-        /// Presentation for node and explore; other tools remain JSON.
+        /// Presentation for node, explore and grouped traversal; other tools remain JSON.
         #[arg(long, value_enum, default_value = "json")]
         response_format: navigation_markdown::ResponseFormat,
         /// Wait briefly for a read slot instead of failing immediately when busy.
@@ -374,7 +377,7 @@ enum Cmd {
         /// Mirror upstream's size-adaptive tool listing without weakening the allowlist.
         #[arg(long)]
         upstream_surface: bool,
-        /// Presentation for node and explore; other tools remain JSON.
+        /// Presentation for node, explore and grouped traversal; other tools remain JSON.
         #[arg(long, value_enum, default_value = "json")]
         response_format: navigation_markdown::ResponseFormat,
         /// Wait briefly for a read slot instead of failing immediately when busy.
@@ -412,6 +415,9 @@ struct SymbolArgs {
     file: Option<String>,
     #[arg(long, short)]
     limit: Option<u32>,
+    /// Render the held indexed result as Markdown instead of JSON.
+    #[arg(long, conflicts_with = "json")]
+    markdown: bool,
 }
 #[derive(Args)]
 struct IndexArgs {
@@ -507,7 +513,11 @@ pub fn run() -> Result<()> {
     let quiet_index = matches!(&cmd, Cmd::Index { quiet: true, .. });
     let markdown = matches!(
         &cmd,
-        Cmd::Node { markdown: true, .. } | Cmd::Explore { markdown: true, .. }
+        Cmd::Node { markdown: true, .. }
+            | Cmd::Explore { markdown: true, .. }
+            | Cmd::Callers(SymbolArgs { markdown: true, .. })
+            | Cmd::Callees(SymbolArgs { markdown: true, .. })
+            | Cmd::Impact { markdown: true, .. }
     );
     let (tool, mut args) = match cmd {
         Cmd::Version => {
@@ -943,6 +953,7 @@ pub fn run() -> Result<()> {
             symbol,
             file,
             depth,
+            ..
         } => ("impact", json!({"symbol":symbol,"file":file,"depth":depth})),
         Cmd::Node {
             checkout,
