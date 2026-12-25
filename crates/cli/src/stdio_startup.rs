@@ -238,10 +238,14 @@ mod unix {
             r.read_exact(&mut first).unwrap();
             assert_eq!(&first, b"y");
             drop(w);
-            assert_eq!(
-                gate(r.as_fd(), Some(OsStr::new("100"))).unwrap(),
-                Admission::Ready
-            );
+            let admission = gate(r.as_fd(), Some(OsStr::new("100"))).unwrap();
+            // Darwin may no longer report an AF_UNIX peer after disconnection.
+            // An already disconnected stream can bypass, but must never time out.
+            #[cfg(target_os = "macos")]
+            assert!(matches!(admission, Admission::Ready | Admission::Bypass));
+            #[cfg(not(target_os = "macos"))]
+            assert_eq!(admission, Admission::Ready);
+            assert_eq!(rustix::fs::fcntl_getfl(r.as_fd()).unwrap(), flags);
             assert_eq!(r.read(&mut first).unwrap(), 0);
         }
 

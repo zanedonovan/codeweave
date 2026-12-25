@@ -99,7 +99,7 @@ fn replacement_is_refused_before_any_graph_revision_is_created() {
     use super::{directory_identity, publish, HeldRoot, Store};
     use std::fs;
     let t = tempfile::tempdir().unwrap();
-    let repo = t.path().join("repo");
+    let repo = t.path().canonicalize().unwrap().join("repo");
     fs::create_dir(&repo).unwrap();
     let expected = directory_identity(&repo).unwrap();
     let original = HeldRoot::open(&repo, true).unwrap();

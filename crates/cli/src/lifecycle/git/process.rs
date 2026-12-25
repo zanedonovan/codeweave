@@ -202,7 +202,63 @@ impl GitChild {
     pub(super) fn wait(&mut self) -> io::Result<ExitStatus> {
         self.poll_exit(self.deadline)
     }
-    fn signal_owned(&mut self, sig: libc::c_int) -> io::Result<()> {
+    fn group_hold(&mut self) -> io::Error {
+        self.group_uncertain = true;
+        CLEANUP_UNCERTAIN.store(true, Ordering::Release);
+        io::Error::other("Git child group identity uncertain")
+    }
+
+    // Observe the exact direct child without releasing its PID while group
+    // signals remain possible. A zombie may be invisible to getpgid on macOS.
+    fn probe_owned_exit(&mut self, pid: i32, deadline: Deadline) -> io::Result<bool> {
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        let result = (|| {
+            loop {
+                deadline.remaining()?;
+                // SAFETY: initialized signal-information storage; waitid writes
+                // it for the exact direct child only, without reaping it.
+                let mut info: libc::siginfo_t = unsafe { std::mem::zeroed() };
+                let rc = unsafe {
+                    libc::waitid(
+                        libc::P_PID,
+                        pid as libc::id_t,
+                        &mut info,
+                        libc::WEXITED | libc::WNOHANG | libc::WNOWAIT,
+                    )
+                };
+                if rc == 0 {
+                    // SAFETY: waitid succeeded and info was zero-initialized.
+                    let observed = unsafe { info.si_pid() };
+                    return match observed {
+                        0 => Ok(false),
+                        p if p == pid => Ok(true),
+                        _ => Err(io::Error::other("unexpected Git child wait identity")),
+                    };
+                }
+                let error = io::Error::last_os_error();
+                if error.kind() != io::ErrorKind::Interrupted {
+                    return Err(error);
+                }
+            }
+        })();
+        #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+        let result: io::Result<bool> = (|| {
+            let _ = pid;
+            deadline.remaining()?;
+            // On other Unix targets use Rust's exact child observation.
+            // If it consumes the exit, subsequent signals are forbidden.
+            let exited = self.child.try_wait()?.is_some();
+            self.reaped = exited;
+            Ok(exited)
+        })();
+        if result.is_err() {
+            self.ownership_uncertain = true;
+            CLEANUP_UNCERTAIN.store(true, Ordering::Release);
+        }
+        result
+    }
+
+    fn signal_owned(&mut self, sig: libc::c_int, deadline: Deadline) -> io::Result<()> {
         if self.ownership_uncertain {
             return Err(io::Error::other("Git child ownership uncertain"));
         }
@@ -214,29 +270,41 @@ impl GitChild {
         }
         let pid = i32::try_from(self.child.id())
             .map_err(|_| io::Error::other("invalid owned child PID"))?;
-        // SAFETY: this is the direct Child's PID, and we have not reaped it.
-        let pgid = unsafe { libc::getpgid(pid) };
-        if pgid == pid {
-            // SAFETY: the process group was explicitly created for this owned,
-            // unreaped leader; never signal a guessed or already-reaped group.
-            if unsafe { libc::kill(-pid, sig) } < 0 {
-                let e = io::Error::last_os_error();
-                if e.raw_os_error() != Some(libc::ESRCH) {
-                    return Err(e);
-                }
-            }
-            Ok(())
-        } else {
-            // The original group is not proved. The direct Child may still be
-            // killed when its PID is present, but that cannot certify group
-            // drainage. Never signal an unknown group or resume Git launches.
-            self.group_uncertain = true;
-            CLEANUP_UNCERTAIN.store(true, Ordering::Release);
-            if pgid >= 0 {
-                let _ = self.child.kill();
-            }
-            Err(io::Error::other("Git child group identity uncertain"))
+        let exited = self.probe_owned_exit(pid, deadline)?;
+        if self.reaped {
+            return Ok(());
         }
+        // SAFETY: exact direct child ownership was observed without reaping.
+        let pgid = unsafe { libc::getpgid(pid) };
+        let missing = pgid < 0 && io::Error::last_os_error().raw_os_error() == Some(libc::ESRCH);
+        if pgid == pid {
+            // SAFETY: the original, unreaped leader's group was just proved.
+            if unsafe { libc::kill(-pid, sig) } == 0 {
+                return Ok(());
+            }
+            let error = io::Error::last_os_error();
+            if error.raw_os_error() == Some(libc::ESRCH)
+                && (exited || self.probe_owned_exit(pid, deadline)?)
+            {
+                // Not a general ESRCH waiver: the exact child exited and
+                // poll_exit must still reap it and prove group absence.
+                return Ok(());
+            }
+            let _ = self.group_hold();
+            return Err(error);
+        }
+        if missing && (exited || self.probe_owned_exit(pid, deadline)?) {
+            // Darwin may hide the exited leader before wait consumes it. Do
+            // not guess a group signal; poll_exit must prove group absence.
+            return Ok(());
+        }
+        // The group changed or remains unproved while the owned child lives.
+        // Preserve the existing direct-child-only fallback; never guess PGID.
+        let error = self.group_hold();
+        if pgid >= 0 && !exited {
+            let _ = self.child.kill();
+        }
+        Err(error)
     }
     pub(super) fn abort(&mut self) -> io::Result<()> {
         if self.ownership_uncertain {
@@ -255,11 +323,13 @@ impl GitChild {
         self.cleanup_attempted = true;
         self.child.stdin.take();
         self.child.stdout.take();
-        // Do not reap between group signals; retain the PID identity.
-        let term = self.signal_owned(libc::SIGTERM);
+        // Observe exact ownership without reaping between group signals on
+        // Linux/macOS, retaining PID identity across the grace period.
+        let cleanup = Deadline::after(Duration::from_millis(1025));
+        let term = self.signal_owned(libc::SIGTERM, cleanup);
         std::thread::sleep(Duration::from_millis(25));
-        let kill = self.signal_owned(libc::SIGKILL);
-        let drained = self.poll_exit(Deadline::after(Duration::from_secs(1)));
+        let kill = self.signal_owned(libc::SIGKILL, cleanup);
+        let drained = self.poll_exit(cleanup);
         if drained.is_err() || term.is_err() || kill.is_err() {
             CLEANUP_UNCERTAIN.store(true, Ordering::Release);
         }
@@ -312,6 +382,48 @@ mod tests {
         assert_eq!(child.wait().unwrap_err().kind(), io::ErrorKind::TimedOut);
         child.abort().unwrap();
         assert!(child.reaped);
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[test]
+    fn exited_unreaped_child_can_be_cleaned_without_poisoning_future_spawns() {
+        let deadline = Deadline::after(Duration::from_secs(2));
+        let mut child = GitChild::spawn(Command::new("/bin/sh").args(["-c", "exit 0"]), deadline)
+            .unwrap();
+        let pid = i32::try_from(child.child.id()).unwrap();
+        while !child.probe_owned_exit(pid, deadline).unwrap() {
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        assert!(!child.reaped);
+        child.abort().unwrap();
+        assert!(child.reaped);
+        let mut next = GitChild::spawn(Command::new("/bin/sh").args(["-c", "exit 0"]), deadline)
+            .unwrap();
+        assert!(next.wait().unwrap().success());
+    }
+
+    #[test]
+    fn term_ignoring_child_is_killed_and_reaped() {
+        use std::os::unix::process::ExitStatusExt;
+        let deadline = Deadline::after(Duration::from_secs(2));
+        let mut child = GitChild::spawn(
+            Command::new("/bin/sh")
+                .args(["-c", "trap '' TERM; printf x; exec sleep 30"])
+                .stdout(Stdio::piped()),
+            deadline,
+        )
+        .unwrap();
+        let mut output = child.stdout().unwrap();
+        let mut ready = [0];
+        output.read_exact(&mut ready).unwrap();
+        assert_eq!(&ready, b"x");
+        drop(output);
+        child.abort().unwrap();
+        assert!(child.reaped);
+        assert_eq!(
+            child.child.try_wait().unwrap().unwrap().signal(),
+            Some(libc::SIGKILL)
+        );
     }
 
     #[test]
@@ -391,7 +503,7 @@ mod tests {
             return;
         }
         let child = GitChild::spawn(
-            &mut Command::new("/bin/true"),
+            Command::new("/bin/sh").args(["-c", "exit 0"]),
             Deadline::after(Duration::from_secs(2)),
         )
         .unwrap();
@@ -403,11 +515,16 @@ mod tests {
         // The test intentionally consumed the real child. Even a mutation of
         // the ownership guard must not cause Drop to signal a recycled PID.
         let mut child = std::mem::ManuallyDrop::new(child);
-        assert!(child.wait().is_err());
+        // Observe the lost ownership before invoking cleanup: a mutation of
+        // the probe must fail here rather than exercise a guessed signal.
+        assert!(child
+            .probe_owned_exit(pid, Deadline::after(Duration::from_secs(1)))
+            .is_err());
         assert!(child.ownership_uncertain);
         assert!(child.abort().is_err());
+        assert!(child.wait().is_err());
         assert!(GitChild::spawn(
-            &mut Command::new("/bin/true"),
+            Command::new("/bin/sh").args(["-c", "exit 0"]),
             Deadline::after(Duration::from_secs(1))
         )
         .is_err());

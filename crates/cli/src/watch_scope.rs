@@ -227,7 +227,7 @@ mod tests {
     #[test]
     fn old_descriptor_and_new_descriptor_cannot_certify_a_replaced_or_symlinked_checkout() {
         let t = tempfile::tempdir().unwrap();
-        let root = t.path().join("repo");
+        let root = t.path().canonicalize().unwrap().join("repo");
         fs::create_dir(&root).unwrap();
         let original = root.metadata().unwrap();
         let expected = (original.dev(), original.ino());

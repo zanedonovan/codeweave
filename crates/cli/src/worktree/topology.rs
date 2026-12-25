@@ -290,7 +290,7 @@ mod tests {
     #[test]
     fn topology_requires_corresponding_admin_backlink_regular_files_and_shared_identity() {
         let d = tempfile::tempdir().unwrap();
-        let main = d.path().join("main");
+        let main = d.path().canonicalize().unwrap().join("main");
         minimal(&main);
         let wt = main.join("wt");
         fs::create_dir(&wt).unwrap();
