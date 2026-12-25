@@ -244,3 +244,132 @@ fn direct_static_flow_cross_file_exact_names_and_snapshot() {
         .unwrap()["staticFlow"]
         .is_null());
 }
+
+#[test]
+fn explicit_js_import_private_registry_and_per_listener_ambiguity_refresh_independently() {
+    // Ordinary ES2022/NodeNext TypeScript source; the graph is source evidence,
+    // not proof that any of these modules execute at runtime.
+    let t = tempfile::tempdir().unwrap();
+    let p = t.path();
+    let registry = BUS
+        .replace("private listeners", "#listeners")
+        .replace("this.listeners", "this.#listeners")
+        .replace("[]) fn(payload);", "[]) { fn(payload); }");
+    let billing = BILLING.replace("./bus", "./bus.js");
+    let checkout = CHECKOUT.replace("./bus", "./bus.js");
+    let audit = billing.replace("settleInvoice", "auditInvoice");
+    put(p, "bus.ts", &registry);
+    put(p, "billing.ts", &billing);
+    put(p, "audit.ts", &audit);
+    put(p, "checkout.ts", &checkout);
+    // Same event, same names, distinct singleton and source owner.
+    put(p, "other.ts", &registry);
+    put(
+        p,
+        "other-billing.ts",
+        &billing.replace("./bus.js", "./other.js"),
+    );
+    put(
+        p,
+        "other-checkout.ts",
+        &checkout.replace("./bus.js", "./other.js"),
+    );
+
+    type Relation = (String, String, String, String);
+    let relation = |from: &str, to: &str, target: &str| -> Relation {
+        (
+            from.into(),
+            "completeCheckout".into(),
+            to.into(),
+            target.into(),
+        )
+    };
+    let billing_edge = relation("checkout.ts", "billing.ts", "settleInvoice");
+    let audit_edge = relation("checkout.ts", "audit.ts", "auditInvoice");
+    let other_edge = relation("other-checkout.ts", "other-billing.ts", "settleInvoice");
+    let expected = [billing_edge.clone(), audit_edge.clone(), other_edge.clone()]
+        .into_iter()
+        .collect::<std::collections::BTreeSet<_>>();
+    let without_billing = [audit_edge.clone(), other_edge.clone()]
+        .into_iter()
+        .collect::<std::collections::BTreeSet<_>>();
+
+    let observed = |snapshot: &Snapshot, retained: bool| {
+        let nodes = snapshot
+            .files
+            .iter()
+            .flat_map(|f| &f.nodes)
+            .collect::<Vec<_>>();
+        let mut rows = std::collections::BTreeSet::new();
+        for edge in events(snapshot) {
+            let from = nodes.iter().find(|n| n.id == edge.source).unwrap();
+            let to = nodes.iter().find(|n| n.id == edge.target).unwrap();
+            assert_eq!(edge.kind, "possible_event_callback");
+            assert_eq!(edge.provenance, "heuristic");
+            assert_eq!((edge.line, edge.column), (Some(3), Some(2)));
+            assert_eq!(edge.metadata["registrationLine"], 3);
+            assert_eq!(edge.metadata["registrationColumn"], 0);
+            assert_eq!(edge.metadata["registrationExecutionVerified"], false);
+            if retained {
+                assert_eq!(edge.metadata["eventKey"], "invoice.settled");
+            } else {
+                assert!(edge.metadata.get("eventKey").is_none());
+            }
+            assert!(rows.insert((
+                from.file_path.clone(),
+                from.name.clone(),
+                to.file_path.clone(),
+                to.name.clone(),
+            )));
+        }
+        rows
+    };
+    let mut db = Store::memory().unwrap();
+    let baseline = publish(p, &mut db, false);
+    assert_eq!(observed(&baseline, false), expected);
+    assert_eq!(baseline, publish(p, &mut Store::memory().unwrap(), false));
+
+    // Repeated registration of one handler is ambiguous for that handler, not
+    // permission to drop the independently registered other listener.
+    put(
+        p,
+        "billing.ts",
+        &format!("{billing}\nbus.on('invoice.settled', settleInvoice);"),
+    );
+    let duplicate = publish(p, &mut db, false);
+    assert_eq!(observed(&duplicate, false), without_billing);
+    assert_eq!(duplicate, publish(p, &mut Store::memory().unwrap(), false));
+
+    // A real source change removes that listener entirely; the two other
+    // source-qualified edges survive, and restoring the original is exact.
+    put(
+        p,
+        "billing.ts",
+        &billing.replace("bus.on('invoice.settled', settleInvoice);", ""),
+    );
+    let removed = publish(p, &mut db, false);
+    assert_eq!(observed(&removed, false), without_billing);
+    assert_ne!(removed.revision, duplicate.revision);
+    assert_eq!(removed, publish(p, &mut Store::memory().unwrap(), false));
+    put(p, "billing.ts", &billing);
+    assert_eq!(publish(p, &mut db, false), baseline);
+
+    // Explicit .js specifier now names an actual second file as well as a TS
+    // source candidate. Do not silently choose one; the independent owner stays.
+    put(p, "bus.js", "export const bus = {};");
+    let ambiguous = publish(p, &mut db, false);
+    assert_eq!(
+        observed(&ambiguous, false),
+        [other_edge]
+            .into_iter()
+            .collect::<std::collections::BTreeSet<_>>()
+    );
+    assert_eq!(ambiguous, publish(p, &mut Store::memory().unwrap(), false));
+    fs::remove_file(p.join("bus.js")).unwrap();
+    assert_eq!(publish(p, &mut db, false), baseline);
+
+    let retained = publish(p, &mut db, true);
+    assert_eq!(observed(&retained, true), expected);
+    assert_eq!(retained, publish(p, &mut Store::memory().unwrap(), true));
+    assert_eq!(publish(p, &mut db, false), baseline);
+}
