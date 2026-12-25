@@ -1,6 +1,7 @@
 """Small synthetic binary headers exercise verification; these are not native builds."""
 import gzip
 import io
+import os
 import pathlib
 import tarfile
 import json
@@ -9,7 +10,7 @@ import unittest
 from unittest.mock import patch
 
 from client_assets import asset_manifest
-from release import TARGETS, CARGO_CATALOG, MAX_MEMBER_BYTES, MAX_TRAILING_PAD, architecture, dependency_notices, digest, name, pack, stable_formula, unpack, verify, verify_archive, version_tag
+from release import TARGETS, CARGO_CATALOG, MAX_MEMBER_BYTES, MAX_TRAILING_PAD, verify_stable_install, architecture, dependency_notices, digest, name, pack, stable_formula, unpack, verify, verify_archive, version_tag
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
@@ -64,10 +65,27 @@ class ReleaseTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "does not match"):
             pack(self.tag, b, self.binary, ROOT, self.out)
 
-    def test_formula_requires_verified_hashes_and_new_asset_install_qualification(self):
-        with self.assertRaisesRegex(ValueError, "stable client asset installation pending"):
-            stable_formula(self.tag, self.out)
-        next(self.out.glob("*.sha256")).write_text("invalid")
+    def test_formula_requires_verified_hashes_and_exact_stable_asset_manifest(self):
+        rendered=stable_formula(self.tag,self.out)
+        for target in TARGETS:
+            n=name(self.tag,target)
+            self.assertIn(f"/download/{self.tag}/{n}",rendered)
+            self.assertIn(f'sha256 "{digest(self.out/n)}"',rendered)
+        self.assertIn("on_macos",rendered)
+        self.assertIn("on_linux",rendered)
+        names=next(line for line in rendered.splitlines() if "STABLE_CLIENT_ASSETS = " in line).split(" = ",1)[1]
+        self.assertEqual(json.loads(names.removesuffix(".freeze")),asset_manifest(ROOT))
+        self.assertIn("unless build.head? || names == STABLE_CLIENT_ASSETS",rendered)
+        self.assertIn("(pkgshare/relative.dirname).install source",rendered)
+        self.assertIn('pkgshare.install "licenses", "LICENSE"',rendered)
+        self.assertIn('assert_predicate pkgshare/"plugin/.mcp.json", :file?',rendered)
+        target,asset=self.archive()
+        original=asset.read_bytes()
+        self.rewrite(asset,change=("plugin/.mcp.json",b"corrupted"))
+        with self.assertRaisesRegex(ValueError,"source member differs"):
+            stable_formula(self.tag,self.out)
+        asset.write_bytes(original)
+        asset.with_name(asset.name+".sha256").write_text("invalid")
         with self.assertRaisesRegex(ValueError, "SHA256 mismatch"):
             stable_formula(self.tag,self.out)
 
@@ -90,8 +108,7 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(verify(self.tag,self.out),expected)
         for f in self.out.glob("*.sha256"): f.unlink()
         self.assertEqual(verify(self.tag,self.out),expected)
-        with self.assertRaisesRegex(ValueError, "stable client asset installation pending"):
-            stable_formula(self.tag, self.out)
+        self.assertIn("Codeweave < Formula",stable_formula(self.tag,self.out))
         published.write_text(expected.replace("a","b",1))
         with self.assertRaisesRegex(ValueError,"published SHA256SUMS"):
             verify(self.tag,self.out)
@@ -242,6 +259,59 @@ class ReleaseTest(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError,reason):
                         unpack(self.tag,target,self.out,dest)
                     self.assertFalse(dest.exists())
+
+    def test_stable_installed_assets_and_notice_inventory_are_exact(self):
+        target,asset=self.archive()
+        # Synthetic package staging only, not a Homebrew installation. The
+        # stable formula puts codeweave in bin and all other members in pkgshare.
+        installed=self.work/"stable-share"
+        unpack(self.tag,target,self.out,installed)
+        (installed/"codeweave").unlink()
+        verify_stable_install(ROOT,installed)
+        catalog=installed/CARGO_CATALOG
+        original=catalog.read_bytes()
+        rows=[{"package":"demo","version":"1.0.0","spdx":"MIT","noticeFiles":["LICENSE"]}]
+        catalog.write_text(json.dumps(rows))
+        notice=catalog.parent/"demo-1.0.0/LICENSE"
+        notice.parent.mkdir()
+        with self.assertRaisesRegex(ValueError,"incomplete"):
+            verify_stable_install(ROOT,installed)
+        notice.write_text("producer notice fixture")
+        verify_stable_install(ROOT,installed)
+        stale=notice.parent/"EXTRA"
+        stale.touch()
+        with self.assertRaisesRegex(ValueError,"unexpected"):
+            verify_stable_install(ROOT,installed)
+        stale.unlink()
+        rows[0]["noticeFiles"]=["LICENSE","license"]
+        catalog.write_text(json.dumps(rows))
+        with self.assertRaisesRegex(ValueError,"casefold"):
+            verify_stable_install(ROOT,installed)
+        rows[0]["noticeFiles"]=["../LICENSE"]
+        catalog.write_text(json.dumps(rows))
+        with self.assertRaisesRegex(ValueError,"unsafe"):
+            verify_stable_install(ROOT,installed)
+        catalog.write_text(json.dumps([{"package":"demo","version":"1.0.0","spdx":"MIT","noticeFiles":["LICENSE"]}]))
+        os.link(notice,self.work/"hardlinked-notice")
+        with self.assertRaisesRegex(ValueError,"unsafe"):
+            verify_stable_install(ROOT,installed)
+        (self.work/"hardlinked-notice").unlink()
+        notice.unlink();notice.symlink_to(ROOT/"LICENSE")
+        with self.assertRaisesRegex(ValueError,"unsafe"):
+            verify_stable_install(ROOT,installed)
+        notice.unlink();notice.parent.rmdir();catalog.write_bytes(original)
+        for name in ("LICENSE", next(p for p in verify_archive(asset,target) if p.startswith("licenses/") and p != CARGO_CATALOG), "plugin/.mcp.json"):
+            p=installed/name
+            intact=p.read_bytes();p.write_bytes(intact+b"changed")
+            with self.assertRaisesRegex(ValueError,"differs from source"):
+                verify_stable_install(ROOT,installed)
+            p.write_bytes(intact)
+        malformed=installed/"plugin/.mcp.json"
+        malformed.unlink();malformed.symlink_to(ROOT/"plugin/.mcp.json")
+        with self.assertRaisesRegex(ValueError,"unsafe"):
+            verify_stable_install(ROOT,installed)
+        malformed.unlink();malformed.write_bytes((ROOT/"plugin/.mcp.json").read_bytes())
+        verify_stable_install(ROOT,installed)
 
     def test_ref_and_header_validation(self):
         for bad in ["v0.01.0", "v../path", "main", "v1.0.0-rc1", "v1.0.0;echo"]:

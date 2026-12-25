@@ -14,7 +14,7 @@ FIXED = {".agents/plugins/marketplace.json", "docs/clients.md",
          "docs/service/local.codeweave.plist.example", MANIFEST}
 
 
-def asset_file(root: pathlib.Path, relative: str) -> pathlib.Path:
+def asset_file(root: pathlib.Path, relative: str, *, max_bytes: int = 1_048_576) -> pathlib.Path:
     """Validate every relative component in the trusted staged source."""
     parts = relative.split("/")
     if not re.fullmatch(r"[A-Za-z0-9._/-]+", relative) or any(p in ("", ".", "..") for p in parts):
@@ -28,7 +28,7 @@ def asset_file(root: pathlib.Path, relative: str) -> pathlib.Path:
     leaf = current.stat()
     if leaf.st_nlink != 1:
         raise ValueError(f"unsafe multiply-linked client asset: {relative}")
-    if leaf.st_size > 1_048_576:
+    if leaf.st_size > max_bytes:
         raise ValueError(f"client asset exceeds budget: {relative}")
     return current
 
@@ -59,8 +59,23 @@ def asset_manifest(root: pathlib.Path) -> list[str]:
     return names
 
 
-def verify_installed(root: pathlib.Path, installed: pathlib.Path) -> None:
-    expected = set(asset_manifest(root))
+def verify_installed(root: pathlib.Path, installed: pathlib.Path, *, notice_members=None) -> None:
+    # The ordinary HEAD path has no extras. Stable callers supply only the
+    # independently validated fixed/declared notice inventory, never globs.
+    expected = {name: (asset_file(root, name), 1_048_576) for name in asset_manifest(root)}
+    if notice_members is not None:
+        if set(expected) & set(notice_members):
+            raise ValueError("duplicate installed source and notice member")
+        expected.update(notice_members)
+    spellings = {}
+    for name in expected:
+        parts = name.split("/")
+        for i in range(1,len(parts)+1):
+            prefix = "/".join(parts[:i])
+            if spellings.setdefault(prefix.casefold(), prefix) != prefix:
+                raise ValueError("casefold installed asset path collision")
+            if i < len(parts) and prefix in expected:
+                raise ValueError("installed asset file/directory collision")
     if installed.is_symlink() or not installed.is_dir():
         raise ValueError("missing or unsafe installed asset root")
     names = set()
@@ -77,11 +92,13 @@ def verify_installed(root: pathlib.Path, installed: pathlib.Path) -> None:
             observed = child.lstat()
             if relative not in expected or not stat.S_ISREG(observed.st_mode) or observed.st_nlink != 1:
                 raise ValueError(f"unexpected or unsafe installed asset: {relative}")
-            source = asset_file(root, relative)
-            if child.stat().st_size != source.stat().st_size or child.read_bytes() != source.read_bytes():
+            source, limit = expected[relative]
+            if observed.st_size > limit:
+                raise ValueError(f"installed asset exceeds budget: {relative}")
+            if source is not None and (observed.st_size != source.stat().st_size or child.read_bytes() != source.read_bytes()):
                 raise ValueError(f"installed client asset differs from source: {relative}")
             names.add(relative)
-    if names != expected:
+    if names != set(expected):
         raise ValueError("incomplete installed client asset set")
 
 

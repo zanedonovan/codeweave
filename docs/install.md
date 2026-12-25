@@ -17,7 +17,7 @@ The initial formula builds the current development branch; it is not a stable re
 
 ## Matching client plugins and service templates
 
-New HEAD installs include the inert client plugin, Codex marketplace descriptor, service examples, and client instructions from the same staged source commit. Locate the installed asset root without guessing the keg version:
+New HEAD installs and, once separately promoted, matching new-format stable installs include the inert client plugin, Codex marketplace descriptor, service examples, and client instructions from the same staged source commit. Locate the installed asset root without guessing the keg version:
 
 ```sh
 assets="$(brew --prefix zanedonovan/codeweave/codeweave)/share/codeweave"
@@ -97,12 +97,12 @@ A local [Linux verification receipt](../verification/clients/linux-brew-01faf02.
 
 ### Published stable release → Homebrew
 
-**Native asset packaging does not qualify stable Homebrew promotion yet.** The current stable formula template has not been updated to install the new archive assets. The new archive verifier rejects malformed candidates, and formula generation explicitly stops after successful verification until the stable installation path is qualified. Earlier tagged checkouts retain their earlier pinned verification behavior.
+**Packaging support is not stable release qualification.** New generated stable formulas now install the exact verified matching archive assets, in the same inert shared-data layout as HEAD. This does not publish a release or establish native stable acceptance. Earlier tagged checkouts retain their pinned source and earlier archive verification behavior.
 
 Once a maintainer separately **publishes** that validated GitHub draft, the [stable tap workflow](../.github/workflows/promote-brew.yml) runs automatically. It does not create releases or tags and does not update Homebrew/core.
 
 1. Keep the `Codeweave-Candidate:` line in the release notes. The workflow checks the exact tag/commit, the successful strict run and its checksum artifact, the five actual GitHub release assets, their digests, and the archive architectures. A prerelease, manually assembled release without verified evidence, expired evidence or mismatched bytes does not update the tap. Publish from a human/authorized release identity: GitHub normally suppresses new workflow runs for events created with the repository's `GITHUB_TOKEN`.
-2. macOS arm64/Intel and Linux arm64/x86_64 install the generated stable formula from temporary taps using the **published** URLs. Each must pass `brew test`, both executable names, the real HTTP/stdio bridge, and the matching plugin's stdio lookup.
+2. macOS arm64/Intel and Linux arm64/x86_64 install the generated stable formula from temporary taps using the **published** URLs. Each must pass `brew test`, both executable names, the real HTTP/stdio bridge, exact same-source installed asset bytes and notice inventory, and the installed plugin's stdio lookup. Cargo notice verification checks the producer’s internal notice path inventory, not independent dependency completeness or individual notice digests; the certified outer archive checksum remains mandatory.
 3. Only then can one non-forced fast-forward commit update `Formula/codeweave.rb` in this repository. A moved default branch, changed release, failed host, version downgrade or branch protection that rejects the bot stops the update. Inspect the failed run and rerun after resolving the cause; do not force-push or bypass branch protection. The validated formula retains `brew install --HEAD` with head-only build dependencies.
 
 After the promotion commit reaches the tap, stable users can run `brew update && brew install zanedonovan/codeweave/codeweave` without `--HEAD`. Until then the released binaries and the tap are separate states. This automation has not itself published or verified a stable release here.

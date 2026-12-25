@@ -15,7 +15,7 @@ import stat
 import tarfile
 import tempfile
 
-from client_assets import asset_file, asset_manifest
+from client_assets import asset_file, asset_manifest, verify_installed
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CARGO_CATALOG = "licenses/cargo/dependencies.json"
@@ -170,6 +170,11 @@ def cargo_members(tg, members):
         raise ValueError("missing or oversized Cargo notice inventory")
     with tg.extractfile(catalog) as f:
         rows = json.load(f, object_pairs_hook=unique_object)
+    return cargo_inventory(rows)
+
+
+def cargo_inventory(rows):
+    """The producer's self-declared notice paths, not external license completeness."""
     if not isinstance(rows, list) or len(rows) > MAX_MEMBERS:
         raise ValueError("invalid Cargo notice inventory")
     packages, expected = set(), {CARGO_CATALOG}
@@ -434,16 +439,28 @@ def verify(tag, directory):
     return manifest
 
 
-def require_stable_client_assets():
-    raise ValueError("stable client asset installation pending; candidate archive is not stable-qualified")
+def verify_stable_install(root, installed):
+    """Match every stable installed asset/notice path and fixed-source byte."""
+    if installed.is_symlink() or not installed.is_dir():
+        raise ValueError("missing or unsafe installed asset root")
+    assets = set(asset_manifest(root))
+    notices = {name: (source, 1_048_576) for name, source in source_members(root).items()
+               if name not in assets}
+    catalog = asset_file(installed, CARGO_CATALOG, max_bytes=MAX_CATALOG_BYTES)
+    with catalog.open("rb") as f:
+        rows = json.load(f, object_pairs_hook=unique_object)
+    for member in cargo_inventory(rows):
+        if member in notices:
+            raise ValueError("duplicate fixed and declared notice member")
+        notices[member] = (None, MAX_CATALOG_BYTES if member == CARGO_CATALOG else MAX_NOTICE_BYTES)
+    if len(assets) + len(notices) + 1 > MAX_MEMBERS:
+        raise ValueError("installed notice inventory exceeds budget")
+    verify_installed(root, installed, notice_members=notices)
 
 
 def stable_formula(tag, directory):
     """Generate a reviewable formula only after actual assets have been reverified."""
     lines=verify(tag, directory).splitlines()
-    # The current stable template does not yet install the newly required
-    # archive assets. Never generate an incomplete upgraded stable formula.
-    require_stable_client_assets()
     checksums={line.split("  ")[1]:line.split("  ")[0] for line in lines}
     prefix=f"https://github.com/zanedonovan/codeweave/releases/download/{tag}"
     meta=[
@@ -462,6 +479,10 @@ def stable_formula(tag, directory):
             meta.extend([f"    on_{cond} do",f'      url "{prefix}/{filename}"',
                          f'      sha256 "{checksums[filename]}"',"    end"])
         meta.extend(["  end",""])
+    # Pin the exact verified release manifest for stable; a later HEAD build
+    # still validates its own staged source manifest.
+    meta.append("  STABLE_CLIENT_ASSETS = " + json.dumps(asset_manifest(ROOT), ensure_ascii=True) + ".freeze")
+    meta.append("")
     # Head-only build dependencies do not burden consumers of the pinned binary.
     template = pathlib.Path(__file__).with_name("stable_formula_tail.rb")
     meta.append(template.read_text().rstrip("\n"))
@@ -479,6 +500,9 @@ def main():
     extract = subs.add_parser("unpack")
     extract.add_argument("tag"); extract.add_argument("target", choices=TARGETS)
     extract.add_argument("directory", type=pathlib.Path); extract.add_argument("destination", type=pathlib.Path)
+    installed = subs.add_parser("verify-installed")
+    installed.add_argument("root", type=pathlib.Path); installed.add_argument("installed", type=pathlib.Path)
+    installed.add_argument("--with-notices", required=True, action="store_true", help="verify the stable installed notice inventory as well as assets")
     formula = subs.add_parser("formula")
     formula.add_argument("tag"); formula.add_argument("directory",type=pathlib.Path)
     check = subs.add_parser("verify")
@@ -488,6 +512,9 @@ def main():
         print(pack(a.tag, a.target, a.binary, pathlib.Path(__file__).resolve().parents[1], a.output, json.loads(a.metadata.read_text())))
     elif a.cmd == "unpack":
         unpack(a.tag, a.target, a.directory, a.destination)
+    elif a.cmd == "verify-installed":
+        verify_stable_install(a.root, a.installed)
+        print("PASS: matching installed client assets and exact notice inventory")
     elif a.cmd == "formula":
         print(stable_formula(a.tag, a.directory), end="")
     else:
