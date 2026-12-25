@@ -5,7 +5,7 @@ mod cfml;
 mod pascal_constants;
 use crate::corpus::optional_text;
 use anyhow::Result;
-pub(crate) use callbacks::{drain as drain_callbacks, values_enabled};
+pub(crate) use callbacks::{drain as drain_callbacks, key as callback_key, values_enabled};
 use cap_std::fs::Dir;
 use cg_core::{Edge, GraphFile, Node, Reference};
 pub(crate) use pascal_constants::reads as pascal_constant_reads;

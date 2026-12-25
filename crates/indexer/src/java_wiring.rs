@@ -3,6 +3,7 @@
 mod dispatch;
 mod fragments;
 mod ibatis;
+mod imported_callbacks;
 mod java;
 mod local_fields;
 mod scopes;
@@ -15,6 +16,7 @@ use tree_sitter::{Node as Ast, Parser};
 #[derive(Default)]
 pub(super) struct Bridge {
     declared: dispatch::Declarations,
+    callbacks: imported_callbacks::Callbacks,
     typed: typed_fields::Fields,
     static_reads: static_reads::Reads,
     local: BTreeMap<String, Vec<Edge>>,
@@ -89,20 +91,24 @@ impl Bridge {
     pub fn scan(&mut self, f: &GraphFile, src: &str) {
         match f.language.as_str() {
             "java" => {
+                self.callbacks.preflight(f, src);
                 let mut p = Parser::new();
                 let Some(tree) = cg_kernel::grammar_for("java")
                     .and_then(|g| p.set_language(&g).ok())
                     .and_then(|_| p.parse(src, None))
                 else {
+                    self.callbacks.invalidate();
                     return;
                 };
                 if tree.root_node().has_error() {
+                    self.callbacks.invalidate();
                     return;
                 }
                 let local = local_fields::edges(f, src, tree.root_node());
                 if !local.is_empty() {
                     self.local.insert(f.path.clone(), local);
                 }
+                self.callbacks.scan(f, tree.root_node(), src);
                 let symbols = java::Symbols::new(f);
                 self.declared.scan(f, tree.root_node(), src, &symbols);
                 self.typed.scan(f, tree.root_node(), src, &symbols);
@@ -141,8 +147,14 @@ impl Bridge {
         self,
         files: &mut [GraphFile],
         covered: &BTreeSet<&str>,
+        values_enabled: bool,
     ) -> BTreeMap<String, Vec<Edge>> {
         let mut out = self.declared.apply(&self.scope, covered);
+        if values_enabled {
+            for (path, edges) in self.callbacks.apply(files, covered, &self.scope, &self.unmarked) {
+                out.entry(path).or_default().extend(edges);
+            }
+        }
         for (path, rows) in self.ibatis.apply(covered) {
             out.entry(path).or_default().extend(rows);
         }

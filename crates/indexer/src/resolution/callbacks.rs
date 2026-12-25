@@ -12,7 +12,7 @@ pub(crate) fn values_enabled() -> bool {
         .as_deref()
         != Some(std::ffi::OsStr::new("0"))
 }
-pub(super) fn key(r: &Reference) -> String {
+pub(crate) fn key(r: &Reference) -> String {
     // All identity fields, including the candidate set, without copying the
     // raw candidate text or an arbitrary value into the derived edge.
     format!(

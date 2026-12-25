@@ -345,3 +345,354 @@ fn callback_value_refuses_scip_at_either_endpoint_and_keeps_raw_for_recovery() {
             .any(|r| r.reference_kind == "function_ref")));
     }
 }
+
+mod java_imported_callback_cases {
+    use super::*;
+    use cg_indexer::IndexOptions;
+    use sha2::{Digest, Sha256};
+    const API: &str = "src/main/java/api/Handlers.java";
+    const USE: &str = "src/main/java/app/Use.java";
+    const OTHER: &str = "src/main/java/other/Handlers.java";
+    const API_SOURCE: &str = include_str!("fixtures/java_imported_callbacks/Handlers.java");
+    const USE_SOURCE: &str = include_str!("fixtures/java_imported_callbacks/Use.java");
+    const OTHER_SOURCE: &str = include_str!("fixtures/java_imported_callbacks/Decoy.java");
+    const POM: &str = include_str!("fixtures/java_imported_callbacks/pom.xml");
+
+    fn seed(root: &Path) {
+        for (path, body) in [
+            (API, API_SOURCE),
+            (USE, USE_SOURCE),
+            (OTHER, OTHER_SOURCE),
+            ("pom.xml", POM),
+        ] {
+            put(root, path, body);
+        }
+    }
+    fn facts(s: &Snapshot) -> Vec<(String, String, String)> {
+        let f = s.files.iter().find(|f| f.path == USE).unwrap();
+        let mut rows: Vec<_> = f
+            .edges
+            .iter()
+            .filter(|e| e.metadata["basis"] == "java-imported-static-callback")
+            .map(|e| {
+                assert_eq!(e.kind, "references");
+                assert_eq!(e.provenance, "heuristic");
+                assert_eq!(e.metadata["fnRef"], true);
+                assert_eq!(e.metadata["runtimeVerified"], false);
+                assert_eq!(e.metadata["classpathVerified"], false);
+                let caller = f.nodes.iter().find(|n| n.id == e.source).unwrap();
+                let target = s
+                    .files
+                    .iter()
+                    .flat_map(|f| &f.nodes)
+                    .find(|n| n.id == e.target)
+                    .unwrap();
+                assert_eq!(caller.kind, "method");
+                assert_eq!(target.kind, "method");
+                (
+                    caller.name.clone(),
+                    target.file_path.clone(),
+                    target.name.clone(),
+                )
+            })
+            .collect();
+        rows.sort();
+        rows
+    }
+    fn expected(path: &str, wire: bool, assign: bool) -> Vec<(String, String, String)> {
+        let mut rows = Vec::new();
+        if assign {
+            rows.push(("assign".into(), path.into(), "reset".into()));
+        }
+        if wire {
+            rows.push(("wire".into(), path.into(), "onMessage".into()));
+        }
+        rows
+    }
+    fn check(
+        db: &mut Store,
+        root: &Path,
+        options: &IndexOptions,
+        want: &[(String, String, String)],
+    ) -> cg_indexer::IndexReport {
+        let result = index(db, root, "r", options).unwrap();
+        let s = db.snapshot("r").unwrap().unwrap();
+        assert_eq!(facts(&s), want);
+        let mut fresh = Store::memory().unwrap();
+        index(&mut fresh, root, "r", options).unwrap();
+        assert_eq!(s, fresh.snapshot("r").unwrap().unwrap());
+        result
+    }
+    #[test]
+    fn java_imported_static_callbacks_keep_exact_refs_and_retarget_warm() {
+        let dir = tempdir().unwrap();
+        let root = dir.path();
+        seed(root);
+        let mut db = Store::memory().unwrap();
+        let options = IndexOptions::default();
+        assert!(check(&mut db, root, &options, &expected(API, true, true)).published);
+        assert!(!check(&mut db, root, &options, &expected(API, true, true)).published);
+        put(root, "spannercg.json", r#"{"valueReferences":false}"#);
+        assert!(check(&mut db, root, &options, &[]).published);
+        assert!(!check(&mut db, root, &options, &[]).published);
+        let disabled = db.snapshot("r").unwrap().unwrap();
+        let f = disabled.files.iter().find(|f| f.path == USE).unwrap();
+        assert_eq!(
+            f.references
+                .iter()
+                .filter(|r| r.reference_kind == "function_ref"
+                    && r.reference_name.starts_with("Handlers::"))
+                .count(),
+            2
+        );
+        put(root, "spannercg.json", r#"{"valueReferences":true}"#);
+        assert!(check(&mut db, root, &options, &expected(API, true, true)).published);
+        assert!(!check(&mut db, root, &options, &expected(API, true, true)).published);
+        let snap = db.snapshot("r").unwrap().unwrap();
+        let f = snap.files.iter().find(|f| f.path == USE).unwrap();
+        assert!(f.source.is_none());
+        let raw_files = db.raw_cache("r").unwrap();
+        let raw = &raw_files.iter().find(|(_, f)| f.path == USE).unwrap().1;
+        for (writer, spelling, line, col) in [
+            ("wire", "Handlers::onMessage", 6, 37),
+            ("assign", "Handlers::reset", 7, 44),
+        ] {
+            let from = f.nodes.iter().find(|n| n.name == writer).unwrap();
+            let r = raw
+                .references
+                .iter()
+                .find(|r| {
+                    r.from_node_id == from.id
+                        && r.reference_kind == "function_ref"
+                        && r.reference_name == spelling
+                })
+                .unwrap();
+            assert_eq!((r.line, r.column), (line, col));
+            let e = f
+                .edges
+                .iter()
+                .find(|e| {
+                    e.metadata["basis"] == "java-imported-static-callback" && e.source == from.id
+                })
+                .unwrap();
+            assert_eq!((e.line, e.column), (Some(line), Some(col)));
+            assert_eq!(
+                e.metadata["refKey"],
+                format!("{:x}", Sha256::digest(serde_json::to_vec(r).unwrap()))
+            );
+            assert!(!f
+                .references
+                .iter()
+                .any(|r| r.reference_kind == "function_ref"
+                    && r.from_node_id == from.id
+                    && r.reference_name == spelling));
+            assert!(!f.edges.iter().any(|other| other.source == from.id
+                && other.target == e.target
+                && other.kind == "calls"));
+        }
+        put(
+            root,
+            USE,
+            &USE_SOURCE.replace("import api.Handlers;", "import other.Handlers;"),
+        );
+        check(&mut db, root, &options, &expected(OTHER, true, true));
+        fs::remove_file(root.join(OTHER)).unwrap();
+        check(&mut db, root, &options, &[]);
+        put(root, OTHER, OTHER_SOURCE);
+        check(&mut db, root, &options, &expected(OTHER, true, true));
+        put(root, USE, USE_SOURCE);
+        check(&mut db, root, &options, &expected(API, true, true));
+        fs::remove_file(root.join(API)).unwrap();
+        check(&mut db, root, &options, &[]);
+        put(root, API, API_SOURCE);
+        check(&mut db, root, &options, &expected(API, true, true));
+        // A separate project marker cannot authorize moving the imported provider
+        // into another source-set boundary, even with unchanged declared FQN.
+        fs::remove_file(root.join(API)).unwrap();
+        put(root, &format!("module/{API}"), API_SOURCE);
+        put(root, "module/pom.xml", POM);
+        check(&mut db, root, &options, &[]);
+        fs::remove_file(root.join(format!("module/{API}"))).unwrap();
+        fs::remove_file(root.join("module/pom.xml")).unwrap();
+        put(root, API, API_SOURCE);
+        check(&mut db, root, &options, &expected(API, true, true));
+    }
+
+    #[test]
+    fn java_imported_static_callbacks_refuse_unproved_context_and_provider() {
+        let dir = tempdir().unwrap();
+        let root = dir.path();
+        seed(root);
+        let mut db = Store::memory().unwrap();
+        let opts = IndexOptions::default();
+        for (changed, wire, assign) in [
+            (
+                API_SOURCE.replace("public static void onMessage", "static void onMessage"),
+                false,
+                true,
+            ),
+            (
+                API_SOURCE.replace("public static void reset", "public void reset"),
+                true,
+                false,
+            ),
+            (
+                API_SOURCE.replace("onMessage(int", "onMessage(long"),
+                false,
+                true,
+            ),
+            (
+                API_SOURCE
+                    .replace("void onMessage(int", "int onMessage(int")
+                    .replace("onMessage(int x) {}", "onMessage(int x) { return x; }"),
+                false,
+                true,
+            ),
+            (
+                API_SOURCE.replace("void reset()", "void reset(int x)"),
+                true,
+                false,
+            ),
+            (
+                API_SOURCE.replace(
+                    "void reset() {}",
+                    "void reset() {}\n    public static void onMessage(long x) {}",
+                ),
+                false,
+                true,
+            ),
+            (
+                API_SOURCE.replace("class Handlers {", "class Handlers extends Unknown {"),
+                false,
+                false,
+            ),
+            (
+                API_SOURCE.replace("public final class Handlers", "final class Handlers"),
+                false,
+                false,
+            ),
+        ] {
+            put(root, API, &changed);
+            check(&mut db, root, &opts, &expected(API, wire, assign));
+        }
+        put(root, API, API_SOURCE);
+        for (changed,wire,assign) in [
+            (USE_SOURCE.replace("import api.Handlers;",""),false,false),
+            (USE_SOURCE.replace("import api.Handlers;","import api.*;"),false,false),
+            (USE_SOURCE.replace("import api.Handlers;","import api.Handlers;\nimport api.Handlers;"),false,false),
+            (USE_SOURCE.replace("import java.util.function.IntConsumer;","import wrong.IntConsumer;"),false,true),
+            (USE_SOURCE.replace("import java.util.function.IntConsumer;","import java.util.function.IntConsumer;\nimport wrong.Runnable;"),true,false),
+            (USE_SOURCE.replace("public final class Use {","public final class Use {\n    interface Runnable { void run(); }"),false,false),
+            (USE_SOURCE.replace("static void register(IntConsumer cb)","void register(IntConsumer cb)"),false,true),
+            (USE_SOURCE.replace("static void register(IntConsumer cb) {}","static void register(IntConsumer cb) {}\n    static void register(Runnable cb) {}"),false,true),
+            (USE_SOURCE.replace("void wire() { register(Handlers::onMessage); }","void wire() { if (true) { register(Handlers::onMessage); } }"),false,true),
+            (USE_SOURCE.replace("Runnable cb = Handlers::reset;","Object cb = Handlers::reset;"),true,false),
+            (USE_SOURCE.replace("public final class Use {","public final class Use {\n    Handlers Handlers;"),false,false),
+            (USE_SOURCE.replace("public final class Use {","public final class Use extends Base {"),false,false),
+        ] {
+            put(root,USE,&changed);
+            check(&mut db,root,&opts,&expected(API,wire,assign));
+        }
+        put(root, USE, USE_SOURCE);
+        for extra in [
+            format!("duplicate/{API}"),
+            "src/main/java/app/Handlers.java".into(),
+            "src/main/java/app/Runnable.java".into(),
+            "src/main/java/app/IntConsumer.java".into(),
+        ] {
+            let (body, wire, assign) = if extra.starts_with("duplicate/") {
+                (API_SOURCE.into(), false, false)
+            } else if extra.ends_with("Handlers.java") {
+                (
+                    API_SOURCE.replace("package api;", "package app;"),
+                    false,
+                    false,
+                )
+            } else if extra.ends_with("Runnable.java") {
+                (
+                    "package app; public interface Runnable { void run(); }".into(),
+                    true,
+                    false,
+                )
+            } else {
+                (
+                    "package app; public interface IntConsumer { void accept(int x); }".into(),
+                    false,
+                    true,
+                )
+            };
+            put(root, &extra, &body);
+            check(&mut db, root, &opts, &expected(API, wire, assign));
+            fs::remove_file(root.join(extra)).unwrap();
+        }
+        // A record can shadow a SAM or duplicate an imported FQN even though
+        // ordinary Java graph extraction omits the record type.
+        for (path, body, wire, assign) in [
+            (
+                "src/main/java/app/Runnable.java",
+                "package app; record Runnable() {}",
+                true,
+                false,
+            ),
+            (
+                "duplicate/src/main/java/api/Handlers.java",
+                "package api; public record Handlers() {}",
+                false,
+                false,
+            ),
+            // Java processes this escape before comments; raw CST cannot prove
+            // the apparent comment is lexically inert.
+            (
+                "src/main/java/app/Hidden.java",
+                "package app;\n// \\u000a record Runnable() {}\n",
+                false,
+                false,
+            ),
+        ] {
+            put(root, path, body);
+            check(&mut db, root, &opts, &expected(API, wire, assign));
+            fs::remove_file(root.join(path)).unwrap();
+        }
+        check(&mut db, root, &opts, &expected(API, true, true));
+        let before = db.snapshot("r").unwrap().unwrap();
+        let malformed = "duplicate/src/main/java/api/Handlers.java";
+        put(root, malformed, "package api; public class Handlers {");
+        // An admitted malformed unit either blocks this new proof or the
+        // existing whole-index extraction boundary rejects publication.
+        match index(&mut db, root, "r", &opts) {
+            Ok(_) => assert!(facts(&db.snapshot("r").unwrap().unwrap()).is_empty()),
+            Err(error) => {
+                assert!(error.to_string().contains("snapshot unchanged"));
+                assert_eq!(db.snapshot("r").unwrap().unwrap(), before);
+            }
+        }
+        fs::remove_file(root.join(malformed)).unwrap();
+        check(&mut db, root, &opts, &expected(API, true, true));
+        let input = tempdir().unwrap();
+        let overlay = input.path().join("input.scip");
+        for covered in [API, USE] {
+            let mut bytes = vec![0x12, 2 + covered.len() as u8, 0x0a, covered.len() as u8];
+            bytes.extend(covered.as_bytes());
+            fs::write(&overlay, bytes).unwrap();
+            let opts = IndexOptions {
+                scip: vec![overlay.clone()],
+                no_scip_guard: true,
+                ..Default::default()
+            };
+            check(&mut db, root, &opts, &[]);
+            assert!(db.raw_cache("r").unwrap().iter().any(|(_, f)| f.path == USE
+                && f.references
+                    .iter()
+                    .any(|r| r.reference_kind == "function_ref")));
+        }
+        check(
+            &mut db,
+            root,
+            &IndexOptions {
+                no_scip_guard: true,
+                ..Default::default()
+            },
+            &expected(API, true, true),
+        );
+    }
+}
