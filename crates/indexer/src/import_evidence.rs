@@ -118,13 +118,14 @@ impl Bridge {
     pub fn visible_headers(&self) -> &BTreeSet<(String, String)> {
         &self.local_header.default_scope
     }
-    pub fn apply(self, covered: &Covered<'_>) -> Links {
+    pub fn apply(self, covered: &Covered<'_>, values_enabled: bool) -> Links {
         let mut out: Links = self
             .ark
             .into_iter()
             .filter(|(p, _)| !covered.contains(p.as_str()))
             .collect();
-        self.cpp_free.link(covered, &self.local_header.default_scope, &mut out);
+        self.cpp_free
+            .link(covered, &self.local_header.default_scope, values_enabled, &mut out);
         self.scala.link(covered, &mut out);
         self.py.link(covered, &mut out);
         self.java.link(covered, &mut out);

@@ -22,7 +22,7 @@ fn edges(files: &[(&str, &str, &str)], covered: &[&str]) -> Vec<Edge> {
                 .unwrap();
         b.prepare_headers(&root, checkout.path());
     }
-    b.apply(&covered.iter().copied().collect())
+    b.apply(&covered.iter().copied().collect(), true)
         .into_values()
         .flatten()
         .collect()

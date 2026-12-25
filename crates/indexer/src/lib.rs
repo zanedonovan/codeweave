@@ -96,7 +96,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.85";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.86";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -763,7 +763,7 @@ fn index_impl(
         .chain(drupal.apply(&covered))
         .chain(laravel_events.apply(&covered))
         .chain(mediatr.apply(&covered))
-        .chain(import_evidence.apply(&covered))
+        .chain(import_evidence.apply(&covered, values_enabled))
         .chain(lang_deps.apply(&files, &covered))
         .chain(frontend_stores.apply(&mut files, &covered, &es_modules, &js_paths))
         .chain(event_bus.apply(&files,&covered,&es_modules,&js_paths))

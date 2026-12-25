@@ -1,6 +1,7 @@
 //! Navigation to a declared ordinary function, not build-system inference.
 //! This small signature vocabulary is intentional: new types need overload tests.
 use super::*;
+mod callback_values;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum Arg {
@@ -63,6 +64,7 @@ pub(super) struct Evidence {
     defs: BTreeMap<Identity, Vec<Definition>>,
     counts: BTreeMap<Identity, usize>,
     calls: Vec<Call>,
+    callback_values: callback_values::Values,
 }
 fn named(n: Node<'_>, k: &str) -> bool {
     n.kind() == k
@@ -269,6 +271,9 @@ impl Evidence {
         if s.len() > 128 * 1024 {
             return;
         }
+        // Value evidence has a separate, strict initializer grammar. The old
+        // function-only TU authority below is not widened by this lane.
+        self.callback_values.scan(f, root, s, dialect);
         let header = header_file(f);
         let mut included = None;
         let mut standard = false;
@@ -446,37 +451,79 @@ impl Evidence {
             }
         }
     }
-    pub fn link(self, covered: &Covered, visible: &BTreeSet<(String, String)>, out: &mut Links) {
-        for call in self.calls {
-            let identity = (call.dialect, call.name);
-            let header = (call.dialect, call.header.clone());
-            if covered.contains(call.header.as_str())
-                || self.counts.get(&identity) != Some(&1)
-                || self.headers.get(&header).and_then(|ds| ds.get(&identity.1))
-                    != Some(&call.signature)
-            {
-                continue;
-            }
-            let Some([def]) = self.defs.get(&identity).map(Vec::as_slice) else {
+    fn shared_definition(
+        &self,
+        call: &Call,
+        covered: &Covered,
+        visible: &BTreeSet<(String, String)>,
+    ) -> Option<&Definition> {
+        let identity = (call.dialect, call.name.clone());
+        let header = (call.dialect, call.header.clone());
+        if covered.contains(call.header.as_str())
+            || self.counts.get(&identity) != Some(&1)
+            || self.headers.get(&header).and_then(|ds| ds.get(&identity.1)) != Some(&call.signature)
+        {
+            return None;
+        }
+        let [def] = self.defs.get(&identity)?.as_slice() else {
+            return None;
+        };
+        if def.header != call.header || def.signature != call.signature {
+            return None;
+        }
+        // Both primitive TUs must reference the actual default-selected
+        // header. No lexical basename or explicit compiler-config override.
+        if call.signature.primitive()
+            && (!visible.contains(&(call.site.path.clone(), call.header.clone()))
+                || !visible.contains(&(def.target.path.clone(), call.header.clone())))
+        {
+            return None;
+        }
+        Some(def)
+    }
+    pub fn link(
+        self,
+        covered: &Covered,
+        visible: &BTreeSet<(String, String)>,
+        values_enabled: bool,
+        out: &mut Links,
+    ) {
+        for call in &self.calls {
+            let Some(def) = self.shared_definition(call, covered, visible) else {
                 continue;
             };
-            if def.header != call.header || def.signature != call.signature {
-                continue;
-            }
             let basis = if call.signature.primitive() {
-                // Both TUs must have the same header admitted by the actual
-                // default include resolver; lexical basename equality alone
-                // cannot override explicit compiler configuration.
-                if !visible.contains(&(call.site.path.clone(), call.header.clone()))
-                    || !visible.contains(&(def.target.path.clone(), call.header.clone()))
-                {
-                    continue;
-                }
                 "c-family-shared-header-primitive-call"
             } else {
                 "cpp-shared-header-free-function"
             };
             call.site.emit(&def.target, "calls", basis, covered, out);
+        }
+        if !values_enabled {
+            return;
+        }
+        for value in self.callback_values.iter() {
+            let call = &value.call;
+            let Some(def) = self.shared_definition(call, covered, visible) else {
+                continue;
+            };
+            let site = &call.site;
+            if !call.signature.primitive()
+                || def.target.path == site.path
+                || covered.contains(site.path.as_str())
+                || covered.contains(def.target.path.as_str())
+            {
+                continue;
+            }
+            out.entry(site.path.clone()).or_default().push(Edge {
+                source: site.owner.clone(),
+                target: def.target.id.clone(),
+                kind: "references".into(),
+                line: Some(site.line),
+                column: Some(site.col),
+                provenance: "heuristic".into(),
+                metadata: serde_json::json!({"basis":"c-family-shared-header-callback-value","fnRef":true,"refKey":value.raw_key,"runtimeVerified":false}),
+            });
         }
     }
 }
