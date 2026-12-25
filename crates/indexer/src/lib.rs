@@ -96,7 +96,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.81";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.82";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -866,6 +866,11 @@ fn attach_edges(f: &mut cg_core::GraphFile, e: Vec<cg_core::Edge>, report: &mut 
     let resolved: BTreeSet<_> = e
         .iter()
         .filter_map(|edge| {
+            // A state-to-render relation is navigation, not resolution of any
+            // ordinary call/reference sharing the source coordinate.
+            if edge.kind == "possible_render_impact" {
+                return None;
+            }
             let qualified = f.language == "csharp"
                 && edge.kind == "references"
                 && edge.provenance == "heuristic"
@@ -913,6 +918,36 @@ fn attach_edges(f: &mut cg_core::GraphFile, e: Vec<cg_core::Edge>, report: &mut 
 mod qualified_type_attachment_tests {
     use super::*;
     use cg_core::{Edge, GraphFile, Reference};
+
+    #[test]
+    fn arkui_render_impact_does_not_resolve_an_ordinary_call_reference() {
+        let mut f = GraphFile {
+            language: "arkts".into(),
+            references: vec![Reference {
+                from_node_id: "writer".into(),
+                reference_name: "push".into(),
+                reference_kind: "calls".into(),
+                line: 8,
+                column: 4,
+                ..Default::default()
+            }],
+            ..Default::default()
+        };
+        let original = f.references.clone();
+        let mut report = IndexReport::default();
+        attach_edges(&mut f, vec![Edge {
+            source: "writer".into(),
+            target: "build".into(),
+            kind: "possible_render_impact".into(),
+            line: Some(8),
+            column: Some(4),
+            provenance: "heuristic".into(),
+            metadata: serde_json::json!({"synthesizedBy":"arkui-state","runtimeVerified":false}),
+        }], &mut report);
+        assert_eq!(f.references, original);
+        assert_eq!(report.unresolved_references, 1);
+        assert_eq!(report.heuristic_edges, 1);
+    }
 
     #[test]
     fn qualified_raw_resolution_uses_extractor_ordinal_before_callback_drain() {

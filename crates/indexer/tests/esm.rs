@@ -791,3 +791,94 @@ export class Bus {
 
 #[path = "ts_nominal_cases/mod.rs"]
 mod ts_nominal_cases;
+
+#[test]
+fn arkui_state_write_navigation_retracts_in_warm_and_fresh_indexes() {
+    use serde_json::json;
+    const SOURCE: &str = include_str!("fixtures/arkui-state.ets");
+    let dir = tempdir().unwrap();
+    let mut store = Store::memory().unwrap();
+    let path = "Page.ets";
+    let check = |store: &mut Store, source: &str, expected: &[&str]| {
+        put(dir.path(), path, source);
+        let report = index(store, dir.path(), "r", &Default::default()).unwrap();
+        let snapshot = store.snapshot("r").unwrap().unwrap();
+        let f = snapshot.files.iter().find(|f| f.path == path).unwrap();
+        assert!(f.source.is_none(), "retention is opt-in");
+        let mut got: Vec<_> = f
+            .edges
+            .iter()
+            .filter(|e| e.metadata["synthesizedBy"] == "arkui-state")
+            .map(|e| {
+                assert_eq!(e.kind, "possible_render_impact");
+                assert_eq!(e.metadata["runtimeVerified"], false);
+                let node = f.nodes.iter().find(|n| n.id == e.target).unwrap();
+                assert_eq!(node.qualified_name, "Page::build");
+                f.nodes
+                    .iter()
+                    .find(|n| n.id == e.source)
+                    .unwrap()
+                    .name
+                    .as_str()
+            })
+            .collect();
+        got.sort_unstable();
+        assert_eq!(got, expected);
+        let mut fresh = Store::memory().unwrap();
+        index(&mut fresh, dir.path(), "r", &Default::default()).unwrap();
+        assert_eq!(snapshot, fresh.snapshot("r").unwrap().unwrap());
+        for command in ["impact", "callers"] {
+            let out = store
+                .query(
+                    Some("r"),
+                    command,
+                    &json!({"symbol":"build","file":path,"depth":1}),
+                )
+                .unwrap();
+            let rows = out["edges"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|e| e["kind"] == "possible_render_impact")
+                .count();
+            assert_eq!(
+                rows,
+                if command == "impact" {
+                    expected.len()
+                } else {
+                    0
+                }
+            );
+        }
+        for writer in ["addTodo", "reset", "describeCount"] {
+            let out = store
+                .query(Some("r"), "callees", &json!({"symbol":writer,"file":path}))
+                .unwrap();
+            assert!(out["edges"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .all(|e| e["kind"] != "possible_render_impact"));
+        }
+        report.published
+    };
+    assert!(check(&mut store, SOURCE, &["addTodo", "reset"]));
+    assert!(!check(&mut store, SOURCE, &["addTodo", "reset"]));
+    check(
+        &mut store,
+        &SOURCE.replace("this.count = 0;", "return;"),
+        &["addTodo"],
+    );
+    check(
+        &mut store,
+        &SOURCE.replace("@State count", "count"),
+        &["addTodo"],
+    );
+    check(
+        &mut store,
+        &SOURCE.replace("@State todos", "todos"),
+        &["reset"],
+    );
+    check(&mut store, &SOURCE.replace("@Entry\n", ""), &[]);
+    check(&mut store, SOURCE, &["addTodo", "reset"]);
+}

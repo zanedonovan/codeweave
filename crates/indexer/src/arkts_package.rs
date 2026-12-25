@@ -1,6 +1,7 @@
 //! An ordinary ArkTS private field initialized with an explicitly imported
 //! nominal class. No runtime receiver or implicit OHPM entry guessing.
 mod events;
+mod state;
 use crate::{es_modules::Modules, project_paths::Paths};
 use cg_core::{Edge, GraphFile, Node as GraphNode, Reference};
 use std::collections::{BTreeMap, BTreeSet};
@@ -95,7 +96,7 @@ impl<'a> Facts<'a> {
         }
 
         for n in f.nodes.iter().filter(|n| {
-            matches!(n.kind.as_str(), "class" | "method" | "property")
+            matches!(n.kind.as_str(), "class" | "struct" | "method" | "property")
                 && counts.get(n.id.as_str()) == Some(&1)
         }) {
             nodes
@@ -271,6 +272,7 @@ fn initializer<'a>(n: Node<'a>, s: &str) -> Option<(Node<'a>, String)> {
 pub(super) struct Bridge {
     sites: Vec<Site>,
     events: BTreeMap<String, Vec<events::Observation>>,
+    states: BTreeMap<String, Vec<Edge>>,
     targets: BTreeMap<(String, String, String, usize), Option<String>>,
 }
 struct Site {
@@ -300,6 +302,10 @@ impl Bridge {
         }
         let top: Vec<_> = children(root).map(declaration).collect();
         let facts = Facts::new(f);
+        let state_writes = state::scan(f, s, root, &facts);
+        if !state_writes.is_empty() {
+            self.states.insert(f.path.clone(), state_writes);
+        }
         let mut occurrences = BTreeMap::<&str, usize>::new();
         for n in &top {
             if let Some(name) = field(*n, "name", s) {
@@ -484,6 +490,11 @@ impl Bridge {
                 metadata:serde_json::json!({"basis":"arkts-ohpm-nominal-property","dispatch":"possible-static-target","runtimeVerified":false})});
         }
         events::apply(self.events, covered, modules, &mut out);
+        for (path, edges) in self.states {
+            if !covered.contains(path.as_str()) {
+                out.entry(path).or_default().extend(edges);
+            }
+        }
         out
     }
 }
@@ -491,6 +502,213 @@ impl Bridge {
 #[cfg(test)]
 mod tests {
     use super::*;
+    const ARKUI: &str = include_str!("../tests/fixtures/arkui-state.ets");
+    fn state_edges(source: &str, covered: bool) -> (GraphFile, Vec<Edge>) {
+        let f = cg_extract::extract_raw("Page.ets", source, "arkts").unwrap();
+        let mut bridge = Bridge::default();
+        bridge.scan(&f, source);
+        let covered = if covered {
+            BTreeSet::from(["Page.ets"])
+        } else {
+            BTreeSet::new()
+        };
+        let edges = bridge
+            .apply(&covered, &Modules::default(), &Paths::default())
+            .remove("Page.ets")
+            .unwrap_or_default();
+        (f, edges)
+    }
+    #[test]
+    fn arkui_direct_state_writes_have_exact_build_targets_and_sites() {
+        let (f, edges) = state_edges(ARKUI, false);
+        assert!(f.diagnostics.is_empty());
+        assert_eq!(edges.len(), 2);
+        let id = |name: &str| {
+            f.nodes
+                .iter()
+                .find(|n| n.qualified_name == format!("Page::{name}"))
+                .unwrap()
+                .id
+                .as_str()
+        };
+        for (writer, state, kind, line) in [
+            ("addTodo", "todos", "array-push", 8),
+            ("reset", "count", "assignment", 12),
+        ] {
+            let e = edges.iter().find(|e| e.source == id(writer)).unwrap();
+            assert_eq!(e.target, id("build"));
+            assert_eq!(e.kind, "possible_render_impact");
+            assert_eq!(e.provenance, "heuristic");
+            assert_eq!((e.line, e.column), (Some(line), Some(4)));
+            assert_eq!(
+                e.metadata,
+                serde_json::json!({"synthesizedBy":"arkui-state","runtimeVerified":false,"stateName":state,"writeKind":kind})
+            );
+        }
+        assert!(edges.iter().all(|e| e.source != id("describeCount")));
+        assert!(state_edges(ARKUI, true).1.is_empty());
+        let decimal = ARKUI.replace("this.count = 0;", "this.count = 12;");
+        assert_eq!(state_edges(&decimal, false).1.len(), 2);
+        let unicode = ARKUI.replace("this.count = 0;", "/* 🧭 */ this.count = 0;");
+        let (_, got) = state_edges(&unicode, false);
+        let e = got
+            .iter()
+            .find(|e| e.metadata["stateName"] == "count")
+            .unwrap();
+        assert_eq!(
+            e.column,
+            Some("    /* 🧭 */ ".encode_utf16().count() as u32)
+        );
+    }
+    #[test]
+    fn arkui_boolean_and_simple_string_state_assignments_require_matching_literals() {
+        let boolean = ARKUI
+            .replace(
+                "@State count: number = 0;",
+                "@State ready: boolean = false;",
+            )
+            .replace("this.count = 0;", "this.ready = true;")
+            .replace("this.count}", "this.ready}");
+        let string = ARKUI
+            .replace(
+                "@State count: number = 0;",
+                "@State label: string = 'idle';",
+            )
+            .replace("this.count = 0;", "this.label = 'ready';")
+            .replace("this.count}", "this.label}");
+        for (source, name) in [
+            (boolean.clone(), "ready"),
+            (string.clone(), "label"),
+            (
+                boolean.replace("this.ready = true;", "this.ready = false;"),
+                "ready",
+            ),
+            (
+                string.replace("this.label = 'ready';", "this.label = \"ready\";"),
+                "label",
+            ),
+        ] {
+            let (f, edges) = state_edges(&source, false);
+            assert!(f.diagnostics.is_empty(), "{source}");
+            assert_eq!(edges.len(), 2, "{source}");
+            let e = edges
+                .iter()
+                .find(|e| e.metadata["stateName"] == name)
+                .unwrap();
+            assert_eq!(e.metadata["writeKind"], "assignment");
+            assert_eq!(e.kind, "possible_render_impact");
+            assert_eq!((e.line, e.column), (Some(12), Some(4)));
+        }
+        for (source, name) in [
+            (
+                boolean.replace("this.ready = true;", "this.ready = 0;"),
+                "ready",
+            ),
+            (
+                boolean.replace("this.ready = true;", "this.ready = !this.ready;"),
+                "ready",
+            ),
+            (
+                string.replace("this.label = 'ready';", "this.label = 0;"),
+                "label",
+            ),
+            (
+                string.replace("this.label = 'ready';", "this.label = 'ready\\n';"),
+                "label",
+            ),
+            (
+                string.replace("this.label = 'ready';", "this.label = `ready`;"),
+                "label",
+            ),
+        ] {
+            let (f, edges) = state_edges(&source, false);
+            assert!(f.diagnostics.is_empty(), "{source}");
+            assert_eq!(edges.len(), 1, "{source}");
+            assert_eq!(edges[0].metadata["stateName"], "todos");
+            assert!(
+                edges.iter().all(|e| e.metadata["stateName"] != name),
+                "{source}"
+            );
+        }
+    }
+    #[test]
+    fn arkui_unproved_writes_and_component_shapes_abstain() {
+        for changed in [
+            ARKUI.replace("@Entry\n", ""),
+            ARKUI.replace("@Component\n", ""),
+            format!("const State=1;\n{ARKUI}"),
+            format!("import {{ State }} from './other';\n{ARKUI}"),
+            ARKUI.replace("build()", "build(x: number)"),
+            ARKUI.replace("  build() {", "  build() {}\n  build() {"),
+            ARKUI.replace(
+                "this.todos.push(t);",
+                "const alias = this; alias.todos.push(t);",
+            ),
+            ARKUI.replace("this.todos.push(t);", "this['todos'].push(t);"),
+        ] {
+            assert!(state_edges(&changed, false).1.is_empty(), "{changed}");
+        }
+        for (changed, denied) in [
+            (ARKUI.replace("@State count", "count"), "count"),
+            (ARKUI.replace("@State todos", "todos"), "todos"),
+            (
+                ARKUI.replace("this.count = 0;", "this.count = 012;"),
+                "count",
+            ),
+            (
+                ARKUI.replace("@State count: number = 0;", "@State count: number = 012;"),
+                "count",
+            ),
+            (
+                ARKUI.replace("this.count = 0;", "this.count += 1;"),
+                "count",
+            ),
+            (
+                ARKUI.replace("this.count = 0;", "this.count = this.count + 1;"),
+                "count",
+            ),
+            (
+                ARKUI.replace("this.count = 0;", "if (true) { this.count = 0; }"),
+                "count",
+            ),
+            (
+                ARKUI.replace("this.todos.push(t);", "this.todos.push('x');"),
+                "todos",
+            ),
+            (ARKUI.replace("t: string", "t: number"), "todos"),
+            (
+                ARKUI.replace("this.todos.push(t);", "this.todos = [];"),
+                "todos",
+            ),
+            (
+                ARKUI.replace(
+                    "this.todos.push(t);",
+                    "const alias = this.todos; alias.push(t);",
+                ),
+                "todos",
+            ),
+            (
+                ARKUI.replace("this.todos.push(t);", "this.todos?.push(t);"),
+                "todos",
+            ),
+        ] {
+            assert!(
+                state_edges(&changed, false)
+                    .1
+                    .iter()
+                    .all(|e| e.metadata["stateName"] != denied),
+                "{changed}"
+            );
+        }
+        // A separate unproved array alias invalidates even the ordinary push.
+        let alias = ARKUI.replace(
+            "  reset(): void {",
+            "  escape(): string[] { return this.todos; }\n  reset(): void {",
+        );
+        let (_, edges) = state_edges(&alias, false);
+        assert_eq!(edges.len(), 1);
+        assert_eq!(edges[0].metadata["stateName"], "count");
+    }
     #[test]
     fn actual_same_line_method_ids_cannot_be_certified_as_two_targets() {
         let source = "export class A { add(){return 1;} } export class B { add(){return 2;} }";
