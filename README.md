@@ -27,6 +27,6 @@ With `codeweave` on PATH and the database selected above, install **one** local 
 
 Open a new agent session and ask it to trace a known symbol. The default tool is `spannercg_explore`. An indexed edge is evidence, not proof: follow its source and run the relevant tests.
 
-[Install on macOS or Linux](docs/install.md) · [Client setup](docs/clients.md) · [Index and query reference](docs/reference.md) · [Shared MCP service](docs/mcp.md) · [Watcher and daemon](docs/daemon.md) · [Verification](verification/README.md)
+[Install on macOS or Linux](docs/install.md) · [Client setup](docs/clients.md) · [Index and query reference](docs/reference.md) · [Shared MCP service](docs/mcp.md) · [Watcher and daemon](docs/daemon.md) · [Verification](verification/README.md) · [Changelog](CHANGELOG.md)
 
 Independent Rust port of [SpannerCG](https://github.com/cloudspannerecosystem/spannercg/tree/0be8aa41994daa80a3f2262bed4c6ff12dc4494b), with an adapted native parser kernel instead of the Node binding. This is not a Google product and does not use or read Spanner databases. [MIT license](LICENSE).
