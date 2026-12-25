@@ -395,6 +395,10 @@ mod tests {
             std::thread::sleep(Duration::from_millis(5));
         }
         assert!(!child.reaped);
+        // An expired budget stays expired even for an exited, unreaped child.
+        child.deadline = Deadline(Instant::now());
+        assert_eq!(child.wait().unwrap_err().kind(), io::ErrorKind::TimedOut);
+        assert!(!child.reaped);
         child.abort().unwrap();
         assert!(child.reaped);
         let mut next = GitChild::spawn(Command::new("/bin/sh").args(["-c", "exit 0"]), deadline)
@@ -445,18 +449,30 @@ mod tests {
 
     #[test]
     fn sequential_commands_do_not_get_fresh_budgets() {
-        let deadline = Deadline::after(Duration::from_millis(800));
+        // Check the absolute Instant directly; do not make a short first
+        // child's successful exit depend on runner scheduling latency.
+        let deadline = Deadline::after(Duration::from_secs(3));
         let mut first = GitChild::spawn(
-            Command::new("/bin/sh").args(["-c", "exec sleep 0.5"]),
+            Command::new("/bin/sh").args(["-c", "exit 0"]),
             deadline,
         )
         .unwrap();
+        assert_eq!(first.deadline.0, deadline.0);
         assert!(first.wait().unwrap().success());
-        let started = Instant::now();
+        assert!(first.reaped);
         let mut second = GitChild::spawn(Command::new("/bin/sleep").arg("30"), deadline).unwrap();
+        assert_eq!(second.deadline.0, deadline.0);
         assert_eq!(second.wait().unwrap_err().kind(), io::ErrorKind::TimedOut);
+        assert_eq!(
+            deadline.remaining().unwrap_err().kind(),
+            io::ErrorKind::TimedOut
+        );
         second.abort().unwrap();
-        assert!(started.elapsed() < Duration::from_millis(700));
+        assert!(second.reaped);
+        let expired = GitChild::spawn(Command::new("/bin/sh").args(["-c", "exit 0"]), deadline)
+            .err()
+            .expect("an expired shared deadline must refuse another command");
+        assert_eq!(expired.kind(), io::ErrorKind::TimedOut);
     }
 
     #[test]
