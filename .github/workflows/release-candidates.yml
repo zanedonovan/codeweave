@@ -1,7 +1,7 @@
 name: Native release candidates
 on:
   push:
-    branches: ['qa/native-*', 'qa/binaries-*', 'qa/head-brew-*']
+    branches: ['qa/native-*', 'qa/binaries-*', 'qa/head-brew-*', 'qa/coverage-*']
     tags: ['v*.*.*']
   workflow_dispatch:
     inputs:
@@ -26,7 +26,7 @@ jobs:
   native:
     name: native (${{ matrix.target }})
     # Scoped diagnostics never alter tag/manual candidate qualification.
-    if: github.event_name != 'push' || !startsWith(github.ref, 'refs/heads/qa/head-brew-')
+    if: github.event_name != 'push' || (!startsWith(github.ref, 'refs/heads/qa/head-brew-') && !startsWith(github.ref, 'refs/heads/qa/coverage-'))
     strategy:
       fail-fast: false
       matrix:
@@ -75,7 +75,7 @@ jobs:
           if-no-files-found: error
   brew-native:
     name: brew-native (${{ matrix.target }})
-    if: github.event_name != 'push' || !startsWith(github.ref, 'refs/heads/qa/binaries-')
+    if: github.event_name != 'push' || (!startsWith(github.ref, 'refs/heads/qa/binaries-') && !startsWith(github.ref, 'refs/heads/qa/coverage-'))
     # Exercise the actual HEAD formula without racing GitHub's moving main.
     # Only the test source URL is replaced; fetch/install/test are unmodified.
     strategy:
@@ -163,7 +163,7 @@ jobs:
           path: dist/*
           if-no-files-found: error
   coverage:
-    if: github.event_name == 'workflow_dispatch' && (inputs.strict_acceptance || inputs.stage_draft)
+    if: (github.event_name == 'workflow_dispatch' && (inputs.strict_acceptance || inputs.stage_draft)) || (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/qa/coverage-'))
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     steps:

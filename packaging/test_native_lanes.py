@@ -11,27 +11,96 @@ STABLE=(ROOT/".github/workflows/promote-brew.yml").read_text()
 def job(s,name):
     return re.search(r"^  "+re.escape(name)+r":\n(.*?)(?=^  [\w-]+:\n|\Z)",s,re.S|re.M).group(1)
 
-def runs(name,event,ref):
-    if event=="push":
-        t="branches" if ref.startswith("refs/heads/") else "tags"
-        short=ref.split("/",2)[-1]
-        pats=re.search(r"^    "+t+r": \[(.+?)\]$",CANDIDATE,re.M).group(1)
-        if not any(fnmatchcase(short,x.strip(" '")) for x in pats.split(",")):return False
-    # Deliberately interpret only the two restricted QA conditions: unknown
-    # expressions cannot silently make this release evidence test pass.
-    cond=re.search(r"^    if: github.event_name != 'push' \|\| !startsWith\(github.ref, '([^']+)'\)$",job(CANDIDATE,name),re.M)
-    return event!="push" or not ref.startswith(cond.group(1))
+def route_condition(name):
+    match = re.search(r"^    if: (.+)$", job(CANDIDATE, name), re.M)
+    return match.group(1) if match else None
+
+
+STRICT = "github.event_name == 'workflow_dispatch' && (inputs.strict_acceptance || inputs.stage_draft)"
+COVERAGE = "(github.event_name == 'push' && startsWith(github.ref, 'refs/heads/qa/coverage-'))"
+NATIVE_EXCLUDED = {
+    "native": ("refs/heads/qa/head-brew-", "refs/heads/qa/coverage-"),
+    "brew-native": ("refs/heads/qa/binaries-", "refs/heads/qa/coverage-"),
+}
+
+
+def runs(name, event, ref, *, strict=False, stage=False):
+    if event == "push":
+        t = "branches" if ref.startswith("refs/heads/") else "tags"
+        short = ref.split("/", 2)[-1]
+        pats = re.search(r"^    " + t + r": \[(.+?)\]$", CANDIDATE, re.M).group(1)
+        if not any(fnmatchcase(short, x.strip(" '")) for x in pats.split(",")):
+            return False
+    elif event != "workflow_dispatch":
+        raise ValueError(f"unmodeled workflow event: {event}")
+    # Deliberately recognize only exact reviewed expressions. Unexpected YAML
+    # cannot silently pass this small, bounded routing model.
+    cond = route_condition(name)
+    if name in NATIVE_EXCLUDED:
+        excluded = NATIVE_EXCLUDED[name]
+        expected = "github.event_name != 'push' || (" + " && ".join(
+            f"!startsWith(github.ref, '{prefix}')" for prefix in excluded
+        ) + ")"
+        if cond != expected:
+            raise ValueError(f"unmodeled {name} condition: {cond}")
+        return event != "push" or not ref.startswith(excluded)
+    if name == "coverage":
+        if cond != f"({STRICT}) || {COVERAGE}":
+            raise ValueError(f"unmodeled coverage condition: {cond}")
+        return (event == "workflow_dispatch" and (strict or stage)) or (
+            event == "push" and ref.startswith("refs/heads/qa/coverage-")
+        )
+    raise ValueError(f"unmodeled job: {name}")
+
 
 class NativeLanes(unittest.TestCase):
     def test_scoped_and_full_routes(self):
-        for event,ref,expect in [
-            ("push","refs/heads/qa/native-abc",(True,True)),("push","refs/heads/qa/binaries-abc",(True,False)),
-            ("push","refs/heads/qa/head-brew-abc",(False,True)),("push","refs/heads/main",(False,False)),
-            ("push","refs/heads/qa/unlisted",(False,False)),("push","refs/tags/v1.2.3",(True,True)),
-            ("workflow_dispatch","refs/heads/qa/head-brew-abc",(True,True)),
-            ("workflow_dispatch","refs/tags/v1.2.3",(True,True))]:
-            with self.subTest(event=event,ref=ref):
-                self.assertEqual(tuple(runs(n,event,ref) for n in ("native","brew-native")),expect)
+        for event, ref, strict, stage, expect in [
+            ("push", "refs/heads/qa/native-abc", False, False, (True, True, False)),
+            ("push", "refs/heads/qa/binaries-abc", False, False, (True, False, False)),
+            ("push", "refs/heads/qa/head-brew-abc", False, False, (False, True, False)),
+            ("push", "refs/heads/qa/coverage-abc", False, False, (False, False, True)),
+            ("push", "refs/heads/main", False, False, (False, False, False)),
+            ("push", "refs/heads/qa/unlisted", False, False, (False, False, False)),
+            ("push", "refs/heads/qa/coverage", False, False, (False, False, False)),
+            ("push", "refs/tags/v1.2.3", False, False, (True, True, False)),
+            ("workflow_dispatch", "refs/heads/qa/head-brew-abc", False, False, (True, True, False)),
+            ("workflow_dispatch", "refs/heads/qa/coverage-abc", False, False, (True, True, False)),
+            ("workflow_dispatch", "refs/heads/qa/coverage-abc", True, False, (True, True, True)),
+            ("workflow_dispatch", "refs/tags/v1.2.3", False, False, (True, True, False)),
+            ("workflow_dispatch", "refs/tags/v1.2.3", True, False, (True, True, True)),
+            ("workflow_dispatch", "refs/tags/v1.2.3", False, True, (True, True, True)),
+        ]:
+            with self.subTest(event=event, ref=ref, strict=strict, stage=stage):
+                self.assertEqual(
+                    tuple(runs(n, event, ref, strict=strict, stage=stage)
+                          for n in ("native", "brew-native", "coverage")),
+                    expect,
+                )
+
+    def test_coverage_only_keeps_other_gates_and_evidence_independent(self):
+        jobs = CANDIDATE.split("\njobs:\n", 1)[1]
+        self.assertEqual(
+            set(re.findall(r"^  ([\w-]+):$", jobs, re.M)),
+            {"native", "brew-native", "verify", "coverage", "source-truth",
+             "whole-bodies", "full-local-parity", "mutation", "draft"},
+        )
+        self.assertIsNone(route_condition("verify"))
+        self.assertIn("needs: [native]", job(CANDIDATE, "verify"))
+        for name in ("source-truth", "whole-bodies", "mutation"):
+            self.assertEqual(route_condition(name), STRICT)
+        self.assertEqual(
+            route_condition("full-local-parity"),
+            "${{ !cancelled() && " + STRICT + " && needs.verify.result == 'success' }}",
+        )
+        coverage = job(CANDIDATE, "coverage")
+        self.assertIn("python3 verification/quality/coverage.py run", coverage)
+        self.assertIn('python3 packaging/coverage_evidence.py "$RUNNER_TEMP/candidate-coverage.json" --revision "$GITHUB_SHA"', coverage)
+        self.assertIn("name: candidate-workspace-coverage", coverage)
+        self.assertIn("if: always()", coverage)
+        self.assertIn("path: ${{ runner.temp }}/candidate-coverage.json", coverage)
+        self.assertNotIn("continue-on-error", coverage)
+
     def test_real_native_dependencies_and_test_boundaries(self):
         head=job(CANDIDATE,"brew-native")
         self.assertIn("matrix.host == 'Darwin-x86_64' && 240 || 90",head)
