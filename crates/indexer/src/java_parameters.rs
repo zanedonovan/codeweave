@@ -1,4 +1,4 @@
-//! Bounded Java calls through directly imported typed parameters and fields.
+//! Bounded Java calls through explicitly typed parameters and fields.
 //! Existing field-backed Lombok projections are navigation evidence, not
 //! proof of annotation processing or concrete virtual dispatch.
 use cg_core::{Edge, GraphFile, Node};
@@ -38,7 +38,7 @@ struct Member {
 struct Provider {
     file: String,
     class: String,
-    field_safe: bool,
+    strict_source: bool,
     members: BTreeMap<String, Vec<Member>>,
 }
 #[derive(Clone)]
@@ -46,16 +46,28 @@ struct FieldOrigin {
     field_id: String,
     constructor_id: String,
 }
+#[derive(Clone)]
 struct Receiver<'s> {
     name: &'s str,
-    type_name: &'s str,
+    ty: TypeSyntax<'s>,
     field: Option<FieldOrigin>,
+}
+#[derive(Clone)]
+struct TypeSyntax<'s> {
+    spelling: &'s str,
+    segments: Vec<(&'s str, u32, u32)>,
+}
+#[derive(Clone)]
+enum TypeAuthority {
+    Imported,
+    Qualified { prefix_competitors: Vec<String> },
 }
 struct Site {
     file: String,
     owner: String,
     origin: String,
     field: Option<FieldOrigin>,
+    authority: TypeAuthority,
     target: String,
     local_key: String,
     name: String,
@@ -319,7 +331,7 @@ fn provider(
     Some(Provider {
         file: f.path.clone(),
         class: class_node.id.clone(),
-        field_safe: public_source(f, src, key),
+        strict_source: public_source(f, src, key),
         members,
     })
 }
@@ -329,18 +341,157 @@ fn public_source(f: &GraphFile, src: &str, key: &str) -> bool {
     };
     !src.contains("\\u") && f.path.rsplit('/').next() == Some(format!("{name}.java").as_str())
 }
+impl<'s> TypeSyntax<'s> {
+    fn parse(n: Ast<'_>, src: &'s str) -> Option<Self> {
+        fn segments<'s>(
+            n: Ast<'_>,
+            src: &'s str,
+            depth: usize,
+            out: &mut Vec<(&'s str, u32, u32)>,
+        ) -> Option<()> {
+            if depth >= 8 {
+                return None;
+            }
+            if n.kind() == "type_identifier" {
+                let name = text(n, src);
+                let mut bytes = name.bytes();
+                if !bytes
+                    .next()
+                    .is_some_and(|b| b.is_ascii_alphabetic() || b == b'_' || b == b'$')
+                    || !bytes.all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'$')
+                {
+                    return None;
+                }
+                let (line, column) = point(n, src);
+                out.push((name, line, column));
+                return Some(());
+            }
+            if n.kind() != "scoped_type_identifier" {
+                return None;
+            }
+            let mut parts = kids(n);
+            let left = parts.next()?;
+            let right = parts.next()?;
+            if parts.next().is_some()
+                || right.kind() != "type_identifier"
+                || text(n, src) != format!("{}.{}", text(left, src), text(right, src))
+            {
+                return None;
+            }
+            segments(left, src, depth + 1, out)?;
+            segments(right, src, depth + 1, out)
+        }
+        let spelling = text(n, src);
+        if n.kind() == "type_identifier" {
+            // Preserve the existing simple import profile exactly.
+            let (line, column) = point(n, src);
+            return Some(Self {
+                spelling,
+                segments: vec![(spelling, line, column)],
+            });
+        }
+        if spelling.len() > 256 {
+            return None;
+        }
+        let mut parts = Vec::new();
+        segments(n, src, 0, &mut parts)?;
+        if !(2..=8).contains(&parts.len()) {
+            return None;
+        }
+        Some(Self {
+            spelling,
+            segments: parts,
+        })
+    }
+    fn qualified(&self) -> bool {
+        self.segments.len() > 1
+    }
+    fn leaf(&self) -> &'s str {
+        self.segments.last().expect("nonempty type syntax").0
+    }
+    fn raw_segments(&self, f: &GraphFile, owner: &str) -> bool {
+        self.segments.iter().all(|(name, line, column)| {
+            f.references
+                .iter()
+                .filter(|r| {
+                    r.from_node_id == owner
+                        && r.reference_kind == "references"
+                        && r.reference_name == *name
+                        && r.line == *line
+                        && r.column == *column
+                        && r.scip_symbol.is_none()
+                        && r.candidates.is_empty()
+                        && r.source_file_path.as_deref().is_none_or(|p| p == f.path)
+                })
+                .count()
+                == 1
+        })
+    }
+}
+fn type_binding(
+    f: &GraphFile,
+    src: &str,
+    pkg: &str,
+    key: &str,
+    bindings: &BTreeMap<String, String>,
+    receiver: &Receiver<'_>,
+    owner: &Node,
+) -> Option<(String, TypeAuthority)> {
+    if !receiver.ty.qualified() {
+        let target = bindings.get(receiver.ty.spelling)?;
+        let import_name = target.replace("::", ".");
+        if f.references
+            .iter()
+            .filter(|r| {
+                r.reference_kind == "imports"
+                    && r.reference_name == import_name
+                    && r.scip_symbol.is_none()
+            })
+            .count()
+            != 1
+        {
+            return None;
+        }
+        return Some((target.clone(), TypeAuthority::Imported));
+    }
+    if !public_source(f, src, key)
+        || receiver.field.is_none() && !receiver.ty.raw_segments(f, &owner.id)
+    {
+        return None;
+    }
+    let parts: Vec<_> = receiver.ty.segments.iter().map(|s| s.0).collect();
+    let first = *parts.first()?;
+    if bindings.contains_key(first) {
+        return None;
+    }
+    // A qualified type may begin with a visible type rather than a package.
+    // Abstain on any indexed class competing at the first or intermediate
+    // package prefix, without treating a same-leaf decoy as a prefix.
+    let mut prefix_competitors = vec![
+        format!("{pkg}::{first}"),
+        format!("java.lang::{first}"),
+        first.to_owned(),
+        format!("::{first}"),
+    ];
+    for i in 1..parts.len() - 1 {
+        prefix_competitors.push(format!("{}::{}", parts[..i].join("."), parts[i]));
+    }
+    let target = format!(
+        "{}::{}",
+        parts[..parts.len() - 1].join("."),
+        receiver.ty.leaf()
+    );
+    Some((target, TypeAuthority::Qualified { prefix_competitors }))
+}
 fn parameter<'s>(params: Ast<'_>, src: &'s str) -> Option<Receiver<'s>> {
     let param = only(params)?;
     if param.kind() != "formal_parameter" || kids(param).count() != 2 {
         return None;
     }
-    let ty = param.child_by_field_name("type")?;
-    if ty.kind() != "type_identifier" {
-        return None;
-    }
+    let ty = TypeSyntax::parse(param.child_by_field_name("type")?, src)?;
     Some(Receiver {
         name: field(param, "name", src)?,
-        type_name: text(ty, src),
+        ty,
         field: None,
     })
 }
@@ -366,11 +517,8 @@ fn imported_field<'s>(
     if fields.next().is_some() || modifier(declaration, src)? != "private final" {
         return None;
     }
-    let ty = declaration.child_by_field_name("type")?;
-    if ty.kind() != "type_identifier" {
-        return None;
-    }
-    let type_name = text(ty, src);
+    let ty = TypeSyntax::parse(declaration.child_by_field_name("type")?, src)?;
+    let type_name = ty.spelling;
     let mut declarators = kids(declaration).filter(|n| n.kind() == "variable_declarator");
     let declarator = declarators.next()?;
     if declarators.next().is_some()
@@ -381,7 +529,7 @@ fn imported_field<'s>(
         return None;
     }
     let name = field(declarator, "name", src)?;
-    if !ident(name) || !ident(type_name) {
+    if !ident(name) || !ty.qualified() && !ident(type_name) {
         return None;
     }
     let node = anchor(f, declarator, src, &format!("{key}::{name}"), "field")?;
@@ -408,7 +556,7 @@ fn imported_field<'s>(
         return None;
     }
     let param = parameter(ctor.child_by_field_name("parameters")?, src)?;
-    if param.type_name != type_name {
+    if param.ty.spelling != type_name {
         return None;
     }
     let assignment = only(ctor.child_by_field_name("body")?)?;
@@ -426,12 +574,15 @@ fn imported_field<'s>(
         return None;
     }
     let constructor = anchor(f, ctor, src, &format!("{key}::{class_name}"), "method")?;
-    if !owned(f, &class.id, &constructor.id) {
+    if !owned(f, &class.id, &constructor.id)
+        || ty.qualified()
+            && (!ty.raw_segments(f, &node.id) || !param.ty.raw_segments(f, &constructor.id))
+    {
         return None;
     }
     Some(Receiver {
         name,
-        type_name,
+        ty,
         field: Some(FieldOrigin {
             field_id: node.id.clone(),
             constructor_id: constructor.id.clone(),
@@ -477,11 +628,7 @@ fn sites(
         let receiver = if params_only {
             parameter(params, src)
         } else if kids(params).next().is_none() {
-            field_receiver.as_ref().map(|r| Receiver {
-                name: r.name,
-                type_name: r.type_name,
-                field: r.field.clone(),
-            })
+            field_receiver.clone()
         } else {
             None
         };
@@ -513,23 +660,9 @@ fn method_sites(
     {
         return None;
     }
-    let type_name = receiver.type_name;
-    let target = bindings.get(type_name)?;
-    let import_name = target.replace("::", ".");
-    if f.references
-        .iter()
-        .filter(|r| {
-            r.reference_kind == "imports"
-                && r.reference_name == import_name
-                && r.scip_symbol.is_none()
-        })
-        .count()
-        != 1
-    {
-        return None;
-    }
     let name = field(method, "name", src)?;
     let owner = anchor(f, method, src, &format!("{key}::{name}"), "method")?;
+    let (target, authority) = type_binding(f, src, pkg, key, bindings, &receiver, owner)?;
     let ret = Ty::parse(method.child_by_field_name("type")?, src)?;
     let body = method.child_by_field_name("body")?;
     let stmts: Vec<_> = kids(body).collect();
@@ -586,8 +719,9 @@ fn method_sites(
             owner: owner.id.clone(),
             origin: key.into(),
             field: receiver.field.clone(),
+            authority: authority.clone(),
             target: target.clone(),
-            local_key: format!("{pkg}::{type_name}"),
+            local_key: format!("{pkg}::{}", receiver.ty.leaf()),
             name: member.into(),
             arg,
             ret: returned,
@@ -698,12 +832,28 @@ impl Bridge {
                 || covered.contains(site.file.as_str())
                 || covered.contains(p.file.as_str())
                 || p.file == site.file
-                || site.local_key != site.target && census.contains_key(site.local_key.as_str())
             {
                 continue;
             }
+            match &site.authority {
+                TypeAuthority::Imported
+                    if site.local_key != site.target
+                        && census.contains_key(site.local_key.as_str()) =>
+                {
+                    continue;
+                }
+                TypeAuthority::Qualified { prefix_competitors }
+                    if !p.strict_source
+                        || prefix_competitors
+                            .iter()
+                            .any(|key| census.contains_key(key.as_str())) =>
+                {
+                    continue;
+                }
+                _ => {}
+            }
             if let Some(field) = &site.field {
-                if !p.field_safe
+                if !p.strict_source
                     || !owned(source_file, &origin.id, &field.field_id)
                     || !owned(source_file, &origin.id, &field.constructor_id)
                 {
@@ -766,10 +916,11 @@ impl Bridge {
             {
                 continue;
             }
-            let basis = if site.field.is_some() {
-                "java-imported-field-member"
-            } else {
-                "java-imported-parameter-member"
+            let basis = match (&site.authority, site.field.is_some()) {
+                (TypeAuthority::Imported, false) => "java-imported-parameter-member",
+                (TypeAuthority::Imported, true) => "java-imported-field-member",
+                (TypeAuthority::Qualified { .. }, false) => "java-qualified-parameter-member",
+                (TypeAuthority::Qualified { .. }, true) => "java-qualified-field-member",
             };
             let mut metadata = serde_json::json!({"basis":basis,"dispatch":"possible-virtual","runtimeVerified":false});
             if member.projected {

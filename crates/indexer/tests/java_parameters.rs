@@ -29,6 +29,12 @@ fn links(s: &Snapshot) -> BTreeSet<Row> {
 fn field_links(s: &Snapshot) -> BTreeSet<Row> {
     links_for(s, "java-imported-field-member")
 }
+fn qualified_parameter_links(s: &Snapshot) -> BTreeSet<Row> {
+    links_for(s, "java-qualified-parameter-member")
+}
+fn qualified_field_links(s: &Snapshot) -> BTreeSet<Row> {
+    links_for(s, "java-qualified-field-member")
+}
 fn links_for(s: &Snapshot, basis: &str) -> BTreeSet<Row> {
     let nodes = s
         .files
@@ -223,7 +229,9 @@ fn compiler_owned_either_endpoint_withholds_source_candidate() {
     let d = tempfile::tempdir().unwrap();
     let root = d.path().join("repo");
     fixture(&root, USER);
-    for caller in [CALLER, FIELD_CALLER] {
+    let qparam = qualified_parameter();
+    let qfield = qualified_field();
+    for caller in [CALLER, FIELD_CALLER, qparam.as_str(), qfield.as_str()] {
         write(&root, "svc/UserService.java", caller);
         for (path, text) in [("svc/UserService.java", caller), ("model/User.java", USER)] {
             let artifact = d.path().join("one.scip");
@@ -253,6 +261,8 @@ fn compiler_owned_either_endpoint_withholds_source_candidate() {
             let snapshot = store.snapshot("r").unwrap().unwrap();
             assert!(links(&snapshot).is_empty());
             assert!(field_links(&snapshot).is_empty());
+            assert!(qualified_parameter_links(&snapshot).is_empty());
+            assert!(qualified_field_links(&snapshot).is_empty());
         }
     }
 }
@@ -316,6 +326,10 @@ fn explicit_imported_instance_field_binds_this_and_bare_receiver() {
     write(root, "svc/UserService.java", &qualified);
     let absent = read(&mut store, root);
     assert!(field_links(&absent).is_empty());
+    assert_eq!(
+        qualified_field_links(&absent),
+        shifted(expected_fields(false))
+    );
     assert_eq!(absent, read(&mut Store::memory().unwrap(), root));
     write(root, "svc/UserService.java", FIELD_CALLER);
     assert_eq!(read(&mut store, root), first);
@@ -425,4 +439,185 @@ fn imported_field_reuses_target_visibility_signature_and_projection() {
     let modeled = read(&mut store, root);
     assert_eq!(field_links(&modeled), expected_fields(true));
     assert_eq!(modeled, read(&mut Store::memory().unwrap(), root));
+}
+
+fn qualified_parameter() -> String {
+    CALLER
+        .replace("import model.User;\n", "")
+        .replace("describe(User user)", "describe(model.User user)")
+}
+fn qualified_field() -> String {
+    FIELD_CALLER
+        .replace("import model.User;\n", "")
+        .replace("final User user", "final model.User user")
+        .replace("UserService(User user)", "UserService(model.User user)")
+}
+fn shifted(rows: BTreeSet<Row>) -> BTreeSet<Row> {
+    rows.into_iter()
+        .map(|(a, b, l, c, m)| (a, b, l - 1, c, m))
+        .collect()
+}
+#[test]
+fn explicit_qualified_types_share_provider_without_fabricated_import() {
+    let d = tempfile::tempdir().unwrap();
+    let root = d.path();
+    fixture(root, USER);
+    let mut store = Store::memory().unwrap();
+    let qualified = qualified_parameter();
+    write(root, "svc/UserService.java", &qualified);
+    let first = read(&mut store, root);
+    assert_eq!(qualified_parameter_links(&first), shifted(expected(false)));
+    assert!(links(&first).is_empty());
+    let raw = store.raw_cache("r").unwrap();
+    let source = &raw
+        .iter()
+        .find(|(_, f)| f.path == "svc/UserService.java")
+        .unwrap()
+        .1;
+    assert!(
+        !source
+            .references
+            .iter()
+            .any(|r| r.reference_kind == "imports")
+    );
+    let types: BTreeSet<_> = source
+        .references
+        .iter()
+        .filter(|r| r.reference_kind == "references")
+        .map(|r| (r.reference_name.as_str(), r.line, r.column))
+        .collect();
+    assert!(types.contains(&("model", 3, 27)) && types.contains(&("User", 3, 33)));
+    assert_eq!(
+        first
+            .files
+            .iter()
+            .find(|f| f.path == source.path)
+            .unwrap()
+            .references,
+        source.references
+    );
+    let explicit_other = qualified.replace("package svc;", "package svc;\nimport other.User;");
+    write(root, "svc/UserService.java", &explicit_other);
+    assert_eq!(
+        qualified_parameter_links(&read(&mut store, root)),
+        expected(false)
+    );
+    write(root, "svc/User.java", "package svc; public class User {}");
+    assert_eq!(
+        qualified_parameter_links(&read(&mut store, root)),
+        expected(false)
+    );
+    fs::remove_file(root.join("svc/User.java")).unwrap();
+    write(root, "svc/UserService.java", &qualified);
+    assert_eq!(read(&mut store, root), first);
+    assert_eq!(read(&mut Store::memory().unwrap(), root), first);
+    assert!(
+        !cg_indexer::index(&mut store, root, "r", &Default::default())
+            .unwrap()
+            .published
+    );
+
+    write(root, "svc/UserService.java", &qualified_field());
+    let field = read(&mut store, root);
+    assert_eq!(
+        qualified_field_links(&field),
+        shifted(expected_fields(false))
+    );
+    assert!(field_links(&field).is_empty());
+    assert_eq!(read(&mut Store::memory().unwrap(), root), field);
+    assert!(
+        !cg_indexer::index(&mut store, root, "r", &Default::default())
+            .unwrap()
+            .published
+    );
+    write(root, "model/User.java", DATA);
+    assert_eq!(
+        qualified_field_links(&read(&mut store, root)),
+        shifted(expected_fields(true))
+    );
+}
+#[test]
+fn explicit_qualified_prefix_competitors_and_invalid_type_syntax_abstain() {
+    let d = tempfile::tempdir().unwrap();
+    let root = d.path();
+    fixture(root, USER);
+    let mut store = Store::memory().unwrap();
+    let qualified = qualified_parameter();
+    write(root, "svc/UserService.java", &qualified);
+    let first = read(&mut store, root);
+    assert_eq!(qualified_parameter_links(&first), shifted(expected(false)));
+    write(root, "svc/model.java", "package svc; public class model {}");
+    assert!(qualified_parameter_links(&read(&mut store, root)).is_empty());
+    fs::remove_file(root.join("svc/model.java")).unwrap();
+    assert_eq!(read(&mut store, root), first);
+    write(
+        root,
+        "other/model.java",
+        "package other; public class model {}",
+    );
+    write(
+        root,
+        "svc/UserService.java",
+        &qualified.replace("package svc;", "package svc;\nimport other.model;"),
+    );
+    assert!(qualified_parameter_links(&read(&mut store, root)).is_empty());
+    fs::remove_file(root.join("other/model.java")).unwrap();
+    for caller in [
+        qualified.replace("model.User user", "unknown.User user"),
+        qualified.replace("model.User user", "model /* comment */ . User user"),
+        qualified.replace("model.User user", "model.User<String> user"),
+        qualified.replace("model.User user", "model.User[] user"),
+        qualified.replace("model.User user", "User user"),
+    ] {
+        write(root, "svc/UserService.java", &caller);
+        assert!(
+            qualified_parameter_links(&read(&mut store, root)).is_empty(),
+            "{caller}"
+        );
+    }
+    write(root, "svc/UserService.java", &qualified);
+    assert_eq!(read(&mut store, root), first);
+    write(
+        root,
+        "svc/UserService.java",
+        &qualified_field().replace("UserService(model.User user)", "UserService(User user)"),
+    );
+    assert!(qualified_field_links(&read(&mut store, root)).is_empty());
+    write(root, "svc/UserService.java", &qualified_field());
+    assert_eq!(
+        qualified_field_links(&read(&mut store, root)),
+        shifted(expected_fields(false))
+    );
+    write(root, "svc/model.java", "package svc; public class model {}");
+    assert!(qualified_field_links(&read(&mut store, root)).is_empty());
+}
+#[test]
+fn multi_component_qualified_type_intermediate_prefix_veto() {
+    let d = tempfile::tempdir().unwrap();
+    let root = d.path();
+    write(
+        root,
+        "outer/inner/User.java",
+        &USER.replace("package model;", "package outer.inner;"),
+    );
+    let caller = qualified_parameter().replace("model.User user", "outer.inner.User user");
+    write(root, "svc/UserService.java", &caller);
+    let mut store = Store::memory().unwrap();
+    let count = |s: &Snapshot| {
+        s.files
+            .iter()
+            .flat_map(|f| &f.edges)
+            .filter(|e| e.metadata["basis"] == "java-qualified-parameter-member")
+            .count()
+    };
+    let before = read(&mut store, root);
+    assert_eq!(count(&before), 2);
+    write(
+        root,
+        "outer/inner.java",
+        "package outer; public class inner {}",
+    );
+    assert_eq!(count(&read(&mut store, root)), 0);
+    fs::remove_file(root.join("outer/inner.java")).unwrap();
+    assert_eq!(read(&mut store, root), before);
 }
