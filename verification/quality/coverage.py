@@ -2,7 +2,7 @@
 """Measure workspace-local Rust line/branch/function/region coverage using rustc and its matching LLVM.
 Two commands: 'run' builds/runs tests at the requested checkout; 'summarize' reads an existing run.
 Never modify production files. Use an empty disposable work directory. All omitted files are reported."""
-import argparse,collections,json,os,shutil,subprocess,tempfile
+import argparse,collections,ctypes,hashlib,json,os,signal,subprocess,sys,tempfile,time
 from pathlib import Path
 KEYS=['lines','branches','regions','functions']
 WRAPPER='''#!/bin/sh
@@ -13,31 +13,295 @@ def cmd(*args,**kw):return subprocess.check_output(args,text=True,**kw).strip()
 def llvm_dir():
     info=cmd('rustc','-vV');host=next(x.split(': ',1)[1] for x in info.splitlines() if x.startswith('host: '))
     return Path(cmd('rustc','--print','sysroot'))/'lib/rustlib'/host/'bin'
+def host_scope():
+    info=cmd('rustc','-vV')
+    host=next(x.split(': ',1)[1] for x in info.splitlines() if x.startswith('host: '))
+    cfg=cmd('rustc','--print','cfg','--target',host).splitlines()
+    return {'host':host,'target':host,'rustc_cfg':sorted(cfg),
+            'cargo_argv':['cargo','test','--workspace','--locked','--target',host,'--message-format=json']}
+
 def run(root,work):
     work.mkdir(parents=True,exist_ok=False);(work/'profiles').mkdir()
     wrapper=work/'instrument-rust';wrapper.write_text(WRAPPER);wrapper.chmod(0o700)
     env=dict(os.environ,CARGO_TARGET_DIR=str(work/'target'),CARGO_INCREMENTAL='0',CARGO_BUILD_JOBS='1',RUSTC_WORKSPACE_WRAPPER=str(wrapper),LLVM_PROFILE_FILE=str(work/'profiles/%m-%p.profraw'),RUSTC_BOOTSTRAP='1',CARGO_PROFILE_DEV_DEBUG='1',CARGO_PROFILE_TEST_DEBUG='1')
+    scope=host_scope()
     with open(work/'build.jsonl','w') as log:
-        subprocess.run(['cargo','test','--workspace','--locked','--message-format=json'],cwd=root,stdout=log,check=True,env=env)
-def summarize(root,build,profiles,upstream,extra=None):
+        subprocess.run(scope['cargo_argv'],cwd=root,stdout=log,check=True,env=env)
+    if host_scope()!=scope:
+        raise RuntimeError('Rust target facts changed during coverage build')
+    controls=operational_controls(root,work)
+    if any(row.get('owned_drain') is not True for row in controls['controls']):
+        raise RuntimeError('operational control process drain is unproved; profiles cannot be merged safely')
+    return scope,controls
+
+def workspace_artifacts(root,build):
+    executables=set()
+    for line in build.read_text().splitlines():
+        if not line.startswith('{'):continue
+        row=json.loads(line)
+        if row.get('reason')!='compiler-artifact':continue
+        manifest=Path(row.get('manifest_path','')).resolve()
+        if not manifest.is_relative_to(root/'crates'):continue
+        candidates=[]
+        if row.get('executable'):
+            candidates.append(row['executable'])
+        if 'custom-build' in row.get('target',{}).get('kind',[]):
+            files=[Path(p) for p in row.get('filenames',[])]
+            if not files or any(not p.is_file() for p in files):
+                raise RuntimeError(f'missing workspace build-script artifact: {manifest}')
+            scripts=[str(p) for p in files if os.access(p,os.X_OK)]
+            if not scripts:
+                raise RuntimeError(f'no executable workspace build-script artifact: {manifest}')
+            candidates.extend(scripts)
+        for e in candidates:
+            if not Path(e).is_file():
+                raise RuntimeError(f'missing workspace executable artifact: {e}')
+            executables.add(e)
+    if not executables:raise RuntimeError('no workspace instrumented executables found')
+    return sorted(executables)
+
+def ordinary_cli(root,build):
+    candidates=[]
+    for line in build.read_text().splitlines():
+        if not line.startswith('{'):continue
+        row=json.loads(line)
+        target=row.get('target',{})
+        if (row.get('reason')=='compiler-artifact'
+                and row.get('manifest_path')==str(root/'crates/cli/Cargo.toml')
+                and target.get('name')=='codeweave' and target.get('kind')==['bin']
+                and target.get('src_path')==str(root/'crates/cli/src/bin/codeweave.rs')
+                and row.get('profile',{}).get('test') is False):
+            candidates.append(Path(row['executable']))
+    if len(candidates)!=1 or not candidates[0].is_file():
+        raise RuntimeError('no unique ordinary instrumented workspace CLI')
+    exe=candidates[0].resolve()
+    if str(candidates[0]) not in workspace_artifacts(root,build):
+        raise RuntimeError('ordinary CLI is not in the coverage object roster')
+    return exe
+
+def digest(path):
+    with path.open('rb') as f:
+        return hashlib.file_digest(f,'sha256').hexdigest()
+
+def require_childless():
+    """Kernel child census, not process-group membership."""
+    try:
+        pid,_=os.waitpid(-1,os.WNOHANG)
+    except ChildProcessError:
+        return
+    raise RuntimeError(f'unexpected owned child before control: {pid}')
+
+def enter_subreaper():
+    # The existing hosted coverage job runs on Ubuntu. Do not silently use
+    # weaker ownership on another host, including an otherwise supported Mac.
+    require_childless()
+    if not sys.platform.startswith('linux') or not hasattr(os,'pidfd_open') or not hasattr(signal,'pidfd_send_signal'):
+        raise RuntimeError('operational coverage requires Linux subreaper and pidfd support')
+    fd=os.pidfd_open(os.getpid(),0)
+    os.close(fd)
+    libc=ctypes.CDLL(None,use_errno=True)
+    enabled=ctypes.c_int()
+    if libc.prctl(36,1,0,0,0)!=0 or libc.prctl(37,ctypes.byref(enabled),0,0,0)!=0 or enabled.value!=1:
+        raise RuntimeError('cannot establish Linux child subreaper')
+    require_childless()
+
+def child_identity(pid):
+    # The start tick and direct parent are checked on both sides of pidfd_open.
+    # An unreaped direct child cannot have its PID reused.
+    raw=Path(f'/proc/{pid}/stat').read_text()
+    head,tail=raw.rsplit(') ',1)
+    fields=tail.split()
+    if int(head.split(' ',1)[0])!=pid or int(fields[1])!=os.getpid():
+        raise RuntimeError('process is not an owned direct child')
+    return {'pid':pid,'start_ticks':int(fields[19]),'parent_pid':os.getpid()}
+
+def direct_child_pids():
+    pids=set()
+    for task in Path('/proc/self/task').iterdir():
+        if task.name.isdecimal():
+            try:
+                pids.update(int(x) for x in (task/'children').read_text().split())
+            except FileNotFoundError:
+                continue
+    return sorted(pids)
+
+def child_pidfd(pid):
+    before=child_identity(pid)
+    fd=os.pidfd_open(pid,0)
+    try:
+        if child_identity(pid)!=before:
+            raise RuntimeError('owned child identity changed while opening pidfd')
+    except BaseException:
+        os.close(fd)
+        raise
+    return before,fd
+
+def kill_pidfd(fd):
+    # No numeric PID or PGID signaling. A live, owned pidfd is the only signal
+    # authority; callers never signal after the corresponding child is reaped.
+    try:
+        signal.pidfd_send_signal(fd,signal.SIGKILL,None,0)
+    except ProcessLookupError:
+        pass
+
+def drain_adopted(timeout=10):
+    """After reaping the Popen leader, drain all children adopted by subreaper."""
+    deadline=time.monotonic()+timeout
+    seen={}
+    while True:
+        try:
+            while True:
+                pid,status=os.waitpid(-1,os.WNOHANG)
+                if pid==0:break
+                row=seen.setdefault(pid,{'pid':pid})
+                row.update(raw_wait_status=status,exit_code=os.waitstatus_to_exitcode(status))
+        except ChildProcessError:
+            # ECHILD is the authoritative no-descendant result once the exact
+            # leader is reaped. An escaped process group does not bypass this.
+            return True,list(seen.values())
+        if time.monotonic()>=deadline:
+            return False,list(seen.values())
+        for pid in direct_child_pids():
+            identity,fd=child_pidfd(pid)
+            try:
+                row=seen.setdefault(pid,identity)
+                if 'start_ticks' in row and row['start_ticks']!=identity['start_ticks']:
+                    raise RuntimeError('adopted child identity changed')
+                # No wait occurs between opening this pidfd and signaling; the
+                # only reaper here is this single-threaded supervisor.
+                if not row.get('signal_sent'):
+                    kill_pidfd(fd)
+                    row['signal_sent']=True
+            finally:
+                os.close(fd)
+        time.sleep(.02)
+
+def bounded_control(argv,cwd,env,stdout,stderr,timeout):
+    require_childless()
+    timed_out=False
+    leader=None
+    with stdout.open('xb') as out,stderr.open('xb') as err:
+        proc=subprocess.Popen(argv,cwd=cwd,env=env,stdout=out,stderr=err,start_new_session=True)
+        fd=None
+        try:
+            try:
+                leader,fd=child_pidfd(proc.pid)
+            except BaseException:
+                proc.wait(timeout=10)
+                raise
+            try:
+                proc.wait(timeout=timeout)
+            except subprocess.TimeoutExpired:
+                timed_out=True
+                # Popen.wait timed out; its leader has not been reaped.
+                kill_pidfd(fd)
+                proc.wait(timeout=10)
+        finally:
+            # If a wait failed, do not signal a previously reaped leader. The
+            # still-open pidfd (if any) owns only this exact live/unreaped task.
+            try:
+                if proc.returncode is None and fd is not None:
+                    kill_pidfd(fd)
+                    proc.wait(timeout=10)
+            finally:
+                if fd is not None:
+                    os.close(fd)
+    if proc.returncode is None or leader is None:
+        raise RuntimeError('leader reaping or identity is unproved')
+    drained,adopted=drain_adopted()
+    return {'actual_rc':proc.returncode,'timed_out':timed_out,
+            'leader_identity':leader,'ownership_verified':True,
+            'adopted':adopted,'owned_drain':drained}
+
+def tracked_digest(root,relative):
+    script=root/relative
+    if script.is_symlink() or not script.is_file():
+        raise RuntimeError(f'not an ordinary tracked control input: {relative}')
+    blob=subprocess.check_output(['git','-C',str(root),'cat-file','blob','HEAD:'+relative],timeout=30)
+    actual=digest(script)
+    if hashlib.sha256(blob).hexdigest()!=actual:
+        raise RuntimeError(f'control input differs from tracked candidate: {relative}')
+    return actual
+
+def operational_controls(root,work):
+    # These are the already reviewed public synthetic controls, not provider
+    # tasks or original parity receipts. Only direct profiles actually emitted
+    # into the same owned profile directory can contribute counters.
+    enter_subreaper()
+    exe=ordinary_cli(root,work/'build.jsonl')
+    sha=digest(exe)
+    out=work/'operational-controls';out.mkdir()
+    profiles=work/'profiles'
+    home=out/'home';home.mkdir()
+    scratch=out/'tmp';scratch.mkdir()
+    specs={
+        'git-hooks':('verification/git_hooks28/controls.py',True,360,'observations'),
+        'refresh-client':('verification/refresh_client/public.py',False,240,'checks'),
+        'daemon-control':('verification/daemon_control29/controls.py',True,360,'observations'),
+    }
+    rows=[]
+    for label,(relative,named_args,timeout,field) in specs.items():
+        require_childless()
+        script=root/relative
+        inputs=[relative]
+        if label=='daemon-control':
+            inputs.append('verification/mcp_scope/ordered.py')
+        input_sha={path:tracked_digest(root,path) for path in inputs}
+        receipt=out/(label+'.json')
+        argv=[sys.executable,'-B',str(script)]
+        argv+=['--cli',str(exe),'--out',str(receipt)] if named_args else [str(exe),str(receipt)]
+        env={'PATH':os.environ.get('PATH','/usr/bin:/bin'),'LANG':'C.UTF-8','LC_ALL':'C.UTF-8','TZ':'UTC',
+             'HOME':str(home),'XDG_CONFIG_HOME':str(home/'config'),'XDG_CACHE_HOME':str(home/'cache'),
+             'TMPDIR':str(scratch),'PYTHONDONTWRITEBYTECODE':'1','DO_NOT_TRACK':'1','SPANNERCG_NO_UPDATE_CHECK':'1',
+             'GIT_CONFIG_NOSYSTEM':'1','GIT_CONFIG_GLOBAL':os.devnull,
+             'LLVM_PROFILE_FILE':str(profiles/(label+'-%m-%p.profraw'))}
+        row={'name':label,'script':relative,'script_sha256':input_sha[relative],
+             'tracked_input_sha256':input_sha,'binary_sha256':sha,
+             'argv':argv,'timeout_seconds':timeout,'passed':False}
+        try:
+            row.update(bounded_control(argv,root,env,out/(label+'.stdout'),out/(label+'.stderr'),timeout))
+            members=sorted(profiles.glob(label+'-*.profraw'))
+            good_profiles=[p for p in members if not p.is_symlink() and p.is_file() and p.stat().st_size>0]
+            row['profiles']=[{'name':p.name,'bytes':p.stat().st_size,'sha256':digest(p)} for p in good_profiles]
+            if receipt.is_file() and not receipt.is_symlink():
+                doc=json.loads(receipt.read_text())
+                evidence=doc.get(field)
+                valid=(isinstance(evidence,dict) and bool(evidence) and all(v is True for v in evidence.values())
+                       if field=='observations' else isinstance(evidence,list) and bool(evidence)
+                       and all(isinstance(v,str) and v for v in evidence) and len(set(evidence))==len(evidence))
+                row.update(receipt_sha256=digest(receipt),assertions=len(evidence) if valid else 0,
+                           receipt_binary_matches=doc.get('binary_sha256')==sha)
+            row['passed']=(row.get('actual_rc')==0 and row.get('timed_out') is False
+                           and row.get('ownership_verified') is True and row.get('owned_drain') is True
+                           and row.get('adopted')==[]
+                           and bool(members) and len(good_profiles)==len(members)
+                           and row.get('assertions',0)>0 and row.get('receipt_binary_matches') is True
+                           and digest(exe)==sha and all(tracked_digest(root,path)==value for path,value in input_sha.items()))
+            try:
+                require_childless()
+            except RuntimeError:
+                row['owned_drain']=False
+                raise
+        except (OSError,ValueError,RuntimeError,subprocess.SubprocessError) as exc:
+            row['passed']=False
+            row['error']=type(exc).__name__
+        rows.append(row)
+        # A partial receipt is not a qualification; later controls may still
+        # run and actual emitted LLVM counters are retained for diagnosis.
+        if row.get('owned_drain') is not True:
+            break
+    return {'binary_sha256':sha,'controls':rows,'all_passed':len(rows)==len(specs) and all(r['passed'] for r in rows),
+            'scope':'Direct shared LLVM profiles only. Nested Git hooks clear ambient profile variables; their absent profiles are not credited.',
+            'ownership':'Linux child subreaper and exact direct-child pidfds; no post-reap or PGID signals'}
+
+def summarize(root,build,profiles,upstream,extra=None,target_scope=None,external_controls=None):
     llvm=llvm_dir()
     with tempfile.TemporaryDirectory() as tmp:
         tmp=Path(tmp);pr=sorted(profiles.glob('*.profraw'))
         if not pr:raise RuntimeError('no profile files')
         manifest=tmp/'inputs';manifest.write_text(''.join(f'{x}\n' for x in pr));merged=tmp/'coverage.profdata'
         subprocess.run([llvm/'llvm-profdata','merge','-sparse','-f',manifest,'-o',merged],check=True)
-        exes=set()
-        for line in build.read_text().splitlines():
-            if not line.startswith('{'):continue
-            v=json.loads(line)
-            if v.get('reason')!='compiler-artifact':continue
-            e=v.get('executable')
-            if e and Path(e).is_file() and str(root) in v.get('manifest_path',''):exes.add(e)
-            # build-script targets are separate instrumented executable objects; Cargo omits 'executable'.
-            if str(root) in v.get('manifest_path','') and 'custom-build' in v.get('target',{}).get('kind',[]):
-                exes.update(x for x in v.get('filenames',[]) if os.access(x,os.X_OK))
-        exes=sorted(exes)
-        if not exes:raise RuntimeError('no workspace instrumented executables found')
+        exes=workspace_artifacts(root,build)
         args=[llvm/'llvm-cov','export','--summary-only',f'--instr-profile={merged}',exes[0]]
         for obj in exes[1:]:args+=['--object',obj]
         exported=json.loads(cmd(*args,stderr=None))['data'][0]['files']
@@ -66,13 +330,16 @@ def summarize(root,build,profiles,upstream,extra=None):
     test_only={'crates/cli/src/http_tests.rs','crates/cli/src/lifecycle/watch_events_test.rs','crates/indexer/src/overlay/tests.rs',
                'crates/indexer/src/goframe/bounds.rs','crates/indexer/src/resolution/bounds.rs'}
     strict={k:v for k,v in groups['first_party_rust'].items() if k not in test_only}
-    return {'strict_first_party_without_separate_test_modules':agg(strict),'test_only_modules_under_src':{k:files[k] for k in sorted(test_only) if k in files},'commit':cmd('git','-C',root,'rev-parse','HEAD'),'rustc':cmd('rustc','--version'),'llvm':cmd(llvm/'llvm-cov','--version').splitlines()[1].strip(),'method':'Rust workspace code (including Rust build scripts), LLVM source instrumentation, -Z coverage-options=branch/RUSTC_BOOTSTRAP=1, -C link-dead-code, debug with locked dependencies. Build plus cargo test --workspace; no denominator substitution for missing instrumentation. Includes embedded #[cfg(test)] blocks unless split out of production files. Branch counts are LLVM instrumentable branches, not MC/DC proof.','exclusions':'Registry dependencies, generated parser C/scanners and non-Rust support utilities are not part of this Rust coverage number. Tests/examples reported separately. Original-derived kernel shown separately, not silently discarded.','workspace_executables':len(exes),'profile_process_files':len(pr),'not_in_export':[str(p.relative_to(root)) for p in sorted(local) if str(p.relative_to(root)) not in files],'groups':{g:agg(fs) for g,fs in sorted(groups.items())},'per_file':files}
+    return {'strict_first_party_without_separate_test_modules':agg(strict),'test_only_modules_under_src':{k:files[k] for k in sorted(test_only) if k in files},'commit':cmd('git','-C',root,'rev-parse','HEAD'),'rustc':cmd('rustc','--version'),'llvm':cmd(llvm/'llvm-cov','--version').splitlines()[1].strip(),'method':'Rust workspace code (including Rust build scripts), LLVM source instrumentation, -Z coverage-options=branch/RUSTC_BOOTSTRAP=1, -C link-dead-code, debug with locked dependencies. Build plus cargo test --workspace; no denominator substitution for missing instrumentation. Includes embedded #[cfg(test)] blocks unless split out of production files. Branch counts are LLVM instrumentable branches, not MC/DC proof.','exclusions':'Registry dependencies, generated parser C/scanners and non-Rust support utilities are not part of this Rust coverage number. Tests/examples reported separately. Original-derived kernel shown separately, not silently discarded.','target_scope':target_scope,'external_controls':external_controls,'workspace_executables':len(exes),'profile_process_files':len(pr),'not_in_export':[str(p.relative_to(root)) for p in sorted(local) if str(p.relative_to(root)) not in files],'groups':{g:agg(fs) for g,fs in sorted(groups.items())},'per_file':files}
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('action',choices=['run','summarize']);parser.add_argument('--root',type=Path,required=True);parser.add_argument('--upstream',type=Path,required=True);parser.add_argument('--work',type=Path,required=True);parser.add_argument('--build-jsonl',type=Path);parser.add_argument('--profiles',type=Path);parser.add_argument('--output',type=Path);parser.add_argument('--full-export',type=Path)
     a=parser.parse_args();root=a.root.resolve();work=a.work.resolve()
-    if a.action=='run':run(root,work)
-    values=summarize(root,(a.build_jsonl or work/'build.jsonl').resolve(),(a.profiles or work/'profiles').resolve(),a.upstream.resolve(),a.full_export)
+    if a.action=='run' and (a.build_jsonl or a.profiles):
+        parser.error('run owns its build log and profiles; use summarize for external evidence')
+    target_scope,controls=run(root,work) if a.action=='run' else (None,None)
+    values=summarize(root,(a.build_jsonl or work/'build.jsonl').resolve(),(a.profiles or work/'profiles').resolve(),a.upstream.resolve(),a.full_export,target_scope,controls)
     rendered=json.dumps(values,indent=2)+'\n'
     if a.output:a.output.write_text(rendered);print(json.dumps(values['groups'],indent=2))
     else:print(rendered)
-if __name__=='__main__':main()
+    return int(controls is not None and not controls['all_passed'])
+if __name__=='__main__':raise SystemExit(main())

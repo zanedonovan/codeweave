@@ -24,6 +24,7 @@ def measure(cli):
             return call('git-hooks',where,'--action',action,*args,archive=archive,where=where,repo=repo,ok=ok)
         def new_repo(where):
             git('init','-q','-b','main',where=where)
+            git('config','maintenance.auto','false',where=where);git('config','gc.auto','0',where=where)
             git('config','user.name','fixture',where=where);git('config','user.email','fixture@localhost',where=where)
         def connect(path=db,ro=False):
             return sqlite3.connect(path.as_uri()+'?mode='+('ro'if ro else'rw'),uri=True,isolation_level=None)
