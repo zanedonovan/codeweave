@@ -365,6 +365,9 @@ enum Cmd {
         /// Present rejected normal tool arguments as MCP tool errors (local stdio only).
         #[arg(long)]
         tool_validation_result: bool,
+        /// Omit the optional isError field on successful tool results (local stdio only).
+        #[arg(long)]
+        omit_success_is_error: bool,
         /// Sample indexed node/explore files in the fixed operator-selected checkout.
         #[arg(
             long,
@@ -719,6 +722,7 @@ pub fn run() -> Result<()> {
             local_navigation,
             task_context,
             tool_validation_result,
+            omit_success_is_error,
             source_freshness,
             upstream_surface,
             response_format,
@@ -781,6 +785,7 @@ pub fn run() -> Result<()> {
                 .with_local_navigation(local_navigation)
                 .with_task_context(task_context)
                 .with_tool_validation_result(tool_validation_result)
+                .with_omit_success_is_error(omit_success_is_error)
                 .with_local_freshness(freshness_root)?
                 .with_local_worktree(worktree_start)?;
             if !stdio_startup::admit()? {

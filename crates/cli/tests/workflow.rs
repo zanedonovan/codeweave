@@ -889,3 +889,124 @@ mod worktree_controls {
         fs::rename(moved, &f.feature).unwrap();
     }
 }
+
+#[test]
+fn stdio_success_field_profile_omits_only_optional_false_flag() {
+    let dir = tempdir().unwrap();
+    let db = dir.path().join("graph.sqlite");
+    let root = dir.path().join("fixture");
+    fs::create_dir(&root).unwrap();
+    fs::write(
+        root.join("auth.ts"),
+        "export function validateToken(): string { return 'ARCHIVED_ONLY'; }\n",
+    )
+    .unwrap();
+    run(
+        &db,
+        &[
+            "--repo",
+            "r",
+            "index",
+            root.to_str().unwrap(),
+            "--store-source",
+        ],
+    );
+    fs::remove_dir_all(&root).unwrap();
+    let requests = [
+        init(),
+        json!({"jsonrpc":"2.0","method":"notifications/initialized"}),
+        json!({"jsonrpc":"2.0","id":12,"method":"tools/list"}),
+        call(
+            13,
+            "node",
+            json!({"symbol":"validateToken","includeCode":true}),
+        ),
+        call(
+            14,
+            "node",
+            json!({"symbol":"validateToken","repo":"missing"}),
+        ),
+        call(15, "node", json!({"symbol":42})),
+        call(16, "search", json!({"query":"validateToken"})),
+    ];
+    for validation in [false, true] {
+        let mut flags = vec!["--tools", "node", "--repo", "r"];
+        if validation {
+            flags.push("--tool-validation-result");
+        }
+        let before = rpc(&db, &flags, &requests);
+        flags.push("--omit-success-is-error");
+        let after = rpc(&db, &flags, &requests);
+        assert_eq!(before.len(), 6);
+        assert_eq!(after.len(), before.len());
+        assert_eq!(before[2]["result"]["isError"], false);
+        assert!(before[2]["result"]["content"][0]["text"]
+            .as_str()
+            .unwrap()
+            .contains("ARCHIVED_ONLY"));
+        let mut expected = before[2].clone();
+        expected["result"]
+            .as_object_mut()
+            .unwrap()
+            .remove("isError");
+        assert!(after[2]["result"].get("isError").is_none());
+        assert_eq!(after[2], expected);
+        assert_eq!(before[3]["result"]["isError"], true);
+        if validation {
+            assert_eq!(before[4]["result"]["isError"], true);
+        } else {
+            assert_eq!(before[4]["error"]["code"], -32602);
+        }
+        assert_eq!(before[5]["error"]["code"], -32602);
+        assert_eq!(after[1], before[1]);
+        assert_eq!(after[3..], before[3..]);
+    }
+    #[cfg(unix)]
+    {
+        let alias = format!("{}=r", root.display());
+        let requests = [
+            init(),
+            json!({"jsonrpc":"2.0","method":"notifications/initialized"}),
+            call(
+                17,
+                "node",
+                json!({"symbol":"validateToken","projectPath":root,"includeCode":true}),
+            ),
+            call(
+                18,
+                "node",
+                json!({"symbol":"validateToken","projectPath":root.join("foreign")}),
+            ),
+        ];
+        let flags = ["--tools", "node", "--project-alias", alias.as_str()];
+        let before = rpc(&db, &flags, &requests);
+        let after = rpc(
+            &db,
+            &[flags.as_slice(), &["--omit-success-is-error"]].concat(),
+            &requests,
+        );
+        assert_eq!(before[1]["result"]["isError"], false);
+        assert!(before[1]["result"]["content"][0]["text"]
+            .as_str()
+            .unwrap()
+            .contains("ARCHIVED_ONLY"));
+        let mut expected = before[1].clone();
+        expected["result"]
+            .as_object_mut()
+            .unwrap()
+            .remove("isError");
+        assert!(after[1]["result"].get("isError").is_none());
+        assert_eq!(after[1], expected);
+        assert_eq!(before[2]["result"]["isError"], true);
+        assert_eq!(after[2], before[2]);
+    }
+    for command in ["http", "daemon", "connect"] {
+        let out = Command::new(env!("CARGO_BIN_EXE_codeweave"))
+            .args([command, "--omit-success-is-error"])
+            .output()
+            .unwrap();
+        assert_eq!(out.status.code(), Some(2));
+        assert!(String::from_utf8_lossy(&out.stderr)
+            .contains("unexpected argument '--omit-success-is-error'"));
+    }
+}

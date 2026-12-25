@@ -2251,3 +2251,113 @@ async fn local_project_aliases_route_exact_published_archives_without_source_rea
     session.finish().await;
     Ok(())
 }
+
+#[tokio::test]
+async fn local_omit_success_is_error_preserves_typed_results_and_failures() -> Result<()> {
+    let f = Fixture::new(true, false)?;
+    let snapshot = Store::open_read_only(&f.db)?.snapshot("peer")?.unwrap();
+    let peer = id(&snapshot, "peerOnly");
+    let revision = snapshot.revision;
+    let root = f.peer.as_ref().unwrap();
+    fs::remove_dir_all(root)?;
+    let make_handler = |enabled, validation| {
+        handler(
+            &f.db,
+            "peer",
+            Some("node"),
+            false,
+            true,
+            Arc::new(Semaphore::new(SLOTS)),
+        )
+        .with_task_context(true)
+        .with_tool_validation_result(validation)
+        .with_omit_success_is_error(enabled)
+    };
+    // Basic helper also leaves SDK protocol metadata intact; the real daemon
+    // never enables this local-only flag.
+    let meta = Some(MetaObject(serde_json::Map::from_iter([(
+        "fixture/receipt".into(),
+        json!({"revision":revision}),
+    )])));
+    let normal = make_handler(false, false)
+        .successful_result("fixture".into())
+        .with_meta(meta.clone());
+    let compact = make_handler(true, false)
+        .successful_result("fixture".into())
+        .with_meta(meta);
+    assert_eq!(normal.is_error, Some(false));
+    let mut expected = normal;
+    expected.is_error = None;
+    assert_eq!(compact, expected);
+
+    for validation in [false, true] {
+        let normal = Session::start(make_handler(false, validation)).await;
+        let compatible = Session::start(make_handler(true, validation)).await;
+        assert_eq!(
+            normal.peer().list_tools(None).await?,
+            compatible.peer().list_tools(None).await?
+        );
+        for (tool, args) in [
+            (
+                "spannercg_node",
+                json!({"symbol":"peerOnly","includeCode":true}),
+            ),
+            (TASK_CONTEXT, task_arguments(&revision, "peerOnly")),
+            (
+                NAV,
+                args(
+                    &revision,
+                    &json!({"operation":"bfs","id":peer,"options":{"maxDepth":0}}),
+                ),
+            ),
+        ] {
+            let before = validation_call(normal.peer(), tool, args.clone()).await?;
+            let after = validation_call(compatible.peer(), tool, args).await?;
+            assert_eq!(before.is_error, Some(false));
+            assert_eq!(after.is_error, None);
+            let wire = serde_json::to_value(&after)?;
+            assert!(wire.get("isError").is_none());
+            if tool == "spannercg_node" {
+                assert!(wire["content"][0]["text"]
+                    .as_str()
+                    .unwrap()
+                    .contains(RETAINED));
+            }
+            let mut expected = before;
+            expected.is_error = None;
+            assert_eq!(after, expected);
+        }
+        // Missing repository, stale exact revision, and malformed received
+        // arguments retain their original tool/protocol error behavior.
+        for (tool, args) in [
+            (
+                "spannercg_node",
+                json!({"symbol":"peerOnly","repo":"unknown"}),
+            ),
+            (TASK_CONTEXT, task_arguments("wrong-revision", "peerOnly")),
+        ] {
+            let before = validation_call(normal.peer(), tool, args.clone()).await?;
+            let after = validation_call(compatible.peer(), tool, args).await?;
+            assert_eq!(before.is_error, Some(true));
+            assert_eq!(after, before);
+        }
+        let invalid_args = json!({"symbol":123});
+        let before = validation_call(normal.peer(), "spannercg_node", invalid_args.clone()).await;
+        let after = validation_call(compatible.peer(), "spannercg_node", invalid_args).await;
+        if validation {
+            let before = before?;
+            assert_eq!(before.is_error, Some(true));
+            assert_eq!(after?, before);
+        } else {
+            assert_eq!(invalid(before), invalid(after));
+        }
+        let disabled = json!({"query":"peerOnly"});
+        assert_eq!(
+            invalid(validation_call(normal.peer(), "spannercg_search", disabled.clone()).await),
+            invalid(validation_call(compatible.peer(), "spannercg_search", disabled).await)
+        );
+        normal.finish().await;
+        compatible.finish().await;
+    }
+    Ok(())
+}

@@ -152,6 +152,7 @@ pub struct GraphHandler {
     local_navigation: bool,
     task_context: bool,
     tool_validation_result: bool,
+    omit_success_is_error: bool,
     local_freshness: Option<Arc<crate::compat::freshness::LocalFreshness>>,
     watch: Option<Arc<crate::watch_queue::Queue>>,
 }
@@ -166,6 +167,7 @@ impl GraphHandler {
             local_navigation: false,
             task_context: false,
             tool_validation_result: false,
+            omit_success_is_error: false,
             local_freshness: None,
             watch: None,
         }
@@ -195,6 +197,18 @@ impl GraphHandler {
     pub(crate) fn with_tool_validation_result(mut self, enabled: bool) -> Self {
         self.tool_validation_result = enabled;
         self
+    }
+    /// Use the optional success-field spelling of the MCP schema, without changing errors.
+    pub(crate) fn with_omit_success_is_error(mut self, enabled: bool) -> Self {
+        self.omit_success_is_error = enabled;
+        self
+    }
+    fn successful_result(&self, text: String) -> CallToolResult {
+        let mut result = CallToolResult::success(vec![ContentBlock::text(text)]);
+        if self.omit_success_is_error {
+            result.is_error = None;
+        }
+        result
     }
     pub(crate) fn with_local_freshness(mut self, root: Option<&Path>) -> Result<Self> {
         self.local_freshness = root
@@ -245,7 +259,7 @@ impl GraphHandler {
         })
         .await?;
         Ok(match reply {
-            Ok(text) => CallToolResult::success(vec![ContentBlock::text(text)]),
+            Ok(text) => self.successful_result(text),
             Err(err) => CallToolResult::error(vec![ContentBlock::text(err.to_string())]),
         }
         .into())
@@ -410,9 +424,7 @@ impl ServerHandler for GraphHandler {
         })
         .await?;
         Ok(match reply {
-            Ok((text, meta)) => {
-                CallToolResult::success(vec![ContentBlock::text(text)]).with_meta(meta)
-            }
+            Ok((text, meta)) => self.successful_result(text).with_meta(meta),
             Err(err) => CallToolResult::error(vec![ContentBlock::text(err.to_string())]),
         }
         .into())
