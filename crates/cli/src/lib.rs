@@ -354,6 +354,9 @@ enum Cmd {
         /// Append bounded local navigation for the explicitly selected published repository.
         #[arg(long, conflicts_with_all = ["project_root", "worktree_start"])]
         local_navigation: bool,
+        /// Present rejected normal tool arguments as MCP tool errors (local stdio only).
+        #[arg(long)]
+        tool_validation_result: bool,
         /// Diagnose a different local working tree. Requires a revision-bound --repo and --project-root.
         #[arg(long, requires = "project_root")]
         worktree_start: Option<PathBuf>,
@@ -698,6 +701,7 @@ pub fn run() -> Result<()> {
             project_root,
             worktree_start,
             local_navigation,
+            tool_validation_result,
             upstream_surface,
             response_format,
             queue_reads,
@@ -722,6 +726,7 @@ pub fn run() -> Result<()> {
             let handler = handler
                 .with_queue(queue_reads)
                 .with_local_navigation(local_navigation)
+                .with_tool_validation_result(tool_validation_result)
                 .with_local_worktree(worktree_start)?;
             if !stdio_startup::admit()? {
                 return Ok(());

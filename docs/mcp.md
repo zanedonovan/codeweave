@@ -39,6 +39,23 @@ dependencies, dependents, cycles, unreferenced symbols and metrics. See the
 static-evidence limits. The grant does not apply to HTTP, connect, worktree
 attribution, retained source or an alternate repository.
 
+### Optional local validation-result compatibility
+
+To return normal tool argument mistakes as MCP tool errors instead of protocol
+invalid-params errors in an explicitly configured local stdio session:
+
+```sh
+codeweave --db graph.sqlite --repo demo serve --mcp --tool-validation-result
+```
+
+This default-off flag applies only after the configured catalog authorizes an
+ordinary tool. The same application validator rejects invalid fields, types and
+bounds; its diagnostic is returned with `isError: true` before graph or worker
+access. The agent can fix its arguments and retry. Unknown or disabled tools,
+separately granted navigation, malformed frames, authority, cancellation and
+remote HTTP/connect behavior are not changed. The flag is not an implicit
+client-install or discovery setting.
+
 ### Optional bounded read queue
 
 By default, an occupied read pool returns its existing busy response immediately. For short bursts from concurrent agents, add `--queue-reads` to `serve --mcp`, `http`, or `connect`. Each configured admission stage permits up to eight pending requests and waits up to one second for an existing active slot. The eight active operation limit, body size/deadline, token/Origin checks and tool allowlist are unchanged. The HTTP ingress and graph stages are separate; the one-second limit is per stage, not a total request deadline. Pending HTTP bodies are not read by the application until admitted. Cancelled or dropped waiters release their waiting capacity; running blocking graph work retains its active slot until it exits. Excess or expired waiters receive the existing retryable busy/error response, with no automatic retry.

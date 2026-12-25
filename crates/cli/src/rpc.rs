@@ -132,6 +132,7 @@ pub struct GraphHandler {
     admission: ReadAdmission,
     local_worktree: Option<Arc<crate::worktree::LocalRoots>>,
     local_navigation: bool,
+    tool_validation_result: bool,
     watch: Option<Arc<crate::watch_queue::Queue>>,
 }
 impl GraphHandler {
@@ -142,6 +143,7 @@ impl GraphHandler {
             access: Default::default(),
             local_worktree: None,
             local_navigation: false,
+            tool_validation_result: false,
             watch: None,
         }
     }
@@ -152,6 +154,11 @@ impl GraphHandler {
     /// Only the explicitly selected local stdio serve path enables this tool.
     pub(crate) fn with_local_navigation(mut self, enabled: bool) -> Self {
         self.local_navigation = enabled;
+        self
+    }
+    /// Local stdio compatibility only, after the normal tool allowlist.
+    pub(crate) fn with_tool_validation_result(mut self, enabled: bool) -> Self {
+        self.tool_validation_result = enabled;
         self
     }
     #[cfg(test)]
@@ -273,7 +280,13 @@ impl ServerHandler for GraphHandler {
         }
         let name = self.service.catalog.authorize(&req.name).map_err(invalid)?;
         let args = Value::Object(req.arguments.unwrap_or_default());
-        catalog::validate(name, &args).map_err(invalid)?;
+        if self.tool_validation_result && !ctx.ct.is_cancelled() {
+            if let Err(err) = catalog::validate_tool_result(name, &args) {
+                return Ok(CallToolResult::error(vec![ContentBlock::text(err.to_string())]).into());
+            }
+        } else {
+            catalog::validate(name, &args).map_err(invalid)?;
+        }
         let service = self.service.clone();
         let access = self.access.clone();
         let working = self.local_worktree.clone();

@@ -1177,3 +1177,227 @@ async fn local_inspection_mcp_matches_independent_sdk_and_discovery() -> Result<
     unchanged(&db, before)?;
     Ok(())
 }
+
+async fn validation_call(
+    peer: &Peer<RoleClient>,
+    name: &str,
+    args: Value,
+) -> std::result::Result<CallToolResult, ServiceError> {
+    tokio::time::timeout(
+        Duration::from_secs(10),
+        peer.call_tool(
+            CallToolRequestParams::new(name.to_owned())
+                .with_arguments(args.as_object().unwrap().clone()),
+        ),
+    )
+    .await
+    .expect("actual normal tool reply")
+}
+
+#[tokio::test]
+async fn local_tool_validation_result_preserves_checks_and_preworker_authority() -> Result<()> {
+    let d = tempdir()?;
+    let missing = d.path().join("not-created/index.sqlite");
+    let cases = [
+        (
+            "search",
+            json!({"query":"a".repeat(20_000)}),
+            "maximum length",
+            "maximum length",
+        ),
+        (
+            "explore",
+            json!({"query":"b".repeat(50_000)}),
+            "maximum length",
+            "maximum length",
+        ),
+        (
+            "callers",
+            json!({"symbol":"c".repeat(15_000)}),
+            "maximum length",
+            "maximum length",
+        ),
+        (
+            "impact",
+            json!({"symbol":"d".repeat(11_000)}),
+            "maximum length",
+            "maximum length",
+        ),
+        (
+            "search",
+            json!({"query":"alpha","projectPath":"/tmp/".to_owned()+&"x".repeat(5000)}),
+            "projectPath",
+            "projectPath",
+        ),
+        (
+            "files",
+            json!({"path":"src/".to_owned()+&"y".repeat(5000)}),
+            "path",
+            "path",
+        ),
+        (
+            "files",
+            json!({"pattern":"*".repeat(5000)}),
+            "pattern",
+            "pattern",
+        ),
+        (
+            "search",
+            json!({"query":"alpha","projectPath":12345}),
+            "projectPath",
+            "projectPath",
+        ),
+        (
+            "search",
+            json!({"query":null}),
+            "query must be a string",
+            "non-empty string",
+        ),
+        (
+            "search",
+            json!({"query":""}),
+            "query must not be blank",
+            "non-empty string",
+        ),
+        (
+            "callers",
+            json!({"symbol":123}),
+            "symbol must be a string",
+            "non-empty string",
+        ),
+        (
+            "explore",
+            json!({}),
+            "missing argument query",
+            "non-empty string",
+        ),
+        (
+            "impact",
+            json!({"symbol":[]}),
+            "symbol must be a string",
+            "non-empty string",
+        ),
+        (
+            "node",
+            json!({"symbol":false}),
+            "symbol must be a string",
+            "symbol must be a string",
+        ),
+        (
+            "callees",
+            json!({"symbol":{}}),
+            "symbol must be a string",
+            "non-empty string",
+        ),
+    ];
+    let mut catalogs = vec![];
+    for enabled in [false, true] {
+        let slots = Arc::new(Semaphore::new(0));
+        let s = Session::start(
+            handler(&missing, "r", Some("all"), false, true, slots.clone())
+                .with_tool_validation_result(enabled),
+        )
+        .await;
+        catalogs.push(serde_json::to_value(s.peer().list_tools(None).await?)?);
+        for (tool, arg, default, compatible) in &cases {
+            let name = format!("spannercg_{tool}");
+            let reply = validation_call(s.peer(), &name, arg.clone()).await;
+            let text = if enabled {
+                one_text(reply?, true)
+            } else {
+                invalid(reply)
+            };
+            assert!(
+                text.contains(if enabled { *compatible } else { *default }),
+                "{name}: {text}"
+            );
+            assert!(
+                text.len() < 256
+                    && !text.contains(&"a".repeat(256))
+                    && !text.contains(&"b".repeat(256)),
+                "input echoed"
+            );
+        }
+        // Unknown/disabled tools and the independently granted navigation decoder
+        // are not normal application argument validation.
+        assert_eq!(
+            invalid(validation_call(s.peer(), "spannercg_unknown", json!({"query":null})).await),
+            "unknown or disabled tool"
+        );
+        invalid(send(s.peer(), json!({"request":{"operation":"cycles"}})).await);
+        for q in [
+            json!({"query":"x","limit":999999}),
+            json!({"query":"x","limit":-5}),
+            json!({"query":"x","limit":"abc"}),
+            json!({"query":"x","unexpected":"PRIVATE_BAD_FIELD_MARKER"}),
+        ] {
+            let reply = validation_call(s.peer(), "spannercg_search", q).await;
+            let text = if enabled {
+                one_text(reply?, true)
+            } else {
+                invalid(reply)
+            };
+            assert!(!text.contains("PRIVATE_BAD_FIELD_MARKER"));
+        }
+        // A valid request still needs a worker; no slot and no archive are
+        // available, so bypassing validation never qualifies as success.
+        match validation_call(s.peer(), "spannercg_search", json!({"query":"x"})).await {
+            Err(ServiceError::McpError(e)) => {
+                assert_eq!(e.message, "concurrency limit reached; retry")
+            }
+            _ => panic!("valid request unexpectedly skipped admission"),
+        }
+        assert_eq!(slots.available_permits(), 0);
+        assert!(!missing.parent().unwrap().exists());
+        s.finish().await;
+    }
+    assert_eq!(catalogs[0], catalogs[1]);
+    let slots = Arc::new(Semaphore::new(0));
+    let s = Session::start(
+        handler(&missing, "r", Some("search"), false, false, slots)
+            .with_tool_validation_result(true),
+    )
+    .await;
+    assert_eq!(
+        invalid(validation_call(s.peer(), "spannercg_callers", json!({"symbol":null})).await),
+        "unknown or disabled tool"
+    );
+    s.finish().await;
+    assert!(!missing.parent().unwrap().exists());
+    // Normal selected indexed source and valid requests remain byte-equivalent.
+    let f = Fixture::new(false, false)?;
+    let before = archive_bytes(&f.db)?;
+    let mut replies = vec![];
+    for enabled in [false, true] {
+        let s = Session::start(
+            handler(
+                &f.db,
+                "r",
+                Some("all"),
+                false,
+                false,
+                Arc::new(Semaphore::new(SLOTS)),
+            )
+            .with_tool_validation_result(enabled),
+        )
+        .await;
+        let reply = validation_call(s.peer(), "spannercg_search", json!({"query":"main"})).await?;
+        replies.push(one_text(reply, false));
+        // Syntactically valid but unavailable authority remains the existing
+        // runtime denial; the profile never grants access.
+        let text = one_text(
+            validation_call(
+                s.peer(),
+                "spannercg_search",
+                json!({"query":"main","projectPath":"/not-selected"}),
+            )
+            .await?,
+            true,
+        );
+        assert!(text.contains("projectPath is unavailable"));
+        s.finish().await;
+    }
+    assert_eq!(replies[0], replies[1]);
+    unchanged(&f.db, before)?;
+    Ok(())
+}

@@ -54,7 +54,10 @@ impl Catalog {
         }
         Ok(build(out))
     }
-    pub(crate) fn set_response_format(&mut self, format: crate::navigation_markdown::ResponseFormat) {
+    pub(crate) fn set_response_format(
+        &mut self,
+        format: crate::navigation_markdown::ResponseFormat,
+    ) {
         self.response_format = format;
     }
     pub(crate) fn response_format(&self) -> crate::navigation_markdown::ResponseFormat {
@@ -195,10 +198,23 @@ fn schema(n: &str) -> (&'static str, Map<String, Value>, Vec<&'static str>) {
     (desc, m, r)
 }
 pub fn validate(n: &str, v: &Value) -> Result<()> {
+    validate_impl(n, v, false)
+}
+/// Local opt-in presentation only; the validation rules stay shared.
+pub(crate) fn validate_tool_result(n: &str, v: &Value) -> Result<()> {
+    validate_impl(n, v, true)
+}
+fn validate_impl(n: &str, v: &Value, tool_result: bool) -> Result<()> {
     let (_, props, required) = schema(n);
+    let required_text =
+        |k: &str| tool_result && required.contains(&k) && matches!(k, "query" | "symbol");
     let obj = v.as_object().context("arguments must be an object")?;
-    for k in required {
-        ensure!(obj.contains_key(k), "missing argument {k}");
+    for &k in &required {
+        if required_text(k) {
+            ensure!(obj.contains_key(k), "{k} must be a non-empty string");
+        } else {
+            ensure!(obj.contains_key(k), "missing argument {k}");
+        }
     }
     if n == "node" {
         ensure!(
@@ -212,16 +228,25 @@ pub fn validate(n: &str, v: &Value) -> Result<()> {
             .context("unknown argument; consult tools/list")?;
         match spec["type"].as_str() {
             Some("string") => {
-                let v = v
-                    .as_str()
-                    .with_context(|| format!("{k} must be a string"))?;
+                let v = v.as_str().with_context(|| {
+                    if required_text(k) {
+                        format!("{k} must be a non-empty string")
+                    } else {
+                        format!("{k} must be a string")
+                    }
+                })?;
                 ensure!(
                     v.len() <= MAX_TEXT_BYTES,
                     "{k} exceeds the maximum length of {MAX_TEXT_BYTES} UTF-8 bytes"
                 );
                 ensure!(
                     !v.trim().is_empty() || (n == "files" && k == "path" && v.is_empty()),
-                    "{k} must not be blank"
+                    "{}",
+                    if required_text(k) {
+                        format!("{k} must be a non-empty string")
+                    } else {
+                        format!("{k} must not be blank")
+                    }
                 );
                 if let Some(e) = spec["enum"].as_array() {
                     ensure!(e.iter().any(|x| x == v), "invalid value for {k}");
@@ -310,6 +335,66 @@ mod surface_tests {
 #[cfg(test)]
 mod validation_tests {
     use super::*;
+    #[test]
+    fn tool_result_validation_changes_only_required_text_diagnostics() {
+        for (name, args, ordinary, compatible) in [
+            (
+                "search",
+                json!({}),
+                "missing argument query",
+                "query must be a non-empty string",
+            ),
+            (
+                "search",
+                json!({"query":null}),
+                "query must be a string",
+                "query must be a non-empty string",
+            ),
+            (
+                "explore",
+                json!({"query":" "}),
+                "query must not be blank",
+                "query must be a non-empty string",
+            ),
+            (
+                "callers",
+                json!({"symbol":0}),
+                "symbol must be a string",
+                "symbol must be a non-empty string",
+            ),
+            (
+                "node",
+                json!({"symbol":false}),
+                "symbol must be a string",
+                "symbol must be a string",
+            ),
+            (
+                "node",
+                json!({}),
+                "node requires symbol or file",
+                "node requires symbol or file",
+            ),
+        ] {
+            assert_eq!(validate(name, &args).unwrap_err().to_string(), ordinary);
+            assert_eq!(
+                validate_tool_result(name, &args).unwrap_err().to_string(),
+                compatible
+            );
+        }
+        let exactly = "界".repeat(1365) + "a";
+        for value in [
+            json!({"query":exactly}),
+            json!({"query":exactly+"b"}),
+            json!({"query":"q","limit":-1}),
+            json!({"query":"q","extra":0}),
+            json!({"query":"q","projectPath":false}),
+        ] {
+            let legacy = validate("search", &value).map_err(|e| e.to_string());
+            let compatible = validate_tool_result("search", &value).map_err(|e| e.to_string());
+            assert_eq!(legacy, compatible);
+        }
+    }
+
     #[test]
     fn text_errors_identify_the_field_and_bound_without_reflecting_input() {
         let exactly = "界".repeat(1365) + "a";
