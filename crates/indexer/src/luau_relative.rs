@@ -1,4 +1,4 @@
-//! Possible standalone Luau sibling source navigation. No module execution,
+//! Possible standalone Luau relative source navigation. No module execution,
 //! Roblox instance inference, alias expansion or directory-package lookup.
 use crate::corpus::held_names::{self, Kind, Observation};
 use cap_std::fs::Dir;
@@ -15,12 +15,12 @@ fn ident(s: &str) -> bool {
         && bytes.all(|b| b.is_ascii_alphanumeric() || b == b'_')
 }
 #[cfg(target_os = "linux")]
+fn module_stem(path: &str) -> bool {
+    path.len() <= 512 && path.split('/').count() <= 8 && path.split('/').all(ident)
+}
+#[cfg(target_os = "linux")]
 pub(crate) fn source_path(path: &str) -> bool {
-    path.len() <= 512
-        && path.split('/').count() <= 8
-        && path
-            .strip_suffix(".luau")
-            .is_some_and(|p| p.split('/').all(ident))
+    path.len() <= 512 && path.strip_suffix(".luau").is_some_and(module_stem)
 }
 #[derive(Default)]
 pub(crate) struct Prepared {
@@ -109,7 +109,7 @@ mod linux {
             return None;
         }
         let stem = value.strip_prefix("./")?;
-        ident(stem).then_some(value)
+        module_stem(stem).then_some(value)
     }
     fn site<'s>(f: &GraphFile, src: &'s str) -> Option<(&'s str, u32, u32)> {
         let mut parser = Parser::new();
@@ -205,38 +205,57 @@ mod linux {
         let n = n.to_ascii_lowercase();
         n == ".luaurc" || n == ".luauconfig" || n == "rojo.json" || n.ends_with(".project.json")
     }
+    fn append_part(scope: &mut String, part: &str) {
+        if !scope.is_empty() {
+            scope.push('/');
+        }
+        scope.push_str(part);
+    }
+    fn has_name(names: &[String], name: &str) -> bool {
+        names.iter().any(|n| n.eq_ignore_ascii_case(name))
+    }
     fn names_for_parent(
         dir: &Dir,
         parent: &str,
         importer: &str,
         module: &str,
     ) -> Option<Vec<(String, Kind, Observation)>> {
-        let target = format!("{module}.luau");
-        let lua = format!("{module}.lua");
         let mut stamps = Vec::new();
         let mut scope = String::new();
-        let mut parts = parent.split('/').filter(|p| !p.is_empty());
+        let mut parents = parent.split('/').filter(|p| !p.is_empty());
+        let mut modules = module.split('/').peekable();
+        let mut checked_importer = false;
         loop {
             let (names, stamp) = held_names::directory_names(dir, &scope, MAX_NAMES)?;
             if names.iter().any(|n| marker(n)) {
                 return None;
             }
             stamps.push((scope.clone(), Kind::Directory, stamp));
-            if let Some(part) = parts.next() {
+            if let Some(part) = parents.next() {
                 if !unique_name(&names, part) {
                     return None;
                 }
-                if !scope.is_empty() {
-                    scope.push('/');
+                append_part(&mut scope, part);
+                continue;
+            }
+            if !checked_importer {
+                if !unique_name(&names, importer) {
+                    return None;
                 }
-                scope.push_str(part);
+                checked_importer = true;
+            }
+            let part = modules.next()?;
+            let luau = format!("{part}.luau");
+            let lua = format!("{part}.lua");
+            if modules.peek().is_some() {
+                // A component must denote one exact directory, not an
+                // alternate same-stem file or case-insensitive spelling.
+                if !unique_name(&names, part) || has_name(&names, &luau) || has_name(&names, &lua) {
+                    return None;
+                }
+                append_part(&mut scope, part);
             } else {
-                if !unique_name(&names, importer)
-                    || !unique_name(&names, &target)
-                    || names
-                        .iter()
-                        .any(|n| n.eq_ignore_ascii_case(module) || n.eq_ignore_ascii_case(&lua))
-                {
+                if !unique_name(&names, &luau) || has_name(&names, part) || has_name(&names, &lua) {
                     return None;
                 }
                 return Some(stamps);
@@ -259,7 +278,7 @@ mod linux {
                 !covered.contains(f.path.as_str())
                     && f.references.iter().any(|r| {
                         r.reference_kind == "imports"
-                            && r.reference_name.strip_prefix("./").is_some_and(ident)
+                            && r.reference_name.strip_prefix("./").is_some_and(module_stem)
                     })
             })
             .take(MAX_SITES + 1)
@@ -349,6 +368,27 @@ mod tests {
         let proof = prepare(&dir, &files, &BTreeSet::new());
         assert_eq!(proof.links.len(), 1);
         fs::write(t.path().join("helper.luau"), "return 123\n").unwrap();
+        assert!(proof.recheck(&dir).is_err());
+        assert!(prepare(&dir, &files, &BTreeSet::new()).links.is_empty());
+    }
+    #[test]
+    fn luau_nested_held_recheck_detects_descendant_marker() {
+        let t = tempfile::tempdir().unwrap();
+        fs::create_dir(t.path().join("Util")).unwrap();
+        let src = "local helper = require(\"./Util/helper\")\nreturn helper\n";
+        let tgt = "return {}\n";
+        let mut files = vec![];
+        for (p, s) in [("Entry.luau", src), ("Util/helper.luau", tgt)] {
+            fs::write(t.path().join(p), s).unwrap();
+            let mut f = cg_extract::extract(p, s, "luau").unwrap();
+            f.content_hash = crate::changes::digest(s);
+            files.push(f);
+        }
+        let dir = Dir::open_ambient_dir(t.path(), ambient_authority()).unwrap();
+        let proof = prepare(&dir, &files, &BTreeSet::new());
+        assert_eq!(proof.links.len(), 1);
+        assert!(proof.recheck(&dir).is_ok());
+        fs::write(t.path().join("Util/.luaurc"), "{}").unwrap();
         assert!(proof.recheck(&dir).is_err());
         assert!(prepare(&dir, &files, &BTreeSet::new()).links.is_empty());
     }

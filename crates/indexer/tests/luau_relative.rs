@@ -31,6 +31,9 @@ fn hits(s: &Snapshot) -> Vec<&Edge> {
         .collect()
 }
 fn exact(st: &Store, s: &Snapshot) {
+    exact_at(st, s, "./helper", MODULE);
+}
+fn exact_at(st: &Store, s: &Snapshot, literal: &str, module: &str) {
     let raw = st.raw_cache("r").unwrap();
     let f = &raw.iter().find(|(_, f)| f.path == SOURCE).unwrap().1;
     let [r] = f.references.as_slice() else {
@@ -44,7 +47,7 @@ fn exact(st: &Store, s: &Snapshot) {
             r.line,
             r.column
         ),
-        ("file:src/Entry.luau", "./helper", "imports", 1, 15)
+        ("file:src/Entry.luau", literal, "imports", 1, 15)
     );
     assert!(r.candidates.is_empty() && r.scip_symbol.is_none());
     let published = s.files.iter().find(|f| f.path == SOURCE).unwrap();
@@ -64,7 +67,7 @@ fn exact(st: &Store, s: &Snapshot) {
         ),
         (
             "file:src/Entry.luau",
-            "file:src/helper.luau",
+            format!("file:{module}").as_str(),
             "possible_module_source_target",
             "heuristic",
             Some(1),
@@ -84,14 +87,16 @@ fn exact(st: &Store, s: &Snapshot) {
         .query(
             Some("r"),
             "impact",
-            &json!({"symbol":"helper.luau","file":MODULE,"depth":1}),
+            &json!({"symbol":"helper.luau","file":module,"depth":1}),
         )
         .unwrap();
-    assert!(impact["nodes"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .any(|n| n["filePath"] == SOURCE));
+    assert!(
+        impact["nodes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|n| n["filePath"] == SOURCE)
+    );
 }
 #[test]
 fn luau_relative_exact_raw_hint_and_warm_fresh() {
@@ -248,4 +253,120 @@ fn luau_relative_compiler_covered_endpoints_abstain() {
         .unwrap();
         assert!(hits(&st.snapshot("r").unwrap().unwrap()).is_empty());
     }
+}
+
+const NESTED: &str = "src/Util/helper.luau";
+const NESTED_LITERAL: &str = "./Util/helper";
+fn seed_nested(root: &Path) {
+    put(root, SOURCE, &ENTRY.replace("./helper", NESTED_LITERAL));
+    put(root, NESTED, BODY);
+    put(root, DECOY, BODY);
+}
+#[test]
+fn luau_nested_exact_raw_hint_and_warm_fresh() {
+    let d = tempfile::tempdir().unwrap();
+    let root = d.path();
+    seed_nested(root);
+    let mut st = Store::memory().unwrap();
+    let before = snap(&mut st, root);
+    exact_at(&st, &before, NESTED_LITERAL, NESTED);
+    assert_eq!(snap(&mut Store::memory().unwrap(), root), before);
+    let decoy = st
+        .query(
+            Some("r"),
+            "impact",
+            &json!({"symbol":"helper.luau","file":DECOY,"depth":1}),
+        )
+        .unwrap();
+    assert!(decoy["nodes"].as_array().unwrap().is_empty());
+    assert!(
+        !index(&mut st, root, "r", &Default::default())
+            .unwrap()
+            .published
+    );
+    fs::rename(root.join("src/Util"), root.join("src/Moved")).unwrap();
+    let absent = snap(&mut st, root);
+    assert!(hits(&absent).is_empty());
+    assert_eq!(snap(&mut Store::memory().unwrap(), root), absent);
+    fs::rename(root.join("src/Moved"), root.join("src/Util")).unwrap();
+    assert_eq!(snap(&mut st, root), before);
+    assert!(
+        !index(&mut st, root, "r", &Default::default())
+            .unwrap()
+            .published
+    );
+}
+#[test]
+fn luau_nested_intermediate_competitor_and_marker_retract() {
+    let d = tempfile::tempdir().unwrap();
+    let root = d.path();
+    seed_nested(root);
+    put(
+        root,
+        "spannercg.json",
+        r#"{"exclude":["src/Util.lua","src/Util.luau","src/Util/helper.lua","src/Util/.luaurc"]}"#,
+    );
+    let mut st = Store::memory().unwrap();
+    let before = snap(&mut st, root);
+    exact_at(&st, &before, NESTED_LITERAL, NESTED);
+    for contender in [
+        "src/Util.lua",
+        "src/Util.luau",
+        "src/Util/helper.lua",
+        "src/Util/.luaurc",
+    ] {
+        put(root, contender, BODY);
+        let blocked = snap(&mut st, root);
+        assert!(hits(&blocked).is_empty(), "{contender}");
+        assert!(!blocked.files.iter().any(|f| f.path == contender));
+        assert_ne!(blocked.revision, before.revision);
+        assert_eq!(snap(&mut Store::memory().unwrap(), root), blocked);
+        fs::remove_file(root.join(contender)).unwrap();
+        assert_eq!(snap(&mut st, root), before);
+    }
+    fs::create_dir(root.join("src/util")).unwrap();
+    assert!(hits(&snap(&mut st, root)).is_empty());
+    fs::remove_dir(root.join("src/util")).unwrap();
+    assert_eq!(snap(&mut st, root), before);
+}
+#[test]
+fn luau_nested_unsafe_paths_and_omitted_target_abstain() {
+    use std::os::unix::fs::symlink;
+    let d = tempfile::tempdir().unwrap();
+    let root = d.path();
+    seed_nested(root);
+    let mut st = Store::memory().unwrap();
+    let before = snap(&mut st, root);
+    exact_at(&st, &before, NESTED_LITERAL, NESTED);
+    fs::rename(root.join("src/Util"), root.join("src/Moved")).unwrap();
+    symlink("Moved", root.join("src/Util")).unwrap();
+    assert!(hits(&snap(&mut st, root)).is_empty());
+    fs::remove_file(root.join("src/Util")).unwrap();
+    fs::rename(root.join("src/Moved"), root.join("src/Util")).unwrap();
+    fs::hard_link(root.join(NESTED), root.join("src/Util/extra.luau")).unwrap();
+    assert!(hits(&snap(&mut st, root)).is_empty());
+    fs::remove_file(root.join("src/Util/extra.luau")).unwrap();
+    for literal in [
+        "./Util//helper",
+        "./Util/../helper",
+        "./Util/./helper",
+        "./Util/helper.luau",
+        "./Util/init",
+        "./A/B/C/D/E/F/G/H/helper",
+    ] {
+        put(root, SOURCE, &ENTRY.replace("./helper", literal));
+        assert!(hits(&snap(&mut st, root)).is_empty(), "{literal}");
+    }
+    put(root, SOURCE, &ENTRY.replace("./helper", NESTED_LITERAL));
+    assert_eq!(snap(&mut st, root), before);
+    put(
+        root,
+        "spannercg.json",
+        r#"{"exclude":["src/Util/helper.luau"]}"#,
+    );
+    let absent = snap(&mut st, root);
+    assert!(!absent.files.iter().any(|f| f.path == NESTED));
+    assert!(hits(&absent).is_empty());
+    fs::remove_file(root.join("spannercg.json")).unwrap();
+    assert_eq!(snap(&mut st, root), before);
 }
