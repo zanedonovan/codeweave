@@ -149,10 +149,81 @@ fn location(n: &Value) -> String {
     )
 }
 
+/// Keep the inline path literal only for a deliberately narrow, bounded shape.
+/// Everything else uses the same protected code spans as the dependency rows.
+fn is_plain_dependency_path(path: &str) -> bool {
+    path.len() <= 128
+        && path.split('/').all(|segment| {
+            let bytes = segment.as_bytes();
+            bytes.first().is_some_and(u8::is_ascii_alphanumeric)
+                && bytes.last().is_some_and(u8::is_ascii_alphanumeric)
+                && bytes.iter().all(|b| b.is_ascii_alphanumeric() || *b == b'.')
+                && !bytes.get(..4).is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"www."))
+        })
+}
+
+fn file_dependencies(v: &Value, out: &mut String, header_at: usize) {
+    // The existing 256-byte reserve also covers the final graph-metadata note.
+    // Insert the header only after source and symbol budgeting, so its placement
+    // does not change which source or symbol rows fit.
+    const HEADER_LIMIT: usize = 192;
+    let rows = v["localDependentFiles"].as_array();
+    let complete = v["dependentFilesTruncated"] == false
+        && rows.is_some_and(|rows| {
+            rows.iter().all(|row| row.as_str().is_some_and(|path| !path.is_empty()))
+        });
+    let mut seen = BTreeSet::new();
+    let deps: Vec<_> = rows
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .filter(|p| !p.is_empty() && seen.insert(*p))
+        .collect();
+    if let [path] = deps.as_slice() {
+        if complete {
+            let path = if is_plain_dependency_path(path) {
+                (*path).to_owned()
+            } else {
+                span(path)
+            };
+            let header = format!("Indexed static dependency: used by 1 file: {path}\n");
+            if header.len() <= HEADER_LIMIT && out.len() + 256 <= NODE_LIMIT {
+                out.insert_str(header_at, &header);
+                return;
+            }
+        }
+    }
+
+    let mut rendered = String::new();
+    let mut shown = 0;
+    for p in &deps {
+        let line = format!("- {}\n", span(p));
+        if out.len() + rendered.len() + line.len() + 256 > NODE_LIMIT {
+            break;
+        }
+        rendered.push_str(&line);
+        shown += 1;
+    }
+    let incomplete = !complete || shown < deps.len();
+    let header = if incomplete && shown == 0 {
+        "Indexed static dependencies: incomplete; no dependent paths displayed.\n".to_owned()
+    } else {
+        let at_least = if incomplete { "at least " } else { "" };
+        let plural = if shown == 1 { "" } else { "s" };
+        format!("Used by {at_least}{shown} indexed dependent file{plural} (static).\n")
+    };
+    out.insert_str(header_at, &header);
+    if !rendered.is_empty() {
+        out.push('\n');
+        out.push_str(&rendered);
+    }
+}
+
 fn node(v: &Value) -> Result<String> {
     let mut out = snapshot(v);
     if let Some(path) = v["file"].as_str() {
         writeln!(out, "\n**{}**", span(path))?;
+        let dependency_header_at = out.len();
         let c = &v["code"];
         if c["available"] == true && c["origin"] == "indexedSnapshot" && c["withheld"] != true {
             if c["pastEnd"] == true {
@@ -211,35 +282,7 @@ fn node(v: &Value) -> Result<String> {
                 )?;
             }
         }
-        let mut seen = BTreeSet::new();
-        let deps: Vec<_> = v["localDependentFiles"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .filter_map(Value::as_str)
-            .filter(|p| seen.insert(*p))
-            .collect();
-        let mut rendered = String::new();
-        let mut shown = 0;
-        for p in &deps {
-            let line = format!("- {}\n", span(p));
-            if out.len() + rendered.len() + line.len() + 256 > NODE_LIMIT {
-                break;
-            }
-            rendered.push_str(&line);
-            shown += 1;
-        }
-        let at_least = if v["dependentFilesTruncated"] == true || shown < deps.len() {
-            "at least "
-        } else {
-            ""
-        };
-        writeln!(
-            out,
-            "\nUsed by {at_least}{shown} indexed dependent file{} (static).",
-            if shown == 1 { "" } else { "s" }
-        )?;
-        out.push_str(&rendered);
+        file_dependencies(v, &mut out, dependency_header_at);
     } else if let Some(paths) = v["files"].as_array() {
         if paths.is_empty() {
             out.push_str("No indexed file matches.\n");
@@ -1047,12 +1090,114 @@ mod tests {
     }
 
     #[test]
+    fn file_dependency_header_precedes_source_and_deduplicates_singleton() {
+        let mut v = json!({
+            "repo":"r", "revision":"v1", "file":"src/a.ts",
+            "localDependentFiles":["src/b.ts", "src/b.ts"], "dependentFilesTruncated":false,
+            "code":{"available":true,"origin":"indexedSnapshot","text":"1\treturn x + 1\n","startLine":1,"endLine":1,"totalLines":1,"complete":true}
+        });
+        let rendered = render("node", &v, true).unwrap();
+        let header = "Indexed static dependency: used by 1 file: src/b.ts";
+        assert!(rendered.starts_with(&format!("Snapshot: r at v1\n\n**`src/a.ts`**\n{header}\n")));
+        assert!(rendered.find(header).unwrap() < rendered.find("Indexed lines").unwrap());
+        assert!(rendered.contains("```text\n1\treturn x + 1\n```"));
+        assert_eq!(rendered.matches("src/b.ts").count(), 1);
+        assert!(!rendered.contains("- `src/b.ts`"));
+
+        v["localDependentFiles"] = json!(["src/c.ts", "src/b.ts", "src/c.ts"]);
+        let rendered = render("node", &v, true).unwrap();
+        assert!(rendered.find("Used by 2 indexed dependent files (static).").unwrap()
+            < rendered.find("Indexed lines").unwrap());
+        assert!(rendered.find("- `src/c.ts`").unwrap() < rendered.find("- `src/b.ts`").unwrap());
+        assert_eq!(rendered.matches("src/c.ts").count(), 1);
+        assert_eq!(rendered.matches("src/b.ts").count(), 1);
+        v["localDependentFiles"] = json!([]);
+        let rendered = render("node", &v, true).unwrap();
+        assert!(rendered.contains("Used by 0 indexed dependent files (static)."));
+    }
+
+    #[test]
+    fn file_dependency_header_keeps_incomplete_and_hostile_paths_safe() {
+        let mut v = json!({"repo":"r","revision":"v1","file":"src/a.ts",
+            "localDependentFiles":["src/b.ts"],"dependentFilesTruncated":true,
+            "code":{"available":false,"reason":"not retained","text":"MUST_NOT_DISPLAY"}});
+        for flag in [json!(true), Value::Null, json!("false")] {
+            v["dependentFilesTruncated"] = flag;
+            let rendered = render("node", &v, true).unwrap();
+            assert!(rendered.find("Used by at least 1 indexed dependent file (static).").unwrap()
+                < rendered.find("Source: not retained.").unwrap());
+            assert!(!rendered.contains("used by 1 file:"));
+            assert!(rendered.contains("- `src/b.ts`"));
+            assert!(!rendered.contains("MUST_NOT_DISPLAY"));
+        }
+        v["dependentFilesTruncated"] = json!(false);
+        v["localDependentFiles"] = json!(["src/b.ts", 42, ""]);
+        assert!(render("node", &v, true).unwrap().contains("Used by at least 1 indexed dependent file"));
+        v["localDependentFiles"] = json!(["src/b.ts"]);
+        v.as_object_mut().unwrap().remove("dependentFilesTruncated");
+        assert!(render("node", &v, true).unwrap().contains("Used by at least 1 indexed dependent file"));
+        v["dependentFilesTruncated"] = json!(false);
+        for path in ["src/[link](x).ts", "src/```x.ts", "src/evil\n\u{202e}.ts", "../b.ts", "www.example.com", "src/a_b.ts", "src/雪.ts"] {
+            v["localDependentFiles"] = json!([path]);
+            let rendered = render("node", &v, true).unwrap();
+            let safe = span(path);
+            let header = format!("Indexed static dependency: used by 1 file: {safe}\n");
+            assert!(rendered.contains(&header), "{path:?}: {rendered}");
+            assert_eq!(rendered.matches(&safe).count(), 1);
+            assert!(!rendered.contains('\u{202e}'));
+            assert!(!rendered.contains("src/evil\n"));
+        }
+        let long = long_path(0);
+        v["localDependentFiles"] = json!([long]);
+        let rendered = render("node", &v, true).unwrap();
+        assert!(rendered.contains("Used by 1 indexed dependent file (static)."));
+        assert!(!rendered.contains("used by 1 file:"));
+        assert!(rendered.contains(&format!("- {}\n", span(&long))));
+        v["localDependentFiles"] = json!([]);
+        v["dependentFilesTruncated"] = json!(true);
+        let rendered = render("node", &v, true).unwrap();
+        assert!(rendered.contains("incomplete; no dependent paths displayed."));
+        assert!(!rendered.contains("Used by 0"));
+    }
+
+    #[test]
+    fn file_dependency_header_preserves_source_priority_at_render_ceiling() {
+        let body = format!("1\t{}\n", "x".repeat(NODE_LIMIT - 600));
+        let mut v = json!({"repo":"r","revision":"v1","file":"src/a.ts",
+            "localDependentFiles":[],"dependentFilesTruncated":false,
+            "code":{"available":true,"origin":"indexedSnapshot","text":body,"startLine":1,"endLine":1,"totalLines":1,"complete":true}});
+        let expected = fenced(&body, "text", true);
+        let baseline = render("node", &v, true).unwrap();
+        assert!(baseline.contains(&expected));
+        v["localDependentFiles"] = json!(["src/b.ts"]);
+        let singleton = render("node", &v, true).unwrap();
+        assert!(singleton.contains("used by 1 file: src/b.ts"));
+        assert!(singleton.contains(&expected) && singleton.len() <= NODE_LIMIT);
+        v["localDependentFiles"] = json!([long_path(0)]);
+        let omitted = render("node", &v, true).unwrap();
+        assert!(omitted.contains("incomplete; no dependent paths displayed."));
+        assert!(omitted.contains(&expected) && omitted.len() <= NODE_LIMIT);
+        assert!(!omitted.contains("- `p0/"));
+
+        v["localDependentFiles"] = json!(["src/b.ts"]);
+        v["code"] = json!({"available":true,"origin":"indexedSnapshot","withheld":true,"text":"MUST_NOT_DISPLAY"});
+        let withheld = render("node", &v, true).unwrap();
+        assert!(withheld.find("used by 1 file: src/b.ts").unwrap() < withheld.find("Source:").unwrap());
+        assert!(!withheld.contains("MUST_NOT_DISPLAY"));
+        v.as_object_mut().unwrap().remove("code");
+        v["nodes"] = json!([]);
+        let symbols = render("node", &v, true).unwrap();
+        assert!(symbols.find("used by 1 file: src/b.ts").unwrap() < symbols.find("**Symbols**").unwrap());
+        assert!(!symbols.contains("Indexed lines"));
+    }
+
+    #[test]
     fn fenced_file_window_is_always_numbered_and_past_end_has_no_code() {
-        let mut v = json!({"repo":"r","revision":"v1","file":"src/x.rs","localDependentFiles":["d.rs","d.rs"],"code":{"available":true,"origin":"indexedSnapshot","text":"2\t``` <script>\n3\t雪\n","startLine":2,"endLine":3,"totalLines":5,"complete":false,"byteTruncated":true}});
+        let mut v = json!({"repo":"r","revision":"v1","file":"src/x.rs","localDependentFiles":["d.rs","d.rs"],"dependentFilesTruncated":false,"code":{"available":true,"origin":"indexedSnapshot","text":"2\t``` <script>\n3\t雪\n","startLine":2,"endLine":3,"totalLines":5,"complete":false,"byteTruncated":true}});
         let s = render("node", &v, false).unwrap();
         assert!(s.contains("````text\n2\t``` <script>\n3\t雪\n````"));
         assert!(s.contains("Indexed lines 2–3 of 5"));
-        assert!(s.contains("clipped") && s.contains("Used by 1 indexed dependent file"));
+        assert!(s.contains("clipped") && s.contains("Indexed static dependency: used by 1 file: d.rs"));
         v["code"] = json!({"available":true,"origin":"indexedSnapshot","text":"SHOULD NOT SHOW","pastEnd":true,"totalLines":5});
         let s = render("node", &v, true).unwrap();
         assert!(s.contains("past the end") && !s.contains("SHOULD NOT SHOW"));
