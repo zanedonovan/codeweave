@@ -46,6 +46,9 @@ fn snap(p: &Path, db: &mut Store) -> Snapshot {
     db.snapshot("ledger").unwrap().unwrap()
 }
 fn edges(s: &Snapshot) -> BTreeSet<(String, String)> {
+    edges_at(s, 11)
+}
+fn edges_at(s: &Snapshot, registration_line: u32) -> BTreeSet<(String, String)> {
     let id = s
         .files
         .iter()
@@ -59,7 +62,8 @@ fn edges(s: &Snapshot) -> BTreeSet<(String, String)> {
         if e.kind == "registered_implementation" {
             assert_eq!(e.metadata["synthesizedBy"], "go-grpc-registration");
             assert_eq!(e.provenance, "heuristic");
-            assert_eq!(e.metadata["registeredAt"], "app/register.go:11");
+            assert_eq!(e.metadata["registeredAt"], format!("app/register.go:{registration_line}"));
+            assert_eq!(e.metadata["registrationColumn"], 1);
             assert_eq!(e.metadata["service"], "ledger.bank.v1.Msg");
             assert_eq!(a.file_path, API);
             assert_eq!(a.kind, "function");
@@ -363,4 +367,89 @@ fn exported_service_desc_additional_access_retracts_navigation_before_registrati
         put(p,"decoy/local.go","package decoy\nvar Msg_ServiceDesc = 1\n");
         assert_eq!(edges(&snap(p,&mut db)),expect());
     }
+}
+
+#[test]
+fn explicit_local_concrete_registration_reuses_the_same_unary_authority() {
+    const CALL: &str = "pb.RegisterMsgServer(registrar, &handlers.Server{})";
+    let t = tempdir().unwrap();
+    let p = t.path();
+    seed(p);
+    let original = fs::read_to_string(p.join(REG)).unwrap();
+    assert_eq!(original.matches(CALL).count(), 1);
+    let mut warm = Store::memory().unwrap();
+    assert_eq!(edges(&snap(p, &mut warm)), expect());
+    for binding in [
+        "implementation := &handlers.Server{}",
+        "var implementation = &handlers.Server{}",
+        "var implementation *handlers.Server = &handlers.Server{}",
+    ] {
+        let reg = original.replace(
+            CALL,
+            &format!("{binding}\n\tpb.RegisterMsgServer(registrar, implementation)"),
+        );
+        put(p, REG, &reg);
+        let got = snap(p, &mut warm);
+        assert_eq!(edges_at(&got, 12), expect(), "{binding}");
+        assert_eq!(got, snap(p, &mut Store::memory().unwrap()), "warm/fresh {binding}");
+        assert!(warm.raw_cache("ledger").unwrap().iter().all(|(_, f)| f
+            .edges
+            .iter()
+            .all(|e| e.kind != "registered_implementation")));
+        let same = index(&mut warm, p, "ledger", &IndexOptions::default()).unwrap();
+        assert!(!same.published);
+        assert_eq!(same.revision, got.revision);
+    }
+
+    let good = original.replace(
+        CALL,
+        "implementation := &handlers.Server{}\n\tpb.RegisterMsgServer(registrar, implementation)",
+    );
+    // Every refusal follows a qualified, nonvacuous registration.
+    for ambiguous in [
+        "implementation := makeServer()\n\tpb.RegisterMsgServer(registrar, implementation)",
+        "var implementation pb.MsgServer = &handlers.Server{}\n\tpb.RegisterMsgServer(registrar, implementation)",
+        "var implementation *handlers.Other = &handlers.Server{}\n\tpb.RegisterMsgServer(registrar, implementation)",
+        "implementation := &handlers.Server{}\n\tpb.RegisterMsgServer(registrar, different)",
+        "implementation := &handlers.Server{}\n\timplementation = other\n\tpb.RegisterMsgServer(registrar, implementation)",
+        "implementation, unused := &handlers.Server{}, 0\n\tpb.RegisterMsgServer(registrar, implementation)",
+        "handlers := &handlers.Server{}\n\tpb.RegisterMsgServer(registrar, handlers)",
+        "var implementation *handlers.Server\n\tpb.RegisterMsgServer(registrar, implementation)",
+        "implementation := &handlers.Server{Other: value}\n\tpb.RegisterMsgServer(registrar, implementation)",
+        "implementation := new(handlers.Server)\n\tpb.RegisterMsgServer(registrar, implementation)",
+        "var (\n\t\timplementation = &handlers.Server{}\n\t)\n\tpb.RegisterMsgServer(registrar, implementation)",
+        "implementation := &handlers.Server{}\n\tif enabled { pb.RegisterMsgServer(registrar, implementation) }",
+        "implementation := &handlers.Server{}\n\tgo pb.RegisterMsgServer(registrar, implementation)",
+        "implementation := &handlers.Server{}\n\tdefer pb.RegisterMsgServer(registrar, implementation)",
+    ] {
+        put(p, REG, &good);
+        assert_eq!(edges_at(&snap(p, &mut warm), 12), expect());
+        put(p, REG, &original.replace(CALL, ambiguous));
+        let got = snap(p, &mut warm);
+        assert!(edges_at(&got, 12).is_empty(), "{ambiguous}");
+        assert_eq!(got, snap(p, &mut Store::memory().unwrap()));
+    }
+    put(p, REG, &good);
+    assert_eq!(edges_at(&snap(p, &mut warm), 12), expect());
+
+    // Direct syntax is still required: a sole call nested in a go/defer
+    // statement is not a direct ordered registration.
+    for prefix in ["go ", "defer "] {
+        put(p, REG, &original);
+        assert_eq!(edges(&snap(p, &mut warm)), expect());
+        put(p, REG, &original.replace(CALL, &format!("{prefix}{CALL}")));
+        assert!(edges(&snap(p, &mut warm)).is_empty());
+    }
+    put(p, REG, &good);
+    assert_eq!(edges_at(&snap(p, &mut warm), 12), expect());
+
+    // A second explicit registration is still ambiguous: do not convert
+    // either a direct site or the new local binding into unique authority.
+    put(p, "app/other.go", &original.replace("func Wire()", "func OtherWire()"));
+    assert!(edges_at(&snap(p, &mut warm), 12).is_empty());
+    fs::remove_file(p.join("app/other.go")).unwrap();
+    assert_eq!(edges_at(&snap(p, &mut warm), 12), expect());
+
+    put(p, REG, &original);
+    assert_eq!(edges(&snap(p, &mut warm)), expect());
 }

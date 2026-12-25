@@ -356,6 +356,86 @@ pub(super) fn scan(g: &GraphFile, s: &str, root: Node, pkg: &str) -> File {
     }
     doc
 }
+// Only an address of an empty, explicitly named struct literal. No factory
+// evaluation, aliases of arbitrary values, interfaces, or DI inference.
+fn allocated_server(n: Node, s: &str, imports: &Imports) -> Option<Type> {
+    if n.kind() != "unary_expression" || f(n, "operator")?.kind() != "&" {
+        return None;
+    }
+    let comp = one(n).filter(|n| n.kind() == "composite_literal")?;
+    if children(f(comp, "body")?).next().is_some() {
+        return None;
+    }
+    let concrete = ty(f(comp, "type")?, s, imports)?;
+    (!concrete.pointer).then_some(concrete)
+}
+
+// A bounded declaration-and-use proof in the same straight-line factory.
+// There can be only one additional statement between creating the registrar
+// and registering the service. In particular there is no intervening write,
+// branch, call through an unknown helper, or local alias chain.
+fn local_server(
+    decl: Node,
+    argument: Node,
+    registrar: &str,
+    s: &str,
+    imports: &Imports,
+) -> Option<Type> {
+    let (name, value, declared) = match decl.kind() {
+        "short_var_declaration" => {
+            let left = f(decl, "left")?;
+            let right = f(decl, "right")?;
+            if !children(decl).eq([left, right]) {
+                return None;
+            }
+            (one(left)?, one(right)?, None)
+        }
+        "var_declaration" => {
+            let spec = one(decl).filter(|n| n.kind() == "var_spec")?;
+            if spec.children_by_field_name("name", &mut spec.walk()).count() != 1 {
+                return None;
+            }
+            let name = f(spec, "name")?;
+            let declared = f(spec, "type");
+            let values = f(spec, "value")?;
+            if !children(spec).eq(
+                std::iter::once(name).chain(declared).chain(std::iter::once(values)),
+            ) {
+                return None;
+            }
+            (name, one(values)?, declared)
+        }
+        _ => return None,
+    };
+    if name.kind() != "identifier" || argument.kind() != "identifier" {
+        return None;
+    }
+    let name = text(name, s);
+    if name != text(argument, s)
+        || name == registrar
+        || registrar == "_"
+        || matches!(name, "_" | "new" | "error" | "nil")
+        || imports.contains_key(name)
+    {
+        return None;
+    }
+    let concrete = allocated_server(value, s, imports)?;
+    // The new binding form requires explicit imported concrete type
+    // authority: an unqualified local type could be shadowed by the
+    // preceding registrar binding. Leave the old inline profile separate.
+    concrete.package.as_ref()?;
+    if let Some(declared) = declared {
+        // An explicitly typed binding must be exactly the allocated pointer
+        // type, not a same-name alias or an interface-valued parameter.
+        let mut expected = concrete.clone();
+        expected.pointer = true;
+        if ty(declared, s, imports)? != expected {
+            return None;
+        }
+    }
+    Some(concrete)
+}
+
 fn registration(n: Node, s: &str, imports: &Imports) -> Option<Site> {
     if f(n, "type_parameters").is_some() || children(f(n, "parameters")?).next().is_some() {
         return None;
@@ -366,10 +446,12 @@ fn registration(n: Node, s: &str, imports: &Imports) -> Option<Site> {
     }
     let body = f(n, "body")?;
     let stmts = children(body).collect::<Vec<_>>();
-    let [bind, reg, ret] = stmts.as_slice() else {
-        return None;
+    let (bind, local_decl, reg, ret) = match stmts.as_slice() {
+        [bind, reg, ret] => (*bind, None, *reg, *ret),
+        [bind, decl, reg, ret] => (*bind, Some(*decl), *reg, *ret),
+        _ => return None,
     };
-    let bind = tokens(*bind, s);
+    let bind = tokens(bind, s);
     let [local, op, grpc, dot, new, open, close] = bind.as_slice() else {
         return None;
     };
@@ -383,11 +465,16 @@ fn registration(n: Node, s: &str, imports: &Imports) -> Option<Site> {
     {
         return None;
     }
-    let ret = tokens(*ret, s);
+    let ret = tokens(ret, s);
     if ret != ["return", local] {
         return None;
     }
-    let call = one(*reg)?;
+    // A go/defer statement can also contain one call node. It is not the
+    // direct, ordered registration required by this factory profile.
+    if reg.kind() != "expression_statement" {
+        return None;
+    }
+    let call = one(reg)?;
     if call.kind() != "call_expression" {
         return None;
     }
@@ -406,17 +493,14 @@ fn registration(n: Node, s: &str, imports: &Imports) -> Option<Site> {
     let [server, implarg] = args.as_slice() else {
         return None;
     };
-    if atom(*server, s)?.as_str() != local
-        || implarg.kind() != "unary_expression"
-        || implarg.child(0)?.kind() != "&"
-    {
+    if atom(*server, s)?.as_str() != local {
         return None;
     }
-    let comp = one(*implarg).filter(|n| n.kind() == "composite_literal")?;
-    if children(f(comp, "body")?).next().is_some() {
-        return None;
-    }
-    let concrete = ty(f(comp, "type")?, s, imports)?;
+    let concrete = if let Some(decl) = local_decl {
+        local_server(decl, *implarg, local, s, imports)?
+    } else {
+        allocated_server(*implarg, s, imports)?
+    };
     let pos = call.start_position();
     let b = call.start_byte();
     Some(Site {
