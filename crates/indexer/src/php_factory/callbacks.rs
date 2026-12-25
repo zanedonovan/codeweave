@@ -1,4 +1,4 @@
-//! Direct global usort callback values after one certified source-local load.
+//! Direct global usort and shutdown callback values after one certified source-local load.
 //! No autoload, include_path, runtime invocation or arbitrary pointer flow.
 use super::*;
 
@@ -7,7 +7,32 @@ const MAX_DEFINITIONS: usize = 16_384;
 const MAX_UNIT_BYTES: usize = 128 * 1024;
 const MAX_FUNCTIONS: usize = 128;
 const MAX_SITES: usize = 1024;
-const BASIS: &str = "php-dir-literal-usort-callback";
+#[derive(Clone, Copy, Eq, Ord, PartialEq, PartialOrd)]
+enum CallbackKind {
+    Comparator,
+    Shutdown,
+}
+impl CallbackKind {
+    fn builtin(self) -> &'static str {
+        match self {
+            Self::Comparator => "usort",
+            Self::Shutdown => "register_shutdown_function",
+        }
+    }
+    fn basis(self) -> &'static str {
+        match self {
+            Self::Comparator => "php-dir-literal-usort-callback",
+            Self::Shutdown => "php-dir-literal-shutdown-callback",
+        }
+    }
+    fn accepts_provider(self, n: Node, s: &str) -> bool {
+        match self {
+            Self::Comparator => comparator(n, s),
+            Self::Shutdown => zero_void_function(n, s),
+        }
+    }
+}
+const KINDS: [CallbackKind; 2] = [CallbackKind::Comparator, CallbackKind::Shutdown];
 
 #[derive(Default)]
 pub(super) struct Evidence {
@@ -21,13 +46,14 @@ pub(super) struct Evidence {
 }
 struct Provider {
     path: String,
-    functions: BTreeMap<String, String>,
+    functions: BTreeMap<(CallbackKind, String), String>,
 }
 struct Site {
     path: String,
     file: String,
     include: (u32, u32),
     raw: Reference,
+    kind: CallbackKind,
 }
 fn ident(s: &str) -> bool {
     let mut b = s.bytes();
@@ -128,6 +154,13 @@ fn comparator(n: Node, s: &str) -> bool {
     })()
     .is_some()
 }
+fn zero_void_function(n: Node, s: &str) -> bool {
+    plain_function(n)
+        && n.child_by_field_name("parameters")
+            .is_some_and(|p| children(p).next().is_none())
+        && n.child_by_field_name("return_type")
+            .is_some_and(|t| primitive(t, s, "void"))
+}
 fn argument(n: Node<'_>) -> Option<Node<'_>> {
     if n.kind() != "argument"
         || n.child_by_field_name("name").is_some()
@@ -137,7 +170,7 @@ fn argument(n: Node<'_>) -> Option<Node<'_>> {
     }
     exact_one(children(n))
 }
-fn callback<'t, 's>(n: Node<'t>, s: &'s str) -> Option<(Node<'t>, &'s str)> {
+fn sort_callback<'t, 's>(n: Node<'t>, s: &'s str) -> Option<(Node<'t>, &'s str)> {
     if !plain_function(n) {
         return None;
     }
@@ -163,18 +196,48 @@ fn callback<'t, 's>(n: Node<'t>, s: &'s str) -> Option<(Node<'t>, &'s str)> {
     };
     let a = argument(*a)?;
     let b = argument(*b)?;
-    if a.kind() != "variable_name" || text(a, s) != items || b.kind() != "string" {
+    if a.kind() != "variable_name" || text(a, s) != items {
         return None;
     }
-    let v = exact_one(children(b)).filter(|n| n.kind() == "string_content")?;
+    literal_callback(b, s)
+}
+fn literal_callback<'t, 's>(quote: Node<'t>, s: &'s str) -> Option<(Node<'t>, &'s str)> {
+    if quote.kind() != "string" {
+        return None;
+    }
+    let v = exact_one(children(quote)).filter(|n| n.kind() == "string_content")?;
     let name = text(v, s);
     (name.len() <= 128
         && ident(name)
-        && text(b, s)
+        && text(quote, s)
             .strip_prefix('\'')
             .and_then(|v| v.strip_suffix('\''))
             == Some(name))
-    .then_some((b, name))
+    .then_some((quote, name))
+}
+fn shutdown_callback<'t, 's>(n: Node<'t>, s: &'s str) -> Option<(Node<'t>, &'s str)> {
+    if !zero_void_function(n, s) {
+        return None;
+    }
+    let stmt = children(n.child_by_field_name("body")?).next()?;
+    if stmt.kind() != "expression_statement" {
+        return None;
+    }
+    let call = exact_one(children(stmt))?;
+    if call.kind() != "function_call_expression" {
+        return None;
+    }
+    let callee = call.child_by_field_name("function")?;
+    if callee.kind() != "name" || text(callee, s) != CallbackKind::Shutdown.builtin() {
+        return None;
+    }
+    let arg = exact_one(children(call.child_by_field_name("arguments")?))?;
+    literal_callback(argument(arg)?, s)
+}
+fn callback<'t, 's>(n: Node<'t>, s: &'s str) -> Option<(CallbackKind, Node<'t>, &'s str)> {
+    sort_callback(n, s)
+        .map(|(quote, name)| (CallbackKind::Comparator, quote, name))
+        .or_else(|| shutdown_callback(n, s).map(|(quote, name)| (CallbackKind::Shutdown, quote, name)))
 }
 fn distinct_functions(fs: &[Node], s: &str) -> bool {
     let mut names = BTreeSet::new();
@@ -239,16 +302,20 @@ impl Evidence {
         };
         let anchors = Sites::new(f, s);
         if rest.len() <= MAX_FUNCTIONS && distinct_functions(&rest, s) {
-            let functions = rest
-                .iter()
-                .filter(|n| comparator(**n, s))
-                .filter_map(|n| {
-                    Some((
-                        key(atom(*n, "name", s)?),
-                        function_id(f, &anchors, file, *n, s)?.to_string(),
-                    ))
-                })
-                .collect::<BTreeMap<_, _>>();
+            let mut functions = BTreeMap::new();
+            for n in &rest {
+                let (Some(name), Some(id)) = (
+                    atom(*n, "name", s),
+                    function_id(f, &anchors, file, *n, s),
+                ) else {
+                    continue;
+                };
+                for kind in KINDS {
+                    if kind.accepts_provider(*n, s) {
+                        functions.insert((kind, key(name)), id.to_string());
+                    }
+                }
+            }
             if !functions.is_empty()
                 && self
                     .providers
@@ -287,7 +354,7 @@ impl Evidence {
                 .filter(|(_, r)| r.reference_kind == "function_ref"),
         );
         for n in tail {
-            let Some((quote, name)) = callback(*n, s) else {
+            let Some((kind, quote, name)) = callback(*n, s) else {
                 continue;
             };
             let Some(owner) = function_id(f, &anchors, file, *n, s) else {
@@ -318,6 +385,7 @@ impl Evidence {
                 file: file.into(),
                 include,
                 raw: r.clone(),
+                kind,
             });
         }
     }
@@ -327,12 +395,15 @@ impl Evidence {
         enabled: bool,
         out: &mut BTreeMap<String, Vec<Edge>>,
     ) {
-        if self.rejected || !enabled || self.names.contains_key("usort") {
+        if self.rejected || !enabled {
             return;
         }
         let unique_path = |p: &str| self.paths.get(&key(p)) == Some(&1);
         for site in self.sites {
-            if covered.contains(site.path.as_str()) || !unique_path(&site.path) {
+            if covered.contains(site.path.as_str())
+                || !unique_path(&site.path)
+                || self.names.contains_key(site.kind.builtin())
+            {
                 continue;
             }
             let name = key(&site.raw.reference_name);
@@ -358,10 +429,10 @@ impl Evidence {
             {
                 continue;
             }
-            let Some(target) = dst.functions.get(&name) else {
+            let Some(target) = dst.functions.get(&(site.kind, name)) else {
                 continue;
             };
-            let mut e = edge(&site.raw, target, BASIS);
+            let mut e = edge(&site.raw, target, site.kind.basis());
             e.kind = "references".into();
             e.metadata["fnRef"] = true.into();
             e.metadata["refKey"] = crate::resolution::callback_key(&site.raw).into();
