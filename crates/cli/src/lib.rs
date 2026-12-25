@@ -12,6 +12,7 @@ mod http_tests;
 mod lifecycle;
 mod local_index_cli;
 mod local_navigation_cli;
+mod local_task_context;
 mod local_transport;
 mod local_status;
 mod local_maintenance;
@@ -354,6 +355,9 @@ enum Cmd {
         /// Append bounded local navigation for the explicitly selected published repository.
         #[arg(long, conflicts_with_all = ["project_root", "worktree_start"])]
         local_navigation: bool,
+        /// Append bounded text-query task context for an explicitly selected local repository.
+        #[arg(long)]
+        task_context: bool,
         /// Present rejected normal tool arguments as MCP tool errors (local stdio only).
         #[arg(long)]
         tool_validation_result: bool,
@@ -708,6 +712,7 @@ pub fn run() -> Result<()> {
             project_root,
             worktree_start,
             local_navigation,
+            task_context,
             tool_validation_result,
             source_freshness,
             upstream_surface,
@@ -719,6 +724,17 @@ pub fn run() -> Result<()> {
                 ensure!(
                     db != Path::new(":memory:") && db.is_file(),
                     "local navigation requires an existing regular archive file"
+                );
+                ensure!(
+                    repo.as_deref().is_some_and(local_transport::valid_identity),
+                    "invalid repository"
+                );
+            }
+            if task_context {
+                local_transport::require_explicit_selection(&matches, "serve --task-context")?;
+                ensure!(
+                    db != Path::new(":memory:") && db.is_file(),
+                    "task context requires an existing regular archive file"
                 );
                 ensure!(
                     repo.as_deref().is_some_and(local_transport::valid_identity),
@@ -750,6 +766,7 @@ pub fn run() -> Result<()> {
             let handler = handler
                 .with_queue(queue_reads)
                 .with_local_navigation(local_navigation)
+                .with_task_context(task_context)
                 .with_tool_validation_result(tool_validation_result)
                 .with_local_freshness(freshness_root)?
                 .with_local_worktree(worktree_start)?;

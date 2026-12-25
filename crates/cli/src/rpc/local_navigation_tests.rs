@@ -1688,3 +1688,422 @@ async fn local_source_freshness_limits_distinct_paths_and_withholds_config() -> 
     s.finish().await;
     Ok(())
 }
+
+const TASK_CONTEXT: &str = "spannercg_task_context";
+
+fn task_call(args: Value) -> CallToolRequestParams {
+    CallToolRequestParams::new(TASK_CONTEXT).with_arguments(args.as_object().unwrap().clone())
+}
+async fn task_request(
+    peer: &Peer<RoleClient>,
+    args: Value,
+) -> std::result::Result<CallToolResult, ServiceError> {
+    tokio::time::timeout(Duration::from_secs(10), peer.call_tool(task_call(args)))
+        .await
+        .expect("actual task-context reply")
+}
+fn task_arguments(revision: &str, query: &str) -> Value {
+    json!({"atRevision":revision,"query":query})
+}
+async fn compare_task(
+    peer: &Peer<RoleClient>,
+    archive: &Store,
+    repo: &str,
+    args: Value,
+) -> Result<Value> {
+    let mut query = args.clone();
+    query.as_object_mut().unwrap().remove("atRevision").unwrap();
+    // Public, existing SDK path; deliberately not the new scoped adapter.
+    let expected = archive.query(Some(repo), "task_context", &query)?;
+    let raw = one_text(task_request(peer, args).await?, false);
+    assert!(raw.len() <= cg_core::task_context::JSON_BOUND);
+    assert!(!raw.contains('\n'), "one compact JSON text item");
+    let actual: Value = serde_json::from_str(&raw)?;
+    assert_eq!(actual, expected);
+    assert_eq!(actual["repo"], repo);
+    Ok(actual)
+}
+
+#[tokio::test]
+async fn local_task_context_grant_catalog_and_preworker_validation() -> Result<()> {
+    assert!(Catalog::new(Some(TASK_CONTEXT)).is_err());
+    let f = Fixture::new(false, false)?;
+    let before = archive_bytes(&f.db)?;
+    let reader = Store::open_read_only(&f.db)?;
+    let revision = reader.revision("r")?.unwrap();
+    for (list, adaptive, old) in [
+        (None, false, &["spannercg_explore"][..]),
+        (Some("all"), false, OLD_ALL),
+        (Some("all"), true, OLD_SMALL),
+    ] {
+        for grant in [false, true] {
+            let session = Session::start(
+                handler(
+                    &f.db,
+                    "r",
+                    list,
+                    adaptive,
+                    false,
+                    Arc::new(Semaphore::new(SLOTS)),
+                )
+                .with_task_context(grant),
+            )
+            .await;
+            let listing = session.peer().list_tools(None).await?;
+            let mut expected = old.to_vec();
+            if grant {
+                expected.push(TASK_CONTEXT);
+            }
+            assert_eq!(
+                listing
+                    .tools
+                    .iter()
+                    .map(|t| t.name.as_ref())
+                    .collect::<Vec<_>>(),
+                expected
+            );
+            if grant {
+                let tool = serde_json::to_value(listing.tools.last().unwrap())?;
+                let schema = &tool["inputSchema"];
+                assert_eq!(schema["type"], "object");
+                assert_eq!(schema["additionalProperties"], false);
+                assert_eq!(schema["required"], json!(["atRevision", "query"]));
+                assert_eq!(
+                    schema["properties"]
+                        .as_object()
+                        .unwrap()
+                        .keys()
+                        .map(String::as_str)
+                        .collect::<BTreeSet<_>>(),
+                    BTreeSet::from([
+                        "atRevision",
+                        "query",
+                        "maxNodes",
+                        "depth",
+                        "maxCodeBlocks",
+                        "maxCodeBlockSize",
+                        "includeCode"
+                    ])
+                );
+                assert_eq!(tool["annotations"]["readOnlyHint"], true);
+                assert_eq!(tool["annotations"]["destructiveHint"], false);
+                assert_eq!(tool["annotations"]["openWorldHint"], false);
+                compare_task(
+                    session.peer(),
+                    &reader,
+                    "r",
+                    task_arguments(&revision, "processValue"),
+                )
+                .await?;
+            } else {
+                assert_eq!(
+                    invalid(
+                        task_request(session.peer(), task_arguments(&revision, "processValue"))
+                            .await
+                    ),
+                    "unknown or disabled tool"
+                );
+            }
+            session.finish().await;
+        }
+    }
+    drop(reader);
+    unchanged(&f.db, before)?;
+
+    // No DB and no worker permit: malformed input must still fail validation.
+    let missing = f._dir.path().join("not-created.sqlite");
+    let slots = Arc::new(Semaphore::new(0));
+    let invalid_session = Session::start(
+        handler(&missing, "r", None, false, false, slots.clone()).with_task_context(true),
+    )
+    .await;
+    for args in [
+        json!({"query":"x"}),
+        json!({"atRevision":null,"query":"x"}),
+        json!({"atRevision":" \n","query":"x"}),
+        json!({"atRevision":"one","query":null}),
+        json!({"atRevision":"one","query":123}),
+        json!({"atRevision":"one","query":"é".repeat(2049)}),
+        json!({"atRevision":"one","query":"x","repo":"foreign"}),
+        json!({"atRevision":"one","query":"x","projectPath":"/tmp/foreign"}),
+        json!({"atRevision":"one","query":"x","includeCode":null}),
+        json!({"atRevision":"one","query":"x","maxNodes":33}),
+        json!({"atRevision":"one","query":"x","depth":3}),
+        json!({"atRevision":"one","query":"x","maxCodeBlocks":9}),
+        json!({"atRevision":"one","query":"x","maxCodeBlockSize":4097}),
+    ] {
+        assert!(!invalid(task_request(invalid_session.peer(), args).await).is_empty());
+    }
+    invalid_session.finish().await;
+    assert!(!missing.exists());
+    assert_eq!(slots.available_permits(), 0);
+    Ok(())
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn local_task_context_matches_indexed_projection_and_rejects_stale_revision() -> Result<()> {
+    let d = tempdir()?;
+    let root = d.path().canonicalize()?.join("repo");
+    let peer = d.path().canonicalize()?.join("peer");
+    for dir in [&root, &peer] {
+        fs::create_dir(dir)?;
+        fs::write(
+            dir.join("a.ts"),
+            concat!(
+                "export function contextRoot(): number {\n",
+                "  /* P79_ARCHIVED_CONTEXT */\n",
+                "  return helper();\n}\n",
+                "function helper(): number { return 7; }\n"
+            ),
+        )?;
+        fs::write(
+            dir.join("application.yaml"),
+            "guardedSetting: P79_PRIVATE_CONFIG\n",
+        )?;
+    }
+    let db = d.path().join("graph.sqlite");
+    let mut writer = Store::open(&db)?;
+    for (dir, repo, store_source) in [(&root, "retained", true), (&peer, "bare", false)] {
+        cg_indexer::index_held(
+            &mut writer,
+            dir,
+            fs::File::open(dir)?,
+            repo,
+            &cg_indexer::IndexOptions {
+                store_source,
+                ..Default::default()
+            },
+        )?;
+    }
+    writer.create_repository("empty")?;
+    drop(writer);
+    fs::write(
+        root.join("a.ts"),
+        "export function changedRoot(): number { return 99; }\n",
+    )?;
+    fs::remove_file(peer.join("a.ts"))?;
+
+    let before = archive_bytes(&db)?;
+    let reader = Store::open_read_only(&db)?;
+    let original = reader.revision("retained")?.unwrap();
+    for (repo, dir, retained) in [("retained", &root, true), ("bare", &peer, false)] {
+        let local = Service {
+            db: db.clone(),
+            repo: Some(repo.into()),
+            root: Some(dir.clone()),
+            catalog: Catalog::new(Some("all"))?,
+        };
+        // Coexist with the ordinary node/explore freshness grant; task context
+        // itself must remain archived-only and not sample the checkout.
+        let s = Session::start(
+            GraphHandler::new(local, Arc::new(Semaphore::new(SLOTS)))
+                .with_local_freshness(Some(dir))?
+                .with_task_context(true),
+        )
+        .await;
+        let rev = reader.revision(repo)?.unwrap();
+        let wanted = task_arguments(&rev, "contextRoot");
+        let answer = compare_task(s.peer(), &reader, repo, wanted.clone()).await?;
+        assert!(answer.get("sourceFreshness").is_none());
+        assert_eq!(answer["revision"], rev);
+        assert!(answer["nodes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|n| n["repo"] == repo));
+        let target = answer["nodes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|n| n["name"] == "contextRoot")
+            .expect("entry declaration");
+        assert!(target["entryEvidence"].is_string());
+        assert_eq!(target["code"]["available"], retained);
+        assert_eq!(
+            answer.to_string().contains("P79_ARCHIVED_CONTEXT"),
+            retained
+        );
+        assert!(!answer.to_string().contains("changedRoot"));
+        let mut no_code = wanted.clone();
+        no_code["includeCode"] = json!(false);
+        no_code["maxNodes"] = json!(1);
+        no_code["depth"] = json!(0);
+        no_code["maxCodeBlocks"] = json!(0);
+        no_code["maxCodeBlockSize"] = json!(0);
+        let compact = compare_task(s.peer(), &reader, repo, no_code).await?;
+        assert_eq!(compact["includeCode"], false);
+        assert!(compact["nodes"].as_array().unwrap().len() <= 1);
+        assert!(!compact.to_string().contains("P79_ARCHIVED_CONTEXT"));
+        let snapshot = reader.snapshot(repo)?.unwrap();
+        let config = snapshot
+            .files
+            .iter()
+            .find(|f| f.path == "application.yaml")
+            .expect("indexed configuration");
+        assert_eq!(config.source.is_some(), retained);
+        assert!(config.nodes.iter().any(
+            |n| n.name == "guardedSetting" && n.metadata["configKeyOrigin"] == "structural-v1"
+        ));
+        let protected = compare_task(
+            s.peer(),
+            &reader,
+            repo,
+            task_arguments(&rev, "guardedSetting"),
+        )
+        .await?;
+        let key = protected["nodes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|n| n["name"] == "guardedSetting")
+            .expect("structural configuration key");
+        assert_eq!(key["filePath"], "application.yaml");
+        assert_eq!(
+            key["code"],
+            json!({"available":false,"reason":"configuration values withheld"})
+        );
+        assert!(!protected.to_string().contains("P79_PRIVATE_CONFIG"));
+        let empty = compare_task(s.peer(), &reader, repo, task_arguments(&rev, "")).await?;
+        assert_eq!(empty["nodes"], json!([]));
+        assert!(one_text(
+            task_request(s.peer(), task_arguments("stale", "contextRoot")).await?,
+            true
+        )
+        .contains("expected revision"));
+        let mut foreign = wanted;
+        foreign["repo"] = json!(if retained { "bare" } else { "retained" });
+        assert!(invalid(task_request(s.peer(), foreign).await).contains("repository is selected"));
+        s.finish().await;
+    }
+    let rev = reader.revision("empty")?.unwrap();
+    let empty_session = Session::start(
+        handler(
+            &db,
+            "empty",
+            None,
+            false,
+            false,
+            Arc::new(Semaphore::new(SLOTS)),
+        )
+        .with_task_context(true),
+    )
+    .await;
+    assert!(one_text(
+        task_request(empty_session.peer(), task_arguments(&rev, "contextRoot")).await?,
+        true
+    )
+    .contains("repository is not published"));
+    empty_session.finish().await;
+    drop(reader);
+    unchanged(&db, before)?;
+
+    let mut writer = Store::open(&db)?;
+    cg_indexer::index_held(
+        &mut writer,
+        &root,
+        fs::File::open(&root)?,
+        "retained",
+        &cg_indexer::IndexOptions {
+            store_source: true,
+            ..Default::default()
+        },
+    )?;
+    drop(writer);
+    let reader = Store::open_read_only(&db)?;
+    let new_revision = reader.revision("retained")?.unwrap();
+    assert_ne!(original, new_revision);
+    let new_session = Session::start(
+        handler(
+            &db,
+            "retained",
+            None,
+            false,
+            false,
+            Arc::new(Semaphore::new(SLOTS)),
+        )
+        .with_task_context(true),
+    )
+    .await;
+    assert!(one_text(
+        task_request(new_session.peer(), task_arguments(&original, "contextRoot")).await?,
+        true
+    )
+    .contains("expected revision"));
+    let changed = compare_task(
+        new_session.peer(),
+        &reader,
+        "retained",
+        task_arguments(&new_revision, "changedRoot"),
+    )
+    .await?;
+    assert!(changed["nodes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|n| n["name"] == "changedRoot"));
+    assert!(!changed.to_string().contains("P79_ARCHIVED_CONTEXT"));
+    new_session.finish().await;
+    Ok(())
+}
+
+#[tokio::test]
+async fn local_task_context_queued_cancellation_recovers() -> Result<()> {
+    use crate::read_admission::{PENDING_LIMIT, WAIT_LIMIT};
+    let f = Fixture::new(false, false)?;
+    let before = archive_bytes(&f.db)?;
+    let reader = Store::open_read_only(&f.db)?;
+    let revision = reader.revision("r")?.unwrap();
+    let request = task_arguments(&revision, "processValue");
+    let slots = Arc::new(Semaphore::new(1));
+    let h = handler(&f.db, "r", None, false, false, slots.clone())
+        .with_task_context(true)
+        .with_queue(true);
+    let observer = h.clone();
+    let s = Session::start(h).await;
+    let held = slots.clone().acquire_owned().await?;
+    let started = std::time::Instant::now();
+    let queued = s
+        .peer()
+        .send_cancellable_request(
+            ClientRequest::CallToolRequest(CallToolRequest::new(task_call(request.clone()))),
+            PeerRequestOptions::no_options(),
+        )
+        .await?;
+    tokio::time::timeout(Duration::from_secs(2), async {
+        while observer.pending_available() != Some(PENDING_LIMIT - 1) {
+            tokio::task::yield_now().await;
+        }
+    })
+    .await
+    .expect("actual queued context admission");
+    queued.cancel(Some("fixture cancellation".into())).await?;
+    tokio::time::timeout(Duration::from_secs(2), async {
+        while observer.pending_available() != Some(PENDING_LIMIT) {
+            tokio::task::yield_now().await;
+        }
+    })
+    .await
+    .expect("actual cancelled context queue exit");
+    assert!(
+        started.elapsed() < WAIT_LIMIT,
+        "natural queue timeout is not cancellation evidence"
+    );
+    assert_eq!(
+        slots.available_permits(),
+        0,
+        "held worker permit released early"
+    );
+    drop(held);
+    let result = compare_task(s.peer(), &reader, "r", request).await?;
+    assert!(result["nodes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|n| n["name"] == "processValue"));
+    assert_eq!(slots.available_permits(), 1);
+    s.finish().await;
+    drop(reader);
+    unchanged(&f.db, before)?;
+    Ok(())
+}

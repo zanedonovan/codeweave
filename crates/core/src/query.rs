@@ -10,7 +10,7 @@ use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 const SOURCE_BYTES: usize = 48 * 1024;
-fn string<'a>(a: &'a Value, k: &str) -> Result<Option<&'a str>> {
+pub(crate) fn string<'a>(a: &'a Value, k: &str) -> Result<Option<&'a str>> {
     match a.get(k) {
         None | Some(Value::Null) => Ok(None),
         Some(v) => {
@@ -301,9 +301,8 @@ impl ReadView<'_> {
                 json!({"nodes":ns.iter().map(|n|brief(&repo,n)).collect::<Vec<_>>(),"truncated":truncated})
             }
             "task_context" => {
-                let opts = crate::task_context::Options::read(args)?;
+                let (opts, query) = crate::task_context::arguments(args)?;
                 let budget = Budget::for_repo(tx, &repo)?;
-                let query = string(args, "query")?.context("query string required")?;
                 if query.trim().is_empty() {
                     crate::task_context::project(query, vec![], vec![], false, opts.include_code)
                 } else {

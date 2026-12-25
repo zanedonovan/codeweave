@@ -140,6 +140,7 @@ pub struct GraphHandler {
     admission: ReadAdmission,
     local_worktree: Option<Arc<crate::worktree::LocalRoots>>,
     local_navigation: bool,
+    task_context: bool,
     tool_validation_result: bool,
     local_freshness: Option<Arc<crate::compat::freshness::LocalFreshness>>,
     watch: Option<Arc<crate::watch_queue::Queue>>,
@@ -152,6 +153,7 @@ impl GraphHandler {
             access: Default::default(),
             local_worktree: None,
             local_navigation: false,
+            task_context: false,
             tool_validation_result: false,
             local_freshness: None,
             watch: None,
@@ -164,6 +166,11 @@ impl GraphHandler {
     /// Only the explicitly selected local stdio serve path enables this tool.
     pub(crate) fn with_local_navigation(mut self, enabled: bool) -> Self {
         self.local_navigation = enabled;
+        self
+    }
+    /// Separate grant, never enabled by the ordinary catalog or remote entry points.
+    pub(crate) fn with_task_context(mut self, enabled: bool) -> Self {
+        self.task_context = enabled;
         self
     }
     /// Local stdio compatibility only, after the normal tool allowlist.
@@ -202,6 +209,29 @@ impl GraphHandler {
         self.access = access;
         self
     }
+
+    async fn run_local_request(
+        &self,
+        parent: CancellationToken,
+        execute: impl FnOnce(&cg_core::Store, &str, CancellationToken) -> Result<String>
+            + Send
+            + 'static,
+    ) -> Result<CallToolResponse, ErrorData> {
+        let service = self.service.clone();
+        let access = self.access.clone();
+        let reply = run_job(self.admission.clone(), parent, move |ct| {
+            let repo = service.repo.as_deref().context("missing explicit repo")?;
+            let text = access.run(&service.db, |store| execute(store, repo, ct.clone()))?;
+            ensure!(!ct.is_cancelled(), "request cancelled");
+            Ok::<_, anyhow::Error>(text)
+        })
+        .await?;
+        Ok(match reply {
+            Ok(text) => CallToolResult::success(vec![ContentBlock::text(text)]),
+            Err(err) => CallToolResult::error(vec![ContentBlock::text(err.to_string())]),
+        }
+        .into())
+    }
 }
 const BASE_INSTRUCTIONS: &str = "Read-only indexed snapshots, not the live filesystem. Use tools/list for the available operations and selectors.";
 pub(crate) fn info(instructions: impl Into<String>) -> ServerConfig {
@@ -227,6 +257,9 @@ impl ServerHandler for GraphHandler {
         let mut instructions = self.service.instructions();
         if self.local_navigation {
             instructions.push_str(" Local navigation accepts exact node IDs and the current revision only in the configured repository; it never reads source from a checkout.");
+        }
+        if self.task_context {
+            instructions.push_str(" Local task context accepts query text and the current revision of the configured repository; it returns bounded indexed JSON, never live checkout text.");
         }
         if self.local_freshness.is_some() {
             instructions.push_str(" Local node/explore may additionally sample returned indexed files in the operator-bound checkout for digest freshness; snippets and line references remain archived evidence, never live text.");
@@ -267,6 +300,9 @@ impl ServerHandler for GraphHandler {
         if self.local_navigation {
             tools.push(crate::local_navigation_cli::mcp_tool());
         }
+        if self.task_context {
+            tools.push(crate::local_task_context::mcp_tool());
+        }
         Ok(ListToolsResult::with_all_items(tools))
     }
     async fn call_tool(
@@ -280,23 +316,22 @@ impl ServerHandler for GraphHandler {
                 req.arguments.unwrap_or_default(),
             ))
             .map_err(invalid)?;
-            let service = self.service.clone();
-            let access = self.access.clone();
-            let reply = run_job(self.admission.clone(), ctx.ct, move |ct| {
-                let repo = service.repo.as_deref().context("missing explicit repo")?;
-                let stopped = ct.clone();
-                let text = access.run(&service.db, |store| {
+            return self
+                .run_local_request(ctx.ct, move |store, repo, stopped| {
                     request.execute(store, repo, move || stopped.is_cancelled())
-                })?;
-                ensure!(!ct.is_cancelled(), "request cancelled");
-                Ok::<_, anyhow::Error>(text)
-            })
-            .await?;
-            return Ok(match reply {
-                Ok(text) => CallToolResult::success(vec![ContentBlock::text(text)]),
-                Err(err) => CallToolResult::error(vec![ContentBlock::text(err.to_string())]),
-            }
-            .into());
+                })
+                .await;
+        }
+        if self.task_context && req.name == crate::local_task_context::MCP_TOOL_NAME {
+            let request = crate::local_task_context::McpRequest::decode(Value::Object(
+                req.arguments.unwrap_or_default(),
+            ))
+            .map_err(invalid)?;
+            return self
+                .run_local_request(ctx.ct, move |store, repo, stopped| {
+                    request.execute(store, repo, move || stopped.is_cancelled())
+                })
+                .await;
         }
         let name = self.service.catalog.authorize(&req.name).map_err(invalid)?;
         let args = Value::Object(req.arguments.unwrap_or_default());

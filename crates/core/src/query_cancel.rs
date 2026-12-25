@@ -63,6 +63,25 @@ impl Store {
         })
     }
 
+    /// Text-query task context pinned to an exact published revision of the
+    /// configured repository, with the same cancellation guard as other reads.
+    pub fn task_context_cancellable(
+        &self,
+        repo: &str,
+        expected: &str,
+        args: &Value,
+        stop: impl Fn() -> bool + Send + 'static,
+    ) -> Result<Value> {
+        ensure!(
+            args.get("repo").is_none(),
+            "repository is selected by the operator"
+        );
+        self.cancellable_read_view("task_context", stop, |view| {
+            require_revision(view, repo, expected)?;
+            view.query(Some(repo), "task_context", args)
+        })
+    }
+
     /// Read the configured local published graph at an exact revision with the existing
     /// cancellation guard. The bounded Rust graph walk may finish before noticing cancellation.
     pub fn navigate_local_cancellable(
@@ -74,12 +93,7 @@ impl Store {
         stop: impl Fn() -> bool + Send + 'static,
     ) -> Result<Value> {
         self.cancellable_read_view("navigate_index", stop, |view| {
-            let revision = view.snapshot_revision(repo)?;
-            ensure!(!view.unindexed(repo)?, "repository is not published");
-            ensure!(
-                revision == expected,
-                "expected revision does not match the current published view"
-            );
+            require_revision(view, repo, expected)?;
             view.local_graph(repo)?.navigate(operation, args)
         })
     }
@@ -107,12 +121,53 @@ impl Store {
     }
 }
 
+fn require_revision(view: &ReadView<'_>, repo: &str, expected: &str) -> Result<()> {
+    let revision = view.snapshot_revision(repo)?;
+    ensure!(!view.unindexed(repo)?, "repository is not published");
+    ensure!(
+        revision == expected,
+        "expected revision does not match the current published view"
+    );
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::{GraphFile, Snapshot};
     use serde_json::json;
     use std::sync::atomic::{AtomicUsize, Ordering};
+    #[test]
+    fn local_task_context_cancellation_and_exact_revision_reuse_existing_query() -> Result<()> {
+        let mut store = Store::memory()?;
+        store.replace(&Snapshot {
+            repo: "r".into(),
+            revision: "one".into(),
+            files: vec![],
+        })?;
+        let args = json!({"query":""});
+        assert!(store
+            .task_context_cancellable("r", "one", &args, || true)
+            .unwrap_err()
+            .to_string()
+            .contains("cancelled"));
+        assert!(store
+            .task_context_cancellable("r", "stale", &args, || false)
+            .unwrap_err()
+            .to_string()
+            .contains("expected revision"));
+        assert!(store
+            .task_context_cancellable("r", "one", &json!({"query":"","repo":"other"}), || false)
+            .unwrap_err()
+            .to_string()
+            .contains("repository is selected"));
+        assert_eq!(
+            store.task_context_cancellable("r", "one", &args, || false)?,
+            store.query(Some("r"), "task_context", &args)?
+        );
+        Ok(())
+    }
+
     #[test]
     fn local_navigation_cancellation_resets_hook_and_checks_held_revision() {
         let mut store = Store::memory().unwrap();

@@ -95,8 +95,30 @@ codeweave --db graph.sqlite --repo billing context 'Checkout bug' --description 
 
 `context` returns the query, repository and revision, ranked entry points, related nodes, and the static edges still connecting them. Every hop stays inside the selected repository. It uses the same ranker as explore; an entry point is not evidence that the program executed it. Use `--no-code` to omit snippets. Otherwise they require explicitly retained, displayable source and carry indexed path and line numbers. Configuration values, files larger than 256 KiB and unretained content are not read from the checkout.
 
-Limits: at most 32 nodes, two hops, eight code blocks and 4,096 UTF‑8 bytes per block. The structured result is capped at 25,000 compact JSON bytes; pretty printing or Markdown is a different representation. This is a local CLI command, not a new MCP grant.
+Limits: at most 32 nodes, two hops, eight code blocks and 4,096 UTF‑8 bytes per block. The structured result is capped at 25,000 compact JSON bytes; pretty printing or Markdown is a different representation. The CLI invocation alone does not grant MCP access.
 
+To expose the same typed context to a local agent, opt in explicitly:
+
+```sh
+codeweave --db graph.sqlite --repo billing serve --mcp --task-context
+```
+
+This appends `spannercg_task_context` to the chosen local catalog. Supply the
+exact current published `atRevision` (for example from an ordinary explore or
+status result), `query` text, and optional existing context bounds:
+
+```json
+{"atRevision":"REV","query":"Checkout bug: Cart total is wrong","depth":2,"maxNodes":24,"maxCodeBlocks":3,"maxCodeBlockSize":2000,"includeCode":true}
+```
+
+MCP returns the same bounded JSON as the CLI or Store task-context projection
+(defaults: 24 nodes, depth 1, three code blocks, 2,000 bytes per block; maximum
+32 nodes, depth 2, eight blocks, 4,096 bytes per block and a 25,000-byte JSON
+result). It refuses stale or unpublished revisions and caller-provided repo
+or path selectors. It never uses live checkout source, even alongside the
+ordinary node/explore source-freshness profile. `--tools all`, default local
+serving, HTTP/connect and the separate local-navigation grant do not enable
+it. To suppress retained bodies, use `includeCode: false`.
 
 ### Optional indexed Markdown responses
 

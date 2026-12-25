@@ -7,7 +7,8 @@ use std::collections::BTreeSet;
 use std::fmt::Write as _;
 
 const FILE_BOUND: usize = 256 * 1024;
-const JSON_BOUND: usize = 25_000;
+/// Maximum compact JSON response, shared by local transports.
+pub const JSON_BOUND: usize = 25_000;
 pub(crate) fn bounded_identity(n: &Node) -> bool {
     n.id.len() <= 1024 && n.file_path.len() <= 1024 && n.kind.len() <= 80 && n.language.len() <= 80
 }
@@ -63,6 +64,17 @@ impl Options {
         })
     }
 }
+pub(crate) fn arguments(a: &Value) -> Result<(Options, &str)> {
+    let options = Options::read(a)?;
+    let query = crate::query::string(a, "query")?.context("query string required")?;
+    Ok((options, query))
+}
+
+/// Validate the same arguments as the task-context query before worker admission.
+pub fn validate_arguments(a: &Value) -> Result<()> {
+    arguments(a).map(|_| ())
+}
+
 pub(crate) fn source(db: &Connection, repo: &str, n: &Node, budget: usize) -> Result<Value> {
     let p = &n.file_path;
     let item: Option<(String, Option<usize>)> = db
