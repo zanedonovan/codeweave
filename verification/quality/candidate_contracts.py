@@ -58,14 +58,27 @@ def graph(report,digest):
         need(all(rows[k]["returned_expected_declaration"] is True for k in ("query","callees")) and all(rows["explore"][k] is True for k in ("contains_selected_path","contains_definition_source")),"lost source/target")
     need("crates/core/tests/graph_store.rs" in qs["port"]["affected"]["affected_tests"],"genuine Rust dependent test missing")
     return "full + scoped pinned public tree, 8 source-grounded edge observations, required Rust test impact passed"
+AUTHORITY_INPUTS = (
+    "crates/cli/src/compat/checkout.rs",
+    "verification/quality/checkout/authority.rs",
+    "crates/cli/src/root_guard.rs",
+    "crates/indexer/src/checkout_identity.rs",
+    "crates/indexer/src/lib.rs",
+    "crates/indexer/src/selective.rs",
+)
+
+
+def authority_inputs(root):
+    """Bind exact production/test modules and current public/internal production wiring."""
+    return {path: sha((root / path).read_bytes()) for path in AUTHORITY_INPUTS}
+
+
 def authority(report,root):
     inventory={"same_file_bytes":"changed_bytes_are_rejected_after_open","no_symlink_component":"link_to_matching_bytes_is_not_a_file_entitlement","directory_identity":"replacement_is_a_different_checkout"}
     rows=report["results"];need(len(rows)==3 and {r["name"]:r["test"] for r in rows}==inventory,"authority mutation inventory changed")
     need(all(r["unmodified"]=="passed" and r["outcome"]=="killed" for r in rows),"surviving/unviable authority mutation")
-    src="crates/cli/src/compat/checkout.rs";test="verification/quality/checkout/authority.rs";lib="crates/cli/src/lib.rs"
-    data=(root/lib).read_text();start=data.index("fn safe_root(root: &Path) -> Result<PathBuf> {");part=data[start:data.index("\n}",start)+2]
-    need(report["inputs"]=={src:sha((root/src).read_bytes()),test:sha((root/test).read_bytes()),lib+":safe_root":sha(part.encode())},"authority source mismatch")
-    return "3/3 named selected authority mutations killed (isolated exact production module)"
+    need(report["inputs"] == authority_inputs(root), "authority source mismatch")
+    return "3/3 named selected authority mutations killed (isolated exact production modules)"
 def main():
     p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest="check",required=True)
     for k in ("cli","graph","authority"):

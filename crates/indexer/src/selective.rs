@@ -160,26 +160,7 @@ pub(super) fn ordinary_unit(f: &GraphFile, text: &str) -> Result<Unit> {
 /// Shared canonical ordinary file policy without granting a read.
 #[cfg(unix)]
 pub(super) fn repair_path(path: &str) -> Result<()> { policy::path(path) }
-/// The same descriptor-based origin key used by full index and local read-through.
-pub fn checkout_identity(root: &Path, fd: &File) -> Result<String> {
-    #[cfg(unix)]
-    {
-        use std::os::unix::{ffi::OsStrExt, fs::MetadataExt};
-        let m = fd.metadata()?;
-        ensure!(m.is_dir(), "expected checkout directory descriptor");
-        let mut h = Sha256::new();
-        h.update(b"codeweave/local-root/v1\0");
-        h.update(m.dev().to_be_bytes());
-        h.update(m.ino().to_be_bytes());
-        h.update(root.as_os_str().as_bytes());
-        Ok(format!("{:x}", h.finalize()))
-    }
-    #[cfg(not(unix))]
-    {
-        let _ = (root, fd);
-        anyhow::bail!("verified checkout binding unavailable")
-    }
-}
+pub(crate) use crate::checkout_identity::checkout_identity;
 /// Lexical admission only. Being a candidate never certifies a checkout, file or snapshot.
 pub fn is_scoped_source_path(path: &str) -> bool {
     validate_scoped_source_path(path).is_ok()

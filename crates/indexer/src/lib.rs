@@ -3,6 +3,8 @@ mod c_dispatch_observer;
 pub use c_dispatch_observer::{observe_c_dispatch, CDispatchObservation, CDispatchProgress};
 mod celery_apps;
 mod changes;
+mod checkout_identity;
+pub use checkout_identity::checkout_identity;
 mod corpus;
 mod cpp_factory;
 pub mod cpp_includes;
@@ -71,7 +73,7 @@ pub use repair_derived::{authorize_derived_repair, reconstruct_derived};
 pub use selective::file_local::{prepare_file_local, PreparedFileLocal};
 pub use cg_extract::file_local_language;
 pub fn file_local_derivation_version() -> &'static str { DERIVATION }
-pub use selective::{checkout_identity, is_scoped_source_path, sync_paths, sync_watch_paths, validate_scoped_source_path, FullScopeRequired};
+pub use selective::{is_scoped_source_path, sync_paths, sync_watch_paths, validate_scoped_source_path, FullScopeRequired};
 mod sidekiq;
 mod spring_events;
 mod ts_member_calls;

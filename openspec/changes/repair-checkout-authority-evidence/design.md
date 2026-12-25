@@ -1,0 +1,5 @@
+## Design
+
+The descriptor identity function is moved unchanged into checkout_identity.rs. The existing public indexer symbol and selective-module callers resolve the same implementation. No pathname or identity algorithm changes.
+
+The isolated crate copies complete checkout.rs, root_guard.rs, checkout_identity.rs and authority.rs files. Its own crate-name alias supplies the actual copied identity module to the unchanged Checkout call, not a stub. It hashes all four copied files and the current indexer module/re-export wiring. The digest inequality fault targets current matched_bytes, the directory identity fault removes the inode contribution in the real identity module and the no-follow fault is unchanged. The actual three exact named tests and compile-and-kill requirement remain unchanged. After each fault the original bytes are restored; source and staged hashes must still match. Portable preflight controls detect obsolete mutation anchors and receipt shapes, but do not claim a current actual mutation run.

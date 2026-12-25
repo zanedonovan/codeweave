@@ -39,19 +39,38 @@ class CandidateContracts(unittest.TestCase):
             elif mode=="counterfeit-test":s["test_impact"]["test_sha256"]="wrong"
             else:bad+="x"
             with self.subTest(mode=mode),self.assertRaises(ValueError):graph(x,bad)
+    def test_current_authority_fault_anchors_are_unique(self):
+        # Preflight the actual current source and all exact named tests without compiling.
+        from mutate_checkout import MUTANTS, CHECKOUT, IDENTITY, TEST
+        root = HERE.parents[1]
+        self.assertEqual([(name, path, test) for name, path, _, _, test in MUTANTS], [
+            ("same_file_bytes", CHECKOUT, "changed_bytes_are_rejected_after_open"),
+            ("no_symlink_component", CHECKOUT, "link_to_matching_bytes_is_not_a_file_entitlement"),
+            ("directory_identity", IDENTITY, "replacement_is_a_different_checkout"),
+        ])
+        source_tests = (root / TEST).read_text()
+        for name, path, old, new, test in MUTANTS:
+            with self.subTest(fault=name):
+                self.assertEqual((root / path).read_text().count(old), 1)
+                self.assertNotEqual(old, new)
+                self.assertEqual(source_tests.count(f"fn {test}()"), 1)
+
     def test_authority_requires_current_code_all_named_tests_and_actual_kills(self):
         r=json.loads((self.obs/"mutation.json").read_text());root=HERE.parents[1]
-        # The example's measured module may no longer be current; verify current identity, test independent guards.
-        from candidate_contracts import sha
-        for k in r["inputs"]:
-            if k.endswith(":safe_root"):
-                data=(root/k.split(":")[0]).read_text();i=data.index("fn safe_root(root: &Path) -> Result<PathBuf> {");r["inputs"][k]=sha(data[i:data.index("\n}",i)+2].encode())
-            else:r["inputs"][k]=sha((root/k).read_bytes())
+        # Historical receipts are immutable. They cannot qualify a moved module.
+        with self.assertRaises(ValueError):
+            authority(r, root)
+        # Synthetic repaired identity tests independent gates, not a current mutant run.
+        from candidate_contracts import authority_inputs
+        r["inputs"] = authority_inputs(root)
         authority(r,root)
-        for k in ("missing","unviable","survived","old-source","wrong-test"):
+        for k in ("missing","unviable","survived","old-source","old-root-guard","old-identity","old-wiring","wrong-test"):
             x=copy.deepcopy(r)
             if k=="missing":x["results"].pop()
             elif k=="old-source":x["inputs"]["crates/cli/src/compat/checkout.rs"]="old"
+            elif k=="old-root-guard":x["inputs"]["crates/cli/src/root_guard.rs"]="old"
+            elif k=="old-identity":x["inputs"]["crates/indexer/src/checkout_identity.rs"]="old"
+            elif k=="old-wiring":x["inputs"]["crates/indexer/src/lib.rs"]="old"
             elif k=="wrong-test":x["results"][0]["test"]="changed"
             else:x["results"][0]["outcome"]=k
             with self.subTest(mode=k),self.assertRaises(ValueError):authority(x,root)
