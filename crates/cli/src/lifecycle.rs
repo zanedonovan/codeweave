@@ -91,6 +91,10 @@ pub(crate) enum Commands {
     Install(config::ConfigArgs),
     /// Remove only the exact matching Codeweave entry and preserve unrelated settings.
     Uninstall(config::ConfigArgs),
+    /// Preview or explicitly reconcile the exact managed Antigravity profile entry.
+    InstallProfile(config::ProfileArgs),
+    /// Preview or explicitly remove matching entries from both Antigravity profile locations.
+    UninstallProfile(config::ProfileArgs),
     /// Update only a known old launch command in one explicit client config.
     RefreshClient(config::RefreshArgs),
 }
@@ -197,6 +201,16 @@ pub(super) fn index_report(
     v["provenance"] = prov;
     Ok(v)
 }
+fn profile_report(report: Value, compact: bool) -> Result<()> {
+    let complete = report["status"] == "complete";
+    out(report, compact)?;
+    ensure!(
+        complete,
+        "profile operation incomplete; inspect structured status and retry dry-run"
+    );
+    Ok(())
+}
+
 pub(crate) fn run(cmd: Commands, db: &Path, repo: Option<&str>, compact: bool) -> Result<()> {
     match cmd {
         Commands::ProjectConfig(a) => out(config::project(a)?, compact),
@@ -220,6 +234,12 @@ pub(crate) fn run(cmd: Commands, db: &Path, repo: Option<&str>, compact: bool) -
         Commands::RefreshClient(a) => out(config::refresh(a, db, repo)?, compact),
         Commands::Install(a) => out(config::edit(a, db, repo, true)?, compact),
         Commands::Uninstall(a) => out(config::edit(a, db, repo, false)?, compact),
+        Commands::InstallProfile(a) => {
+            profile_report(config::reconcile_profile(a, db, repo, true)?, compact)
+        }
+        Commands::UninstallProfile(a) => {
+            profile_report(config::reconcile_profile(a, db, repo, false)?, compact)
+        }
         Commands::IndexCommit { index, commit } => {
             let root = safe_root(&index.path)?;
             let (mut store, _lease, managed) = writer(db)?;

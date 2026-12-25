@@ -1,20 +1,26 @@
 //! Hold the selected directory; open the leaf and its cooperative lock relative to it.
 use super::{
-    super::{discovery::confined_directory, read_regular},
+    super::{
+        discovery::{confined_directory, LEGACY, UNIFIED},
+        json_edit,
+        profile::Report,
+        read_regular, Client, Edit,
+    },
     Plan,
 };
 use anyhow::{bail, ensure, Context, Result};
-use rustix::fs::{linkat, openat, renameat, unlinkat, AtFlags, Mode, OFlags};
+use rustix::fs::{linkat, openat, renameat, statat, unlinkat, AtFlags, FileType, Mode, OFlags};
 use rustix::io::Errno;
 use std::{
     ffi::{OsStr, OsString},
     fs::{File, Permissions},
     io::Write,
-    os::unix::fs::MetadataExt,
+    os::unix::fs::{MetadataExt, PermissionsExt},
     path::Path,
     sync::atomic::{AtomicU64, Ordering},
 };
 
+#[derive(Clone)]
 struct Observed {
     text: String,
     mode: Permissions,
@@ -82,11 +88,26 @@ static NEXT: AtomicU64 = AtomicU64::new(0);
 struct Staged<'a> {
     dir: &'a File,
     name: OsString,
+    // Holding the created descriptor prevents inode reuse while this guard exists.
+    file: File,
+    dev: u64,
+    ino: u64,
     live: bool,
+}
+impl Staged<'_> {
+    fn still_owned(&self) -> bool {
+        statat(self.dir, &self.name, AtFlags::SYMLINK_NOFOLLOW).is_ok_and(|md| {
+            FileType::from_raw_mode(md.st_mode) == FileType::RegularFile
+                && md.st_dev as u64 == self.dev
+                && md.st_ino as u64 == self.ino
+        })
+    }
 }
 impl Drop for Staged<'_> {
     fn drop(&mut self) {
-        if self.live {
+        // Do not unlink a replacement we detected at the temporary pathname.
+        // Like publication, this is a final observation, not an atomic CAS.
+        if self.live && self.still_owned() {
             let _ = unlinkat(self.dir, &self.name, AtFlags::empty());
         }
     }
@@ -107,12 +128,16 @@ fn stage<'a>(dir: &'a File, owner: Option<&Observed>, body: &str) -> Result<Stag
             Err(Errno::EXIST) => continue,
             r => File::from(r?),
         };
-        let staged = Staged {
+        let identity = f.metadata()?;
+        let mut staged = Staged {
             dir,
             name,
+            file: f,
+            dev: identity.dev(),
+            ino: identity.ino(),
             live: true,
         };
-        let mut f = f;
+        let f = &mut staged.file;
         if let Some(owner) = owner {
             ensure!(
                 owner.gid == f.metadata()?.gid(),
@@ -121,7 +146,7 @@ fn stage<'a>(dir: &'a File, owner: Option<&Observed>, body: &str) -> Result<Stag
         }
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         ensure!(
-            rustix::fs::flistxattr_query(&f)? == 0,
+            rustix::fs::flistxattr_query(&*f)? == 0,
             "temporary file inherited unsupported attributes; unmodified"
         );
         f.write_all(body.as_bytes())?;
@@ -144,6 +169,7 @@ pub(crate) fn install_archive_ignore(dir: &File) -> Result<()> {
         Err(e) => return Err(e.into()),
     }
     let staged = stage(dir, None, RULES)?;
+    ensure!(staged.still_owned(), "staged archive ignore changed");
     match linkat(dir, &staged.name, dir, NAME, AtFlags::empty()) {
         Ok(()) => (),
         Err(Errno::EXIST) => return Ok(()),
@@ -228,6 +254,7 @@ pub(in crate::lifecycle::config) fn transaction_in(
         pinned.dev() == now.dev() && pinned.ino() == now.ino(),
         "config directory changed; retry"
     );
+    ensure!(staged.still_owned(), "staged config changed; retry");
     match (before, observe(&dir, name)?) {
         (Some(old), Some(now)) if same(&old, &now) => {
             renameat(&dir, &staged.name, &dir, name)?;
@@ -244,6 +271,364 @@ pub(in crate::lifecycle::config) fn transaction_in(
     dir.sync_all()?;
     Ok(Outcome::Applied)
 }
+// The Antigravity pair is deliberately fixed, not a generic transaction API.
+// Its two config leaves retain the same one-file publication discipline above.
+const CONFIG_NAME: &str = "mcp_config.json";
+const MARKER_NAME: &str = ".migrated";
+
+fn held_profile_parent(root: &File, relative: &str) -> Result<Option<File>> {
+    directory_id(root)?;
+    let mut at = root.try_clone()?;
+    for component in Path::new(relative)
+        .parent()
+        .context("missing profile parent")?
+        .iter()
+    {
+        let flags = OFlags::RDONLY | OFlags::DIRECTORY | OFlags::NOFOLLOW | OFlags::CLOEXEC;
+        at = match openat(&at, component, flags, Mode::empty()) {
+            Ok(fd) => File::from(fd),
+            Err(Errno::NOENT) => return Ok(None),
+            Err(e) => return Err(e.into()),
+        };
+        directory_id(&at)?;
+    }
+    Ok(Some(at))
+}
+
+fn directory_id(file: &File) -> Result<(u64, u64)> {
+    let md = file.metadata()?;
+    ensure!(
+        md.is_dir() && md.uid() == unsafe { libc::geteuid() } && md.mode() & 0o7022 == 0,
+        "invalid profile directory ownership or permissions"
+    );
+    Ok((md.dev(), md.ino()))
+}
+
+#[derive(PartialEq, Eq)]
+struct Marker {
+    dev: u64,
+    ino: u64,
+    mode: u32,
+    gid: u32,
+    len: u64,
+    mtime: (i64, i64),
+    ctime: (i64, i64),
+}
+fn marker(parent: Option<&File>) -> Result<Option<Marker>> {
+    let Some(parent) = parent else {
+        return Ok(None);
+    };
+    let fd = match openat(
+        parent,
+        MARKER_NAME,
+        OFlags::RDONLY | OFlags::NOFOLLOW | OFlags::NONBLOCK | OFlags::CLOEXEC,
+        Mode::empty(),
+    ) {
+        Ok(fd) => fd,
+        Err(Errno::NOENT) => return Ok(None),
+        Err(e) => return Err(e.into()),
+    };
+    let file = File::from(fd);
+    let md = file.metadata()?;
+    ensure!(
+        md.is_file()
+            && md.nlink() == 1
+            && md.uid() == unsafe { libc::geteuid() }
+            && md.mode() & 0o7022 == 0
+            && md.len() <= 1024 * 1024,
+        "invalid profile marker"
+    );
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    ensure!(
+        rustix::fs::flistxattr_query(&file)? == 0,
+        "invalid profile marker attributes"
+    );
+    Ok(Some(Marker {
+        dev: md.dev(),
+        ino: md.ino(),
+        mode: md.mode(),
+        gid: md.gid(),
+        len: md.len(),
+        mtime: (md.mtime(), md.mtime_nsec()),
+        ctime: (md.ctime(), md.ctime_nsec()),
+    }))
+}
+
+fn observe_profile(dir: &File, name: &OsStr) -> Result<Option<Observed>> {
+    let observed = observe(dir, name)?;
+    ensure!(
+        observed.as_ref().is_none_or(|v| v.mode.mode() & 0o022 == 0),
+        "profile config is writable by other users"
+    );
+    Ok(observed)
+}
+
+struct ProfileSnapshot {
+    root: File,
+    parents: [Option<File>; 2],
+    files: [Option<Observed>; 2],
+    marker: Option<Marker>,
+}
+impl ProfileSnapshot {
+    fn capture(path: &Path) -> Result<Self> {
+        let root = confined_directory(path)?;
+        let parents = [
+            held_profile_parent(&root, LEGACY)?,
+            held_profile_parent(&root, UNIFIED)?,
+        ];
+        if let [Some(a), Some(b)] = &parents {
+            ensure!(
+                directory_id(a)? != directory_id(b)?,
+                "aliased profile directories"
+            );
+        }
+        let name = OsStr::new(CONFIG_NAME);
+        let file = |i: usize| {
+            parents[i]
+                .as_ref()
+                .map(|p| observe_profile(p, name))
+                .transpose()
+                .map(Option::flatten)
+        };
+        let files = [file(0)?, file(1)?];
+        if let [Some(a), Some(b)] = &files {
+            ensure!((a.dev, a.ino) != (b.dev, b.ino), "aliased profiles");
+        }
+        let marker = marker(parents[1].as_ref())?;
+        Ok(Self {
+            root,
+            parents,
+            files,
+            marker,
+        })
+    }
+    fn preferred(&self) -> usize {
+        if self.marker.is_some() || self.files[1].is_some() {
+            1
+        } else {
+            0
+        }
+    }
+    fn recheck(&self, path: &Path, expected: &[Option<Observed>; 2]) -> Result<()> {
+        let current = Self::capture(path)?;
+        ensure!(
+            directory_id(&self.root)? == directory_id(&current.root)?
+                && self.marker == current.marker,
+            "profile root or marker changed"
+        );
+        for i in 0..2 {
+            let parent_id = |p: &Option<File>| p.as_ref().map(directory_id).transpose();
+            ensure!(
+                parent_id(&self.parents[i])? == parent_id(&current.parents[i])?,
+                "profile parent changed"
+            );
+            ensure!(
+                match (&expected[i], &current.files[i]) {
+                    (Some(a), Some(b)) => same(a, b),
+                    (None, None) => true,
+                    _ => false,
+                },
+                "profile config changed"
+            );
+        }
+        Ok(())
+    }
+    fn confirm_written(&self, path: &Path, i: usize, expected: &Observed) -> Result<()> {
+        let current_root = confined_directory(path)?;
+        ensure!(
+            directory_id(&self.root)? == directory_id(&current_root)?,
+            "profile root changed"
+        );
+        let relative = [LEGACY, UNIFIED][i];
+        let parent =
+            held_profile_parent(&current_root, relative)?.context("profile parent missing")?;
+        let held = self.parents[i].as_ref().context("missing held parent")?;
+        ensure!(
+            directory_id(held)? == directory_id(&parent)?,
+            "profile parent changed"
+        );
+        let actual = observe_profile(&parent, OsStr::new(CONFIG_NAME))?
+            .context("published profile missing")?;
+        ensure!(same(expected, &actual), "published profile changed");
+        Ok(())
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum ProfilePhase {
+    AfterLocks,
+    BeforeWrite(usize),
+    AfterPublish(usize),
+}
+
+pub(in crate::lifecycle::config) fn reconcile_antigravity(
+    root: &Path,
+    exe: &str,
+    args: &[String],
+    install: bool,
+    apply: bool,
+    report: &mut Report,
+) {
+    reconcile_profile(root, exe, args, install, apply, report, |_| Ok(()));
+}
+
+fn reconcile_profile(
+    root: &Path,
+    exe: &str,
+    args: &[String],
+    install: bool,
+    apply: bool,
+    report: &mut Report,
+    mut fault: impl FnMut(ProfilePhase) -> Result<()>,
+) {
+    let Ok(snapshot) = ProfileSnapshot::capture(root) else {
+        return;
+    };
+    let preferred = snapshot.preferred();
+    report.preferred = Some(preferred);
+    let mut bodies: [Option<String>; 2] = [None, None];
+    for (i, body) in bodies.iter_mut().enumerate() {
+        let add = install && i == preferred;
+        let Some(text) = snapshot.files[i]
+            .as_ref()
+            .map(|f| f.text.as_str())
+            .or(add.then_some("{}"))
+        else {
+            report.locations[i].status = "missing";
+            continue;
+        };
+        match json_edit(text, Client::Antigravity, exe, args, add) {
+            Ok(Edit::Same) => report.locations[i].status = "unchanged",
+            Ok(Edit::Changed(next)) if next.len() <= 1024 * 1024 => {
+                *body = Some(next);
+                report.change_needed = true;
+                report.locations[i].action = if add { "install" } else { "remove" };
+                report.locations[i].status = if apply {
+                    "notAttempted"
+                } else if add {
+                    "wouldInstall"
+                } else {
+                    "wouldRemove"
+                };
+            }
+            _ => {
+                report.fail(i, "ownershipConflictOrInvalid", false);
+                return;
+            }
+        }
+    }
+    if install && snapshot.parents[preferred].is_none() {
+        report.status = "needsPrepare";
+        report.reason = Some("preferredParentMissing");
+        return;
+    }
+    if !apply || !report.change_needed {
+        report.complete();
+        return;
+    }
+
+    // Both extant parents participate even if one leaf is missing or unchanged.
+    // Legacy precedes unified lexically; publication order is independent.
+    let name = OsStr::new(CONFIG_NAME);
+    let mut locks = Vec::new();
+    for (i, parent) in snapshot.parents.iter().enumerate() {
+        if let Some(parent) = parent {
+            match lock(parent, name) {
+                Ok(held) => locks.push(held),
+                Err(_) => {
+                    report.fail(i, "writerLockUnavailable", false);
+                    return;
+                }
+            }
+        }
+    }
+    let mut expected = snapshot.files.clone();
+    if fault(ProfilePhase::AfterLocks).is_err() || snapshot.recheck(root, &expected).is_err() {
+        report.fail(preferred, "preflightChanged", false);
+        return;
+    }
+    let mut staged = [None, None];
+    let mut replacement: [Option<Observed>; 2] = [None, None];
+    for i in 0..2 {
+        let Some(body) = &bodies[i] else { continue };
+        let Some(parent) = snapshot.parents[i].as_ref() else {
+            report.fail(i, "parentMissing", false);
+            return;
+        };
+        let Ok(next) = stage(parent, expected[i].as_ref(), body) else {
+            report.fail(i, "stagingFailed", false);
+            return;
+        };
+        let Ok(Some(observation)) = observe_profile(parent, &next.name) else {
+            report.fail(i, "stagingFailed", false);
+            return;
+        };
+        if observation.text != *body || (observation.dev, observation.ino) != (next.dev, next.ino) {
+            report.fail(i, "stagingChanged", false);
+            return;
+        }
+        replacement[i] = Some(observation);
+        staged[i] = Some(next);
+    }
+    let order = if install {
+        [preferred, 1 - preferred]
+    } else {
+        [0, 1]
+    };
+    for i in order {
+        let Some(next) = staged[i].as_mut() else {
+            continue;
+        };
+        if fault(ProfilePhase::BeforeWrite(i)).is_err()
+            || snapshot.recheck(root, &expected).is_err()
+        {
+            report.fail(i, "preflightChanged", false);
+            return;
+        }
+        // Validate the held staged inode/content immediately before publication.
+        if !next.still_owned()
+            || !matches!(observe_profile(next.dir, &next.name), Ok(Some(now)) if replacement[i].as_ref().is_some_and(|r| same(r, &now)))
+        {
+            report.fail(i, "stagingChanged", false);
+            return;
+        }
+        if expected[i].is_some() {
+            if renameat(next.dir, &next.name, next.dir, name).is_err() {
+                report.fail(i, "publicationFailed", false);
+                return;
+            }
+            next.live = false;
+            report.locations[i].written = true;
+        } else {
+            if linkat(next.dir, &next.name, next.dir, name, AtFlags::empty()).is_err() {
+                report.fail(i, "publicationFailed", false);
+                return;
+            }
+            report.locations[i].written = true;
+            if unlinkat(next.dir, &next.name, AtFlags::empty()).is_err() {
+                report.fail(i, "publicationCleanupFailed", true);
+                return;
+            }
+            next.live = false;
+        }
+        if fault(ProfilePhase::AfterPublish(i)).is_err() || next.dir.sync_all().is_err() {
+            report.fail(i, "durabilityUncertain", true);
+            return;
+        }
+        let Some(published) = replacement[i].take() else {
+            report.fail(i, "publicationObservationUncertain", true);
+            return;
+        };
+        if snapshot.confirm_written(root, i, &published).is_err() {
+            report.fail(i, "publicationObservationUncertain", true);
+            return;
+        }
+        expected[i] = Some(published);
+        report.locations[i].status = "succeeded";
+    }
+    report.complete();
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -256,6 +641,324 @@ mod tests {
         let p = t.path().canonicalize().unwrap();
         (t, p)
     }
+    const PROFILE_EXE: &str = "/owned/codeweave";
+    fn profile_args() -> Vec<String> {
+        [
+            "--db",
+            "/owned/graph.sqlite3",
+            "--repo",
+            "r",
+            "serve",
+            "--mcp",
+        ]
+        .into_iter()
+        .map(str::to_owned)
+        .collect()
+    }
+    fn profile_fixture() -> (tempfile::TempDir, std::path::PathBuf) {
+        let (temp, root) = dir();
+        for rel in [LEGACY, UNIFIED] {
+            fs::create_dir_all(root.join(rel).parent().unwrap()).unwrap();
+        }
+        (temp, root)
+    }
+    fn matching_profile() -> String {
+        serde_json::json!({"mcpServers":{
+            "codeweave":{"command":PROFILE_EXE,"args":profile_args()},
+            "other":{"disabled":true,"env":{"secret":"NOT_REPORTED"}}
+        }})
+        .to_string()
+    }
+    fn migration_fixture() -> (tempfile::TempDir, std::path::PathBuf) {
+        let (temp, root) = profile_fixture();
+        fs::write(root.join(LEGACY), matching_profile()).unwrap();
+        fs::write(root.join(".gemini/config/.migrated"), "").unwrap();
+        (temp, root)
+    }
+    fn profile_run(
+        root: &Path,
+        install: bool,
+        fault: impl FnMut(ProfilePhase) -> Result<()>,
+    ) -> Report {
+        let mut report = Report::new(install, true);
+        reconcile_profile(
+            root,
+            PROFILE_EXE,
+            &profile_args(),
+            install,
+            true,
+            &mut report,
+            fault,
+        );
+        report
+    }
+    fn has_owned(path: &Path) -> bool {
+        let value: serde_json::Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
+        value["mcpServers"].get("codeweave").is_some()
+    }
+
+    #[test]
+    fn profile_pair_conflict_blocks_every_publication() {
+        let (_temp, root) = migration_fixture();
+        let old = root.join(LEGACY);
+        let new = root.join(UNIFIED);
+        fs::write(
+            &new,
+            r#"{"mcpServers":{"codeweave":{"env":{"secret":"CONFLICT_SENTINEL"}}}}"#,
+        )
+        .unwrap();
+        let before = fs::read(&old).unwrap();
+        let ino = fs::metadata(&old).unwrap().ino();
+        let new_before = fs::read(&new).unwrap();
+        let report = profile_run(&root, true, |_| {
+            panic!("initial conflict must not acquire locks")
+        });
+        assert_eq!(report.status, "blocked");
+        assert_eq!(report.reason, Some("ownershipConflictOrInvalid"));
+        assert_eq!(fs::read(&old).unwrap(), before);
+        assert_eq!(fs::metadata(&old).unwrap().ino(), ino);
+        assert_eq!(fs::read(&new).unwrap(), new_before);
+        for path in [old, new] {
+            assert!(!path
+                .parent()
+                .unwrap()
+                .join("mcp_config.json.codeweave.lock")
+                .exists());
+        }
+    }
+
+    #[test]
+    fn profile_pair_rechecks_marker_and_leaf_identity_before_publish() {
+        for marker_change in [true, false] {
+            let (_temp, root) = migration_fixture();
+            let old = root.join(LEGACY);
+            let new = root.join(UNIFIED);
+            let old_bytes = fs::read(&old).unwrap();
+            let marker = root.join(".gemini/config/.migrated");
+            let report = profile_run(&root, true, |phase| {
+                if phase == ProfilePhase::BeforeWrite(1) {
+                    let target = if marker_change { &marker } else { &old };
+                    let bytes = fs::read(target).unwrap();
+                    fs::rename(target, target.with_extension("former")).unwrap();
+                    fs::write(target, bytes).unwrap();
+                }
+                Ok(())
+            });
+            assert_eq!(report.status, "blocked");
+            assert!(!new.exists());
+            assert_eq!(fs::read(&old).unwrap(), old_bytes);
+        }
+    }
+
+    #[test]
+    fn profile_pair_second_publish_failure_reports_partial_and_reconcile() {
+        let (_temp, root) = migration_fixture();
+        let old = root.join(LEGACY);
+        let new = root.join(UNIFIED);
+        let old_bytes = fs::read(&old).unwrap();
+        let report = profile_run(&root, true, |phase| {
+            if phase == ProfilePhase::BeforeWrite(0) {
+                bail!("synthetic second-write refusal")
+            }
+            Ok(())
+        });
+        assert_eq!(report.status, "partial");
+        assert_eq!(report.locations[1].status, "succeeded");
+        assert_eq!(report.locations[0].status, "failed");
+        assert!(has_owned(&new));
+        assert_eq!(fs::read(&old).unwrap(), old_bytes);
+        let report = profile_run(&root, true, |_| Ok(()));
+        assert_eq!(report.status, "complete");
+        assert!(has_owned(&new));
+        assert!(!has_owned(&old));
+        let value: serde_json::Value = serde_json::from_slice(&fs::read(&old).unwrap()).unwrap();
+        assert_eq!(value["mcpServers"]["other"]["disabled"], true);
+        assert_eq!(
+            value["mcpServers"]["other"]["env"]["secret"],
+            "NOT_REPORTED"
+        );
+    }
+
+    #[test]
+    fn profile_pair_sync_failure_reports_write_uncertain() {
+        let (_temp, root) = migration_fixture();
+        let old = root.join(LEGACY);
+        let new = root.join(UNIFIED);
+        let report = profile_run(&root, true, |phase| {
+            if phase == ProfilePhase::AfterPublish(1) {
+                bail!("synthetic sync failure")
+            }
+            Ok(())
+        });
+        assert_eq!(report.status, "writeUncertain");
+        assert!(report.locations[1].written);
+        assert_eq!(report.locations[1].status, "writeUncertain");
+        assert_eq!(report.locations[0].status, "notAttempted");
+        assert!(has_owned(&old) && has_owned(&new));
+    }
+
+    #[test]
+    fn profile_pair_replaced_parent_or_aliased_leaf_fails_closed() {
+        let (_temp, root) = migration_fixture();
+        let old = root.join(LEGACY);
+        let new = root.join(UNIFIED);
+        let old_bytes = fs::read(&old).unwrap();
+        let parent = new.parent().unwrap();
+        let other = root.join("other");
+        let moved = root.join("moved");
+        fs::create_dir(&other).unwrap();
+        let report = profile_run(&root, true, |phase| {
+            if phase == ProfilePhase::AfterLocks {
+                fs::rename(parent, &moved).unwrap();
+                symlink(&other, parent).unwrap();
+            }
+            Ok(())
+        });
+        assert_eq!(report.status, "blocked");
+        assert!(!other.join(CONFIG_NAME).exists());
+        assert_eq!(fs::read(&old).unwrap(), old_bytes);
+        fs::remove_file(parent).unwrap();
+        fs::rename(moved, parent).unwrap();
+        fs::hard_link(&old, &new).unwrap();
+        let report = profile_run(&root, false, |_| {
+            panic!("linked leaves must not obtain locks")
+        });
+        assert_eq!(report.status, "blocked");
+        assert_eq!(fs::read(&old).unwrap(), old_bytes);
+        assert_eq!(fs::read(&new).unwrap(), old_bytes);
+    }
+
+    #[test]
+    fn profile_pair_unsafe_directories_are_blocked_before_locks() {
+        for (relative, mode) in [
+            ("", 0o777),
+            (".gemini", 0o775),
+            (".gemini/antigravity", 0o777),
+            (".gemini/config", 0o775),
+        ] {
+            let (_temp, root) = migration_fixture();
+            let old = root.join(LEGACY);
+            let new = root.join(UNIFIED);
+            let before = fs::read(&old).unwrap();
+            let target = root.join(relative);
+            let permissions = fs::metadata(&target).unwrap().permissions();
+            fs::set_permissions(&target, fs::Permissions::from_mode(mode)).unwrap();
+            let report = profile_run(&root, true, |_| {
+                panic!("unsafe directory must not acquire locks")
+            });
+            fs::set_permissions(&target, permissions).unwrap();
+            assert_eq!(report.status, "blocked", "{relative}");
+            assert_eq!(fs::read(&old).unwrap(), before);
+            assert!(!new.exists());
+            for path in [old, new] {
+                assert!(!path
+                    .parent()
+                    .unwrap()
+                    .join("mcp_config.json.codeweave.lock")
+                    .exists());
+            }
+        }
+    }
+
+    #[test]
+    fn profile_pair_unsafe_config_and_marker_modes_block_before_locks() {
+        for (relative, mode) in [
+            (LEGACY, 0o666),
+            (UNIFIED, 0o664),
+            (".gemini/config/.migrated", 0o666),
+        ] {
+            let (_temp, root) = migration_fixture();
+            let old = root.join(LEGACY);
+            let new = root.join(UNIFIED);
+            fs::write(&new, "{}").unwrap();
+            let before = [fs::read(&old).unwrap(), fs::read(&new).unwrap()];
+            fs::set_permissions(root.join(relative), fs::Permissions::from_mode(mode)).unwrap();
+            let report = profile_run(&root, true, |_| {
+                panic!("unsafe file must not acquire locks")
+            });
+            assert_eq!(report.status, "blocked", "{relative}");
+            assert_eq!([fs::read(&old).unwrap(), fs::read(&new).unwrap()], before);
+            for path in [old, new] {
+                assert!(!path
+                    .parent()
+                    .unwrap()
+                    .join("mcp_config.json.codeweave.lock")
+                    .exists());
+            }
+        }
+    }
+
+    #[test]
+    fn profile_pair_rechecks_directory_permissions_before_publish() {
+        let (_temp, root) = migration_fixture();
+        let old = root.join(LEGACY);
+        let new = root.join(UNIFIED);
+        let before = fs::read(&old).unwrap();
+        let gemini = root.join(".gemini");
+        let permissions = fs::metadata(&gemini).unwrap().permissions();
+        let report = profile_run(&root, true, |phase| {
+            if phase == ProfilePhase::BeforeWrite(1) {
+                fs::set_permissions(&gemini, fs::Permissions::from_mode(0o777)).unwrap();
+            }
+            Ok(())
+        });
+        fs::set_permissions(&gemini, permissions).unwrap();
+        assert_eq!(report.status, "blocked");
+        assert!(!new.exists());
+        assert_eq!(fs::read(&old).unwrap(), before);
+    }
+
+    #[test]
+    fn profile_pair_replaced_stage_path_preserves_foreign_file() {
+        let (_temp, root) = migration_fixture();
+        let old = root.join(LEGACY);
+        let new = root.join(UNIFIED);
+        let before = fs::read(&old).unwrap();
+        let mut foreign = None;
+        let report = profile_run(&root, true, |phase| {
+            if phase == ProfilePhase::BeforeWrite(1) {
+                let mut entries = fs::read_dir(new.parent().unwrap())
+                    .unwrap()
+                    .flatten()
+                    .filter(|e| {
+                        e.file_name()
+                            .to_string_lossy()
+                            .starts_with(".codeweave-refresh-")
+                    });
+                let entry = entries.next().unwrap();
+                assert!(entries.next().is_none());
+                let path = entry.path();
+                fs::rename(&path, path.with_extension("former")).unwrap();
+                fs::write(&path, "FOREIGN_FILE_DO_NOT_REMOVE").unwrap();
+                foreign = Some(path);
+            }
+            Ok(())
+        });
+        assert_eq!(report.status, "blocked");
+        assert_eq!(report.reason, Some("stagingChanged"));
+        assert_eq!(
+            fs::read_to_string(foreign.unwrap()).unwrap(),
+            "FOREIGN_FILE_DO_NOT_REMOVE"
+        );
+        assert!(!new.exists());
+        assert_eq!(fs::read(&old).unwrap(), before);
+    }
+
+    #[test]
+    fn profile_pair_competing_lock_refuses_all_config_writes() {
+        let (_temp, root) = migration_fixture();
+        let old = root.join(LEGACY);
+        let new = root.join(UNIFIED);
+        let before = fs::read(&old).unwrap();
+        let parent = File::open(old.parent().unwrap()).unwrap();
+        let _lock = lock(&parent, OsStr::new(CONFIG_NAME)).unwrap();
+        let report = profile_run(&root, true, |_| panic!("held lock must fail first"));
+        assert_eq!(report.status, "blocked");
+        assert_eq!(report.reason, Some("writerLockUnavailable"));
+        assert_eq!(fs::read(&old).unwrap(), before);
+        assert!(!new.exists());
+    }
+
     #[test]
     fn refuses_replaced_inode_even_if_identical_bytes() {
         let (_d, p) = dir();

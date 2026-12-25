@@ -2,7 +2,9 @@
 use super::private_lock;
 mod discovery;
 mod managed_toml;
+mod profile;
 mod project;
+pub(super) use profile::{run as reconcile_profile, ProfileArgs};
 pub(super) use project::{run as project, ProjectArgs};
 mod refresh;
 use anyhow::{ensure, Context, Result};

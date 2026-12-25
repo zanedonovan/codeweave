@@ -3,8 +3,11 @@ use serde_json::{json, Value};
 use std::{
     fs,
     net::TcpListener,
-    os::unix::fs::{symlink, PermissionsExt},
-    path::Path,
+    os::unix::{
+        ffi::OsStrExt,
+        fs::{symlink, MetadataExt, PermissionsExt},
+    },
+    path::{Path, PathBuf},
     process::{Command, Output},
 };
 use tempfile::tempdir;
@@ -662,6 +665,476 @@ fn agy_lists_both_fixed_profiles_without_migrating_or_reporting_private_settings
         .unwrap()
         .contains("PRIVATE_SENTINEL"));
     assert!(!db.exists());
+}
+
+const AGY_PROFILE_SECRET: &str = "PRIVATE_AGY_PROFILE_SENTINEL_NOT_ECHOED";
+const AGY_LEGACY: &str = ".gemini/antigravity/mcp_config.json";
+const AGY_UNIFIED: &str = ".gemini/config/mcp_config.json";
+const AGY_MARKER: &str = ".gemini/config/.migrated";
+
+// Metadata and bytes, without following a symlink or comparing read atime.
+#[derive(Debug, PartialEq, Eq)]
+struct ProfileLeaf {
+    relative: PathBuf,
+    dev: u64,
+    inode: u64,
+    mode: u32,
+    modified: (i64, i64),
+    bytes: Vec<u8>,
+}
+
+fn profile_tree(root: &Path) -> Vec<ProfileLeaf> {
+    fn walk(root: &Path, path: &Path, rows: &mut Vec<ProfileLeaf>) {
+        let md = fs::symlink_metadata(path).unwrap();
+        let bytes = if md.file_type().is_symlink() {
+            fs::read_link(path).unwrap().as_os_str().as_bytes().to_vec()
+        } else if md.is_file() {
+            fs::read(path).unwrap()
+        } else {
+            Vec::new()
+        };
+        rows.push(ProfileLeaf {
+            relative: path.strip_prefix(root).unwrap().to_path_buf(),
+            dev: md.dev(),
+            inode: md.ino(),
+            mode: md.mode(),
+            modified: (md.mtime(), md.mtime_nsec()),
+            bytes,
+        });
+        if md.is_dir() {
+            let mut children = fs::read_dir(path)
+                .unwrap()
+                .map(|entry| entry.unwrap().path())
+                .collect::<Vec<_>>();
+            children.sort();
+            for child in children {
+                walk(root, &child, rows);
+            }
+        }
+    }
+    let mut rows = Vec::new();
+    walk(root, root, &mut rows);
+    rows
+}
+
+struct AgyProfileFixture {
+    _temp: tempfile::TempDir,
+    base: PathBuf,
+    root: PathBuf,
+    fake_home: PathBuf,
+    db: PathBuf,
+}
+
+impl AgyProfileFixture {
+    fn new() -> Self {
+        let temp = tempdir().unwrap();
+        let base = temp.path().canonicalize().unwrap();
+        let root = base.join("explicit-profile");
+        let fake_home = base.join("fake-home");
+        fs::create_dir(&root).unwrap();
+        for rel in [AGY_LEGACY, AGY_UNIFIED] {
+            let file = fake_home.join(rel);
+            fs::create_dir_all(file.parent().unwrap()).unwrap();
+            fs::write(&file, json!({"private":AGY_PROFILE_SECRET}).to_string()).unwrap();
+        }
+        fs::write(fake_home.join(AGY_MARKER), "").unwrap();
+        let db = base.join("graph-never-created");
+        Self {
+            _temp: temp,
+            base,
+            root,
+            fake_home,
+            db,
+        }
+    }
+
+    fn command(&self) -> Command {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_codeweave"));
+        command
+            .arg("--db")
+            .arg(&self.db)
+            .args(["--repo", "profile-scope"])
+            .env_remove("SPANNERCG_REPO")
+            .env_remove("SPANNERCG_TOKEN_FILE")
+            .env("HOME", &self.fake_home)
+            .env("XDG_CONFIG_HOME", self.fake_home.join("xdg-config"))
+            .env("XDG_DATA_HOME", self.fake_home.join("xdg-data"))
+            .env("XDG_CACHE_HOME", self.fake_home.join("xdg-cache"))
+            .env("XDG_STATE_HOME", self.fake_home.join("xdg-state"));
+        command
+    }
+
+    // Learn the exact ownership descriptor through the preexisting actual
+    // single-target installer in a separate synthetic file.
+    fn exact_entry(&self) -> Value {
+        let seed = self.base.join("seed.json");
+        let home_before = profile_tree(&self.fake_home);
+        let o = self
+            .command()
+            .args(["install", "--client", "antigravity", "--target"])
+            .arg(&seed)
+            .arg("--apply")
+            .output()
+            .unwrap();
+        assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+        assert_eq!(profile_tree(&self.fake_home), home_before);
+        assert!(!self.db.exists());
+        let entry = read_config(&seed)["mcpServers"]["codeweave"].clone();
+        assert!(entry["command"].is_string());
+        assert!(entry["args"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|a| a == "profile-scope"));
+        entry
+    }
+
+    fn report(&self, operation: &str, apply: bool, expected: &str) -> Value {
+        self.report_at(&self.root, operation, apply, expected)
+    }
+
+    fn report_at(&self, root: &Path, operation: &str, apply: bool, expected: &str) -> Value {
+        let home_before = profile_tree(&self.fake_home);
+        let mut command = self.command();
+        command
+            .arg(format!("{operation}-profile"))
+            .args([
+                "--client",
+                if operation == "install" {
+                    "agy"
+                } else {
+                    "antigravity"
+                },
+            ])
+            .arg("--profile-root")
+            .arg(root);
+        if apply {
+            command.arg("--apply");
+        }
+        let o = command.output().unwrap();
+        let stdout = String::from_utf8_lossy(&o.stdout);
+        let stderr = String::from_utf8_lossy(&o.stderr);
+        assert_eq!(
+            o.status.success(),
+            expected == "complete",
+            "{stdout}\n{stderr}"
+        );
+        for text in [&stdout, &stderr] {
+            assert!(!text.contains(AGY_PROFILE_SECRET));
+            assert!(!text.contains("profile-scope"));
+            assert!(!text.contains(self.db.to_str().unwrap()));
+            assert!(!text.contains(root.to_str().unwrap()));
+            assert!(!text.contains(self.fake_home.to_str().unwrap()));
+        }
+        assert_eq!(profile_tree(&self.fake_home), home_before);
+        assert!(!self.db.exists());
+        let report: Value = serde_json::from_slice(&o.stdout).unwrap();
+        assert_eq!(report["entry"], "codeweave");
+        assert_eq!(report["operation"], operation);
+        assert_eq!(report["mode"], if apply { "apply" } else { "dryRun" });
+        assert_eq!(report["status"], expected);
+        let locations = report["locations"].as_array().unwrap();
+        assert_eq!(locations.len(), 2);
+        assert_eq!(locations[0]["location"], "legacy");
+        assert_eq!(locations[1]["location"], "unified");
+        if !apply {
+            assert!(locations.iter().all(|l| l["written"] == false));
+        }
+        report
+    }
+}
+
+fn read_config(path: &Path) -> Value {
+    serde_json::from_slice(&fs::read(path).unwrap()).unwrap()
+}
+
+fn write_config(path: &Path, config: &Value) {
+    fs::create_dir_all(path.parent().unwrap()).unwrap();
+    fs::write(path, serde_json::to_vec(config).unwrap()).unwrap();
+}
+
+fn without_managed_entry(mut config: Value) -> Value {
+    let servers = config["mcpServers"].as_object_mut().unwrap();
+    servers.remove("codeweave");
+    if servers.is_empty() {
+        config.as_object_mut().unwrap().remove("mcpServers");
+    }
+    config
+}
+
+#[test]
+fn agy_profile_legacy_install_preview_is_read_only_and_apply_is_idempotent() {
+    let f = AgyProfileFixture::new();
+    let exact = f.exact_entry();
+    let legacy = f.root.join(AGY_LEGACY);
+    fs::create_dir_all(legacy.parent().unwrap()).unwrap();
+    let before = profile_tree(&f.root);
+    let preview = f.report("install", false, "complete");
+    assert_eq!(preview["locations"][0]["preferred"], true);
+    assert_eq!(preview["locations"][1]["preferred"], false);
+    assert_eq!(preview["locations"][0]["status"], "wouldInstall");
+    assert_eq!(preview["changeNeeded"], true);
+    assert_eq!(profile_tree(&f.root), before);
+
+    let applied = f.report("install", true, "complete");
+    assert_eq!(applied["locations"][0]["status"], "succeeded");
+    assert_eq!(applied["locations"][0]["written"], true);
+    assert_eq!(
+        read_config(&legacy),
+        json!({"mcpServers":{"codeweave":exact}})
+    );
+    assert_eq!(
+        fs::metadata(&legacy).unwrap().permissions().mode() & 0o077,
+        0
+    );
+    assert!(!f.root.join(AGY_UNIFIED).exists());
+
+    let after = profile_tree(&f.root);
+    let again = f.report("install", true, "complete");
+    assert_eq!(again["changeNeeded"], false);
+    assert!(again["locations"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|l| l["written"] == false));
+    assert_eq!(profile_tree(&f.root), after);
+}
+
+#[test]
+fn agy_profile_migration_uses_marker_or_unified_file_and_preserves_siblings() {
+    for marker_only in [true, false] {
+        let f = AgyProfileFixture::new();
+        let exact = f.exact_entry();
+        let legacy = f.root.join(AGY_LEGACY);
+        let unified = f.root.join(AGY_UNIFIED);
+        let old = json!({"gemini":{"opaque":AGY_PROFILE_SECRET},"mcpServers":{
+            "codeweave":exact.clone(),"spannercg":{"command":"foreign","args":[]},
+            "other":{"command":"peer","args":[AGY_PROFILE_SECRET],"disabled":true}}});
+        write_config(&legacy, &old);
+        let mut next = if marker_only {
+            fs::create_dir_all(unified.parent().unwrap()).unwrap();
+            fs::write(f.root.join(AGY_MARKER), "").unwrap();
+            json!({"mcpServers":{}})
+        } else {
+            let v = json!({"unrelated":AGY_PROFILE_SECRET,"mcpServers":{
+                "disabled-peer":{"command":"peer","args":[],"disabled":true}}});
+            write_config(&unified, &v);
+            v
+        };
+        next["mcpServers"]["codeweave"] = exact;
+        let before = profile_tree(&f.root);
+        let preview = f.report("install", false, "complete");
+        assert_eq!(preview["locations"][1]["preferred"], true);
+        assert_eq!(preview["locations"][1]["status"], "wouldInstall");
+        assert_eq!(preview["locations"][0]["status"], "wouldRemove");
+        assert_eq!(profile_tree(&f.root), before);
+
+        let applied = f.report("install", true, "complete");
+        assert!(applied["locations"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|l| l["written"] == true));
+        assert_eq!(read_config(&legacy), without_managed_entry(old));
+        assert_eq!(read_config(&unified), next);
+        let after = profile_tree(&f.root);
+        let again = f.report("install", true, "complete");
+        assert_eq!(again["changeNeeded"], false);
+        assert_eq!(profile_tree(&f.root), after);
+    }
+}
+
+#[test]
+fn agy_profile_uninstall_removes_both_exact_owned_entries_only() {
+    let f = AgyProfileFixture::new();
+    let exact = f.exact_entry();
+    let legacy = f.root.join(AGY_LEGACY);
+    let unified = f.root.join(AGY_UNIFIED);
+    let original = json!({"gemini":{"private":AGY_PROFILE_SECRET},"mcpServers":{
+        "codeweave":exact,"spannercg":{"command":"foreign","args":["serve","--mcp"]},
+        "peer":{"command":"peer","args":[],"disabled":true,"unknown":AGY_PROFILE_SECRET}}});
+    write_config(&legacy, &original);
+    write_config(&unified, &original);
+    fs::write(f.root.join(AGY_MARKER), "").unwrap();
+
+    let before = profile_tree(&f.root);
+    let preview = f.report("uninstall", false, "complete");
+    assert!(preview["locations"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|l| l["status"] == "wouldRemove"));
+    assert_eq!(profile_tree(&f.root), before);
+    let applied = f.report("uninstall", true, "complete");
+    assert!(applied["locations"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|l| l["written"] == true));
+    let expected = without_managed_entry(original);
+    assert_eq!(read_config(&legacy), expected);
+    assert_eq!(read_config(&unified), expected);
+    let after = profile_tree(&f.root);
+    let again = f.report("uninstall", true, "complete");
+    assert_eq!(again["changeNeeded"], false);
+    assert_eq!(profile_tree(&f.root), after);
+}
+
+#[test]
+fn agy_profile_conflicts_and_prepare_requirement_do_not_write_configs() {
+    let f = AgyProfileFixture::new();
+    let before = profile_tree(&f.root);
+    for apply in [false, true] {
+        f.report("install", apply, "needsPrepare");
+        assert_eq!(profile_tree(&f.root), before);
+    }
+    let absent = f.report("uninstall", true, "complete");
+    assert_eq!(absent["changeNeeded"], false);
+    assert_eq!(profile_tree(&f.root), before);
+
+    // The nonpreferred legacy file has a conflicting managed key. The
+    // otherwise valid preferred file must not be changed before detecting it.
+    let legacy = f.root.join(AGY_LEGACY);
+    let unified = f.root.join(AGY_UNIFIED);
+    write_config(
+        &legacy,
+        &json!({"mcpServers":{"codeweave":{
+        "command":"not-owned","args":[AGY_PROFILE_SECRET]}}}),
+    );
+    write_config(&unified, &json!({"mcpServers":{"peer":{"disabled":true}}}));
+    let before = profile_tree(&f.root);
+    for operation in ["install", "uninstall"] {
+        for apply in [false, true] {
+            let denied = f.report(operation, apply, "blocked");
+            assert!(denied["locations"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .all(|l| l["written"] == false));
+            assert_eq!(profile_tree(&f.root), before);
+        }
+    }
+}
+
+#[test]
+fn agy_profile_refuses_linked_or_invalid_config_and_keeps_foreign_settings() {
+    for kind in [
+        "malformed",
+        "duplicate",
+        "symlink",
+        "hardlink",
+        "parent-link",
+        "marker-link",
+        "root-link",
+        "root-group-writable",
+        "intermediate-group-writable",
+        "legacy-leaf-world-writable",
+        "unified-leaf-group-writable",
+        "legacy-config-group-writable",
+        "unified-config-world-writable",
+        "marker-group-writable",
+        "marker-world-writable",
+    ] {
+        let f = AgyProfileFixture::new();
+        let legacy = f.root.join(AGY_LEGACY);
+        let unified = f.root.join(AGY_UNIFIED);
+        let foreign = json!({"mcpServers":{"spannercg":{
+            "command":"foreign","args":[AGY_PROFILE_SECRET],"disabled":true}}});
+        write_config(&unified, &foreign);
+        fs::create_dir_all(legacy.parent().unwrap()).unwrap();
+        let outside = f.base.join("outside");
+        fs::create_dir(&outside).unwrap();
+        let outside_file = outside.join("mcp_config.json");
+        write_config(&outside_file, &foreign);
+        let mut root = f.root.clone();
+        let mut restore_permissions = None;
+        match kind {
+            "malformed" => fs::write(&legacy, format!("{{ invalid {AGY_PROFILE_SECRET}")).unwrap(),
+            "duplicate" => fs::write(
+                &legacy,
+                format!(
+                    r#"{{"mcpServers":{{}},"mcpServers":{{"private":"{AGY_PROFILE_SECRET}"}}}}"#
+                ),
+            )
+            .unwrap(),
+            "symlink" => symlink(&outside_file, &legacy).unwrap(),
+            "hardlink" => fs::hard_link(&outside_file, &legacy).unwrap(),
+            "parent-link" => {
+                let parent = legacy.parent().unwrap();
+                fs::remove_dir(parent).unwrap();
+                symlink(&outside, parent).unwrap();
+            }
+            "marker-link" => symlink(&outside_file, f.root.join(AGY_MARKER)).unwrap(),
+            "root-link" => {
+                root = f.base.join("profile-alias");
+                symlink(&f.root, &root).unwrap();
+            }
+            "root-group-writable"
+            | "intermediate-group-writable"
+            | "legacy-leaf-world-writable"
+            | "unified-leaf-group-writable"
+            | "legacy-config-group-writable"
+            | "unified-config-world-writable"
+            | "marker-group-writable"
+            | "marker-world-writable" => {
+                let path = match kind {
+                    "root-group-writable" => f.root.clone(),
+                    "intermediate-group-writable" => f.root.join(".gemini"),
+                    "legacy-leaf-world-writable" => legacy.parent().unwrap().to_path_buf(),
+                    "unified-leaf-group-writable" => unified.parent().unwrap().to_path_buf(),
+                    "legacy-config-group-writable" => {
+                        write_config(&legacy, &foreign);
+                        legacy.clone()
+                    }
+                    "unified-config-world-writable" => unified.clone(),
+                    "marker-group-writable" | "marker-world-writable" => {
+                        let marker = f.root.join(AGY_MARKER);
+                        fs::write(&marker, AGY_PROFILE_SECRET).unwrap();
+                        marker
+                    }
+                    _ => unreachable!(),
+                };
+                let original = fs::metadata(&path).unwrap().permissions();
+                let writable = if matches!(
+                    kind,
+                    "legacy-leaf-world-writable"
+                        | "unified-config-world-writable"
+                        | "marker-world-writable"
+                ) {
+                    0o002
+                } else {
+                    0o020
+                };
+                fs::set_permissions(&path, fs::Permissions::from_mode(original.mode() | writable))
+                    .unwrap();
+                restore_permissions = Some((path, original));
+            }
+            _ => unreachable!(),
+        }
+        let before = profile_tree(&f.root);
+        let outside_before = profile_tree(&outside);
+        for operation in ["install", "uninstall"] {
+            let applies: &[bool] = if restore_permissions.is_some() {
+                &[false, true]
+            } else {
+                &[true]
+            };
+            for &apply in applies {
+                let denied = f.report_at(&root, operation, apply, "blocked");
+                assert!(denied["locations"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .all(|l| l["written"] == false));
+                assert_eq!(profile_tree(&f.root), before, "{kind}");
+                assert_eq!(profile_tree(&outside), outside_before, "{kind}");
+                assert_eq!(read_config(&unified), foreign, "{kind}");
+            }
+        }
+        if let Some((path, original)) = restore_permissions {
+            fs::set_permissions(path, original).unwrap();
+        }
+    }
 }
 
 #[test]

@@ -96,9 +96,9 @@ pub(crate) struct PrepareArgs {
 }
 
 #[cfg(unix)]
-const LEGACY: &str = ".gemini/antigravity/mcp_config.json";
+pub(super) const LEGACY: &str = ".gemini/antigravity/mcp_config.json";
 #[cfg(unix)]
-const UNIFIED: &str = ".gemini/config/mcp_config.json";
+pub(super) const UNIFIED: &str = ".gemini/config/mcp_config.json";
 #[cfg(unix)]
 fn preferred(client: Client, root: &std::fs::File) -> Result<&'static str> {
     match client {
