@@ -96,7 +96,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.82";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.83";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -292,6 +292,8 @@ fn index_impl(
     let mut ts_nominal = ts_nominal_receivers::Bridge::default();
     let mut ts_parameter_props = ts_parameter_props::Links::default();
     let mut arkts_package = arkts_package::Bridge::default();
+    let mut arkui_captures = BTreeMap::new();
+    let mut arkui_capture_overflow = false;
     let has_arkts = corpus.files.iter().any(|e| e.language == "arkts");
     let mut java_wiring = java_wiring::Bridge::default();
     let mut compiler_java = overlay::java_dispatch::Catalog::default();
@@ -332,17 +334,23 @@ fn index_impl(
         let certified_rust = (entry.language == "rust").then(|| rust_modules::Bridge::read(&corpus.dir, &path)).flatten();
         let certified_csharp = (entry.language == "csharp")
             .then(|| csharp_authority.read(&corpus.dir, &path)).flatten();
-        let (bytes, ts_stamp, rust_stamp) = match (
+        let certified_arkui = (entry.language == "arkts" && arkts_package::route_source(&path)
+            && !docs.contains_key(&path) && !arkui_capture_overflow)
+            .then(|| held_names::read(&corpus.dir, &path, Kind::ArkuiSource)).flatten();
+        let (bytes, ts_stamp, rust_stamp, arkui_stamp) = match (
             certified_ts,
             certified_rust,
             certified_csharp,
             certified_express,
+            certified_arkui,
         ) {
-            (Some((bytes, stamp)), _, _, _) => (bytes, Some(stamp), None),
-            (_, Some((bytes, stamp)), _, _) => (bytes, None, Some(stamp)),
-            (_, _, Some(bytes), _) | (_, _, _, Some(bytes)) => (bytes, None, None),
+            (Some((bytes, stamp)), _, _, _, _) => (bytes, Some(stamp), None, None),
+            (_, Some((bytes, stamp)), _, _, _) => (bytes, None, Some(stamp), None),
+            (_, _, Some(bytes), _, _) | (_, _, _, Some(bytes), _) => (bytes, None, None, None),
+            (_, _, _, _, Some((bytes, stamp))) => (bytes, None, None, Some(stamp)),
             _ => (
                 corpus::read(&corpus.dir, Path::new(&path), corpus::SOURCE_LIMIT)?,
+                None,
                 None,
                 None,
             ),
@@ -466,6 +474,14 @@ fn index_impl(
         cpp_links.scan(&graph, &text);
         ts_parameter_props.scan(&graph, &text);
         if has_arkts {
+            if let Some(stamp) = arkui_stamp {
+                if arkui_captures.len() >= arkts_package::MAX_ROUTE_CAPTURES {
+                    arkui_captures.clear();
+                    arkui_capture_overflow = true;
+                } else {
+                    arkui_captures.insert(path.clone(), stamp);
+                }
+            }
             let arkts_vetoes = arkts_package.scan(&graph, &text);
             if !arkts_vetoes.is_empty() {
                 local_call_vetoes
@@ -665,6 +681,17 @@ fn index_impl(
             local_links.entry(path).or_default().extend(slots);
         }
     }
+    let mut arkui_routes = arkts_package.prepare_routes(&corpus.dir, &arkui_captures, &files, &covered);
+    let arkui_routes_used = !arkui_routes.edges.is_empty();
+    if arkui_routes_used {
+        // Metadata-only provider/layout exclusions can retract the source hint
+        // without changing any admitted source bytes. Frame the actual plan.
+        frame(&mut hasher, b"arkui-page-source-v1");
+        frame(&mut hasher, &serde_json::to_vec(&arkui_routes.edges)?);
+        for (path, routes) in std::mem::take(&mut arkui_routes.edges) {
+            local_links.entry(path).or_default().extend(routes);
+        }
+    }
     rank.frame(&mut hasher);
 
     report.files = files.len();
@@ -773,7 +800,7 @@ fn index_impl(
         lombok_scope::remove_dangling(&mut e, &vetoed_lombok);
         attach_edges(f, e, &mut report);
     }
-    let units = if !ts_nominal.full_only() && !rank.present() && values_enabled
+    let units = if !arkui_routes_used && !ts_nominal.full_only() && !rank.present() && values_enabled
         && selective::profile(&corpus.dir, &files, &ordinary, o, &report)
         && selective::matches(&raw, &ordinary, &files)?
     {
@@ -816,6 +843,7 @@ fn index_impl(
             "Express declaration source changed before publication; retry"
         );
     }
+    arkui_routes.recheck(&corpus.dir)?;
     ts_nominal.recheck(&corpus.dir)?;
     rust_modules.recheck_lifetime(&corpus.dir)?;
     mediatr::Bridge::recheck_qualified_scopes(&corpus.dir, &qualified_scope_fence)?;
@@ -866,9 +894,9 @@ fn attach_edges(f: &mut cg_core::GraphFile, e: Vec<cg_core::Edge>, report: &mut 
     let resolved: BTreeSet<_> = e
         .iter()
         .filter_map(|edge| {
-            // A state-to-render relation is navigation, not resolution of any
+            // Static page/render hints are navigation, not resolution of an
             // ordinary call/reference sharing the source coordinate.
-            if edge.kind == "possible_render_impact" {
+            if matches!(edge.kind.as_str(), "possible_render_impact" | "possible_page_source_target") {
                 return None;
             }
             let qualified = f.language == "csharp"
@@ -943,6 +971,33 @@ mod qualified_type_attachment_tests {
             column: Some(4),
             provenance: "heuristic".into(),
             metadata: serde_json::json!({"synthesizedBy":"arkui-state","runtimeVerified":false}),
+        }], &mut report);
+        assert_eq!(f.references, original);
+        assert_eq!(report.unresolved_references, 1);
+        assert_eq!(report.heuristic_edges, 1);
+    }
+
+    #[test]
+    fn arkui_page_source_hint_does_not_resolve_an_ordinary_call_reference() {
+        let mut f = GraphFile {
+            language: "arkts".into(),
+            references: vec![Reference {
+                from_node_id: "navigate".into(),
+                reference_name: "pushUrl".into(),
+                reference_kind: "calls".into(),
+                line: 7,
+                column: 4,
+                ..Default::default()
+            }],
+            ..Default::default()
+        };
+        let original = f.references.clone();
+        let mut report = IndexReport::default();
+        attach_edges(&mut f, vec![Edge {
+            source: "navigate".into(), target: "detail".into(),
+            kind: "possible_page_source_target".into(), line: Some(7), column: Some(4),
+            provenance: "heuristic".into(),
+            metadata: serde_json::json!({"synthesizedBy":"arkui-route","runtimeVerified":false,"registrationVerified":false}),
         }], &mut report);
         assert_eq!(f.references, original);
         assert_eq!(report.unresolved_references, 1);

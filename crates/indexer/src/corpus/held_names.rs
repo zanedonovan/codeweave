@@ -9,6 +9,8 @@ pub(crate) enum Kind {
     Express,
     ExpressManifest,
     ExpressConfig,
+    ArkuiSource,
+    ArkuiConfig,
     Directory,
     Policy,
     GitMarker,
@@ -139,6 +141,8 @@ mod sys {
                 && (path.ends_with(".js") || path.ends_with(".ts")),
             Kind::ExpressManifest => path == "package.json",
             Kind::ExpressConfig => matches!(path, "tsconfig.json" | "jsconfig.json"),
+            Kind::ArkuiSource => crate::arkts_package::route_source(path),
+            Kind::ArkuiConfig => path.rsplit('/').next().is_some_and(crate::arkts_package::route_config_name),
             Kind::Policy => {
                 matches!(path.rsplit('/').next(), Some(".gitignore" | ".ignore"))
                     || path == "spannercg.json"

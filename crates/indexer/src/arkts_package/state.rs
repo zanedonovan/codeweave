@@ -31,7 +31,7 @@ fn identifier(name: &str) -> bool {
             "Entry" | "Component" | "State" | "build" | "constructor"
         )
 }
-fn decorators<'s>(n: Node<'_>, s: &'s str) -> Option<Vec<&'s str>> {
+pub(super) fn decorators<'s>(n: Node<'_>, s: &'s str) -> Option<Vec<&'s str>> {
     let literal = |d| {
         let id = one(children(d))?;
         (id.kind() == "identifier").then(|| text(id, s))
@@ -54,7 +54,7 @@ fn decorators<'s>(n: Node<'_>, s: &'s str) -> Option<Vec<&'s str>> {
     }
     Some(names)
 }
-fn anchored<'a>(
+pub(super) fn anchored<'a>(
     graph: &GraphFile,
     facts: &Facts<'a>,
     n: Node<'_>,
@@ -133,7 +133,7 @@ fn direct_member<'s>(n: Node<'_>, s: &'s str) -> Option<&'s str> {
     }
     field(n, "property", s)
 }
-fn ordinary_field(n: Node<'_>, s: &str) -> bool {
+pub(super) fn ordinary_field(n: Node<'_>, s: &str) -> bool {
     n.kind() == "public_field_definition"
         && n.child_by_field_name("name")
             .is_some_and(|k| k.kind() == "property_identifier" && identifier(text(k, s)))
@@ -153,7 +153,7 @@ fn string_param<'s>(n: Node<'_>, s: &'s str) -> Option<&'s str> {
     let id = p.child_by_field_name("pattern")?;
     (id.kind() == "identifier" && identifier(text(id, s))).then(|| text(id, s))
 }
-fn void_or_inferred(n: Node<'_>, s: &str) -> bool {
+pub(super) fn void_or_inferred(n: Node<'_>, s: &str) -> bool {
     n.child_by_field_name("return_type").is_none_or(|t| {
         one(children(t)).is_some_and(|v| v.kind() == "predefined_type" && text(v, s) == "void")
     })

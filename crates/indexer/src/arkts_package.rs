@@ -1,7 +1,13 @@
 //! An ordinary ArkTS private field initialized with an explicitly imported
 //! nominal class. No runtime receiver or implicit OHPM entry guessing.
 mod events;
+mod route;
 mod state;
+pub(crate) use route::Publication as RoutePublication;
+pub(crate) fn route_source(path: &str) -> bool { route::source_path(path) }
+#[cfg(target_os = "linux")]
+pub(crate) fn route_config_name(name: &str) -> bool { route::config_name(name) }
+pub(crate) const MAX_ROUTE_CAPTURES: usize = route::MAX_PAGES;
 use crate::{es_modules::Modules, project_paths::Paths};
 use cg_core::{Edge, GraphFile, Node as GraphNode, Reference};
 use std::collections::{BTreeMap, BTreeSet};
@@ -273,6 +279,7 @@ pub(super) struct Bridge {
     sites: Vec<Site>,
     events: BTreeMap<String, Vec<events::Observation>>,
     states: BTreeMap<String, Vec<Edge>>,
+    routes: route::Catalog,
     targets: BTreeMap<(String, String, String, usize), Option<String>>,
 }
 struct Site {
@@ -287,6 +294,9 @@ struct Site {
 impl Bridge {
     pub fn scan(&mut self, f: &GraphFile, s: &str) -> BTreeSet<usize> {
         if !matches!(f.language.as_str(), "arkts" | "typescript" | "tsx") {
+            if matches!(f.language.as_str(), "javascript" | "jsx") {
+                self.routes.census_unparsed(s);
+            }
             return BTreeSet::new();
         }
         let mut p = Parser::new();
@@ -294,14 +304,18 @@ impl Bridge {
             .and_then(|g| p.set_language(&g).ok())
             .and_then(|_| p.parse(s, None))
         else {
+            self.routes.census_unparsed(s);
             return BTreeSet::new();
         };
         let root = tree.root_node();
         if root.has_error() || !f.diagnostics.is_empty() {
+            self.routes.census_unparsed(s);
             return BTreeSet::new();
         }
+        self.routes.census(s, root);
         let top: Vec<_> = children(root).map(declaration).collect();
         let facts = Facts::new(f);
+        self.routes.scan(f, s, root, &facts);
         let state_writes = state::scan(f, s, root, &facts);
         if !state_writes.is_empty() {
             self.states.insert(f.path.clone(), state_writes);
@@ -454,6 +468,15 @@ impl Bridge {
             }
         }
         blocked
+    }
+    pub(crate) fn prepare_routes(
+        &self,
+        dir: &cap_std::fs::Dir,
+        captures: &BTreeMap<String, crate::corpus::held_names::Observation>,
+        files: &[GraphFile],
+        covered: &BTreeSet<&str>,
+    ) -> RoutePublication {
+        self.routes.prepare(dir, captures, files, covered)
     }
     pub fn apply(
         self,
