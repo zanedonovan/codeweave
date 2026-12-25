@@ -252,6 +252,25 @@ print(json.dumps([plain,adopted,timed]))
         self.assertEqual(sum(f["lines"]["total"] for f in strict.values()),270)
         self.assertEqual(sum(f["lines"]["total"] for f in files.values()),370)
 
+    def test_navigation_flow_controls_are_separate_test_only_not_removed_from_inventory(self):
+        root=ENTRY.parents[1]
+        spec=importlib.util.spec_from_file_location("coverage_flow_grouping",root/"verification/quality/coverage.py")
+        runner=importlib.util.module_from_spec(spec);spec.loader.exec_module(runner)
+        qa="crates/cli/src/navigation_markdown/flow_controls.rs"
+        production="crates/cli/src/navigation_markdown.rs"
+        decoy="crates/cli/src/navigation_markdown/flow_controls_helpers.rs"
+        self.assertIn("#[cfg(test)]\nmod flow_controls;",(root/production).read_text())
+        self.assertTrue((root/qa).is_file())
+        files={production:{"lines":{"hit":1547,"total":1718}},
+               qa:{"lines":{"hit":100,"total":100}},
+               decoy:{"lines":{"hit":0,"total":1}}}
+        strict,separate=runner.split_first_party(files)
+        self.assertEqual(set(strict),{production,decoy})
+        self.assertEqual(separate,{qa:files[qa]})
+        self.assertEqual({**strict,**separate},files)
+        self.assertEqual(sum(f["lines"]["total"] for f in strict.values()),1719)
+        self.assertEqual(sum(f["lines"]["total"] for f in files.values()),1819)
+
     def test_artifact_inventory_missing_workspace_object_fails_closed(self):
         coverage=ENTRY.parents[1]/"verification/quality/coverage.py"
         spec=importlib.util.spec_from_file_location("coverage_inventory",coverage)

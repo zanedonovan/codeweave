@@ -300,7 +300,7 @@ def split_first_party(files):
     # per-file evidence and are separately reported.
     test_only={'crates/cli/src/http_tests.rs','crates/cli/src/lifecycle/watch_events_test.rs','crates/indexer/src/overlay/tests.rs',
                'crates/indexer/src/goframe/bounds.rs','crates/indexer/src/resolution/bounds.rs',
-               'crates/core/src/query/adaptive_controls.rs'}
+               'crates/core/src/query/adaptive_controls.rs','crates/cli/src/navigation_markdown/flow_controls.rs'}
     return ({k:v for k,v in files.items() if k not in test_only},
             {k:files[k] for k in sorted(test_only) if k in files})
 

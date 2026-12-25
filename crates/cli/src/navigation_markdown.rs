@@ -2051,3 +2051,6 @@ mod tests {
         assert!(render("node", &v, true).is_err());
     }
 }
+
+#[cfg(test)]
+mod flow_controls;
