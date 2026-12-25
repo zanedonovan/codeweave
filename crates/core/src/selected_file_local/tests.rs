@@ -246,3 +246,192 @@ fn selected_status_refuses_counterfeit_full_scan_and_fts_payload() {
     assert!(r.selected_admission("r", B, V, &paths()).is_err());
     assert_eq!(r.store().revision("r").unwrap(), Some(result.revision));
 }
+
+// Match the existing actual CLI/extractor-certified three-file fixture.
+// Here the source-derived facts are supplied to the core writer explicitly;
+// this is archive admission coverage, not another extraction assertion.
+fn projection_fixture() -> (Vec<GraphFile>, Vec<String>) {
+    let mut files = [
+        ("app.yaml", "yaml", "name: test\n"),
+        ("application.properties", "properties", "server.port=8080\n"),
+        ("view.twig", "twig", "{{ title }}\n"),
+    ]
+    .into_iter()
+    .map(|(path, language, source)| GraphFile {
+        path: path.into(),
+        language: language.into(),
+        content_hash: format!("{:x}", Sha256::digest(source.as_bytes())),
+        ..Default::default()
+    })
+    .collect::<Vec<_>>();
+    files[1].nodes.push(crate::Node {
+        id: "selected.properties.server.port".into(),
+        kind: "constant".into(),
+        name: "port".into(),
+        qualified_name: "server.port".into(),
+        file_path: "application.properties".into(),
+        language: "properties".into(),
+        start_line: 1,
+        end_line: 1,
+        end_column: "server.port=8080".len() as u32,
+        signature: Some("server.port".into()),
+        metadata: json!({"configKeyOrigin":"structural-v1"}),
+        ..Default::default()
+    });
+    let paths = files.iter().map(|f| f.path.clone()).collect();
+    (files, paths)
+}
+
+// Preserve actual logical rows, not unstable WAL/main byte layout. These
+// tables are tiny, owned synthetic facts, including the independent peer.
+fn projection_rows(db: &Connection) -> Vec<Vec<String>> {
+    [
+        "SELECT json_array(id,revision,indexed_at) FROM repo ORDER BY id",
+        "SELECT json_array(repo,path,language,data,source,ord) FROM file ORDER BY repo,path",
+        "SELECT json_array(repo,key,data) FROM raw_cache ORDER BY repo,key",
+        "SELECT json_array(sid,repo,id,path,name,qname,kind,language,start_line,end_line,scip,data) FROM node ORDER BY sid",
+        "SELECT json_array(rowid,name,qname,path,segments) FROM names ORDER BY rowid",
+        "SELECT json_array(repo,data) FROM provenance ORDER BY repo",
+        "SELECT json_array(repo,data) FROM derivation_evidence ORDER BY repo",
+        "SELECT json_array(repo,revision) FROM qualified_call_publication ORDER BY repo",
+    ]
+    .iter()
+    .map(|sql| {
+        let mut stmt = db.prepare(sql).unwrap();
+        stmt.query_map([], |row| row.get::<_, String>(0))
+            .unwrap()
+            .collect::<rusqlite::Result<Vec<_>>>()
+            .unwrap()
+    })
+    .collect()
+}
+
+fn refuses_projection_fault(label: &str, sql: &str, expected: &str, check_status: bool) {
+    let t = tempfile::tempdir().unwrap();
+    let p = t.path().canonicalize().unwrap().join("graph.sqlite");
+    let (facts, paths) = projection_fixture();
+    let mut store = Store::open(&p).unwrap();
+    store.create_repository("r").unwrap();
+    let peer = store.create_repository("peer").unwrap();
+    drop(store);
+    let r = ReadOnlyArchive::open(&p).unwrap();
+    let a = r.selected_admission("r", B, V, &paths).unwrap();
+    let published = SelectedWriter::existing(&r, &a)
+        .unwrap()
+        .publish(facts, || Ok(()))
+        .unwrap();
+    assert!(published.published);
+    assert_eq!(published.files, 3);
+    assert_eq!(published.nodes, 1);
+    drop(r);
+    let r = ReadOnlyArchive::open(&p).unwrap();
+    assert!(r.selected_admission("r", B, V, &paths).is_ok());
+    let status = r.store().query(Some("r"), "status", &json!({})).unwrap();
+    assert_eq!(status["index"]["scope"]["kind"], "fileLocalSelected");
+    assert_eq!(status["index"]["scope"]["files"], 3);
+    let pristine = projection_rows(&r.store().db);
+    drop(r);
+
+    // Every fault commits independently against the real, positive archive.
+    let store = Store::open_existing_writer(&p).unwrap();
+    assert_eq!(store.db.execute(sql, []).unwrap(), 1, "{label}");
+    let altered = projection_rows(&store.db);
+    assert_ne!(altered, pristine, "{label}");
+    drop(store);
+
+    let r = ReadOnlyArchive::open(&p).unwrap();
+    let admission = r.selected_admission("r", B, V, &paths);
+    let Err(error) = admission else {
+        panic!("selected projection admission accepted: {label}");
+    };
+    assert!(error.to_string().contains(expected), "{label}: {error}");
+    if check_status {
+        let error = r
+            .store()
+            .query(Some("r"), "status", &json!({}))
+            .unwrap_err();
+        assert!(error.to_string().contains(expected), "{label}: {error}");
+    }
+    // Status's narrower file/proof presentation check is not a second
+    // raw-cache/node-projection admission. Only writer admission is required
+    // to reject those faults.
+    assert_eq!(
+        r.store().revision("r").unwrap(),
+        Some(published.revision.clone()),
+        "{label}"
+    );
+    assert_eq!(r.store().revision("peer").unwrap(), Some(peer), "{label}");
+    assert_eq!(projection_rows(&r.store().db), altered, "{label}");
+    drop(r);
+    let reopened = ReadOnlyArchive::open(&p).unwrap();
+    assert_eq!(projection_rows(&reopened.store().db), altered, "{label}");
+}
+
+#[test]
+fn selected_file_projection_mismatch_refuses_admission_and_status_without_repair() {
+    const EXPECT: &str = "selected file row disagrees with canonical facts";
+    for (label, sql) in [
+        (
+            "path",
+            "UPDATE file SET path='renamed.yaml' WHERE repo='r' AND path='app.yaml'",
+        ),
+        (
+            "language",
+            "UPDATE file SET language='properties' WHERE repo='r' AND path='app.yaml'",
+        ),
+        (
+            // Last row remains last, so ordering alone cannot detect the gap.
+            "ordinal",
+            "UPDATE file SET ord=ord+10 WHERE repo='r' AND path='view.twig'",
+        ),
+        (
+            "retained source",
+            "UPDATE file SET source='owned-test-canary' WHERE repo='r' AND path='app.yaml'",
+        ),
+    ] {
+        refuses_projection_fault(label, sql, EXPECT, true);
+    }
+}
+
+#[test]
+fn selected_raw_and_node_projection_mismatch_refuses_admission_without_repair() {
+    for (label, sql, expected) in [
+        (
+            "missing raw key",
+            "DELETE FROM raw_cache WHERE repo='r' AND key=(SELECT min(key) FROM raw_cache WHERE repo='r')",
+            "missing selected raw facts",
+        ),
+        (
+            "extra raw key",
+            "INSERT INTO raw_cache(repo,key,data) SELECT repo,'unexpected-owned-test-key',data FROM raw_cache WHERE repo='r' ORDER BY key LIMIT 1",
+            "unexpected selected raw fact row",
+        ),
+        (
+            "node path with existing parent",
+            "UPDATE node SET path='app.yaml' WHERE repo='r'",
+            "selected node row disagrees with facts",
+        ),
+        (
+            "node qualified name",
+            "UPDATE node SET qname='other.port' WHERE repo='r'",
+            "selected node row disagrees with facts",
+        ),
+        (
+            "node line",
+            "UPDATE node SET start_line=2 WHERE repo='r'",
+            "selected node row disagrees with facts",
+        ),
+        (
+            "node compiler symbol",
+            "UPDATE node SET scip='owned-test-scip' WHERE repo='r'",
+            "selected node row disagrees with facts",
+        ),
+        (
+            "missing node",
+            "DELETE FROM node WHERE repo='r'",
+            "missing selected node facts",
+        ),
+    ] {
+        refuses_projection_fault(label, sql, expected, false);
+    }
+}
