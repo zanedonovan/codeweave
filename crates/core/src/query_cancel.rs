@@ -37,6 +37,27 @@ impl Store {
         })
     }
 
+    /// Read the configured local published graph at an exact revision with the existing
+    /// cancellation guard. The bounded Rust graph walk may finish before noticing cancellation.
+    pub fn navigate_local_cancellable(
+        &self,
+        repo: &str,
+        expected: &str,
+        operation: &str,
+        args: &Value,
+        stop: impl Fn() -> bool + Send + 'static,
+    ) -> Result<Value> {
+        self.cancellable_read_view("navigate_index", stop, |view| {
+            let revision = view.snapshot_revision(repo)?;
+            ensure!(!view.unindexed(repo)?, "repository is not published");
+            ensure!(
+                revision == expected,
+                "expected revision does not match the current published view"
+            );
+            view.local_graph(repo)?.navigate(operation, args)
+        })
+    }
+
     fn cancellable_read_view<T>(
         &self,
         tool: &str,
@@ -66,6 +87,50 @@ mod tests {
     use crate::{GraphFile, Snapshot};
     use serde_json::json;
     use std::sync::atomic::{AtomicUsize, Ordering};
+    #[test]
+    fn local_navigation_cancellation_resets_hook_and_checks_held_revision() {
+        let mut store = Store::memory().unwrap();
+        store
+            .replace(&Snapshot {
+                repo: "sample".into(),
+                revision: "one".into(),
+                files: (0..1100)
+                    .map(|i| GraphFile {
+                        path: format!("p/f{i}.rs"),
+                        language: "rust".into(),
+                        content_hash: format!("{i}"),
+                        ..Default::default()
+                    })
+                    .collect(),
+            })
+            .unwrap();
+        let args = json!({"id":"missing"});
+        assert!(store
+            .navigate_local_cancellable("sample", "stale", "bfs", &args, || false)
+            .unwrap_err()
+            .to_string()
+            .contains("expected revision"));
+        assert!(store
+            .navigate_local_cancellable("sample", "one", "bfs", &args, || true)
+            .unwrap_err()
+            .to_string()
+            .contains("cancelled"));
+        let ticks = AtomicUsize::new(0);
+        let error = store
+            .navigate_local_cancellable("sample", "one", "bfs", &args, move || {
+                ticks.fetch_add(1, Ordering::Relaxed) >= 1
+            })
+            .unwrap_err();
+        assert!(format!("{error:#}").contains("interrupt"), "{error:#}");
+        let reply = store
+            .navigate_local_cancellable("sample", "one", "bfs", &args, || false)
+            .unwrap();
+        assert_eq!(reply["repo"], "sample");
+        assert_eq!(reply["revision"], "one");
+        assert_eq!(reply["result"]["nodes"], json!([]));
+        assert_eq!(reply["result"]["edges"], json!([]));
+    }
+
     #[test]
     fn checkout_scoped_queries_do_not_inherit_bindings_or_cancel_later_reads() {
         let mut store = Store::memory().unwrap();

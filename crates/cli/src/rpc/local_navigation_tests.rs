@@ -1,0 +1,983 @@
+//! The opt-in handler over the official initialized rmcp duplex transport.
+//! Positive traversal uses normally indexed source, not seeded SQL or a mock.
+//! Authored diagnostic/parallel/limit/SCIP evidence is a separate boundary test.
+use super::*;
+use cg_core::{Edge, GraphFile, LocalGraph, Node, Reference, Snapshot, Store};
+use rmcp::{
+    model::{CallToolRequest, ClientConfig, ClientRequest, ErrorCode, ProtocolVersion},
+    service::{PeerRequestOptions, RunningService},
+    ClientLifecycleMode, ClientServiceExt, Peer, RoleClient, ServiceError,
+};
+use serde_json::json;
+use std::{collections::BTreeSet, fs, time::Duration};
+use tempfile::{tempdir, TempDir};
+
+const NAV: &str = "spannercg_navigate_index";
+const RETAINED: &str = "P43_PRIVATE_RETAINED_TEXT";
+const LIVE: &str = "P43_PRIVATE_LIVE_TEXT";
+const OLD_ALL: &[&str] = &[
+    "spannercg_explore",
+    "spannercg_node",
+    "spannercg_callers",
+    "spannercg_callees",
+    "spannercg_impact",
+    "spannercg_search",
+    "spannercg_status",
+    "spannercg_files",
+    "spannercg_list_repos",
+];
+const OLD_SMALL: &[&str] = &[
+    "spannercg_explore",
+    "spannercg_node",
+    "spannercg_search",
+    "spannercg_list_repos",
+];
+
+// graph.test.ts:36-123, upstream 0be8aa41994daa80a3f2262bed4c6ff12dc4494b.
+// Preserve all leading/trailing newlines and literal bytes. These are static
+// indexed-source fixtures, not a compiler or original-test runtime claim.
+const NAV_SOURCE: [(&str, &str); 4] = [
+    (
+        "base.ts",
+        r#"
+export class BaseClass {
+  protected value: number;
+
+  constructor(value: number) {
+    this.value = value;
+  }
+
+  getValue(): number {
+    return this.value;
+  }
+}
+
+export interface Printable {
+  print(): void;
+}
+"#,
+    ),
+    (
+        "derived.ts",
+        r#"
+import { BaseClass, Printable } from './base';
+
+export class DerivedClass extends BaseClass implements Printable {
+  private name: string;
+
+  constructor(value: number, name: string) {
+    super(value);
+    this.name = name;
+  }
+
+  print(): void {
+    console.log(this.getName(), this.getValue());
+  }
+
+  getName(): string {
+    return this.name;
+  }
+}
+"#,
+    ),
+    (
+        "utils.ts",
+        r#"
+export async function formatValue(value: number): string {
+  return value.toFixed(2);
+}
+
+export async function processValue(value: number): number {
+  const formatted = formatValue(value);
+  return parseFloat(formatted);
+}
+
+export async function doubleValue(value: number): number {
+  return value * 2;
+}
+
+// Unused function (dead code)
+async function unusedHelper(): void {
+  console.log('never called');
+}
+"#,
+    ),
+    (
+        "main.ts",
+        r#"
+import { DerivedClass } from './derived';
+import { processValue, doubleValue } from './utils';
+
+async function main(): void {
+  const obj = new DerivedClass(10, 'test');
+  obj.print();
+
+  const result = processValue(doubleValue(obj.getValue()));
+  console.log(result);
+}
+
+export { main };
+"#,
+    ),
+];
+
+struct Fixture {
+    _dir: TempDir,
+    primary: PathBuf,
+    peer: Option<PathBuf>,
+    db: PathBuf,
+}
+
+fn put(root: &Path) -> Result<()> {
+    fs::create_dir_all(root.join("src"))?;
+    for (name, data) in NAV_SOURCE {
+        fs::write(root.join("src").join(name), data)?;
+    }
+    Ok(())
+}
+
+impl Fixture {
+    fn new(peer: bool, empty: bool) -> Result<Self> {
+        let dir = tempdir()?;
+        let db = dir.path().join("graph.sqlite");
+        let primary = dir.path().join("primary");
+        put(&primary)?;
+        let mut writer = Store::open(&db)?;
+        let publication = cg_indexer::index(&mut writer, &primary, "r", &Default::default())?;
+        assert!(publication.published);
+        assert_eq!(publication.files, 4);
+        let peer = if peer {
+            let root = dir.path().join("peer");
+            put(&root)?;
+            fs::write(root.join("src/peer.ts"), format!(
+                "export function peerOnly(): void {{ /* {RETAINED} */ }}\nexport function formatValue(): number {{ return 99; }}\n"
+            ))?;
+            let p = cg_indexer::index(
+                &mut writer,
+                &root,
+                "peer",
+                &cg_indexer::IndexOptions {
+                    store_source: true,
+                    ..Default::default()
+                },
+            )?;
+            assert!(p.published);
+            assert_eq!(p.files, 5);
+            Some(root)
+        } else {
+            None
+        };
+        if empty {
+            writer.create_repository("empty")?;
+        }
+        drop(writer);
+        Ok(Self {
+            _dir: dir,
+            primary,
+            peer,
+            db,
+        })
+    }
+}
+
+// Quiescent raw comparison only: never open/close a main or WAL inode while
+// this process has a SQLite read view or writer. SHM is coordination state.
+fn archive_bytes(db: &Path) -> Result<Vec<Option<Vec<u8>>>> {
+    ["", "-wal", ".writer.lock", "-journal"]
+        .iter()
+        .map(|suffix| {
+            let mut path = db.as_os_str().to_os_string();
+            path.push(suffix);
+            match fs::read(PathBuf::from(path)) {
+                Ok(v) => Ok(Some(v)),
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+                Err(e) => Err(e.into()),
+            }
+        })
+        .collect()
+}
+
+fn unchanged(db: &Path, before: Vec<Option<Vec<u8>>>) -> Result<()> {
+    let after = archive_bytes(db)?;
+    assert!(before[0].is_some());
+    assert_eq!(before[0], after[0], "read-only navigation changed archive");
+    assert_eq!(before[2..], after[2..], "writer lease/journal changed");
+    match (&before[1], &after[1]) {
+        (None, Some(v)) | (Some(v), None) => assert!(v.is_empty(), "WAL payload changed"),
+        (a, b) => assert_eq!(a, b, "WAL payload changed"),
+    }
+    Ok(())
+}
+
+fn id(snap: &Snapshot, name: &str) -> String {
+    let hits: Vec<_> = snap
+        .files
+        .iter()
+        .flat_map(|f| &f.nodes)
+        .filter(|n| n.name == name)
+        .collect();
+    assert_eq!(hits.len(), 1, "exact source declaration {name}");
+    hits[0].id.clone()
+}
+
+fn handler(
+    db: &Path,
+    repo: &str,
+    list: Option<&str>,
+    adaptive: bool,
+    grant: bool,
+    slots: Arc<Semaphore>,
+) -> GraphHandler {
+    let handler = GraphHandler::new(
+        Service {
+            db: db.to_owned(),
+            repo: Some(repo.into()),
+            root: None,
+            catalog: Catalog::new(list).unwrap(),
+        }
+        .with_surface(adaptive, false),
+        slots,
+    );
+    if grant {
+        handler.with_local_navigation(true)
+    } else {
+        handler
+    }
+}
+
+struct Session {
+    server: RunningService<RoleServer, GraphHandler>,
+    client: RunningService<RoleClient, ClientConfig>,
+}
+impl Session {
+    async fn start(graph: GraphHandler) -> Self {
+        let (a, b) = tokio::io::duplex(64 * 1024);
+        let (ar, aw) = tokio::io::split(a);
+        let (br, bw) = tokio::io::split(b);
+        let server =
+            AsyncRwTransport::<RoleServer, _, _>::new(ar, aw).with_max_line_length(REQUEST_LIMIT);
+        // Bound the client reply frame, not just the unescaped JSON text item.
+        let client = AsyncRwTransport::<RoleClient, _, _>::new(br, bw)
+            .with_max_line_length(3 * 1024 * 1024 + 64 * 1024);
+        let mut cfg = ClientConfig::default();
+        cfg.protocol_version = ProtocolVersion::V_2025_11_25;
+        let (server, client) = tokio::time::timeout(Duration::from_secs(5), async {
+            tokio::join!(
+                graph.serve(server),
+                cfg.serve_with_lifecycle(client, ClientLifecycleMode::Initialize)
+            )
+        })
+        .await
+        .expect("official initialized duplex handshake");
+        let (server, client) = (server.unwrap(), client.unwrap());
+        assert_eq!(
+            client.peer_info().unwrap().protocol_version,
+            ProtocolVersion::V_2025_11_25
+        );
+        Self { server, client }
+    }
+    fn peer(&self) -> &Peer<RoleClient> {
+        self.client.peer()
+    }
+    async fn finish(self) {
+        tokio::time::timeout(Duration::from_secs(5), self.client.cancel())
+            .await
+            .expect("client shutdown")
+            .unwrap();
+        tokio::time::timeout(Duration::from_secs(5), self.server.waiting())
+            .await
+            .expect("server drain")
+            .unwrap();
+    }
+}
+
+fn call(args: Value) -> CallToolRequestParams {
+    CallToolRequestParams::new(NAV).with_arguments(args.as_object().unwrap().clone())
+}
+fn args(revision: &str, q: &Value) -> Value {
+    json!({"atRevision":revision,"request":q})
+}
+async fn send(
+    peer: &Peer<RoleClient>,
+    args: Value,
+) -> std::result::Result<CallToolResult, ServiceError> {
+    tokio::time::timeout(Duration::from_secs(10), peer.call_tool(call(args)))
+        .await
+        .expect("actual navigation reply")
+}
+fn one_text(reply: CallToolResult, error: bool) -> String {
+    let v = serde_json::to_value(reply).unwrap();
+    assert_eq!(v["isError"], error, "tool error state");
+    let content = v["content"].as_array().expect("tool content array");
+    assert_eq!(content.len(), 1);
+    assert_eq!(content[0]["type"], "text");
+    let text = content[0]["text"].as_str().expect("one text item");
+    assert!(
+        !text.contains(RETAINED) && !text.contains(LIVE),
+        "source/opaque evidence leaked"
+    );
+    text.to_owned()
+}
+fn invalid(result: std::result::Result<CallToolResult, ServiceError>) -> String {
+    match result {
+        Err(ServiceError::McpError(e)) => {
+            assert_eq!(e.code, ErrorCode::INVALID_PARAMS);
+            e.message.to_string()
+        }
+        _ => panic!("expected invalid_params, not an accepted navigation call"),
+    }
+}
+fn oracle(graph: &LocalGraph, q: &Value) -> Result<Value> {
+    let mut fields = q.as_object().expect("authored request object").clone();
+    let op = fields.remove("operation").expect("authored operation");
+    graph.navigate(op.as_str().unwrap(), &Value::Object(fields))
+}
+async fn compare(peer: &Peer<RoleClient>, graph: &LocalGraph, q: &Value) -> Result<Value> {
+    let expected = oracle(graph, q)?;
+    let text = one_text(send(peer, args(&graph.revision, q)).await?, false);
+    assert!(text.len() <= 512 * 1024 && !text.contains('\n'));
+    let got: Value = serde_json::from_str(&text)?;
+    assert_eq!(
+        text.len(),
+        serde_json::to_vec(&got)?.len(),
+        "one compact JSON item"
+    );
+    assert!(got == expected, "exact direct SDK navigation mismatch: {q}");
+    assert_eq!(got["repo"], graph.repo);
+    assert_eq!(got["revision"], graph.revision);
+    assert_eq!(got["partial"], graph.partial());
+    Ok(got)
+}
+fn has_node(response: &Value, id: &str) -> bool {
+    response["result"]["nodes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|n| n["id"] == id)
+}
+
+#[tokio::test]
+async fn local_navigation_mcp_grant_is_separate_from_catalog() -> Result<()> {
+    let f = Fixture::new(false, false)?;
+    let before = archive_bytes(&f.db)?;
+    let reader = Store::open_read_only(&f.db)?;
+    let root = id(&reader.snapshot("r")?.unwrap(), "main");
+    let view = reader.read_view()?;
+    let graph = view.local_graph("r")?;
+    let q = json!({"operation":"bfs","id":root,"options":{"maxDepth":0}});
+    assert!(has_node(&oracle(&graph, &q)?, &root));
+    // The usual catalog selector is not a way to acquire this independent grant.
+    assert!(Catalog::new(Some(NAV)).is_err());
+    for (list, adaptive, old) in [
+        (None, false, &["spannercg_explore"][..]),
+        (Some("all"), false, OLD_ALL),
+        (Some("all"), true, OLD_SMALL),
+    ] {
+        for grant in [false, true] {
+            let s = Session::start(handler(
+                &f.db,
+                "r",
+                list,
+                adaptive,
+                grant,
+                Arc::new(Semaphore::new(SLOTS)),
+            ))
+            .await;
+            let listing = s.peer().list_tools(None).await?;
+            let names: Vec<_> = listing.tools.iter().map(|t| t.name.as_ref()).collect();
+            let mut wanted = old.to_vec();
+            if grant {
+                wanted.push(NAV);
+            }
+            assert_eq!(
+                names, wanted,
+                "navigation grant changed the existing catalog"
+            );
+            if grant {
+                let tool = serde_json::to_value(listing.tools.last().unwrap())?;
+                let schema = &tool["inputSchema"];
+                assert_eq!(schema["type"], "object");
+                assert_eq!(schema["additionalProperties"], false);
+                assert_eq!(
+                    schema["properties"]
+                        .as_object()
+                        .unwrap()
+                        .keys()
+                        .map(String::as_str)
+                        .collect::<BTreeSet<_>>(),
+                    BTreeSet::from(["atRevision", "request"])
+                );
+                assert_eq!(
+                    schema["required"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .map(|x| x.as_str().unwrap())
+                        .collect::<BTreeSet<_>>(),
+                    BTreeSet::from(["atRevision", "request"])
+                );
+                assert_eq!(
+                    schema["properties"]["request"]["oneOf"]
+                        .as_array()
+                        .unwrap()
+                        .len(),
+                    6
+                );
+                assert_eq!(tool["annotations"]["readOnlyHint"], true);
+                compare(s.peer(), &graph, &q).await?;
+            } else {
+                assert_eq!(invalid(send(s.peer(), args(&graph.revision, &q)).await), "unknown or disabled tool", "missing independent grant must refuse an otherwise valid exact ID/revision request");
+            }
+            // Existing authorized tool still succeeds independently of the flag.
+            let reply = s
+                .peer()
+                .call_tool(
+                    CallToolRequestParams::new("spannercg_explore").with_arguments(
+                        json!({"query":"main","maxFiles":1})
+                            .as_object()
+                            .unwrap()
+                            .clone(),
+                    ),
+                )
+                .await?;
+            let ordinary: Value = serde_json::from_str(&one_text(reply, false))?;
+            assert_eq!(ordinary["repo"], "r");
+            assert_eq!(ordinary["revision"], graph.revision);
+            s.finish().await;
+        }
+    }
+    drop(view);
+    drop(reader);
+    unchanged(&f.db, before)?;
+    Ok(())
+}
+
+#[tokio::test]
+async fn local_navigation_mcp_exact_sdk_results_and_foreign_ids() -> Result<()> {
+    let f = Fixture::new(true, false)?;
+    let before = archive_bytes(&f.db)?;
+    let reader = Store::open_read_only(&f.db)?;
+    let primary = reader.snapshot("r")?.unwrap();
+    let peer = reader.snapshot("peer")?.unwrap();
+    assert!(primary.files.iter().all(|f| f.source.is_none()));
+    assert!(peer.files.iter().any(
+        |f| f.path == "src/peer.ts" && f.source.as_ref().is_some_and(|s| s.contains(RETAINED))
+    ));
+    let main = id(&primary, "main");
+    let caller = id(&primary, "processValue");
+    let target = id(&primary, "formatValue");
+    let derived = id(&primary, "DerivedClass");
+    let base = id(&primary, "BaseClass");
+    let printable = id(&primary, "Printable");
+    let foreign = id(&peer, "peerOnly");
+    let [same_name]: [&Node; 1] = peer
+        .files
+        .iter()
+        .filter(|f| f.path == "src/peer.ts")
+        .flat_map(|f| &f.nodes)
+        .filter(|n| n.name == "formatValue")
+        .collect::<Vec<_>>()
+        .try_into()
+        .expect("one distinct same-name peer node");
+    assert_ne!(same_name.id, target);
+    let view = reader.read_view()?;
+    let graph = view.local_graph("r")?;
+    let peer_graph = view.local_graph("peer")?;
+    assert!(graph.node(&foreign).is_none() && graph.node(&same_name.id).is_none());
+    assert_eq!(peer_graph.node(&target).unwrap().name, "formatValue");
+    assert_eq!(peer_graph.node(&same_name.id).unwrap().name, "formatValue");
+    assert!(graph
+        .outgoing(&caller)
+        .any(|e| e.target == target && e.kind == "calls"));
+
+    // Both originally indexed checkout paths become absent; the retained peer
+    // source contains a different marker from the moved live file.
+    fs::rename(&f.primary, f.primary.with_file_name("primary-moved"))?;
+    let peer_root = f.peer.as_ref().unwrap();
+    let moved = peer_root.with_file_name("peer-moved");
+    fs::rename(peer_root, &moved)?;
+    fs::write(
+        moved.join("src/peer.ts"),
+        format!("export const live = '{LIVE}';\n"),
+    )?;
+    assert!(!f.primary.exists() && !peer_root.exists());
+    let s = Session::start(handler(
+        &f.db,
+        "r",
+        None,
+        false,
+        true,
+        Arc::new(Semaphore::new(SLOTS)),
+    ))
+    .await;
+    let incoming = json!({"operation":"bfs","id":target,"options":{"direction":"incoming","maxDepth":1,"edgeKinds":["calls"]}});
+    let outgoing = json!({"operation":"bfs","id":target,"options":{"direction":"outgoing","maxDepth":1,"edgeKinds":["calls"]}});
+    assert!(
+        has_node(&oracle(&graph, &incoming)?, &caller)
+            && !has_node(&oracle(&graph, &outgoing)?, &caller)
+    );
+    assert!(
+        has_node(&compare(s.peer(), &graph, &incoming).await?, &caller),
+        "incoming navigation lost actual source caller"
+    );
+    assert!(!has_node(
+        &compare(s.peer(), &graph, &outgoing).await?,
+        &caller
+    ));
+    for op in ["bfs", "dfs"] {
+        for direction in ["outgoing", "incoming", "both"] {
+            compare(s.peer(), &graph, &json!({"operation":op,"id":caller,"options":{
+                "direction":direction,"maxDepth":2,"limit":32,"nodeKinds":["function"],"edgeKinds":["calls"]
+            }})).await?;
+        }
+        let hidden = compare(s.peer(), &graph, &json!({"operation":op,"id":caller,"options":{"includeStart":false,"maxDepth":1,"edgeKinds":["calls"]}})).await?;
+        assert!(!has_node(&hidden, &caller) && has_node(&hidden, &target));
+        let limited = compare(s.peer(), &graph, &json!({"operation":op,"id":caller,"options":{"limit":1,"maxDepth":1,"edgeKinds":["calls"]}})).await?;
+        assert_eq!(limited["result"]["truncated"], true);
+    }
+    compare(s.peer(), &graph, &json!({"operation":"bfs","id":main})).await?;
+    let path = compare(
+        s.peer(),
+        &graph,
+        &json!({"operation":"path","id":caller,"to":target,"edgeKinds":["calls"]}),
+    )
+    .await?;
+    assert_eq!(path["result"].as_array().unwrap().len(), 2);
+    assert_eq!(path["result"][0]["node"]["id"], caller);
+    assert!(path["result"][0]["edge"].is_null());
+    assert_eq!(path["result"][1]["node"]["id"], target);
+    assert_eq!(path["result"][1]["edge"]["kind"], "calls");
+    for q in [
+        json!({"operation":"path","id":target,"to":caller}),
+        json!({"operation":"path","id":caller,"to":target,"edgeKinds":["extends"]}),
+    ] {
+        assert!(compare(s.peer(), &graph, &q).await?["result"].is_null());
+    }
+    let hierarchy = compare(
+        s.peer(),
+        &graph,
+        &json!({"operation":"hierarchy","id":derived}),
+    )
+    .await?;
+    assert_eq!(hierarchy["result"]["nodes"].as_array().unwrap().len(), 3);
+    assert!(
+        has_node(&hierarchy, &base)
+            && has_node(&hierarchy, &derived)
+            && has_node(&hierarchy, &printable)
+    );
+    let calls = compare(
+        s.peer(),
+        &graph,
+        &json!({"operation":"callGraph","id":caller}),
+    )
+    .await?;
+    assert!(has_node(&calls, &target));
+    let uses = compare(s.peer(), &graph, &json!({"operation":"usages","id":target})).await?;
+    assert!(uses["result"]["rows"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|r| r["node"]["id"] == caller && r["edge"]["kind"] == "calls"));
+    for missing in [foreign.as_str(), same_name.id.as_str(), "absent-id"] {
+        for op in ["bfs", "dfs", "hierarchy", "callGraph", "usages"] {
+            let v = compare(s.peer(), &graph, &json!({"operation":op,"id":missing})).await?;
+            if op == "usages" {
+                assert_eq!(v["result"]["rows"], json!([]));
+            } else {
+                assert_eq!(v["result"]["nodes"], json!([]));
+                assert_eq!(v["result"]["roots"], json!([]));
+            }
+        }
+        assert!(compare(
+            s.peer(),
+            &graph,
+            &json!({"operation":"path","id":missing,"to":target})
+        )
+        .await?["result"]
+            .is_null());
+    }
+    s.finish().await;
+    let s = Session::start(handler(
+        &f.db,
+        "peer",
+        None,
+        false,
+        true,
+        Arc::new(Semaphore::new(SLOTS)),
+    ))
+    .await;
+    let v = compare(
+        s.peer(),
+        &peer_graph,
+        &json!({"operation":"bfs","id":same_name.id,"options":{"maxDepth":0}}),
+    )
+    .await?;
+    assert!(has_node(&v, &same_name.id) && !has_node(&v, &target));
+    s.finish().await;
+    drop(view);
+    drop(reader);
+    unchanged(&f.db, before)?;
+    Ok(())
+}
+
+#[tokio::test]
+async fn local_navigation_mcp_refuses_wrong_revision_and_decoded_wire_shapes() -> Result<()> {
+    let f = Fixture::new(false, true)?;
+    let before = archive_bytes(&f.db)?;
+    let reader = Store::open_read_only(&f.db)?;
+    let root = id(&reader.snapshot("r")?.unwrap(), "main");
+    let view = reader.read_view()?;
+    let graph = view.local_graph("r")?;
+    let rev = graph.revision.as_str();
+    let q = json!({"operation":"bfs","id":root});
+    let s = Session::start(handler(
+        &f.db,
+        "r",
+        None,
+        false,
+        true,
+        Arc::new(Semaphore::new(SLOTS)),
+    ))
+    .await;
+    compare(s.peer(), &graph, &q).await?;
+    let err = one_text(
+        send(s.peer(), args("not-current-revision", &q)).await?,
+        true,
+    );
+    assert!(
+        err.contains("expected revision does not match the current published view"),
+        "stale revision must refuse an otherwise identical valid request"
+    );
+    let positional = json!({"operation":"bfs","id":root,"options":[64,1000,true,"outgoing",[],[]]});
+    // Nonvacuous: the SDK alone accepts positional options; decoded MCP must not.
+    assert_eq!(oracle(&graph, &positional)?, oracle(&graph, &q)?);
+    for bad in [
+        json!({}),
+        json!({"request":q}),
+        json!({"atRevision":rev}),
+        json!({"atRevision":null,"request":q}),
+        json!({"atRevision":" ","request":q}),
+        json!({"atRevision":"bad\nrevision","request":q}),
+        json!({"atRevision":"é".repeat(2049),"request":q}),
+        json!({"atRevision":rev,"request":null}),
+        json!({"atRevision":rev,"request":[]}),
+        json!({"atRevision":rev,"request":q,"repo":"other"}),
+        json!({"atRevision":rev,"request":q,"db":"other.sqlite"}),
+        json!({"atRevision":rev,"request":q,"path":"../other"}),
+        json!({"atRevision":rev,"request":q,"projectPath":"/elsewhere"}),
+        json!({"atRevision":rev,"request":q,"checkout":"/elsewhere"}),
+        args(rev, &positional),
+        args(rev, &json!({"operation":"dfs","id":root,"options":null})),
+        args(
+            rev,
+            &json!({"operation":"dfs","id":root,"options":{"unknown":true}}),
+        ),
+        args(rev, &json!({"operation":"bfs","id":root,"repo":"peer"})),
+        args(
+            rev,
+            &json!({"operation":"bfs","id":root,"includeCode":true}),
+        ),
+        args(rev, &json!({"operation":"path","id":root,"to":null})),
+        args(
+            rev,
+            &json!({"operation":"path","id":root,"to":"x","edgeKinds":null}),
+        ),
+        args(rev, &json!({"operation":"usages","id":null})),
+        args(rev, &json!({"operation":"context","id":root})),
+        args(
+            rev,
+            &json!({"operation":"callGraph","id":"absent","depth":4097}),
+        ),
+        args(
+            rev,
+            &json!({"operation":"bfs","id":"absent","options":{"maxDepth":4097}}),
+        ),
+        args(
+            rev,
+            &json!({"operation":"dfs","id":"absent","options":{"limit":4097}}),
+        ),
+        args(
+            rev,
+            &json!({"operation":"bfs","id":"absent","options":{"direction":"reverse"}}),
+        ),
+        args(
+            rev,
+            &json!({"operation":"bfs","id":"absent","options":{"nodeKinds":[""]}}),
+        ),
+        args(
+            rev,
+            &json!({"operation":"path","id":"absent","to":"x","edgeKinds":vec!["calls";65]}),
+        ),
+        args(
+            rev,
+            &json!({"operation":"path","id":"absent","to":"x","edgeKinds":["x".repeat(129)]}),
+        ),
+        args(rev, &json!({"operation":"bfs","id":"é".repeat(2049)})),
+        args(rev, &json!({"operation":"bfs","id":"bad\nID"})),
+    ] {
+        invalid(send(s.peer(), bad).await);
+    }
+    // These are decoded official SDK map controls; duplicate raw JSON keys
+    // discarded by rmcp/serde before the handler are not tested or claimed.
+    compare(s.peer(), &graph, &q).await?;
+    compare(
+        s.peer(),
+        &graph,
+        &json!({"operation":"callGraph","id":"absent","depth":4096}),
+    )
+    .await?;
+    s.finish().await;
+    for repo in ["unknown", "empty"] {
+        let s = Session::start(handler(
+            &f.db,
+            repo,
+            None,
+            false,
+            true,
+            Arc::new(Semaphore::new(SLOTS)),
+        ))
+        .await;
+        let requested_revision = if repo == "empty" {
+            view.snapshot_revision("empty")?
+        } else {
+            rev.to_owned()
+        };
+        let text = one_text(send(s.peer(), args(&requested_revision, &q)).await?, true);
+        if repo == "unknown" {
+            assert!(text.contains("unknown repository"));
+        } else {
+            assert!(text.contains("not published"));
+        }
+        s.finish().await;
+    }
+    drop(view);
+    drop(reader);
+    unchanged(&f.db, before)?;
+    Ok(())
+}
+
+// Separate authored stored graph evidence, not source extraction or producer output.
+const FACTS: &str = "src/facts.ts";
+const SCIP: &str = "scip-ts npm sample 1.0.0 Target#";
+fn fact(id: &str) -> Node {
+    Node {
+        id: id.into(),
+        name: id.into(),
+        qualified_name: id.into(),
+        kind: "function".into(),
+        file_path: FACTS.into(),
+        language: "typescript".into(),
+        start_line: 1,
+        end_line: 4096,
+        metadata: json!({"privateNote":RETAINED}),
+        ..Default::default()
+    }
+}
+fn authored(
+    repo: &str,
+    nodes: Vec<Node>,
+    edges: Vec<Edge>,
+    references: Vec<Reference>,
+) -> Snapshot {
+    Snapshot {
+        repo: repo.into(),
+        revision: "authored-navigation".into(),
+        files: vec![GraphFile {
+            path: FACTS.into(),
+            language: "typescript".into(),
+            content_hash: "a".repeat(64),
+            nodes,
+            edges,
+            references,
+            ..Default::default()
+        }],
+    }
+}
+
+#[tokio::test]
+async fn local_navigation_mcp_preserves_partial_parallel_truncated_and_bounded_refusal(
+) -> Result<()> {
+    let d = tempdir()?;
+    let db = d.path().join("authored.sqlite");
+    let mut w = Store::open(&db)?;
+    let mut dense = authored(
+        "dense",
+        vec![fact("A"), fact("B")],
+        (1..=2050)
+            .map(|line| Edge {
+                source: "A".into(),
+                target: "B".into(),
+                kind: "calls".into(),
+                line: Some(line),
+                column: Some(0),
+                provenance: "tree-sitter".into(),
+                ..Default::default()
+            })
+            .collect(),
+        vec![],
+    );
+    dense.files[0]
+        .diagnostics
+        .push(json!({"code":"parse_recovery","partial":true,"secret":RETAINED}).to_string());
+    w.replace(&dense)?;
+    let mut large = fact("large");
+    large.name = "\u{1}".repeat(90_000);
+    w.replace(&authored("large", vec![large], vec![], vec![]))?;
+    let mut local = fact("T");
+    local.scip_symbol = Some(SCIP.into());
+    let mut peer = fact("foreign");
+    peer.scip_symbol = Some(SCIP.into());
+    w.replace(&authored(
+        "scip",
+        vec![fact("caller"), local],
+        vec![],
+        vec![Reference {
+            from_node_id: "caller".into(),
+            reference_kind: "calls".into(),
+            scip_symbol: Some(SCIP.into()),
+            line: 11,
+            column: 3,
+            ..Default::default()
+        }],
+    ))?;
+    w.replace(&authored("peer", vec![peer], vec![], vec![]))?;
+    drop(w);
+    let before = archive_bytes(&db)?;
+    let reader = Store::open_read_only(&db)?;
+    let view = reader.read_view()?;
+    let graph = view.local_graph("dense")?;
+    let s = Session::start(handler(
+        &db,
+        "dense",
+        None,
+        false,
+        true,
+        Arc::new(Semaphore::new(SLOTS)),
+    ))
+    .await;
+    let q = json!({"operation":"bfs","id":"A","options":{"maxDepth":1,"edgeKinds":["calls"]}});
+    let got = compare(s.peer(), &graph, &q).await?;
+    assert_eq!(got["partial"], true);
+    assert_eq!(got["result"]["truncated"], true);
+    let edges = got["result"]["edges"].as_array().unwrap();
+    assert_eq!(edges.len(), 2048);
+    assert_eq!(
+        edges
+            .iter()
+            .map(|e| e["line"].as_u64().unwrap())
+            .collect::<BTreeSet<_>>()
+            .len(),
+        2048
+    );
+    assert!(edges
+        .iter()
+        .all(|e| e["source"] == "A" && e["target"] == "B"));
+    let small = compare(
+        s.peer(),
+        &graph,
+        &json!({"operation":"bfs","id":"A","options":{"maxDepth":0}}),
+    )
+    .await?;
+    assert_eq!(small["partial"], true);
+    assert_eq!(small["result"]["truncated"], false);
+    s.finish().await;
+    let graph = view.local_graph("large")?;
+    let q = json!({"operation":"bfs","id":"large","options":{"maxDepth":0}});
+    assert_eq!(graph.node("large").unwrap().name.len(), 90_000);
+    assert!(oracle(&graph, &q)
+        .unwrap_err()
+        .to_string()
+        .contains("response exceeds byte budget"));
+    let s = Session::start(handler(
+        &db,
+        "large",
+        None,
+        false,
+        true,
+        Arc::new(Semaphore::new(SLOTS)),
+    ))
+    .await;
+    assert!(
+        one_text(send(s.peer(), args(&graph.revision, &q)).await?, true)
+            .contains("response exceeds byte budget")
+    );
+    s.finish().await;
+    let graph = view.local_graph("scip")?;
+    assert!(graph.node("T").is_some() && graph.node("foreign").is_none());
+    let s = Session::start(handler(
+        &db,
+        "scip",
+        None,
+        false,
+        true,
+        Arc::new(Semaphore::new(SLOTS)),
+    ))
+    .await;
+    let got = compare(s.peer(), &graph, &json!({"operation":"usages","id":"T"})).await?;
+    assert_eq!(got["result"]["rows"], json!([]));
+    let got = compare(s.peer(), &graph, &json!({"operation":"bfs","id":"foreign"})).await?;
+    assert_eq!(got["result"]["nodes"], json!([]));
+    s.finish().await;
+    drop(view);
+    drop(reader);
+    unchanged(&db, before)?;
+    Ok(())
+}
+
+#[tokio::test]
+async fn local_navigation_mcp_queued_cancellation_keeps_admission_and_recovers() -> Result<()> {
+    use crate::read_admission::{PENDING_LIMIT, WAIT_LIMIT};
+    let f = Fixture::new(false, false)?;
+    let before = archive_bytes(&f.db)?;
+    let reader = Store::open_read_only(&f.db)?;
+    let root = id(&reader.snapshot("r")?.unwrap(), "main");
+    let view = reader.read_view()?;
+    let graph = view.local_graph("r")?;
+    let q = json!({"operation":"bfs","id":root,"options":{"maxDepth":0}});
+    let slots = Arc::new(Semaphore::new(1));
+    let h = handler(&f.db, "r", None, false, true, slots.clone()).with_queue(true);
+    let observe = h.clone();
+    let s = Session::start(h).await;
+    let held = slots.clone().acquire_owned().await?;
+    let started = std::time::Instant::now();
+    let queued = s
+        .peer()
+        .send_cancellable_request(
+            ClientRequest::CallToolRequest(CallToolRequest::new(call(args(&graph.revision, &q)))),
+            PeerRequestOptions::no_options(),
+        )
+        .await?;
+    tokio::time::timeout(Duration::from_secs(2), async {
+        while observe.pending_available() != Some(PENDING_LIMIT - 1) {
+            tokio::task::yield_now().await;
+        }
+    })
+    .await
+    .expect("actual queued navigation admission");
+    queued.cancel(Some("fixture cancellation".into())).await?;
+    tokio::time::timeout(Duration::from_secs(2), async {
+        while observe.pending_available() != Some(PENDING_LIMIT) {
+            tokio::task::yield_now().await;
+        }
+    })
+    .await
+    .expect("actual cancelled queue exit");
+    assert!(
+        started.elapsed() < WAIT_LIMIT,
+        "natural queue timeout is not cancellation evidence"
+    );
+    assert_eq!(
+        slots.available_permits(),
+        0,
+        "held active slot was released early"
+    );
+    drop(held);
+    let v = compare(s.peer(), &graph, &q).await?;
+    assert!(has_node(&v, &root));
+    assert_eq!(slots.available_permits(), 1);
+    s.finish().await;
+    drop(view);
+    drop(reader);
+    unchanged(&f.db, before)?;
+    Ok(())
+}

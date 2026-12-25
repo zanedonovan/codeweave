@@ -48,6 +48,131 @@ struct Request {
     operation: &'static str,
     arguments: Value,
 }
+pub(super) const MCP_TOOL_NAME: &str = "spannercg_navigate_index";
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct McpWireRequest {
+    at_revision: String,
+    #[serde(deserialize_with = "object")]
+    request: WireRequest,
+}
+
+pub(super) struct McpRequest {
+    revision: String,
+    request: Request,
+}
+impl McpRequest {
+    pub(super) fn decode(value: Value) -> Result<Self> {
+        // rmcp has already decoded the arguments map. This cannot recover raw
+        // duplicate keys; the direct-byte CLI decoder remains unchanged.
+        ensure!(value.is_object(), "navigation arguments must be an object");
+        ensure!(
+            local_transport::encode(&value, local_transport::REQUEST_BYTES, "navigation request")
+                .is_ok(),
+            "navigation request exceeds 2 MiB"
+        );
+        let wire: McpWireRequest = serde_json::from_value(value)
+            .map_err(|_| anyhow::anyhow!("invalid navigation request; consult tools/list"))?;
+        ensure!(valid_identity(&wire.at_revision), "invalid atRevision");
+        Ok(Self {
+            revision: wire.at_revision,
+            request: wire.request.into_request()?,
+        })
+    }
+
+    pub(super) fn execute(
+        self,
+        store: &cg_core::Store,
+        repo: &str,
+        stop: impl Fn() -> bool + Send + 'static,
+    ) -> Result<String> {
+        let value = store.navigate_local_cancellable(
+            repo,
+            &self.revision,
+            self.request.operation,
+            &self.request.arguments,
+            stop,
+        )?;
+        let mut bytes = local_transport::encode(&value, REPLY_BYTES, "navigate-index")?;
+        // The shared CLI encoder appends one newline; the MCP content is JSON text.
+        bytes.pop();
+        Ok(String::from_utf8(bytes)?)
+    }
+}
+
+/// Separate discovery entry, never a member of the ordinary tool catalog.
+pub(super) fn mcp_tool() -> rmcp::model::Tool {
+    use rmcp::model::{Tool, ToolAnnotations};
+    use serde_json::Map;
+
+    let identity = json!({
+        "type": "string", "minLength": 1, "maxLength": 4096,
+        "description": "Exact nonblank text, at most 4096 UTF-8 bytes, no control characters."
+    });
+    let kinds = json!({
+        "type": "array", "maxItems": 64, "default": [],
+        "items": {"type":"string","minLength":1,"maxLength":128,
+                  "description":"Nonempty kind, at most 128 UTF-8 bytes."}
+    });
+    let bound = |default| json!({"type":"integer","minimum":0,"maximum":4096,"default":default});
+    let options = json!({
+        "type":"object", "additionalProperties":false,
+        "properties":{
+            "maxDepth":bound(64), "limit":bound(1000),
+            "includeStart":{"type":"boolean","default":true},
+            "direction":{"type":"string","enum":["outgoing","incoming","both"],"default":"outgoing"},
+            "nodeKinds":kinds.clone(), "edgeKinds":kinds.clone()
+        }
+    });
+    let branch = |operation: &str, extra: &[(&str, Value)], required: &[&str]| {
+        let mut properties = Map::from_iter([
+            (
+                "operation".into(),
+                json!({"type":"string","const":operation}),
+            ),
+            ("id".into(), identity.clone()),
+        ]);
+        properties.extend(
+            extra
+                .iter()
+                .map(|(name, value)| ((*name).into(), value.clone())),
+        );
+        let mut mandatory = vec!["operation", "id"];
+        mandatory.extend_from_slice(required);
+        json!({"type":"object","properties":properties,"required":mandatory,"additionalProperties":false})
+    };
+    let request = json!({"oneOf":[
+        branch("bfs", &[("options",options.clone())], &[]),
+        branch("dfs", &[("options",options)], &[]),
+        branch("path", &[("to",identity.clone()),("edgeKinds",kinds)], &["to"]),
+        branch("hierarchy", &[], &[]),
+        branch("callGraph", &[("depth",bound(2))], &[]),
+        branch("usages", &[], &[])
+    ]});
+    let shape = Map::from_iter([
+        ("type".into(), json!("object")),
+        (
+            "properties".into(),
+            json!({"atRevision":identity,"request":request}),
+        ),
+        ("required".into(), json!(["atRevision", "request"])),
+        ("additionalProperties".into(), Value::Bool(false)),
+    ]);
+    Tool::new(
+        MCP_TOOL_NAME,
+        "Read indexed graph by exact ID and current revision in the configured local repository; source-free static evidence, partial results possible.",
+        shape,
+    )
+    .with_annotations(
+        ToolAnnotations::new()
+            .read_only(true)
+            .destructive(false)
+            .idempotent(true)
+            .open_world(false),
+    )
+}
+
 fn identity(id: &str) -> Result<()> {
     ensure!(valid_identity(id), "invalid graph node id");
     Ok(())
@@ -129,6 +254,42 @@ pub(super) fn run(db: &Path, repo: &str, expected: Option<&str>) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn mcp_decoded_arguments_require_exact_revision_and_typed_operation() {
+        let request = McpRequest::decode(json!({
+            "atRevision": " revision ", "request": {"operation": "bfs", "id": " n "}
+        }))
+        .unwrap();
+        assert_eq!(request.revision, " revision ");
+        assert_eq!(request.request.operation, "bfs");
+        assert_eq!(request.request.arguments["id"], " n ");
+        assert_eq!(
+            request.request.arguments["options"]["direction"],
+            "outgoing"
+        );
+        for invalid in [
+            json!([]),
+            json!({"request":{"operation":"usages","id":"n"}}),
+            json!({"atRevision":" ","request":{"operation":"usages","id":"n"}}),
+            json!({"atRevision":"r\n","request":{"operation":"usages","id":"n"}}),
+            json!({"atRevision":"é".repeat(2049),"request":{"operation":"usages","id":"n"}}),
+            json!({"atRevision":null,"request":{"operation":"usages","id":"n"}}),
+            json!({"atRevision":"r","repo":"other","request":{"operation":"usages","id":"n"}}),
+            json!({"atRevision":"r","request":null}),
+            json!({"atRevision":"r","request":["bfs","n"]}),
+            json!({"atRevision":"r","request":{"operation":"bfs","id":"n","options":[64,1000,true,"outgoing",[],[]]}}),
+            json!({"atRevision":"r","request":{"operation":"callGraph","id":"missing","depth":4097}}),
+            json!({"atRevision":"r","request":{"operation":"usages","id":"n","projectPath":"/elsewhere"}}),
+            json!({"atRevision":"x".repeat(local_transport::REQUEST_BYTES),"request":{"operation":"usages","id":"n"}}),
+        ] {
+            assert!(McpRequest::decode(invalid).is_err());
+        }
+        assert!(McpRequest::decode(json!({
+            "atRevision":"é".repeat(2048), "request":{"operation":"callGraph","id":"missing","depth":4096}
+        }))
+        .is_ok());
+    }
 
     #[test]
     fn maps_exact_six_operations_and_sdk_defaults() {

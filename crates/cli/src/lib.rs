@@ -348,6 +348,9 @@ enum Cmd {
         upstream_surface: bool,
         #[arg(long, visible_alias = "path")]
         project_root: Option<PathBuf>,
+        /// Append bounded local navigation for the explicitly selected published repository.
+        #[arg(long, conflicts_with_all = ["project_root", "worktree_start"])]
+        local_navigation: bool,
         /// Diagnose a different local working tree. Requires a revision-bound --repo and --project-root.
         #[arg(long, requires = "project_root")]
         worktree_start: Option<PathBuf>,
@@ -684,10 +687,22 @@ pub fn run() -> Result<()> {
             tools,
             project_root,
             worktree_start,
+            local_navigation,
             upstream_surface,
             response_format,
             queue_reads,
         } => {
+            if local_navigation {
+                local_transport::require_explicit_selection(&matches, "serve --local-navigation")?;
+                ensure!(
+                    db != Path::new(":memory:") && db.is_file(),
+                    "local navigation requires an existing regular archive file"
+                );
+                ensure!(
+                    repo.as_deref().is_some_and(local_transport::valid_identity),
+                    "invalid repository"
+                );
+            }
             let handler = rpc::GraphHandler::new(
                 service(tools.as_deref(), project_root)?
                     .with_surface(upstream_surface, false)
@@ -696,6 +711,7 @@ pub fn run() -> Result<()> {
             );
             let handler = handler
                 .with_queue(queue_reads)
+                .with_local_navigation(local_navigation)
                 .with_local_worktree(worktree_start)?;
             if !stdio_startup::admit()? {
                 return Ok(());

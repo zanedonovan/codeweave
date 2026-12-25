@@ -131,6 +131,7 @@ pub struct GraphHandler {
     access: crate::archive_access::ReadAccess,
     admission: ReadAdmission,
     local_worktree: Option<Arc<crate::worktree::LocalRoots>>,
+    local_navigation: bool,
     watch: Option<Arc<crate::watch_queue::Queue>>,
 }
 impl GraphHandler {
@@ -140,11 +141,17 @@ impl GraphHandler {
             admission: ReadAdmission::new(slots, false),
             access: Default::default(),
             local_worktree: None,
+            local_navigation: false,
             watch: None,
         }
     }
     pub(crate) fn with_queue(mut self, enabled: bool) -> Self {
         self.admission = self.admission.with_queue(enabled);
+        self
+    }
+    /// Only the explicitly selected local stdio serve path enables this tool.
+    pub(crate) fn with_local_navigation(mut self, enabled: bool) -> Self {
+        self.local_navigation = enabled;
         self
     }
     #[cfg(test)]
@@ -193,7 +200,11 @@ pub(crate) fn busy() -> ErrorData {
 
 impl ServerHandler for GraphHandler {
     fn get_info(&self) -> ServerConfig {
-        info(self.service.instructions())
+        let mut instructions = self.service.instructions();
+        if self.local_navigation {
+            instructions.push_str(" Local navigation accepts exact node IDs and the current revision only in the configured repository; it never reads source from a checkout.");
+        }
+        info(instructions)
     }
     async fn list_tools(
         &self,
@@ -222,11 +233,14 @@ impl ServerHandler for GraphHandler {
         } else {
             None
         };
-        Ok(ListToolsResult::with_all_items(
-            self.service
-                .catalog
-                .list_scoped(count, self.service.has_path_alias()),
-        ))
+        let mut tools = self
+            .service
+            .catalog
+            .list_scoped(count, self.service.has_path_alias());
+        if self.local_navigation {
+            tools.push(crate::local_navigation_cli::mcp_tool());
+        }
+        Ok(ListToolsResult::with_all_items(tools))
     }
     async fn call_tool(
         &self,
@@ -234,6 +248,29 @@ impl ServerHandler for GraphHandler {
         ctx: RequestContext<RoleServer>,
     ) -> Result<CallToolResponse, ErrorData> {
         let invalid = |e: anyhow::Error| ErrorData::invalid_params(e.to_string(), None);
+        if self.local_navigation && req.name == crate::local_navigation_cli::MCP_TOOL_NAME {
+            let request = crate::local_navigation_cli::McpRequest::decode(Value::Object(
+                req.arguments.unwrap_or_default(),
+            ))
+            .map_err(invalid)?;
+            let service = self.service.clone();
+            let access = self.access.clone();
+            let reply = run_job(self.admission.clone(), ctx.ct, move |ct| {
+                let repo = service.repo.as_deref().context("missing explicit repo")?;
+                let stopped = ct.clone();
+                let text = access.run(&service.db, |store| {
+                    request.execute(store, repo, move || stopped.is_cancelled())
+                })?;
+                ensure!(!ct.is_cancelled(), "request cancelled");
+                Ok::<_, anyhow::Error>(text)
+            })
+            .await?;
+            return Ok(match reply {
+                Ok(text) => CallToolResult::success(vec![ContentBlock::text(text)]),
+                Err(err) => CallToolResult::error(vec![ContentBlock::text(err.to_string())]),
+            }
+            .into());
+        }
         let name = self.service.catalog.authorize(&req.name).map_err(invalid)?;
         let args = Value::Object(req.arguments.unwrap_or_default());
         catalog::validate(name, &args).map_err(invalid)?;
@@ -473,3 +510,7 @@ mod tests {
         assert_eq!(slots.available_permits(), 1);
     }
 }
+
+#[cfg(test)]
+#[path = "rpc/local_navigation_tests.rs"]
+mod local_navigation_tests;
