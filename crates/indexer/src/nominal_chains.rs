@@ -120,6 +120,26 @@ pub(crate) struct Bridge {
     proposed: BTreeMap<String, Vec<(Edge, Vec<(String, String)>)>>,
 }
 type Anchors<'s> = BTreeMap<(usize, &'s str), Vec<&'s cg_core::Node>>;
+type ConstructorObservations<'s> = BTreeMap<(usize, &'s str), Vec<&'s Reference>>;
+fn exact_local_constructor(
+    observed: &ConstructorObservations,
+    at: usize,
+    site: &Site,
+    call: &Reference,
+    path: &str,
+) -> bool {
+    let natural = |r: &Reference| {
+        r.scip_symbol.is_none()
+            && r.candidates.is_empty()
+            && r.source_file_path.as_deref().is_none_or(|p| p == path)
+    };
+    observed
+        .get(&(at, site.first.as_str()))
+        .and_then(|v| single(v))
+        .is_some_and(|ctor| {
+            ctor.from_node_id == call.from_node_id && natural(ctor) && natural(call)
+        })
+}
 fn resolve<'a>(u: &'a File, name: &str, must: &mut BTreeSet<String>) -> Option<&'a Class> {
     if u.shadows.contains(name) {
         return None;
@@ -325,7 +345,7 @@ impl Bridge {
             }
         }
         let mut local = if lang == "csharp" {
-            csharp::locals(root, src)
+            csharp::locals(root, src, file.csharp_namespace.as_mut())
         } else {
             Vec::new()
         };
@@ -360,6 +380,22 @@ impl Bridge {
             let r = &g.references[i];
             refs.entry((off, &r.reference_name)).or_default().push(r);
         }
+        let mut constructors = ConstructorObservations::new();
+        if file.csharp_namespace.is_some() && !local.is_empty() {
+            for (i, off) in crate::lexical::reference_positions(
+                src,
+                g.references
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, r)| r.reference_kind == "instantiates"),
+            ) {
+                let r = &g.references[i];
+                constructors
+                    .entry((off, &r.reference_name))
+                    .or_default()
+                    .push(r);
+            }
+        }
         let local_count = local.len();
         for s in sites {
             let expected = match (&s.factory, &s.member) {
@@ -368,15 +404,20 @@ impl Bridge {
                 (None, None) => s.first.clone(),
                 _ => continue,
             };
-            local.push((s, expected));
+            local.push((s, expected, None));
         }
-        for (ix, (s, expected)) in local.into_iter().enumerate() {
+        for (ix, (s, expected, construction)) in local.into_iter().enumerate() {
             let Some(r) = refs.get(&(s.at, &expected)).and_then(|v| single(v)) else {
                 continue;
             };
             let Some(caller) = node_map.get(&r.from_node_id) else {
                 continue;
             };
+            if construction
+                .is_some_and(|at| !exact_local_constructor(&constructors, at, &s, r, &g.path))
+            {
+                continue;
+            }
             if let Some((mut e, need)) = decide(&s, r, caller, &file, &anchors, lang, false) {
                 if let Some(namespace) = &file.csharp_namespace {
                     let Some(target) = node_map.get(&e.target) else {
@@ -459,6 +500,9 @@ impl Bridge {
         }
     }
     pub fn apply(self, covered: &BTreeSet<&str>) -> BTreeMap<String, Vec<Edge>> {
+        let namespace_var_opaque = self
+            .count
+            .contains_key(&(csharp::NAMESPACE_CENSUS.into(), "var".into()));
         let local = self.swift_local.apply(covered);
         let mut result: BTreeMap<String, Vec<Edge>> = self
             .proposed
@@ -473,8 +517,10 @@ impl Bridge {
                                 && e.metadata["language"] == "csharp"
                                 && e.metadata["receiverBinding"] == "implicit-local")
                                 && !(self.ruby_opaque && e.metadata["language"] == "ruby")
-                                && !(self.csharp_namespace_opaque
-                                    && e.metadata["basis"] == csharp::NAMESPACE_BASIS)
+                                && !(e.metadata["basis"] == csharp::NAMESPACE_BASIS
+                                    && (self.csharp_namespace_opaque
+                                        || (namespace_var_opaque
+                                            && e.metadata["receiverBinding"] == "implicit-local")))
                                 && need.iter().all(|n| self.count.get(n) == Some(&1))
                         })
                         .map(|(e, _)| e)
@@ -486,5 +532,70 @@ impl Bridge {
             result.entry(path).or_default().extend(edges);
         }
         result
+    }
+}
+
+#[cfg(test)]
+mod namespace_local_tests {
+    use super::*;
+
+    #[test]
+    fn csharp_namespace_implicit_local_requires_exact_raw_constructor_observation() {
+        let source = "namespace Product {\nclass Logger { public void Log() { int a = 1; } }\nclass Use { void Run() { var lg = new Logger(); lg.Log(); } }\n}\n";
+        let graph = cg_extract::extract("Svc.cs", source, "csharp").unwrap();
+        let observe = |g: &GraphFile| {
+            let mut bridge = Bridge::default();
+            bridge.scan(g, source);
+            bridge
+                .apply(&BTreeSet::new())
+                .into_values()
+                .flatten()
+                .filter(|e| {
+                    e.metadata["basis"] == csharp::NAMESPACE_BASIS
+                        && e.metadata["receiverBinding"] == "implicit-local"
+                })
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(observe(&graph).len(), 1);
+        let ctor = graph
+            .references
+            .iter()
+            .position(|r| r.reference_kind == "instantiates" && r.reference_name == "Logger")
+            .unwrap();
+        let call = graph
+            .references
+            .iter()
+            .position(|r| r.reference_kind == "calls" && r.reference_name == "lg.Log")
+            .unwrap();
+        assert_eq!(
+            (graph.references[ctor].line, graph.references[ctor].column),
+            (3, 34)
+        );
+        assert_eq!(
+            (graph.references[call].line, graph.references[call].column),
+            (3, 48)
+        );
+        for variant in 0..8 {
+            let mut g = graph.clone();
+            match variant {
+                0 => {
+                    g.references.remove(ctor);
+                }
+                1 => {
+                    g.references.push(g.references[ctor].clone());
+                }
+                2 => g.references[ctor].from_node_id = "other-owner".into(),
+                3 => g.references[ctor].column += 1,
+                4 => g.references[ctor].source_file_path = Some("Other.cs".into()),
+                5 => g.references[ctor].scip_symbol = Some("foreign".into()),
+                6 => g.references[ctor].candidates.push("Other".into()),
+                7 => g.references[call].source_file_path = Some("Other.cs".into()),
+                _ => unreachable!(),
+            }
+            assert!(
+                observe(&g).is_empty(),
+                "invalid constructor/call authority variant {variant}"
+            );
+        }
     }
 }

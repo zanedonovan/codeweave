@@ -387,9 +387,24 @@ pub(super) fn scan(root: Node, s: &str, file: &mut File, sites: &mut Vec<Site>) 
 
 /// Only a non-overlapping lexical lifetime is accepted: one implicit local
 /// initialized by a plain niladic constructor and immediately used as receiver.
-pub(super) fn locals(root: Node, s: &str) -> Vec<(Site, String)> {
+pub(super) fn locals(
+    root: Node,
+    s: &str,
+    mut namespace: Option<&mut BlockNamespace>,
+) -> Vec<(Site, String, Option<usize>)> {
     let mut out = vec![];
-    for c in kids(root).filter(|n| n.kind() == "class_declaration") {
+    let scope = if let Some(proof) = namespace.as_deref() {
+        let Some((_, body, same)) = block_namespace(root, s) else {
+            return out;
+        };
+        if proof.at != same.at || proof.name != same.name {
+            return out;
+        }
+        body
+    } else {
+        root
+    };
+    for c in kids(scope).filter(|n| n.kind() == "class_declaration") {
         let Some(members) = f(c, "body") else {
             continue;
         };
@@ -438,6 +453,16 @@ pub(super) fn locals(root: Node, s: &str) -> Vec<(Site, String)> {
                     return None;
                 }
                 let method = name(sel, "name", s)?;
+                let construction = if let Some(proof) = namespace.as_deref_mut() {
+                    let owner = namespace_call_owner(call, scope, s)?;
+                    if proof.owners.contains_key(&call.start_byte()) {
+                        return None;
+                    }
+                    proof.owners.insert(call.start_byte(), owner);
+                    Some(make.start_byte())
+                } else {
+                    None
+                };
                 Some((
                     Site {
                         at: call.start_byte(),
@@ -447,6 +472,7 @@ pub(super) fn locals(root: Node, s: &str) -> Vec<(Site, String)> {
                         member: Some(method.into()),
                     },
                     format!("{local}.{method}"),
+                    construction,
                 ))
             })();
             out.extend(row);

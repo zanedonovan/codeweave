@@ -1,0 +1,4 @@
+- [x] Specify bounded implicit-local namespace extension and preserve actual old compiler/CLI receipt.
+- [x] Reuse existing local and namespace ownership, add exact natural constructor evidence and var veto.
+- [x] Add positive/negative, compiler-owned, convergence and raw-graph mutation controls; bump derivation and record changelog.
+- [x] Independently review and run focused actual native/CLI/compiler checks, mutation/restoration and strict OpenSpec.

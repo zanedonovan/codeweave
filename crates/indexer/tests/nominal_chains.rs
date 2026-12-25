@@ -1103,3 +1103,256 @@ fn csharp_block_namespace_covered_source_and_target_are_not_heuristic() {
     let snap = db.snapshot("sample").unwrap().unwrap();
     assert!(snap.files.iter().all(|f| namespace_links(f).is_empty()));
 }
+
+const CS_NS_LOCAL: &str = "class Logger { public void Log() { int a = 1; } }\nclass Use { void Run() { var lg = new Logger(); lg.Log(); } }\n";
+fn check_ns_local(g: &GraphFile, db: &Store) {
+    let links = namespace_links(g);
+    let [e] = links.as_slice() else {
+        panic!("expected one implicit local namespace link")
+    };
+    let caller = g
+        .nodes
+        .iter()
+        .find(|n| n.qualified_name == "Product::Use::Run")
+        .unwrap();
+    let target = g
+        .nodes
+        .iter()
+        .find(|n| n.qualified_name == "Product::Logger::Log")
+        .unwrap();
+    assert_eq!(
+        (
+            &e.source,
+            &e.target,
+            e.kind.as_str(),
+            e.provenance.as_str(),
+            e.line,
+            e.column
+        ),
+        (
+            &caller.id,
+            &target.id,
+            "calls",
+            "heuristic",
+            Some(3),
+            Some(48)
+        )
+    );
+    assert_eq!(
+        e.metadata,
+        serde_json::json!({"basis":CS_NS_BASIS,"language":"csharp","namespace":"Product","receiverBinding":"implicit-local","runtimeVerified":false})
+    );
+    let raw = db.raw_cache("sample").unwrap();
+    let f = &raw.iter().find(|(_, f)| f.path == "Svc.cs").unwrap().1;
+    let observations = f
+        .references
+        .iter()
+        .filter(|r| {
+            r.from_node_id == caller.id
+                && matches!(r.reference_kind.as_str(), "calls" | "instantiates")
+        })
+        .map(|r| {
+            (
+                r.reference_kind.as_str(),
+                r.reference_name.as_str(),
+                r.line,
+                r.column,
+            )
+        })
+        .collect::<BTreeSet<_>>();
+    assert_eq!(
+        observations,
+        BTreeSet::from([
+            ("instantiates", "Logger", 3, 34),
+            ("calls", "lg.Log", 3, 48)
+        ])
+    );
+    assert_eq!(
+        g.edges
+            .iter()
+            .filter(|a| a.kind == "calls"
+                && a.source == caller.id
+                && a.line == Some(3)
+                && a.column == Some(48))
+            .count(),
+        1
+    );
+}
+#[test]
+fn csharp_block_namespace_implicit_local_exact_owner_and_convergence() {
+    let d = tempdir().unwrap();
+    let path = d.path().join("Svc.cs");
+    let decoy = d.path().join("Decoy.cs");
+    let wrapped = block_ns(CS_NS_LOCAL);
+    fs::write(&path, &wrapped).unwrap();
+    let mut db = Store::memory().unwrap();
+    let g = snapshot(&mut db, d.path(), "Svc.cs");
+    check_ns_local(&g, &db);
+    let before = db.snapshot("sample").unwrap().unwrap();
+    assert_eq!(
+        snapshot(&mut Store::memory().unwrap(), d.path(), "Svc.cs"),
+        g
+    );
+    assert!(
+        !index(&mut db, d.path(), "sample", &Default::default())
+            .unwrap()
+            .published
+    );
+    fs::write(
+        &decoy,
+        "namespace Product { class Other { public void Log() {} } }\n",
+    )
+    .unwrap();
+    let with_decoy = snapshot(&mut db, d.path(), "Svc.cs");
+    check_ns_local(&with_decoy, &db);
+    assert_eq!(
+        snapshot(&mut Store::memory().unwrap(), d.path(), "Svc.cs"),
+        with_decoy
+    );
+    let with_decoy_snapshot = db.snapshot("sample").unwrap().unwrap();
+    fs::write(
+        &path,
+        wrapped.replace("lg.Log();", "lg = new Logger(); lg.Log();"),
+    )
+    .unwrap();
+    let absent = snapshot(&mut db, d.path(), "Svc.cs");
+    assert!(namespace_links(&absent).is_empty());
+    assert_eq!(
+        snapshot(&mut Store::memory().unwrap(), d.path(), "Svc.cs"),
+        absent
+    );
+    fs::write(&path, &wrapped).unwrap();
+    assert_eq!(snapshot(&mut db, d.path(), "Svc.cs"), with_decoy);
+    assert_eq!(db.snapshot("sample").unwrap().unwrap(), with_decoy_snapshot);
+    fs::remove_file(&decoy).unwrap();
+    assert_eq!(snapshot(&mut db, d.path(), "Svc.cs"), g);
+    assert_eq!(db.snapshot("sample").unwrap().unwrap(), before);
+    fs::write(&path, CS_NS_LOCAL).unwrap();
+    let global = snapshot(&mut db, d.path(), "Svc.cs");
+    assert!(namespace_links(&global).is_empty());
+    assert!(ids(&global).contains(&("Use::Run".into(), "calls".into(), "Logger::Log".into())));
+    assert_eq!(
+        snapshot(&mut Store::memory().unwrap(), d.path(), "Svc.cs"),
+        global
+    );
+    fs::write(&path, &wrapped).unwrap();
+    assert_eq!(snapshot(&mut db, d.path(), "Svc.cs"), g);
+    assert_eq!(db.snapshot("sample").unwrap().unwrap(), before);
+    assert!(
+        !index(&mut db, d.path(), "sample", &Default::default())
+            .unwrap()
+            .published
+    );
+}
+#[test]
+fn csharp_block_namespace_implicit_local_refuses_unproved_authority() {
+    let d = tempdir().unwrap();
+    let path = d.path().join("Svc.cs");
+    let decoy = d.path().join("Decoy.cs");
+    let wrapped = block_ns(CS_NS_LOCAL);
+    fs::write(&path, &wrapped).unwrap();
+    let mut db = Store::memory().unwrap();
+    let g = snapshot(&mut db, d.path(), "Svc.cs");
+    check_ns_local(&g, &db);
+    for variant in [
+        wrapped.replace("public void Log", "private void Log"),
+        wrapped.replace("public void Log", "public static void Log"),
+        wrapped.replace("lg.Log();", "lg = new Logger(); lg.Log();"),
+        wrapped.replace("new Logger()", "new Logger { }"),
+        wrapped.replace("var lg", "Logger lg"),
+        wrapped.replace("class Logger {", "partial class Logger {"),
+        format!("namespace Outer {{\n{wrapped}}}\n"),
+        format!("using System;\n{wrapped}"),
+    ] {
+        fs::write(&path, &variant).unwrap();
+        let absent = snapshot(&mut db, d.path(), "Svc.cs");
+        assert!(namespace_links(&absent).is_empty(), "{variant}");
+    }
+    fs::write(&path, &wrapped).unwrap();
+    for source in [
+        "namespace Elsewhere { class Logger {} }\n",
+        "namespace Product { class var {} }\n",
+        "class var {}\n",
+    ] {
+        fs::write(&decoy, source).unwrap();
+        let absent = snapshot(&mut db, d.path(), "Svc.cs");
+        assert!(namespace_links(&absent).is_empty(), "{source}");
+        // Both actual raw observations remain, yet no other call authority
+        // may guess a target at the managed member coordinate.
+        let raw = db.raw_cache("sample").unwrap();
+        let f = &raw.iter().find(|(_, f)| f.path == "Svc.cs").unwrap().1;
+        let refs = f
+            .references
+            .iter()
+            .filter(|r| r.reference_kind == "calls" && r.reference_name == "lg.Log")
+            .collect::<Vec<_>>();
+        let [r] = refs.as_slice() else {
+            panic!("raw call missing")
+        };
+        assert!(
+            !absent.edges.iter().any(|e| e.kind == "calls"
+                && e.source == r.from_node_id
+                && e.line == Some(r.line)
+                && e.column == Some(r.column)),
+            "arbitrary fallback: {source}"
+        );
+    }
+    fs::remove_file(&decoy).unwrap();
+    assert_eq!(snapshot(&mut db, d.path(), "Svc.cs"), g);
+}
+#[test]
+fn csharp_block_namespace_implicit_local_scip_covered() {
+    use prost::Message;
+    #[derive(Clone, PartialEq, Message)]
+    struct Doc {
+        #[prost(string, tag = "1")]
+        path: String,
+        #[prost(string, tag = "5")]
+        text: String,
+        #[prost(int32, tag = "6")]
+        encoding: i32,
+    }
+    #[derive(Clone, PartialEq, Message)]
+    struct Idx {
+        #[prost(message, repeated, tag = "2")]
+        documents: Vec<Doc>,
+    }
+    let d = tempdir().unwrap();
+    let root = d.path().join("repo");
+    fs::create_dir(&root).unwrap();
+    let wrapped = block_ns(CS_NS_LOCAL);
+    fs::write(root.join("Svc.cs"), &wrapped).unwrap();
+    let mut db = Store::memory().unwrap();
+    let g = snapshot(&mut db, &root, "Svc.cs");
+    check_ns_local(&g, &db);
+    let scip = d.path().join("test.scip");
+    fs::write(
+        &scip,
+        Idx {
+            documents: vec![Doc {
+                path: "Svc.cs".into(),
+                text: wrapped,
+                encoding: 1,
+            }],
+        }
+        .encode_to_vec(),
+    )
+    .unwrap();
+    index(
+        &mut db,
+        &root,
+        "sample",
+        &IndexOptions {
+            scip: vec![scip],
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert!(db
+        .snapshot("sample")
+        .unwrap()
+        .unwrap()
+        .files
+        .iter()
+        .all(|f| namespace_links(f).is_empty()));
+}
