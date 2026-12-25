@@ -81,5 +81,6 @@ def smoke(binary, plugin):
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binary",type=Path)
+    parser.add_argument("--plugin", type=Path, default=ROOT/"plugin", help="matching installed or source plugin directory")
     opt=parser.parse_args()
-    smoke(opt.binary.resolve(strict=True), ROOT/"plugin")
+    smoke(opt.binary.resolve(strict=True), opt.plugin.resolve(strict=True))

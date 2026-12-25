@@ -136,9 +136,14 @@ jobs:
           case "$version" in HEAD-*) rev=${version#HEAD-} ;; *) echo "not a HEAD keg" >&2; exit 1 ;; esac
           case "$rev" in ''|*[!0-9a-fA-F]*) echo "invalid keg commit" >&2; exit 1 ;; esac
           test "$(git rev-parse --verify "${rev}^{commit}")" = "$GITHUB_SHA"
+          ruby_bin="$(brew --repository)/Library/Homebrew/vendor/portable-ruby/current/bin/ruby"
+          if [[ ! -x "$ruby_bin" ]]; then ruby_bin=$(command -v ruby); fi
+          "$ruby_bin" -c Formula/codeweave.rb
+          "$ruby_bin" packaging/check_head_client_assets.rb Formula/codeweave.rb
           brew test --HEAD zanedonovan/codeweave/codeweave
           python3 crates/cli/tests/smoke_http.py "$keg/bin/codeweave"
-          python3 verification/clients/plugin_stdio.py "$keg/bin/codeweave"
+          python3 packaging/client_assets.py "$PWD" "$keg/share/codeweave"
+          python3 verification/clients/plugin_stdio.py "$keg/bin/codeweave" --plugin "$keg/share/codeweave/plugin"
   verify:
     runs-on: ubuntu-24.04
     needs: [native]

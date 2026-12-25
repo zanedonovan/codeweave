@@ -1,0 +1,5 @@
+## Design
+
+`packaging/client-assets.txt` enumerates exact source-relative file paths including hidden plugin/marketplace manifests, both service examples, client documentation and the manifest itself. The HEAD formula validates bounded, sorted, unique canonical paths, rejects case-folded leaf/ancestor collisions, refuses linked or nonregular entries and installs only the named files under `pkgshare`, preserving the relative topology. The matched marketplace root remains the installed shared data directory. The copies are inert data; no client's configuration directory or OS service manager is touched.
+
+A Python verification helper uses the same manifest to compare installed file names and bytes, reject extra directories/files and refuse links in the asset tree. The existing native HEAD verification step invokes it against the actual installed keg and then performs the existing stdio plugin smoke with the installed plugin path. A separate local Ruby harness exercises the formula copy method with a temporary staging tree without claiming a Homebrew installation. Archive packing and the existing generated stable formula tail are unchanged in this slice.

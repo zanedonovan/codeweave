@@ -1,0 +1,16 @@
+.agents/plugins/marketplace.json
+docs/clients.md
+docs/service/codeweave.service.example
+docs/service/local.codeweave.plist.example
+packaging/client-assets.txt
+plugin/.antigravity-plugin/plugin.json
+plugin/.codex-plugin/plugin.json
+plugin/.mcp.json
+plugin/README.md
+plugin/mcp.json
+plugin/mcp_config.json
+plugin/pi/README.md
+plugin/pi/index.js
+plugin/pi/package.json
+plugin/plugin.json
+plugin/skills/codeweave/SKILL.md

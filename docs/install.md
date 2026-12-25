@@ -17,7 +17,16 @@ The initial formula builds the current development branch; it is not a stable re
 
 ## Matching client plugins and service templates
 
-The HEAD formula and native release archives install executables, **not** the [client plugin](../plugin/) or the [launchd/systemd examples](service/). A binary does not require either. If you want one, use the matching source revision and inspect it first; do not install plugins or start services merely by downloading a release.
+New HEAD installs include the inert client plugin, Codex marketplace descriptor, service examples, and client instructions from the same staged source commit. Locate the installed asset root without guessing the keg version:
+
+```sh
+assets="$(brew --prefix zanedonovan/codeweave/codeweave)/share/codeweave"
+cat "$assets/packaging/client-assets.txt"
+```
+
+The assets remain inert until you choose to use them. The marketplace root is `$assets` (the hidden `.agents/plugins/marketplace.json` points to `./plugin`), the Antigravity plugin is `$assets/plugin`, the Pi package is `$assets/plugin/pi`, the examples are `$assets/docs/service/`, and instructions are `$assets/docs/clients.md`. The bundled client instructions are not a complete offline documentation site; links to other source or vendor documentation may require the matching checkout or network access. Use the host client's explicit install/remove operation, and review and edit service templates before selecting your OS supervisor. Homebrew does not configure a client, install a vendor plugin, register a marketplace, or start a service automatically. Updating the keg does not reload an already installed vendor plugin cache.
+
+The earlier HEAD formula and current standalone native release archive layout do not bundle these assets. Use the matching source revision and inspect it first if your installed keg lacks the manifest. Do not mix assets from today's branch tip with an older binary.
 
 For a **published stable release**, substitute the exact tag of your archive (do not use this command to infer a stable release exists):
 
@@ -54,7 +63,7 @@ You need Rust, a C/C++ toolchain and CMake available during the build. No Google
 
 ## Release maintenance
 
-[Native release candidates](../.github/workflows/release-candidates.yml) builds on the four matching [GitHub-hosted runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners): macOS 15 arm64 and Intel, Ubuntu 24.04 arm64 and x86_64. Each runner checks its native target, runs the workspace tests and tests the actual release binary with the real stdio/HTTP bridge. A separate four-platform CI job installs and tests the HEAD formula using a local Git mirror fixed at the candidate commit, not a moving branch. The Linux artifacts target glibc on the build platform; they are not static musl builds. The runner labels do **not** establish minimum supported macOS or glibc versions. Check each release's published artifact: inspect Mach-O deployment target with `vtool -show-build` (or `otool -l`) and ELF interpreter/GLIBC symbol requirements with `readelf -l --version-info`; confirm by actually running on the oldest OS being claimed. macOS binaries are not claimed signed or notarized. The compressed native downloads contain `codeweave`; the source formula installs both executable names.
+[Native release candidates](../.github/workflows/release-candidates.yml) builds on the four matching [GitHub-hosted runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners): macOS 15 arm64 and Intel, Ubuntu 24.04 arm64 and x86_64. Each runner checks its native target, runs the workspace tests and tests the actual release binary with the real stdio/HTTP bridge. A separate four-platform CI job installs and tests the HEAD formula using a local Git mirror fixed at the candidate commit, not a moving branch. The Linux artifacts target glibc on the build platform; they are not static musl builds. The runner labels do **not** establish minimum supported macOS or glibc versions. Check each release's published artifact: inspect Mach-O deployment target with `vtool -show-build` (or `otool -l`) and ELF interpreter/GLIBC symbol requirements with `readelf -l --version-info`; confirm by actually running on the oldest OS being claimed. macOS binaries are not claimed signed or notarized. The current compressed native download layout contains `codeweave`; the source formula installs both executable names and, in new HEAD installs, the explicitly enumerated client/service assets. The HEAD matrix checks their installed file names and bytes against the exact candidate source and then exercises the installed plugin configuration through the binary.
 
 A pushed version tag must match the CLI package version. Tags and manual validation produce CI artifacts, not public releases. Verification requires exactly one archive per target and checks the SHA256 manifest and each Mach-O/ELF architecture. Checksums prove consistency, not publisher identity. A maintainer can explicitly select a matching tag with `stage_draft`: only after all strict gates pass can this create a **draft**. No job publishes or overwrites a GitHub release.
 
