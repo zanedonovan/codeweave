@@ -231,6 +231,27 @@ print(json.dumps([plain,adopted,timed]))
                 with self.assertRaisesRegex(RuntimeError,"differs from tracked"):
                     runner.tracked_digest(root,"control.py")
 
+    def test_adaptive_controls_are_separate_test_only_not_removed_from_inventory(self):
+        root=ENTRY.parents[1]
+        spec=importlib.util.spec_from_file_location("coverage_grouping",root/"verification/quality/coverage.py")
+        runner=importlib.util.module_from_spec(spec);spec.loader.exec_module(runner)
+        qa="crates/core/src/query/adaptive_controls.rs"
+        production="crates/core/src/adaptive_context.rs"
+        adjacent="crates/core/src/query.rs"
+        decoy="crates/core/src/query/adaptive_controls_helpers.rs"
+        self.assertIn("#[cfg(test)]\nmod adaptive_controls;",(root/adjacent).read_text())
+        self.assertTrue((root/qa).is_file())
+        files={production:{"lines":{"hit":35,"total":266}},
+               adjacent:{"lines":{"hit":1,"total":3}},
+               qa:{"lines":{"hit":100,"total":100}},
+               decoy:{"lines":{"hit":0,"total":1}}}
+        strict,separate=runner.split_first_party(files)
+        self.assertEqual(set(strict),{production,adjacent,decoy})
+        self.assertEqual(separate,{qa:files[qa]})
+        self.assertEqual({**strict,**separate},files)
+        self.assertEqual(sum(f["lines"]["total"] for f in strict.values()),270)
+        self.assertEqual(sum(f["lines"]["total"] for f in files.values()),370)
+
     def test_artifact_inventory_missing_workspace_object_fails_closed(self):
         coverage=ENTRY.parents[1]/"verification/quality/coverage.py"
         spec=importlib.util.spec_from_file_location("coverage_inventory",coverage)

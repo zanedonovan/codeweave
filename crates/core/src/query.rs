@@ -991,3 +991,6 @@ fn explore_mode(
     };
     Ok(result)
 }
+
+#[cfg(test)]
+mod adaptive_controls;

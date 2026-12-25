@@ -294,6 +294,16 @@ def operational_controls(root,work):
             'scope':'Direct shared LLVM profiles only. Nested Git hooks clear ambient profile variables; their absent profiles are not credited.',
             'ownership':'Linux child subreaper and exact direct-child pidfds; no post-reap or PGID signals'}
 
+def split_first_party(files):
+    # Explicit separate modules included exclusively through #[cfg(test)].
+    # Preserve the input roster; these counters still remain in all-Rust and
+    # per-file evidence and are separately reported.
+    test_only={'crates/cli/src/http_tests.rs','crates/cli/src/lifecycle/watch_events_test.rs','crates/indexer/src/overlay/tests.rs',
+               'crates/indexer/src/goframe/bounds.rs','crates/indexer/src/resolution/bounds.rs',
+               'crates/core/src/query/adaptive_controls.rs'}
+    return ({k:v for k,v in files.items() if k not in test_only},
+            {k:files[k] for k in sorted(test_only) if k in files})
+
 def summarize(root,build,profiles,upstream,extra=None,target_scope=None,external_controls=None):
     llvm=llvm_dir()
     with tempfile.TemporaryDirectory() as tmp:
@@ -324,13 +334,8 @@ def summarize(root,build,profiles,upstream,extra=None,target_scope=None,external
     for name in sorted(files):groups[group(name)][name]=files[name]
     def agg(v):
         return {k:{'hit':sum(x[k]['hit'] for x in v.values()),'total':sum(x[k]['total'] for x in v.values())} for k in KEYS}
-    # These modules are included exclusively via #[cfg(test)], even though their
-    # paths are under src/. Keep the historical grouping above and give a stricter
-    # tally; don't drop either set of counters from the exported per-file evidence.
-    test_only={'crates/cli/src/http_tests.rs','crates/cli/src/lifecycle/watch_events_test.rs','crates/indexer/src/overlay/tests.rs',
-               'crates/indexer/src/goframe/bounds.rs','crates/indexer/src/resolution/bounds.rs'}
-    strict={k:v for k,v in groups['first_party_rust'].items() if k not in test_only}
-    return {'strict_first_party_without_separate_test_modules':agg(strict),'test_only_modules_under_src':{k:files[k] for k in sorted(test_only) if k in files},'commit':cmd('git','-C',root,'rev-parse','HEAD'),'rustc':cmd('rustc','--version'),'llvm':cmd(llvm/'llvm-cov','--version').splitlines()[1].strip(),'method':'Rust workspace code (including Rust build scripts), LLVM source instrumentation, -Z coverage-options=branch/RUSTC_BOOTSTRAP=1, -C link-dead-code, debug with locked dependencies. Build plus cargo test --workspace; no denominator substitution for missing instrumentation. Includes embedded #[cfg(test)] blocks unless split out of production files. Branch counts are LLVM instrumentable branches, not MC/DC proof.','exclusions':'Registry dependencies, generated parser C/scanners and non-Rust support utilities are not part of this Rust coverage number. Tests/examples reported separately. Original-derived kernel shown separately, not silently discarded.','target_scope':target_scope,'external_controls':external_controls,'workspace_executables':len(exes),'profile_process_files':len(pr),'not_in_export':[str(p.relative_to(root)) for p in sorted(local) if str(p.relative_to(root)) not in files],'groups':{g:agg(fs) for g,fs in sorted(groups.items())},'per_file':files}
+    strict,test_only=split_first_party(groups['first_party_rust'])
+    return {'strict_first_party_without_separate_test_modules':agg(strict),'test_only_modules_under_src':test_only,'commit':cmd('git','-C',root,'rev-parse','HEAD'),'rustc':cmd('rustc','--version'),'llvm':cmd(llvm/'llvm-cov','--version').splitlines()[1].strip(),'method':'Rust workspace code (including Rust build scripts), LLVM source instrumentation, -Z coverage-options=branch/RUSTC_BOOTSTRAP=1, -C link-dead-code, debug with locked dependencies. Build plus cargo test --workspace; no denominator substitution for missing instrumentation. Includes embedded #[cfg(test)] blocks unless split out of production files. Branch counts are LLVM instrumentable branches, not MC/DC proof.','exclusions':'Registry dependencies, generated parser C/scanners and non-Rust support utilities are not part of this Rust coverage number. Tests/examples reported separately. Original-derived kernel shown separately, not silently discarded.','target_scope':target_scope,'external_controls':external_controls,'workspace_executables':len(exes),'profile_process_files':len(pr),'not_in_export':[str(p.relative_to(root)) for p in sorted(local) if str(p.relative_to(root)) not in files],'groups':{g:agg(fs) for g,fs in sorted(groups.items())},'per_file':files}
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('action',choices=['run','summarize']);parser.add_argument('--root',type=Path,required=True);parser.add_argument('--upstream',type=Path,required=True);parser.add_argument('--work',type=Path,required=True);parser.add_argument('--build-jsonl',type=Path);parser.add_argument('--profiles',type=Path);parser.add_argument('--output',type=Path);parser.add_argument('--full-export',type=Path)
     a=parser.parse_args();root=a.root.resolve();work=a.work.resolve()
