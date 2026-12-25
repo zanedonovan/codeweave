@@ -277,11 +277,11 @@ jobs:
         continue-on-error: true
         shell: bash
         run: |
-          set -uo pipefail
+          set -euo pipefail
           evidence="$RUNNER_TEMP/reference-evidence"
+          rc=0
           python3 verification/quality/run_reference.py --binary "$RUNNER_TEMP/codeweave" --upstream "$PWD/.reference" \
-            --out "$evidence/measurements" > "$evidence/raw-inclusion.log" 2>&1
-          rc=$?
+            --out "$evidence/measurements" > "$evidence/raw-inclusion.log" 2>&1 || rc=$?
           cat "$evidence/raw-inclusion.log"
           printf '%s\n' "$rc" > "$evidence/raw-exit-code"
           if [[ "$rc" == 0 ]]; then echo "Raw exact inclusion: PASS" >> "$GITHUB_STEP_SUMMARY"

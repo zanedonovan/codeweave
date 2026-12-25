@@ -2,6 +2,11 @@
 from fnmatch import fnmatchcase
 from pathlib import Path
 import re
+import os
+import shutil
+import subprocess
+import tempfile
+import textwrap
 import unittest
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -168,6 +173,44 @@ class NativeLanes(unittest.TestCase):
         self.assertIn("name: candidate-original-body-evidence-${{ github.run_attempt }}", full)
         self.assertIn("name: candidate-full-local-parity-${{ github.run_attempt }}", full)
         self.assertIn("if: always()", full)
+
+    def test_raw_reference_exit_record_survives_actions_errexit(self):
+        # Execute the actual workflow body, never the real reference runner.
+        # GitHub's named bash shell starts with -e even before its first line.
+        step = job(CANDIDATE, "source-truth").split("        id: raw\n", 1)[1]
+        step = step.split("      - name:", 1)[0]
+        self.assertIn("shell: bash", step)
+        body = textwrap.dedent(step.split("        run: |\n", 1)[1])
+        bash = shutil.which("bash")
+        self.assertIsNotNone(bash, "bash is required for the Actions shell regression")
+        for rc in (0, 1, 2):
+            with self.subTest(raw_exit=rc), tempfile.TemporaryDirectory(prefix="raw exit ") as directory:
+                root = Path(directory)
+                fake_bin = root / "fake bin"
+                fake_bin.mkdir()
+                fake = fake_bin / "python3"
+                fake.write_text('#!/bin/sh\nprintf "raw fixture exit %s\\n" "$FIXTURE_RC"\nexit "$FIXTURE_RC"\n')
+                fake.chmod(0o700)
+                runner = root / "runner temp"
+                evidence = runner / "reference-evidence"
+                evidence.mkdir(parents=True)
+                summary = root / "step summary"
+                project = root / "source checkout"
+                project.mkdir()
+                env = {"PATH": str(fake_bin) + os.pathsep + os.defpath,
+                       "RUNNER_TEMP": str(runner), "GITHUB_STEP_SUMMARY": str(summary),
+                       "FIXTURE_RC": str(rc)}
+                result = subprocess.run([bash, "--noprofile", "--norc", "-e", "-o", "pipefail", "-c", body],
+                                        cwd=project, env=env, capture_output=True, text=True, timeout=15)
+                self.assertEqual(result.returncode, rc, result.stderr)
+                expected = f"raw fixture exit {rc}\n"
+                self.assertEqual((evidence / "raw-inclusion.log").read_text(), expected)
+                self.assertEqual(result.stdout, expected)
+                self.assertEqual((evidence / "raw-exit-code").read_text(), f"{rc}\n")
+                if rc == 0:
+                    self.assertIn("Raw exact inclusion: PASS", summary.read_text())
+                else:
+                    self.assertIn(f"**FAIL** (exit {rc})", summary.read_text())
 
     def test_real_native_dependencies_and_test_boundaries(self):
         head=job(CANDIDATE,"brew-native")
