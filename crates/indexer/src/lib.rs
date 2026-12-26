@@ -102,7 +102,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.115";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.116";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -318,6 +318,7 @@ fn index_impl(
         .map(|e| e.path.clone())
         .collect();
     let mut razor_authority = corpus.razor_authority;
+    let mut cfml_authority = corpus.cfml_authority;
     let razor_admitted: BTreeSet<_> = corpus.files.iter().filter(|e| e.language == "razor").map(|e| e.path.clone()).collect();
     let mixed_razor_enabled = razor_authority.enabled() && razor_admitted.len() <= corpus::MAX_RAZOR_SOURCES
         && csharp_admitted.len() <= 4096;
@@ -351,6 +352,7 @@ fn index_impl(
         let certified_razor = (mixed_razor_enabled && entry.language == "razor")
             .then(|| razor_authority.read_source(&corpus.dir, &path)).flatten();
         let mixed_razor_source = certified_razor.is_some();
+        let certified_cfml = (entry.language == "cfml").then(|| cfml_authority.read(&corpus.dir, &path)).flatten();
         let certified_arkui = (entry.language == "arkts" && arkts_package::route_source(&path)
             && !docs.contains_key(&path) && !arkui_capture_overflow)
             .then(|| held_names::read(&corpus.dir, &path, Kind::ArkuiSource)).flatten();
@@ -364,11 +366,12 @@ fn index_impl(
             certified_arkui,
             certified_python,
             certified_razor,
+            certified_cfml,
         ) {
-            (Some((bytes, stamp)), _, _, _, _, _, _) => (bytes, Some(stamp), None, None),
-            (_, Some((bytes, stamp)), _, _, _, _, _) => (bytes, None, Some(stamp), None),
-            (_, _, Some(bytes), _, _, _, _) | (_, _, _, Some(bytes), _, _, _) | (_, _, _, _, _, Some(bytes), _) | (_, _, _, _, _, _, Some(bytes)) => (bytes, None, None, None),
-            (_, _, _, _, Some((bytes, stamp)), _, _) => (bytes, None, None, Some(stamp)),
+            (Some((bytes, stamp)), _, _, _, _, _, _, _) => (bytes, Some(stamp), None, None),
+            (_, Some((bytes, stamp)), _, _, _, _, _, _) => (bytes, None, Some(stamp), None),
+            (_, _, Some(bytes), _, _, _, _, _) | (_, _, _, Some(bytes), _, _, _, _) | (_, _, _, _, _, Some(bytes), _, _) | (_, _, _, _, _, _, Some(bytes), _) | (_, _, _, _, _, _, _, Some(bytes)) => (bytes, None, None, None),
+            (_, _, _, _, Some((bytes, stamp)), _, _, _) => (bytes, None, None, Some(stamp)),
             _ => (
                 corpus::read(&corpus.dir, Path::new(&path), corpus::SOURCE_LIMIT)?,
                 None,
@@ -820,6 +823,8 @@ fn index_impl(
     }
     ts_nominal.frame(&mut hasher)?;
     let mut java_imported_receiver_links = java_parameters.finish(&files, &covered);
+    let mut cfml_mapped = resolution::mapped_cfml_links(&files, &covered, &cfml_authority);
+    let mut cfml_mapping_used = false;
     let (edges, attempted) = resolution::resolve(
         &files,
         &covered,
@@ -849,6 +854,18 @@ fn index_impl(
         if !covered.contains(f.path.as_str()) {if let Some(direct)=direct_calls.get(&f.path){direct.mark(&mut e);}}
         if let Some(mut links) = local_links.remove(&f.path) {
             e.append(&mut links);
+        }
+        if let Some(links) = cfml_mapped.remove(&f.path) {
+            let selected: Vec<_> = links.into_iter().filter(|link| {
+                !f.edges.iter().chain(&e).any(|edge| edge.source == link.source
+                    && edge.kind == link.kind && edge.line == link.line && edge.column == link.column)
+            }).collect();
+            if !selected.is_empty() {
+                cfml_mapping_used = true;
+                frame(&mut hasher, b"cfml-literal-application-mapping-v1");
+                frame(&mut hasher, &serde_json::to_vec(&selected)?);
+                e.extend(selected);
+            }
         }
         if let Some(links) = go_cross_receivers.links.remove(&f.path) {
             let mut selected = Vec::new();
@@ -973,6 +990,7 @@ fn index_impl(
     mediatr::Bridge::recheck_qualified_scopes(&corpus.dir, &qualified_scope_fence)?;
     razor_links.recheck(&corpus.dir)?;
     razor_authority.recheck(&corpus.dir, &razor_links.mixed_scopes.values().filter_map(|s| s.strip_prefix("project:")).collect())?;
+    if cfml_mapping_used { cfml_authority.recheck(&corpus.dir)?; }
     csharp_authority.recheck(
         &corpus.dir,
         &qualified_scope_fence.values().chain(razor_links.mixed_scopes.values()).map(String::as_str).collect(),

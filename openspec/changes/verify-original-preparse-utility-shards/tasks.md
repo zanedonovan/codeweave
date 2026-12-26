@@ -3,4 +3,4 @@
 - [x] Independent read-only prebuild review; guarded local Python role/custody regression 71/71, pinned source-only audit 56 declarations / 227 matcher sites and three negative altered-source controls. Two observer assumptions were rejected and corrected without source changes.
 - [x] Actual Rust example tests 3/3, selected compiled wrong-rule mutation caught and exact source restoration passes 3/3.
 - [x] Strict OpenSpec 256/256 isolated, 257/257 integrated and final independent evidence review.
-- [ ] Hosted same-attempt actual native/reference replay; retain raw failures and all prior qualified pairs.
+- [x] Hosted same-attempt actual native/reference replay: 56 new green pairs, all 1,096 prior qualified pairs and raw outcomes conserved.

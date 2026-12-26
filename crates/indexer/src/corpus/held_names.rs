@@ -6,6 +6,7 @@ use cap_std::fs::Dir;
 pub(crate) enum Kind {
     Rust,
     Csharp,
+    CfmlSource,
     RazorSource,
     RazorProject,
     RazorBuildMarker,
@@ -141,6 +142,9 @@ mod sys {
         }
         match kind {
             Kind::Directory | Kind::Csharp => true,
+            Kind::CfmlSource => path.len() <= 1024 && path.split('/').all(|c| {
+                !c.starts_with('.') && c.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-' | b'.'))
+            }) && path.rsplit_once('.').is_some_and(|(_, ext)| ext.eq_ignore_ascii_case("cfc")),
             Kind::RazorSource | Kind::RazorProject | Kind::RazorBuildMarker => {
                 let plain = path.len() <= 1024 && path.split('/').all(|c| {
                     !c.starts_with('.') && c.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-' | b'.'))
@@ -386,6 +390,17 @@ pub(crate) fn read_express(dir: &Dir, path: &str, expected: &Observation) -> Opt
     #[cfg(not(target_os = "linux"))]
     {
         let _ = (dir, path, expected);
+        None
+    }
+}
+pub(crate) fn read_cfml(dir: &Dir, path: &str, expected: &Observation, limit: u64) -> Option<Vec<u8>> {
+    #[cfg(target_os = "linux")]
+    {
+        sys::read(dir, path, Kind::CfmlSource, Some(expected), limit).map(|(bytes, _)| bytes)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = (dir, path, expected, limit);
         None
     }
 }

@@ -1,0 +1,4 @@
+- [x] Observe pinned old archive and actual native pinned CFScript grammar on exact fixtures.
+- [x] Implement bounded held mapping and exact source-site/target proof, with independent prebuild review.
+- [x] Run focused and existing regression tests, compiled mutation/restoration, actual external candidate comparison.
+- [x] Strict OpenSpec 260/260 isolated, 262/262 integrated, factual changelog and independent final review.

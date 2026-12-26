@@ -741,6 +741,11 @@ pub fn go_owners(fs: &mut [GraphFile], pkgs: &BTreeMap<String, String>) {
         });
     }
 }
+pub(crate) fn mapped_cfml_links(
+    fs: &[GraphFile], covered: &BTreeSet<&str>, authority: &crate::corpus::CfmlAuthority,
+) -> BTreeMap<String, Vec<Edge>> {
+    cfml::mapped_links(fs, covered, authority)
+}
 pub fn resolve(
     fs: &[GraphFile],
     covered: &BTreeSet<&str>,

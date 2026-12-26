@@ -2,6 +2,8 @@
 pub mod analysis;
 pub(crate) mod held_names;
 mod csharp_authority;
+mod cfml_authority;
+pub(crate) use cfml_authority::Authority as CfmlAuthority;
 mod razor_authority;
 pub(crate) use razor_authority::{Authority as RazorAuthority, MAX_SOURCES as MAX_RAZOR_SOURCES};
 pub(crate) use csharp_authority::Authority as CsharpAuthority;
@@ -174,6 +176,7 @@ pub(crate) struct Corpus {
     pub java_omissions: JavaOmissions,
     pub csharp_authority: CsharpAuthority,
     pub razor_authority: RazorAuthority,
+    pub cfml_authority: CfmlAuthority,
     pub report: Census,
 }
 fn matcher(root: &Path, lines: &[String]) -> Result<Gitignore> {
@@ -242,6 +245,7 @@ fn scan_with(
     let python_manifest = crate::import_evidence::python_roots::Admission::before_walk(&dir, capture_csharp);
     let csharp_authority = CsharpAuthority::new(&dir, capture_csharp);
     let razor_authority = RazorAuthority::new(capture_csharp);
+    let cfml_authority = CfmlAuthority::new(&dir, capture_csharp);
     let cfg = ProjectPolicy::load(&dir)?;
     let patterns: Vec<_> = cfg
         .exclude
@@ -269,6 +273,7 @@ fn scan_with(
         java_omissions: JavaOmissions::default(),
         csharp_authority,
         razor_authority,
+        cfml_authority,
         capture_express: capture_csharp && rank_stamps[1].is_some(),
         rank_admitted: [false; 2],
         python_manifest,
@@ -292,6 +297,7 @@ fn scan_with(
         java_omissions,
         csharp_authority,
         razor_authority,
+        cfml_authority,
         aux_paths,
         rank_admitted,
         python_manifest,
@@ -316,6 +322,7 @@ fn scan_with(
             java_omissions,
             csharp_authority,
             razor_authority,
+            cfml_authority,
             report,
             aux_paths,
             rank_stamps,
@@ -340,6 +347,7 @@ struct Scanner<'a> {
     java_omissions: JavaOmissions,
     csharp_authority: CsharpAuthority,
     razor_authority: RazorAuthority,
+    cfml_authority: CfmlAuthority,
     capture_express: bool,
     aux_paths: BTreeMap<String, AuxIdentity>,
     rank_admitted: [bool; 2],
@@ -458,6 +466,7 @@ impl Scanner<'_> {
         let before = stack.len();
         self.csharp_authority.visit(self.dir, rel);
         self.razor_authority.visit(self.dir, rel);
+        self.cfml_authority.visit(self.dir, rel);
         add_rules(stack, self.dir, self.root, rel)?;
         let mut entries = self
             .dir
@@ -611,6 +620,7 @@ impl Scanner<'_> {
                 self.java_omissions.0.record(&p, false);
             }
             if lang == "razor" { self.razor_authority.admit_source(self.dir, &s, &entry_meta); }
+            if lang == "cfml" { self.cfml_authority.admit(self.dir, &s, &entry_meta); }
             if lang == "csharp" {
                 self.csharp_authority.admit(self.dir, &s, &entry_meta);
             }

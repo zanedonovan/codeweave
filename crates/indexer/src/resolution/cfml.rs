@@ -1,6 +1,7 @@
 //! Exact source navigation within the admitted checkout. No ColdFusion mapping,
 //! runtime class loader, DI registry, last-component matching or method-name join.
 mod spelling;
+mod mapping;
 use super::{norm, Edge, GraphFile, Node, Reference};
 use spelling::{file_key, ident};
 use std::collections::{BTreeMap, BTreeSet};
@@ -73,8 +74,11 @@ fn contains(es: &[Edge], source: &str, target: &str) -> bool {
 }
 impl<'a> Files<'a> {
     pub fn new(fs: &'a [GraphFile]) -> Self {
+        Self::from_files(fs.iter())
+    }
+    fn from_files(fs: impl Iterator<Item = &'a GraphFile>) -> Self {
         let mut entries = BTreeMap::new();
-        for f in fs.iter().filter(|f| {
+        for f in fs.filter(|f| {
             f.path
                 .rsplit_once('.')
                 .is_some_and(|(_, x)| x.eq_ignore_ascii_case("cfc"))
@@ -177,6 +181,14 @@ impl<'a> Files<'a> {
             }
         }
         let dst = self.entries.get(&key)?.as_ref()?;
+        Self::target_component(src, dst, r, member, factory_arity, named_import, covered)
+    }
+
+    fn target_component(
+        src: &Component<'_>, dst: &Component<'_>, r: &Reference,
+        member: Option<&str>, factory_arity: Option<u64>, named_import: bool,
+        covered: &BTreeSet<&str>,
+    ) -> Option<(String, &'static str)> {
         if covered.contains(dst.path) {
             return None;
         }
@@ -222,6 +234,77 @@ impl<'a> Files<'a> {
             (dst.class.kind == want).then(|| (dst.class.id.clone(), "cfml-component-path"))
         }
     }
+}
+
+const MAX_MAPPED_SITES: usize = 2048;
+
+pub(super) fn mapped_links(
+    fs: &[GraphFile], covered: &BTreeSet<&str>, authority: &crate::corpus::CfmlAuthority,
+) -> BTreeMap<String, Vec<Edge>> {
+    let empty = BTreeMap::new();
+    if !authority.ready() || covered.contains("Application.cfc") { return empty; }
+    // All participating bodies already came through original admission; a
+    // bounded source set means hashing and grammar work cannot grow unbounded.
+    let sources: BTreeMap<_,_> = fs.iter().filter(|f| f.language == "cfml" && !covered.contains(f.path.as_str()) && f.diagnostics.is_empty())
+        .filter_map(|f| authority.text(&f.path,&f.content_hash).map(|text|(f.path.as_str(), (f,text)))).collect();
+    if sources.values().try_fold(0usize, |n,(f,_)|n.checked_add(f.references.len())).is_none_or(|n| n > MAX_MAPPED_SITES) {return empty;}
+    let index = Files::from_files(sources.values().map(|(f,_)|*f));
+    let Some((mapper,mapper_text)) = sources.get("Application.cfc") else {return empty;};
+    let Some(mapper_component) = index.entries.get("application.cfc").and_then(Option::as_ref) else { return empty; };
+    if mapper_component.path != mapper.path || mapper_component.class.kind != "class" || mapper_component.class.scip_symbol.is_some() { return empty; }
+    let Some(map) = mapping::mapping(mapper_text) else { return empty; };
+    // Certify complete direct source/provider scopes once per admitted file.
+    let profiles: BTreeMap<_,_> = sources.iter().filter_map(|(&path,&(f,text))| {
+        let src = index.entries.get(&path.to_ascii_lowercase())?.as_ref()?;
+        if src.path != path || src.class.scip_symbol.is_some() {return None;}
+        mapping::profile(f,text,src.class).map(|p|(path,p))
+    }).collect();
+    let mut result = BTreeMap::new();
+    for (&path, &(f,_)) in &sources {
+        let Some(src) = index.entries.get(&path.to_ascii_lowercase()).and_then(Option::as_ref) else { continue; };
+        let Some(profile) = profiles.get(path) else {continue;};
+        let mut selected = Vec::new();
+        let mut counts = BTreeMap::new();
+        for r in &f.references {
+            *counts.entry((&r.from_node_id, &r.reference_kind, r.line, r.column)).or_insert(0usize) += 1;
+        }
+        for r in &f.references {
+            if counts.get(&(&r.from_node_id,&r.reference_kind,r.line,r.column)) != Some(&1) || !manages(f,r) || r.scip_symbol.is_some() || r.source_file_path.as_deref().is_some_and(|p| p!=path)
+                || index.target(f,r,covered).is_some() { continue; }
+            let (ty, member, basis) = match r.reference_kind.as_str() {
+                "extends" if r.from_node_id == src.class.id && r.candidates.is_empty() && profile.extends_site(r)
+                    => (r.reference_name.as_str(), None, "cfml-mapped-component-path"),
+                "calls" => {
+                    let [hint] = r.candidates.as_slice() else {continue;};
+                    let Some(ty) = hint.strip_prefix("cfml-component:") else {continue;};
+                    let Some((_,member)) = r.reference_name.split_once('.') else {continue;};
+                    let Some(owner) = src.unique_members.get(r.from_node_id.as_str()) else {continue;};
+                    if owner.scip_symbol.is_some() || !ident(member) || !profile.sites.iter().any(|s| s.owner == r.from_node_id && s.ty == ty && s.name == r.reference_name && (s.line,s.column)==(r.line,r.column)) {continue;}
+                    (ty,Some(member),"cfml-mapped-declared-receiver")
+                }
+                _ => continue,
+            };
+            let Some((alias, tail)) = ty.split_once('.') else {continue;};
+            if ty.len() > 512 || !alias.eq_ignore_ascii_case(map.alias) || !tail.split('.').all(ident) {continue;}
+            let Some(ordinary) = file_key(path,ty) else {continue;};
+            let Some(parent) = Path::new(path).parent().and_then(Path::to_str) else {continue;};
+            let near = if parent.is_empty(){ordinary.clone()}else{format!("{parent}/{ordinary}")};
+            if authority.exists(&ordinary) != Some(false) || authority.exists(&near) != Some(false) {continue;}
+            let target_path = format!("{}/{}.cfc",map.directory,tail.replace('.',"/"));
+            let Some((target_file,_)) = sources.get(target_path.as_str()) else {continue;};
+            let Some(provider) = profiles.get(target_path.as_str()) else {continue;};
+            let Some(dst) = index.entries.get(&target_path.to_ascii_lowercase()).and_then(Option::as_ref) else {continue;};
+            if dst.path != target_file.path || src.path == dst.path || dst.class.scip_symbol.is_some() {continue;}
+            let Some((target,_)) = Files::target_component(src,dst,r,member,None,false,covered) else {continue;};
+            if member.is_some() && (src.class.kind!="class" || dst.class.kind!="class" || !provider.zero_arg_methods.contains(&target)) {continue;}
+            if !target_file.nodes.iter().any(|n| n.id == target && n.scip_symbol.is_none()
+                && (member.is_none() || !matches!(n.metadata["visibility"].as_str(),Some("private" | "package")))) {continue;}
+            selected.push(Edge{source:r.from_node_id.clone(),target,kind:r.reference_kind.clone(),line:Some(r.line),column:Some(r.column),provenance:"heuristic".into(),
+                metadata:serde_json::json!({"basis":basis,"runtimeVerified":false,"mappingEvidence":"root-application-literal","mappingPath":"Application.cfc"})});
+        }
+        if !selected.is_empty(){result.insert(path.to_owned(), selected);}
+    }
+    result
 }
 
 #[cfg(test)]
