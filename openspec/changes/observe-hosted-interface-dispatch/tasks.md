@@ -1,0 +1,4 @@
+- [x] Establish actual repeated legacy evidence and draft scoped independent diagnostic.
+- [x] Implement exact archive, role/probe, source, legacy and owned observer custody; preserve mandatory artifact and failure.
+- [x] Execute guarded synthetic and real wrapper controls, existing evaluator tests, selected mutation and strict OpenSpec; independent review.
+- [ ] Publish verified QA code and run actual same-attempt hosted interface observation; report only separately qualified evidence.
