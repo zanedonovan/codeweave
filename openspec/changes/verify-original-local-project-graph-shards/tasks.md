@@ -1,4 +1,4 @@
 - [x] Reconstruct and verify the four exact literal manifests and source closure audits, 71 candidates.
 - [x] Implement the archive adapter, independent replay binding, strict refusal and checkpoint integration.
 - [x] Execute guarded static, synthetic and mutation controls, independent read-only review and strict OpenSpec validation.
-- [ ] Publish verified QA code and execute actual hosted reference/native archive cohorts; count only qualified pairs.
+- [x] Publish verified QA code and execute actual hosted reference/native archive cohorts; run 51894502579 qualifies 70 distinct pairs (52 green, 18 raw red), L962 unqualified.

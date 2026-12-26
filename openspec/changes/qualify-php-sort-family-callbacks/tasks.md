@@ -1,0 +1,5 @@
+- [x] Observe exact old source-only raw and derived site controls without modifying production.
+- [x] Implement the bounded shared sort-family proof using existing authority and distinct builtin provenance.
+- [x] Independent read-only prebuild review; actual focused Rust tests (10/10) and selected compiled mutation/restoration (3/3 restored). Preserve the initial rejected public caller assertion and test-only correction.
+- [x] Actual old and candidate ordinary CLI public navigation, raw equality, independent shadow, fresh/restore/no-op controls. Preserve the initial rejected null-metadata observer and its correction without repeated old build/index.
+- [x] Independent final read-only review and strict OpenSpec validation. No PHP runtime, unchanged-original parity credit or release gain.

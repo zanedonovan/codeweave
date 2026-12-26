@@ -1,4 +1,4 @@
-//! Direct global usort and shutdown callback values after one certified source-local load.
+//! Direct global sort-family and shutdown callback values after one certified source-local load.
 //! No autoload, include_path, runtime invocation or arbitrary pointer flow.
 use super::*;
 
@@ -9,30 +9,41 @@ const MAX_FUNCTIONS: usize = 128;
 const MAX_SITES: usize = 1024;
 #[derive(Clone, Copy, Eq, Ord, PartialEq, PartialOrd)]
 enum CallbackKind {
-    Comparator,
+    Usort,
+    Uasort,
+    Uksort,
     Shutdown,
 }
 impl CallbackKind {
     fn builtin(self) -> &'static str {
         match self {
-            Self::Comparator => "usort",
+            Self::Usort => "usort",
+            Self::Uasort => "uasort",
+            Self::Uksort => "uksort",
             Self::Shutdown => "register_shutdown_function",
         }
     }
     fn basis(self) -> &'static str {
         match self {
-            Self::Comparator => "php-dir-literal-usort-callback",
+            Self::Usort => "php-dir-literal-usort-callback",
+            Self::Uasort => "php-dir-literal-uasort-callback",
+            Self::Uksort => "php-dir-literal-uksort-callback",
             Self::Shutdown => "php-dir-literal-shutdown-callback",
         }
     }
     fn accepts_provider(self, n: Node, s: &str) -> bool {
         match self {
-            Self::Comparator => comparator(n, s),
+            Self::Usort | Self::Uasort | Self::Uksort => comparator(n, s),
             Self::Shutdown => zero_void_function(n, s),
         }
     }
 }
-const KINDS: [CallbackKind; 2] = [CallbackKind::Comparator, CallbackKind::Shutdown];
+const KINDS: [CallbackKind; 4] = [
+    CallbackKind::Usort,
+    CallbackKind::Uasort,
+    CallbackKind::Uksort,
+    CallbackKind::Shutdown,
+];
 
 #[derive(Default)]
 pub(super) struct Evidence {
@@ -170,7 +181,7 @@ fn argument(n: Node<'_>) -> Option<Node<'_>> {
     }
     exact_one(children(n))
 }
-fn sort_callback<'t, 's>(n: Node<'t>, s: &'s str) -> Option<(Node<'t>, &'s str)> {
+fn sort_callback<'t, 's>(n: Node<'t>, s: &'s str) -> Option<(CallbackKind, Node<'t>, &'s str)> {
     if !plain_function(n) {
         return None;
     }
@@ -185,9 +196,15 @@ fn sort_callback<'t, 's>(n: Node<'t>, s: &'s str) -> Option<(Node<'t>, &'s str)>
         return None;
     }
     let callee = call.child_by_field_name("function")?;
-    if callee.kind() != "name" || text(callee, s) != "usort" {
+    if callee.kind() != "name" {
         return None;
     }
+    let kind = match text(callee, s) {
+        "usort" => CallbackKind::Usort,
+        "uasort" => CallbackKind::Uasort,
+        "uksort" => CallbackKind::Uksort,
+        _ => return None,
+    };
     let args = children(call.child_by_field_name("arguments")?)
         .take(3)
         .collect::<Vec<_>>();
@@ -199,7 +216,8 @@ fn sort_callback<'t, 's>(n: Node<'t>, s: &'s str) -> Option<(Node<'t>, &'s str)>
     if a.kind() != "variable_name" || text(a, s) != items {
         return None;
     }
-    literal_callback(b, s)
+    let (quote, name) = literal_callback(b, s)?;
+    Some((kind, quote, name))
 }
 fn literal_callback<'t, 's>(quote: Node<'t>, s: &'s str) -> Option<(Node<'t>, &'s str)> {
     if quote.kind() != "string" {
@@ -235,9 +253,9 @@ fn shutdown_callback<'t, 's>(n: Node<'t>, s: &'s str) -> Option<(Node<'t>, &'s s
     literal_callback(argument(arg)?, s)
 }
 fn callback<'t, 's>(n: Node<'t>, s: &'s str) -> Option<(CallbackKind, Node<'t>, &'s str)> {
-    sort_callback(n, s)
-        .map(|(quote, name)| (CallbackKind::Comparator, quote, name))
-        .or_else(|| shutdown_callback(n, s).map(|(quote, name)| (CallbackKind::Shutdown, quote, name)))
+    sort_callback(n, s).or_else(|| {
+        shutdown_callback(n, s).map(|(quote, name)| (CallbackKind::Shutdown, quote, name))
+    })
 }
 fn distinct_functions(fs: &[Node], s: &str) -> bool {
     let mut names = BTreeSet::new();
