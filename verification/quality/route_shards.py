@@ -18,6 +18,7 @@ SHARDS={
   'native-fabric-syntax':('fabric-view',[17,42,48],'0b7c1599410b780350da0ed083f3194b81bb7f2310778d1057ca916778d2d694'),
   'native-expo-syntax':('expo-modules',[17,53,66,76],'113a6769030a95e0da0c4fde78d5f359e20875199a614dba1e88085c37136ccb'),
   'bounded-framework-identities':('bounded-framework-ids',[25,37,45],'3a2d1f198233b45a6c979613ae8231a2dc277625a9312caf640b6c8a2dc1dccc'),
+  'routes-nest-source-detection':('frameworks',[445,456,468],'25afafd9f088528c6a9936745ab328e58223a0840f1d4e2f10fa2a8a434c83ba'),
 }
 FRAMEWORK_ALIASES=tuple('../src/resolution/frameworks/'+n for n in ('python','express','nestjs','laravel','ruby','java','play','go','goframe','rust','csharp','swift','react','svelte','astro'))+('../src/resolution/frameworks','../src/resolution/types','../src/extraction/grammars','../src/types')
 DRUPAL_ALIASES=('../src/resolution/frameworks/drupal','../src/resolution/types','../src/extraction/grammars','../src')
@@ -32,5 +33,7 @@ def profiles():
         out[name]=dict(subject='route-probe',runner='quality/route_shard_runner.py',selector='quality/phase16_sites.cjs',sources={file:source},manifest=digest,count=len(lines),declarations=len(lines),sites={file:lines},aliases=aliases,drivers=['quality/route_shards.py','quality/route_probe.py','quality/library_probe.py','quality/route_shard_audit.cjs','quality/route_adapter.mjs'],copies={'adapter.mjs':'quality/route_adapter.mjs'})
         if file in NATIVE_SOURCES:
             out[name]['drivers'].append('quality/test_route_native_syntax.mjs')
-    if len(seen)!=125:raise ValueError('changed route census')
+        if name=='routes-nest-source-detection':
+            out[name]['drivers'].append('quality/test_route_nest_source.mjs')
+    if len(seen)!=128:raise ValueError('changed route census')
     return out

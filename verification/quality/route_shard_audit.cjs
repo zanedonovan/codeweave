@@ -5,6 +5,9 @@ const {file,source,lines}=JSON.parse(fs.readFileSync(0,'utf8'));
 const drupal=file==='drupal.test.ts';
 const native=file==='fabric-view.test.ts'||file==='expo-modules.test.ts';
 const ids=file==='bounded-framework-ids.test.ts';
+const nestLines=[445,456,468],nest=file==='frameworks.test.ts'&&lines.some(l=>nestLines.includes(l));
+if(nest&&(require('node:crypto').createHash('sha256').update(source).digest('hex')!=='2b6550c7537f3d3f763bef460f6a925ac81836d64eda3796c4815cea8cec4c2a'||
+    JSON.stringify(lines)!==JSON.stringify(nestLines)))throw Error('wrong exact Nest source selection');
 const exact={
  'fabric-view.test.ts':['7b130f5b13129d22c29c33d90df668791bcf52db594d1aa7fb9e8a83ce8a4101',[17,42,48]],
  'expo-modules.test.ts':['f085c184e41741fd451eebea660bf10b4cf8fe6e98072aa85176d4245b1a4666',[17,53,66,76]],
@@ -47,7 +50,7 @@ if(JSON.stringify(actual)!==JSON.stringify(inventory))throw Error('changed route
 const resolvers=new Map(inventory.filter(([p])=>p.startsWith(prefix)).flatMap(([p,ns])=>ns.map(n=>[n,p])));
 const allowed=new Map([...resolvers,['expect','vitest'],...(['initGrammars','loadAllGrammars','isSourceFile','isPlayRoutesFile'].map(n=>[n,'../src/extraction/grammars']))]);
 if(ids)allowed.set('boundedSyntheticId','../src/extraction/tree-sitter-helpers');
-const outerHelpers=new Set(native||ids?[]:drupal?['29:makeContext','151:routing']:['1544:routeNames']);
+const outerHelpers=new Set(native||ids?[]:drupal?['29:makeContext','151:routing']:nest?['433:baseContext']:['1544:routeNames']);
 const wanted=new Set(lines),found=new Set(),rows=[];
 if(wanted.size!==lines.length)throw Error('duplicate route declaration');
 const line=n=>sf.getLineAndCharacterOfPosition(n.getStart(sf)).line+1;
@@ -56,6 +59,46 @@ function site(n){
   const l=line(n),body=n.arguments[1];
   if(found.has(l)||!ts.isStringLiteralLike(n.arguments[0])||!body||(!ts.isArrowFunction(body)&&!ts.isFunctionExpression(body)))throw Error('wrong route body');
   found.add(l);
+  if(nest){
+    // The pinned describe has one literal base object and three callbacks.
+    // Certify only the reviewed spread and callback inventory, not arbitrary
+    // context implementations, graph methods, I/O or runtime providers.
+    const scope=n.parent?.parent;
+    if(!ts.isBlock(scope)||!ts.isArrowFunction(scope.parent)||!ts.isCallExpression(scope.parent.parent)||
+       scope.parent.parent.expression.getText(sf)!=='describe'||
+       scope.parent.parent.arguments[0].getText(sf)!=="'nestjsResolver.detect'"||scope.statements.length!==4)
+      throw Error('unapproved Nest context scope');
+    const base=scope.statements[0];
+    if(!ts.isVariableStatement(base)||base.declarationList.declarations.length!==1)throw Error('wrong Nest base context');
+    const d=base.declarationList.declarations[0],baseNames=['getNodesInFile','getNodesByName','getNodesByQualifiedName','getNodesByKind','fileExists','getProjectRoot','getAllFiles','getNodesByLowerName','getImportMappings'];
+    if(d.name.getText(sf)!=='baseContext'||!ts.isObjectLiteralExpression(d.initializer)||
+       JSON.stringify(d.initializer.properties.map(p=>p.name?.getText(sf)))!==JSON.stringify(baseNames)||
+       d.initializer.properties.some(p=>!ts.isPropertyAssignment(p)||!ts.isArrowFunction(p.initializer)||p.initializer.parameters.length!==0||
+          !['[]','false',"'/test'"].includes(p.initializer.body.getText(sf))))throw Error('wrong Nest base callbacks');
+    const st=body.body.statements;
+    if(!ts.isArrowFunction(body)||body.parameters.length!==0||!ts.isBlock(body.body)||st.length!==2||
+       !ts.isVariableStatement(st[0])||st[0].declarationList.declarations.length!==1)throw Error('wrong Nest literal context body');
+    const ctx=st[0].declarationList.declarations[0],p=ctx.initializer?.properties;
+    const names=l===456?['getAllFiles','readFile']:['readFile'];
+    if(ctx.name.getText(sf)!=='context'||!ts.isObjectLiteralExpression(ctx.initializer)||p.length!==names.length+1||
+       !ts.isSpreadAssignment(p[0])||p[0].expression.getText(sf)!=='baseContext'||
+       JSON.stringify(p.slice(1).map(x=>x.name?.getText(sf)))!==JSON.stringify(names)||
+       p.slice(1).some(x=>!ts.isPropertyAssignment(x)||!ts.isArrowFunction(x.initializer)))throw Error('wrong Nest literal callback inventory');
+    const read=p[p.length-1].initializer,cond=read.body;
+    if(read.parameters.length!==1||read.parameters[0].name.getText(sf)!=='p'||!ts.isConditionalExpression(cond)||
+       !ts.isBinaryExpression(cond.condition)||cond.condition.left.getText(sf)!=='p'||
+       cond.condition.operatorToken.kind!==ts.SyntaxKind.EqualsEqualsEqualsToken||
+       !ts.isStringLiteral(cond.condition.right)||cond.condition.right.text!==(l===456?'src/users.controller.ts':'package.json')||
+       cond.whenFalse.kind!==ts.SyntaxKind.NullKeyword)throw Error('wrong Nest readFile literal condition');
+    if(l===456){
+      const files=p[1].initializer;
+      if(files.parameters.length!==0||!ts.isArrayLiteralExpression(files.body)||
+         files.body.elements.length!==1||!ts.isStringLiteral(files.body.elements[0])||
+         files.body.elements[0].text!==cond.condition.right.text||
+         !ts.isNoSubstitutionTemplateLiteral(cond.whenTrue))throw Error('wrong Nest source literal');
+    }else if(!ts.isCallExpression(cond.whenTrue)||cond.whenTrue.expression.getText(sf)!=='JSON.stringify'||
+       cond.whenTrue.arguments.length!==1||!ts.isObjectLiteralExpression(cond.whenTrue.arguments[0]))throw Error('wrong Nest manifest literal');
+  }
   const roots=[body],seen=new Set(),imports=new Set(),outer=new Set(),methods=new Set(),unresolved=new Set(),hooks=[];
   if(native||ids){
     // Selected syntax describes have no active lifecycle hooks. Unrelated
@@ -84,7 +127,7 @@ function site(n){
       if(ts.isPropertyAccessExpression(e)){
         const owner=e.expression.getText(sf),m=e.name.text;
         if(resolvers.has(owner)){
-          if(!(m==='extract'||owner==='goframeResolver'&&m==='detect'&&l===989||owner==='drupalResolver'&&m==='detect'&&l<=124||owner==='drupalResolver'&&m==='claimsReference'&&[134,140].includes(l)))throw Error('unsupported source route API '+l+':'+owner+'.'+m);
+          if(!(m==='extract'||owner==='goframeResolver'&&m==='detect'&&l===989||nest&&owner==='nestjsResolver'&&m==='detect'&&x.arguments.length===1||owner==='drupalResolver'&&m==='detect'&&l<=124||owner==='drupalResolver'&&m==='claimsReference'&&[134,140].includes(l)))throw Error('unsupported source route API '+l+':'+owner+'.'+m);
           if((native||ids)&&(m!=='extract'||x.arguments.length!==2))throw Error('unbridged native syntax extract arity '+l);
           methods.add(owner+'.'+m);
         }

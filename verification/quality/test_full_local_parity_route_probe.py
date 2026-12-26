@@ -71,13 +71,17 @@ class RouteProbeCustody(unittest.TestCase):
             self.assertEqual(R.capture(probe,log,base),first)
     def test_exact_profiles_and_distinct_subject(self):
         p=S.profiles()
-        self.assertEqual([v['count'] for v in p.values()],[31,30,29,25,3,4,3])
+        self.assertEqual([v['count'] for v in p.values()],[31,30,29,25,3,4,3,3])
         keys={(f,n) for v in p.values() for f,ls in v['sites'].items() for n in ls}
-        self.assertEqual(len(keys),125)
+        self.assertEqual(len(keys),128)
         self.assertFalse(keys & {(f,n) for v in E.profiles().values() for f,ls in v['sites'].items() for n in ls})
         added={(f,n) for name,v in p.items() if name in ('native-fabric-syntax','native-expo-syntax','bounded-framework-identities') for f,ls in v['sites'].items() for n in ls}
         self.assertEqual(added,{('fabric-view',n) for n in (17,42,48)}|{('expo-modules',n) for n in (17,53,66,76)}|{('bounded-framework-ids',n) for n in (25,37,45)})
         self.assertFalse(added & {(f,n) for name,v in F.PROFILES.items() if name not in p for f,ls in v.get('sites',{}).items() for n in ls})
+        nest='routes-nest-source-detection'
+        self.assertEqual(p[nest]['sites'],{'frameworks':[445,456,468]})
+        self.assertEqual(p[nest]['manifest'],'25afafd9f088528c6a9936745ab328e58223a0840f1d4e2f10fa2a8a434c83ba')
+        self.assertFalse({('frameworks',n) for n in (445,456,468)} & {(f,n) for name,v in F.PROFILES.items() if name!=nest for f,ls in v.get('sites',{}).items() for n in ls})
         self.assertEqual(p['native-fabric-syntax']['aliases'],('../src/resolution/frameworks/fabric','../src'))
         self.assertEqual(p['native-expo-syntax']['aliases'],('../src/resolution/frameworks/expo-modules','../src'))
         for name in p:
@@ -93,7 +97,7 @@ class RouteProbeCustody(unittest.TestCase):
         with tempfile.TemporaryDirectory() as work:
             root=Path(work);d=root/'__tests__';d.mkdir();(d/'frameworks.test.ts').write_text('unreviewed')
             with self.assertRaises(ValueError):F.route_audit('routes-python-js',root,Path('/nonexistent/node'))
-            for name in ('native-fabric-syntax','native-expo-syntax','bounded-framework-identities'):
+            for name in ('native-fabric-syntax','native-expo-syntax','bounded-framework-identities','routes-nest-source-detection'):
                 file,=S.profiles()[name]['sources'];(d/(file+'.test.ts')).write_text('unreviewed')
                 with self.subTest(name=name),self.assertRaises(ValueError):F.route_audit(name,root,Path('/nonexistent/node'))
     def test_independent_route_rejection_keeps_prior_rows(self):
@@ -106,7 +110,7 @@ class RouteProbeCustody(unittest.TestCase):
             observed,bundles=F.collect_route(None,None,{}, {}, {}, prior,checkpoint=lambda o,b:checkpoint.append((dict(o),tuple(b))))
         self.assertEqual(observed,prior)
         self.assertEqual(set(bundles),set(S.profiles()))
-        self.assertEqual(len(checkpoint),7)
+        self.assertEqual(len(checkpoint),8)
         self.assertTrue(all(o==prior for o,_ in checkpoint))
         self.assertTrue(all(x['status']=='rejected' and 'qualification_error' in x for x in bundles.values()))
 

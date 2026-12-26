@@ -1,0 +1,7 @@
+## Exact source contract
+
+Pin frameworks.test.ts at the existing upstream commit and its exact three literal Nest detect declarations (445, 456 and 468). Independently certify the selected source hash, complete selector and lexical callback inventory: one inert base context, one manifest read or one enumerated controller source callback. The native adapter reads only the supplied callbacks, never a filesystem or project graph. Delegate the literal source/path to the actual held inspect_routes detectNest request. Require a boolean response, bound source size and path count, refuse unadmitted path forms, preserve actual SDK result; no JavaScript dependency/decorator detection or expected-answer substitution.
+
+Existing route producer custody, native source absence, owned reporter, positive assertion requirement and exact matcher origin remain mandatory. Preserve every prior profile and all other independent checkpoints. Distinguish an original assertion difference from an unsupported or unqualified lane; no new paired credit until both exact bodies are observed.
+
+Negative controls cover partial/wrong source selection, changed literal callbacks, forbidden paths, oversized inventory, missing subject and invalid input. Verify the adapter with the real held subject; the selected mutation discards the manifest source before the native call and must fail the positive actual witness. Preserve the pristine result after restoration. No raw census or mandatory gate change.

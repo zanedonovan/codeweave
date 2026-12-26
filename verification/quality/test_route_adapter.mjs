@@ -4,6 +4,8 @@ for(const f of [nestjsResolver.detect,nestjsResolver.resolve,nestjsResolver.post
     assert.throws(()=>f(),/UNSUPPORTED_PORTABLE_ADAPTER_OPERATION/);
 }
 process.env.CODEWEAVE_BODY_BINARY='/nonexistent/route-sdk-test-executable';
+assert.throws(()=>nestjsResolver.detect({readFile:()=>null,getAllFiles:()=>[]}),/BROKEN_PORTABLE_ADAPTER_TRANSPORT/);
+assert.throws(()=>nestjsResolver.detect({readFile:()=>true,getAllFiles:()=>[]}),/UNSUPPORTED_PORTABLE_ADAPTER_OPERATION/);
 assert.throws(()=>djangoResolver.extract('urls.py','urlpatterns=[]'),/BROKEN_PORTABLE_ADAPTER_TRANSPORT/);
 for(const invoke of [
     ()=>fabricViewResolver.extract('Native.ts',''),
