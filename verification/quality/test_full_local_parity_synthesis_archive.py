@@ -8,9 +8,10 @@ import graph_archive_profiles as G
 class SynthesisArchive(unittest.TestCase):
     def test_exact_profiles_existing_archive_role(self):
         p=S.profiles()
-        self.assertEqual([x['count'] for x in p.values()],[22,14,7,7,5])
+        self.assertEqual([x['count'] for x in p.values()],[22,14,7,7,5,7])
         keys={(f,n) for v in p.values() for f,ls in v['sites'].items() for n in ls}
-        self.assertEqual(len(keys),55)
+        self.assertEqual(len(keys),62)
+        self.assertEqual(p['synthesis-field-framework-graph']['sites'],{'ts-field-classification':[43,116,143],'drupal':[555],'gin-middleware-chain':[36],'goframe':[33,130]})
         for family in (G.profiles(),{k:v for k,v in F.PROFILES.items() if k not in p and 'sites' in v}):
             self.assertFalse(keys & {(f,n) for v in family.values() for f,ls in v['sites'].items() for n in ls})
         for name in p:
@@ -39,7 +40,7 @@ class SynthesisArchive(unittest.TestCase):
             measure.assert_not_called()
         self.assertEqual(observed,prior|accepted)
         self.assertEqual(set(bundles),set(selected))
-        self.assertEqual(len(checkpoints),5)
+        self.assertEqual(len(checkpoints),6)
         self.assertEqual(checkpoints[0][0],prior)
         self.assertTrue(all(o==prior|accepted for o,_ in checkpoints[1:]))
         self.assertEqual(bundles[first]['status'],'rejected')
@@ -127,8 +128,8 @@ SQL_CONTROL=r"""
 import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
 import {DatabaseSync} from 'node:sqlite';
-const {originalQuery,expoModulesResolver,fabricViewResolver,reactNativeBridgeResolver,extractFromSource}=await import(pathToFileURL(process.argv[1]));
-for(const deny of [expoModulesResolver,fabricViewResolver,reactNativeBridgeResolver,extractFromSource])assert.throws(()=>deny(),/unselected resolver/);
+const {originalQuery,expoModulesResolver,fabricViewResolver,reactNativeBridgeResolver,drupalResolver,extractFromSource}=await import(pathToFileURL(process.argv[1]));
+for(const deny of [expoModulesResolver,fabricViewResolver,reactNativeBridgeResolver,drupalResolver,extractFromSource])assert.throws(()=>deny(),/unselected resolver/);
 const db=new DatabaseSync(':memory:');
 db.exec(`CREATE TABLE node(repo TEXT,id TEXT,name TEXT,kind TEXT,path TEXT,qname TEXT,language TEXT,data TEXT);
 CREATE TABLE edge(repo TEXT,src TEXT,dst TEXT,kind TEXT,line INTEGER,col INTEGER,provenance TEXT);
@@ -174,6 +175,26 @@ db.exec("DELETE FROM edge WHERE rowid=(SELECT max(rowid) FROM edge)");
 db.exec("UPDATE node SET language='typescript' WHERE repo='r' AND id='b'");assert.throws(()=>originalQuery(g,q),/node mismatch/);
 db.exec("UPDATE node SET language='java' WHERE repo='r' AND id='b'");
 db.exec("DELETE FROM node WHERE repo='r' AND id='b'");assert.throws(()=>originalQuery(g,q),/missing edge endpoint/);
+// Four new literal read-only queries. Metadata is actual stored evidence, even
+// when absent; never reconstruct a route or registration label from endpoints.
+node('r','b','right','method','b.java','B::right');
+node('r','route','GET /test','route','api.go','GET /test','go');
+const [gin,routeList,goEdges,goFiles]=["SELECT s.name source_name, s.kind source_kind, t.name target_name, json_extract(e.metadata,'$.via') via, json_extract(e.metadata,'$.registeredAt') registeredAt FROM edges e JOIN nodes s ON s.id = e.source JOIN nodes t ON t.id = e.target WHERE json_extract(e.metadata,'$.synthesizedBy') = 'gin-middleware-chain'","SELECT name FROM nodes WHERE kind='route' ORDER BY name","SELECT json_extract(e.metadata,'$.route') route, json_extract(e.metadata,'$.requestType') reqType, e.kind, t.name target_name, t.kind target_kind FROM edges e JOIN nodes t ON t.id = e.target WHERE json_extract(e.metadata,'$.synthesizedBy') = 'goframe-route' ORDER BY route","SELECT json_extract(e.metadata,'$.route') route, t.file_path handler_file FROM edges e JOIN nodes t ON t.id = e.target WHERE json_extract(e.metadata,'$.synthesizedBy') = 'goframe-route' ORDER BY route"];
+raw([{...ordinary,metadata:{synthesizedBy:'gin-middleware-chain',via:'observed',registeredAt:'input.go:19'}}]);
+assert.deepEqual(actual(originalQuery(g,gin)),[{source_name:'run',source_kind:'method',target_name:'right',via:'observed',registeredAt:'input.go:19'}]);
+raw([{...ordinary,metadata:{synthesizedBy:'gin-middleware-chain'}}]);
+assert.deepEqual(actual(originalQuery(g,gin)),[{source_name:'run',source_kind:'method',target_name:'right',via:null,registeredAt:null}]);
+db.exec("DELETE FROM edge WHERE repo='r'");
+db.prepare('INSERT INTO edge VALUES(?,?,?,?,?,?,?)').run('r','route','b','calls',13,37,'heuristic');
+const routeEdge={...ordinary,source:'route'};
+raw([{...routeEdge,metadata:{synthesizedBy:'goframe-route',route:'GET /test',requestType:'ActualReq'}}]);
+assert.deepEqual(actual(originalQuery(g,routeList)),[{name:'GET /test'}]);
+assert.deepEqual(actual(originalQuery(g,goEdges)),[{route:'GET /test',reqType:'ActualReq',kind:'calls',target_name:'right',target_kind:'method'}]);
+assert.deepEqual(actual(originalQuery(g,goFiles)),[{route:'GET /test',handler_file:'b.java'}]);
+raw([{...routeEdge,metadata:{synthesizedBy:'goframe-route',route:'GET /test'}}]);
+assert.equal(originalQuery(g,goEdges)[0].reqType,null);
+assert.throws(()=>originalQuery(g,goEdges.replace('requestType','unknown')),/unsupported original SQL/);
+assert.throws(()=>originalQuery(g,gin,[],'get'),/unsupported original SQL/);
 db.close();
 console.log(JSON.stringify({sql:'synthetic controls passed'}));
 """

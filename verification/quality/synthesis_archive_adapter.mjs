@@ -8,7 +8,7 @@ const same=(a,b)=>a===b||a==null&&b==null;
 const contract=JSON.parse(fs.readFileSync(new URL('./synthesis-contract.json',import.meta.url),'utf8'));
 // These imports exist only in unselected test bodies. Never load the original module.
 const deny=()=>fail('unselected resolver/extractor API');
-export {deny as reactNativeBridgeResolver,deny as expoModulesResolver,deny as fabricViewResolver,deny as extractFromSource,deny as Language};
+export {deny as reactNativeBridgeResolver,deny as expoModulesResolver,deny as fabricViewResolver,deny as drupalResolver,deny as extractFromSource,deny as Language};
 const rawJoin=`f.repo=e.repo AND json_extract(j.value,'$.source')=e.src AND json_extract(j.value,'$.target')=e.dst AND json_extract(j.value,'$.kind')=e.kind AND json_extract(j.value,'$.line') IS e.line AND json_extract(j.value,'$.column') IS e.col AND json_extract(j.value,'$.provenance')=e.provenance`;
 const views=`WITH nodes AS (SELECT id,name,kind,path AS file_path,qname AS qualified_name,language,json_extract(data,'$.signature') AS signature,json_extract(data,'$.docstring') AS docstring,json_extract(data,'$.metadata.decorators') AS decorators FROM main.node WHERE repo='r'), edges AS (SELECT e.src AS source,e.dst AS target,e.kind,json_extract(j.value,'$.metadata') AS metadata FROM main.edge e JOIN main.file f ON f.repo=e.repo JOIN json_each(f.data,'$.edges') j ON ${rawJoin} WHERE e.repo='r') `;
 export function originalQuery(graph,source,args=[],mode='all') {

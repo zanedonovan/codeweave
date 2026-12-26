@@ -31,6 +31,11 @@ need(eq(top,expected.top),'changed top-level synthesis inventory');
 const allowed=new Map([['expect',['vitest']],['CodeGraph',['../src']],['fs',['fs','node:fs']],['path',['path','node:path']],['os',['os','node:os']],['initGrammars',['../src/extraction/grammars']],['loadAllGrammars',['../src/extraction/grammars']]]);
 const namespace={fs:new Set(['writeFileSync','mkdirSync','mkdtempSync','rmSync']),path:new Set(['join','dirname','basename']),os:new Set(['tmpdir']),CodeGraph:new Set(['init','initSync']),JSON:new Set(['stringify'])};
 const graphMethods=new Set(['indexAll','close','destroy','getNodesByKind','getIncomingEdges','getOutgoingEdges','getCallers']);
+// Existing methods, admitted only in these exact new file contracts.
+if(file==='ts-field-classification.test.ts'){
+ graphMethods.add('getNodesByName');graphMethods.add('getNode');namespace.Promise=new Set(['all']);
+}
+if(file==='goframe.test.ts')namespace.Object=new Set(['fromEntries']);
 const found=new Set(),rows=[],callsSeen=new Set(),sqlSeen=new Set(),helpersSeen={};
 function literal(n){
  if(ts.isStringLiteralLike(n))return n.text;
@@ -72,7 +77,7 @@ function site(n){
          need(expected.sqls.includes(sql)&&rule&&ts.isPropertyAccessExpression(access)&&access.expression===x&&ts.isCallExpression(invoke)&&invoke.expression===access&&rule.modes.includes(access.name.text),'unsupported synthesis SQL method');
          need(rule.params.length?invoke.arguments.length===1&&ts.isIdentifier(invoke.arguments[0])&&invoke.arguments[0].text==='name':invoke.arguments.length===0,'unsupported synthesis SQL args');
          sqlSeen.add(sql);
-       }else if(['all','get'].includes(name)){
+       }else if(['all','get'].includes(name)&&!(file==='ts-field-classification.test.ts'&&owner==='Promise'&&name==='all')){
          need(ts.isCallExpression(e.expression)&&ts.isPropertyAccessExpression(e.expression.expression)&&e.expression.expression.name.text==='prepare','unsupported synthesis bound query');
        }
      }else if(ts.isIdentifier(e))calls.add(e.text);
@@ -82,7 +87,7 @@ function site(n){
      if(ts.isPropertyAccessExpression(x.parent)&&x.parent.name===x)return;
      if(ts.isPropertyAssignment(x.parent)&&x.parent.name===x&&!ts.isComputedPropertyName(x.parent.name))return;
      const symbol=checker.getSymbolAtLocation(x);
-     if(!symbol){need(['Set','JSON'].includes(x.text),'unresolved synthesis identifier '+x.text);unresolved.add(x.text);}
+     if(!symbol){need(['Set','JSON'].includes(x.text)||file==='ts-field-classification.test.ts'&&x.text==='Promise'||file==='goframe.test.ts'&&x.text==='Object','unresolved synthesis identifier '+x.text);unresolved.add(x.text);}
      else for(const d of symbol.declarations??[]){
        if(ts.isImportSpecifier(d)||ts.isNamespaceImport(d)||ts.isImportClause(d)){
          let imp=d;while(imp&&!ts.isImportDeclaration(imp))imp=imp.parent;
