@@ -1,0 +1,5 @@
+- [x] Observe and retain exact compiler-only C17/C++17 old baseline and actual raw/derived graph gap.
+- [x] Implement the bounded C++ single-index grammar correction with focused source controls.
+- [x] Independent read-only prebuild review and actual 2/2 focused tests plus three exact additional C++17 syntax-only compiler controls.
+- [x] Selected compiled old-field mutation caught; restored 2/2 new and 15/15 existing tests. Actual old public Impact and 28 candidate guarded operations, including preserved rejected observer and same-binary continuation; warm/fresh/restoration and no-op agree.
+- [x] Independent final read-only review, strict OpenSpec and factual changelog.

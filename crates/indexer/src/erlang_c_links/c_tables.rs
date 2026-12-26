@@ -294,7 +294,7 @@ pub(super) fn edges(g: &GraphFile, s: &str, root: Node) -> Option<Vec<Edge>> {
                 m = m.named_child(0).unwrap();
             }
             let (via, regs): (String, Vec<&str>) =
-                if let Some((name, targets)) = arrays.lookup(m, s, &shadowed) {
+                if let Some((name, targets)) = arrays.lookup(m, s, &shadowed, g.language == "cpp") {
                     (format!("{name}[]"), targets)
                 } else if let Some(key) = key_for(m) {
                     let obj = text(s, field(m, "argument").unwrap()).to_owned();

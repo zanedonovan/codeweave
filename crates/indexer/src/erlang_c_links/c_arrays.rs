@@ -104,6 +104,36 @@ fn decimal(s: &str) -> Option<usize> {
     }
     s.parse().ok()
 }
+// The pinned C++ grammar uses a list for indices (including C++23
+// multi-argument subscripts). Admit a single scalar expression only. C keeps
+// its exact existing index field; never guess across grammar families.
+fn scalar_index(n: Node, cpp: bool) -> Option<Node> {
+    if !cpp {
+        return field(n, "index");
+    }
+    let list = field(n, "indices").filter(|n| n.kind() == "subscript_argument_list")?;
+    if list.child(0)?.kind() != "[" || list.child(list.child_count().checked_sub(1)?)?.kind() != "]"
+    {
+        return None;
+    }
+    let mut scalar = None;
+    for child in (0..list.child_count()).filter_map(|i| list.child(i)) {
+        if child.is_extra() {
+            continue;
+        }
+        if child.is_missing() || child.is_error() {
+            return None;
+        }
+        if child.is_named() {
+            if scalar.replace(child).is_some() {
+                return None;
+            }
+        } else if !matches!(child.kind(), "[" | "]") {
+            return None;
+        }
+    }
+    scalar
+}
 pub(super) struct Arrays<'s>(BTreeMap<&'s str, Slots<'s>>);
 impl<'s> Arrays<'s> {
     pub(super) fn collect(top: &[Node], s: &'s str, defs: &Typedefs, facts: &FileFacts) -> Self {
@@ -188,6 +218,7 @@ impl<'s> Arrays<'s> {
         n: Node,
         s: &str,
         shadowed: &BTreeSet<String>,
+        cpp: bool,
     ) -> Option<(&'s str, Vec<&'s str>)> {
         if n.kind() != "subscript_expression" {
             return None;
@@ -201,7 +232,7 @@ impl<'s> Arrays<'s> {
             return None;
         }
         let (&name, slots) = self.0.get_key_value(name)?;
-        let index = field(n, "index")?;
+        let index = scalar_index(n, cpp)?;
         if index.kind() == "number_literal" {
             let item = slots.by_index.get(&decimal(text(s, index))?)?.as_ref()?;
             Some((name, vec![*item]))
