@@ -102,7 +102,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.114";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.115";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -317,6 +317,10 @@ fn index_impl(
         .filter(|e| e.language == "csharp")
         .map(|e| e.path.clone())
         .collect();
+    let mut razor_authority = corpus.razor_authority;
+    let razor_admitted: BTreeSet<_> = corpus.files.iter().filter(|e| e.language == "razor").map(|e| e.path.clone()).collect();
+    let mixed_razor_enabled = razor_authority.enabled() && razor_admitted.len() <= corpus::MAX_RAZOR_SOURCES
+        && csharp_admitted.len() <= 4096;
     for entry in corpus.files {
         let path = entry.path;
         // Observe the admitted name before the existing TypeScript held read.
@@ -344,6 +348,9 @@ fn index_impl(
         let certified_rust = (entry.language == "rust").then(|| rust_modules::Bridge::read(&corpus.dir, &path)).flatten();
         let certified_csharp = (entry.language == "csharp")
             .then(|| csharp_authority.read(&corpus.dir, &path)).flatten();
+        let certified_razor = (mixed_razor_enabled && entry.language == "razor")
+            .then(|| razor_authority.read_source(&corpus.dir, &path)).flatten();
+        let mixed_razor_source = certified_razor.is_some();
         let certified_arkui = (entry.language == "arkts" && arkts_package::route_source(&path)
             && !docs.contains_key(&path) && !arkui_capture_overflow)
             .then(|| held_names::read(&corpus.dir, &path, Kind::ArkuiSource)).flatten();
@@ -356,11 +363,12 @@ fn index_impl(
             certified_express,
             certified_arkui,
             certified_python,
+            certified_razor,
         ) {
-            (Some((bytes, stamp)), _, _, _, _, _) => (bytes, Some(stamp), None, None),
-            (_, Some((bytes, stamp)), _, _, _, _) => (bytes, None, Some(stamp), None),
-            (_, _, Some(bytes), _, _, _) | (_, _, _, Some(bytes), _, _) | (_, _, _, _, _, Some(bytes)) => (bytes, None, None, None),
-            (_, _, _, _, Some((bytes, stamp)), _) => (bytes, None, None, Some(stamp)),
+            (Some((bytes, stamp)), _, _, _, _, _, _) => (bytes, Some(stamp), None, None),
+            (_, Some((bytes, stamp)), _, _, _, _, _) => (bytes, None, Some(stamp), None),
+            (_, _, Some(bytes), _, _, _, _) | (_, _, _, Some(bytes), _, _, _) | (_, _, _, _, _, Some(bytes), _) | (_, _, _, _, _, _, Some(bytes)) => (bytes, None, None, None),
+            (_, _, _, _, Some((bytes, stamp)), _, _) => (bytes, None, None, Some(stamp)),
             _ => (
                 corpus::read(&corpus.dir, Path::new(&path), corpus::SOURCE_LIMIT)?,
                 None,
@@ -401,7 +409,7 @@ fn index_impl(
             }
         }
         import_evidence.scan_with_declared_source(&graph, &text, declared_python_source);
-        razor_types.scan(&graph, &text);
+        razor_types.scan(&graph, &text, mixed_razor_source);
         if lang == "terraform" && !docs.contains_key(&path) {
             iac_attrs.add(&path, &text);
         }
@@ -639,11 +647,13 @@ fn index_impl(
     for link in import_evidence.declared_python_links(&files, &covered) {
         declared_python_links.entry(link.source_path.clone()).or_default().push(link);
     }
-    let razor_links = razor_types.links(&corpus.dir, &files, &covered, &mediatr)?;
-    if !razor_links.is_empty() {
+    let mut razor_links = razor_types.links(&corpus.dir, &files, &covered, &mediatr,
+        &csharp_admitted, &corpus.csharp_omissions, &corpus.razor_omissions, &csharp_authority,
+        &razor_admitted, &razor_authority)?;
+    if !razor_links.edges.is_empty() {
         frame(&mut hasher, b"razor-field-type");
-        frame(&mut hasher, &serde_json::to_vec(&razor_links)?);
-        for (path, links) in razor_links { local_links.entry(path).or_default().extend(links); }
+        frame(&mut hasher, &serde_json::to_vec(&razor_links.edges)?);
+        for (path, links) in std::mem::take(&mut razor_links.edges) { local_links.entry(path).or_default().extend(links); }
     }
     let nuxt_links = nuxt_components::prepare(&corpus.dir, &files, &covered, &es_modules);
     let mut nuxt_selected = nuxt_links.clone();
@@ -961,9 +971,11 @@ fn index_impl(
     ts_nominal.recheck(&corpus.dir)?;
     rust_modules.recheck_lifetime(&corpus.dir)?;
     mediatr::Bridge::recheck_qualified_scopes(&corpus.dir, &qualified_scope_fence)?;
+    razor_links.recheck(&corpus.dir)?;
+    razor_authority.recheck(&corpus.dir, &razor_links.mixed_scopes.values().filter_map(|s| s.strip_prefix("project:")).collect())?;
     csharp_authority.recheck(
         &corpus.dir,
-        &qualified_scope_fence.values().map(String::as_str).collect(),
+        &qualified_scope_fence.values().chain(razor_links.mixed_scopes.values()).map(String::as_str).collect(),
     )?;
     if previous.as_ref().is_some_and(|s| s.revision == rev)
         && store.has_derivation_evidence(repo, &rev)?

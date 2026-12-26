@@ -1,0 +1,6 @@
+<h1>Catalog</h1>
+@code {
+  private CatalogService _svc = new CatalogService();
+  private CatalogBrand _brand = new CatalogBrand();
+  private void Refresh() { _svc.Load(); }
+}

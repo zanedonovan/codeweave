@@ -2,6 +2,8 @@
 pub mod analysis;
 pub(crate) mod held_names;
 mod csharp_authority;
+mod razor_authority;
+pub(crate) use razor_authority::{Authority as RazorAuthority, MAX_SOURCES as MAX_RAZOR_SOURCES};
 pub(crate) use csharp_authority::Authority as CsharpAuthority;
 mod settings;
 mod workspace;
@@ -146,6 +148,7 @@ impl SourceOmissions {
     }
 }
 pub(crate) type CsharpOmissions = SourceOmissions;
+pub(crate) type RazorOmissions = SourceOmissions;
 /// Admission-only omissions for a conservative final Java payload certificate.
 /// Excluded sources are never opened to prove that a competitor is absent.
 #[derive(Default)]
@@ -167,8 +170,10 @@ pub(crate) struct Corpus {
     pub python_manifest: Option<crate::import_evidence::python_roots::Capture>,
     pub files: Vec<Entry>,
     pub csharp_omissions: CsharpOmissions,
+    pub razor_omissions: RazorOmissions,
     pub java_omissions: JavaOmissions,
     pub csharp_authority: CsharpAuthority,
+    pub razor_authority: RazorAuthority,
     pub report: Census,
 }
 fn matcher(root: &Path, lines: &[String]) -> Result<Gitignore> {
@@ -236,6 +241,7 @@ fn scan_with(
     let rank_stamps = crate::project_rank_hints::stamps(&dir)?;
     let python_manifest = crate::import_evidence::python_roots::Admission::before_walk(&dir, capture_csharp);
     let csharp_authority = CsharpAuthority::new(&dir, capture_csharp);
+    let razor_authority = RazorAuthority::new(capture_csharp);
     let cfg = ProjectPolicy::load(&dir)?;
     let patterns: Vec<_> = cfg
         .exclude
@@ -259,8 +265,10 @@ fn scan_with(
         files: vec![],
         aux_paths: BTreeMap::new(),
         csharp_omissions: CsharpOmissions::default(),
+        razor_omissions: RazorOmissions::default(),
         java_omissions: JavaOmissions::default(),
         csharp_authority,
+        razor_authority,
         capture_express: capture_csharp && rank_stamps[1].is_some(),
         rank_admitted: [false; 2],
         python_manifest,
@@ -280,8 +288,10 @@ fn scan_with(
         discovery,
         mut files,
         csharp_omissions,
+        razor_omissions,
         java_omissions,
         csharp_authority,
+        razor_authority,
         aux_paths,
         rank_admitted,
         python_manifest,
@@ -302,8 +312,10 @@ fn scan_with(
             dir,
             files,
             csharp_omissions,
+            razor_omissions,
             java_omissions,
             csharp_authority,
+            razor_authority,
             report,
             aux_paths,
             rank_stamps,
@@ -324,8 +336,10 @@ struct Scanner<'a> {
     extensions: BTreeMap<String, String>,
     files: Vec<Entry>,
     csharp_omissions: CsharpOmissions,
+    razor_omissions: RazorOmissions,
     java_omissions: JavaOmissions,
     csharp_authority: CsharpAuthority,
+    razor_authority: RazorAuthority,
     capture_express: bool,
     aux_paths: BTreeMap<String, AuxIdentity>,
     rank_admitted: [bool; 2],
@@ -414,6 +428,14 @@ impl Scanner<'_> {
         if subtree || csharp || path.to_str().is_none() {
             self.csharp_omissions.record(path, subtree);
         }
+        let razor = path.extension().and_then(|e| e.to_str()).is_some_and(|ext| {
+            let ext = ext.to_ascii_lowercase();
+            matches!(ext.as_str(), "razor" | "cshtml")
+                || self.extensions.get(&format!(".{ext}")).is_some_and(|s| s == "razor")
+        });
+        if razor || path.to_str().is_none() {
+            self.razor_omissions.record(path, subtree);
+        }
         let java = path.extension().and_then(|e| e.to_str()).is_some_and(|ext| {
             let ext = ext.to_ascii_lowercase();
             ext == "java" || self.extensions.get(&format!(".{ext}")).is_some_and(|s| s == "java")
@@ -435,6 +457,7 @@ impl Scanner<'_> {
         }
         let before = stack.len();
         self.csharp_authority.visit(self.dir, rel);
+        self.razor_authority.visit(self.dir, rel);
         add_rules(stack, self.dir, self.root, rel)?;
         let mut entries = self
             .dir
@@ -540,6 +563,7 @@ impl Scanner<'_> {
                 .unwrap_or("")
                 .to_ascii_lowercase();
             let entry_meta = e.metadata()?;
+            if ext == "csproj" { self.razor_authority.admit_project(self.dir, &s, &entry_meta); }
             if entry_meta.len() > SOURCE_LIMIT {
                 self.source_omission(&p, false);
                 self.report.skipped_oversized += 1;
@@ -580,9 +604,13 @@ impl Scanner<'_> {
                 // this field: lang may borrow the extension overrides.
                 self.csharp_omissions.record(&p, false);
             }
+            if matches!(ext.as_str(), "razor" | "cshtml") && lang != "razor" {
+                self.razor_omissions.record(&p, false);
+            }
             if ext == "java" && lang != "java" {
                 self.java_omissions.0.record(&p, false);
             }
+            if lang == "razor" { self.razor_authority.admit_source(self.dir, &s, &entry_meta); }
             if lang == "csharp" {
                 self.csharp_authority.admit(self.dir, &s, &entry_meta);
             }
