@@ -1,0 +1,188 @@
+"""Synthetic receipt validation only. Never count fixture outcomes as actual runs."""
+import base64
+import copy
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import unittest
+from unittest.mock import patch
+import fresh_runtime_matrix as F
+
+
+def encoded(raw):
+    return {'sha256':F.Q.sha(raw),'base64':base64.b64encode(raw).decode()}
+
+class RuntimeRegistry(unittest.TestCase):
+    def setUp(self):
+        # Historical evidence is used solely for original identities, not results.
+        self.receiver=json.loads((F.V/'quality/8ec7594/p16-receivers.json').read_text())
+        self.value=json.loads((F.V/'value_bindings/candidate.json').read_text())
+        self.policy=json.loads((F.V/'project_policy/candidate.json').read_text())
+        self.config=json.loads((F.V/'project_config/observed.json').read_text())
+        self.config_package=b'{}';self.config_launcher=(F.V/'project_config/launcher.cjs').read_bytes()
+        self.build={'dist_files':{'bin/codegraph.js':{'sha256':'f'*64}}}
+        self.node=Path(shutil.which('node')).resolve()
+        self.up=F.V.parent
+        self.exe=self.node
+        self.stamp={'commit':'7'*40,'run_attempt':'3','run_id':'9','repository':'zanedonovan/codeweave','upstream':F.Q.PIN}
+        self.member={'member_sha256':'5'*64};self.fence='a'*64
+        self.drivers={v:'b'*64 for v in set().union(*(p['copies'].values() for p in F.PROFILES.values()))}
+        self.drivers['project_config/launcher.cjs']=F.Q.sha(self.config_launcher)
+
+    def fixture(self,profile,failures=None):
+        source={'receiver':self.receiver,'value':self.value,'project_policy':self.policy,'project_config':self.config}[profile]
+        expected=[F.Q.signature(r) for r in source['cases']]
+        spec=F.PROFILES[profile];rows=[];lanes=[];sites={}
+        for r in expected:
+            site={'source_sha256':spec['sources'][r['file'].removesuffix('.test.ts')],'bucket':'local-primary','line':r['line'],'end':r['line']+20}
+            if r.get('parameter_id') is not None:site['dynamic']=True
+            else:site['full_title']=r['title']
+            sites['__tests__/'+r['file'],r['line']]=site
+        spans=[]
+        for (f,l),r in {(r['file'],r['line']):r for r in expected}.items():
+            matchers=[]
+            if profile=='receiver' and l==1970:matchers=[{'matcher_start':[1985,11],'matcher_end':[1985,26]}]
+            if profile=='receiver' and l==2115:matchers=[{'matcher_start':[2131,60],'matcher_end':[2131,69]}]
+            if profile=='project_policy' and f=='include-config.test.ts' and l==57:matchers=[{'matcher_start':[58,38],'matcher_end':[58,45]}]
+            if profile=='project_config' and f=='index-command.test.ts' and l==82:matchers=[{'matcher_start':[97,17],'matcher_end':[97,24]}]
+            spans.append({'file':f,'line':l,'expect_sites':r['expect_sites'],'matchers':matchers})
+        raw_maps={}
+        for label in ('reference','native'):
+            root=Path('/tmp/runtime-fixture')/label;items={};count=0
+            for r in expected:
+                case={'fullName':r['title'],'status':'passed'}
+                failure=(failures or {}).get(r['title']) if label=='native' else None
+                if failure:
+                    case.update(status='failed',failureMessages=[failure]);count+=1
+                items.setdefault(r['file'],[]).append(case)
+            result={'testResults':[{'name':str(root/'__tests__'/f),'status':'failed' if any(r['status']=='failed' for r in tests) else 'passed','assertionResults':tests} for f,tests in items.items()],
+                    'success':count==0,'numFailedTests':count,'numPassedTests':len(expected)-count}
+            rc=int(bool(count));pid=123 if label=='reference' else 456
+            service={'status':'owned_service_closed','mainPid':pid,'beforeExitCode':rc,'beforeExit':'3','beforeExitProcessCode':rc,
+                     'service':[{'pid':pid+1,'parent':pid,'command':str(self.up/'node_modules/@esbuild/linux-x64/bin/esbuild'),'args':['--service=0.21.5','--ping'],'spawnCall':'1','spawn':'2',
+                                 'exit':{'code':0,'signal':None,'at':'5'},'close':{'code':0,'signal':None,'at':'6'}}], 'stopCalled':True,'stopAt':'4','processCodeAfter':rc}
+            argv,config=F.exact_command(profile,label,root,self.up,self.node,expected)
+            raw={'actual.stdout':b'','actual.stderr':b'','result.json':F.canonical(result),'esbuild-lifecycle.json':F.canonical(service),'assertions.mjs':F.SETUP,
+                 'vitest.config.mjs':b'export default '+F.canonical(config)}
+            fixture=None
+            if profile=='project_config':
+                raw['fixture.package.json']=self.config_package;fixture={'package_sha256':F.Q.sha(self.config_package)}
+                if label=='reference':fixture['reference_dist_link']=str(self.up/'dist')
+                else:
+                    raw.update({'fixture.launcher.cjs':self.config_launcher,'fixture.launcher.package.json':F.CONFIG_LAUNCHER_PACKAGE});fixture.update(launcher_sha256=F.Q.sha(self.config_launcher),launcher_package_sha256=F.Q.sha(F.CONFIG_LAUNCHER_PACKAGE))
+            lanes.append(dict(label=label,cwd=str(root),argv=argv,copied_member_sha256=self.member['member_sha256'],ownership=dict(actual_rc=rc,timed_out=False,leader_identity={'pid':pid},ownership_verified=True,adopted=[],owned_drain=True),
+                              copied_driver_sha256={k:self.drivers[v] for k,v in spec['copies'].items()} if label=='native' else {},raw={k:encoded(v) for k,v in raw.items()}))
+            if fixture is not None:lanes[-1]['project_config_fixture']=fixture
+            base=F.load('test_runtime_lane',F.V/'portable_bodies/run.py')
+            raw_maps[label]=base.checked_cases(result,rc,'',root.parent,len(expected),tuple(spec['sources']))
+        if profile=='receiver':
+            binder=F.load('test_runtime_binder',F.V/'resolution_bodies/run.py');rows=binder.bind(expected,raw_maps['reference'],raw_maps['native'])
+        elif profile in ('project_policy','project_config'):
+            rows=[dict(**r,reference=raw_maps['reference'][r['file'],r['title']],rust=raw_maps['native'][r['file'],r['title']]) for r in expected]
+        else:
+            for r in expected:
+                k=r['file'],r['title'];nat=dict(raw_maps['native'][k]);nat['phase']='body_asserted' if nat['status']=='passed' else ('native_extraction_refused' if 'snapshot unchanged on error' in nat['failure'] else 'body_assertion_failed')
+                rows.append(dict(**r,reference=raw_maps['reference'][k],rust=nat))
+        bundle=dict(profile=profile,stamp=self.stamp,member=self.member,status='complete',input_before=self.fence,input_after=self.fence,
+                    expected=expected,assertion_spans=spans,driver_sha256=self.drivers,report={'upstream':F.Q.PIN,'binary_sha256':self.member['member_sha256'],'cases':rows},lanes=lanes)
+        if profile=='project_config':
+            bundle['reference_build']=self.build;bundle['report'].update(package_sha256=F.Q.sha(self.config_package),reference_launcher_sha256=self.build['dist_files']['bin/codegraph.js']['sha256'])
+        return bundle,sites
+
+    def validate(self,profile,bundle,sites,other=()):
+        with patch.object(F,'input_fence',return_value=self.fence),patch.object(F,'driver_hashes',return_value=self.drivers),patch.object(F,'assertion_spans',return_value=bundle['assertion_spans']),patch.dict(F.PACKAGE,{'package.json':F.Q.sha(self.config_package)}):
+            return F.validate(bundle,profile=profile,stamp=self.stamp,member=self.member,sites=sites,other=other,up=self.up,exe=self.exe,reference_build=self.build if profile=='project_config' else None)
+
+    def test_exact_receiver_expansion_and_raw_red(self):
+        title=self.receiver['cases'][0]['title'];failure='AssertionError: expected 0 to be greater than 0\n    at /tmp/runtime-fixture/native/__tests__/resolution.test.ts:1985:11'
+        b,s=self.fixture('receiver',{title:failure});paired,excluded=self.validate('receiver',b,s)
+        self.assertEqual(len(paired),9);self.assertEqual(sum(len(x['invocations'])for x in paired.values()),29);self.assertFalse(excluded)
+        self.assertEqual(paired['__tests__/resolution.test.ts',1970]['native_raw'],'failed')
+
+    def test_preassertion_refusal_and_noassert_do_not_count(self):
+        title=self.value['cases'][0]['title'];b,s=self.fixture('value',{title:'Error: NativeExtractionRefused: snapshot unchanged on error'})
+        paired,excluded=self.validate('value',b,s);self.assertEqual((len(paired),len(excluded)),(48,1));self.assertEqual(next(iter(excluded.values()))[0]['native_outcome']['phase'],'native_extraction_refused')
+        title=self.receiver['cases'][0]['title'];b,s=self.fixture('receiver',{title:'AssertionError: expected any number of assertions, but got none'})
+        paired,excluded=self.validate('receiver',b,s);self.assertEqual((len(paired),len(excluded)),(8,1));self.assertEqual(len(next(iter(excluded.values()))),17)
+
+    def test_unattributed_and_outside_body_errors_not_counted(self):
+        for profile in ('receiver','value'):
+            title=(self.receiver if profile=='receiver' else self.value)['cases'][0]['title']
+            for message in ('AssertionError: adapter failure', 'AssertionError: mismatch\n at /tmp/runtime-fixture/native/__tests__/resolution.test.ts:1:1', 'AssertionError: adapter at setup\n at /tmp/runtime-fixture/native/__tests__/resolution.test.ts:1972:11', 'AssertionError: wrong checkout\n at /tmp/other/native/__tests__/resolution.test.ts:1985:11'):
+                b,s=self.fixture(profile,{title:message});paired,excluded=self.validate(profile,b,s);self.assertEqual(len(excluded),1)
+
+    def test_cohort_rejection_does_not_stop_later_cohort(self):
+        original={('prior',1):{'native_raw':'passed'}};extra={('later',2):{'native_raw':'failed'}}
+        with patch.object(F,'PROFILES',{name:F.PROFILES[name] for name in ('receiver','value')}),patch.object(F,'measure',side_effect=[RuntimeError('guard failed'),{'status':'complete'}]),patch.object(F,'validate',side_effect=[ValueError('first rejected'),(extra,{})]) as validate:
+            observed,bundles=F.collect(self.up,self.exe,self.member,self.stamp,{},original)
+        self.assertEqual(observed,original|extra);self.assertEqual(original,{('prior',1):{'native_raw':'passed'}})
+        self.assertEqual(bundles['receiver']['qualification_error'],'first rejected');self.assertEqual(bundles['value']['status'],'complete');self.assertEqual(validate.call_count,2)
+
+    def test_project_policy_exact_literal_manifest_and_cache_boundary(self):
+        title=self.policy['cases'][0]['title']
+        failure='AssertionError: expected a to be b\n at /tmp/runtime-fixture/native/__tests__/include-config.test.ts:58:38'
+        b,s=self.fixture('project_policy',{title:failure});paired,excluded=self.validate('project_policy',b,s)
+        self.assertEqual((len(paired),len(excluded)),(21,3))
+        self.assertEqual(paired['__tests__/include-config.test.ts',57]['native_raw'],'failed')
+        self.assertTrue(all(g[0]['native_raw']=='passed' and 'mtime-cache contract' in g[0]['qualification_reason'] for g in excluded.values()))
+        wrong_title='AssertionError: adapter setup\n at /tmp/runtime-fixture/native/__tests__/include-config.test.ts:57:4'
+        b,s=self.fixture('project_policy',{title:wrong_title});paired,excluded=self.validate('project_policy',b,s)
+        self.assertEqual((len(paired),len(excluded)),(20,4))
+        for mode in ('condition','pattern','aliases','order'):
+            x=copy.deepcopy(b)
+            if mode=='condition':x['expected'][0]['condition']='posix'
+            elif mode=='pattern':x['lanes'][1]['argv'][x['lanes'][1]['argv'].index('--testNamePattern')+1]='.*'
+            elif mode=='aliases':
+                raw=x['lanes'][1]['raw'];cfg=json.loads(F.unblob(raw['vitest.config.mjs']).decode().removeprefix('export default '));cfg['resolve']['alias']=[];raw['vitest.config.mjs']=encoded(b'export default '+F.canonical(cfg))
+            else:x['expected'].reverse()
+            with self.subTest(mode=mode),self.assertRaises(ValueError):self.validate('project_policy',x,s)
+
+    def test_project_config_exact_direct_launcher_and_fresh_reference(self):
+        title=next(r['title'] for r in self.config['cases'] if r['file']=='index-command.test.ts' and r['line']==82)
+        failure='AssertionError: expected a to be b\n at /tmp/runtime-fixture/native/__tests__/index-command.test.ts:97:17'
+        b,s=self.fixture('project_config',{title:failure});paired,excluded=self.validate('project_config',b,s)
+        self.assertEqual((len(paired),len(excluded)),(19,1))
+        self.assertEqual(paired['__tests__/index-command.test.ts',82]['native_raw'],'failed')
+        self.assertIn(('__tests__/include-ignored-config.test.ts',78),excluded)
+        for mode in ('receipt','reference_link','reference_launcher','raw_launcher','raw_package','raw_native_package','driver','pattern'):
+            x=copy.deepcopy(b)
+            if mode=='receipt':x['reference_build']=None
+            elif mode=='reference_link':x['lanes'][0]['project_config_fixture']['reference_dist_link']='/tmp/wrong/dist'
+            elif mode=='reference_launcher':x['report']['reference_launcher_sha256']='0'*64
+            elif mode=='raw_launcher':x['lanes'][1]['raw']['fixture.launcher.cjs']=encoded(b'wrong')
+            elif mode=='raw_package':x['lanes'][0]['raw']['fixture.package.json']=encoded(b'wrong')
+            elif mode=='raw_native_package':x['lanes'][1]['raw']['fixture.launcher.package.json']=encoded(b'wrong')
+            elif mode=='driver':x['lanes'][1]['copied_driver_sha256']['dist/bin/codegraph.js']='0'*64
+            else:x['lanes'][1]['argv'][x['lanes'][1]['argv'].index('--testNamePattern')+1]='.*'
+            with self.subTest(mode=mode),self.assertRaises(ValueError):self.validate('project_config',x,s)
+
+    def test_stale_tampered_and_overlapping_rejected(self):
+        b,s=self.fixture('receiver')
+        for mode in ('stamp','member','fence','source','parameter','missing','duplicate','raw_hash','raw_result','owner','setup','phase','report','driver','bucket','root','pattern','config_path','alias','suite_path','overlap'):
+            with self.subTest(mode=mode):
+                x=copy.deepcopy(b);ss=copy.deepcopy(s);other=()
+                if mode=='stamp':x['stamp']['run_attempt']='4'
+                elif mode=='member':x['member']['member_sha256']='0'*64
+                elif mode=='fence':x['input_after']='0'*64
+                elif mode=='source':ss[next(iter(ss))]['source_sha256']='0'*64
+                elif mode=='parameter':x['expected'][0]['parameter_origin']['index']+=1
+                elif mode=='missing':x['report']['cases'].pop()
+                elif mode=='duplicate':x['expected'][-1]=x['expected'][0]
+                elif mode=='raw_hash':x['lanes'][0]['raw']['result.json']['sha256']='0'*64
+                elif mode=='raw_result':x['lanes'][0]['raw']['result.json']=encoded(b'{}')
+                elif mode=='owner':x['lanes'][1]['ownership']['adopted']=[{'pid':3}]
+                elif mode=='setup':x['lanes'][0]['raw']['assertions.mjs']=encoded(b'')
+                elif mode=='phase':x['report']['cases'][0]['rust']['phase']='native_index_refused_before_assertions'
+                elif mode=='report':x['report']['cases'][0]['reference']['status']='failed'
+                elif mode=='driver':x['lanes'][1]['copied_driver_sha256']['adapter.mjs']='0'*64
+                elif mode=='bucket':ss[next(iter(ss))]['bucket']='provider-operation'
+                elif mode=='root':x['lanes'][1]['cwd']='/tmp/wrong/native'
+                elif mode=='pattern':x['lanes'][1]['argv'][x['lanes'][1]['argv'].index('--testNamePattern')+1]='.*'
+                elif mode=='config_path':x['lanes'][1]['argv'][x['lanes'][1]['argv'].index('--config')+1]='/tmp/other/config'
+                elif mode=='alias':
+                    raw=x['lanes'][1]['raw'];cfg=json.loads(F.unblob(raw['vitest.config.mjs']).decode().removeprefix('export default '));cfg['resolve']['alias']=[];raw['vitest.config.mjs']=encoded(b'export default '+F.canonical(cfg))
+                elif mode=='suite_path':
+                    raw=x['lanes'][1]['raw'];report=json.loads(F.unblob(raw['result.json']));report['testResults'][0]['name']='/tmp/wrong/native/__tests__/resolution.test.ts';raw['result.json']=encoded(F.canonical(report))
+                else:other={next(iter(ss))}
+                with self.assertRaises((ValueError,KeyError)):self.validate('receiver',x,ss,other)

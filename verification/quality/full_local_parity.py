@@ -13,6 +13,7 @@ import subprocess
 import sys
 import fresh_sync
 import fresh_navigation
+import fresh_runtime_matrix
 import body_controls
 import body_dialect
 import whole_body as Q
@@ -60,10 +61,11 @@ def verify_stamp(stamp,commit,run,attempt):
     Q.need(stamp=={'repository':'zanedonovan/codeweave','commit':commit,'upstream':Q.PIN,
                    'run_id':str(run),'run_attempt':str(attempt)},'not the same exact candidate workflow attempt')
 
-def partial(folder,up,commit,member,run,attempt):
+def partial(folder,up,commit,member,run,attempt,linux_qa=False):
     verify_stamp(read(folder/'candidate-run.json'),commit,run,attempt)
     prov=read(folder/'provenance.json')
-    Q.need('qualification' not in prov and prov['candidate_commit']==commit and prov['release_member']==member and
+    qualification_ok=(prov.get('qualification')==Q.QA_SCOPE and member.get('scope')==Q.QA_SCOPE) if linux_qa else ('qualification' not in prov and 'scope' not in member)
+    Q.need(qualification_ok and prov['candidate_commit']==commit and prov['release_member']==member and
            prov['cli_sha256']==member['member_sha256'],'subset not measured on exact packaged executable')
     Q.need(prov['cargo_lock_sha256']==Q.digest(Q.ROOT/'Cargo.lock') and prov['probe_source_sha256']==Q.digest(Q.ROOT/'crates/extract/examples/portable_body_probe.rs') and
            prov['runners_sha256']==Q.runner_hashes(),'probe source, dependencies or adapter mismatch')
@@ -73,6 +75,7 @@ def partial(folder,up,commit,member,run,attempt):
     Q.need(raw==read(folder/'raw.json'),'raw 335 observations do not reproduce the submitted decision')
     qualified=body_dialect.apply(body_controls.apply(raw,read(folder/'compiler-public-controls.json')),read(folder/'scala-dialect-controls.json'))
     qualified['selected_source_semantics_pass']=qualified['release_gate_pass']
+    if linux_qa:qualified['release_gate_pass']=False
     Q.need(qualified==read(folder/'decision.json'),'mismatched subset adjudication')
     return reports,qualified
 
@@ -107,42 +110,83 @@ def report(sites,observed):
                 blockers=['Complete current-run local invocation matrix, assertion execution and independently reviewed disposition for every remaining applicable case are not implemented.',
                 'Missing, skipped, unasserted, unknown, mixed, source-only or presentation-only observations cannot be used as evidence of full local parity.'])
 
+def reference_build_input(path,rc,result):
+    """Retain an actual rejected build without granting dist-dependent credit."""
+    result['reference_build_launcher_rc']=rc
+    try:
+        Q.need(path is not None,'missing fresh reference build receipt')
+        receipt=read(path)
+        if type(rc) is not int or rc!=0 or not isinstance(receipt,dict) or receipt.get('status')!='complete':
+            result['rejected_reference_build']=receipt
+            raise ValueError('reference build launcher did not complete successfully')
+        return receipt
+    except (ValueError,TypeError,KeyError,OSError) as error:
+        result['reference_build_error']=str(error)
+        return None
+
+
+def collect_local_shards(up,binary,binding,stamp,sites,pairs,result):
+    """Fresh independent cohorts cannot consume or erase another cohort's proof."""
+    observed=dict(pairs)
+    failures=(ValueError,TypeError,KeyError,OSError,RuntimeError,AssertionError,subprocess.SubprocessError)
+    try:
+        bundle=fresh_sync.measure(up,binary,binding,stamp)
+        result['fresh_sync_workspace']=bundle
+        extra=fresh_sync.validate(bundle,stamp=stamp,member=binding,sites=sites,other=observed)
+        updated=observed|extra
+        new_report=report(sites,updated)
+        observed=updated;result.update(new_report);result['bounded_paired_declarations']=len(observed)
+    except failures as error:
+        result['fresh_sync_workspace_error']=str(error)
+    try:
+        navigation=fresh_navigation.measure(up,binary,binding,stamp)
+        result['fresh_navigation']=navigation
+        nav_pairs=fresh_navigation.validate(navigation,stamp=stamp,member=binding,sites=sites,other=observed)
+        counts={'declarations':len(nav_pairs),'invocations':sum(len(v['invocations']) for v in nav_pairs.values()),'native_raw_pass':sum(r['native']['status']=='passed' for r in navigation['report']['cases'])}
+        updated=observed|nav_pairs
+        new_report=report(sites,updated)
+        observed=updated;result['navigation_counts']=counts
+        result.update(new_report);result['bounded_paired_declarations']=len(observed)
+    except failures as error:
+        result['fresh_navigation_error']=str(error)
+    return observed
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     for k in ['upstream','archive','checksums','binary','subset','out']:p.add_argument('--'+k,type=Path,required=True)
     for k in ['commit','run-id','attempt']:p.add_argument('--'+k,required=True)
+    p.add_argument('--reference-build',type=Path,help='Fresh build receipt for dist-dependent cohort; missing rejects that cohort')
+    p.add_argument('--reference-build-rc',type=int,help='Actual build-receipt launcher exit code; nonzero or absent rejects only this cohort')
+    p.add_argument('--linux-qa',action='store_true',help='Explicit one-target Linux reference QA binding; never release')
     a=p.parse_args();result={'release_gate_pass':False,'candidate':a.commit,'upstream':Q.PIN,'run_id':a.run_id,'attempt':a.attempt}
     try:
         Q.clean_revision(Q.ROOT,a.commit);Q.clean_revision(a.upstream,Q.PIN);Q.source_hashes(a.upstream)
         sites=census(a.upstream)
         result.update(report(sites,{}))
-        binding=Q.bind_archive(a.archive,a.checksums,a.binary);result['packaged_member']=binding
-        reports,selected=partial(a.subset,a.upstream,a.commit,binding,a.run_id,a.attempt)
+        binding=(Q.bind_linux_qa_archive(a.archive,a.checksums,a.binary,a.commit,a.run_id,a.attempt) if a.linux_qa else Q.bind_archive(a.archive,a.checksums,a.binary))
+        result['packaged_member']=binding
+        if a.linux_qa:result['qualification']=Q.QA_SCOPE
+        reports,selected=partial(a.subset,a.upstream,a.commit,binding,a.run_id,a.attempt,linux_qa=a.linux_qa)
         pairs=link(sites,reports)
         Q.need(len(pairs)==335,'unexpected represented subset size')
         result.update(report(sites,pairs))
-        result['bounded_subset']=dict(raw=selected['raw_pass'],qualified=selected['release_gate_pass'],counts=selected['counts'])
+        result['bounded_subset']=dict(raw=selected['raw_pass'],qualified=selected['selected_source_semantics_pass'] if a.linux_qa else selected['release_gate_pass'],counts=selected['counts'])
         result['receipt_sha256']={f.name:Q.digest(f) for f in a.subset.glob('*.json')}
         # Fresh subprocess, temporary absent output, and exact already verified
         # member. A prior worktree receipt cannot be used in place of this run.
         stamp=read(a.subset/'candidate-run.json')
-        bundle=fresh_sync.measure(a.upstream,a.binary,binding,stamp)
-        result['fresh_sync_workspace']=bundle
-        extra=fresh_sync.validate(bundle,stamp=stamp,member=binding,sites=sites,other=pairs)
-        result.update(report(sites,pairs|extra))
-        observed=pairs|extra
+        observed=collect_local_shards(a.upstream,a.binary,binding,stamp,sites,pairs,result)
+        reference_build=reference_build_input(a.reference_build,a.reference_build_rc,result)
+        observed,bundles=fresh_runtime_matrix.collect(a.upstream,a.binary,binding,stamp,sites,observed,reference_build)
+        result['fresh_runtime_matrix']=bundles
+        result.update(report(sites,observed))
         result['bounded_paired_declarations']=len(observed)
-        navigation=fresh_navigation.measure(a.upstream,a.binary,binding,stamp)
-        result['fresh_navigation']=navigation
-        nav_pairs=fresh_navigation.validate(navigation,stamp=stamp,member=binding,sites=sites,other=observed)
-        result.update(report(sites,observed|nav_pairs))
-        result['bounded_paired_declarations']=len(observed)+len(nav_pairs)
-        result['navigation_counts']={'declarations':len(nav_pairs),'invocations':sum(len(v['invocations']) for v in nav_pairs.values()),'native_raw_pass':sum(r['native']['status']=='passed' for r in navigation['report']['cases'])}
 
 
     except (ValueError,TypeError,KeyError,OSError,subprocess.SubprocessError) as err:
         result['error']=str(err)
     a.out.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
-    print(json.dumps({k:v for k,v in result.items() if k not in ('sites','receipt_sha256')},ensure_ascii=False))
+    print(json.dumps({k:v for k,v in result.items() if k not in ('sites','receipt_sha256','fresh_runtime_matrix','rejected_reference_build')},ensure_ascii=False))
     return 1
 if __name__=='__main__':raise SystemExit(main())

@@ -1,5 +1,8 @@
 """Release decisions for one pinned inventory of executed upstream bodies; never pool library and CLI coverage."""
 import hashlib
+import os
+import sys
+import tempfile
 import json
 from pathlib import Path
 import subprocess
@@ -59,6 +62,42 @@ def bind_archive(archive,manifest,cli):
         with tg.extractfile(members[0]) as stream:inner=hashlib.file_digest(stream,"sha256").hexdigest()
     need(inner==digest(cli),"CLI is not the actual verified archive member")
     return {"archive":archive.name,"archive_sha256":digest_archive,"checksum_manifest_sha256":digest(manifest),"member_sha256":inner}
+QA_SCOPE = "linux-reference-qa-only"
+
+
+def bind_linux_qa_archive(archive, manifest, cli, commit, run, attempt):
+    """Independently verify one QA archive, never a four-host release set."""
+    need(os.environ.get("GITHUB_EVENT_NAME") == "push" and
+         re.fullmatch(r"refs/heads/qa/reference-linux-[A-Za-z0-9._-]+", os.environ.get("GITHUB_REF", "")) and
+         os.environ.get("GITHUB_REPOSITORY") == "zanedonovan/codeweave" and
+         [os.environ.get(k) for k in ("GITHUB_SHA","GITHUB_RUN_ID","GITHUB_RUN_ATTEMPT")] == [commit,run,attempt],
+         "Linux QA binding requires matching explicit workflow attempt")
+    need(re.fullmatch(r"[0-9a-f]{40}",commit) and all(re.fullmatch(r"[1-9][0-9]*",s) for s in (run,attempt)), "invalid candidate identity")
+    clean_revision(ROOT,commit)
+    archive,manifest,cli=map(Path,(archive,manifest,cli))
+    m=re.fullmatch(r"(codeweave-(v[0-9]+\.[0-9]+\.[0-9]+))-x86_64-unknown-linux-gnu\.tar\.gz",archive.name)
+    need(m and manifest.parent==archive.parent and manifest.name=="linux-qa.SHA256SUMS", "wrong Linux QA archive/manifest name")
+    # Use the same strict single-target custody code as the producer/collector.
+    # This imports only the current candidate's tracked packaging module.
+    packaging_path=str(ROOT/"packaging")
+    sys.path.insert(0,packaging_path)
+    try:
+        import linux_qa_attempt as qa
+    finally:
+        sys.path.remove(packaging_path)
+    need(Path(qa.__file__).resolve()==ROOT/"packaging/linux_qa_attempt.py", "wrong QA custody module")
+    expected=qa.identity(commit,git(ROOT,"rev-parse","HEAD^{tree}").decode(),run,attempt)
+    stamp_path=archive.with_name(qa.STAMP)
+    first=(qa.digest(archive),qa.digest(manifest),qa.digest(stamp_path),qa.digest(cli))
+    with tempfile.TemporaryDirectory() as work:
+        extracted=Path(work).resolve()/"candidate"
+        qa.prepare(m[2],archive.parent,extracted,expected,ROOT)
+        need(qa.digest(extracted/"codeweave")==first[3], "CLI is not the verified Linux QA archive member")
+    need(first==(qa.digest(archive),qa.digest(manifest),qa.digest(stamp_path),qa.digest(cli)), "Linux QA member or metadata changed")
+    return dict(scope=QA_SCOPE,archive=archive.name,archive_sha256=first[0],checksum_manifest_sha256=first[1],
+                member_sha256=first[3],producer_stamp_sha256=first[2])
+
+
 def candidate_provenance(root,revision,cli,probe,log):
     """Observe the actual probe output of cargo on this candidate; unlike CLI it isn't a distributed executable."""
     clean_revision(root,revision)
@@ -122,7 +161,7 @@ def decide(reports,exits,prov):
         if profile!="portable-bodies":
             need((r["total"],r["reference_passed"],r["native_passed"])==(total,total,good),"falsified suite counters")
         need(type(exits[profile]) is int and exits[profile]==int(total!=good),"strict runner exit disagrees with observed bodies")
-        totals[profile]={"attempted":total,"upstream_passed":total,"native_passed":good,"subject":"library" if profile in LIB else ("local-cli" if "qualification" in prov else "packaged-cli")}
+        totals[profile]={"attempted":total,"upstream_passed":total,"native_passed":good,"subject":"library" if profile in LIB else ("packaged-linux-qa-cli" if prov.get("qualification")==QA_SCOPE else "local-cli" if "qualification" in prov else "packaged-cli")}
     need(len(distinct)==335,"unexpected total upstream body inventory")
     return {"upstream":PIN,"provenance":prov,"raw_pass":not witnesses,"counts":totals,"strict_runner_exit":exits,
-            "raw_failures":witnesses,"release_gate_pass":not witnesses,"semantic_qualifications":[],"remaining":list(witnesses)}
+            "raw_failures":witnesses,"release_gate_pass":not witnesses and prov.get("qualification")!=QA_SCOPE,"semantic_qualifications":[],"remaining":list(witnesses)}

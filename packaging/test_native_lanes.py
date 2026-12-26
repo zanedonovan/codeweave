@@ -2,6 +2,7 @@
 from fnmatch import fnmatchcase
 from pathlib import Path
 import re
+import json
 import os
 import shutil
 import subprocess
@@ -80,6 +81,61 @@ def runs(name, event, ref, *, strict=False, stage=False, verify_success=True, ca
 
 
 class NativeLanes(unittest.TestCase):
+    def test_linux_qa_copies_cargo_hardlink_before_smoke_and_archive(self):
+        native=job(CANDIDATE,'native')
+        snippet=re.search(r'^          native_binary=target/release/codeweave\n.*?^          fi$',native,re.S|re.M)
+        self.assertIsNotNone(snippet)
+        shell='set -euo pipefail\n'+textwrap.dedent(snippet.group(0))+'\nprintf "%s\\n" "$native_binary"\n'
+        with tempfile.TemporaryDirectory() as work:
+            work=Path(work).resolve();runner=work/'runner';runner.mkdir()
+            built=work/'target/release/codeweave';built.parent.mkdir(parents=True)
+            built.write_bytes(b'actual native fixture');built.chmod(0o755)
+            alias=built.with_name('deps-entry');alias.hardlink_to(built)
+            for qa in ('false','true'):
+                env={**os.environ,'RUNNER_TEMP':str(runner),'LINUX_REFERENCE_QA':qa}
+                result=subprocess.run(['bash','-c',shell],cwd=work,env=env,check=True,capture_output=True,text=True)
+                selected=Path(result.stdout.strip())
+                if qa=='false':
+                    self.assertEqual(selected,Path('target/release/codeweave'))
+                else:
+                    self.assertEqual(selected,runner/'linux-qa-producer/codeweave')
+                    self.assertEqual(selected.stat().st_nlink,1)
+                    self.assertEqual(selected.read_bytes(),built.read_bytes())
+                    self.assertNotEqual(selected.stat().st_ino,built.stat().st_ino)
+                    self.assertTrue(os.access(selected,os.X_OK))
+            refused=subprocess.run(['bash','-c',shell],cwd=work,env=env,capture_output=True,text=True)
+            self.assertNotEqual(refused.returncode,0)  # Existing destination is never reused.
+            shutil.rmtree(runner/'linux-qa-producer');built.unlink();built.symlink_to(alias)
+            refused=subprocess.run(['bash','-c',shell],cwd=work,env=env,capture_output=True,text=True)
+            self.assertNotEqual(refused.returncode,0)
+            self.assertFalse((runner/'linux-qa-producer/codeweave').exists())
+        self.assertIn('smoke_http.py "$native_binary"',native)
+        self.assertIn('plugin_stdio.py "$native_binary"',native)
+        self.assertIn('pack "$TAG" "$TARGET" "$native_binary"',native)
+        self.assertIn('produce "$TAG" dist "$RUNNER_TEMP/linux-qa-producer/codeweave"',native)
+
+    def test_reference_build_rejection_continues_one_source_only_attempt(self):
+        full=job(CANDIDATE,'full-local-parity')
+        self.assertEqual(full.count('python3 -B verification/quality/reference_build.py'),1)
+        self.assertNotIn('npm run build',full)
+        self.assertIn('--reference-build "$RUNNER_TEMP/reference-build.json" --reference-build-rc "$reference_build_rc"',full)
+        self.assertIn('${{ runner.temp }}/reference-build.json',full)
+        snippet=re.search(r'^          if python3 -B verification/quality/reference_build\.py .*?^          fi$',full,re.S|re.M)
+        self.assertIsNotNone(snippet)
+        # Execute precisely the workflow's branch, not the real build. A
+        # returned error must reach the next command under the existing set -e.
+        cmd='set -euo pipefail\n'+textwrap.dedent(snippet.group(0))+"\nprintf 'continued:%s\\n' \"$reference_build_rc\"\n"
+        with tempfile.TemporaryDirectory() as work:
+            work=Path(work);stub=work/'python3';stub.write_text('#!/bin/sh\nprintf "%s\\n" "$*" >> "$CALLS"\nexit "$BUILD_RC"\n');stub.chmod(0o700)
+            calls=work/'calls'
+            for rc in (0,1,7,143):
+                with self.subTest(rc=rc):
+                    if calls.exists():calls.unlink()
+                    env=dict(os.environ,PATH=str(work)+':'+os.environ.get('PATH',''),RUNNER_TEMP=str(work),GITHUB_SHA='a'*40,GITHUB_RUN_ID='12',GITHUB_RUN_ATTEMPT='3',CALLS=str(calls),BUILD_RC=str(rc))
+                    result=subprocess.run(['bash','-c',cmd],env=env,capture_output=True,text=True,check=True)
+                    self.assertEqual(result.stdout.strip(),f'continued:{rc}')
+                    entries=calls.read_text().splitlines();self.assertEqual(len(entries),1);self.assertIn('verification/quality/reference_build.py',entries[0])
+
     def test_scoped_and_full_routes(self):
         for event, ref, strict, stage, expect in [
             ("push", "refs/heads/qa/native-abc", False, False, (True, True, False)),
@@ -160,7 +216,9 @@ class NativeLanes(unittest.TestCase):
             block = job(CANDIDATE, name)
             self.assertIn("needs: [verify]", block)
             self.assertIn("name: verified-native-candidates-${{ github.run_attempt }}", block)
-            self.assertIn("if: always()", block)
+            self.assertIn("name: verified-linux-qa-candidate-${{ github.run_attempt }}", block)
+            self.assertIn("if: ${{ always() && env.LINUX_REFERENCE_QA != 'true' }}", block)
+            self.assertIn("if: ${{ always() && env.LINUX_REFERENCE_QA == 'true' }}", block)
         source = job(CANDIDATE, "source-truth")
         self.assertIn("name: candidate-exact-reference", source)
         self.assertIn('"$rc" > "$evidence/raw-exit-code"', source)
@@ -172,7 +230,9 @@ class NativeLanes(unittest.TestCase):
         self.assertNotIn("needs.whole-bodies.result == 'success'", full)
         self.assertIn("name: candidate-original-body-evidence-${{ github.run_attempt }}", full)
         self.assertIn("name: candidate-full-local-parity-${{ github.run_attempt }}", full)
-        self.assertIn("if: always()", full)
+        self.assertIn("name: qa-linux-full-local-parity-${{ github.run_attempt }}", full)
+        self.assertIn("if: ${{ always() && env.LINUX_REFERENCE_QA != 'true' }}", full)
+        self.assertIn("if: ${{ always() && env.LINUX_REFERENCE_QA == 'true' }}", full)
 
     def test_raw_reference_exit_record_survives_actions_errexit(self):
         # Execute the actual workflow body, never the real reference runner.
@@ -216,9 +276,14 @@ class NativeLanes(unittest.TestCase):
         head=job(CANDIDATE,"brew-native")
         self.assertIn("matrix.host == 'Darwin-x86_64' && 240 || 90",head)
         hosts={"macos-15","macos-15-intel","ubuntu-24.04","ubuntu-24.04-arm"}
-        for block in (head,job(CANDIDATE,"native"),job(STABLE,"brew-stable")):
+        for block in (head,job(STABLE,"brew-stable")):
             self.assertEqual(hosts,set(re.findall(r"runner: ([\w.-]+),",block)))
             self.assertNotIn("continue-on-error",block)
+        native=job(CANDIDATE,"native")
+        fast,full=self.native_matrices()
+        self.assertEqual(hosts,{row["runner"] for row in full})
+        self.assertEqual(4,len(full));self.assertEqual(fast,[{"runner":"ubuntu-24.04","target":"x86_64-unknown-linux-gnu"}])
+        self.assertNotIn("continue-on-error",native)
         install='          brew install --HEAD zanedonovan/codeweave/codeweave\n'
         test='          brew test --HEAD zanedonovan/codeweave/codeweave\n'
         self.assertEqual(head.count(install),1);self.assertEqual(head.count(test),1)
@@ -227,6 +292,39 @@ class NativeLanes(unittest.TestCase):
             self.assertNotIn(text,head)
         self.assertIn('test "$(git rev-parse --verify "${rev}^{commit}")" = "$GITHUB_SHA"',head)
         self.assertIn('plugin_stdio.py "$keg/bin/codeweave"',head);self.assertIn('smoke_http.py "$keg/bin/codeweave"',head)
+    def native_matrices(self):
+        expr=re.search(r"^        include: (.+)$",job(CANDIDATE,"native"),re.M).group(1)
+        prefix="${{ fromJSON(github.event_name == 'push' && startsWith(github.ref, 'refs/heads/qa/reference-linux-') && "
+        self.assertTrue(expr.startswith(prefix) and expr.endswith(") }}"))
+        parts=re.fullmatch(r"'(\[.*?\])' \|\| '(\[.*?\])'",expr[len(prefix):-4])
+        self.assertIsNotNone(parts)
+        return tuple(json.loads(x) for x in parts.groups())
+
+    def test_linux_reference_qa_route_is_single_target_and_never_promoted(self):
+        fast,full=self.native_matrices()
+        self.assertIn("LINUX_REFERENCE_QA: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/heads/qa/reference-linux-') && 'true' || 'false' }}",CANDIDATE)
+        for event,ref,expect in [('push','refs/heads/qa/reference-linux-fixture',1),('workflow_dispatch','refs/heads/qa/reference-linux-fixture',4),
+                                 ('push','refs/heads/qa/reference-standard',4),('push','refs/heads/qa/native-fixture',4),('push','refs/tags/v1.2.3',4),
+                                 ('push','refs/heads/qa/reference-linux-fixture/nested',0)]:
+            selected=(fast if event=='push' and ref.startswith('refs/heads/qa/reference-linux-') else full) if runs('native',event,ref) else []
+            self.assertEqual(len(selected),expect,(event,ref))
+        native=job(CANDIDATE,'native');verify=job(CANDIDATE,'verify')
+        self.assertEqual(native.count('cargo build --locked --release -p spannercg --bin codeweave'),1)
+        self.assertIn('if: env.LINUX_REFERENCE_QA == \'true\'',native)
+        self.assertIn('linux_qa_attempt.py produce "$TAG" dist "$RUNNER_TEMP/linux-qa-producer/codeweave"',native)
+        self.assertIn('native-linux-qa-${{ github.run_attempt }}-${{ matrix.target }}',native)
+        self.assertIn('linux_qa_attempt.py collect "$tag" "$RUNNER_TEMP/native-sets" dist',verify)
+        self.assertIn('native_attempt.py "$tag" "$GITHUB_RUN_ATTEMPT"',verify)
+        self.assertIn('verified-linux-qa-candidate-${{ github.run_attempt }}',verify)
+        for name in ('source-truth','whole-bodies','full-local-parity'):
+            block=job(CANDIDATE,name);self.assertEqual(block.count('linux_qa_attempt.py prepare'),1)
+            self.assertIn('packaging/release.py verify',block)
+            self.assertIn('if [[ "$LINUX_REFERENCE_QA" == true ]]; then',block)
+        for name in ('whole-bodies','full-local-parity'):
+            self.assertIn('qa_args=(--linux-qa)',job(CANDIDATE,name))
+            self.assertIn('linux-qa.SHA256SUMS',job(CANDIDATE,name))
+        self.assertNotIn('verified-linux-qa-candidate',job(CANDIDATE,'draft'))
+
     def test_no_qa_promotion(self):
         draft=job(CANDIDATE,"draft")
         self.assertRegex(draft,r"if: github.event_name == 'workflow_dispatch' && inputs.stage_draft && github.ref_type == 'tag'\n")

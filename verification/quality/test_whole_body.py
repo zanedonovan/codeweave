@@ -22,6 +22,27 @@ class Complete(unittest.TestCase):
         out=self.gate();self.assertEqual(sum(v["attempted"] for v in out["counts"].values()),335)
         self.assertEqual(len(out["raw_failures"]),30);self.assertEqual(out["counts"]["resolution-bodies"]["native_passed"],40)
         self.assertFalse(out["release_gate_pass"])
+    def test_linux_qa_does_not_change_raw_outcomes_or_confer_release(self):
+        ordinary=self.gate();self.p["qualification"]=Q.QA_SCOPE
+        qa=self.gate()
+        self.assertEqual(qa["raw_pass"],ordinary["raw_pass"])
+        self.assertEqual(qa["raw_failures"],ordinary["raw_failures"])
+        for profile in Q.COUNTS:
+            self.assertEqual({k:v for k,v in qa["counts"][profile].items() if k!="subject"},
+                             {k:v for k,v in ordinary["counts"][profile].items() if k!="subject"})
+            self.assertEqual(qa["counts"][profile]["subject"],"library" if profile in Q.LIB else "packaged-linux-qa-cli")
+        self.assertFalse(qa["release_gate_pass"])
+    def test_synthetic_all_green_qa_still_never_authorizes_release(self):
+        # Counterfactual pure decision input, never a native measurement.
+        for profile,report in self.r.items():
+            for case in report["cases"]:
+                case["rust"]={"status":"passed", **({"phase":"body_asserted"} if profile=="resolution-bodies" else {})}
+            if profile!="portable-bodies":report["native_passed"]=Q.COUNTS[profile]
+            self.ex[profile]=0
+        self.p.pop("qualification")
+        self.assertTrue(self.gate()["release_gate_pass"])
+        self.p["qualification"]=Q.QA_SCOPE
+        result=self.gate();self.assertTrue(result["raw_pass"]);self.assertFalse(result["release_gate_pass"])
     def test_same_size_case_forgery_and_missing_profile(self):
         r=self.r["extended-extract"]["cases"];r[0]=r[1]
         with self.assertRaisesRegex(ValueError,"identity"):self.gate()

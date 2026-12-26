@@ -20,7 +20,9 @@ def main():
     p.add_argument("--scala-jars",type=Path,required=True,help="Directory containing both exact hash-pinned compilers")
     p.add_argument("--commit",required=True)
     for k in ("cargo-log","archive","checksums"):p.add_argument("--"+k,type=Path)
-    p.add_argument("--diagnostic",action="store_true",help="Local artifacts only; never qualifies an uploaded candidate")
+    mode=p.add_mutually_exclusive_group()
+    mode.add_argument("--diagnostic",action="store_true",help="Local artifacts only; never qualifies an uploaded candidate")
+    mode.add_argument("--linux-qa",action="store_true",help="Explicit current single-target Linux QA archive; never qualifies release")
     a=p.parse_args()
     up,root,cli,probe,out=(x.resolve() for x in (a.upstream,a.candidate,a.binary,a.probe,a.out))
     out.mkdir(parents=True,exist_ok=False)
@@ -32,7 +34,10 @@ def main():
                     "probe_source_sha256":Q.digest(root/"crates/extract/examples/portable_body_probe.rs"),"runners_sha256":Q.runner_hashes()}
         Q.need(root==Q.ROOT and a.cargo_log and a.archive and a.checksums,"verified release inputs required")
         p=Q.candidate_provenance(root,a.commit,cli,probe,a.cargo_log.resolve())
-        p["release_member"]=Q.bind_archive(a.archive.resolve(),a.checksums.resolve(),cli)
+        if a.linux_qa:
+            p["qualification"]=Q.QA_SCOPE
+            p["release_member"]=Q.bind_linux_qa_archive(a.archive.resolve(),a.checksums.resolve(),cli,a.commit,os.environ.get("GITHUB_RUN_ID",""),os.environ.get("GITHUB_RUN_ATTEMPT",""))
+        else:p["release_member"]=Q.bind_archive(a.archive.resolve(),a.checksums.resolve(),cli)
         return p
     pre=provenance()
     (out/"provenance.json").write_text(json.dumps(pre,indent=2)+"\n")
@@ -59,10 +64,10 @@ def main():
     (out/"scala-dialect-controls.json").write_text(json.dumps(dialect,indent=2)+"\n")
     result=body_dialect.apply(result,dialect)
     result["selected_source_semantics_pass"]=result["release_gate_pass"]
-    if a.diagnostic:result["release_gate_pass"]=False
+    if a.diagnostic or a.linux_qa:result["release_gate_pass"]=False
     Q.need(provenance()==pre,"candidate artifacts or source changed while measuring")
     Q.clean_revision(up,Q.PIN);Q.source_hashes(up)
     (out/"decision.json").write_text(json.dumps(result,indent=2)+"\n")
     print(f"Raw all-335 pass={result['raw_pass']}; individually confirmed={len(result['semantic_qualifications'])}; remaining actual body failures={len(result['remaining'])}; release gate={result['release_gate_pass']}")
-    return int(not result["release_gate_pass"])
+    return int(not result["selected_source_semantics_pass"]) if a.linux_qa else int(not result["release_gate_pass"])
 if __name__=="__main__": raise SystemExit(main())
