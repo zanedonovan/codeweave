@@ -1,9 +1,9 @@
 //! Source-only PHP possible script-directory targets; no PHP runtime execution.
 #![cfg(unix)]
 use cg_core::{Edge, GraphFile, Snapshot, Store};
-use cg_indexer::{index, IndexOptions};
+use cg_indexer::{IndexOptions, index};
 use serde_json::json;
-use std::{fs, path::Path};
+use std::{fs, io::Write, os::unix::fs::MetadataExt, path::Path};
 const KIND: &str = "possible_php_include_source_target";
 const SOURCE: &str = "src/page.php";
 const TARGET: &str = "src/lib.php";
@@ -76,10 +76,12 @@ fn exact(st: &Store, s: &Snapshot, source: &str, target: &str, literal: &str, li
         e.metadata,
         json!({"basis":"php-script-dir-fallback-candidate","runtimeVerified":false,"includePathVerified":false})
     );
-    assert!(!published
-        .edges
-        .iter()
-        .any(|e| e.target == format!("file:{target}") && e.kind == "imports"));
+    assert!(
+        !published
+            .edges
+            .iter()
+            .any(|e| e.target == format!("file:{target}") && e.kind == "imports")
+    );
     let view = st
         .query(Some("r"), "node", &json!({"file":target,"symbols":true}))
         .unwrap();
@@ -94,11 +96,13 @@ fn exact(st: &Store, s: &Snapshot, source: &str, target: &str, literal: &str, li
         )
         .unwrap();
     assert_eq!(impact["root"]["id"], format!("file:{target}"));
-    assert!(impact["edges"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .any(|x| x["kind"] == KIND && x["line"] == line && x["column"] == col));
+    assert!(
+        impact["edges"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|x| x["kind"] == KIND && x["line"] == line && x["column"] == col)
+    );
     let callers = st
         .query(
             Some("r"),
@@ -106,23 +110,29 @@ fn exact(st: &Store, s: &Snapshot, source: &str, target: &str, literal: &str, li
             &json!({"symbol":format!("file:{target}"),"file":target}),
         )
         .unwrap();
-    assert!(callers["edges"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .all(|e| e["kind"] != KIND));
+    assert!(
+        callers["edges"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|e| e["kind"] != KIND)
+    );
     let g = st.read_view().unwrap().local_graph("r").unwrap();
     let context = g.inspect("context", &json!({"id":r.from_node_id})).unwrap();
-    assert!(context["outgoingRefs"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .any(|v| v["edge"]["kind"] == KIND));
-    assert!(context["imports"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .all(|v| v["id"] != format!("file:{target}")));
+    assert!(
+        context["outgoingRefs"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|v| v["edge"]["kind"] == KIND)
+    );
+    assert!(
+        context["imports"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|v| v["id"] != format!("file:{target}"))
+    );
     let deps = g.inspect("dependencies", &json!({"path":source})).unwrap();
     assert_eq!(deps["files"], json!([]));
     assert_eq!(deps["possibleFiles"], json!([target]));
@@ -195,13 +205,67 @@ fn hidden_competing_root_casefold_and_unsafe_paths_retract_and_restore() {
     assert_eq!(rejected, snap(&mut Store::memory().unwrap(), root));
     fs::remove_file(root.join("lib.php")).unwrap();
     assert_eq!(snap(&mut st, root), first);
-    fs::create_dir(root.join("SRC")).unwrap();
-    assert!(hints(&snap(&mut st, root)).is_empty());
-    fs::remove_dir(root.join("SRC")).unwrap();
+    // Distinct spellings may alias on a case-insensitive volume. Exclusive
+    // creation is essential: fs::write would overwrite the real target.
+    let same_entry = |a: &str, b: &str| {
+        let a = fs::symlink_metadata(root.join(a)).unwrap();
+        let b = fs::symlink_metadata(root.join(b)).unwrap();
+        assert_eq!((a.dev(), a.ino()), (b.dev(), b.ino()));
+    };
+    let has_exact_name = |dir: &str, name: &str| {
+        fs::read_dir(root.join(dir))
+            .unwrap()
+            .any(|entry| entry.unwrap().file_name() == name)
+    };
+    match fs::create_dir(root.join("SRC")) {
+        Ok(()) => {
+            assert!(has_exact_name("", "SRC") && has_exact_name("", "src"));
+            assert!(hints(&snap(&mut st, root)).is_empty());
+            fs::remove_dir(root.join("SRC")).unwrap();
+        }
+        Err(err) if err.kind() == std::io::ErrorKind::AlreadyExists => {
+            same_entry("SRC", "src");
+            assert!(has_exact_name("", "src") && !has_exact_name("", "SRC"));
+        }
+        Err(err) => panic!("create case-distinct directory: {err}"),
+    }
     assert_eq!(snap(&mut st, root), first);
-    put(root, "src/Lib.php", BODY);
-    assert!(hints(&snap(&mut st, root)).is_empty());
-    fs::remove_file(root.join("src/Lib.php")).unwrap();
+    match fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(root.join("src/Lib.php"))
+    {
+        Ok(mut sibling) => {
+            sibling.write_all(BODY.as_bytes()).unwrap();
+            drop(sibling);
+            assert!(has_exact_name("src", "Lib.php") && has_exact_name("src", "lib.php"));
+            assert!(hints(&snap(&mut st, root)).is_empty());
+            fs::remove_file(root.join("src/Lib.php")).unwrap();
+        }
+        Err(err) if err.kind() == std::io::ErrorKind::AlreadyExists => {
+            same_entry("src/Lib.php", TARGET);
+            assert!(has_exact_name("src", "lib.php") && !has_exact_name("src", "Lib.php"));
+        }
+        Err(err) => panic!("create case-distinct file: {err}"),
+    }
+    assert_eq!(snap(&mut st, root), first);
+
+    // Every filesystem must also exercise a genuinely different physical
+    // spelling: a two-step rename avoids case-only rename semantics.
+    let spare = root.join("src/case-probe.php");
+    assert!(!spare.exists());
+    fs::rename(root.join(TARGET), &spare).unwrap();
+    fs::rename(&spare, root.join("src/Lib.php")).unwrap();
+    assert!(has_exact_name("src", "Lib.php") && !has_exact_name("src", "lib.php"));
+    let mismatch = snap(&mut st, root);
+    assert!(hints(&mismatch).is_empty());
+    assert_eq!(
+        file(&mismatch, SOURCE).references,
+        file(&first, SOURCE).references
+    );
+    assert_eq!(mismatch, snap(&mut Store::memory().unwrap(), root));
+    fs::rename(root.join("src/Lib.php"), &spare).unwrap();
+    fs::rename(&spare, root.join(TARGET)).unwrap();
     assert_eq!(snap(&mut st, root), first);
     std::os::unix::fs::symlink(TARGET, root.join("lib.php")).unwrap();
     assert!(hints(&snap(&mut st, root)).is_empty());
@@ -269,10 +333,12 @@ fn fallback_abstains_for_dynamic_nested_mutators_omission_and_callback_authority
     put(root, "app/main.php", MAIN);
     put(root, "app/handlers.php", HANDLERS);
     let anchored = snap(&mut st, root);
-    assert!(file(&anchored, "app/main.php")
-        .edges
-        .iter()
-        .any(|e| e.kind == "imports" && e.metadata["basis"] == "php-dir-literal"));
+    assert!(
+        file(&anchored, "app/main.php")
+            .edges
+            .iter()
+            .any(|e| e.kind == "imports" && e.metadata["basis"] == "php-dir-literal")
+    );
     assert_eq!(
         file(&anchored, "app/main.php")
             .edges
@@ -285,16 +351,20 @@ fn fallback_abstains_for_dynamic_nested_mutators_omission_and_callback_authority
     assert_ne!(fallback, MAIN);
     put(root, "app/main.php", &fallback);
     let candidate = snap(&mut st, root);
-    assert!(hints(&candidate)
-        .iter()
-        .any(|e| e.source == "file:app/main.php" && e.target == "file:app/handlers.php"));
-    assert!(!file(&candidate, "app/main.php")
-        .edges
-        .iter()
-        .any(
-            |e| e.target == "file:app/handlers.php" && e.kind == "imports"
-                || e.metadata["fnRef"] == true
-        ));
+    assert!(
+        hints(&candidate)
+            .iter()
+            .any(|e| e.source == "file:app/main.php" && e.target == "file:app/handlers.php")
+    );
+    assert!(
+        !file(&candidate, "app/main.php")
+            .edges
+            .iter()
+            .any(
+                |e| e.target == "file:app/handlers.php" && e.kind == "imports"
+                    || e.metadata["fnRef"] == true
+            )
+    );
     assert_eq!(candidate, snap(&mut Store::memory().unwrap(), root));
 }
 #[test]

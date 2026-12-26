@@ -1,0 +1,5 @@
+- [x] Diagnose exact macOS native build failure from both job logs.
+- [x] Independent read-only review of fixture and portability controls.
+- [x] Run focused native Linux 4/4, catch selected mutation, restore pristine source 4/4.
+- [x] Strict OpenSpec validation (278/278) and final read-only review.
+- [ ] Verify actual macOS native and packaged Brew matrix; no credit until results.
