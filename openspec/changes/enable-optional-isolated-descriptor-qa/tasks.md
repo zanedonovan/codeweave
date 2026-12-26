@@ -1,0 +1,5 @@
+- [x] Design optional exact-producer archive and independent member custody.
+- [x] Draft isolated namespace, existing owned supervisor and opt-in hosted workflow.
+- [x] Independent read-only prebuild review and actual six portable identity/route/refusal controls; selected missing-receipt fail-open mutation caught and pristine restoration passes all six.
+- [x] Strict OpenSpec 259/259 isolated, 260/260 integrated and final independent review.
+- [ ] Actual authorized hosted isolated lifecycle or preserved preflight refusal; no release credit.

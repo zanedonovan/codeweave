@@ -1,0 +1,92 @@
+name: Isolated direct descriptor lifecycle QA
+on:
+  push:
+    branches: ['qa/client-descriptor-*']
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Exact existing Linux reference-QA producer run ID
+        required: true
+      attempt:
+        description: Exact producer attempt
+        required: true
+      artifact_id:
+        description: Exact verified Linux QA artifact ID
+        required: true
+      member_sha:
+        description: Independently verified executable SHA-256
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: descriptor-lifecycle-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  isolated-descriptor-qa:
+    if: github.repository == 'zanedonovan/codeweave'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      INPUT_RUN_ID: ${{ inputs.run_id }}
+      INPUT_ATTEMPT: ${{ inputs.attempt }}
+      INPUT_ARTIFACT_ID: ${{ inputs.artifact_id }}
+      INPUT_MEMBER_SHA: ${{ inputs.member_sha }}
+      QA_RECORD: ${{ runner.temp }}/descriptor-qa-record
+      QA_ASSETS: ${{ runner.temp }}/descriptor-qa-assets
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate explicit descriptor-only QA route
+        id: selection
+        run: python3 -B verification/clients/hosted_descriptor_lifecycle.py select --work "$QA_RECORD"
+      - name: Bind exact prior producer and artifact metadata (read-only)
+        id: metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRODUCER_RUN: ${{ steps.selection.outputs.run_id }}
+          PRODUCER_ATTEMPT: ${{ steps.selection.outputs.attempt }}
+          PRODUCER_ARTIFACT: ${{ steps.selection.outputs.artifact_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api --method GET "repos/zanedonovan/codeweave/actions/runs/$PRODUCER_RUN/attempts/$PRODUCER_ATTEMPT" > "$QA_RECORD/run.json"
+          gh api --method GET "repos/zanedonovan/codeweave/actions/runs/$PRODUCER_RUN/attempts/$PRODUCER_ATTEMPT/jobs?per_page=100" > "$QA_RECORD/jobs.json"
+          gh api --method GET "repos/zanedonovan/codeweave/actions/artifacts/$PRODUCER_ARTIFACT" > "$QA_RECORD/artifact.json"
+          python3 -B verification/clients/hosted_descriptor_lifecycle.py validate --work "$QA_RECORD"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        id: download
+        with:
+          artifact-ids: ${{ steps.selection.outputs.artifact_id }}
+          run-id: ${{ steps.selection.outputs.run_id }}
+          repository: zanedonovan/codeweave
+          github-token: ${{ github.token }}
+          path: ${{ env.QA_ASSETS }}
+      - name: Verify exact candidate archive and isolated lifecycle (fail closed)
+        id: lifecycle
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B verification/clients/hosted_descriptor_lifecycle.py execute --work "$QA_RECORD" --assets "$QA_ASSETS"
+      - name: Preserve early acquisition refusal (no child evidence)
+        if: always()
+        env:
+          SELECT_OUTCOME: ${{ steps.selection.outcome }}
+          METADATA_OUTCOME: ${{ steps.metadata.outcome }}
+          DOWNLOAD_OUTCOME: ${{ steps.download.outcome }}
+          LIFECYCLE_OUTCOME: ${{ steps.lifecycle.outcome }}
+        run: |
+          python3 -B verification/clients/hosted_descriptor_lifecycle.py early-terminal --work "$QA_RECORD"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: isolated-descriptor-qa-${{ github.run_attempt }}
+          path: |
+            ${{ env.QA_RECORD }}/selection.json
+            ${{ env.QA_RECORD }}/terminal.json
+            ${{ env.QA_RECORD }}/namespace.stdout
+            ${{ env.QA_RECORD }}/namespace.stderr
+          if-no-files-found: warn
