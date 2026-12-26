@@ -1,0 +1,5 @@
+- [x] Observe exact old archived executable and compiler-only projected source fixtures.
+- [x] Implement bounded mixed Razor code declaration proof and held scope checks.
+- [ ] Independent read-only review and actual focused/regression tests.
+- [ ] Compiled mutation/restoration and actual old/new graph and public Impact comparison.
+- [ ] Strict OpenSpec, factual changelog and independent final review.

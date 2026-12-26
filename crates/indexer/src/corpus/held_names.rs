@@ -6,6 +6,9 @@ use cap_std::fs::Dir;
 pub(crate) enum Kind {
     Rust,
     Csharp,
+    RazorSource,
+    RazorProject,
+    RazorBuildMarker,
     Express,
     ExpressManifest,
     ExpressConfig,
@@ -138,6 +141,17 @@ mod sys {
         }
         match kind {
             Kind::Directory | Kind::Csharp => true,
+            Kind::RazorSource | Kind::RazorProject | Kind::RazorBuildMarker => {
+                let plain = path.len() <= 1024 && path.split('/').all(|c| {
+                    !c.starts_with('.') && c.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-' | b'.'))
+                });
+                plain && match kind {
+                    Kind::RazorSource => path.rsplit_once('.').is_some_and(|(_, ext)| ext.eq_ignore_ascii_case("razor") || ext.eq_ignore_ascii_case("cshtml")),
+                    Kind::RazorProject => path.rsplit_once('.').is_some_and(|(_, ext)| ext.eq_ignore_ascii_case("csproj")),
+                    Kind::RazorBuildMarker => matches!(path.rsplit('/').next(), Some("Directory.Build.props" | "Directory.Build.targets")),
+                    _ => false,
+                }
+            },
             Kind::Express => !path.contains('/')
                 && !path.chars().any(char::is_control)
                 && !path.ends_with(".d.ts")
@@ -372,6 +386,18 @@ pub(crate) fn read_express(dir: &Dir, path: &str, expected: &Observation) -> Opt
     #[cfg(not(target_os = "linux"))]
     {
         let _ = (dir, path, expected);
+        None
+    }
+}
+pub(crate) fn read_razor(dir: &Dir, path: &str, kind: Kind, expected: &Observation, limit: u64) -> Option<Vec<u8>> {
+    #[cfg(target_os = "linux")]
+    {
+        if !matches!(kind, Kind::RazorSource | Kind::RazorProject) { return None; }
+        sys::read(dir, path, kind, Some(expected), limit).map(|(bytes, _)| bytes)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = (dir, path, kind, expected, limit);
         None
     }
 }
