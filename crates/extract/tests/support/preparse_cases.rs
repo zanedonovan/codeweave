@@ -306,3 +306,245 @@ fn actual_shader_stage_is_not_a_return_type_or_a_cross_dialect_keyword() {
         180
     );
 }
+
+fn fixture_position(source: &str, spelling: &str) -> (u32, u32) {
+    let byte = source.find(spelling).unwrap();
+    let before = &source[..byte];
+    (
+        before.bytes().filter(|b| *b == b'\n').count() as u32 + 1,
+        before.rsplit('\n').next().unwrap().encode_utf16().count() as u32,
+    )
+}
+fn blank_fixture_layout(source: &str) -> String {
+    source
+        .chars()
+        .map(|c| match c {
+            '\r' | '\n' => c.to_string(),
+            _ => " ".repeat(c.len_utf16()),
+        })
+        .collect()
+}
+
+#[test]
+fn c_guard_physical_body_limit_composes_with_annotation_and_raw_visitor() {
+    // The existing simple repeated-line test covers the numerical limit. Here
+    // count physical lines that are not individual tokens: blank lines and one
+    // multiline comment containing a fake close. Include an overlapping inner
+    // annotation and an independent one after the guard.
+    for count in [39, 40, 41] {
+        for marker in ["ascii", "💡"] {
+            let open = "# if defined ( __cplusplus ) // translation-unit guard\r\n";
+            let body = format!("/* {marker}\r\n#endif is not a directive in this comment\n*/\r\n\n__init int hidden(void) {{ return suppressed(); }}\r\n{}", "// physical padding\n".repeat(count - 5));
+            assert_eq!(body.lines().count(), count);
+            let close = "#endif\r\n";
+            let tail = "/*🙂*/ __init int visible(void) { return keeper(); }\r\n";
+            let source = format!("{open}{body}{close}{tail}");
+            let tail_masked = tail.replace("__init", "      ");
+            let inside = if count <= 40 {
+                blank_fixture_layout(&body)
+            } else {
+                body.replace("__init", "      ")
+            };
+            let expected = format!("{open}{inside}{close}{tail_masked}");
+            let prepared = prepare("physical.h", &source, "c");
+            assert_eq!(
+                prepared, expected,
+                "physical count={count}, marker={marker}"
+            );
+            assert_eq!(prepare("physical.h", prepared.as_ref(), "c"), prepared);
+            assert_eq!(
+                prepared
+                    .split_inclusive('\n')
+                    .map(|s| s.encode_utf16().count())
+                    .collect::<Vec<_>>(),
+                source
+                    .split_inclusive('\n')
+                    .map(|s| s.encode_utf16().count())
+                    .collect::<Vec<_>>()
+            );
+            // Single-rule SDK preserves byte AND UTF16 coordinates. The
+            // Unicode mask belongs to aggregate indexing, not that SDK mode.
+            let single = if marker == "ascii" && count <= 40 {
+                format!("{open}{}{close}{tail}", blank_fixture_layout(&body))
+            } else {
+                source.clone()
+            };
+            assert_eq!(CFamilyRule::CplusplusGuard.normalize(&source), single);
+            let graph = crate::extract_raw("physical.h", &source, "c").unwrap();
+            assert!(graph.diagnostics.is_empty());
+            let visible: Vec<_> = graph
+                .nodes
+                .iter()
+                .filter(|n| n.name == "visible" && n.kind == "function")
+                .collect();
+            assert_eq!(visible.len(), 1);
+            assert_eq!(
+                (visible[0].start_line, visible[0].start_column),
+                fixture_position(&source, "int visible")
+            );
+            let refs: Vec<_> = graph
+                .references
+                .iter()
+                .filter(|r| r.reference_name == "keeper" && r.reference_kind == "calls")
+                .collect();
+            assert_eq!(refs.len(), 1);
+            assert_eq!(refs[0].from_node_id, visible[0].id);
+            assert_eq!(
+                (refs[0].line, refs[0].column),
+                fixture_position(&source, "keeper()")
+            );
+            assert_eq!(
+                graph
+                    .nodes
+                    .iter()
+                    .filter(|n| n.name == "hidden" && n.kind == "function")
+                    .count(),
+                usize::from(count > 40)
+            );
+            assert_eq!(
+                graph
+                    .references
+                    .iter()
+                    .filter(|r| r.reference_name == "suppressed" && r.reference_kind == "calls")
+                    .count(),
+                usize::from(count > 40)
+            );
+        }
+    }
+}
+
+#[test]
+fn c_guard_nested_branch_and_continued_opening_are_not_evaluated() {
+    use CFamilyRule::CplusplusGuard as G;
+    for source in [
+        "#ifdef __cplusplus\nint first;\n#if FLAG\nint middle;\n#elif OTHER\nint alternate;\n#else\nint last;\n#endif\nint outer;\n#endif\n",
+        "#if defined(__cplusplus)\r\nint left;\r\n#else\r\nint right;\r\n#endif\r\n",
+        "#if defined(__cplusplus) \\\r\n && FEATURE\r\nint live;\r\n#endif\r\n",
+        "#if defined __cplusplus\n#define INNER 2 \\\n + 3\nint keep;\n#endif\n",
+        "#ifdef __cplusplus\n/*\n#endif inside comment\n*/\nint incomplete;\n",
+    ] {
+        assert_eq!(G.normalize(source),source,"{source}");
+        assert_eq!(prepare("nested.h", source, "c"),source,"{source}");
+    }
+    // A standalone exact inner header guard is a local source-shape rule even
+    // inside an unevaluated outer conditional. The outer arms remain verbatim.
+    let outer = "#if FEATURE\nint keep_left;\n#if defined __cplusplus // inner\r\n";
+    let inner = "int inner_only;\r\n";
+    let end = "# endif\r\n#else\nint keep_right;\n#endif\n";
+    let source = format!("{outer}{inner}{end}");
+    let expected = format!("{outer}{}{end}", blank_fixture_layout(inner));
+    assert_eq!(G.normalize(&source), expected);
+    assert_eq!(prepare("nested.h", &source, "c"), expected);
+    assert_eq!(G.normalize(&expected), expected);
+}
+
+#[test]
+fn cpp_raw_literal_prefix_delimiter_and_unterminated_token_boundaries() {
+    // Test the lexical boundary used by the normalizer, not a second C++ parser.
+    let body = "first \" quote )wrong\"\r\nclass DECOY_API Dummy {};\n/* comment-like */";
+    for prefix in ["R", "u8R", "uR", "UR", "LR"] {
+        for delimiter in ["", "tag", "0123456789ABCDEF"] {
+            let literal = format!("{prefix}\"{delimiter}({body}){delimiter}\"");
+            let source = format!("{literal}; class ACTUAL_API Kept {{}};");
+            assert_eq!(
+                cpp_raw_literal::end(&source, prefix, prefix.len()),
+                Some(literal.len())
+            );
+            let tokens = tokenize(&source);
+            assert_eq!(
+                (tokens[0].s, tokens[0].lo, tokens[0].hi),
+                (literal.as_str(), 0, literal.len())
+            );
+            assert!(!tokens.iter().any(|t| t.s == "DECOY_API" || t.s == "Dummy"));
+            assert!(tokens.iter().any(|t| t.s == "ACTUAL_API"));
+            assert_eq!(
+                CFamilyRule::CppClassExport.normalize(&source),
+                source.replace("ACTUAL_API", "          ")
+            );
+        }
+    }
+    for (prefix, tail) in [
+        ("r", "\"tag(x)tag\""),
+        ("u8", "\"tag(x)tag\""),
+        ("R", " tag(x)tag\""),
+        ("R", "\"0123456789ABCDEFG(x)0123456789ABCDEFG\""),
+        ("R", "\"bad space(x)bad space\""),
+        ("R", "\"bad\\slash(x)bad\\slash\""),
+        ("R", "\"bad)tag(x)bad)tag\""),
+        ("R", "\"é(x)é\""),
+        ("R", "\"no_open"),
+        ("R", "\"bad\ttab(x)bad\ttab\""),
+    ] {
+        let source = format!("{prefix}{tail}");
+        assert_eq!(
+            cpp_raw_literal::end(&source, prefix, prefix.len()),
+            None,
+            "{source:?}"
+        );
+    }
+    // An unterminated *recognized* raw token protects through EOF. Do not
+    // claim that malformed delimiter syntax is a valid C++ literal.
+    let unclosed = "u8R\"tag(unclosed\nclass DECOY_API Dummy {};\n)other\" remainder";
+    assert_eq!(
+        cpp_raw_literal::end(unclosed, "u8R", 3),
+        Some(unclosed.len())
+    );
+    let tokens = tokenize(unclosed);
+    assert_eq!(tokens.len(), 1);
+    assert_eq!(tokens[0].s, unclosed);
+    assert_eq!(prepare("literal.cpp", unclosed, "cpp"), unclosed);
+}
+
+#[test]
+fn cpp_literal_directive_comment_decoys_and_real_annotation_keep_exact_raw_identity() {
+    let continued = "#define MAKE \\\r\n  class MACRO_API FromMacro {};\r\n";
+    let escaped =
+        "const char *quoted = \"escaped \\\" quote \\\r\nclass STRING_API FromString {};\";\r\n";
+    let block = "/* block decoy\r\nclass BLOCK_API FromBlock {};\r\n*/\r\n";
+    let raw =
+        "auto value = u8R\"tag(first \" quote )other\"\nclass RAW_API FromRaw {};\r\n)tag\";\r\n";
+    let tail = "/*💡*/ class REAL_API RealClass { public: int read() { return RealCall(); } };\r\n";
+    let source = format!("{continued}{escaped}{block}{raw}{tail}");
+    let expected = format!(
+        "{continued}{escaped}{block}{raw}{}",
+        tail.replace("REAL_API", "        ")
+    );
+    assert_eq!(CFamilyRule::CppClassExport.normalize(&source), expected);
+    let tokens = tokenize(&source);
+    assert!(tokens.iter().any(|t| t.s == "MACRO_API" && t.directive));
+    assert!(tokens.iter().any(|t| t.s == "REAL_API" && !t.directive));
+    for decoy in ["STRING_API", "BLOCK_API", "RAW_API"] {
+        assert!(!tokens.iter().any(|t| t.s == decoy));
+    }
+    let prepared = prepare("literal.cpp", &source, "cpp");
+    assert_eq!(prepared, expected);
+    assert_eq!(prepare("literal.cpp", prepared.as_ref(), "cpp"), prepared);
+    // The graph visitor witness uses ordinary valid raw literal/comment/class
+    // syntax; separate token tests above own the continued directive and splice.
+    let graph_source = format!("{block}{raw}{tail}");
+    let graph = crate::extract_raw("literal.cpp", &graph_source, "cpp").unwrap();
+    assert!(graph.diagnostics.is_empty());
+    let classes: Vec<_> = graph.nodes.iter().filter(|n| n.kind == "class").collect();
+    assert_eq!(classes.len(), 1);
+    assert_eq!(classes[0].name, "RealClass");
+    assert_eq!(
+        (classes[0].start_line, classes[0].start_column),
+        fixture_position(&graph_source, "class REAL_API")
+    );
+    let method = graph
+        .nodes
+        .iter()
+        .find(|n| n.kind == "method" && n.qualified_name == "RealClass::read")
+        .unwrap();
+    let calls: Vec<_> = graph
+        .references
+        .iter()
+        .filter(|r| r.reference_kind == "calls" && r.reference_name == "RealCall")
+        .collect();
+    assert_eq!(calls.len(), 1);
+    assert_eq!(calls[0].from_node_id, method.id);
+    assert_eq!(
+        (calls[0].line, calls[0].column),
+        fixture_position(&graph_source, "RealCall()")
+    );
+}

@@ -1,0 +1,5 @@
+- [x] Inspect the existing C/C++ normalization, raw lexer helper and existing boundary controls; identify distinct physical-layout and composed visitor coverage.
+- [x] Integrate the four focused tests, execute exact locked native preparse/raw visitor checks and review actual outcomes.
+- [x] Compile the selected overlong raw delimiter mutation, require the named negative failure, and restore exact production bytes.
+- [x] Independently review and record actual checks and strict OpenSpec validation; no product or parity increment from these authored controls.
+- [ ] Compare actual instrumented hosted coverage with the same production sources; no measurement or gain claim before verified results.
