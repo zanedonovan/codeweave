@@ -1,0 +1,5 @@
+- [x] Select 51 exact distinct static original declarations and pin source identities.
+- [x] Implement additive verification-only source utility dispatch, two shard adapters, and independent source audit/checkpoint.
+- [x] Independent read-only prebuild review; guarded local Python regression 49/49 and actual pinned static source audit 51 declarations / 69 assertion sites with three negative controls. Actual example 2/2; selected coordinate mutation caught and pristine restored 2/2 after environment reset.
+- [x] Independent final evidence review and strict OpenSpec validation.
+- [ ] Execute current actual hosted replay and report qualified raw outcome counts.

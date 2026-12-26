@@ -222,6 +222,16 @@ def main():
             result['fresh_route_probe']=route_bundles
         except (ValueError,TypeError,KeyError,OSError,RuntimeError,AssertionError,subprocess.SubprocessError) as error:
             result['fresh_route_probe_error']=str(error)
+        def utility_checkpoint(rows,bundles):
+            result['fresh_source_utility_probe']=bundles
+            result.update(report(sites,rows));result['bounded_paired_declarations']=len(rows)
+            save_checkpoint(a.out,result)
+        try:
+            probe,subject=library_probe.bind(a.subset,binding,stamp)
+            observed,utility_bundles=fresh_runtime_matrix.collect_utility(a.upstream,probe,subject,stamp,sites,observed,checkpoint=utility_checkpoint)
+            result['fresh_source_utility_probe']=utility_bundles
+        except (ValueError,TypeError,KeyError,OSError,RuntimeError,AssertionError,subprocess.SubprocessError) as error:
+            result['fresh_source_utility_probe_error']=str(error)
         result.update(report(sites,observed))
         result['bounded_paired_declarations']=len(observed)
 
@@ -229,6 +239,6 @@ def main():
     except (ValueError,TypeError,KeyError,OSError,subprocess.SubprocessError) as err:
         result['error']=str(err)
     save_checkpoint(a.out,result)
-    print(json.dumps({k:v for k,v in result.items() if k not in ('sites','receipt_sha256','fresh_runtime_matrix','fresh_extraction_probe','fresh_route_probe','rejected_reference_build')},ensure_ascii=False))
+    print(json.dumps({k:v for k,v in result.items() if k not in ('sites','receipt_sha256','fresh_runtime_matrix','fresh_extraction_probe','fresh_route_probe','fresh_source_utility_probe','rejected_reference_build')},ensure_ascii=False))
     return 1
 if __name__=='__main__':raise SystemExit(main())
