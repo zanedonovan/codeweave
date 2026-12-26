@@ -65,6 +65,36 @@ class ReleaseTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "does not match"):
             pack(self.tag, b, self.binary, ROOT, self.out)
 
+    def test_formula_selects_one_exact_architecture_per_native_archive(self):
+        rendered = stable_formula(self.tag, self.out)
+        branches = (
+            ("macos", "arm", "arm64", "aarch64-apple-darwin"),
+            ("macos", "intel", "x86_64", "x86_64-apple-darwin"),
+            ("linux", "arm", "arm64", "aarch64-unknown-linux-gnu"),
+            ("linux", "intel", "x86_64", "x86_64-unknown-linux-gnu"),
+        )
+        expected = []
+        for os_name in ("macos", "linux"):
+            expected.append(f"  on_{os_name} do")
+            for platform, branch, arch, target in branches:
+                if platform != os_name:
+                    continue
+                archive = name(self.tag, target)
+                expected.extend([
+                    f"    on_{branch} do",
+                    f"      depends_on arch: :{arch}",
+                    f'      url "https://github.com/zanedonovan/codeweave/releases/download/{self.tag}/{archive}"',
+                    f'      sha256 "{digest(self.out / archive)}"',
+                    "    end",
+                ])
+            expected.extend(["  end", ""])
+        header, _, _ = rendered.partition("  STABLE_CLIENT_ASSETS = ")
+        self.assertEqual(header[header.index("  on_macos do"):], "\n".join(expected) + "\n")
+        self.assertEqual(
+            [line for line in rendered.splitlines() if "depends_on arch:" in line],
+            [f"      depends_on arch: :{arch}" for _, _, arch, _ in branches],
+        )
+
     def test_formula_requires_verified_hashes_and_exact_stable_asset_manifest(self):
         rendered=stable_formula(self.tag,self.out)
         for target in TARGETS:

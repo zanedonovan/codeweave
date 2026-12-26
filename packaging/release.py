@@ -467,7 +467,7 @@ def stable_formula(tag, directory):
         "class Codeweave < Formula",
         '  desc "Local and self-hosted code graph for coding agents"',
         '  homepage "https://github.com/zanedonovan/codeweave"',
-        f'  version "{tag[1:]}"','  license "MIT"', '  depends_on arch: [:arm64, :x86_64]', "",
+        f'  version "{tag[1:]}"','  license "MIT"', "",
     ]
     for platform, os_name in [("macos","darwin"),("linux","linux")]:
         meta.append(f"  on_{platform} do")
@@ -475,8 +475,10 @@ def stable_formula(tag, directory):
             if family != os_name:
                 continue
             filename = name(tag,t)
-            cond = "arm" if t.startswith("aarch64") else "intel"
-            meta.extend([f"    on_{cond} do",f'      url "{prefix}/{filename}"',
+            cond, arch = ("arm", "arm64") if t.startswith("aarch64") else ("intel", "x86_64")
+            # Homebrew's ArchRequirement consumes one architecture, not an OR-list.
+            meta.extend([f"    on_{cond} do", f"      depends_on arch: :{arch}",
+                         f'      url "{prefix}/{filename}"',
                          f'      sha256 "{checksums[filename]}"',"    end"])
         meta.extend(["  end",""])
     # Pin the exact verified release manifest for stable; a later HEAD build
