@@ -1,0 +1,5 @@
+- [x] Identify the missing direct-installed-launcher/live-daemon integration contract.
+- [x] Add standalone verification runner and portable descriptor refusal controls.
+- [x] Independent read-only preflight, actual synthetic custody tests 5/5, selected command-equality omission caught and pristine restoration 5/5. No unapproved launch.
+- [ ] Actual isolated daemon and generated-descriptor lifecycle against exact pinned binary (blocked before any Codeweave child by denied netlink inspection in the isolated local environment; maintainer-run hosted isolation pending).
+- [x] Strict OpenSpec 257/257 isolated, 258/258 integrated, factual changelog and independent final review.
