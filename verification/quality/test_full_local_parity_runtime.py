@@ -77,7 +77,7 @@ class RuntimeRegistry(unittest.TestCase):
             lanes.append(dict(label=label,cwd=str(root),argv=argv,**{F.copy_key(profile):F.binding_hash(profile,binding)},ownership=dict(actual_rc=rc,timed_out=False,leader_identity={'pid':pid},ownership_verified=True,adopted=[],owned_drain=True),
                               copied_driver_sha256={k:self.drivers[v] for k,v in spec['copies'].items()} if label=='native' else {},raw={k:encoded(v) for k,v in raw.items()}))
             if fixture is not None:lanes[-1]['project_config_fixture']=fixture
-            if F.is_probe(profile):lanes[-1]['source_inventory']={'native_source_absent':True} if label=='native' else {'reference_source_link':str(self.up.resolve()/'src')}
+            if F.needs_source_audit(profile):lanes[-1]['source_inventory']={'native_source_absent':True} if label=='native' else {'reference_source_link':str(self.up.resolve()/'src')}
             base=F.load('test_runtime_lane',F.V/'portable_bodies/run.py')
             raw_maps[label]=base.checked_cases(result,rc,'',root.parent,len(expected),tuple(spec['sources']))
         if profile=='receiver':
@@ -94,10 +94,12 @@ class RuntimeRegistry(unittest.TestCase):
             bundle['reference_build']=self.build;bundle['report'].update(package_sha256=F.Q.sha(self.config_package),reference_launcher_sha256=self.build['dist_files']['bin/codegraph.js']['sha256'])
         if F.is_probe(profile):
             bundle['extraction_audit']={'synthetic':True};bundle['report'].update(source_sha256=spec['sources']['extraction'],scope='candidate-library-probe (not packaged CLI)')
+        if F.is_graph(profile):
+            bundle['graph_audit']={'synthetic':True};bundle['report'].update(source_sha256=spec['sources'],scope='archive-cli; source-driven project graph navigation (not library probe)')
         return bundle,sites
 
     def validate(self,profile,bundle,sites,other=(),subject=None):
-        with patch.object(F,'input_fence',return_value=self.fence),patch.object(F,'driver_hashes',return_value=self.drivers),patch.object(F,'assertion_spans',return_value=bundle['assertion_spans']),patch.dict(F.PACKAGE,{'package.json':F.Q.sha(self.config_package)}),patch.object(F,'extraction_audit',return_value={'synthetic':True}):
+        with patch.object(F,'input_fence',return_value=self.fence),patch.object(F,'driver_hashes',return_value=self.drivers),patch.object(F,'assertion_spans',return_value=bundle['assertion_spans']),patch.dict(F.PACKAGE,{'package.json':F.Q.sha(self.config_package)}),patch.object(F,'extraction_audit',return_value={'synthetic':True}),patch.object(F,'graph_audit',return_value={'synthetic':True}):
             return F.validate(bundle,profile=profile,stamp=self.stamp,member=subject if F.is_probe(profile) else self.member,sites=sites,other=other,up=self.up,exe=self.exe,reference_build=self.build if profile=='project_config' else None)
 
     def test_library_probe_raw_red_noassert_and_subject_isolation(self):
@@ -131,6 +133,34 @@ class RuntimeRegistry(unittest.TestCase):
                 else:subject=dict(binding,member_sha256=self.member['member_sha256']);x['subject']=subject
                 with self.subTest(mode=mode),self.assertRaises((ValueError,KeyError)):
                     self.validate(profile,x,s,other,subject)
+
+    def test_graph_archive_raw_boundary_no_probe_credit(self):
+        profile='graph-synthetic-test'
+        e=[dict(file='resolution.test.ts',line=l,title=t,expect_sites=1,condition=None,parameter_id=None,parameter_origin=None) for l,t in [(916,'Synthetic red'),(962,'Synthetic unsupported'),(992,'Synthetic green')]]
+        spec=dict(F.PROFILES['graph-resolution-integration'],sites={'resolution':[916,962,992]},count=3,declarations=3,manifest=F.Q.sha(F.canonical(sorted(e,key=lambda r:(r['file'],r['title'])))))
+        matchers={('resolution.test.ts',r['line']):[{'matcher_start':[r['line']+1,5],'matcher_end':[r['line']+1,12]}] for r in e}
+        failure={'Synthetic red':'AssertionError: expected 0 to be 1\n at /tmp/runtime-fixture/native/__tests__/resolution.test.ts:917:5','Synthetic unsupported':'Error: UNQUALIFIED_SECOND_RESOLUTION_STATS'}
+        with patch.dict(F.PROFILES,{profile:spec}):
+            b,s=self.fixture(profile,failure,e,matchers)
+            accepted,excluded=self.validate(profile,b,s)
+            self.assertEqual(len(accepted),2);self.assertEqual(len(excluded),1)
+            self.assertEqual(accepted['__tests__/resolution.test.ts',916]['native_raw'],'failed')
+            self.assertIn('second resolution pass',excluded['__tests__/resolution.test.ts',962][0]['qualification_reason'])
+            self.assertTrue(all(v['profile'].endswith('-runtime-archive') for v in accepted.values()))
+            wrong,s=self.fixture(profile,{'Synthetic red':'Error: UNQUALIFIED_SECOND_RESOLUTION_STATS'},e,matchers)
+            with self.assertRaises(ValueError):self.validate(profile,wrong,s)
+
+            for mode in ('wrong-audit','wrong-scope','wrong-source','source-fallback','double-subject','wrong-alias'):
+                x=copy.deepcopy(b)
+                if mode=='wrong-audit':x['graph_audit']={'synthetic':False}
+                elif mode=='wrong-scope':x['report']['scope']='candidate-library-probe (not packaged CLI)'
+                elif mode=='wrong-source':x['report']['source_sha256']={}
+                elif mode=='source-fallback':x['lanes'][1]['source_inventory']={'native_source_absent':False}
+                elif mode=='double-subject':x['subject']={'probe_sha256':'5'*64}
+                else:
+                    raw=x['lanes'][1]['raw'];cfg=json.loads(F.unblob(raw['vitest.config.mjs']).decode().removeprefix('export default '));cfg['resolve']['alias'].pop();raw['vitest.config.mjs']=encoded(b'export default '+F.canonical(cfg))
+                with self.subTest(mode=mode),self.assertRaises((ValueError,KeyError)):
+                    self.validate(profile,x,s)
 
     def test_exact_receiver_expansion_and_raw_red(self):
         title=self.receiver['cases'][0]['title'];failure='AssertionError: expected 0 to be greater than 0\n    at /tmp/runtime-fixture/native/__tests__/resolution.test.ts:1985:11'

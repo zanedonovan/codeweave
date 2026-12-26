@@ -192,7 +192,12 @@ def main():
         stamp=read(a.subset/'candidate-run.json')
         observed=collect_local_shards(a.upstream,a.binary,binding,stamp,sites,pairs,result)
         reference_build=reference_build_input(a.reference_build,a.reference_build_rc,result)
-        observed,bundles=fresh_runtime_matrix.collect(a.upstream,a.binary,binding,stamp,sites,observed,reference_build)
+        def archive_checkpoint(rows,bundles):
+            result['fresh_runtime_matrix']=bundles
+            result.update(report(sites,rows));result['bounded_paired_declarations']=len(rows)
+            save_checkpoint(a.out,result)
+        archive_checkpoint(observed,{})
+        observed,bundles=fresh_runtime_matrix.collect(a.upstream,a.binary,binding,stamp,sites,observed,reference_build,checkpoint=archive_checkpoint)
         result['fresh_runtime_matrix']=bundles
         result.update(report(sites,observed));result['bounded_paired_declarations']=len(observed)
         save_checkpoint(a.out,result)

@@ -12,6 +12,7 @@ import subprocess
 import sys
 import whole_body as Q
 import extraction_shards
+import graph_archive_profiles
 import library_probe as L
 
 HERE = Path(__file__).resolve().parent
@@ -63,9 +64,12 @@ PROFILES = {
                           requires_reference_build=True),
 }
 PROFILES.update(extraction_shards.profiles())
+PROFILES.update(graph_archive_profiles.profiles())
 COMMON = ['quality/fresh_runtime_matrix.py','quality/runtime_assertion_spans.cjs','quality/coverage.py','portable_bodies/run.py','portable_bodies/owned_vitest.py','portable_bodies/owned_esbuild.cjs']
 
 def is_probe(profile):return PROFILES[profile].get('subject')=='library-probe'
+def is_graph(profile):return PROFILES[profile].get('subject')=='archive-cli'
+def needs_source_audit(profile):return is_probe(profile) or is_graph(profile)
 def binding_key(profile):return 'subject' if is_probe(profile) else 'member'
 def copy_key(profile):return 'copied_probe_sha256' if is_probe(profile) else 'copied_member_sha256'
 def report_key(profile):return 'probe_sha256' if is_probe(profile) else 'binary_sha256'
@@ -83,6 +87,11 @@ def extraction_audit(profile,up,node):
     spec=PROFILES[profile];raw=(up/'__tests__/extraction.test.ts').read_bytes()
     Q.need(Q.sha(raw)==spec['sources']['extraction'],'wrong extraction audit source')
     return json.loads(subprocess.check_output([node,HERE/'extraction_shard_audit.cjs',up],input=json.dumps({'source':raw.decode(),'lines':spec['sites']['extraction']}).encode(),timeout=30))
+
+def graph_audit(profile,up,node):
+    spec=PROFILES[profile];file,=spec['sources'];raw=(up/'__tests__'/(file+'.test.ts')).read_bytes()
+    Q.need(Q.sha(raw)==spec['sources'][file],'wrong graph audit source')
+    return json.loads(subprocess.check_output([node,HERE/'graph_archive_audit.cjs',up],input=json.dumps({'file':file+'.test.ts','source':raw.decode(),'lines':spec['sites'][file]}).encode(),timeout=30))
 
 def source_inventory(label,cwd,up):
     source=cwd/'src'
@@ -269,6 +278,7 @@ def measure(profile, up, exe, member, stamp,reference_build=None):
         bundle['input_before']=fence();bundle['expected']=selector_rows(profile,up,node)
         bundle['assertion_spans']=assertion_spans(profile,up,node,bundle['expected'])
         if is_probe(profile):bundle['extraction_audit']=extraction_audit(profile,up,node)
+        if is_graph(profile):bundle['graph_audit']=graph_audit(profile,up,node)
         bundle['driver_sha256']=driver_hashes(profile,stamp['commit'])
         def execute(argv,*,cwd,env,capture_output,timeout):
             Q.need(cwd.name in ('reference','native') and cwd.name not in [r['label'] for r in bundle['lanes']],'duplicate or unknown runtime lane')
@@ -292,7 +302,7 @@ def measure(profile, up, exe, member, stamp,reference_build=None):
             out,err=cwd.parent/(cwd.name+'.actual.stdout'),cwd.parent/(cwd.name+'.actual.stderr')
             record={'label':cwd.name,'cwd':str(cwd),'argv':list(map(os.fspath,argv)),copy_key(profile):subject_digest(profile,copy),'ownership':None,'copied_driver_sha256':{k:Q.digest(cwd/k) for k in spec['copies']} if cwd.name=='native' else {},'raw':{}}
             if fixture is not None:record['project_config_fixture']=fixture
-            if is_probe(profile):record['source_inventory']=source_inventory(cwd.name,cwd,up)
+            if needs_source_audit(profile):record['source_inventory']=source_inventory(cwd.name,cwd,up)
             bundle['lanes'].append(record)
             try:
                 observed=guard.bounded_control(argv,cwd,env,out,err,timeout)
@@ -311,7 +321,7 @@ def measure(profile, up, exe, member, stamp,reference_build=None):
             Q.need(not record.get('raw_errors') and subject_digest(profile,copy)==record[copy_key(profile)]==binding_hash(profile,member) and (cwd/'vitest.config.mjs').read_bytes()==config,'lane changed its inputs or evidence unavailable')
             for f,h in spec['sources'].items():Q.need(Q.digest(cwd/'__tests__'/(f+'.test.ts'))==h,'changed copied source')
             copied_inputs()
-            if is_probe(profile):Q.need(record['source_inventory']==source_inventory(cwd.name,cwd,up),'source inventory changed')
+            if needs_source_audit(profile):Q.need(record['source_inventory']==source_inventory(cwd.name,cwd,up),'source inventory changed')
             if fixture is not None:Q.need(config_fixture(cwd,up,cwd.name)==fixture,'project-config fixture changed')
             cp=subprocess.CompletedProcess(argv,observed['actual_rc'],out.read_bytes(),err.read_bytes())
             return owned.GuardedResult(cp,observed['leader_identity']['pid'],observed['owned_drain'],tuple(observed['adopted']),
@@ -320,7 +330,10 @@ def measure(profile, up, exe, member, stamp,reference_build=None):
         old_lane=lane.lane
         def guarded(*a,**kw):return old_lane(*a,**kw,vitest_runner=actual)
         lane.lane=guarded
-        try:bundle['report']=runner.run(up,exe,bundle['expected']) if is_probe(profile) else runner.run(up,exe)
+        try:
+            if is_graph(profile):bundle['report']=runner.run(up,exe,bundle['expected'],profile)
+            elif is_probe(profile):bundle['report']=runner.run(up,exe,bundle['expected'])
+            else:bundle['report']=runner.run(up,exe)
         finally:lane.lane=old_lane
         bundle['input_after']=fence();guard.require_childless()
         Q.need(bundle['input_before']==bundle['input_after'],'runtime inputs changed')
@@ -356,10 +369,12 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
     spans=assertion_spans(profile,up.resolve(),node,expected)
     Q.need(bundle['assertion_spans']==spans,'original matcher spans changed')
     if is_probe(profile):Q.need(bundle['extraction_audit']==extraction_audit(profile,up.resolve(),node),'original extraction API closure changed')
+    if is_graph(profile):Q.need(bundle['graph_audit']==graph_audit(profile,up.resolve(),node),'original graph API closure changed')
     by_declaration={(r['file'],r['line']):r['matchers'] for r in spans}
     report=bundle['report'];Q.need(('binary_sha256' if is_probe(profile) else 'probe_sha256') not in report,'ambiguous report subject digests')
     Q.need(report['upstream']==Q.PIN and report[report_key(profile)]==binding_hash(profile,member),'wrong runtime subject/reference')
     if is_probe(profile):Q.need(report['scope']=='candidate-library-probe (not packaged CLI)' and report['source_sha256']==spec['sources']['extraction'],'wrong library report scope/source')
+    if is_graph(profile):Q.need(report['scope']=='archive-cli; source-driven project graph navigation (not library probe)' and report['source_sha256']==spec['sources'],'wrong graph report scope/source')
     if spec.get('requires_reference_build'):
         Q.need(report['package_sha256']==PACKAGE['package.json'] and report['reference_launcher_sha256']==reference_build['dist_files']['bin/codegraph.js']['sha256'],'wrong reported built reference launcher/package')
     rows=report['cases'];validate_manifest(profile,[Q.signature(r) for r in rows])
@@ -384,7 +399,7 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
         Q.need(set(raw)==raw_keys and raw['assertions.mjs']==SETUP,'incomplete raw lane')
         argv=record['argv'];root=Path(record['cwd']);roots[label]=root
         Q.need(root.is_absolute() and '..' not in root.parts and root.name==label,'wrong actual lane root')
-        if is_probe(profile):Q.need(record['source_inventory']==({'native_source_absent':True} if label=='native' else {'reference_source_link':str(up.resolve()/'src')}),'wrong source fallback inventory')
+        if needs_source_audit(profile):Q.need(record['source_inventory']==({'native_source_absent':True} if label=='native' else {'reference_source_link':str(up.resolve()/'src')}),'wrong source fallback inventory')
         want_argv,want_config=exact_command(profile,label,root,up.resolve(),node,expected)
         config=json.loads(raw['vitest.config.mjs'].decode().removeprefix('export default '))
         Q.need(argv==want_argv and config==want_config,'wrong actual runtime command/config')
@@ -423,6 +438,10 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
         frame=frames['native'].get(name)
         at_matcher=frame is not None and frame['path']==str(roots['native']/'__tests__'/row['file']) and frame['file']==row['file'] and matcher_frame(frame,by_declaration[name[0],row['line']])
         unsupported=spec.get('unsupported_contracts',{}).get((row['file'],row['line']))
+        if is_graph(profile):
+            marker='UNQUALIFIED_SECOND_RESOLUTION_STATS'
+            Q.need(marker not in ref.get('failure','') and (marker not in nat.get('failure','') or (row['file'],row['line'])==('resolution.test.ts',962) and unsupported is not None),'unexpected second-pass refusal')
+
         accepted_phase=(None,'body_asserted') if 'sites' in spec else ('body_asserted',)
         red_phase=(None,'body_assertion_failed') if 'sites' in spec else ('body_assertion_failed',)
         qualified=unsupported is None and ref['status']=='passed' and ref_phase in (None,'body_asserted') and not any(name in n for n in no_assertions.values()) and (

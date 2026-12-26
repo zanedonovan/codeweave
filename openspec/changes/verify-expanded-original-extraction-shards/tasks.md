@@ -2,4 +2,4 @@
 - [x] Draft independent library probe custody, raw guarded execution and failure-preserving cohort integration without weakening the existing 335 gate or denominator.
 - [x] Execute synthetic custody, rejection, raw reporter and no-fallback controls and selected mutations; independent review.
 - [x] Strict OpenSpec validation and English verification-only changelog.
-- [ ] Execute actual hosted same-candidate reference/native replay; report only accepted distinct observations and refusal counts, separate library versus packaged CLI subjects.
+- [x] Execute actual hosted same-candidate reference/native replay; report only accepted distinct observations and refusal counts, separate library versus packaged CLI subjects.
