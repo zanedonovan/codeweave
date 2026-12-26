@@ -1,0 +1,5 @@
+- [x] Measure the preserved old ordinary CLI and compiler-only same-package/decoy/same-file source fixture.
+- [x] Integrate the bounded cross-file authority and advance the shared derivation revision.
+- [x] Run focused positive, negative and existing same-file tests, plus a compiled omitted-sibling authority mutation/restoration.
+- [x] Independently compare actual candidate ordinary CLI/public graph with exact old compiler-only source fixture and warm/fresh/retraction/restoration/no-op.
+- [x] Update changelog and verified OpenSpec evidence, independently review and publish. No general compiler/runtime or unchanged-original parity credit.

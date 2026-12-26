@@ -1287,3 +1287,253 @@ fn named_go_variadic_nearest_and_compiler_authority_retract_in_pinned_view() {
         fresh.snapshot("r").unwrap().unwrap().files
     );
 }
+
+#[cfg(target_os = "linux")]
+const GO_CROSS_CALLER: &str = "package fixture\nfunc (r *Repo) Save(k string) { r.db.Put(k); r.db.Flush() }\nfunc Direct(d *DB) { d.Put(\"k\"); d.Flush() }\n";
+#[cfg(target_os = "linux")]
+const GO_CROSS_TYPES: &str =
+    "package fixture\ntype DB struct{}\ntype Repo struct { db *DB }\ntype Decoy struct{}\n";
+#[cfg(target_os = "linux")]
+const GO_CROSS_METHODS: &str = "package fixture\nfunc (d *DB) Put(k string) {}\nfunc (d *DB) Flush() {}\nfunc (d *Decoy) Put(k string) {}\nfunc (d *Decoy) Flush() {}\n";
+#[cfg(target_os = "linux")]
+fn go_cross_fixture(root: &Path) {
+    put(root, "repo.go", GO_CROSS_CALLER);
+    put(root, "types.go", GO_CROSS_TYPES);
+    put(root, "store.go", GO_CROSS_METHODS);
+    put(root,"local.go","package fixture\ntype Local struct{}\nfunc (l *Local) Put(k string) {}\nfunc LocalCall(l *Local) { l.Put(\"k\") }\n");
+    put(
+        root,
+        "other/store.go",
+        "package other\ntype DB struct{}\nfunc (d *DB) Put(k string) {}\nfunc (d *DB) Flush() {}\n",
+    );
+    put(root, "go.mod", "module example.org/fixture\ngo 1.23\n");
+    put(root, "spannercg.json", "{\"exclude\":[\"omitted.go\"]}");
+}
+#[cfg(target_os = "linux")]
+fn cross_go_edges(s: &Snapshot) -> std::collections::BTreeSet<(String, String, u32, u32)> {
+    let nodes: std::collections::BTreeMap<_, _> = s
+        .files
+        .iter()
+        .flat_map(|f| &f.nodes)
+        .map(|n| (&n.id, n))
+        .collect();
+    let mut cross = std::collections::BTreeSet::new();
+    let mut local = 0;
+    for e in s
+        .files
+        .iter()
+        .flat_map(|f| &f.edges)
+        .filter(|e| e.kind == "calls")
+    {
+        let from = nodes[&e.source];
+        let to = nodes[&e.target];
+        if from.file_path == "repo.go"
+            && matches!(from.qualified_name.as_str(), "Repo::Save" | "Direct")
+        {
+            assert_eq!(to.file_path, "store.go");
+            assert_eq!(to.kind, "method");
+            assert_eq!(e.metadata["basis"], "go-declared-receiver-cross-file");
+            assert_eq!(e.metadata["runtimeVerified"], false);
+            assert_eq!(e.provenance, "heuristic");
+            assert!(cross.insert((
+                from.qualified_name.clone(),
+                to.qualified_name.clone(),
+                e.line.unwrap(),
+                e.column.unwrap()
+            )));
+        }
+        if from.file_path == "local.go" && from.qualified_name == "LocalCall" {
+            assert_eq!(to.file_path, "local.go");
+            assert_eq!(to.qualified_name, "Local::Put");
+            assert_eq!(e.metadata["basis"], "go-declared-receiver");
+            local += 1;
+        }
+    }
+    assert_eq!(local, 1);
+    cross
+}
+#[cfg(target_os = "linux")]
+fn expected_go_cross(field_ty: &str) -> std::collections::BTreeSet<(String, String, u32, u32)> {
+    std::collections::BTreeSet::from([
+        ("Repo::Save".into(), format!("{field_ty}::Put"), 2, 32),
+        ("Repo::Save".into(), format!("{field_ty}::Flush"), 2, 45),
+        ("Direct".into(), "DB::Put".into(), 3, 21),
+        ("Direct".into(), "DB::Flush".into(), 3, 33),
+    ])
+}
+#[cfg(target_os = "linux")]
+fn cross_go_raw(store: &Store) -> Vec<cg_core::Reference> {
+    store
+        .raw_cache("r")
+        .unwrap()
+        .into_iter()
+        .find(|(_, f)| f.path == "repo.go")
+        .unwrap()
+        .1
+        .references
+        .into_iter()
+        .filter(|r| r.reference_kind == "calls")
+        .collect()
+}
+#[cfg(target_os = "linux")]
+#[test]
+fn go_cross_file_formal_and_field_receivers_have_exact_held_package_authority() {
+    let d = tempdir().unwrap();
+    let root = d.path();
+    go_cross_fixture(root);
+    let mut store = Store::memory().unwrap();
+    index(&mut store, root, "r", &Default::default()).unwrap();
+    let first = store.snapshot("r").unwrap().unwrap();
+    assert_eq!(cross_go_edges(&first), expected_go_cross("DB"));
+    let raw = cross_go_raw(&store);
+    assert_eq!(
+        raw.iter()
+            .map(|r| (r.reference_name.as_str(), r.line, r.column))
+            .collect::<Vec<_>>(),
+        vec![
+            ("r.db.Put", 2, 32),
+            ("r.db.Flush", 2, 45),
+            ("d.Put", 3, 21),
+            ("d.Flush", 3, 33)
+        ]
+    );
+    assert!(
+        !index(&mut store, root, "r", &Default::default())
+            .unwrap()
+            .published
+    );
+    put(
+        root,
+        "types.go",
+        &GO_CROSS_TYPES.replace("db *DB", "db *Decoy"),
+    );
+    assert!(
+        index(&mut store, root, "r", &Default::default())
+            .unwrap()
+            .published
+    );
+    let retyped = store.snapshot("r").unwrap().unwrap();
+    assert_eq!(cross_go_edges(&retyped), expected_go_cross("Decoy"));
+    assert_eq!(cross_go_raw(&store), raw);
+    let mut fresh = Store::memory().unwrap();
+    index(&mut fresh, root, "r", &Default::default()).unwrap();
+    assert_eq!(fresh.snapshot("r").unwrap().unwrap(), retyped);
+    put(root, "types.go", GO_CROSS_TYPES);
+    index(&mut store, root, "r", &Default::default()).unwrap();
+    assert_eq!(store.snapshot("r").unwrap().unwrap(), first);
+    assert_eq!(cross_go_raw(&store), raw);
+    // The omitted file never enters raw extraction, but its directory entry
+    // retracts the package certificate. Existing same-file evidence is unchanged.
+    put(root, "omitted.go", "package fixture\ntype DB struct{}\n");
+    assert!(
+        index(&mut store, root, "r", &Default::default())
+            .unwrap()
+            .published
+    );
+    let withheld = store.snapshot("r").unwrap().unwrap();
+    assert!(cross_go_edges(&withheld).is_empty());
+    assert!(withheld.files.iter().all(|f| f.path != "omitted.go"));
+    assert_eq!(cross_go_raw(&store), raw);
+    let mut fresh = Store::memory().unwrap();
+    index(&mut fresh, root, "r", &Default::default()).unwrap();
+    assert_eq!(fresh.snapshot("r").unwrap().unwrap(), withheld);
+    assert!(
+        !index(&mut store, root, "r", &Default::default())
+            .unwrap()
+            .published
+    );
+    fs::remove_file(root.join("omitted.go")).unwrap();
+    index(&mut store, root, "r", &Default::default()).unwrap();
+    assert_eq!(store.snapshot("r").unwrap().unwrap(), first);
+}
+#[cfg(target_os = "linux")]
+#[test]
+fn go_cross_file_undetermined_siblings_and_compiler_authority_withhold_only_new_profile() {
+    use prost::Message;
+    #[derive(Clone, PartialEq, Message)]
+    struct Doc {
+        #[prost(string, tag = "1")]
+        path: String,
+        #[prost(string, tag = "5")]
+        text: String,
+        #[prost(int32, tag = "6")]
+        enc: i32,
+    }
+    #[derive(Clone, PartialEq, Message)]
+    struct Idx {
+        #[prost(message, repeated, tag = "2")]
+        docs: Vec<Doc>,
+    }
+    let d = tempdir().unwrap();
+    let root = d.path().join("repo");
+    fs::create_dir(&root).unwrap();
+    go_cross_fixture(&root);
+    let mut store = Store::memory().unwrap();
+    index(&mut store, &root, "r", &Default::default()).unwrap();
+    let first = store.snapshot("r").unwrap().unwrap();
+    assert_eq!(cross_go_edges(&first), expected_go_cross("DB"));
+    for (name, body) in [
+        ("variant_linux.go", "package fixture\n"),
+        ("conditional.go", "//go:build custom\n\npackage fixture\n"),
+        ("bom.go", "\u{feff}//go:build custom\n\npackage fixture\n"),
+        ("legacy.go", "//+build custom\n\npackage fixture\n"),
+        ("variant_test.go", "package fixture\n"),
+        ("foreign.go", "package other\n"),
+        ("Types.go", "package fixture\nfunc Extra() {}\n"),
+        ("unknown.go", "package fixture\nvar localVariable int\n"),
+    ] {
+        put(&root, name, body);
+        index(&mut store, &root, "r", &Default::default()).unwrap();
+        assert!(
+            cross_go_edges(&store.snapshot("r").unwrap().unwrap()).is_empty(),
+            "{name}"
+        );
+        fs::remove_file(root.join(name)).unwrap();
+    }
+    put(
+        &root,
+        "repo.go",
+        &GO_CROSS_CALLER.replace("package fixture", "package fixture\nimport _ \"unsafe\""),
+    );
+    index(&mut store, &root, "r", &Default::default()).unwrap();
+    assert!(cross_go_edges(&store.snapshot("r").unwrap().unwrap()).is_empty());
+    put(&root, "repo.go", GO_CROSS_CALLER);
+    let scip = d.path().join("proof.scip");
+    for (path, text) in [
+        ("repo.go", GO_CROSS_CALLER),
+        ("types.go", GO_CROSS_TYPES),
+        ("store.go", GO_CROSS_METHODS),
+    ] {
+        fs::write(
+            &scip,
+            Idx {
+                docs: vec![Doc {
+                    path: path.into(),
+                    text: text.into(),
+                    enc: 1,
+                }],
+            }
+            .encode_to_vec(),
+        )
+        .unwrap();
+        // Each separate compiler-owned endpoint is an independent scope.
+        // Do not disable the existing completeness guard when switching inputs.
+        let mut covered_store = Store::memory().unwrap();
+        index(
+            &mut covered_store,
+            &root,
+            "r",
+            &cg_indexer::IndexOptions {
+                scip: vec![scip.clone()],
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert!(
+            cross_go_edges(&covered_store.snapshot("r").unwrap().unwrap()).is_empty(),
+            "{path}"
+        );
+    }
+    index(&mut store, &root, "r", &Default::default()).unwrap();
+    assert_eq!(store.snapshot("r").unwrap().unwrap(), first);
+}

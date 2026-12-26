@@ -1,7 +1,11 @@
 //! Typed addressable Go selectors within the same source file.
-//! Sibling package declarations can veto uniqueness, not invent links.
+//! The separately certified same-package profile extends explicit declared selectors.
+mod cross;
 use crate::factory_sites::{atom, children as kids, exact_one, text};
 use cg_core::{Edge, GraphFile};
+#[cfg(target_os = "linux")]
+pub(crate) use cross::source_path as cross_source_path;
+pub(super) use cross::Prepared;
 use std::collections::{BTreeMap as Map, BTreeSet as Set};
 use tree_sitter::Node;
 fn field<'t>(n: Node<'t>, k: &str) -> Option<Node<'t>> {
@@ -40,6 +44,7 @@ pub(super) struct Bridge(Map<(String, String), Package>);
 struct Package {
     declared: Map<String, usize>,
     proposed: Vec<(String, Vec<String>, Edge, bool)>,
+    cross: cross::Package,
 }
 #[derive(Default)]
 struct Local<'s> {
@@ -156,6 +161,7 @@ fn plain_file(path: &str, s: &str) -> bool {
 }
 impl Bridge {
     pub(super) fn scan(&mut self, f: &GraphFile, s: &str, root: Node, pkg: &str) {
+        let package_name = pkg;
         let pkg = self
             .0
             .entry((
@@ -178,6 +184,7 @@ impl Bridge {
                 .push(n);
         }
         let mut structs = Map::new();
+        let mut struct_nodes = Map::new();
         let mut methods = Map::new();
         let mut funcs = Map::new();
         let mut imports = Set::new();
@@ -246,6 +253,17 @@ impl Bridge {
                             }
                             if usable {
                                 structs.insert(name, fields);
+                                if let Some([node]) =
+                                    anchors.get(&(n.start_byte(), name)).map(Vec::as_slice)
+                                {
+                                    if node.kind == "struct"
+                                        && node.file_path == f.path
+                                        && node.end_line == n.end_position().row as u32 + 1
+                                        && node.scip_symbol.is_none()
+                                    {
+                                        struct_nodes.insert(name, node.id.as_str());
+                                    }
+                                }
                             }
                         }
                         _ => (),
@@ -275,7 +293,13 @@ impl Bridge {
                 }
             }
         }
-        if !allowed || methods.is_empty() {
+        let local = allowed && !methods.is_empty();
+        let cross = cfg!(target_os = "linux")
+            && allowed
+            && imports.is_empty()
+            && cross::plain_package_file(f, s, root, package_name, struct_nodes.len(), funcs.len())
+            && pkg.cross.admit(f, &structs, &struct_nodes, &methods);
+        if !local && !cross {
             return;
         }
         let mut bindings = Map::new();
@@ -330,6 +354,49 @@ impl Bridge {
                     .or_insert_with(|| Local::collect(*decl, s))
                     .as_ref()?;
                 let ty = env.of(name, off)?;
+                let args = kids(field(call, "arguments")?).collect::<Vec<_>>();
+                if args.iter().any(|a| {
+                    !matches!(
+                        a.kind(),
+                        "interpreted_string_literal" | "raw_string_literal"
+                    ) && !(a.kind() == "identifier" && env.strings.contains(text(*a, s)))
+                }) {
+                    return None;
+                }
+                if cross
+                    && env.params.contains_key(name)
+                    && env.bound.len() <= cross::MAX_BINDINGS
+                    && r.scip_symbol.is_none()
+                    && r.candidates.is_empty()
+                    && r.source_file_path.as_deref().is_none_or(|p| p == f.path)
+                    && f.references
+                        .iter()
+                        .filter(|v| {
+                            v.from_node_id == r.from_node_id
+                                && v.reference_kind == "calls"
+                                && v.line == r.line
+                                && v.column == r.column
+                        })
+                        .count()
+                        == 1
+                {
+                    pkg.cross.site(cross::Site {
+                        file: f.path.clone(),
+                        source: r.from_node_id.clone(),
+                        caller: qname(fun, s)?,
+                        raw: r.reference_name.clone(),
+                        base: ty.into(),
+                        field: field_name.map(str::to_owned),
+                        member: member.into(),
+                        arity: args.len(),
+                        blocked: env.bound.iter().map(|s| (*s).to_owned()).collect(),
+                        line: r.line,
+                        column: r.column,
+                    });
+                }
+                if !local {
+                    return None;
+                }
                 let base = structs.get(ty)?;
                 let mut proof = vec![ty.to_string(), qname(fun, s)?];
                 let ty = match field_name {
@@ -346,15 +413,7 @@ impl Bridge {
                 }
                 let q = format!("{ty}::{member}");
                 let (id, arity) = methods.get(&q)?;
-                let args = kids(field(call, "arguments")?).collect::<Vec<_>>();
-                if args.len() != *arity
-                    || args.iter().any(|a| {
-                        !matches!(
-                            a.kind(),
-                            "interpreted_string_literal" | "raw_string_literal"
-                        ) && !(a.kind() == "identifier" && env.strings.contains(text(*a, s)))
-                    })
-                {
+                if args.len() != *arity {
                     return None;
                 }
                 if proof
@@ -380,6 +439,21 @@ impl Bridge {
                 pkg.proposed.push((f.path.clone(), proof, e, arity > 0));
             }
         }
+    }
+    pub(super) fn prepare_cross(
+        &self,
+        dir: &cap_std::fs::Dir,
+        files: &[GraphFile],
+        covered: &Set<&str>,
+    ) -> Prepared {
+        cross::prepare(
+            dir,
+            files,
+            covered,
+            self.0
+                .iter()
+                .map(|((parent, _), pkg)| (parent.as_str(), &pkg.declared, &pkg.cross)),
+        )
     }
     pub(super) fn apply(self, covered: &Set<&str>) -> Map<String, Vec<Edge>> {
         let mut out: Map<String, Vec<Edge>> = Map::new();

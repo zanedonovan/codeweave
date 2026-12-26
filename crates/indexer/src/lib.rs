@@ -101,7 +101,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.103";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.104";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -732,6 +732,7 @@ fn index_impl(
         }
     }
     resolution::go_owners(&mut files, &go_packages);
+    let mut go_cross_receivers = go_receivers.prepare_cross(&corpus.dir, &files, &covered);
 
     astro_pages.apply(&mut files, &covered, &es_modules);
     nest_mounts.apply(&mut files, &covered, &es_modules, &js_paths);
@@ -827,6 +828,22 @@ fn index_impl(
         if let Some(mut links) = local_links.remove(&f.path) {
             e.append(&mut links);
         }
+        if let Some(links) = go_cross_receivers.links.remove(&f.path) {
+            let mut selected = Vec::new();
+            for link in links {
+                if !f.edges.iter().chain(&e).chain(&selected).any(|edge| {
+                    edge.kind == "calls" && edge.source == link.source
+                        && edge.line == link.line && edge.column == link.column
+                }) {
+                    selected.push(link);
+                }
+            }
+            if !selected.is_empty() {
+                frame(&mut hasher, b"go-cross-file-declared-receiver-v1");
+                frame(&mut hasher, &serde_json::to_vec(&selected)?);
+                e.extend(selected);
+            }
+        }
         // Preserve the existing resolver result if any other relation already
         // claims this exact ordinary module observation. No duplicate or
         // competing declared-source relation is added.
@@ -896,6 +913,7 @@ fn index_impl(
     report.revision = rev.clone();
     rank.recheck(&corpus.dir)?;
     luau_relative.recheck(&corpus.dir)?;
+    go_cross_receivers.recheck(&corpus.dir)?;
     if !nuxt_links.is_empty() {
         anyhow::ensure!(nuxt_components::prepare(&corpus.dir, &files, &covered, &es_modules) == nuxt_links, "Nuxt component evidence changed before publication; retry");
     }

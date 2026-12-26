@@ -12,6 +12,7 @@ pub(crate) enum Kind {
     ArkuiSource,
     #[cfg(target_os = "linux")]
     LuauSource,
+    GoSource,
     ArkuiConfig,
     Directory,
     Policy,
@@ -145,6 +146,7 @@ mod sys {
             Kind::ExpressConfig => matches!(path, "tsconfig.json" | "jsconfig.json"),
             Kind::ArkuiSource => crate::arkts_package::route_source(path),
             Kind::LuauSource => crate::luau_relative::source_path(path),
+            Kind::GoSource => crate::go_receivers::cross_source_path(path),
             Kind::ArkuiConfig => path.rsplit('/').next().is_some_and(crate::arkts_package::route_config_name),
             Kind::Policy => {
                 matches!(path.rsplit('/').next(), Some(".gitignore" | ".ignore"))
@@ -317,9 +319,25 @@ pub(crate) fn directory_names(
 ) -> Option<(Vec<String>, Observation)> {
     sys::directory_names(dir, path, limit)
 }
+#[cfg(not(target_os = "linux"))]
+pub(crate) fn directory_names(
+    _: &Dir,
+    _: &str,
+    _: usize,
+) -> Option<(Vec<String>, Observation)> {
+    None
+}
 #[cfg(target_os = "linux")]
 pub(crate) fn read_luau(dir: &Dir, path: &str, limit: u64) -> Option<(Vec<u8>, SourceStamp)> {
     sys::read(dir, path, Kind::LuauSource, None, limit)
+}
+#[cfg(target_os = "linux")]
+pub(crate) fn read_go(dir: &Dir, path: &str, limit: u64) -> Option<(Vec<u8>, SourceStamp)> {
+    sys::read(dir, path, Kind::GoSource, None, limit)
+}
+#[cfg(not(target_os = "linux"))]
+pub(crate) fn read_go(_: &Dir, _: &str, _: u64) -> Option<(Vec<u8>, SourceStamp)> {
+    None
 }
 pub(crate) fn read(dir: &Dir, path: &str, kind: Kind) -> Option<(Vec<u8>, SourceStamp)> {
     #[cfg(target_os = "linux")]
