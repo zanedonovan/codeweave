@@ -138,6 +138,29 @@ impl Store {
         })
     }
 
+    /// Explicit local checkout context: revision, physical binding and the existing
+    /// checkout-only projection are authorized in one cancellable WAL read view.
+    /// The caller owns the fixed checkout and bounded sampler.
+    pub fn task_context_checkout_cancellable(
+        &self,
+        repo: &str,
+        expected: &str,
+        binding: &str,
+        args: &Value,
+        stop: impl Fn() -> bool + Send + 'static,
+        read: impl FnMut(&str, &str) -> Result<crate::task_context::CheckoutSample>,
+    ) -> Result<Value> {
+        ensure!(
+            args.get("repo").is_none(),
+            "repository is selected by the operator"
+        );
+        self.cancellable_read_view("task_context", stop, |view| {
+            require_revision(view, repo, expected)?;
+            view.checkout_repo(Some(repo), binding)?;
+            view.task_context_from_checkout(repo, args, read)
+        })
+    }
+
     /// Read the configured local published graph at an exact revision with the existing
     /// cancellation guard. The bounded Rust graph walk may finish before noticing cancellation.
     pub fn navigate_local_cancellable(
@@ -221,6 +244,29 @@ mod tests {
             store.task_context_cancellable("r", "one", &args, || false)?,
             store.query(Some("r"), "task_context", &args)?
         );
+        Ok(())
+    }
+
+    #[test]
+    fn checkout_task_context_refuses_before_projection_without_revision_binding_or_cancellation() -> Result<()> {
+        let mut store = Store::memory()?;
+        store.replace(&Snapshot {
+            repo: "r".into(),
+            revision: "one".into(),
+            files: vec![],
+        })?;
+        let args = json!({"query":"context"});
+        let read = |_: &str, _: &str| -> Result<crate::task_context::CheckoutSample> {
+            panic!("unauthorized checkout sample")
+        };
+        assert!(store.task_context_checkout_cancellable("r", "one", "wrong", &args, || true, read)
+            .unwrap_err().to_string().contains("cancelled"));
+        assert!(store.task_context_checkout_cancellable("r", "stale", "wrong", &args, || false, read)
+            .unwrap_err().to_string().contains("expected revision"));
+        assert!(store.task_context_checkout_cancellable("r", "one", "wrong", &args, || false, read)
+            .unwrap_err().to_string().contains("checkout is not uniquely bound"));
+        assert_eq!(store.task_context_cancellable("r", "one", &args, || false)?,
+            store.query(Some("r"), "task_context", &args)?);
         Ok(())
     }
 

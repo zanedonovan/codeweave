@@ -1,9 +1,38 @@
-//! Explicit archive-only MCP adapter for the existing task-context projection.
+//! Explicit local MCP adapters for the existing task-context projections.
 use crate::local_transport::{encode, valid_identity};
 use anyhow::{ensure, Context, Result};
 use serde_json::{json, Map, Value};
 
 pub(super) const MCP_TOOL_NAME: &str = "spannercg_task_context";
+pub(super) const CHECKOUT_TOOL_NAME: &str = "spannercg_task_context_checkout";
+
+/// Grant-local readers are held at startup; ordinary tools keep their existing
+/// archive access behavior. Only this tool can use the fixed checkout.
+pub(super) struct CheckoutGrant {
+    source: crate::compat::LocalCheckoutContext,
+    readers: std::sync::Arc<crate::archive_access::Pool>,
+    repo: String,
+}
+impl CheckoutGrant {
+    pub(super) fn new(root: &std::path::Path, db: &std::path::Path, repo: &str) -> Result<Self> {
+        let source = crate::compat::LocalCheckoutContext::new(root)?;
+        let readers = crate::archive_access::Pool::open(db)?;
+        readers.run(|store| source.validate(store, repo))?;
+        Ok(Self { source, readers, repo: repo.to_owned() })
+    }
+
+    pub(super) fn execute(
+        &self,
+        request: McpRequest,
+        cancel: tokio_util::sync::CancellationToken,
+    ) -> Result<String> {
+        let result = self.readers.run(|store| self.source.query(
+            store, &self.repo, &request.revision, &request.arguments, cancel.clone(),
+        ))?;
+        ensure!(!cancel.is_cancelled(), "request cancelled");
+        encode_context(&result)
+    }
+}
 
 pub(super) struct McpRequest {
     revision: String,
@@ -41,14 +70,23 @@ impl McpRequest {
         stop: impl Fn() -> bool + Send + 'static,
     ) -> Result<String> {
         let value = store.task_context_cancellable(repo, &self.revision, &self.arguments, stop)?;
-        let mut bytes = encode(&value, cg_core::task_context::JSON_BOUND, "task context")?;
-        bytes.pop(); // MCP text is compact JSON; the CLI encoder adds a line ending.
-        Ok(String::from_utf8(bytes)?)
+        encode_context(&value)
     }
+}
+fn encode_context(value: &Value) -> Result<String> {
+    let mut bytes = encode(value, cg_core::task_context::JSON_BOUND, "task context")?;
+    bytes.pop(); // MCP text is compact JSON; the CLI encoder adds a line ending.
+    Ok(String::from_utf8(bytes)?)
 }
 
 /// Separate local discovery entry, intentionally absent from the ordinary catalog.
 pub(super) fn mcp_tool() -> rmcp::model::Tool {
+    tool(MCP_TOOL_NAME, "Ranked bounded task context from one indexed revision; returns typed graph evidence and retained source only.")
+}
+pub(super) fn checkout_tool() -> rmcp::model::Tool {
+    tool(CHECKOUT_TOOL_NAME, "Ranked bounded task context from one indexed revision; bodies are sampled only from the fixed operator-granted checkout at matching indexed digests, with no retained fallback.")
+}
+fn tool(name: &'static str, description: &'static str) -> rmcp::model::Tool {
     use rmcp::model::{Tool, ToolAnnotations};
     let shape = Map::from_iter([
         ("type".into(), json!("object")),
@@ -70,8 +108,8 @@ pub(super) fn mcp_tool() -> rmcp::model::Tool {
         ("additionalProperties".into(), json!(false)),
     ]);
     Tool::new(
-        MCP_TOOL_NAME,
-        "Ranked bounded task context from one indexed revision; returns typed graph evidence and retained source only.",
+        name,
+        description,
         shape,
     ).with_annotations(ToolAnnotations::new()
         .read_only(true).destructive(false).idempotent(true).open_world(false))

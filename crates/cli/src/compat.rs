@@ -55,6 +55,94 @@ pub(super) fn scoped(
         paths,
     )?)?)
 }
+/// Independently granted stdio context. This object holds the operator's root,
+/// never a caller-provided path, throughout the session.
+pub(crate) struct LocalCheckoutContext {
+    checkout: Checkout,
+}
+impl LocalCheckoutContext {
+    pub(crate) fn new(root: &Path) -> Result<Self> {
+        Ok(Self {
+            checkout: Checkout::open(root)?,
+        })
+    }
+    pub(crate) fn validate(&self, store: &Store, repo: &str) -> Result<()> {
+        store.read_view()?.checkout_repo(Some(repo), &self.checkout.binding()?)?;
+        Ok(())
+    }
+
+    #[cfg(unix)]
+    pub(crate) fn query(
+        &self,
+        store: &Store,
+        repo: &str,
+        revision: &str,
+        args: &Value,
+        cancel: tokio_util::sync::CancellationToken,
+    ) -> Result<Value> {
+        sampled_context(&self.checkout, Some(&cancel), |binding, read| {
+            let stopped = cancel.clone();
+            store.task_context_checkout_cancellable(
+                repo, revision, binding, args, move || stopped.is_cancelled(), read,
+            )
+        })
+    }
+    #[cfg(not(unix))]
+    pub(crate) fn query(
+        &self, _: &Store, _: &str, _: &str, _: &Value, _: tokio_util::sync::CancellationToken,
+    ) -> Result<Value> {
+        anyhow::bail!("verified checkout context is supported on Unix")
+    }
+}
+
+/// Same source authority and attempt budget as explicit CLI checkout context.
+/// The projection must call the supplied closure only for indexed digests.
+#[cfg(unix)]
+fn sampled_context(
+    checkout: &Checkout,
+    cancel: Option<&tokio_util::sync::CancellationToken>,
+    project: impl FnOnce(
+        &str,
+        &mut dyn FnMut(&str, &str) -> Result<cg_core::task_context::CheckoutSample>,
+    ) -> Result<Value>,
+) -> Result<Value> {
+    use cg_core::task_context::CheckoutSample;
+    use std::collections::BTreeMap;
+    let check_cancel = || {
+        ensure!(!cancel.is_some_and(|c| c.is_cancelled()), "request cancelled");
+        Ok::<(), anyhow::Error>(())
+    };
+    check_cancel()?;
+    let binding = checkout.binding()?;
+    ensure!(
+        Checkout::open(&checkout.root)?.binding()? == binding,
+        "checkout identity changed before context"
+    );
+    // Count attempted identities, including absent, drifted and oversized files.
+    let mut samples = BTreeMap::<(String, String), CheckoutSample>::new();
+    let report = project(&binding, &mut |path, digest| {
+        check_cancel()?;
+        let key = (path.to_owned(), digest.to_owned());
+        if let Some(previous) = samples.get(&key) {
+            return Ok(previous.clone());
+        }
+        if samples.len() >= 8 {
+            return Ok(CheckoutSample::AttemptLimit);
+        }
+        let sample = observation::sample_context(checkout, path, digest)?;
+        check_cancel()?;
+        samples.insert(key, sample.clone());
+        Ok(sample)
+    })?;
+    // Refuse even a source-free or cached response if the root was replaced.
+    ensure!(
+        Checkout::open(&checkout.root)?.binding()? == binding,
+        "checkout identity changed during context"
+    );
+    check_cancel()?;
+    Ok(report)
+}
+
 pub(super) struct Local<'a> {
     checkout: Checkout,
     view: ReadView<'a>,
@@ -73,29 +161,9 @@ impl<'a> Local<'a> {
     }
     #[cfg(unix)]
     pub(super) fn checkout_context(&self, args: &Value) -> Result<Value> {
-        use cg_core::task_context::CheckoutSample;
-        use std::collections::BTreeMap;
-        // Count attempted identities, including absent, drifted and oversized files.
-        // Entries never leave this call and no more than 8 x 256 KiB are sampled.
-        let mut samples = BTreeMap::<(String,String), CheckoutSample>::new();
-        let initial_binding = self.checkout.binding()?;
-        let report = self.view.task_context_from_checkout(&self.repo, args, |path, digest| {
-            let key = (path.to_owned(), digest.to_owned());
-            if let Some(previous) = samples.get(&key) {
-                return Ok(previous.clone());
-            }
-            if samples.len() >= 8 {
-                return Ok(CheckoutSample::AttemptLimit);
-            }
-            let sample = observation::sample_context(&self.checkout, path, digest)?;
-            samples.insert(key, sample.clone());
-            Ok(sample)
-        })?;
-        // The root may change even if there were no source requests, or after
-        // a cached sample. Refuse before emitting the buffered projection.
-        let visible = Checkout::open(&self.checkout.root)?;
-        ensure!(visible.binding()? == initial_binding, "checkout identity changed during context");
-        Ok(report)
+        sampled_context(&self.checkout, None, |_, read| {
+            self.view.task_context_from_checkout(&self.repo, args, read)
+        })
     }
     #[cfg(not(unix))]
     pub(super) fn checkout_context(&self, _: &Value) -> Result<Value> {

@@ -1730,6 +1730,148 @@ async fn local_source_freshness_limits_distinct_paths_and_withholds_config() -> 
 }
 
 const TASK_CONTEXT: &str = "spannercg_task_context";
+#[cfg(unix)]
+const CHECKOUT_TASK_CONTEXT: &str = "spannercg_task_context_checkout";
+
+#[cfg(unix)]
+async fn checkout_task_request(
+    peer: &Peer<RoleClient>,
+    args: Value,
+) -> std::result::Result<CallToolResult, ServiceError> {
+    tokio::time::timeout(
+        Duration::from_secs(10),
+        peer.call_tool(CallToolRequestParams::new(CHECKOUT_TASK_CONTEXT)
+            .with_arguments(args.as_object().unwrap().clone())),
+    ).await.expect("actual checkout task-context reply")
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn checkout_task_context_is_separately_granted_and_digest_bound() -> Result<()> {
+    use std::fs::{File, FileTimes};
+    const OLD: &str = "export function billingTotal() {\n  return 'P215_MATCHED';\n}\n";
+    const NEW: &str = "export function billingTotal() {\n  return 'P215_CHANGED';\n}\n";
+    assert_eq!(OLD.len(), NEW.len());
+    for retained in [false, true] {
+        let d = tempdir()?;
+        let root = d.path().canonicalize()?.join("repo");
+        let other = d.path().canonicalize()?.join("foreign");
+        fs::create_dir(&root)?;
+        fs::create_dir(&other)?;
+        let file = root.join("billing.ts");
+        fs::write(&file, OLD)?;
+        let mtime = file.metadata()?.modified()?;
+        fs::write(root.join("application.yaml"), "guardedSetting: P215_PRIVATE_CONFIG\n")?;
+        fs::write(other.join("billing.ts"), OLD)?;
+        let oversized = format!(
+            "export function oversizedBilling() {{ return 'P215_OVERSIZED'; }}\n/*{}*/\n",
+            "x".repeat(cg_core::task_context::FILE_BOUND)
+        );
+        fs::write(root.join("oversized.ts"), oversized)?;
+        let db = d.path().join("graph.sqlite");
+        let mut writer = Store::open(&db)?;
+        let opts = cg_indexer::IndexOptions { store_source: retained, ..Default::default() };
+        cg_indexer::index_held(&mut writer, &root, File::open(&root)?, "r", &opts)?;
+        cg_indexer::index_held(&mut writer, &other, File::open(&other)?, "other", &opts)?;
+        assert!(writer.snapshot("r")?.unwrap().files.iter().any(|f|
+            f.path == "billing.ts" && f.source.is_some() == retained));
+        drop(writer);
+        let before = archive_bytes(&db)?;
+        let reader = Store::open_read_only(&db)?;
+        let rev = reader.revision("r")?.unwrap();
+        let wanted = task_arguments(&rev, "billingTotal");
+        let make = |selected: &Path| -> Result<GraphHandler> {
+            Ok(GraphHandler::new(Service {
+                db: db.clone(), repo: Some("r".into()), root: Some(selected.to_owned()),
+                catalog: Catalog::new(Some("all"))?,
+            }, Arc::new(Semaphore::new(SLOTS))).with_task_context(true))
+        };
+        assert!(make(&other)?.with_checkout_task_context(Some(&other)).is_err());
+
+        let ordinary = Session::start(make(&root)?.with_local_verified_source(Some(&root))?).await;
+        assert!(!ordinary.peer().list_tools(None).await?.tools.iter().any(|t| t.name == CHECKOUT_TASK_CONTEXT));
+        assert_eq!(invalid(checkout_task_request(ordinary.peer(), wanted.clone()).await), "unknown or disabled tool");
+        let archive = compare_task(ordinary.peer(), &reader, "r", wanted.clone()).await?;
+        assert_eq!(archive.to_string().contains("P215_MATCHED"), retained);
+
+        // A checkout-only grant must not implicitly grant ordinary task context
+        // or node/explore checkout source.
+        let checkout_only = Session::start(make(&root)?.with_task_context(false)
+            .with_checkout_task_context(Some(&root))?).await;
+        assert_eq!(invalid(task_request(checkout_only.peer(), wanted.clone()).await), "unknown or disabled tool");
+        let body = freshness_text(checkout_only.peer(), "spannercg_node",
+            json!({"file":"billing.ts","includeCode":true})).await?;
+        assert_eq!(body.contains("P215_MATCHED"), retained);
+        assert!(!body.contains("verifiedCheckout"));
+        assert!(one_text(checkout_task_request(checkout_only.peer(), wanted.clone()).await?, false).contains("P215_MATCHED"));
+        checkout_only.finish().await;
+
+        let s = Session::start(make(&root)?.with_checkout_task_context(Some(&root))?).await;
+        let listing = s.peer().list_tools(None).await?;
+        let names = listing.tools.iter().map(|t| t.name.as_ref()).collect::<Vec<_>>();
+        let mut expected = OLD_ALL.to_vec();
+        expected.extend([TASK_CONTEXT, CHECKOUT_TASK_CONTEXT]);
+        assert_eq!(names, expected);
+        let checkout = serde_json::to_value(listing.tools.last().unwrap())?;
+        let indexed = serde_json::to_value(&listing.tools[listing.tools.len()-2])?;
+        assert_eq!(checkout["inputSchema"], indexed["inputSchema"]);
+        assert_eq!(checkout["annotations"], indexed["annotations"]);
+        for rejected in [
+            json!({"atRevision":rev,"query":"billingTotal","repo":"other"}),
+            json!({"atRevision":rev,"query":"billingTotal","projectPath":other}),
+            json!({"atRevision":rev,"query":"billingTotal","checkoutSource":root}),
+            json!({"atRevision":rev,"query":"billingTotal","maxCodeBlocks":9}),
+            json!({"query":"billingTotal"}),
+        ] {
+            assert!(!invalid(checkout_task_request(s.peer(), rejected).await).is_empty());
+        }
+        let raw = one_text(checkout_task_request(s.peer(), wanted.clone()).await?, false);
+        assert!(raw.len() <= cg_core::task_context::JSON_BOUND);
+        let actual: Value = serde_json::from_str(&raw)?;
+        assert_eq!(actual["revision"], rev);
+        assert_eq!(actual["repo"], "r");
+        let node = actual["nodes"].as_array().unwrap().iter().find(|n| n["name"] == "billingTotal").expect("indexed target");
+        assert_eq!(node["code"]["origin"], "verifiedCheckout");
+        assert!(node["code"]["text"].as_str().unwrap().contains("P215_MATCHED"));
+        let mut args = wanted.clone();
+        args["includeCode"] = json!(false);
+        let no_source: Value = serde_json::from_str(&one_text(checkout_task_request(s.peer(), args.clone()).await?, false))?;
+        assert_eq!(no_source, compare_task(s.peer(), &reader, "r", args).await?);
+        assert_eq!(compare_task(s.peer(), &reader, "r", wanted.clone()).await?, archive);
+
+        let protected = one_text(checkout_task_request(s.peer(), task_arguments(&rev, "guardedSetting")).await?, false);
+        assert!(protected.contains("configuration values withheld") && !protected.contains("P215_PRIVATE_CONFIG"));
+        let large = one_text(checkout_task_request(s.peer(), task_arguments(&rev, "oversizedBilling")).await?, false);
+        assert!(large.contains("checkout file exceeds context source limit") && !large.contains("P215_OVERSIZED"));
+        assert!(one_text(checkout_task_request(s.peer(), task_arguments("stale", "billingTotal")).await?, true).contains("expected revision"));
+
+        fs::write(&file, NEW)?;
+        File::options().write(true).open(&file)?.set_times(FileTimes::new().set_modified(mtime))?;
+        let drift = one_text(checkout_task_request(s.peer(), wanted.clone()).await?, false);
+        assert!(drift.contains("drifted"));
+        assert!(!drift.contains("P215_MATCHED") && !drift.contains("P215_CHANGED"));
+        assert_eq!(compare_task(s.peer(), &reader, "r", wanted.clone()).await?, archive);
+        fs::remove_file(&file)?;
+        let absent = one_text(checkout_task_request(s.peer(), wanted.clone()).await?, false);
+        assert!(absent.contains("absent") && !absent.contains("P215_MATCHED"));
+        fs::write(&file, OLD)?;
+        let restored = one_text(checkout_task_request(s.peer(), wanted.clone()).await?, false);
+        assert_eq!(restored, raw);
+        let moved = root.with_extension("moved");
+        fs::rename(&root, &moved)?;
+        fs::create_dir(&root)?;
+        fs::write(root.join("billing.ts"), OLD)?;
+        let refusal = one_text(checkout_task_request(s.peer(), wanted.clone()).await?, true);
+        assert!(refusal.contains("checkout identity changed") && !refusal.contains("P215_MATCHED"));
+        assert_eq!(compare_task(s.peer(), &reader, "r", wanted).await?, archive);
+        s.finish().await;
+        ordinary.finish().await;
+        drop(reader);
+        unchanged(&db, before)?;
+    }
+    Ok(())
+}
+
 
 fn task_call(args: Value) -> CallToolRequestParams {
     CallToolRequestParams::new(TASK_CONTEXT).with_arguments(args.as_object().unwrap().clone())

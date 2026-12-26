@@ -129,6 +129,34 @@ fn explicit_checkout_source_refuses_missing_selection_or_conflicting_profiles_be
 }
 
 #[test]
+fn checkout_task_context_grant_requires_fixed_local_selection_before_stdio() {
+    let d = tempfile::tempdir().unwrap();
+    let db = d.path().join("absent.sqlite");
+    let root = d.path().to_str().unwrap();
+    let cases: &[(&[&str], bool, bool, &str)] = &[
+        (&["--project-root", root], true, true, "--mcp"),
+        (&["--mcp"], true, true, "--project-root"),
+        (&["--project-root", root, "--mcp"], false, true, "requires explicit --db and --repo"),
+        (&["--project-root", root, "--mcp"], true, false, "requires explicit --db and --repo"),
+        (&["--project-root", root, "--mcp", "--local-navigation"], true, true, "cannot be used with"),
+        (&["--project-root", root, "--mcp", "--worktree-start", root], true, true, "cannot be used with"),
+        (&["--project-root", root, "--mcp"], true, true, "requires an existing archive"),
+    ];
+    for &(flags, explicit_db, explicit_repo, expected) in cases {
+        let mut cmd = command_at(d.path());
+        if explicit_db { cmd.arg("--db").arg(&db); }
+        if explicit_repo { cmd.args(["--repo", "fresh"]); }
+        let mut child = Process::spawn(cmd.args(["serve", "--checkout-task-context"]).args(flags).env(TIMEOUT, "60"));
+        let _writer = child.0.stdin.take().unwrap();
+        assert!(!child.wait().success(), "{flags:?}");
+        let (stdout, stderr) = child.output();
+        assert!(stdout.is_empty() && stderr.contains(expected), "{flags:?}: {stderr}");
+        assert!(!stderr.contains("No MCP traffic since startup"));
+        assert!(!db.exists() && !d.path().join(".spannercg/index.sqlite3").exists());
+    }
+}
+
+#[test]
 fn idle_stdio_exits_cleanly_without_a_database() {
     let d = tempfile::tempdir().unwrap();
     let db = d.path().join("absent.sqlite");

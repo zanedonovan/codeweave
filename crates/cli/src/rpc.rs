@@ -167,6 +167,7 @@ pub struct GraphHandler {
     project_aliases: Option<Arc<crate::project_alias::ProjectAliases>>,
     local_navigation: bool,
     task_context: bool,
+    checkout_task_context: Option<Arc<crate::local_task_context::CheckoutGrant>>,
     tool_validation_result: bool,
     omit_success_is_error: bool,
     local_freshness: Option<Arc<crate::compat::freshness::LocalFreshness>>,
@@ -182,6 +183,7 @@ impl GraphHandler {
             project_aliases: None,
             local_navigation: false,
             task_context: false,
+            checkout_task_context: None,
             tool_validation_result: false,
             omit_success_is_error: false,
             local_freshness: None,
@@ -208,6 +210,17 @@ impl GraphHandler {
     pub(crate) fn with_task_context(mut self, enabled: bool) -> Self {
         self.task_context = enabled;
         self
+    }
+    /// Separate local stdio checkout-context grant. Ordinary tasks and other
+    /// tools do not inherit this checkout or its dedicated held readers.
+    pub(crate) fn with_checkout_task_context(mut self, root: Option<&Path>) -> Result<Self> {
+        if let Some(root) = root {
+            let repo = self.service.repo.as_deref().context("missing explicit repo")?;
+            self.checkout_task_context = Some(Arc::new(
+                crate::local_task_context::CheckoutGrant::new(root, &self.service.db, repo)?
+            ));
+        }
+        Ok(self)
     }
     /// Local stdio compatibility only, after the normal tool allowlist.
     pub(crate) fn with_tool_validation_result(mut self, enabled: bool) -> Self {
@@ -320,6 +333,9 @@ impl ServerHandler for GraphHandler {
         if self.task_context {
             instructions.push_str(" Local task context accepts query text and the current revision of the configured repository; it returns bounded indexed JSON, never live checkout text.");
         }
+        if self.checkout_task_context.is_some() {
+            instructions.push_str(" The independently granted checkout task-context tool accepts query text and the exact current revision of the fixed repository; code bodies are sampled only at matching indexed digests in the operator-bound checkout, with no retained fallback.");
+        }
         if verified_source {
             instructions.push_str(" Local node/explore can display bounded verified checkout samples at the indexed digest for the configured repository. Both reject projectPath, even for foreign repositories. Foreign repo ID queries remain archive-only. Drifted, absent or withheld primary bodies are not displayed. Explore may report bounded lexical syntax from complete displayed digest-matched primary callable bodies; these are not resolved targets.");
         } else if self.local_freshness.is_some() {
@@ -366,6 +382,9 @@ impl ServerHandler for GraphHandler {
         if self.task_context {
             tools.push(crate::local_task_context::mcp_tool());
         }
+        if self.checkout_task_context.is_some() {
+            tools.push(crate::local_task_context::checkout_tool());
+        }
         Ok(ListToolsResult::with_all_items(tools))
     }
     async fn call_tool(
@@ -395,6 +414,22 @@ impl ServerHandler for GraphHandler {
                     request.execute(store, repo, move || stopped.is_cancelled())
                 })
                 .await;
+        }
+        if req.name == crate::local_task_context::CHECKOUT_TOOL_NAME {
+            if let Some(grant) = self.checkout_task_context.clone() {
+                let request = crate::local_task_context::McpRequest::decode(Value::Object(
+                    req.arguments.unwrap_or_default(),
+                )).map_err(invalid)?;
+                let reply = run_job(self.admission.clone(), ctx.ct, move |ct| {
+                    let text = grant.execute(request, ct.clone())?;
+                    ensure!(!ct.is_cancelled(), "request cancelled");
+                    Ok::<_, anyhow::Error>(text)
+                }).await?;
+                return Ok(match reply {
+                    Ok(text) => self.successful_result(text),
+                    Err(err) => CallToolResult::error(vec![ContentBlock::text(err.to_string())]),
+                }.into());
+            }
         }
         let name = self.service.catalog.authorize(&req.name).map_err(invalid)?;
         let args = Value::Object(req.arguments.unwrap_or_default());

@@ -1,0 +1,5 @@
+- [x] Prepare source-only proposal and implementation with explicit separate source authority.
+- [x] Independent read-only review of the exact candidate.
+- [x] Guarded actual core/SDK/CLI positive and negative checks; selected compiled authority mutation and pristine restoration.
+- [x] Guarded actual old/new comparison with exact indexed fixture and ordinary output controls.
+- [x] Strict OpenSpec validation and final independent read-only review, factual changelog.

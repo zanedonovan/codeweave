@@ -142,6 +142,33 @@ ordinary node/explore source-freshness profile. `--tools all`, default local
 serving, HTTP/connect and the separate local-navigation grant do not enable
 it. To suppress retained bodies, use `includeCode: false`.
 
+### Separately granted verified checkout task context (Unix)
+
+```sh
+codeweave --db graph.sqlite --repo billing serve --mcp \
+  --project-root /absolute/checkout --checkout-task-context
+```
+
+This independently appends `spannercg_task_context_checkout`, with exactly the
+same arguments and revision requirement as `spannercg_task_context`. The
+tool name is the explicit checkout-only source selection; callers cannot
+select a repository, path or source mode. It is not enabled by `--tools all`,
+`--task-context` or the separate node/Explore `--checkout-source` grant.
+Operators may grant ordinary archive-only task context as well.
+
+The checkout must be the physical root bound to the selected published
+repository. The grant holds that root and read-only archive readers; each
+request checks the checkout and exact requested revision in one read view.
+Only ranked indexed displayable spans may read digest-matched samples from
+that root: at most eight attempted 256 KiB files per request, and the same
+context limits and 25,000-byte compact JSON result. Matched bodies have
+`origin: "verifiedCheckout"`. Drifted, absent, protected and oversized
+bodies have no code and never fall back to retained source. Identity
+replacement or unsafe access refuses the request. This is a sampled indexed
+digest observation, not a whole-checkout freshness guarantee. No source is
+stored. Default context, ordinary tool grants and remote/shared serving
+remain unchanged. Use `includeCode: false` for source-free context.
+
 ### Optional indexed Markdown responses
 
 ```sh
@@ -166,7 +193,7 @@ each per request, within the ordinary file/window and Explore result budgets. Sa
 are labelled `verifiedCheckout` and use indexed-digest coordinates. Drift, absence,
 oversize, unsafe access, ambiguity and protected configuration never fall back to
 archived bodies in this explicit projection. Symbol-only and no-code requests make
-no checkout reads; for a symbol body, request `includeCode: true`. No source is stored. The separate task-context MCP remains archive-only.
+no checkout reads; for a symbol body, request `includeCode: true`. No source is stored. The ordinary task-context MCP remains archive-only; its separately granted checkout counterpart is described above.
 Explore can report bounded dynamic syntax observations from an already displayed,
 complete matched primary callable, with the verified checkout origin and indexed
 revision. It does not read additional files, infer targets or use retained source
