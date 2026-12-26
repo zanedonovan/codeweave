@@ -1,0 +1,5 @@
+- [x] Diagnose exact macOS native CLI fixture failures.
+- [x] Independent read-only review of fixture and canonical root boundary.
+- [x] Actual Linux focus 3/3 and selected mutation caught; pristine full CLI 172/172.
+- [x] Strict OpenSpec validation (280/280) and final read-only review.
+- [ ] Actual native macOS and packaged Homebrew qualification.

@@ -134,11 +134,21 @@ mod index_summary_tests {
     #[test]
     fn summary_refuses_replaced_archive_while_original_writer_is_held() {
         let d = tempfile::tempdir().unwrap();
-        let root = d.path().join("repo");
-        std::fs::create_dir(&root).unwrap();
-        std::fs::write(root.join("source.ts"), "export function hi() { return 1; }\n").unwrap();
-        let db = d.path().join("graph.sqlite");
-        let held = d.path().join("held.sqlite");
+        let base = d.path().canonicalize().unwrap();
+        let parent = base.join("checkout-parent");
+        let physical_root = parent.join("repo");
+        std::fs::create_dir_all(&physical_root).unwrap();
+        std::fs::write(physical_root.join("source.ts"), "export function hi() { return 1; }\n").unwrap();
+        let alias = base.join("checkout-alias");
+        std::os::unix::fs::symlink(&parent, &alias).unwrap();
+        // Exercise the same canonicalization as the public index command,
+        // including a symlinked ancestor even on a Linux temporary directory.
+        let requested_root = alias.join("repo");
+        assert_ne!(requested_root, physical_root);
+        let root = crate::safe_root(&requested_root).unwrap();
+        assert_eq!(root, physical_root);
+        let db = base.join("graph.sqlite");
+        let held = base.join("held.sqlite");
         let mut store = Store::open(&db).unwrap();
         let report = crate::lifecycle::index_report(
             &mut store, &root, "scope", &cg_indexer::IndexOptions::default(),
