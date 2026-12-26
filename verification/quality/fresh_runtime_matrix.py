@@ -106,7 +106,7 @@ def is_directory_scope(profile):return PROFILES[profile].get('family')==XP.SCOPE
 def is_checkout_sync(profile):return PROFILES[profile].get('family')==XP.SYNC_NAME and PROFILES[profile].get('subject')=='archive-cli'
 def is_worktree(profile):return PROFILES[profile].get('family')==XP.WORKTREE_NAME and PROFILES[profile].get('subject')=='archive-cli'
 def is_checkout(profile):return is_directory_scope(profile) or is_checkout_sync(profile) or is_worktree(profile)
-def is_public_mcp(profile):return PROFILES[profile].get('subject')=='archive-cli' and PROFILES[profile].get('family') in (MP.NODE,MP.EXPLORE)
+def is_public_mcp(profile):return PROFILES[profile].get('subject')=='archive-cli' and PROFILES[profile].get('family') in (MP.NODE,MP.EXPLORE,MP.DYNAMIC,MP.BUDGET)
 def is_graph(profile):return PROFILES[profile].get('subject')=='archive-cli' and not is_context(profile) and not is_checkout(profile) and not is_public_mcp(profile)
 def is_synthesis(profile):return is_graph(profile) and PROFILES[profile].get('family')=='synthesis-graph'
 def is_navigation_mixed(profile):return PROFILES[profile].get('subject')==GP.ROLE

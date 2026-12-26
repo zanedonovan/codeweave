@@ -1,0 +1,9 @@
+## Exact original identities
+
+Select nine public dynamic-boundary and six direct public output-budget integration declarations. The eleven previously paired scanner declarations, three previously paired spelling declarations, private budget utility declarations and private ceiling comparison remain excluded. Audit exact pinned original source, both dynamic describe-local setup helper closures, fixture source-generating constants, shared budget beforeAll/afterAll and only the two exact original line-number environment forms. Unselected private ESM imports exist only as fail-closed exports.
+
+## Actual custody and honest raw scope
+
+Use the existing same-attempt archived CLI, ordinary compact JSON, source retention disabled and unchanged public Explore requests. Each dynamic case owns a distinct source/DB fixture; the budget cases share exactly one original beforeAll publication and source roster, with the original line-number environment toggle carried to the actual spawned native process. The six cases must not be reconstructed on six independent reindexed DBs. Preserve raw frames and positive original body assertions, exact source and index revision, private rooted source/DB identity and real owned shutdown.
+
+A raw compact pass that tests only missing Markdown text, a missing numbered-line prefix, omitted markers, or a method signature without retained source is not meaningful proof of original rendering. Retain the raw disposition but exclude such a pass from accepted pairs. Authentic raw assertion failures remain failures, with no runtime dispatch, compiler, application execution or token-saving claim. No source reconstruction or format substitution. Existing four profile counts remain distinct from all other roles, and the same collector checkpoints them independently.

@@ -8,16 +8,21 @@ const plans={
  'explore-blast-radius.test.ts':['87f176f6acc89b4bbd58271e3f141d7d71777cfddb0cc92a81eeff905b8a07be',[84,97,108,117],[30,79],['26:testDir','27:cg','28:handler'],[],[76],[]],
  'explore-corroboration-ranking.test.ts':['28249883456fab5d8a676e66ba16037c3c06763378e19f849e36329860d74c22',[110,120],[55,105],['51:testDir','52:cg','53:handler'],['41:sourcedFiles'],[102],[43,69]],
  'explore-nl-stopword-collision.test.ts':['27b0eaa09a44c9f64d3ba3286d5001cbe6620529a5f3130b7ca9e8bd04477cb5',[109,120,128],[50,98],['46:testDir','47:cg','48:handler'],['36:sourcedFiles','103:explore'],[95],[38]],
- 'field-name-retrieval.test.ts':['1ce91d4ef62ce075c63310617ed8b5d26254d9f3e41375892512995161f9359a',[89,103],[37,84],['33:testDir','34:cg','35:handler'],[],[81],[72]]
+ 'field-name-retrieval.test.ts':['1ce91d4ef62ce075c63310617ed8b5d26254d9f3e41375892512995161f9359a',[89,103],[37,84],['33:testDir','34:cg','35:handler'],[],[81],[72]],
+ 'dynamic-boundaries.test.ts':['3330e3e039c7b1e0e5d24c62ea3c78930d4ed5ab42220067300439d059e70394',[160,192,215,235,272,287,365,379,394],[155],['139:testDir','140:cg','141:handler'],['143:setup'],[152],[147]],
+ 'explore-output-budget.test.ts':['a9a7911ec121fe955b68f3ac2e7af221238f4d3c5f3013e0097a82b7f31b38e7',[204,212,222,230,243,252],[153,188],['149:testDir','150:cg','151:handler'],[],[185],[162,174]]
 };
-const plan=plans[file];
-if(!plan||crypto.createHash('sha256').update(source).digest('hex')!==plan[0]||JSON.stringify(lines)!==JSON.stringify(plan[1]))throw Error('wrong public MCP original pin');
+const basePlan=plans[file];
+if(!basePlan||crypto.createHash('sha256').update(source).digest('hex')!==basePlan[0]||JSON.stringify(lines)!==JSON.stringify(basePlan[1]))throw Error('wrong public MCP original pin');
 const sf=ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TS);
 if(sf.parseDiagnostics.length)throw Error('unparseable original');
 const opts={noLib:true,noResolve:true},host=ts.createCompilerHost(opts);
 host.getSourceFile=f=>f===file?sf:undefined;host.fileExists=f=>f===file;host.readFile=f=>f===file?source:undefined;
 const checker=ts.createProgram([file],opts,host).getTypeChecker();
-const inventory=[['vitest',['describe','it','expect','beforeEach','afterEach']],['fs',['* as fs']],['path',['* as path']],['os',['* as os']],['../src/index',['default CodeGraph']],['../src/mcp/tools',['ToolHandler']]];
+const dynamic=file==='dynamic-boundaries.test.ts',budget=file==='explore-output-budget.test.ts';
+const inventory=[['vitest',dynamic?['describe','it','expect','afterEach']:budget?['describe','it','expect','beforeAll','afterAll']:['describe','it','expect','beforeEach','afterEach']],['fs',['* as fs']],['path',['* as path']],['os',['* as os']],
+ ...(budget?[['../src/mcp/tools',['getExploreOutputBudget','getExploreBudget','normalizeQuerySpelling','ToolHandler']],['../src/index',['default CodeGraph']]]:[['../src/index',['default CodeGraph']],['../src/mcp/tools',['ToolHandler']]]),
+ ...(dynamic?[['../src/mcp/dynamic-boundaries',['scanDynamicDispatch']]]:[])];
 const actual=sf.statements.filter(ts.isImportDeclaration).map(d=>{
  const c=d.importClause,b=c?.namedBindings;
  if(!ts.isStringLiteral(d.moduleSpecifier)||!c||c.isTypeOnly)throw Error('unsupported public import');
@@ -33,8 +38,8 @@ const line=n=>sf.getLineAndCharacterOfPosition(n.getStart(sf)).line+1;
 const pos=n=>{const p=sf.getLineAndCharacterOfPosition(n.getStart(sf));return [p.line+1,p.character+1]};
 const end=n=>{const p=sf.getLineAndCharacterOfPosition(n.getEnd());return [p.line+1,p.character+1]};
 const inside=(d,b)=>d.getStart(sf)>=b.getStart(sf)&&d.end<=b.end;
-const namespaceMethods={fs:new Set(['mkdtempSync','mkdirSync','writeFileSync','existsSync','rmSync']),path:new Set(['join']),os:new Set(['tmpdir']),CodeGraph:new Set(['initSync']),Array:new Set(['from'])};
-const dataMethods=new Set(['join','map','split','match','push','trim','find','findIndex','startsWith','endsWith','toLowerCase']);
+const namespaceMethods={fs:new Set(['mkdtempSync','mkdirSync','writeFileSync','existsSync','rmSync']),path:new Set(['join']),os:new Set(['tmpdir']),CodeGraph:new Set(['initSync']),Array:new Set(['from']),Object:new Set(['entries'])};
+const dataMethods=new Set(['join','map','split','match','push','trim','find','findIndex','startsWith','endsWith','toLowerCase',...(dynamic?['slice']:[]),...(budget?['includes','indexOf','test']:[])]);
 const matcherMethods=new Set(['toMatch','toContain','toBe','toBeFalsy','toBeGreaterThanOrEqual','toBeLessThan']);
 const wanted=new Set(lines),found=new Set(),rows=[];
 function expectRoot(n){if(ts.isPropertyAccessExpression(n)&&n.name.text==='not')n=n.expression;return ts.isCallExpression(n)&&ts.isIdentifier(n.expression)&&n.expression.text==='expect'}
@@ -45,6 +50,8 @@ function importBinding(id,expected){
 }
 function site(n){
  const l=line(n),body=n.arguments[1];
+ const plan=dynamic&&l>=365?[basePlan[0],basePlan[1],[330],['314:testDir','315:cg','316:handler'],['318:setup','338:nodeFamily'],[327],[322]]:basePlan;
+ const constants=dynamic&&l>=365?new Set(['345:engine','356:registry']):new Set();
  if(found.has(l)||!ts.isStringLiteral(n.arguments[0])||!body||!ts.isArrowFunction(body))throw Error('wrong public body');
  found.add(l);
  const hooks=[];
@@ -53,13 +60,13 @@ function site(n){
   for(const statement of p.statements){
    if(!ts.isExpressionStatement(statement)||!ts.isCallExpression(statement.expression))continue;
    const call=statement.expression,name=call.expression.getText(sf);
-   if(!['beforeEach','afterEach'].includes(name))continue;
+   if(!(budget?['beforeAll','afterAll']:['beforeEach','afterEach']).includes(name))continue;
    if(call.arguments.length!==1||!ts.isArrowFunction(call.arguments[0]))throw Error('unreviewed hook');
    hooks.push(call.arguments[0]);
   }
  }
  if(JSON.stringify(hooks.map(h=>line(h.parent)).sort((a,b)=>a-b))!==JSON.stringify(plan[2]))throw Error('changed public hook closure');
- const roots=[body,...hooks],helpers=new Map(),seen=new Set(),imports=new Set(),outer=new Set(),methods=new Set(),assertions=[],helperAssertions=[];
+ const roots=[body,...hooks],helpers=new Map(),seen=new Set(),imports=new Set(),outer=new Set(),methods=new Set(),assertions=[],helperAssertions=[],constantRoots=new Set();
  function helper(id){
   const d=declaration(id),key=line(d)+':'+id.text;
   if(!plan[4].includes(key))throw Error('unreviewed helper '+key);
@@ -79,7 +86,7 @@ function site(n){
   if(ts.isForStatement(x)||ts.isForOfStatement(x)){if(!plan[6].includes(line(x)))throw Error('unreviewed loop')}
   if(ts.isWhileStatement(x)||ts.isDoStatement(x)||ts.isForInStatement(x))throw Error('unreviewed repetition');
   if(ts.isElementAccessExpression(x)){
-   if(!['res.content[0]','m[1]','files[0]','sourced[0]'].includes(x.getText(sf)))throw Error('unreviewed element access '+x.getText(sf));
+   if(!['res.content[0]','m[1]','files[0]','sourced[0]',...(budget?['result.content?.[0]']:[])].includes(x.getText(sf)))throw Error('unreviewed element access '+x.getText(sf));
   }
   if(ts.isCallExpression(x)){
    const e=x.expression;
@@ -94,14 +101,15 @@ function site(n){
     const owner=e.expression.getText(sf),name=e.name.text;
     if(Object.hasOwn(namespaceMethods,owner)){
      if(!namespaceMethods[owner].has(name))throw Error('unreviewed namespace method');
-     if(owner!=='Array')importBinding(e.expression,allowed.get(owner));
+     if(owner==='Object'){if(!dynamic||e.getText(sf)!=='Object.entries'||x.arguments.length!==1||x.arguments[0].getText(sf)!=='files')throw Error('unreviewed Object use')}
+     else if(owner!=='Array')importBinding(e.expression,allowed.get(owner));
     }else if(['cg','h','handler'].includes(owner)){
      const d=declaration(e.expression),key=line(d)+':'+owner;
      if(!plan[3].includes(key)||!(owner==='cg'?['indexAll','close','destroy'].includes(name):name==='execute'))throw Error('unreviewed graph/handler method');
      if(name==='execute'&&(!ts.isStringLiteral(x.arguments[0])||x.arguments[0].text!==(file==='node-file-view.test.ts'?'spannercg_node':'spannercg_explore')||x.arguments.length!==2))throw Error('unreviewed public MCP call');
     }else if(expectRoot(e.expression)){
      if(!matcherMethods.has(name))throw Error('unreviewed matcher');
-    }else if(!dataMethods.has(name))throw Error('unreviewed data method '+name);
+    }else if(!dataMethods.has(name)||name==='test'&&!(budget&&e.expression.kind===ts.SyntaxKind.RegularExpressionLiteral))throw Error('unreviewed data method '+name);
     methods.add(owner+'.'+name);
    }else throw Error('unreviewed dynamic call');
   }
@@ -109,7 +117,12 @@ function site(n){
    if(ts.isPropertyAccessExpression(x.parent)&&x.parent.name===x)return;
    if(ts.isPropertyAssignment(x.parent)&&x.parent.name===x&&!ts.isComputedPropertyName(x.parent.name))return;
    const symbol=checker.getSymbolAtLocation(x);
-   if(!symbol){if(x.text!=='Array')throw Error('unresolved identifier '+x.text)}
+   if(!symbol){
+    if(x.text==='process'){
+     const env=x.parent,flag=env.parent,op=flag.parent;
+     if(!budget||!ts.isPropertyAccessExpression(env)||env.expression!==x||env.name.text!=='env'||!ts.isPropertyAccessExpression(flag)||flag.name.text!=='SPANNERCG_EXPLORE_LINENUMS'||!((line(x)===223||line(x)===239)&&ts.isDeleteExpression(op)&&op.expression===flag||line(x)===231&&ts.isBinaryExpression(op)&&op.left===flag&&op.operatorToken.kind===ts.SyntaxKind.EqualsToken&&ts.isStringLiteral(op.right)&&op.right.text==='0'))throw Error('unreviewed original environment operation');
+    }else if(x.text!=='Array'&&!(dynamic&&x.text==='Object'))throw Error('unresolved identifier '+x.text)
+   }
    else for(const d of symbol.declarations??[]){
     if(ts.isImportSpecifier(d)||ts.isNamespaceImport(d)||ts.isImportClause(d)){
      if(allowed.get(x.text)===undefined)throw Error('unreviewed imported closure');
@@ -118,6 +131,7 @@ function site(n){
      const k=line(d)+':'+x.text;
      if(plan[4].includes(k)){helper(x)}
      else if(ts.isVariableDeclaration(d)&&!d.initializer&&plan[3].includes(k))outer.add(k);
+     else if(ts.isVariableDeclaration(d)&&d.initializer&&constants.has(k)&&d.parent.flags&ts.NodeFlags.Const){if(!constantRoots.has(k)){constantRoots.add(k);outer.add(k);roots.push(d.initializer);audit(d.initializer)}}
      else throw Error('unreviewed outer binding '+k);
     }
    }

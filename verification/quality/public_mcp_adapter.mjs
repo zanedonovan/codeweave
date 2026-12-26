@@ -93,13 +93,19 @@ function validArgs(name,args){
     for(const k of ['symbolsOnly','includeCode'])if(k in args)need(typeof args[k]==='boolean','invalid node flag');
     for(const k of ['offset','limit'])if(k in args)need(Number.isSafeInteger(args[k])&&args[k]>0&&args[k]<=10000,'invalid node bound');
 }
+// ESM exports imported only by unselected original private utility tests.
+// A selected-body or hook reach is an explicit transport refusal, never a result.
+function denyPrivate(){throw Error('BROKEN_PUBLIC_MCP_TRANSPORT: unselected private source API')}
+export const scanDynamicDispatch=denyPrivate,getExploreOutputBudget=denyPrivate,getExploreBudget=denyPrivate,normalizeQuerySpelling=denyPrivate;
 export class ToolHandler{
     constructor(graph){need(graph instanceof Graph,'foreign graph');this.graph=graph}
     async execute(name,args){
         validArgs(name,args);const g=this.graph;
         need(g.initial&&equal(inventory(g.root),g.files)&&equal(heldDb(g),g.initial),'changed source/publication');
         const argv=[...g.args,'serve','--mcp',...(name==='spannercg_node'?['--tools','all']:[])];
-        const p=spawn(binary,argv,{stdio:['pipe','pipe','pipe']});
+        const lineNumbers=process.env.SPANNERCG_EXPLORE_LINENUMS;
+        need(lineNumbers===undefined||lineNumbers==='0','unexpected line-number env');
+        const p=spawn(binary,argv,{stdio:['pipe','pipe','pipe'],env:{...process.env}});
         let stdoutBytes=0,stderrBytes=0,over=false,timed=false;
         const stderr=[];
         const stop=()=>{if(!p.killed)p.kill('SIGKILL')};
@@ -140,10 +146,11 @@ export class ToolHandler{
             need(!timed&&!over&&!inputError&&!exit.error&&exit.code===0&&exit.signal===null,'unclean MCP stdio lifecycle');
         }
         if(error)throw error;
+        need(process.env.SPANNERCG_EXPLORE_LINENUMS===lineNumbers,'line-number env changed during session');
         need(equal(inventory(g.root),g.files)&&equal(heldDb(g),g.initial),'response publication drift');
         writeTrace({title:currentTitle(),sourceRoot:g.root,db:g.db,source:g.files,publication:g.publish,
             pid:p.pid,executable:binary,revision:g.revision,persistedBefore:g.initial,persistedAfter:heldDb(g),archiveArgs:argv,sent,received,stderr:Buffer.concat(stderr).toString('utf8'),stdoutBytes,stderrBytes,rc:0,
-            response_sha256:hash(result.content[0].text)});
+            response_sha256:hash(result.content[0].text),...(lineNumbers===undefined?{}:{lineNumbers})});
         return result;
     }
 }

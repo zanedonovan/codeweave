@@ -27,7 +27,19 @@ REQUESTS={
  ('explore-nl-stopword-collision.test.ts',128):{'query':'runUpgrade'},
  ('field-name-retrieval.test.ts',89):{'query':'profileInfo isTrialEligible quotaInfo billingMethod'},
  ('field-name-retrieval.test.ts',103):{'query':'getBillingMethod'},
+ ('dynamic-boundaries.test.ts',160):{'query':'routeSave onSave'},
+ ('dynamic-boundaries.test.ts',192):{'query':'route onSave'},
+ ('dynamic-boundaries.test.ts',215):{'query':'route processPayment'},
+ ('dynamic-boundaries.test.ts',235):{'query':'completeCheckout settleInvoice'},
+ ('dynamic-boundaries.test.ts',272):{'query':'stepOne stepThree'},
+ ('dynamic-boundaries.test.ts',287):{'query':'process handle_save'},
+ ('dynamic-boundaries.test.ts',365):{'query':'processRunExecutionData executeNode execute'},
+ ('dynamic-boundaries.test.ts',379):{'query':'stepOne stepThree'},
+ ('dynamic-boundaries.test.ts',394):{'query':'processRunExecutionData executeNode execute'},
+ **{('explore-output-budget.test.ts',n):{'query':'Session method helper'} for n in (204,212,222,230,243,252)},
 }
+DYNAMIC_FILES={160:{'src/router.ts','src/handlers.ts'},192:{'src/bus.ts','src/handlers.ts'},215:{'src/bus.ts'},235:{'src/bus.ts','src/billing.ts','src/checkout.ts'},272:{'src/pipeline.ts'},287:{'src/service.py'},365:{'src/nodes.ts','src/registry.ts','src/engine.ts'},379:{'src/pipeline.ts'},394:{'src/nodes.ts','src/registry.ts','src/engine.ts'}}
+BUDGET_FILES={'src/session.ts',*('src/support'+str(i)+'.ts' for i in range(5))}
 TRACE_LIMIT=32*1024*1024
 def need(ok,message):
     if not ok:raise ValueError(message)
@@ -59,19 +71,29 @@ def trace(raw,expected,root):
     """Match exact actual wire frames and source/revision, not asserted answers."""
     wanted={r['title']:r for r in expected}
     need(len(wanted)==len(expected),'duplicate public MCP title')
-    result={}
+    result={};dynamic_roots=set();dynamic_dbs=set();budget_subject=None
     for row in decode(raw):
         title=row['title'];need(title in wanted and title not in result,'duplicate/foreign public MCP call')
         case=wanted[title];key=(case['file'],case['line'])
         name='spannercg_node' if key[0]=='node-file-view.test.ts' else 'spannercg_explore'
-        need(set(row)=={'title','sourceRoot','db','source','publication','revision','persistedBefore','persistedAfter',
-            'archiveArgs','sent','received','stderr','stdoutBytes','stderrBytes','rc','response_sha256','pid','executable'},'unexpected public MCP trace fields')
+        expected_flag=key==('explore-output-budget.test.ts',230)
+        need(set(row)==({'title','sourceRoot','db','source','publication','revision','persistedBefore','persistedAfter',
+            'archiveArgs','sent','received','stderr','stdoutBytes','stderrBytes','rc','response_sha256','pid','executable'}|({'lineNumbers'} if expected_flag else set())),'unexpected public MCP trace fields')
+        if expected_flag:need(row['lineNumbers']=='0','wrong original line-number flag')
         need(type(row['pid']) is int and row['pid']>0 and row['executable']==str(root.parent/'codeweave'),'foreign session executable or pid')
         db=row['db'];src=row['sourceRoot']
         need(private_path(db,root/'temp') and private_path(src,root/'temp') and Path(db).name=='index.sqlite' and not Path(db).is_relative_to(Path(src)),'foreign source or DB')
         need(valid_source(row['source']) and isinstance(row['revision'],str) and row['revision'].startswith('cg1-ast:'),'invalid source/revision')
         saved={'repo':[{'revision':row['revision']}],'files':row['source']}
         need(row['persistedBefore']==row['persistedAfter']==saved,'changed persisted source/revision')
+        if key[0]=='dynamic-boundaries.test.ts':
+            need(set(row['source'])==DYNAMIC_FILES[key[1]] and db not in dynamic_dbs and src not in dynamic_roots,'wrong or reused dynamic fixture')
+            dynamic_dbs.add(db);dynamic_roots.add(src)
+        if key[0]=='explore-output-budget.test.ts':
+            need(set(row['source'])==BUDGET_FILES,'wrong budget fixture roster')
+            identity=(db,src,row['revision'],row['source'],row['publication'])
+            if budget_subject is None:budget_subject=identity
+            need(budget_subject==identity,'budget cases did not share the one original publication')
         prefix=['--db',db,'--repo','controlled']
         pub=row['publication'];need(set(pub)=={'argv','stdout','stderr','rc','value'} and type(pub['rc']) is int and pub['rc']==0 and pub['argv']==[*prefix,'--json','index',src],'wrong actual index invocation')
         need(L.unique_json(pub['stdout'].encode())==pub['value'] and pub['value']['revision']==row['revision'] and pub['value']['repo']=='controlled' and pub['value']['published'] is True,'wrong actual index publication')

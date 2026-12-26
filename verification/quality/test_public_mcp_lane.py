@@ -44,3 +44,45 @@ class PublicMcp(unittest.TestCase):
         self.assertIsNotNone(L.qualification({'file':'explore-nl-stopword-collision.test.ts','line':109},ref,dict(ref,observed_body_assertion_calls=0),{}))
         self.assertIsNone(L.qualification({'file':'node-file-view.test.ts','line':66},ref,ref,{}))
         self.assertIsNotNone(L.qualification({'file':'node-file-view.test.ts','line':66},ref,ref,None))
+
+    def explore_row(self,file,line,source,slug='fixture'):
+        root,case,row=self.row()
+        case.update(file=file,line=line,title='synthetic '+str(line))
+        db=str(root/'temp'/('public-mcp-db-'+slug)/'index.sqlite');src=str(root/'temp'/slug)
+        prefix=['--db',db,'--repo','controlled'];row.update(title=case['title'],sourceRoot=src,db=db,source=source)
+        row['publication']['argv']=[*prefix,'--json','index',src]
+        row['archiveArgs']=[*prefix,'serve','--mcp']
+        for k in ('persistedBefore','persistedAfter'):row[k]['files']=copy.deepcopy(source)
+        row['sent'][3]['params']={'name':'spannercg_explore','arguments':L.REQUESTS[file,line]}
+        frame=json.loads(row['received'][1]);frame['result']['tools']=[{'name':'spannercg_explore'}]
+        row['received'][1]=json.dumps(frame);row['stdoutBytes']=sum(len(t.encode())+1 for t in row['received'])
+        if line==230:row['lineNumbers']='0'
+        return root,case,row
+    def parse_many(self,root,cases,rows):
+        return L.trace(b''.join((json.dumps(r)+'\n').encode() for r in rows),cases,root)
+    def test_budget_one_publication_and_exact_line_number_flag(self):
+        file='explore-output-budget.test.ts';source={n:'a'*64 for n in L.BUDGET_FILES}
+        root,a,x=self.explore_row(file,222,source);_,b,y=self.explore_row(file,230,source)
+        self.assertEqual(len(self.parse_many(root,[a,b],[x,y])),2)
+        for bad in (dict(y,lineNumbers='1'),{k:v for k,v in y.items() if k!='lineNumbers'}):
+            with self.assertRaises(ValueError):self.parse_many(root,[a,b],[x,bad])
+        _,_,different=self.explore_row(file,230,source,'separate-fixture')
+        with self.assertRaisesRegex(ValueError,'one original publication'):self.parse_many(root,[a,b],[x,different])
+        with self.assertRaises(ValueError):self.parse_many(root,[a,b],[dict(x,lineNumbers='0'),y])
+    def test_dynamic_fixture_ownership_and_vacuous_green_controls(self):
+        file='dynamic-boundaries.test.ts';source={n:'a'*64 for n in L.DYNAMIC_FILES[272]}
+        root,a,x=self.explore_row(file,272,source);_,b,y=self.explore_row(file,379,source,'separate')
+        self.assertEqual(len(self.parse_many(root,[a,b],[x,y])),2)
+        _,_,reused=self.explore_row(file,379,source)
+        with self.assertRaisesRegex(ValueError,'reused dynamic fixture'):self.parse_many(root,[a,b],[x,reused])
+        ref={'observed_body_assertion_calls':1,'status':'passed'}
+        for f,l in ((file,394),*(('explore-output-budget.test.ts',n) for n in (204,230,243,252))):
+            case={'file':f,'line':l}
+            self.assertIsNotNone(L.qualification(case,ref,ref,{}))
+            self.assertIsNone(L.qualification(case,ref,dict(ref,status='failed'),{}))
+    def test_previous_profiles_remain_exact_and_disjoint(self):
+        profiles=P.profiles()
+        self.assertEqual({name:spec['declarations'] for name,spec in profiles.items()},
+                         {P.NODE:9,P.EXPLORE:11,P.DYNAMIC:9,P.BUDGET:6})
+        ids=[(file,line) for spec in profiles.values() for file,lines in spec['sites'].items() for line in lines]
+        self.assertEqual(len(ids),len(set(ids)))
