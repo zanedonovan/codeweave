@@ -85,14 +85,21 @@ fn config(
     } else {
         "Value"
     };
+    // Derived declaration identities retain the old canonical digest, but
+    // use the synthetic annotation namespace rather than the extractor kind.
+    let ordinary_id = cg_kernel::node_id(
+        &f.path,
+        "constant",
+        &format!("spring:{tag}:{col}:{k}"),
+        line,
+    );
+    let digest = ordinary_id
+        .strip_prefix("constant:")
+        .expect("node_id preserves its kind prefix");
+    let namespace = if prefix { "spring-cp" } else { "spring-value" };
     Config {
         node: Node {
-            id: cg_kernel::node_id(
-                &f.path,
-                "constant",
-                &format!("spring:{tag}:{col}:{k}"),
-                line,
-            ),
+            id: format!("{namespace}:{digest}"),
             kind: "constant".into(),
             name: k.into(),
             qualified_name: format!("{}::@{tag}:{k}", f.path),

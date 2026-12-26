@@ -1,0 +1,11 @@
+## Design
+
+Only the existing derived Spring configuration node constructor changes. Its old digest is the first 32 lowercase hexadecimal digits of the existing canonical node ID, formed with the same relative file path, constant kind, annotation tag, UTF-16 column, literal key and source line. Replace the syntactic kind prefix with a generated namespace specific to the admitted annotation; retain the full old digest and semantic kind `constant`. Two same-line annotations at different columns retain distinct digests. Ordinary extraction, SCIP, other framework producers and natural raw references are untouched.
+
+The same generated node ID flows through the existing node, edge and per-file publication, existing normalized SQLite node/edge tables, FTS identity and all query surfaces. Derivation .118 invalidates .117 file-local cache keys and changes the repository revision. Existing .117 archives remain readable at their stored revision. On a subsequent sync, one atomic replacement changes generated node IDs and incident edge endpoints together; no alias or name-based legacy lookup is added. A pinned read view keeps its earlier evidence. Reacquire by scoped file, annotation kind, key and source location.
+
+Keep existing canonical placeholder, source-set, duplicate, shadowed annotation, SCIP and metadata authority. This change does not add reverse camelCase relaxed binding, fabricate ordinary method calls, execute Spring code, or equate the digest with upstream's different hash inputs.
+
+## Acceptance
+
+Actual old archived executable and candidate must run the same exact pinned L637 source fixture and separate extended identity fixture; compare natural graph records, full raw files, serialized node/edge and per-file evidence, normalized SQLite endpoints, FTS/ID roundtrip, legacy read and actual resync revision, pinned reader, fresh and unchanged sync. Selected compiled Value-prefix reversion must fail exact identity test and restore pristine behavior. Existing Java wiring regression and SCIP controls remain. An unchanged original L637 native and reference replay, retaining every assertion and exact custody, is required before reporting any raw gain. L539 remains independently unqualified.

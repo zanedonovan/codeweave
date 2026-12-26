@@ -1,0 +1,8 @@
+{
+  "pom.xml": "<project><dependencies><dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter</artifactId></dependency></dependencies></project>\n",
+  "src/main/resources/application.yml": "service:\n  process: \"enabled\"\napp:\n  cache:\n    enabled: true\n",
+  "src/main/java/com/example/Worker.java": "package com.example;\nimport org.springframework.beans.factory.annotation.Value;\nclass Processor { void process() {} }\npublic class Worker {\n  private Processor service;\n  @Value(\"${service.process}\") private String sp; @Value(\"${service.process:fallback}\") private String second;\n  @Value(\"${app.cache}\") private String cache;\n  void run() { service.process(); }\n}\n",
+  "src/main/java/com/example/CacheProperties.java": "package com.example;\nimport org.springframework.boot.context.properties.ConfigurationProperties;\n@ConfigurationProperties(prefix = \"app.cache\")\npublic class CacheProperties { private boolean enabled; }\n",
+  "src/main/java/com/example/Other.java": "package com.example;\nimport org.springframework.beans.factory.annotation.Value;\npublic class Other {\n  @Value(\"${service.process}\") String setting;\n}\n",
+  "ordinary.ts": "export const process = 1;\n"
+}

@@ -1,0 +1,7 @@
+- [x] Record exact original L637 and authored extended identity fixture separately.
+- [x] Draft narrow generated ID namespace migration, derivation and SDK coverage.
+- [x] Independent read-only source review and actual exact old archived baseline (16 guarded operations).
+- [x] Actual candidate focused and regression tests, selected compiled mutation/restoration (4 focused, 27 Java incl. restoration, 8 Spring events).
+- [x] Actual old archive migration, raw/normalized/published evidence conservation, pinned reader, fresh/no-op and public roundtrip (48 guarded candidate operations).
+- [x] Strict OpenSpec 266/266 and final independent read-only review.
+- [ ] Actual untouched original L637 replay; no raw credit before full assertion-qualified same-attempt result.
