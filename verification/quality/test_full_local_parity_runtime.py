@@ -306,6 +306,34 @@ class RuntimeRegistry(unittest.TestCase):
                 with self.subTest(mode=mode),self.assertRaises((ValueError,KeyError)):
                     self.validate(profile,x,s)
 
+    def test_synthesis_archive_raw_boundary_no_probe_credit(self):
+        profile='synthesis-archive-synthetic-test'
+        e=[dict(file='arkts-resolution.test.ts',line=l,title=t,expect_sites=1,condition=None,parameter_id=None,parameter_origin=None) for l,t in [(61,'Synthetic red'),(68,'Synthetic noassert'),(77,'Synthetic green')]]
+        spec=dict(F.PROFILES['synthesis-arkts-graph'],sites={'arkts-resolution':[61,68,77]},count=3,declarations=3,manifest=F.Q.sha(F.canonical(sorted(e,key=lambda r:(r['file'],r['title'])))))
+        matchers={('arkts-resolution.test.ts',r['line']):[{'matcher_start':[r['line']+1,5],'matcher_end':[r['line']+1,12]}] for r in e}
+        failure={'Synthetic red':'AssertionError: expected 0 to be 1\n at /tmp/runtime-fixture/native/__tests__/arkts-resolution.test.ts:62:5','Synthetic noassert':'Error: no assertions found\n at /tmp/runtime-fixture/native/__tests__/arkts-resolution.test.ts:69:5'}
+        with patch.dict(F.PROFILES,{profile:spec}):
+            b,s=self.fixture(profile,failure,e,matchers)
+            accepted,excluded=self.validate(profile,b,s)
+            self.assertEqual(len(accepted),2);self.assertEqual(len(excluded),1)
+            self.assertEqual(accepted['__tests__/arkts-resolution.test.ts',61]['native_raw'],'failed')
+            self.assertIn(('__tests__/arkts-resolution.test.ts',68),excluded)
+            self.assertTrue(all(v['profile'].endswith('-runtime-archive') for v in accepted.values()))
+            wrong,s=self.fixture(profile,{'Synthetic red':'Error: UNQUALIFIED_SECOND_RESOLUTION_STATS'},e,matchers)
+            with self.assertRaises(ValueError):self.validate(profile,wrong,s)
+
+            for mode in ('wrong-audit','wrong-scope','wrong-source','source-fallback','double-subject','wrong-alias'):
+                x=copy.deepcopy(b)
+                if mode=='wrong-audit':x['graph_audit']={'synthetic':False}
+                elif mode=='wrong-scope':x['report']['scope']='candidate-library-probe (not packaged CLI)'
+                elif mode=='wrong-source':x['report']['source_sha256']={}
+                elif mode=='source-fallback':x['lanes'][1]['source_inventory']={'native_source_absent':False}
+                elif mode=='double-subject':x['subject']={'probe_sha256':'5'*64}
+                else:
+                    raw=x['lanes'][1]['raw'];cfg=json.loads(F.unblob(raw['vitest.config.mjs']).decode().removeprefix('export default '));cfg['resolve']['alias'].pop();raw['vitest.config.mjs']=encoded(b'export default '+F.canonical(cfg))
+                with self.subTest(mode=mode),self.assertRaises((ValueError,KeyError)):
+                    self.validate(profile,x,s)
+
     def test_exact_receiver_expansion_and_raw_red(self):
         title=self.receiver['cases'][0]['title'];failure='AssertionError: expected 0 to be greater than 0\n    at /tmp/runtime-fixture/native/__tests__/resolution.test.ts:1985:11'
         b,s=self.fixture('receiver',{title:failure});paired,excluded=self.validate('receiver',b,s)

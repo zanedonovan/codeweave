@@ -1,0 +1,6 @@
+- [x] Pin 55 previously unpaired local-primary declarations, 198 static expectation sites and 23 source files.
+- [x] Integrate independent archive checkpoint, exact audited source closure, and bounded native SQL observation.
+- [x] Independent read-only prebuild review, actual 19/19 focused role/custody and synthetic SQLite tests; source-only 23 files/55 declarations/198 sites and four altered-copy refusals.
+- [x] Selected metadata projection mutation fails exact via assertion and pristine restoration passes all 19 tests.
+- [x] Strict OpenSpec 263/263 and final independent review.
+- [ ] Hosted same-attempt original/native replay, retain raw failures and all prior accepted observations.

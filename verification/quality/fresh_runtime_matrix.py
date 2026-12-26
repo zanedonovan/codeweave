@@ -14,6 +14,7 @@ import whole_body as Q
 import extraction_shards
 import graph_archive_profiles
 import framework_archive_profiles
+import synthesis_archive_profiles
 import route_shards
 import source_utility_shards
 import preparse_utility_shards
@@ -73,6 +74,7 @@ PROFILES = {
 PROFILES.update(extraction_shards.profiles())
 PROFILES.update(graph_archive_profiles.profiles())
 PROFILES.update(framework_archive_profiles.profiles())
+PROFILES.update(synthesis_archive_profiles.profiles())
 PROFILES.update(route_shards.profiles())
 PROFILES.update(source_utility_shards.profiles())
 PROFILES.update(preparse_utility_shards.profiles())
@@ -86,6 +88,7 @@ def is_route(profile):return PROFILES[profile].get('subject')=='route-probe'
 def is_core(profile):return PROFILES[profile].get('subject')=='core-query-probe'
 def is_probe(profile):return is_extraction(profile) or is_route(profile) or is_utility(profile) or is_core(profile) or is_preparse(profile)
 def is_graph(profile):return PROFILES[profile].get('subject')=='archive-cli'
+def is_synthesis(profile):return is_graph(profile) and PROFILES[profile].get('family')=='synthesis-graph'
 def needs_source_audit(profile):return is_probe(profile) or is_graph(profile)
 def binding_key(profile):return 'subject' if is_probe(profile) else 'member'
 def copy_key(profile):return 'copied_probe_sha256' if is_probe(profile) else 'copied_member_sha256'
@@ -107,7 +110,15 @@ def extraction_audit(profile,up,node):
     return json.loads(subprocess.check_output([node,HERE/'extraction_shard_audit.cjs',up],input=json.dumps({'source':raw.decode(),'lines':spec['sites']['extraction']}).encode(),timeout=30))
 
 def graph_audit(profile,up,node):
-    spec=PROFILES[profile];file,=spec['sources'];raw=(up/'__tests__'/(file+'.test.ts')).read_bytes()
+    spec=PROFILES[profile]
+    if is_synthesis(profile):
+        out={}
+        for file,h in spec['sources'].items():
+            raw=(up/'__tests__'/(file+'.test.ts')).read_bytes()
+            Q.need(Q.sha(raw)==h,'wrong synthesis audit source')
+            out[file]=json.loads(subprocess.check_output([node,HERE/'synthesis_archive_audit.cjs',up],input=json.dumps({'file':file+'.test.ts','source':raw.decode(),'lines':spec['sites'][file]}).encode(),timeout=30))
+        return out
+    file,=spec['sources'];raw=(up/'__tests__'/(file+'.test.ts')).read_bytes()
     Q.need(Q.sha(raw)==spec['sources'][file],'wrong graph audit source')
     audit='framework_archive_audit.cjs' if spec.get('family')=='framework-graph' else 'graph_archive_audit.cjs'
     return json.loads(subprocess.check_output([node,HERE/audit,up],input=json.dumps({'file':file+'.test.ts','source':raw.decode(),'lines':spec['sites'][file]}).encode(),timeout=30))
@@ -500,12 +511,14 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
     return accepted,unqualified
 
 
-def collect(up,exe,member,stamp,sites,observed,reference_build=None,*,probe=False,route=False,utility=False,core=False,preparse=False,checkpoint=None):
+def collect(up,exe,member,stamp,sites,observed,reference_build=None,*,probe=False,route=False,utility=False,core=False,preparse=False,synthesis=False,checkpoint=None):
     """Independent cohorts retain previous accepted rows and each rejection."""
-    Q.need(sum((probe,route,utility,core,preparse))<=1,"ambiguous probe role")
+    Q.need(sum((probe,route,utility,core,preparse,synthesis))<=1,"ambiguous probe role")
     observed=dict(observed);bundles={}
     for profile in PROFILES:
-        if preparse:
+        if synthesis:
+            if not is_synthesis(profile):continue
+        elif preparse:
             if not is_preparse(profile):continue
         elif core:
             if not is_core(profile):continue
@@ -515,7 +528,7 @@ def collect(up,exe,member,stamp,sites,observed,reference_build=None,*,probe=Fals
             if not is_route(profile):continue
         elif probe:
             if not is_extraction(profile):continue
-        elif is_probe(profile):continue
+        elif is_probe(profile) or is_synthesis(profile):continue
         try:
             bundle=measure(profile,up,exe,member,stamp,reference_build)
         except Exception as error:
@@ -545,3 +558,6 @@ def collect_core(up,exe,subject,stamp,sites,observed,checkpoint=None):
 
 def collect_preparse(up,exe,subject,stamp,sites,observed,checkpoint=None):
     return collect(up,exe,subject,stamp,sites,observed,preparse=True,checkpoint=checkpoint)
+
+def collect_synthesis(up,exe,member,stamp,sites,observed,reference_build=None,checkpoint=None):
+    return collect(up,exe,member,stamp,sites,observed,reference_build,synthesis=True,checkpoint=checkpoint)

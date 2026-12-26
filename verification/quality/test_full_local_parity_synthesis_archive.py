@@ -1,0 +1,113 @@
+"""Synthetic role, SQL/metadata and checkpoint controls; never runtime parity evidence."""
+import json,shutil,subprocess,tempfile,unittest
+from pathlib import Path
+from unittest.mock import patch
+import fresh_runtime_matrix as F
+import synthesis_archive_profiles as S
+import graph_archive_profiles as G
+class SynthesisArchive(unittest.TestCase):
+    def test_exact_profiles_existing_archive_role(self):
+        p=S.profiles()
+        self.assertEqual([x['count'] for x in p.values()],[22,14,7,7,5])
+        keys={(f,n) for v in p.values() for f,ls in v['sites'].items() for n in ls}
+        self.assertEqual(len(keys),55)
+        for family in (G.profiles(),{k:v for k,v in F.PROFILES.items() if k not in p and 'sites' in v}):
+            self.assertFalse(keys & {(f,n) for v in family.values() for f,ls in v['sites'].items() for n in ls})
+        for name in p:
+            self.assertTrue(F.is_graph(name));self.assertTrue(F.is_synthesis(name));self.assertFalse(F.is_probe(name))
+            self.assertEqual(F.binding_key(name),'member')
+            self.assertEqual(F.binding_hash(name,{'member_sha256':'5'*64}),'5'*64)
+            with self.assertRaises((ValueError,KeyError)):F.binding_hash(name,{'probe_sha256':'5'*64,'scope':'candidate-core-query-probe'})
+        bad=dict(S.SHARDS);bad['synthesis-state-graph']=bad['synthesis-jvm-graph']
+        with patch.object(S,'SHARDS',bad),self.assertRaises(ValueError):S.profiles()
+    def test_independent_archive_failure_keeps_prior_and_later(self):
+        prior={('already-paired',1):{'native_raw':'passed'}}
+        selected=S.profiles()
+        first=next(iter(selected));second=list(selected)[1]
+        accepted={('synthetic-later',2):{'native_raw':'failed'}}
+        checkpoints=[]
+        def measure(profile,*args):
+            if profile!=second:raise ValueError('synthetic refusal')
+            return {'profile':profile,'status':'complete'}
+        def validate(bundle,**kwargs):
+            if bundle['status']!='complete':raise ValueError('synthetic no credit')
+            return accepted,{}
+        with patch.object(F,'PROFILES',selected),patch.object(F,'measure',side_effect=measure),patch.object(F,'validate',side_effect=validate):
+            observed,bundles=F.collect_synthesis(None,None,{}, {}, {}, prior,checkpoint=lambda o,b:checkpoints.append((dict(o),tuple(b))))
+        with patch.object(F,'PROFILES',selected),patch.object(F,'measure',side_effect=AssertionError('must not run synthesis in old archive cohort')) as measure:
+            self.assertEqual(F.collect(None,None,{}, {}, {},prior),(prior,{}))
+            measure.assert_not_called()
+        self.assertEqual(observed,prior|accepted)
+        self.assertEqual(set(bundles),set(selected))
+        self.assertEqual(len(checkpoints),5)
+        self.assertEqual(checkpoints[0][0],prior)
+        self.assertTrue(all(o==prior|accepted for o,_ in checkpoints[1:]))
+        self.assertEqual(bundles[first]['status'],'rejected')
+    def test_source_pin_refuses_before_node_execution(self):
+        with tempfile.TemporaryDirectory() as work:
+            root=Path(work);d=root/'__tests__';d.mkdir();(d/'arkts-resolution.test.ts').write_text('unreviewed')
+            with self.assertRaises(ValueError):F.graph_audit('synthesis-arkts-graph',root,Path('/nonexistent/node'))
+    def test_correlated_sql_uses_actual_metadata_and_fails_closed(self):
+        node=shutil.which('node')
+        self.assertIsNotNone(node)
+        with tempfile.TemporaryDirectory() as work:
+            root=Path(work)
+            sources={'adapter.mjs':F.HERE/'synthesis_archive_adapter.mjs','graph-base.mjs':F.HERE/'graph_archive_adapter.mjs','resolution-base.mjs':F.V/'resolution_bodies/adapter.mjs','synthesis-contract.json':F.HERE/'synthesis_archive_contract.json'}
+            for dest,source in sources.items():shutil.copyfile(source,root/dest)
+            r=subprocess.run([node,'--input-type=module','-e',SQL_CONTROL,str(root/'adapter.mjs')],capture_output=True,timeout=30)
+            self.assertEqual(r.returncode,0,r.stderr.decode())
+            self.assertEqual(json.loads(r.stdout),{'sql':'synthetic controls passed'})
+SQL_CONTROL=r"""
+import assert from 'node:assert/strict';
+import {pathToFileURL} from 'node:url';
+import {DatabaseSync} from 'node:sqlite';
+const {originalQuery,expoModulesResolver,fabricViewResolver,reactNativeBridgeResolver,extractFromSource}=await import(pathToFileURL(process.argv[1]));
+for(const deny of [expoModulesResolver,fabricViewResolver,reactNativeBridgeResolver,extractFromSource])assert.throws(()=>deny(),/unselected resolver/);
+const db=new DatabaseSync(':memory:');
+db.exec(`CREATE TABLE node(repo TEXT,id TEXT,name TEXT,kind TEXT,path TEXT,qname TEXT,language TEXT,data TEXT);
+CREATE TABLE edge(repo TEXT,src TEXT,dst TEXT,kind TEXT,line INTEGER,col INTEGER,provenance TEXT);
+CREATE TABLE file(repo TEXT,path TEXT,data TEXT);`);
+function node(repo,id,name,kind,path,qname,language='java',signature=null,docstring=null,metadata={}){
+ db.prepare('INSERT INTO node VALUES(?,?,?,?,?,?,?,?)').run(repo,id,name,kind,path,qname,language,JSON.stringify({id,name,kind,filePath:path,qualifiedName:qname,language,signature,docstring,metadata}));
+}
+node('r','a','run','method','a.java','A::run');
+node('r','b','right','method','b.java','B::right','java','String right()','Lombok-generated',{decorators:['lombok']});
+node('r','c','Button','component','c.tsx','Button','tsx');
+node('other','a','decoy','method','x.java','X::decoy');
+const ordinary={source:'a',target:'b',kind:'calls',line:13,column:37,provenance:'heuristic',metadata:{synthesizedBy:'sidekiq-dispatch',via:'table.run',runtimeVerified:false}};
+function raw(edges){db.prepare('DELETE FROM file WHERE repo=?').run('r');db.prepare('INSERT INTO file VALUES(?,?,?)').run('r','a.java',JSON.stringify({edges}));}
+raw([ordinary]);
+db.prepare('INSERT INTO file VALUES(?,?,?)').run('other','x.java',JSON.stringify({edges:[{...ordinary,metadata:{synthesizedBy:'sidekiq-dispatch',via:'foreign'}}]}));
+const put=()=>db.prepare('INSERT INTO edge VALUES(?,?,?,?,?,?,?)').run('r','a','b','calls',13,37,'heuristic');
+put();
+const g={sql:(q,...args)=>db.prepare(q).all(...args)};
+const q="SELECT s.name source, t.name target, t.file_path tf, json_extract(e.metadata,'$.via') via FROM edges e JOIN nodes s ON s.id = e.source JOIN nodes t ON t.id = e.target WHERE json_extract(e.metadata,'$.synthesizedBy') = 'sidekiq-dispatch'";
+const actual=v=>JSON.parse(JSON.stringify(v));
+assert.deepEqual(actual(originalQuery(g,q)),[{source:'run',target:'right',tf:'b.java',via:'table.run'}]);
+const lombok="SELECT name, kind, decorators, docstring, signature FROM nodes";
+const b=actual(originalQuery(g,lombok)).find(n=>n.name==='right');
+assert.deepEqual(b,{name:'right',kind:'method',decorators:'["lombok"]',docstring:'Lombok-generated',signature:'String right()'});
+const names="SELECT kind FROM nodes WHERE name=? ORDER BY kind";
+assert.deepEqual(actual(originalQuery(g,names,['Button'])),[{kind:'component'}]);
+const count="SELECT count(*) c FROM edges WHERE json_extract(metadata,'$.synthesizedBy') = 'sidekiq-dispatch'";
+assert.equal(originalQuery(g,count,[],'get').c,1);
+assert.throws(()=>originalQuery(g,count,[],'all'),/unsupported original SQL/);
+assert.throws(()=>originalQuery(g,names,['notReviewed']),/unsupported original SQL/);
+assert.throws(()=>originalQuery(g,names,[]),/unsupported original SQL/);
+assert.throws(()=>originalQuery(g,q+'; DELETE FROM edge'),/unsupported original SQL/);
+assert.throws(()=>originalQuery(g,q,['extra']),/unsupported original SQL/);
+const one="SELECT id FROM nodes WHERE name='Button' AND kind='component'";
+assert.equal(originalQuery(g,one,[],'get').id,'c');
+node('r','d','Button','component','d.tsx','Button','tsx');
+assert.throws(()=>originalQuery(g,one,[],'get'),/nonunique original SQL get/);
+db.exec("DELETE FROM node WHERE repo='r' AND id='d'");
+raw([{...ordinary,provenance:'scip'}]);assert.throws(()=>originalQuery(g,q),/raw edge corroboration/);
+raw([ordinary,ordinary]);assert.throws(()=>originalQuery(g,q),/raw edge corroboration/);
+raw([ordinary]);put();assert.throws(()=>originalQuery(g,q),/duplicate normalized/);
+db.exec("DELETE FROM edge WHERE rowid=(SELECT max(rowid) FROM edge)");
+db.exec("UPDATE node SET language='typescript' WHERE repo='r' AND id='b'");assert.throws(()=>originalQuery(g,q),/node mismatch/);
+db.exec("UPDATE node SET language='java' WHERE repo='r' AND id='b'");
+db.exec("DELETE FROM node WHERE repo='r' AND id='b'");assert.throws(()=>originalQuery(g,q),/missing edge endpoint/);
+db.close();
+console.log(JSON.stringify({sql:'synthetic controls passed'}));
+"""
