@@ -39,11 +39,18 @@ impl LocalGraph {
             } else {
                 &self.dependents
             };
-            return labeled(
+            let mut answer = labeled(
                 "files",
                 index.get(path).into_iter().flatten().collect::<Vec<_>>(),
                 self.partial,
-            );
+            )?;
+            let possible = if op == "dependencies" { &self.possible_dependencies } else { &self.possible_dependents };
+            if let Some(paths) = possible.get(path) {
+                answer["possibleFiles"] = checked_graph_value(&paths.iter().collect::<Vec<_>>())?;
+                answer["possibleMeaning"] = json!("PHP script-directory fallback candidates only; runtime include target unverified");
+                return checked_graph_value(&answer);
+            }
+            return Ok(answer);
         }
         if op == "cycles" {
             let (cycles, truncated) = self.cycles();

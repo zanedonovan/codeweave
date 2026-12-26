@@ -1,0 +1,5 @@
+- [x] Inspect original definite-import assertions and establish separate possible source semantics.
+- [x] Integrate bounded held metadata/source proof and explicit public separation with focused source-only controls.
+- [ ] Independent read-only prebuild review and actual source-only tests.
+- [ ] Selected compiled competitor mutation/restoration and actual public controls.
+- [ ] Independent final review, strict OpenSpec and factual changelog.

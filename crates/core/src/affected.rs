@@ -11,14 +11,23 @@ pub(crate) const DEPENDENTS: &str = r#"
 SELECT DISTINCT src.path
 FROM node target JOIN edge e ON e.repo=target.repo AND e.dst=target.id
 JOIN node src ON src.repo=e.repo AND src.id=e.src
-WHERE target.repo=?1 AND target.path=?2 AND src.path!=?2 AND e.kind!='contains'
+WHERE target.repo=?1 AND target.path=?2 AND src.path!=?2 AND e.kind NOT IN ('contains','possible_php_include_source_target')
 UNION
 SELECT DISTINCT src.path
 FROM node target JOIN ref r ON r.scip=target.scip AND r.repo=target.repo
 JOIN node src ON src.repo=r.repo AND src.id=r.src
-WHERE target.repo=?1 AND target.path=?2 AND src.path!=?2 AND target.scip IS NOT NULL AND r.kind!='contains'
+WHERE target.repo=?1 AND target.path=?2 AND src.path!=?2 AND target.scip IS NOT NULL AND r.kind NOT IN ('contains','possible_php_include_source_target')
 AND (SELECT count(*) FROM node t WHERE t.scip=target.scip)=1
 ORDER BY 1 LIMIT ?3"#;
+// Separate uncertain source-navigation evidence from definite file summaries.
+pub(crate) const POSSIBLE_PHP_DEPENDENTS: &str = r#"
+SELECT DISTINCT src.path
+FROM node target JOIN edge e ON e.repo=target.repo AND e.dst=target.id
+JOIN node src ON src.repo=e.repo AND src.id=e.src
+WHERE target.repo=?1 AND target.path=?2 AND src.path!=?2
+AND e.kind='possible_php_include_source_target'
+ORDER BY 1 LIMIT ?3"#;
+
 
 pub(crate) fn test_name(path: &str) -> bool {
     let mut parts = path.split('/').rev();

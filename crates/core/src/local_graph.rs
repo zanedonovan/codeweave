@@ -50,6 +50,8 @@ pub struct LocalGraph {
     outgoing: BTreeMap<String, Vec<usize>>,
     dependencies: BTreeMap<String, BTreeSet<String>>,
     dependents: BTreeMap<String, BTreeSet<String>>,
+    possible_dependencies: BTreeMap<String, BTreeSet<String>>,
+    possible_dependents: BTreeMap<String, BTreeSet<String>>,
     partial: bool,
     projected_bytes: usize,
 }
@@ -102,11 +104,13 @@ impl LocalGraph {
         );
         if from != to && edge.kind != "contains" {
             let (f, t) = (from.clone(), to.clone());
-            self.dependencies
-                .entry(f.clone())
-                .or_default()
-                .insert(t.clone());
-            self.dependents.entry(t).or_default().insert(f);
+            let (dependencies, dependents) = if edge.kind == "possible_php_include_source_target" {
+                (&mut self.possible_dependencies, &mut self.possible_dependents)
+            } else {
+                (&mut self.dependencies, &mut self.dependents)
+            };
+            dependencies.entry(f.clone()).or_default().insert(t.clone());
+            dependents.entry(t).or_default().insert(f);
         }
         self.projected_bytes = projected;
         edge.ordinal = self.edges.len();
