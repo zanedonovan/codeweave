@@ -1,0 +1,6 @@
+- [x] Diagnose exact hosted import failure (reference 20/20, native zero bodies).
+- [x] Independent source-only review.
+- [x] Verify actual local Vitest old/new bootstrap and all 35 selected real native bodies; exact dependency/Vitest pins, local Node digest distinct from hosted.
+- [x] Run focused local verifier 6 + 103 and selected loader mutation; no fallback.
+- [x] Strict OpenSpec validation (283/283) and final read-only review.
+- [ ] Launch exact hosted replay; no new raw credit until accepted receipts.

@@ -5,7 +5,10 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {spawn,spawnSync} from 'node:child_process';
 import {createInterface} from 'node:readline';
-import {DatabaseSync} from 'node:sqlite';
+import {createRequire} from 'node:module';
+// Vitest's SSR resolver strips the node: prefix for this builtin. Require the
+// actual pinned Node builtin explicitly, without an npm or mock fallback.
+const {DatabaseSync}=createRequire(import.meta.url)('node:sqlite');
 import {currentTitle} from './public-mcp-state.mjs';
 const REPO='controlled',LIMIT=8*1024*1024,TRACE_LIMIT=32*1024*1024;
 const hash=b=>createHash('sha256').update(b).digest('hex');
