@@ -1,4 +1,5 @@
 //! Bounded Java calls through explicitly typed parameters and fields.
+//! A supported interface contributes only its own declared instance members.
 //! Existing field-backed Lombok projections are navigation evidence, not
 //! proof of annotation processing or concrete virtual dispatch.
 use cg_core::{Edge, GraphFile, Node};
@@ -38,6 +39,7 @@ struct Member {
 struct Provider {
     file: String,
     class: String,
+    kind: &'static str,
     strict_source: bool,
     members: BTreeMap<String, Vec<Member>>,
 }
@@ -172,10 +174,26 @@ fn owned(f: &GraphFile, class: &str, member: &str) -> bool {
             .iter()
             .any(|e| e.kind == "contains" && e.source == class && e.target == member)
 }
-fn ordinary_member(f: &GraphFile, class: &Node, n: Ast<'_>, src: &str) -> Option<Member> {
-    if modifier(n, src) != Some("public")
-        || n.child_by_field_name("body").is_none()
-        || n.child_by_field_name("type_parameters").is_some()
+fn ordinary_member(
+    f: &GraphFile,
+    class: &Node,
+    n: Ast<'_>,
+    src: &str,
+    interface: bool,
+) -> Option<Member> {
+    let mods = modifier(n, src);
+    // Bodyless interface methods with only the exact public/abstract spellings
+    // are implicitly public, even when the raw extractor records no visibility.
+    let implicit_public = interface && matches!(mods, None | Some("abstract"));
+    let body = n.child_by_field_name("body");
+    if (if interface {
+        !matches!(
+            mods,
+            None | Some("public" | "abstract" | "public abstract" | "abstract public")
+        ) || body.is_some()
+    } else {
+        mods != Some("public") || body.is_none()
+    }) || n.child_by_field_name("type_parameters").is_some()
         || n.child_by_field_name("dimensions").is_some()
         || kids(n).any(|c| c.kind() == "throws")
     {
@@ -198,8 +216,11 @@ fn ordinary_member(f: &GraphFile, class: &Node, n: Ast<'_>, src: &str) -> Option
     let name = field(n, "name", src)?;
     let key = format!("{}::{name}", class.qualified_name);
     let v = anchor(f, n, src, &key, "method")?;
-    if v.metadata["visibility"] != "public"
-        || v.metadata["isStatic"] != false
+    if (if implicit_public {
+        !v.metadata["visibility"].is_null()
+    } else {
+        v.metadata["visibility"] != "public"
+    }) || v.metadata["isStatic"] != false
         || v.metadata["model"].is_string()
         || !owned(f, &class.id, &v.id)
     {
@@ -294,13 +315,20 @@ fn provider(
     bindings: &BTreeMap<String, String>,
 ) -> Option<Provider> {
     let mods = modifier(class, src)?;
+    let interface = class.kind() == "interface_declaration";
+    let kind = if interface { "interface" } else { "class" };
+    let strict_source = public_source(f, src, key);
     // The existing extractor, not this bridge, certifies annotation identity.
     let modeled = mods.split_whitespace().collect::<Vec<_>>() == ["@Data", "public"]
         && bindings.get("Data").is_some_and(|s| s == "lombok::Data");
-    if mods != "public" && mods != "public final" && !modeled {
+    if if interface {
+        mods != "public" || !strict_source
+    } else {
+        mods != "public" && mods != "public final" && !modeled
+    } {
         return None;
     }
-    let class_node = anchor(f, class, src, key, "class")?;
+    let class_node = anchor(f, class, src, key, kind)?;
     let body = class.child_by_field_name("body")?;
     let mut members = BTreeMap::<String, Vec<Member>>::new();
     let mut declared = BTreeMap::<String, usize>::new();
@@ -309,11 +337,11 @@ fn provider(
             "method_declaration" => {
                 let name = field(n, "name", src)?.to_owned();
                 *declared.entry(name.clone()).or_default() += 1;
-                if let Some(m) = ordinary_member(f, class_node, n, src) {
+                if let Some(m) = ordinary_member(f, class_node, n, src, interface) {
                     members.entry(name).or_default().push(m);
                 }
             }
-            "field_declaration" => {
+            "field_declaration" if !interface => {
                 if modeled {
                     for (name, m) in projected_field(f, class_node, n, src).unwrap_or_default() {
                         members.entry(name).or_default().push(m);
@@ -331,7 +359,8 @@ fn provider(
     Some(Provider {
         file: f.path.clone(),
         class: class_node.id.clone(),
-        strict_source: public_source(f, src, key),
+        kind,
+        strict_source,
         members,
     })
 }
@@ -816,16 +845,27 @@ impl Bridge {
         let Some(bindings) = imports(root, src) else {
             return;
         };
-        let mut classes = kids(root).filter(|n| n.kind() == "class_declaration");
+        let mut classes = kids(root)
+            .filter(|n| matches!(n.kind(), "class_declaration" | "interface_declaration"));
         let Some(class) = classes.next() else { return };
+        let interface = class.kind() == "interface_declaration";
+        let body_kind = if interface {
+            "interface_body"
+        } else {
+            "class_body"
+        };
         if classes.next().is_some()
             || kids(root).any(|n| {
                 !matches!(
                     n.kind(),
-                    "class_declaration" | "import_declaration" | "package_declaration"
+                    "class_declaration"
+                        | "interface_declaration"
+                        | "import_declaration"
+                        | "package_declaration"
                 )
             })
-            || kids(class).any(|n| !matches!(n.kind(), "modifiers" | "identifier" | "class_body"))
+            || kids(class)
+                .any(|n| !matches!(n.kind(), "modifiers" | "identifier") && n.kind() != body_kind)
         {
             return;
         }
@@ -841,8 +881,10 @@ impl Bridge {
         if let Some(p) = provider(f, class, src, &key, &bindings) {
             self.providers.entry(key.clone()).or_default().push(p);
         }
-        self.sites
-            .extend(sites(f, class, src, &pkg, &key, &bindings));
+        if !interface {
+            self.sites
+                .extend(sites(f, class, src, &pkg, &key, &bindings));
+        }
     }
     pub fn finish(
         self,
@@ -891,6 +933,10 @@ impl Bridge {
                 || !owned(source_file, &origin.id, &site.owner)
                 || *path != p.file
                 || class.id != p.class
+                || class.kind != p.kind
+                // The interface declaration profile is independently qualified
+                // only for ordinary explicit imports.
+                || p.kind == "interface" && matches!(&site.authority, TypeAuthority::Qualified { .. })
                 || class.scip_symbol.is_some()
                 || covered.contains(site.file.as_str())
                 || covered.contains(p.file.as_str())
@@ -973,6 +1019,12 @@ impl Bridge {
             if matching.next().is_some()
                 || target.scip_symbol.is_some()
                 || !owned(target_file, &p.class, &member.id)
+                || p.kind == "interface"
+                    && (target.kind != "method"
+                        || target.metadata["isStatic"] != false
+                        || !target.metadata["model"].is_null()
+                        || !(target.metadata["visibility"].is_null()
+                            || target.metadata["visibility"] == "public"))
                 || member.projected
                     && (target.metadata["model"] != "lombok-source-projection"
                         || target.metadata["processorVerified"] != false)
@@ -986,6 +1038,9 @@ impl Bridge {
                 (TypeAuthority::Qualified { .. }, true) => "java-qualified-field-member",
             };
             let mut metadata = serde_json::json!({"basis":basis,"dispatch":"possible-virtual","runtimeVerified":false});
+            if p.kind == "interface" {
+                metadata["declaredReceiverKind"] = "interface".into();
+            }
             if member.projected {
                 metadata["processorVerified"] = false.into();
             }

@@ -1,0 +1,5 @@
+- [x] Measure the old ordinary binary against compiler-accepted interface and class controls with exact raw and public graph observations, no application execution.
+- [x] Integrate the narrow interface provider and advance the shared derivation revision.
+- [x] Run focused positive and abstention tests, including a compiled provider-authority mutation and restoration.
+- [x] Independently compare candidate actual CLI/graph against the compiler-only baseline, warm edits/retraction and fresh/no-op/restoration.
+- [x] Record verified evidence, changelog, strict OpenSpec validation and publish the reviewed slice. No current-source or unchanged-original parity claim before qualification.

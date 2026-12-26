@@ -942,3 +942,319 @@ fn multiple_field_compiler_authority_is_endpoint_specific() {
         }
     }
 }
+
+const INTERFACE_PARAMETER: &str = "package svc;\nimport model.User;\npublic class ParamService {\n    public String describe(User user) {\n        user.setActive(true);\n        return user.getName();\n    }\n}\n";
+const INTERFACE_FIELD: &str = "package svc;\nimport model.User;\npublic class FieldService {\n    private final User user;\n    public FieldService(User user) { this.user = user; }\n    public String describe() {\n        this.user.setActive(false);\n        return user.getName();\n    }\n}\n";
+const INTERFACE_USER: &str = "package model;\npublic interface User {\n    String getName();\n    public abstract void setActive(boolean active);\n}\n";
+const INTERFACE_IMPL: &str = "package impl;\npublic final class UserImpl implements model.User {\n    public String getName() { return \"impl\"; }\n    public void setActive(boolean active) {}\n}\n";
+fn interface_fixture(root: &Path) {
+    write(root, "svc/ParamService.java", INTERFACE_PARAMETER);
+    write(root, "svc/FieldService.java", INTERFACE_FIELD);
+    write(root, "model/User.java", INTERFACE_USER);
+    write(root, "impl/UserImpl.java", INTERFACE_IMPL);
+    write(
+        root,
+        "other/User.java",
+        &USER.replace("package model;", "package other;"),
+    );
+}
+fn interface_edges(s: &Snapshot) -> BTreeSet<(String, String, u32, u32)> {
+    let nodes: std::collections::BTreeMap<_, _> = s
+        .files
+        .iter()
+        .flat_map(|f| &f.nodes)
+        .map(|n| (&n.id, n))
+        .collect();
+    s.files
+        .iter()
+        .flat_map(|f| &f.edges)
+        .filter(|e| {
+            e.kind == "calls"
+                && matches!(
+                    nodes[&e.source].file_path.as_str(),
+                    "svc/ParamService.java" | "svc/FieldService.java"
+                )
+                && nodes[&e.source].name == "describe"
+        })
+        .map(|e| {
+            let owner = nodes[&e.source];
+            let target = nodes[&e.target];
+            assert_eq!(target.file_path, "model/User.java");
+            assert_eq!(target.kind, "method");
+            assert_eq!(e.metadata["declaredReceiverKind"], "interface");
+            assert_eq!(
+                e.metadata["basis"],
+                if owner.file_path == "svc/ParamService.java" {
+                    "java-imported-parameter-member"
+                } else {
+                    "java-imported-field-member"
+                }
+            );
+            assert_eq!(e.provenance, "heuristic");
+            assert_eq!(e.metadata["dispatch"], "possible-virtual");
+            assert_eq!(e.metadata["runtimeVerified"], false);
+            assert!(e.metadata["processorVerified"].is_null());
+            (
+                owner.qualified_name.clone(),
+                target.qualified_name.clone(),
+                e.line.unwrap(),
+                e.column.unwrap(),
+            )
+        })
+        .collect()
+}
+fn expected_interface() -> BTreeSet<(String, String, u32, u32)> {
+    BTreeSet::from([
+        (
+            "svc::ParamService::describe".into(),
+            "model::User::setActive".into(),
+            5,
+            8,
+        ),
+        (
+            "svc::ParamService::describe".into(),
+            "model::User::getName".into(),
+            6,
+            15,
+        ),
+        (
+            "svc::FieldService::describe".into(),
+            "model::User::setActive".into(),
+            7,
+            8,
+        ),
+        (
+            "svc::FieldService::describe".into(),
+            "model::User::getName".into(),
+            8,
+            15,
+        ),
+    ])
+}
+fn raw_interface_callers(db: &Store) -> BTreeSet<(String, String, u32, u32)> {
+    db.raw_cache("r")
+        .unwrap()
+        .into_iter()
+        .filter(|(_, f)| {
+            matches!(
+                f.path.as_str(),
+                "svc/ParamService.java" | "svc/FieldService.java"
+            )
+        })
+        .flat_map(|(_, f)| {
+            let owner = f.nodes.iter().find(|n| n.name == "describe").unwrap();
+            f.references
+                .iter()
+                .filter(|r| r.from_node_id == owner.id && r.reference_kind == "calls")
+                .map(|r| (f.path.clone(), r.reference_name.clone(), r.line, r.column))
+                .collect::<Vec<_>>()
+        })
+        .collect()
+}
+#[test]
+fn exact_interface_parameter_and_field_target_is_not_its_implementation() {
+    let d = tempfile::tempdir().unwrap();
+    let root = d.path();
+    interface_fixture(root);
+    let mut store = Store::memory().unwrap();
+    let first = read(&mut store, root);
+    let raw = raw_interface_callers(&store);
+    assert_eq!(
+        raw,
+        BTreeSet::from([
+            (
+                "svc/ParamService.java".into(),
+                "user.setActive".into(),
+                5,
+                8
+            ),
+            ("svc/ParamService.java".into(), "user.getName".into(), 6, 15),
+            (
+                "svc/FieldService.java".into(),
+                "user.setActive".into(),
+                7,
+                8
+            ),
+            ("svc/FieldService.java".into(), "user.getName".into(), 8, 15),
+        ])
+    );
+    assert_eq!(interface_edges(&first), expected_interface());
+    assert!(
+        !cg_indexer::index(&mut store, root, "r", &Default::default())
+            .unwrap()
+            .published
+    );
+    assert_eq!(store.snapshot("r").unwrap().unwrap(), first);
+    // Valid interface default method is deliberately outside this abstract-only
+    // profile; no navigation edge to the implementation instead.
+    let default = INTERFACE_USER.replace(
+        "String getName();",
+        "default String getName() { return \"default\"; }",
+    );
+    write(root, "model/User.java", &default);
+    let partial = read(&mut store, root);
+    assert_eq!(
+        interface_edges(&partial),
+        expected_interface()
+            .into_iter()
+            .filter(|r| r.1.ends_with("::setActive"))
+            .collect()
+    );
+    assert_eq!(raw_interface_callers(&store), raw);
+    assert_eq!(partial, read(&mut Store::memory().unwrap(), root));
+    write(root, "model/User.java", INTERFACE_USER);
+    assert_eq!(read(&mut store, root), first);
+    assert_eq!(read(&mut Store::memory().unwrap(), root), first);
+}
+#[test]
+fn interface_provider_refuses_ambiguous_or_unqualified_declarations() {
+    let d = tempfile::tempdir().unwrap();
+    let root = d.path();
+    interface_fixture(root);
+    let mut store = Store::memory().unwrap();
+    let first = read(&mut store, root);
+    assert_eq!(interface_edges(&first), expected_interface());
+    for (provider, getter_only) in [
+        (
+            INTERFACE_USER.replace("public interface User", "interface User"),
+            false,
+        ),
+        (
+            INTERFACE_USER.replace("public interface User", "public interface User<T>"),
+            false,
+        ),
+        (
+            INTERFACE_USER.replace(
+                "public interface User",
+                "public interface User extends Base",
+            ),
+            false,
+        ),
+        (
+            INTERFACE_USER.replace(
+                "public abstract void setActive(boolean active);",
+                "public abstract void setActive(boolean active); void setActive(String active);",
+            ),
+            true,
+        ),
+        (
+            INTERFACE_USER.replace(
+                "public abstract void setActive(boolean active);",
+                "static void setActive(boolean active) {}",
+            ),
+            true,
+        ),
+        (
+            INTERFACE_USER.replace(
+                "public abstract void setActive(boolean active);",
+                "private void setActive(boolean active) {}",
+            ),
+            true,
+        ),
+    ] {
+        write(root, "model/User.java", &provider);
+        let actual = interface_edges(&read(&mut store, root));
+        assert_eq!(
+            actual,
+            expected_interface()
+                .into_iter()
+                .filter(|r| getter_only && r.1.ends_with("::getName"))
+                .collect(),
+            "{provider}"
+        );
+    }
+    write(root, "model/User.java", INTERFACE_USER);
+    write(root, "duplicate/User.java", INTERFACE_USER);
+    assert!(interface_edges(&read(&mut store, root)).is_empty());
+    fs::remove_file(root.join("duplicate/User.java")).unwrap();
+    write(
+        root,
+        "svc/User.java",
+        "package svc; public interface User {}",
+    );
+    assert!(interface_edges(&read(&mut store, root)).is_empty());
+    fs::remove_file(root.join("svc/User.java")).unwrap();
+    write(
+        root,
+        "svc/ParamService.java",
+        &INTERFACE_PARAMETER
+            .replace("import model.User;", "")
+            .replace("User user", "model.User user"),
+    );
+    write(
+        root,
+        "svc/FieldService.java",
+        &INTERFACE_FIELD
+            .replace("import model.User;", "")
+            .replace("User user", "model.User user"),
+    );
+    assert!(interface_edges(&read(&mut store, root)).is_empty());
+    write(root, "svc/ParamService.java", INTERFACE_PARAMETER);
+    write(root, "svc/FieldService.java", INTERFACE_FIELD);
+    fs::rename(root.join("model/User.java"), root.join("model/Wrong.java")).unwrap();
+    assert!(interface_edges(&read(&mut store, root)).is_empty());
+    fs::rename(root.join("model/Wrong.java"), root.join("model/User.java")).unwrap();
+    assert_eq!(read(&mut store, root), first);
+}
+
+#[test]
+fn interface_bridge_respects_compiler_owned_source_and_target() {
+    use prost::Message;
+    #[derive(Clone, PartialEq, Message)]
+    struct Doc {
+        #[prost(string, tag = "1")]
+        path: String,
+        #[prost(string, tag = "5")]
+        text: String,
+        #[prost(int32, tag = "6")]
+        encoding: i32,
+    }
+    #[derive(Clone, PartialEq, Message)]
+    struct Index {
+        #[prost(message, repeated, tag = "2")]
+        docs: Vec<Doc>,
+    }
+    let d = tempfile::tempdir().unwrap();
+    let root = d.path().join("repo");
+    interface_fixture(&root);
+    for path in [
+        "model/User.java",
+        "svc/ParamService.java",
+        "svc/FieldService.java",
+    ] {
+        let artifact = d.path().join("one.scip");
+        fs::write(
+            &artifact,
+            Index {
+                docs: vec![Doc {
+                    path: path.into(),
+                    text: fs::read_to_string(root.join(path)).unwrap(),
+                    encoding: 1,
+                }],
+            }
+            .encode_to_vec(),
+        )
+        .unwrap();
+        let mut store = Store::memory().unwrap();
+        cg_indexer::index(
+            &mut store,
+            &root,
+            "r",
+            &cg_indexer::IndexOptions {
+                scip: vec![artifact],
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        let got = interface_edges(&store.snapshot("r").unwrap().unwrap());
+        let want = expected_interface()
+            .into_iter()
+            .filter(|row| match path {
+                "svc/ParamService.java" => row.0.contains("FieldService"),
+                "svc/FieldService.java" => row.0.contains("ParamService"),
+                _ => false,
+            })
+            .collect::<BTreeSet<_>>();
+        assert_eq!(got, want, "{path}");
+    }
+}
