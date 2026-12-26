@@ -39,6 +39,24 @@ pub fn node_id(file_path: &str, kind: &str, name: &str, line: u32) -> String {
     hex
 }
 
+/// Native-only bodyless TypeScript interface method identity. Distinct from
+/// executable method IDs, including interfaces and classes on the same line.
+pub fn ts_interface_method_id(path: &str, owner: &str, name: &str, line: u32, column: u32) -> String {
+    let mut hash = Sha256::new();
+    for value in [b"codeweave/ts-interface-method/v1".as_slice(), path.as_bytes(), owner.as_bytes(), name.as_bytes()] {
+        hash.update((value.len() as u64).to_le_bytes());
+        hash.update(value);
+    }
+    hash.update(line.to_le_bytes());
+    hash.update(column.to_le_bytes());
+    let digest = hash.finalize();
+    let mut id = String::from("ts-interface-method:");
+    for byte in digest {
+        id.push_str(&format!("{byte:02x}"));
+    }
+    id
+}
+
 pub fn file_node_id(file_path: &str) -> String {
     format!("file:{file_path}")
 }

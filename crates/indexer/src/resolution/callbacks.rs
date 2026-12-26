@@ -155,6 +155,7 @@ impl<'a> Site<'a, '_> {
             .copied()
             .filter(|n| {
                 n.kind == "method"
+                    && !n.is_ts_interface_signature()
                     && self.lookup.parents.get(n.id.as_str()) == Some(&ty.id.as_str())
             })
             .collect()

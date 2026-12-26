@@ -142,6 +142,8 @@ struct Extra {
     is_async: Option<bool>,
     is_static: Option<bool>,
     qualified_name: Option<String>,
+    // Native publication only: a bodyless declaration, not a callable definition.
+    interface_signature: bool,
 }
 
 struct ValueScope<'t> {
@@ -153,6 +155,7 @@ struct ValueScope<'t> {
 pub struct Walker<'t> {
     src: &'t str,
     verified_hocs:Option<HashMap<usize,Option<Node<'t>>>>,
+    published_interface_signatures: bool,
     file_path: &'t str,
     variant: Variant,
     line_starts: Vec<usize>,
@@ -219,6 +222,7 @@ pub(crate) fn extract_mode(file_path:&str,source:&str,language:&str,source_bound
     let mut w = Walker {
         src: source,
         verified_hocs:source_bound_hocs.then(||hoc::certified(tree.root_node(),source)),
+        published_interface_signatures: source_bound_hocs && matches!(variant, Variant::Typescript | Variant::Tsx),
         file_path,
         variant,
         line_starts: util::line_starts(source),
@@ -356,7 +360,14 @@ impl<'t> Walker<'t> {
             return None;
         }
         let start_line = self.line_of(node);
-        let id = ids::node_id(self.file_path, kind, name, start_line);
+        let id = if extra.interface_signature {
+            // Legacy method IDs omit columns and would alias another class or
+            // declaration on the same line. Keep ordinary IDs entirely unchanged.
+            let owner = self.node_ids.get(self.top_row() as usize)?;
+            ids::ts_interface_method_id(self.file_path, owner, name, start_line, self.col_of(node))
+        } else {
+            ids::node_id(self.file_path, kind, name, start_line)
+        };
 
         // endLine body extension: resolveBody only (TS/JS: function-valued
         // class fields whose body nests in the arrow / HOF-wrapped arrow).
@@ -404,6 +415,9 @@ impl<'t> Walker<'t> {
         let sig_ref = opt_str(&mut self.arena, extra.signature.as_deref());
         let decorators = if self.variant == Variant::Arkts { self.ark_decorator_names(node) } else { Vec::new() };
         let dec_ref = self.arena.put_list(&decorators);
+        let extra_json = if extra.interface_signature {
+            self.arena.put(r#"{"model":"ts-interface-method-signature","declarationOnly":true,"runtimeVerified":false}"#)
+        } else { NONE_STR };
         let row = self.tables.push_node(&NodeRow {
             kind: node_kind_index(kind).unwrap(),
             visibility: extra.visibility.unwrap_or(0),
@@ -420,7 +434,7 @@ impl<'t> Walker<'t> {
             decorators: dec_ref,
             type_parameters: NONE_STR,
             return_type: NONE_STR,
-            extra_json: NONE_STR,
+            extra_json,
         });
 
         // Containment edge from the current scope.
@@ -438,10 +452,12 @@ impl<'t> Walker<'t> {
         });
 
         self.node_ids.push(id);
-        if kind == "function" || kind == "method" {
-            self.defined_fn_names.insert(name.to_string());
+        if !extra.interface_signature {
+            if kind == "function" || kind == "method" {
+                self.defined_fn_names.insert(name.to_string());
+            }
+            self.capture_value_ref_scope(kind, name, row, node);
         }
-        self.capture_value_ref_scope(kind, name, row, node);
         Some(row)
     }
 

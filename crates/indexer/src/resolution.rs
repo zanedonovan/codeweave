@@ -97,6 +97,11 @@ fn parent(s: &str) -> &str {
     s.rsplit_once('/').map_or("", |(d, _)| d)
 }
 fn any_name(n: &Node, r: &str) -> bool {
+    // Bodyless interface contracts are navigation declarations, not ordinary
+    // invocation/value targets. The native source graph never infers dispatch.
+    if n.is_ts_interface_signature() {
+        return false;
+    }
     if matches!(
         n.kind.as_str(),
         "import" | "export" | "file" | "parameter" | "native_registration_site"
@@ -393,6 +398,7 @@ impl<'a> Lookup<'a> {
                 lookup.parents.insert(&e.target, &e.source);
             }
             for n in &f.nodes {
+                if n.is_ts_interface_signature() { continue; }
                 lookup.nodes.insert(&n.id, n);
                 names.entry(n.name.as_str()).or_default().push(n);
             }

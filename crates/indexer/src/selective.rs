@@ -93,6 +93,9 @@ pub(super) fn derive(
     units: &BTreeMap<String, Unit>,
     report: &mut IndexReport,
 ) -> Result<Option<(Vec<GraphFile>, Health)>> {
+    // The full writer quarantines declaration-only rows until resolution is
+    // complete. Selected updates must not bypass that publication authority.
+    if files.iter().any(crate::ts_interface_signatures::present) { return Ok(None); }
     let paths = project_paths::Paths::relative(&files);
     if units.iter().any(|(file, unit)| {
         unit.statics
@@ -150,6 +153,7 @@ pub(super) fn matches(
 }
 /// The exact source analyzer used by both ordinary selected updates and repair.
 pub(super) fn ordinary_unit(f: &GraphFile, text: &str) -> Result<Unit> {
+    ensure!(!crate::ts_interface_signatures::present(f), FullScopeRequired("TypeScript interface declarations require full publication"));
     let es = es_modules::Module::from_file(f, text)
         .context(FullScopeRequired("unsupported source module"))?;
     let typed = ts_member_calls::Links::for_file(f, text, &es);

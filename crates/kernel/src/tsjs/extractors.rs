@@ -17,6 +17,13 @@ use super::{
 use crate::buffers::edge_kind_index;
 use tree_sitter::Node;
 
+fn plain_ts_identifier(name: &str) -> bool {
+    let mut bytes = name.bytes();
+    let first = bytes.next();
+    first.is_some_and(|b| b.is_ascii_alphabetic() || matches!(b, b'_' | b'$'))
+        && bytes.all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'$'))
+}
+
 impl<'t> Walker<'t> {
     // --- extractFunction --------------------------------------------------------
 
@@ -202,14 +209,79 @@ impl<'t> Walker<'t> {
             return;
         };
         self.extract_inheritance(node, row);
+        let native_signatures = self.published_interface_signatures && self.plain_interface_owner(node);
         self.stack.push(Scope { row, kind: "interface", name });
         let body = body_of(node).unwrap_or(node);
         for i in 0..body.named_child_count() {
             if let Some(c) = body.named_child(i) {
+                if native_signatures {
+                    self.interface_method_signature(c, body);
+                }
+                // Keep all original type references attached to the interface.
+                // The declaration row introduces only contains, not calls.
                 self.visit_node(c);
             }
         }
         self.stack.pop();
+    }
+
+    /// One plain top-level named interface; declaration merging and inherited
+    /// contracts are outside this first publication profile.
+    fn plain_interface_owner(&self, node: Node<'t>) -> bool {
+        let Some(name) = node.child_by_field_name("name") else { return false };
+        let Some(body) = node.child_by_field_name("body") else { return false };
+        let Some(parent) = node.parent() else { return false };
+        // Explicit module-local export only. A plain script interface may be
+        // merged by another source file without any local syntactic signal.
+        if parent.kind() != "export_statement" || parent.child_by_field_name("declaration") != Some(node) {
+            return false;
+        }
+        let Some(program) = parent.parent().filter(|p| p.kind() == "program") else { return false };
+        if program.named_child_count() > 512 || body.named_child_count() > 256
+            || !plain_ts_identifier(self.text(name)) || node.has_error()
+            || node.child_by_field_name("type_parameters").is_some()
+            || body.kind() != "interface_body"
+            || self.src[node.start_byte()..name.start_byte()].trim() != "interface"
+            || (0..node.named_child_count()).filter_map(|i| node.named_child(i)).any(|n| !n.is_extra() && !matches!(n.kind(), "type_identifier" | "interface_body"))
+        {
+            return false;
+        }
+        let same = (0..program.named_child_count()).filter_map(|i| program.named_child(i))
+            .filter_map(|n| if n.kind() == "export_statement" { n.child_by_field_name("declaration") } else { Some(n) })
+            .filter(|n| n.child_by_field_name("name").is_some_and(|id| self.text(id) == self.text(name)))
+            .count();
+        same == 1
+    }
+
+    fn interface_method_signature(&mut self, node: Node<'t>, body: Node<'t>) {
+        if node.kind() != "method_signature" || node.has_error() { return; }
+        let Some(name_node) = node.child_by_field_name("name") else { return };
+        let Some(parameters) = node.child_by_field_name("parameters") else { return };
+        let Some(ret) = node.child_by_field_name("return_type") else { return };
+        let name = self.text(name_node);
+        if name_node.kind() != "property_identifier" || !plain_ts_identifier(name)
+            || name == "constructor" || parameters.kind() != "formal_parameters" || ret.kind() != "type_annotation"
+            || node.child_by_field_name("type_parameters").is_some()
+            || node.start_byte() != name_node.start_byte()
+            || self.src[name_node.end_byte()..parameters.start_byte()].trim() != ""
+        { return; }
+        // A computed/quoted sibling can name this member indirectly. Do not
+        // guess, nor choose one overload or conflicting declaration by order.
+        let mut same = 0;
+        for sibling in (0..body.named_child_count()).filter_map(|i| body.named_child(i)) {
+            if sibling.is_extra() || !matches!(sibling.kind(), "method_signature" | "property_signature") { continue; }
+            let Some(other) = sibling.child_by_field_name("name") else { return };
+            if other.kind() != "property_identifier" || !plain_ts_identifier(self.text(other)) { return; }
+            if self.text(other) == name { same += 1; }
+        }
+        if same != 1 { return; }
+        let extra = Extra {
+            docstring: crate::docstring::preceding_docstring(node, self.src),
+            signature: self.signature_of(node),
+            interface_signature: true,
+            ..Extra::default()
+        };
+        self.create_node("method", name, node, extra);
     }
 
     pub(super) fn extract_enum(&mut self, node: Node<'t>) {

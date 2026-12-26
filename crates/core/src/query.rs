@@ -20,6 +20,59 @@ pub(crate) struct DynamicInputs {
     #[cfg(feature = "syntax-hints")]
     pub(crate) words: Vec<String>,
 }
+#[cfg(feature = "syntax-hints")]
+fn capture_dynamic_inputs(inputs: &mut DynamicInputs, hits: &[Node], words: &[&str]) {
+    inputs.words = words.iter().map(|word| (*word).to_owned()).collect();
+    inputs.hits.clear();
+    // Two executable candidates per word retain the existing ambiguity veto.
+    // Declaration-only rows must not consume this budget before actual peers.
+    if words.len() == 2 && words[0] != words[1] {
+        for word in words {
+            inputs.hits.extend(
+                hits.iter()
+                    .filter(|n| {
+                        n.name == **word
+                            && matches!(n.kind.as_str(), "function" | "method")
+                            && !n.is_ts_interface_signature()
+                    })
+                    .take(2)
+                    .cloned(),
+            );
+        }
+    }
+}
+
+#[cfg(all(test, feature = "syntax-hints"))]
+#[test]
+fn dynamic_capture_excludes_declarations_before_candidate_limit() {
+    let candidate = |id: &str, name: &str, declaration: bool| Node {
+        id: id.into(),
+        name: name.into(),
+        kind: "method".into(),
+        metadata: if declaration {
+            json!({"model":"ts-interface-method-signature","declarationOnly":true,"runtimeVerified":false})
+        } else {
+            Value::Null
+        },
+        ..Default::default()
+    };
+    let hits = vec![
+        candidate("decl1", "save", true),
+        candidate("decl2", "save", true),
+        candidate("owner", "route", false),
+        candidate("peer", "save", false),
+        candidate("second", "save", false),
+        candidate("third", "save", false),
+    ];
+    let mut inputs = DynamicInputs::default();
+    capture_dynamic_inputs(&mut inputs, &hits, &["route", "save"]);
+    assert_eq!(inputs.words, vec!["route", "save"]);
+    assert_eq!(
+        inputs.hits.iter().map(|n| n.id.as_str()).collect::<Vec<_>>(),
+        vec!["owner", "peer", "second"]
+    );
+}
+
 pub(crate) fn string<'a>(a: &'a Value, k: &str) -> Result<Option<&'a str>> {
     match a.get(k) {
         None | Some(Value::Null) => Ok(None),
@@ -64,7 +117,12 @@ fn brief(repo: &str, n: &Node) -> Value {
     let signature = (!protected)
         .then(|| n.signature.as_deref().map(|s| crop(s, 800)))
         .flatten();
-    json!({"repo":repo,"id":n.id,"name":name,"qualifiedName":qname,"kind":n.kind,"filePath":n.file_path,"language":n.language,"startLine":n.start_line,"endLine":n.end_line,"signature":signature})
+    let mut row = json!({"repo":repo,"id":n.id,"name":name,"qualifiedName":qname,"kind":n.kind,"filePath":n.file_path,"language":n.language,"startLine":n.start_line,"endLine":n.end_line,"signature":signature});
+    if n.is_ts_interface_signature() && n.metadata["declarationOnly"] == true && n.metadata["runtimeVerified"] == false {
+        row["declarationOnly"] = json!(true);
+        row["runtimeVerified"] = json!(false);
+    }
+    row
 }
 pub(crate) fn slice(source: Option<&str>, offset: usize, limit: usize, bytes: usize) -> Value {
     let Some(s) = source else {
@@ -906,20 +964,7 @@ fn explore_mode(
     hits.truncate(24);
     #[cfg(feature = "syntax-hints")]
     if let Some(inputs) = dynamic {
-        inputs.words = words.iter().map(|w| (*w).to_owned()).collect();
-        inputs.hits.clear();
-        // Keep only the exact named callable subsequence from the original
-        // ranking. Two per word suffice to retain the existing ambiguity veto.
-        if words.len() == 2 && words[0] != words[1] {
-            for word in &words {
-                inputs.hits.extend(
-                    hits.iter()
-                        .filter(|n| n.name == **word && matches!(n.kind.as_str(), "function" | "method"))
-                        .take(2)
-                        .cloned(),
-                );
-            }
-        }
+        capture_dynamic_inputs(inputs, &hits, &words);
     }
     #[cfg(not(feature = "syntax-hints"))]
     let _ = dynamic;
@@ -1061,7 +1106,7 @@ fn explore_mode(
         db,
         repo,
         hits.iter().filter(|n| {
-            crate::explore_calls::callable(&n.kind) && keys.contains(&Key::of(repo, &n.id))
+            crate::explore_calls::callable(&n.kind) && !n.is_ts_interface_signature() && keys.contains(&Key::of(repo, &n.id))
         }),
     )?;
     let links = edges

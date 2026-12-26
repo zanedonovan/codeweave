@@ -1,0 +1,4 @@
+- [x] Independent source-only review and exact held baseline comparison.
+- [x] Actual raw/canonical focused tests, existing nominal regression, selected compiled mutation/restoration.
+- [x] Exact guarded candidate graph comparison, retraction, restoration and no-op.
+- [x] Strict OpenSpec validation and factual changelog after actual verification.

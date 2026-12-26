@@ -73,7 +73,11 @@ fn exact_ts_nominal_receiver_occurrences_and_ordinary_calls() {
         s.files.iter().map(|f| f.references.len()).sum::<usize>(),
         12
     );
-    assert_eq!(s.files.iter().map(|f| f.nodes.len()).sum::<usize>(), 13);
+    let declarations: Vec<_> = s.files.iter().flat_map(|f| &f.nodes)
+        .filter(|n| n.metadata["model"] == "ts-interface-method-signature").collect();
+    assert_eq!(declarations.len(), 1);
+    assert_eq!(declarations[0].qualified_name, "Runner::run");
+    assert_eq!(s.files.iter().map(|f| f.nodes.len()).sum::<usize>(), 14);
     assert!(s.files.iter().all(|f| f.source.is_none()));
     candidate(&s, "src/main.ts", 5, 2, "WorkerService::run");
     candidate(&s, "src/worker.ts", 5, 4, "BaseService::start");

@@ -119,7 +119,7 @@ fn reports_from(
     for w in words {
         let mut xs = hits
             .iter()
-            .filter(|n| n.name == **w && matches!(n.kind.as_str(), "function" | "method"));
+            .filter(|n| n.name == **w && matches!(n.kind.as_str(), "function" | "method") && !n.is_ts_interface_signature());
         if let Some(n) = xs.next() {
             if xs.next().is_some() {
                 return Ok(vec![]);
@@ -129,7 +129,7 @@ fn reports_from(
     }
     // Verify actual uniqueness in this repository; ranked result truncation can hide a namesake.
     for w in words {
-        let count:i64=db.query_row("SELECT count(*) FROM (SELECT id FROM node WHERE repo=?1 AND name=?2 AND kind IN ('function','method') LIMIT 2)",(repo,*w),|r|r.get(0))?;
+        let count:i64=db.query_row("SELECT count(*) FROM (SELECT id FROM node WHERE repo=?1 AND name=?2 AND kind IN ('function','method') AND json_extract(data,'$.metadata.model') IS NOT 'ts-interface-method-signature' LIMIT 2)",(repo,*w),|r|r.get(0))?;
         let visible = named.iter().filter(|n| n.name == **w).count();
         if count > 1 || count as usize != visible {
             return Ok(vec![]);
@@ -231,6 +231,46 @@ mod tests {
         let mut bad = n;
         bad.start_column = 1;
         assert!(body(&bad, &code, Origin::Verified("r1")).is_none());
+    }
+
+    #[test]
+    fn declaration_only_homonym_never_displaces_or_becomes_an_executable_peer() -> Result<()> {
+        use crate::{GraphFile, Snapshot, Store};
+        let run_text="function run() { callbacks['save'](); }";
+        let save_text="function save() {}";
+        let run=Node {id:"run".into(),name:"run".into(),kind:"function".into(),file_path:"impl.ts".into(),
+            language:"typescript".into(),start_line:1,end_line:1,end_column:run_text.len() as u32,..Default::default()};
+        let save=Node {id:"save".into(),name:"save".into(),kind:"function".into(),file_path:"impl.ts".into(),
+            language:"typescript".into(),start_line:2,end_line:2,end_column:save_text.len() as u32,..Default::default()};
+        let decl=Node {id:"ts-interface-method:save".into(),name:"save".into(),kind:"method".into(),file_path:"contract.ts".into(),
+            language:"typescript".into(),start_line:1,end_line:1,start_column:28,end_column:40,
+            metadata:json!({"model":"ts-interface-method-signature","declarationOnly":true,"runtimeVerified":false}),..Default::default()};
+        let item=|n:&Node, text:&str|json!({"id":n.id,"repo":"r","name":n.name,"kind":n.kind,"language":n.language,
+            "filePath":n.file_path,"startLine":n.start_line,"endLine":n.end_line,
+            "code":{"available":true,"origin":"indexedSnapshot","byteTruncated":false,"startLine":n.start_line,
+                "endLine":n.end_line,"text":format!("{}\t{}\n",n.start_line,text)}});
+        let mut store=Store::memory()?;
+        for executable in [true,false] {
+            let mut hits=vec![run.clone(),decl.clone()];
+            let mut items=vec![item(&run,run_text),item(&decl,"export interface Contract { save(): void; }")];
+            let mut impl_nodes=vec![run.clone()];
+            if executable { hits.push(save.clone()); items.push(item(&save,save_text)); impl_nodes.push(save.clone()); }
+            store.replace(&Snapshot {repo:"r".into(),revision:format!("v{executable}"),files:vec![
+                GraphFile {path:"impl.ts".into(),language:"typescript".into(),source:Some(format!("{run_text}\n{save_text}\n")),nodes:impl_nodes,..Default::default()},
+                GraphFile {path:"contract.ts".into(),language:"typescript".into(),source:Some("export interface Contract { save(): void; }".into()),nodes:vec![decl.clone()],..Default::default()},
+            ]})?;
+            let view=store.read_view()?;
+            let reports=reports(&view.transaction,"r",&items,&hits,&["run","save"])?;
+            assert_eq!(reports.len(),1,"{reports:?}");
+            assert_eq!(reports[0]["ownerId"],"run");
+            if executable {
+                assert_eq!(reports[0]["lexicalSuggestions"].as_array().unwrap().len(),1);
+                assert_eq!(reports[0]["lexicalSuggestions"][0]["id"],"save");
+            } else {
+                assert!(reports[0].get("lexicalSuggestions").is_none());
+            }
+        }
+        Ok(())
     }
 
     #[test]

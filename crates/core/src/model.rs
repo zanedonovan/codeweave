@@ -19,6 +19,13 @@ pub struct Node {
     pub scip_symbol: Option<String>,
     pub metadata: Value,
 }
+impl Node {
+    /// Native declaration-only TypeScript navigation row, not an executable method.
+    pub fn is_ts_interface_signature(&self) -> bool {
+        self.kind == "method" && self.metadata["model"] == "ts-interface-method-signature"
+    }
+}
+
 #[derive(Debug, Default, Clone, Serialize, Deserialize, PartialEq, Eq, Hash)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Edge {

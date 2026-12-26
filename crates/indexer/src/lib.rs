@@ -80,6 +80,7 @@ pub use selective::{is_scoped_source_path, sync_paths, sync_watch_paths, validat
 mod sidekiq;
 mod spring_events;
 mod ts_member_calls;
+mod ts_interface_signatures;
 mod ts_nominal_receivers;
 mod arkts_package;
 mod ts_parameter_props;
@@ -102,7 +103,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.121";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.122";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -232,6 +233,7 @@ fn index_impl(
     };
     let mut raw = vec![];
     let mut files = vec![];
+    let mut interface_declarations = BTreeMap::new();
     let values_enabled = corpus.value_references && resolution::values_enabled();
     let mut hasher = Sha256::new();
     frame(&mut hasher, &[values_enabled as u8]);
@@ -420,6 +422,14 @@ fn index_impl(
                     .push(path.chars().take(512).collect());
             }
         }
+        // Keep canonical source declarations in the extraction cache, but
+        // quarantine their graph rows before *all* resolver and SCIP inputs.
+        let raw_declarations = ts_interface_signatures::present(&graph).then(|| graph.clone());
+        if let Some(declarations) = ts_interface_signatures::Declarations::detach(&mut graph)? {
+            if !docs.contains_key(&path) {
+                interface_declarations.insert(path.clone(), declarations);
+            }
+        }
         import_evidence.scan_with_declared_source(&graph, &text, declared_python_source);
         razor_types.scan(&graph, &text, mixed_razor_source);
         if lang == "terraform" && !docs.contains_key(&path) {
@@ -541,7 +551,7 @@ fn index_impl(
             "nix" => nix_options.scan(&graph, &text),
             _ => (),
         }
-        raw.push((key, graph.clone()));
+        raw.push((key, raw_declarations.unwrap_or_else(|| graph.clone())));
         if !docs.contains_key(&path) {
             if let (Some(stamp), Some(mode)) = (express_stamp, rank.express_mode()) {
                 if let Some(edges) =
@@ -952,7 +962,13 @@ fn index_impl(
         lombok_scope::remove_dangling(&mut f.edges, &vetoed_lombok);
         lombok_scope::remove_dangling(&mut e, &vetoed_lombok);
         attach_edges(f, e, &mut report);
+        if let Some(declarations) = interface_declarations.remove(&f.path) {
+            let (nodes, edges) = declarations.publish(f)?;
+            report.nodes += nodes;
+            report.structural_edges += edges;
+        }
     }
+    anyhow::ensure!(interface_declarations.is_empty(), "unpublished interface declaration source");
     let mut rev = format!("cg1-{flavor}:{:x}", hasher.finalize());
     let units = if corpus.python_manifest.is_none() && !rocket_used && !arkui_routes_used && !ts_nominal.full_only() && !rank.present() && values_enabled
         && php_fallback.links.is_empty()
