@@ -53,6 +53,24 @@ fn array_size(n: Node<'_>, src: &str) -> Option<usize> {
     let n: usize = t.parse().ok()?;
     (n <= MAX_SLOTS).then_some(n)
 }
+fn array_extent(array: Node<'_>, name: Node<'_>, list: Node<'_>, src: &str) -> Option<usize> {
+    if array.kind() != "array_declarator"
+        || name.kind() != "identifier"
+        || !ident(text(name, src))
+        || !punctuation(array, &["[", "]"])
+        || list.kind() != "initializer_list"
+    {
+        return None;
+    }
+    match array.child_by_field_name("size") {
+        Some(size) if children(array).eq([name, size]) => array_size(size, src),
+        None if children(array).eq([name]) => {
+            let count = children(list).take(MAX_SLOTS + 1).count();
+            (count <= MAX_SLOTS && positional_list(list, count)).then_some(count)
+        }
+        _ => None,
+    }
+}
 fn signature(result: Node<'_>, params: Node<'_>, src: &str, dialect: Dialect) -> Option<Signature> {
     if result.kind() != "primitive_type" || !plain_list(params) {
         return None;
@@ -109,20 +127,13 @@ fn typed_array<'t>(d: Node<'t>, src: &str, dialect: Dialect) -> Option<(Signatur
         return None;
     }
     let array = ptr.child_by_field_name("declarator")?;
-    if array.kind() != "array_declarator"
-        || !children(ptr).eq([array])
-        || !punctuation(array, &["[", "]"])
-    {
+    if !children(ptr).eq([array]) {
         return None;
     }
     let name = array.child_by_field_name("declarator")?;
-    let size = array.child_by_field_name("size")?;
-    if name.kind() != "identifier" || !ident(text(name, src)) || !children(array).eq([name, size]) {
-        return None;
-    }
-    let count = array_size(size, src)?;
+    let count = array_extent(array, name, list, src)?;
     let signature = signature(t, params, src, dialect)?;
-    let items = children(list).collect::<Vec<_>>();
+    let items = children(list).take(MAX_SLOTS + 1).collect::<Vec<_>>();
     if items.len() != count {
         return None;
     }
@@ -172,7 +183,7 @@ fn struct_table<'t>(
         return None;
     }
     let (name, list, count, implicit) = table_initializer(table, tag, src, dialect)?;
-    let rows = children(list).collect::<Vec<_>>();
+    let rows = children(list).take(MAX_SLOTS + 1).collect::<Vec<_>>();
     if rows.len() != count || !positional_list(list, rows.len()) {
         return None;
     }
@@ -315,7 +326,6 @@ fn table_initializer<'t>(
     let array = init.child_by_field_name("declarator")?;
     let list = init.child_by_field_name("value")?;
     let name = array.child_by_field_name("declarator")?;
-    let extent = array.child_by_field_name("size")?;
     if table.kind() != "declaration"
         || storage.kind() != "storage_class_specifier"
         || text(storage, src) != "static"
@@ -324,17 +334,11 @@ fn table_initializer<'t>(
         || init.kind() != "init_declarator"
         || !children(init).eq([array, list])
         || !punctuation(init, &["="])
-        || array.kind() != "array_declarator"
-        || name.kind() != "identifier"
-        || !ident(text(name, src))
         || (implicit && text(name, src) == text(tag, src))
-        || !children(array).eq([name, extent])
-        || !punctuation(array, &["[", "]"])
-        || list.kind() != "initializer_list"
     {
         return None;
     }
-    Some((name, list, array_size(extent, src)?, implicit))
+    Some((name, list, array_extent(array, name, list, src)?, implicit))
 }
 fn positional_list(list: Node<'_>, count: usize) -> bool {
     if count == 0 {

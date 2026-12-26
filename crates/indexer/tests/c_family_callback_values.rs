@@ -385,7 +385,7 @@ fn c_struct_table_values_refuse_unproved_layout_and_initializer() {
         TABLE_USE.replace("const char *name;", "const char *name; int flags;"),
         TABLE_USE.replace("const char *name", "char *name"),
         TABLE_USE.replace("table[2]", "table[3]"),
-        TABLE_USE.replace("table[2]", "table[]"),
+        TABLE_USE.replace("table[2]", "table[1+1]"),
         TABLE_USE
             .replace("table[2]", "handle_get[2]")
             .replace("table[0]", "handle_get[0]"),
@@ -932,4 +932,136 @@ fn table_qualifiers_and_type_aliases_outside_exact_local_profile_abstain() {
     assert_eq!(count(&snap(&mut store, &c), "use.c"), 0);
     seed_table(&c);
     assert_eq!(snap(&mut store, &c), cbase);
+}
+
+#[test]
+fn inferred_direct_array_extents_preserve_raw_authority_and_convergence() {
+    let t = tempfile::tempdir().unwrap();
+    let root = t.path();
+    seed(root);
+    let mut store = Store::memory().unwrap();
+    let explicit = snap(&mut store, root);
+    for (path, body) in [("c/use.c", CU), ("cpp/use.cpp", CPPU)] {
+        put(root, path, &body.replace("[2]", "[]"));
+    }
+    let inferred = snap(&mut store, root);
+    assert_exact(&store, &inferred, "c/use.c", "c/impl.c", ORIGINAL);
+    assert_exact(&store, &inferred, "cpp/use.cpp", "cpp/impl.cpp", ORIGINAL);
+    assert_eq!(snap(&mut Store::memory().unwrap(), root), inferred);
+    assert!(
+        !index(&mut store, root, "r", &Default::default())
+            .unwrap()
+            .published
+    );
+    let raw = store.raw_cache("r").unwrap();
+    put(root, "spannercg.json", r#"{"valueReferences":false}"#);
+    assert!(values(&snap(&mut store, root)).is_empty());
+    assert_eq!(store.raw_cache("r").unwrap(), raw);
+    fs::remove_file(root.join("spannercg.json")).unwrap();
+    assert_eq!(snap(&mut store, root), inferred);
+    for bad in [
+        CU.replace("[2]", "[1+1]"),
+        CU.replace("[2]", "[]").replace("&handle_beta", "0"),
+        CU.replace("[2]", "[]")
+            .replace("&handle_beta", "&handle_alpha"),
+        CU.replace("[2]", "[]")
+            .replace("handle_alpha,", "[0] = handle_alpha,"),
+        CU.replace("[2]", "[]")
+            .replace("&handle_beta", "(void (*)(int)) handle_beta"),
+    ] {
+        put(root, "c/use.c", &bad);
+        let rejected = snap(&mut store, root);
+        assert_eq!(count(&rejected, "c/use.c"), 0, "{bad}");
+        assert_eq!(count(&rejected, "cpp/use.cpp"), 2);
+        assert_eq!(snap(&mut Store::memory().unwrap(), root), rejected);
+    }
+    seed(root);
+    assert_eq!(snap(&mut store, root), explicit);
+}
+
+#[test]
+fn inferred_registration_table_extents_preserve_qualified_profiles() {
+    let t = tempfile::tempdir().unwrap();
+    for (dialect, ext, imp, body) in [
+        ("c", "c", "impl.c", TABLE_USE.to_owned()),
+        (
+            "cpp",
+            "cpp",
+            "impl.cpp",
+            TABLE_USE.replace("callbacks.h", "callbacks.hpp"),
+        ),
+    ] {
+        let root = t.path().join(dialect);
+        if dialect == "c" {
+            seed_table(&root);
+        } else {
+            seed_cpp_table(&root);
+        }
+        let mut store = Store::memory().unwrap();
+        let explicit = snap(&mut store, &root);
+        let path = format!("use.{ext}");
+        let mut supported = vec![body.replace("table[2]", "table[]")];
+        if dialect == "cpp" {
+            supported.push(supported[0].replace("static struct command", "static const command"));
+        } else {
+            supported
+                .push(supported[0].replace("static struct command", "static const struct command"));
+        }
+        for inferred in &supported {
+            put(&root, &path, inferred);
+            let graph = snap(&mut store, &root);
+            assert_exact(&store, &graph, &path, imp, TABLE_SITES);
+            assert_eq!(snap(&mut Store::memory().unwrap(), &root), graph);
+            assert!(
+                !index(&mut store, &root, "r", &Default::default())
+                    .unwrap()
+                    .published
+            );
+        }
+        for bad in [
+            supported[0].replace("&handle_set", "0"),
+            supported[0].replace("&handle_set", "&handle_get"),
+            supported[0].replace(
+                "{ \"get\", handle_get }",
+                "{ .name = \"get\", .proc = handle_get }",
+            ),
+        ] {
+            put(&root, &path, &bad);
+            assert_eq!(count(&snap(&mut store, &root), &path), 0, "{bad}");
+        }
+        put(&root, &path, &body);
+        assert_eq!(snap(&mut store, &root), explicit);
+    }
+}
+
+#[test]
+fn inferred_array_extent_is_bounded_even_for_distinct_valid_values() {
+    use std::fmt::Write as _;
+    let t = tempfile::tempdir().unwrap();
+    let root = t.path();
+    let mut header = String::new();
+    let mut implementation = String::from("#include \"callbacks.h\"\n");
+    for i in 0..33 {
+        writeln!(header, "void handle_{i}(int value);").unwrap();
+        writeln!(
+            implementation,
+            "void handle_{i}(int value) {{ (void)value; }}"
+        )
+        .unwrap();
+    }
+    put(root, "callbacks.h", &header);
+    put(root, "impl.c", &implementation);
+    let mut store = Store::memory().unwrap();
+    for count_ in [1, 32, 33] {
+        let mut source = String::from("#include \"callbacks.h\"\nvoid (*callbacks[])(int) = {\n");
+        for i in 0..count_ {
+            writeln!(source, "    &handle_{i},").unwrap();
+        }
+        source.push_str("};\n");
+        put(root, "use.c", &source);
+        assert_eq!(
+            count(&snap(&mut store, root), "use.c"),
+            if count_ <= 32 { count_ } else { 0 }
+        );
+    }
 }
