@@ -97,12 +97,20 @@ struct Token<'a> {
     first: bool,
     indent: bool,
     directive: bool,
+    /// A physical first `#` is a directive start only outside a continued line.
+    directive_start: bool,
 }
 fn tokenize(s: &str) -> Vec<Token<'_>> {
     static LEX: OnceLock<Regex> = OnceLock::new();
     let re=LEX.get_or_init(||Regex::new(r#"(?s://[^\n]*|/\*.*?(?:\*/|$)|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[a-zA-Z0-9_]+|<<<|>>>|\.\.\.|\[\[|\]\]|[^\s])"#).unwrap());
     let (mut last, mut line, mut bol) = (0, 0, 0);
     let mut directive = false;
+    let mut spliced_line = false;
+    let continuation = |bol: usize| {
+        s[..bol - 1]
+            .trim_end_matches([' ', '\t', '\r'])
+            .ends_with('\\')
+    };
     let mut ts = vec![];
     while let Some(m) = re.find_at(s, last) {
         let hi = cpp_raw_literal::end(s, m.as_str(), m.end()).unwrap_or(m.end());
@@ -110,15 +118,16 @@ fn tokenize(s: &str) -> Vec<Token<'_>> {
         for (off, _) in s[last..m.start()].match_indices('\n') {
             line += 1;
             bol = last + off + 1;
-            // Keep a continued preprocessor directive on the next physical line.
-            directive = directive
-                && s[..bol - 1]
-                    .trim_end_matches([' ', '\t', '\r'])
-                    .ends_with('\\');
+            // Keep the existing directive membership for annotation masking,
+            // but distinguish a spliced physical line from a new directive.
+            spliced_line = continuation(bol);
+            directive = directive && spliced_line;
         }
         let prefix = &s[bol..m.start()];
         let first = prefix.trim_matches([' ', '\t', '\r']).is_empty();
-        if first && m.as_str() == "#" {
+        let hash_at_bol = first && m.as_str() == "#";
+        let directive_start = hash_at_bol && !directive && !spliced_line;
+        if hash_at_bol {
             directive = true;
         }
         ts.push(Token {
@@ -129,10 +138,12 @@ fn tokenize(s: &str) -> Vec<Token<'_>> {
             first,
             indent: first && !prefix.is_empty(),
             directive,
+            directive_start,
         });
         for (off, _) in token.match_indices('\n') {
             line += 1;
             bol = m.start() + off + 1;
+            spliced_line = continuation(bol);
         }
         last = hi;
     }
@@ -152,7 +163,7 @@ fn cplusplus_guard_edits(s: &str, ts: &[Token], edits: &mut Vec<Edit>) {
     let mut pending = None;
     let mut directives = ts
         .iter()
-        .filter(|t| t.first && t.directive && t.s == "#")
+        .filter(|t| t.directive_start)
         .map(|t| t.line)
         .peekable();
     for (n, line) in s.split_inclusive('\n').enumerate() {

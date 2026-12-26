@@ -1,0 +1,5 @@
+- [x] Prove actual old C/C++ graph difference with the exact compiler-valid object-like macro replacement witness, syntax-only and compiler preprocessing; no application execution.
+- [x] Integrate logical directive-start evidence in the guard collector and advance shared derivation revision.
+- [x] Run focused native preparse/raw visitor tests and compiled old-predicate mutation/restoration.
+- [x] Independently compare actual candidate ordinary CLI/public graph against the preserved compiler-only fixture, including C/C++ and genuine guard controls, warm/fresh/no-op/restoration where applicable.
+- [x] Record verified outcome, changelog, strict OpenSpec and reviewed publication. No new original raw parity credit.

@@ -548,3 +548,79 @@ fn cpp_literal_directive_comment_decoys_and_real_annotation_keep_exact_raw_ident
         fixture_position(&graph_source, "RealCall()")
     );
 }
+
+#[test]
+fn c_guard_requires_a_new_logical_directive_not_a_continued_hash() {
+    // GCC/G++ syntax-only witness: translation phase line splicing leaves
+    // `#ifdef __cplusplus` as unused object-like macro replacement tokens,
+    // not a real directive. FLAG is defined, so keep is ordinary live source.
+    let source="#define FLAG 1\r\n#if FLAG\r\n#define UNUSED_REPLACEMENT \\\r\n#ifdef __cplusplus\r\n/*💡*/ int keep(void) { return 7; }\r\n#endif\r\n/*💡*/ int sentinel(void) { return keep(); }\r\n";
+    let tokens = tokenize(source);
+    assert_eq!(
+        tokens
+            .iter()
+            .filter(|t| t.directive_start)
+            .map(|t| t.line)
+            .collect::<Vec<_>>(),
+        vec![0, 1, 2, 5]
+    );
+    let fake = tokens.iter().find(|t| t.line == 3 && t.s == "#").unwrap();
+    assert!(fake.first && fake.directive && !fake.directive_start);
+    assert_eq!(CFamilyRule::CplusplusGuard.normalize(source), source);
+    assert_eq!(prepare("fixture.c", source, "c"), source);
+    assert_eq!(prepare("fixture.cpp", source, "cpp"), source);
+    for (path, language) in [("fixture.c", "c"), ("fixture.cpp", "cpp")] {
+        let graph = crate::extract_raw(path, source, language).unwrap();
+        assert!(graph.diagnostics.is_empty());
+        for name in ["keep", "sentinel"] {
+            let nodes: Vec<_> = graph
+                .nodes
+                .iter()
+                .filter(|n| n.name == name && n.kind == "function")
+                .collect();
+            assert_eq!(nodes.len(), 1);
+            assert_eq!(
+                (nodes[0].start_line, nodes[0].start_column),
+                fixture_position(source, &format!("int {name}"))
+            );
+        }
+        let sentinel = graph
+            .nodes
+            .iter()
+            .find(|n| n.name == "sentinel" && n.kind == "function")
+            .unwrap();
+        let refs: Vec<_> = graph
+            .references
+            .iter()
+            .filter(|r| r.reference_name == "keep" && r.reference_kind == "calls")
+            .collect();
+        assert_eq!(refs.len(), 1);
+        assert_eq!(refs[0].from_node_id, sentinel.id);
+        assert_eq!(
+            (refs[0].line, refs[0].column),
+            fixture_position(source, "keep();")
+        );
+    }
+    // Spliced comment is a separate lexical control; no new extraction or
+    // compiler acceptance claim is made for this witness.
+    let comment = source.replace("#define UNUSED_REPLACEMENT", "// continued comment");
+    let ts = tokenize(&comment);
+    let fake = ts.iter().find(|t| t.line == 3 && t.s == "#").unwrap();
+    assert!(fake.first && fake.directive && !fake.directive_start);
+    assert_eq!(CFamilyRule::CplusplusGuard.normalize(&comment), comment);
+    assert_eq!(prepare("comment.c", &comment, "c"), comment);
+    // Do not disable genuine standalone guard masking after a decoy, nor
+    // reinterpret a genuinely continued compound condition as standalone.
+    let open = "#ifdef __cplusplus\r\n";
+    let body = "int cpp_only(void) { return 3; }\r\n";
+    let close = "#endif\r\n";
+    let compound = "#if defined(__cplusplus) \\\r\n && FLAG\r\nint leave_compound;\r\n#endif\r\n";
+    let combined = format!("{source}{open}{body}{close}{compound}");
+    let expected = format!(
+        "{source}{open}{}{close}{compound}",
+        blank_fixture_layout(body)
+    );
+    assert_eq!(CFamilyRule::CplusplusGuard.normalize(&combined), expected);
+    assert_eq!(prepare("combined.c", &combined, "c"), expected);
+    assert_eq!(prepare("combined.c", &expected, "c"), expected);
+}
