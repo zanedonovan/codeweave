@@ -279,3 +279,157 @@ fn python_declared_source_root_refuses_changed_captured_inputs_and_scip() {
         );
     }
 }
+
+#[test]
+fn declared_flat_module_repeated_import_sites_and_manifest_only_withdrawal() {
+    const MULTI: &str = "from foo import widget as first\nfrom foo import helper\nfrom baz import marker\nfrom foo import widget as duplicate, helper as duplicate\nimport foo as direct_foo\nseed = 1\nfrom bar import seed as self_seed\nfrom pathlib import Path\n\ndef nested():\n    from foo import widget\n    return widget\n";
+    let t = tempfile::tempdir().unwrap();
+    let root = t.path();
+    seed(root);
+    put(root, "pkg/bar.py", MULTI);
+    put(root, "pkg/baz.py", "marker = 3\n");
+    let manifest = MANIFEST.replace("\"foo\", \"bar\"", "\"foo\", \"bar\", \"baz\"");
+    let mut st = Store::memory().unwrap();
+    let no_manifest = snapshot(&mut st, root);
+    let raw = st.raw_cache("r").unwrap();
+    assert!(hints(&no_manifest).is_empty());
+    let before_baz = st
+        .query(
+            Some("r"),
+            "node",
+            &json!({"file":"pkg/baz.py","symbols":true}),
+        )
+        .unwrap();
+
+    put(root, "pyproject.toml", &manifest);
+    let admitted_report = index(&mut st, root, "r", &Default::default()).unwrap();
+    let admitted = st.snapshot("r").unwrap().unwrap();
+    assert_eq!(admitted_report.extracted, 0);
+    assert_eq!(admitted_report.reused, 4);
+    assert_ne!(admitted.revision, no_manifest.revision);
+    assert_eq!(st.raw_cache("r").unwrap(), raw);
+
+    let assert_sites = |s: &Snapshot, expected: &[(&str, u32)]| {
+        let edges = hints(s);
+        let mut sites = edges
+            .iter()
+            .map(|e| {
+                assert_eq!(e.source, "file:pkg/bar.py");
+                assert_eq!(e.column, Some(0));
+                assert_eq!(e.kind, "possible_module_source_target");
+                assert_eq!(e.provenance, "heuristic");
+                assert_eq!(
+                    e.metadata,
+                    json!({"basis":BASIS,"runtimeVerified":false,"packagingDeclared":true})
+                );
+                (e.target.as_str(), e.line.unwrap())
+            })
+            .collect::<Vec<_>>();
+        sites.sort_unstable();
+        assert_eq!(sites, expected);
+        // All ordinary extracted graph records stay the same as the no-manifest
+        // baseline, including the unsupported imports, namesake and raw sites.
+        assert_eq!(s.files.len(), no_manifest.files.len());
+        for (f, before) in s.files.iter().zip(&no_manifest.files) {
+            assert_eq!(f.path, before.path);
+            assert_eq!(f.nodes, before.nodes);
+            assert_eq!(f.references, before.references);
+            assert_eq!(f.source, before.source);
+            assert_eq!(
+                f.edges
+                    .iter()
+                    .filter(|e| e.metadata["basis"] != BASIS)
+                    .collect::<Vec<_>>(),
+                before.edges.iter().collect::<Vec<_>>()
+            );
+        }
+    };
+    let both_foo = [("file:pkg/foo.py", 1), ("file:pkg/foo.py", 2)];
+    assert_sites(
+        &admitted,
+        &[
+            ("file:pkg/baz.py", 3),
+            ("file:pkg/foo.py", 1),
+            ("file:pkg/foo.py", 2),
+        ],
+    );
+    let bar = admitted
+        .files
+        .iter()
+        .find(|f| f.path == "pkg/bar.py")
+        .unwrap();
+    // The certificate is tied to the statement, not to the aliased value.
+    for (name, line, col) in [
+        ("foo", 1, 0),
+        ("first", 1, 26),
+        ("foo", 2, 0),
+        ("helper", 2, 16),
+        ("baz", 3, 0),
+        ("marker", 3, 16),
+        ("foo", 4, 0),
+        ("duplicate", 4, 26),
+        ("duplicate", 4, 47),
+    ] {
+        assert_eq!(
+            bar.references
+                .iter()
+                .filter(|r| {
+                    r.reference_kind == "imports"
+                        && r.reference_name == name
+                        && r.line == line
+                        && r.column == col
+                })
+                .count(),
+            1,
+            "{name} at {line}:{col}"
+        );
+    }
+    let foo = st
+        .query(
+            Some("r"),
+            "node",
+            &json!({"file":"pkg/foo.py","symbols":true}),
+        )
+        .unwrap();
+    assert_eq!(foo["localDependentFiles"], json!(["pkg/bar.py"]));
+    let baz = st
+        .query(
+            Some("r"),
+            "node",
+            &json!({"file":"pkg/baz.py","symbols":true}),
+        )
+        .unwrap();
+    assert_eq!(baz["localDependentFiles"], json!(["pkg/bar.py"]));
+    assert_eq!(snapshot(&mut Store::memory().unwrap(), root), admitted);
+
+    // Remove only the declaration of baz; its source and every import remain.
+    put(root, "pyproject.toml", MANIFEST);
+    let removed_report = index(&mut st, root, "r", &Default::default()).unwrap();
+    let removed = st.snapshot("r").unwrap().unwrap();
+    assert_eq!(removed_report.extracted, 0);
+    assert_eq!(removed_report.reused, 4);
+    assert_ne!(removed.revision, admitted.revision);
+    assert!(removed.files.iter().any(|f| f.path == "pkg/baz.py"));
+    assert_sites(&removed, &both_foo);
+    assert_eq!(st.raw_cache("r").unwrap(), raw);
+    let after_baz = st
+        .query(
+            Some("r"),
+            "node",
+            &json!({"file":"pkg/baz.py","symbols":true}),
+        )
+        .unwrap();
+    assert_eq!(
+        after_baz["localDependentFiles"],
+        before_baz["localDependentFiles"]
+    );
+    assert_eq!(snapshot(&mut Store::memory().unwrap(), root), removed);
+
+    put(root, "pyproject.toml", &manifest);
+    assert_eq!(snapshot(&mut st, root), admitted);
+    assert_eq!(st.raw_cache("r").unwrap(), raw);
+    let noop = index(&mut st, root, "r", &Default::default()).unwrap();
+    assert!(!noop.published);
+    assert_eq!(noop.extracted, 0);
+    assert_eq!(st.snapshot("r").unwrap().unwrap(), admitted);
+}
