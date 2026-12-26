@@ -929,3 +929,219 @@ class OtherProvider : ReactPackage {
         }
     }
 }
+
+mod standalone_mobile_candidates {
+    use super::*;
+    use cg_indexer::route_candidates::{inspect, react_native_source_signal};
+
+    fn declared(framework: &str, path: &str, source: &str) -> BTreeSet<(String, String, String)> {
+        let result = inspect(framework, path, source).unwrap();
+        assert!(
+            result.references.is_empty(),
+            "fragment must not publish bindings"
+        );
+        let mut rows = BTreeSet::new();
+        for n in result.nodes {
+            assert_eq!(n.file_path, path);
+            assert_eq!(
+                n.metadata,
+                json!({"scope":"syntaxCandidate","framework":framework,"registrationVerified":false})
+            );
+            assert_eq!(n.start_line, n.end_line);
+            let line: Vec<u16> = source
+                .lines()
+                .nth(n.start_line as usize - 1)
+                .unwrap()
+                .encode_utf16()
+                .collect();
+            assert_eq!(
+                String::from_utf16(&line[n.start_column as usize..n.end_column as usize]).unwrap(),
+                n.name
+            );
+            let qname = n.qualified_name.strip_prefix(&format!("{path}::")).unwrap();
+            assert!(
+                rows.insert((n.kind, n.name, qname.to_owned())),
+                "duplicate candidate"
+            );
+        }
+        rows
+    }
+
+    fn row(kind: &str, name: &str, qname: &str) -> (String, String, String) {
+        (kind.into(), name.into(), qname.into())
+    }
+
+    #[test]
+    fn standalone_fabric_requires_unique_simple_local_interface_for_properties() {
+        let sources: BTreeMap<String, String> = serde_json::from_str(FABRIC).unwrap();
+        let path = "spec/MyViewNativeComponent.ts";
+        let original = &sources[path];
+        let component = row("component", "MyView", "MyView");
+        let color = row("property", "color", "MyView.color");
+        assert_eq!(
+            declared("fabric", path, original),
+            BTreeSet::from([component.clone(), color.clone()])
+        );
+
+        // The extra property is an ordinary declaration with a preceding non-BMP comment.
+        let expanded = original.replace(
+            "color?: string;",
+            "color?: string; /* 😀 */ count: number; ready(): boolean;",
+        );
+        assert_eq!(
+            declared("fabric", path, &expanded),
+            BTreeSet::from([
+                component.clone(),
+                color,
+                row("property", "count", "MyView.count")
+            ])
+        );
+
+        let duplicate_interface = original.replace(
+            "export default",
+            "export interface NativeProps { extra?: number; }\nexport default",
+        );
+        let duplicate_property =
+            original.replace("color?: string;", "color?: string; color?: string;");
+        let generic_argument = original.replace("<NativeProps>", "<Readonly<NativeProps>>");
+        let alias_type = original.replace(
+            "export interface NativeProps extends ViewProps",
+            "export type NativeProps =",
+        );
+        let no_type_argument = original.replace("<NativeProps>", "");
+        for source in [
+            duplicate_interface,
+            duplicate_property,
+            generic_argument,
+            alias_type,
+            no_type_argument,
+        ] {
+            assert_eq!(
+                declared("fabric", path, &source),
+                BTreeSet::from([component.clone()]),
+                "{source}"
+            );
+        }
+
+        let foreign = original.replace("from 'react-native';", "from 'other-lib';");
+        assert!(declared("fabric", path, &foreign).is_empty());
+        assert!(declared("fabric", "unrelated.swift", "let label = 1").is_empty());
+    }
+
+    #[test]
+    fn standalone_expo_literal_or_class_qualifier_and_duplicate_declarations() {
+        let sources: BTreeMap<String, String> = serde_json::from_str(PAIRED).unwrap();
+        for (path, async_decl) in [
+            (
+                "ios/BatteryModule.swift",
+                "AsyncFunction(\"getBatteryLevelAsync\") { () -> Float in return 1.0 }",
+            ),
+            (
+                "android/BatteryModule.kt",
+                "AsyncFunction<Float>(\"getBatteryLevelAsync\") { 1.0f }",
+            ),
+        ] {
+            let original = &sources[path];
+            assert_eq!(
+                declared("expo", path, original),
+                BTreeSet::from([row(
+                    "method",
+                    "getBatteryLevelAsync",
+                    "ExpoBattery.getBatteryLevelAsync"
+                )])
+            );
+
+            let without_name = original.replace("    Name(\"ExpoBattery\")\n", "");
+            assert_eq!(
+                declared("expo", path, &without_name),
+                BTreeSet::from([row(
+                    "method",
+                    "getBatteryLevelAsync",
+                    "BatteryModule.getBatteryLevelAsync"
+                )])
+            );
+
+            let extra_name = original.replace(
+                "Name(\"ExpoBattery\")",
+                "Name(\"ExpoBattery\")\n    Name(\"OtherBattery\")",
+            );
+            let duplicate_method =
+                original.replace(async_decl, &format!("{async_decl}\n    {async_decl}"));
+            for source in [extra_name, duplicate_method] {
+                assert!(declared("expo", path, &source).is_empty(), "{source}");
+            }
+        }
+        // A property and synchronous function are distinct syntax candidates, not a binding.
+        let swift = &sources["ios/BatteryModule.swift"];
+        let additional = swift.replace(
+            "Name(\"ExpoBattery\")",
+            "Name(\"ExpoBattery\")\n    Property(\"ready\") { return true }\n    Function(\"level\") { return 1 }",
+        );
+        assert_eq!(
+            declared("expo", "ios/BatteryModule.swift", &additional),
+            BTreeSet::from([
+                row(
+                    "method",
+                    "getBatteryLevelAsync",
+                    "ExpoBattery.getBatteryLevelAsync"
+                ),
+                row("property", "ready", "ExpoBattery.ready"),
+                row("method", "level", "ExpoBattery.level"),
+            ])
+        );
+
+        // Scope is explicitly selected syntax; a valid unrelated file does not create registrations.
+        assert!(declared("expo", "src/index.ts", "export const Name = 'ExpoBattery';").is_empty());
+        assert!(declared("expo", "ios/Unrelated.swift", "public class Unrelated {}").is_empty());
+        assert!(declared("expo", "notes.txt", "ExpoBattery").is_empty());
+    }
+
+    #[test]
+    fn standalone_mobile_public_input_boundaries_and_manifest_signal() {
+        for path in [
+            "",
+            "/spec.ts",
+            "src/../spec.ts",
+            "src//spec.ts",
+            "src\\spec.ts",
+            "src:spec.ts",
+            "src/./spec.ts",
+        ] {
+            assert!(inspect("fabric", path, "").is_err(), "{path:?}");
+            assert!(react_native_source_signal(path, "").is_err(), "{path:?}");
+        }
+        let overlong = "x".repeat(4097);
+        let oversized = " ".repeat(1024 * 1024 + 1);
+        assert!(inspect("expo", &overlong, "").is_err());
+        assert!(inspect("expo", "x.swift", &oversized).is_err());
+        assert!(react_native_source_signal("x.ts", &oversized).is_err());
+
+        assert!(react_native_source_signal(
+            "app/package.json",
+            r#"{"dependencies":{"react-native":"^0.73.0"}}"#
+        )
+        .unwrap());
+        for source in [
+            "{",
+            "[]",
+            r#"{"dependencies":{"react-native":null}}"#,
+            r#"{"dependencies":{"react-native":"file:../rn"}}"#,
+        ] {
+            assert!(
+                !react_native_source_signal("app/package.json", source).unwrap(),
+                "{source}"
+            );
+        }
+        assert!(react_native_source_signal(
+            "x.ts",
+            "import { TurboModuleRegistry as R } from 'react-native';"
+        )
+        .unwrap());
+        assert!(!react_native_source_signal(
+            "x.ts",
+            "import { TurboModuleRegistry as R } from 'react-native'; const bad = ("
+        )
+        .unwrap());
+        assert!(!react_native_source_signal("plain.txt", "TurboModuleRegistry").unwrap());
+    }
+}

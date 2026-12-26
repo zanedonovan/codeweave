@@ -1,0 +1,5 @@
+- [x] Identify the measured standalone mobile file-level coverage gap and existing public contract.
+- [x] Add focused public syntax, authority and input-boundary controls to existing native_mobile test harness.
+- [x] Independent read-only prebuild review and actual guarded native_mobile integration 16/16, including three exact public standalone tests.
+- [x] Selected compiled duplicate-interface guard mutation fails exact abstention assertion; pristine restoration 16/16.
+- [x] Actual strict OpenSpec 256/256, factual changelog and independent final review.
