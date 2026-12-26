@@ -1,0 +1,5 @@
+- [x] Identify the documented runner context mismatch and observed zero-job workflow failures.
+- [x] Move fixed private paths to permitted step env/with and add focused static regression.
+- [x] Independent read-only prebuild review, actual seven local synthetic/static tests; selected job-header runner context mutation caught and pristine restoration passes all seven.
+- [x] Strict OpenSpec 261/261, factual changelog and independent final review.
+- [ ] Actual authorized hosted workflow diagnostic; no release credit.

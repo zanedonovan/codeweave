@@ -34,18 +34,19 @@ jobs:
       INPUT_ATTEMPT: ${{ inputs.attempt }}
       INPUT_ARTIFACT_ID: ${{ inputs.artifact_id }}
       INPUT_MEMBER_SHA: ${{ inputs.member_sha }}
-      QA_RECORD: ${{ runner.temp }}/descriptor-qa-record
-      QA_ASSETS: ${{ runner.temp }}/descriptor-qa-assets
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Validate explicit descriptor-only QA route
         id: selection
+        env:
+          QA_RECORD: ${{ runner.temp }}/descriptor-qa-record
         run: python3 -B verification/clients/hosted_descriptor_lifecycle.py select --work "$QA_RECORD"
       - name: Bind exact prior producer and artifact metadata (read-only)
         id: metadata
         env:
+          QA_RECORD: ${{ runner.temp }}/descriptor-qa-record
           GH_TOKEN: ${{ github.token }}
           PRODUCER_RUN: ${{ steps.selection.outputs.run_id }}
           PRODUCER_ATTEMPT: ${{ steps.selection.outputs.attempt }}
@@ -64,9 +65,12 @@ jobs:
           run-id: ${{ steps.selection.outputs.run_id }}
           repository: zanedonovan/codeweave
           github-token: ${{ github.token }}
-          path: ${{ env.QA_ASSETS }}
+          path: ${{ runner.temp }}/descriptor-qa-assets
       - name: Verify exact candidate archive and isolated lifecycle (fail closed)
         id: lifecycle
+        env:
+          QA_RECORD: ${{ runner.temp }}/descriptor-qa-record
+          QA_ASSETS: ${{ runner.temp }}/descriptor-qa-assets
         shell: bash
         run: |
           set -euo pipefail
@@ -74,6 +78,7 @@ jobs:
       - name: Preserve early acquisition refusal (no child evidence)
         if: always()
         env:
+          QA_RECORD: ${{ runner.temp }}/descriptor-qa-record
           SELECT_OUTCOME: ${{ steps.selection.outcome }}
           METADATA_OUTCOME: ${{ steps.metadata.outcome }}
           DOWNLOAD_OUTCOME: ${{ steps.download.outcome }}
@@ -85,8 +90,8 @@ jobs:
         with:
           name: isolated-descriptor-qa-${{ github.run_attempt }}
           path: |
-            ${{ env.QA_RECORD }}/selection.json
-            ${{ env.QA_RECORD }}/terminal.json
-            ${{ env.QA_RECORD }}/namespace.stdout
-            ${{ env.QA_RECORD }}/namespace.stderr
+            ${{ runner.temp }}/descriptor-qa-record/selection.json
+            ${{ runner.temp }}/descriptor-qa-record/terminal.json
+            ${{ runner.temp }}/descriptor-qa-record/namespace.stdout
+            ${{ runner.temp }}/descriptor-qa-record/namespace.stderr
           if-no-files-found: warn

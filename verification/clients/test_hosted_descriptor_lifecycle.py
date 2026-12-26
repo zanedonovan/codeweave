@@ -1,6 +1,7 @@
 """Portable source/identity validation controls; no Actions, network or child launch."""
 import copy
 import json
+import re
 from pathlib import Path
 import tempfile
 import unittest
@@ -130,6 +131,36 @@ class HostedDescriptorQA(unittest.TestCase):
                           ("operational_94_credit",1),("raw_original_credit",1),("model_or_login",True)):
             with self.assertRaises(ValueError):
                 H.validate_result({**data,"result":{**result,key:value}},host,member,runner)
+
+    def test_runner_temp_context_is_step_scoped_even_on_early_failure(self):
+        # Official GitHub context availability excludes runner from jobs.<id>.env,
+        # but permits it in steps.env and steps.with. This is a focused contract
+        # on this tracked workflow, not a generic YAML or service linter.
+        workflow=(H.ROOT/".github/workflows/descriptor-lifecycle-qa.yml").read_text()
+        job_header, steps = workflow.split("    steps:\n", 1)
+        self.assertNotRegex(job_header, r"\$\{\{[^}]*\brunner(?:\.|\[)")
+        self.assertNotIn("QA_RECORD:", job_header)
+        self.assertNotIn("QA_ASSETS:", job_header)
+        blocks = re.split(r"(?m)^      - ", steps)[1:]
+        record = "QA_RECORD: ${{ runner.temp }}/descriptor-qa-record"
+        assets = "QA_ASSETS: ${{ runner.temp }}/descriptor-qa-assets"
+        def step(marker):
+            found=[b for b in blocks if marker in b]
+            self.assertEqual(len(found),1)
+            return found[0]
+        for marker in ("id: selection", "id: metadata", "id: lifecycle",
+                       "name: Preserve early acquisition refusal"):
+            self.assertIn("          "+record+"\n",step(marker))
+        self.assertIn("          "+assets+"\n",step("id: lifecycle"))
+        self.assertIn("path: ${{ runner.temp }}/descriptor-qa-assets",step("id: download"))
+        fallback=step("name: Preserve early acquisition refusal")
+        self.assertIn("if: always()",fallback)
+        upload=step("uses: actions/upload-artifact@")
+        self.assertIn("if: always()",upload)
+        for filename in ("selection.json","terminal.json","namespace.stdout","namespace.stderr"):
+            self.assertIn("${{ runner.temp }}/descriptor-qa-record/"+filename,upload)
+        self.assertNotIn("env.QA_RECORD",workflow)
+        self.assertNotIn("env.QA_ASSETS",workflow)
 
     def test_standalone_workflow_does_not_modify_release_routes(self):
         workflow=(H.ROOT/".github/workflows/descriptor-lifecycle-qa.yml").read_text()
