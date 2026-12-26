@@ -1,0 +1,7 @@
+- [x] Observe actual old compiler-valid baseline and pinned C grammar, retain original raw and exact CST.
+- [x] Implement bounded C-only proof, focused controls, and derivation invalidation.
+- [x] Independent read-only prebuild review; actual three focused and 15 regression tests.
+- [x] Actual 11 compiler-only controls, seven old and 90 candidate guarded archived CLI operations, selected compiled signature mutation/restoration, warm/fresh/no-op.
+- [x] Independent final read-only review.
+- [x] Factual changelog.
+- [x] Strict OpenSpec validation 252/252.

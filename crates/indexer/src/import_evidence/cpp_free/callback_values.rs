@@ -117,6 +117,55 @@ fn local_typedef<'s>(d: Node<'_>, src: &'s str, dialect: Dialect) -> Option<Loca
         signature,
     })
 }
+/// Same-unit C address-cast ambiguity is admitted only by the identical
+/// primitive pointer typedef / static provider signature authority.
+pub(crate) fn same_tu_c_cast_types(
+    alias_decl: Node<'_>,
+    provider: Node<'_>,
+    src: &str,
+    alias_name: &str,
+    provider_name: &str,
+) -> bool {
+    let Some(alias) = local_typedef(alias_decl, src, Dialect::C) else {
+        return false;
+    };
+    if alias.name != alias_name || provider.kind() != "function_definition" {
+        return false;
+    }
+    let Some(t) = provider.child_by_field_name("type") else {
+        return false;
+    };
+    let Some(f) = provider.child_by_field_name("declarator") else {
+        return false;
+    };
+    let Some(body) = provider.child_by_field_name("body") else {
+        return false;
+    };
+    let Some(storage) = children(provider).next() else {
+        return false;
+    };
+    if storage.kind() != "storage_class_specifier"
+        || text(storage, src) != "static"
+        || !children(provider).eq([storage, t, f, body])
+        || !punctuation(provider, &[])
+        || f.kind() != "function_declarator"
+        || body.kind() != "compound_statement"
+    {
+        return false;
+    }
+    let Some(id) = f.child_by_field_name("declarator") else {
+        return false;
+    };
+    let Some(params) = f.child_by_field_name("parameters") else {
+        return false;
+    };
+    id.kind() == "identifier"
+        && text(id, src) == provider_name
+        && ident(provider_name)
+        && children(f).eq([id, params])
+        && punctuation(f, &[])
+        && signature(t, params, src, Dialect::C).is_some_and(|s| s == alias.signature)
+}
 fn exact_typedef_use(n: Node<'_>, alias: &LocalTypedef<'_>, src: &str) -> bool {
     n.kind() == "type_identifier"
         && text(n, src) == alias.name

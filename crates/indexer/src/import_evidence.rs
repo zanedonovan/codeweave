@@ -2,6 +2,7 @@
 //! imply runtime invocation, import-path configuration, or compiler validity.
 mod ark_extend;
 mod cpp_free;
+pub(crate) use cpp_free::same_tu_c_cast_types;
 mod go;
 mod java;
 mod python;

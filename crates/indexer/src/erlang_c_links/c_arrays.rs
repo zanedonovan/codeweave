@@ -3,6 +3,7 @@
 //! CST. In particular strings containing "typedef" are not type declarations.
 use super::{c_tables::declarator, *};
 use cg_kernel::cfnptr::FileFacts;
+mod cast_address;
 
 pub(super) type Typedefs<'a> = BTreeMap<&'a str, bool>; // true = fn POINTER; false = fn type
 pub(super) fn typedefs<'s>(top: &[Node], s: &'s str, facts: &FileFacts) -> Typedefs<'s> {
@@ -71,7 +72,12 @@ struct Slots<'s> {
     dynamic: BTreeSet<&'s str>,
 }
 impl<'s> Slots<'s> {
-    fn from_list(n: Node, ty: &str, s: &'s str) -> Option<Self> {
+    fn from_list<'t>(
+        n: Node<'t>,
+        ty: &str,
+        s: &'s str,
+        mut recover: impl FnMut(Node<'t>) -> Option<&'s str>,
+    ) -> Option<Self> {
         let mut out = Self::default();
         let mut next = 0usize;
         for value in children(n).into_iter().filter(|n| n.kind() != "comment") {
@@ -84,7 +90,8 @@ impl<'s> Slots<'s> {
                 }
                 next = decimal(text(s, index))?;
             }
-            out.by_index.insert(next, entry(value, ty, s));
+            out.by_index
+                .insert(next, entry(value, ty, s).or_else(|| recover(value)));
             if out.by_index.len() > 8192 {
                 return None;
             }
@@ -136,7 +143,14 @@ fn scalar_index(n: Node, cpp: bool) -> Option<Node> {
 }
 pub(super) struct Arrays<'s>(BTreeMap<&'s str, Slots<'s>>);
 impl<'s> Arrays<'s> {
-    pub(super) fn collect(top: &[Node], s: &'s str, defs: &Typedefs, facts: &FileFacts) -> Self {
+    pub(super) fn collect(
+        top: &[Node],
+        s: &'s str,
+        defs: &Typedefs,
+        facts: &FileFacts,
+        c_casts: bool,
+    ) -> Self {
+        let mut cast_proof = None;
         let mut arrays = BTreeMap::new();
         let wanted = facts
             .array_dispatch_names
@@ -183,7 +197,15 @@ impl<'s> Arrays<'s> {
                 else {
                     continue;
                 };
-                if let Some(slots) = Slots::from_list(values, ty, s) {
+                if let Some(slots) = Slots::from_list(values, ty, s, |value| {
+                    if !c_casts || !pointer || !cast_address::candidate(value) {
+                        return None;
+                    }
+                    cast_proof
+                        .get_or_insert_with(|| cast_address::CastProof::new(top, s))
+                        .as_mut()?
+                        .recover(top, s, ty, d, init, values, value)
+                }) {
                     arrays.insert(name, slots);
                 }
             }

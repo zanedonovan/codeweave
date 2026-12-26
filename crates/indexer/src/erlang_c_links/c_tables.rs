@@ -137,7 +137,7 @@ pub(super) fn edges(g: &GraphFile, s: &str, root: Node) -> Option<Vec<Edge>> {
     }
     let top = children(root);
     let defs = super::c_arrays::typedefs(&top, s, &facts);
-    let arrays = super::c_arrays::Arrays::collect(&top, s, &defs, &facts);
+    let arrays = super::c_arrays::Arrays::collect(&top, s, &defs, &facts, g.language == "c" && g.path.ends_with(".c"));
     for &n in &top {
         let t = if n.kind() == "struct_specifier" {
             Some(n)
