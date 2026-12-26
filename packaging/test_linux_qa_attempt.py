@@ -80,6 +80,17 @@ class LinuxQAArchive(unittest.TestCase):
                 Q.prepare(self.tag,self.out,stage,self.identity,ROOT)
             self.assertFalse(stage.exists())
 
+    def test_cargo_hardlink_requires_fresh_producer_copy(self):
+        (self.src/Q.STAMP).unlink()
+        alias=self.root/'cargo-deps-entry';alias.hardlink_to(self.bin)
+        with self.assertRaisesRegex(ValueError,'single-link regular QA artifact'):
+            Q.produce(self.tag,self.src,self.bin,self.identity,ROOT)
+        self.assertFalse((self.src/Q.STAMP).exists())
+        snapshot=self.root/'snapshot';snapshot.write_bytes(self.bin.read_bytes())
+        self.assertEqual(snapshot.stat().st_nlink,1)
+        Q.produce(self.tag,self.src,snapshot,self.identity,ROOT)
+        Q.collect(self.tag,self.incoming,self.out,self.identity,ROOT)
+
     def test_hardlink_and_ancestor_alias_refused(self):
         stamp = self.src / Q.STAMP
         alias = self.root / 'alias-stamp'

@@ -60,18 +60,29 @@ jobs:
           python3 -m unittest discover -s packaging -p 'test_*.py'
           cargo clean --profile dev
           cargo build --locked --release -p spannercg --bin codeweave
-          test "$(target/release/codeweave --version)" = "codeweave ${TAG#v}"
-          python3 crates/cli/tests/smoke_http.py target/release/codeweave
-          python3 verification/clients/plugin_stdio.py target/release/codeweave
+          native_binary=target/release/codeweave
+          if [[ "$LINUX_REFERENCE_QA" == true ]]; then
+            # Cargo's top-level binary may be hard-linked to its deps entry.
+            # Test and archive a fresh single-link copy; keep artifact custody strict.
+            mkdir -m 700 "$RUNNER_TEMP/linux-qa-producer"
+            test -f "$native_binary"
+            test ! -L "$native_binary"
+            cp -- "$native_binary" "$RUNNER_TEMP/linux-qa-producer/codeweave"
+            cmp -- "$native_binary" "$RUNNER_TEMP/linux-qa-producer/codeweave"
+            native_binary="$RUNNER_TEMP/linux-qa-producer/codeweave"
+          fi
+          test "$("$native_binary" --version)" = "codeweave ${TAG#v}"
+          python3 crates/cli/tests/smoke_http.py "$native_binary"
+          python3 verification/clients/plugin_stdio.py "$native_binary"
           cargo metadata --format-version 1 --locked --filter-platform "$TARGET" > "$RUNNER_TEMP/cargo-metadata.json"
-          python3 packaging/release.py pack "$TAG" "$TARGET" target/release/codeweave dist --metadata "$RUNNER_TEMP/cargo-metadata.json"
+          python3 packaging/release.py pack "$TAG" "$TARGET" "$native_binary" dist --metadata "$RUNNER_TEMP/cargo-metadata.json"
           python3 packaging/release.py unpack "$TAG" "$TARGET" dist "$RUNNER_TEMP/packaged"
           test "$("$RUNNER_TEMP/packaged/codeweave" --version)" = "codeweave ${TAG#v}"
           python3 verification/clients/plugin_stdio.py "$RUNNER_TEMP/packaged/codeweave" --plugin "$RUNNER_TEMP/packaged/plugin"
       - name: Bind explicit Linux-only reference QA producer
         if: env.LINUX_REFERENCE_QA == 'true'
         shell: bash
-        run: python3 packaging/linux_qa_attempt.py produce "$TAG" dist target/release/codeweave
+        run: python3 packaging/linux_qa_attempt.py produce "$TAG" dist "$RUNNER_TEMP/linux-qa-producer/codeweave"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: env.LINUX_REFERENCE_QA != 'true'
         with:

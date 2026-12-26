@@ -81,6 +81,39 @@ def runs(name, event, ref, *, strict=False, stage=False, verify_success=True, ca
 
 
 class NativeLanes(unittest.TestCase):
+    def test_linux_qa_copies_cargo_hardlink_before_smoke_and_archive(self):
+        native=job(CANDIDATE,'native')
+        snippet=re.search(r'^          native_binary=target/release/codeweave\n.*?^          fi$',native,re.S|re.M)
+        self.assertIsNotNone(snippet)
+        shell='set -euo pipefail\n'+textwrap.dedent(snippet.group(0))+'\nprintf "%s\\n" "$native_binary"\n'
+        with tempfile.TemporaryDirectory() as work:
+            work=Path(work).resolve();runner=work/'runner';runner.mkdir()
+            built=work/'target/release/codeweave';built.parent.mkdir(parents=True)
+            built.write_bytes(b'actual native fixture');built.chmod(0o755)
+            alias=built.with_name('deps-entry');alias.hardlink_to(built)
+            for qa in ('false','true'):
+                env={**os.environ,'RUNNER_TEMP':str(runner),'LINUX_REFERENCE_QA':qa}
+                result=subprocess.run(['bash','-c',shell],cwd=work,env=env,check=True,capture_output=True,text=True)
+                selected=Path(result.stdout.strip())
+                if qa=='false':
+                    self.assertEqual(selected,Path('target/release/codeweave'))
+                else:
+                    self.assertEqual(selected,runner/'linux-qa-producer/codeweave')
+                    self.assertEqual(selected.stat().st_nlink,1)
+                    self.assertEqual(selected.read_bytes(),built.read_bytes())
+                    self.assertNotEqual(selected.stat().st_ino,built.stat().st_ino)
+                    self.assertTrue(os.access(selected,os.X_OK))
+            refused=subprocess.run(['bash','-c',shell],cwd=work,env=env,capture_output=True,text=True)
+            self.assertNotEqual(refused.returncode,0)  # Existing destination is never reused.
+            shutil.rmtree(runner/'linux-qa-producer');built.unlink();built.symlink_to(alias)
+            refused=subprocess.run(['bash','-c',shell],cwd=work,env=env,capture_output=True,text=True)
+            self.assertNotEqual(refused.returncode,0)
+            self.assertFalse((runner/'linux-qa-producer/codeweave').exists())
+        self.assertIn('smoke_http.py "$native_binary"',native)
+        self.assertIn('plugin_stdio.py "$native_binary"',native)
+        self.assertIn('pack "$TAG" "$TARGET" "$native_binary"',native)
+        self.assertIn('produce "$TAG" dist "$RUNNER_TEMP/linux-qa-producer/codeweave"',native)
+
     def test_reference_build_rejection_continues_one_source_only_attempt(self):
         full=job(CANDIDATE,'full-local-parity')
         self.assertEqual(full.count('python3 -B verification/quality/reference_build.py'),1)
@@ -278,7 +311,7 @@ class NativeLanes(unittest.TestCase):
         native=job(CANDIDATE,'native');verify=job(CANDIDATE,'verify')
         self.assertEqual(native.count('cargo build --locked --release -p spannercg --bin codeweave'),1)
         self.assertIn('if: env.LINUX_REFERENCE_QA == \'true\'',native)
-        self.assertIn('linux_qa_attempt.py produce "$TAG" dist target/release/codeweave',native)
+        self.assertIn('linux_qa_attempt.py produce "$TAG" dist "$RUNNER_TEMP/linux-qa-producer/codeweave"',native)
         self.assertIn('native-linux-qa-${{ github.run_attempt }}-${{ matrix.target }}',native)
         self.assertIn('linux_qa_attempt.py collect "$tag" "$RUNNER_TEMP/native-sets" dist',verify)
         self.assertIn('native_attempt.py "$tag" "$GITHUB_RUN_ATTEMPT"',verify)
