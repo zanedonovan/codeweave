@@ -210,6 +210,119 @@ jobs:
           name: verified-linux-qa-candidate-${{ github.run_attempt }}
           path: dist/*
           if-no-files-found: error
+      - name: Bind exact four-archive packaged Brew QA attempt
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/qa/binaries-brew-')
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=$(python3 -c 'import tomllib; print("v"+tomllib.load(open("crates/cli/Cargo.toml","rb"))["package"]["version"])')
+          dist=$(cd dist && pwd -P)
+          stamp_dir=$(cd "$RUNNER_TEMP" && pwd -P)/packaged-brew-stamp
+          mkdir -m 700 "$stamp_dir"
+          python3 -B packaging/brew_candidate.py stamp "$tag" "$dist" "$stamp_dir/candidate.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/qa/binaries-brew-')
+        with:
+          name: packaged-brew-stamp-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/packaged-brew-stamp/candidate.json
+          if-no-files-found: error
+  brew-packaged-candidate:
+    name: brew-packaged-candidate (${{ matrix.target }})
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/qa/binaries-brew-') && needs.verify.result == 'success'
+    needs: [verify]
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: macos-15, host: Darwin-arm64, target: aarch64-apple-darwin}
+          - {runner: macos-15-intel, host: Darwin-x86_64, target: x86_64-apple-darwin}
+          - {runner: ubuntu-24.04-arm, host: Linux-aarch64, target: aarch64-unknown-linux-gnu}
+          - {runner: ubuntu-24.04, host: Linux-x86_64, target: x86_64-unknown-linux-gnu}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    env:
+      HOMEBREW_NO_ANALYTICS: '1'
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: verified-native-candidates-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/packaged-brew-dist
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packaged-brew-stamp-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/packaged-brew-stamp
+      - name: Install exact local candidate via standard Brew
+        shell: bash
+        env:
+          NATIVE_HOST: ${{ matrix.host }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(uname -s)-$(uname -m)" = "$NATIVE_HOST"
+          if [[ "$RUNNER_OS" == Linux ]]; then eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"; fi
+          tmp=$(cd "$RUNNER_TEMP" && pwd -P)
+          dist=$(cd "$tmp/packaged-brew-dist" && pwd -P)
+          stamps=$(cd "$tmp/packaged-brew-stamp" && pwd -P)
+          test "$dist" = "$tmp/packaged-brew-dist" && test "$stamps" = "$tmp/packaged-brew-stamp"
+          stamp="$stamps/candidate.json"
+          tag=$(python3 -c 'import tomllib; print("v"+tomllib.load(open("crates/cli/Cargo.toml","rb"))["package"]["version"])')
+          prepared="$tmp/packaged-brew-prepared"
+          receipt="$tmp/packaged-brew-receipt"
+          mkdir -m 700 "$receipt"
+          python3 -B packaging/brew_candidate.py prepare "$tag" "$dist" "$stamp" "$TARGET" "$prepared" | tee "$receipt/preparation.log"
+          cp "$stamp" "$receipt/candidate.json"
+          cp "$prepared/canonical.rb" "$prepared/codeweave.rb" "$prepared/prepared.json" "$receipt/"
+          ruby_bin="$(brew --repository)/Library/Homebrew/vendor/portable-ruby/current/bin/ruby"
+          if [[ ! -x "$ruby_bin" ]]; then ruby_bin=$(command -v ruby); fi
+          "$ruby_bin" -c "$prepared/codeweave.rb"
+          "$ruby_bin" packaging/check_formula_hooks.rb "$prepared/codeweave.rb"
+          tap_name=codeweave-candidate/qa
+          tap="$tap_name/codeweave"
+          brew tap > "$receipt/prior-taps.log"
+          if grep -Fx "$tap_name" "$receipt/prior-taps.log"; then echo 'QA tap already exists' >&2; exit 1; fi
+          brew list --formula > "$receipt/prior-formulae.log"
+          if grep -Ex '(.*\/)?codeweave' "$receipt/prior-formulae.log"; then echo 'Codeweave keg already exists' >&2; exit 1; fi
+          tap_source="$tmp/packaged-brew-tap"
+          mkdir -m 700 "$tap_source"
+          mkdir "$tap_source/Formula"
+          cp "$prepared/codeweave.rb" "$tap_source/Formula/codeweave.rb"
+          git -C "$tap_source" init -q -b main
+          git -C "$tap_source" add Formula/codeweave.rb
+          git -C "$tap_source" -c user.name=candidate-ci -c user.email=ci@localhost commit -q -m staged
+          brew tap "$tap_name" "file://$tap_source" 2>&1 | tee "$receipt/tap.log"
+          brew trust --formula "$tap"
+          tap_formula="$(brew --repository "$tap_name")/Formula/codeweave.rb"
+          cmp "$prepared/codeweave.rb" "$tap_formula"
+          brew config | tee "$receipt/brew-config.log"
+          brew deps --include-build "$tap" | tee "$receipt/stable-dependencies.log"
+          test ! -s "$receipt/stable-dependencies.log"
+          # No HEAD, source-build dependency bypass or manually staged keg.
+          brew install "$tap" 2>&1 | tee "$receipt/install.log"
+          cmp "$prepared/codeweave.rb" "$tap_formula"
+          keg=$(cd "$(brew --prefix "$tap")" && pwd -P)
+          python3 -B packaging/brew_candidate.py check-installed "$tag" "$dist" "$stamp" "$TARGET" "$prepared" "$keg" | tee "$receipt/installed-before.json"
+          test "$(basename "$keg")" = "${tag#v}"
+          test "$("$keg/bin/codeweave" --version)" = "codeweave ${tag#v}"
+          test "$("$keg/bin/spannercg" --version)" = "$("$keg/bin/codeweave" --version)"
+          brew test "$tap" 2>&1 | tee "$receipt/brew-test.log"
+          python3 crates/cli/tests/smoke_http.py "$keg/bin/codeweave" 2>&1 | tee "$receipt/http.log"
+          python3 verification/clients/plugin_stdio.py "$keg/bin/codeweave" --plugin "$keg/share/codeweave/plugin" 2>&1 | tee "$receipt/plugin-stdio.log"
+          cmp "$prepared/codeweave.rb" "$tap_formula"
+          python3 -B packaging/brew_candidate.py check-installed "$tag" "$dist" "$stamp" "$TARGET" "$prepared" "$keg" | tee "$receipt/installed-after.json"
+          cmp "$receipt/installed-before.json" "$receipt/installed-after.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: packaged-brew-qa-${{ github.run_attempt }}-${{ matrix.target }}
+          path: ${{ runner.temp }}/packaged-brew-receipt/*
+          if-no-files-found: warn
   coverage:
     if: (github.event_name == 'workflow_dispatch' && (inputs.strict_acceptance || inputs.stage_draft)) || (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/qa/coverage-'))
     runs-on: ubuntu-24.04

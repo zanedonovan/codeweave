@@ -1,0 +1,5 @@
+- [x] Independent source-only review of exact QA routing, receipt and formula URL fence.
+- [x] Run synthetic custody and route tests, selected mutation and pristine restoration (83/83).
+- [x] Strict OpenSpec (276/276; initial long-requirement warning corrected).
+- [x] Final independent read-only review.
+- [ ] Independently verify actual hosted four-host packaged candidate results before reporting any platform pass. Keep HEAD, published stable URL and strict release gates separate.

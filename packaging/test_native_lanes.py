@@ -54,6 +54,11 @@ def runs(name, event, ref, *, strict=False, stage=False, verify_success=True, ca
         if cond != expected:
             raise ValueError(f"unmodeled {name} condition: {cond}")
         return event != "push" or not ref.startswith(excluded)
+    if name == "brew-packaged-candidate":
+        exact = "github.event_name == 'push' && startsWith(github.ref, 'refs/heads/qa/binaries-brew-') && needs.verify.result == 'success'"
+        if cond != exact:
+            raise ValueError(f"unmodeled packaged Brew QA condition: {cond}")
+        return event == "push" and ref.startswith("refs/heads/qa/binaries-brew-") and verify_success and not cancelled
     if name == "coverage":
         if cond != f"({STRICT}) || {COVERAGE}":
             raise ValueError(f"unmodeled coverage condition: {cond}")
@@ -140,6 +145,7 @@ class NativeLanes(unittest.TestCase):
         for event, ref, strict, stage, expect in [
             ("push", "refs/heads/qa/native-abc", False, False, (True, True, False)),
             ("push", "refs/heads/qa/binaries-abc", False, False, (True, False, False)),
+            ("push", "refs/heads/qa/binaries-brew-abc", False, False, (True, False, False)),
             ("push", "refs/heads/qa/head-brew-abc", False, False, (False, True, False)),
             ("push", "refs/heads/qa/coverage-abc", False, False, (False, False, True)),
             ("push", "refs/heads/qa/reference-abc", False, False, (True, False, False)),
@@ -164,11 +170,44 @@ class NativeLanes(unittest.TestCase):
                     expect,
                 )
 
+    def test_packaged_brew_is_opt_in_and_never_qualifies_release(self):
+        for event, ref, expected in [
+            ("push","refs/heads/qa/binaries-brew-candidate",True),
+            ("push","refs/heads/qa/binaries-candidate",False),
+            ("push","refs/heads/qa/binaries-brew-candidate/nested",False),
+            ("push","refs/heads/qa/native-candidate",False),
+            ("push","refs/heads/qa/head-brew-candidate",False),
+            ("push","refs/heads/qa/coverage-candidate",False),
+            ("push","refs/heads/qa/reference-candidate",False),
+            ("push","refs/tags/v1.2.3",False),
+            ("workflow_dispatch","refs/heads/qa/binaries-brew-candidate",False),
+        ]:
+            with self.subTest(event=event, ref=ref):
+                self.assertEqual(runs("brew-packaged-candidate",event,ref),expected)
+        self.assertFalse(runs("brew-packaged-candidate","push","refs/heads/qa/binaries-brew-candidate",verify_success=False))
+        self.assertFalse(runs("brew-packaged-candidate","push","refs/heads/qa/binaries-brew-candidate",cancelled=True))
+        block=job(CANDIDATE,"brew-packaged-candidate")
+        self.assertIn("needs: [verify]",block)
+        self.assertIn("name: verified-native-candidates-"+ "$" +"{{ github.run_attempt }}",block)
+        self.assertIn("name: packaged-brew-stamp-"+ "$" +"{{ github.run_attempt }}",block)
+        self.assertIn('brew install "$tap"',block)
+        self.assertIn('brew test "$tap"',block)
+        self.assertIn("check-installed",block)
+        self.assertNotIn("cargo build",block)
+        self.assertNotIn("brew install --HEAD",block)
+        self.assertNotIn("--ignore-dependencies",block)
+        self.assertNotIn("continue-on-error",block)
+        self.assertNotIn("contents: write",block)
+        self.assertIn("needs: [verify, brew-native, coverage, source-truth, whole-bodies, full-local-parity, mutation]",job(CANDIDATE,"draft"))
+        self.assertNotIn("brew-packaged-candidate",job(CANDIDATE,"draft"))
+        self.assertNotIn("packaged-brew",STABLE)
+        self.assertIn('brew install --HEAD zanedonovan/codeweave/codeweave',job(CANDIDATE,"brew-native"))
+
     def test_coverage_only_keeps_other_gates_and_evidence_independent(self):
         jobs = CANDIDATE.split("\njobs:\n", 1)[1]
         self.assertEqual(
             set(re.findall(r"^  ([\w-]+):$", jobs, re.M)),
-            {"native", "brew-native", "verify", "coverage", "source-truth",
+            {"native", "brew-native", "verify", "brew-packaged-candidate", "coverage", "source-truth",
              "whole-bodies", "full-local-parity", "mutation", "draft"},
         )
         self.assertIsNone(route_condition("verify"))
@@ -197,6 +236,7 @@ class NativeLanes(unittest.TestCase):
             ("push", "refs/heads/main", False, False, (False, False, False, False)),
             ("push", "refs/heads/qa/native-abc", False, False, (False, False, False, False)),
             ("push", "refs/heads/qa/binaries-abc", False, False, (False, False, False, False)),
+            ("push", "refs/heads/qa/binaries-brew-abc", False, False, (False, False, False, False)),
             ("push", "refs/heads/qa/head-brew-abc", False, False, (False, False, False, False)),
             ("push", "refs/heads/qa/coverage-abc", False, False, (False, False, False, False)),
             ("push", "refs/tags/v1.2.3", False, False, (False, False, False, False)),
