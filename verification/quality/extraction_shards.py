@@ -6,12 +6,21 @@ SHARDS={
     'extract-dialects': ([7311,7324,7336,7347,7361,7374,7386,7399,7412,7423,7433,7442,7456,7468,7485,7498,7510,7524,7535,7548,7561,8114,8126,8140,8155,8168,8190,8201,8221,8233,8250,8269,8324,8347,8355,8363,8392,8397,8471,8482,8494,8510,8534,8542,8553,8565,8572,8585,8620,8634,8649,8671,8688,8747,8937,9087,9099,9119,9137,9159], '30eff6a3e0b561f5918e21e289359219c86e0efed0e91952d7fa04a36a5c8600'),
     'extract-cfml-iac-ark': ([9181,9209,9242,9277,9285,9300,9313,9328,9354,9361,9367,9378,9386,9395,9409,9426,9446,9466,9491,9500,9509,9521,9535,10496,10509,10524,10534,10548,10560,10573,10585,10601,10612,10632,10644,10655,10671,10701,10721,10737,10770,10791,10818,10836,10847,10858,10870,10931,10939,10950,10958,10970,11018,11023,11035,11063,11090,11095,11100,11109,11122,11157], '30b9593649f7266dc169493dd4877fba64d592b1434e4000b31d4c580156edf9'),
 }
+OBJECT_NAME='extract-object-literal-methods'
+OBJECT_FILE='object-literal-methods'
+OBJECT_SOURCE='3d4ac04efe47e58a16cfef2f667a820bebac98aa78652c7365a2fc38fe1fb83b'
+OBJECT_LINES=(40,75,94,110,120)
+OBJECT_MANIFEST='c1d83e4c89f22308ccc547c52928dfb039fbe9f5608842b4883744b41f818d2f'
 ALIASES=('../src/extraction/languages/c-cpp','../src/extraction/tree-sitter','../src/extraction/grammars','../src/extraction','../src/utils','../src')
+def profile(file,source,lines,digest):
+    return dict(subject='library-probe',runner='quality/extraction_shard_runner.py',selector='quality/phase16_sites.cjs',sources={file:source},manifest=digest,count=len(lines),declarations=len(lines),sites={file:lines},aliases=ALIASES,drivers=['quality/extraction_shards.py','quality/library_probe.py','quality/extraction_shard_audit.cjs','extended_bodies/extract-adapter.mjs','extraction_bodies/adapter.mjs'],copies={'adapter.mjs':'extended_bodies/extract-adapter.mjs','source-core.mjs':'extraction_bodies/adapter.mjs'})
 def profiles():
     seen=set();out={}
     for name,(lines,digest) in SHARDS.items():
         if lines!=sorted(set(lines)) or seen.intersection(lines):raise ValueError('duplicate/noncanonical extraction selection')
         seen.update(lines)
-        out[name]=dict(subject='library-probe',runner='quality/extraction_shard_runner.py',selector='quality/phase16_sites.cjs',sources={'extraction':SOURCE},manifest=digest,count=len(lines),declarations=len(lines),sites={'extraction':lines},aliases=ALIASES,drivers=['quality/extraction_shards.py','quality/library_probe.py','quality/extraction_shard_audit.cjs','extended_bodies/extract-adapter.mjs','extraction_bodies/adapter.mjs'],copies={'adapter.mjs':'extended_bodies/extract-adapter.mjs','source-core.mjs':'extraction_bodies/adapter.mjs'})
+        out[name]=profile('extraction',SOURCE,lines,digest)
     if len(seen)!=254:raise ValueError('changed extraction shard census')
+    if OBJECT_NAME in out or OBJECT_LINES!=(40,75,94,110,120):raise ValueError('changed object-literal extraction selection')
+    out[OBJECT_NAME]=profile(OBJECT_FILE,OBJECT_SOURCE,list(OBJECT_LINES),OBJECT_MANIFEST)
     return out

@@ -49,10 +49,23 @@ class LibraryProbeCustody(unittest.TestCase):
             with self.assertRaises(ValueError):L.copy_held(probe,base/'copy',L.PROBE_LIMIT,prov['probe_sha256'])
             with self.assertRaises(ValueError):L.copy_producer_probe(alias,base/'copy',prov['probe_sha256'])
     def test_literal_shards_distinct_and_total(self):
-        profiles=S.profiles();self.assertEqual([x['count'] for x in profiles.values()],[82,50,60,62])
-        self.assertEqual(len({l for p in profiles.values() for l in p['sites']['extraction']}),254)
+        profiles=S.profiles()
+        legacy={k:v for k,v in profiles.items() if k!=S.OBJECT_NAME}
+        self.assertEqual([x['count'] for x in legacy.values()],[82,50,60,62])
+        self.assertEqual(len({l for p in legacy.values() for l in p['sites']['extraction']}),254)
         self.assertEqual(set(profiles),{k for k in F.PROFILES if F.is_extraction(k)})
-        self.assertTrue(all(x['sources']['extraction']==S.SOURCE and x['subject']=='library-probe' for x in profiles.values()))
+        self.assertTrue(all(x['sources']['extraction']==S.SOURCE and x['subject']=='library-probe' for x in legacy.values()))
+        object_profile=profiles['extract-object-literal-methods']
+        self.assertEqual(object_profile['sources'],{'object-literal-methods':'3d4ac04efe47e58a16cfef2f667a820bebac98aa78652c7365a2fc38fe1fb83b'})
+        self.assertEqual(object_profile['sites'],{'object-literal-methods':[40,75,94,110,120]})
+        self.assertEqual((object_profile['count'],object_profile['declarations'],object_profile['subject']),(5,5,'library-probe'))
+        keys={(f,n) for p in profiles.values() for f,lines in p['sites'].items() for n in lines}
+        self.assertEqual(len(keys),259)
+        new_keys={('object-literal-methods',n) for n in (40,75,94,110,120)}
+        for k,p in F.PROFILES.items():
+            if k not in profiles:
+                self.assertFalse(new_keys & {(f,n) for f,lines in p.get('sites',{}).items() for n in lines})
+        with patch.object(S,'OBJECT_LINES',(40,75,94,110,140)),self.assertRaises(ValueError):S.profiles()
         wrong=dict(S.SHARDS);wrong['extract-cpp-more']=(wrong['extract-imports'][0],wrong['extract-cpp-more'][1])
         with patch.object(S,'SHARDS',wrong),self.assertRaises(ValueError):S.profiles()
     def test_native_source_fallback_inventory(self):

@@ -178,9 +178,9 @@ def scip_fence(profile,scip_exe,binding,stamp):
 
 
 def extraction_audit(profile,up,node):
-    spec=PROFILES[profile];raw=(up/'__tests__/extraction.test.ts').read_bytes()
-    Q.need(Q.sha(raw)==spec['sources']['extraction'],'wrong extraction audit source')
-    return json.loads(subprocess.check_output([node,HERE/'extraction_shard_audit.cjs',up],input=json.dumps({'source':raw.decode(),'lines':spec['sites']['extraction']}).encode(),timeout=30))
+    spec=PROFILES[profile];file,=spec['sources'];raw=(up/'__tests__'/(file+'.test.ts')).read_bytes()
+    Q.need(Q.sha(raw)==spec['sources'][file],'wrong extraction audit source')
+    return json.loads(subprocess.check_output([node,HERE/'extraction_shard_audit.cjs',up],input=json.dumps({'file':file+'.test.ts','source':raw.decode(),'lines':spec['sites'][file]}).encode(),timeout=30))
 
 def context_audit(profile,up,node):
     spec=PROFILES[profile];raw=(up/'__tests__/context.test.ts').read_bytes()
@@ -681,7 +681,7 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
     by_declaration={(r['file'],r['line']):r['matchers'] for r in spans}
     report=bundle['report'];Q.need(('binary_sha256' if is_probe(profile) else 'probe_sha256') not in report,'ambiguous report subject digests')
     Q.need(report['upstream']==Q.PIN and report[report_key(profile)]==binding_hash(profile,member),'wrong runtime subject/reference')
-    if is_extraction(profile):Q.need(report['scope']=='candidate-library-probe (not packaged CLI)' and report['source_sha256']==spec['sources']['extraction'],'wrong library report scope/source')
+    if is_extraction(profile):Q.need(report['scope']=='candidate-library-probe (not packaged CLI)' and report['source_sha256']==next(iter(spec['sources'].values())),'wrong library report scope/source')
     if is_route(profile):Q.need(report['scope']=='candidate-route-probe (not packaged CLI or extraction probe)' and report['source_sha256']==spec['sources'],'wrong route report scope/source')
     if is_utility(profile) or is_preparse(profile):Q.need(report['scope']=='candidate-library-probe source utilities (not packaged CLI)' and report['source_sha256']==spec['sources'],'wrong utility report scope/source')
     if is_core(profile):Q.need(report['scope']=='candidate-core-query-probe query syntax and ranking (not packaged CLI)' and report['source_sha256']==spec['sources'],'wrong core report scope/source')
