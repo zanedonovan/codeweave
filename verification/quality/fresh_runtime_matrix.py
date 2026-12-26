@@ -1,0 +1,406 @@
+"""Fresh archive-bound original runtime bodies; never a stable release gate."""
+import base64
+from collections import defaultdict
+import importlib.util
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import stat
+import subprocess
+import sys
+import whole_body as Q
+
+HERE = Path(__file__).resolve().parent
+V = HERE.parent
+NODE_SHA = '564f3d4289b0ce68b048c6ec3555e7b37154ff4419409c7f1319ab211609d9cd'
+DEPS_SHA = 'a90e0d1f07a7a40856ad735331f3d2933f1bfd67e6e88dc6add88edc5452a95d'
+PACKAGE = {'package.json': '675f1424a7f1fb37f63e0a13070ff50888c4dda2269bd144707b266ca4dc0efb',
+           'package-lock.json': '809c106c5171d95f84a7459293f643e88f7baea13aa61cbed05cea41667b98f0'}
+SETUP = b"import {beforeEach,expect} from 'vitest';beforeEach(()=>{expect.hasAssertions()});"
+PROFILES = {
+    'receiver': dict(runner='receiver_bodies/run.py', selector='receiver_bodies/sites.cjs',
+                     sources={'resolution':'ed1ba17aa8a0cf147176d820688ee300528272cd55a160c23a030c818884ec99'},
+                     manifest='c0354389f9c4b4e2fdfea329b59bcf5d3f29132846e206bd048bb82562b42ef9', count=29, declarations=9,
+                     groups=('Local-variable receiver-type inference (#1108)','Literal receivers and nested-local scope (#1230)','Go field-chain receiver calls (#1276)','Imported singleton instance-method calls (#1292)'),
+                     aliases=('../src/resolution/name-matcher','../src/resolution/import-resolver','../src/resolution/frameworks','../src/resolution','../src/db/queries','../src/db','../src'),
+                     drivers=['receiver_bodies/adapter.mjs','resolution_bodies/run.py','resolution_bodies/adapter.mjs'],
+                     copies={'adapter.mjs':'receiver_bodies/adapter.mjs','resolution-base.mjs':'resolution_bodies/adapter.mjs'}),
+    'value': dict(runner='value_bindings/run.py', selector='extended_bodies/select.cjs',
+                  sources={'function-ref':'8b8d5415fa9d66f73144cd02657672b1d0282338812a0368779b09e2472689d5',
+                           'value-reference-edges':'2d90a30e14819d690ba67d7b18a7aa06d0e4bc3fd7c279e2f5954b8b4d078d8a'},
+                  manifest='4a6c39d235040ba3b3de1122602f84360787051557be6543166d97a0286260f0', count=49, declarations=49,
+                  groups=('Function-as-value capture (#756)','value-reference edges'),aliases=('../src/extraction/grammars','../src'),
+                  drivers=['value_bindings/adapter.mjs','portable_bodies/adapter.mjs'],
+                  copies={'adapter.mjs':'value_bindings/adapter.mjs','cli-core.mjs':'portable_bodies/adapter.mjs'}),
+    'project_policy':dict(runner='project_policy/run.py',selector='quality/phase16_sites.cjs',
+                          sources={'include-config':'0ee9520f1ff692b05a455b4f7218b687a41048413034049da2a1f51c5c5c1e4a',
+                                   'exclude-config':'bdbc172b262737eca84e03b3723ef45a09f706165cf27c40475baf29ca651fc6',
+                                   'extension-mapping':'eee552cf6a46ed12d0b2b9fd0feed6fa4e87da560d82b010f7c328f9374c25ea'},
+                          manifest='5c2cc7fce857eb92fb582125bb9b25e1b65ec47392019bb65869f7b1df87aa03',count=24,declarations=24,
+                          sites={'include-config':[57,61,66,71,76,81,94,105],'exclude-config':[48,52,57,62,67,72,79,90],
+                                 'extension-mapping':[67,71,76,81,86,91,96,101]},
+                          unsupported_contracts={('include-config.test.ts',94):'mtime-cache contract: adapter reads fresh process',
+                                                 ('exclude-config.test.ts',79):'mtime-cache contract: adapter reads fresh process',
+                                                 ('extension-mapping.test.ts',101):'mtime-cache contract: adapter reads fresh process'},
+                          aliases=('../src/project-config',),drivers=['project_policy/adapter.mjs'],
+                          copies={'adapter.mjs':'project_policy/adapter.mjs'}),
+    'project_config':dict(runner='project_config/run.py',selector='quality/phase16_sites.cjs',
+                          sources={'include-ignored-config':'3789a7dc34ee6e9c0976515ea7821bdc38b5e0622e9b5b1d0ea3951d563f6a84',
+                                   'index-command':'b4d3ff7eb0c61045e039a96ad07ee8944ad82c4c3753443701395ec687b5a1af'},
+                          manifest='53a8dcb5f99b820732e254184339f3e9645e57ed00ded9cb9de56c65827a0d0a',count=20,declarations=20,
+                          sites={'include-ignored-config':[43,47,52,57,62,67,72,78,90,111,116,127,133,139,146],
+                                 'index-command':[82,100,113,154,193]},
+                          unsupported_contracts={('include-ignored-config.test.ts',78):'mtime-cache contract: adapter reads fresh process'},
+                          aliases=('../src/project-config','../src/db','../src'),
+                          drivers=['project_config/adapter.mjs','project_config/launcher.cjs','quality/reference_build.py'],
+                          copies={'adapter.mjs':'project_config/adapter.mjs','dist/bin/codegraph.js':'project_config/launcher.cjs'},
+                          requires_reference_build=True),
+}
+COMMON = ['quality/fresh_runtime_matrix.py','quality/runtime_assertion_spans.cjs','quality/coverage.py','portable_bodies/run.py','portable_bodies/owned_vitest.py','portable_bodies/owned_esbuild.cjs']
+
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+def canonical(value):
+    return json.dumps(value,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()
+
+def checked_blob(root, relative, commit):
+    path=root/relative
+    Q.need(path.is_file() and not path.is_symlink(),'nonregular tracked runtime driver: '+relative)
+    raw=path.read_bytes()
+    Q.need(raw==subprocess.check_output(['git','-C',root,'show',commit+':'+relative]),'tracked driver changed: '+relative)
+    return Q.sha(raw)
+
+def driver_hashes(profile, commit):
+    spec=PROFILES[profile]
+    return {p:checked_blob(Q.ROOT,'verification/'+p,commit) for p in sorted(set(COMMON+[spec['runner'],spec['selector'],*spec['drivers']]))}
+
+def dependency_inventory(root):
+    """Independently match complete installed Node package bytes to reviewed digest."""
+    root=root.resolve(strict=True); members={}
+    def walk(p):
+        st=p.lstat(); rel=p.relative_to(root).as_posix(); mode=stat.S_IMODE(st.st_mode)
+        if stat.S_ISLNK(st.st_mode):
+            target=os.readlink(p)
+            Q.need(not Path(target).is_absolute() and (p.parent/target).resolve(strict=True).is_relative_to(root),'external dependency link')
+            members[rel]={'mode':mode,'type':'symlink','target':target}
+        elif stat.S_ISDIR(st.st_mode):
+            members[rel]={'mode':mode,'type':'dir'}
+            for n in sorted(p.iterdir()):walk(n)
+        elif stat.S_ISREG(st.st_mode):members[rel]={'mode':mode,'type':'file','bytes':st.st_size,'sha256':Q.digest(p)}
+        else: raise ValueError('unsupported dependency member')
+    walk(root)
+    digest=Q.sha(canonical(members))
+    Q.need(len(members)==12112 and digest==DEPS_SHA,'unreviewed Node dependency installation')
+    return digest
+
+def reference_build_sha(receipt,up,node,stamp):
+    return load('runtime_reference_build',HERE/'reference_build.py').validate(receipt,up,node,stamp)
+
+def input_fence(profile, up, exe, stamp, member, node,reference_build=None):
+    Q.clean_revision(Q.ROOT,stamp['commit']);Q.clean_revision(up,Q.PIN)
+    Q.need(Q.digest(exe)==member['member_sha256'],'archive member changed')
+    Q.need(Q.digest(node)==NODE_SHA,'unreviewed Node runtime')
+    Q.need(not Q.git(up,'ls-files','--others','--exclude-standard','--','src','__tests__'),'untracked upstream source')
+    for p,h in PACKAGE.items():Q.need(Q.digest(up/p)==h,'upstream package pin changed')
+    for f,h in PROFILES[profile]['sources'].items():Q.need(Q.digest(up/'__tests__'/(f+'.test.ts'))==h,'upstream original bytes changed')
+    facts=dict(stamp=stamp,member=member,drivers=driver_hashes(profile,stamp['commit']),node=NODE_SHA,
+               dependencies=dependency_inventory(up/'node_modules'),sources=PROFILES[profile]['sources'])
+    if PROFILES[profile].get('requires_reference_build'):
+        facts['reference_build_sha256']=reference_build_sha(reference_build,up,node,stamp)
+    return Q.sha(canonical(facts))
+
+def selector_rows(profile,up,node):
+    spec=PROFILES[profile]; inputs={f:(up/'__tests__'/(f+'.test.ts')).read_bytes() for f in spec['sources']}
+    for f,b in inputs.items(): Q.need(Q.sha(b)==spec['sources'][f],'original source mismatch')
+    if 'sites' in spec:
+        rows=[]
+        for f,b in inputs.items():
+            lines=spec['sites'][f]
+            payload=json.dumps(dict(file=f+'.test.ts',source=b.decode(),lines=lines)).encode()
+            part=json.loads(subprocess.check_output([node,V/spec['selector'],up],input=payload,timeout=30))
+            Q.need(sorted(r['line'] for r in part)==sorted(lines),'wrong selected declaration sequence')
+            rows.extend(part)
+        validate_manifest(profile,rows)
+        return rows
+    if profile=='receiver':payload=inputs['resolution']
+    else:
+        groups={'function-ref':'Function-as-value capture (#756)','value-reference-edges':'value-reference edges'}
+        payload=json.dumps({f+'.test.ts':dict(source=b.decode(),groups=[groups[f]]) for f,b in inputs.items()}).encode()
+    rows=json.loads(subprocess.check_output([node,V/spec['selector'],up],input=payload,timeout=30))
+    validate_manifest(profile,rows)
+    return rows
+
+def assertion_spans(profile,up,node,rows):
+    """Derive exact matcher-token and call-expression spans from pinned source AST."""
+    spec=PROFILES[profile];payload={}
+    for f,h in spec['sources'].items():
+        filename=f+'.test.ts';raw=(up/'__tests__'/filename).read_bytes()
+        Q.need(Q.sha(raw)==h,'original matcher source mismatch')
+        payload[filename]={'source':raw.decode(),'lines':sorted({r['line'] for r in rows if r['file']==filename})}
+    spans=json.loads(subprocess.check_output([node,HERE/'runtime_assertion_spans.cjs',up],input=json.dumps(payload).encode(),timeout=30))
+    want={(r['file'],r['line']):r['expect_sites'] for r in rows}
+    got={(r['file'],r['line']):r['expect_sites'] for r in spans}
+    Q.need(len(spans)==len(got) and want==got,'matcher declaration/count changed')
+    return spans
+
+
+def matcher_frame(frame,spans):
+    """Require matcher identifier token (not even matcher argument evaluation)."""
+    if frame is None:return False
+    p=(frame['line'],frame['column'])
+    return any(tuple(m['matcher_start'])<=p<tuple(m['matcher_end']) for m in spans)
+
+
+def exact_command(profile,label,root,up,node,expected=None):
+    spec=PROFILES[profile]
+    bodies=['__tests__/'+n+'.test.ts' for n in spec['sources']]
+    if 'sites' in spec:
+        validate_manifest(profile,expected)
+        Q.need([(r['file'],r['line']) for r in expected]==[(f+'.test.ts',line) for f,lines in spec['sites'].items() for line in lines],'wrong literal selector order')
+        pattern='^(?:'+'|'.join(re.escape(r['title']) for r in expected)+')$'
+    else: pattern=('^Resolution Module ' if profile=='receiver' else '^')+'(?:'+'|'.join(map(re.escape,spec['groups']))+') '
+    argv=[str(node),'--require',str(V/'portable_bodies/owned_esbuild.cjs'),str(up/'node_modules/vitest/vitest.mjs'),'run',
+          '--root',str(root),'--config',str(root/'vitest.config.mjs'),'--reporter=json','--outputFile',str(root/'result.json'),'--testNamePattern',pattern,*bodies]
+    config={'resolve':{'alias':[{'find':a,'replacement':str(root/'adapter.mjs')} for a in spec['aliases']] if label=='native' else []},
+            'test':{'include':bodies,'setupFiles':['./assertions.mjs'],'testTimeout':45000,'hookTimeout':90000,'cache':False,
+                    'maxWorkers':1,'minWorkers':1,'fileParallelism':False}}
+    return argv,config
+
+
+def validate_manifest(profile,rows):
+    spec=PROFILES[profile]
+    Q.need(len(rows)==spec['count'] and len({(r['file'],r['title']) for r in rows})==len(rows),'incomplete/duplicate runtime identities')
+    keys={'file','line','title','expect_sites'} | ({'parameter_id','parameter_origin'} if profile=='receiver' else set())
+    if 'sites' in spec:
+        keys|={'condition','parameter_id','parameter_origin'}
+        Q.need(all(r.get('condition') is None and r.get('parameter_id') is None and r.get('parameter_origin') is None for r in rows),'nonstatic policy declaration')
+    Q.need(all(set(r)==keys and type(r['expect_sites']) is int and r['expect_sites']>0 for r in rows),'nonasserted declaration or changed selection fields')
+    Q.need(len({(r['file'],r['line']) for r in rows})==spec['declarations'],'wrong declaration count')
+    Q.need(Q.sha(canonical(sorted(rows,key=lambda x:(x['file'],x['title']))))==spec['manifest'],'changed pinned invocation manifest')
+
+def blob(path):
+    Q.need(path.is_file() and not path.is_symlink() and path.stat().st_size<=32*1024*1024,'missing/oversized runtime evidence')
+    raw=path.read_bytes()
+    return {'sha256':Q.sha(raw),'base64':base64.b64encode(raw).decode()}
+
+def unblob(record):
+    Q.need(set(record)=={'sha256','base64'},'invalid raw evidence shape')
+    raw=base64.b64decode(record['base64'],validate=True)
+    Q.need(len(raw)<=32*1024*1024 and Q.sha(raw)==record['sha256'],'raw evidence hash mismatch')
+    return raw
+
+CONFIG_LAUNCHER_PACKAGE=b'{"type":"commonjs"}'
+
+def config_fixture(root,up,label):
+    """Certify the reference's actual built CLI and native direct launcher."""
+    package=root/'package.json';dist=root/'dist'
+    Q.need(package.is_file() and not package.is_symlink() and package.stat().st_nlink==1 and Q.digest(package)==PACKAGE['package.json'],'wrong fixture package')
+    if label=='reference':
+        Q.need(dist.is_symlink() and os.readlink(dist)==str(up/'dist') and dist.resolve(strict=True)==up/'dist','wrong reference dist binding')
+        return {'package_sha256':Q.digest(package),'reference_dist_link':os.readlink(dist)}
+    Q.need(dist.is_dir() and not dist.is_symlink() and (dist/'bin').is_dir() and not (dist/'bin').is_symlink(),'unsafe native launcher directory')
+    Q.need({p.relative_to(dist).as_posix() for p in dist.rglob('*')}=={'bin','bin/package.json','bin/codegraph.js'},'unexpected native dist layout')
+    manifest=dist/'bin/package.json';launcher=dist/'bin/codegraph.js'
+    Q.need(all(p.is_file() and not p.is_symlink() and p.stat().st_nlink==1 for p in (manifest,launcher)) and manifest.read_bytes()==CONFIG_LAUNCHER_PACKAGE and Q.digest(launcher)==Q.digest(V/'project_config/launcher.cjs'),'wrong native direct launcher')
+    return {'package_sha256':Q.digest(package),'launcher_sha256':Q.digest(launcher),'launcher_package_sha256':Q.digest(manifest)}
+
+
+def measure(profile, up, exe, member, stamp,reference_build=None):
+    """Fresh executions only; preserve raw reports even if a lane is rejected."""
+    spec=PROFILES[profile]; bundle={'profile':profile,'stamp':stamp,'member':member,'status':'rejected','lanes':[]}
+    if spec.get('requires_reference_build'):bundle['reference_build']=reference_build
+    try:
+        up=up.resolve();exe=exe.resolve();found=shutil.which('node');Q.need(found is not None,'Node unavailable')
+        node=Path(found).resolve(strict=True)
+        guard=load('runtime_guard',HERE/'coverage.py')
+        owned=load('runtime_owned',V/'portable_bodies/owned_vitest.py')
+        runner=load('runtime_comparator_'+profile,V/spec['runner'])
+        lane=runner.b.portable if profile=='receiver' else runner.lane
+        guard.enter_subreaper()
+        fence=lambda:input_fence(profile,up,exe,stamp,member,node,reference_build)
+        bundle['input_before']=fence();bundle['expected']=selector_rows(profile,up,node)
+        bundle['assertion_spans']=assertion_spans(profile,up,node,bundle['expected'])
+        bundle['driver_sha256']=driver_hashes(profile,stamp['commit'])
+        def execute(argv,*,cwd,env,capture_output,timeout):
+            Q.need(cwd.name in ('reference','native') and cwd.name not in [r['label'] for r in bundle['lanes']],'duplicate or unknown runtime lane')
+            # Both comparator profiles copy an archive member into the temporary fixture. Bind the actual copy.
+            copy=Path(env['CODEWEAVE_BODY_BINARY']);Q.need(copy.is_file() and not copy.is_symlink() and copy.stat().st_nlink==1 and Q.digest(copy)==member['member_sha256'],'wrong fixture member')
+            for f,h in spec['sources'].items():Q.need(Q.digest(cwd/'__tests__'/(f+'.test.ts'))==h,'wrong copied source')
+            Q.need((cwd/'assertions.mjs').read_bytes()==SETUP,'missing assertion guard')
+            config=(cwd/'vitest.config.mjs').read_bytes()
+            want_argv,want_config=exact_command(profile,cwd.name,cwd,up,node,bundle['expected'])
+            Q.need(list(map(os.fspath,argv))==want_argv and json.loads(config.decode().removeprefix('export default '))==want_config,'unexpected actual runtime command/config')
+            def copied_inputs():
+                if cwd.name=='native':
+                    for target,source in spec['copies'].items():Q.need(Q.digest(cwd/target)==Q.digest(V/source),'changed copied adapter/transport')
+            copied_inputs()
+            fixture=config_fixture(cwd,up,cwd.name) if spec.get('requires_reference_build') else None
+            # Keep provider use disabled while preserving the original fixture home and CLI environment.
+            allow={'HOME','TMPDIR','XDG_CONFIG_HOME','XDG_CACHE_HOME','VITE_USER_NODE_ENV','GIT_CONFIG_GLOBAL','GIT_CONFIG_NOSYSTEM','CODEWEAVE_BODY_BINARY','SPANNERCG_KERNEL','SPANNERCG_NO_DAEMON','SPANNERCG_NO_WATCH','SPANNERCG_WORKERS','NO_COLOR',owned.RECEIPT_VAR}
+            env={k:v for k,v in env.items() if k in allow}
+            env.update(PATH=str(node.parent)+':/usr/bin:/bin',LC_ALL='C.UTF-8',TZ='UTC',GIT_OPTIONAL_LOCKS='0',DO_NOT_TRACK='1',SPANNERCG_NO_UPDATE_CHECK='1',SPANNERCG_TELEMETRY='0',SPANNERCG_NO_WATCHDOG='1',LLVM_PROFILE_FILE='/dev/null')
+            # Logs stay outside the lane directory so fixture directory contents are unchanged.
+            out,err=cwd.parent/(cwd.name+'.actual.stdout'),cwd.parent/(cwd.name+'.actual.stderr')
+            record={'label':cwd.name,'cwd':str(cwd),'argv':list(map(os.fspath,argv)),'copied_member_sha256':Q.digest(copy),'ownership':None,'copied_driver_sha256':{k:Q.digest(cwd/k) for k in spec['copies']} if cwd.name=='native' else {},'raw':{}}
+            if fixture is not None:record['project_config_fixture']=fixture
+            bundle['lanes'].append(record)
+            try:
+                observed=guard.bounded_control(argv,cwd,env,out,err,timeout)
+                record['ownership']=observed
+            except Exception as error:
+                record['guard_error']=str(error)
+                raise
+            finally:
+                # Preserve actual files even if custody/timeout or lifecycle rejects the lane.
+                extra_raw={} if fixture is None else {'fixture.package.json':cwd/'package.json'}
+                if fixture is not None and cwd.name=='native':extra_raw.update({'fixture.launcher.cjs':cwd/'dist/bin/codegraph.js','fixture.launcher.package.json':cwd/'dist/bin/package.json'})
+                for f,p in {'actual.stdout':out,'actual.stderr':err,**{n:cwd/n for n in ('result.json','esbuild-lifecycle.json','vitest.config.mjs','assertions.mjs')},**extra_raw}.items():
+                    if p.is_file():
+                        try:record['raw'][f]=blob(p)
+                        except (ValueError,OSError) as error:record.setdefault('raw_errors',{})[f]=str(error)
+            Q.need(not record.get('raw_errors') and Q.digest(copy)==record['copied_member_sha256']==member['member_sha256'] and (cwd/'vitest.config.mjs').read_bytes()==config,'lane changed its inputs or evidence unavailable')
+            for f,h in spec['sources'].items():Q.need(Q.digest(cwd/'__tests__'/(f+'.test.ts'))==h,'changed copied source')
+            copied_inputs()
+            if fixture is not None:Q.need(config_fixture(cwd,up,cwd.name)==fixture,'project-config fixture changed')
+            cp=subprocess.CompletedProcess(argv,observed['actual_rc'],out.read_bytes(),err.read_bytes())
+            return owned.GuardedResult(cp,observed['leader_identity']['pid'],observed['owned_drain'],tuple(observed['adopted']),
+                                      'timeout or unverified ownership' if observed['timed_out'] or not observed['ownership_verified'] else None)
+        actual=owned.OwnedVitestRunner(upstream=up,node=node,node_sha256=NODE_SHA,execute=execute,authenticate_inputs=fence)
+        old_lane=lane.lane
+        def guarded(*a,**kw):return old_lane(*a,**kw,vitest_runner=actual)
+        lane.lane=guarded
+        try:bundle['report']=runner.run(up,exe)
+        finally:lane.lane=old_lane
+        bundle['input_after']=fence();guard.require_childless()
+        Q.need(bundle['input_before']==bundle['input_after'],'runtime inputs changed')
+        bundle['status']='complete'
+    except (ValueError,TypeError,KeyError,OSError,RuntimeError,AssertionError,ImportError,subprocess.SubprocessError) as error:
+        bundle['error']=str(error)
+    return bundle
+
+def noassert(message):
+    return bool(re.search(r'no assertions|without any assertions|at least one assertion|expected any number of assertions',message,re.I))
+
+def first_original_frame(messages):
+    if not messages:return None
+    m=re.search(r'^\s*at [^\n]*?(?:file://)?(/[^\s()]*?/__tests__/[^/\\:\s()]+\.test\.ts):(\d+):(\d+)\)?\s*$', messages[0], re.M)
+    return None if m is None else {'path':m[1],'file':Path(m[1]).name,'line':int(m[2]),'column':int(m[3])}
+
+def is_assertion_failure(row):
+    message=row.get('failure','')
+    return message.startswith('AssertionError:') and not noassert(message)
+
+def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=None):
+    """Return only fully asserted paired declarations, with raw red verdicts unchanged."""
+    spec=PROFILES[profile]
+    Q.need(bundle['status']=='complete' and bundle['profile']==profile and bundle['stamp']==stamp and bundle['member']==member,'stale/incomplete runtime attempt')
+    found=shutil.which('node');Q.need(found is not None,'Node unavailable')
+    node=Path(found).resolve(strict=True)
+    if spec.get('requires_reference_build'):Q.need(bundle['reference_build']==reference_build,'different reference build receipt')
+    Q.need(bundle['input_before']==bundle['input_after']==input_fence(profile,up.resolve(),exe.resolve(),stamp,member,node,reference_build),'runtime input fence absent/changed')
+    Q.need(bundle['driver_sha256']==driver_hashes(profile,stamp['commit']),'runtime drivers changed')
+    expected=bundle['expected'];validate_manifest(profile,expected)
+    spans=assertion_spans(profile,up.resolve(),node,expected)
+    Q.need(bundle['assertion_spans']==spans,'original matcher spans changed')
+    by_declaration={(r['file'],r['line']):r['matchers'] for r in spans}
+    report=bundle['report'];Q.need(report['upstream']==Q.PIN and report['binary_sha256']==member['member_sha256'],'wrong runtime member/reference')
+    if spec.get('requires_reference_build'):
+        Q.need(report['package_sha256']==PACKAGE['package.json'] and report['reference_launcher_sha256']==reference_build['dist_files']['bin/codegraph.js']['sha256'],'wrong reported built reference launcher/package')
+    rows=report['cases'];validate_manifest(profile,[Q.signature(r) for r in rows])
+    Q.need(sorted(map(canonical,expected))==sorted(canonical(Q.signature(r)) for r in rows),'report substituted source identity')
+    owned=load('runtime_validate_owned',V/'portable_bodies/owned_vitest.py')
+    base=load('runtime_validate_lane',V/'portable_bodies/run.py');observations={};no_assertions={};frames={};roots={}
+    Q.need([r['label'] for r in bundle['lanes']]==['reference','native'],'missing or repeated runtime lanes')
+    for record in bundle['lanes']:
+        label=record['label'];ob=record['ownership'];raw={k:unblob(v) for k,v in record['raw'].items()}
+        Q.need(not record.get('guard_error') and not record.get('raw_errors') and record['copied_member_sha256']==member['member_sha256'] and ob['ownership_verified'] is True and ob['timed_out'] is False,'unqualified actual lane')
+        Q.need(record['copied_driver_sha256']==({k:bundle['driver_sha256'][v] for k,v in spec['copies'].items()} if label=='native' else {}),'wrong copied driver bytes')
+        raw_keys={'actual.stdout','actual.stderr','result.json','esbuild-lifecycle.json','vitest.config.mjs','assertions.mjs'}
+        if spec.get('requires_reference_build'):
+            raw_keys.add('fixture.package.json');Q.need(Q.sha(raw['fixture.package.json'])==PACKAGE['package.json'],'wrong raw fixture package')
+            fixture={'package_sha256':PACKAGE['package.json']}
+            if label=='reference':fixture['reference_dist_link']=str(up.resolve()/'dist')
+            else:
+                raw_keys|={'fixture.launcher.cjs','fixture.launcher.package.json'}
+                Q.need(Q.sha(raw['fixture.launcher.cjs'])==bundle['driver_sha256']['project_config/launcher.cjs'] and raw['fixture.launcher.package.json']==CONFIG_LAUNCHER_PACKAGE,'wrong raw direct launcher')
+                fixture.update(launcher_sha256=Q.sha(raw['fixture.launcher.cjs']),launcher_package_sha256=Q.sha(raw['fixture.launcher.package.json']))
+            Q.need(record['project_config_fixture']==fixture,'wrong actual config fixture binding')
+        Q.need(set(raw)==raw_keys and raw['assertions.mjs']==SETUP,'incomplete raw lane')
+        argv=record['argv'];root=Path(record['cwd']);roots[label]=root
+        Q.need(root.is_absolute() and '..' not in root.parts and root.name==label,'wrong actual lane root')
+        want_argv,want_config=exact_command(profile,label,root,up.resolve(),node,expected)
+        config=json.loads(raw['vitest.config.mjs'].decode().removeprefix('export default '))
+        Q.need(argv==want_argv and config==want_config,'wrong actual runtime command/config')
+        cp=subprocess.CompletedProcess(argv,ob['actual_rc'],raw['actual.stdout'],raw['actual.stderr'])
+        result=owned.GuardedResult(cp,ob['leader_identity']['pid'],ob['owned_drain'],tuple(ob['adopted']),None)
+        owned.validate_lifecycle(raw['esbuild-lifecycle.json'],up.resolve()/'node_modules/@esbuild/linux-x64/bin/esbuild',result)
+        reporter=json.loads(raw['result.json'])
+        Q.need(sorted(suite['name'] for suite in reporter['testResults'])==sorted(str(root/'__tests__'/(f+'.test.ts')) for f in spec['sources']),'wrong raw reporter suite path')
+        observations[label]=base.checked_cases(reporter,cp.returncode,(cp.stderr+cp.stdout).decode(errors='replace'),root.parent,spec['count'],tuple(spec['sources']))
+        no_assertions[label]={(Path(suite['name']).name,case['fullName']) for suite in reporter['testResults'] for case in suite['assertionResults']
+                              if any(noassert(m) for m in case.get('failureMessages',[]))}
+        frames[label]={(Path(suite['name']).name,case['fullName']):first_original_frame(case.get('failureMessages',[]))
+                       for suite in reporter['testResults'] for case in suite['assertionResults'] if case['status']=='failed'}
+    if profile=='receiver':
+        binder=load('runtime_receiver_binder',V/'resolution_bodies/run.py')
+        rebuilt=binder.bind(expected,observations['reference'],observations['native'])
+    elif 'sites' in spec:
+        rebuilt=[dict(**row,reference=observations['reference'][row['file'],row['title']],rust=observations['native'][row['file'],row['title']]) for row in expected]
+    else:
+        rebuilt=[]
+        for row in expected:
+            k=row['file'],row['title'];nat=dict(observations['native'][k]);nat['phase']='body_asserted' if nat['status']=='passed' else ('native_extraction_refused' if 'snapshot unchanged on error' in nat.get('failure','') else 'body_assertion_failed')
+            rebuilt.append(dict(**row,reference=observations['reference'][k],rust=nat))
+    Q.need(rebuilt==rows,'raw reporter reconstruction does not reproduce comparator report')
+    groups=defaultdict(list)
+    for row in rows:
+        name=(row['file'],row['title']);key=('__tests__/'+row['file'],row['line']);site=sites.get(key)
+        Q.need(site is not None and site['bucket']=='local-primary' and key not in other,'unknown/provider/overlapping declaration')
+        Q.need(site['source_sha256']==spec['sources'][row['file'].removesuffix('.test.ts')],'wrong source bytes in census')
+        Q.need(site.get('dynamic') is True if row.get('parameter_id') is not None else site.get('full_title')==row['title'],'wrong runtime title in census')
+        ref,nat=observations['reference'][name],observations['native'][name]
+        for expected_row,actual in [(row['reference'],ref),(row['rust'],nat)]:
+            Q.need({k:v for k,v in expected_row.items() if k!='phase'}==actual,'reported result differs from real Vitest output')
+        ref_phase=row['reference'].get('phase')
+        native_phase=row['rust'].get('phase')
+        frame=frames['native'].get(name)
+        at_matcher=frame is not None and frame['path']==str(roots['native']/'__tests__'/row['file']) and frame['file']==row['file'] and matcher_frame(frame,by_declaration[name[0],row['line']])
+        unsupported=spec.get('unsupported_contracts',{}).get((row['file'],row['line']))
+        accepted_phase=(None,'body_asserted') if 'sites' in spec else ('body_asserted',)
+        red_phase=(None,'body_assertion_failed') if 'sites' in spec else ('body_assertion_failed',)
+        qualified=unsupported is None and ref['status']=='passed' and ref_phase in (None,'body_asserted') and not any(name in n for n in no_assertions.values()) and (
+            nat['status']=='passed' and native_phase in accepted_phase or
+            nat['status']=='failed' and native_phase in red_phase and is_assertion_failure(nat)
+            and at_matcher and (profile!='receiver' or nat.get('first_source_frame')=={k:frame[k] for k in ('file','line','column')}))
+        groups[key].append(dict(runtime_title=row['title'],parameter_id=row.get('parameter_id'),parameter_origin=row.get('parameter_origin'),expect_sites=row['expect_sites'],reference=ref['status'],native_raw=nat['status'],reference_outcome=row['reference'],native_outcome=row['rust'],native_first_original_frame=frame,assertion_qualified=qualified,**({'qualification_reason':unsupported} if unsupported else {})))
+    accepted={};unqualified={}
+    for k,g in groups.items():
+        if not all(x['assertion_qualified'] for x in g):unqualified[k]=g;continue
+        accepted[k]={'profile':profile+'-runtime-archive','reference':'passed','native_raw':'passed' if all(x['native_raw']=='passed' for x in g) else 'failed','invocations':g}
+    return accepted,unqualified
+
+
+def collect(up,exe,member,stamp,sites,observed,reference_build=None):
+    """Independent cohorts retain previous accepted rows and each rejection."""
+    observed=dict(observed);bundles={}
+    for profile in PROFILES:
+        try:
+            bundle=measure(profile,up,exe,member,stamp,reference_build)
+        except Exception as error:
+            bundle={'profile':profile,'stamp':stamp,'member':member,'status':'rejected','lanes':[],'error':str(error)}
+        bundles[profile]=bundle
+        try:
+            extra,excluded=validate(bundle,profile=profile,stamp=stamp,member=member,sites=sites,other=observed,up=up,exe=exe,reference_build=reference_build)
+        except Exception as error:
+            bundle['qualification_error']=str(error)
+            continue
+        bundle['unqualified_declarations']=[{'file':k[0],'line':k[1],'invocations':v} for k,v in sorted(excluded.items())]
+        observed.update(extra)
+    return observed,bundles

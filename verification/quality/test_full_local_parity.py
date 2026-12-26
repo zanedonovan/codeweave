@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 import full_local_parity as G
 
 class FullGate(unittest.TestCase):
@@ -35,3 +36,22 @@ class FullGate(unittest.TestCase):
             with self.assertRaises(ValueError):G.read(p)
             p.write_text(json.dumps({'pass':False}));link=p.with_name('other.json');link.symlink_to(p)
             with self.assertRaises(ValueError):G.read(link)
+
+    def test_reference_build_failure_is_not_an_authority_or_global_stop(self):
+        with tempfile.TemporaryDirectory() as work:
+            path=Path(work)/'build.json';complete={'status':'complete'};path.write_text(json.dumps(complete))
+            result={};self.assertEqual(G.reference_build_input(path,0,result),complete);self.assertEqual(result['reference_build_launcher_rc'],0)
+            for rc in (None,1,7,143):
+                result={};self.assertIsNone(G.reference_build_input(path,rc,result));self.assertEqual(result['rejected_reference_build'],complete);self.assertEqual(result['reference_build_launcher_rc'],rc)
+            for receipt in ({'status':'rejected','error':'compile failed'},[],'wrong'):
+                path.write_text(json.dumps(receipt));result={};self.assertIsNone(G.reference_build_input(path,0,result));self.assertEqual(result['rejected_reference_build'],receipt)
+            path.unlink();result={};self.assertIsNone(G.reference_build_input(path,7,result));self.assertIn('reference_build_error',result)
+
+    def test_rejected_sync_keeps_prior_and_later_navigation_pair(self):
+        prior=('__tests__/prior',1);later=('__tests__/later',2)
+        sites={k:dict(bucket='local-primary',source_sha256='0'*64,title='expected') for k in (prior,later)}
+        pair={prior:{'native_raw':'passed','reference':'passed'}};extra={later:{'native_raw':'failed','reference':'passed','invocations':[{}]}}
+        result={};navigation={'report':{'cases':[{'native':{'status':'failed'}}]}}
+        with patch.object(G.fresh_sync,'measure',side_effect=RuntimeError('sync rejected')),patch.object(G.fresh_navigation,'measure',return_value=navigation),patch.object(G.fresh_navigation,'validate',return_value=extra):
+            accepted=G.collect_local_shards(None,None,{}, {},sites,pair,result)
+        self.assertEqual(accepted,pair|extra);self.assertEqual(set(pair),{prior});self.assertEqual(result['fresh_sync_workspace_error'],'sync rejected');self.assertEqual(result['bounded_paired_declarations'],2);self.assertFalse(result['release_gate_pass'])
