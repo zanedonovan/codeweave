@@ -1,0 +1,5 @@
+## Design
+
+After the existing atomic index operation and managed-archive completion, while the original writer and advisory lease are alive, verify the held archive identity. Read the selected repository's status through one Store ReadView. Verify the report repository and revision, the published status and pinned revision, and numeric persisted node and explicit-edge counts. Recheck writer identity after the view. Render one fixed-format line with updated/unchanged and complete/partial/unqualified status. No paths, repo-supplied strings, raw extraction counters or source are printed. Successful publication is not rolled back if the optional summary is unavailable.
+
+Conflicts with JSON and quiet are rejected before entering the writer. Non-Unix systems lack the checked writer identity used by this profile and reject before indexing. Ordinary output and sync remain unchanged. No new SQL or storage mutation: reuse status and the held Store. Future original-suite comparison must be a separate explicit summary profile; default stdout remains JSON.

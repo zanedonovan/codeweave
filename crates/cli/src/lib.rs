@@ -148,6 +148,9 @@ enum Cmd {
         /// Suppress the successful report, not errors. The same atomic publication runs.
         #[arg(long, short = 'q', conflicts_with = "json")]
         quiet: bool,
+        /// Print a one-line summary of the verified published graph (Unix only).
+        #[arg(long, conflicts_with_all = ["json", "quiet"])]
+        summary: bool,
         /// Defer this writer connection's automatic checkpoint until publication completes.
         #[arg(long)]
         defer_wal: bool,
@@ -532,6 +535,16 @@ pub fn run() -> Result<()> {
         })
     };
     let quiet_index = matches!(&cmd, Cmd::Index { quiet: true, .. });
+    let summary_index = matches!(&cmd, Cmd::Index { summary: true, .. });
+    // Clap subcommand-local conflicts do not reject every position of a global flag.
+    ensure!(
+        !summary_index || !(compact || quiet_index),
+        "index --summary conflicts with --json or --quiet"
+    );
+    ensure!(
+        !summary_index || cfg!(unix),
+        "index --summary requires an identity-bound Unix archive"
+    );
     let markdown = matches!(
         &cmd,
         Cmd::Node { markdown: true, .. }
@@ -657,6 +670,13 @@ pub fn run() -> Result<()> {
             })?;
             managed.finish(&store)?;
             if quiet_index {
+                return Ok(());
+            }
+            if summary_index {
+                // The selected writer and its existing advisory lease remain live.
+                let line = local_status::index_summary(&store, &id, &report)
+                    .context("index completed, but its published summary could not be verified")?;
+                std::io::Write::write_all(&mut io::stdout().lock(), line.as_bytes())?;
                 return Ok(());
             }
             return out(report, compact);

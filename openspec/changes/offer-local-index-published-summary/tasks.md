@@ -1,0 +1,7 @@
+- [x] Verify actual old original-source fixture and independently review exact draft.
+- [x] Implement explicit summary using the held published status; preserve existing modes.
+- [x] Run focused unit and real CLI update/no-op/partial/error/multi-repository controls.
+- [x] Catch a compiled persisted-count-to-run-accumulator mutation and restore all focused tests.
+- [x] Strict OpenSpec (271/271).
+- [x] Final independent read-only review of actual candidate evidence.
+- [ ] Future optional unchanged-source explicit-summary original profile, with default raw verdict retained (not required for this product commit).
