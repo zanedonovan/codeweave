@@ -653,3 +653,359 @@ mod local_kmp_alias {
         assert_eq!(links(&refresh(p, &mut fresh)), good);
     }
 }
+
+mod kmp_multi_target {
+    use super::*;
+    use serde_json::json;
+
+    const COMMON: &str = "src/commonMain/kotlin/demo/policy/Api.kt";
+    const JVM: &str = "src/jvmMain/kotlin/demo/policy/Jvm.kt";
+    const ANDROID: &str = "src/androidMain/kotlin/demo/policy/Android.kt";
+    const CALLER: &str = "src/commonMain/kotlin/app/Caller.kt";
+    const SHADOW: &str = "src/commonMain/kotlin/app/Shadow.kt";
+    const DECOY: &str = "other/src/jvmMain/kotlin/demo/policy/Independent.kt";
+    const BASIS: &str = "kotlin-source-set-declaration";
+    const IMPORT_BASIS: &str = "kotlin-common-source-import";
+    const EXPECT: &str = "package demo.policy\n\n\
+expect fun enabled(count: Int, on: Boolean): Boolean\n\
+expect fun longUse(count: Long): Boolean\n\
+expect fun label(name: String?): String\n";
+    const JVM_SOURCE: &str = "package demo.policy\n\n\
+actual fun enabled(count: Int, on: Boolean): Boolean = count > 0 && on\n\
+actual fun longUse(count: Long): Boolean = count > 0L\n\
+actual fun label(name: String?): String = name ?: \"jvm\"\n";
+    const ANDROID_SOURCE: &str = "package demo.policy\n\n\
+actual fun enabled(count: Int, on: Boolean): Boolean = count == 0 || on\n\
+actual fun longUse(count: Long): Boolean = count == 0L\n\
+actual fun label(name: String?): String = name ?: \"android\"\n";
+    const INDEPENDENT_SOURCE: &str = "package demo.policy\n\n\
+fun enabled(count: Int, on: Boolean): Boolean = count < 0 && on\n\
+fun longUse(count: Long): Boolean = count < 0L\n\
+fun label(name: String?): String = name ?: \"independent\"\n";
+    const CALLER_SOURCE: &str = r#"package app
+
+import demo.policy.enabled as flag
+import demo.policy.longUse
+import demo.policy.label
+
+fun fixed(): Boolean {
+    return flag(2, true)
+}
+fun fixedFalse(): Boolean {
+    val result = flag(0, false)
+    return result
+}
+fun variable(n: Int): Boolean {
+    return flag(n, true)
+}
+fun named(): Boolean {
+    return flag(count = 2, on = true)
+}
+fun longLiteral(): Boolean {
+    return longUse(2L)
+}
+fun nullable(): String {
+    return label(null)
+}
+"#;
+    const SHADOW_SOURCE: &str = r#"package app
+
+import demo.policy.enabled as flag
+
+fun shadow(flag: (Int, Boolean) -> Boolean): Boolean {
+    return flag(2, true)
+}
+"#;
+
+    fn put(root: &Path, path: &str, body: &str) {
+        let path = root.join(path);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, body).unwrap();
+    }
+
+    fn publish(root: &Path, store: &mut Store) -> Snapshot {
+        index(store, root, "multi", &IndexOptions::default()).unwrap();
+        store.snapshot("multi").unwrap().unwrap()
+    }
+
+    type ActualRow = (String, String, String, u32, u32);
+    fn actual_rows(snapshot: &Snapshot) -> BTreeSet<ActualRow> {
+        let nodes: BTreeMap<_, _> = snapshot
+            .files
+            .iter()
+            .flat_map(|f| &f.nodes)
+            .map(|n| (&n.id, n))
+            .collect();
+        let edges: Vec<_> = snapshot
+            .files
+            .iter()
+            .flat_map(|f| &f.edges)
+            .filter(|e| e.metadata["basis"] == BASIS)
+            .collect();
+        let rows: BTreeSet<_> = edges
+            .iter()
+            .map(|e| {
+                let (from, to) = (nodes[&e.source], nodes[&e.target]);
+                assert_eq!(from.file_path, COMMON);
+                assert_eq!(from.kind, "function");
+                assert_eq!(to.kind, "function");
+                assert_eq!(from.qualified_name, to.qualified_name);
+                assert_eq!(e.kind, "references");
+                assert_eq!(e.provenance, "heuristic");
+                let set = e.metadata["sourceSet"].as_str().unwrap();
+                assert_eq!(
+                    e.metadata,
+                    json!({"basis":BASIS,"synthesizedBy":"kotlin-expect-actual",
+                           "sourceSet":set,"runtimeVerified":false,"classpathVerified":false})
+                );
+                (
+                    from.qualified_name.clone(),
+                    to.file_path.clone(),
+                    set.into(),
+                    e.line.unwrap(),
+                    e.column.unwrap(),
+                )
+            })
+            .collect();
+        assert_eq!(rows.len(), edges.len(), "duplicate source-set reference");
+        rows
+    }
+
+    fn expected_actuals() -> BTreeSet<ActualRow> {
+        ["enabled", "longUse", "label"]
+            .into_iter()
+            .enumerate()
+            .flat_map(|(i, name)| {
+                [(JVM, "jvmMain"), (ANDROID, "androidMain")]
+                    .into_iter()
+                    .map(move |(path, set)| {
+                        (
+                            format!("demo.policy::{name}"),
+                            path.into(),
+                            set.into(),
+                            (i + 3) as u32,
+                            0,
+                        )
+                    })
+            })
+            .collect()
+    }
+
+    type CallRow = (String, String, String, u32, u32);
+    fn call_rows(snapshot: &Snapshot) -> BTreeSet<CallRow> {
+        let nodes: BTreeMap<_, _> = snapshot
+            .files
+            .iter()
+            .flat_map(|f| &f.nodes)
+            .map(|n| (&n.id, n))
+            .collect();
+        let edges: Vec<_> = snapshot
+            .files
+            .iter()
+            .flat_map(|f| &f.edges)
+            .filter(|e| e.metadata["basis"] == IMPORT_BASIS && e.kind == "calls")
+            .collect();
+        let rows: BTreeSet<_> = edges
+            .iter()
+            .map(|e| {
+                let (from, to) = (nodes[&e.source], nodes[&e.target]);
+                assert_eq!(to.file_path, COMMON, "no platform target inference");
+                assert_eq!(e.provenance, "heuristic");
+                assert_eq!(
+                    e.metadata,
+                    json!({"basis":IMPORT_BASIS,"runtimeVerified":false,"classpathVerified":false})
+                );
+                (
+                    from.file_path.clone(),
+                    from.name.clone(),
+                    to.qualified_name.clone(),
+                    e.line.unwrap(),
+                    e.column.unwrap(),
+                )
+            })
+            .collect();
+        assert_eq!(rows.len(), edges.len(), "duplicate common caller evidence");
+        rows
+    }
+
+    fn expected_calls() -> BTreeSet<CallRow> {
+        BTreeSet::from([
+            (
+                CALLER.into(),
+                "fixed".into(),
+                "demo.policy::enabled".into(),
+                8,
+                11,
+            ),
+            (
+                CALLER.into(),
+                "fixedFalse".into(),
+                "demo.policy::enabled".into(),
+                11,
+                17,
+            ),
+        ])
+    }
+
+    fn raw_file(store: &Store, path: &str) -> cg_core::GraphFile {
+        let matches: Vec<_> = store
+            .raw_cache("multi")
+            .unwrap()
+            .into_iter()
+            .map(|(_, f)| f)
+            .filter(|f| f.path == path)
+            .collect();
+        assert_eq!(matches.len(), 1, "{path}");
+        matches.into_iter().next().unwrap()
+    }
+
+    fn verify_raw_call_sites(store: &Store) {
+        let caller = raw_file(store, CALLER);
+        // Positive and conservatively refused constructs are all ordinary
+        // Kotlin source calls. The profile does not invent or remove raw sites.
+        for (name, line, col) in [
+            ("flag", 8, 11),
+            ("flag", 11, 17),
+            ("flag", 15, 11),
+            ("flag", 18, 11),
+            ("longUse", 21, 11),
+            ("label", 24, 11),
+        ] {
+            assert_eq!(
+                caller
+                    .references
+                    .iter()
+                    .filter(|r| {
+                        r.reference_kind == "calls"
+                            && r.reference_name == name
+                            && r.line == line
+                            && r.column == col
+                    })
+                    .count(),
+                1,
+                "missing or repeated raw call {name} at {line}:{col}"
+            );
+        }
+        let shadow = raw_file(store, SHADOW);
+        assert!(shadow.references.iter().any(|r| {
+            r.reference_kind == "calls"
+                && r.reference_name == "flag"
+                && r.line == 6
+                && r.column == 11
+        }));
+        for f in [caller, shadow, raw_file(store, COMMON)] {
+            assert!(
+                !f.edges.iter().any(|e| {
+                    e.metadata["basis"] == BASIS || e.metadata["basis"] == IMPORT_BASIS
+                }),
+                "derived source-set evidence must never enter the raw cache"
+            );
+        }
+    }
+
+    fn verify_public_callers(store: &Store, snapshot: &Snapshot) {
+        let target = snapshot
+            .files
+            .iter()
+            .find(|f| f.path == COMMON)
+            .unwrap()
+            .nodes
+            .iter()
+            .find(|n| n.qualified_name == "demo.policy::enabled")
+            .unwrap();
+        for operation in ["callers", "impact"] {
+            let public = store
+                .query(
+                    Some("multi"),
+                    operation,
+                    &json!({"symbol":target.id,"depth":1}),
+                )
+                .unwrap();
+            assert_eq!(public["root"]["id"], target.id);
+            assert_eq!(public["truncated"], false);
+            let edges = public["edges"].as_array().unwrap();
+            for (name, line, col) in [("fixed", 8, 11), ("fixedFalse", 11, 17)] {
+                let owner = snapshot
+                    .files
+                    .iter()
+                    .find(|f| f.path == CALLER)
+                    .unwrap()
+                    .nodes
+                    .iter()
+                    .find(|n| n.name == name && n.kind == "function")
+                    .unwrap();
+                assert!(
+                    edges.iter().any(|e| {
+                        e["from"]["id"] == owner.id
+                            && e["to"]["id"] == target.id
+                            && e["kind"] == "calls"
+                            && e["provenance"] == "heuristic"
+                            && e["line"] == json!(line)
+                            && e["column"] == json!(col)
+                    }),
+                    "{operation} missing {name} {line}:{col}: {public}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn common_primitive_alias_calls_and_two_actual_source_sets_remain_distinct() {
+        let directory = tempdir().unwrap();
+        let root = directory.path();
+        for (path, body) in [
+            (COMMON, EXPECT),
+            (JVM, JVM_SOURCE),
+            (ANDROID, ANDROID_SOURCE),
+            (CALLER, CALLER_SOURCE),
+            (SHADOW, SHADOW_SOURCE),
+            (DECOY, INDEPENDENT_SOURCE),
+        ] {
+            put(root, path, body);
+        }
+        let mut store = Store::memory().unwrap();
+        let baseline = publish(root, &mut store);
+        let wanted = expected_actuals();
+        assert_eq!(actual_rows(&baseline), wanted);
+        assert_eq!(call_rows(&baseline), expected_calls());
+        verify_raw_call_sites(&store);
+        verify_public_callers(&store, &baseline);
+        assert!(baseline.files.iter().all(|f| f.source.is_none()));
+        let raw_caller = raw_file(&store, CALLER);
+        let raw_shadow = raw_file(&store, SHADOW);
+        let raw_common = raw_file(&store, COMMON);
+
+        // Explicit public actual syntax is a legal Kotlin declaration and
+        // equivalent visibility. This narrow source certificate recognizes
+        // only one modifier, so withhold just that Android declaration.
+        // Do not infer platform execution or weaken the source policy.
+        put(
+            root,
+            ANDROID,
+            &ANDROID_SOURCE.replace("actual fun enabled", "public actual fun enabled"),
+        );
+        let changed = publish(root, &mut store);
+        let mut reduced = wanted.clone();
+        assert!(reduced.remove(&(
+            "demo.policy::enabled".into(),
+            ANDROID.into(),
+            "androidMain".into(),
+            3,
+            0
+        )));
+        assert_eq!(actual_rows(&changed), reduced);
+        assert_eq!(call_rows(&changed), expected_calls());
+        assert_eq!(raw_file(&store, CALLER), raw_caller);
+        assert_eq!(raw_file(&store, SHADOW), raw_shadow);
+        assert_eq!(raw_file(&store, COMMON), raw_common);
+        verify_public_callers(&store, &changed);
+        assert_eq!(publish(root, &mut Store::memory().unwrap()), changed);
+
+        put(root, ANDROID, ANDROID_SOURCE);
+        let restored = publish(root, &mut store);
+        assert_eq!(restored, baseline);
+        assert_eq!(publish(root, &mut Store::memory().unwrap()), baseline);
+        let noop = index(&mut store, root, "multi", &IndexOptions::default()).unwrap();
+        assert!(!noop.published && noop.revision == baseline.revision);
+    }
+}

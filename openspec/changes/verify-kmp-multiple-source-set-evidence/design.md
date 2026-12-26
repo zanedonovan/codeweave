@@ -1,0 +1,9 @@
+## Source contract
+
+The authored fixture declares three common functions with ordinary Int, Boolean, Long and nullable String signatures. Separate JVM and Android source files declare matching actual functions; the independent module has ordinary same-named decoys. No Gradle target or executed implementation is inferred. A common consumer explicitly imports enabled as flag and makes direct positional Int/Boolean literal calls; valid named, variable, Long and nullable argument forms remain outside this bounded source-call profile. A separate consumer shadows the imported alias with a function-typed parameter. The explicit public actual modifier is valid Kotlin syntax and equivalent visibility; the narrow source profile only recognizes one modifier, so it conservatively withholds that one Android declaration certificate rather than expanding its authority.
+
+## Verification
+
+Require all distinct expected common-to-platform source references, exact source-set metadata, no duplicate or cross-module relation, and common caller raw sites at exact coordinates. Compare only the intended existing KMP source certificate edges; public callers and Impact must corroborate positive common endpoints. Raw cache must not contain derived KMP relationships. Edit the Android function with explicit visibility, check isolated retraction and retained common calls/raw identities, fresh/warm equality, restore exact snapshot and no-op. The fixture is source-only; a separate compiler-only review, if available, may compile each explicitly selected JVM source set and the compatible public syntax, but does not confer Gradle, Android or runtime verification.
+
+Selected mutation candidate: make the role parser explicitly admit public actual with multiple modifiers; the precise isolated retraction assertion must fail. No production mutation committed. No coverage percentage or original-body gain without measured current hosted evidence.
