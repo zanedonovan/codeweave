@@ -72,6 +72,9 @@ class RuntimeRegistry(unittest.TestCase):
                 raw[F.CP.COUNT_NAME]=b''.join(F.canonical({'title':r['title'],'calls':(context_calls or {}).get((label,r['title']),r['expect_sites'])})+b'\n' for r in expected)
             if F.is_navigation_mixed(profile):
                 raw[F.GP.COUNT_NAME]=b''.join(F.canonical({'title':r['title'],'calls':(context_calls or {}).get((label,r['title']),r['expect_sites'])})+b'\n' for r in expected)
+            if F.is_checkout(profile):
+                raw[F.XP.COUNT_NAME]=b''.join(F.canonical({'title':r['title'],'calls':(context_calls or {}).get((label,r['title']),r['expect_sites']+F.XL.hook_count(r))})+b'\n' for r in expected)
+                raw['fixture.gitconfig']=F.XL.GIT_CONFIG
             fixture=None
             if profile=='project_config':
                 raw['fixture.package.json']=self.config_package;fixture={'package_sha256':F.Q.sha(self.config_package)}
@@ -83,6 +86,7 @@ class RuntimeRegistry(unittest.TestCase):
             if fixture is not None:lanes[-1]['project_config_fixture']=fixture
             if F.needs_source_audit(profile):lanes[-1]['source_inventory']={'native_source_absent':True} if label=='native' else {'reference_source_link':str(self.up.resolve()/'src')}
             if F.is_context(profile):lanes[-1]['context_environment']=F.CL.environment(root,'default')
+            if F.is_checkout(profile):lanes[-1].update(checkout_environment=F.XL.environment(root),checkout_member_path=str(root.parent/'codeweave'))
             if F.is_navigation_mixed(profile):
                 graph=root.parent/'graph-query-probe' if label=='native' else None
                 lanes[-1]['graph_environment']=F.GL.environment(root,graph)
@@ -92,6 +96,7 @@ class RuntimeRegistry(unittest.TestCase):
             raw_maps[label]=base.checked_cases(result,rc,'',root.parent,len(expected),tuple(spec['sources']))
             if F.is_context(profile):raw_maps[label]=F.CL.augment(raw_maps[label],raw[F.CP.COUNT_NAME],expected)
             if F.is_navigation_mixed(profile):raw_maps[label]=F.GL.augment(raw_maps[label],raw[F.GP.COUNT_NAME],expected)
+            if F.is_checkout(profile):raw_maps[label]=F.XL.augment(raw_maps[label],raw[F.XP.COUNT_NAME],expected)
         if profile=='receiver':
             binder=F.load('test_runtime_binder',F.V/'resolution_bodies/run.py');rows=binder.bind(expected,raw_maps['reference'],raw_maps['native'])
         elif 'sites' in spec:
@@ -118,11 +123,74 @@ class RuntimeRegistry(unittest.TestCase):
             bundle['context_audit']={'synthetic':True};bundle['context_retention']='default';bundle['report'].update(source_sha256=spec['sources'],scope=F.CP.SCOPE,context_retention='default')
         if F.is_navigation_mixed(profile):
             bundle['mixed_audit']={'synthetic':True};bundle['report'].update(source_sha256=spec['sources'],scope=F.GP.SCOPE,graph_probe_sha256=F.mixed_hash(binding,self.stamp))
+        if F.is_checkout(profile):
+            bundle['checkout_audit']={'synthetic':True};bundle['report'].update(source_sha256=spec['sources'],scope=spec['scope'])
         return bundle,sites
 
     def validate(self,profile,bundle,sites,other=(),subject=None):
-        with patch.object(F,'input_fence',return_value=self.fence),patch.object(F,'driver_hashes',return_value=self.drivers),patch.object(F,'assertion_spans',return_value=bundle['assertion_spans']),patch.dict(F.PACKAGE,{'package.json':F.Q.sha(self.config_package)}),patch.object(F,'extraction_audit',return_value={'synthetic':True}),patch.object(F,'graph_audit',return_value={'synthetic':True}),patch.object(F,'route_audit',return_value={'synthetic':True}),patch.object(F,'utility_audit',return_value={'synthetic':True}),patch.object(F,'core_audit',return_value={'synthetic':True}),patch.object(F,'context_audit',return_value={'synthetic':True}),patch.object(F,'navigation_mixed_audit',return_value={'synthetic':True}):
+        with patch.object(F,'input_fence',return_value=self.fence),patch.object(F,'driver_hashes',return_value=self.drivers),patch.object(F,'assertion_spans',return_value=bundle['assertion_spans']),patch.dict(F.PACKAGE,{'package.json':F.Q.sha(self.config_package)}),patch.object(F,'extraction_audit',return_value={'synthetic':True}),patch.object(F,'graph_audit',return_value={'synthetic':True}),patch.object(F,'route_audit',return_value={'synthetic':True}),patch.object(F,'utility_audit',return_value={'synthetic':True}),patch.object(F,'core_audit',return_value={'synthetic':True}),patch.object(F,'context_audit',return_value={'synthetic':True}),patch.object(F,'navigation_mixed_audit',return_value={'synthetic':True}),patch.object(F,'checkout_audit',return_value={'synthetic':True}):
             return F.validate(bundle,profile=profile,stamp=self.stamp,member=subject if F.is_probe(profile) or F.is_navigation_mixed(profile) else self.member,sites=sites,other=other,up=self.up,exe=self.exe,reference_build=self.build if profile=='project_config' else None,graph_exe=self.exe if F.is_navigation_mixed(profile) else None)
+
+    def test_checkout_caught_transport_refusal_is_not_a_raw_assertion_pair(self):
+        profile='checkout-scope-synthetic'
+        expected=[dict(file='extraction.test.ts',line=l,title=t,expect_sites=1,condition=None,parameter_id=None,parameter_origin=None)
+                  for l,t in [(7258,'Caught transport'),(7279,'Caught CLI exit'),(7296,'Caught unsupported'),(7310,'Genuine native mismatch')]]
+        spec=dict(F.PROFILES[F.XP.SCOPE_NAME],sites={'extraction':[7258,7279,7296,7310]},count=4,declarations=4,
+                  manifest=F.Q.sha(F.canonical(sorted(expected,key=lambda x:(x['file'],x['title'])))))
+        matchers={('extraction.test.ts',r['line']):[{'matcher_start':[r['line']+1,5],'matcher_end':[r['line']+1,12]}] for r in expected}
+        failures={r['title']:f"AssertionError: expected [Function] to not throw an error\n at /tmp/runtime-fixture/native/__tests__/extraction.test.ts:{r['line']+1}:5" for r in expected}
+        with patch.dict(F.PROFILES,{profile:spec}):
+            b,s=self.fixture(profile,failures,expected,matchers)
+            raw=b['lanes'][1]['raw'];reporter=json.loads(F.unblob(raw['result.json']))
+            markers={'Caught transport':'BROKEN_CHECKOUT_TRANSPORT: invalid JSON',
+                     'Caught CLI exit':'CHECKOUT_CLI_NONZERO: exit 7: refused',
+                     'Caught unsupported':'UNSUPPORTED_CHECKOUT_DIRECTORY_EXPORT'}
+            for case in reporter['testResults'][0]['assertionResults']:
+                # Existing short failure summary and original first matcher
+                # frame remain byte-identical; only the full raw reporter
+                # exposes the caught facade error in a later failure message.
+                if case['fullName'] in markers:case['failureMessages'].append(markers[case['fullName']])
+            raw['result.json']=encoded(F.canonical(reporter))
+            accepted,excluded=self.validate(profile,b,s)
+            self.assertEqual(set(accepted),{('__tests__/extraction.test.ts',7310)})
+            self.assertEqual(accepted['__tests__/extraction.test.ts',7310]['native_raw'],'failed')
+            self.assertEqual(set(excluded),{('__tests__/extraction.test.ts',7258),('__tests__/extraction.test.ts',7279),('__tests__/extraction.test.ts',7296)})
+            for k,group in excluded.items():
+                row=group[0];self.assertEqual(row['native_raw'],'failed')
+                self.assertEqual(row['native_outcome']['observed_body_assertion_calls'],1)
+                self.assertFalse(row['assertion_qualified'])
+                self.assertEqual(row['qualification_reason'],
+                    'checkout CLI nonzero exit; product disposition unqualified' if k[1]==7279 else 'checkout transport unavailable or invariant refused')
+
+    def test_checkout_setup_assertion_cannot_qualify_body_and_git_scope_is_bound(self):
+        profile='checkout-sync-synthetic'
+        expected=[dict(file='sync.test.ts',line=l,title=t,expect_sites=1,condition=None,parameter_id=None,parameter_origin=None)
+                  for l,t in [(481,'Synthetic red'),(588,'Setup-only assertion'),(603,'Body green'),(619,'Zero native')]]
+        spec=dict(F.PROFILES[F.XP.SYNC_NAME],sites={'sync':[481,588,603,619]},count=4,declarations=4,
+                  manifest=F.Q.sha(F.canonical(sorted(expected,key=lambda x:(x['file'],x['title'])))))
+        matchers={('sync.test.ts',r['line']):[{'matcher_start':[r['line']+1,5],'matcher_end':[r['line']+1,12]}] for r in expected}
+        failures={'Synthetic red':'AssertionError: expected 0 to be 1\n at /tmp/runtime-fixture/native/__tests__/sync.test.ts:482:5',
+                  'Setup-only assertion':'AssertionError: expected [] to contain run\n at /tmp/runtime-fixture/native/__tests__/sync.test.ts:580:5'}
+        with patch.dict(F.PROFILES,{profile:spec}):
+            b,s=self.fixture(profile,failures,expected,matchers,context_calls={
+                ('native','Setup-only assertion'):1,('native','Zero native'):0})
+            accepted,excluded=self.validate(profile,b,s)
+            self.assertEqual(set(accepted),{('__tests__/sync.test.ts',481),('__tests__/sync.test.ts',603)})
+            self.assertEqual(set(excluded),{('__tests__/sync.test.ts',588),('__tests__/sync.test.ts',619)})
+            self.assertEqual(accepted['__tests__/sync.test.ts',481]['native_raw'],'failed')
+            self.assertEqual(accepted['__tests__/sync.test.ts',603]['native_raw'],'passed')
+            for g in excluded.values():self.assertEqual(g[0]['qualification_reason'],'zero observed checkout body assertion calls (including setup-only)')
+            for fault in ('git-protocol','other-home','copy-path','git-config','foreign-source','wrong-role','wrong-audit'):
+                x=copy.deepcopy(b)
+                if fault=='git-protocol':x['lanes'][1]['checkout_environment']['GIT_ALLOW_PROTOCOL']='https'
+                elif fault=='other-home':x['lanes'][1]['checkout_environment']['HOME']='/tmp/not-bound'
+                elif fault=='copy-path':x['lanes'][1]['checkout_member_path']='/tmp/unbound'
+                elif fault=='git-config':x['lanes'][1]['raw']['fixture.gitconfig']=encoded(b'[credential]\n helper = foreign\n')
+                elif fault=='foreign-source':x['lanes'][1]['source_inventory']={'reference_source_link':'unknown'}
+                elif fault=='wrong-role':x['report']['scope']=F.XP.SCOPE_RECEIPT
+                elif fault=='wrong-audit':x['checkout_audit']={'synthetic':False}
+                with self.subTest(fault=fault),self.assertRaises((ValueError,KeyError)):self.validate(profile,x,s)
+            with self.assertRaises(ValueError):self.validate(profile,b,s,other={('__tests__/sync.test.ts',603):{}})
 
     def test_mixed_graph_qualification_requires_both_subjects_and_positive_assertions(self):
         profile='mixed-graph-synthetic'
