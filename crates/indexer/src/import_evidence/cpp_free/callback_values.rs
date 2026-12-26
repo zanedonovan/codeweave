@@ -9,6 +9,7 @@ const MAX_SITES: usize = 1024;
 pub(super) struct Value {
     pub(super) call: Call,
     pub(super) raw_key: String,
+    pub(super) implicit_tag: Option<String>,
 }
 #[derive(Default)]
 pub(super) struct Values {
@@ -145,7 +146,7 @@ fn struct_table<'t>(
     table: Node<'t>,
     src: &str,
     dialect: Dialect,
-) -> Option<(Signature, Vec<Node<'t>>)> {
+) -> Option<(Signature, Vec<Node<'t>>, Option<String>)> {
     let tag = structure.child_by_field_name("name")?;
     let fields = structure.child_by_field_name("body")?;
     if structure.kind() != "struct_specifier"
@@ -170,7 +171,7 @@ fn struct_table<'t>(
     if text(label_id, src) == text(callback_id, src) {
         return None;
     }
-    let (name, list, count) = table_initializer(table, tag, src)?;
+    let (name, list, count, implicit) = table_initializer(table, tag, src, dialect)?;
     let rows = children(list).collect::<Vec<_>>();
     if rows.len() != count || !positional_list(list, rows.len()) {
         return None;
@@ -201,7 +202,7 @@ fn struct_table<'t>(
         }
         ids.push(id);
     }
-    Some((signature, ids))
+    Some((signature, ids, implicit.then(|| text(tag, src).to_owned())))
 }
 fn label_field<'t>(label: Node<'t>, src: &str) -> Option<Node<'t>> {
     // const char *label; only one unqualified pointer and a distinct field.
@@ -259,17 +260,58 @@ fn callback_field<'t>(
     }
     Some((callback_id, signature(result_ty, params, src, dialect)?))
 }
+fn table_declaration_shape(
+    table: Node<'_>,
+    storage: Node<'_>,
+    ty: Node<'_>,
+    init: Node<'_>,
+    src: &str,
+) -> bool {
+    let parts: Vec<_> = children(table).collect();
+    let is_const = |n: Node<'_>| {
+        n.kind() == "type_qualifier" && text(n, src) == "const" && children(n).next().is_none()
+    };
+    match parts.as_slice() {
+        [s, t, d] => [*s, *t, *d] == [storage, ty, init],
+        [s, q, t, d] if is_const(*q) => [*s, *t, *d] == [storage, ty, init],
+        [s, t, q, d] if is_const(*q) => [*s, *t, *d] == [storage, ty, init],
+        _ => false,
+    }
+}
 fn table_initializer<'t>(
     table: Node<'t>,
     tag: Node<'t>,
     src: &str,
-) -> Option<(Node<'t>, Node<'t>, usize)> {
-    // A single, explicitly static, fixed array of that same complete local
-    // tag. No other objects, member roles or storage classes are inferred.
+    dialect: Dialect,
+) -> Option<(Node<'t>, Node<'t>, usize, bool)> {
+    // A single, explicitly static, optionally const fixed array of that same
+    // complete local tag. C++ permits the exact injected class name as well as
+    // explicit struct spelling; the shared header gate checks name hiding.
     let table_ty = table.child_by_field_name("type")?;
     let init = table.child_by_field_name("declarator")?;
     let storage = children(table).next()?;
-    let reference_tag = table_ty.child_by_field_name("name")?;
+    let implicit = match table_ty.kind() {
+        "struct_specifier" => {
+            let reference_tag = table_ty.child_by_field_name("name")?;
+            if reference_tag.kind() != "type_identifier"
+                || text(reference_tag, src) != text(tag, src)
+                || !children(table_ty).eq([reference_tag])
+                || !punctuation(table_ty, &["struct"])
+            {
+                return None;
+            }
+            false
+        }
+        "type_identifier"
+            if dialect == Dialect::Cpp
+                && text(table_ty, src) == text(tag, src)
+                && children(table_ty).next().is_none()
+                && punctuation(table_ty, &[]) =>
+        {
+            true
+        }
+        _ => return None,
+    };
     let array = init.child_by_field_name("declarator")?;
     let list = init.child_by_field_name("value")?;
     let name = array.child_by_field_name("declarator")?;
@@ -277,26 +319,22 @@ fn table_initializer<'t>(
     if table.kind() != "declaration"
         || storage.kind() != "storage_class_specifier"
         || text(storage, src) != "static"
-        || !children(table).eq([storage, table_ty, init])
+        || !table_declaration_shape(table, storage, table_ty, init, src)
         || !punctuation(table, &[";"])
-        || table_ty.kind() != "struct_specifier"
-        || reference_tag.kind() != "type_identifier"
-        || text(reference_tag, src) != text(tag, src)
-        || !children(table_ty).eq([reference_tag])
-        || !punctuation(table_ty, &["struct"])
         || init.kind() != "init_declarator"
         || !children(init).eq([array, list])
         || !punctuation(init, &["="])
         || array.kind() != "array_declarator"
         || name.kind() != "identifier"
         || !ident(text(name, src))
+        || (implicit && text(name, src) == text(tag, src))
         || !children(array).eq([name, extent])
         || !punctuation(array, &["[", "]"])
         || list.kind() != "initializer_list"
     {
         return None;
     }
-    Some((name, list, array_size(extent, src)?))
+    Some((name, list, array_size(extent, src)?, implicit))
 }
 fn positional_list(list: Node<'_>, count: usize) -> bool {
     if count == 0 {
@@ -352,7 +390,8 @@ fn collect(f: &GraphFile, root: Node<'_>, src: &str, dialect: Dialect) -> Option
     for item in top {
         match item.kind() {
             "declaration" if selected.is_none() => {
-                selected = Some(typed_array(item, src, dialect)?)
+                let (signature, ids) = typed_array(item, src, dialect)?;
+                selected = Some((signature, ids, None))
             }
             "function_definition"
                 if sig(item, src, dialect).is_some_and(|(_, signature)| signature.primitive()) =>
@@ -362,7 +401,7 @@ fn collect(f: &GraphFile, root: Node<'_>, src: &str, dialect: Dialect) -> Option
             _ => return None,
         }
     }
-    let (signature, ids) = selected?;
+    let (signature, ids, implicit_tag) = selected?;
     let mut extra_preprocessor = false;
     walk(root, |n| {
         if n.kind().starts_with("preproc_") && n != include {
@@ -402,6 +441,7 @@ fn collect(f: &GraphFile, root: Node<'_>, src: &str, dialect: Dialect) -> Option
                 site: Site::new(f, raw),
             },
             raw_key: crate::resolution::callback_key(raw),
+            implicit_tag: implicit_tag.clone(),
         });
     }
     Some(out)

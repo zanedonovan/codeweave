@@ -508,6 +508,13 @@ impl Evidence {
                 continue;
             };
             let site = &call.site;
+            // A plain C++ tag spelling can be hidden by an ordinary declared
+            // function of the same name in the shared primitive header.
+            if let Some(tag) = &value.implicit_tag {
+                if self.headers.get(&(call.dialect, call.header.clone())).is_some_and(|names| names.contains_key(tag)) {
+                    continue;
+                }
+            }
             if !call.signature.primitive()
                 || def.target.path == site.path
                 || covered.contains(site.path.as_str())

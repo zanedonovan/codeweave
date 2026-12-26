@@ -640,7 +640,10 @@ fn cpp_explicit_table_rejects_noncanonical_aggregate_and_ambiguous_authority() {
             "struct command {",
             "struct base {}; struct command : base {",
         ),
-        body.replace("static struct command table", "static command table"),
+        body.replace(
+            "static struct command table",
+            "static volatile command table",
+        ),
         body.replace("table[2]", "table[3]"),
         body.replace("&handle_set", "&handle_get"),
         body.replace("&handle_set", "nullptr"),
@@ -781,4 +784,152 @@ fn cpp_explicit_aggregate_table_abstains_under_compiler_authority() {
         .unwrap();
         assert_eq!(count(&st.snapshot("r").unwrap().unwrap(), "use.cpp"), 0);
     }
+}
+
+#[test]
+fn c_family_read_only_and_cpp_implicit_local_tag_tables_preserve_values() {
+    let t = tempfile::tempdir().unwrap();
+    let c = t.path().join("c");
+    let cpp = t.path().join("cpp");
+    seed_table(&c);
+    seed_cpp_table(&cpp);
+    let mut store = Store::memory().unwrap();
+    let cbase = snap(&mut store, &c);
+    assert_exact(&store, &cbase, "use.c", "impl.c", TABLE_SITES);
+    for declaration in [
+        "static const struct command table",
+        "static struct command const table",
+    ] {
+        put(
+            &c,
+            "use.c",
+            &TABLE_USE.replace("static struct command table", declaration),
+        );
+        let current = snap(&mut store, &c);
+        assert_exact(&store, &current, "use.c", "impl.c", TABLE_SITES);
+        assert_eq!(current, snap(&mut Store::memory().unwrap(), &c));
+    }
+    seed_table(&c);
+    assert_eq!(snap(&mut store, &c), cbase);
+    let mut store = Store::memory().unwrap();
+    let cppbase = snap(&mut store, &cpp);
+    assert_exact(&store, &cppbase, "use.cpp", "impl.cpp", TABLE_SITES);
+    let body = TABLE_USE.replace("callbacks.h", "callbacks.hpp");
+    for declaration in [
+        "static const struct command table",
+        "static struct command const table",
+        "static command table",
+        "static const command table",
+        "static command const table",
+    ] {
+        put(
+            &cpp,
+            "use.cpp",
+            &body.replace("static struct command table", declaration),
+        );
+        let current = snap(&mut store, &cpp);
+        assert_exact(&store, &current, "use.cpp", "impl.cpp", TABLE_SITES);
+        assert_eq!(current, snap(&mut Store::memory().unwrap(), &cpp));
+        assert!(
+            !index(&mut store, &cpp, "r", &Default::default())
+                .unwrap()
+                .published
+        );
+    }
+    seed_cpp_table(&cpp);
+    assert_eq!(snap(&mut store, &cpp), cppbase);
+}
+#[test]
+fn cpp_implicit_tag_with_header_name_hiding_abstains_without_changing_explicit_tag() {
+    let t = tempfile::tempdir().unwrap();
+    let root = t.path();
+    seed_cpp_table(root);
+    let body = TABLE_USE.replace("callbacks.h", "callbacks.hpp");
+    let mut store = Store::memory().unwrap();
+    let base = snap(&mut store, root);
+    assert_exact(&store, &base, "use.cpp", "impl.cpp", TABLE_SITES);
+    // An ordinary function in the exact header can hide the injected class
+    // name. Explicit struct spelling remains unambiguous in this profile.
+    put(
+        root,
+        "callbacks.hpp",
+        &format!("{TABLE_H}void command();\n"),
+    );
+    let explicit = snap(&mut store, root);
+    assert_exact(&store, &explicit, "use.cpp", "impl.cpp", TABLE_SITES);
+    put(
+        root,
+        "use.cpp",
+        &body.replace("static struct command table", "static const command table"),
+    );
+    let hidden = snap(&mut store, root);
+    assert_eq!(count(&hidden, "use.cpp"), 0);
+    let raw = store.raw_cache("r").unwrap();
+    let raw = &raw.iter().find(|(_, f)| f.path == "use.cpp").unwrap().1;
+    let published = hidden.files.iter().find(|f| f.path == "use.cpp").unwrap();
+    assert_eq!(
+        published
+            .references
+            .iter()
+            .filter(|r| r.reference_kind == "function_ref")
+            .collect::<Vec<_>>(),
+        raw.references
+            .iter()
+            .filter(|r| r.reference_kind == "function_ref")
+            .collect::<Vec<_>>()
+    );
+    assert_eq!(snap(&mut Store::memory().unwrap(), root), hidden);
+    put(root, "use.cpp", &body);
+    assert_eq!(snap(&mut store, root), explicit);
+    seed_cpp_table(root);
+    assert_eq!(snap(&mut store, root), base);
+}
+#[test]
+fn table_qualifiers_and_type_aliases_outside_exact_local_profile_abstain() {
+    let t = tempfile::tempdir().unwrap();
+    let root = t.path();
+    seed_cpp_table(root);
+    let body = TABLE_USE.replace("callbacks.h", "callbacks.hpp");
+    let mut store = Store::memory().unwrap();
+    let base = snap(&mut store, root);
+    for source in [
+        body.replace(
+            "static struct command table",
+            "static volatile struct command table",
+        ),
+        body.replace(
+            "static struct command table",
+            "static const volatile command table",
+        ),
+        body.replace(
+            "static struct command table",
+            "static const const command table",
+        ),
+        body.replace("static struct command table", "static const other table"),
+        body.replace(
+            "static struct command table",
+            "using alias = command;\nstatic const alias table",
+        ),
+        body.replace(
+            "static struct command table",
+            "struct command;\nstatic const command table",
+        ),
+    ] {
+        put(root, "use.cpp", &source);
+        assert_eq!(count(&snap(&mut store, root), "use.cpp"), 0, "{source}");
+        put(root, "use.cpp", &body);
+        assert_eq!(snap(&mut store, root), base);
+    }
+    let c = t.path().join("c");
+    seed_table(&c);
+    let mut store = Store::memory().unwrap();
+    let cbase = snap(&mut store, &c);
+    put(
+        &c,
+        "use.c",
+        &TABLE_USE.replace("static struct command table", "static const command table"),
+    );
+    assert_eq!(count(&snap(&mut store, &c), "use.c"), 0);
+    seed_table(&c);
+    assert_eq!(snap(&mut store, &c), cbase);
 }
