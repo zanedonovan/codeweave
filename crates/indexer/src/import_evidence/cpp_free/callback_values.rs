@@ -138,12 +138,13 @@ fn typed_array<'t>(d: Node<'t>, src: &str, dialect: Dialect) -> Option<(Signatur
     }
     Some((signature, ids))
 }
-/// C-only positional registration table with a local, complete two-field
+/// C-family positional registration table with a local, complete two-field
 /// struct. Do not infer typedefs, named/designated slots or layout from labels.
 fn struct_table<'t>(
     structure: Node<'t>,
     table: Node<'t>,
     src: &str,
+    dialect: Dialect,
 ) -> Option<(Signature, Vec<Node<'t>>)> {
     let tag = structure.child_by_field_name("name")?;
     let fields = structure.child_by_field_name("body")?;
@@ -165,7 +166,7 @@ fn struct_table<'t>(
         return None;
     }
     let label_id = label_field(*label, src)?;
-    let (callback_id, signature) = callback_field(*callback, src)?;
+    let (callback_id, signature) = callback_field(*callback, src, dialect)?;
     if text(label_id, src) == text(callback_id, src) {
         return None;
     }
@@ -228,7 +229,11 @@ fn label_field<'t>(label: Node<'t>, src: &str) -> Option<Node<'t>> {
     }
     Some(label_id)
 }
-fn callback_field<'t>(callback: Node<'t>, src: &str) -> Option<(Node<'t>, Signature)> {
+fn callback_field<'t>(
+    callback: Node<'t>,
+    src: &str,
+    dialect: Dialect,
+) -> Option<(Node<'t>, Signature)> {
     // void|int (*callback)(int,...); exact field declarator and signature.
     let result_ty = callback.child_by_field_name("type")?;
     let fun = callback.child_by_field_name("declarator")?;
@@ -252,7 +257,7 @@ fn callback_field<'t>(callback: Node<'t>, src: &str) -> Option<(Node<'t>, Signat
     {
         return None;
     }
-    Some((callback_id, signature(result_ty, params, src, Dialect::C)?))
+    Some((callback_id, signature(result_ty, params, src, dialect)?))
 }
 fn table_initializer<'t>(
     table: Node<'t>,
@@ -340,9 +345,9 @@ fn collect(f: &GraphFile, root: Node<'_>, src: &str, dialect: Dialect) -> Option
     let header = Path::new(&f.path).with_file_name(name).to_str()?.to_owned();
     let mut selected = None;
     let mut top = top.peekable();
-    if dialect == Dialect::C && top.peek().is_some_and(|n| n.kind() == "struct_specifier") {
+    if top.peek().is_some_and(|n| n.kind() == "struct_specifier") {
         let structure = top.next()?;
-        selected = Some(struct_table(structure, top.next()?, src)?);
+        selected = Some(struct_table(structure, top.next()?, src, dialect)?);
     }
     for item in top {
         match item.kind() {

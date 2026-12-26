@@ -426,8 +426,9 @@ fn c_struct_table_values_refuse_unproved_layout_and_initializer() {
         "use.cpp",
         &TABLE_USE.replace("callbacks.h", "callbacks.hpp"),
     );
-    let outside = snap(&mut Store::memory().unwrap(), &cpp);
-    assert_eq!(count(&outside, "use.cpp"), 0);
+    let mut cpp_store = Store::memory().unwrap();
+    let outside = snap(&mut cpp_store, &cpp);
+    assert_exact(&cpp_store, &outside, "use.cpp", "impl.cpp", TABLE_SITES);
 }
 
 #[test]
@@ -544,5 +545,240 @@ fn c_struct_table_values_refuse_unproved_shared_header_ambiguity_and_scip() {
             0,
             "{path}"
         );
+    }
+}
+
+fn seed_cpp_table(root: &Path) {
+    put(root, "callbacks.hpp", TABLE_H);
+    put(
+        root,
+        "impl.cpp",
+        &TABLE_IMPL.replace("callbacks.h", "callbacks.hpp"),
+    );
+    put(
+        root,
+        "use.cpp",
+        &TABLE_USE.replace("callbacks.h", "callbacks.hpp"),
+    );
+}
+
+#[test]
+fn cpp_explicit_aggregate_table_values_preserve_raw_identity_and_revision() {
+    let t = tempfile::tempdir().unwrap();
+    let root = t.path();
+    seed_cpp_table(root);
+    let mut st = Store::memory().unwrap();
+    let base = snap(&mut st, root);
+    assert_exact(&st, &base, "use.cpp", "impl.cpp", TABLE_SITES);
+    assert_eq!(snap(&mut Store::memory().unwrap(), root), base);
+    assert!(
+        !index(&mut st, root, "r", &Default::default())
+            .unwrap()
+            .published
+    );
+    let raw = st.raw_cache("r").unwrap();
+    put(root, "spannercg.json", r#"{"valueReferences":false}"#);
+    let disabled = snap(&mut st, root);
+    assert_eq!(count(&disabled, "use.cpp"), 0);
+    assert_eq!(st.raw_cache("r").unwrap(), raw);
+    let source = &raw.iter().find(|(_, f)| f.path == "use.cpp").unwrap().1;
+    let published = disabled.files.iter().find(|f| f.path == "use.cpp").unwrap();
+    assert_eq!(
+        published
+            .references
+            .iter()
+            .filter(|r| r.reference_kind == "function_ref")
+            .collect::<Vec<_>>(),
+        source
+            .references
+            .iter()
+            .filter(|r| r.reference_kind == "function_ref")
+            .collect::<Vec<_>>()
+    );
+    fs::remove_file(root.join("spannercg.json")).unwrap();
+    assert_eq!(snap(&mut st, root), base);
+    for (p, body) in [
+        ("callbacks.hpp", TABLE_H.to_owned()),
+        (
+            "impl.cpp",
+            TABLE_IMPL.replace("callbacks.h", "callbacks.hpp"),
+        ),
+        ("use.cpp", TABLE_USE.replace("callbacks.h", "callbacks.hpp")),
+    ] {
+        put(root, p, &body.replace("handle_set", "handle_new"));
+    }
+    let renamed = snap(&mut st, root);
+    assert_exact(
+        &st,
+        &renamed,
+        "use.cpp",
+        "impl.cpp",
+        &[("handle_get", 4, 13), ("handle_new", 5, 23)],
+    );
+    assert_eq!(snap(&mut Store::memory().unwrap(), root), renamed);
+    seed_cpp_table(root);
+    assert_eq!(snap(&mut st, root), base);
+}
+
+#[test]
+fn cpp_explicit_table_rejects_noncanonical_aggregate_and_ambiguous_authority() {
+    let t = tempfile::tempdir().unwrap();
+    let root = t.path();
+    seed_cpp_table(root);
+    let mut st = Store::memory().unwrap();
+    let base = snap(&mut st, root);
+    assert_exact(&st, &base, "use.cpp", "impl.cpp", TABLE_SITES);
+    let body = TABLE_USE.replace("callbacks.h", "callbacks.hpp");
+    for bad in [
+        body.replace("const char *name;", "const char *name = nullptr;"),
+        body.replace("struct command {", "struct command { public:"),
+        body.replace("void (*proc)(int);", "void (*proc)(int); void extra() {}"),
+        body.replace("void (*proc)(int);", "void (*proc)(int); int flags;")
+            .replace("handle_get }", "handle_get, 0 }")
+            .replace("&handle_set }", "&handle_set, 1 }"),
+        body.replace(
+            "struct command {",
+            "struct base {}; struct command : base {",
+        ),
+        body.replace("static struct command table", "static command table"),
+        body.replace("table[2]", "table[3]"),
+        body.replace("&handle_set", "&handle_get"),
+        body.replace("&handle_set", "nullptr"),
+        body.replace("struct command {", "struct alignas(16) command {"),
+        body.replace("struct command {", "#pragma pack(push,1)\nstruct command {")
+            .replace("};\nstatic", "};\n#pragma pack(pop)\nstatic"),
+    ] {
+        put(root, "use.cpp", &bad);
+        let blocked = snap(&mut st, root);
+        assert_eq!(count(&blocked, "use.cpp"), 0, "{bad}");
+        assert_eq!(snap(&mut Store::memory().unwrap(), root), blocked);
+        put(root, "use.cpp", &body);
+        assert_eq!(snap(&mut st, root), base);
+    }
+    put(root, "alternate.hpp", TABLE_H);
+    put(
+        root,
+        "use.cpp",
+        &body.replace("callbacks.hpp", "alternate.hpp"),
+    );
+    assert_eq!(count(&snap(&mut st, root), "use.cpp"), 0);
+    fs::remove_file(root.join("alternate.hpp")).unwrap();
+    put(root, "use.cpp", &body);
+    assert_eq!(snap(&mut st, root), base);
+    put(
+        root,
+        "decoy.cpp",
+        "static void handle_get(int v) { (void)v; }\nstatic void handle_set(int v) { (void)v; }\n",
+    );
+    assert_eq!(count(&snap(&mut st, root), "use.cpp"), 0);
+    fs::remove_file(root.join("decoy.cpp")).unwrap();
+    assert_eq!(snap(&mut st, root), base);
+    // An overload is not resolved by contextual function-pointer typing.
+    put(
+        root,
+        "callbacks.hpp",
+        &format!("{TABLE_H}void handle_get(double);\n"),
+    );
+    assert_eq!(count(&snap(&mut st, root), "use.cpp"), 0);
+    seed_cpp_table(root);
+    assert_eq!(snap(&mut st, root), base);
+    for p in ["callbacks.hpp", "impl.cpp"] {
+        put(root, ".gitignore", &format!("{p}\n"));
+        assert_eq!(count(&snap(&mut st, root), "use.cpp"), 0);
+        fs::remove_file(root.join(".gitignore")).unwrap();
+        assert_eq!(snap(&mut st, root), base);
+    }
+}
+
+#[test]
+fn cpp_aggregate_niladic_prototype_is_not_unspecified_c_function_type() {
+    let t = tempfile::tempdir().unwrap();
+    let cpp = t.path().join("cpp");
+    let c = t.path().join("c");
+    fs::create_dir_all(&cpp).unwrap();
+    fs::create_dir_all(&c).unwrap();
+    let h = TABLE_H.replace("int value", "");
+    let imp = TABLE_IMPL
+        .replace("int value", "")
+        .replace("(void)value;", "");
+    let use_ = TABLE_USE.replace("(*proc)(int)", "(*proc)()");
+    put(&cpp, "callbacks.hpp", &h);
+    put(
+        &cpp,
+        "impl.cpp",
+        &imp.replace("callbacks.h", "callbacks.hpp"),
+    );
+    put(
+        &cpp,
+        "use.cpp",
+        &use_.replace("callbacks.h", "callbacks.hpp"),
+    );
+    let mut st = Store::memory().unwrap();
+    let positive = snap(&mut st, &cpp);
+    assert_exact(&st, &positive, "use.cpp", "impl.cpp", TABLE_SITES);
+    put(&c, "callbacks.h", &h);
+    put(&c, "impl.c", &imp);
+    put(&c, "use.c", &use_);
+    assert_eq!(count(&snap(&mut Store::memory().unwrap(), &c), "use.c"), 0);
+}
+
+#[test]
+fn cpp_explicit_aggregate_table_abstains_under_compiler_authority() {
+    use prost::Message;
+    #[derive(Clone, PartialEq, Message)]
+    struct Doc {
+        #[prost(string, tag = "1")]
+        path: String,
+        #[prost(string, tag = "5")]
+        text: String,
+        #[prost(int32, tag = "6")]
+        encoding: i32,
+    }
+    #[derive(Clone, PartialEq, Message)]
+    struct Scip {
+        #[prost(message, repeated, tag = "2")]
+        docs: Vec<Doc>,
+    }
+    let t = tempfile::tempdir().unwrap();
+    let root = t.path().join("checkout");
+    seed_cpp_table(&root);
+    let mut store = Store::memory().unwrap();
+    let base = snap(&mut store, &root);
+    assert_exact(&store, &base, "use.cpp", "impl.cpp", TABLE_SITES);
+    put(
+        &root,
+        "compile_commands.json",
+        &json!([{"directory":root,"file":"use.cpp","arguments":["g++","-c","use.cpp"]}])
+            .to_string(),
+    );
+    assert_eq!(count(&snap(&mut store, &root), "use.cpp"), 0);
+    fs::remove_file(root.join("compile_commands.json")).unwrap();
+    assert_eq!(snap(&mut store, &root), base);
+    for p in ["callbacks.hpp", "impl.cpp", "use.cpp"] {
+        let artifact = t.path().join("synthetic.scip");
+        fs::write(
+            &artifact,
+            Scip {
+                docs: vec![Doc {
+                    path: p.into(),
+                    text: fs::read_to_string(root.join(p)).unwrap(),
+                    encoding: 1,
+                }],
+            }
+            .encode_to_vec(),
+        )
+        .unwrap();
+        let mut st = Store::memory().unwrap();
+        index(
+            &mut st,
+            &root,
+            "r",
+            &IndexOptions {
+                scip: vec![artifact],
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(count(&st.snapshot("r").unwrap().unwrap(), "use.cpp"), 0);
     }
 }
