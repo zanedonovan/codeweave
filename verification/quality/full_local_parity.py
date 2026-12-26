@@ -302,6 +302,15 @@ def main():
             result['fresh_checkout_sync']=sync_bundles
         except (ValueError,TypeError,KeyError,OSError,RuntimeError,AssertionError,subprocess.SubprocessError) as error:
             result['fresh_checkout_sync_error']=str(error)
+        def worktree_checkpoint(rows,bundles):
+            result['fresh_worktree_archive']=bundles
+            result.update(report(sites,rows));result['bounded_paired_declarations']=len(rows)
+            save_checkpoint(a.out,result)
+        try:
+            observed,worktree_bundles=fresh_runtime_matrix.collect_worktree(a.upstream,a.binary,binding,stamp,sites,observed,checkpoint=worktree_checkpoint)
+            result['fresh_worktree_archive']=worktree_bundles
+        except (ValueError,TypeError,KeyError,OSError,RuntimeError,AssertionError,subprocess.SubprocessError) as error:
+            result['fresh_worktree_archive_error']=str(error)
         result.update(report(sites,observed))
         result['bounded_paired_declarations']=len(observed)
 
@@ -309,6 +318,6 @@ def main():
     except (ValueError,TypeError,KeyError,OSError,subprocess.SubprocessError) as err:
         result['error']=str(err)
     save_checkpoint(a.out,result)
-    print(json.dumps({k:v for k,v in result.items() if k not in ('sites','receipt_sha256','fresh_runtime_matrix','fresh_extraction_probe','fresh_route_probe','fresh_source_utility_probe','fresh_preparse_utility_probe','fresh_core_query_probe','fresh_synthesis_archive','fresh_context_archive','fresh_mixed_graph_navigation','fresh_directory_scope','fresh_checkout_sync','rejected_reference_build')},ensure_ascii=False))
+    print(json.dumps({k:v for k,v in result.items() if k not in ('sites','receipt_sha256','fresh_runtime_matrix','fresh_extraction_probe','fresh_route_probe','fresh_source_utility_probe','fresh_preparse_utility_probe','fresh_core_query_probe','fresh_synthesis_archive','fresh_context_archive','fresh_mixed_graph_navigation','fresh_directory_scope','fresh_checkout_sync','fresh_worktree_archive','rejected_reference_build')},ensure_ascii=False))
     return 1
 if __name__=='__main__':raise SystemExit(main())

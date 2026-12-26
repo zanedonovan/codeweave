@@ -1,6 +1,11 @@
 """Exact original directory scope and sync declarations; independent archive roles."""
 SCOPE_NAME="directory-scope"
 SYNC_NAME="checkout-sync"
+WORKTREE_NAME="worktree-original"
+WORKTREE_LINES=[74,81,86,92,96,102,108,157,167,173,181,254,334,343,349,358]
+WORKTREE_SOURCE="5ac760c815f5ee55d4bdacf62729e65e25353142db070c4d363dfaff2a729330"
+WORKTREE_MANIFEST="25daf7b42b3895ff9a19dc2e6fda9cba6536046a93112e887420c5051440820f"
+WORKTREE_SCOPE="archive-cli; local topology and same-session native rmcp stdio; no cache or live-rebind equivalence"
 SCOPE_LINES=[6882,6898,6914,6932,6946,6970,7038,7064,7094,7113,7142,7166,7197,7234,7258,7279,7296]
 SYNC_LINES=[481,489,501,513,524,588,603,619,800,816,825,832]
 HOOK_ASSERTION_LINES=[588,603,619]
@@ -25,4 +30,13 @@ def profiles():
             drivers=["quality/checkout_archive_profiles.py","quality/checkout_archive_lane.py",
                      "quality/checkout_archive_audit.cjs","quality/checkout_archive_assertions.mjs",
                      "quality/context_archive_lane.py",*copies.values()],copies=copies)
+    if WORKTREE_LINES!=sorted(set(WORKTREE_LINES)):raise ValueError("duplicate worktree declaration")
+    copies={"adapter.mjs":"quality/worktree_archive_adapter.mjs","checkout-cli.mjs":"quality/checkout_cli.mjs"}
+    results[WORKTREE_NAME]=dict(subject="archive-cli",family=WORKTREE_NAME,runner="quality/checkout_archive_runner.py",
+        selector="quality/phase16_sites.cjs",sources={"worktree-detection":WORKTREE_SOURCE},sites={"worktree-detection":WORKTREE_LINES},
+        manifest=WORKTREE_MANIFEST,count=16,declarations=16,scope=WORKTREE_SCOPE,
+        aliases=("../src/sync/worktree","../src/mcp/tools","../src/index"),
+        drivers=["quality/checkout_archive_profiles.py","quality/checkout_archive_lane.py","quality/worktree_archive_assertions.mjs",
+                 "quality/worktree_archive_audit.cjs","quality/worktree_session_receipt.py","quality/context_archive_lane.py",*copies.values()],
+        copies=copies,unsupported_contracts={("worktree-detection.test.ts",254):"same live native stdio index rebind unavailable; no restarted session credit"})
     return results

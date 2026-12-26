@@ -26,6 +26,7 @@ import graph_navigation_lane as GL
 import graph_navigation_probe as GN
 import checkout_archive_profiles as XP
 import checkout_archive_lane as XL
+import worktree_session_receipt as WT
 import core_query_probe
 import route_probe
 import library_probe as L
@@ -100,12 +101,13 @@ def is_probe(profile):return is_extraction(profile) or is_route(profile) or is_u
 def is_context(profile):return PROFILES[profile].get('subject')=='archive-cli' and PROFILES[profile].get('family')=='context-navigation'
 def is_directory_scope(profile):return PROFILES[profile].get('family')==XP.SCOPE_NAME and PROFILES[profile].get('subject')=='archive-cli'
 def is_checkout_sync(profile):return PROFILES[profile].get('family')==XP.SYNC_NAME and PROFILES[profile].get('subject')=='archive-cli'
-def is_checkout(profile):return is_directory_scope(profile) or is_checkout_sync(profile)
+def is_worktree(profile):return PROFILES[profile].get('family')==XP.WORKTREE_NAME and PROFILES[profile].get('subject')=='archive-cli'
+def is_checkout(profile):return is_directory_scope(profile) or is_checkout_sync(profile) or is_worktree(profile)
 def is_graph(profile):return PROFILES[profile].get('subject')=='archive-cli' and not is_context(profile) and not is_checkout(profile)
 def is_synthesis(profile):return is_graph(profile) and PROFILES[profile].get('family')=='synthesis-graph'
 def is_navigation_mixed(profile):return PROFILES[profile].get('subject')==GP.ROLE
 def needs_source_audit(profile):return is_probe(profile) or is_graph(profile) or is_context(profile) or is_navigation_mixed(profile) or is_checkout(profile)
-def setup_bytes(profile):return XL.SETUP.read_bytes() if is_checkout(profile) else (GL.SETUP.read_bytes() if is_navigation_mixed(profile) else (CL.SETUP.read_bytes() if is_context(profile) else SETUP))
+def setup_bytes(profile):return XL.WORKTREE_SETUP.read_bytes() if is_worktree(profile) else XL.SETUP.read_bytes() if is_checkout(profile) else (GL.SETUP.read_bytes() if is_navigation_mixed(profile) else (CL.SETUP.read_bytes() if is_context(profile) else SETUP))
 def binding_key(profile):return 'mixed_subject' if is_navigation_mixed(profile) else ('subject' if is_probe(profile) else 'member')
 def copy_key(profile):return 'copied_probe_sha256' if is_probe(profile) else 'copied_member_sha256'
 def report_key(profile):return 'probe_sha256' if is_probe(profile) else 'binary_sha256'
@@ -154,7 +156,8 @@ def context_audit(profile,up,node):
 def checkout_audit(profile,up,node):
     spec=PROFILES[profile];file,=spec['sources'];raw=(up/'__tests__'/(file+'.test.ts')).read_bytes()
     Q.need(Q.sha(raw)==spec['sources'][file],'wrong checkout audit source')
-    return json.loads(subprocess.check_output([node,HERE/'checkout_archive_audit.cjs',up],input=json.dumps({'file':file+'.test.ts','source':raw.decode(),'lines':spec['sites'][file]}).encode(),timeout=30))
+    audit='worktree_archive_audit.cjs' if is_worktree(profile) else 'checkout_archive_audit.cjs'
+    return json.loads(subprocess.check_output([node,HERE/audit,up],input=json.dumps({'file':file+'.test.ts','source':raw.decode(),'lines':spec['sites'][file]}).encode(),timeout=30))
 
 def navigation_mixed_audit(profile,up,node):
     spec=PROFILES[profile];raw=(up/'__tests__/graph.test.ts').read_bytes()
@@ -420,13 +423,16 @@ def measure(profile, up, exe, member, stamp,reference_build=None,*,context_retai
             checkout_env=None
             if is_checkout(profile):
                 Q.need(copy==cwd.parent/'codeweave' and copy.resolve(strict=True)==copy,'wrong private checkout archive executable')
-                checkout_env=XL.environment(cwd)
+                checkout_env=XL.environment(cwd,is_worktree(profile))
+                Q.need(('WORKTREE_SESSION_LOG' in env)==(is_worktree(profile) and cwd.name=='native'),'foreign/missing worktree session environment')
+                if 'WORKTREE_SESSION_LOG' in checkout_env:
+                    Q.need(not (cwd/WT.SESSION_LOG).exists() and not (cwd/WT.SESSION_LOG).is_symlink(),'worktree session recorder already exists')
                 Q.need(all(env.get(k)==v for k,v in checkout_env.items()),'wrong local-only checkout environment')
                 Q.need(not (cwd/XP.COUNT_NAME).exists() and not (cwd/XP.COUNT_NAME).is_symlink(),'checkout recorder already exists')
-                Q.need(L.read_bytes(cwd/'home/.gitconfig',L.META_LIMIT)==XL.GIT_CONFIG,'changed private Git config')
+                Q.need(L.read_bytes(cwd/'home/.gitconfig',L.META_LIMIT)==XL.git_config(is_worktree(profile) or is_directory_scope(profile)),'changed private Git config')
                 allow.update(checkout_env)
             else:
-                Q.need('CHECKOUT_ASSERTIONS' not in env and 'GIT_ALLOW_PROTOCOL' not in env and 'GIT_TERMINAL_PROMPT' not in env,'foreign checkout environment')
+                Q.need('CHECKOUT_ASSERTIONS' not in env and 'GIT_ALLOW_PROTOCOL' not in env and 'GIT_TERMINAL_PROMPT' not in env and 'WORKTREE_SESSION_LOG' not in env,'foreign checkout environment')
             context_env=None
             if is_context(profile):
                 context_env=CL.environment(cwd,context_mode)
@@ -468,11 +474,16 @@ def measure(profile, up, exe, member, stamp,reference_build=None,*,context_retai
                 if is_checkout(profile):
                     try:
                         data=L.read_bytes(cwd/'home/.gitconfig',L.META_LIMIT)
-                        Q.need(data==XL.GIT_CONFIG,'changed private Git config')
+                        Q.need(data==XL.git_config(is_worktree(profile) or is_directory_scope(profile)),'changed private Git config')
                         record['raw']['fixture.gitconfig']={'sha256':Q.sha(data),'base64':base64.b64encode(data).decode()}
                         data=CL.read_counts(cwd/XP.COUNT_NAME)
                         record['raw'][XP.COUNT_NAME]={'sha256':Q.sha(data),'base64':base64.b64encode(data).decode()}
                     except (ValueError,OSError) as error:record.setdefault('raw_errors',{})[XP.COUNT_NAME]=str(error)
+                if is_worktree(profile) and cwd.name=='native':
+                    try:
+                        data=L.read_bytes(cwd/WT.SESSION_LOG,WT.LIMIT)
+                        record['raw'][WT.SESSION_LOG]={'sha256':Q.sha(data),'base64':base64.b64encode(data).decode()}
+                    except (ValueError,OSError) as error:record.setdefault('raw_errors',{})[WT.SESSION_LOG]=str(error)
                 if is_navigation_mixed(profile):
                     try:
                         data=CL.read_counts(cwd/GP.COUNT_NAME)
@@ -571,7 +582,7 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
     rows=report['cases'];validate_manifest(profile,[Q.signature(r) for r in rows])
     Q.need(sorted(map(canonical,expected))==sorted(canonical(Q.signature(r)) for r in rows),'report substituted source identity')
     owned=load('runtime_validate_owned',V/'portable_bodies/owned_vitest.py')
-    base=load('runtime_validate_lane',V/'portable_bodies/run.py');observations={};no_assertions={};frames={};roots={};checkout_refusals={}
+    base=load('runtime_validate_lane',V/'portable_bodies/run.py');observations={};no_assertions={};frames={};roots={};checkout_refusals={};worktree_refusals={}
     Q.need([r['label'] for r in bundle['lanes']]==['reference','native'],'missing or repeated runtime lanes')
     for record in bundle['lanes']:
         label=record['label'];Q.need(('copied_member_sha256' if is_probe(profile) else 'copied_probe_sha256') not in record,'ambiguous copied subject digests');ob=record['ownership'];raw={k:unblob(v) for k,v in record['raw'].items()}
@@ -582,7 +593,8 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
         if is_navigation_mixed(profile):raw_keys.add(GP.COUNT_NAME)
         if is_checkout(profile):
             raw_keys|={XP.COUNT_NAME,'fixture.gitconfig'}
-            Q.need(raw['fixture.gitconfig']==XL.GIT_CONFIG,'wrong private Git config receipt')
+            Q.need(raw['fixture.gitconfig']==XL.git_config(is_worktree(profile) or is_directory_scope(profile)),'wrong private Git config receipt')
+        if is_worktree(profile) and label=='native':raw_keys.add(WT.SESSION_LOG)
         if spec.get('requires_reference_build'):
             raw_keys.add('fixture.package.json');Q.need(Q.sha(raw['fixture.package.json'])==PACKAGE['package.json'],'wrong raw fixture package')
             fixture={'package_sha256':PACKAGE['package.json']}
@@ -603,7 +615,7 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
             if graph_copy is not None:Q.need(record['copied_graph_probe_path']==str(graph_copy) and record['copied_graph_probe_sha256']==mixed_hash(member,stamp),'wrong actual graph probe copy')
         else:Q.need(not(set(record)&mixed_fields),'foreign mixed copy receipt')
         if is_checkout(profile):
-            Q.need(record['checkout_environment']==XL.environment(root) and record['checkout_member_path']==str(root.parent/'codeweave'),'wrong actual checkout copy or local-only Git environment')
+            Q.need(record['checkout_environment']==XL.environment(root,is_worktree(profile)) and record['checkout_member_path']==str(root.parent/'codeweave'),'wrong actual checkout copy or local-only Git environment')
         else:Q.need('checkout_environment' not in record and 'checkout_member_path' not in record,'foreign checkout receipt')
         if is_context(profile):Q.need(record['context_environment']==CL.environment(root,'default'),'wrong actual context environment')
         else:Q.need('context_environment' not in record,'foreign context environment')
@@ -626,6 +638,8 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
             checkout_refusals[label]={(Path(suite['name']).name,case['fullName']):reason
                 for suite in reporter['testResults'] for case in suite['assertionResults']
                 if (reason:=XL.refusal_reason(case.get('failureMessages',[]))) is not None}
+        if is_worktree(profile) and label=='native':
+            worktree_refusals=WT.classify(raw[WT.SESSION_LOG],root,expected,observations[label])
         no_assertions[label]={(Path(suite['name']).name,case['fullName']) for suite in reporter['testResults'] for case in suite['assertionResults']
                               if any(noassert(m) for m in case.get('failureMessages',[]))}
         frames[label]={(Path(suite['name']).name,case['fullName']):first_original_frame(case.get('failureMessages',[]))
@@ -670,6 +684,8 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
         if is_checkout(profile):
             refusal=checkout_refusals['reference'].get(name) or checkout_refusals['native'].get(name)
             if refusal is not None:unsupported=refusal
+        if is_worktree(profile) and name in worktree_refusals:
+            unsupported=worktree_refusals[name]
         qualified=unsupported is None and ref['status']=='passed' and ref_phase in (None,'body_asserted') and not any(name in n for n in no_assertions.values()) and (
             nat['status']=='passed' and native_phase in accepted_phase or
             nat['status']=='failed' and native_phase in red_phase and is_assertion_failure(nat)
@@ -682,12 +698,14 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
     return accepted,unqualified
 
 
-def collect(up,exe,member,stamp,sites,observed,reference_build=None,*,probe=False,route=False,utility=False,core=False,preparse=False,synthesis=False,context=False,mixed=False,directory_scope=False,checkout_sync=False,graph_exe=None,checkpoint=None):
+def collect(up,exe,member,stamp,sites,observed,reference_build=None,*,probe=False,route=False,utility=False,core=False,preparse=False,synthesis=False,context=False,mixed=False,directory_scope=False,checkout_sync=False,worktree=False,graph_exe=None,checkpoint=None):
     """Independent cohorts retain previous accepted rows and each rejection."""
-    Q.need(sum((probe,route,utility,core,preparse,synthesis,context,mixed,directory_scope,checkout_sync))<=1,"ambiguous probe role")
+    Q.need(sum((probe,route,utility,core,preparse,synthesis,context,mixed,directory_scope,checkout_sync,worktree))<=1,"ambiguous probe role")
     observed=dict(observed);bundles={}
     for profile in PROFILES:
-        if directory_scope:
+        if worktree:
+            if not is_worktree(profile):continue
+        elif directory_scope:
             if not is_directory_scope(profile):continue
         elif checkout_sync:
             if not is_checkout_sync(profile):continue
@@ -752,3 +770,6 @@ def collect_directory_scope(up,exe,member,stamp,sites,observed,checkpoint=None):
 
 def collect_checkout_sync(up,exe,member,stamp,sites,observed,checkpoint=None):
     return collect(up,exe,member,stamp,sites,observed,checkout_sync=True,checkpoint=checkpoint)
+
+def collect_worktree(up,exe,member,stamp,sites,observed,checkpoint=None):
+    return collect(up,exe,member,stamp,sites,observed,worktree=True,checkpoint=checkpoint)

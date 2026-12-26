@@ -9,7 +9,7 @@ The optional directory scope and sync roles MUST bind the same-attempt held arch
 
 #### Scenario: Native directory scope needs only the scanner transport
 - **WHEN** the original selected directory-scope bodies execute
-- **THEN** use actual isolated CLI index/files and scope outputs; allow the exact two grammar warmup calls only in the audited original setup and refuse all unrelated extraction APIs. Use private temporary local Git fixtures with file-only protocol, never upstream source fallback or expected-answer construction.
+- **THEN** use actual isolated CLI index/files and scope outputs; allow the exact two grammar warmup calls only in the audited original setup and refuse all unrelated extraction APIs. Use private temporary local Git fixtures with file-only protocol, never upstream source fallback or expected-answer construction. Keep automatic Git housekeeping enabled but in foreground (gc.autoDetach=false, maintenance.autoDetach=false); verify exact private config before and after the lane and refuse all adopted children as before. Do not change the sync or earlier roles.
 
 #### Scenario: An original expectation catches unavailable transport
 - **WHEN** a checkout matcher catches an adapter invariant, unsupported API, spawn failure or unstructured nonzero CLI exit in any raw failure message

@@ -61,6 +61,7 @@ class SynthesisArchive(unittest.TestCase):
             (F.collect_mixed,set(graph_navigation_profiles.profiles())),
             (F.collect_directory_scope,{checkout_archive_profiles.SCOPE_NAME}),
             (F.collect_checkout_sync,{checkout_archive_profiles.SYNC_NAME}),
+            (F.collect_worktree,{checkout_archive_profiles.WORKTREE_NAME}),
         )
         self.assertEqual(set().union(*(selected for _,selected in roles)),set(F.PROFILES))
         self.assertEqual(sum(len(selected) for _,selected in roles),len(F.PROFILES))
@@ -68,7 +69,7 @@ class SynthesisArchive(unittest.TestCase):
         for collect,selected in roles:
             with self.subTest(role=collect.__name__):
                 order=[k for k in F.PROFILES if k in selected]
-                if collect in (F.collect_context,F.collect_mixed,F.collect_directory_scope,F.collect_checkout_sync):self.assertEqual(len(order),1)
+                if collect in (F.collect_context,F.collect_mixed,F.collect_directory_scope,F.collect_checkout_sync,F.collect_worktree):self.assertEqual(len(order),1)
                 else:self.assertGreaterEqual(len(order),2)
                 accepted={k:{('synthetic-'+k,2):{'native_raw':'failed' if i==1 else 'passed'}}
                           for i,k in enumerate(order) if i not in (0,2)}

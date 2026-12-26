@@ -50,7 +50,7 @@ class CheckoutArchive(unittest.TestCase):
                         self.assertEqual(env['GIT_ALLOW_PROTOCOL'],'file')
                         self.assertEqual(env['GIT_TERMINAL_PROMPT'],'0')
                         self.assertEqual(env['GIT_CONFIG_NOSYSTEM'],'1')
-                        self.assertEqual(Path(env['GIT_CONFIG_GLOBAL']).read_bytes(),XL.GIT_CONFIG)
+                        self.assertEqual(Path(env['GIT_CONFIG_GLOBAL']).read_bytes(),XL.git_config(profile in (XP.SCOPE_NAME,XP.WORKTREE_NAME)))
                         self.assertEqual(env['CHECKOUT_ASSERTIONS'],str(lane/XP.COUNT_NAME))
                         cfg=json.loads((lane/'vitest.config.mjs').read_text().removeprefix('export default '))
                         self.assertEqual(cfg['resolve']['alias'],[{'find':a,'replacement':str(lane/'adapter.mjs')} for a in spec['aliases']] if native else [])

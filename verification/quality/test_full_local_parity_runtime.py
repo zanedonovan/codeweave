@@ -30,7 +30,7 @@ class RuntimeRegistry(unittest.TestCase):
         self.drivers={v:'b'*64 for v in set().union(*(p['copies'].values() for p in F.PROFILES.values()))}
         self.drivers['project_config/launcher.cjs']=F.Q.sha(self.config_launcher)
 
-    def fixture(self,profile,failures=None,expected=None,matchers=None,subject=None,context_calls=None):
+    def fixture(self,profile,failures=None,expected=None,matchers=None,subject=None,context_calls=None,worktree_log=None):
         if expected is None:
             source={'receiver':self.receiver,'value':self.value,'project_policy':self.policy,'project_config':self.config}[profile]
             expected=[F.Q.signature(r) for r in source['cases']]
@@ -74,7 +74,8 @@ class RuntimeRegistry(unittest.TestCase):
                 raw[F.GP.COUNT_NAME]=b''.join(F.canonical({'title':r['title'],'calls':(context_calls or {}).get((label,r['title']),r['expect_sites'])})+b'\n' for r in expected)
             if F.is_checkout(profile):
                 raw[F.XP.COUNT_NAME]=b''.join(F.canonical({'title':r['title'],'calls':(context_calls or {}).get((label,r['title']),r['expect_sites']+F.XL.hook_count(r))})+b'\n' for r in expected)
-                raw['fixture.gitconfig']=F.XL.GIT_CONFIG
+                raw['fixture.gitconfig']=F.XL.git_config(F.is_worktree(profile) or F.is_directory_scope(profile))
+                if F.is_worktree(profile) and label=='native':raw[F.WT.SESSION_LOG]=worktree_log
             fixture=None
             if profile=='project_config':
                 raw['fixture.package.json']=self.config_package;fixture={'package_sha256':F.Q.sha(self.config_package)}
@@ -86,7 +87,7 @@ class RuntimeRegistry(unittest.TestCase):
             if fixture is not None:lanes[-1]['project_config_fixture']=fixture
             if F.needs_source_audit(profile):lanes[-1]['source_inventory']={'native_source_absent':True} if label=='native' else {'reference_source_link':str(self.up.resolve()/'src')}
             if F.is_context(profile):lanes[-1]['context_environment']=F.CL.environment(root,'default')
-            if F.is_checkout(profile):lanes[-1].update(checkout_environment=F.XL.environment(root),checkout_member_path=str(root.parent/'codeweave'))
+            if F.is_checkout(profile):lanes[-1].update(checkout_environment=F.XL.environment(root,F.is_worktree(profile)),checkout_member_path=str(root.parent/'codeweave'))
             if F.is_navigation_mixed(profile):
                 graph=root.parent/'graph-query-probe' if label=='native' else None
                 lanes[-1]['graph_environment']=F.GL.environment(root,graph)
@@ -131,6 +132,37 @@ class RuntimeRegistry(unittest.TestCase):
         with patch.object(F,'input_fence',return_value=self.fence),patch.object(F,'driver_hashes',return_value=self.drivers),patch.object(F,'assertion_spans',return_value=bundle['assertion_spans']),patch.dict(F.PACKAGE,{'package.json':F.Q.sha(self.config_package)}),patch.object(F,'extraction_audit',return_value={'synthetic':True}),patch.object(F,'graph_audit',return_value={'synthetic':True}),patch.object(F,'route_audit',return_value={'synthetic':True}),patch.object(F,'utility_audit',return_value={'synthetic':True}),patch.object(F,'core_audit',return_value={'synthetic':True}),patch.object(F,'context_audit',return_value={'synthetic':True}),patch.object(F,'navigation_mixed_audit',return_value={'synthetic':True}),patch.object(F,'checkout_audit',return_value={'synthetic':True}):
             return F.validate(bundle,profile=profile,stamp=self.stamp,member=subject if F.is_probe(profile) or F.is_navigation_mixed(profile) else self.member,sites=sites,other=other,up=self.up,exe=self.exe,reference_build=self.build if profile=='project_config' else None,graph_exe=self.exe if F.is_navigation_mixed(profile) else None)
 
+    def test_worktree_original_pair_requires_actual_same_session_and_refuses_live_switch(self):
+        from test_full_local_parity_worktree_archive import session_log
+        profile='worktree-synthetic'
+        expected=[dict(file='worktree-detection.test.ts',line=l,title=t,expect_sites=1,condition=None,parameter_id=None,parameter_origin=None)
+                  for l,t in [(181,'same session'),(254,'live rebind')]]
+        spec=dict(F.PROFILES[F.XP.WORKTREE_NAME],sites={'worktree-detection':[181,254]},count=2,declarations=2,
+                  manifest=F.Q.sha(F.canonical(sorted(expected,key=lambda x:(x['file'],x['title'])))))
+        root=Path('/tmp/runtime-fixture/native')
+        with patch.dict(F.PROFILES,{profile:spec}):
+            log=session_log(root,[('same session',181,['spannercg_search','spannercg_explore']),('live rebind',254,['spannercg_status'])])
+            b,s=self.fixture(profile,expected=expected,worktree_log=log)
+            accepted,excluded=self.validate(profile,b,s)
+            self.assertEqual(set(accepted),{('__tests__/worktree-detection.test.ts',181)})
+            self.assertEqual(excluded['__tests__/worktree-detection.test.ts',254][0]['qualification_reason'],F.WT.LIVE_REBIND)
+            # Same original reporter and positive assertion count, but only
+            # one actual native call in the session: no same-session credit.
+            incomplete=session_log(root,[('same session',181,['spannercg_search']),('live rebind',254,['spannercg_status'])])
+            x=copy.deepcopy(b);x['lanes'][1]['raw'][F.WT.SESSION_LOG]=encoded(incomplete)
+            accepted,excluded=self.validate(profile,x,s)
+            self.assertFalse(accepted)
+            self.assertIn('unqualified actual worktree MCP session',excluded['__tests__/worktree-detection.test.ts',181][0]['qualification_reason'])
+            for fault in ('missing-log','reference-log','missing-environment','old-git-config','detached-maintenance','disabled-maintenance'):
+                x=copy.deepcopy(b)
+                if fault=='missing-log':del x['lanes'][1]['raw'][F.WT.SESSION_LOG]
+                elif fault=='reference-log':x['lanes'][0]['raw'][F.WT.SESSION_LOG]=encoded(log)
+                elif fault=='missing-environment':del x['lanes'][1]['checkout_environment']['WORKTREE_SESSION_LOG']
+                elif fault=='old-git-config':x['lanes'][1]['raw']['fixture.gitconfig']=encoded(F.XL.GIT_CONFIG)
+                elif fault=='detached-maintenance':x['lanes'][1]['raw']['fixture.gitconfig']=encoded(F.XL.FOREGROUND_GIT_CONFIG.replace(b'autoDetach=false',b'autoDetach=true'))
+                elif fault=='disabled-maintenance':x['lanes'][1]['raw']['fixture.gitconfig']=encoded(F.XL.FOREGROUND_GIT_CONFIG+b'[maintenance]\n auto=false\n')
+                with self.subTest(fault=fault),self.assertRaises((ValueError,KeyError)):self.validate(profile,x,s)
+
     def test_checkout_caught_transport_refusal_is_not_a_raw_assertion_pair(self):
         profile='checkout-scope-synthetic'
         expected=[dict(file='extraction.test.ts',line=l,title=t,expect_sites=1,condition=None,parameter_id=None,parameter_origin=None)
@@ -155,6 +187,11 @@ class RuntimeRegistry(unittest.TestCase):
             self.assertEqual(set(accepted),{('__tests__/extraction.test.ts',7310)})
             self.assertEqual(accepted['__tests__/extraction.test.ts',7310]['native_raw'],'failed')
             self.assertEqual(set(excluded),{('__tests__/extraction.test.ts',7258),('__tests__/extraction.test.ts',7279),('__tests__/extraction.test.ts',7296)})
+            for label in ('reference','native'):
+                for config in (F.XL.GIT_CONFIG,F.XL.FOREGROUND_GIT_CONFIG.replace(b'autoDetach=false',b'autoDetach=true'),F.XL.FOREGROUND_GIT_CONFIG+b'[gc]\n auto=0\n'):
+                    x=copy.deepcopy(b)
+                    next(lane for lane in x['lanes'] if lane['label']==label)['raw']['fixture.gitconfig']=encoded(config)
+                    with self.subTest(label=label,config=config),self.assertRaises(ValueError):self.validate(profile,x,s)
             for k,group in excluded.items():
                 row=group[0];self.assertEqual(row['native_raw'],'failed')
                 self.assertEqual(row['native_outcome']['observed_body_assertion_calls'],1)
@@ -180,12 +217,13 @@ class RuntimeRegistry(unittest.TestCase):
             self.assertEqual(accepted['__tests__/sync.test.ts',481]['native_raw'],'failed')
             self.assertEqual(accepted['__tests__/sync.test.ts',603]['native_raw'],'passed')
             for g in excluded.values():self.assertEqual(g[0]['qualification_reason'],'zero observed checkout body assertion calls (including setup-only)')
-            for fault in ('git-protocol','other-home','copy-path','git-config','foreign-source','wrong-role','wrong-audit'):
+            for fault in ('git-protocol','other-home','copy-path','git-config','foreground-git-config','foreign-source','wrong-role','wrong-audit'):
                 x=copy.deepcopy(b)
                 if fault=='git-protocol':x['lanes'][1]['checkout_environment']['GIT_ALLOW_PROTOCOL']='https'
                 elif fault=='other-home':x['lanes'][1]['checkout_environment']['HOME']='/tmp/not-bound'
                 elif fault=='copy-path':x['lanes'][1]['checkout_member_path']='/tmp/unbound'
                 elif fault=='git-config':x['lanes'][1]['raw']['fixture.gitconfig']=encoded(b'[credential]\n helper = foreign\n')
+                elif fault=='foreground-git-config':x['lanes'][1]['raw']['fixture.gitconfig']=encoded(F.XL.FOREGROUND_GIT_CONFIG)
                 elif fault=='foreign-source':x['lanes'][1]['source_inventory']={'reference_source_link':'unknown'}
                 elif fault=='wrong-role':x['report']['scope']=F.XP.SCOPE_RECEIPT
                 elif fault=='wrong-audit':x['checkout_audit']={'synthetic':False}
