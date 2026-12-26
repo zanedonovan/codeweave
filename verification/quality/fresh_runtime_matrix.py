@@ -16,6 +16,7 @@ import graph_archive_profiles
 import framework_archive_profiles
 import route_shards
 import source_utility_shards
+import preparse_utility_shards
 import core_query_shards
 import core_query_probe
 import route_probe
@@ -74,14 +75,16 @@ PROFILES.update(graph_archive_profiles.profiles())
 PROFILES.update(framework_archive_profiles.profiles())
 PROFILES.update(route_shards.profiles())
 PROFILES.update(source_utility_shards.profiles())
+PROFILES.update(preparse_utility_shards.profiles())
 PROFILES.update(core_query_shards.profiles())
 COMMON = ['quality/fresh_runtime_matrix.py','quality/runtime_assertion_spans.cjs','quality/coverage.py','portable_bodies/run.py','portable_bodies/owned_vitest.py','portable_bodies/owned_esbuild.cjs']
 
 def is_utility(profile):return PROFILES[profile].get('subject')=='library-probe' and PROFILES[profile].get('family')=='source-utility'
-def is_extraction(profile):return PROFILES[profile].get('subject')=='library-probe' and not is_utility(profile)
+def is_preparse(profile):return PROFILES[profile].get('subject')=='library-probe' and PROFILES[profile].get('family')=='preparse-utility'
+def is_extraction(profile):return PROFILES[profile].get('subject')=='library-probe' and not (is_utility(profile) or is_preparse(profile))
 def is_route(profile):return PROFILES[profile].get('subject')=='route-probe'
 def is_core(profile):return PROFILES[profile].get('subject')=='core-query-probe'
-def is_probe(profile):return is_extraction(profile) or is_route(profile) or is_utility(profile) or is_core(profile)
+def is_probe(profile):return is_extraction(profile) or is_route(profile) or is_utility(profile) or is_core(profile) or is_preparse(profile)
 def is_graph(profile):return PROFILES[profile].get('subject')=='archive-cli'
 def needs_source_audit(profile):return is_probe(profile) or is_graph(profile)
 def binding_key(profile):return 'subject' if is_probe(profile) else 'member'
@@ -117,7 +120,8 @@ def route_audit(profile,up,node):
 def utility_audit(profile,up,node):
     spec=PROFILES[profile];file,=spec['sources'];raw=(up/'__tests__'/(file+'.test.ts')).read_bytes()
     Q.need(Q.sha(raw)==spec['sources'][file],'wrong utility audit source')
-    return json.loads(subprocess.check_output([node,HERE/'source_utility_audit.cjs',up],input=json.dumps({'file':file+'.test.ts','source':raw.decode(),'lines':spec['sites'][file]}).encode(),timeout=30))
+    audit='preparse_utility_audit.cjs' if spec.get('family')=='preparse-utility' else 'source_utility_audit.cjs'
+    return json.loads(subprocess.check_output([node,HERE/audit,up],input=json.dumps({'file':file+'.test.ts','source':raw.decode(),'lines':spec['sites'][file]}).encode(),timeout=30))
 
 def core_audit(profile,up,node):
     spec=PROFILES[profile];file,=spec['sources'];raw=(up/'__tests__'/(file+'.test.ts')).read_bytes()
@@ -310,7 +314,7 @@ def measure(profile, up, exe, member, stamp,reference_build=None):
         bundle['assertion_spans']=assertion_spans(profile,up,node,bundle['expected'])
         if is_extraction(profile):bundle['extraction_audit']=extraction_audit(profile,up,node)
         if is_route(profile):bundle['route_audit']=route_audit(profile,up,node)
-        if is_utility(profile):bundle['utility_audit']=utility_audit(profile,up,node)
+        if is_utility(profile) or is_preparse(profile):bundle['utility_audit']=utility_audit(profile,up,node)
         if is_core(profile):bundle['core_audit']=core_audit(profile,up,node)
         if is_graph(profile):bundle['graph_audit']=graph_audit(profile,up,node)
         bundle['driver_sha256']=driver_hashes(profile,stamp['commit'])
@@ -365,7 +369,7 @@ def measure(profile, up, exe, member, stamp,reference_build=None):
         def guarded(*a,**kw):return old_lane(*a,**kw,vitest_runner=actual)
         lane.lane=guarded
         try:
-            if is_graph(profile) or is_route(profile) or is_utility(profile) or is_core(profile):bundle['report']=runner.run(up,exe,bundle['expected'],profile)
+            if is_graph(profile) or is_route(profile) or is_utility(profile) or is_core(profile) or is_preparse(profile):bundle['report']=runner.run(up,exe,bundle['expected'],profile)
             elif is_probe(profile):bundle['report']=runner.run(up,exe,bundle['expected'])
             else:bundle['report']=runner.run(up,exe)
         finally:lane.lane=old_lane
@@ -404,7 +408,7 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
     Q.need(bundle['assertion_spans']==spans,'original matcher spans changed')
     if is_extraction(profile):Q.need(bundle['extraction_audit']==extraction_audit(profile,up.resolve(),node),'original extraction API closure changed')
     if is_route(profile):Q.need(bundle['route_audit']==route_audit(profile,up.resolve(),node),'original route API closure changed')
-    if is_utility(profile):Q.need(bundle['utility_audit']==utility_audit(profile,up.resolve(),node),'original utility API closure changed')
+    if is_utility(profile) or is_preparse(profile):Q.need(bundle['utility_audit']==utility_audit(profile,up.resolve(),node),'original utility API closure changed')
     if is_core(profile):Q.need(bundle['core_audit']==core_audit(profile,up.resolve(),node),'original core API closure changed')
     if is_graph(profile):Q.need(bundle['graph_audit']==graph_audit(profile,up.resolve(),node),'original graph API closure changed')
     by_declaration={(r['file'],r['line']):r['matchers'] for r in spans}
@@ -412,7 +416,7 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
     Q.need(report['upstream']==Q.PIN and report[report_key(profile)]==binding_hash(profile,member),'wrong runtime subject/reference')
     if is_extraction(profile):Q.need(report['scope']=='candidate-library-probe (not packaged CLI)' and report['source_sha256']==spec['sources']['extraction'],'wrong library report scope/source')
     if is_route(profile):Q.need(report['scope']=='candidate-route-probe (not packaged CLI or extraction probe)' and report['source_sha256']==spec['sources'],'wrong route report scope/source')
-    if is_utility(profile):Q.need(report['scope']=='candidate-library-probe source utilities (not packaged CLI)' and report['source_sha256']==spec['sources'],'wrong utility report scope/source')
+    if is_utility(profile) or is_preparse(profile):Q.need(report['scope']=='candidate-library-probe source utilities (not packaged CLI)' and report['source_sha256']==spec['sources'],'wrong utility report scope/source')
     if is_core(profile):Q.need(report['scope']=='candidate-core-query-probe query syntax and ranking (not packaged CLI)' and report['source_sha256']==spec['sources'],'wrong core report scope/source')
     if is_graph(profile):Q.need(report['scope']=='archive-cli; source-driven project graph navigation (not library probe)' and report['source_sha256']==spec['sources'],'wrong graph report scope/source')
     if spec.get('requires_reference_build'):
@@ -492,16 +496,18 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
     accepted={};unqualified={}
     for k,g in groups.items():
         if not all(x['assertion_qualified'] for x in g):unqualified[k]=g;continue
-        accepted[k]={'profile':profile+('-runtime-core-query-probe' if is_core(profile) else ('-runtime-route-probe' if is_route(profile) else ('-runtime-library-probe' if (is_extraction(profile) or is_utility(profile)) else '-runtime-archive'))),'reference':'passed','native_raw':'passed' if all(x['native_raw']=='passed' for x in g) else 'failed','invocations':g}
+        accepted[k]={'profile':profile+('-runtime-core-query-probe' if is_core(profile) else ('-runtime-route-probe' if is_route(profile) else ('-runtime-library-probe' if (is_extraction(profile) or is_utility(profile) or is_preparse(profile)) else '-runtime-archive'))),'reference':'passed','native_raw':'passed' if all(x['native_raw']=='passed' for x in g) else 'failed','invocations':g}
     return accepted,unqualified
 
 
-def collect(up,exe,member,stamp,sites,observed,reference_build=None,*,probe=False,route=False,utility=False,core=False,checkpoint=None):
+def collect(up,exe,member,stamp,sites,observed,reference_build=None,*,probe=False,route=False,utility=False,core=False,preparse=False,checkpoint=None):
     """Independent cohorts retain previous accepted rows and each rejection."""
-    Q.need(sum((probe,route,utility,core))<=1,"ambiguous probe role")
+    Q.need(sum((probe,route,utility,core,preparse))<=1,"ambiguous probe role")
     observed=dict(observed);bundles={}
     for profile in PROFILES:
-        if core:
+        if preparse:
+            if not is_preparse(profile):continue
+        elif core:
             if not is_core(profile):continue
         elif utility:
             if not is_utility(profile):continue
@@ -536,3 +542,6 @@ def collect_utility(up,exe,subject,stamp,sites,observed,checkpoint=None):
 
 def collect_core(up,exe,subject,stamp,sites,observed,checkpoint=None):
     return collect(up,exe,subject,stamp,sites,observed,core=True,checkpoint=checkpoint)
+
+def collect_preparse(up,exe,subject,stamp,sites,observed,checkpoint=None):
+    return collect(up,exe,subject,stamp,sites,observed,preparse=True,checkpoint=checkpoint)

@@ -62,6 +62,43 @@ fn utility(input: &Value) -> Result<Option<Value>, String> {
             let projection=cg_kernel::source_mask::project(string(input,"language")?,string(input,"source")?,cg_kernel::source_mask::Coordinates::Utf16);
             json!({"projection":projection.map(std::borrow::Cow::into_owned)})
         }
+        Some("language-modes")=>{
+            fields(input,&["op"],&[])?;
+            json!(cg_extract::supported_languages().collect::<Vec<_>>())
+        }
+        Some("normalize-c-family")=>{
+            use cg_extract::CFamilyRule::*;
+            fields(input,&["op","rule","source"],&[])?;
+            let source=string(input,"source")?;
+            if source.len()>4*1024*1024 {return Err("normalizer source budget exceeded".into());}
+            let rule=match string(input,"rule")? {
+                "MetalAttributes"=>MetalAttributes,
+                "CudaConstructs"=>CudaConstructs,
+                "CppClassExport"=>CppClassExport,
+                "CppInline"=>CppInline,
+                "CppMemberExport"=>CppMemberExport,
+                "CppReflection"=>CppReflection,
+                "CppInlineAnnotation"=>CppInlineAnnotation,
+                "LoneMacroLine"=>LoneMacroLine,
+                "CLeadingAttribute"=>CLeadingAttribute,
+                "CplusplusGuard"=>CplusplusGuard,
+                "CStatementMacro"=>CStatementMacro,
+                "CTrailingParameter"=>CTrailingParameter,
+                "CKernelAnnotation"=>CKernelAnnotation,
+                "CParameterizedAnnotation"=>CParameterizedAnnotation,
+                "CTypeKeywordArguments"=>CTypeKeywordArguments,
+                "CScopedDeclaration"=>CScopedDeclaration,
+                "CInitializedDeclaration"=>CInitializedDeclaration,
+                "CVaArgType"=>CVaArgType,
+                "CNamedVariadic"=>CNamedVariadic,
+                "CSandwichedAnnotation"=>CSandwichedAnnotation,
+                "CAutoInference"=>CAutoInference,
+                "strip-template"=>return Ok(Some(json!(cg_kernel::strip_cpp_template_args(source)))),
+                "recover-name"=>return Ok(Some(json!(cg_kernel::recover_mangled_cpp_name(source.into())))),
+                _=>return Err("unknown C-family utility rule".into()),
+            };
+            json!(rule.normalize(source))
+        }
         _=>return Ok(None),
     };
     Ok(Some(value))
@@ -131,6 +168,25 @@ mod tests {
         assert_eq!(invoke(json!({"op":"detect","path":path,"source":source})).unwrap(),json!({"language":cg_extract::detect_language(path,source)}));
         assert_eq!(invoke(json!({"op":"extract","path":path,"source":source})).unwrap(),
                    json!({"facts":cg_extract::extract_raw(path,source,"typescript").unwrap()}));
+    }
+    #[test]
+    fn preparse_utility_uses_actual_rules_and_modes() {
+        let src="class MYGAME_API Foo {}";
+        let a=invoke(json!({"op":"normalize-c-family","rule":"CppClassExport","source":src})).unwrap();
+        assert_eq!(a,json!(cg_extract::CFamilyRule::CppClassExport.normalize(src)));
+        assert_eq!(a.as_str().unwrap().len(),src.len());
+        assert!(!a.as_str().unwrap().contains("MYGAME_API"));
+        let cuda="__global__ void f() {}";
+        assert_eq!(invoke(json!({"op":"normalize-c-family","rule":"CudaConstructs","source":cuda})).unwrap(),json!(cg_extract::CFamilyRule::CudaConstructs.normalize(cuda)));
+        assert_eq!(invoke(json!({"op":"normalize-c-family","rule":"strip-template","source":"Foo<Bar<Baz>>"})).unwrap(),json!(cg_kernel::strip_cpp_template_args("Foo<Bar<Baz>>")));
+        let modes=invoke(json!({"op":"language-modes"})).unwrap();
+        assert_eq!(modes,json!(cg_extract::supported_languages().collect::<Vec<_>>()));
+        for x in [
+            json!({"op":"normalize-c-family","rule":"unknown","source":"x"}),
+            json!({"op":"normalize-c-family","rule":"CppClassExport","source":"x","path":"/tmp/forbidden"}),
+            json!({"op":"normalize-c-family","rule":"CppClassExport","source":1}),
+            json!({"op":"language-modes","source":"x"}),
+        ] {assert!(invoke(x).is_err());}
     }
     #[test]
     fn malformed_source_utility_requests_never_pass_as_empty_results() {

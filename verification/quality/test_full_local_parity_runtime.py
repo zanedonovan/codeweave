@@ -96,7 +96,7 @@ class RuntimeRegistry(unittest.TestCase):
             bundle['extraction_audit']={'synthetic':True};bundle['report'].update(source_sha256=spec['sources']['extraction'],scope='candidate-library-probe (not packaged CLI)')
         if F.is_route(profile):
             bundle['route_audit']={'synthetic':True};bundle['report'].update(source_sha256=spec['sources'],scope='candidate-route-probe (not packaged CLI or extraction probe)')
-        if F.is_utility(profile):
+        if F.is_utility(profile) or F.is_preparse(profile):
             bundle['utility_audit']={'synthetic':True};bundle['report'].update(source_sha256=spec['sources'],scope='candidate-library-probe source utilities (not packaged CLI)')
         if F.is_core(profile):
             bundle['core_audit']={'synthetic':True};bundle['report'].update(source_sha256=spec['sources'],scope='candidate-core-query-probe query syntax and ranking (not packaged CLI)')
@@ -165,6 +165,34 @@ class RuntimeRegistry(unittest.TestCase):
                     raw=x['lanes'][1]['raw'];cfg=json.loads(F.unblob(raw['vitest.config.mjs']).decode().removeprefix('export default '));cfg['resolve']['alias'].pop();raw['vitest.config.mjs']=encoded(b'export default '+F.canonical(cfg))
                 elif mode=='other-probe':x['lanes'][1]['copied_probe_sha256']='0'*64
                 else:other={('__tests__/strip-comments.test.ts',13)}
+                with self.subTest(mode=mode),self.assertRaises((ValueError,KeyError)):
+                    self.validate(profile,x,sites,other,subject)
+
+    def test_preparse_utility_raw_red_noassert_and_same_subject_scope(self):
+        profile='preparse-synthetic-test'
+        e=[dict(file='extraction.test.ts',line=l,title=t,expect_sites=1,condition=None,parameter_id=None,parameter_origin=None) for l,t in [(13,'Synthetic red'),(20,'Synthetic noassert'),(31,'Synthetic green')]]
+        spec=dict(F.PROFILES['c-preparse-utilities'],sites={'extraction':[13,20,31]},count=3,declarations=3,manifest=F.Q.sha(F.canonical(sorted(e,key=lambda r:(r['file'],r['title'])))))
+        binding={'scope':'candidate-library-probe','probe_sha256':'6'*64,'stamp':self.stamp}
+        matchers={('extraction.test.ts',r['line']):[{'matcher_start':[r['line']+1,5],'matcher_end':[r['line']+1,12]}] for r in e}
+        fail={'Synthetic red':'AssertionError: expected 0 to be 1\n at /tmp/runtime-fixture/native/__tests__/extraction.test.ts:14:5','Synthetic noassert':'Error: no assertions found\n at /tmp/runtime-fixture/native/__tests__/extraction.test.ts:21:5'}
+        with patch.dict(F.PROFILES,{profile:spec}):
+            b,sites=self.fixture(profile,fail,e,matchers,binding)
+            accepted,excluded=self.validate(profile,b,sites,subject=binding)
+            self.assertEqual(len(accepted),2);self.assertEqual(len(excluded),1)
+            self.assertEqual(accepted['__tests__/extraction.test.ts',13]['native_raw'],'failed')
+            self.assertEqual(accepted['__tests__/extraction.test.ts',31]['native_raw'],'passed')
+            self.assertTrue(all(v['profile'].endswith('-runtime-library-probe') for v in accepted.values()))
+            for mode in ('wrong-audit','wrong-scope','wrong-source','wrong-role','source-fallback','wrong-alias','other-probe','overlap'):
+                x=copy.deepcopy(b);subject=binding;other=()
+                if mode=='wrong-audit':x['utility_audit']={'synthetic':False}
+                elif mode=='wrong-scope':x['report']['scope']='candidate-library-probe (not packaged CLI)'
+                elif mode=='wrong-source':x['report']['source_sha256']={}
+                elif mode=='wrong-role':subject={'scope':'candidate-route-probe','probe_sha256':'6'*64,'stamp':self.stamp}
+                elif mode=='source-fallback':x['lanes'][1]['source_inventory']={'native_source_absent':False}
+                elif mode=='wrong-alias':
+                    raw=x['lanes'][1]['raw'];cfg=json.loads(F.unblob(raw['vitest.config.mjs']).decode().removeprefix('export default '));cfg['resolve']['alias'].pop();raw['vitest.config.mjs']=encoded(b'export default '+F.canonical(cfg))
+                elif mode=='other-probe':x['lanes'][1]['copied_probe_sha256']='0'*64
+                else:other={('__tests__/extraction.test.ts',13)}
                 with self.subTest(mode=mode),self.assertRaises((ValueError,KeyError)):
                     self.validate(profile,x,sites,other,subject)
 

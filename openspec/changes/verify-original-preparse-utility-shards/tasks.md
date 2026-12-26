@@ -1,0 +1,6 @@
+- [x] Pin 56 exact previously unpaired local-primary declarations and 227 static expect sites; defer four host-or-policy PR19 arrow declarations without changing census classification.
+- [x] Integrate additive bounded real SDK dispatch and independent source audit/checkpoint.
+- [x] Independent read-only prebuild review; guarded local Python role/custody regression 71/71, pinned source-only audit 56 declarations / 227 matcher sites and three negative altered-source controls. Two observer assumptions were rejected and corrected without source changes.
+- [x] Actual Rust example tests 3/3, selected compiled wrong-rule mutation caught and exact source restoration passes 3/3.
+- [x] Strict OpenSpec 256/256 isolated, 257/257 integrated and final independent evidence review.
+- [ ] Hosted same-attempt actual native/reference replay; retain raw failures and all prior qualified pairs.
