@@ -98,12 +98,14 @@ class RuntimeRegistry(unittest.TestCase):
             bundle['route_audit']={'synthetic':True};bundle['report'].update(source_sha256=spec['sources'],scope='candidate-route-probe (not packaged CLI or extraction probe)')
         if F.is_utility(profile):
             bundle['utility_audit']={'synthetic':True};bundle['report'].update(source_sha256=spec['sources'],scope='candidate-library-probe source utilities (not packaged CLI)')
+        if F.is_core(profile):
+            bundle['core_audit']={'synthetic':True};bundle['report'].update(source_sha256=spec['sources'],scope='candidate-core-query-probe query syntax and ranking (not packaged CLI)')
         if F.is_graph(profile):
             bundle['graph_audit']={'synthetic':True};bundle['report'].update(source_sha256=spec['sources'],scope='archive-cli; source-driven project graph navigation (not library probe)')
         return bundle,sites
 
     def validate(self,profile,bundle,sites,other=(),subject=None):
-        with patch.object(F,'input_fence',return_value=self.fence),patch.object(F,'driver_hashes',return_value=self.drivers),patch.object(F,'assertion_spans',return_value=bundle['assertion_spans']),patch.dict(F.PACKAGE,{'package.json':F.Q.sha(self.config_package)}),patch.object(F,'extraction_audit',return_value={'synthetic':True}),patch.object(F,'graph_audit',return_value={'synthetic':True}),patch.object(F,'route_audit',return_value={'synthetic':True}),patch.object(F,'utility_audit',return_value={'synthetic':True}):
+        with patch.object(F,'input_fence',return_value=self.fence),patch.object(F,'driver_hashes',return_value=self.drivers),patch.object(F,'assertion_spans',return_value=bundle['assertion_spans']),patch.dict(F.PACKAGE,{'package.json':F.Q.sha(self.config_package)}),patch.object(F,'extraction_audit',return_value={'synthetic':True}),patch.object(F,'graph_audit',return_value={'synthetic':True}),patch.object(F,'route_audit',return_value={'synthetic':True}),patch.object(F,'utility_audit',return_value={'synthetic':True}),patch.object(F,'core_audit',return_value={'synthetic':True}):
             return F.validate(bundle,profile=profile,stamp=self.stamp,member=subject if F.is_probe(profile) else self.member,sites=sites,other=other,up=self.up,exe=self.exe,reference_build=self.build if profile=='project_config' else None)
 
     def test_library_probe_raw_red_noassert_and_subject_isolation(self):
@@ -163,6 +165,34 @@ class RuntimeRegistry(unittest.TestCase):
                     raw=x['lanes'][1]['raw'];cfg=json.loads(F.unblob(raw['vitest.config.mjs']).decode().removeprefix('export default '));cfg['resolve']['alias'].pop();raw['vitest.config.mjs']=encoded(b'export default '+F.canonical(cfg))
                 elif mode=='other-probe':x['lanes'][1]['copied_probe_sha256']='0'*64
                 else:other={('__tests__/strip-comments.test.ts',13)}
+                with self.subTest(mode=mode),self.assertRaises((ValueError,KeyError)):
+                    self.validate(profile,x,sites,other,subject)
+
+    def test_core_query_raw_red_noassert_and_same_subject_scope(self):
+        profile='core-query-synthetic-test'
+        e=[dict(file='search-query-parser.test.ts',line=l,title=t,expect_sites=1,condition=None,parameter_id=None,parameter_origin=None) for l,t in [(13,'Synthetic red'),(20,'Synthetic noassert'),(31,'Synthetic green')]]
+        spec=dict(F.PROFILES['query-grammar'],sites={'search-query-parser':[13,20,31]},count=3,declarations=3,manifest=F.Q.sha(F.canonical(sorted(e,key=lambda r:(r['file'],r['title'])))))
+        binding={'scope':'candidate-core-query-probe','probe_sha256':'6'*64,'stamp':self.stamp}
+        matchers={('search-query-parser.test.ts',r['line']):[{'matcher_start':[r['line']+1,5],'matcher_end':[r['line']+1,12]}] for r in e}
+        fail={'Synthetic red':'AssertionError: expected 0 to be 1\n at /tmp/runtime-fixture/native/__tests__/search-query-parser.test.ts:14:5','Synthetic noassert':'Error: no assertions found\n at /tmp/runtime-fixture/native/__tests__/search-query-parser.test.ts:21:5'}
+        with patch.dict(F.PROFILES,{profile:spec}):
+            b,sites=self.fixture(profile,fail,e,matchers,binding)
+            accepted,excluded=self.validate(profile,b,sites,subject=binding)
+            self.assertEqual(len(accepted),2);self.assertEqual(len(excluded),1)
+            self.assertEqual(accepted['__tests__/search-query-parser.test.ts',13]['native_raw'],'failed')
+            self.assertEqual(accepted['__tests__/search-query-parser.test.ts',31]['native_raw'],'passed')
+            self.assertTrue(all(v['profile'].endswith('-runtime-core-query-probe') for v in accepted.values()))
+            for mode in ('wrong-audit','wrong-scope','wrong-source','wrong-role','source-fallback','wrong-alias','other-probe','overlap'):
+                x=copy.deepcopy(b);subject=binding;other=()
+                if mode=='wrong-audit':x['core_audit']={'synthetic':False}
+                elif mode=='wrong-scope':x['report']['scope']='candidate-library-probe (not packaged CLI)'
+                elif mode=='wrong-source':x['report']['source_sha256']={}
+                elif mode=='wrong-role':subject={'scope':'candidate-route-probe','probe_sha256':'6'*64,'stamp':self.stamp}
+                elif mode=='source-fallback':x['lanes'][1]['source_inventory']={'native_source_absent':False}
+                elif mode=='wrong-alias':
+                    raw=x['lanes'][1]['raw'];cfg=json.loads(F.unblob(raw['vitest.config.mjs']).decode().removeprefix('export default '));cfg['resolve']['alias'].pop();raw['vitest.config.mjs']=encoded(b'export default '+F.canonical(cfg))
+                elif mode=='other-probe':x['lanes'][1]['copied_probe_sha256']='0'*64
+                else:other={('__tests__/search-query-parser.test.ts',13)}
                 with self.subTest(mode=mode),self.assertRaises((ValueError,KeyError)):
                     self.validate(profile,x,sites,other,subject)
 

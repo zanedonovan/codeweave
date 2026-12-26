@@ -1,0 +1,77 @@
+//! Bounded verification transport for actual core query primitives; never a release executable.
+use anyhow::{ensure, Result};
+use cg_core::{context_rank::{distinctive, Ranking}, dynamic_sites, identifier_words, query_syntax};
+use serde::Deserialize;
+use serde_json::{json, Value};
+use std::io::{self, Read};
+const MAX_REQUEST: usize = 262_144;
+const MAX_STRING: usize = 60_000;
+#[derive(Deserialize)]
+#[serde(tag = "op", rename_all = "kebab-case", deny_unknown_fields)]
+enum Request {
+    Parse { input: String },
+    Distance { input: String, other: String, budget: usize },
+    Normalize { input: String },
+    Segments { input: String },
+    Prose { input: String },
+    Word { input: String },
+    Variants { input: String },
+    Distinctive { query: String },
+    Path { path: String, query: String, projects: Vec<String> },
+    Dynamic { body: String, language: String, line: u32 },
+}
+fn bounded(value: &str) -> Result<&str> {
+    ensure!(value.len() <= MAX_STRING, "core query string budget exceeded");
+    Ok(value)
+}
+fn dispatch(r: Request) -> Result<Value> {
+    Ok(match r {
+        Request::Parse { input } => serde_json::to_value(query_syntax::parse_query(bounded(&input)?))?,
+        Request::Distance { input,other,budget } => {
+            ensure!(budget<=4096,"distance budget exceeded");
+            json!(query_syntax::bounded_edit_distance(bounded(&input)?,bounded(&other)?,budget))
+        }
+        Request::Normalize { input } => json!(query_syntax::normalize_query_spelling(bounded(&input)?)),
+        Request::Segments { input } => json!(identifier_words::segments(bounded(&input)?)),
+        Request::Prose { input } => json!(identifier_words::prose(bounded(&input)?)),
+        Request::Word { input } => json!(identifier_words::normalize_word(bounded(&input)?)),
+        Request::Variants { input } => json!(identifier_words::variants(bounded(&input)?)),
+        Request::Distinctive { query } => json!(distinctive(bounded(&query)?)),
+        Request::Path { path,query,projects } => {
+            ensure!(projects.len()<=32,"project token count exceeded");
+            for p in &projects { ensure!(p.len()<=256,"project token size exceeded"); }
+            json!(Ranking::new(bounded(&query)?, &projects.into_iter().collect()).path_score(bounded(&path)?))
+        }
+        Request::Dynamic { body,language,line } => {
+            ensure!(language.len()<=32 && line>0 && line<=1_000_000,"syntax coordinate/language budget exceeded");
+            json!(dynamic_sites::scan(&language,bounded(&body)?,line))
+        }
+    })
+}
+fn parse(raw: &[u8]) -> Result<Value> {
+    ensure!(raw.len()<=MAX_REQUEST,"core query request budget exceeded");
+    dispatch(serde_json::from_slice(raw)?)
+}
+fn main() -> Result<()> {
+    let mut raw = Vec::new();
+    io::stdin().lock().take((MAX_REQUEST+1) as u64).read_to_end(&mut raw)?;
+    serde_json::to_writer(io::stdout().lock(), &parse(&raw)?)?;
+    Ok(())
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn exact_dispatch_and_bounded_input() {
+        let r = parse(br#"{"op":"parse","input":"lang:rust foo"}"#).unwrap();
+        assert_eq!(r,serde_json::to_value(query_syntax::parse_query("lang:rust foo")).unwrap());
+        let long = json!({"op":"parse","input":"foo ".repeat(5000)});
+        assert!(parse(&serde_json::to_vec(&long).unwrap()).is_ok());
+        assert!(parse(br#"{"op":"parse","input":"x","path":"/tmp"}"#).is_err());
+        assert!(parse(br#"{"op":"parse","input":"x","input":"y"}"#).is_err());
+        assert!(parse(br#"{"op":"unknown"}"#).is_err());
+        assert!(parse(&vec![0;MAX_REQUEST+1]).is_err());
+        let v = parse(br#"{"op":"path","path":"SuperBizAgentFrontend/app.js","query":"SuperBizAgent backend","projects":["superbizagent"]}"#).unwrap();
+        assert_eq!(v,json!(0));
+    }
+}

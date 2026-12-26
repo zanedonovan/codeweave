@@ -1,0 +1,229 @@
+import json,os,shutil,subprocess,tempfile,unittest
+from pathlib import Path
+from unittest.mock import patch
+import library_probe as L
+import core_query_probe as R
+import core_query_shards as S
+import extraction_shards as E
+import fresh_runtime_matrix as F
+class CoreProbeCustody(unittest.TestCase):
+    def test_exact_core_transfer_and_wrong_substitutions(self):
+        Q=L.Q;commit=Q.git(Q.ROOT,'rev-parse','HEAD').decode()
+        stamp=dict(repository='zanedonovan/codeweave',commit=commit,upstream=Q.PIN,run_id='99',run_attempt='1')
+        member={'member_sha256':'5'*64,'archive':'synthetic-not-release'}
+        base={'candidate_commit':commit,'release_member':member,'cli_sha256':'5'*64,'probe_sha256':'6'*64,'rustc':'synthetic toolchain'}
+        with tempfile.TemporaryDirectory() as work, patch.dict(os.environ,{'GITHUB_REPOSITORY':stamp['repository'],'GITHUB_SHA':commit,'GITHUB_RUN_ID':'99','GITHUB_RUN_ATTEMPT':'1','RUNNER_TEMP':work}), patch.object(Q,'clean_revision'), patch.object(R,'compiler_identity',return_value='synthetic toolchain'):
+            root=Path(work).resolve();out=root/'evidence';out.mkdir()
+            probe,log=R.paths();probe.parent.mkdir(parents=True);probe.write_bytes(b'synthetic core example')
+            artifact={'reason':'compiler-artifact','target':{'name':R.EXAMPLE,'kind':['example'],'crate_types':['bin'],'src_path':str(Q.ROOT/R.SOURCE)},'profile':{'opt_level':'3','test':False},'executable':str(probe),'package_id':'path+'+(Q.ROOT/'crates/core').as_uri()+'#cg-core@0.1.0','features':['syntax-hints'],'manifest_path':str(Q.ROOT/'crates/core/Cargo.toml')}
+            good=[artifact,{'reason':'build-finished','success':True}]
+            encode=lambda rows:('\n'.join(map(json.dumps,rows))+'\n').encode()
+            log.write_bytes(encode(good))
+            (root/'core-rustc.txt').write_text('synthetic toolchain\n')
+            (root/'core-build-rc').write_bytes(b'0\n')
+            (out/'provenance.json').write_text(json.dumps(base))
+            (out/'candidate-run.json').write_text(json.dumps(stamp))
+            os.link(probe,root/'cargo-hardlink')
+            first=R.capture(probe,log,base)
+            R.stage(out,base,probe,log,first)
+            copied,receipt=R.bind(out,member,stamp)
+            self.assertEqual(copied.read_bytes(),probe.read_bytes())
+            self.assertEqual(receipt['scope'],R.SCOPE)
+            self.assertIn('crates/core',receipt['candidate_source_objects'])
+            self.assertNotEqual(receipt['probe_sha256'],base['probe_sha256'])
+            same_route=out/'route-probe';same_route.write_bytes(copied.read_bytes())
+            with self.assertRaises(ValueError):R.bind(out,member,stamp)
+            same_route.unlink()
+            with self.assertRaises((ValueError,TypeError,KeyError,OSError)):L.bind(out,member,stamp)
+            with self.assertRaises(ValueError):R.bind(out,member,dict(stamp,run_attempt='2'))
+            with self.assertRaises(ValueError):R.bind(out,dict(member,member_sha256='0'*64),stamp)
+            bad=out/R.ERROR;bad.write_text('{}')
+            with self.assertRaises(ValueError):R.bind(out,member,stamp)
+            bad.unlink()
+            alias=root/'producer-alias';alias.symlink_to(probe)
+            with self.assertRaises(ValueError):R.capture(alias,log,base)
+            with self.assertRaises(ValueError):L.producer_digest(probe) # portable default cannot accept core
+            os.link(copied,root/'consumer-hard')
+            with self.assertRaises(ValueError):R.bind(out,member,stamp)
+            (root/'consumer-hard').unlink()
+            for p in (out/R.PROBE,out/R.LOG,out/R.RUSTC,out/R.RC,out/R.RECEIPT,out/'provenance.json',out/'candidate-run.json'):
+                old=p.read_bytes();p.write_bytes(old+b'changed')
+                with self.subTest(path=p.name),self.assertRaises((ValueError,TypeError,KeyError,OSError)):R.bind(out,member,stamp)
+                p.write_bytes(old)
+            for fault in ('duplicate','wrong-kind','wrong-path','debug','no-final','failed-final','wrong-exe','wrong-subject','wrong-feature','wrong-manifest','wrong-package','test-profile','wrong-crate-types'):
+                a=json.loads(json.dumps(artifact));rows=[a,{'reason':'build-finished','success':True}]
+                if fault=='duplicate':rows.insert(0,a)
+                elif fault=='wrong-kind':a['target']['kind']=['bin']
+                elif fault=='wrong-path':a['target']['src_path']=str(Q.ROOT/'crates/extract/examples/portable_body_probe.rs')
+                elif fault=='debug':a['profile']['opt_level']='0'
+                elif fault=='no-final':rows.pop()
+                elif fault=='failed-final':rows[-1]['success']=False
+                elif fault=='wrong-exe':a['executable']=str(root/'wrong')
+                elif fault=='wrong-subject':a['target']['name']='portable_body_probe'
+                elif fault=='wrong-feature':a['features']=[]
+                elif fault=='wrong-manifest':a['manifest_path']=str(Q.ROOT/'crates/indexer/Cargo.toml')
+                elif fault=='wrong-package':a['package_id']='path+'+(Q.ROOT/'crates/indexer').as_uri()+'#cg-indexer@0.1.0'
+                elif fault=='test-profile':a['profile']['test']=True
+                elif fault=='wrong-crate-types':a['target']['crate_types']=['lib']
+                log.write_bytes(encode(rows))
+                with self.subTest(fault=fault),self.assertRaises(ValueError):R.capture(probe,log,base)
+            log.write_bytes(encode(good))
+            with self.assertRaises(ValueError):R.capture(probe,log,dict(base,probe_sha256=first['probe_sha256']))
+            (root/'core-build-rc').write_bytes(b'7\n')
+            with self.assertRaises(ValueError):R.capture(probe,log,base)
+            (root/'core-build-rc').write_bytes(b'0\n')
+            self.assertEqual(R.capture(probe,log,base),first)
+    def test_exact_profiles_and_distinct_subject(self):
+        p=S.profiles()
+        self.assertEqual([v['count'] for v in p.values()],[23,16,9,11,3])
+        keys={(f,n) for v in p.values() for f,ls in v['sites'].items() for n in ls}
+        self.assertEqual(len(keys),62)
+        import route_shards,source_utility_shards
+        for other in (E.profiles(),route_shards.profiles(),source_utility_shards.profiles()):
+            self.assertFalse(keys & {(f,n) for v in other.values() for f,ls in v['sites'].items() for n in ls})
+        for name in p:
+            self.assertTrue(F.is_core(name));self.assertTrue(F.is_probe(name));self.assertFalse(F.is_extraction(name))
+            self.assertEqual(F.binding_key(name),'subject')
+            self.assertEqual(F.binding_hash(name,{'scope':R.SCOPE,'probe_sha256':'5'*64}),'5'*64)
+            with self.assertRaises(ValueError):F.binding_hash(name,{'scope':L.SCOPE,'probe_sha256':'5'*64})
+            with self.assertRaises(ValueError):F.binding_hash(name,{'scope':'candidate-route-probe','probe_sha256':'5'*64})
+            with self.assertRaises(ValueError):F.binding_hash(name,{'scope':R.SCOPE,'probe_sha256':'5'*64,'member_sha256':'6'*64})
+        with self.assertRaises(ValueError):F.binding_hash('extract-imports',{'scope':R.SCOPE,'probe_sha256':'5'*64})
+        bad=dict(S.SHARDS);bad['query-grammar']=bad['identifier-words']
+        with patch.object(S,'SHARDS',bad),self.assertRaises(ValueError):S.profiles()
+    def test_source_pin_rejects_before_node_execution(self):
+        with tempfile.TemporaryDirectory() as work:
+            root=Path(work);d=root/'__tests__';d.mkdir();(d/'identifier-segments.test.ts').write_text('unreviewed')
+            with self.assertRaises(ValueError):F.core_audit('identifier-words',root,Path('/nonexistent/node'))
+    def test_independent_core_rejection_keeps_prior_rows(self):
+        prior={('old',1):{'native_raw':'passed'}}
+        checkpoint=[]
+        def run_rejected(profile,*args):
+            self.assertTrue(F.is_core(profile))
+            raise ValueError('synthetic core rejected')
+        with patch.object(F,'measure',side_effect=run_rejected),patch.object(F,'validate',side_effect=ValueError('unqualified')):
+            observed,bundles=F.collect_core(None,None,{}, {}, {}, prior,checkpoint=lambda o,b:checkpoint.append((dict(o),tuple(b))))
+        self.assertEqual(observed,prior)
+        self.assertEqual(set(bundles),set(S.profiles()))
+        self.assertEqual(len(checkpoint),5)
+        self.assertTrue(all(o==prior for o,_ in checkpoint))
+        self.assertTrue(all(x['status']=='rejected' and 'qualification_error' in x for x in bundles.values()))
+
+    def test_native_source_fallback_inventory(self):
+        with tempfile.TemporaryDirectory() as work:
+            p=Path(work);up=p/'up';up.mkdir();(up/'src').mkdir();native=p/'native';native.mkdir()
+            self.assertEqual(F.source_inventory('native',native,up),{'native_source_absent':True})
+            (native/'src').symlink_to(up/'src')
+            with self.assertRaises(ValueError):F.source_inventory('native',native,up)
+            (native/'src').unlink();(native/'src').mkdir()
+            with self.assertRaises(ValueError):F.source_inventory('native',native,up)
+    def test_failed_roles_do_not_erase_earlier_pairs(self):
+        prior={('already-paired',1):{'native_raw':'passed'}}
+        for role,collect,selected in (
+            ('archive',F.collect,{k for k in F.PROFILES if not F.is_probe(k)}),
+            ('extraction',F.collect_probe,{k for k in F.PROFILES if F.is_extraction(k)}),
+            ('core',F.collect_core,{k for k in F.PROFILES if F.is_core(k)})):
+            first=next(k for k in F.PROFILES if k in selected)
+            accepted={('synthetic-'+role,2):{'native_raw':'passed'}}
+            checkpoints=[]
+            def measure(profile,*args):
+                self.assertIn(profile,selected)
+                if profile!=first:raise ValueError('synthetic independent rejection')
+                return {'profile':profile,'status':'complete'}
+            def validate(bundle,**kwargs):
+                if bundle['status']!='complete':raise ValueError('synthetic unqualified')
+                return accepted,{}
+            with patch.object(F,'measure',side_effect=measure),patch.object(F,'validate',side_effect=validate):
+                observed,bundles=collect(None,None,{}, {}, {}, prior,checkpoint=lambda o,b:checkpoints.append((dict(o),tuple(b))))
+            self.assertEqual(observed,prior|accepted)
+            self.assertEqual(set(bundles),selected)
+            self.assertEqual(len(checkpoints),len(selected))
+            self.assertTrue(all(o==prior|accepted for o,_ in checkpoints))
+            self.assertTrue(all(b['status']=='rejected' and 'qualification_error' in b for k,b in bundles.items() if k!=first))
+            prior=observed
+
+    def test_adapter_refuses_missing_and_unbridged_native_subject(self):
+        node=shutil.which("node")
+        self.assertIsNotNone(node)
+        self.assertEqual(subprocess.check_output([node,"--version"],text=True).strip(),"v24.24.0")
+        with tempfile.TemporaryDirectory() as work:
+            root=Path(work)
+            shutil.copyfile(F.HERE/"core_query_adapter.mjs",root/"adapter.mjs")
+            script=r"""
+import assert from 'node:assert/strict';
+import * as a from './adapter.mjs';
+for (const invoke of [
+  () => new a.default(), () => a.default.initSync(),
+  () => new a.ToolHandler(), () => a.deriveProjectNameTokens(),
+  () => a.getExploreOutputBudget(), () => a.getExploreBudget(),
+  () => a.scorePathRelevance('path','query',[])
+]) assert.throws(invoke,/BROKEN_PORTABLE_ADAPTER_TRANSPORT: unselected core query source API/);
+for (const invoke of [
+  () => a.parseQuery('x'), () => a.boundedEditDistance('a','b',2),
+  () => a.normalizeQuerySpelling('x'), () => a.splitIdentifierSegments('x'),
+  () => a.extractProseCandidates('x'), () => a.normalizeProseWord('x'),
+  () => a.segmentLookupVariants('x'), () => a.isDistinctiveIdentifier('x'),
+  () => a.scorePathRelevance('x','y',new Set(['z'])),
+  () => a.scanDynamicDispatch('x','go',1)
+]) assert.throws(invoke,/BROKEN_PORTABLE_ADAPTER_TRANSPORT: native core query failed/);
+"""
+            (root/"adapter-check.mjs").write_text(script)
+            cp=subprocess.run([node,root/"adapter-check.mjs"],cwd=root,env={**os.environ,"TMPDIR":work,"CODEWEAVE_BODY_BINARY":str(root/"absent-probe")},capture_output=True,timeout=30)
+            self.assertEqual(cp.returncode,0,cp.stderr.decode(errors="replace"))
+
+    def test_actual_portable_shim_core_aliases_have_no_source_fallback(self):
+        # Exercise the actual shim's setup; deliberately reject the transport,
+        # not a fabricated Vitest result or a claimed body observation.
+        import core_query_runner as runner
+        with tempfile.TemporaryDirectory() as work:
+            root=Path(work);up=root/'upstream';up.mkdir();(up/'src').mkdir();(up/'node_modules').mkdir()
+            (up/'src'/'never-read').write_text('reference source marker')
+            for name,profile in S.profiles().items():
+                base=root/name; base.mkdir()
+                def rejected(argv,**kwargs):
+                    native=base/'native'
+                    self.assertEqual(kwargs['cwd'],native)
+                    self.assertEqual(F.source_inventory('native',native,up),{'native_source_absent':True})
+                    self.assertEqual((native/'adapter.mjs').read_bytes(),(F.HERE/'core_query_adapter.mjs').read_bytes())
+                    config=json.loads((native/'vitest.config.mjs').read_text().removeprefix('export default '))
+                    self.assertEqual(config['resolve']['alias'],[{'find':a,'replacement':str(native/'adapter.mjs')} for a in profile['aliases']])
+                    self.assertEqual(config['test']['setupFiles'],['./assertions.mjs'])
+                    self.assertEqual(kwargs['env']['CODEWEAVE_BODY_BINARY'],str(root/'absent-probe'))
+                    return subprocess.CompletedProcess(argv,1,b'',b'deliberate missing native transport')
+                with self.subTest(profile=name),self.assertRaisesRegex(RuntimeError,'deliberate missing native transport'):
+                    runner.lane.lane(base,up,root/'absent-probe',True,{'fixture':b'// synthetic setup only'},pattern='^unexecuted$',expected_count=1,require_assertions=True,adapter_path=F.HERE/'core_query_adapter.mjs',alias_names=profile['aliases'],deny_source_fallback=True,vitest_runner=rejected)
+
+    def test_core_collection_follows_existing_utility_checkpoint(self):
+        import ast,full_local_parity as P
+        main=next(n for n in ast.parse(Path(P.__file__).read_text()).body if isinstance(n,ast.FunctionDef) and n.name=='main')
+        calls={}
+        for n in ast.walk(main):
+            if isinstance(n,ast.Call) and isinstance(n.func,ast.Attribute) and isinstance(n.func.value,ast.Name) and n.func.value.id=='fresh_runtime_matrix':
+                calls[n.func.attr]=n.lineno
+        self.assertLess(calls['collect_utility'],calls['collect_core'])
+
+    def test_optional_workflow_failure_does_not_abort_mandatory_step(self):
+        workflow=(L.Q.ROOT/'.github/workflows/release-candidates.yml').read_text()
+        start=workflow.index('          # Optional independent source-only core query probe;')
+        end=workflow.index('      - name: Require 335 paired original bodies',start)
+        script=workflow[start:end]
+        for mode,expected in [('compiler',7),('example',9),('marker',None)]:
+            with self.subTest(mode=mode),tempfile.TemporaryDirectory() as work:
+                root=Path(work)
+                if mode=='marker':(root/'core-build-rc').mkdir()
+                fake='rustc() { return 7; }' if mode=='compiler' else 'rustc() { printf synthetic; }'
+                fake+='\ntimeout() { return 9; }'
+                cp=subprocess.run(['bash','-c','set -euo pipefail\n'+fake+'\n'+script+'\nprintf mandatory-reached'],env={**os.environ,'RUNNER_TEMP':work},capture_output=True,timeout=10)
+                self.assertEqual(cp.returncode,0,cp.stderr.decode())
+                self.assertEqual(cp.stdout,b'mandatory-reached')
+                if expected is not None:self.assertEqual((root/'core-build-rc').read_text(),str(expected)+'\n')
+
+    def test_optional_staging_error_keeps_mandatory_decision(self):
+        import run_whole_bodies as W
+        with tempfile.TemporaryDirectory() as work:
+            root=Path(work);mandatory=root/'decision.json';mandatory.write_text('mandatory raw result')
+            (root/R.RECEIPT).write_text('partial core receipt')
+            (root/R.ERROR).mkdir() # sidecar deliberately unwritable, decision must survive.
+            W.record_core_error(root,ValueError('optional failure'))
+            self.assertEqual(mandatory.read_text(),'mandatory raw result')
+            self.assertFalse((root/R.RECEIPT).exists())

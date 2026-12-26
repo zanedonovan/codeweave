@@ -521,6 +521,13 @@ jobs:
             CARGO_TARGET_DIR="$RUNNER_TEMP/body-build" timeout --kill-after=30s 900s cargo build --locked --release -p cg-indexer --example inspect_routes --message-format=json > "$RUNNER_TEMP/route-cargo.jsonl" || rc=$?
           fi
           printf '%s\n' "$rc" > "$RUNNER_TEMP/route-build-rc" || true
+          # Optional independent source-only core query probe; never replaces the mandatory extraction example.
+          rc=0
+          rustc -vV > "$RUNNER_TEMP/core-rustc.txt" || rc=$?
+          if [[ "$rc" == 0 ]]; then
+            CARGO_TARGET_DIR="$RUNNER_TEMP/body-build" timeout --kill-after=30s 900s cargo build --locked --release -p cg-core --example core_query_probe --features syntax-hints --message-format=json > "$RUNNER_TEMP/core-cargo.jsonl" || rc=$?
+          fi
+          printf '%s\n' "$rc" > "$RUNNER_TEMP/core-build-rc" || true
       - name: Require 335 paired original bodies and preserve qualified extraction probe
         shell: bash
         run: |
@@ -539,6 +546,7 @@ jobs:
             --archive "$BODY_ARCHIVE" --checksums "$checksums" --binary "$RUNNER_TEMP/body-cli" --scala-jars "$RUNNER_TEMP/scala-compilers" \
             --probe "$RUNNER_TEMP/body-build/release/examples/portable_body_probe" --cargo-log "$RUNNER_TEMP/body-cargo.jsonl" \
             --route-probe "$RUNNER_TEMP/body-build/release/examples/inspect_routes" --route-cargo-log "$RUNNER_TEMP/route-cargo.jsonl" --route-build-rc "$RUNNER_TEMP/route-build-rc" \
+            --core-probe "$RUNNER_TEMP/body-build/release/examples/core_query_probe" --core-cargo-log "$RUNNER_TEMP/core-cargo.jsonl" --core-build-rc "$RUNNER_TEMP/core-build-rc" \
             --out "$RUNNER_TEMP/body-evidence" "${qa_args[@]}"
       - name: Bind raw evidence to this candidate workflow attempt
         if: always()

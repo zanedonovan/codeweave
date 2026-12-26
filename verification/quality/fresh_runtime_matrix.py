@@ -15,6 +15,8 @@ import extraction_shards
 import graph_archive_profiles
 import route_shards
 import source_utility_shards
+import core_query_shards
+import core_query_probe
 import route_probe
 import library_probe as L
 
@@ -70,12 +72,14 @@ PROFILES.update(extraction_shards.profiles())
 PROFILES.update(graph_archive_profiles.profiles())
 PROFILES.update(route_shards.profiles())
 PROFILES.update(source_utility_shards.profiles())
+PROFILES.update(core_query_shards.profiles())
 COMMON = ['quality/fresh_runtime_matrix.py','quality/runtime_assertion_spans.cjs','quality/coverage.py','portable_bodies/run.py','portable_bodies/owned_vitest.py','portable_bodies/owned_esbuild.cjs']
 
 def is_utility(profile):return PROFILES[profile].get('subject')=='library-probe' and PROFILES[profile].get('family')=='source-utility'
 def is_extraction(profile):return PROFILES[profile].get('subject')=='library-probe' and not is_utility(profile)
 def is_route(profile):return PROFILES[profile].get('subject')=='route-probe'
-def is_probe(profile):return is_extraction(profile) or is_route(profile) or is_utility(profile)
+def is_core(profile):return PROFILES[profile].get('subject')=='core-query-probe'
+def is_probe(profile):return is_extraction(profile) or is_route(profile) or is_utility(profile) or is_core(profile)
 def is_graph(profile):return PROFILES[profile].get('subject')=='archive-cli'
 def needs_source_audit(profile):return is_probe(profile) or is_graph(profile)
 def binding_key(profile):return 'subject' if is_probe(profile) else 'member'
@@ -83,7 +87,7 @@ def copy_key(profile):return 'copied_probe_sha256' if is_probe(profile) else 'co
 def report_key(profile):return 'probe_sha256' if is_probe(profile) else 'binary_sha256'
 def binding_hash(profile,binding):
     if is_probe(profile):
-        expected_scope=route_probe.SCOPE if is_route(profile) else L.SCOPE
+        expected_scope=core_query_probe.SCOPE if is_core(profile) else (route_probe.SCOPE if is_route(profile) else L.SCOPE)
         Q.need(binding.get('scope')==expected_scope and 'member_sha256' not in binding,'wrong library subject')
         return binding['probe_sha256']
     Q.need('probe_sha256' not in binding,'ambiguous archive subject')
@@ -111,6 +115,11 @@ def utility_audit(profile,up,node):
     spec=PROFILES[profile];file,=spec['sources'];raw=(up/'__tests__'/(file+'.test.ts')).read_bytes()
     Q.need(Q.sha(raw)==spec['sources'][file],'wrong utility audit source')
     return json.loads(subprocess.check_output([node,HERE/'source_utility_audit.cjs',up],input=json.dumps({'file':file+'.test.ts','source':raw.decode(),'lines':spec['sites'][file]}).encode(),timeout=30))
+
+def core_audit(profile,up,node):
+    spec=PROFILES[profile];file,=spec['sources'];raw=(up/'__tests__'/(file+'.test.ts')).read_bytes()
+    Q.need(Q.sha(raw)==spec['sources'][file],'wrong core audit source')
+    return json.loads(subprocess.check_output([node,HERE/'core_query_audit.cjs',up],input=json.dumps({'file':file+'.test.ts','source':raw.decode(),'lines':spec['sites'][file]}).encode(),timeout=30))
 
 def source_inventory(label,cwd,up):
     source=cwd/'src'
@@ -299,6 +308,7 @@ def measure(profile, up, exe, member, stamp,reference_build=None):
         if is_extraction(profile):bundle['extraction_audit']=extraction_audit(profile,up,node)
         if is_route(profile):bundle['route_audit']=route_audit(profile,up,node)
         if is_utility(profile):bundle['utility_audit']=utility_audit(profile,up,node)
+        if is_core(profile):bundle['core_audit']=core_audit(profile,up,node)
         if is_graph(profile):bundle['graph_audit']=graph_audit(profile,up,node)
         bundle['driver_sha256']=driver_hashes(profile,stamp['commit'])
         def execute(argv,*,cwd,env,capture_output,timeout):
@@ -352,7 +362,7 @@ def measure(profile, up, exe, member, stamp,reference_build=None):
         def guarded(*a,**kw):return old_lane(*a,**kw,vitest_runner=actual)
         lane.lane=guarded
         try:
-            if is_graph(profile) or is_route(profile) or is_utility(profile):bundle['report']=runner.run(up,exe,bundle['expected'],profile)
+            if is_graph(profile) or is_route(profile) or is_utility(profile) or is_core(profile):bundle['report']=runner.run(up,exe,bundle['expected'],profile)
             elif is_probe(profile):bundle['report']=runner.run(up,exe,bundle['expected'])
             else:bundle['report']=runner.run(up,exe)
         finally:lane.lane=old_lane
@@ -392,6 +402,7 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
     if is_extraction(profile):Q.need(bundle['extraction_audit']==extraction_audit(profile,up.resolve(),node),'original extraction API closure changed')
     if is_route(profile):Q.need(bundle['route_audit']==route_audit(profile,up.resolve(),node),'original route API closure changed')
     if is_utility(profile):Q.need(bundle['utility_audit']==utility_audit(profile,up.resolve(),node),'original utility API closure changed')
+    if is_core(profile):Q.need(bundle['core_audit']==core_audit(profile,up.resolve(),node),'original core API closure changed')
     if is_graph(profile):Q.need(bundle['graph_audit']==graph_audit(profile,up.resolve(),node),'original graph API closure changed')
     by_declaration={(r['file'],r['line']):r['matchers'] for r in spans}
     report=bundle['report'];Q.need(('binary_sha256' if is_probe(profile) else 'probe_sha256') not in report,'ambiguous report subject digests')
@@ -399,6 +410,7 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
     if is_extraction(profile):Q.need(report['scope']=='candidate-library-probe (not packaged CLI)' and report['source_sha256']==spec['sources']['extraction'],'wrong library report scope/source')
     if is_route(profile):Q.need(report['scope']=='candidate-route-probe (not packaged CLI or extraction probe)' and report['source_sha256']==spec['sources'],'wrong route report scope/source')
     if is_utility(profile):Q.need(report['scope']=='candidate-library-probe source utilities (not packaged CLI)' and report['source_sha256']==spec['sources'],'wrong utility report scope/source')
+    if is_core(profile):Q.need(report['scope']=='candidate-core-query-probe query syntax and ranking (not packaged CLI)' and report['source_sha256']==spec['sources'],'wrong core report scope/source')
     if is_graph(profile):Q.need(report['scope']=='archive-cli; source-driven project graph navigation (not library probe)' and report['source_sha256']==spec['sources'],'wrong graph report scope/source')
     if spec.get('requires_reference_build'):
         Q.need(report['package_sha256']==PACKAGE['package.json'] and report['reference_launcher_sha256']==reference_build['dist_files']['bin/codegraph.js']['sha256'],'wrong reported built reference launcher/package')
@@ -477,16 +489,18 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
     accepted={};unqualified={}
     for k,g in groups.items():
         if not all(x['assertion_qualified'] for x in g):unqualified[k]=g;continue
-        accepted[k]={'profile':profile+('-runtime-route-probe' if is_route(profile) else ('-runtime-library-probe' if (is_extraction(profile) or is_utility(profile)) else '-runtime-archive')),'reference':'passed','native_raw':'passed' if all(x['native_raw']=='passed' for x in g) else 'failed','invocations':g}
+        accepted[k]={'profile':profile+('-runtime-core-query-probe' if is_core(profile) else ('-runtime-route-probe' if is_route(profile) else ('-runtime-library-probe' if (is_extraction(profile) or is_utility(profile)) else '-runtime-archive'))),'reference':'passed','native_raw':'passed' if all(x['native_raw']=='passed' for x in g) else 'failed','invocations':g}
     return accepted,unqualified
 
 
-def collect(up,exe,member,stamp,sites,observed,reference_build=None,*,probe=False,route=False,utility=False,checkpoint=None):
+def collect(up,exe,member,stamp,sites,observed,reference_build=None,*,probe=False,route=False,utility=False,core=False,checkpoint=None):
     """Independent cohorts retain previous accepted rows and each rejection."""
-    Q.need(sum((probe,route,utility))<=1,"ambiguous probe role")
+    Q.need(sum((probe,route,utility,core))<=1,"ambiguous probe role")
     observed=dict(observed);bundles={}
     for profile in PROFILES:
-        if utility:
+        if core:
+            if not is_core(profile):continue
+        elif utility:
             if not is_utility(profile):continue
         elif route:
             if not is_route(profile):continue
@@ -516,3 +530,6 @@ def collect_route(up,exe,subject,stamp,sites,observed,checkpoint=None):
 
 def collect_utility(up,exe,subject,stamp,sites,observed,checkpoint=None):
     return collect(up,exe,subject,stamp,sites,observed,utility=True,checkpoint=checkpoint)
+
+def collect_core(up,exe,subject,stamp,sites,observed,checkpoint=None):
+    return collect(up,exe,subject,stamp,sites,observed,core=True,checkpoint=checkpoint)

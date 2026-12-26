@@ -51,7 +51,7 @@ def producer_paths(probe,log):
 def held_producer_probe(path, *, example="portable_body_probe"):
     # Cargo may link its own example outputs; only this exact verified producer path is allowed.
     root=Path(os.environ['RUNNER_TEMP']).resolve(strict=True)
-    Q.need(example in ('portable_body_probe','inspect_routes'),'unknown producer example')
+    Q.need(example in ('portable_body_probe','inspect_routes','core_query_probe'),'unknown producer example')
     Q.need(path==root/'body-build/release/examples'/example,'not the confined producer example')
     def named():
         st=path.lstat();Q.need(path.resolve(strict=True)==path and stat.S_ISREG(st.st_mode) and st.st_nlink>=1 and 0<st.st_size<=PROBE_LIMIT,'unsafe producer example');return custody.archive_stat(st)

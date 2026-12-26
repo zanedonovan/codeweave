@@ -5,6 +5,7 @@ from pathlib import Path
 import whole_body as Q
 import library_probe
 import route_probe
+import core_query_probe
 import body_controls,run_body_controls,body_dialect,run_body_dialect
 
 def commands(up,cli,probe,out):
@@ -24,12 +25,20 @@ def record_route_error(out,error):
     try:(out/route_probe.ERROR).write_text(json.dumps({'error':str(error)})+'\n')
     except OSError as write_error:print(f'Optional route receipt unavailable: {write_error}',file=sys.stderr)
 
+def record_core_error(out,error):
+    # Optional failure cannot discard the already qualified mandatory report.
+    # A partial receipt is not a valid core subject, even if the sidecar fails.
+    try:(out/core_query_probe.RECEIPT).unlink(missing_ok=True)
+    except OSError:pass
+    try:(out/core_query_probe.ERROR).write_text(json.dumps({'error':str(error)})+'\n')
+    except OSError as write_error:print(f'Optional core receipt unavailable: {write_error}',file=sys.stderr)
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     for k in ("upstream","candidate","binary","probe","out"):p.add_argument("--"+k,type=Path,required=True)
     p.add_argument("--scala-jars",type=Path,required=True,help="Directory containing both exact hash-pinned compilers")
     p.add_argument("--commit",required=True)
-    for k in ("cargo-log","archive","checksums","route-probe","route-cargo-log","route-build-rc"):p.add_argument("--"+k,type=Path)
+    for k in ("cargo-log","archive","checksums","route-probe","route-cargo-log","route-build-rc","core-probe","core-cargo-log","core-build-rc"):p.add_argument("--"+k,type=Path)
     mode=p.add_mutually_exclusive_group()
     mode.add_argument("--diagnostic",action="store_true",help="Local artifacts only; never qualifies an uploaded candidate")
     mode.add_argument("--linux-qa",action="store_true",help="Explicit current single-target Linux QA archive; never qualifies release")
@@ -62,6 +71,17 @@ def main():
             optional_route=route_probe.capture(a.route_probe,a.route_cargo_log,pre)
         except (ValueError,TypeError,KeyError,OSError,RuntimeError,subprocess.SubprocessError) as error:
             record_route_error(out,error)
+    optional_core=None
+    if not a.diagnostic:
+        try:
+            Q.need(a.core_probe and a.core_cargo_log and a.core_build_rc,'core example build inputs unavailable')
+            marker=Path(os.environ['RUNNER_TEMP']).resolve(strict=True)/'core-build-rc'
+            Q.need(a.core_build_rc==marker,'wrong core build marker path')
+            rc=library_probe.read_bytes(marker,128)
+            Q.need(rc==b'0\n','core example build did not complete successfully')
+            optional_core=core_query_probe.capture(a.core_probe,a.core_cargo_log,pre)
+        except (ValueError,TypeError,KeyError,OSError,RuntimeError,subprocess.SubprocessError) as error:
+            record_core_error(out,error)
     reports={};exits={};failures=[]
     for name,args in commands(up,cli,probe,out).items():
         with (out/(name+".log")).open("w") as stream:
@@ -97,6 +117,10 @@ def main():
         try:route_probe.stage(out,pre,a.route_probe,a.route_cargo_log,optional_route)
         except (ValueError,TypeError,KeyError,OSError,RuntimeError,subprocess.SubprocessError) as error:
             record_route_error(out,error)
+    if optional_core is not None:
+        try:core_query_probe.stage(out,pre,a.core_probe,a.core_cargo_log,optional_core)
+        except (ValueError,TypeError,KeyError,OSError,RuntimeError,subprocess.SubprocessError) as error:
+            record_core_error(out,error)
     print(f"Raw all-335 pass={result['raw_pass']}; individually confirmed={len(result['semantic_qualifications'])}; remaining actual body failures={len(result['remaining'])}; release gate={result['release_gate_pass']}")
     return int(not result["selected_source_semantics_pass"]) if a.linux_qa else int(not result["release_gate_pass"])
 if __name__=="__main__": raise SystemExit(main())

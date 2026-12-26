@@ -50,3 +50,7 @@ required-features=["verification-probes"]
 [[example]]
 name="dynamic_scan"
 required-features=["syntax-hints"]
+
+[[example]]
+name="core_query_probe"
+required-features=["syntax-hints"]
