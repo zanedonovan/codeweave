@@ -257,7 +257,7 @@ pub(super) fn scan_inner(u: &mut Unit, g: &GraphFile, src: &str, fragment: bool)
                     } else {
                         "method"
                     };
-                    u.specs.push(node(
+                    u.specs.push(syntax_node(
                         g,
                         kind,
                         &r.name,
@@ -317,14 +317,13 @@ pub(super) fn scan_inner(u: &mut Unit, g: &GraphFile, src: &str, fragment: bool)
                 }
                 continue;
             }
-            let mut row = node(
+            let mut row = published_node(
                 g,
-                "method",
                 &r.name,
                 r.l,
                 r.c,
                 &format!("{}.{}", name.name, r.name),
-                "expo-module",
+                PublishedMobile::ExpoModule,
             );
             row.metadata["declaration"] = r.kind.into();
             u.defs.push(Def {

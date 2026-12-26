@@ -74,7 +74,7 @@ pub(super) fn props(
         if props
             .insert(
                 name,
-                node(
+                syntax_node(
                     g,
                     "property",
                     name,

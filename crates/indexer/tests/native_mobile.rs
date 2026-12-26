@@ -564,7 +564,7 @@ fn overlong_registered_method_ids_remain_bounded_scoped_and_targetable() {
             .files
             .iter()
             .flat_map(|f| &f.nodes)
-            .filter(|n| n.id.starts_with("mobile:") && n.kind == "method")
+            .filter(|n| n.metadata["synthesizedBy"] == "expo-module" && n.kind == "method")
             .map(|n| (n.name.clone(), n.id.clone()))
             .collect::<BTreeMap<_, _>>();
         (pairs, rows)
@@ -572,7 +572,7 @@ fn overlong_registered_method_ids_remain_bounded_scoped_and_targetable() {
     let mut db = Store::memory().unwrap();
     let (_, short) = load(&mut db);
     let (n, i) = short.first_key_value().unwrap();
-    assert_eq!(i,"mobile:ios/HapticsModule.swift:expo-module:ExpoHaptics.uniqueExpoHapticCall:uniqueExpoHapticCall:6:19");
+    assert_eq!(i, "expo-module:d05bfeb138f59dff7d6060437db67b29");
     let a = "a".repeat(900);
     let b = format!("{}b", &a[..899]);
     for f in ["ios/HapticsModule.swift", "src/index.ts"] {
@@ -580,7 +580,7 @@ fn overlong_registered_method_ids_remain_bounded_scoped_and_targetable() {
     }
     let (edges, rows) = load(&mut db);
     let first = rows[&a].clone();
-    assert!(first.starts_with("mobile:") && first.len() < 64);
+    assert!(first.starts_with("expo-module:") && first.len() == "expo-module:".len() + 32);
     assert!(edges
         .iter()
         .any(|e| e.3 == a && e.4 == "mobile-native-call"));
@@ -589,9 +589,12 @@ fn overlong_registered_method_ids_remain_bounded_scoped_and_targetable() {
     }
     let (edges, rows) = load(&mut db);
     assert_ne!(rows[&b], first);
-    assert!(rows[&b].len() < 64 && edges.iter().any(|e| e.3 == b));
+    assert!(rows[&b].len() == "expo-module:".len() + 32 && edges.iter().any(|e| e.3 == b));
     assert_eq!((edges, rows), load(&mut Store::memory().unwrap()));
 }
+
+#[path = "native_mobile/identity_migration.rs"]
+mod identity_migration;
 
 mod kotlin_legacy_exports {
     use super::*;

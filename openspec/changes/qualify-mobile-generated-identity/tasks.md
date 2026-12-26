@@ -1,0 +1,7 @@
+- [x] Observe exact old main134 archived CLI source fixtures and independently acquired authority controls.
+- [x] Draft three generated category namespaces, explicit standalone preservation, derivation and SDK coverage.
+- [x] Independent read-only prebuild source review and test-only UTF-16 fixture correction review.
+- [x] Actual focused Rust tests (3/3 after preserved rejected fixture), full native mobile 19/19 and native registration 6/6; selected compiled namespace mutation/restoration.
+- [x] Actual candidate vs retained old archives, atomic refresh, exact raw/normalized/per-file/FTS, pinned reader, public current and stale IDs, fresh/no-op (36 old + 63 candidate operations, seven expected stale revision refusals).
+- [x] Strict OpenSpec 267/267 and final independent read-only review.
+- [ ] Actual untouched original replay and individual assertion-qualified decision; no raw gain before result.

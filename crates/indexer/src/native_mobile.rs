@@ -106,9 +106,54 @@ fn parse<'s>(lang: &str, s: &'s str) -> Option<tree_sitter::Tree> {
     p.set_language(&cg_kernel::grammar_for(lang)?).ok()?;
     p.parse(s, None)
 }
-fn node(g: &GraphFile, kind: &str, name: &str, l: u32, c: u32, qual: &str, tag: &str) -> Row {
+/// Fragment inspection keeps its historical syntax-only identity. Never use
+/// this constructor for a graph-published generated declaration.
+fn syntax_node(g: &GraphFile, kind: &str, name: &str, l: u32, c: u32, qual: &str, tag: &str) -> Row {
+    let id = crate::route_candidates::identity::mobile(&g.path, tag, kind, qual, name, l, c);
+    node_row(g, kind, name, (l, c), qual, tag, id)
+}
+
+#[derive(Clone, Copy)]
+enum PublishedMobile {
+    ExpoModule,
+    RnExport,
+    FabricComponent,
+}
+fn published_node(
+    g: &GraphFile,
+    name: &str,
+    l: u32,
+    c: u32,
+    qual: &str,
+    category: PublishedMobile,
+) -> Row {
+    let (namespace, tag, kind) = match category {
+        PublishedMobile::ExpoModule => ("expo-module", "expo-module", "method"),
+        PublishedMobile::RnExport => ("rn-export", "rn-export", "method"),
+        PublishedMobile::FabricComponent => ("fabric-component", "fabric-spec", "component"),
+    };
+    let line = l.to_string();
+    let column = c.to_string();
+    let id = crate::route_candidates::bounded_framework_id(
+        namespace,
+        &[kind, &g.path, tag, qual, name, &line, &column],
+    )
+    .expect("fixed mobile graph identity namespace");
+    node_row(g, kind, name, (l, c), qual, tag, id)
+}
+
+fn node_row(
+    g: &GraphFile,
+    kind: &str,
+    name: &str,
+    position: (u32, u32),
+    qual: &str,
+    tag: &str,
+    id: String,
+) -> Row {
+    let (l, c) = position;
     Row {
-        id: crate::route_candidates::identity::mobile(&g.path, tag, kind, qual, name, l, c),
+        id,
         name: name.into(),
         kind: kind.into(),
         qualified_name: format!("{}::{qual}", g.path),

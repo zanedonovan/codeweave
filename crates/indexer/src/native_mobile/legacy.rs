@@ -479,14 +479,13 @@ pub(super) fn objc(u: &mut Unit, g: &GraphFile, src: &str) {
         }
         for (name, byte, _, _) in methods {
             let (l, col) = at_byte(src, byte);
-            let row = node(
+            let row = published_node(
                 g,
-                "method",
                 name,
                 l,
                 col,
                 &format!("{module}.{name}"),
-                "rn-export",
+                PublishedMobile::RnExport,
             );
             u.defs.push(Def {
                 owner: owner.id.clone(),

@@ -210,9 +210,14 @@ pub(super) fn scan_inner(u: &mut Unit, g: &GraphFile, src: &str, fragment: bool)
             let col = literal_col + 1;
             if fragment {
                 standalone::props(u, g, src, root, v, &first);
+                u.specs.push(syntax_node(
+                    g, "component", &first, l, col, &first, "fabric-spec",
+                ));
+            } else {
+                u.specs.push(published_node(
+                    g, &first, l, col, &first, PublishedMobile::FabricComponent,
+                ));
             }
-            u.specs
-                .push(node(g, "component", &first, l, col, &first, "fabric-spec"));
         }
     }
     let mut stack = vec![root];

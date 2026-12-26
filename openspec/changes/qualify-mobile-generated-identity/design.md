@@ -1,0 +1,13 @@
+## Design
+
+Use the existing bounded framework identity hash and fixed generated-category enum. The hash domain is unchanged; the namespace and each ordered part (existing kind, relative path, existing semantic metadata tag, source qualifier, literal name, one-based line and UTF-16 column) are individually length-framed. The Fabric metadata tag remains fabric-spec even though its generated ID namespace is fabric-component. The new digest is not declared equivalent to the pinned reference digest.
+
+Only the already-admitted generated Expo method, Objective-C legacy export and project Fabric specification constructors select these new identities. The Fabric fragment branch explicitly keeps the prior syntax constructor, as do the existing Expo declaration fragment and Fabric property fragment paths. Existing native Java/Kotlin raw method IDs, exact noncallable registration-site identities and event authority remain unchanged. No new relationship is fabricated, no platform alternatives are relabeled into calls, and no inferred UIView/provider or missing SDK authority is added.
+
+Derivation .119 invalidates .118 raw-cache keys and changes the repository revision. All generated node identities and their existing incident edges flow through existing atomic graph publication, including normalized rows, stored per-file data and FTS. Old archives retain old IDs while pinned readers remain at their earlier snapshot; no alias, prefix matching fallback or cross-repository lookup is added.
+
+## Acceptance
+
+The accepted actual main134 old archive observation has seven pinned lanes: the four source fixtures reproducing original shapes and three separately authored authority controls. Generated counts 1/1/0/1/2/1/1, exact two noncallable syntax IDs and natural link counts 1/0/0/1/4/4/2. Candidate Rust controls use the exact same fixture manifest, independently compute all expected identities and preserve every observed natural relation. A synthetic old-prefix SDK migration fixture is not the actual old executable; compare actual preserved old archives and candidate sync independently across raw data, serialized per-file and normalized relations, public exact IDs, FTS, pinned read, sibling repo, fresh/no-op. Reverse an Expo persisted prefix in the selected compiled mutant and require the exact identity assertion failure, then restore and run the existing whole native mobile and native registration site regressions.
+
+Only the untouched original Expo iOS L104 appears eligible for a prefix-only raw improvement; original Kotlin, React Native and Fabric cases retain distinct authority or subsequent assertion gaps. No raw credit before the actual complete unchanged-original replay.

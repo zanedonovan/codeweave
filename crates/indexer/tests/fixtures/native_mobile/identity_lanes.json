@@ -1,0 +1,344 @@
+{
+  "expo-ios": {
+    "files": {
+      "package.json": "{\"dependencies\":{\"expo-modules-core\":\"^1.0.0\"}}",
+      "ios/HapticsModule.swift": "\nimport ExpoModulesCore\npublic class HapticsModule: Module {\n  public func definition() -> ModuleDefinition {\n    Name(\"ExpoHaptics\")\n    AsyncFunction(\"uniqueExpoHapticCall\") { in /* … */ }\n  }\n}\n",
+      "src/index.ts": "\nimport { requireNativeModule } from 'expo-modules-core';\nconst Haptics = requireNativeModule('ExpoHaptics');\nexport async function impactAsync() {\n  return await Haptics.uniqueExpoHapticCall();\n}\n"
+    },
+    "source_sha256": {
+      "package.json": "d9e229ea0795483896a4be7e79f50d7cc99e4857807045af71c94d5d92214cf7",
+      "ios/HapticsModule.swift": "e1c0c8ab5574b0267136104943eb4d7def87bed24f4ebf82e2b61a0a3d1f170b",
+      "src/index.ts": "a38db4c369ba1d086f45a69a1523b8565cd952cd796bb760d2d7b4933dc59334"
+    },
+    "original": [
+      "expo-modules.test.ts",
+      104,
+      "f085c184e41741fd451eebea660bf10b4cf8fe6e98072aa85176d4245b1a4666",
+      "7a7b97327d5092da050ba0d3c09c25264af66790594a43f06000027725ff83d9"
+    ],
+    "generated_expected": [
+      [
+        "expo-module",
+        "ios/HapticsModule.swift",
+        "uniqueExpoHapticCall",
+        "method",
+        6,
+        19
+      ]
+    ],
+    "syntax_expected": [],
+    "link_expected": [
+      [
+        "src/index.ts",
+        "impactAsync",
+        "calls",
+        "ios/HapticsModule.swift",
+        "uniqueExpoHapticCall",
+        "mobile-native-call"
+      ]
+    ],
+    "ordinary_expected": []
+  },
+  "expo-platforms": {
+    "files": {
+      "package.json": "{\"dependencies\":{\"expo-modules-core\":\"^1.0.0\"}}",
+      "ios/BatteryModule.swift": "import ExpoModulesCore\npublic class BatteryModule: Module {\n  public func definition() -> ModuleDefinition {\n    Name(\"ExpoBattery\")\n    AsyncFunction(\"getBatteryLevelAsync\") { () -> Float in return 1.0 }\n  }\n}\n",
+      "android/BatteryModule.kt": "import expo.modules.kotlin.modules.Module\nclass BatteryModule : Module() {\n  override fun definition() = ModuleDefinition {\n    Name(\"ExpoBattery\")\n    AsyncFunction<Float>(\"getBatteryLevelAsync\") { 1.0f }\n  }\n}\n"
+    },
+    "source_sha256": {
+      "package.json": "d9e229ea0795483896a4be7e79f50d7cc99e4857807045af71c94d5d92214cf7",
+      "ios/BatteryModule.swift": "e7827c9ba7830b6d83ddeee74c7a62928c0d6677312e4ecd031debbbb09ce2db",
+      "android/BatteryModule.kt": "443dad7d904d99be4d1829a637eaa42095966fdcd7c55786637dde4ced82816b"
+    },
+    "original": [
+      "expo-modules.test.ts",
+      163,
+      "f085c184e41741fd451eebea660bf10b4cf8fe6e98072aa85176d4245b1a4666",
+      "e48aa937656c2d996c488a5c7e3fc164823e012e5e61734bd51b6d70f11481c3"
+    ],
+    "generated_expected": [
+      [
+        "expo-module",
+        "ios/BatteryModule.swift",
+        "getBatteryLevelAsync",
+        "method",
+        5,
+        19
+      ]
+    ],
+    "syntax_expected": [
+      [
+        "android/BatteryModule.kt",
+        "getBatteryLevelAsync",
+        5,
+        26,
+        "AsyncFunction",
+        "no_explicit_expo_module_definition_import"
+      ]
+    ],
+    "link_expected": [],
+    "ordinary_expected": []
+  },
+  "rn-legacy": {
+    "files": {
+      "package.json": "{\"dependencies\":{\"react-native\":\"^0.74.0\"}}",
+      "index.ts": "import { NativeModules } from 'react-native';\nexport function ping() { return NativeModules.RNThing.uniquePingMethod(); }\n",
+      "RNThing.java": "public class RNThing extends ReactContextBaseJavaModule {\n  @Override public String getName() { return \"RNThing\"; }\n  @ReactMethod public void uniquePingMethod(Callback cb) {}\n}\n",
+      "RNThing.m": "@implementation RNThing\nRCT_EXPORT_MODULE()\nRCT_EXPORT_METHOD(uniquePingMethod:(RCTResponseSenderBlock)cb) {}\n@end\n"
+    },
+    "source_sha256": {
+      "package.json": "72c764eaa71c65e50b197f041f416df3f7b65e825134c7418d0c40f39002b66f",
+      "index.ts": "5ec2b9b71488c8eac4bf20c723d6f7393fff1bf74b0d9fd6c8ed00a6dfa330a6",
+      "RNThing.java": "a805afbd9ab3a29c5755473485e5f3e0bd30f38b7422e4bb97af5eaa43a7daaf",
+      "RNThing.m": "dbe2febbf0b1317ee63949fb5c3b06b9d8ecb2f4ea5359ab95eb74e4b388b8bb"
+    },
+    "original": [
+      "react-native-bridge.test.ts",
+      313,
+      "5bc606f2630351929f0895569726a54c073a4352a2582a17659235a736b3f67c",
+      "e05e4ec259f63932a463778fce890428295a9ce2df0cd494575299cb96ff7de0"
+    ],
+    "generated_expected": [],
+    "syntax_expected": [
+      [
+        "RNThing.m",
+        "uniquePingMethod",
+        3,
+        18,
+        "RCT_EXPORT_METHOD",
+        "no_explicit_react_bridge_header"
+      ]
+    ],
+    "link_expected": [],
+    "ordinary_expected": [
+      [
+        "RNThing.java",
+        "uniquePingMethod",
+        "method"
+      ]
+    ]
+  },
+  "fabric": {
+    "files": {
+      "package.json": "{\"dependencies\":{\"react-native\":\"^0.73\"}}",
+      "spec/MyViewNativeComponent.ts": "import { codegenNativeComponent } from 'react-native';\nimport type { ViewProps } from 'react-native';\nexport interface NativeProps extends ViewProps { color?: string; }\nexport default codegenNativeComponent<NativeProps>('MyView');",
+      "ios/MyView.mm": "@interface MyViewView : UIView\n@end\n@implementation MyViewView\n- (void)setColor:(NSString *)c { /* … */ }\n@end",
+      "src/App.tsx": "import React from 'react';\nimport MyView from '../spec/MyViewNativeComponent';\nexport function App() {\n  return <MyView color=\"red\"/>;\n}"
+    },
+    "source_sha256": {
+      "package.json": "747af0865f99d9017a1cac8e35d784d504af69ba2b7d804c8ff828994c68111e",
+      "spec/MyViewNativeComponent.ts": "b7319261f7f616ca3d8b8b9a43cb793659803183e70fc2dc2a39ac111d5de821",
+      "ios/MyView.mm": "1d5096500106b2f97309b315134a60b58cd741737e3b447e5f10b74382f39cb7",
+      "src/App.tsx": "736f150341cfdaa6b79570c129869fb7595c9a2f06a05cff36fc47692bf2a73d"
+    },
+    "original": [
+      "fabric-view.test.ts",
+      74,
+      "7b130f5b13129d22c29c33d90df668791bcf52db594d1aa7fb9e8a83ce8a4101",
+      "95bc83a3119b165017a49577d3ef02efe989437626feb61f65cdd332f89b2200"
+    ],
+    "generated_expected": [
+      [
+        "fabric-spec",
+        "spec/MyViewNativeComponent.ts",
+        "MyView",
+        "component",
+        4,
+        52
+      ]
+    ],
+    "syntax_expected": [],
+    "link_expected": [
+      [
+        "src/App.tsx",
+        "App",
+        "calls",
+        "spec/MyViewNativeComponent.ts",
+        "MyView",
+        "jsx-render"
+      ]
+    ],
+    "ordinary_expected": []
+  },
+  "expo-platforms-authority": {
+    "files": {
+      "package.json": "{\"dependencies\":{\"expo-modules-core\":\"^1.0.0\"}}",
+      "ios/BatteryModule.swift": "import ExpoModulesCore\npublic class BatteryModule: Module {\n  public func definition() -> ModuleDefinition {\n    Name(\"ExpoBattery\")\n    AsyncFunction(\"getBatteryLevelAsync\") { () -> Float in return 1.0 }\n  }\n}\n",
+      "android/BatteryModule.kt": "import expo.modules.kotlin.modules.ModuleDefinition\nimport expo.modules.kotlin.modules.Module\nclass BatteryModule : Module() {\n  override fun definition() = ModuleDefinition {\n    Name(\"ExpoBattery\")\n    AsyncFunction<Float>(\"getBatteryLevelAsync\") { 1.0f }\n  }\n}\n",
+      "run.ts": "import { requireNativeModule as load } from 'expo-modules-core';const station=load('ExpoBattery');export function read(){station.getBatteryLevelAsync()}"
+    },
+    "source_sha256": {
+      "package.json": "d9e229ea0795483896a4be7e79f50d7cc99e4857807045af71c94d5d92214cf7",
+      "ios/BatteryModule.swift": "e7827c9ba7830b6d83ddeee74c7a62928c0d6677312e4ecd031debbbb09ce2db",
+      "android/BatteryModule.kt": "282a3d3cf2ea53bc1d8881186e973ee0753352b909c3c2b586bdc823461b6e58",
+      "run.ts": "5d4b2d272484835e643142bd90baec96877e69f293a2b9cee671d2103518652e"
+    },
+    "original": null,
+    "generated_expected": [
+      [
+        "expo-module",
+        "ios/BatteryModule.swift",
+        "getBatteryLevelAsync",
+        "method",
+        5,
+        19
+      ],
+      [
+        "expo-module",
+        "android/BatteryModule.kt",
+        "getBatteryLevelAsync",
+        "method",
+        6,
+        26
+      ]
+    ],
+    "syntax_expected": [],
+    "link_expected": [
+      [
+        "run.ts",
+        "read",
+        "calls",
+        "ios/BatteryModule.swift",
+        "getBatteryLevelAsync",
+        "mobile-native-call"
+      ],
+      [
+        "run.ts",
+        "read",
+        "calls",
+        "android/BatteryModule.kt",
+        "getBatteryLevelAsync",
+        "mobile-native-call"
+      ],
+      [
+        "ios/BatteryModule.swift",
+        "getBatteryLevelAsync",
+        "platform_alternative",
+        "android/BatteryModule.kt",
+        "getBatteryLevelAsync",
+        "mobile-platform-alternative"
+      ],
+      [
+        "android/BatteryModule.kt",
+        "getBatteryLevelAsync",
+        "platform_alternative",
+        "ios/BatteryModule.swift",
+        "getBatteryLevelAsync",
+        "mobile-platform-alternative"
+      ]
+    ],
+    "ordinary_expected": []
+  },
+  "rn-legacy-authority": {
+    "files": {
+      "package.json": "{\"dependencies\":{\"react-native\":\"^0.74.0\"}}",
+      "index.ts": "import { NativeModules } from 'react-native';\nexport function ping() { return NativeModules.RNThing.uniquePingMethod(); }\n",
+      "RNThing.java": "import com.facebook.react.bridge.ReactContextBaseJavaModule;\nimport com.facebook.react.bridge.ReactMethod;\npublic class RNThing extends ReactContextBaseJavaModule {\n  @Override public String getName() { return \"RNThing\"; }\n  @ReactMethod public void uniquePingMethod(Callback cb) {}\n}\n",
+      "RNThing.m": "#import <React/RCTBridgeModule.h>\n@implementation RNThing\nRCT_EXPORT_MODULE()\nRCT_EXPORT_METHOD(uniquePingMethod:(RCTResponseSenderBlock)cb) {}\n@end\n"
+    },
+    "source_sha256": {
+      "package.json": "72c764eaa71c65e50b197f041f416df3f7b65e825134c7418d0c40f39002b66f",
+      "index.ts": "5ec2b9b71488c8eac4bf20c723d6f7393fff1bf74b0d9fd6c8ed00a6dfa330a6",
+      "RNThing.java": "7ecc94a08b02a41cf1a732a2d2ce5cf6ef6177ddb77088d4fa77c7c7ea95f51e",
+      "RNThing.m": "e1c222771f391fd391e885e42eefe843e72b0ba32af6f9d8858e2c8ad04cc7c4"
+    },
+    "original": null,
+    "generated_expected": [
+      [
+        "rn-export",
+        "RNThing.m",
+        "uniquePingMethod",
+        "method",
+        4,
+        18
+      ]
+    ],
+    "syntax_expected": [],
+    "link_expected": [
+      [
+        "index.ts",
+        "ping",
+        "calls",
+        "RNThing.java",
+        "uniquePingMethod",
+        "mobile-native-call"
+      ],
+      [
+        "index.ts",
+        "ping",
+        "calls",
+        "RNThing.m",
+        "uniquePingMethod",
+        "mobile-native-call"
+      ],
+      [
+        "RNThing.java",
+        "uniquePingMethod",
+        "platform_alternative",
+        "RNThing.m",
+        "uniquePingMethod",
+        "mobile-platform-alternative"
+      ],
+      [
+        "RNThing.m",
+        "uniquePingMethod",
+        "platform_alternative",
+        "RNThing.java",
+        "uniquePingMethod",
+        "mobile-platform-alternative"
+      ]
+    ],
+    "ordinary_expected": [
+      [
+        "RNThing.java",
+        "uniquePingMethod",
+        "method"
+      ]
+    ]
+  },
+  "fabric-authority": {
+    "files": {
+      "package.json": "{\"codegenConfig\":{\"ios\":{\"componentProvider\":{\"MyView\":\"MappedView\"}},\"jsSrcsDir\":\"spec\",\"name\":\"AppSpec\",\"type\":\"components\"},\"dependencies\":{\"react-native\":\"*\"},\"name\":\"app\"}",
+      "spec/MyViewNativeComponent.ts": "import { codegenNativeComponent } from 'react-native';\nimport type { ViewProps } from 'react-native';\nexport interface NativeProps extends ViewProps { color?: string; }\nexport default codegenNativeComponent<NativeProps>('MyView');",
+      "ios/MyView.mm": "#import <React/RCTViewComponentView.h>\n@interface MappedView : RCTViewComponentView\n@end\n@implementation MappedView\n- (void)setColor:(NSString *)c { /* … */ }\n@end",
+      "src/App.tsx": "import React from 'react';\nimport MyView from '../spec/MyViewNativeComponent';\nexport function App() {\n  return <MyView color=\"red\"/>;\n}"
+    },
+    "source_sha256": {
+      "package.json": "324a3c522e398559430a939719ba730d057b2fb66d1840d5f13f00afd1944bd1",
+      "spec/MyViewNativeComponent.ts": "b7319261f7f616ca3d8b8b9a43cb793659803183e70fc2dc2a39ac111d5de821",
+      "ios/MyView.mm": "4abc1a421afd9050dff7946b30da20cff0e16d6b24ab60906e57e031513adf1f",
+      "src/App.tsx": "736f150341cfdaa6b79570c129869fb7595c9a2f06a05cff36fc47692bf2a73d"
+    },
+    "original": null,
+    "generated_expected": [
+      [
+        "fabric-spec",
+        "spec/MyViewNativeComponent.ts",
+        "MyView",
+        "component",
+        4,
+        52
+      ]
+    ],
+    "syntax_expected": [],
+    "link_expected": [
+      [
+        "src/App.tsx",
+        "App",
+        "calls",
+        "spec/MyViewNativeComponent.ts",
+        "MyView",
+        "jsx-render"
+      ],
+      [
+        "spec/MyViewNativeComponent.ts",
+        "MyView",
+        "implements_native_view",
+        "ios/MyView.mm",
+        "MappedView",
+        "fabric-component-provider"
+      ]
+    ],
+    "ordinary_expected": []
+  }
+}
