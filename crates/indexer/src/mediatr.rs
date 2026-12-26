@@ -1,6 +1,8 @@
 //! MediatR cross-file dispatch constrained by project, namespace, receiver interface,
 //! message contract, handler interface and its concrete Handle parameter.
 mod scopes;
+mod extension_calls;
+pub(crate) use extension_calls::unclaimed as select_extension_calls;
 pub(crate) mod razor;
 mod sites;
 mod type_slots;
@@ -96,6 +98,7 @@ struct Handle {
 #[derive(Default)]
 struct Unit {
     slots: type_slots::TypeSlots,
+    extensions: Option<extension_calls::Unit>,
     unmodeled_global_using: bool,
     decls: Vec<Decl>,
     sites: Vec<Site>,
@@ -105,6 +108,8 @@ struct Unit {
 pub(crate) struct Bridge {
     units: BTreeMap<String, Unit>,
     scopes: BTreeMap<String, String>,
+    extension_facts: usize,
+    extension_exhausted: bool,
 }
 fn declared(n: N<'_>) -> bool {
     matches!(
@@ -274,11 +279,27 @@ impl Bridge {
             });
         let mut unit = Unit {
             slots: type_slots::TypeSlots::from(gr, src, root),
+            extensions: self.capture_extensions(gr, src, root),
             unmodeled_global_using: global,
             ..Default::default()
         };
         content(&mut unit, gr, src, tree.root_node(), &Names::default(), 0);
         self.units.insert(gr.path.clone(), unit);
+    }
+    fn capture_extensions(&mut self, gr: &GraphFile, src: &str, root: N<'_>) -> Option<extension_calls::Unit> {
+        if self.extension_exhausted {
+            return None;
+        }
+        let unit = extension_calls::Unit::from(gr, src, root)?;
+        self.extension_facts = self.extension_facts.saturating_add(unit.facts());
+        if self.extension_facts > extension_calls::MAX_TOTAL_FACTS {
+            self.extension_exhausted = true;
+            for old in self.units.values_mut() {
+                old.extensions = None;
+            }
+            return None;
+        }
+        Some(unit)
     }
     pub(crate) fn managed_slots(&self, path: &str) -> impl Iterator<Item = usize> + '_ {
         self.units
@@ -305,6 +326,15 @@ impl Bridge {
         covered: &BTreeSet<&str>,
     ) -> BTreeMap<String, Vec<Edge>> {
         type_slots::qualified_edges(&self.units, &self.scopes, admitted, omissions, authority, covered)
+    }
+    pub(crate) fn extension_calls(
+        &self,
+        admitted: &BTreeSet<String>,
+        omissions: &crate::corpus::CsharpOmissions,
+        authority: &crate::corpus::CsharpAuthority,
+        covered: &BTreeSet<&str>,
+    ) -> BTreeMap<String, Vec<Edge>> {
+        extension_calls::edges(&self.units, &self.scopes, admitted, omissions, authority, covered)
     }
     /// Recheck the existing marker-name evidence for every participating
     /// source whose scope actually produced a new certificate.

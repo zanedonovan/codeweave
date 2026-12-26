@@ -103,7 +103,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.122";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.123";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -744,6 +744,9 @@ fn index_impl(
             local_links.entry(path).or_default().extend(slots);
         }
     }
+    let mut extension_calls =
+        mediatr.extension_calls(&csharp_admitted, &corpus.csharp_omissions, &csharp_authority, &covered);
+    let extension_scope_fence = mediatr.qualified_scope_fence(&extension_calls);
     let mut arkui_routes = arkts_package.prepare_routes(&corpus.dir, &arkui_captures, &files, &covered);
     let arkui_routes_used = !arkui_routes.edges.is_empty();
     if arkui_routes_used {
@@ -900,6 +903,16 @@ fn index_impl(
                 e.extend(selected);
             }
         }
+        // Preserve prior native graph resolution at the exact raw call site.
+        if let Some(links) = extension_calls.remove(&f.path) {
+            let selected = mediatr::select_extension_calls(&f.edges, &e, links);
+            if !selected.is_empty() {
+                // Metadata-only omission or collision can retract this certificate.
+                frame(&mut hasher, b"csharp-declared-extension-receiver-v1");
+                frame(&mut hasher, &serde_json::to_vec(&selected)?);
+                e.extend(selected);
+            }
+        }
         if let Some(links) = go_cross_receivers.links.remove(&f.path) {
             let mut selected = Vec::new();
             for link in links {
@@ -1031,12 +1044,13 @@ fn index_impl(
         rocket_registration.recheck(&corpus.dir)?;
     }
     mediatr::Bridge::recheck_qualified_scopes(&corpus.dir, &qualified_scope_fence)?;
+    mediatr::Bridge::recheck_qualified_scopes(&corpus.dir, &extension_scope_fence)?;
     razor_links.recheck(&corpus.dir)?;
     razor_authority.recheck(&corpus.dir, &razor_links.mixed_scopes.values().filter_map(|s| s.strip_prefix("project:")).collect())?;
     if cfml_mapping_used { cfml_authority.recheck(&corpus.dir)?; }
     csharp_authority.recheck(
         &corpus.dir,
-        &qualified_scope_fence.values().chain(razor_links.mixed_scopes.values()).map(String::as_str).collect(),
+        &qualified_scope_fence.values().chain(extension_scope_fence.values()).chain(razor_links.mixed_scopes.values()).map(String::as_str).collect(),
     )?;
     if previous.as_ref().is_some_and(|s| s.revision == rev)
         && store.has_derivation_evidence(repo, &rev)?

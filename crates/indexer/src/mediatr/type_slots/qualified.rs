@@ -150,7 +150,7 @@ impl Profile {
 }
 
 /// Exact native graph owner/declaration identities, without reading code again.
-pub(super) struct Rows<'a> {
+pub(in crate::mediatr) struct Rows<'a> {
     graph: &'a GraphFile,
     nodes: BTreeMap<&'a str, Option<&'a Node>>,
     parents: BTreeMap<&'a str, Option<&'a str>>,
@@ -188,12 +188,12 @@ impl<'a> Rows<'a> {
         }
         Some(rows)
     }
-    fn node(&self, id: &str) -> Option<&Node> {
+    pub(in crate::mediatr) fn node(&self, id: &str) -> Option<&Node> {
         self.nodes.get(id).copied().flatten().filter(|r| {
             r.file_path == self.graph.path && r.language == "csharp" && r.scip_symbol.is_none()
         })
     }
-    fn parent(&self, id: &str) -> Option<&Node> {
+    pub(in crate::mediatr) fn parent(&self, id: &str) -> Option<&Node> {
         self.node(self.parents.get(id).copied().flatten()?)
     }
     pub fn exact(&self, id: &str, n: N<'_>, s: &str) -> bool {

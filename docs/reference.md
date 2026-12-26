@@ -40,6 +40,18 @@ Generated Spring configuration declarations use `spring-value:<32 lowercase hex 
 
 Generated, graph-published mobile declarations use `expo-module:<32 lowercase hex digits>`, `rn-export:<32 lowercase hex digits>`, and `fabric-component:<32 lowercase hex digits>` for admitted Expo modules, generated React Native exports, and Fabric component specifications respectively. The digest includes the original kind, path, semantic tag, qualifier, name and UTF-16 source location, with each field length-framed. Existing archives remain readable until the next publication, when the new derivation changes these generated IDs and their incident endpoints together. Ordinary Java/Kotlin declaration IDs, noncallable registration sites, and standalone syntax-candidate IDs retain their established identities. No old-ID alias is provided; cache identities with the repository and revision and reacquire changed declarations by file, kind, name and source location.
 
+The Linux C# source-only extension receiver profile can link a niladic
+`builder.Services.Register()` to its indexed static extension declaration
+when the explicit typed parameter, direct public property's declared type,
+plain namespace import and extension parameter agree in a complete held
+project-marker scope. This is heuristic declaration navigation, not a
+runtime or classpath result. Competing or unsupported declarations,
+same-name receiver members (including implicit System.Object method names), compiler-owned sources and omitted source
+competitors veto the profile. A project marker establishes a source scope;
+Codeweave does not evaluate MSBuild or load assemblies for this inference.
+Existing archives remain readable; index or sync publishes the new
+derivation and its qualified edges.
+
 ## Embedded checkout opt-in (macOS and Linux)
 
 `codeweave project-config /canonical/checkout` reads only the local `spannercg.json`, not project files or an archive. To preview adding an ignored embedded repository, run `codeweave project-config /canonical/checkout --add packages/plugin`; repeat with `--apply` to persist it. The editor accepts literal, nonhidden relative directories, not glob patterns. It preserves unrelated settings, rejects invalid existing settings, and does not index anything by itself. Use a subsequent `codeweave --repo ID index /canonical/checkout` to publish a new revision. Explicit excludes, built-in exclusions, symlinks and linked Git worktrees still do not become eligible through this setting.

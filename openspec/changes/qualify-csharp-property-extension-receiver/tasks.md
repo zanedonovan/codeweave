@@ -1,0 +1,6 @@
+- [x] Actual old compiler-only and CLI baseline establishes missing typed extension call and preserved ordinary local receiver.
+- [x] Prepare source-only implementation, exact positive and adversarial tests.
+- [x] Independent read-only review of exact candidate.
+- [x] Actual guarded local tests and compiler-valid negative fixtures; selected compiled mutation and pristine restoration.
+- [x] Actual exact old/new graph/raw/public comparison and incremental controls.
+- [x] Strict OpenSpec validation and final read-only review with factual changelog.

@@ -2,7 +2,7 @@
 //! This shares the project/namespace census with dispatch; no assemblies are loaded.
 use super::*;
 use cg_core::{Node, Reference};
-mod qualified;
+pub(super) mod qualified;
 
 #[derive(Default)]
 pub(super) struct TypeSlots {
