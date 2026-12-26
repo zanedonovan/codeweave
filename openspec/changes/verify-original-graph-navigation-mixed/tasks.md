@@ -5,8 +5,10 @@
 - [x] Strict OpenSpec (270/270).
 - [x] Final independent read-only review.
 
-## 2. Original mixed graph navigation (deferred)
+## 2. Original mixed graph navigation
 
-- [ ] Wire optional producer into hosted QA without altering mandatory gates.
-- [ ] Add distinct mixed role, exact 27 declarations and real owned CLI/SDK executions with assertion qualification and complete raw receipts.
-- [ ] Run strict OpenSpec and independently verify original outcomes before reporting any raw gain.
+- [x] Wire optional producer after the mandatory decision and add distinct mixed role, exact 27 selectors and owned replay transport.
+- [x] Independent source pre-review, pinned AST source audit, synthetic custody/roster tests and selected mutation; 90 pristine verifier tests.
+- [x] Strict OpenSpec on integrated product baseline (271/271).
+- [x] Final independent read-only review.
+- [ ] Independently verify actual hosted original outcomes before reporting any raw gain.

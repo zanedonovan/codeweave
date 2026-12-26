@@ -548,6 +548,25 @@ jobs:
             --route-probe "$RUNNER_TEMP/body-build/release/examples/inspect_routes" --route-cargo-log "$RUNNER_TEMP/route-cargo.jsonl" --route-build-rc "$RUNNER_TEMP/route-build-rc" \
             --core-probe "$RUNNER_TEMP/body-build/release/examples/core_query_probe" --core-cargo-log "$RUNNER_TEMP/core-cargo.jsonl" --core-build-rc "$RUNNER_TEMP/core-build-rc" \
             --out "$RUNNER_TEMP/body-evidence" "${qa_args[@]}"
+      - name: Stage optional graph navigation SDK after the mandatory decision
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 16
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/body-evidence"
+          if [[ ! -f "$out/raw.json" || ! -f "$out/decision.json" ]]; then
+            echo "Mandatory evidence is incomplete; optional graph producer not launched"
+            exit 0
+          fi
+          rc=0
+          rustc -vV > "$RUNNER_TEMP/graph-navigation-rustc.txt" || rc=$?
+          if [[ "$rc" == 0 ]]; then
+            CARGO_TARGET_DIR="$RUNNER_TEMP/body-build" timeout --kill-after=30s 900s cargo build --locked --release -p cg-core --example graph_query_probe --features verification-probes --message-format=json > "$RUNNER_TEMP/graph-navigation-cargo.jsonl" || rc=$?
+          fi
+          printf '%s\n' "$rc" > "$RUNNER_TEMP/graph-navigation-build-rc"
+          python3 -B verification/quality/stage_graph_navigation_probe.py "$out"
       - name: Bind raw evidence to this candidate workflow attempt
         if: always()
         shell: bash

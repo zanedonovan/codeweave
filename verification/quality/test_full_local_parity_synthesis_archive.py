@@ -48,7 +48,7 @@ class SynthesisArchive(unittest.TestCase):
         # collector's classification predicates. The four legacy profiles
         # are explicit and use the original archive subject.
         import extraction_shards,framework_archive_profiles,route_shards
-        import source_utility_shards,core_query_shards,preparse_utility_shards,context_archive_profiles
+        import source_utility_shards,core_query_shards,preparse_utility_shards,context_archive_profiles,graph_navigation_profiles
         roles=(
             (F.collect,{'receiver','value','project_policy','project_config'}|set(G.profiles())|set(framework_archive_profiles.profiles())),
             (F.collect_probe,set(extraction_shards.profiles())),
@@ -58,6 +58,7 @@ class SynthesisArchive(unittest.TestCase):
             (F.collect_preparse,set(preparse_utility_shards.profiles())),
             (F.collect_synthesis,set(S.profiles())),
             (F.collect_context,set(context_archive_profiles.profiles())),
+            (F.collect_mixed,set(graph_navigation_profiles.profiles())),
         )
         self.assertEqual(set().union(*(selected for _,selected in roles)),set(F.PROFILES))
         self.assertEqual(sum(len(selected) for _,selected in roles),len(F.PROFILES))
@@ -65,7 +66,7 @@ class SynthesisArchive(unittest.TestCase):
         for collect,selected in roles:
             with self.subTest(role=collect.__name__):
                 order=[k for k in F.PROFILES if k in selected]
-                if collect is F.collect_context:self.assertEqual(len(order),1)
+                if collect in (F.collect_context,F.collect_mixed):self.assertEqual(len(order),1)
                 else:self.assertGreaterEqual(len(order),2)
                 accepted={k:{('synthetic-'+k,2):{'native_raw':'failed' if i==1 else 'passed'}}
                           for i,k in enumerate(order) if i not in (0,2)}
@@ -76,7 +77,7 @@ class SynthesisArchive(unittest.TestCase):
                     expectations.append(dict(expected))
                 start=dict(prior)
                 checkpoints=[]
-                def measure(profile,*args):
+                def measure(profile,*args,**kwargs):
                     if profile==order[0]:
                         raise ValueError('synthetic transport refusal')
                     return {'profile':profile,'status':'complete'}

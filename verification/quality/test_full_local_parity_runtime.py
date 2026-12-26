@@ -34,7 +34,7 @@ class RuntimeRegistry(unittest.TestCase):
         if expected is None:
             source={'receiver':self.receiver,'value':self.value,'project_policy':self.policy,'project_config':self.config}[profile]
             expected=[F.Q.signature(r) for r in source['cases']]
-        binding=subject if F.is_probe(profile) else self.member
+        binding=subject if F.is_probe(profile) or F.is_navigation_mixed(profile) else self.member
         spec=F.PROFILES[profile];rows=[];lanes=[];sites={}
         for r in expected:
             site={'source_sha256':spec['sources'][r['file'].removesuffix('.test.ts')],'bucket':'local-primary','line':r['line'],'end':r['line']+20}
@@ -70,6 +70,8 @@ class RuntimeRegistry(unittest.TestCase):
                  'vitest.config.mjs':b'export default '+F.canonical(config)}
             if F.is_context(profile):
                 raw[F.CP.COUNT_NAME]=b''.join(F.canonical({'title':r['title'],'calls':(context_calls or {}).get((label,r['title']),r['expect_sites'])})+b'\n' for r in expected)
+            if F.is_navigation_mixed(profile):
+                raw[F.GP.COUNT_NAME]=b''.join(F.canonical({'title':r['title'],'calls':(context_calls or {}).get((label,r['title']),r['expect_sites'])})+b'\n' for r in expected)
             fixture=None
             if profile=='project_config':
                 raw['fixture.package.json']=self.config_package;fixture={'package_sha256':F.Q.sha(self.config_package)}
@@ -81,9 +83,15 @@ class RuntimeRegistry(unittest.TestCase):
             if fixture is not None:lanes[-1]['project_config_fixture']=fixture
             if F.needs_source_audit(profile):lanes[-1]['source_inventory']={'native_source_absent':True} if label=='native' else {'reference_source_link':str(self.up.resolve()/'src')}
             if F.is_context(profile):lanes[-1]['context_environment']=F.CL.environment(root,'default')
+            if F.is_navigation_mixed(profile):
+                graph=root.parent/'graph-query-probe' if label=='native' else None
+                lanes[-1]['graph_environment']=F.GL.environment(root,graph)
+                lanes[-1]['copied_member_path']=str(root.parent/'codeweave')
+                if graph is not None:lanes[-1].update(copied_graph_probe_path=str(graph),copied_graph_probe_sha256=F.mixed_hash(binding,self.stamp))
             base=F.load('test_runtime_lane',F.V/'portable_bodies/run.py')
             raw_maps[label]=base.checked_cases(result,rc,'',root.parent,len(expected),tuple(spec['sources']))
             if F.is_context(profile):raw_maps[label]=F.CL.augment(raw_maps[label],raw[F.CP.COUNT_NAME],expected)
+            if F.is_navigation_mixed(profile):raw_maps[label]=F.GL.augment(raw_maps[label],raw[F.GP.COUNT_NAME],expected)
         if profile=='receiver':
             binder=F.load('test_runtime_binder',F.V/'resolution_bodies/run.py');rows=binder.bind(expected,raw_maps['reference'],raw_maps['native'])
         elif 'sites' in spec:
@@ -108,11 +116,44 @@ class RuntimeRegistry(unittest.TestCase):
             bundle['graph_audit']={'synthetic':True};bundle['report'].update(source_sha256=spec['sources'],scope='archive-cli; source-driven project graph navigation (not library probe)')
         if F.is_context(profile):
             bundle['context_audit']={'synthetic':True};bundle['context_retention']='default';bundle['report'].update(source_sha256=spec['sources'],scope=F.CP.SCOPE,context_retention='default')
+        if F.is_navigation_mixed(profile):
+            bundle['mixed_audit']={'synthetic':True};bundle['report'].update(source_sha256=spec['sources'],scope=F.GP.SCOPE,graph_probe_sha256=F.mixed_hash(binding,self.stamp))
         return bundle,sites
 
     def validate(self,profile,bundle,sites,other=(),subject=None):
-        with patch.object(F,'input_fence',return_value=self.fence),patch.object(F,'driver_hashes',return_value=self.drivers),patch.object(F,'assertion_spans',return_value=bundle['assertion_spans']),patch.dict(F.PACKAGE,{'package.json':F.Q.sha(self.config_package)}),patch.object(F,'extraction_audit',return_value={'synthetic':True}),patch.object(F,'graph_audit',return_value={'synthetic':True}),patch.object(F,'route_audit',return_value={'synthetic':True}),patch.object(F,'utility_audit',return_value={'synthetic':True}),patch.object(F,'core_audit',return_value={'synthetic':True}),patch.object(F,'context_audit',return_value={'synthetic':True}):
-            return F.validate(bundle,profile=profile,stamp=self.stamp,member=subject if F.is_probe(profile) else self.member,sites=sites,other=other,up=self.up,exe=self.exe,reference_build=self.build if profile=='project_config' else None)
+        with patch.object(F,'input_fence',return_value=self.fence),patch.object(F,'driver_hashes',return_value=self.drivers),patch.object(F,'assertion_spans',return_value=bundle['assertion_spans']),patch.dict(F.PACKAGE,{'package.json':F.Q.sha(self.config_package)}),patch.object(F,'extraction_audit',return_value={'synthetic':True}),patch.object(F,'graph_audit',return_value={'synthetic':True}),patch.object(F,'route_audit',return_value={'synthetic':True}),patch.object(F,'utility_audit',return_value={'synthetic':True}),patch.object(F,'core_audit',return_value={'synthetic':True}),patch.object(F,'context_audit',return_value={'synthetic':True}),patch.object(F,'navigation_mixed_audit',return_value={'synthetic':True}):
+            return F.validate(bundle,profile=profile,stamp=self.stamp,member=subject if F.is_probe(profile) or F.is_navigation_mixed(profile) else self.member,sites=sites,other=other,up=self.up,exe=self.exe,reference_build=self.build if profile=='project_config' else None,graph_exe=self.exe if F.is_navigation_mixed(profile) else None)
+
+    def test_mixed_graph_qualification_requires_both_subjects_and_positive_assertions(self):
+        profile='mixed-graph-synthetic'
+        expected=[dict(file='graph.test.ts',line=l,title=t,expect_sites=1,condition=None,parameter_id=None,parameter_origin=None)
+                  for l,t in [(100,'Synthetic red'),(110,'Synthetic zero native'),(120,'Synthetic green'),(130,'Synthetic zero reference')]]
+        spec=dict(F.PROFILES[F.GP.NAME],sites={'graph':[100,110,120,130]},count=4,declarations=4,
+                  manifest=F.Q.sha(F.canonical(sorted(expected,key=lambda x:(x['file'],x['title'])))))
+        matchers={('graph.test.ts',r['line']):[{'matcher_start':[r['line']+1,5],'matcher_end':[r['line']+1,12]}] for r in expected}
+        failures={'Synthetic red':'AssertionError: expected 0 to be 1\n at /tmp/runtime-fixture/native/__tests__/graph.test.ts:101:5'}
+        subject={'member':self.member,'graph_probe_receipt':{'scope':F.GN.SCOPE,'probe_sha256':'6'*64,'archive_member':self.member,'stamp':self.stamp}}
+        with patch.dict(F.PROFILES,{profile:spec}):
+            b,s=self.fixture(profile,failures,expected,matchers,subject=subject,context_calls={
+                ('native','Synthetic zero native'):0,('reference','Synthetic zero reference'):0})
+            accepted,excluded=self.validate(profile,b,s,subject=subject)
+            self.assertEqual(set(accepted),{('__tests__/graph.test.ts',100),('__tests__/graph.test.ts',120)})
+            self.assertEqual(set(excluded),{('__tests__/graph.test.ts',110),('__tests__/graph.test.ts',130)})
+            self.assertEqual(accepted['__tests__/graph.test.ts',100]['native_raw'],'failed')
+            self.assertEqual(accepted['__tests__/graph.test.ts',120]['native_raw'],'passed')
+            self.assertTrue(all(v['profile'].endswith('-runtime-archive-graph-probe') for v in accepted.values()))
+            for fault in ('digest','report','copy-path','missing-copy','ref-copy','wrong-scope','foreign-member','wrong-audit'):
+                x=copy.deepcopy(b)
+                if fault=='digest':x['lanes'][1]['copied_graph_probe_sha256']='7'*64
+                elif fault=='report':x['report']['graph_probe_sha256']='7'*64
+                elif fault=='copy-path':x['lanes'][1]['copied_graph_probe_path']='/tmp/not-bound'
+                elif fault=='missing-copy':del x['lanes'][1]['copied_graph_probe_sha256']
+                elif fault=='ref-copy':x['lanes'][0]['copied_graph_probe_sha256']='6'*64
+                elif fault=='wrong-scope':x['report']['scope']=F.CP.SCOPE
+                elif fault=='foreign-member':x['member']=self.member
+                elif fault=='wrong-audit':x['mixed_audit']={'synthetic':False}
+                with self.subTest(fault=fault),self.assertRaises((ValueError,KeyError)):self.validate(profile,x,s,subject=subject)
+            with self.assertRaises(ValueError):self.validate(profile,b,s,other={('__tests__/graph.test.ts',120):{}},subject=subject)
 
     def test_context_raw_counts_retention_and_archive_role_are_independently_qualified(self):
         profile='context-synthetic'

@@ -26,14 +26,15 @@ class FullGate(unittest.TestCase):
         self.assertEqual(result['counts'],{'bounded-paired-body':1,'provider-outside-local-no-credit':1,'no-current-accepted-pair-in-release-runner':1})
         # A purported all-green one-row universe is still not a verified complete invocation matrix.
         self.assertFalse(G.report({key:sites[key] for key in pair},pair)['release_gate_pass'])
-    def test_three_distinct_subject_counters_conserve_pairs(self):
-        sites={('__tests__/case',i):dict(bucket='local-primary',source_sha256='0'*64,title='expected') for i in range(1,4)}
-        profiles=('portable-bodies','extract-synthetic-runtime-library-probe','route-synthetic-runtime-route-probe')
+    def test_four_distinct_subject_counters_conserve_pairs(self):
+        sites={('__tests__/case',i):dict(bucket='local-primary',source_sha256='0'*64,title='expected') for i in range(1,5)}
+        profiles=('portable-bodies','extract-synthetic-runtime-library-probe','route-synthetic-runtime-route-probe','graph-navigation-mixed-runtime-archive-graph-probe')
         observed={k:dict(profile=p,native_raw='failed' if k[1]==3 else 'passed',reference='passed') for k,p in zip(sites,profiles)}
         counts=G.report(sites,observed)['subject_counts']
         self.assertEqual(counts['packaged-cli'],{'paired':1,'raw_green':1,'raw_red':0})
         self.assertEqual(counts['candidate-library-probe'],{'paired':1,'raw_green':1,'raw_red':0})
         self.assertEqual(counts['candidate-route-probe'],{'paired':1,'raw_green':0,'raw_red':1})
+        self.assertEqual(counts['mixed-archive-graph-probe'],{'paired':1,'raw_green':1,'raw_red':0})
         self.assertFalse(G.report(sites,observed)['release_gate_pass'])
 
     def test_exact_declarations_reject_unknown_duplicate_or_wrong_portable_title(self):

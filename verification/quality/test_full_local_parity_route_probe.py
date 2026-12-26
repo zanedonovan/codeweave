@@ -7,6 +7,7 @@ import route_shards as S
 import extraction_shards as E
 import synthesis_archive_profiles as SA
 import context_archive_profiles as CA
+import graph_navigation_profiles as GP
 import fresh_runtime_matrix as F
 class RouteProbeCustody(unittest.TestCase):
     def test_exact_route_transfer_and_wrong_substitutions(self):
@@ -111,7 +112,7 @@ class RouteProbeCustody(unittest.TestCase):
     def test_failed_roles_do_not_erase_earlier_pairs(self):
         prior={('already-paired',1):{'native_raw':'passed'}}
         for role,collect,selected in (
-            ('archive',F.collect,{k for k in F.PROFILES if not F.is_probe(k)}-set(SA.profiles())-set(CA.profiles())),
+            ('archive',F.collect,{k for k in F.PROFILES if not F.is_probe(k)}-set(SA.profiles())-set(CA.profiles())-set(GP.profiles())),
             ('extraction',F.collect_probe,{k for k in F.PROFILES if F.is_extraction(k)}),
             ('route',F.collect_route,{k for k in F.PROFILES if F.is_route(k)})):
             first=next(k for k in F.PROFILES if k in selected)
