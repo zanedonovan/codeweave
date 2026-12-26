@@ -1,0 +1,5 @@
+- [x] Review existing synthetic renderer and real source/JSON query tests; draft distinct actual query-to-Markdown cases.
+- [x] Draft refusal controls based on corrupted copies of actual payloads, with independent valid evidence surviving.
+- [x] Actual focused Rust tests with SCIP materialization boundary corrected; independent evidence review passed.
+- [x] Selected compiled hop-count mutation and exact restoration; strict OpenSpec validation.
+- [ ] Actual instrumented line/branch delta at integrated source; no unmeasured gain, raw parity or release credit.
