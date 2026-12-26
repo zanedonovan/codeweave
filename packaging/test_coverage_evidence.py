@@ -91,6 +91,28 @@ class Evidence(unittest.TestCase):
                 entry.write_bytes(exact+b"\nfn logic() { panic!() }\n")
                 with self.assertRaisesRegex(ValueError,"without counters"):module.verify(data,SHA,root)
 
+    def test_reviewed_core_module_root_does_not_exempt_implementation(self):
+        declarations = "crates/core/src/lib.rs"
+        implementation = "crates/core/src/verified_navigation.rs"
+        data = report()
+        data["per_file"].pop(declarations)
+        data["not_in_export"] = [declarations]
+        module.verify_inventory(data)
+        self.assertEqual(module.verify(data, SHA)["declarations_without_counters"], [declarations])
+
+        # An executable module declared by an exempt module root still needs
+        # its own counters. The inventory is otherwise complete and valid.
+        data["per_file"].pop(implementation)
+        data["not_in_export"].append(implementation)
+        module.verify_inventory(data)
+        self.assertFalse(module.check_declaration(ENTRY.parents[1], implementation))
+        self.assertEqual(
+            module.classify_missing(data, ENTRY.parents[1])["unclassified_production_without_counters"],
+            [implementation],
+        )
+        with self.assertRaisesRegex(ValueError, "production Rust files without counters: " + implementation):
+            module.verify(data, SHA)
+
     def test_inactive_daemon_fallback_requires_exact_unix_run_scope(self):
         rel="crates/cli/src/lifecycle/daemon_control.rs"
         with tempfile.TemporaryDirectory() as work:

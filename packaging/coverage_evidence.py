@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # Reviewed source declarations only; LLVM reported no local executable counters.
 # Changes invalidate the exception. These bytes are NOT credited as hit lines.
 DECLARATIONS = {
-    "crates/core/src/lib.rs": "778b85820342c6c68196607efdb5629d6d553ee887e8ec883a9ed2bc601c0337",  # module exports and literal constant
+    "crates/core/src/lib.rs": "0c167d0ef3126cab122eb2be0ea77596e88843d23e49841305dd9fa53d629c0f",  # module exports and literal constant
     "crates/core/src/model.rs": "61692c4795995d1cc6f35183a5b1e45989581709669d4b27d4735fb2787f024c",  # DTO fields and derives, no hand-written bodies
 }
 
