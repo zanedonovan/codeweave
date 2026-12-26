@@ -1,0 +1,4 @@
+- [x] Diagnose exact hosted P159 zero-byte output failure and scope the reader.
+- [x] Independent read-only prebuild review; actual 22/22 Python tests, selected empty-log permission regression caught and pristine restored 22/22. Direct actual five-child output logs/ownership retained.
+- [x] Strict OpenSpec and final independent evidence review before push.
+- [ ] Fresh hosted optional diagnostic qualification, without changing raw or legacy source-truth gates.

@@ -1,5 +1,6 @@
 """Synthetic custody and actual bounded wrapper controls, never hosted qualification."""
 import copy
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -13,6 +14,71 @@ from unittest.mock import patch, Mock
 import hosted_interface_diagnostic as H
 
 class HostedInterfaceDiagnostic(unittest.TestCase):
+    def test_owned_real_children_allow_empty_output_logs(self):
+        with tempfile.TemporaryDirectory() as work:
+            root=Path(work).resolve();out=root/'logs';out.mkdir()
+            exe=Path(sys.executable).resolve(strict=True)
+            H.C.enter_subreaper()
+            owned=H.Owned(out)
+            cases=[
+                ("import sys; sys.stdout.buffer.write(b'compiler\\n')",b'compiler\n',b''),
+                ("import sys; sys.stderr.buffer.write(b'diagnostic\\n')",b'',b'diagnostic\n'),
+                ("pass",b'',b''),
+            ]
+            for n,(code,want_out,want_err) in enumerate(cases,1):
+                argv=[str(exe),'-I','-S','-c',code]
+                self.assertEqual(owned.run(argv,root,{'PATH':'/usr/bin:/bin'},role='observer'),want_out)
+                H.C.require_childless()
+                row=H.read_json(out/'children.json')[-1]
+                self.assertEqual(row['argv'],argv)
+                for suffix,want in [('stdout',want_out),('stderr',want_err)]:
+                    self.assertEqual((out/f'{n:03}.{suffix}').read_bytes(),want)
+                    self.assertEqual(row[suffix+'_bytes'],len(want))
+                    self.assertEqual(row[suffix+'_sha256'],hashlib.sha256(want).hexdigest())
+                rec=row['ownership']
+                self.assertEqual(rec['actual_rc'],0)
+                self.assertTrue(rec['ownership_verified'] and rec['owned_drain'])
+                self.assertFalse(rec['timed_out'] or rec['adopted'])
+            self.assertEqual(len(owned.rows),3)
+            self.assertEqual(owned.total,sum(len(a)+len(b) for _,a,b in cases))
+            self.assertEqual(owned.actual,[])
+            with self.assertRaises((ValueError,TypeError)):
+                owned.run([str(exe),'-I','-S','-c','pass'],root,{'PATH':'/usr/bin:/bin'},role='sdk')
+            H.C.require_childless()
+            self.assertEqual(owned.actual,[]) # do NOT treat empty output as JSON success
+            with self.assertRaisesRegex(ValueError,'owned diagnostic command rejected'):
+                owned.run([str(exe),'-I','-S','-c','raise SystemExit(7)'],root,{'PATH':'/usr/bin:/bin'},role='observer')
+            self.assertEqual(owned.rows[-1]['ownership']['actual_rc'],7)
+            H.C.require_childless()
+
+    def test_empty_output_log_does_not_relax_qa_artifact_custody(self):
+        with tempfile.TemporaryDirectory() as work:
+            root=Path(work).resolve();p=root/'empty';p.touch()
+            digest=hashlib.sha256(b'').hexdigest()
+            self.assertEqual(H.L.held_output_log(p,1,0,retain=True),(digest,b''))
+            self.assertEqual(H.L.held_output_log(p,1,0),(digest,None))
+            for fn in (H.L.held_digest,H.L.read_bytes):
+                with self.assertRaisesRegex(ValueError,'QA artifact exceeds byte bound'):fn(p,1)
+            with self.assertRaisesRegex(ValueError,'diagnostic output size changed'):
+                H.L.held_output_log(p,1,1)
+            for name in ('symlink','hardlink','fifo'):
+                x=root/name
+                if name=='symlink':x.symlink_to(p)
+                elif name=='hardlink':os.link(p,x)
+                else:os.mkfifo(x)
+                with self.subTest(name=name),self.assertRaises(ValueError):
+                    H.L.held_output_log(x,1,0)
+                x.unlink()
+            p.write_bytes(b'xy')
+            with self.assertRaisesRegex(ValueError,'QA artifact exceeds byte bound'):
+                H.L.held_output_log(p,1,2)
+            # actual same-descriptor identity change remains rejection, cover via existing custody directly
+            p.write_bytes(b'')
+            with self.assertRaisesRegex(ValueError,'QA artifact changed while reading'):
+                with H.L.custody.held_regular(p,1,allow_empty=True) as stream:
+                    self.assertEqual(list(H.L.custody.chunks(stream)),[])
+                    p.write_bytes(b'x')
+
     def artifact(self,exe):
         root=H.Q.ROOT
         return dict(reason='compiler-artifact',target=dict(name=H.EXAMPLE,kind=['example'],crate_types=['bin'],src_path=str(root/H.SOURCE)),

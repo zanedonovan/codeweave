@@ -138,11 +138,12 @@ class Owned:
         if max(sizes)>JSON_LIMIT or self.total>TOTAL_LIMIT:
             atomic_json(self.out/'children.json',self.rows)
             raise ValueError('diagnostic output bound')
-        row.update(stdout_sha256=L.held_digest(stdout,JSON_LIMIT),stderr_sha256=L.held_digest(stderr,JSON_LIMIT))
+        stdout_hash,body=L.held_output_log(stdout,JSON_LIMIT,sizes[0],retain=True)
+        stderr_hash,_=L.held_output_log(stderr,JSON_LIMIT,sizes[1])
+        row.update(stdout_sha256=stdout_hash,stderr_sha256=stderr_hash)
         atomic_json(self.out/'children.json',self.rows)
         Q.need(record['actual_rc']==0 and not record['timed_out'] and record['ownership_verified'] and record['owned_drain'] and not record['adopted'],'owned diagnostic command rejected')
         if input_path:Q.need(L.held_digest(input_path,2*1024*1024)==input_hash,'child stdin changed')
-        body=L.read_bytes(stdout,JSON_LIMIT)
         if role in ('cli','sdk'):
             item=L.unique_json(body);self.actual.append((n,args,item))
         return body

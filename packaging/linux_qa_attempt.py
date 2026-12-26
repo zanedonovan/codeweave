@@ -33,9 +33,9 @@ def regular(path):
 
 
 @contextmanager
-def held_regular(path, limit=MAX_COMPRESSED_BYTES):
+def held_regular(path, limit=MAX_COMPRESSED_BYTES, *, allow_empty=False):
     before = regular(path)
-    need(0 < before.st_size <= limit, 'QA artifact exceeds byte bound: ' + path.name)
+    need((0 if allow_empty else 1) <= before.st_size <= limit, 'QA artifact exceeds byte bound: ' + path.name)
     flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
     with os.fdopen(os.open(path, flags), 'rb') as stream:
         identity = archive_stat(os.fstat(stream.fileno()))

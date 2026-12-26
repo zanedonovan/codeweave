@@ -28,6 +28,15 @@ def held_digest(path,limit):
     with custody.held_regular(path,limit) as stream:
         for chunk in custody.chunks(stream):h.update(chunk)
     return h.hexdigest()
+def held_output_log(path, limit, expected_size, *, retain=False):
+    """Held child output stream, not an archive, JSON input or probe."""
+    h=hashlib.sha256();body=bytearray() if retain else None
+    with custody.held_regular(path,limit,allow_empty=True) as stream:
+        Q.need(os.fstat(stream.fileno()).st_size==expected_size,'diagnostic output size changed')
+        for chunk in custody.chunks(stream):
+            h.update(chunk)
+            if body is not None:body.extend(chunk)
+    return h.hexdigest(),bytes(body) if body is not None else None
 def copy_held(source,target,limit,expected):
     h=hashlib.sha256()
     with custody.held_regular(source,limit) as stream, target.open('xb') as out:
