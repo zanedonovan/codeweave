@@ -1,0 +1,5 @@
+- [x] Pin 69 exact previously unpaired original declarations and 221 static expect sites.
+- [x] Integrate independent archive shards, exact source lexical/SQL closure, real graph adapter.
+- [x] Independent prebuild read-only review and actual portable synthetic source/role/SQL tests: 66 exact tests, 69 declarations/221 assertion sites, four AST refusals; selected metadata-to-NULL mutation caught and restored. Retain rejected observer wrappers separately.
+- [x] Strict OpenSpec 255/255 and final independent evidence review.
+- [ ] Hosted same-attempt actual native/reference replay and independent qualification, preserve raw failures/prior pairs.

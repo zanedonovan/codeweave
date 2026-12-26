@@ -13,6 +13,7 @@ import sys
 import whole_body as Q
 import extraction_shards
 import graph_archive_profiles
+import framework_archive_profiles
 import route_shards
 import source_utility_shards
 import core_query_shards
@@ -70,6 +71,7 @@ PROFILES = {
 }
 PROFILES.update(extraction_shards.profiles())
 PROFILES.update(graph_archive_profiles.profiles())
+PROFILES.update(framework_archive_profiles.profiles())
 PROFILES.update(route_shards.profiles())
 PROFILES.update(source_utility_shards.profiles())
 PROFILES.update(core_query_shards.profiles())
@@ -104,7 +106,8 @@ def extraction_audit(profile,up,node):
 def graph_audit(profile,up,node):
     spec=PROFILES[profile];file,=spec['sources'];raw=(up/'__tests__'/(file+'.test.ts')).read_bytes()
     Q.need(Q.sha(raw)==spec['sources'][file],'wrong graph audit source')
-    return json.loads(subprocess.check_output([node,HERE/'graph_archive_audit.cjs',up],input=json.dumps({'file':file+'.test.ts','source':raw.decode(),'lines':spec['sites'][file]}).encode(),timeout=30))
+    audit='framework_archive_audit.cjs' if spec.get('family')=='framework-graph' else 'graph_archive_audit.cjs'
+    return json.loads(subprocess.check_output([node,HERE/audit,up],input=json.dumps({'file':file+'.test.ts','source':raw.decode(),'lines':spec['sites'][file]}).encode(),timeout=30))
 
 def route_audit(profile,up,node):
     spec=PROFILES[profile];file,=spec['sources'];raw=(up/'__tests__'/(file+'.test.ts')).read_bytes()
