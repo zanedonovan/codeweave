@@ -1,0 +1,9 @@
+## Source and archive witness
+
+Write two ordinary same-file function families, one Rust and one TypeScript, whose root functions share an exact name. Each has two named leaf calls and two direct callers, one with an additional upstream caller. Use an unrelated decoy with a similar name. Require exact raw source call owner, target spelling and UTF-16 site and exact published local call endpoints. Compare real CLI JSON to the public Store query on the same closed archive and compare Markdown against the returned group membership and edges, not an authored renderer payload. Assert definite static evidence only, not runtime call order.
+
+Exercise full caller/callee and Impact depth-one and depth-two groups. Shared query budgets one and two must preserve complete displayed group boundaries and truthful lower bounds/omissions. The explicit selected-file miss must never fall back to another definition. Traversal source bodies must remain absent in both retained and source-free archives. Compare graph records after removing only the authorized retained source fields, and compare the traversal JSON/Markdown after accounting for the retention-dependent actual revision. Keep archive database/WAL/lease bytes unchanged across all read operations.
+
+Remove one TypeScript caller's call and check the archived responses before sync, then the intended changed group and unchanged Rust group after sync. Fresh, restored and no-op observations must agree. Neither the source fixture nor the raw comparison represents a compiler or unchanged-original replay.
+
+Selected mutation: replace the renderer's truncated-group lower-bound prefix with an empty string. The actual shared limit-two traversal must fail its lower-bound assertion. Restore exact bytes and require the pristine test and independent review. No fabricated measurement or coverage gain; run the existing exact hosted coverage gate after publication.

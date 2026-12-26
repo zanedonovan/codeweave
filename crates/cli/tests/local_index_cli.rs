@@ -757,6 +757,8 @@ fn local_catalog_legacy_configuration_guard_applies_to_catalog_and_batch() -> Re
 
 #[path = "local_index_cli/navigation.rs"]
 mod navigation;
+#[path = "local_index_cli/traversal_markdown.rs"]
+mod traversal_markdown;
 
 #[test]
 fn task_context_cli_uses_only_indexed_revision_and_matches_public_store() -> Result<()> {
