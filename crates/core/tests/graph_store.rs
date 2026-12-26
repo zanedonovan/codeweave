@@ -909,6 +909,51 @@ mod task_context_controls {
         assert!(serde_json::to_vec(view).unwrap().len() <= 25_000);
     }
     #[test]
+    fn checkout_context_accepts_only_selected_digest_matched_source() {
+        use cg_core::task_context::CheckoutSample;
+        use sha2::{Digest, Sha256};
+        let text="fn selectedCheckoutRoot() { /* MATCHED */ }\n";
+        let hash=format!("{:x}",Sha256::digest(text.as_bytes()));
+        let mut f=source_file("selected","selectedCheckoutRoot","selected.rs",None,&[]);
+        f.content_hash=hash.clone();
+        let db=store(vec![f]);
+        let pinned=db.read_view().unwrap();
+        let args=json!({"query":"selectedCheckoutRoot","maxCodeBlocks":1,"maxCodeBlockSize":120});
+        let mut reads=0;
+        let v=pinned.task_context_from_checkout(REPO,&args,|path,expected| {
+            assert_eq!(path,"selected.rs");
+            assert_eq!(expected,hash);
+            reads+=1;
+            Ok(CheckoutSample::Matched(text.into()))
+        }).unwrap();
+        assert_eq!(reads,1);
+        assert_eq!(v["revision"],"triggered<&>");
+        let n=v["nodes"].as_array().unwrap().iter().find(|n| n["id"]=="selected").unwrap();
+        assert_eq!(n["code"]["origin"],"verifiedCheckout");
+        assert_eq!(n["code"]["checkoutEvidence"],"matched");
+        assert!(n["code"]["text"].as_str().unwrap().contains("MATCHED"));
+        // The adapter cannot convert a nonmatching sample to a verified result.
+        let error=pinned.task_context_from_checkout(REPO,&args,|_,_| {
+            Ok(CheckoutSample::Matched(text.replace("MATCHED","CHANGED")))
+        }).unwrap_err();
+        assert!(error.to_string().contains("checkout sample differs from indexed digest"));
+        for a in [
+            json!({"query":"selectedCheckoutRoot","includeCode":false}),
+            json!({"query":"selectedCheckoutRoot","maxNodes":0}),
+            json!({"query":"selectedCheckoutRoot","maxCodeBlocks":0}),
+            json!({"query":"selectedCheckoutRoot","maxCodeBlockSize":0}),
+            json!({"query":"   "}),
+        ] {
+            pinned.task_context_from_checkout(REPO,&a,|_,_| panic!("source was requested")).unwrap();
+        }
+        let default=pinned.query(Some(REPO),"task_context",&args).unwrap();
+        assert!(!default.to_string().contains("MATCHED"));
+        assert!(pinned.query(Some(REPO),"task_context",&json!({
+            "query":"selectedCheckoutRoot","checkoutSource":"/foreign"
+        })).is_err());
+    }
+
+    #[test]
     fn task_context_real_depth_code_and_utf8_limits_are_independent() {
         let db = store(vec![
             source_file(

@@ -232,6 +232,33 @@ impl ReadView<'_> {
         ))
     }
 
+    /// Local library projection with caller-owned source authority. This is not a
+    /// query option and does not open any host path. The returned bytes are checked
+    /// against the exact selected file's digest in this same pinned read view.
+    pub fn task_context_from_checkout(
+        &self,
+        repo: &str,
+        args: &Value,
+        mut read: impl FnMut(&str, &str) -> Result<crate::task_context::CheckoutSample>,
+    ) -> Result<Value> {
+        crate::config_guard::allow_navigation(&self.transaction)?;
+        ensure!(args.get("repo").is_none(), "repository is selected by the local caller");
+        ensure!(!self.unindexed(repo)?, "unindexed repository has no checkout authority");
+        let rev = self.snapshot_revision(repo)?;
+        let (opts, query) = crate::task_context::arguments(args)?;
+        let budget = Budget::for_repo(&self.transaction, repo)?;
+        let mut res = if query.trim().is_empty() {
+            crate::task_context::project(query, vec![], vec![], false, opts.include_code)
+        } else {
+            explore_mode(&self.transaction, repo, args, budget, Some(&opts), Some(&mut read))?
+        };
+        res["repo"] = json!(repo);
+        res["revision"] = json!(rev);
+        res["revisions"] = json!({ (repo): rev });
+        crate::task_context::fit(&mut res)?;
+        Ok(res)
+    }
+
     pub fn query(&self, repo: Option<&str>, tool: &str, args: &Value) -> Result<Value> {
         ensure!(args.is_object(), "tool arguments must be an object");
         let tx: &Connection = &self.transaction;
@@ -306,7 +333,7 @@ impl ReadView<'_> {
                 if query.trim().is_empty() {
                     crate::task_context::project(query, vec![], vec![], false, opts.include_code)
                 } else {
-                    explore_mode(tx, &repo, args, budget, Some(&opts))?
+                    explore_mode(tx, &repo, args, budget, Some(&opts), None)?
                 }
             }
             "symbol_uses" => crate::portal::sql::query(tx, &repo, &rev, args)?,
@@ -761,7 +788,7 @@ fn node(db: &Connection, repo: &str, a: &Value) -> Result<Value> {
     Ok(v)
 }
 fn explore(db: &Connection, repo: &str, a: &Value, budget: Budget) -> Result<Value> {
-    explore_mode(db, repo, a, budget, None)
+    explore_mode(db, repo, a, budget, None, None)
 }
 fn explore_mode(
     db: &Connection,
@@ -769,6 +796,7 @@ fn explore_mode(
     a: &Value,
     budget: Budget,
     task: Option<&crate::task_context::Options>,
+    mut checkout: Option<&mut crate::task_context::CheckoutReader<'_>>,
 ) -> Result<Value> {
     let max = number(a, "maxFiles", budget.files, crate::MAX_EXPLORE_FILES)?;
     let raw = req(a, "query")?;
@@ -929,7 +957,17 @@ fn explore_mode(
         }
         if let Some(t) = task {
             if t.include_code && blocks < t.blocks && remaining > 0 {
-                let block = crate::task_context::source(db, repo, n, remaining.min(t.block_bytes))?;
+                let room = remaining.min(t.block_bytes);
+                let block = if let Some(read) = checkout.as_deref_mut() {
+                    ensure!(k.repo == repo, "checkout context cannot cross repository scope");
+                    if room == 0 {
+                        json!({"available":false,"reason":"context source byte budget"})
+                    } else {
+                        crate::task_context::checkout_source(db, repo, n, room, read)?
+                    }
+                } else {
+                    crate::task_context::source(db, repo, n, room)?
+                };
                 let bytes = block["text"].as_str().map_or(0, str::len);
                 remaining -= bytes;
                 if bytes > 0 {

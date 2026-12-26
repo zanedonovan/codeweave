@@ -6,7 +6,7 @@ use serde_json::{json, Value};
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 
-const FILE_BOUND: usize = 256 * 1024;
+pub const FILE_BOUND: usize = 256 * 1024;
 /// Maximum compact JSON response, shared by local transports.
 pub const JSON_BOUND: usize = 25_000;
 pub(crate) fn bounded_identity(n: &Node) -> bool {
@@ -112,6 +112,64 @@ pub(crate) fn source(db: &Connection, repo: &str, n: &Node, budget: usize) -> Re
         end - start + 1,
         budget,
     ))
+}
+
+/// Caller-owned local sample. The core independently checks matched bytes against
+/// the indexed SHA-256; it receives no checkout root and never opens a file.
+#[derive(Clone, Debug)]
+pub enum CheckoutSample {
+    Matched(String),
+    Absent,
+    Drifted,
+    TooLarge,
+    AttemptLimit,
+}
+pub(crate) type CheckoutReader<'a> = dyn FnMut(&str, &str) -> Result<CheckoutSample> + 'a;
+
+pub(crate) fn checkout_source(
+    db: &Connection,
+    repo: &str,
+    n: &Node,
+    budget: usize,
+    read: &mut CheckoutReader<'_>,
+) -> Result<Value> {
+    use crate::archive_observation::{checkout_digest, CheckoutDigest};
+    use sha2::{Digest, Sha256};
+    let p = &n.file_path;
+    if !display_source_allowed(p, &n.language) {
+        return Ok(json!({"available":false,"reason":"configuration values withheld"}));
+    }
+    let start = n.start_line as usize;
+    let end = n.end_line as usize;
+    if start == 0 || end < start {
+        return Ok(json!({"available":false,"reason":"invalid indexed span"}));
+    }
+    let digest = match checkout_digest(db, repo, p)? {
+        CheckoutDigest::NotIndexed => return Ok(json!({"available":false,"reason":"file not indexed"})),
+        CheckoutDigest::Withheld => return Ok(json!({"available":false,"reason":"configuration values withheld"})),
+        CheckoutDigest::Available(hash) => hash,
+    };
+    let sample = read(p, &digest)?;
+    let text = match sample {
+        CheckoutSample::Matched(text) => text,
+        CheckoutSample::Absent => return Ok(json!({"available":false,"checkoutEvidence":"absent","reason":"indexed checkout file absent"})),
+        CheckoutSample::Drifted => return Ok(json!({"available":false,"checkoutEvidence":"drifted","reason":"checkout source differs from indexed digest; sync first"})),
+        CheckoutSample::TooLarge => return Ok(json!({"available":false,"reason":"checkout file exceeds context source limit"})),
+        CheckoutSample::AttemptLimit => return Ok(json!({"available":false,"reason":"checkout source attempt limit"})),
+    };
+    ensure!(text.len() <= FILE_BOUND, "checkout sample exceeds context source limit");
+    ensure!(format!("{:x}", Sha256::digest(text.as_bytes())) == digest,
+        "checkout sample differs from indexed digest");
+    if text.lines().count() < end {
+        return Ok(json!({"available":false,"reason":"invalid indexed span","checkoutEvidence":"matched"}));
+    }
+    let mut result = crate::query::slice(Some(&text), start, end-start+1, budget);
+    if result["text"].as_str().is_none_or(str::is_empty) {
+        return Ok(json!({"available":false,"reason":"context source byte budget","checkoutEvidence":"matched"}));
+    }
+    result["origin"] = json!("verifiedCheckout");
+    result["checkoutEvidence"] = json!("matched");
+    Ok(result)
 }
 
 pub(crate) fn project(
@@ -250,6 +308,9 @@ pub fn markdown(v: &Value) -> Result<String> {
         if !started {
             r.push_str("\n### Code\n");
             started = true
+        }
+        if n["code"]["origin"] == "verifiedCheckout" {
+            r.push_str("\nSource: verified checkout sample at the indexed digest.\n");
         }
         let mut longest = 0;
         let mut run = 0;

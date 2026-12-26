@@ -1,0 +1,6 @@
+- [x] Verify exact old source-only and retained fixture, current single-node local reader and missing explicit batch flag.
+- [x] Independently review strict source scope and exact candidate.
+- [x] Run focused core and CLI checks, compiled digest mutation and pristine regressions.
+- [x] Run actual old/new guarded CLI comparisons, retention and scope controls (24 guarded operations).
+- [x] Strict OpenSpec (273/273; initial long-requirement warning corrected).
+- [x] Final independent read-only review before commit/push; no default original-parity credit.

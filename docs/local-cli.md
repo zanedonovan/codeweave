@@ -20,6 +20,8 @@ The private checkout binding is not emitted by `status`, shared through MCP, or 
 
 This model assumes a trusted local index writer and database: an attacker who can rewrite the SQLite database can forge its evidence. A successful verified-checkout result means the bytes displayed matched the file hash at the pinned SQLite read revision. It does not mean every file is up to date, or that a native/MCP read will inspect the worktree.
 
+The separate local task-context profile `codeweave --db graph.sqlite --repo demo context 'parse token' --checkout-source ./repo --markdown` allows digest-matched snippets without storing source. Explicit command-line DB, repo and checkout selection are required; environment defaults do not grant this profile. It is supported only on identity-bound Unix archives. The selected checkout and one published read view stay pinned. Snippets use existing context ranking and bounds, at most eight unique attempted files of at most 256 KiB each, and are labelled verified checkout samples at the indexed digest. Missing or drifted files contribute no text; protected/configuration source remains withheld, unsafe links and changed identities fail closed. No retention, indexing, cached source or remote service authority is added. Default context, MCP, HTTP, daemon, and Explore remain archive-only. `--no-code` conflicts with this explicit profile.
+
 ## Which checkout does this graph represent?
 
 On macOS or Linux, compare two local directories without opening a graph:

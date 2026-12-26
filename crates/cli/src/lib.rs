@@ -272,6 +272,9 @@ enum Cmd {
     /// Read a bounded, cited task context from one indexed revision.
     Context {
         query: String,
+        /// Read verified, digest-matched code only from this explicitly selected local checkout.
+        #[arg(long, conflicts_with = "no_code")]
+        checkout_source: Option<PathBuf>,
         #[arg(long)]
         description: Option<String>,
         #[arg(long)]
@@ -943,6 +946,7 @@ pub fn run() -> Result<()> {
         }
         Cmd::Context {
             query,
+            checkout_source,
             description,
             markdown,
             no_code,
@@ -955,7 +959,19 @@ pub fn run() -> Result<()> {
                 Some(d) => format!("{query}: {d}"),
                 None => query,
             };
-            let report=Store::open_read_only(&db)?.query(repo.as_deref(),"task_context",&json!({"query":query,"includeCode":!no_code,"maxNodes":max_nodes,"depth":depth,"maxCodeBlocks":max_code_blocks,"maxCodeBlockSize":max_code_block_size}))?;
+            let args=json!({"query":query,"includeCode":!no_code,"maxNodes":max_nodes,"depth":depth,"maxCodeBlocks":max_code_blocks,"maxCodeBlockSize":max_code_block_size});
+            let report = if let Some(root) = checkout_source {
+                ensure!(explicit_db && explicit_repo && !no_code,
+                    "--checkout-source requires explicit --db and --repo and conflicts with --no-code");
+                ensure!(cfg!(unix), "verified checkout context requires an identity-bound Unix archive");
+                let held = cg_core::ReadOnlyArchive::open(&db)?;
+                let report = compat::Local::new(held.store(), repo.as_deref(), &root)?
+                    .checkout_context(&args)?;
+                held.verify_current()?;
+                report
+            } else {
+                Store::open_read_only(&db)?.query(repo.as_deref(),"task_context",&args)?
+            };
             if markdown {
                 print!("{}", cg_core::task_context::markdown(&report)?);
                 return Ok(());

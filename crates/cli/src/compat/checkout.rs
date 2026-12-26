@@ -93,6 +93,19 @@ impl Checkout {
     }
     #[cfg(unix)]
     pub(super) fn open_existing(&self, path: &str) -> Result<std::fs::File> {
+        let file = self.open_regular(path)?;
+        ensure!(file.metadata()?.len() <= MAX, "indexed source is not a bounded regular file");
+        Ok(file)
+    }
+    /// Explicit context only: hold a regular leaf to inspect its size even if it
+    /// exceeds the general source reader limit. The bounded context sampler
+    /// checks the metadata before any body read and rechecks the same identity.
+    #[cfg(unix)]
+    pub(super) fn open_context_candidate(&self, path: &str) -> Result<std::fs::File> {
+        self.open_regular(path)
+    }
+    #[cfg(unix)]
+    fn open_regular(&self, path: &str) -> Result<std::fs::File> {
         use rustix::fs::{openat, Mode, OFlags};
         use std::fs::File;
         // The entire path came from graph storage, which is not an entitlement to read a file.
@@ -116,10 +129,7 @@ impl Checkout {
                 continue;
             }
             let m = file.metadata()?;
-            ensure!(
-                m.is_file() && m.len() <= MAX,
-                "indexed source is not a bounded regular file"
-            );
+            ensure!(m.is_file(), "indexed source is not a bounded regular file");
             return Ok(file);
         }
         bail!("invalid indexed source path")
@@ -131,10 +141,15 @@ impl Checkout {
     }
     #[cfg(unix)]
     pub(super) fn matched_bytes(file: &std::fs::File, expected: &str) -> Result<Option<String>> {
+        Self::matched_bytes_bounded(file, expected, MAX)
+    }
+    #[cfg(unix)]
+    pub(super) fn matched_bytes_bounded(file: &std::fs::File, expected: &str, limit: u64) -> Result<Option<String>> {
         use std::io::Read;
+        ensure!(limit <= MAX, "invalid source read limit");
         let mut data = Vec::new();
-        file.take(MAX + 1).read_to_end(&mut data)?;
-        ensure!(data.len() as u64 <= MAX, "source exceeds read budget");
+        file.take(limit + 1).read_to_end(&mut data)?;
+        ensure!(data.len() as u64 <= limit, "source exceeds read budget");
         if format!("{:x}", Sha256::digest(&data)) != expected {
             return Ok(None);
         }

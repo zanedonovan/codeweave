@@ -92,12 +92,42 @@ pub(super) fn observe_held(
     Ok(result)
 }
 
+/// Explicit context's smaller budget; never serves retained text or opens an
+/// unselected file. The pinned core read supplies the exact expected digest.
+#[cfg(unix)]
+pub(super) fn sample_context(
+    checkout: &Checkout,
+    path: &str,
+    expected: &str,
+) -> Result<cg_core::task_context::CheckoutSample> {
+    use cg_core::task_context::{CheckoutSample, FILE_BOUND};
+    let sampled = sample_with(checkout, path, Checkout::open_context_candidate, |file| {
+        if file.metadata()?.len() > FILE_BOUND as u64 {
+            return Ok(CheckoutSample::TooLarge);
+        }
+        Ok(match Checkout::matched_bytes_bounded(file, expected, FILE_BOUND as u64)? {
+            Some(text) => CheckoutSample::Matched(text),
+            None => CheckoutSample::Drifted,
+        })
+    })?;
+    Ok(sampled.unwrap_or(CheckoutSample::Absent))
+}
+
 /// Sample one file, not the entire checkout. A later edit can invalidate a result
 /// immediately; never advertise this observation as a lasting freshness certificate.
 #[cfg(unix)]
 fn sample<T>(
     checkout: &Checkout,
     path: &str,
+    read: impl FnOnce(&std::fs::File) -> Result<T>,
+) -> Result<Option<T>> {
+    sample_with(checkout, path, Checkout::open_existing, read)
+}
+#[cfg(unix)]
+fn sample_with<T>(
+    checkout: &Checkout,
+    path: &str,
+    open: fn(&Checkout, &str) -> Result<std::fs::File>,
     read: impl FnOnce(&std::fs::File) -> Result<T>,
 ) -> Result<Option<T>> {
     use anyhow::ensure;
@@ -112,7 +142,7 @@ fn sample<T>(
         Ok(())
     };
     check_root()?;
-    let f = match checkout.open_existing(path) {
+    let f = match open(checkout, path) {
         Ok(f) => f,
         Err(e) if e.downcast_ref::<rustix::io::Errno>() == Some(&rustix::io::Errno::NOENT) => {
             check_root()?;
@@ -141,7 +171,7 @@ fn sample<T>(
     let value = read(&f)?;
     ensure!(
         stamp(f.metadata()?) == expected
-            && stamp(checkout.open_existing(path)?.metadata()?) == expected,
+            && stamp(open(checkout, path)?.metadata()?) == expected,
         "checkout source changed during observation"
     );
     check_root()?;
@@ -151,6 +181,23 @@ fn sample<T>(
 #[cfg(all(test, unix))]
 mod tests {
     use super::*;
+    #[test]
+    fn context_oversize_is_metadata_only_without_widening_general_observation() -> Result<()> {
+        let d = tempfile::tempdir()?;
+        let root = d.path().join("repo");
+        std::fs::create_dir(&root)?;
+        let name = root.join("large.ts");
+        let file = std::fs::File::create(&name)?;
+        file.set_len(4 * 1024 * 1024 + 1)?;
+        drop(file);
+        let selected = Checkout::open(&root)?;
+        assert!(matches!(
+            sample_context(&selected, "large.ts", &"0".repeat(64))?,
+            cg_core::task_context::CheckoutSample::TooLarge
+        ));
+        assert!(sample::<()>(&selected, "large.ts", |_| panic!("unexpected body read")).is_err());
+        Ok(())
+    }
     #[test]
     fn held_source_changes_never_certify_the_new_visible_name() -> Result<()> {
         use std::{fs, io::Read};

@@ -71,6 +71,36 @@ impl<'a> Local<'a> {
             repo,
         })
     }
+    #[cfg(unix)]
+    pub(super) fn checkout_context(&self, args: &Value) -> Result<Value> {
+        use cg_core::task_context::CheckoutSample;
+        use std::collections::BTreeMap;
+        // Count attempted identities, including absent, drifted and oversized files.
+        // Entries never leave this call and no more than 8 x 256 KiB are sampled.
+        let mut samples = BTreeMap::<(String,String), CheckoutSample>::new();
+        let initial_binding = self.checkout.binding()?;
+        let report = self.view.task_context_from_checkout(&self.repo, args, |path, digest| {
+            let key = (path.to_owned(), digest.to_owned());
+            if let Some(previous) = samples.get(&key) {
+                return Ok(previous.clone());
+            }
+            if samples.len() >= 8 {
+                return Ok(CheckoutSample::AttemptLimit);
+            }
+            let sample = observation::sample_context(&self.checkout, path, digest)?;
+            samples.insert(key, sample.clone());
+            Ok(sample)
+        })?;
+        // The root may change even if there were no source requests, or after
+        // a cached sample. Refuse before emitting the buffered projection.
+        let visible = Checkout::open(&self.checkout.root)?;
+        ensure!(visible.binding()? == initial_binding, "checkout identity changed during context");
+        Ok(report)
+    }
+    #[cfg(not(unix))]
+    pub(super) fn checkout_context(&self, _: &Value) -> Result<Value> {
+        anyhow::bail!("verified checkout context is supported on Unix")
+    }
     pub(super) fn affected(&self, files: &[String], args: &mut Value) -> Result<Value> {
         args["files"] = json!(files
             .iter()
