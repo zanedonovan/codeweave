@@ -19,6 +19,8 @@ import route_shards
 import source_utility_shards
 import preparse_utility_shards
 import core_query_shards
+import context_archive_profiles as CP
+import context_archive_lane as CL
 import core_query_probe
 import route_probe
 import library_probe as L
@@ -79,6 +81,7 @@ PROFILES.update(route_shards.profiles())
 PROFILES.update(source_utility_shards.profiles())
 PROFILES.update(preparse_utility_shards.profiles())
 PROFILES.update(core_query_shards.profiles())
+PROFILES.update(CP.profiles())
 COMMON = ['quality/fresh_runtime_matrix.py','quality/runtime_assertion_spans.cjs','quality/coverage.py','portable_bodies/run.py','portable_bodies/owned_vitest.py','portable_bodies/owned_esbuild.cjs']
 
 def is_utility(profile):return PROFILES[profile].get('subject')=='library-probe' and PROFILES[profile].get('family')=='source-utility'
@@ -87,9 +90,11 @@ def is_extraction(profile):return PROFILES[profile].get('subject')=='library-pro
 def is_route(profile):return PROFILES[profile].get('subject')=='route-probe'
 def is_core(profile):return PROFILES[profile].get('subject')=='core-query-probe'
 def is_probe(profile):return is_extraction(profile) or is_route(profile) or is_utility(profile) or is_core(profile) or is_preparse(profile)
-def is_graph(profile):return PROFILES[profile].get('subject')=='archive-cli'
+def is_context(profile):return PROFILES[profile].get('subject')=='archive-cli' and PROFILES[profile].get('family')=='context-navigation'
+def is_graph(profile):return PROFILES[profile].get('subject')=='archive-cli' and not is_context(profile)
 def is_synthesis(profile):return is_graph(profile) and PROFILES[profile].get('family')=='synthesis-graph'
-def needs_source_audit(profile):return is_probe(profile) or is_graph(profile)
+def needs_source_audit(profile):return is_probe(profile) or is_graph(profile) or is_context(profile)
+def setup_bytes(profile):return CL.SETUP.read_bytes() if is_context(profile) else SETUP
 def binding_key(profile):return 'subject' if is_probe(profile) else 'member'
 def copy_key(profile):return 'copied_probe_sha256' if is_probe(profile) else 'copied_member_sha256'
 def report_key(profile):return 'probe_sha256' if is_probe(profile) else 'binary_sha256'
@@ -108,6 +113,11 @@ def extraction_audit(profile,up,node):
     spec=PROFILES[profile];raw=(up/'__tests__/extraction.test.ts').read_bytes()
     Q.need(Q.sha(raw)==spec['sources']['extraction'],'wrong extraction audit source')
     return json.loads(subprocess.check_output([node,HERE/'extraction_shard_audit.cjs',up],input=json.dumps({'source':raw.decode(),'lines':spec['sites']['extraction']}).encode(),timeout=30))
+
+def context_audit(profile,up,node):
+    spec=PROFILES[profile];raw=(up/'__tests__/context.test.ts').read_bytes()
+    Q.need(Q.sha(raw)==spec['sources']['context'],'wrong context audit source')
+    return json.loads(subprocess.check_output([node,HERE/'context_archive_audit.cjs',up],input=json.dumps({'file':'context.test.ts','source':raw.decode(),'lines':spec['sites']['context']}).encode(),timeout=30))
 
 def graph_audit(profile,up,node):
     spec=PROFILES[profile]
@@ -196,7 +206,7 @@ def check_node_runtime(node):
     return observed
 
 
-def input_fence(profile, up, exe, stamp, member, node,reference_build=None):
+def input_fence(profile, up, exe, stamp, member, node,reference_build=None,*,context_retention="default"):
     Q.clean_revision(Q.ROOT,stamp['commit']);Q.clean_revision(up,Q.PIN)
     Q.need(subject_digest(profile,exe)==binding_hash(profile,member),'runtime subject changed')
     if is_probe(profile):Q.need(member['stamp']==stamp,'wrong library subject attempt')
@@ -206,6 +216,8 @@ def input_fence(profile, up, exe, stamp, member, node,reference_build=None):
     for f,h in PROFILES[profile]['sources'].items():Q.need(Q.digest(up/'__tests__'/(f+'.test.ts'))==h,'upstream original bytes changed')
     facts=dict(stamp=stamp,**{binding_key(profile):member},drivers=driver_hashes(profile,stamp['commit']),node=NODE_SHA,
                dependencies=dependency_inventory(up/'node_modules'),sources=PROFILES[profile]['sources'])
+    Q.need(context_retention in ('default','retained') and (is_context(profile) or context_retention=='default'),'invalid context retention scope')
+    if is_context(profile):facts['context_retention']=context_retention
     if PROFILES[profile].get('requires_reference_build'):
         facts['reference_build_sha256']=reference_build_sha(reference_build,up,node,stamp)
     return Q.sha(canonical(facts))
@@ -306,11 +318,14 @@ def config_fixture(root,up,label):
     return {'package_sha256':Q.digest(package),'launcher_sha256':Q.digest(launcher),'launcher_package_sha256':Q.digest(manifest)}
 
 
-def measure(profile, up, exe, member, stamp,reference_build=None):
+def measure(profile, up, exe, member, stamp,reference_build=None,*,context_retained=False):
     """Fresh executions only; preserve raw reports even if a lane is rejected."""
     spec=PROFILES[profile]; bundle={'profile':profile,'stamp':stamp,binding_key(profile):member,'status':'rejected','lanes':[]}
     if spec.get('requires_reference_build'):bundle['reference_build']=reference_build
     try:
+        Q.need(type(context_retained) is bool and (is_context(profile) or not context_retained),'invalid context diagnostic mode')
+        context_mode='retained' if context_retained else 'default'
+        if is_context(profile):bundle['context_retention']=context_mode
         up=up.resolve();
         if is_probe(profile):Q.need(exe.absolute()==exe.resolve(strict=True),'noncanonical transferred probe')
         exe=exe.resolve();found=shutil.which('node');Q.need(found is not None,'Node unavailable')
@@ -320,7 +335,7 @@ def measure(profile, up, exe, member, stamp,reference_build=None):
         runner=load('runtime_comparator_'+profile,V/spec['runner'])
         lane=runner.b.portable if profile=='receiver' else runner.lane
         guard.enter_subreaper()
-        fence=lambda:input_fence(profile,up,exe,stamp,member,node,reference_build)
+        fence=lambda:input_fence(profile,up,exe,stamp,member,node,reference_build,**({"context_retention":context_mode} if is_context(profile) else {}))
         bundle['input_before']=fence();bundle['expected']=selector_rows(profile,up,node)
         bundle['assertion_spans']=assertion_spans(profile,up,node,bundle['expected'])
         if is_extraction(profile):bundle['extraction_audit']=extraction_audit(profile,up,node)
@@ -328,13 +343,14 @@ def measure(profile, up, exe, member, stamp,reference_build=None):
         if is_utility(profile) or is_preparse(profile):bundle['utility_audit']=utility_audit(profile,up,node)
         if is_core(profile):bundle['core_audit']=core_audit(profile,up,node)
         if is_graph(profile):bundle['graph_audit']=graph_audit(profile,up,node)
+        if is_context(profile):bundle['context_audit']=context_audit(profile,up,node)
         bundle['driver_sha256']=driver_hashes(profile,stamp['commit'])
         def execute(argv,*,cwd,env,capture_output,timeout):
             Q.need(cwd.name in ('reference','native') and cwd.name not in [r['label'] for r in bundle['lanes']],'duplicate or unknown runtime lane')
             # Both comparator profiles copy an archive member into the temporary fixture. Bind the actual copy.
             copy=Path(env['CODEWEAVE_BODY_BINARY']);Q.need(copy.is_file() and not copy.is_symlink() and copy.stat().st_nlink==1 and subject_digest(profile,copy)==binding_hash(profile,member),'wrong fixture member')
             for f,h in spec['sources'].items():Q.need(Q.digest(cwd/'__tests__'/(f+'.test.ts'))==h,'wrong copied source')
-            Q.need((cwd/'assertions.mjs').read_bytes()==SETUP,'missing assertion guard')
+            Q.need((cwd/'assertions.mjs').read_bytes()==setup_bytes(profile),'missing assertion guard')
             config=(cwd/'vitest.config.mjs').read_bytes()
             want_argv,want_config=exact_command(profile,cwd.name,cwd,up,node,bundle['expected'])
             Q.need(list(map(os.fspath,argv))==want_argv and json.loads(config.decode().removeprefix('export default '))==want_config,'unexpected actual runtime command/config')
@@ -345,6 +361,12 @@ def measure(profile, up, exe, member, stamp,reference_build=None):
             fixture=config_fixture(cwd,up,cwd.name) if spec.get('requires_reference_build') else None
             # Keep provider use disabled while preserving the original fixture home and CLI environment.
             allow={'HOME','TMPDIR','XDG_CONFIG_HOME','XDG_CACHE_HOME','VITE_USER_NODE_ENV','GIT_CONFIG_GLOBAL','GIT_CONFIG_NOSYSTEM','CODEWEAVE_BODY_BINARY','SPANNERCG_KERNEL','SPANNERCG_NO_DAEMON','SPANNERCG_NO_WATCH','SPANNERCG_WORKERS','NO_COLOR',owned.RECEIPT_VAR}
+            context_env=None
+            if is_context(profile):
+                context_env=CL.environment(cwd,context_mode)
+                Q.need(all(env.get(k)==v for k,v in context_env.items()),'wrong context recorder/retention environment')
+                Q.need(not (cwd/CP.COUNT_NAME).exists() and not (cwd/CP.COUNT_NAME).is_symlink(),'context recorder already exists')
+                allow.update(context_env)
             env={k:v for k,v in env.items() if k in allow}
             env.update(PATH=str(node.parent)+':/usr/bin:/bin',LC_ALL='C.UTF-8',TZ='UTC',GIT_OPTIONAL_LOCKS='0',DO_NOT_TRACK='1',SPANNERCG_NO_UPDATE_CHECK='1',SPANNERCG_TELEMETRY='0',SPANNERCG_NO_WATCHDOG='1',LLVM_PROFILE_FILE='/dev/null')
             # Logs stay outside the lane directory so fixture directory contents are unchanged.
@@ -352,6 +374,7 @@ def measure(profile, up, exe, member, stamp,reference_build=None):
             record={'label':cwd.name,'cwd':str(cwd),'argv':list(map(os.fspath,argv)),copy_key(profile):subject_digest(profile,copy),'ownership':None,'copied_driver_sha256':{k:Q.digest(cwd/k) for k in spec['copies']} if cwd.name=='native' else {},'raw':{}}
             if fixture is not None:record['project_config_fixture']=fixture
             if needs_source_audit(profile):record['source_inventory']=source_inventory(cwd.name,cwd,up)
+            if context_env is not None:record['context_environment']={k:env[k] for k in context_env}
             bundle['lanes'].append(record)
             try:
                 observed=guard.bounded_control(argv,cwd,env,out,err,timeout)
@@ -367,6 +390,11 @@ def measure(profile, up, exe, member, stamp,reference_build=None):
                     if p.is_file():
                         try:record['raw'][f]=blob(p)
                         except (ValueError,OSError) as error:record.setdefault('raw_errors',{})[f]=str(error)
+                if is_context(profile):
+                    try:
+                        data=CL.read_counts(cwd/CP.COUNT_NAME)
+                        record['raw'][CP.COUNT_NAME]={'sha256':Q.sha(data),'base64':base64.b64encode(data).decode()}
+                    except (ValueError,OSError) as error:record.setdefault('raw_errors',{})[CP.COUNT_NAME]=str(error)
             Q.need(not record.get('raw_errors') and subject_digest(profile,copy)==record[copy_key(profile)]==binding_hash(profile,member) and (cwd/'vitest.config.mjs').read_bytes()==config,'lane changed its inputs or evidence unavailable')
             for f,h in spec['sources'].items():Q.need(Q.digest(cwd/'__tests__'/(f+'.test.ts'))==h,'changed copied source')
             copied_inputs()
@@ -380,7 +408,8 @@ def measure(profile, up, exe, member, stamp,reference_build=None):
         def guarded(*a,**kw):return old_lane(*a,**kw,vitest_runner=actual)
         lane.lane=guarded
         try:
-            if is_graph(profile) or is_route(profile) or is_utility(profile) or is_core(profile) or is_preparse(profile):bundle['report']=runner.run(up,exe,bundle['expected'],profile)
+            if is_context(profile):bundle['report']=runner.run(up,exe,bundle['expected'],profile,context_mode)
+            elif is_graph(profile) or is_route(profile) or is_utility(profile) or is_core(profile) or is_preparse(profile):bundle['report']=runner.run(up,exe,bundle['expected'],profile)
             elif is_probe(profile):bundle['report']=runner.run(up,exe,bundle['expected'])
             else:bundle['report']=runner.run(up,exe)
         finally:lane.lane=old_lane
@@ -407,6 +436,8 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
     """Return only fully asserted paired declarations, with raw red verdicts unchanged."""
     spec=PROFILES[profile]
     Q.need(('member' if is_probe(profile) else 'subject') not in bundle,'ambiguous archive/probe subject fields')
+    if is_context(profile):Q.need(bundle.get('context_retention')=='default','retained context diagnostic cannot qualify raw pairs')
+    else:Q.need('context_retention' not in bundle,'foreign context retention receipt')
     Q.need(bundle['status']=='complete' and bundle['profile']==profile and bundle['stamp']==stamp and bundle[binding_key(profile)]==member,'stale/incomplete runtime attempt')
     found=shutil.which('node');Q.need(found is not None,'Node unavailable')
     node=Path(found).resolve(strict=True)
@@ -422,6 +453,7 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
     if is_utility(profile) or is_preparse(profile):Q.need(bundle['utility_audit']==utility_audit(profile,up.resolve(),node),'original utility API closure changed')
     if is_core(profile):Q.need(bundle['core_audit']==core_audit(profile,up.resolve(),node),'original core API closure changed')
     if is_graph(profile):Q.need(bundle['graph_audit']==graph_audit(profile,up.resolve(),node),'original graph API closure changed')
+    if is_context(profile):Q.need(bundle['context_audit']==context_audit(profile,up.resolve(),node),'original context API closure changed')
     by_declaration={(r['file'],r['line']):r['matchers'] for r in spans}
     report=bundle['report'];Q.need(('binary_sha256' if is_probe(profile) else 'probe_sha256') not in report,'ambiguous report subject digests')
     Q.need(report['upstream']==Q.PIN and report[report_key(profile)]==binding_hash(profile,member),'wrong runtime subject/reference')
@@ -430,6 +462,8 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
     if is_utility(profile) or is_preparse(profile):Q.need(report['scope']=='candidate-library-probe source utilities (not packaged CLI)' and report['source_sha256']==spec['sources'],'wrong utility report scope/source')
     if is_core(profile):Q.need(report['scope']=='candidate-core-query-probe query syntax and ranking (not packaged CLI)' and report['source_sha256']==spec['sources'],'wrong core report scope/source')
     if is_graph(profile):Q.need(report['scope']=='archive-cli; source-driven project graph navigation (not library probe)' and report['source_sha256']==spec['sources'],'wrong graph report scope/source')
+    if is_context(profile):Q.need(report['scope']==CP.SCOPE and report['source_sha256']==spec['sources'] and report['context_retention']=='default','wrong context report scope/source')
+    else:Q.need('context_retention' not in report,'foreign context report scope')
     if spec.get('requires_reference_build'):
         Q.need(report['package_sha256']==PACKAGE['package.json'] and report['reference_launcher_sha256']==reference_build['dist_files']['bin/codegraph.js']['sha256'],'wrong reported built reference launcher/package')
     rows=report['cases'];validate_manifest(profile,[Q.signature(r) for r in rows])
@@ -442,6 +476,7 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
         Q.need(not record.get('guard_error') and not record.get('raw_errors') and record[copy_key(profile)]==binding_hash(profile,member) and ob['ownership_verified'] is True and ob['timed_out'] is False,'unqualified actual lane')
         Q.need(record['copied_driver_sha256']==({k:bundle['driver_sha256'][v] for k,v in spec['copies'].items()} if label=='native' else {}),'wrong copied driver bytes')
         raw_keys={'actual.stdout','actual.stderr','result.json','esbuild-lifecycle.json','vitest.config.mjs','assertions.mjs'}
+        if is_context(profile):raw_keys.add(CP.COUNT_NAME)
         if spec.get('requires_reference_build'):
             raw_keys.add('fixture.package.json');Q.need(Q.sha(raw['fixture.package.json'])==PACKAGE['package.json'],'wrong raw fixture package')
             fixture={'package_sha256':PACKAGE['package.json']}
@@ -451,9 +486,11 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
                 Q.need(Q.sha(raw['fixture.launcher.cjs'])==bundle['driver_sha256']['project_config/launcher.cjs'] and raw['fixture.launcher.package.json']==CONFIG_LAUNCHER_PACKAGE,'wrong raw direct launcher')
                 fixture.update(launcher_sha256=Q.sha(raw['fixture.launcher.cjs']),launcher_package_sha256=Q.sha(raw['fixture.launcher.package.json']))
             Q.need(record['project_config_fixture']==fixture,'wrong actual config fixture binding')
-        Q.need(set(raw)==raw_keys and raw['assertions.mjs']==SETUP,'incomplete raw lane')
+        Q.need(set(raw)==raw_keys and raw['assertions.mjs']==setup_bytes(profile),'incomplete raw lane')
         argv=record['argv'];root=Path(record['cwd']);roots[label]=root
         Q.need(root.is_absolute() and '..' not in root.parts and root.name==label,'wrong actual lane root')
+        if is_context(profile):Q.need(record['context_environment']==CL.environment(root,'default'),'wrong actual context environment')
+        else:Q.need('context_environment' not in record,'foreign context environment')
         if needs_source_audit(profile):Q.need(record['source_inventory']==({'native_source_absent':True} if label=='native' else {'reference_source_link':str(up.resolve()/'src')}),'wrong source fallback inventory')
         want_argv,want_config=exact_command(profile,label,root,up.resolve(),node,expected)
         config=json.loads(raw['vitest.config.mjs'].decode().removeprefix('export default '))
@@ -464,6 +501,7 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
         reporter=json.loads(raw['result.json'])
         Q.need(sorted(suite['name'] for suite in reporter['testResults'])==sorted(str(root/'__tests__'/(f+'.test.ts')) for f in spec['sources']),'wrong raw reporter suite path')
         observations[label]=base.checked_cases(reporter,cp.returncode,(cp.stderr+cp.stdout).decode(errors='replace'),root.parent,spec['count'],tuple(spec['sources']))
+        if is_context(profile):observations[label]=CL.augment(observations[label],raw[CP.COUNT_NAME],expected)
         no_assertions[label]={(Path(suite['name']).name,case['fullName']) for suite in reporter['testResults'] for case in suite['assertionResults']
                               if any(noassert(m) for m in case.get('failureMessages',[]))}
         frames[label]={(Path(suite['name']).name,case['fullName']):first_original_frame(case.get('failureMessages',[]))
@@ -499,6 +537,8 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
 
         accepted_phase=(None,'body_asserted') if 'sites' in spec else ('body_asserted',)
         red_phase=(None,'body_assertion_failed') if 'sites' in spec else ('body_assertion_failed',)
+        if is_context(profile) and (ref['observed_assertion_calls']==0 or nat['observed_assertion_calls']==0):
+            unsupported='zero observed context assertion calls'
         qualified=unsupported is None and ref['status']=='passed' and ref_phase in (None,'body_asserted') and not any(name in n for n in no_assertions.values()) and (
             nat['status']=='passed' and native_phase in accepted_phase or
             nat['status']=='failed' and native_phase in red_phase and is_assertion_failure(nat)
@@ -511,12 +551,14 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
     return accepted,unqualified
 
 
-def collect(up,exe,member,stamp,sites,observed,reference_build=None,*,probe=False,route=False,utility=False,core=False,preparse=False,synthesis=False,checkpoint=None):
+def collect(up,exe,member,stamp,sites,observed,reference_build=None,*,probe=False,route=False,utility=False,core=False,preparse=False,synthesis=False,context=False,checkpoint=None):
     """Independent cohorts retain previous accepted rows and each rejection."""
-    Q.need(sum((probe,route,utility,core,preparse,synthesis))<=1,"ambiguous probe role")
+    Q.need(sum((probe,route,utility,core,preparse,synthesis,context))<=1,"ambiguous probe role")
     observed=dict(observed);bundles={}
     for profile in PROFILES:
-        if synthesis:
+        if context:
+            if not is_context(profile):continue
+        elif synthesis:
             if not is_synthesis(profile):continue
         elif preparse:
             if not is_preparse(profile):continue
@@ -528,7 +570,7 @@ def collect(up,exe,member,stamp,sites,observed,reference_build=None,*,probe=Fals
             if not is_route(profile):continue
         elif probe:
             if not is_extraction(profile):continue
-        elif is_probe(profile) or is_synthesis(profile):continue
+        elif is_probe(profile) or is_synthesis(profile) or is_context(profile):continue
         try:
             bundle=measure(profile,up,exe,member,stamp,reference_build)
         except Exception as error:
@@ -561,3 +603,6 @@ def collect_preparse(up,exe,subject,stamp,sites,observed,checkpoint=None):
 
 def collect_synthesis(up,exe,member,stamp,sites,observed,reference_build=None,checkpoint=None):
     return collect(up,exe,member,stamp,sites,observed,reference_build,synthesis=True,checkpoint=checkpoint)
+
+def collect_context(up,exe,member,stamp,sites,observed,checkpoint=None):
+    return collect(up,exe,member,stamp,sites,observed,context=True,checkpoint=checkpoint)

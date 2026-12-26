@@ -1,0 +1,8 @@
+- [x] Pin 17 previously unpaired context declarations, 30 static assertion sites, and exact original source identity.
+- [x] Draft separate context archive lane, owned actual receipt binding, zero-assertion exclusion and retained diagnostic separation.
+- [x] Independent read-only source review and local synthetic/custody tests.
+- [x] Actual pinned static source audit and adversarial altered-source refusals.
+- [x] Selected assertion-count qualification mutation caught and pristine full Python gates restored.
+- [x] Strict OpenSpec (269/269).
+- [x] Final independent read-only review.
+- [ ] Actual hosted same-attempt unchanged reference/default native replay; conserve prior pairs and original denominator.

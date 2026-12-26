@@ -6,6 +6,7 @@ import core_query_probe as R
 import core_query_shards as S
 import extraction_shards as E
 import synthesis_archive_profiles as SA
+import context_archive_profiles as CA
 import fresh_runtime_matrix as F
 class CoreProbeCustody(unittest.TestCase):
     def test_exact_core_transfer_and_wrong_substitutions(self):
@@ -121,7 +122,7 @@ class CoreProbeCustody(unittest.TestCase):
     def test_failed_roles_do_not_erase_earlier_pairs(self):
         prior={('already-paired',1):{'native_raw':'passed'}}
         for role,collect,selected in (
-            ('archive',F.collect,{k for k in F.PROFILES if not F.is_probe(k)}-set(SA.profiles())),
+            ('archive',F.collect,{k for k in F.PROFILES if not F.is_probe(k)}-set(SA.profiles())-set(CA.profiles())),
             ('extraction',F.collect_probe,{k for k in F.PROFILES if F.is_extraction(k)}),
             ('core',F.collect_core,{k for k in F.PROFILES if F.is_core(k)})):
             first=next(k for k in F.PROFILES if k in selected)

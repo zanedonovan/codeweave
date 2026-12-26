@@ -30,7 +30,7 @@ class RuntimeRegistry(unittest.TestCase):
         self.drivers={v:'b'*64 for v in set().union(*(p['copies'].values() for p in F.PROFILES.values()))}
         self.drivers['project_config/launcher.cjs']=F.Q.sha(self.config_launcher)
 
-    def fixture(self,profile,failures=None,expected=None,matchers=None,subject=None):
+    def fixture(self,profile,failures=None,expected=None,matchers=None,subject=None,context_calls=None):
         if expected is None:
             source={'receiver':self.receiver,'value':self.value,'project_policy':self.policy,'project_config':self.config}[profile]
             expected=[F.Q.signature(r) for r in source['cases']]
@@ -66,8 +66,10 @@ class RuntimeRegistry(unittest.TestCase):
                      'service':[{'pid':pid+1,'parent':pid,'command':str(self.up/'node_modules/@esbuild/linux-x64/bin/esbuild'),'args':['--service=0.21.5','--ping'],'spawnCall':'1','spawn':'2',
                                  'exit':{'code':0,'signal':None,'at':'5'},'close':{'code':0,'signal':None,'at':'6'}}], 'stopCalled':True,'stopAt':'4','processCodeAfter':rc}
             argv,config=F.exact_command(profile,label,root,self.up,self.node,expected)
-            raw={'actual.stdout':b'','actual.stderr':b'','result.json':F.canonical(result),'esbuild-lifecycle.json':F.canonical(service),'assertions.mjs':F.SETUP,
+            raw={'actual.stdout':b'','actual.stderr':b'','result.json':F.canonical(result),'esbuild-lifecycle.json':F.canonical(service),'assertions.mjs':F.setup_bytes(profile),
                  'vitest.config.mjs':b'export default '+F.canonical(config)}
+            if F.is_context(profile):
+                raw[F.CP.COUNT_NAME]=b''.join(F.canonical({'title':r['title'],'calls':(context_calls or {}).get((label,r['title']),r['expect_sites'])})+b'\n' for r in expected)
             fixture=None
             if profile=='project_config':
                 raw['fixture.package.json']=self.config_package;fixture={'package_sha256':F.Q.sha(self.config_package)}
@@ -78,8 +80,10 @@ class RuntimeRegistry(unittest.TestCase):
                               copied_driver_sha256={k:self.drivers[v] for k,v in spec['copies'].items()} if label=='native' else {},raw={k:encoded(v) for k,v in raw.items()}))
             if fixture is not None:lanes[-1]['project_config_fixture']=fixture
             if F.needs_source_audit(profile):lanes[-1]['source_inventory']={'native_source_absent':True} if label=='native' else {'reference_source_link':str(self.up.resolve()/'src')}
+            if F.is_context(profile):lanes[-1]['context_environment']=F.CL.environment(root,'default')
             base=F.load('test_runtime_lane',F.V/'portable_bodies/run.py')
             raw_maps[label]=base.checked_cases(result,rc,'',root.parent,len(expected),tuple(spec['sources']))
+            if F.is_context(profile):raw_maps[label]=F.CL.augment(raw_maps[label],raw[F.CP.COUNT_NAME],expected)
         if profile=='receiver':
             binder=F.load('test_runtime_binder',F.V/'resolution_bodies/run.py');rows=binder.bind(expected,raw_maps['reference'],raw_maps['native'])
         elif 'sites' in spec:
@@ -102,11 +106,56 @@ class RuntimeRegistry(unittest.TestCase):
             bundle['core_audit']={'synthetic':True};bundle['report'].update(source_sha256=spec['sources'],scope='candidate-core-query-probe query syntax and ranking (not packaged CLI)')
         if F.is_graph(profile):
             bundle['graph_audit']={'synthetic':True};bundle['report'].update(source_sha256=spec['sources'],scope='archive-cli; source-driven project graph navigation (not library probe)')
+        if F.is_context(profile):
+            bundle['context_audit']={'synthetic':True};bundle['context_retention']='default';bundle['report'].update(source_sha256=spec['sources'],scope=F.CP.SCOPE,context_retention='default')
         return bundle,sites
 
     def validate(self,profile,bundle,sites,other=(),subject=None):
-        with patch.object(F,'input_fence',return_value=self.fence),patch.object(F,'driver_hashes',return_value=self.drivers),patch.object(F,'assertion_spans',return_value=bundle['assertion_spans']),patch.dict(F.PACKAGE,{'package.json':F.Q.sha(self.config_package)}),patch.object(F,'extraction_audit',return_value={'synthetic':True}),patch.object(F,'graph_audit',return_value={'synthetic':True}),patch.object(F,'route_audit',return_value={'synthetic':True}),patch.object(F,'utility_audit',return_value={'synthetic':True}),patch.object(F,'core_audit',return_value={'synthetic':True}):
+        with patch.object(F,'input_fence',return_value=self.fence),patch.object(F,'driver_hashes',return_value=self.drivers),patch.object(F,'assertion_spans',return_value=bundle['assertion_spans']),patch.dict(F.PACKAGE,{'package.json':F.Q.sha(self.config_package)}),patch.object(F,'extraction_audit',return_value={'synthetic':True}),patch.object(F,'graph_audit',return_value={'synthetic':True}),patch.object(F,'route_audit',return_value={'synthetic':True}),patch.object(F,'utility_audit',return_value={'synthetic':True}),patch.object(F,'core_audit',return_value={'synthetic':True}),patch.object(F,'context_audit',return_value={'synthetic':True}):
             return F.validate(bundle,profile=profile,stamp=self.stamp,member=subject if F.is_probe(profile) else self.member,sites=sites,other=other,up=self.up,exe=self.exe,reference_build=self.build if profile=='project_config' else None)
+
+    def test_context_raw_counts_retention_and_archive_role_are_independently_qualified(self):
+        profile='context-synthetic'
+        expected=[dict(file='context.test.ts',line=l,title=t,expect_sites=1,condition=None,parameter_id=None,parameter_origin=None)
+                  for l,t in [(100,'Synthetic red'),(110,'Synthetic zero native'),(120,'Synthetic green'),(130,'Synthetic zero reference')]]
+        spec=dict(F.PROFILES[F.CP.NAME],sites={'context':[100,110,120,130]},count=4,declarations=4,
+                  manifest=F.Q.sha(F.canonical(sorted(expected,key=lambda r:(r['file'],r['title'])))))
+        matchers={('context.test.ts',r['line']):[{'matcher_start':[r['line']+1,5],'matcher_end':[r['line']+1,12]}] for r in expected}
+        failures={'Synthetic red':'AssertionError: expected 0 to be 1\n at /tmp/runtime-fixture/native/__tests__/context.test.ts:101:5'}
+        with patch.dict(F.PROFILES,{profile:spec}):
+            b,s=self.fixture(profile,failures,expected,matchers,context_calls={
+                ('native','Synthetic zero native'):0,('reference','Synthetic zero reference'):0})
+            accepted,excluded=self.validate(profile,b,s)
+            self.assertEqual(set(accepted),{('__tests__/context.test.ts',100),('__tests__/context.test.ts',120)})
+            self.assertEqual(set(excluded),{('__tests__/context.test.ts',110),('__tests__/context.test.ts',130)})
+            self.assertEqual(accepted['__tests__/context.test.ts',100]['native_raw'],'failed')
+            self.assertEqual(accepted['__tests__/context.test.ts',120]['native_raw'],'passed')
+            for g in excluded.values():
+                self.assertEqual(g[0]['qualification_reason'],'zero observed context assertion calls')
+            for mode in ('retained-bundle','retained-report','retained-env','foreign-count-path','wrong-setup','missing-count','duplicate-count','wrong-count-type','forged-count-sha','report-count','source-fallback','wrong-audit','probe-subject','bad-owner','overlap'):
+                x=copy.deepcopy(b);other=()
+                raw=x['lanes'][1]['raw']
+                if mode=='retained-bundle':x['context_retention']='retained'
+                elif mode=='retained-report':x['report']['context_retention']='retained'
+                elif mode=='retained-env':x['lanes'][1]['context_environment']['CONTEXT_RETAIN']='1'
+                elif mode=='foreign-count-path':x['lanes'][1]['context_environment']['CONTEXT_ASSERTIONS']='/tmp/other.jsonl'
+                elif mode=='wrong-setup':raw['assertions.mjs']=encoded(F.SETUP)
+                elif mode=='missing-count':raw.pop(F.CP.COUNT_NAME)
+                elif mode=='duplicate-count':
+                    data=F.unblob(raw[F.CP.COUNT_NAME])
+                    raw[F.CP.COUNT_NAME]=encoded(data+data.splitlines()[0]+b'\n')
+                elif mode=='wrong-count-type':
+                    data=F.unblob(raw[F.CP.COUNT_NAME]).replace(b'"calls":1',b'"calls":true',1)
+                    raw[F.CP.COUNT_NAME]=encoded(data)
+                elif mode=='forged-count-sha':raw[F.CP.COUNT_NAME]['sha256']='0'*64
+                elif mode=='report-count':x['report']['cases'][0]['rust']['observed_assertion_calls']=0
+                elif mode=='source-fallback':x['lanes'][1]['source_inventory']={'native_source_absent':False}
+                elif mode=='wrong-audit':x['context_audit']={'synthetic':False}
+                elif mode=='probe-subject':x['subject']={'scope':'candidate-library-probe','probe_sha256':'5'*64}
+                elif mode=='bad-owner':x['lanes'][1]['ownership']['ownership_verified']=False
+                else:other={next(iter(accepted))}
+                with self.subTest(mode=mode),self.assertRaises((ValueError,KeyError)):
+                    self.validate(profile,x,s,other)
 
     def test_library_probe_raw_red_noassert_and_subject_isolation(self):
         profile='extract-synthetic-test'
