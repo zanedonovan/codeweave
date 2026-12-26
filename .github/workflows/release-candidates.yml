@@ -680,6 +680,25 @@ jobs:
           fi
           printf '%s\n' "$rc" > "$RUNNER_TEMP/graph-navigation-build-rc"
           python3 -B verification/quality/stage_graph_navigation_probe.py "$out"
+      - name: Stage optional import catalog SDK after the mandatory decision
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 16
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/body-evidence"
+          if [[ ! -f "$out/raw.json" || ! -f "$out/decision.json" ]]; then
+            echo "Mandatory evidence is incomplete; optional import catalog producer not launched"
+            exit 0
+          fi
+          rc=0
+          rustc -vV > "$RUNNER_TEMP/import-catalog-rustc.txt" || rc=$?
+          if [[ "$rc" == 0 ]]; then
+            CARGO_TARGET_DIR="$RUNNER_TEMP/body-build" timeout --kill-after=30s 900s cargo build --locked --release -p cg-indexer --example inspect_imports --message-format=json > "$RUNNER_TEMP/import-catalog-cargo.jsonl" || rc=$?
+          fi
+          printf '%s\n' "$rc" > "$RUNNER_TEMP/import-catalog-build-rc"
+          python3 -B verification/quality/stage_import_catalog_probe.py "$out"
       - name: Bind raw evidence to this candidate workflow attempt
         if: always()
         shell: bash

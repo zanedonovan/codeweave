@@ -130,6 +130,8 @@ class RuntimeRegistry(unittest.TestCase):
             bundle['utility_audit']={'synthetic':True};bundle['report'].update(source_sha256=spec['sources'],scope='candidate-library-probe source utilities (not packaged CLI)')
         if F.is_core(profile):
             bundle['core_audit']={'synthetic':True};bundle['report'].update(source_sha256=spec['sources'],scope='candidate-core-query-probe query syntax and ranking (not packaged CLI)')
+        if F.is_import_catalog(profile):
+            bundle['import_catalog_audit']={'synthetic':True};bundle['report'].update(source_sha256=spec['sources'],scope=F.import_catalog_profiles.SCOPE)
         if F.is_graph(profile):
             bundle['graph_audit']={'synthetic':True};bundle['report'].update(source_sha256=spec['sources'],scope='archive-cli; source-driven project graph navigation (not library probe)')
         if F.is_context(profile):
@@ -143,7 +145,7 @@ class RuntimeRegistry(unittest.TestCase):
         return bundle,sites
 
     def validate(self,profile,bundle,sites,other=(),subject=None):
-        with patch.object(F,'input_fence',return_value=self.fence),patch.object(F,'driver_hashes',return_value=self.drivers),patch.object(F,'assertion_spans',return_value=bundle['assertion_spans']),patch.dict(F.PACKAGE,{'package.json':F.Q.sha(self.config_package)}),patch.object(F,'extraction_audit',return_value={'synthetic':True}),patch.object(F,'graph_audit',return_value={'synthetic':True}),patch.object(F,'route_audit',return_value={'synthetic':True}),patch.object(F,'utility_audit',return_value={'synthetic':True}),patch.object(F,'core_audit',return_value={'synthetic':True}),patch.object(F,'context_audit',return_value={'synthetic':True}),patch.object(F,'navigation_mixed_audit',return_value={'synthetic':True}),patch.object(F,'checkout_audit',return_value={'synthetic':True}),patch.object(F,'public_mcp_audit',return_value={'synthetic':True}):
+        with patch.object(F,'input_fence',return_value=self.fence),patch.object(F,'driver_hashes',return_value=self.drivers),patch.object(F,'assertion_spans',return_value=bundle['assertion_spans']),patch.dict(F.PACKAGE,{'package.json':F.Q.sha(self.config_package)}),patch.object(F,'extraction_audit',return_value={'synthetic':True}),patch.object(F,'graph_audit',return_value={'synthetic':True}),patch.object(F,'route_audit',return_value={'synthetic':True}),patch.object(F,'utility_audit',return_value={'synthetic':True}),patch.object(F,'core_audit',return_value={'synthetic':True}),patch.object(F,'import_catalog_audit',return_value={'synthetic':True}),patch.object(F,'context_audit',return_value={'synthetic':True}),patch.object(F,'navigation_mixed_audit',return_value={'synthetic':True}),patch.object(F,'checkout_audit',return_value={'synthetic':True}),patch.object(F,'public_mcp_audit',return_value={'synthetic':True}):
             return F.validate(bundle,profile=profile,stamp=self.stamp,member=subject if F.is_probe(profile) or F.is_navigation_mixed(profile) else self.member,sites=sites,other=other,up=self.up,exe=self.exe,reference_build=self.build if profile=='project_config' else None,graph_exe=self.exe if F.is_navigation_mixed(profile) else None)
 
     def test_public_mcp_role_binds_actual_trace_and_rejects_foreign_receipts(self):
@@ -466,6 +468,31 @@ class RuntimeRegistry(unittest.TestCase):
                 else:other={('__tests__/search-query-parser.test.ts',13)}
                 with self.subTest(mode=mode),self.assertRaises((ValueError,KeyError)):
                     self.validate(profile,x,sites,other,subject)
+
+    def test_import_catalog_new_subject_requires_local_primary_and_real_matchers(self):
+        profile='import-catalog-synthetic-test'
+        e=[dict(file='resolution.test.ts',line=l,title=t,expect_sites=1,condition=None,parameter_id=None,parameter_origin=None) for l,t in [(534,'Synthetic red'),(556,'Synthetic green'),(578,'Synthetic noassert')]]
+        spec=dict(F.PROFILES['explicit-import-catalog'],sites={'resolution':[534,556,578]},count=3,declarations=3,manifest=F.Q.sha(F.canonical(sorted(e,key=lambda r:(r['file'],r['title'])))))
+        binding={'scope':'candidate-import-catalog-probe','probe_sha256':'6'*64,'stamp':self.stamp}
+        matchers={('resolution.test.ts',r['line']):[{'matcher_start':[r['line']+1,5],'matcher_end':[r['line']+1,12]}] for r in e}
+        failure={'Synthetic red':'AssertionError: expected 0 to be 1\n at /tmp/runtime-fixture/native/__tests__/resolution.test.ts:535:5','Synthetic noassert':'Error: no assertions found\n at /tmp/runtime-fixture/native/__tests__/resolution.test.ts:579:5'}
+        with patch.dict(F.PROFILES,{profile:spec}):
+            b,sites=self.fixture(profile,failure,e,matchers,binding)
+            accepted,excluded=self.validate(profile,b,sites,subject=binding)
+            self.assertEqual(len(accepted),2);self.assertEqual(len(excluded),1)
+            self.assertEqual(accepted['__tests__/resolution.test.ts',534]['native_raw'],'failed')
+            self.assertTrue(all(v['profile'].endswith('-runtime-import-catalog-probe') for v in accepted.values()))
+            for mode in ('wrong-audit','wrong-scope','wrong-source','wrong-role','source-fallback','overlap','host-bucket'):
+                x=copy.deepcopy(b);subject=binding;other=();ss=copy.deepcopy(sites)
+                if mode=='wrong-audit':x['import_catalog_audit']={'synthetic':False}
+                elif mode=='wrong-scope':x['report']['scope']='candidate-route-probe (not packaged CLI or extraction probe)'
+                elif mode=='wrong-source':x['report']['source_sha256']={}
+                elif mode=='wrong-role':subject={'scope':'candidate-route-probe','probe_sha256':'6'*64,'stamp':self.stamp}
+                elif mode=='source-fallback':x['lanes'][1]['source_inventory']={'native_source_absent':False}
+                elif mode=='host-bucket':ss['__tests__/resolution.test.ts',534]['bucket']='host-or-policy'
+                else:other={('__tests__/resolution.test.ts',534)}
+                with self.subTest(mode=mode),self.assertRaises((ValueError,KeyError)):
+                    self.validate(profile,x,ss,other,subject)
 
     def test_route_probe_raw_red_and_role_custody(self):
         profile='routes-synthetic-test'

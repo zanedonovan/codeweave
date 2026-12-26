@@ -48,7 +48,7 @@ class SynthesisArchive(unittest.TestCase):
         # collector's classification predicates. The four legacy profiles
         # are explicit and use the original archive subject.
         import extraction_shards,framework_archive_profiles,route_shards
-        import source_utility_shards,core_query_shards,preparse_utility_shards,context_archive_profiles,graph_navigation_profiles,checkout_archive_profiles,public_mcp_profiles
+        import source_utility_shards,core_query_shards,preparse_utility_shards,context_archive_profiles,graph_navigation_profiles,checkout_archive_profiles,public_mcp_profiles,import_catalog_profiles
         roles=(
             (F.collect,{'receiver','value','project_policy','project_config'}|set(G.profiles())|set(framework_archive_profiles.profiles())),
             (F.collect_probe,set(extraction_shards.profiles())),
@@ -63,6 +63,7 @@ class SynthesisArchive(unittest.TestCase):
             (F.collect_checkout_sync,{checkout_archive_profiles.SYNC_NAME}),
             (F.collect_worktree,{checkout_archive_profiles.WORKTREE_NAME}),
             (F.collect_public_mcp,set(public_mcp_profiles.profiles())),
+            (F.collect_import_catalog,set(import_catalog_profiles.profiles())),
         )
         self.assertEqual(set().union(*(selected for _,selected in roles)),set(F.PROFILES))
         self.assertEqual(sum(len(selected) for _,selected in roles),len(F.PROFILES))
@@ -70,7 +71,7 @@ class SynthesisArchive(unittest.TestCase):
         for collect,selected in roles:
             with self.subTest(role=collect.__name__):
                 order=[k for k in F.PROFILES if k in selected]
-                if collect in (F.collect_context,F.collect_mixed,F.collect_directory_scope,F.collect_checkout_sync,F.collect_worktree):self.assertEqual(len(order),1)
+                if collect in (F.collect_context,F.collect_mixed,F.collect_directory_scope,F.collect_checkout_sync,F.collect_worktree,F.collect_import_catalog):self.assertEqual(len(order),1)
                 else:self.assertGreaterEqual(len(order),2)
                 accepted={k:{('synthetic-'+k,2):{'native_raw':'failed' if i==1 else 'passed'}}
                           for i,k in enumerate(order) if i not in (0,2)}

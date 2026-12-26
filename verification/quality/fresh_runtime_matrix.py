@@ -19,6 +19,8 @@ import route_shards
 import source_utility_shards
 import preparse_utility_shards
 import core_query_shards
+import import_catalog_profiles
+import import_catalog_probe
 import context_archive_profiles as CP
 import context_archive_lane as CL
 import graph_navigation_profiles as GP
@@ -89,6 +91,7 @@ PROFILES.update(route_shards.profiles())
 PROFILES.update(source_utility_shards.profiles())
 PROFILES.update(preparse_utility_shards.profiles())
 PROFILES.update(core_query_shards.profiles())
+PROFILES.update(import_catalog_profiles.profiles())
 PROFILES.update(CP.profiles())
 PROFILES.update(GP.profiles())
 PROFILES.update(XP.profiles())
@@ -100,7 +103,8 @@ def is_preparse(profile):return PROFILES[profile].get('subject')=='library-probe
 def is_extraction(profile):return PROFILES[profile].get('subject')=='library-probe' and not (is_utility(profile) or is_preparse(profile))
 def is_route(profile):return PROFILES[profile].get('subject')=='route-probe'
 def is_core(profile):return PROFILES[profile].get('subject')=='core-query-probe'
-def is_probe(profile):return is_extraction(profile) or is_route(profile) or is_utility(profile) or is_core(profile) or is_preparse(profile)
+def is_import_catalog(profile):return PROFILES[profile].get('subject')=='import-catalog-probe'
+def is_probe(profile):return is_extraction(profile) or is_route(profile) or is_utility(profile) or is_core(profile) or is_preparse(profile) or is_import_catalog(profile)
 def is_context(profile):return PROFILES[profile].get('subject')=='archive-cli' and PROFILES[profile].get('family')=='context-navigation'
 def is_directory_scope(profile):return PROFILES[profile].get('family')==XP.SCOPE_NAME and PROFILES[profile].get('subject')=='archive-cli'
 def is_checkout_sync(profile):return PROFILES[profile].get('family')==XP.SYNC_NAME and PROFILES[profile].get('subject')=='archive-cli'
@@ -131,7 +135,7 @@ def binding_hash(profile,binding):
         return binding['member']['member_sha256']
     Q.need('graph_probe_receipt' not in binding and 'member' not in binding,'foreign mixed subject')
     if is_probe(profile):
-        expected_scope=core_query_probe.SCOPE if is_core(profile) else (route_probe.SCOPE if is_route(profile) else L.SCOPE)
+        expected_scope=import_catalog_probe.SCOPE if is_import_catalog(profile) else (core_query_probe.SCOPE if is_core(profile) else (route_probe.SCOPE if is_route(profile) else L.SCOPE))
         Q.need(binding.get('scope')==expected_scope and 'member_sha256' not in binding,'wrong library subject')
         return binding['probe_sha256']
     Q.need('probe_sha256' not in binding,'ambiguous archive subject')
@@ -205,6 +209,11 @@ def core_audit(profile,up,node):
     spec=PROFILES[profile];file,=spec['sources'];raw=(up/'__tests__'/(file+'.test.ts')).read_bytes()
     Q.need(Q.sha(raw)==spec['sources'][file],'wrong core audit source')
     return json.loads(subprocess.check_output([node,HERE/'core_query_audit.cjs',up],input=json.dumps({'file':file+'.test.ts','source':raw.decode(),'lines':spec['sites'][file]}).encode(),timeout=30))
+
+def import_catalog_audit(profile,up,node):
+    spec=PROFILES[profile];file,=spec['sources'];raw=(up/'__tests__'/(file+'.test.ts')).read_bytes()
+    Q.need(Q.sha(raw)==spec['sources'][file],'wrong import catalog audit source')
+    return json.loads(subprocess.check_output([node,HERE/'import_catalog_audit.cjs',up],input=json.dumps({'file':file+'.test.ts','source':raw.decode(),'lines':spec['sites'][file]}).encode(),timeout=30))
 
 def source_inventory(label,cwd,up):
     source=cwd/'src'
@@ -400,6 +409,7 @@ def measure(profile, up, exe, member, stamp,reference_build=None,*,context_retai
         if is_route(profile):bundle['route_audit']=route_audit(profile,up,node)
         if is_utility(profile) or is_preparse(profile):bundle['utility_audit']=utility_audit(profile,up,node)
         if is_core(profile):bundle['core_audit']=core_audit(profile,up,node)
+        if is_import_catalog(profile):bundle['import_catalog_audit']=import_catalog_audit(profile,up,node)
         if is_graph(profile):bundle['graph_audit']=graph_audit(profile,up,node)
         if is_context(profile):bundle['context_audit']=context_audit(profile,up,node)
         if is_navigation_mixed(profile):bundle['mixed_audit']=navigation_mixed_audit(profile,up,node)
@@ -552,7 +562,7 @@ def measure(profile, up, exe, member, stamp,reference_build=None,*,context_retai
             if is_navigation_mixed(profile):bundle['report']=runner.run(up,exe,bundle['expected'],profile,graph_exe)
             elif is_context(profile):bundle['report']=runner.run(up,exe,bundle['expected'],profile,context_mode)
             elif is_checkout(profile) or is_public_mcp(profile):bundle['report']=runner.run(up,exe,bundle['expected'],profile)
-            elif is_graph(profile) or is_route(profile) or is_utility(profile) or is_core(profile) or is_preparse(profile):bundle['report']=runner.run(up,exe,bundle['expected'],profile)
+            elif is_graph(profile) or is_route(profile) or is_utility(profile) or is_core(profile) or is_preparse(profile) or is_import_catalog(profile):bundle['report']=runner.run(up,exe,bundle['expected'],profile)
             elif is_probe(profile):bundle['report']=runner.run(up,exe,bundle['expected'])
             else:bundle['report']=runner.run(up,exe)
         finally:lane.lane=old_lane
@@ -599,6 +609,7 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
     if is_route(profile):Q.need(bundle['route_audit']==route_audit(profile,up.resolve(),node),'original route API closure changed')
     if is_utility(profile) or is_preparse(profile):Q.need(bundle['utility_audit']==utility_audit(profile,up.resolve(),node),'original utility API closure changed')
     if is_core(profile):Q.need(bundle['core_audit']==core_audit(profile,up.resolve(),node),'original core API closure changed')
+    if is_import_catalog(profile):Q.need(bundle['import_catalog_audit']==import_catalog_audit(profile,up.resolve(),node),'original import catalog API closure changed')
     if is_graph(profile):Q.need(bundle['graph_audit']==graph_audit(profile,up.resolve(),node),'original graph API closure changed')
     if is_context(profile):Q.need(bundle['context_audit']==context_audit(profile,up.resolve(),node),'original context API closure changed')
     if is_navigation_mixed(profile):Q.need(bundle['mixed_audit']==navigation_mixed_audit(profile,up.resolve(),node),'original mixed graph API closure changed')
@@ -611,6 +622,7 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
     if is_route(profile):Q.need(report['scope']=='candidate-route-probe (not packaged CLI or extraction probe)' and report['source_sha256']==spec['sources'],'wrong route report scope/source')
     if is_utility(profile) or is_preparse(profile):Q.need(report['scope']=='candidate-library-probe source utilities (not packaged CLI)' and report['source_sha256']==spec['sources'],'wrong utility report scope/source')
     if is_core(profile):Q.need(report['scope']=='candidate-core-query-probe query syntax and ranking (not packaged CLI)' and report['source_sha256']==spec['sources'],'wrong core report scope/source')
+    if is_import_catalog(profile):Q.need(report['scope']==import_catalog_profiles.SCOPE and report['source_sha256']==spec['sources'],'wrong import catalog report scope/source')
     if is_graph(profile):Q.need(report['scope']=='archive-cli; source-driven project graph navigation (not library probe)' and report['source_sha256']==spec['sources'],'wrong graph report scope/source')
     if is_checkout(profile):Q.need(report['scope']==spec['scope'] and report['source_sha256']==spec['sources'],'wrong checkout report scope/source')
     if is_public_mcp(profile):Q.need(report['scope']==MP.SCOPE and report['source_sha256']==spec['sources'],'wrong public MCP raw report scope/source')
@@ -754,16 +766,18 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
     accepted={};unqualified={}
     for k,g in groups.items():
         if not all(x['assertion_qualified'] for x in g):unqualified[k]=g;continue
-        accepted[k]={'profile':profile+('-runtime-archive-graph-probe' if is_navigation_mixed(profile) else '-runtime-core-query-probe' if is_core(profile) else ('-runtime-route-probe' if is_route(profile) else ('-runtime-library-probe' if (is_extraction(profile) or is_utility(profile) or is_preparse(profile)) else '-runtime-archive'))),'reference':'passed','native_raw':'passed' if all(x['native_raw']=='passed' for x in g) else 'failed','invocations':g}
+        accepted[k]={'profile':profile+('-runtime-archive-graph-probe' if is_navigation_mixed(profile) else '-runtime-import-catalog-probe' if is_import_catalog(profile) else '-runtime-core-query-probe' if is_core(profile) else ('-runtime-route-probe' if is_route(profile) else ('-runtime-library-probe' if (is_extraction(profile) or is_utility(profile) or is_preparse(profile)) else '-runtime-archive'))),'reference':'passed','native_raw':'passed' if all(x['native_raw']=='passed' for x in g) else 'failed','invocations':g}
     return accepted,unqualified
 
 
-def collect(up,exe,member,stamp,sites,observed,reference_build=None,*,probe=False,route=False,utility=False,core=False,preparse=False,synthesis=False,context=False,mixed=False,directory_scope=False,checkout_sync=False,worktree=False,public_mcp=False,graph_exe=None,checkpoint=None):
+def collect(up,exe,member,stamp,sites,observed,reference_build=None,*,probe=False,route=False,utility=False,core=False,preparse=False,synthesis=False,context=False,mixed=False,directory_scope=False,checkout_sync=False,worktree=False,public_mcp=False,import_catalog=False,graph_exe=None,checkpoint=None):
     """Independent cohorts retain previous accepted rows and each rejection."""
-    Q.need(sum((probe,route,utility,core,preparse,synthesis,context,mixed,directory_scope,checkout_sync,worktree,public_mcp))<=1,"ambiguous probe role")
+    Q.need(sum((probe,route,utility,core,preparse,synthesis,context,mixed,directory_scope,checkout_sync,worktree,public_mcp,import_catalog))<=1,"ambiguous probe role")
     observed=dict(observed);bundles={}
     for profile in PROFILES:
-        if public_mcp:
+        if import_catalog:
+            if not is_import_catalog(profile):continue
+        elif public_mcp:
             if not is_public_mcp(profile):continue
         elif worktree:
             if not is_worktree(profile):continue
@@ -839,3 +853,7 @@ def collect_worktree(up,exe,member,stamp,sites,observed,checkpoint=None):
 
 def collect_public_mcp(up,exe,member,stamp,sites,observed,checkpoint=None):
     return collect(up,exe,member,stamp,sites,observed,public_mcp=True,checkpoint=checkpoint)
+
+
+def collect_import_catalog(up,exe,subject,stamp,sites,observed,checkpoint=None):
+    return collect(up,exe,subject,stamp,sites,observed,import_catalog=True,checkpoint=checkpoint)
