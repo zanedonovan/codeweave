@@ -1,0 +1,6 @@
+- [x] Independent read-only source review of the focused SDK and graph fixture.
+- [x] Actual focused native tests, raw/public graph and warm/fresh/no-op assertions.
+- [x] Selected compiled wrong-angle-precedence mutation caught and pristine restored.
+- [x] Strict OpenSpec validation (274/274).
+- [x] Independent final evidence review.
+- [ ] Actual hosted coverage on the published candidate (separate measurement, no fixed gain).

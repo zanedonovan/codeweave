@@ -1,0 +1,5 @@
+## Design
+
+Use actual public source_directives, source_mappings, Search::from_normal/in_inventory, configuration/declared_roots, Store publication and public Impact from one isolated temporary checkout. An exact literal source fragment from original resolution.test.ts:3052 checks source mapping including EOF; it does not replay the original body. Both a C and C++ source include declaration-only headers, with duplicate explicit -I, a declared project root, quoted and angle same-name decoys and repeated source sites. Compare public inventory selection to the exact persisted graph and raw cache coordinates. Remove the earlier declared angle target, observe explicit-root fallback with unchanged raw caller records, restore and compare fresh/no-op. Conditional, macro and parent-relative source syntax is not promoted to literal header authority. No compiler invocation or runtime claim.
+
+The selected mutation makes angle includes consult the source sibling; the precise same-name decoy expectation must fail. Existing authoritative source and compiler rules, strict coverage denominator and prior raw parity receipts remain unchanged.
