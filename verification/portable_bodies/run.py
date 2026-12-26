@@ -84,11 +84,11 @@ def checked_cases(result, code, stderr, base, expected_count=14, files=FILES):
 def lane(base, upstream, exe, port, pinned, *, pattern=PATTERN, expected_count=14,
          adapter_path=HERE/"adapter.mjs", support_modules=None, require_assertions=False, allow_watch=False,
          alias_names=("../src/extraction/grammars","../src/project-config","../src/extraction","../src/index","../src"),
-         vitest_runner=None):
+         vitest_runner=None, deny_source_fallback=False):
     root=base/("native" if port else "reference")
     tests=root/"__tests__";tests.mkdir(parents=True)
     (root/"node_modules").symlink_to(upstream/"node_modules")
-    (root/"src").symlink_to(upstream/"src")
+    if not (port and deny_source_fallback):(root/"src").symlink_to(upstream/"src")
     for x, body in pinned.items():
         (tests/f"{x}.test.ts").write_bytes(body)
     adapter=root/"adapter.mjs"

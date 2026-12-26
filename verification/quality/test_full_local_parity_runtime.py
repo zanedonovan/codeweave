@@ -30,9 +30,11 @@ class RuntimeRegistry(unittest.TestCase):
         self.drivers={v:'b'*64 for v in set().union(*(p['copies'].values() for p in F.PROFILES.values()))}
         self.drivers['project_config/launcher.cjs']=F.Q.sha(self.config_launcher)
 
-    def fixture(self,profile,failures=None):
-        source={'receiver':self.receiver,'value':self.value,'project_policy':self.policy,'project_config':self.config}[profile]
-        expected=[F.Q.signature(r) for r in source['cases']]
+    def fixture(self,profile,failures=None,expected=None,matchers=None,subject=None):
+        if expected is None:
+            source={'receiver':self.receiver,'value':self.value,'project_policy':self.policy,'project_config':self.config}[profile]
+            expected=[F.Q.signature(r) for r in source['cases']]
+        binding=subject if F.is_probe(profile) else self.member
         spec=F.PROFILES[profile];rows=[];lanes=[];sites={}
         for r in expected:
             site={'source_sha256':spec['sources'][r['file'].removesuffix('.test.ts')],'bucket':'local-primary','line':r['line'],'end':r['line']+20}
@@ -41,12 +43,13 @@ class RuntimeRegistry(unittest.TestCase):
             sites['__tests__/'+r['file'],r['line']]=site
         spans=[]
         for (f,l),r in {(r['file'],r['line']):r for r in expected}.items():
-            matchers=[]
-            if profile=='receiver' and l==1970:matchers=[{'matcher_start':[1985,11],'matcher_end':[1985,26]}]
-            if profile=='receiver' and l==2115:matchers=[{'matcher_start':[2131,60],'matcher_end':[2131,69]}]
-            if profile=='project_policy' and f=='include-config.test.ts' and l==57:matchers=[{'matcher_start':[58,38],'matcher_end':[58,45]}]
-            if profile=='project_config' and f=='index-command.test.ts' and l==82:matchers=[{'matcher_start':[97,17],'matcher_end':[97,24]}]
-            spans.append({'file':f,'line':l,'expect_sites':r['expect_sites'],'matchers':matchers})
+            m=[]
+            if profile=='receiver' and l==1970:m=[{'matcher_start':[1985,11],'matcher_end':[1985,26]}]
+            if profile=='receiver' and l==2115:m=[{'matcher_start':[2131,60],'matcher_end':[2131,69]}]
+            if profile=='project_policy' and f=='include-config.test.ts' and l==57:m=[{'matcher_start':[58,38],'matcher_end':[58,45]}]
+            if profile=='project_config' and f=='index-command.test.ts' and l==82:m=[{'matcher_start':[97,17],'matcher_end':[97,24]}]
+            if matchers is not None:m=matchers.get((f,l),[])
+            spans.append({'file':f,'line':l,'expect_sites':r['expect_sites'],'matchers':m})
         raw_maps={}
         for label in ('reference','native'):
             root=Path('/tmp/runtime-fixture')/label;items={};count=0
@@ -71,28 +74,63 @@ class RuntimeRegistry(unittest.TestCase):
                 if label=='reference':fixture['reference_dist_link']=str(self.up/'dist')
                 else:
                     raw.update({'fixture.launcher.cjs':self.config_launcher,'fixture.launcher.package.json':F.CONFIG_LAUNCHER_PACKAGE});fixture.update(launcher_sha256=F.Q.sha(self.config_launcher),launcher_package_sha256=F.Q.sha(F.CONFIG_LAUNCHER_PACKAGE))
-            lanes.append(dict(label=label,cwd=str(root),argv=argv,copied_member_sha256=self.member['member_sha256'],ownership=dict(actual_rc=rc,timed_out=False,leader_identity={'pid':pid},ownership_verified=True,adopted=[],owned_drain=True),
+            lanes.append(dict(label=label,cwd=str(root),argv=argv,**{F.copy_key(profile):F.binding_hash(profile,binding)},ownership=dict(actual_rc=rc,timed_out=False,leader_identity={'pid':pid},ownership_verified=True,adopted=[],owned_drain=True),
                               copied_driver_sha256={k:self.drivers[v] for k,v in spec['copies'].items()} if label=='native' else {},raw={k:encoded(v) for k,v in raw.items()}))
             if fixture is not None:lanes[-1]['project_config_fixture']=fixture
+            if F.is_probe(profile):lanes[-1]['source_inventory']={'native_source_absent':True} if label=='native' else {'reference_source_link':str(self.up.resolve()/'src')}
             base=F.load('test_runtime_lane',F.V/'portable_bodies/run.py')
             raw_maps[label]=base.checked_cases(result,rc,'',root.parent,len(expected),tuple(spec['sources']))
         if profile=='receiver':
             binder=F.load('test_runtime_binder',F.V/'resolution_bodies/run.py');rows=binder.bind(expected,raw_maps['reference'],raw_maps['native'])
-        elif profile in ('project_policy','project_config'):
+        elif 'sites' in spec:
             rows=[dict(**r,reference=raw_maps['reference'][r['file'],r['title']],rust=raw_maps['native'][r['file'],r['title']]) for r in expected]
         else:
             for r in expected:
                 k=r['file'],r['title'];nat=dict(raw_maps['native'][k]);nat['phase']='body_asserted' if nat['status']=='passed' else ('native_extraction_refused' if 'snapshot unchanged on error' in nat['failure'] else 'body_assertion_failed')
                 rows.append(dict(**r,reference=raw_maps['reference'][k],rust=nat))
-        bundle=dict(profile=profile,stamp=self.stamp,member=self.member,status='complete',input_before=self.fence,input_after=self.fence,
-                    expected=expected,assertion_spans=spans,driver_sha256=self.drivers,report={'upstream':F.Q.PIN,'binary_sha256':self.member['member_sha256'],'cases':rows},lanes=lanes)
+        bundle=dict(profile=profile,stamp=self.stamp,**{F.binding_key(profile):binding},status='complete',input_before=self.fence,input_after=self.fence,
+                    expected=expected,assertion_spans=spans,driver_sha256=self.drivers,report={'upstream':F.Q.PIN,F.report_key(profile):F.binding_hash(profile,binding),'cases':rows},lanes=lanes)
         if profile=='project_config':
             bundle['reference_build']=self.build;bundle['report'].update(package_sha256=F.Q.sha(self.config_package),reference_launcher_sha256=self.build['dist_files']['bin/codegraph.js']['sha256'])
+        if F.is_probe(profile):
+            bundle['extraction_audit']={'synthetic':True};bundle['report'].update(source_sha256=spec['sources']['extraction'],scope='candidate-library-probe (not packaged CLI)')
         return bundle,sites
 
-    def validate(self,profile,bundle,sites,other=()):
-        with patch.object(F,'input_fence',return_value=self.fence),patch.object(F,'driver_hashes',return_value=self.drivers),patch.object(F,'assertion_spans',return_value=bundle['assertion_spans']),patch.dict(F.PACKAGE,{'package.json':F.Q.sha(self.config_package)}):
-            return F.validate(bundle,profile=profile,stamp=self.stamp,member=self.member,sites=sites,other=other,up=self.up,exe=self.exe,reference_build=self.build if profile=='project_config' else None)
+    def validate(self,profile,bundle,sites,other=(),subject=None):
+        with patch.object(F,'input_fence',return_value=self.fence),patch.object(F,'driver_hashes',return_value=self.drivers),patch.object(F,'assertion_spans',return_value=bundle['assertion_spans']),patch.dict(F.PACKAGE,{'package.json':F.Q.sha(self.config_package)}),patch.object(F,'extraction_audit',return_value={'synthetic':True}):
+            return F.validate(bundle,profile=profile,stamp=self.stamp,member=subject if F.is_probe(profile) else self.member,sites=sites,other=other,up=self.up,exe=self.exe,reference_build=self.build if profile=='project_config' else None)
+
+    def test_library_probe_raw_red_noassert_and_subject_isolation(self):
+        profile='extract-synthetic-test'
+        e=[dict(file='extraction.test.ts',line=l,title=t,expect_sites=1,condition=None,parameter_id=None,parameter_origin=None) for l,t in [(100,'Synthetic red'),(110,'Synthetic noassert'),(120,'Synthetic green')]]
+        spec=dict(F.PROFILES['extract-imports'],sites={'extraction':[100,110,120]},count=3,declarations=3,manifest=F.Q.sha(F.canonical(sorted(e,key=lambda r:(r['file'],r['title'])))))
+        binding={'scope':'candidate-library-probe','probe_sha256':'6'*64,'stamp':self.stamp}
+        matchers={('extraction.test.ts',r['line']):[{'matcher_start':[r['line']+1,5],'matcher_end':[r['line']+1,12]}] for r in e}
+        fail={'Synthetic red':'AssertionError: expected 0 to be 1\n at /tmp/runtime-fixture/native/__tests__/extraction.test.ts:101:5','Synthetic noassert':'Error: no assertions found\n at /tmp/runtime-fixture/native/__tests__/extraction.test.ts:111:5'}
+        with patch.dict(F.PROFILES,{profile:spec}):
+            b,s=self.fixture(profile,fail,e,matchers,binding)
+            accepted,excluded=self.validate(profile,b,s,subject=binding)
+            self.assertEqual(len(accepted),2);self.assertEqual(len(excluded),1)
+            self.assertEqual(accepted['__tests__/extraction.test.ts',100]['native_raw'],'failed')
+            self.assertEqual(accepted['__tests__/extraction.test.ts',120]['native_raw'],'passed')
+            self.assertTrue(all(v['profile'].endswith('-runtime-library-probe') for v in accepted.values()))
+            for mode in ('archive-as-probe','double-subject','double-copy','double-report','wrong-copied-probe','transport','overlap','wrong-alias','source-fallback','wrong-audit','both-hashes'):
+                x=copy.deepcopy(b);subject=binding;other=()
+                if mode=='archive-as-probe':subject=self.member
+                elif mode=='double-subject':x['member']=self.member
+                elif mode=='double-copy':x['lanes'][1]['copied_member_sha256']=self.member['member_sha256']
+                elif mode=='double-report':x['report']['binary_sha256']=self.member['member_sha256']
+                elif mode=='wrong-copied-probe':x['lanes'][1]['copied_probe_sha256']='0'*64
+                elif mode=='transport':
+                    raw=x['lanes'][1]['raw'];r=json.loads(F.unblob(raw['result.json']));r['testResults'][0]['assertionResults'][0]['failureMessages']=['BROKEN_PORTABLE_ADAPTER_TRANSPORT: synthetic'];raw['result.json']=encoded(F.canonical(r))
+                elif mode=='overlap':other={('__tests__/extraction.test.ts',100)}
+                elif mode=='wrong-alias':
+                    raw=x['lanes'][1]['raw'];cfg=json.loads(F.unblob(raw['vitest.config.mjs']).decode().removeprefix('export default '));cfg['resolve']['alias'].pop();raw['vitest.config.mjs']=encoded(b'export default '+F.canonical(cfg))
+                elif mode=='source-fallback':x['lanes'][1]['source_inventory']={'native_source_absent':False}
+                elif mode=='wrong-audit':x['extraction_audit']={'synthetic':False}
+                else:subject=dict(binding,member_sha256=self.member['member_sha256']);x['subject']=subject
+                with self.subTest(mode=mode),self.assertRaises((ValueError,KeyError)):
+                    self.validate(profile,x,s,other,subject)
 
     def test_exact_receiver_expansion_and_raw_red(self):
         title=self.receiver['cases'][0]['title'];failure='AssertionError: expected 0 to be greater than 0\n    at /tmp/runtime-fixture/native/__tests__/resolution.test.ts:1985:11'

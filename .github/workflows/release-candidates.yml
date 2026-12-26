@@ -471,7 +471,7 @@ jobs:
           chmod 700 "$RUNNER_TEMP/body-cli"
           echo "BODY_ARCHIVE=$archive" >> "$GITHUB_ENV"
           CARGO_TARGET_DIR="$RUNNER_TEMP/body-build" cargo build --locked --release -p cg-extract --example portable_body_probe --message-format=json > "$RUNNER_TEMP/body-cargo.jsonl"
-      - name: Require 335 paired original bodies, preserving the raw and conditional compiler-checked decisions
+      - name: Require 335 paired original bodies and preserve qualified extraction probe
         shell: bash
         run: |
           set -euo pipefail
@@ -518,7 +518,7 @@ jobs:
     if: ${{ !cancelled() && ((github.event_name == 'workflow_dispatch' && (inputs.strict_acceptance || inputs.stage_draft)) || (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/qa/reference-'))) && needs.verify.result == 'success' }}
     needs: [verify, whole-bodies]
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:

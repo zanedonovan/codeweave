@@ -3,6 +3,7 @@
 import argparse,json,os,subprocess,sys
 from pathlib import Path
 import whole_body as Q
+import library_probe
 import body_controls,run_body_controls,body_dialect,run_body_dialect
 
 def commands(up,cli,probe,out):
@@ -67,6 +68,10 @@ def main():
     if a.diagnostic or a.linux_qa:result["release_gate_pass"]=False
     Q.need(provenance()==pre,"candidate artifacts or source changed while measuring")
     Q.clean_revision(up,Q.PIN);Q.source_hashes(up)
+    if not a.diagnostic:
+        try:library_probe.stage(out,pre,probe,a.cargo_log.resolve())
+        except (ValueError,TypeError,KeyError,OSError,RuntimeError,subprocess.SubprocessError) as error:
+            (out/"library-probe-error.json").write_text(json.dumps({"error":str(error)})+"\n")
     (out/"decision.json").write_text(json.dumps(result,indent=2)+"\n")
     print(f"Raw all-335 pass={result['raw_pass']}; individually confirmed={len(result['semantic_qualifications'])}; remaining actual body failures={len(result['remaining'])}; release gate={result['release_gate_pass']}")
     return int(not result["selected_source_semantics_pass"]) if a.linux_qa else int(not result["release_gate_pass"])

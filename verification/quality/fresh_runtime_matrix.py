@@ -11,6 +11,8 @@ import stat
 import subprocess
 import sys
 import whole_body as Q
+import extraction_shards
+import library_probe as L
 
 HERE = Path(__file__).resolve().parent
 V = HERE.parent
@@ -60,7 +62,35 @@ PROFILES = {
                           copies={'adapter.mjs':'project_config/adapter.mjs','dist/bin/codegraph.js':'project_config/launcher.cjs'},
                           requires_reference_build=True),
 }
+PROFILES.update(extraction_shards.profiles())
 COMMON = ['quality/fresh_runtime_matrix.py','quality/runtime_assertion_spans.cjs','quality/coverage.py','portable_bodies/run.py','portable_bodies/owned_vitest.py','portable_bodies/owned_esbuild.cjs']
+
+def is_probe(profile):return PROFILES[profile].get('subject')=='library-probe'
+def binding_key(profile):return 'subject' if is_probe(profile) else 'member'
+def copy_key(profile):return 'copied_probe_sha256' if is_probe(profile) else 'copied_member_sha256'
+def report_key(profile):return 'probe_sha256' if is_probe(profile) else 'binary_sha256'
+def binding_hash(profile,binding):
+    if is_probe(profile):
+        Q.need(binding.get('scope')=='candidate-library-probe' and 'member_sha256' not in binding,'wrong library subject')
+        return binding['probe_sha256']
+    Q.need('probe_sha256' not in binding,'ambiguous archive subject')
+    return binding['member_sha256']
+
+def subject_digest(profile,exe):
+    return L.held_digest(exe,L.PROBE_LIMIT) if is_probe(profile) else Q.digest(exe)
+
+def extraction_audit(profile,up,node):
+    spec=PROFILES[profile];raw=(up/'__tests__/extraction.test.ts').read_bytes()
+    Q.need(Q.sha(raw)==spec['sources']['extraction'],'wrong extraction audit source')
+    return json.loads(subprocess.check_output([node,HERE/'extraction_shard_audit.cjs',up],input=json.dumps({'source':raw.decode(),'lines':spec['sites']['extraction']}).encode(),timeout=30))
+
+def source_inventory(label,cwd,up):
+    source=cwd/'src'
+    if label=='native':
+        Q.need(not source.is_symlink() and not source.exists(),'native source fallback present')
+        return {'native_source_absent':True}
+    Q.need(source.is_symlink() and source.resolve(strict=True)==up/'src','wrong reference source link')
+    return {'reference_source_link':str(up/'src')}
 
 def load(name, path):
     spec = importlib.util.spec_from_file_location(name, path)
@@ -113,12 +143,13 @@ def check_node_runtime(node):
 
 def input_fence(profile, up, exe, stamp, member, node,reference_build=None):
     Q.clean_revision(Q.ROOT,stamp['commit']);Q.clean_revision(up,Q.PIN)
-    Q.need(Q.digest(exe)==member['member_sha256'],'archive member changed')
+    Q.need(subject_digest(profile,exe)==binding_hash(profile,member),'runtime subject changed')
+    if is_probe(profile):Q.need(member['stamp']==stamp,'wrong library subject attempt')
     check_node_runtime(node)
     Q.need(not Q.git(up,'ls-files','--others','--exclude-standard','--','src','__tests__'),'untracked upstream source')
     for p,h in PACKAGE.items():Q.need(Q.digest(up/p)==h,'upstream package pin changed')
     for f,h in PROFILES[profile]['sources'].items():Q.need(Q.digest(up/'__tests__'/(f+'.test.ts'))==h,'upstream original bytes changed')
-    facts=dict(stamp=stamp,member=member,drivers=driver_hashes(profile,stamp['commit']),node=NODE_SHA,
+    facts=dict(stamp=stamp,**{binding_key(profile):member},drivers=driver_hashes(profile,stamp['commit']),node=NODE_SHA,
                dependencies=dependency_inventory(up/'node_modules'),sources=PROFILES[profile]['sources'])
     if PROFILES[profile].get('requires_reference_build'):
         facts['reference_build_sha256']=reference_build_sha(reference_build,up,node,stamp)
@@ -222,10 +253,12 @@ def config_fixture(root,up,label):
 
 def measure(profile, up, exe, member, stamp,reference_build=None):
     """Fresh executions only; preserve raw reports even if a lane is rejected."""
-    spec=PROFILES[profile]; bundle={'profile':profile,'stamp':stamp,'member':member,'status':'rejected','lanes':[]}
+    spec=PROFILES[profile]; bundle={'profile':profile,'stamp':stamp,binding_key(profile):member,'status':'rejected','lanes':[]}
     if spec.get('requires_reference_build'):bundle['reference_build']=reference_build
     try:
-        up=up.resolve();exe=exe.resolve();found=shutil.which('node');Q.need(found is not None,'Node unavailable')
+        up=up.resolve();
+        if is_probe(profile):Q.need(exe.absolute()==exe.resolve(strict=True),'noncanonical transferred probe')
+        exe=exe.resolve();found=shutil.which('node');Q.need(found is not None,'Node unavailable')
         node=Path(found).resolve(strict=True)
         guard=load('runtime_guard',HERE/'coverage.py')
         owned=load('runtime_owned',V/'portable_bodies/owned_vitest.py')
@@ -235,11 +268,12 @@ def measure(profile, up, exe, member, stamp,reference_build=None):
         fence=lambda:input_fence(profile,up,exe,stamp,member,node,reference_build)
         bundle['input_before']=fence();bundle['expected']=selector_rows(profile,up,node)
         bundle['assertion_spans']=assertion_spans(profile,up,node,bundle['expected'])
+        if is_probe(profile):bundle['extraction_audit']=extraction_audit(profile,up,node)
         bundle['driver_sha256']=driver_hashes(profile,stamp['commit'])
         def execute(argv,*,cwd,env,capture_output,timeout):
             Q.need(cwd.name in ('reference','native') and cwd.name not in [r['label'] for r in bundle['lanes']],'duplicate or unknown runtime lane')
             # Both comparator profiles copy an archive member into the temporary fixture. Bind the actual copy.
-            copy=Path(env['CODEWEAVE_BODY_BINARY']);Q.need(copy.is_file() and not copy.is_symlink() and copy.stat().st_nlink==1 and Q.digest(copy)==member['member_sha256'],'wrong fixture member')
+            copy=Path(env['CODEWEAVE_BODY_BINARY']);Q.need(copy.is_file() and not copy.is_symlink() and copy.stat().st_nlink==1 and subject_digest(profile,copy)==binding_hash(profile,member),'wrong fixture member')
             for f,h in spec['sources'].items():Q.need(Q.digest(cwd/'__tests__'/(f+'.test.ts'))==h,'wrong copied source')
             Q.need((cwd/'assertions.mjs').read_bytes()==SETUP,'missing assertion guard')
             config=(cwd/'vitest.config.mjs').read_bytes()
@@ -256,8 +290,9 @@ def measure(profile, up, exe, member, stamp,reference_build=None):
             env.update(PATH=str(node.parent)+':/usr/bin:/bin',LC_ALL='C.UTF-8',TZ='UTC',GIT_OPTIONAL_LOCKS='0',DO_NOT_TRACK='1',SPANNERCG_NO_UPDATE_CHECK='1',SPANNERCG_TELEMETRY='0',SPANNERCG_NO_WATCHDOG='1',LLVM_PROFILE_FILE='/dev/null')
             # Logs stay outside the lane directory so fixture directory contents are unchanged.
             out,err=cwd.parent/(cwd.name+'.actual.stdout'),cwd.parent/(cwd.name+'.actual.stderr')
-            record={'label':cwd.name,'cwd':str(cwd),'argv':list(map(os.fspath,argv)),'copied_member_sha256':Q.digest(copy),'ownership':None,'copied_driver_sha256':{k:Q.digest(cwd/k) for k in spec['copies']} if cwd.name=='native' else {},'raw':{}}
+            record={'label':cwd.name,'cwd':str(cwd),'argv':list(map(os.fspath,argv)),copy_key(profile):subject_digest(profile,copy),'ownership':None,'copied_driver_sha256':{k:Q.digest(cwd/k) for k in spec['copies']} if cwd.name=='native' else {},'raw':{}}
             if fixture is not None:record['project_config_fixture']=fixture
+            if is_probe(profile):record['source_inventory']=source_inventory(cwd.name,cwd,up)
             bundle['lanes'].append(record)
             try:
                 observed=guard.bounded_control(argv,cwd,env,out,err,timeout)
@@ -273,9 +308,10 @@ def measure(profile, up, exe, member, stamp,reference_build=None):
                     if p.is_file():
                         try:record['raw'][f]=blob(p)
                         except (ValueError,OSError) as error:record.setdefault('raw_errors',{})[f]=str(error)
-            Q.need(not record.get('raw_errors') and Q.digest(copy)==record['copied_member_sha256']==member['member_sha256'] and (cwd/'vitest.config.mjs').read_bytes()==config,'lane changed its inputs or evidence unavailable')
+            Q.need(not record.get('raw_errors') and subject_digest(profile,copy)==record[copy_key(profile)]==binding_hash(profile,member) and (cwd/'vitest.config.mjs').read_bytes()==config,'lane changed its inputs or evidence unavailable')
             for f,h in spec['sources'].items():Q.need(Q.digest(cwd/'__tests__'/(f+'.test.ts'))==h,'changed copied source')
             copied_inputs()
+            if is_probe(profile):Q.need(record['source_inventory']==source_inventory(cwd.name,cwd,up),'source inventory changed')
             if fixture is not None:Q.need(config_fixture(cwd,up,cwd.name)==fixture,'project-config fixture changed')
             cp=subprocess.CompletedProcess(argv,observed['actual_rc'],out.read_bytes(),err.read_bytes())
             return owned.GuardedResult(cp,observed['leader_identity']['pid'],observed['owned_drain'],tuple(observed['adopted']),
@@ -284,7 +320,7 @@ def measure(profile, up, exe, member, stamp,reference_build=None):
         old_lane=lane.lane
         def guarded(*a,**kw):return old_lane(*a,**kw,vitest_runner=actual)
         lane.lane=guarded
-        try:bundle['report']=runner.run(up,exe)
+        try:bundle['report']=runner.run(up,exe,bundle['expected']) if is_probe(profile) else runner.run(up,exe)
         finally:lane.lane=old_lane
         bundle['input_after']=fence();guard.require_childless()
         Q.need(bundle['input_before']==bundle['input_after'],'runtime inputs changed')
@@ -308,17 +344,22 @@ def is_assertion_failure(row):
 def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=None):
     """Return only fully asserted paired declarations, with raw red verdicts unchanged."""
     spec=PROFILES[profile]
-    Q.need(bundle['status']=='complete' and bundle['profile']==profile and bundle['stamp']==stamp and bundle['member']==member,'stale/incomplete runtime attempt')
+    Q.need(('member' if is_probe(profile) else 'subject') not in bundle,'ambiguous archive/probe subject fields')
+    Q.need(bundle['status']=='complete' and bundle['profile']==profile and bundle['stamp']==stamp and bundle[binding_key(profile)]==member,'stale/incomplete runtime attempt')
     found=shutil.which('node');Q.need(found is not None,'Node unavailable')
     node=Path(found).resolve(strict=True)
     if spec.get('requires_reference_build'):Q.need(bundle['reference_build']==reference_build,'different reference build receipt')
+    if is_probe(profile):Q.need(exe.absolute()==exe.resolve(strict=True),'noncanonical transferred probe')
     Q.need(bundle['input_before']==bundle['input_after']==input_fence(profile,up.resolve(),exe.resolve(),stamp,member,node,reference_build),'runtime input fence absent/changed')
     Q.need(bundle['driver_sha256']==driver_hashes(profile,stamp['commit']),'runtime drivers changed')
     expected=bundle['expected'];validate_manifest(profile,expected)
     spans=assertion_spans(profile,up.resolve(),node,expected)
     Q.need(bundle['assertion_spans']==spans,'original matcher spans changed')
+    if is_probe(profile):Q.need(bundle['extraction_audit']==extraction_audit(profile,up.resolve(),node),'original extraction API closure changed')
     by_declaration={(r['file'],r['line']):r['matchers'] for r in spans}
-    report=bundle['report'];Q.need(report['upstream']==Q.PIN and report['binary_sha256']==member['member_sha256'],'wrong runtime member/reference')
+    report=bundle['report'];Q.need(('binary_sha256' if is_probe(profile) else 'probe_sha256') not in report,'ambiguous report subject digests')
+    Q.need(report['upstream']==Q.PIN and report[report_key(profile)]==binding_hash(profile,member),'wrong runtime subject/reference')
+    if is_probe(profile):Q.need(report['scope']=='candidate-library-probe (not packaged CLI)' and report['source_sha256']==spec['sources']['extraction'],'wrong library report scope/source')
     if spec.get('requires_reference_build'):
         Q.need(report['package_sha256']==PACKAGE['package.json'] and report['reference_launcher_sha256']==reference_build['dist_files']['bin/codegraph.js']['sha256'],'wrong reported built reference launcher/package')
     rows=report['cases'];validate_manifest(profile,[Q.signature(r) for r in rows])
@@ -327,8 +368,8 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
     base=load('runtime_validate_lane',V/'portable_bodies/run.py');observations={};no_assertions={};frames={};roots={}
     Q.need([r['label'] for r in bundle['lanes']]==['reference','native'],'missing or repeated runtime lanes')
     for record in bundle['lanes']:
-        label=record['label'];ob=record['ownership'];raw={k:unblob(v) for k,v in record['raw'].items()}
-        Q.need(not record.get('guard_error') and not record.get('raw_errors') and record['copied_member_sha256']==member['member_sha256'] and ob['ownership_verified'] is True and ob['timed_out'] is False,'unqualified actual lane')
+        label=record['label'];Q.need(('copied_member_sha256' if is_probe(profile) else 'copied_probe_sha256') not in record,'ambiguous copied subject digests');ob=record['ownership'];raw={k:unblob(v) for k,v in record['raw'].items()}
+        Q.need(not record.get('guard_error') and not record.get('raw_errors') and record[copy_key(profile)]==binding_hash(profile,member) and ob['ownership_verified'] is True and ob['timed_out'] is False,'unqualified actual lane')
         Q.need(record['copied_driver_sha256']==({k:bundle['driver_sha256'][v] for k,v in spec['copies'].items()} if label=='native' else {}),'wrong copied driver bytes')
         raw_keys={'actual.stdout','actual.stderr','result.json','esbuild-lifecycle.json','vitest.config.mjs','assertions.mjs'}
         if spec.get('requires_reference_build'):
@@ -343,6 +384,7 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
         Q.need(set(raw)==raw_keys and raw['assertions.mjs']==SETUP,'incomplete raw lane')
         argv=record['argv'];root=Path(record['cwd']);roots[label]=root
         Q.need(root.is_absolute() and '..' not in root.parts and root.name==label,'wrong actual lane root')
+        if is_probe(profile):Q.need(record['source_inventory']==({'native_source_absent':True} if label=='native' else {'reference_source_link':str(up.resolve()/'src')}),'wrong source fallback inventory')
         want_argv,want_config=exact_command(profile,label,root,up.resolve(),node,expected)
         config=json.loads(raw['vitest.config.mjs'].decode().removeprefix('export default '))
         Q.need(argv==want_argv and config==want_config,'wrong actual runtime command/config')
@@ -391,24 +433,29 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
     accepted={};unqualified={}
     for k,g in groups.items():
         if not all(x['assertion_qualified'] for x in g):unqualified[k]=g;continue
-        accepted[k]={'profile':profile+'-runtime-archive','reference':'passed','native_raw':'passed' if all(x['native_raw']=='passed' for x in g) else 'failed','invocations':g}
+        accepted[k]={'profile':profile+('-runtime-library-probe' if is_probe(profile) else '-runtime-archive'),'reference':'passed','native_raw':'passed' if all(x['native_raw']=='passed' for x in g) else 'failed','invocations':g}
     return accepted,unqualified
 
 
-def collect(up,exe,member,stamp,sites,observed,reference_build=None):
+def collect(up,exe,member,stamp,sites,observed,reference_build=None,*,probe=False,checkpoint=None):
     """Independent cohorts retain previous accepted rows and each rejection."""
     observed=dict(observed);bundles={}
     for profile in PROFILES:
+        if is_probe(profile)!=probe:continue
         try:
             bundle=measure(profile,up,exe,member,stamp,reference_build)
         except Exception as error:
-            bundle={'profile':profile,'stamp':stamp,'member':member,'status':'rejected','lanes':[],'error':str(error)}
+            bundle={'profile':profile,'stamp':stamp,binding_key(profile):member,'status':'rejected','lanes':[],'error':str(error)}
         bundles[profile]=bundle
         try:
             extra,excluded=validate(bundle,profile=profile,stamp=stamp,member=member,sites=sites,other=observed,up=up,exe=exe,reference_build=reference_build)
         except Exception as error:
             bundle['qualification_error']=str(error)
-            continue
-        bundle['unqualified_declarations']=[{'file':k[0],'line':k[1],'invocations':v} for k,v in sorted(excluded.items())]
-        observed.update(extra)
+        else:
+            bundle['unqualified_declarations']=[{'file':k[0],'line':k[1],'invocations':v} for k,v in sorted(excluded.items())]
+            observed.update(extra)
+        if checkpoint is not None:checkpoint(observed,bundles)
     return observed,bundles
+
+def collect_probe(up,exe,subject,stamp,sites,observed,checkpoint=None):
+    return collect(up,exe,subject,stamp,sites,observed,probe=True,checkpoint=checkpoint)

@@ -17,10 +17,12 @@ class FullGate(unittest.TestCase):
         sites={('__tests__/one',1):dict(bucket='local-primary',source_sha256='0'*64,title='expected'),
                ('__tests__/two',2):dict(bucket='mixed-provider-local',source_sha256='1'*64,title='mixed'),
                ('__tests__/three',3):dict(bucket='provider-operation',source_sha256='2'*64,title='outside')}
-        pair={('__tests__/one',1):{'native_raw':'failed','reference':'passed'}}
+        pair={('__tests__/one',1):{'profile':'extraction-bodies','native_raw':'failed','reference':'passed'}}
         result=G.report(sites,pair)
         self.assertFalse(result['release_gate_pass'])
         self.assertEqual(len(result['sites']),3)
+        self.assertEqual(result['subject_counts']['candidate-library-probe'],{'paired':1,'raw_green':0,'raw_red':1})
+        self.assertEqual(result['subject_counts']['packaged-cli'],{'paired':0,'raw_green':0,'raw_red':0})
         self.assertEqual(result['counts'],{'bounded-paired-body':1,'provider-outside-local-no-credit':1,'no-current-accepted-pair-in-release-runner':1})
         # A purported all-green one-row universe is still not a verified complete invocation matrix.
         self.assertFalse(G.report({key:sites[key] for key in pair},pair)['release_gate_pass'])
@@ -50,7 +52,7 @@ class FullGate(unittest.TestCase):
     def test_rejected_sync_keeps_prior_and_later_navigation_pair(self):
         prior=('__tests__/prior',1);later=('__tests__/later',2)
         sites={k:dict(bucket='local-primary',source_sha256='0'*64,title='expected') for k in (prior,later)}
-        pair={prior:{'native_raw':'passed','reference':'passed'}};extra={later:{'native_raw':'failed','reference':'passed','invocations':[{}]}}
+        pair={prior:{'profile':'portable-bodies','native_raw':'passed','reference':'passed'}};extra={later:{'profile':'navigation-runtime-archive','native_raw':'failed','reference':'passed','invocations':[{}]}}
         result={};navigation={'report':{'cases':[{'native':{'status':'failed'}}]}}
         with patch.object(G.fresh_sync,'measure',side_effect=RuntimeError('sync rejected')),patch.object(G.fresh_navigation,'measure',return_value=navigation),patch.object(G.fresh_navigation,'validate',return_value=extra):
             accepted=G.collect_local_shards(None,None,{}, {},sites,pair,result)
