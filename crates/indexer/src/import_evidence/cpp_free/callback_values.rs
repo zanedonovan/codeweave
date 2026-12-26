@@ -10,6 +10,7 @@ pub(super) struct Value {
     pub(super) call: Call,
     pub(super) raw_key: String,
     pub(super) implicit_tag: Option<String>,
+    pub(super) local_typedef: Option<String>,
 }
 #[derive(Default)]
 pub(super) struct Values {
@@ -95,6 +96,85 @@ fn signature(result: Node<'_>, params: Node<'_>, src: &str, dialect: Dialect) ->
     let sig = Signature { result, args };
     sig.primitive().then_some(sig)
 }
+/// One exact ordinary pointer typedef in the same translation unit, not an
+/// alias chain or a function type awaiting an additional pointer declarator.
+struct LocalTypedef<'s> {
+    name: &'s str,
+    signature: Signature,
+}
+fn local_typedef<'s>(d: Node<'_>, src: &'s str, dialect: Dialect) -> Option<LocalTypedef<'s>> {
+    let t = d.child_by_field_name("type")?;
+    let fun = d.child_by_field_name("declarator")?;
+    if d.kind() != "type_definition"
+        || !children(d).eq([t, fun])
+        || !punctuation(d, &["typedef", ";"])
+    {
+        return None;
+    }
+    let (name, signature) = pointer_signature(t, fun, src, dialect, "type_identifier")?;
+    Some(LocalTypedef {
+        name: text(name, src),
+        signature,
+    })
+}
+fn exact_typedef_use(n: Node<'_>, alias: &LocalTypedef<'_>, src: &str) -> bool {
+    n.kind() == "type_identifier"
+        && text(n, src) == alias.name
+        && children(n).next().is_none()
+        && punctuation(n, &[])
+}
+fn typedef_array<'t>(
+    d: Node<'t>,
+    alias: &LocalTypedef<'_>,
+    src: &str,
+) -> Option<(Signature, Vec<Node<'t>>)> {
+    let t = d.child_by_field_name("type")?;
+    let init = d.child_by_field_name("declarator")?;
+    let array = init.child_by_field_name("declarator")?;
+    let list = init.child_by_field_name("value")?;
+    let name = array.child_by_field_name("declarator")?;
+    if d.kind() != "declaration"
+        || !exact_typedef_use(t, alias, src)
+        || !children(d).eq([t, init])
+        || !punctuation(d, &[";"])
+        || init.kind() != "init_declarator"
+        || !children(init).eq([array, list])
+        || !punctuation(init, &["="])
+        || text(name, src) == alias.name
+    {
+        return None;
+    }
+    let count = array_extent(array, name, list, src)?;
+    if !positional_list(list, count) {
+        return None;
+    }
+    Some((
+        alias.signature.clone(),
+        array_values(list, count, src, &[alias.name, text(name, src)])?,
+    ))
+}
+fn array_values<'t>(
+    list: Node<'t>,
+    count: usize,
+    src: &str,
+    forbidden: &[&str],
+) -> Option<Vec<Node<'t>>> {
+    let items = children(list).take(MAX_SLOTS + 1).collect::<Vec<_>>();
+    if items.len() != count {
+        return None;
+    }
+    let mut ids = Vec::new();
+    let mut seen = BTreeSet::new();
+    for item in items {
+        let id = callback_identifier(item, src)?;
+        let spelling = text(id, src);
+        if forbidden.contains(&spelling) || !seen.insert(spelling) {
+            return None;
+        }
+        ids.push(id);
+    }
+    Some(ids)
+}
 fn typed_array<'t>(d: Node<'t>, src: &str, dialect: Dialect) -> Option<(Signature, Vec<Node<'t>>)> {
     let t = d.child_by_field_name("type")?;
     let init = d.child_by_field_name("declarator")?;
@@ -133,30 +213,19 @@ fn typed_array<'t>(d: Node<'t>, src: &str, dialect: Dialect) -> Option<(Signatur
     let name = array.child_by_field_name("declarator")?;
     let count = array_extent(array, name, list, src)?;
     let signature = signature(t, params, src, dialect)?;
-    let items = children(list).take(MAX_SLOTS + 1).collect::<Vec<_>>();
-    if items.len() != count {
-        return None;
-    }
     // Flat ordinary positional initializers only; no designated/nested
     // fields, casts, calls or additional non-literal operands.
-    let mut ids = Vec::new();
-    let mut seen = BTreeSet::new();
-    for item in items {
-        let id = callback_identifier(item, src)?;
-        if !seen.insert(text(id, src)) {
-            return None;
-        }
-        ids.push(id);
-    }
-    Some((signature, ids))
+    Some((signature, array_values(list, count, src, &[])?))
 }
 /// C-family positional registration table with a local, complete two-field
-/// struct. Do not infer typedefs, named/designated slots or layout from labels.
+/// struct. Only an independently checked immediately preceding local pointer
+/// typedef may stand in for the callback field; never infer layout from labels.
 fn struct_table<'t>(
     structure: Node<'t>,
     table: Node<'t>,
     src: &str,
     dialect: Dialect,
+    alias: Option<&LocalTypedef<'_>>,
 ) -> Option<(Signature, Vec<Node<'t>>, Option<String>)> {
     let tag = structure.child_by_field_name("name")?;
     let fields = structure.child_by_field_name("body")?;
@@ -178,11 +247,20 @@ fn struct_table<'t>(
         return None;
     }
     let label_id = label_field(*label, src)?;
-    let (callback_id, signature) = callback_field(*callback, src, dialect)?;
+    let (callback_id, signature) = match alias {
+        Some(alias) => typedef_field(*callback, alias, src)?,
+        None => callback_field(*callback, src, dialect)?,
+    };
+    if alias.is_some_and(|alias| text(tag, src) == alias.name || text(label_id, src) == alias.name) {
+        return None;
+    }
     if text(label_id, src) == text(callback_id, src) {
         return None;
     }
     let (name, list, count, implicit) = table_initializer(table, tag, src, dialect)?;
+    if alias.is_some_and(|alias| text(name, src) == alias.name) {
+        return None;
+    }
     let rows = children(list).take(MAX_SLOTS + 1).collect::<Vec<_>>();
     if rows.len() != count || !positional_list(list, rows.len()) {
         return None;
@@ -208,7 +286,10 @@ fn struct_table<'t>(
             return None;
         }
         let id = callback_identifier(*value, src)?;
-        if text(id, src) == text(name, src) || !seen.insert(text(id, src)) {
+        if text(id, src) == text(name, src)
+            || alias.is_some_and(|alias| text(id, src) == alias.name)
+            || !seen.insert(text(id, src))
+        {
             return None;
         }
         ids.push(id);
@@ -241,35 +322,64 @@ fn label_field<'t>(label: Node<'t>, src: &str) -> Option<Node<'t>> {
     }
     Some(label_id)
 }
+fn typedef_field<'t>(
+    field: Node<'t>,
+    alias: &LocalTypedef<'_>,
+    src: &str,
+) -> Option<(Node<'t>, Signature)> {
+    let t = field.child_by_field_name("type")?;
+    let id = field.child_by_field_name("declarator")?;
+    if !exact_typedef_use(t, alias, src)
+        || id.kind() != "field_identifier"
+        || !ident(text(id, src))
+        || text(id, src) == alias.name
+        || !children(field).eq([t, id])
+        || !punctuation(field, &[";"])
+    {
+        return None;
+    }
+    Some((id, alias.signature.clone()))
+}
 fn callback_field<'t>(
     callback: Node<'t>,
     src: &str,
     dialect: Dialect,
 ) -> Option<(Node<'t>, Signature)> {
-    // void|int (*callback)(int,...); exact field declarator and signature.
     let result_ty = callback.child_by_field_name("type")?;
     let fun = callback.child_by_field_name("declarator")?;
+    if !children(callback).eq([result_ty, fun]) || !punctuation(callback, &[";"]) {
+        return None;
+    }
+    pointer_signature(result_ty, fun, src, dialect, "field_identifier")
+}
+fn pointer_signature<'t>(
+    result_ty: Node<'t>,
+    fun: Node<'t>,
+    src: &str,
+    dialect: Dialect,
+    identifier_kind: &str,
+) -> Option<(Node<'t>, Signature)> {
+    // Shared proof of void|int (*identifier)(int,...), preserving the
+    // distinction between a field identifier and a declared typedef name.
     let parens = fun.child_by_field_name("declarator")?;
     let params = fun.child_by_field_name("parameters")?;
     let pointer = parens.named_child(0)?;
-    let callback_id = pointer.child_by_field_name("declarator")?;
-    if !children(callback).eq([result_ty, fun])
-        || !punctuation(callback, &[";"])
-        || fun.kind() != "function_declarator"
+    let id = pointer.child_by_field_name("declarator")?;
+    if fun.kind() != "function_declarator"
         || !children(fun).eq([parens, params])
         || !punctuation(fun, &[])
         || parens.kind() != "parenthesized_declarator"
         || !children(parens).eq([pointer])
         || !punctuation(parens, &["(", ")"])
         || pointer.kind() != "pointer_declarator"
-        || !children(pointer).eq([callback_id])
+        || !children(pointer).eq([id])
         || !punctuation(pointer, &["*"])
-        || callback_id.kind() != "field_identifier"
-        || !ident(text(callback_id, src))
+        || id.kind() != identifier_kind
+        || !ident(text(id, src))
     {
         return None;
     }
-    Some((callback_id, signature(result_ty, params, src, dialect)?))
+    Some((id, signature(result_ty, params, src, dialect)?))
 }
 fn table_declaration_shape(
     table: Node<'_>,
@@ -387,9 +497,25 @@ fn collect(f: &GraphFile, root: Node<'_>, src: &str, dialect: Dialect) -> Option
     let header = Path::new(&f.path).with_file_name(name).to_str()?.to_owned();
     let mut selected = None;
     let mut top = top.peekable();
+    // Deliberately adjacent to the admitted include and selected declaration.
+    // A second alias, other intervening declaration or opaque use abstains.
+    let alias = if top.peek().is_some_and(|n| n.kind() == "type_definition") {
+        Some(local_typedef(top.next()?, src, dialect)?)
+    } else {
+        None
+    };
     if top.peek().is_some_and(|n| n.kind() == "struct_specifier") {
         let structure = top.next()?;
-        selected = Some(struct_table(structure, top.next()?, src, dialect)?);
+        selected = Some(struct_table(
+            structure,
+            top.next()?,
+            src,
+            dialect,
+            alias.as_ref(),
+        )?);
+    } else if let Some(alias) = &alias {
+        let (signature, ids) = typedef_array(top.next()?, alias, src)?;
+        selected = Some((signature, ids, None));
     }
     for item in top {
         match item.kind() {
@@ -398,7 +524,9 @@ fn collect(f: &GraphFile, root: Node<'_>, src: &str, dialect: Dialect) -> Option
                 selected = Some((signature, ids, None))
             }
             "function_definition"
-                if sig(item, src, dialect).is_some_and(|(_, signature)| signature.primitive()) =>
+                if sig(item, src, dialect).is_some_and(|(name, signature)| {
+                    signature.primitive() && !alias.as_ref().is_some_and(|alias| name == alias.name)
+                }) =>
             {
                 ()
             }
@@ -446,6 +574,7 @@ fn collect(f: &GraphFile, root: Node<'_>, src: &str, dialect: Dialect) -> Option
             },
             raw_key: crate::resolution::callback_key(raw),
             implicit_tag: implicit_tag.clone(),
+            local_typedef: alias.as_ref().map(|alias| alias.name.to_owned()),
         });
     }
     Some(out)

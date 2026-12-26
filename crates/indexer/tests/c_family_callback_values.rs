@@ -184,7 +184,7 @@ fn shared_header_callback_values_refuse_wrong_typed_slot_or_initializer() {
         CU.replace("&handle_beta", "(void (*)(int)) handle_beta"),
         CU.replace(
             "void (*callbacks[2])(int)",
-            "typedef void (*Callback)(int);\nCallback callbacks[2]",
+            "typedef void (*Callback)(int);\ntypedef Callback Alias;\nAlias callbacks[2]",
         ),
         CU.replace("void (*callbacks[2])", "static void (*callbacks[2])"),
         CU.replace(
@@ -1062,6 +1062,298 @@ fn inferred_array_extent_is_bounded_even_for_distinct_valid_values() {
         assert_eq!(
             count(&snap(&mut store, root), "use.c"),
             if count_ <= 32 { count_ } else { 0 }
+        );
+    }
+}
+
+fn alias_array(body: &str) -> String {
+    body.replace(
+        "void (*callbacks[2])(int)",
+        "typedef void (*Callback)(int);\nCallback callbacks[2]",
+    )
+}
+fn alias_table(body: &str) -> String {
+    body.replace(
+        "struct command { const char *name; void (*proc)(int); };",
+        "typedef void (*Callback)(int);\nstruct command { const char *name; Callback proc; };",
+    )
+    .replace(
+        "static struct command table[2]",
+        "static const struct command table[]",
+    )
+}
+const ALIAS_ARRAY_SITES: &[(&str, u32, u32)] = &[("handle_alpha", 5, 4), ("handle_beta", 6, 14)];
+const ALIAS_TABLE_SITES: &[(&str, u32, u32)] = &[("handle_get", 5, 13), ("handle_set", 6, 23)];
+
+#[test]
+fn local_callback_typedefs_preserve_exact_values_and_revision() {
+    let t = tempfile::tempdir().unwrap();
+    for (ext, header, h, provider, direct, alias, sites) in [
+        (
+            "c",
+            "callbacks.h",
+            CH,
+            CI,
+            CU.to_owned(),
+            alias_array(CU),
+            ALIAS_ARRAY_SITES,
+        ),
+        (
+            "cpp",
+            "callbacks.hpp",
+            CPPH,
+            CPPI,
+            CPPU.to_owned(),
+            alias_array(CPPU),
+            ALIAS_ARRAY_SITES,
+        ),
+        (
+            "c",
+            "callbacks.h",
+            TABLE_H,
+            TABLE_IMPL,
+            TABLE_USE.to_owned(),
+            alias_table(TABLE_USE),
+            ALIAS_TABLE_SITES,
+        ),
+        (
+            "cpp",
+            "callbacks.hpp",
+            TABLE_H,
+            &TABLE_IMPL.replace("callbacks.h", "callbacks.hpp"),
+            TABLE_USE.replace("callbacks.h", "callbacks.hpp"),
+            alias_table(&TABLE_USE.replace("callbacks.h", "callbacks.hpp")),
+            ALIAS_TABLE_SITES,
+        ),
+    ] {
+        let root = tempfile::tempdir_in(t.path()).unwrap();
+        let root = root.path();
+        let usage = format!("use.{ext}");
+        let imp = format!("impl.{ext}");
+        put(root, header, h);
+        put(root, &imp, provider);
+        put(root, &usage, &direct);
+        let mut st = Store::memory().unwrap();
+        let before = snap(&mut st, root);
+        assert_eq!(count(&before, &usage), 2);
+        put(root, &usage, &alias);
+        let base = snap(&mut st, root);
+        assert_exact(&st, &base, &usage, &imp, sites);
+        assert_eq!(snap(&mut Store::memory().unwrap(), root), base);
+        assert!(
+            !index(&mut st, root, "r", &Default::default())
+                .unwrap()
+                .published
+        );
+        let raw = st.raw_cache("r").unwrap();
+        put(root, "spannercg.json", r#"{"valueReferences":false}"#);
+        let disabled = snap(&mut st, root);
+        assert_eq!(count(&disabled, &usage), 0);
+        assert_eq!(st.raw_cache("r").unwrap(), raw);
+        let published = disabled.files.iter().find(|f| f.path == usage).unwrap();
+        let original = &raw.iter().find(|(_, f)| f.path == usage).unwrap().1;
+        assert_eq!(
+            published
+                .references
+                .iter()
+                .filter(|r| r.reference_kind == "function_ref")
+                .collect::<Vec<_>>(),
+            original
+                .references
+                .iter()
+                .filter(|r| r.reference_kind == "function_ref")
+                .collect::<Vec<_>>()
+        );
+        fs::remove_file(root.join("spannercg.json")).unwrap();
+        assert_eq!(snap(&mut st, root), base);
+        let (old, line, col) = sites[1];
+        for (path, body) in [(header, h), (&imp, provider), (&usage, alias.as_str())] {
+            put(root, path, &body.replace(old, "handle_new"));
+        }
+        let changed = snap(&mut st, root);
+        assert_exact(
+            &st,
+            &changed,
+            &usage,
+            &imp,
+            &[sites[0], ("handle_new", line, col)],
+        );
+        assert_eq!(snap(&mut Store::memory().unwrap(), root), changed);
+        put(root, header, h);
+        put(root, &imp, provider);
+        put(root, &usage, &alias);
+        assert_eq!(snap(&mut st, root), base);
+        put(root, &usage, &direct);
+        assert_eq!(snap(&mut st, root), before);
+    }
+}
+
+#[test]
+fn local_callback_typedefs_abstain_without_exact_alias_and_header_authority() {
+    let t = tempfile::tempdir().unwrap();
+    let root = t.path();
+    seed(root);
+    let alias = alias_array(CU);
+    put(root, "c/use.c", &alias);
+    let mut store = Store::memory().unwrap();
+    let base = snap(&mut store, root);
+    assert_exact(&store, &base, "c/use.c", "c/impl.c", ALIAS_ARRAY_SITES);
+    for bad in [
+        alias.replace(
+            "typedef void (*Callback)(int)",
+            "typedef int (*Callback)(int)",
+        ),
+        alias.replace(
+            "typedef void (*Callback)(int)",
+            "typedef void (*Callback)(long)",
+        ),
+        alias.replace(
+            "typedef void (*Callback)(int)",
+            "typedef void (* const Callback)(int)",
+        ),
+        alias.replace(
+            "Callback callbacks",
+            "typedef Callback Alias;\nAlias callbacks",
+        ),
+        alias.replace("Callback callbacks", "int sentinel;\nCallback callbacks"),
+        alias.replace("Callback callbacks", "Other callbacks"),
+        alias.replace("Callback callbacks", "Callback *callbacks"),
+        alias.replace("[2]", "[3]"),
+        alias.replace("&handle_beta", "&handle_alpha"),
+        alias.replace("&handle_beta", "(Callback) handle_beta"),
+        alias
+            .replace("Callback callbacks", "#if 1\nCallback callbacks")
+            .replace("};\n", "};\n#endif\n"),
+    ] {
+        put(root, "c/use.c", &bad);
+        let absent = snap(&mut store, root);
+        assert_eq!(count(&absent, "c/use.c"), 0, "{bad}");
+        assert_exact(&store, &absent, "cpp/use.cpp", "cpp/impl.cpp", ORIGINAL);
+        put(root, "c/use.c", &alias);
+        assert_eq!(snap(&mut store, root), base);
+    }
+    put(root, "c/other.h", CH);
+    put(root, "c/impl.c", &CI.replace("callbacks.h", "other.h"));
+    assert_eq!(count(&snap(&mut store, root), "c/use.c"), 0);
+    fs::remove_file(root.join("c/other.h")).unwrap();
+    put(root, "c/impl.c", CI);
+    assert_eq!(snap(&mut store, root), base);
+    put(
+        root,
+        "c/callbacks.h",
+        &format!("{CH}void Callback(int value);\n"),
+    );
+    assert_eq!(count(&snap(&mut store, root), "c/use.c"), 0);
+    put(root, "c/callbacks.h", CH);
+    assert_eq!(snap(&mut store, root), base);
+    put(
+        root,
+        "c/decoy.c",
+        "static void handle_alpha(int v){(void)v;}\nvoid use_other(void){handle_alpha(0);}\n",
+    );
+    let ambiguous = snap(&mut store, root);
+    assert_eq!(count(&ambiguous, "c/use.c"), 1);
+    let remaining = values(&ambiguous)
+        .into_iter()
+        .filter(|e| e.source == "file:c/use.c")
+        .collect::<Vec<_>>();
+    let provider = ambiguous
+        .files
+        .iter()
+        .find(|f| f.path == "c/impl.c")
+        .unwrap();
+    assert_eq!(
+        remaining[0].target,
+        provider
+            .nodes
+            .iter()
+            .find(|n| n.name == "handle_beta")
+            .unwrap()
+            .id
+    );
+    fs::remove_file(root.join("c/decoy.c")).unwrap();
+    assert_eq!(snap(&mut store, root), base);
+    put(
+        root,
+        "compile_commands.json",
+        &json!([{"directory":root,"file":"c/use.c","arguments":["cc","-c","c/use.c"]}]).to_string(),
+    );
+    assert_eq!(count(&snap(&mut store, root), "c/use.c"), 0);
+    fs::remove_file(root.join("compile_commands.json")).unwrap();
+    assert_eq!(snap(&mut store, root), base);
+}
+
+#[test]
+fn local_callback_typedef_table_abstains_on_layout_and_compiler_authority() {
+    use prost::Message;
+    #[derive(Clone, PartialEq, Message)]
+    struct Doc {
+        #[prost(string, tag = "1")]
+        path: String,
+        #[prost(string, tag = "5")]
+        text: String,
+        #[prost(int32, tag = "6")]
+        encoding: i32,
+    }
+    #[derive(Clone, PartialEq, Message)]
+    struct Scip {
+        #[prost(message, repeated, tag = "2")]
+        docs: Vec<Doc>,
+    }
+    let t = tempfile::tempdir().unwrap();
+    let root = t.path().join("checkout");
+    seed_cpp_table(&root);
+    let alias = alias_table(&TABLE_USE.replace("callbacks.h", "callbacks.hpp"));
+    put(&root, "use.cpp", &alias);
+    let mut store = Store::memory().unwrap();
+    let base = snap(&mut store, &root);
+    assert_exact(&store, &base, "use.cpp", "impl.cpp", ALIAS_TABLE_SITES);
+    for bad in [
+        alias.replace("Callback proc", "Other proc"),
+        alias.replace("const char *name; Callback proc", "const char *Callback; Callback proc"),
+        alias.replace("Callback proc", "Callback *proc"),
+        alias.replace("Callback proc", "const Callback proc"),
+        alias.replace("Callback proc", "Callback proc, extra"),
+        alias.replace("Callback proc", "void (*proc)(int)"),
+        alias.replace(
+            "struct command {",
+            "typedef Callback Alias;\nstruct command {",
+        ),
+    ] {
+        put(&root, "use.cpp", &bad);
+        assert_eq!(count(&snap(&mut store, &root), "use.cpp"), 0, "{bad}");
+        put(&root, "use.cpp", &alias);
+        assert_eq!(snap(&mut store, &root), base);
+    }
+    for path in ["callbacks.hpp", "impl.cpp", "use.cpp"] {
+        let artifact = t.path().join("alias.scip");
+        fs::write(
+            &artifact,
+            Scip {
+                docs: vec![Doc {
+                    path: path.into(),
+                    text: fs::read_to_string(root.join(path)).unwrap(),
+                    encoding: 1,
+                }],
+            }
+            .encode_to_vec(),
+        )
+        .unwrap();
+        let mut st = Store::memory().unwrap();
+        index(
+            &mut st,
+            &root,
+            "r",
+            &IndexOptions {
+                scip: vec![artifact],
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(
+            count(&st.snapshot("r").unwrap().unwrap(), "use.cpp"),
+            0,
+            "{path}"
         );
     }
 }

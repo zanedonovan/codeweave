@@ -508,12 +508,13 @@ impl Evidence {
                 continue;
             };
             let site = &call.site;
-            // A plain C++ tag spelling can be hidden by an ordinary declared
-            // function of the same name in the shared primitive header.
-            if let Some(tag) = &value.implicit_tag {
-                if self.headers.get(&(call.dialect, call.header.clone())).is_some_and(|names| names.contains_key(tag)) {
-                    continue;
-                }
+            // A plain C++ tag or local typedef cannot inherit an ordinary
+            // same-named function declaration from the shared primitive header.
+            if self.headers.get(&(call.dialect, call.header.clone())).is_some_and(|names| {
+                value.implicit_tag.iter().chain(value.local_typedef.iter())
+                    .any(|name| names.contains_key(name))
+            }) {
+                continue;
             }
             if !call.signature.primitive()
                 || def.target.path == site.path
