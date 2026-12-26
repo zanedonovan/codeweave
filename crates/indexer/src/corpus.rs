@@ -110,13 +110,13 @@ pub(crate) struct Entry {
     pub express_stamp: Option<held_names::Observation>,
 }
 /// Metadata already observed by admission; never open an omitted source merely
-/// to decide completeness of a source-only C# project certificate.
+/// to decide completeness of a source-only project certificate.
 #[derive(Default)]
-pub(crate) struct CsharpOmissions {
+pub(crate) struct SourceOmissions {
     entries: BTreeSet<(std::path::PathBuf, bool)>,
     incomplete: bool,
 }
-impl CsharpOmissions {
+impl SourceOmissions {
     fn record(&mut self, path: &Path, subtree: bool) {
         if self.entries.len() >= 4096 || path.to_str().is_none_or(|p| p.len() > 4096) {
             self.incomplete = true;
@@ -145,6 +145,19 @@ impl CsharpOmissions {
         })
     }
 }
+pub(crate) type CsharpOmissions = SourceOmissions;
+/// Admission-only omissions for a conservative final Java payload certificate.
+/// Excluded sources are never opened to prove that a competitor is absent.
+#[derive(Default)]
+pub(crate) struct JavaOmissions(SourceOmissions);
+impl JavaOmissions {
+    pub(crate) fn affects(&self, root: &str) -> bool {
+        let root = Path::new(root);
+        self.0.incomplete || self.0.entries.iter().any(|(path, subtree)| {
+            path.starts_with(root) || (*subtree && root.starts_with(path))
+        })
+    }
+}
 pub(crate) struct Corpus {
     pub value_references: bool,
     pub dir: Dir,
@@ -154,6 +167,7 @@ pub(crate) struct Corpus {
     pub python_manifest: Option<crate::import_evidence::python_roots::Capture>,
     pub files: Vec<Entry>,
     pub csharp_omissions: CsharpOmissions,
+    pub java_omissions: JavaOmissions,
     pub csharp_authority: CsharpAuthority,
     pub report: Census,
 }
@@ -245,6 +259,7 @@ fn scan_with(
         files: vec![],
         aux_paths: BTreeMap::new(),
         csharp_omissions: CsharpOmissions::default(),
+        java_omissions: JavaOmissions::default(),
         csharp_authority,
         capture_express: capture_csharp && rank_stamps[1].is_some(),
         rank_admitted: [false; 2],
@@ -265,6 +280,7 @@ fn scan_with(
         discovery,
         mut files,
         csharp_omissions,
+        java_omissions,
         csharp_authority,
         aux_paths,
         rank_admitted,
@@ -286,6 +302,7 @@ fn scan_with(
             dir,
             files,
             csharp_omissions,
+            java_omissions,
             csharp_authority,
             report,
             aux_paths,
@@ -307,6 +324,7 @@ struct Scanner<'a> {
     extensions: BTreeMap<String, String>,
     files: Vec<Entry>,
     csharp_omissions: CsharpOmissions,
+    java_omissions: JavaOmissions,
     csharp_authority: CsharpAuthority,
     capture_express: bool,
     aux_paths: BTreeMap<String, AuxIdentity>,
@@ -386,7 +404,7 @@ impl Scanner<'_> {
         classify_repo(self.dir, path)
     }
 
-    fn csharp_omission(&mut self, path: &Path, subtree: bool) {
+    fn source_omission(&mut self, path: &Path, subtree: bool) {
         let csharp = path.extension().and_then(|e| e.to_str()).is_some_and(|ext| {
             let ext = ext.to_ascii_lowercase();
             ext == "cs"
@@ -395,6 +413,13 @@ impl Scanner<'_> {
         });
         if subtree || csharp || path.to_str().is_none() {
             self.csharp_omissions.record(path, subtree);
+        }
+        let java = path.extension().and_then(|e| e.to_str()).is_some_and(|ext| {
+            let ext = ext.to_ascii_lowercase();
+            ext == "java" || self.extensions.get(&format!(".{ext}")).is_some_and(|s| s == "java")
+        });
+        if subtree || java || path.to_str().is_none() {
+            self.java_omissions.0.record(path, subtree);
         }
     }
 
@@ -426,7 +451,7 @@ impl Scanner<'_> {
             let p = rel.join(&name);
             if ft.is_symlink() || !(ft.is_dir() || ft.is_file()) {
                 // A symlink may conceal a participating source subtree. Do not follow it.
-                self.csharp_omission(&p, ft.is_symlink());
+                self.source_omission(&p, ft.is_symlink());
                 continue;
             }
             let abs = self.root.join(&p);
@@ -434,7 +459,7 @@ impl Scanner<'_> {
                 // Repository administrative directories are outside the source domain.
                 // Other pruned subtrees may contain generated C# declarations.
                 if !matches!(name.to_str(), Some(".git" | ".hg" | ".svn" | ".codegraph")) {
-                    self.csharp_omission(&p, true);
+                    self.source_omission(&p, true);
                 }
                 continue;
             }
@@ -443,7 +468,7 @@ impl Scanner<'_> {
                 .matched_path_or_any_parents(&abs, ft.is_dir())
                 .is_ignore()
             {
-                self.csharp_omission(&p, ft.is_dir());
+                self.source_omission(&p, ft.is_dir());
                 continue;
             }
             let android_asset = ft.is_dir() && android_asset_dir(rel, &name);
@@ -451,7 +476,7 @@ impl Scanner<'_> {
             // A typed asset root can be restored by an explicit ignore-file negation,
             // not by force-including an otherwise ignored parent.
             if android_asset && ignored {
-                self.csharp_omission(&p, true);
+                self.source_omission(&p, true);
                 continue;
             }
             let force = self
@@ -461,7 +486,7 @@ impl Scanner<'_> {
             if ft.is_dir() {
                 if ignored && !inherited {
                     for root in self.find_hidden(&p)? {
-                        self.csharp_omission(&root, true);
+                        self.source_omission(&root, true);
                         self.discovery
                             .report
                             .embedded_roots
@@ -471,21 +496,21 @@ impl Scanner<'_> {
                 }
                 // A pruned subtree must not incur another marker read after bounded discovery.
                 if ignored && !self.can_force_below(&p) {
-                    self.csharp_omission(&p, true);
+                    self.source_omission(&p, true);
                     continue;
                 }
                 let prefix = portable(&p)? + "/";
                 if ignored && self.discovery.report.embedded_roots.contains(&prefix) {
-                    self.csharp_omission(&p, true);
+                    self.source_omission(&p, true);
                     continue;
                 }
                 match self.classify(&p)? {
-                    GitRoot::Worktree => self.csharp_omission(&p, true),
+                    GitRoot::Worktree => self.source_omission(&p, true),
                     GitRoot::Embedded if !ignored => {
                         // This existing scanner may index a nested checkout, but
                         // the C# source-only marker resolver cannot equate its scope
                         // to an enclosing checkout's project.
-                        self.csharp_omission(&p, true);
+                        self.source_omission(&p, true);
                         self.discovery.report.embedded_roots.insert(prefix);
                         self.walk(&p, &mut vec![], false, depth + 1)?;
                     }
@@ -497,7 +522,7 @@ impl Scanner<'_> {
                 continue;
             }
             if ignored && !force {
-                self.csharp_omission(&p, false);
+                self.source_omission(&p, false);
                 continue;
             }
             let s = p
@@ -516,7 +541,7 @@ impl Scanner<'_> {
                 .to_ascii_lowercase();
             let entry_meta = e.metadata()?;
             if entry_meta.len() > SOURCE_LIMIT {
-                self.csharp_omission(&p, false);
+                self.source_omission(&p, false);
                 self.report.skipped_oversized += 1;
                 continue;
             }
@@ -545,7 +570,7 @@ impl Scanner<'_> {
                     }
                 }
                 if ext != "csproj" {
-                    self.csharp_omission(&p, false);
+                    self.source_omission(&p, false);
                 }
                 self.report.skipped_unsupported += 1;
                 continue;
@@ -554,6 +579,9 @@ impl Scanner<'_> {
                 // The .cs spelling already proves an omission. Borrow only
                 // this field: lang may borrow the extension overrides.
                 self.csharp_omissions.record(&p, false);
+            }
+            if ext == "java" && lang != "java" {
+                self.java_omissions.0.record(&p, false);
             }
             if lang == "csharp" {
                 self.csharp_authority.admit(self.dir, &s, &entry_meta);

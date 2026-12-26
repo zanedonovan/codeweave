@@ -101,7 +101,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.107";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.108";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -368,6 +368,7 @@ fn index_impl(
             ),
         };
         let Some(text) = changes::accepted_text(bytes) else {
+            if entry.language == "java" { spring_events.invalidate_payload_types(); }
             report.skipped_binary += 1;
             continue;
         };
@@ -757,7 +758,7 @@ fn index_impl(
         .chain(redux.apply(&covered, &es_modules, &js_paths))
         .chain(react_routes.apply(&mut files, &covered, &es_modules, &js_paths, renders))
         .chain(django_urls.apply(&mut files, &covered))
-        .chain(spring_events.apply(&mut files, &covered))
+        .chain(spring_events.apply(&mut files, &covered, &corpus.java_omissions, java_scopes))
         .chain(jvm_imports.apply(&covered))
         .chain(rust_modules.apply(&covered))
         .chain(dispatch.apply(&covered))
@@ -788,6 +789,14 @@ fn index_impl(
         .chain(pinia.apply(&mut files, &covered, &es_modules, &js_paths))
     {
         local_links.entry(p).or_default().append(&mut edges);
+    }
+    // Omission-only changes can retract a final-payload certificate even
+    // when admitted source hashes do not change. Frame only the new profile.
+    let spring_payload_links: Vec<_> = local_links.values().flatten()
+        .filter(|edge| edge.metadata.get("payloadEvidence").is_some()).collect();
+    if !spring_payload_links.is_empty() {
+        frame(&mut hasher, b"spring-final-payload-v1");
+        frame(&mut hasher, &serde_json::to_vec(&spring_payload_links)?);
     }
     for (path, indices) in &ts_nominal.vetoes {
         local_call_vetoes.entry(path.clone()).or_default().extend(indices.iter().map(|i| (*i, None)));

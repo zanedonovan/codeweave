@@ -6,6 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use tree_sitter::{Node, Parser};
 
 mod legacy;
+mod payload;
 
 const PUBLISHER: &str = "org.springframework.context.ApplicationEventPublisher";
 const ANNOTATION: &str = "org.springframework.context.event.EventListener";
@@ -17,10 +18,11 @@ const MAX_FANOUT: usize = 64;
 pub(crate) struct Bridge {
     mvc: crate::route_candidates::rest::spring::Routes,
     definitions: BTreeMap<String, usize>,
-    listeners: BTreeMap<String, Vec<(Member, bool)>>,
+    listeners: BTreeMap<String, Vec<(Member, bool, Option<payload::Binding>)>>,
     inheritance: legacy::Hierarchy,
     shadowed_sdk: bool,
-    publications: Vec<(String, Member, u32, u32)>,
+    payload_types: payload::Types,
+    publications: Vec<(String, Member, u32, u32, Option<payload::Binding>)>,
 }
 #[derive(Clone)]
 struct Member {
@@ -121,6 +123,9 @@ impl<'s> Unit<'s> {
     }
 }
 impl Bridge {
+    pub(crate) fn invalidate_payload_types(&mut self) {
+        self.payload_types.invalidate();
+    }
     pub(crate) fn scan(&mut self, f: &GraphFile, src: &str) {
         if f.language != "java" {
             return;
@@ -137,26 +142,20 @@ impl Bridge {
                 }
             }
         }
-        if !(src.contains("publishEvent")
-            || src.contains("EventListener")
-            || src.contains("onApplicationEvent")
-            || src.contains("extends")
-            || src.contains("ApplicationEvent")
-            || src.contains("ApplicationListener"))
-        {
-            return;
-        }
         let mut parser = Parser::new();
         let Some(tree) = cg_kernel::grammar_for("java")
             .and_then(|g| parser.set_language(&g).ok())
             .and_then(|_| parser.parse(src, None))
         else {
+            self.payload_types.invalidate();
             return;
         };
         self.shadowed_sdk |= legacy::vendor_shadow(tree.root_node(), src);
         if tree.root_node().has_error() {
+            self.payload_types.invalidate();
             return;
         }
+        self.payload_types.observe(tree.root_node(), f, src);
         let Some(u) = Unit::new(tree.root_node(), src) else {
             return;
         };
@@ -182,15 +181,20 @@ impl Bridge {
             }
             let legacy = legacy_event(c, &u).filter(|_| legacy::concrete(c));
             let mut fields = BTreeSet::new();
-            for member in children(body).filter(|n| {
-                n.kind() == "field_declaration"
-                    && field(*n, "type").and_then(|t| u.resolve(t)).as_deref() == Some(PUBLISHER)
-            }) {
-                fields.extend(
-                    children(member)
-                        .filter(|n| n.kind() == "variable_declarator")
-                        .filter_map(|n| name(n, src)),
-                );
+            let mut typed_fields = BTreeMap::new();
+            for member in children(body).filter(|n| n.kind() == "field_declaration") {
+                let publisher =
+                    field(member, "type").and_then(|t| u.resolve(t)).as_deref() == Some(PUBLISHER);
+                for var in children(member).filter(|n| n.kind() == "variable_declarator") {
+                    let Some(v) = name(var, src) else { continue };
+                    if publisher {
+                        fields.insert(v);
+                    }
+                    typed_fields
+                        .entry(v)
+                        .and_modify(|b| *b = None)
+                        .or_insert_with(|| payload::field_receiver(member, var, &u));
+                }
             }
             let owner = format!("{}.{cls}", u.package);
             for m in children(body).filter(|n| {
@@ -222,13 +226,28 @@ impl Bridge {
                                 .map(|ty| (ty.to_owned(), true))
                         });
                 if let Some((event, requires_hierarchy)) = observation {
-                    self.listeners
-                        .entry(event)
-                        .or_default()
-                        .push((member.clone(), requires_hierarchy));
+                    let typed_target = if requires_hierarchy {
+                        payload::legacy_listener(c, m, &u, &event)
+                    } else {
+                        payload::annotated_listener(c, m, &u, &event)
+                    };
+                    self.listeners.entry(event).or_default().push((
+                        member.clone(),
+                        requires_hierarchy,
+                        typed_target,
+                    ));
                 }
                 if let Some(body) = field(m, "body") {
-                    self.scan_publications(m, body, &u, &member, &fields);
+                    self.scan_publications(
+                        f,
+                        m,
+                        body,
+                        &u,
+                        &member,
+                        &fields,
+                        &typed_fields,
+                        field(c, "interfaces").is_none(),
+                    );
                 }
             }
         }
@@ -236,21 +255,31 @@ impl Bridge {
 
     fn scan_publications(
         &mut self,
+        file: &GraphFile,
         m: Node,
         body: Node,
         u: &Unit,
         member: &Member,
         fields: &BTreeSet<&str>,
+        typed_fields: &BTreeMap<&str, Option<payload::Binding>>,
+        typed_class: bool,
     ) {
         let s = u.src;
         let mut bindings = BTreeMap::new();
-        let mut shadows = BTreeSet::new();
+        let mut shadows = BTreeMap::<&str, usize>::new();
+        let mut payloads = BTreeMap::new();
+        let mut duplicate_parameters = false;
         for p in field(m, "parameters").into_iter().flat_map(children) {
             let Some(name) = name(p, s) else { return };
-            bindings.insert(
-                name,
-                field(p, "type").and_then(|t| u.resolve(t)).as_deref() == Some(PUBLISHER),
-            );
+            if let Some(binding) = payload::parameter(p, u) {
+                payloads.insert(name, binding);
+            }
+            duplicate_parameters |= bindings
+                .insert(
+                    name,
+                    field(p, "type").and_then(|t| u.resolve(t)).as_deref() == Some(PUBLISHER),
+                )
+                .is_some();
         }
         let mut calls = Vec::new();
         let mut stack = vec![body];
@@ -273,7 +302,7 @@ impl Bridge {
                     | "record_pattern_component"
             ) {
                 if let Some(v) = name(n, s) {
-                    shadows.insert(v);
+                    *shadows.entry(v).or_default() += 1;
                 } else if n.kind().contains("pattern") {
                     return;
                 }
@@ -283,6 +312,11 @@ impl Bridge {
             }
             stack.extend(children(n));
         }
+        let locals: Vec<_> = children(body)
+            .filter_map(|n| {
+                payload::local(n, u).map(|(name, binding)| (name, binding, n.end_byte()))
+            })
+            .collect();
         for call in calls {
             let Some(recv) = field(call, "object") else {
                 continue;
@@ -290,7 +324,7 @@ impl Bridge {
             let valid = match recv.kind() {
                 "identifier" => {
                     let v = &s[recv.byte_range()];
-                    !shadows.contains(v)
+                    !shadows.contains_key(v)
                         && bindings
                             .get(v)
                             .copied()
@@ -304,28 +338,85 @@ impl Bridge {
             if !valid {
                 continue;
             }
-            let Some(arg) = field(call, "arguments")
-                .and_then(only)
-                .filter(|n| n.kind() == "object_creation_expression")
-            else {
-                continue;
-            };
-            if arg.child(0).is_none_or(|n| n.kind() != "new")
-                || children(arg).any(|n| n.kind() == "class_body")
-            {
-                continue;
-            }
-            let Some(event) = field(arg, "type").and_then(|t| u.resolve(t)) else {
+            let Some(arg) = field(call, "arguments").and_then(only) else {
                 continue;
             };
             let p = call.start_position();
             let prefix = &s[call.start_byte() - p.column..call.start_byte()];
-            self.publications.push((
-                event,
-                member.clone(),
-                p.row as u32 + 1,
-                prefix.encode_utf16().count() as u32,
-            ));
+            let line = p.row as u32 + 1;
+            let col = prefix.encode_utf16().count() as u32;
+            let (event, typed) = if arg.kind() == "object_creation_expression" {
+                if arg.child(0).is_none_or(|n| n.kind() != "new")
+                    || children(arg).any(|n| n.kind() == "class_body")
+                {
+                    continue;
+                }
+                let Some(event) = field(arg, "type").and_then(|t| u.resolve(t)) else {
+                    continue;
+                };
+                (event, None)
+            } else if typed_class
+                && !duplicate_parameters
+                && arg.kind() == "identifier"
+                && call
+                    .parent()
+                    .is_some_and(|p| p.kind() == "expression_statement" && p.parent() == Some(body))
+            {
+                let v = &s[arg.byte_range()];
+                let from_parameter = payloads.get(v).filter(|_| !shadows.contains_key(v));
+                let from_local = locals
+                    .iter()
+                    .find(|(name, _, end)| *name == v && *end <= call.start_byte())
+                    .filter(|_| !bindings.contains_key(v) && shadows.get(v) == Some(&1))
+                    .map(|(_, b, _)| b);
+                let Some(binding) = from_parameter.or(from_local) else {
+                    continue;
+                };
+                let raw_receiver = if recv.kind() == "identifier" {
+                    Some(&s[recv.byte_range()])
+                } else {
+                    field(recv, "field").map(|n| &s[n.byte_range()])
+                };
+                let Some(raw_receiver) = raw_receiver else {
+                    continue;
+                };
+                let receiver = if recv.kind() == "identifier" && bindings.contains_key(raw_receiver)
+                {
+                    payloads.get(raw_receiver)
+                } else if !legacy::has(m, "static") {
+                    typed_fields.get(raw_receiver).and_then(Option::as_ref)
+                } else {
+                    None
+                };
+                let Some(receiver) = receiver.filter(|r| r.event() == PUBLISHER) else {
+                    continue;
+                };
+                let raw_name = format!("{raw_receiver}.publishEvent");
+                if file
+                    .references
+                    .iter()
+                    .filter(|r| {
+                        r.from_node_id == member.id
+                            && r.reference_kind == "calls"
+                            && r.reference_name == raw_name
+                            && r.line == line
+                            && r.column == col
+                            && r.scip_symbol.is_none()
+                    })
+                    .count()
+                    != 1
+                {
+                    continue;
+                }
+                (
+                    binding.event().to_owned(),
+                    Some(binding.with_receiver(receiver)),
+                )
+            } else {
+                continue;
+            };
+            self.publications
+                .push((event, member.clone(), line, col, typed));
         }
     }
 
@@ -333,21 +424,35 @@ impl Bridge {
         self,
         files: &mut [GraphFile],
         covered: &BTreeSet<&str>,
+        omissions: &crate::corpus::JavaOmissions,
+        scopes: (&BTreeMap<String, String>, &BTreeSet<String>),
     ) -> BTreeMap<String, Vec<Edge>> {
         let unique = |t: &str| self.definitions.get(t) == Some(&1);
         let mut out = self.mvc.apply(files, covered, &self.definitions);
         let mut seen = BTreeSet::new();
         let mut sites = self.publications;
         sites.sort_by(|a, b| (&a.1.path, a.2, a.3).cmp(&(&b.1.path, b.2, b.3)));
-        for (event, src, line, col) in sites {
+        for (event, src, line, col, typed) in sites {
             if !unique(&event) || !unique(&src.owner) || covered.contains(src.path.as_str()) {
                 continue;
             }
             let Some(targets) = self.listeners.get(&event).filter(|t| t.len() <= MAX_FANOUT) else {
                 continue;
             };
-            for (target, is_legacy) in targets {
-                if (*is_legacy && self.shadowed_sdk)
+            for (target, is_legacy, target_binding) in targets {
+                if typed.as_ref().is_some_and(|binding| {
+                    target_binding.as_ref().is_none_or(|target_binding| {
+                        !self.payload_types.proves(
+                            binding,
+                            &src,
+                            target,
+                            target_binding,
+                            covered,
+                            omissions,
+                            scopes,
+                        )
+                    })
+                }) || (*is_legacy && self.shadowed_sdk)
                     || (*is_legacy
                         && !self.inheritance.proves(
                             &event,
@@ -364,8 +469,19 @@ impl Bridge {
                     continue;
                 }
                 let at = format!("{}:{line}", src.path);
-                out.entry(src.path.clone()).or_default().push(Edge{source:src.id.clone(),target:target.id.clone(),kind:"calls".into(),line:Some(line),column:Some(col),provenance:"heuristic".into(),
-                    metadata:serde_json::json!({"synthesizedBy":"spring-event","via":event.rsplit('.').next(),"eventType":event,"registeredAt":at,"dispatchAt":at,"listenerContract":if *is_legacy{"ApplicationListener<ApplicationEvent subtype>"}else{"annotated-payload"},"registrationVerified":false,"deliveryVerified":false})});
+                let mut edge = Edge {
+                    source: src.id.clone(),
+                    target: target.id.clone(),
+                    kind: "calls".into(),
+                    line: Some(line),
+                    column: Some(col),
+                    provenance: "heuristic".into(),
+                    metadata: serde_json::json!({"synthesizedBy":"spring-event","via":event.rsplit('.').next(),"eventType":event,"registeredAt":at,"dispatchAt":at,"listenerContract":if *is_legacy{"ApplicationListener<ApplicationEvent subtype>"}else{"annotated-payload"},"registrationVerified":false,"deliveryVerified":false}),
+                };
+                if let Some(binding) = &typed {
+                    edge.metadata["payloadEvidence"] = binding.form.label().into();
+                }
+                out.entry(src.path.clone()).or_default().push(edge);
             }
         }
         out

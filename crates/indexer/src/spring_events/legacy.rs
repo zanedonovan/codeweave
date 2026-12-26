@@ -15,7 +15,7 @@ struct Class {
     final_: bool,
 }
 
-fn has(node: Node, word: &str) -> bool {
+pub(super) fn has(node: Node, word: &str) -> bool {
     children(node)
         .find(|c| c.kind() == "modifiers")
         .is_some_and(|m| {
@@ -62,7 +62,7 @@ pub(super) fn vendor_shadow(root: Node, s: &str) -> bool {
 }
 // Only the conventional common Java source root is admitted. Separate Maven/Gradle
 // roots that happen to spell the same FQN cannot supply an otherwise missing ancestor.
-fn root<'a>(file: &'a str, fqn: &str) -> Option<&'a str> {
+pub(super) fn root<'a>(file: &'a str, fqn: &str) -> Option<&'a str> {
     let (pkg, _) = fqn.rsplit_once('.')?;
     let parent = file.rsplit_once('/')?.0;
     let suffix = pkg.replace('.', "/");

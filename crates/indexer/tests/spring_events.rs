@@ -352,3 +352,296 @@ fn legacy_hierarchy_must_exist_remain_unique_and_stay_within_one_java_source_roo
     assert_eq!(facts(&mut db, p), yes);
     assert_eq!(facts(&mut Store::memory().unwrap(), p), yes);
 }
+
+const FINAL_PAYLOAD_INPUTS: &[(&str, &str)] = &[
+    (
+        "app/Publisher.java",
+        include_str!("fixtures/spring_final_payload/app/Publisher.java"),
+    ),
+    (
+        "model/Done.java",
+        include_str!("fixtures/spring_final_payload/model/Done.java"),
+    ),
+    (
+        "model/Recorded.java",
+        include_str!("fixtures/spring_final_payload/model/Recorded.java"),
+    ),
+    (
+        "other/Done.java",
+        include_str!("fixtures/spring_final_payload/other/Done.java"),
+    ),
+    (
+        "views/Listeners.java",
+        include_str!("fixtures/spring_final_payload/views/Listeners.java"),
+    ),
+    (
+        "views/Legacy.java",
+        include_str!("fixtures/spring_final_payload/views/Legacy.java"),
+    ),
+];
+fn final_payload_fixture(root: &Path) {
+    for (path, body) in FINAL_PAYLOAD_INPUTS {
+        put(root, path, body);
+    }
+}
+fn final_payload_facts(s: &Store) -> BTreeSet<(String, String, u32, u32, String)> {
+    let snap = s.snapshot("fixture").unwrap().unwrap();
+    let ids: BTreeMap<_, _> = snap
+        .files
+        .iter()
+        .flat_map(|f| &f.nodes)
+        .map(|n| (&n.id, n.name.as_str()))
+        .collect();
+    snap.files
+        .iter()
+        .flat_map(|f| &f.edges)
+        .filter(|e| e.metadata["synthesizedBy"] == "spring-event")
+        .map(|e| {
+            assert_eq!(e.metadata["eventType"], "model.Done");
+            assert_eq!(e.metadata["registrationVerified"], false);
+            assert_eq!(e.metadata["deliveryVerified"], false);
+            assert_eq!(e.kind, "calls");
+            assert_eq!(e.provenance, "heuristic");
+            (
+                ids[&e.source].to_owned(),
+                ids[&e.target].to_owned(),
+                e.line.unwrap(),
+                e.column.unwrap(),
+                e.metadata["payloadEvidence"]
+                    .as_str()
+                    .unwrap_or("inline")
+                    .into(),
+            )
+        })
+        .collect()
+}
+fn final_payload_expected(typed: bool) -> BTreeSet<(String, String, u32, u32, String)> {
+    let sites = [
+        ("inline", 6, 55, "inline"),
+        ("parameter", 7, 70, "declared-final-parameter"),
+        ("local", 8, 85, "direct-final-local"),
+        ("qualified", 9, 76, "declared-final-parameter"),
+    ];
+    sites
+        .into_iter()
+        .take(if typed { 4 } else { 1 })
+        .flat_map(|(source, line, col, form)| {
+            ["onApplicationEvent", "onDone", "afterDone"]
+                .into_iter()
+                .map(move |target| (source.into(), target.into(), line, col, form.into()))
+        })
+        .collect()
+}
+
+#[test]
+fn final_payload_parameters_and_direct_locals_share_all_listener_contracts() {
+    let t = tempdir().unwrap();
+    let p = t.path();
+    final_payload_fixture(p);
+    let mut store = Store::memory().unwrap();
+    index(&mut store, p, "fixture", &Default::default()).unwrap();
+    assert_eq!(final_payload_facts(&store), final_payload_expected(true));
+    let initial = store.snapshot("fixture").unwrap().unwrap();
+    let refs: Vec<_> = initial
+        .files
+        .iter()
+        .find(|f| f.path == "app/Publisher.java")
+        .unwrap()
+        .references
+        .iter()
+        .filter(|r| r.reference_kind == "calls" && r.reference_name == "sender.publishEvent")
+        .collect();
+    assert_eq!(refs.len(), 10);
+    let done = FINAL_PAYLOAD_INPUTS
+        .iter()
+        .find(|(p, _)| *p == "model/Done.java")
+        .unwrap()
+        .1;
+    put(p, "model/Done.java", &done.replace("final class", "class"));
+    put(
+        p,
+        "model/Child.java",
+        "package model; public final class Child extends Done {}\n",
+    );
+    index(&mut store, p, "fixture", &Default::default()).unwrap();
+    assert_eq!(
+        final_payload_facts(&store),
+        final_payload_expected(false),
+        "non-final class cannot select exact runtime type"
+    );
+    let mut fresh = Store::memory().unwrap();
+    index(&mut fresh, p, "fixture", &Default::default()).unwrap();
+    assert_eq!(
+        store.snapshot("fixture").unwrap(),
+        fresh.snapshot("fixture").unwrap()
+    );
+    fs::remove_file(p.join("model/Child.java")).unwrap();
+    put(p, "model/Done.java", done);
+    index(&mut store, p, "fixture", &Default::default()).unwrap();
+    assert_eq!(store.snapshot("fixture").unwrap().unwrap(), initial);
+    let again = index(&mut store, p, "fixture", &Default::default()).unwrap();
+    assert_eq!(again.revision, initial.revision);
+}
+
+#[test]
+fn typed_payload_refuses_ignored_foreign_and_ambiguous_source_authority() {
+    let t = tempdir().unwrap();
+    let p = t.path();
+    final_payload_fixture(p);
+    let mut st = Store::memory().unwrap();
+    index(&mut st, p, "fixture", &Default::default()).unwrap();
+    assert_eq!(final_payload_facts(&st), final_payload_expected(true));
+    // The omission alone retracts the typed certificate; never read it.
+    put(p, ".gitignore", "hidden/\n");
+    put(
+        p,
+        "hidden/Done.java",
+        "package model; public final class Done {}\n",
+    );
+    index(&mut st, p, "fixture", &Default::default()).unwrap();
+    assert_eq!(final_payload_facts(&st), final_payload_expected(false));
+    fs::remove_file(p.join(".gitignore")).unwrap();
+    index(&mut st, p, "fixture", &Default::default()).unwrap();
+    assert!(
+        final_payload_facts(&st).is_empty(),
+        "admitted duplicate type cannot be selected"
+    );
+    fs::remove_dir_all(p.join("hidden")).unwrap();
+    // Same package-name spelling from a different declared project is not
+    // authority for the publisher. Existing inline result is unchanged.
+    put(p, "model/pom.xml", "<project/>\n");
+    index(&mut st, p, "fixture", &Default::default()).unwrap();
+    assert_eq!(final_payload_facts(&st), final_payload_expected(false));
+    fs::remove_file(p.join("model/pom.xml")).unwrap();
+    index(&mut st, p, "fixture", &Default::default()).unwrap();
+    assert_eq!(final_payload_facts(&st), final_payload_expected(true));
+}
+
+#[test]
+fn typed_payload_respects_compiler_owned_source_documents() {
+    use prost::Message;
+    #[derive(Clone, PartialEq, Message)]
+    struct Doc {
+        #[prost(string, tag = "1")]
+        path: String,
+        #[prost(string, tag = "5")]
+        text: String,
+        #[prost(int32, tag = "6")]
+        encoding: i32,
+    }
+    #[derive(Clone, PartialEq, Message)]
+    struct Idx {
+        #[prost(message, repeated, tag = "2")]
+        docs: Vec<Doc>,
+    }
+    let t = tempdir().unwrap();
+    let p = t.path().join("repo");
+    final_payload_fixture(&p);
+    for path in [
+        "app/Publisher.java",
+        "model/Done.java",
+        "views/Listeners.java",
+        "views/Legacy.java",
+    ] {
+        let artifact = t.path().join("covered.scip");
+        fs::write(
+            &artifact,
+            Idx {
+                docs: vec![Doc {
+                    path: path.into(),
+                    text: fs::read_to_string(p.join(path)).unwrap(),
+                    encoding: 1,
+                }],
+            }
+            .encode_to_vec(),
+        )
+        .unwrap();
+        let mut st = Store::memory().unwrap();
+        let result = index(
+            &mut st,
+            &p,
+            "fixture",
+            &cg_indexer::IndexOptions {
+                scip: vec![artifact],
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(result.scip.covered_files, 1);
+        let typed: Vec<_> = final_payload_facts(&st)
+            .into_iter()
+            .filter(|row| row.4 != "inline")
+            .collect();
+        match path {
+            "views/Listeners.java" => assert_eq!(typed.len(), 3),
+            "views/Legacy.java" => assert_eq!(typed.len(), 6),
+            _ => assert!(typed.is_empty()),
+        }
+        assert!(typed.iter().all(|row| match path {
+            "views/Listeners.java" => row.1 == "onApplicationEvent",
+            "views/Legacy.java" => row.1 != "onApplicationEvent",
+            _ => false,
+        }));
+    }
+}
+
+#[test]
+fn typed_payload_declines_inherited_types_and_scalar_spelling_decoys() {
+    let t = tempdir().unwrap();
+    let p = t.path();
+    final_payload_fixture(p);
+    for (path, body) in [
+        (
+            "app/InheritedPayload.java",
+            include_str!("fixtures/spring_final_payload_shadow/app/InheritedPayload.java"),
+        ),
+        (
+            "app/InheritedSender.java",
+            include_str!("fixtures/spring_final_payload_shadow/app/InheritedSender.java"),
+        ),
+        (
+            "views/InheritedListener.java",
+            include_str!("fixtures/spring_final_payload_shadow/views/InheritedListener.java"),
+        ),
+        (
+            "views/InheritedTransactional.java",
+            include_str!("fixtures/spring_final_payload_shadow/views/InheritedTransactional.java"),
+        ),
+        (
+            "views/QualifiedListener.java",
+            include_str!("fixtures/spring_final_payload_shadow/views/QualifiedListener.java"),
+        ),
+        (
+            "views/ArrayListener.java",
+            include_str!("fixtures/spring_final_payload_shadow/views/ArrayListener.java"),
+        ),
+    ] {
+        put(p, path, body);
+    }
+    let mut store = Store::memory().unwrap();
+    index(&mut store, p, "fixture", &Default::default()).unwrap();
+    let typed = |st: &Store| {
+        final_payload_facts(st)
+            .into_iter()
+            .filter(|x| x.4 != "inline")
+            .collect::<BTreeSet<_>>()
+    };
+    let expected: BTreeSet<_> = final_payload_expected(true)
+        .into_iter()
+        .filter(|x| x.4 != "inline")
+        .collect();
+    assert_eq!(typed(&store),expected,"inherited member types, qualified-prefix shadow and array target are not exact scalar listeners or publishers");
+    put(
+        p,
+        "app/model.java",
+        include_str!("fixtures/spring_final_payload_shadow/app/model.java"),
+    );
+    index(&mut store, p, "fixture", &Default::default()).unwrap();
+    assert_eq!(
+        typed(&store),
+        expected
+            .into_iter()
+            .filter(|x| x.0 != "qualified")
+            .collect()
+    );
+}
