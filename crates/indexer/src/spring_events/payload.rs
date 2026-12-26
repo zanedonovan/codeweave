@@ -7,6 +7,7 @@ use std::collections::{BTreeMap, BTreeSet};
 pub(super) struct Types {
     declarations: BTreeMap<String, usize>,
     finals: BTreeMap<String, String>,
+    records: BTreeSet<String>,
     incomplete: bool,
 }
 #[derive(Clone, Copy)]
@@ -187,6 +188,38 @@ pub(super) fn local<'s>(n: Node<'_>, u: &Unit<'s>) -> Option<(&'s str, Binding)>
 impl Types {
     pub(super) fn invalidate(&mut self) {
         self.incomplete = true;
+    }
+    /// Record declaration indexing is independent of Spring event inference.
+    /// A recovered record can have a published class row even when the file's
+    /// Java tree has errors. Check its exact source declaration against the
+    /// same qualified node inventory before the normal clean-tree gate.
+    pub(super) fn observe_records(&mut self, root: Node<'_>, f: &GraphFile, src: &str) {
+        let mut pending = children(root).collect::<Vec<_>>();
+        while let Some(n) = pending.pop() {
+            if n.kind() == "ERROR" {
+                pending.extend(children(n));
+                continue;
+            }
+            if n.kind() != "record_declaration" {
+                continue;
+            }
+            let Some(short) = name(n, src) else { continue };
+            for row in f.nodes.iter().filter(|row| {
+                row.kind == "class"
+                    && row.name == short
+                    && row.start_line == n.start_position().row as u32 + 1
+                    && row.end_line == n.end_position().row as u32 + 1
+            }) {
+                if let Some((package, ty)) = row.qualified_name.split_once("::") {
+                    if ty == short && super::path_name(package) && crate::resolution::ident(ty) {
+                        self.records.insert(format!("{package}.{ty}"));
+                    }
+                }
+            }
+        }
+    }
+    pub(super) fn record_event(&self, event: &str) -> bool {
+        self.records.contains(event)
     }
     pub(super) fn observe(&mut self, root: Node<'_>, f: &GraphFile, src: &str) {
         // Observe top-level names even if imports are unsupported. A competing

@@ -132,6 +132,7 @@ pub struct Walker<'t> {
     src: &'t str,
     file_path: &'t str,
     lombok: Option<lombok::Bindings>,
+    publication: bool,
     line_starts: Vec<usize>,
     arena: Arena,
     tables: Tables,
@@ -170,6 +171,7 @@ pub(super) fn extract_mode(file_path: &str, source: &str, publication: bool) -> 
     let mut w = Walker {
         src: source,
         lombok: publication.then(|| lombok::Bindings::from_source(tree.root_node(), source)),
+        publication,
         file_path,
         line_starts: util::line_starts(source),
         arena: Arena::default(),
@@ -501,6 +503,23 @@ impl<'t> Walker<'t> {
         "<anonymous>".to_string()
     }
 
+    // The pinned compatibility extractor does not publish record scopes.
+    // Product indexing uses the grammar's explicit declaration, with the
+    // existing class containment model, never implicit compiler members.
+    fn is_class_declaration(&self, node: Node<'_>) -> bool {
+        node.kind() == "class_declaration"
+            || (self.publication && node.kind() == "record_declaration")
+    }
+
+    fn is_compact_record_constructor(&self, node: Node<'_>) -> bool {
+        self.publication
+            && node.kind() == "compact_constructor_declaration"
+            && node.parent().is_some_and(|body| {
+                body.kind() == "class_body"
+                    && body.parent().is_some_and(|owner| owner.kind() == "record_declaration")
+            })
+    }
+
     // --- the dispatcher (visitNode, Java-relevant branches) -----------------------
 
     fn visit_node(&mut self, node: Node<'t>) {
@@ -509,10 +528,10 @@ impl<'t> Walker<'t> {
 
         self.maybe_capture_fn_refs(node);
 
-        if kind == "class_declaration" {
+        if self.is_class_declaration(node) {
             self.extract_class(node);
             skip_children = true;
-        } else if is_method_type(kind) {
+        } else if is_method_type(kind) || self.is_compact_record_constructor(node) {
             self.extract_method(node);
             skip_children = true;
         } else if is_interface_type(kind) {
@@ -573,7 +592,7 @@ impl<'t> Walker<'t> {
         // Static-member / value-read (`Type.CONST`) — self-gates on field_access.
         self.extract_static_member_ref(node);
 
-        if kind == "class_declaration" {
+        if self.is_class_declaration(node) {
             self.extract_class(node);
             return;
         }
@@ -614,7 +633,9 @@ impl<'t> Walker<'t> {
             }
         }
         // Lombok member synthesis (#912) — class still on the stack.
-        self.synthesize_lombok_members(node, row);
+        if node.kind() == "class_declaration" {
+            self.synthesize_lombok_members(node, row);
+        }
         self.stack.pop();
     }
 

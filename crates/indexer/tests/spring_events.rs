@@ -442,6 +442,9 @@ fn final_payload_parameters_and_direct_locals_share_all_listener_contracts() {
     index(&mut store, p, "fixture", &Default::default()).unwrap();
     assert_eq!(final_payload_facts(&store), final_payload_expected(true));
     let initial = store.snapshot("fixture").unwrap().unwrap();
+    assert!(initial.files.iter().any(|f| f.path == "model/Recorded.java"
+        && f.nodes.iter().any(|n| n.kind == "class" && n.qualified_name == "model::Recorded")),
+        "record declaration remains indexed independently of withheld Spring relationships");
     let refs: Vec<_> = initial
         .files
         .iter()

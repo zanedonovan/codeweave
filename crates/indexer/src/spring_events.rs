@@ -151,6 +151,7 @@ impl Bridge {
             return;
         };
         self.shadowed_sdk |= legacy::vendor_shadow(tree.root_node(), src);
+        self.payload_types.observe_records(tree.root_node(), f, src);
         if tree.root_node().has_error() {
             self.payload_types.invalidate();
             return;
@@ -433,7 +434,11 @@ impl Bridge {
         let mut sites = self.publications;
         sites.sort_by(|a, b| (&a.1.path, a.2, a.3).cmp(&(&b.1.path, b.2, b.3)));
         for (event, src, line, col, typed) in sites {
-            if !unique(&event) || !unique(&src.owner) || covered.contains(src.path.as_str()) {
+            if self.payload_types.record_event(&event)
+                || !unique(&event)
+                || !unique(&src.owner)
+                || covered.contains(src.path.as_str())
+            {
                 continue;
             }
             let Some(targets) = self.listeners.get(&event).filter(|t| t.len() <= MAX_FANOUT) else {

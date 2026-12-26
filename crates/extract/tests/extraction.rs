@@ -323,3 +323,150 @@ fn canonical_script_imports_keep_source_coordinates_and_raw_is_unchanged() {
     );
     assert_eq!(symbols(extract("u.R", r, "r").unwrap()), ["real"]);
 }
+
+
+#[test]
+fn java_record_publication_owns_only_explicit_declarations_and_calls() {
+    // javac --release 21, library-only fixture. Record components implicitly
+    // have fields/accessors, but the graph must not fabricate those members.
+    let source = r#"package model;
+/** Source record. */
+public record Payload(String name, int count) {
+    public Payload {
+        validate(name);
+    }
+    private static void validate(String value) {}
+    public String label() { return format(name); }
+    private String format(String value) { return value; }
+    public static final int LIMIT = 9;
+    public record Child(int value) {
+        public int doubled() { return value * 2; }
+    }
+}
+"#;
+    let legacy = cg_extract::extract_raw("Payload.java", source, "java").unwrap();
+    assert!(!legacy.nodes.iter().any(|n| n.name == "Payload" || n.name == "Child"));
+    assert!(legacy.nodes.iter().any(|n| n.qualified_name == "model::label" && n.kind == "function"));
+    let graph = extract("Payload.java", source, "java").unwrap();
+    assert!(graph.diagnostics.is_empty());
+    let at = |q: &str| graph.nodes.iter().find(|n| n.qualified_name == q).unwrap();
+    let expected = [
+        ("model::Payload", "class", 3, 0),
+        ("model::Payload::Payload", "method", 4, 4),
+        ("model::Payload::validate", "method", 7, 4),
+        ("model::Payload::label", "method", 8, 4),
+        ("model::Payload::format", "method", 9, 4),
+        ("model::Payload::LIMIT", "constant", 10, 28),
+        ("model::Payload::Child", "class", 11, 4),
+        ("model::Payload::Child::doubled", "method", 12, 8),
+    ];
+    for (q, kind, line, col) in expected {
+        let n = at(q);
+        assert_eq!((n.kind.as_str(), n.start_line, n.start_column), (kind, line, col));
+        let (parent, _) = q.rsplit_once("::").unwrap();
+        assert!(graph.edges.iter().any(|e| e.kind == "contains" && e.source == at(parent).id && e.target == n.id));
+    }
+    assert_eq!(at("model::Payload").docstring.as_deref(), Some("Source record."));
+    assert!(at("model::Payload::Payload").signature.is_none());
+    assert!(!graph.nodes.iter().any(|n| matches!(n.name.as_str(), "name" | "count" | "value" | "equals" | "hashCode" | "toString") || n.qualified_name == "model::Payload::Child::Child"));
+    assert!(!graph.nodes.iter().any(|n| n.kind == "function"));
+    let calls: Vec<_> = graph.references.iter().filter(|r| r.reference_kind == "calls").map(|r| (r.from_node_id.as_str(), r.reference_name.as_str(), r.line, r.column)).collect();
+    assert_eq!(calls, [(at("model::Payload::Payload").id.as_str(), "validate", 5, 8), (at("model::Payload::label").id.as_str(), "format", 8, 35)]);
+}
+
+#[test]
+fn java_record_publication_local_and_canonical_constructor_scope() {
+    let source = r#"package model;
+class Outer {
+    void run() {
+        record Local(int value) {
+            public Local(int value) { this.value = value; }
+            public int value() { return value; }
+            public int read() { return value(); }
+        }
+    }
+    int ordinary() { return 1; }
+}
+"#;
+    let graph = extract("Outer.java", source, "java").unwrap();
+    assert!(graph.diagnostics.is_empty());
+    let at = |q: &str| graph.nodes.iter().find(|n| n.qualified_name == q).unwrap();
+    let local = at("model::Outer::run::Local");
+    let ctor = at("model::Outer::run::Local::Local");
+    let accessor = at("model::Outer::run::Local::value");
+    let read = at("model::Outer::run::Local::read");
+    assert_eq!((local.kind.as_str(), local.start_line, local.start_column), ("class", 4, 8));
+    assert_eq!((ctor.kind.as_str(), ctor.signature.as_deref()), ("method", Some("(int value)")));
+    assert_eq!(accessor.kind, "method");
+    assert_eq!(graph.nodes.iter().filter(|n| n.name == "value").count(), 1);
+    assert!(graph.references.iter().any(|r| r.from_node_id == read.id && r.reference_kind == "calls" && r.reference_name == "value" && r.line == 7 && r.column == 39));
+    let ordinary = at("model::Outer::ordinary");
+    assert_eq!((ordinary.kind.as_str(), ordinary.start_line), ("method", 10));
+    let control = "package model;
+class Ordinary { int value() { return 1; } }
+";
+    assert_eq!(extract("Ordinary.java", control, "java").unwrap(), cg_extract::extract_raw("Ordinary.java", control, "java").unwrap());
+}
+
+
+#[test]
+fn java_record_publication_same_line_owners_and_contextual_identifier() {
+    // Java record is a restricted identifier, not an unconditional keyword.
+    let source = r#"package model;
+class Left { record Item(int n) { int left() { return n; } } } class Right { record Item(int n) { int right() { return n; } } }
+class Identifiers {
+    int record() { int record = 1; return record; }
+    int call() { return record(); }
+}
+"#;
+    let raw = cg_extract::extract_raw("Scopes.java", source, "java").unwrap();
+    let graph = extract("Scopes.java", source, "java").unwrap();
+    assert!(graph.diagnostics.is_empty());
+    let at = |q: &str| graph.nodes.iter().find(|n| n.qualified_name == q).unwrap();
+    let (left, right) = (at("model::Left::Item"), at("model::Right::Item"));
+    assert_eq!((left.kind.as_str(), right.kind.as_str()), ("class", "class"));
+    assert_eq!((left.start_line, right.start_line), (2, 2));
+    assert_ne!(left.start_column, right.start_column);
+    assert_ne!(left.id, right.id);
+    assert_eq!(left.metadata["upstreamId"], right.metadata["upstreamId"]);
+    assert!(left.metadata["upstreamId"].is_string());
+    for (owner, item, member) in [("model::Left", left, "model::Left::Item::left"), ("model::Right", right, "model::Right::Item::right")] {
+        let parent = at(owner);
+        assert!(graph.edges.iter().any(|e| e.kind == "contains" && e.source == parent.id && e.target == item.id));
+        assert!(graph.edges.iter().any(|e| e.kind == "contains" && e.source == item.id && e.target == at(member).id));
+        assert_eq!(graph.edges.iter().filter(|e| e.kind == "contains" && e.target == item.id).count(), 1);
+    }
+    assert!(!graph.nodes.iter().any(|n| n.name == "record" && n.kind == "class"));
+    let method = at("model::Identifiers::record");
+    assert_eq!(method.kind, "method");
+    assert_eq!(method, raw.nodes.iter().find(|n| n.qualified_name == method.qualified_name).unwrap());
+    assert!(graph.references.iter().any(|r| r.from_node_id == at("model::Identifiers::call").id && r.reference_kind == "calls" && r.reference_name == "record"));
+}
+
+#[test]
+fn java_record_publication_in_anonymous_method_body() {
+    let source = r#"package model;
+class Anonymous {
+    void run() {
+        Runnable task = new Runnable() {
+            public void run() {
+                record Local(int n) {
+                    public int read() { return n; }
+                }
+            }
+        };
+    }
+}
+"#;
+    let graph = extract("Anonymous.java", source, "java").unwrap();
+    assert!(graph.diagnostics.is_empty());
+    let at = |q: &str| graph.nodes.iter().find(|n| n.qualified_name == q).unwrap();
+    let parent = at("model::Anonymous::run::<Runnable$anon@4>::run");
+    let local = at("model::Anonymous::run::<Runnable$anon@4>::run::Local");
+    let method = at("model::Anonymous::run::<Runnable$anon@4>::run::Local::read");
+    assert_eq!((local.kind.as_str(), local.start_line, local.start_column), ("class", 6, 16));
+    assert_eq!((method.kind.as_str(), method.start_line, method.start_column), ("method", 7, 20));
+    assert!(graph.edges.iter().any(|e| e.kind == "contains" && e.source == parent.id && e.target == local.id));
+    assert!(graph.edges.iter().any(|e| e.kind == "contains" && e.source == local.id && e.target == method.id));
+    assert!(!graph.nodes.iter().any(|n| n.name == "n"));
+}
