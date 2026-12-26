@@ -1,6 +1,9 @@
 use cg_core::{Snapshot, Store};
 use std::{collections::BTreeSet, fs, path::Path};
 
+#[path = "java_parameters/nonpublic.rs"]
+mod nonpublic;
+
 const CALLER: &str = "package svc;\nimport model.User;\npublic class UserService {\n    public String describe(User user) {\n        user.setActive(true);\n        return user.getName();\n    }\n}\n";
 const USER: &str = "package model;\npublic class User {\n    private String name;\n    private boolean active;\n    public String getName() { return name; }\n    public void setActive(boolean active) { this.active = active; }\n}\n";
 const DATA: &str = "package model;\nimport lombok.Data;\n@Data\npublic class User {\n    private String name;\n    private boolean active;\n}\n";

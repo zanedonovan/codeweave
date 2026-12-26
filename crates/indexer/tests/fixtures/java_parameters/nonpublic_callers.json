@@ -1,0 +1,130 @@
+{
+  "ordinary-public-public": {
+    "model": "ordinary",
+    "publicClass": true,
+    "publicMethod": true,
+    "oldExpected": 2,
+    "files": {
+      "svc/UserService.java": "package svc;\nimport model.User;\npublic class UserService {\n    public String describe(User user) {\n        user.setActive(true);\n        return user.getName();\n    }\n}\n",
+      "model/User.java": "package model;\npublic class User {\n    private String name;\n    private boolean active;\n    public String getName() { return name; }\n    public void setActive(boolean active) { this.active = active; }\n}\n",
+      "other/User.java": "package other;\npublic class User {\n    private String name;\n    private boolean active;\n    public String getName() { return name; }\n    public void setActive(boolean active) { this.active = active; }\n}\n"
+    },
+    "source_sha256": {
+      "svc/UserService.java": "de899176a32e3bd1d8b50911dc63ce504b0d7bab22e1dfca1e9b0a3e26b720ee",
+      "model/User.java": "72dac055bf8cb5a34c7064bd204e834e16d62b66a4c59f629faf0ec7bd342710",
+      "other/User.java": "26f8395559897a32c46950d01bb3963581387e95e6a46f9fe61d17f2e6d547d5"
+    }
+  },
+  "ordinary-package-public": {
+    "model": "ordinary",
+    "publicClass": false,
+    "publicMethod": true,
+    "oldExpected": 0,
+    "files": {
+      "svc/UserService.java": "package svc;\nimport model.User;\nclass UserService {\n    public String describe(User user) {\n        user.setActive(true);\n        return user.getName();\n    }\n}\n",
+      "model/User.java": "package model;\npublic class User {\n    private String name;\n    private boolean active;\n    public String getName() { return name; }\n    public void setActive(boolean active) { this.active = active; }\n}\n",
+      "other/User.java": "package other;\npublic class User {\n    private String name;\n    private boolean active;\n    public String getName() { return name; }\n    public void setActive(boolean active) { this.active = active; }\n}\n"
+    },
+    "source_sha256": {
+      "svc/UserService.java": "0b06c623f11b684c814a2b958bdfc004ce44357737e8c54dd66139dd3a21c3ee",
+      "model/User.java": "72dac055bf8cb5a34c7064bd204e834e16d62b66a4c59f629faf0ec7bd342710",
+      "other/User.java": "26f8395559897a32c46950d01bb3963581387e95e6a46f9fe61d17f2e6d547d5"
+    }
+  },
+  "ordinary-public-package": {
+    "model": "ordinary",
+    "publicClass": true,
+    "publicMethod": false,
+    "oldExpected": 0,
+    "files": {
+      "svc/UserService.java": "package svc;\nimport model.User;\npublic class UserService {\n    String describe(User user) {\n        user.setActive(true);\n        return user.getName();\n    }\n}\n",
+      "model/User.java": "package model;\npublic class User {\n    private String name;\n    private boolean active;\n    public String getName() { return name; }\n    public void setActive(boolean active) { this.active = active; }\n}\n",
+      "other/User.java": "package other;\npublic class User {\n    private String name;\n    private boolean active;\n    public String getName() { return name; }\n    public void setActive(boolean active) { this.active = active; }\n}\n"
+    },
+    "source_sha256": {
+      "svc/UserService.java": "e7657897a4ad65c7d073ae16847af3b5ca028c9183de389ebe170def043fa66c",
+      "model/User.java": "72dac055bf8cb5a34c7064bd204e834e16d62b66a4c59f629faf0ec7bd342710",
+      "other/User.java": "26f8395559897a32c46950d01bb3963581387e95e6a46f9fe61d17f2e6d547d5"
+    }
+  },
+  "ordinary-package-package": {
+    "model": "ordinary",
+    "publicClass": false,
+    "publicMethod": false,
+    "oldExpected": 0,
+    "files": {
+      "svc/UserService.java": "package svc;\nimport model.User;\nclass UserService {\n    String describe(User user) {\n        user.setActive(true);\n        return user.getName();\n    }\n}\n",
+      "model/User.java": "package model;\npublic class User {\n    private String name;\n    private boolean active;\n    public String getName() { return name; }\n    public void setActive(boolean active) { this.active = active; }\n}\n",
+      "other/User.java": "package other;\npublic class User {\n    private String name;\n    private boolean active;\n    public String getName() { return name; }\n    public void setActive(boolean active) { this.active = active; }\n}\n"
+    },
+    "source_sha256": {
+      "svc/UserService.java": "76d944a847d97177a07d668985c1bc32dc71b8ed271efcdf79e172afc6b7e40e",
+      "model/User.java": "72dac055bf8cb5a34c7064bd204e834e16d62b66a4c59f629faf0ec7bd342710",
+      "other/User.java": "26f8395559897a32c46950d01bb3963581387e95e6a46f9fe61d17f2e6d547d5"
+    }
+  },
+  "lombok-public-public": {
+    "model": "lombok",
+    "publicClass": true,
+    "publicMethod": true,
+    "oldExpected": 2,
+    "files": {
+      "svc/UserService.java": "package svc;\nimport model.User;\npublic class UserService {\n    public String describe(User user) {\n        user.setActive(true);\n        return user.getName();\n    }\n}\n",
+      "model/User.java": "package model;\nimport lombok.Data;\n@Data\npublic class User {\n    private String name;\n    private boolean active;\n}\n",
+      "other/User.java": "package other;\npublic class User {\n    private String name;\n    private boolean active;\n    public String getName() { return name; }\n    public void setActive(boolean active) { this.active = active; }\n}\n"
+    },
+    "source_sha256": {
+      "svc/UserService.java": "de899176a32e3bd1d8b50911dc63ce504b0d7bab22e1dfca1e9b0a3e26b720ee",
+      "model/User.java": "4977de36de5b2e54416674e62da1601ef92a106ff7639030167a48a745a7bf9a",
+      "other/User.java": "26f8395559897a32c46950d01bb3963581387e95e6a46f9fe61d17f2e6d547d5"
+    }
+  },
+  "lombok-package-public": {
+    "model": "lombok",
+    "publicClass": false,
+    "publicMethod": true,
+    "oldExpected": 0,
+    "files": {
+      "svc/UserService.java": "package svc;\nimport model.User;\nclass UserService {\n    public String describe(User user) {\n        user.setActive(true);\n        return user.getName();\n    }\n}\n",
+      "model/User.java": "package model;\nimport lombok.Data;\n@Data\npublic class User {\n    private String name;\n    private boolean active;\n}\n",
+      "other/User.java": "package other;\npublic class User {\n    private String name;\n    private boolean active;\n    public String getName() { return name; }\n    public void setActive(boolean active) { this.active = active; }\n}\n"
+    },
+    "source_sha256": {
+      "svc/UserService.java": "0b06c623f11b684c814a2b958bdfc004ce44357737e8c54dd66139dd3a21c3ee",
+      "model/User.java": "4977de36de5b2e54416674e62da1601ef92a106ff7639030167a48a745a7bf9a",
+      "other/User.java": "26f8395559897a32c46950d01bb3963581387e95e6a46f9fe61d17f2e6d547d5"
+    }
+  },
+  "lombok-public-package": {
+    "model": "lombok",
+    "publicClass": true,
+    "publicMethod": false,
+    "oldExpected": 0,
+    "files": {
+      "svc/UserService.java": "package svc;\nimport model.User;\npublic class UserService {\n    String describe(User user) {\n        user.setActive(true);\n        return user.getName();\n    }\n}\n",
+      "model/User.java": "package model;\nimport lombok.Data;\n@Data\npublic class User {\n    private String name;\n    private boolean active;\n}\n",
+      "other/User.java": "package other;\npublic class User {\n    private String name;\n    private boolean active;\n    public String getName() { return name; }\n    public void setActive(boolean active) { this.active = active; }\n}\n"
+    },
+    "source_sha256": {
+      "svc/UserService.java": "e7657897a4ad65c7d073ae16847af3b5ca028c9183de389ebe170def043fa66c",
+      "model/User.java": "4977de36de5b2e54416674e62da1601ef92a106ff7639030167a48a745a7bf9a",
+      "other/User.java": "26f8395559897a32c46950d01bb3963581387e95e6a46f9fe61d17f2e6d547d5"
+    }
+  },
+  "lombok-package-package": {
+    "model": "lombok",
+    "publicClass": false,
+    "publicMethod": false,
+    "oldExpected": 0,
+    "files": {
+      "svc/UserService.java": "package svc;\nimport model.User;\nclass UserService {\n    String describe(User user) {\n        user.setActive(true);\n        return user.getName();\n    }\n}\n",
+      "model/User.java": "package model;\nimport lombok.Data;\n@Data\npublic class User {\n    private String name;\n    private boolean active;\n}\n",
+      "other/User.java": "package other;\npublic class User {\n    private String name;\n    private boolean active;\n    public String getName() { return name; }\n    public void setActive(boolean active) { this.active = active; }\n}\n"
+    },
+    "source_sha256": {
+      "svc/UserService.java": "76d944a847d97177a07d668985c1bc32dc71b8ed271efcdf79e172afc6b7e40e",
+      "model/User.java": "4977de36de5b2e54416674e62da1601ef92a106ff7639030167a48a745a7bf9a",
+      "other/User.java": "26f8395559897a32c46950d01bb3963581387e95e6a46f9fe61d17f2e6d547d5"
+    }
+  }
+}

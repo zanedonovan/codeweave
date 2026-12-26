@@ -684,6 +684,19 @@ impl<'a, 's> ReceiverSet<'a, 's> {
         }
     }
 }
+fn exact_caller_visibility(node: &Node, modifiers: Option<&str>) -> bool {
+    match modifiers {
+        Some("public") => node.metadata["visibility"] == "public",
+        None => node.metadata["visibility"].is_null(),
+        _ => false,
+    }
+}
+struct CallerScope<'a> {
+    pkg: &'a str,
+    key: &'a str,
+    bindings: &'a BTreeMap<String, String>,
+    restricted: bool,
+}
 fn sites(
     f: &GraphFile,
     class: Ast<'_>,
@@ -692,7 +705,9 @@ fn sites(
     key: &str,
     bindings: &BTreeMap<String, String>,
 ) -> Vec<Site> {
-    if modifier(class, src) != Some("public") {
+    let class_modifiers = modifier(class, src);
+    let restricted_class = class_modifiers.is_none();
+    if !matches!(class_modifiers, None | Some("public")) {
         return Vec::new();
     }
     let Some(body) = class.child_by_field_name("body") else {
@@ -704,6 +719,7 @@ fn sites(
     let params_only =
         kids(body).all(|n| matches!(n.kind(), "field_declaration" | "method_declaration"));
     let field_receivers = if !params_only
+        && !restricted_class
         && public_source(f, src, key)
         && kids(body).all(|n| {
             matches!(
@@ -715,8 +731,18 @@ fn sites(
     } else {
         None
     };
+    let methods = || kids(body).filter(|n| n.kind() == "method_declaration");
+    // Only the newly admitted caller profile needs a no-overload census.
+    let mut method_names = BTreeMap::new();
+    if restricted_class || methods().any(|m| modifier(m, src).is_none()) {
+        for method in methods() {
+            if let Some(name) = field(method, "name", src) {
+                *method_names.entry(name).or_insert(0usize) += 1;
+            }
+        }
+    }
     let mut result = Vec::new();
-    for method in kids(body).filter(|n| n.kind() == "method_declaration") {
+    for method in methods() {
         let Some(params) = method.child_by_field_name("parameters") else {
             continue;
         };
@@ -728,7 +754,28 @@ fn sites(
             None
         };
         let Some(receivers) = receivers else { continue };
-        let Some(collect) = method_sites(f, method, src, pkg, key, bindings, receivers) else {
+        let method_modifiers = modifier(method, src);
+        let restricted = restricted_class || method_modifiers.is_none();
+        if restricted
+            && (!public_source(f, src, key)
+                || !matches!(&receivers, ReceiverSet::Parameter(r)
+                    if !r.ty.qualified() && ident(r.ty.spelling) && ident(r.name))
+                || !exact_caller_visibility(class_node, class_modifiers)
+                || !class_node.metadata["isStatic"].is_null()
+                || !class_node.metadata["model"].is_null()
+                || field(method, "name", src)
+                    .and_then(|name| method_names.get(name))
+                    != Some(&1))
+        {
+            continue;
+        }
+        let scope = CallerScope {
+            pkg,
+            key,
+            bindings,
+            restricted,
+        };
+        let Some(collect) = method_sites(f, method, src, scope, receivers) else {
             continue;
         };
         if collect
@@ -744,12 +791,17 @@ fn method_sites(
     f: &GraphFile,
     method: Ast<'_>,
     src: &str,
-    pkg: &str,
-    key: &str,
-    bindings: &BTreeMap<String, String>,
+    scope: CallerScope<'_>,
     receivers: ReceiverSet<'_, '_>,
 ) -> Option<Vec<Site>> {
-    if modifier(method, src) != Some("public")
+    let CallerScope {
+        pkg,
+        key,
+        bindings,
+        restricted,
+    } = scope;
+    let method_modifiers = modifier(method, src);
+    if !(method_modifiers == Some("public") || restricted && method_modifiers.is_none())
         || method.child_by_field_name("type_parameters").is_some()
         || method.child_by_field_name("dimensions").is_some()
     {
@@ -757,6 +809,16 @@ fn method_sites(
     }
     let name = field(method, "name", src)?;
     let owner = anchor(f, method, src, &format!("{key}::{name}"), "method")?;
+    if restricted
+        && (!exact_caller_visibility(owner, method_modifiers)
+            || owner.metadata["isStatic"] != false
+            || !owner.metadata["model"].is_null()
+            || !matches!(&receivers, ReceiverSet::Parameter(r)
+                if r.ty.raw_segments(f, &owner.id))
+            || kids(method).any(|n| n.kind() == "throws"))
+    {
+        return None;
+    }
     let ret = Ty::parse(method.child_by_field_name("type")?, src)?;
     let body = method.child_by_field_name("body")?;
     let stmts: Vec<_> = kids(body).collect();

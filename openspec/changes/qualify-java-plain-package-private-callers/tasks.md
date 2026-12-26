@@ -1,0 +1,7 @@
+- [x] Pin eight exact authored ordinary and @Data caller visibility fixtures.
+- [x] Draft narrow caller authority scope, unchanged target proof and derivation.
+- [x] Independent read-only source review and accepted old actual compiler/graph baseline (112 accepted operations across eight lanes; initial compiler module rejection preserved).
+- [x] Actual focused Rust tests 3/3 and Java parameters 20/20, Java wiring 27/27, Spring events 8/8, selected compiled visibility mutation and pristine restoration.
+- [x] Actual old/new public navigation (171 candidate operations), complete raw and graph evidence, warm/fresh/restoration and no-op; 12 exact new possible-virtual edges.
+- [x] Strict OpenSpec 268/268 and final independent read-only review.
+- [ ] No original-body parity credit without actual complete same-attempt assertion-qualified replay.
