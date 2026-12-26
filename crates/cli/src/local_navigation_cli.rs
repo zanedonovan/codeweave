@@ -51,6 +51,9 @@ enum WireRequest {
     Metrics {
         id: String,
     },
+    InterfaceFamily {
+        id: String,
+    },
     Dependencies {
         path: String,
     },
@@ -193,6 +196,7 @@ pub(super) fn mcp_tool() -> rmcp::model::Tool {
         branch("ancestors", id, &[], &[]),
         branch("children", id, &[], &[]),
         branch("metrics", id, &[], &[]),
+        branch("interfaceFamily", id, &[], &[]),
         branch("dependencies", path, &[], &[]),
         branch("dependents", path, &[], &[]),
         branch("cycles", None, &[], &[]),
@@ -290,6 +294,7 @@ impl WireRequest {
             Self::Ancestors { id } => ("ancestors", id, json!({})),
             Self::Children { id } => ("children", id, json!({})),
             Self::Metrics { id } => ("metrics", id, json!({})),
+            Self::InterfaceFamily { id } => ("interfaceFamily", id, json!({})),
             Self::Dependencies { path } => return path_request("dependencies", path),
             Self::Dependents { path } => return path_request("dependents", path),
             Self::Cycles {} => {
@@ -323,8 +328,7 @@ fn read_request(input: impl Read) -> Result<Request> {
     local_transport::read::<WireRequest>(input, "navigate-index")?.into_request()
 }
 fn reply(view: &ReadView<'_>, repo: &str, _revision: &str, request: Request) -> Result<Vec<u8>> {
-    let graph = view.local_graph(repo)?;
-    let result = graph.navigate(request.operation, &request.arguments)?;
+    let result = view.navigate_local(repo, request.operation, &request.arguments)?;
     local_transport::encode(&result, REPLY_BYTES, "navigate-index")
 }
 pub(super) fn run(db: &Path, repo: &str, expected: Option<&str>) -> Result<()> {

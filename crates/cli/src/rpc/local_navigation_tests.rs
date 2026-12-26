@@ -360,6 +360,35 @@ fn has_node(response: &Value, id: &str) -> bool {
 }
 
 #[tokio::test]
+async fn local_navigation_interface_family_remains_revision_and_grant_bound() -> Result<()> {
+    let dir=tempdir()?;
+    let root=dir.path().join("repo");fs::create_dir(&root)?;
+    let path=root.join("family.ts");
+    fs::write(&path,"export interface Port { serve(): void; }\nexport class App implements Port { serve() {} }\n")?;
+    let db=dir.path().join("archive.sqlite");
+    let mut store=Store::open(&db)?;
+    cg_indexer::index(&mut store,&root,"r",&Default::default())?;
+    let graph=store.snapshot("r")?.unwrap();
+    let sig=graph.files[0].nodes.iter().find(|n| n.is_ts_interface_signature()).unwrap();
+    let expected=store.read_view()?.navigate_local("r","interfaceFamily",&json!({"id":sig.id}))?;
+    assert_eq!(expected["result"]["declaredClassCount"],1);
+    drop(store);
+    let nav=Session::start(handler(&db,"r",Some("all"),false,true,Arc::new(Semaphore::new(SLOTS)))).await;
+    let q=json!({"operation":"interfaceFamily","id":sig.id});
+    let received:Value=serde_json::from_str(&one_text(send(nav.peer(),args(&graph.revision,&q)).await?,false))?;
+    assert_eq!(received,expected);
+    assert!(one_text(send(nav.peer(),args("stale",&q)).await?,true).contains("revision"));
+    let bad=json!({"operation":"interfaceFamily","id":"Port::serve"});
+    assert!(one_text(send(nav.peer(),args(&graph.revision,&bad)).await?,true).contains("signature"));
+    let ordinary=Session::start(handler(&db,"r",Some("all"),false,false,Arc::new(Semaphore::new(SLOTS)))).await;
+    assert!(!ordinary.peer().list_tools(None).await?.tools.iter().any(|t|t.name.as_ref()==NAV));
+    invalid(send(ordinary.peer(),args(&graph.revision,&q)).await);
+    assert_eq!(Store::open_read_only(&db)?.snapshot("r")?.unwrap(),graph);
+    nav.finish().await;ordinary.finish().await;
+    Ok(())
+}
+
+#[tokio::test]
 async fn local_navigation_mcp_grant_is_separate_from_catalog() -> Result<()> {
     let f = Fixture::new(false, false)?;
     let before = archive_bytes(&f.db)?;
@@ -424,7 +453,7 @@ async fn local_navigation_mcp_grant_is_separate_from_catalog() -> Result<()> {
                         .as_array()
                         .unwrap()
                         .len(),
-                    14
+                    15
                 );
                 assert_eq!(tool["annotations"]["readOnlyHint"], true);
                 compare(s.peer(), &graph, &q).await?;
@@ -1051,7 +1080,7 @@ async fn local_inspection_mcp_matches_independent_sdk_and_discovery() -> Result<
     let branches = tool["inputSchema"]["properties"]["request"]["oneOf"]
         .as_array()
         .unwrap();
-    assert_eq!(branches.len(), 14);
+    assert_eq!(branches.len(), 15);
     for (operation, required, properties) in [
         ("context", vec!["operation", "id"], vec!["operation", "id"]),
         (
@@ -1061,6 +1090,7 @@ async fn local_inspection_mcp_matches_independent_sdk_and_discovery() -> Result<
         ),
         ("children", vec!["operation", "id"], vec!["operation", "id"]),
         ("metrics", vec!["operation", "id"], vec!["operation", "id"]),
+        ("interfaceFamily", vec!["operation", "id"], vec!["operation", "id"]),
         (
             "dependencies",
             vec!["operation", "path"],

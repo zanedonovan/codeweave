@@ -150,7 +150,7 @@ impl Store {
     ) -> Result<Value> {
         self.cancellable_read_view("navigate_index", stop, |view| {
             require_revision(view, repo, expected)?;
-            view.local_graph(repo)?.navigate(operation, args)
+            view.navigate_local(repo, operation, args)
         })
     }
 

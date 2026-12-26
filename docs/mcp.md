@@ -32,12 +32,24 @@ enabled by `--tools all` alone. Supply the exact published revision as
 {"atRevision":"REV","request":{"operation":"dependents","path":"src/a.ts"}}
 ```
 
-Use the revision returned by the selected index. The fourteen operations cover
+Use the revision returned by the selected index. The fifteen operations cover
 BFS, DFS, paths, hierarchy, call graph, usages, context, ancestors, children,
-dependencies, dependents, cycles, unreferenced symbols and metrics. See the
+dependencies, dependents, cycles, unreferenced symbols, metrics and interfaceFamily. See the
 [local query reference](reference.md#repository-local-graph-inspection) for
 static-evidence limits. The grant does not apply to HTTP, connect, worktree
 attribution, retained source or an alternate repository.
+
+For an indexed bodyless TypeScript interface method, use its exact `ts-interface-method:…` node ID:
+
+```json
+{"atRevision":"REV","request":{"operation":"interfaceFamily","id":"ts-interface-method:…"}}
+```
+
+This returns direct, same-file recorded `implements` declarations and at most eight
+class/member samples. Counts are distinct admitted indexed class IDs; cross-file
+and unqualified incoming sources are reported separately. An indexed same-name
+member is not a verified implementation, type-compatible overload or runtime target.
+No code bodies are read and no call edges are inferred.
 
 ### Optional local validation-result compatibility
 

@@ -206,6 +206,25 @@ fn equal_navigation(f: &NavFixture, g: &LocalGraph, query: &Value) -> Result<Val
 }
 
 #[test]
+fn local_navigation_cli_interface_family_matches_exact_sdk() -> Result<()> {
+    let f=NavFixture::new(false,false)?;
+    fs::write(f.root.join("src/family.ts"),"export interface Port { serve(): void; }\nexport class App implements Port { serve() {} }\n")?;
+    index(f.cwd(),&f.db,"r",&f.root,"index",false)?;
+    let store=Store::open_read_only(&f.db)?;
+    let snapshot=store.snapshot("r")?.unwrap();
+    let signature=snapshot.files.iter().filter(|f|f.path=="src/family.ts").flat_map(|f|&f.nodes)
+        .find(|n|n.is_ts_interface_signature()).unwrap();
+    let expected=store.read_view()?.navigate_local("r","interfaceFamily",&json!({"id":signature.id}))?;
+    let request=json!({"operation":"interfaceFamily","id":signature.id});
+    assert_eq!(f.ask("r",Some(&snapshot.revision),&request)?,expected);
+    assert_eq!(expected["result"]["declaredClassCount"],1);
+    assert_eq!(expected["result"]["uniqueIndexedDirectMethodCount"],1);
+    f.reject("r",Some("stale"),&serde_json::to_vec(&request)?)?;
+    assert_eq!(store.snapshot("r")?.unwrap(),snapshot);
+    Ok(())
+}
+
+#[test]
 fn local_navigation_cli_matches_sdk_on_real_graph_and_foreign_ids() -> Result<()> {
     let f = NavFixture::new(true, false)?;
     let before = archive_bytes(&f.db)?;

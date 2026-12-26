@@ -113,6 +113,17 @@ class Evidence(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "production Rust files without counters: " + implementation):
             module.verify(data, SHA)
 
+    def test_interface_family_implementation_requires_its_own_counters(self):
+        path = "crates/core/src/interface_family.rs"
+        data = report()
+        data["per_file"].pop(path)
+        data["not_in_export"] = [path]
+        module.verify_inventory(data)
+        self.assertNotIn(path, module.DECLARATIONS)
+        self.assertFalse(module.check_declaration(ENTRY.parents[1], path))
+        with self.assertRaisesRegex(ValueError, "production Rust files without counters: " + path):
+            module.verify(data, SHA)
+
     def test_core_model_with_executable_method_requires_its_own_counters(self):
         path = "crates/core/src/model.rs"
         data = report()

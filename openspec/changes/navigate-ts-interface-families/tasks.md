@@ -1,0 +1,4 @@
+- [x] Independent read-only source review.
+- [x] Actual indexed graph and SDK/CLI/MCP focused tests, bound and negative controls.
+- [x] Selected mutation/restoration and exact guarded actual old/new comparison.
+- [x] Strict OpenSpec validation and factual changelog.

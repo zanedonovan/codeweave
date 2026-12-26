@@ -99,6 +99,8 @@ Use the recorded ID, not an ambiguous short name. On CLI/MCP include the
 `kinds` for function/method/class or supply an empty array for none. No source
 text is needed.
 
+The revision-pinned full adapter also accepts `{"operation":"interfaceFamily","id":"ts-interface-method:…"}` (SDK: `store.read_view()?.navigate_local(repo,"interfaceFamily",&args)`, with only `id` in the arguments). Use the exact native indexed declaration ID from Node/search evidence, not a short name. The initial profile admits only direct same-file TypeScript/TSX `implements` clauses with exact raw indexed evidence. Distinct admitted classes and unique indexed direct nonstatic same-name member counts are separate. Omitted cross-file and unqualified sources are counted separately; samples cap at eight. More than 512 direct incoming evidence sites or over 4 MiB of selected file facts is an error, not an apparently exact sampled count. Unsupported/ambiguous declarations, stale revision, compiler-owned source, and non-signature IDs are not resolved by spelling. The operation reads no source and asserts neither signature compatibility, inherited or omitted members, nor runtime dispatch.
+
 These are observations of the indexed repository, not observed runtime calls.
 File dependencies exclude self and containment. A returned cycle follows real
 directed file dependencies; witnesses need not enumerate all elementary cycles.

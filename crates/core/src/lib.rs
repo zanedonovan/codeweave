@@ -54,6 +54,7 @@ mod edge_identity;
 mod edge_semantics;
 
 mod local_graph;
+mod interface_family;
 pub use local_graph::{LocalEdge, LocalGraph, LocalNode};
 
 mod graph_algorithms;
