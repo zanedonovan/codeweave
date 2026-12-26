@@ -1,0 +1,4 @@
+- [x] Observe exact old CLI and pinned native Rust CST; independently review feasibility.
+- [x] Implement and independently review bounded separate registration certificate and tests.
+- [x] Execute guarded focused/ordinary regressions, selected compiled mutation/restoration and actual CLI comparison; preserve raw original verdict.
+- [x] Strict OpenSpec 265/265, factual changelog and independent final read-only review.

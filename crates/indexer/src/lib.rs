@@ -102,7 +102,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.116";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.117";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -292,7 +292,10 @@ fn index_impl(
     let mut celery_apps = celery_apps::Apps::default();
     let mut cpp_factory = cpp_factory::Bridge::default();
     let mut cpp_links = cpp_links::Bridge::default();
-    let mut rust_modules = rust_modules::Bridge::default();
+    let mut rust_modules = rust_modules::Bridge::new(
+        &corpus.dir,
+        corpus.files.iter().any(|e| e.language == "rust" && e.path == "src/lib.rs"),
+    );
     let mut dispatch = dispatch_evidence::Bridge::default();
     let mut event_bus = event_bus::Bridge::default();
     let mut direct_calls = BTreeMap::<String,direct_call_evidence::Sites>::new();
@@ -825,6 +828,8 @@ fn index_impl(
     let mut java_imported_receiver_links = java_parameters.finish(&files, &covered);
     let mut cfml_mapped = resolution::mapped_cfml_links(&files, &covered, &cfml_authority);
     let mut cfml_mapping_used = false;
+    let rocket_registration = rust_modules.rocket_plan(&corpus.dir, &covered);
+    let mut rocket_used = false;
     let (edges, attempted) = resolution::resolve(
         &files,
         &covered,
@@ -854,6 +859,18 @@ fn index_impl(
         if !covered.contains(f.path.as_str()) {if let Some(direct)=direct_calls.get(&f.path){direct.mark(&mut e);}}
         if let Some(mut links) = local_links.remove(&f.path) {
             e.append(&mut links);
+        }
+        if f.path == "src/lib.rs" {
+            let selected: Vec<_> = rocket_registration.links.iter().filter(|link| {
+                !f.edges.iter().chain(&e).any(|edge| edge.source == link.source
+                    && edge.line == link.line && edge.column == link.column)
+            }).cloned().collect();
+            if !selected.is_empty() {
+                rocket_used = true;
+                frame(&mut hasher, b"rocket-explicit-registration-v1");
+                frame(&mut hasher, &serde_json::to_vec(&selected)?);
+                e.extend(selected);
+            }
         }
         if let Some(links) = cfml_mapped.remove(&f.path) {
             let selected: Vec<_> = links.into_iter().filter(|link| {
@@ -931,7 +948,7 @@ fn index_impl(
         attach_edges(f, e, &mut report);
     }
     let mut rev = format!("cg1-{flavor}:{:x}", hasher.finalize());
-    let units = if corpus.python_manifest.is_none() && !arkui_routes_used && !ts_nominal.full_only() && !rank.present() && values_enabled
+    let units = if corpus.python_manifest.is_none() && !rocket_used && !arkui_routes_used && !ts_nominal.full_only() && !rank.present() && values_enabled
         && php_fallback.links.is_empty()
         && selective::profile(&corpus.dir, &files, &ordinary, o, &report)
         && selective::matches(&raw, &ordinary, &files)?
@@ -987,6 +1004,9 @@ fn index_impl(
     arkui_routes.recheck(&corpus.dir)?;
     ts_nominal.recheck(&corpus.dir)?;
     rust_modules.recheck_lifetime(&corpus.dir)?;
+    if rocket_used {
+        rocket_registration.recheck(&corpus.dir)?;
+    }
     mediatr::Bridge::recheck_qualified_scopes(&corpus.dir, &qualified_scope_fence)?;
     razor_links.recheck(&corpus.dir)?;
     razor_authority.recheck(&corpus.dir, &razor_links.mixed_scopes.values().filter_map(|s| s.strip_prefix("project:")).collect())?;

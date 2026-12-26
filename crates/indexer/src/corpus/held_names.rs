@@ -5,6 +5,8 @@ use cap_std::fs::Dir;
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(crate) enum Kind {
     Rust,
+    RocketManifest,
+    RocketBoundary,
     Csharp,
     CfmlSource,
     RazorSource,
@@ -171,6 +173,9 @@ mod sys {
                     || path == "spannercg.json"
             }
             Kind::GitMarker => path.rsplit('/').next() == Some(".git"),
+            Kind::RocketManifest => path == "Cargo.toml",
+            Kind::RocketBoundary => matches!(path, ".cargo/config" | ".cargo/config.toml")
+                || path.rsplit('/').next() == Some("Cargo.toml"),
             Kind::Rust => false,
         }
     }
@@ -370,6 +375,18 @@ pub(crate) fn read(dir: &Dir, path: &str, kind: Kind) -> Option<(Vec<u8>, Source
 }
 /// The admitted root manifest is read once with its own tighter bound, using
 /// the same held device, full leaf identity and mount proof as source bytes.
+pub(crate) fn read_rocket_manifest(dir: &Dir, limit: u64) -> Option<(Vec<u8>, Observation)> {
+    #[cfg(target_os = "linux")]
+    {
+        sys::read(dir, "Cargo.toml", Kind::RocketManifest, None, limit)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = (dir, limit);
+        None
+    }
+}
+/// Express uses the same held manifest read with its own tighter bound.
 pub(crate) fn read_express_manifest(dir: &Dir, limit: u64) -> Option<(Vec<u8>, Observation)> {
     #[cfg(target_os = "linux")]
     {

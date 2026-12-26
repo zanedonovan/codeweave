@@ -1,0 +1,6 @@
+[package]
+name = "rocket_source_fixture"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+rocket = "=0.5.4"

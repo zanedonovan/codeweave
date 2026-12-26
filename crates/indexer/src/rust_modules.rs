@@ -3,6 +3,8 @@
 mod associated;
 mod lifetime_scope;
 mod manifest;
+mod rocket;
+pub(crate) use rocket::Plan as RocketPlan;
 pub(crate) use lifetime_scope::SourceStamp;
 mod standalone;
 mod syntax;
@@ -76,6 +78,7 @@ pub(super) struct Bridge {
     standalone: standalone::Tree,
     source_stamps: BTreeMap<String, SourceStamp>,
     lifetime: lifetime_scope::Scope,
+    rocket: rocket::Authority,
 }
 type Addr = (String, Vec<String>);
 struct Map<'a> {
@@ -99,6 +102,12 @@ fn allowed(v: Vis, owner: &Addr, request: &Addr) -> bool {
     }
 }
 impl Bridge {
+    pub(crate) fn new(dir: &Dir, rocket_root_admitted: bool) -> Self {
+        Self { rocket: rocket::Authority::new(dir, rocket_root_admitted), ..Self::default() }
+    }
+    pub(crate) fn rocket_plan(&self, dir: &Dir, covered: &BTreeSet<&str>) -> RocketPlan {
+        rocket::prepare(self, dir, covered)
+    }
     pub(super) fn read(dir: &Dir, path: &str) -> Option<(Vec<u8>, SourceStamp)> {
         lifetime_scope::read(dir, path)
     }
@@ -109,9 +118,11 @@ impl Bridge {
         tree: tree_sitter::Node,
         stamp: Option<SourceStamp>,
     ) {
+        let held = stamp.is_some();
         if let Some(stamp) = stamp {
             self.source_stamps.insert(graph.path.clone(), stamp);
         }
+        self.rocket.scan(graph, src, tree, held);
         self.units
             .insert(graph.path.clone(), syntax::scan(graph, src, tree));
     }
@@ -260,6 +271,14 @@ impl Bridge {
 }
 impl<'a> Map<'a> {
     fn new(bridge: &'a Bridge, covered: &'a BTreeSet<&'a str>, standalone: bool) -> Self {
+        Self::new_inner(bridge, covered, standalone, false)
+    }
+    /// A separate Rocket-only address map; the ordinary map does not split
+    /// opaque macro/type namespace entries or admit attributed handlers.
+    fn new_rocket(bridge: &'a Bridge, covered: &'a BTreeSet<&'a str>) -> Self {
+        Self::new_inner(bridge, covered, false, true)
+    }
+    fn new_inner(bridge: &'a Bridge, covered: &'a BTreeSet<&'a str>, standalone: bool, rocket_only: bool) -> Self {
         let mut m = Self {
             bridge,
             at: BTreeMap::new(),
@@ -269,6 +288,9 @@ impl<'a> Map<'a> {
         let mut q = VecDeque::new();
         for (dir, p) in &bridge.projects.manifests {
             for root in &p.roots {
+                if rocket_only && (!dir.is_empty() || root != "src/lib.rs" || p.library.as_ref().is_none_or(|(_, lib)|lib != root)) {
+                    continue;
+                }
                 if bridge.units.contains_key(root) {
                     q.push_back((
                         Some(dir.as_str()),
@@ -302,7 +324,11 @@ impl<'a> Map<'a> {
             m.at.insert(a.clone(), p);
             m.addresses.entry(path).or_default().push(a.clone());
             for (name, entries) in &u.entries {
-                if !matches!(
+                if rocket_only {
+                    if bridge.rocket.module_entry(p, &a, name, entries).is_none() {
+                        continue;
+                    }
+                } else if !matches!(
                     entries.as_slice(),
                     [Entry {
                         item: Item::Module,
