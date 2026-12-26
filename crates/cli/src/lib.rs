@@ -381,6 +381,10 @@ enum Cmd {
             conflicts_with_all = ["local_navigation", "worktree_start"]
         )]
         source_freshness: bool,
+        /// Display only digest-matched primary node/explore bodies from the fixed local checkout.
+        #[arg(long, requires_all = ["project_root", "mcp"],
+            conflicts_with_all = ["local_navigation", "worktree_start", "source_freshness"])]
+        checkout_source: bool,
         /// Diagnose a different local working tree. Requires a revision-bound --repo and --project-root.
         #[arg(long, requires = "project_root")]
         worktree_start: Option<PathBuf>,
@@ -747,6 +751,7 @@ pub fn run() -> Result<()> {
             tool_validation_result,
             omit_success_is_error,
             source_freshness,
+            checkout_source,
             upstream_surface,
             response_format,
             queue_reads,
@@ -773,8 +778,10 @@ pub fn run() -> Result<()> {
                     "invalid repository"
                 );
             }
-            if source_freshness {
-                local_transport::require_explicit_selection(&matches, "serve --source-freshness")?;
+            if source_freshness || checkout_source {
+                local_transport::require_explicit_selection(&matches, if checkout_source {
+                    "serve --checkout-source"
+                } else { "serve --source-freshness" })?;
                 ensure!(
                     db != Path::new(":memory:") && db.is_file(),
                     "source freshness requires an existing archive"
@@ -810,6 +817,7 @@ pub fn run() -> Result<()> {
                 .with_tool_validation_result(tool_validation_result)
                 .with_omit_success_is_error(omit_success_is_error)
                 .with_local_freshness(freshness_root)?
+                .with_local_verified_source(if checkout_source { project_root.as_deref() } else { None })?
                 .with_local_worktree(worktree_start)?;
             if !stdio_startup::admit()? {
                 return Ok(());

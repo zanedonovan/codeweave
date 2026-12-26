@@ -9,7 +9,7 @@ use globset::Glob;
 use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
-const SOURCE_BYTES: usize = 48 * 1024;
+pub(crate) const SOURCE_BYTES: usize = 48 * 1024;
 pub(crate) fn string<'a>(a: &'a Value, k: &str) -> Result<Option<&'a str>> {
     match a.get(k) {
         None | Some(Value::Null) => Ok(None),

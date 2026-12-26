@@ -1,0 +1,10 @@
+## Decisions
+
+1. Only `serve --mcp --checkout-source` with explicit `--db`, `--repo`, and `--project-root` enables this profile. It conflicts with freshness-only, worktree and local graph navigation grants. Task-context remains archive-only. Foreign repository ID calls use the ordinary archive path. Node and Explore reject projectPath before any alias dispatch, including foreign repository requests.
+2. Use the existing held checkout sampler and independent core digest/protected-file authority. The ordinary node/Explore result is computed inside one WAL read view. Only its selected primary code slots may be sampled, with four distinct attempted path/digest identities and 256 KiB per file. No caller path grants, protected configuration, ambiguous symbol body, no-code or symbols-only reads. A sampled primary body never falls back to archived bytes.
+3. Render file windows and symbol snippets with existing limits. Preserve ranking and relationships; verified bodies that exceed Explore source/file/compact-output budgets remain omitted. Label matched samples explicitly. The Markdown path separately requires the operator grant and matching evidence; ordinary rendering never trusts verified-checkout text. No checkout-derived diagnostics are computed; retained dynamic syntax diagnostics are omitted from this explicit projection.
+4. Cancellation and held name/source rechecks remain per sample, plus visible fixed root identity checks before sampling and before release. This is not a lasting whole-checkout freshness guarantee or runtime claim.
+
+## Verification
+
+Use actual indexed local fixtures and official rmcp sessions for matched source, same-stat drift, absent and restored, protected configuration, no-code, foreign repo, unsafe symlink/hardlink, unchanged source-null archive, retained-source drift without fallback, default output, Markdown labeling and compact budget. Core independently rejects spoofed digest callbacks and caps four unique attempted files before a fifth read. Add further focused budget/authority tests after first actual execution if needed. No unchanged original or release parity credit from this explicit profile.

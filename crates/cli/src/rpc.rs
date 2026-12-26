@@ -33,7 +33,7 @@ impl Service {
     fn has_path_alias(&self) -> bool {
         self.root.is_some() && self.repo.is_some()
     }
-    fn instructions(&self) -> String {
+    fn instructions(&self, verified_source: bool) -> String {
         let selection = if self.repo.is_some() {
             "A default repository is configured; repo selects a published ID in this archive."
         } else {
@@ -41,10 +41,18 @@ impl Service {
         };
         let mut text = format!("{BASE_INSTRUCTIONS} {selection}");
         if self.has_path_alias() {
-            text.push_str(" Optional projectPath is a lexical alias within the configured root for its bound repository; it never opens a checkout.");
+            if verified_source {
+                text.push_str(" Optional projectPath is a lexical alias for other permitted tools only; node and explore reject it in the verified checkout profile.");
+            } else {
+                text.push_str(" Optional projectPath is a lexical alias within the configured root for its bound repository; it never opens a checkout.");
+            }
         }
         if self.catalog.response_format() == crate::navigation_markdown::ResponseFormat::Markdown {
-            text.push_str(" Node, explore, callers, callees and impact return Markdown rendered from indexed evidence; source is never loaded from checkout. Other tools return JSON.");
+            if verified_source {
+                text.push_str(" Node and explore return Markdown; the explicit local profile may display digest-matched checkout samples. Callers, callees and impact render indexed evidence only. Other tools return JSON.");
+            } else {
+                text.push_str(" Node, explore, callers, callees and impact return Markdown rendered from indexed evidence; source is never loaded from checkout. Other tools return JSON.");
+            }
         }
         text
     }
@@ -84,6 +92,14 @@ impl Service {
         aliases: Option<&crate::project_alias::ProjectAliases>,
     ) -> Result<Value> {
         catalog::validate(name, args)?;
+        // This profile refuses the path selector even for a foreign repo.
+        // Do so before lexical alias dispatch can select an archive-only result.
+        if freshness.is_some_and(|profile| profile.verified()) && matches!(name, "node" | "explore") {
+            ensure!(
+                args.get("projectPath").is_none(),
+                "projectPath is unavailable for node and Explore in the verified checkout profile; select repo by ID"
+            );
+        }
         if let Some(path) = args["projectPath"].as_str() {
             if let Some(aliases) = aliases {
                 let selected = aliases.select(path, args["repo"].as_str())?;
@@ -217,6 +233,13 @@ impl GraphHandler {
             .map(Arc::new);
         Ok(self)
     }
+    pub(crate) fn with_local_verified_source(mut self, root: Option<&Path>) -> Result<Self> {
+        if let Some(root) = root {
+            ensure!(self.local_freshness.is_none(), "conflicting checkout source profiles");
+            self.local_freshness = Some(Arc::new(crate::compat::freshness::LocalFreshness::new_verified(root)?));
+        }
+        Ok(self)
+    }
     #[cfg(test)]
     pub(crate) fn pending_available(&self) -> Option<usize> {
         self.admission.pending_available()
@@ -286,7 +309,8 @@ pub(crate) fn busy() -> ErrorData {
 
 impl ServerHandler for GraphHandler {
     fn get_info(&self) -> ServerConfig {
-        let mut instructions = self.service.instructions();
+        let verified_source = self.local_freshness.as_ref().is_some_and(|p| p.verified());
+        let mut instructions = self.service.instructions(verified_source);
         if self.project_aliases.is_some() {
             instructions.push_str(" Optional projectPath selects an exact operator-configured lexical alias to an already published repository; it never opens a checkout. Otherwise select repo by ID as before.");
         }
@@ -296,7 +320,9 @@ impl ServerHandler for GraphHandler {
         if self.task_context {
             instructions.push_str(" Local task context accepts query text and the current revision of the configured repository; it returns bounded indexed JSON, never live checkout text.");
         }
-        if self.local_freshness.is_some() {
+        if verified_source {
+            instructions.push_str(" Local node/explore can display bounded verified checkout samples at the indexed digest for the configured repository. Both reject projectPath, even for foreign repositories. Foreign repo ID queries remain archive-only. Drifted, absent or withheld primary bodies are not displayed; no checkout-derived diagnostics are computed.");
+        } else if self.local_freshness.is_some() {
             instructions.push_str(" Local node/explore may additionally sample returned indexed files in the operator-bound checkout for digest freshness; snippets and line references remain archived evidence, never live text.");
         }
         info(instructions)
@@ -332,6 +358,7 @@ impl ServerHandler for GraphHandler {
             count,
             self.service.has_path_alias(),
             self.project_aliases.is_some(),
+            self.local_freshness.as_ref().is_some_and(|p| p.verified()),
         );
         if self.local_navigation {
             tools.push(crate::local_navigation_cli::mcp_tool());
@@ -382,6 +409,7 @@ impl ServerHandler for GraphHandler {
         let access = self.access.clone();
         let working = self.local_worktree.clone();
         let freshness = self.local_freshness.clone();
+        let verified_source = freshness.as_ref().is_some_and(|p| p.verified());
         let aliases = self.project_aliases.clone();
         let watch = self.watch.clone();
         let reply = run_job(self.admission.clone(), ctx.ct, move |ct| {
@@ -399,11 +427,15 @@ impl ServerHandler for GraphHandler {
                 == crate::navigation_markdown::ResponseFormat::Markdown
                 && crate::navigation_markdown::supports(name)
             {
-                crate::navigation_markdown::render(
-                    name,
-                    &response,
-                    crate::navigation_markdown::number_lines(),
-                )?
+                if verified_source {
+                    crate::navigation_markdown::render_verified(
+                        name, &response, crate::navigation_markdown::number_lines(),
+                    )?
+                } else {
+                    crate::navigation_markdown::render(
+                        name, &response, crate::navigation_markdown::number_lines(),
+                    )?
+                }
             } else {
                 text
             };

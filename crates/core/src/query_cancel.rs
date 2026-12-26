@@ -65,6 +65,28 @@ impl Store {
         })
     }
 
+    /// Explicit local verified source projection. The caller owns the fixed checkout
+    /// handle; graph binding, selected response, digests and budgets share one WAL view.
+    pub fn query_verified_navigation_cancellable(
+        &self,
+        repo: &str,
+        binding: &str,
+        tool: &str,
+        args: &Value,
+        stop: impl Fn() -> bool + Send + 'static,
+        read: impl FnMut(&str, &str) -> Result<crate::task_context::CheckoutSample>,
+    ) -> Result<Value> {
+        ensure!(matches!(tool, "node" | "explore"), "invalid verified navigation tool");
+        ensure!(args.get("projectPath").is_none()
+            && args.get("repo").is_none_or(|r| r == repo), "repository is selected by the operator");
+        self.cancellable_read_view(tool, stop, |view| {
+            view.checkout_repo(Some(repo), binding)?;
+            let mut response = view.query(Some(repo), tool, args)?;
+            view.project_verified_navigation(repo, tool, args, &mut response, read)?;
+            Ok(response)
+        })
+    }
+
     /// Authorize an operator-selected local checkout and read its graph in a single WAL snapshot.
     pub fn query_checkout_cancellable(
         &self,

@@ -1,0 +1,4 @@
+- [x] Independent read-only review of exact held source, result budget and transport boundary.
+- [x] Run core negative and actual local MCP node/Explore tests, selected mutation and pristine restoration.
+- [x] Check CLI flag validation, default and HTTP control compatibility, retained/unretained evidence and no persistence.
+- [x] Strict OpenSpec and factual changelog after actual verification.

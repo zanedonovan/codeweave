@@ -23,9 +23,22 @@ pub(crate) fn supports(tool: &str) -> bool {
 }
 
 pub(crate) fn render(tool: &str, value: &Value, numbers: bool) -> Result<String> {
+    render_with_source(tool, value, numbers, false)
+}
+
+/// Only the operator-enabled local handler calls this entry point.
+pub(crate) fn render_verified(tool: &str, value: &Value, numbers: bool) -> Result<String> {
+    let grant = &value["verifiedCheckoutSource"];
+    let verified = grant["scope"] == "selectedPrimaryBodies"
+        && grant["revision"].as_str().is_some()
+        && grant["revision"] == value["revision"];
+    render_with_source(tool, value, numbers, verified)
+}
+
+fn render_with_source(tool: &str, value: &Value, numbers: bool, verified: bool) -> Result<String> {
     match tool {
-        "node" => node(value),
-        "explore" => explore(value, numbers),
+        "node" => node(value, verified),
+        "explore" => explore(value, numbers, verified),
         "callers" | "callees" | "impact" => traversal(value, tool),
         _ => bail!("Markdown is unavailable for this indexed operation"),
     }
@@ -122,6 +135,19 @@ fn text(code: &Value) -> Option<&str> {
         .filter(|s| !s.is_empty())
 }
 
+fn authorized_body(code: &Value, verified: bool) -> bool {
+    code["available"] == true && code["withheld"] != true
+        && (code["origin"] == "indexedSnapshot"
+            || verified && code["origin"] == "verifiedCheckout" && code["checkoutEvidence"] == "matched")
+}
+fn display_text(code: &Value, verified: bool) -> Option<&str> {
+    authorized_body(code, verified).then(|| code["text"].as_str()).flatten().filter(|s| !s.is_empty())
+}
+fn verified_label(code: &Value, verified: bool, out: &mut String) {
+    if authorized_body(code, verified) && code["origin"] == "verifiedCheckout" {
+        out.push_str("Source: verified checkout sample at the indexed digest.\n");
+    }
+}
 fn reason(code: &Value) -> String {
     inline(code["reason"].as_str().unwrap_or("not displayed"))
 }
@@ -246,7 +272,7 @@ fn file_dependencies(v: &Value, out: &mut String, header_at: usize) {
     }
 }
 
-fn node(v: &Value) -> Result<String> {
+fn node(v: &Value, verified: bool) -> Result<String> {
     let mut out = snapshot(v);
     if let Some(path) = v["file"].as_str() {
         writeln!(out, "\n**{}**", span(path))?;
@@ -255,14 +281,15 @@ fn node(v: &Value) -> Result<String> {
         }
         let dependency_header_at = out.len();
         let c = &v["code"];
-        if c["available"] == true && c["origin"] == "indexedSnapshot" && c["withheld"] != true {
+        if authorized_body(c, verified) {
+            verified_label(c, verified, &mut out);
             if c["pastEnd"] == true {
                 writeln!(
                     out,
                     "Offset is past the end of the indexed file ({} lines).",
                     c["totalLines"]
                 )?;
-            } else if let Some(body) = text(c) {
+            } else if let Some(body) = display_text(c, verified) {
                 let block = fenced(body, "text", true);
                 if out.len() + block.len() + 512 <= NODE_LIMIT {
                     writeln!(
@@ -356,7 +383,9 @@ fn node(v: &Value) -> Result<String> {
                     writeln!(block, "{note}")?;
                 }
                 let c = &n["code"];
-                if let Some(body) = text(c) {
+                let local = verified && field(n, "repo") == field(v, "repo");
+                if let Some(body) = display_text(c, local) {
+                    verified_label(c, local, &mut block);
                     block.push_str(&fenced(body, field(n, "language"), true));
                     if c["byteTruncated"] == true {
                         block.push_str("Indexed snippet clipped by source budget.\n");
@@ -650,7 +679,7 @@ fn declared(v: &Value) -> bool {
     )
 }
 
-fn explore(v: &Value, numbers: bool) -> Result<String> {
+fn explore(v: &Value, numbers: bool, verified: bool) -> Result<String> {
     let groups = groups(v)?;
     // Underlying source snippets are already constrained by sourceByteBudget.
     // Presentation overhead and safety escapes are governed by a separate total.
@@ -674,7 +703,7 @@ fn explore(v: &Value, numbers: bool) -> Result<String> {
     let has_dynamic = v["dynamicSites"].as_array().is_some_and(|s| !s.is_empty());
     let mut dynamic = has_dynamic;
     loop {
-        let result = explore_view(
+        let result = explore_view_with_source(
             v,
             &groups[..count],
             numbers,
@@ -682,6 +711,7 @@ fn explore(v: &Value, numbers: bool) -> Result<String> {
             witnesses,
             blast,
             dynamic,
+            verified,
             count < groups.len()
                 || (!dynamic && has_dynamic)
                 || (!blast && has_blast)
@@ -707,7 +737,14 @@ fn explore(v: &Value, numbers: bool) -> Result<String> {
     }
 }
 
-fn explore_view(
+// Existing pure renderer tests exercise the archive-only projection.
+#[cfg(test)]
+fn explore_view(v: &Value, groups: &[Group<'_>], numbers: bool, links: bool,
+    witnesses: bool, blast: bool, dynamic: bool, pruned: bool) -> Result<String> {
+    explore_view_with_source(v, groups, numbers, links, witnesses, blast, dynamic, false, pruned)
+}
+
+fn explore_view_with_source(
     v: &Value,
     groups: &[Group<'_>],
     numbers: bool,
@@ -715,16 +752,17 @@ fn explore_view(
     witnesses: bool,
     blast: bool,
     dynamic: bool,
+    verified: bool,
     pruned: bool,
 ) -> Result<String> {
     let visible_nodes: Vec<_> = groups.iter().flatten().copied().collect();
     let source_files = groups
         .iter()
-        .filter(|g| g.iter().any(|n| text(&n["code"]).is_some()))
+        .filter(|g| g.iter().any(|n| display_text(&n["code"], verified && field(n, "repo") == field(v, "repo")).is_some()))
         .count();
     let symbols = visible_nodes
         .iter()
-        .filter(|n| declared(n) && text(&n["code"]).is_some())
+        .filter(|n| declared(n) && display_text(&n["code"], verified && field(n, "repo") == field(v, "repo")).is_some())
         .map(|n| key(n))
         .collect::<BTreeSet<_>>()
         .len();
@@ -736,7 +774,7 @@ fn explore_view(
     for g in groups {
         let (repo, path) = file_key(g[0]);
         let rev = revision(v, repo)?;
-        let body = g.iter().any(|n| text(&n["code"]).is_some());
+        let body = g.iter().any(|n| display_text(&n["code"], verified && field(n, "repo") == field(v, "repo")).is_some());
         if body {
             writeln!(
                 out,
@@ -767,7 +805,9 @@ fn explore_view(
                 n["endLine"]
             )?;
             let c = &n["code"];
-            if let Some(s) = text(c) {
+            let local = verified && field(n, "repo") == field(v, "repo");
+            if let Some(s) = display_text(c, local) {
+                verified_label(c, local, &mut out);
                 out.push_str(&fenced(s, field(n, "language"), numbers));
                 if c["byteTruncated"] == true {
                     out.push_str("Indexed snippet clipped by source budget.\n");
@@ -2081,6 +2121,23 @@ mod tests {
             .contains("duplicate"));
         assert!(render("node", &v, true).is_err());
     }
+    #[test]
+    fn verified_source_requires_explicit_renderer_and_matched_origin() {
+        let mut v = json!({"repo":"r","revision":"v1","revisions":{"r":"v1"},"file":"src/x.rs",
+            "localDependentFiles":[],
+            "verifiedCheckoutSource":{"scope":"selectedPrimaryBodies","revision":"v1"},
+            "code":{"available":true,"origin":"verifiedCheckout","checkoutEvidence":"matched",
+                "text":"1\tVERIFIED_MARKER\n","startLine":1,"endLine":1,"totalLines":1,"complete":true}});
+        assert!(!render("node",&v,true).unwrap().contains("VERIFIED_MARKER"));
+        let shown=render_verified("node",&v,true).unwrap();
+        assert!(shown.contains("VERIFIED_MARKER") && shown.contains("verified checkout sample"));
+        v["code"]["checkoutEvidence"]=json!("drifted");
+        assert!(!render_verified("node",&v,true).unwrap().contains("VERIFIED_MARKER"));
+        v["code"]["checkoutEvidence"]=json!("matched");
+        v["verifiedCheckoutSource"]["revision"]=json!("foreign");
+        assert!(!render_verified("node",&v,true).unwrap().contains("VERIFIED_MARKER"));
+    }
+
 }
 
 #[cfg(test)]

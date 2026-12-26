@@ -129,6 +129,29 @@ codeweave --db graph.sqlite --repo app http --listen 127.0.0.1:7317 --token-file
 
 The operator explicitly chooses Markdown for `node` and `explore`. All other tools return JSON; default `serve` and `http`, tool grants, authentication, and the foreground daemon's default output are unchanged. The official MCP response contains the real indexed text rather than a new tool or a live checkout read. Explicit file-source retention and protected configuration rules still apply. An authorized local worktree mismatch notice remains visible, and watcher metadata remains separate. See [explore](explore.md#optional-markdown) for limits and line numbering.
 
+### Optional verified local checkout source
+
+```sh
+codeweave --db graph.sqlite --repo demo serve --mcp --tools all \
+  --project-root /absolute/checkout --checkout-source
+```
+
+This separate opt-in Unix stdio profile permits node and Explore to display verified,
+digest-matched samples from the one configured checkout, even without indexed source
+retention. The current published read view and checkout identity must agree. Only
+selected primary bodies are sampled, at most four distinct attempted files of 256 KiB
+each per request, within the ordinary file/window and Explore result budgets. Samples
+are labelled `verifiedCheckout` and use indexed-digest coordinates. Drift, absence,
+oversize, unsafe access, ambiguity and protected configuration never fall back to
+archived bodies in this explicit projection. Symbol-only and no-code requests make
+no checkout reads; for a symbol body, request `includeCode: true`. No source is stored. The separate task-context MCP remains archive-only.
+No checkout-derived diagnostics are computed. Node and Explore reject a request
+`projectPath` before any lexical alias selection, including foreign repository requests.
+A foreign repo ID alone uses ordinary archive-only navigation. The configured held
+checkout must still match its visible root before and after the operation.
+This grant does not alter default tools, HTTP or connect, or imply whole-checkout freshness. It conflicts with the metadata-only source-freshness and
+worktree modes.
+
 ### Optional local source freshness
 
 ```sh

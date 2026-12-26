@@ -2491,3 +2491,226 @@ async fn local_navigation_active_cancellation_withholds_completed_read_and_drain
     unchanged(&fixture.db, before)?;
     Ok(())
 }
+
+#[cfg(unix)]
+fn verified_source_handler(db: &Path, root: &Path, markdown: bool) -> Result<GraphHandler> {
+    let service = Service {
+        db: db.to_owned(), repo: Some("fresh".into()), root: Some(root.canonicalize()?),
+        catalog: Catalog::new(Some("all"))?,
+    };
+    let service = if markdown {
+        service.with_response_format(crate::navigation_markdown::ResponseFormat::Markdown)
+    } else { service };
+    GraphHandler::new(service, Arc::new(Semaphore::new(SLOTS)))
+        .with_local_verified_source(Some(root))
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn local_verified_navigation_is_explicit_and_never_uses_unmatched_source() -> Result<()> {
+    use std::fs::{File, FileTimes};
+    const OLD: &str = "export function verificationRoot() {\n  return 'MATCHED_207';\n}\n";
+    const NEW: &str = "export function verificationRoot() {\n  return 'CHANGED_207';\n}\n";
+    assert_eq!(OLD.len(), NEW.len());
+    let d = tempdir()?;
+    let root = d.path().canonicalize()?.join("repo");
+    let foreign = d.path().canonicalize()?.join("foreign");
+    fs::create_dir(&root)?;
+    fs::create_dir(&foreign)?;
+    let file = root.join("a.ts");
+    fs::write(&file, OLD)?;
+    fs::write(root.join("private.yml"), "password: P207_PROTECTED\n")?;
+    fs::write(foreign.join("a.ts"), OLD)?;
+    let indexed_mtime = file.metadata()?.modified()?;
+    let db = d.path().join("graph.sqlite");
+    let mut writer = Store::open(&db)?;
+    let opts = cg_indexer::IndexOptions { store_source: false, ..Default::default() };
+    cg_indexer::index_held(&mut writer, &root, File::open(&root)?, "fresh", &opts)?;
+    cg_indexer::index_held(&mut writer, &foreign, File::open(&foreign)?, "other", &opts)?;
+    let snapshot = writer.snapshot("fresh")?.unwrap();
+    assert!(snapshot.files.iter().all(|f| f.source.is_none()));
+    drop(writer);
+    let s = Session::start(verified_source_handler(&db, &root, false)?).await;
+    let m = Session::start(verified_source_handler(&db, &root, true)?).await;
+    let default = Session::start(freshness_handler(&db, &root, false, false)?).await;
+    let file_args = json!({"file":"a.ts","offset":2,"limit":1});
+    let symbol_args = json!({"symbol":"verificationRoot","includeCode":true});
+    let explore_args = json!({"query":"verificationRoot"});
+    let file_result: Value = serde_json::from_str(&freshness_text(s.peer(),"spannercg_node",file_args.clone()).await?)?;
+    assert_eq!(file_result["code"]["origin"], "verifiedCheckout");
+    assert_eq!(file_result["code"]["startLine"], 2);
+    assert_eq!(file_result["code"]["endLine"], 2);
+    assert!(file_result["code"]["text"].as_str().unwrap().contains("MATCHED_207"));
+    let ordinary: Value = serde_json::from_str(&freshness_text(default.peer(),"spannercg_node",file_args.clone()).await?)?;
+    assert_eq!(ordinary["code"]["available"], false);
+    assert!(ordinary.get("verifiedCheckoutSource").is_none());
+    let ex: Value = serde_json::from_str(&freshness_text(s.peer(),"spannercg_explore",explore_args.clone()).await?)?;
+    assert_eq!(ex["revision"], file_result["revision"]);
+    assert!(ex["nodes"].as_array().unwrap().iter().any(|n| n["name"]=="verificationRoot" && n["code"]["origin"]=="verifiedCheckout"));
+    assert!(serde_json::to_vec(&ex)?.len() <= ex["outputByteBudget"].as_u64().unwrap() as usize);
+    let text = freshness_text(m.peer(),"spannercg_node",symbol_args.clone()).await?;
+    assert!(text.contains("MATCHED_207") && text.contains("verified checkout sample"));
+    let protected = freshness_text(s.peer(),"spannercg_node",json!({"file":"private.yml"})).await?;
+    assert!(!protected.contains("P207_PROTECTED"));
+    let no_code = freshness_text(s.peer(),"spannercg_node",json!({"file":"a.ts","includeCode":false})).await?;
+    assert!(!no_code.contains("MATCHED_207"));
+    let other: Value = serde_json::from_str(&freshness_text(s.peer(),"spannercg_node",
+        json!({"repo":"other","symbol":"verificationRoot","includeCode":true})).await?)?;
+    assert_eq!(other["nodes"][0]["code"]["available"], false);
+    assert!(other.get("verifiedCheckoutSource").is_none());
+
+    fs::write(&file, NEW)?;
+    File::options().write(true).open(&file)?.set_times(FileTimes::new().set_modified(indexed_mtime))?;
+    for (tool,args) in [("spannercg_node",file_args.clone()),("spannercg_node",symbol_args.clone()),("spannercg_explore",explore_args.clone())] {
+        let drift = freshness_text(s.peer(),tool,args).await?;
+        assert!(!drift.contains("MATCHED_207") && !drift.contains("CHANGED_207"));
+        assert!(drift.contains("drifted"));
+    }
+    fs::remove_file(&file)?;
+    let absent = freshness_text(s.peer(),"spannercg_node",file_args.clone()).await?;
+    assert!(absent.contains("absent") && !absent.contains("MATCHED_207"));
+    fs::write(&file, OLD)?;
+    let restored: Value=serde_json::from_str(&freshness_text(s.peer(),"spannercg_node",file_args.clone()).await?)?;
+    assert_eq!(restored,file_result);
+    fs::remove_file(&file)?;
+    std::os::unix::fs::symlink(foreign.join("a.ts"), &file)?;
+    let error = one_text(validation_call(s.peer(),"spannercg_node",file_args.clone()).await?,true);
+    assert!(!error.contains("MATCHED_207"));
+    fs::remove_file(&file)?;
+    fs::hard_link(foreign.join("a.ts"),&file)?;
+    let error = one_text(validation_call(s.peer(),"spannercg_node",file_args).await?,true);
+    assert!(!error.contains("MATCHED_207"));
+    let reader=Store::open_read_only(&db)?;
+    assert_eq!(reader.snapshot("fresh")?.unwrap(),snapshot);
+    s.finish().await; m.finish().await; default.finish().await;
+    Ok(())
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn local_verified_navigation_drift_never_falls_back_to_retained_source() -> Result<()> {
+    let d=tempdir()?;
+    let root=d.path().canonicalize()?.join("repo");
+    fs::create_dir(&root)?;
+    let path=root.join("a.ts");
+    let old="export function retainedRoot() { return 'P207_OLD'; }\n";
+    let changed="export function retainedRoot() { return 'P207_NEW'; }\n";
+    fs::write(&path,old)?;
+    let db=d.path().join("graph.sqlite");
+    let mut store=Store::open(&db)?;
+    let opts=cg_indexer::IndexOptions {store_source:true,..Default::default()};
+    cg_indexer::index_held(&mut store,&root,fs::File::open(&root)?,"fresh",&opts)?;
+    let before=store.snapshot("fresh")?.unwrap();
+    assert!(before.files.iter().any(|f| f.source.as_deref()==Some(old)));
+    drop(store);
+    let s=Session::start(verified_source_handler(&db,&root,false)?).await;
+    let archive=Session::start(freshness_handler(&db,&root,false,false)?).await;
+    let entries = [format!("{}=fresh", root.display())];
+    let aliases = crate::project_alias::ProjectAliases::new(&entries, &db)?;
+    let explicit_alias = Session::start(
+        verified_source_handler(&db, &root, false)?.with_project_aliases(Some(aliases)),
+    ).await;
+    let query=json!({"file":"a.ts"});
+    let matched: Value=serde_json::from_str(&freshness_text(s.peer(),"spannercg_node",query.clone()).await?)?;
+    assert_eq!(matched["code"]["origin"],"verifiedCheckout");
+    fs::write(&path,changed)?;
+    // Neither ordinary lexical selection nor a configured exact alias may
+    // bypass the explicit profile into the retained archived body.
+    for session in [&explicit_alias, &s] {
+        for (tool, mut args) in [
+            ("spannercg_node", query.clone()),
+            ("spannercg_explore", json!({"query":"retainedRoot"})),
+        ] {
+            args["projectPath"] = json!(root);
+            let reply = validation_call(session.peer(), tool, args).await?;
+            let wire = serde_json::to_string(&reply)?;
+            assert!(
+                !wire.contains("P207_OLD") && !wire.contains("P207_NEW"),
+                "projectPath revealed source despite the verified profile"
+            );
+            let error = one_text(reply, true);
+            assert!(error.contains("projectPath is unavailable"));
+        }
+    }
+    let ordinary: Value=serde_json::from_str(&freshness_text(archive.peer(),"spannercg_node",query.clone()).await?)?;
+    assert_eq!(ordinary["code"]["origin"],"indexedSnapshot");
+    assert!(ordinary["code"]["text"].as_str().unwrap().contains("P207_OLD"));
+    for (tool,args) in [("spannercg_node",query),("spannercg_explore",json!({"query":"retainedRoot"}))] {
+        let response=freshness_text(s.peer(),tool,args).await?;
+        assert!(response.contains("drifted"));
+        assert!(!response.contains("P207_OLD") && !response.contains("P207_NEW"));
+    }
+    assert_eq!(Store::open_read_only(&db)?.snapshot("fresh")?.unwrap(),before);
+    s.finish().await;
+    archive.finish().await;
+    explicit_alias.finish().await;
+    Ok(())
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn local_verified_navigation_refuses_foreign_paths_and_wrong_or_replaced_roots() -> Result<()> {
+    let dir = tempdir()?;
+    let base = dir.path().canonicalize()?;
+    let root = base.join("repo");
+    let other = base.join("other");
+    let replacement = base.join("renamed");
+    fs::create_dir(&root)?;
+    fs::create_dir(&other)?;
+    const SOURCE: &str = "export function boundRoot() { return 'P207_BOUND_BODY'; }\n";
+    fs::write(root.join("a.ts"), SOURCE)?;
+    // Same exact content at a different checkout is not a primary authority grant.
+    fs::write(other.join("a.ts"), SOURCE)?;
+    let db = base.join("graph.sqlite");
+    let mut store = Store::open(&db)?;
+    let opts = cg_indexer::IndexOptions { store_source: true, ..Default::default() };
+    cg_indexer::index_held(&mut store, &root, fs::File::open(&root)?, "fresh", &opts)?;
+    cg_indexer::index_held(&mut store, &other, fs::File::open(&other)?, "other", &opts)?;
+    let primary = store.snapshot("fresh")?.unwrap();
+    let foreign = store.snapshot("other")?.unwrap();
+    drop(store);
+    let s = Session::start(verified_source_handler(&db, &root, false)?).await;
+    let wrong = Session::start(verified_source_handler(&db, &other, false)?).await;
+    for tool in s.peer().list_tools(None).await?.tools {
+        let schema = serde_json::to_value(&tool)?;
+        if matches!(tool.name.as_ref(), "spannercg_node" | "spannercg_explore") {
+            assert!(schema["inputSchema"]["properties"].get("projectPath").is_none());
+        } else if tool.name != "spannercg_list_repos" {
+            assert!(schema["inputSchema"]["properties"].get("projectPath").is_some());
+        }
+    }
+    for (tool, args) in [
+        ("spannercg_node", json!({"file":"a.ts"})),
+        ("spannercg_explore", json!({"query":"boundRoot"})),
+    ] {
+        let mut foreign_args = args.clone();
+        foreign_args["repo"] = json!("other");
+        let archive = freshness_text(s.peer(), tool, foreign_args.clone()).await?;
+        assert!(archive.contains("P207_BOUND_BODY") && archive.contains("indexedSnapshot"));
+        assert!(!archive.contains("verifiedCheckoutSource") && !archive.contains("verifiedCheckout"));
+
+        foreign_args["projectPath"] = json!(other);
+        let error = one_text(validation_call(s.peer(), tool, foreign_args).await?, true);
+        assert!(error.contains("projectPath is unavailable") && !error.contains("P207_BOUND_BODY"));
+
+        let error = one_text(validation_call(wrong.peer(), tool, args).await?, true);
+        assert!(error.contains("checkout is not uniquely bound") && !error.contains("P207_BOUND_BODY"));
+    }
+    fs::rename(&root, &replacement)?;
+    // A replacement with identical bytes still is not the held directory.
+    fs::create_dir(&root)?;
+    fs::write(root.join("a.ts"), SOURCE)?;
+    for (tool, args) in [
+        ("spannercg_node", json!({"file":"a.ts"})),
+        ("spannercg_explore", json!({"query":"boundRoot"})),
+    ] {
+        let error = one_text(validation_call(s.peer(), tool, args).await?, true);
+        assert!(error.contains("checkout identity changed") && !error.contains("P207_BOUND_BODY"));
+    }
+    let reader = Store::open_read_only(&db)?;
+    assert_eq!(reader.snapshot("fresh")?.unwrap(), primary);
+    assert_eq!(reader.snapshot("other")?.unwrap(), foreign);
+    s.finish().await;
+    wrong.finish().await;
+    Ok(())
+}

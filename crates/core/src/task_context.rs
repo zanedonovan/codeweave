@@ -126,6 +126,34 @@ pub enum CheckoutSample {
 }
 pub(crate) type CheckoutReader<'a> = dyn FnMut(&str, &str) -> Result<CheckoutSample> + 'a;
 
+/// Reuse the same digest and protected-file authority for local verified projections.
+pub(crate) fn checkout_text(
+    db: &Connection,
+    repo: &str,
+    p: &str,
+    read: &mut CheckoutReader<'_>,
+) -> Result<std::result::Result<String, Value>> {
+    use crate::archive_observation::{checkout_digest, CheckoutDigest};
+    use sha2::{Digest, Sha256};
+    let digest = match checkout_digest(db, repo, p)? {
+        CheckoutDigest::NotIndexed => return Ok(Err(json!({"available":false,"reason":"file not indexed"}))),
+        CheckoutDigest::Withheld => return Ok(Err(json!({"available":false,"reason":"configuration values withheld"}))),
+        CheckoutDigest::Available(hash) => hash,
+    };
+    let sample = read(p, &digest)?;
+    let text = match sample {
+        CheckoutSample::Matched(text) => text,
+        CheckoutSample::Absent => return Ok(Err(json!({"available":false,"checkoutEvidence":"absent","reason":"indexed checkout file absent"}))),
+        CheckoutSample::Drifted => return Ok(Err(json!({"available":false,"checkoutEvidence":"drifted","reason":"checkout source differs from indexed digest; sync first"}))),
+        CheckoutSample::TooLarge => return Ok(Err(json!({"available":false,"reason":"checkout file exceeds context source limit"}))),
+        CheckoutSample::AttemptLimit => return Ok(Err(json!({"available":false,"reason":"checkout source attempt limit"}))),
+    };
+    ensure!(text.len() <= FILE_BOUND, "checkout sample exceeds context source limit");
+    ensure!(format!("{:x}", Sha256::digest(text.as_bytes())) == digest,
+        "checkout sample differs from indexed digest");
+    Ok(Ok(text))
+}
+
 pub(crate) fn checkout_source(
     db: &Connection,
     repo: &str,
@@ -133,8 +161,6 @@ pub(crate) fn checkout_source(
     budget: usize,
     read: &mut CheckoutReader<'_>,
 ) -> Result<Value> {
-    use crate::archive_observation::{checkout_digest, CheckoutDigest};
-    use sha2::{Digest, Sha256};
     let p = &n.file_path;
     if !display_source_allowed(p, &n.language) {
         return Ok(json!({"available":false,"reason":"configuration values withheld"}));
@@ -144,22 +170,10 @@ pub(crate) fn checkout_source(
     if start == 0 || end < start {
         return Ok(json!({"available":false,"reason":"invalid indexed span"}));
     }
-    let digest = match checkout_digest(db, repo, p)? {
-        CheckoutDigest::NotIndexed => return Ok(json!({"available":false,"reason":"file not indexed"})),
-        CheckoutDigest::Withheld => return Ok(json!({"available":false,"reason":"configuration values withheld"})),
-        CheckoutDigest::Available(hash) => hash,
+    let text = match checkout_text(db, repo, p, read)? {
+        Ok(text) => text,
+        Err(disposition) => return Ok(disposition),
     };
-    let sample = read(p, &digest)?;
-    let text = match sample {
-        CheckoutSample::Matched(text) => text,
-        CheckoutSample::Absent => return Ok(json!({"available":false,"checkoutEvidence":"absent","reason":"indexed checkout file absent"})),
-        CheckoutSample::Drifted => return Ok(json!({"available":false,"checkoutEvidence":"drifted","reason":"checkout source differs from indexed digest; sync first"})),
-        CheckoutSample::TooLarge => return Ok(json!({"available":false,"reason":"checkout file exceeds context source limit"})),
-        CheckoutSample::AttemptLimit => return Ok(json!({"available":false,"reason":"checkout source attempt limit"})),
-    };
-    ensure!(text.len() <= FILE_BOUND, "checkout sample exceeds context source limit");
-    ensure!(format!("{:x}", Sha256::digest(text.as_bytes())) == digest,
-        "checkout sample differs from indexed digest");
     if text.lines().count() < end {
         return Ok(json!({"available":false,"reason":"invalid indexed span","checkoutEvidence":"matched"}));
     }

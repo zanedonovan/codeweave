@@ -81,13 +81,14 @@ impl Catalog {
     }
     #[cfg(test)]
     pub fn list(&self, files: Option<u64>) -> Vec<rmcp::model::Tool> {
-        self.list_scoped(files, false, false)
+        self.list_scoped(files, false, false, false)
     }
     pub fn list_scoped(
         &self,
         files: Option<u64>,
         path_alias: bool,
         exact_alias: bool,
+        verified_source: bool,
     ) -> Vec<rmcp::model::Tool> {
         use rmcp::model::{Tool, ToolAnnotations};
         NAMES
@@ -96,7 +97,7 @@ impl Catalog {
             .filter(|n| !self.adaptive || files.is_none_or(|f| f>=500) || matches!(**n,"explore"|"node"|"search"|"list_repos"))
             .map(|&name| {
                 let (desc, mut properties, required) = schema(name);
-                if !path_alias && !exact_alias {
+                if (verified_source && matches!(name, "node" | "explore")) || (!path_alias && !exact_alias) {
                     properties.remove("projectPath");
                 } else if exact_alias {
                     if let Some(alias) = properties.get_mut("projectPath") {
@@ -433,7 +434,7 @@ mod validation_tests {
     fn project_path_visibility_is_a_per_session_projection_not_a_shared_grant() {
         let catalog = Catalog::new(Some("search,list_repos")).unwrap();
         for bound in [true, false, true] {
-            let tools = catalog.list_scoped(None, bound, false);
+            let tools = catalog.list_scoped(None, bound, false, false);
             assert_eq!(tools.len(), 2);
             let graph = serde_json::to_value(&tools[0]).unwrap();
             let registry = serde_json::to_value(&tools[1]).unwrap();

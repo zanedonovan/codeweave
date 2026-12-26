@@ -73,6 +73,7 @@ pub use index_catalog::{
 pub mod dynamic_sites;
 
 mod archive_observation;
+mod verified_navigation;
 pub use archive_observation::{IndexedSource, ScanEnd, MAX_OBSERVED_SOURCE_BYTES};
 
 mod maintenance;

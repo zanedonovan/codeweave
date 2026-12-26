@@ -68,7 +68,7 @@ impl Process {
     }
 }
 
-fn command(db: &Path) -> Command {
+fn command_at(root: &Path) -> Command {
     let mut command = Command::new(env!("CARGO_BIN_EXE_codeweave"));
     for (key, _) in std::env::vars_os() {
         if ["SPANNERCG_", "CODEWEAVE_", "GOOGLE_", "CLOUDSDK_", "GIT_"]
@@ -78,16 +78,54 @@ fn command(db: &Path) -> Command {
             command.env_remove(key);
         }
     }
-    let root = db.parent().unwrap();
     command
-        .arg("--db")
-        .arg(db)
         .current_dir(root)
         .env("HOME", root)
         .env("XDG_CONFIG_HOME", root)
         .env("XDG_CACHE_HOME", root)
         .env("GIT_CONFIG_GLOBAL", "/dev/null");
     command
+}
+
+fn command(db: &Path) -> Command {
+    let mut command = command_at(db.parent().unwrap());
+    command.arg("--db").arg(db);
+    command
+}
+
+#[test]
+fn explicit_checkout_source_refuses_missing_selection_or_conflicting_profiles_before_stdio() {
+    let d = tempfile::tempdir().unwrap();
+    let db = d.path().join("absent.sqlite");
+    let root = d.path().to_str().unwrap();
+    let cases: &[(&[&str], bool, bool, &str)] = &[
+        (&["--project-root", root], true, true, "--mcp"),
+        (&["--mcp"], true, true, "--project-root"),
+        (&["--project-root", root, "--mcp"], false, true, "requires explicit --db and --repo"),
+        (&["--project-root", root, "--mcp"], true, false, "requires explicit --db and --repo"),
+        (&["--project-root", root, "--mcp", "--source-freshness"], true, true, "cannot be used with"),
+        (&["--project-root", root, "--mcp", "--local-navigation"], true, true, "cannot be used with"),
+        (&["--project-root", root, "--mcp", "--worktree-start", root], true, true, "cannot be used with"),
+        (&["--project-root", root, "--mcp"], true, true, "requires an existing archive"),
+    ];
+    for &(flags, explicit_db, explicit_repo, expected) in cases {
+        let mut cmd = command_at(d.path());
+        if explicit_db {
+            cmd.arg("--db").arg(&db);
+        }
+        if explicit_repo {
+            cmd.args(["--repo", "fresh"]);
+        }
+        let mut child = Process::spawn(
+            cmd.args(["serve", "--checkout-source"]).args(flags).env(TIMEOUT, "60")
+        );
+        let _writer = child.0.stdin.take().unwrap();
+        assert!(!child.wait().success(), "{flags:?}");
+        let (stdout, stderr) = child.output();
+        assert!(stdout.is_empty() && stderr.contains(expected), "{flags:?}: {stderr}");
+        assert!(!stderr.contains("No MCP traffic since startup"));
+        assert!(!db.exists() && !d.path().join(".spannercg/index.sqlite3").exists());
+    }
 }
 
 #[test]
