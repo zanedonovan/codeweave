@@ -92,14 +92,16 @@ class RuntimeRegistry(unittest.TestCase):
                     expected=expected,assertion_spans=spans,driver_sha256=self.drivers,report={'upstream':F.Q.PIN,F.report_key(profile):F.binding_hash(profile,binding),'cases':rows},lanes=lanes)
         if profile=='project_config':
             bundle['reference_build']=self.build;bundle['report'].update(package_sha256=F.Q.sha(self.config_package),reference_launcher_sha256=self.build['dist_files']['bin/codegraph.js']['sha256'])
-        if F.is_probe(profile):
+        if F.is_extraction(profile):
             bundle['extraction_audit']={'synthetic':True};bundle['report'].update(source_sha256=spec['sources']['extraction'],scope='candidate-library-probe (not packaged CLI)')
+        if F.is_route(profile):
+            bundle['route_audit']={'synthetic':True};bundle['report'].update(source_sha256=spec['sources'],scope='candidate-route-probe (not packaged CLI or extraction probe)')
         if F.is_graph(profile):
             bundle['graph_audit']={'synthetic':True};bundle['report'].update(source_sha256=spec['sources'],scope='archive-cli; source-driven project graph navigation (not library probe)')
         return bundle,sites
 
     def validate(self,profile,bundle,sites,other=(),subject=None):
-        with patch.object(F,'input_fence',return_value=self.fence),patch.object(F,'driver_hashes',return_value=self.drivers),patch.object(F,'assertion_spans',return_value=bundle['assertion_spans']),patch.dict(F.PACKAGE,{'package.json':F.Q.sha(self.config_package)}),patch.object(F,'extraction_audit',return_value={'synthetic':True}),patch.object(F,'graph_audit',return_value={'synthetic':True}):
+        with patch.object(F,'input_fence',return_value=self.fence),patch.object(F,'driver_hashes',return_value=self.drivers),patch.object(F,'assertion_spans',return_value=bundle['assertion_spans']),patch.dict(F.PACKAGE,{'package.json':F.Q.sha(self.config_package)}),patch.object(F,'extraction_audit',return_value={'synthetic':True}),patch.object(F,'graph_audit',return_value={'synthetic':True}),patch.object(F,'route_audit',return_value={'synthetic':True}):
             return F.validate(bundle,profile=profile,stamp=self.stamp,member=subject if F.is_probe(profile) else self.member,sites=sites,other=other,up=self.up,exe=self.exe,reference_build=self.build if profile=='project_config' else None)
 
     def test_library_probe_raw_red_noassert_and_subject_isolation(self):
@@ -133,6 +135,32 @@ class RuntimeRegistry(unittest.TestCase):
                 else:subject=dict(binding,member_sha256=self.member['member_sha256']);x['subject']=subject
                 with self.subTest(mode=mode),self.assertRaises((ValueError,KeyError)):
                     self.validate(profile,x,s,other,subject)
+
+    def test_route_probe_raw_red_and_role_custody(self):
+        profile='routes-synthetic-test'
+        e=[dict(file='frameworks.test.ts',line=l,title=t,expect_sites=1,condition=None,parameter_id=None,parameter_origin=None) for l,t in [(52,'Synthetic red'),(71,'Synthetic green')]]
+        spec=dict(F.PROFILES['routes-python-js'],sites={'frameworks':[52,71]},count=2,declarations=2,manifest=F.Q.sha(F.canonical(sorted(e,key=lambda r:(r['file'],r['title'])))))
+        binding={'scope':'candidate-route-probe','probe_sha256':'6'*64,'stamp':self.stamp}
+        matchers={('frameworks.test.ts',r['line']):[{'matcher_start':[r['line']+1,5],'matcher_end':[r['line']+1,12]}] for r in e}
+        failure={'Synthetic red':'AssertionError: expected 0 to be 1\n at /tmp/runtime-fixture/native/__tests__/frameworks.test.ts:53:5'}
+        with patch.dict(F.PROFILES,{profile:spec}):
+            b,sites=self.fixture(profile,failure,e,matchers,binding)
+            accepted,excluded=self.validate(profile,b,sites,subject=binding)
+            self.assertEqual(len(accepted),2);self.assertEqual(len(excluded),0)
+            self.assertEqual(accepted['__tests__/frameworks.test.ts',52]['native_raw'],'failed')
+            self.assertTrue(all(v['profile'].endswith('-runtime-route-probe') for v in accepted.values()))
+            for mode in ('wrong-audit','wrong-scope','wrong-source','source-fallback','double-subject','wrong-alias','other-probe'):
+                x=copy.deepcopy(b);subject=binding
+                if mode=='wrong-audit':x['route_audit']={'synthetic':False}
+                elif mode=='wrong-scope':x['report']['scope']='candidate-library-probe (not packaged CLI)'
+                elif mode=='wrong-source':x['report']['source_sha256']={}
+                elif mode=='source-fallback':x['lanes'][1]['source_inventory']={'native_source_absent':False}
+                elif mode=='double-subject':x['member']=self.member
+                elif mode=='other-probe':subject=dict(binding,scope='candidate-library-probe');x['subject']=subject
+                else:
+                    raw=x['lanes'][1]['raw'];cfg=json.loads(F.unblob(raw['vitest.config.mjs']).decode().removeprefix('export default '));cfg['resolve']['alias'].pop();raw['vitest.config.mjs']=encoded(b'export default '+F.canonical(cfg))
+                with self.subTest(mode=mode),self.assertRaises((ValueError,KeyError)):
+                    self.validate(profile,x,sites,subject=subject)
 
     def test_graph_archive_raw_boundary_no_probe_credit(self):
         profile='graph-synthetic-test'

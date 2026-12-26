@@ -4,6 +4,7 @@ import argparse,json,os,subprocess,sys
 from pathlib import Path
 import whole_body as Q
 import library_probe
+import route_probe
 import body_controls,run_body_controls,body_dialect,run_body_dialect
 
 def commands(up,cli,probe,out):
@@ -15,12 +16,20 @@ def commands(up,cli,probe,out):
         "resolution-bodies":[base/"resolution_bodies/run.py",up,cli,out/"resolution-bodies.json","--strict"],
     }
 
+def record_route_error(out,error):
+    # Optional failure cannot discard the already qualified mandatory report.
+    # A partial receipt is not a valid route subject, even if the sidecar fails.
+    try:(out/route_probe.RECEIPT).unlink(missing_ok=True)
+    except OSError:pass
+    try:(out/route_probe.ERROR).write_text(json.dumps({'error':str(error)})+'\n')
+    except OSError as write_error:print(f'Optional route receipt unavailable: {write_error}',file=sys.stderr)
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     for k in ("upstream","candidate","binary","probe","out"):p.add_argument("--"+k,type=Path,required=True)
     p.add_argument("--scala-jars",type=Path,required=True,help="Directory containing both exact hash-pinned compilers")
     p.add_argument("--commit",required=True)
-    for k in ("cargo-log","archive","checksums"):p.add_argument("--"+k,type=Path)
+    for k in ("cargo-log","archive","checksums","route-probe","route-cargo-log","route-build-rc"):p.add_argument("--"+k,type=Path)
     mode=p.add_mutually_exclusive_group()
     mode.add_argument("--diagnostic",action="store_true",help="Local artifacts only; never qualifies an uploaded candidate")
     mode.add_argument("--linux-qa",action="store_true",help="Explicit current single-target Linux QA archive; never qualifies release")
@@ -42,6 +51,17 @@ def main():
         return p
     pre=provenance()
     (out/"provenance.json").write_text(json.dumps(pre,indent=2)+"\n")
+    optional_route=None
+    if not a.diagnostic:
+        try:
+            Q.need(a.route_probe and a.route_cargo_log and a.route_build_rc,'route example build inputs unavailable')
+            marker=Path(os.environ['RUNNER_TEMP']).resolve(strict=True)/'route-build-rc'
+            Q.need(a.route_build_rc==marker,'wrong route build marker path')
+            rc=library_probe.read_bytes(marker,128)
+            Q.need(rc==b'0\n','route example build did not complete successfully')
+            optional_route=route_probe.capture(a.route_probe,a.route_cargo_log,pre)
+        except (ValueError,TypeError,KeyError,OSError,RuntimeError,subprocess.SubprocessError) as error:
+            record_route_error(out,error)
     reports={};exits={};failures=[]
     for name,args in commands(up,cli,probe,out).items():
         with (out/(name+".log")).open("w") as stream:
@@ -68,11 +88,15 @@ def main():
     if a.diagnostic or a.linux_qa:result["release_gate_pass"]=False
     Q.need(provenance()==pre,"candidate artifacts or source changed while measuring")
     Q.clean_revision(up,Q.PIN);Q.source_hashes(up)
+    (out/"decision.json").write_text(json.dumps(result,indent=2)+"\n")
     if not a.diagnostic:
         try:library_probe.stage(out,pre,probe,a.cargo_log.resolve())
         except (ValueError,TypeError,KeyError,OSError,RuntimeError,subprocess.SubprocessError) as error:
             (out/"library-probe-error.json").write_text(json.dumps({"error":str(error)})+"\n")
-    (out/"decision.json").write_text(json.dumps(result,indent=2)+"\n")
+    if optional_route is not None:
+        try:route_probe.stage(out,pre,a.route_probe,a.route_cargo_log,optional_route)
+        except (ValueError,TypeError,KeyError,OSError,RuntimeError,subprocess.SubprocessError) as error:
+            record_route_error(out,error)
     print(f"Raw all-335 pass={result['raw_pass']}; individually confirmed={len(result['semantic_qualifications'])}; remaining actual body failures={len(result['remaining'])}; release gate={result['release_gate_pass']}")
     return int(not result["selected_source_semantics_pass"]) if a.linux_qa else int(not result["release_gate_pass"])
 if __name__=="__main__": raise SystemExit(main())

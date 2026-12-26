@@ -51,7 +51,7 @@ class LibraryProbeCustody(unittest.TestCase):
     def test_literal_shards_distinct_and_total(self):
         profiles=S.profiles();self.assertEqual([x['count'] for x in profiles.values()],[82,50,60,62])
         self.assertEqual(len({l for p in profiles.values() for l in p['sites']['extraction']}),254)
-        self.assertEqual(set(profiles),{k for k in F.PROFILES if F.is_probe(k)})
+        self.assertEqual(set(profiles),{k for k in F.PROFILES if F.is_extraction(k)})
         self.assertTrue(all(x['sources']['extraction']==S.SOURCE and x['subject']=='library-probe' for x in profiles.values()))
         wrong=dict(S.SHARDS);wrong['extract-cpp-more']=(wrong['extract-imports'][0],wrong['extract-cpp-more'][1])
         with patch.object(S,'SHARDS',wrong),self.assertRaises(ValueError):S.profiles()

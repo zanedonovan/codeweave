@@ -1,0 +1,4 @@
+- [x] Select and audit four exact source-local framework/Drupal manifests, 115 disjoint candidates.
+- [x] Implement the independent bounded route producer, role custody, source adapter and checkpointed collector.
+- [x] Execute guarded static/synthetic/mutation controls, independent read-only review and strict OpenSpec.
+- [ ] Publish verified QA code and execute current actual hosted route replay; count only qualified pairs.

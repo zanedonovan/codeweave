@@ -429,7 +429,7 @@ jobs:
     if: (github.event_name == 'workflow_dispatch' && (inputs.strict_acceptance || inputs.stage_draft)) || (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/qa/reference-'))
     needs: [verify]
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 110
     env:
       RUSTUP_TOOLCHAIN: '1.100.1'
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'
@@ -480,6 +480,13 @@ jobs:
           chmod 700 "$RUNNER_TEMP/body-cli"
           echo "BODY_ARCHIVE=$archive" >> "$GITHUB_ENV"
           CARGO_TARGET_DIR="$RUNNER_TEMP/body-build" cargo build --locked --release -p cg-extract --example portable_body_probe --message-format=json > "$RUNNER_TEMP/body-cargo.jsonl"
+          # Optional independent source-local route probe; never replaces the mandatory extraction example.
+          rc=0
+          rustc -vV > "$RUNNER_TEMP/route-rustc.txt" || rc=$?
+          if [[ "$rc" == 0 ]]; then
+            CARGO_TARGET_DIR="$RUNNER_TEMP/body-build" timeout --kill-after=30s 900s cargo build --locked --release -p cg-indexer --example inspect_routes --message-format=json > "$RUNNER_TEMP/route-cargo.jsonl" || rc=$?
+          fi
+          printf '%s\n' "$rc" > "$RUNNER_TEMP/route-build-rc" || true
       - name: Require 335 paired original bodies and preserve qualified extraction probe
         shell: bash
         run: |
@@ -496,7 +503,9 @@ jobs:
           fi
           python3 -B verification/quality/run_whole_bodies.py --upstream "$PWD/.body-reference" --candidate "$PWD" --commit "$GITHUB_SHA" \
             --archive "$BODY_ARCHIVE" --checksums "$checksums" --binary "$RUNNER_TEMP/body-cli" --scala-jars "$RUNNER_TEMP/scala-compilers" \
-            --probe "$RUNNER_TEMP/body-build/release/examples/portable_body_probe" --cargo-log "$RUNNER_TEMP/body-cargo.jsonl" --out "$RUNNER_TEMP/body-evidence" "${qa_args[@]}"
+            --probe "$RUNNER_TEMP/body-build/release/examples/portable_body_probe" --cargo-log "$RUNNER_TEMP/body-cargo.jsonl" \
+            --route-probe "$RUNNER_TEMP/body-build/release/examples/inspect_routes" --route-cargo-log "$RUNNER_TEMP/route-cargo.jsonl" --route-build-rc "$RUNNER_TEMP/route-build-rc" \
+            --out "$RUNNER_TEMP/body-evidence" "${qa_args[@]}"
       - name: Bind raw evidence to this candidate workflow attempt
         if: always()
         shell: bash
@@ -527,7 +536,7 @@ jobs:
     if: ${{ !cancelled() && ((github.event_name == 'workflow_dispatch' && (inputs.strict_acceptance || inputs.stage_draft)) || (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/qa/reference-'))) && needs.verify.result == 'success' }}
     needs: [verify, whole-bodies]
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 160
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:

@@ -39,10 +39,11 @@ def producer_paths(probe,log):
     root=Path(os.environ['RUNNER_TEMP']).resolve(strict=True)
     Q.need(probe==root/'body-build/release/examples/portable_body_probe' and log==root/'body-cargo.jsonl','unexpected actual Cargo staging path')
 @contextmanager
-def held_producer_probe(path):
+def held_producer_probe(path, *, example="portable_body_probe"):
     # Cargo may link its own example outputs; only this exact verified producer path is allowed.
     root=Path(os.environ['RUNNER_TEMP']).resolve(strict=True)
-    Q.need(path==root/'body-build/release/examples/portable_body_probe','not the confined producer example')
+    Q.need(example in ('portable_body_probe','inspect_routes'),'unknown producer example')
+    Q.need(path==root/'body-build/release/examples'/example,'not the confined producer example')
     def named():
         st=path.lstat();Q.need(path.resolve(strict=True)==path and stat.S_ISREG(st.st_mode) and st.st_nlink>=1 and 0<st.st_size<=PROBE_LIMIT,'unsafe producer example');return custody.archive_stat(st)
     before=named()
@@ -50,14 +51,14 @@ def held_producer_probe(path):
         Q.need(custody.archive_stat(os.fstat(stream.fileno()))==before,'producer example changed before open')
         yield stream
         Q.need(custody.archive_stat(os.fstat(stream.fileno()))==before==named(),'producer example changed during read')
-def producer_digest(path):
+def producer_digest(path, *, example="portable_body_probe"):
     h=hashlib.sha256()
-    with held_producer_probe(path) as stream:
+    with held_producer_probe(path,example=example) as stream:
         for chunk in custody.chunks(stream):h.update(chunk)
     return h.hexdigest()
-def copy_producer_probe(source,target,expected):
+def copy_producer_probe(source,target,expected, *, example="portable_body_probe"):
     h=hashlib.sha256()
-    with held_producer_probe(source) as stream,target.open('xb') as out:
+    with held_producer_probe(source,example=example) as stream,target.open('xb') as out:
         for chunk in custody.chunks(stream):h.update(chunk);out.write(chunk)
     Q.need(h.hexdigest()==expected==held_digest(target,PROBE_LIMIT),'producer example transfer mismatch')
 def check_cargo(raw,prov,root,probe):
