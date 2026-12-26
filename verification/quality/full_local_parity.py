@@ -13,6 +13,7 @@ import subprocess
 import sys
 import fresh_sync
 import fresh_navigation
+import fresh_runtime_matrix
 import body_controls
 import body_dialect
 import whole_body as Q
@@ -138,11 +139,16 @@ def main():
         result.update(report(sites,observed|nav_pairs))
         result['bounded_paired_declarations']=len(observed)+len(nav_pairs)
         result['navigation_counts']={'declarations':len(nav_pairs),'invocations':sum(len(v['invocations']) for v in nav_pairs.values()),'native_raw_pass':sum(r['native']['status']=='passed' for r in navigation['report']['cases'])}
+        observed |= nav_pairs
+        observed,bundles=fresh_runtime_matrix.collect(a.upstream,a.binary,binding,stamp,sites,observed)
+        result['fresh_runtime_matrix']=bundles
+        result.update(report(sites,observed))
+        result['bounded_paired_declarations']=len(observed)
 
 
     except (ValueError,TypeError,KeyError,OSError,subprocess.SubprocessError) as err:
         result['error']=str(err)
     a.out.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
-    print(json.dumps({k:v for k,v in result.items() if k not in ('sites','receipt_sha256')},ensure_ascii=False))
+    print(json.dumps({k:v for k,v in result.items() if k not in ('sites','receipt_sha256','fresh_runtime_matrix')},ensure_ascii=False))
     return 1
 if __name__=='__main__':raise SystemExit(main())
