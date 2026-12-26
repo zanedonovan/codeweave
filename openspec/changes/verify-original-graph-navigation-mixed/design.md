@@ -1,0 +1,3 @@
+## Producer identity
+
+The existing graph_query_probe example requires verification-probes. Bind its exact compiler artifact, confined producer path, source objects, compiler and successful exit, held binary bytes, and exact candidate archive/run/attempt. Do not accept the extraction, route, or core query binary in its place. Optional roles remain independent. No workflow launch or original-body pairing is introduced in this preparatory slice; a separate mixed consumer must require both binaries, exact source and actual assertion qualification, and preserve earlier checkpoints before any of the 27 declarations can be admitted.
