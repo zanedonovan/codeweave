@@ -2361,3 +2361,133 @@ async fn local_omit_success_is_error_preserves_typed_results_and_failures() -> R
     }
     Ok(())
 }
+
+#[tokio::test]
+async fn local_navigation_active_cancellation_withholds_completed_read_and_drains() -> Result<()> {
+    use crate::local_navigation_cli::McpRequest;
+    use tokio::sync::oneshot;
+
+    let fixture = Fixture::new(false, false)?;
+    let before = archive_bytes(&fixture.db)?;
+    let (revision, query, expected) = {
+        let reader = Store::open_read_only(&fixture.db)?;
+        let root = id(&reader.snapshot("r")?.unwrap(), "main");
+        let view = reader.read_view()?;
+        let graph = view.local_graph("r")?;
+        let query = json!({"operation":"bfs","id":root,"options":{"maxDepth":0}});
+        let expected = oracle(&graph, &query)?;
+        assert!(has_node(&expected, &root));
+        (graph.revision.clone(), query, expected)
+    }; // No live reader/view when finally comparing raw archive bytes.
+
+    let slots = Arc::new(Semaphore::new(1));
+    let local = handler(&fixture.db, "r", None, false, true, slots.clone());
+    let parent = CancellationToken::new();
+    let request = McpRequest::decode(args(&revision, &query))?;
+    let (ready, entered) = oneshot::channel::<Value>();
+    let (release, held) = std::sync::mpsc::channel::<()>();
+    let (finished, exited_read) = oneshot::channel::<bool>();
+    let active = local.clone();
+    let caller = parent.clone();
+    let mut task = tokio::spawn(async move {
+        active
+            .run_local_request(caller, move |store, repo, stopped| {
+                assert_eq!(repo, "r");
+                let read_stop = stopped.clone();
+                let text = request.execute(store, repo, move || read_stop.is_cancelled())?;
+                let actual: Value = serde_json::from_str(&text)?;
+                ready
+                    .send(actual)
+                    .map_err(|_| anyhow::anyhow!("active read observer dropped"))?;
+                // Barrier after the real indexed query, before its response leaves
+                // the actual application handler. Cancellation is driven outside.
+                held.recv_timeout(Duration::from_secs(8))?;
+                finished
+                    .send(stopped.is_cancelled())
+                    .map_err(|_| anyhow::anyhow!("worker exit observer dropped"))?;
+                Ok(text)
+            })
+            .await
+    });
+
+    let observed = tokio::time::timeout(Duration::from_secs(5), entered)
+        .await
+        .expect("actual active local read reached barrier")
+        .expect("actual local read reply");
+    // Save checks until after cleanup where possible; mutation must not leave a
+    // blocked worker, even if cancellation never completes before release.
+    let permits_at_read = slots.available_permits();
+    parent.cancel();
+    let before_release = tokio::time::timeout(Duration::from_secs(2), &mut task).await;
+    let permits_at_cancel = slots.available_permits();
+    release.send(())?;
+    let worker_noticed_cancel = tokio::time::timeout(Duration::from_secs(5), exited_read)
+        .await
+        .expect("worker reached return after release")
+        .expect("worker cancellation state");
+    let late_completion = if before_release.is_err() {
+        // Selected cancellation-select mutant cannot strand the real worker.
+        Some(tokio::time::timeout(Duration::from_secs(5), task).await)
+    } else {
+        None
+    };
+    let permit = tokio::time::timeout(Duration::from_secs(5), slots.clone().acquire_owned())
+        .await
+        .expect("blocking worker returned active permit")
+        .expect("active semaphore remained open");
+    drop(permit);
+
+    if let Some(late) = late_completion {
+        let _ = late
+            .expect("late handler task drained after release")
+            .expect("late handler task panicked");
+    }
+    assert_eq!(
+        observed, expected,
+        "real indexed read at cancellation barrier"
+    );
+    assert_eq!(permits_at_read, 0, "active read did not own permit");
+    assert_eq!(
+        permits_at_cancel, 0,
+        "cancelled active read released permit early"
+    );
+    assert!(
+        worker_noticed_cancel,
+        "active worker did not observe parent cancellation"
+    );
+    let err = before_release
+        .expect("active cancellation must complete before worker release")
+        .expect("handler task panicked")
+        .expect_err("cancelled active read leaked a completed tool response");
+    assert_eq!(err.code, ErrorCode::INTERNAL_ERROR);
+    assert_eq!(err.message.as_ref(), "request cancelled");
+    assert!(
+        err.data.is_none(),
+        "cancellation must not carry a response payload"
+    );
+    assert_eq!(slots.available_permits(), 1);
+
+    // Reuse exact handler/archive/revision and real application query.
+    let next = McpRequest::decode(args(&revision, &query))?;
+    let complete = tokio::time::timeout(
+        Duration::from_secs(5),
+        local.run_local_request(CancellationToken::new(), move |store, repo, stopped| {
+            next.execute(store, repo, move || stopped.is_cancelled())
+        }),
+    )
+    .await
+    .expect("same handler recovers after active worker drain")
+    .expect("follow-up local read");
+    let CallToolResponse::Complete(reply) = complete else {
+        panic!("follow-up local read did not complete");
+    };
+    let got: Value = serde_json::from_str(&one_text(reply, false))?;
+    assert_eq!(got, expected, "same handler changed indexed navigation");
+    assert_eq!(slots.available_permits(), 1);
+    {
+        let reader = Store::open_read_only(&fixture.db)?;
+        assert_eq!(reader.revision("r")?.as_deref(), Some(revision.as_str()));
+    }
+    unchanged(&fixture.db, before)?;
+    Ok(())
+}

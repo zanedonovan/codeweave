@@ -1,0 +1,3 @@
+## Design
+
+Use the existing normal four-file indexed fixture and direct SDK oracle. The actual McpRequest decode/execute through GraphHandler::run_local_request computes the graph result before a channel barrier. Cancel the parent before release, require exact INTERNAL_ERROR and cancelled message without payload, verify active permit remains held, release and observe the worker's cancellation and return. A bounded cleanup path drains the late-mutant handler and semaphore before the intended failure assertion. The same handler and exact revision must return the same subsequent query; compare archive bytes only after all worker/read views exit. No sleeps, injected production hooks, new wire-transport claim, or inferred coverage gain.

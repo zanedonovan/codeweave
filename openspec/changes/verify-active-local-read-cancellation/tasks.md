@@ -1,0 +1,4 @@
+- [x] Add source-based deterministic active local read cancellation control.
+- [x] Independent read-only prebuild review and actual targeted test (1/1).
+- [x] Selected compiled cancellation-select pending-future mutation caught after bounded release/drain; pristine restored full RPC module (20/20) includes existing generic and queued cancellation controls.
+- [x] Strict OpenSpec validation and factual QA changelog; independent final evidence review.
