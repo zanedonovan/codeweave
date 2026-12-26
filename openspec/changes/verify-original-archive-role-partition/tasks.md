@@ -1,0 +1,6 @@
+- [x] Diagnose the reported two preflight failures against exact published main131.
+- [x] Correct independent expected role membership and add complete registry and checkpoint regression coverage.
+- [x] Execute focused 3/3 and complete hosted-equivalent Python unittest gate 77/77 after pristine restoration.
+- [x] Mutation check: default archive collects all five optional synthesis profiles; exact ordered-call assertion fails and pristine restoration passes all 77 tests.
+- [x] Independent final read-only review and strict OpenSpec 264/264.
+- [ ] Fresh hosted replay; no acceptance or parity credit before actual observations.

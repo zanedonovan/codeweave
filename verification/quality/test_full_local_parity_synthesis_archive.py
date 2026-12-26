@@ -43,6 +43,62 @@ class SynthesisArchive(unittest.TestCase):
         self.assertEqual(checkpoints[0][0],prior)
         self.assertTrue(all(o==prior|accepted for o,_ in checkpoints[1:]))
         self.assertEqual(bundles[first]['status'],'rejected')
+    def test_complete_registry_partitions_roles_and_preserves_every_checkpoint(self):
+        # Expected roles come from independent profile registries, not the
+        # collector's classification predicates. The four legacy profiles
+        # are explicit and use the original archive subject.
+        import extraction_shards,framework_archive_profiles,route_shards
+        import source_utility_shards,core_query_shards,preparse_utility_shards
+        roles=(
+            (F.collect,{'receiver','value','project_policy','project_config'}|set(G.profiles())|set(framework_archive_profiles.profiles())),
+            (F.collect_probe,set(extraction_shards.profiles())),
+            (F.collect_route,set(route_shards.profiles())),
+            (F.collect_utility,set(source_utility_shards.profiles())),
+            (F.collect_core,set(core_query_shards.profiles())),
+            (F.collect_preparse,set(preparse_utility_shards.profiles())),
+            (F.collect_synthesis,set(S.profiles())),
+        )
+        self.assertEqual(set().union(*(selected for _,selected in roles)),set(F.PROFILES))
+        self.assertEqual(sum(len(selected) for _,selected in roles),len(F.PROFILES))
+        prior={('already-paired',1):{'native_raw':'passed'}}
+        for collect,selected in roles:
+            with self.subTest(role=collect.__name__):
+                order=[k for k in F.PROFILES if k in selected]
+                self.assertGreaterEqual(len(order),2)
+                accepted={k:{('synthetic-'+k,2):{'native_raw':'failed' if i==1 else 'passed'}}
+                          for i,k in enumerate(order) if i not in (0,2)}
+                expected=dict(prior)
+                expectations=[]
+                for k in order:
+                    expected.update(accepted.get(k,{}))
+                    expectations.append(dict(expected))
+                start=dict(prior)
+                checkpoints=[]
+                def measure(profile,*args):
+                    if profile==order[0]:
+                        raise ValueError('synthetic transport refusal')
+                    return {'profile':profile,'status':'complete'}
+                def validate(bundle,**kwargs):
+                    if bundle['profile'] not in accepted:
+                        raise ValueError('synthetic no credit')
+                    return accepted[bundle['profile']],{}
+                with patch.object(F,'measure',side_effect=measure) as measured,patch.object(F,'validate',side_effect=validate) as validated:
+                    observed,bundles=collect(None,None,{}, {}, {}, prior,checkpoint=lambda o,b:checkpoints.append((dict(o),tuple(b))))
+                # Check invocations outside the collector's exception handler:
+                # an unwanted lane may be caught inside it, but never hidden here.
+                self.assertEqual([call.args[0] for call in measured.call_args_list],order)
+                self.assertEqual([call.kwargs['profile'] for call in validated.call_args_list],order)
+                self.assertEqual(list(bundles),order)
+                self.assertEqual([rows for rows,_ in checkpoints],expectations)
+                self.assertEqual([names for _,names in checkpoints],[tuple(order[:i+1]) for i in range(len(order))])
+                self.assertEqual(prior,start)
+                self.assertEqual(observed,expectations[-1])
+                self.assertEqual(bundles[order[0]]['status'],'rejected')
+                self.assertEqual(bundles[order[0]]['error'],'synthetic transport refusal')
+                for i,k in enumerate(order):
+                    self.assertEqual('qualification_error' in bundles[k],i in (0,2))
+                prior=observed
+
     def test_source_pin_refuses_before_node_execution(self):
         with tempfile.TemporaryDirectory() as work:
             root=Path(work);d=root/'__tests__';d.mkdir();(d/'arkts-resolution.test.ts').write_text('unreviewed')

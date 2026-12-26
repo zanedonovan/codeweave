@@ -5,6 +5,7 @@ import library_probe as L
 import route_probe as R
 import route_shards as S
 import extraction_shards as E
+import synthesis_archive_profiles as SA
 import fresh_runtime_matrix as F
 class RouteProbeCustody(unittest.TestCase):
     def test_exact_route_transfer_and_wrong_substitutions(self):
@@ -109,7 +110,7 @@ class RouteProbeCustody(unittest.TestCase):
     def test_failed_roles_do_not_erase_earlier_pairs(self):
         prior={('already-paired',1):{'native_raw':'passed'}}
         for role,collect,selected in (
-            ('archive',F.collect,{k for k in F.PROFILES if not F.is_probe(k)}),
+            ('archive',F.collect,{k for k in F.PROFILES if not F.is_probe(k)}-set(SA.profiles())),
             ('extraction',F.collect_probe,{k for k in F.PROFILES if F.is_extraction(k)}),
             ('route',F.collect_route,{k for k in F.PROFILES if F.is_route(k)})):
             first=next(k for k in F.PROFILES if k in selected)
@@ -122,10 +123,11 @@ class RouteProbeCustody(unittest.TestCase):
             def validate(bundle,**kwargs):
                 if bundle['status']!='complete':raise ValueError('synthetic unqualified')
                 return accepted,{}
-            with patch.object(F,'measure',side_effect=measure),patch.object(F,'validate',side_effect=validate):
+            with patch.object(F,'measure',side_effect=measure) as measured,patch.object(F,'validate',side_effect=validate):
                 observed,bundles=collect(None,None,{}, {}, {}, prior,checkpoint=lambda o,b:checkpoints.append((dict(o),tuple(b))))
             self.assertEqual(observed,prior|accepted)
             self.assertEqual(set(bundles),selected)
+            self.assertEqual([call.args[0] for call in measured.call_args_list],[k for k in F.PROFILES if k in selected])
             self.assertEqual(len(checkpoints),len(selected))
             self.assertTrue(all(o==prior|accepted for o,_ in checkpoints))
             self.assertTrue(all(b['status']=='rejected' and 'qualification_error' in b for k,b in bundles.items() if k!=first))
