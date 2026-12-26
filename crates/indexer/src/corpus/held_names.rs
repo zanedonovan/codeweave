@@ -19,6 +19,7 @@ pub(crate) enum Kind {
     #[cfg(target_os = "linux")]
     LuauSource,
     GoSource,
+    SwiftSource,
     ArkuiConfig,
     Directory,
     Policy,
@@ -167,6 +168,7 @@ mod sys {
             Kind::ArkuiSource => crate::arkts_package::route_source(path),
             Kind::LuauSource => crate::luau_relative::source_path(path),
             Kind::GoSource => crate::go_receivers::cross_source_path(path),
+            Kind::SwiftSource => swift_source_path(path),
             Kind::ArkuiConfig => path.rsplit('/').next().is_some_and(crate::arkts_package::route_config_name),
             Kind::Policy => {
                 matches!(path.rsplit('/').next(), Some(".gitignore" | ".ignore"))
@@ -361,6 +363,34 @@ pub(crate) fn read_go(dir: &Dir, path: &str, limit: u64) -> Option<(Vec<u8>, Sou
 #[cfg(not(target_os = "linux"))]
 pub(crate) fn read_go(_: &Dir, _: &str, _: u64) -> Option<(Vec<u8>, SourceStamp)> {
     None
+}
+/// Root manifest or a direct, canonically named target member only.
+pub(crate) fn swift_source_path(path: &str) -> bool {
+    if path == "Package.swift" {
+        return true;
+    }
+    let parts: Vec<_> = path.split('/').collect();
+    let ["Sources", target, leaf] = parts.as_slice() else { return false };
+    let Some(stem) = leaf.strip_suffix(".swift") else { return false };
+    let plain = |s: &str| {
+        !s.is_empty() && s.len() <= 128
+            && s.as_bytes()[0].is_ascii_alphabetic()
+            && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+    };
+    plain(target) && plain(stem)
+}
+pub(crate) fn read_swift(dir: &Dir, path: &str, expected: &Observation) -> Option<Vec<u8>> {
+    #[cfg(target_os = "linux")]
+    {
+        let limit = if path == "Package.swift" { 65536 } else { 262144 };
+        sys::read(dir, path, Kind::SwiftSource, Some(expected), limit)
+            .map(|(bytes, _)| bytes)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = (dir, path, expected);
+        None
+    }
 }
 pub(crate) fn read(dir: &Dir, path: &str, kind: Kind) -> Option<(Vec<u8>, SourceStamp)> {
     #[cfg(target_os = "linux")]

@@ -112,6 +112,7 @@ pub(crate) struct Entry {
     pub path: String,
     pub language: String,
     pub express_stamp: Option<held_names::Observation>,
+    pub swift_stamp: Option<held_names::Observation>,
 }
 /// Metadata already observed by admission; never open an omitted source merely
 /// to decide completeness of a source-only project certificate.
@@ -648,10 +649,17 @@ impl Scanner<'_> {
             } else {
                 None
             };
+            let swift_stamp = if lang == "swift" && held_names::swift_source_path(&s) {
+                let stamp = held_names::observe(self.dir, &s, held_names::Kind::SwiftSource);
+                stamp.matches_entry(&entry_meta).then_some(stamp)
+            } else {
+                None
+            };
             self.files.push(Entry {
                 path: s,
                 language: lang.into(),
                 express_stamp,
+                swift_stamp,
             });
         }
         stack.truncate(before);

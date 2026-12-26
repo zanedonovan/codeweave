@@ -102,7 +102,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.120";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.121";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -361,6 +361,9 @@ fn index_impl(
             .then(|| held_names::read(&corpus.dir, &path, Kind::ArkuiSource)).flatten();
         let certified_python = corpus.python_manifest.as_ref().and_then(|capture| capture.read(&corpus.dir, &path));
         let declared_python_source = certified_python.is_some();
+        let certified_swift = entry.swift_stamp.as_ref()
+            .and_then(|stamp| held_names::read_swift(&corpus.dir, &path, stamp));
+        let swift_stamp = entry.swift_stamp.filter(|_| certified_swift.is_some());
         let (bytes, ts_stamp, rust_stamp, arkui_stamp) = match (
             certified_ts,
             certified_rust,
@@ -376,7 +379,10 @@ fn index_impl(
             (_, _, Some(bytes), _, _, _, _, _) | (_, _, _, Some(bytes), _, _, _, _) | (_, _, _, _, _, Some(bytes), _, _) | (_, _, _, _, _, _, Some(bytes), _) | (_, _, _, _, _, _, _, Some(bytes)) => (bytes, None, None, None),
             (_, _, _, _, Some((bytes, stamp)), _, _, _) => (bytes, None, None, Some(stamp)),
             _ => (
-                corpus::read(&corpus.dir, Path::new(&path), corpus::SOURCE_LIMIT)?,
+                match certified_swift {
+                    Some(bytes) => bytes,
+                    None => corpus::read(&corpus.dir, Path::new(&path), corpus::SOURCE_LIMIT)?,
+                },
                 None,
                 None,
                 None,
@@ -590,7 +596,7 @@ fn index_impl(
             kit_pages.scan(&graph, &text);
         }
         if lang == "swift" {
-            swift_wrappers.scan(&graph, &text);
+            swift_wrappers.scan(&graph, &text, swift_stamp);
         }
         if o.store_source || docs.contains_key(&path) {
             graph.source = Some(text);
@@ -673,11 +679,11 @@ fn index_impl(
             local_links.entry(path).or_default().extend(edges);
         }
     }
-    let swift_proof = swift_wrappers.links(&corpus.dir, &covered)?;
-    if !swift_proof.is_empty() {
+    let mut swift_proof = swift_wrappers.links(&corpus.dir, &covered)?;
+    if !swift_proof.edges.is_empty() {
         frame(&mut hasher, b"swiftpm-wrappers");
-        frame(&mut hasher, &serde_json::to_vec(&swift_proof)?);
-        for (path, edges) in swift_proof {
+        frame(&mut hasher, &serde_json::to_vec(&swift_proof.edges)?);
+        for (path, edges) in std::mem::take(&mut swift_proof.edges) {
             local_links.entry(path).or_default().extend(edges);
         }
     }
@@ -979,6 +985,7 @@ fn index_impl(
     rank.recheck(&corpus.dir)?;
     luau_relative.recheck(&corpus.dir)?;
     go_cross_receivers.recheck(&corpus.dir)?;
+    swift_proof.recheck(&corpus.dir)?;
     php_fallback.recheck(&corpus.dir)?;
     if !nuxt_links.is_empty() {
         anyhow::ensure!(nuxt_components::prepare(&corpus.dir, &files, &covered, &es_modules) == nuxt_links, "Nuxt component evidence changed before publication; retry");
