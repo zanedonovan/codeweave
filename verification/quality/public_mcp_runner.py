@@ -1,0 +1,24 @@
+"""Owned exact original public MCP replay against the held archive CLI."""
+import hashlib
+import re
+import tempfile
+from pathlib import Path
+import public_mcp_lane as lane
+import public_mcp_profiles as P
+import library_probe as L
+def run(up,exe,rows,profile):
+    spec=P.profiles()[profile]
+    p=lane.base.pinned_tests(up,lane.base.PIN,tuple(spec['sources']))
+    keys={(r['file'],r['title']) for r in rows}
+    if len(keys)!=len(rows):raise ValueError('repeated public MCP identity')
+    pattern='^(?:'+'|'.join(re.escape(r['title']) for r in rows)+')$'
+    with tempfile.TemporaryDirectory() as work:
+        root=Path(work);subject=root/'codeweave'
+        digest=L.held_digest(exe,L.PROBE_LIMIT)
+        L.copy_held(exe,subject,L.PROBE_LIMIT,digest);subject.chmod(0o700)
+        a=lane.lane(root,up,subject,False,p,pattern=pattern,expected=rows,profile=profile)
+        b=lane.lane(root,up,subject,True,p,pattern=pattern,expected=rows,profile=profile)
+        if set(a)!=keys or set(b)!=keys or lane.base.pinned_tests(up,lane.base.PIN,tuple(spec['sources']))!=p or L.held_digest(subject,L.PROBE_LIMIT)!=digest:
+            raise ValueError('changed public MCP source/subject selection')
+        return {'upstream':lane.base.PIN,'binary_sha256':digest,'source_sha256':{k:hashlib.sha256(v).hexdigest() for k,v in p.items()},
+            'scope':spec['scope'],'cases':[dict(**r,reference=a[r['file'],r['title']],rust=b[r['file'],r['title']]) for r in rows]}

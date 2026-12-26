@@ -48,7 +48,7 @@ class SynthesisArchive(unittest.TestCase):
         # collector's classification predicates. The four legacy profiles
         # are explicit and use the original archive subject.
         import extraction_shards,framework_archive_profiles,route_shards
-        import source_utility_shards,core_query_shards,preparse_utility_shards,context_archive_profiles,graph_navigation_profiles,checkout_archive_profiles
+        import source_utility_shards,core_query_shards,preparse_utility_shards,context_archive_profiles,graph_navigation_profiles,checkout_archive_profiles,public_mcp_profiles
         roles=(
             (F.collect,{'receiver','value','project_policy','project_config'}|set(G.profiles())|set(framework_archive_profiles.profiles())),
             (F.collect_probe,set(extraction_shards.profiles())),
@@ -62,6 +62,7 @@ class SynthesisArchive(unittest.TestCase):
             (F.collect_directory_scope,{checkout_archive_profiles.SCOPE_NAME}),
             (F.collect_checkout_sync,{checkout_archive_profiles.SYNC_NAME}),
             (F.collect_worktree,{checkout_archive_profiles.WORKTREE_NAME}),
+            (F.collect_public_mcp,set(public_mcp_profiles.profiles())),
         )
         self.assertEqual(set().union(*(selected for _,selected in roles)),set(F.PROFILES))
         self.assertEqual(sum(len(selected) for _,selected in roles),len(F.PROFILES))

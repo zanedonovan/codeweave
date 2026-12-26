@@ -29,8 +29,9 @@ class RuntimeRegistry(unittest.TestCase):
         self.member={'member_sha256':'5'*64};self.fence='a'*64
         self.drivers={v:'b'*64 for v in set().union(*(p['copies'].values() for p in F.PROFILES.values()))}
         self.drivers['project_config/launcher.cjs']=F.Q.sha(self.config_launcher)
+        self.drivers['quality/public-mcp-state.mjs']=F.Q.digest(F.HERE/'public-mcp-state.mjs')
 
-    def fixture(self,profile,failures=None,expected=None,matchers=None,subject=None,context_calls=None,worktree_log=None):
+    def fixture(self,profile,failures=None,expected=None,matchers=None,subject=None,context_calls=None,worktree_log=None,public_mcp_log=None):
         if expected is None:
             source={'receiver':self.receiver,'value':self.value,'project_policy':self.policy,'project_config':self.config}[profile]
             expected=[F.Q.signature(r) for r in source['cases']]
@@ -76,6 +77,10 @@ class RuntimeRegistry(unittest.TestCase):
                 raw[F.XP.COUNT_NAME]=b''.join(F.canonical({'title':r['title'],'calls':(context_calls or {}).get((label,r['title']),r['expect_sites']+F.XL.hook_count(r))})+b'\n' for r in expected)
                 raw['fixture.gitconfig']=F.XL.git_config(F.is_worktree(profile) or F.is_directory_scope(profile))
                 if F.is_worktree(profile) and label=='native':raw[F.WT.SESSION_LOG]=worktree_log
+            if F.is_public_mcp(profile):
+                raw[F.MP.COUNT_NAME]=b''.join(F.canonical({'title':r['title'],'calls':(context_calls or {}).get((label,r['title']),r['expect_sites']+F.MP.HELPER_ASSERTIONS.get((r['file'],r['line']),0))})+b'\n' for r in expected)
+                raw['public-mcp-state.mjs']=(F.HERE/'public-mcp-state.mjs').read_bytes()
+                if label=='native':raw[F.MP.TRACE_NAME]=public_mcp_log
             fixture=None
             if profile=='project_config':
                 raw['fixture.package.json']=self.config_package;fixture={'package_sha256':F.Q.sha(self.config_package)}
@@ -87,6 +92,8 @@ class RuntimeRegistry(unittest.TestCase):
             if fixture is not None:lanes[-1]['project_config_fixture']=fixture
             if F.needs_source_audit(profile):lanes[-1]['source_inventory']={'native_source_absent':True} if label=='native' else {'reference_source_link':str(self.up.resolve()/'src')}
             if F.is_context(profile):lanes[-1]['context_environment']=F.CL.environment(root,'default')
+            if F.is_public_mcp(profile):
+                lanes[-1].update(public_mcp_environment=F.ML.environment(root),public_mcp_member_path=str(root.parent/'codeweave'),public_mcp_state_sha256=self.drivers['quality/public-mcp-state.mjs'])
             if F.is_checkout(profile):lanes[-1].update(checkout_environment=F.XL.environment(root,F.is_worktree(profile)),checkout_member_path=str(root.parent/'codeweave'))
             if F.is_navigation_mixed(profile):
                 graph=root.parent/'graph-query-probe' if label=='native' else None
@@ -98,6 +105,11 @@ class RuntimeRegistry(unittest.TestCase):
             if F.is_context(profile):raw_maps[label]=F.CL.augment(raw_maps[label],raw[F.CP.COUNT_NAME],expected)
             if F.is_navigation_mixed(profile):raw_maps[label]=F.GL.augment(raw_maps[label],raw[F.GP.COUNT_NAME],expected)
             if F.is_checkout(profile):raw_maps[label]=F.XL.augment(raw_maps[label],raw[F.XP.COUNT_NAME],expected)
+            if F.is_public_mcp(profile):
+                raw_maps[label]=F.ML.augment(raw_maps[label],raw[F.MP.COUNT_NAME],expected)
+                if label=='native':
+                    wire=F.ML.trace(raw[F.MP.TRACE_NAME],expected,root)
+                    raw_maps[label]={k:dict(v,observed_public_session=k[1] in wire) for k,v in raw_maps[label].items()}
         if profile=='receiver':
             binder=F.load('test_runtime_binder',F.V/'resolution_bodies/run.py');rows=binder.bind(expected,raw_maps['reference'],raw_maps['native'])
         elif 'sites' in spec:
@@ -126,11 +138,46 @@ class RuntimeRegistry(unittest.TestCase):
             bundle['mixed_audit']={'synthetic':True};bundle['report'].update(source_sha256=spec['sources'],scope=F.GP.SCOPE,graph_probe_sha256=F.mixed_hash(binding,self.stamp))
         if F.is_checkout(profile):
             bundle['checkout_audit']={'synthetic':True};bundle['report'].update(source_sha256=spec['sources'],scope=spec['scope'])
+        if F.is_public_mcp(profile):
+            bundle['public_mcp_audit']={'synthetic':True};bundle['report'].update(source_sha256=spec['sources'],scope=F.MP.SCOPE)
         return bundle,sites
 
     def validate(self,profile,bundle,sites,other=(),subject=None):
-        with patch.object(F,'input_fence',return_value=self.fence),patch.object(F,'driver_hashes',return_value=self.drivers),patch.object(F,'assertion_spans',return_value=bundle['assertion_spans']),patch.dict(F.PACKAGE,{'package.json':F.Q.sha(self.config_package)}),patch.object(F,'extraction_audit',return_value={'synthetic':True}),patch.object(F,'graph_audit',return_value={'synthetic':True}),patch.object(F,'route_audit',return_value={'synthetic':True}),patch.object(F,'utility_audit',return_value={'synthetic':True}),patch.object(F,'core_audit',return_value={'synthetic':True}),patch.object(F,'context_audit',return_value={'synthetic':True}),patch.object(F,'navigation_mixed_audit',return_value={'synthetic':True}),patch.object(F,'checkout_audit',return_value={'synthetic':True}):
+        with patch.object(F,'input_fence',return_value=self.fence),patch.object(F,'driver_hashes',return_value=self.drivers),patch.object(F,'assertion_spans',return_value=bundle['assertion_spans']),patch.dict(F.PACKAGE,{'package.json':F.Q.sha(self.config_package)}),patch.object(F,'extraction_audit',return_value={'synthetic':True}),patch.object(F,'graph_audit',return_value={'synthetic':True}),patch.object(F,'route_audit',return_value={'synthetic':True}),patch.object(F,'utility_audit',return_value={'synthetic':True}),patch.object(F,'core_audit',return_value={'synthetic':True}),patch.object(F,'context_audit',return_value={'synthetic':True}),patch.object(F,'navigation_mixed_audit',return_value={'synthetic':True}),patch.object(F,'checkout_audit',return_value={'synthetic':True}),patch.object(F,'public_mcp_audit',return_value={'synthetic':True}):
             return F.validate(bundle,profile=profile,stamp=self.stamp,member=subject if F.is_probe(profile) or F.is_navigation_mixed(profile) else self.member,sites=sites,other=other,up=self.up,exe=self.exe,reference_build=self.build if profile=='project_config' else None,graph_exe=self.exe if F.is_navigation_mixed(profile) else None)
+
+    def test_public_mcp_role_binds_actual_trace_and_rejects_foreign_receipts(self):
+        from test_public_mcp_lane import PublicMcp
+        root,case,row=PublicMcp().row()
+        # Synthetic wire fixture deliberately separate from actual hosted evidence.
+        row=json.loads(json.dumps(row).replace('/tmp/candidate/native','/tmp/runtime-fixture/native').replace('/tmp/candidate/codeweave','/tmp/runtime-fixture/codeweave'))
+        # Publication stdout contains only revision/repo; exact transmitted raw frames are unchanged.
+        case=dict(case,condition=None,parameter_id=None,parameter_origin=None)
+        expected=[case];profile='public-mcp-synthetic'
+        spec=dict(F.PROFILES[F.MP.NODE],sites={'node-file-view':[66]},count=1,declarations=1,
+                  manifest=F.Q.sha(F.canonical(expected)))
+        log=F.canonical(row)+b'\n'
+        with patch.dict(F.PROFILES,{profile:spec}):
+            b,sites=self.fixture(profile,expected=expected,public_mcp_log=log)
+            accepted,excluded=self.validate(profile,b,sites)
+            self.assertEqual(set(accepted),{('__tests__/node-file-view.test.ts',66)})
+            self.assertFalse(excluded)
+            for fault in ('foreign-role','wrong-environment','wrong-member','wrong-audit','foreign-reference-trace','missing-native-trace','wrong-state','wrong-trace'):
+                x=copy.deepcopy(b)
+                if fault=='foreign-role':x['subject']={'scope':'candidate-library-probe','probe_sha256':'5'*64}
+                elif fault=='wrong-environment':x['lanes'][1]['public_mcp_environment']['PUBLIC_MCP_TRACE']='/tmp/other.jsonl'
+                elif fault=='wrong-member':x['lanes'][1]['public_mcp_member_path']='/tmp/other'
+                elif fault=='wrong-audit':x['public_mcp_audit']={'synthetic':False}
+                elif fault=='foreign-reference-trace':x['lanes'][0]['raw'][F.MP.TRACE_NAME]=encoded(log)
+                elif fault=='missing-native-trace':del x['lanes'][1]['raw'][F.MP.TRACE_NAME]
+                elif fault=='wrong-state':x['lanes'][1]['raw']['public-mcp-state.mjs']=encoded(b'wrong')
+                else:
+                    bad=copy.deepcopy(row);bad['revision']='foreign';x['lanes'][1]['raw'][F.MP.TRACE_NAME]=encoded(F.canonical(bad)+b'\n')
+                with self.subTest(fault=fault),self.assertRaises((ValueError,KeyError)):self.validate(profile,x,sites)
+            x,sites=self.fixture(profile,expected=expected,public_mcp_log=b'')
+            accepted,excluded=self.validate(profile,x,sites)
+            self.assertFalse(accepted)
+            self.assertEqual(excluded['__tests__/node-file-view.test.ts',66][0]['qualification_reason'],'no complete actual public MCP session')
 
     def test_worktree_original_pair_requires_actual_same_session_and_refuses_live_switch(self):
         from test_full_local_parity_worktree_archive import session_log

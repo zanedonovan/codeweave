@@ -27,6 +27,8 @@ import graph_navigation_probe as GN
 import checkout_archive_profiles as XP
 import checkout_archive_lane as XL
 import worktree_session_receipt as WT
+import public_mcp_profiles as MP
+import public_mcp_lane as ML
 import core_query_probe
 import route_probe
 import library_probe as L
@@ -90,6 +92,7 @@ PROFILES.update(core_query_shards.profiles())
 PROFILES.update(CP.profiles())
 PROFILES.update(GP.profiles())
 PROFILES.update(XP.profiles())
+PROFILES.update(MP.profiles())
 COMMON = ['quality/fresh_runtime_matrix.py','quality/runtime_assertion_spans.cjs','quality/coverage.py','portable_bodies/run.py','portable_bodies/owned_vitest.py','portable_bodies/owned_esbuild.cjs']
 
 def is_utility(profile):return PROFILES[profile].get('subject')=='library-probe' and PROFILES[profile].get('family')=='source-utility'
@@ -103,11 +106,12 @@ def is_directory_scope(profile):return PROFILES[profile].get('family')==XP.SCOPE
 def is_checkout_sync(profile):return PROFILES[profile].get('family')==XP.SYNC_NAME and PROFILES[profile].get('subject')=='archive-cli'
 def is_worktree(profile):return PROFILES[profile].get('family')==XP.WORKTREE_NAME and PROFILES[profile].get('subject')=='archive-cli'
 def is_checkout(profile):return is_directory_scope(profile) or is_checkout_sync(profile) or is_worktree(profile)
-def is_graph(profile):return PROFILES[profile].get('subject')=='archive-cli' and not is_context(profile) and not is_checkout(profile)
+def is_public_mcp(profile):return PROFILES[profile].get('subject')=='archive-cli' and PROFILES[profile].get('family') in (MP.NODE,MP.EXPLORE)
+def is_graph(profile):return PROFILES[profile].get('subject')=='archive-cli' and not is_context(profile) and not is_checkout(profile) and not is_public_mcp(profile)
 def is_synthesis(profile):return is_graph(profile) and PROFILES[profile].get('family')=='synthesis-graph'
 def is_navigation_mixed(profile):return PROFILES[profile].get('subject')==GP.ROLE
-def needs_source_audit(profile):return is_probe(profile) or is_graph(profile) or is_context(profile) or is_navigation_mixed(profile) or is_checkout(profile)
-def setup_bytes(profile):return XL.WORKTREE_SETUP.read_bytes() if is_worktree(profile) else XL.SETUP.read_bytes() if is_checkout(profile) else (GL.SETUP.read_bytes() if is_navigation_mixed(profile) else (CL.SETUP.read_bytes() if is_context(profile) else SETUP))
+def needs_source_audit(profile):return is_probe(profile) or is_graph(profile) or is_context(profile) or is_navigation_mixed(profile) or is_checkout(profile) or is_public_mcp(profile)
+def setup_bytes(profile):return (HERE/'public_mcp_assertions.mjs').read_bytes() if is_public_mcp(profile) else XL.WORKTREE_SETUP.read_bytes() if is_worktree(profile) else XL.SETUP.read_bytes() if is_checkout(profile) else (GL.SETUP.read_bytes() if is_navigation_mixed(profile) else (CL.SETUP.read_bytes() if is_context(profile) else SETUP))
 def binding_key(profile):return 'mixed_subject' if is_navigation_mixed(profile) else ('subject' if is_probe(profile) else 'member')
 def copy_key(profile):return 'copied_probe_sha256' if is_probe(profile) else 'copied_member_sha256'
 def report_key(profile):return 'probe_sha256' if is_probe(profile) else 'binary_sha256'
@@ -134,7 +138,7 @@ def binding_hash(profile,binding):
     return binding['member_sha256']
 
 def subject_digest(profile,exe):
-    return L.held_digest(exe,L.PROBE_LIMIT) if is_probe(profile) or is_navigation_mixed(profile) or is_checkout(profile) else Q.digest(exe)
+    return L.held_digest(exe,L.PROBE_LIMIT) if is_probe(profile) or is_navigation_mixed(profile) or is_checkout(profile) or is_public_mcp(profile) else Q.digest(exe)
 
 def mixed_fence(profile,graph_exe,binding,stamp):
     Q.need((graph_exe is not None)==is_navigation_mixed(profile),'wrong optional mixed executable')
@@ -158,6 +162,14 @@ def checkout_audit(profile,up,node):
     Q.need(Q.sha(raw)==spec['sources'][file],'wrong checkout audit source')
     audit='worktree_archive_audit.cjs' if is_worktree(profile) else 'checkout_archive_audit.cjs'
     return json.loads(subprocess.check_output([node,HERE/audit,up],input=json.dumps({'file':file+'.test.ts','source':raw.decode(),'lines':spec['sites'][file]}).encode(),timeout=30))
+
+def public_mcp_audit(profile,up,node):
+    spec=PROFILES[profile];out={}
+    for file,h in spec['sources'].items():
+        raw=(up/'__tests__'/(file+'.test.ts')).read_bytes()
+        Q.need(Q.sha(raw)==h,'wrong public MCP audit source')
+        out[file]=json.loads(subprocess.check_output([node,HERE/'public_mcp_audit.cjs',up],input=json.dumps({'file':file+'.test.ts','source':raw.decode(),'lines':spec['sites'][file]}).encode(),timeout=30))
+    return out
 
 def navigation_mixed_audit(profile,up,node):
     spec=PROFILES[profile];raw=(up/'__tests__/graph.test.ts').read_bytes()
@@ -373,7 +385,7 @@ def measure(profile, up, exe, member, stamp,reference_build=None,*,context_retai
         context_mode='retained' if context_retained else 'default'
         if is_context(profile):bundle['context_retention']=context_mode
         up=up.resolve();
-        if is_probe(profile) or is_navigation_mixed(profile) or is_checkout(profile):Q.need(exe.absolute()==exe.resolve(strict=True),'noncanonical transferred probe/archive')
+        if is_probe(profile) or is_navigation_mixed(profile) or is_checkout(profile) or is_public_mcp(profile):Q.need(exe.absolute()==exe.resolve(strict=True),'noncanonical transferred probe/archive')
         exe=exe.resolve();found=shutil.which('node');Q.need(found is not None,'Node unavailable')
         node=Path(found).resolve(strict=True)
         guard=load('runtime_guard',HERE/'coverage.py')
@@ -392,6 +404,7 @@ def measure(profile, up, exe, member, stamp,reference_build=None,*,context_retai
         if is_context(profile):bundle['context_audit']=context_audit(profile,up,node)
         if is_navigation_mixed(profile):bundle['mixed_audit']=navigation_mixed_audit(profile,up,node)
         if is_checkout(profile):bundle['checkout_audit']=checkout_audit(profile,up,node)
+        if is_public_mcp(profile):bundle['public_mcp_audit']=public_mcp_audit(profile,up,node)
         bundle['driver_sha256']=driver_hashes(profile,stamp['commit'])
         def execute(argv,*,cwd,env,capture_output,timeout):
             Q.need(cwd.name in ('reference','native') and cwd.name not in [r['label'] for r in bundle['lanes']],'duplicate or unknown runtime lane')
@@ -405,6 +418,8 @@ def measure(profile, up, exe, member, stamp,reference_build=None,*,context_retai
             def copied_inputs():
                 if cwd.name=='native':
                     for target,source in spec['copies'].items():Q.need(Q.digest(cwd/target)==Q.digest(V/source),'changed copied adapter/transport')
+                if is_public_mcp(profile):
+                    Q.need(Q.digest(cwd/'public-mcp-state.mjs')==Q.digest(HERE/'public-mcp-state.mjs'),'changed public MCP recorder state')
             copied_inputs()
             fixture=config_fixture(cwd,up,cwd.name) if spec.get('requires_reference_build') else None
             # Keep provider use disabled while preserving the original fixture home and CLI environment.
@@ -439,6 +454,14 @@ def measure(profile, up, exe, member, stamp,reference_build=None,*,context_retai
                 Q.need(all(env.get(k)==v for k,v in context_env.items()),'wrong context recorder/retention environment')
                 Q.need(not (cwd/CP.COUNT_NAME).exists() and not (cwd/CP.COUNT_NAME).is_symlink(),'context recorder already exists')
                 allow.update(context_env)
+            public_mcp_env=None
+            if is_public_mcp(profile):
+                Q.need(copy==cwd.parent/'codeweave' and copy.resolve(strict=True)==copy,'wrong private public MCP archive')
+                public_mcp_env=ML.environment(cwd)
+                Q.need(all(env.get(k)==v for k,v in public_mcp_env.items()) and ('PUBLIC_MCP_TRACE' in env)==(cwd.name=='native'),'wrong public MCP recorder environment')
+                Q.need(all(not (cwd/n).exists() and not (cwd/n).is_symlink() for n in (MP.COUNT_NAME,MP.TRACE_NAME)),'public MCP recorder already exists')
+                allow.update(public_mcp_env)
+            else:Q.need('PUBLIC_MCP_TRACE' not in env and 'PUBLIC_MCP_ASSERTIONS' not in env,'foreign public MCP environment')
             env={k:v for k,v in env.items() if k in allow}
             env.update(PATH=str(node.parent)+':/usr/bin:/bin',LC_ALL='C.UTF-8',TZ='UTC',GIT_OPTIONAL_LOCKS='0',DO_NOT_TRACK='1',SPANNERCG_NO_UPDATE_CHECK='1',SPANNERCG_TELEMETRY='0',SPANNERCG_NO_WATCHDOG='1',LLVM_PROFILE_FILE='/dev/null')
             # Logs stay outside the lane directory so fixture directory contents are unchanged.
@@ -456,6 +479,10 @@ def measure(profile, up, exe, member, stamp,reference_build=None,*,context_retai
                 if graph_copy is not None:
                     record['copied_graph_probe_sha256']=L.held_digest(graph_copy,L.PROBE_LIMIT)
                     record['copied_graph_probe_path']=str(graph_copy)
+            if public_mcp_env is not None:
+                record['public_mcp_environment']={k:env[k] for k in public_mcp_env}
+                record['public_mcp_member_path']=str(copy)
+                record['public_mcp_state_sha256']=Q.digest(cwd/'public-mcp-state.mjs')
             bundle['lanes'].append(record)
             try:
                 observed=guard.bounded_control(argv,cwd,env,out,err,timeout)
@@ -494,6 +521,17 @@ def measure(profile, up, exe, member, stamp,reference_build=None,*,context_retai
                         data=CL.read_counts(cwd/CP.COUNT_NAME)
                         record['raw'][CP.COUNT_NAME]={'sha256':Q.sha(data),'base64':base64.b64encode(data).decode()}
                     except (ValueError,OSError) as error:record.setdefault('raw_errors',{})[CP.COUNT_NAME]=str(error)
+                if is_public_mcp(profile):
+                    try:
+                        data=CL.read_counts(cwd/MP.COUNT_NAME)
+                        record['raw'][MP.COUNT_NAME]={'sha256':Q.sha(data),'base64':base64.b64encode(data).decode()}
+                        data=L.read_bytes(cwd/'public-mcp-state.mjs',L.META_LIMIT)
+                        record['raw']['public-mcp-state.mjs']={'sha256':Q.sha(data),'base64':base64.b64encode(data).decode()}
+                        if cwd.name=='native':
+                            data=ML.read_trace(cwd/MP.TRACE_NAME)
+                            record['raw'][MP.TRACE_NAME]={'sha256':Q.sha(data),'base64':base64.b64encode(data).decode()}
+                        else:Q.need(not (cwd/MP.TRACE_NAME).exists() and not (cwd/MP.TRACE_NAME).is_symlink(),'foreign reference public MCP trace')
+                    except (ValueError,OSError) as error:record.setdefault('raw_errors',{})[MP.COUNT_NAME]=str(error)
             Q.need(not record.get('raw_errors') and subject_digest(profile,copy)==record[copy_key(profile)]==binding_hash(profile,member) and (cwd/'vitest.config.mjs').read_bytes()==config,'lane changed its inputs or evidence unavailable')
             if is_navigation_mixed(profile):
                 mixed_fence(profile,graph_exe,member,stamp)
@@ -513,7 +551,7 @@ def measure(profile, up, exe, member, stamp,reference_build=None,*,context_retai
         try:
             if is_navigation_mixed(profile):bundle['report']=runner.run(up,exe,bundle['expected'],profile,graph_exe)
             elif is_context(profile):bundle['report']=runner.run(up,exe,bundle['expected'],profile,context_mode)
-            elif is_checkout(profile):bundle['report']=runner.run(up,exe,bundle['expected'],profile)
+            elif is_checkout(profile) or is_public_mcp(profile):bundle['report']=runner.run(up,exe,bundle['expected'],profile)
             elif is_graph(profile) or is_route(profile) or is_utility(profile) or is_core(profile) or is_preparse(profile):bundle['report']=runner.run(up,exe,bundle['expected'],profile)
             elif is_probe(profile):bundle['report']=runner.run(up,exe,bundle['expected'])
             else:bundle['report']=runner.run(up,exe)
@@ -543,6 +581,7 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
     Q.need((set(bundle)&{'member','subject','mixed_subject'})=={binding_key(profile)},'ambiguous archive/probe subject fields')
     Q.need(('mixed_audit' in bundle)==is_navigation_mixed(profile),'foreign/missing mixed audit')
     Q.need(('checkout_audit' in bundle)==is_checkout(profile),'foreign/missing checkout audit')
+    Q.need(('public_mcp_audit' in bundle)==is_public_mcp(profile),'foreign/missing public MCP audit')
     Q.need((graph_exe is not None)==is_navigation_mixed(profile),'wrong optional mixed executable')
     if is_context(profile):Q.need(bundle.get('context_retention')=='default','retained context diagnostic cannot qualify raw pairs')
     else:Q.need('context_retention' not in bundle,'foreign context retention receipt')
@@ -550,7 +589,7 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
     found=shutil.which('node');Q.need(found is not None,'Node unavailable')
     node=Path(found).resolve(strict=True)
     if spec.get('requires_reference_build'):Q.need(bundle['reference_build']==reference_build,'different reference build receipt')
-    if is_probe(profile) or is_navigation_mixed(profile) or is_checkout(profile):Q.need(exe.absolute()==exe.resolve(strict=True),'noncanonical transferred probe/archive')
+    if is_probe(profile) or is_navigation_mixed(profile) or is_checkout(profile) or is_public_mcp(profile):Q.need(exe.absolute()==exe.resolve(strict=True),'noncanonical transferred probe/archive')
     Q.need(bundle['input_before']==bundle['input_after']==input_fence(profile,up.resolve(),exe.resolve(),stamp,member,node,reference_build,graph_exe=graph_exe),'runtime input fence absent/changed')
     Q.need(bundle['driver_sha256']==driver_hashes(profile,stamp['commit']),'runtime drivers changed')
     expected=bundle['expected'];validate_manifest(profile,expected)
@@ -564,6 +603,7 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
     if is_context(profile):Q.need(bundle['context_audit']==context_audit(profile,up.resolve(),node),'original context API closure changed')
     if is_navigation_mixed(profile):Q.need(bundle['mixed_audit']==navigation_mixed_audit(profile,up.resolve(),node),'original mixed graph API closure changed')
     if is_checkout(profile):Q.need(bundle['checkout_audit']==checkout_audit(profile,up.resolve(),node),'original checkout API closure changed')
+    if is_public_mcp(profile):Q.need(bundle['public_mcp_audit']==public_mcp_audit(profile,up.resolve(),node),'original public MCP closure changed')
     by_declaration={(r['file'],r['line']):r['matchers'] for r in spans}
     report=bundle['report'];Q.need(('binary_sha256' if is_probe(profile) else 'probe_sha256') not in report,'ambiguous report subject digests')
     Q.need(report['upstream']==Q.PIN and report[report_key(profile)]==binding_hash(profile,member),'wrong runtime subject/reference')
@@ -573,6 +613,7 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
     if is_core(profile):Q.need(report['scope']=='candidate-core-query-probe query syntax and ranking (not packaged CLI)' and report['source_sha256']==spec['sources'],'wrong core report scope/source')
     if is_graph(profile):Q.need(report['scope']=='archive-cli; source-driven project graph navigation (not library probe)' and report['source_sha256']==spec['sources'],'wrong graph report scope/source')
     if is_checkout(profile):Q.need(report['scope']==spec['scope'] and report['source_sha256']==spec['sources'],'wrong checkout report scope/source')
+    if is_public_mcp(profile):Q.need(report['scope']==MP.SCOPE and report['source_sha256']==spec['sources'],'wrong public MCP raw report scope/source')
     if is_navigation_mixed(profile):Q.need(report.get('graph_probe_sha256')==mixed_hash(member,stamp) and report['scope']==GP.SCOPE and report['source_sha256']==spec['sources'],'wrong mixed graph report scope/source')
     else:Q.need('graph_probe_sha256' not in report,'foreign graph probe digest')
     if is_context(profile):Q.need(report['scope']==CP.SCOPE and report['source_sha256']==spec['sources'] and report['context_retention']=='default','wrong context report scope/source')
@@ -582,7 +623,7 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
     rows=report['cases'];validate_manifest(profile,[Q.signature(r) for r in rows])
     Q.need(sorted(map(canonical,expected))==sorted(canonical(Q.signature(r)) for r in rows),'report substituted source identity')
     owned=load('runtime_validate_owned',V/'portable_bodies/owned_vitest.py')
-    base=load('runtime_validate_lane',V/'portable_bodies/run.py');observations={};no_assertions={};frames={};roots={};checkout_refusals={};worktree_refusals={}
+    base=load('runtime_validate_lane',V/'portable_bodies/run.py');observations={};no_assertions={};frames={};roots={};checkout_refusals={};worktree_refusals={};public_mcp_wire={};public_mcp_refusals={}
     Q.need([r['label'] for r in bundle['lanes']]==['reference','native'],'missing or repeated runtime lanes')
     for record in bundle['lanes']:
         label=record['label'];Q.need(('copied_member_sha256' if is_probe(profile) else 'copied_probe_sha256') not in record,'ambiguous copied subject digests');ob=record['ownership'];raw={k:unblob(v) for k,v in record['raw'].items()}
@@ -590,6 +631,10 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
         Q.need(record['copied_driver_sha256']==({k:bundle['driver_sha256'][v] for k,v in spec['copies'].items()} if label=='native' else {}),'wrong copied driver bytes')
         raw_keys={'actual.stdout','actual.stderr','result.json','esbuild-lifecycle.json','vitest.config.mjs','assertions.mjs'}
         if is_context(profile):raw_keys.add(CP.COUNT_NAME)
+        if is_public_mcp(profile):
+            raw_keys|={MP.COUNT_NAME,'public-mcp-state.mjs'}
+            Q.need(Q.sha(raw['public-mcp-state.mjs'])==bundle['driver_sha256']['quality/public-mcp-state.mjs']==record['public_mcp_state_sha256'],'wrong public MCP recorder state')
+            if label=='native':raw_keys.add(MP.TRACE_NAME)
         if is_navigation_mixed(profile):raw_keys.add(GP.COUNT_NAME)
         if is_checkout(profile):
             raw_keys|={XP.COUNT_NAME,'fixture.gitconfig'}
@@ -617,6 +662,9 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
         if is_checkout(profile):
             Q.need(record['checkout_environment']==XL.environment(root,is_worktree(profile)) and record['checkout_member_path']==str(root.parent/'codeweave'),'wrong actual checkout copy or local-only Git environment')
         else:Q.need('checkout_environment' not in record and 'checkout_member_path' not in record,'foreign checkout receipt')
+        if is_public_mcp(profile):
+            Q.need(record['public_mcp_environment']==ML.environment(root) and record['public_mcp_member_path']==str(root.parent/'codeweave'),'wrong public MCP private environment/member')
+        else:Q.need(not (set(record)&{'public_mcp_environment','public_mcp_member_path','public_mcp_state_sha256'}),'foreign public MCP receipt')
         if is_context(profile):Q.need(record['context_environment']==CL.environment(root,'default'),'wrong actual context environment')
         else:Q.need('context_environment' not in record,'foreign context environment')
         if needs_source_audit(profile):Q.need(record['source_inventory']==({'native_source_absent':True} if label=='native' else {'reference_source_link':str(up.resolve()/'src')}),'wrong source fallback inventory')
@@ -640,6 +688,14 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
                 if (reason:=XL.refusal_reason(case.get('failureMessages',[]))) is not None}
         if is_worktree(profile) and label=='native':
             worktree_refusals=WT.classify(raw[WT.SESSION_LOG],root,expected,observations[label])
+        if is_public_mcp(profile):
+            observations[label]=ML.augment(observations[label],raw[MP.COUNT_NAME],expected)
+            public_mcp_refusals[label]={(Path(suite['name']).name,case['fullName'])
+                for suite in reporter['testResults'] for case in suite['assertionResults']
+                if any('BROKEN_PUBLIC_MCP_TRANSPORT' in m for m in case.get('failureMessages',[]))}
+            if label=='native':
+                public_mcp_wire=ML.trace(raw[MP.TRACE_NAME],expected,root)
+                observations[label]={k:dict(v,observed_public_session=k[1] in public_mcp_wire) for k,v in observations[label].items()}
         no_assertions[label]={(Path(suite['name']).name,case['fullName']) for suite in reporter['testResults'] for case in suite['assertionResults']
                               if any(noassert(m) for m in case.get('failureMessages',[]))}
         frames[label]={(Path(suite['name']).name,case['fullName']):first_original_frame(case.get('failureMessages',[]))
@@ -686,6 +742,10 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
             if refusal is not None:unsupported=refusal
         if is_worktree(profile) and name in worktree_refusals:
             unsupported=worktree_refusals[name]
+        if is_public_mcp(profile):
+            reason=ML.qualification(row,ref,nat,public_mcp_wire.get(name[1]))
+            if any(name in values for values in public_mcp_refusals.values()):reason='unqualified public MCP transport'
+            if reason is not None:unsupported=reason
         qualified=unsupported is None and ref['status']=='passed' and ref_phase in (None,'body_asserted') and not any(name in n for n in no_assertions.values()) and (
             nat['status']=='passed' and native_phase in accepted_phase or
             nat['status']=='failed' and native_phase in red_phase and is_assertion_failure(nat)
@@ -698,12 +758,14 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
     return accepted,unqualified
 
 
-def collect(up,exe,member,stamp,sites,observed,reference_build=None,*,probe=False,route=False,utility=False,core=False,preparse=False,synthesis=False,context=False,mixed=False,directory_scope=False,checkout_sync=False,worktree=False,graph_exe=None,checkpoint=None):
+def collect(up,exe,member,stamp,sites,observed,reference_build=None,*,probe=False,route=False,utility=False,core=False,preparse=False,synthesis=False,context=False,mixed=False,directory_scope=False,checkout_sync=False,worktree=False,public_mcp=False,graph_exe=None,checkpoint=None):
     """Independent cohorts retain previous accepted rows and each rejection."""
-    Q.need(sum((probe,route,utility,core,preparse,synthesis,context,mixed,directory_scope,checkout_sync,worktree))<=1,"ambiguous probe role")
+    Q.need(sum((probe,route,utility,core,preparse,synthesis,context,mixed,directory_scope,checkout_sync,worktree,public_mcp))<=1,"ambiguous probe role")
     observed=dict(observed);bundles={}
     for profile in PROFILES:
-        if worktree:
+        if public_mcp:
+            if not is_public_mcp(profile):continue
+        elif worktree:
             if not is_worktree(profile):continue
         elif directory_scope:
             if not is_directory_scope(profile):continue
@@ -725,7 +787,7 @@ def collect(up,exe,member,stamp,sites,observed,reference_build=None,*,probe=Fals
             if not is_route(profile):continue
         elif probe:
             if not is_extraction(profile):continue
-        elif is_probe(profile) or is_synthesis(profile) or is_context(profile) or is_navigation_mixed(profile) or is_checkout(profile):continue
+        elif is_probe(profile) or is_synthesis(profile) or is_context(profile) or is_navigation_mixed(profile) or is_checkout(profile) or is_public_mcp(profile):continue
         try:
             bundle=measure(profile,up,exe,member,stamp,reference_build,**({'graph_exe':graph_exe} if mixed else {}))
         except Exception as error:
@@ -773,3 +835,7 @@ def collect_checkout_sync(up,exe,member,stamp,sites,observed,checkpoint=None):
 
 def collect_worktree(up,exe,member,stamp,sites,observed,checkpoint=None):
     return collect(up,exe,member,stamp,sites,observed,worktree=True,checkpoint=checkpoint)
+
+
+def collect_public_mcp(up,exe,member,stamp,sites,observed,checkpoint=None):
+    return collect(up,exe,member,stamp,sites,observed,public_mcp=True,checkpoint=checkpoint)
