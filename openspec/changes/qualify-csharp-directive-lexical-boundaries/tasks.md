@@ -1,0 +1,6 @@
+- [x] Measure exact old compiler-accepted C#6 literal/comment source and prefixed control, full raw/persisted/public call and source observations, no execution.
+- [x] Identify exact lexical descendant shapes with the available parser-only upstream CST, including genuine interpolation-code directives and incomplete literal rejection.
+- [x] Integrate the narrow pinned grammar guard and advance shared derivation revision.
+- [x] Run focused locked tests, selected compiling interpolation-content mutation and restoration.
+- [x] Independently compare actual candidate archive/public graph with compiler-only witness, retained source, warm/fresh/no-op/restoration and parser-only boundaries.
+- [x] Record verified evidence, changelog, strict OpenSpec validation and publish reviewed slice. No runtime, unsupported language-version or unchanged-original parity claim.

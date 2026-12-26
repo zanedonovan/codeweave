@@ -624,3 +624,197 @@ fn c_guard_requires_a_new_logical_directive_not_a_continued_hash() {
     assert_eq!(prepare("combined.c", &combined, "c"), expected);
     assert_eq!(prepare("combined.c", &expected, "c"), expected);
 }
+
+#[test]
+fn csharp_directive_looking_prose_and_verbatim_interpolation_keep_raw_identity() {
+    // Library-only Mono C#6 witness. The genuine conditional remains the
+    // existing branch-neutral source view; the literal lines are not directives.
+    let source = r#"#define FLAG
+namespace Fixture {
+    /*
+Class heading.
+#if DOC_MARKER 💡
+#else DOC_ALT
+#endif
+Class conclusion.
+    */
+    public class Notebook {
+        private string HiddenIf() { return "a"; }
+        private string HiddenElse() { return "b"; }
+        public string Render() { return $@"prefix
+#if {HiddenIf()}
+#else {HiddenElse()}
+#endif
+suffix"; }
+#if FLAG
+        public string Enabled() { return "on"; }
+#else
+        public string Disabled() { return "off"; }
+#endif
+    }
+}
+"#
+    .replace('\n', "\r\n");
+    let (before, tail) = source.split_once("#if FLAG\r\n").unwrap();
+    let expected = format!(
+        "{before}        \r\n{}",
+        tail.replace("\r\n#else\r\n", "\r\n     \r\n")
+            .replace("\r\n#endif\r\n", "\r\n      \r\n")
+    );
+    let prepared = prepare("Fixture.cs", &source, "csharp");
+    assert_eq!(prepared, expected);
+    assert_eq!(prepared.len(), source.len());
+    assert_eq!(prepare("Fixture.cs", prepared.as_ref(), "csharp"), prepared);
+    let graph = crate::extract_raw("Fixture.cs", &source, "csharp").unwrap();
+    assert!(graph.diagnostics.is_empty());
+    let class = graph
+        .nodes
+        .iter()
+        .find(|n| n.name == "Notebook" && n.kind == "class")
+        .unwrap();
+    assert_eq!(
+        (class.start_line, class.start_column),
+        fixture_position(&source, "public class Notebook")
+    );
+    assert_eq!(
+        class.docstring.as_deref(),
+        Some("Class heading.\r\nif DOC_MARKER 💡\r\nelse DOC_ALT\r\nendif\r\nClass conclusion.")
+    );
+    let render = graph
+        .nodes
+        .iter()
+        .find(|n| n.name == "Render" && n.kind == "method")
+        .unwrap();
+    assert_eq!(
+        (render.start_line, render.start_column),
+        fixture_position(&source, "public string Render")
+    );
+    let calls: Vec<_> = graph
+        .references
+        .iter()
+        .filter(|r| r.from_node_id == render.id && r.reference_kind == "calls")
+        .map(|r| (r.reference_name.as_str(), r.line, r.column))
+        .collect();
+    assert_eq!(calls, vec![("HiddenIf", 14, 5), ("HiddenElse", 15, 7)]);
+    for name in ["Enabled", "Disabled"] {
+        assert_eq!(
+            graph
+                .nodes
+                .iter()
+                .filter(|n| n.name == name && n.kind == "method")
+                .count(),
+            1
+        );
+    }
+}
+
+#[test]
+fn csharp_complete_literal_spans_do_not_exempt_directives_in_interpolation_code() {
+    // C#11/raw and newer interpolation forms are parser-only controls, not
+    // claims of compiler acceptance or arbitrary language-version coverage.
+    let raw = r####"public class RawSample {
+ public string Raw() {return """
+#if literal
+#else literal
+#endif
+""";}
+ public string Render() {return $$"""
+#if {{Hidden()}}
+#endif
+""";}
+ private string Hidden() {return "x";}
+}
+#if FLAG
+class Kept {}
+#endif
+"####;
+    let raw_expected = raw.replace(
+        "\n#if FLAG\nclass Kept {}\n#endif\n",
+        "\n        \nclass Kept {}\n      \n",
+    );
+    let nested = r#"public class C { string M()=> $@"prefix {F(@"nested ""quote""
+#if nested literal
+#endif
+")} tail
+#if outer literal
+"; string F(string n)=>n; }
+"#;
+    let alternate = r#"public class C { string M()=> @$"prefix
+#if {F()}
+#endif
+"; string F()=>"x"; }
+"#;
+    let code_directives = r#"public class C { string M()=> $@"prefix {F(
+#if FLAG
+1
+#else
+2
+#endif
+)} tail"; string F(int n)=>"x"; }
+"#;
+    let code_expected = code_directives
+        .replace("#if FLAG", "        ")
+        .replace("#else", "     ")
+        .replace("#endif", "      ");
+    for (source, expected) in [
+        (raw, raw_expected.as_str()),
+        (nested, nested),
+        (alternate, alternate),
+        (code_directives, code_expected.as_str()),
+    ] {
+        let mut parser = tree_sitter::Parser::new();
+        parser
+            .set_language(&cg_kernel::grammar_for("csharp").unwrap())
+            .unwrap();
+        let original = parser.parse(source, None).unwrap();
+        assert!(!original.root_node().has_error(), "{source}");
+        assert_eq!(
+            prepare("literal.cs", source, "csharp"),
+            expected,
+            "{source}"
+        );
+    }
+}
+
+#[test]
+fn csharp_incomplete_and_erroring_shapes_cannot_supply_a_literal_exemption() {
+    for (source, line) in [
+        (
+            "class C { string x = @\"unterminated\n#if FLAG\n",
+            "#if FLAG",
+        ),
+        (
+            "class C { string x = $@\"prefix\n#if {Call(}\n",
+            "#if {Call(}",
+        ),
+        ("/* unclosed\n#if FLAG\n", "#if FLAG"),
+        ("class C { string x = \"\"\"\n#if raw\n", "#if raw"),
+    ] {
+        let mut parser = tree_sitter::Parser::new();
+        parser
+            .set_language(&cg_kernel::grammar_for("csharp").unwrap())
+            .unwrap();
+        let original = parser.parse(source, None).unwrap();
+        assert!(original.root_node().has_error());
+        assert!(!csharp_literal_hash(
+            source,
+            original.root_node(),
+            source.find(line).unwrap()
+        ));
+        let expected = source.replace(line, &" ".repeat(line.len()));
+        assert_eq!(
+            prepare("incomplete.cs", source, "csharp"),
+            expected,
+            "{source}"
+        );
+    }
+    let malformed =
+        "/* ordinary complete comment */\n#if FLAG\nclass A {\n#else\nclass B {\n#endif\n";
+    assert_eq!(
+        prepare("malformed.cs", malformed, "csharp"),
+        malformed
+            .replace("#if FLAG", "        ")
+            .replace("#else", "     ")
+            .replace("#endif", "      ")
+    );
+}

@@ -9,3 +9,5 @@ Re-use checked-in actual Sourcegraph scip-go producer artifact `go-compiler/grap
 ## Mutation and acceptance
 
 Selected mutation: in `navigation_markdown.rs::blast_group`, remove only `a.len() == hops` from the exact `(1..=3).contains(&hops) && a.len() == hops` filter (or replace with `!a.is_empty()`). The new inconsistent-hop actual-payload test must reject mutation acceptance even though one call site is otherwise fully qualified; restore exact source afterward. Run the focused Rust module and OpenSpec strict validation first, and the selected compiled mutation/restoration. Then record actual instrumented line/branch delta at the exact final source; no new raw/release credit. If the real fixture reveals an unsupported query or renderer defect, report exact actual fixture and failure and review separately instead of altering witnessed positives.
+
+Actual hosted comparison P144→P145, identical production, adds 4/93927 lines and 8/33440 branches, all in navigation_markdown.rs, unchanged denominators. 100% workspace gate remains unmet; no parity or release credit.

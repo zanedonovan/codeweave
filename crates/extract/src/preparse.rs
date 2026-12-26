@@ -78,15 +78,71 @@ fn csharp(source: &str) -> Cow<'_, str> {
     static DIRECTIVE: OnceLock<Regex> = OnceLock::new();
     let re = DIRECTIVE
         .get_or_init(|| Regex::new(r"(?m)^[ \t]*#[ \t]*(?:if|elif|else|endif)\b[^\n]*").unwrap());
+    if !re.is_match(source) {
+        return Cow::Borrowed(source);
+    }
+    // Only multiline lexical constructs can contain a directive-looking
+    // physical line. Retain the existing inexpensive path when none occur.
+    let lexical = (source.contains("/*")
+        || source.contains("@\"")
+        || source.contains("@$\"")
+        || source.contains("\"\"\""))
+    .then(|| {
+        let mut parser = tree_sitter::Parser::new();
+        parser
+            .set_language(&cg_kernel::grammar_for("csharp")?)
+            .ok()?;
+        parser.parse(source, None)
+    })
+    .flatten();
     apply(
         source,
         re.find_iter(source)
+            .filter(|m| {
+                let Some(offset) = m.as_str().find('#') else {
+                    return true;
+                };
+                let hash = m.start() + offset;
+                !lexical
+                    .as_ref()
+                    .is_some_and(|tree| csharp_literal_hash(source, tree.root_node(), hash))
+            })
             .map(|m| Edit {
                 span: (m.start(), m.end()),
                 text: None,
             })
             .collect(),
     )
+}
+
+/// The exact hash byte must belong to complete lexical content. Interpolated
+/// expressions can themselves contain real directives, so never exempt the
+/// whole enclosing interpolation. Unproven/incomplete syntax retains the
+/// existing directive-masking behavior.
+fn csharp_literal_hash(source: &str, root: tree_sitter::Node<'_>, hash: usize) -> bool {
+    if source.as_bytes().get(hash) != Some(&b'#') {
+        return false;
+    }
+    let Some(node) = root.descendant_for_byte_range(hash, hash + 1) else {
+        return false;
+    };
+    let complete = |n: tree_sitter::Node<'_>| !n.is_missing() && !n.has_error();
+    if !complete(node) {
+        return false;
+    }
+    match node.kind() {
+        "comment" => source
+            .get(node.byte_range())
+            .is_some_and(|text| text.starts_with("/*") && text.ends_with("*/")),
+        "verbatim_string_literal" | "raw_string_literal" => true,
+        "raw_string_content" => node
+            .parent()
+            .is_some_and(|p| p.kind() == "raw_string_literal" && complete(p)),
+        "string_content" => node
+            .parent()
+            .is_some_and(|p| p.kind() == "interpolated_string_expression" && complete(p)),
+        _ => false,
+    }
 }
 #[derive(Clone, Copy)]
 struct Token<'a> {

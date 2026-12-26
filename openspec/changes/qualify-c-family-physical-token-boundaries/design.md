@@ -7,3 +7,5 @@ The direct raw-literal helper controls all five prefixes, empty/ordinary/16-char
 Selected compiled mutation: change only `length == 16` to `length == 17` in `cpp_raw_literal::end`; the new invalid overlong-delimiter control must fail. Restore exact production bytes before accepting tests or measured coverage. Preserve real coverage denominators and separate verification-only evidence.
 
 Known source-derived limitation, not asserted as supported: the current C guard collector recognizes a first `#` on a continued macro replacement line as directive-looking; a literal `#ifdef __cplusplus` in an object-like macro replacement can begin an unintended guard mask against a later real outer `#endif`. This needs separate production review of directive-start versus continuation state; this QA slice neither changes that behavior nor claims it passes.
+
+Actual hosted comparison P143→P144, identical production, adds 2/93927 lines and 3/33440 branches; cpp_raw_literal.rs 23/25→25/25 and 7/10→10/10. 100% workspace gate remains unmet; no parity or release credit.
