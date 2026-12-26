@@ -1,0 +1,5 @@
+- [x] Specify and pre-review exact multilingual source/scanner/query/display evidence, including known historical SDK scope.
+- [x] Add actual current Store/index/Explore/Markdown matrix and caps/authority counterfactuals.
+- [x] Run focused tests (9/9) and both selected compiling mutations. Preserve the initial rejected zero-test restoration selector; both exact restored tests pass from the restored harness.
+- [x] Independent final read-only review and strict OpenSpec validation.
+- [ ] Record actual coverage attribution after instrumented measurement. No new exclusions or denominator substitution.

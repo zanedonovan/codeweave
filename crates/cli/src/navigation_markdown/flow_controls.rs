@@ -736,3 +736,447 @@ fn actual_scip_relationships_are_not_promoted_to_materialized_blast_sites() {
     assert_eq!(query(&store, "Scalar"), v);
     assert_eq!(store.query(Some("r"), "callers", &json!({"symbol":"Scalar"})).unwrap(), actual);
 }
+
+const DYNAMIC_HEADING: &str = "**Dynamic boundaries (indexed syntax; not resolved targets)**";
+struct DynamicCase {
+    path: &'static str,
+    language: &'static str,
+    prefix: &'static str,
+    body: &'static str,
+    suffix: &'static str,
+    owner: &'static str,
+    peer: &'static str,
+    marker: &'static str,
+    form: &'static str,
+    label: &'static str,
+    key: Option<&'static str>,
+    basis: Option<&'static str>,
+    more: u32,
+    negative_from: &'static str,
+    negative_to: &'static str,
+}
+fn dynamic_publish(store: &mut Store, dir: &std::path::Path, retained: bool) -> bool {
+    index(
+        store,
+        dir,
+        "r",
+        &IndexOptions {
+            store_source: retained,
+            ..Default::default()
+        },
+    )
+    .unwrap()
+    .published
+}
+fn dynamic_section(text: &str) -> &str {
+    text.split_once(DYNAMIC_HEADING)
+        .unwrap()
+        .1
+        .split("\n**")
+        .next()
+        .unwrap()
+}
+fn physical_site(source: &str, marker: &str) -> (u32, u32) {
+    let (row, col) = source
+        .lines()
+        .enumerate()
+        .find_map(|(i, line)| {
+            line.find(marker)
+                .map(|pos| (i + 1, line[..pos].encode_utf16().count()))
+        })
+        .expect("fixture marker");
+    (row.try_into().unwrap(), col.try_into().unwrap())
+}
+#[test]
+fn actual_multilingual_dynamic_boundaries_preserve_syntax_and_retained_authority() {
+    let cases = [
+        DynamicCase {
+            path: "router.ts", language: "typescript",
+            prefix: "const table: Record<string, (x: number) => void> = {};\nconst preface = \"🍏\"; ",
+            body: "export function routeSave(x: number) { const icon = \"🍏\"; table['save'](x); }",
+            suffix: "\nexport function onSave(x: number) { return x; }\n",
+            owner: "routeSave", peer: "onSave", marker: "table['save']", form: "computed-call", label: "computed member call",
+            key: Some("save"), basis: Some("literal spelling"), more: 0,
+            negative_from: "table['save'](x)", negative_to: "table['save']",
+        },
+        DynamicCase {
+            path: "router.js", language: "javascript",
+            prefix: "const emitter = { emit(name,data) {} };\n",
+            body: "function routeAny(name,data) { return emitter.emit(name,data); }",
+            suffix: "\nfunction onSave(data) { return data; }\n",
+            owner: "routeAny", peer: "onSave", marker: "emitter.emit(name,data)", form: "var-key-dispatch", label: "variable-key dispatch syntax",
+            key: None, basis: None, more: 0,
+            negative_from: "emitter.emit(name,data)", negative_to: "emitter.emit('save',data)",
+        },
+        DynamicCase {
+            path: "router.py", language: "python", prefix: "",
+            body: "def routePython(obj, value):\n    return getattr(obj, 'handle_save')(value)",
+            suffix: "\n\ndef handle_save(value):\n    return value\n",
+            owner: "routePython", peer: "handle_save", marker: "getattr(obj", form: "getattr-call", label: "getattr syntax",
+            key: Some("handle_save"), basis: Some("literal spelling"), more: 0,
+            negative_from: "getattr(obj, 'handle_save')(value)", negative_to: "getattr(obj, 'handle_save')",
+        },
+        DynamicCase {
+            path: "router.py", language: "python", prefix: "",
+            body: "def routePrefix(obj, kind):\n    handler = getattr(obj, 'handle_' + kind)\n    return handler()",
+            suffix: "\n\ndef handle_save():\n    return 0\n",
+            owner: "routePrefix", peer: "handle_save", marker: "handler = getattr", form: "getattr-assign", label: "getattr syntax",
+            key: Some("handle_"), basis: Some("literal prefix"), more: 0,
+            negative_from: "return handler()", negative_to: "return handler",
+        },
+        DynamicCase {
+            path: "router.rb", language: "ruby", prefix: "",
+            body: "def routeRuby(target)\n  target.send(:handle_save, 1)\n  target.public_send('handle_save', 2)\nend",
+            suffix: "\n\ndef handle_save(value)\n  value\nend\n",
+            owner: "routeRuby", peer: "handle_save", marker: "target.send", form: "ruby-send", label: "Ruby send syntax",
+            key: Some("handle_save"), basis: Some("literal spelling"), more: 1,
+            negative_from: "target.send(:handle_save, 1)\n  target.public_send('handle_save', 2)", negative_to: "target.method(:handle_save)\n  target.method('handle_save')",
+        },
+        DynamicCase {
+            path: "Router.java", language: "java", prefix: "public class Router {\n  ",
+            body: "public void routeJava(Object o) throws ReflectiveOperationException {\n    o.getClass().getMethod(\"handlePing\").invoke(o);\n  }",
+            suffix: "\n  public void handlePing() {}\n}\n",
+            owner: "routeJava", peer: "handlePing", marker: "o.getClass().getMethod", form: "reflection", label: "reflection syntax",
+            key: Some("handlePing"), basis: Some("literal spelling"), more: 0,
+            negative_from: ".getMethod(\"handlePing\").invoke(o)", negative_to: ".getMethod(\"handlePing\")",
+        },
+        DynamicCase {
+            path: "Router.cs", language: "csharp",
+            prefix: "public class CreateCmd {}\npublic class CreateTodoItemCommand { public CreateTodoItemCommand(CreateCmd c) {} }\npublic class Bus { public int Send(CreateTodoItemCommand c) { return 0; } }\npublic class Router {\n  private readonly Bus _mediator = new Bus();\n  ",
+            body: "public int routeCs(CreateCmd c) {\n    return _mediator.Send(new CreateTodoItemCommand(c));\n  }",
+            suffix: "\n  public int HandleCreateTodoItemCommand() { return 0; }\n}\n",
+            owner: "routeCs", peer: "HandleCreateTodoItemCommand", marker: "_mediator.Send", form: "typed-bus", label: "typed bus syntax",
+            key: Some("CreateTodoItemCommand"), basis: Some("type spelling"), more: 0,
+            negative_from: "return _mediator.Send(new CreateTodoItemCommand(c));", negative_to: "var command = new CreateTodoItemCommand(c); return _mediator.Send(command);",
+        },
+    ];
+    for c in cases {
+        let source = format!("{}{}{}", c.prefix, c.body, c.suffix);
+        let start = c.prefix.bytes().filter(|b| *b == b'\n').count() as u32 + 1;
+        let (line, column) = physical_site(&source, c.marker);
+        let standalone = cg_core::dynamic_sites::scan(c.language, c.body, start);
+        assert_eq!(standalone.len(), 1, "{} scanner baseline", c.owner);
+        let h = &standalone[0];
+        assert_eq!(
+            (h.form, h.key.as_deref(), h.key_basis, h.more_sites),
+            (c.form, c.key, c.basis, c.more),
+            "{} scanner baseline",
+            c.owner
+        );
+        let off = if line == start {
+            c.prefix.rsplit('\n').next().unwrap().encode_utf16().count() as u32
+        } else {
+            0
+        };
+        assert_eq!(
+            (h.line, h.column + off),
+            (line, column),
+            "{} scanner coordinates",
+            c.owner
+        );
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join(c.path);
+        fs::write(&path, &source).unwrap();
+        let mut store = Store::memory().unwrap();
+        assert!(dynamic_publish(&mut store, dir.path(), true));
+        let baseline = store.snapshot("r").unwrap().unwrap();
+        let q = format!("{} {}", c.owner, c.peer);
+        let view = query(&store, &q);
+        let sites = view["dynamicSites"].as_array().unwrap_or_else(|| {
+            panic!(
+                "{} actual Explore missing dynamic syntax after green scanner: {view}",
+                c.owner
+            )
+        });
+        assert_eq!(sites.len(), 1, "{} actual Explore", c.owner);
+        let site = &sites[0];
+        let owner = named(&view, &site["ownerId"]);
+        assert_eq!(owner["name"], c.owner);
+        assert_eq!(site["filePath"], c.path);
+        assert_eq!(site["line"], line);
+        assert_eq!(site["column"], column);
+        assert_eq!(site["form"], c.form);
+        assert_eq!(site["moreSites"], c.more);
+        assert_eq!(site["evidence"], "source syntax only; not a call edge");
+        if let (Some(key), Some(basis)) = (c.key, c.basis) {
+            assert_eq!(site["key"], key);
+            assert_eq!(site["keyBasis"], basis);
+            let peers = site["lexicalSuggestions"].as_array().unwrap();
+            assert_eq!(peers.len(), 1);
+            assert_eq!(peers[0]["name"], c.peer);
+            assert_eq!(peers[0]["basis"], "named in query; lexical match only");
+            assert_eq!(named(&view, &peers[0]["id"])["name"], c.peer);
+            // The producer reply is genuine; only these display copies are
+            // malformed. Keep the qualified site while withholding its peer.
+            for field in ["filePath", "name", "basis", "id", "duplicate"] {
+                let mut forged = view.clone();
+                let suggestion = &mut forged["dynamicSites"][0]["lexicalSuggestions"];
+                match field {
+                    "filePath" => suggestion[0]["filePath"] = json!("foreign/path"),
+                    "name" => suggestion[0]["name"] = json!("incorrectPeer"),
+                    "basis" => suggestion[0]["basis"] = json!("resolved target"),
+                    "id" => suggestion[0]["id"] = site["ownerId"].clone(),
+                    "duplicate" => {
+                        let dupe = suggestion[0].clone();
+                        suggestion.as_array_mut().unwrap().push(dupe);
+                    }
+                    _ => unreachable!(),
+                }
+                let display = markdown(&forged);
+                let section = dynamic_section(&display);
+                assert!(section.contains(c.owner) && section.contains(c.label));
+                assert!(
+                    !section.contains("Named lexical match:"),
+                    "{} {field}: {section}",
+                    c.owner
+                );
+            }
+        } else {
+            assert!(
+                site.get("key").is_none()
+                    && site.get("keyBasis").is_none()
+                    && site.get("lexicalSuggestions").is_none()
+            );
+        }
+        let section = dynamic_section(&markdown(&view)).to_owned();
+        assert!(
+            section.contains(c.owner)
+                && section.contains(c.label)
+                && section.contains(&format!("{}:{line}:{column}", c.path)),
+            "{} Markdown: {section}",
+            c.owner
+        );
+        assert_eq!(section.contains("not a resolved target."), c.key.is_some());
+        assert_eq!(
+            section.contains("further matching syntax site(s)"),
+            c.more != 0
+        );
+        let calls = store
+            .query(
+                Some("r"),
+                "callees",
+                &json!({"symbol":owner["id"].as_str().unwrap()}),
+            )
+            .unwrap();
+        assert!(
+            !calls["nodes"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|n| n["name"] == c.peer),
+            "lexical peer must not be a resolved callee"
+        );
+        assert_eq!(
+            store.snapshot("r").unwrap().unwrap(),
+            baseline,
+            "query/render must not publish"
+        );
+        assert!(!dynamic_publish(&mut store, dir.path(), true));
+        assert!(dynamic_publish(&mut store, dir.path(), false));
+        let revoked = query(&store, &q);
+        assert!(
+            revoked.get("dynamicSites").is_none() && !markdown(&revoked).contains(DYNAMIC_HEADING),
+            "{} retained-source revocation",
+            c.owner
+        );
+        assert!(dynamic_publish(&mut store, dir.path(), true));
+        assert_eq!(store.snapshot("r").unwrap().unwrap(), baseline);
+        assert_eq!(query(&store, &q), view);
+        assert_eq!(c.body.matches(c.negative_from).count(), 1);
+        let negative_body = c.body.replace(c.negative_from, c.negative_to);
+        assert!(
+            cg_core::dynamic_sites::scan(c.language, &negative_body, start).is_empty(),
+            "{} unqualified scanner shape",
+            c.owner
+        );
+        fs::write(&path, format!("{}{}{}", c.prefix, negative_body, c.suffix)).unwrap();
+        assert!(dynamic_publish(&mut store, dir.path(), true));
+        let negative = query(&store, &q);
+        assert!(
+            negative.get("dynamicSites").is_none()
+                && !markdown(&negative).contains(DYNAMIC_HEADING),
+            "{} unqualified indexed shape",
+            c.owner
+        );
+        let mut fresh = Store::memory().unwrap();
+        assert!(dynamic_publish(&mut fresh, dir.path(), true));
+        assert_eq!(fresh.snapshot("r").unwrap(), store.snapshot("r").unwrap());
+        fs::write(&path, &source).unwrap();
+        assert!(dynamic_publish(&mut store, dir.path(), true));
+        assert_eq!(store.snapshot("r").unwrap().unwrap(), baseline);
+        assert_eq!(query(&store, &q), view);
+        assert!(!dynamic_publish(&mut store, dir.path(), true));
+    }
+}
+
+#[test]
+fn actual_dynamic_boundary_caps_and_graph_authority_withhold_only_syntax() {
+    const SOURCE: &str = "declare const table: Record<string, () => void>;\nexport function capAlpha(k: string) { table['alpha'](); table['alpha'](); table['beta'](); table[k](); table['delta'](); }\nexport function capBeta(k: string) { table['first'](); table['second'](); table[k](); table['last'](); }\n";
+    const Q: &str = "capAlpha capBeta";
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("caps.ts");
+    fs::write(&path, SOURCE).unwrap();
+    let mut store = Store::memory().unwrap();
+    assert!(dynamic_publish(&mut store, dir.path(), true));
+    let baseline = store.snapshot("r").unwrap().unwrap();
+    let view = query(&store, Q);
+    let sites = view["dynamicSites"].as_array().expect("actual cap query");
+    assert_eq!(sites.len(), 4);
+    let observed: Vec<_> = sites
+        .iter()
+        .map(|s| {
+            (
+                named(&view, &s["ownerId"])["name"].as_str().unwrap(),
+                s["key"].as_str(),
+                s["moreSites"].as_u64().unwrap(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        observed,
+        [
+            ("capAlpha", Some("alpha"), 1),
+            ("capAlpha", Some("beta"), 0),
+            ("capAlpha", None, 0),
+            ("capBeta", Some("first"), 0)
+        ]
+    );
+    let section = dynamic_section(&markdown(&view)).to_owned();
+    assert_eq!(section.lines().filter(|l| l.starts_with("- ")).count(), 4);
+    assert!(
+        section.contains("1 further matching syntax site(s)")
+            && section.contains("not a resolved target.")
+    );
+    // Malformed display comes only from a clone of actual typed evidence.
+    let mut forged = view.clone();
+    let alpha = sites[0]["ownerId"].clone();
+    let row = forged["nodes"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|n| n["repo"] == "r" && n["id"] == alpha)
+        .unwrap();
+    row["code"]["origin"] = json!("liveCheckout");
+    let section = dynamic_section(&markdown(&forged)).to_owned();
+    assert_eq!(section.lines().filter(|l| l.starts_with("- ")).count(), 1);
+    assert!(section.contains("capBeta") && !section.contains("- `capAlpha`"));
+    for q in ["capAlpha", "capAlpha capAlpha", "capAlpha capBeta extra"] {
+        assert!(query(&store, q).get("dynamicSites").is_none(), "{q}");
+    }
+    fs::write(
+        dir.path().join("dupe.ts"),
+        "export function capBeta(k: string) {}\n",
+    )
+    .unwrap();
+    assert!(dynamic_publish(&mut store, dir.path(), true));
+    let duplicate = query(&store, Q);
+    assert!(
+        duplicate.get("dynamicSites").is_none() && !markdown(&duplicate).contains(DYNAMIC_HEADING)
+    );
+    fs::remove_file(dir.path().join("dupe.ts")).unwrap();
+    assert!(dynamic_publish(&mut store, dir.path(), true));
+    assert_eq!(query(&store, Q), view);
+    let connected = SOURCE.replace(
+        "table['delta'](); }",
+        "table['delta'](); return capBeta(k); }",
+    );
+    assert_ne!(connected, SOURCE);
+    fs::write(&path, &connected).unwrap();
+    assert!(dynamic_publish(&mut store, dir.path(), true));
+    let calls = store
+        .query(Some("r"), "callees", &json!({"symbol":"capAlpha"}))
+        .unwrap();
+    assert!(
+        calls["nodes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|n| n["name"] == "capBeta"),
+        "actual static connection control"
+    );
+    let connected_view = query(&store, Q);
+    assert!(
+        connected_view.get("dynamicSites").is_none()
+            && !markdown(&connected_view).contains(DYNAMIC_HEADING)
+    );
+    fs::write(&path, SOURCE).unwrap();
+    assert!(dynamic_publish(&mut store, dir.path(), true));
+    assert_eq!(store.snapshot("r").unwrap().unwrap(), baseline);
+    assert_eq!(query(&store, Q), view);
+    let clipped = format!("declare const table: Record<string, () => void>;\nexport function clipped(k: string) {{\n{}  table['beta']();\n}}\n", "// owned padding\n".repeat(400));
+    fs::write(dir.path().join("clipped.ts"), &clipped).unwrap();
+    assert!(dynamic_publish(&mut store, dir.path(), true));
+    let clipped_view = query(&store, "clipped capBeta");
+    let clipped_node = clipped_view["nodes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|n| n["name"] == "clipped")
+        .expect("actual clipped symbol visible");
+    let code = &clipped_node["code"];
+    assert!(
+        code["available"] != true
+            || code["byteTruncated"] != false
+            || code["startLine"] != clipped_node["startLine"]
+            || code["endLine"] != clipped_node["endLine"],
+        "actual body must be incomplete"
+    );
+    // capBeta itself has genuine dynamic syntax; only the clipped owner's body
+    // is withheld. No hint may cross retained source clipping.
+    let beta_node = clipped_view["nodes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|n| n["name"] == "capBeta")
+        .expect("unaffected owner visible");
+    let beta_code = &beta_node["code"];
+    assert_eq!(beta_code["available"], true);
+    assert_eq!(beta_code["byteTruncated"], false);
+    assert_eq!(beta_code["startLine"], beta_node["startLine"]);
+    assert_eq!(beta_code["endLine"], beta_node["endLine"]);
+    let sites = clipped_view["dynamicSites"]
+        .as_array()
+        .expect("unaffected owner retains syntax");
+    assert_eq!(sites.len(), 3);
+    assert!(sites
+        .iter()
+        .all(|s| named(&clipped_view, &s["ownerId"])["name"] == "capBeta"));
+    let clipped_display = markdown(&clipped_view);
+    let clipped_section = dynamic_section(&clipped_display);
+    assert_eq!(
+        clipped_section
+            .lines()
+            .filter(|l| l.starts_with("- "))
+            .count(),
+        3
+    );
+    assert!(!clipped_section.contains("- `clipped`"));
+    fs::remove_file(dir.path().join("clipped.ts")).unwrap();
+    assert!(dynamic_publish(&mut store, dir.path(), true));
+    let foreign = tempfile::tempdir().unwrap();
+    fs::write(
+        foreign.path().join("peer.ts"),
+        "export function foreignBeta() {}\n",
+    )
+    .unwrap();
+    index(
+        &mut store,
+        foreign.path(),
+        "s",
+        &IndexOptions {
+            store_source: true,
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let foreign_view = query(&store, "capAlpha foreignBeta");
+    let foreign_sites = foreign_view["dynamicSites"]
+        .as_array()
+        .expect("own syntax survives foreign peer");
+    assert_eq!(foreign_sites.len(), 3);
+    assert!(foreign_sites
+        .iter()
+        .all(|s| s["repo"] == "r" && s.get("lexicalSuggestions").is_none()));
+    assert_eq!(store.snapshot("r").unwrap().unwrap(), baseline);
+    assert!(!dynamic_publish(&mut store, dir.path(), true));
+}
