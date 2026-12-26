@@ -53,6 +53,7 @@ mod nominal_chains;
 mod overlay;
 mod pascal_receivers;
 mod php_factory;
+mod php_include_fallback;
 mod pinia;
 mod project_paths;
 mod project_rank_hints;
@@ -101,7 +102,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.113";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.114";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -646,6 +647,8 @@ fn index_impl(
     }
     let nuxt_links = nuxt_components::prepare(&corpus.dir, &files, &covered, &es_modules);
     let mut nuxt_selected = nuxt_links.clone();
+    let php_fallback = php_include_fallback::prepare(&corpus.dir, &files, &covered);
+    let mut php_fallback_selected = php_fallback.links.clone();
     let kit_links = kit_pages.links(&corpus.dir, &files, &covered)?;
     if !kit_links.is_empty() {
         frame(&mut hasher, b"sveltekit-data");
@@ -877,6 +880,14 @@ fn index_impl(
                 e.extend(selected);
             }
         }
+        if let Some(links) = php_fallback_selected.remove(&f.path) {
+            let selected: Vec<_> = links.into_iter().filter(|link| !f.edges.iter().chain(&e).any(|edge| edge.source == link.source && edge.line == link.line && edge.column == link.column)).collect();
+            if !selected.is_empty() {
+                frame(&mut hasher, b"php-script-dir-fallback-candidate");
+                frame(&mut hasher, &serde_json::to_vec(&selected)?);
+                e.extend(selected);
+            }
+        }
         if let Some(links) = java_imported_receiver_links.remove(&f.path) {
             let selected: Vec<_> = links.into_iter().filter(|link| {
                 !f.edges.iter().chain(&e).any(|edge| edge.kind == "calls"
@@ -894,6 +905,7 @@ fn index_impl(
     }
     let mut rev = format!("cg1-{flavor}:{:x}", hasher.finalize());
     let units = if corpus.python_manifest.is_none() && !arkui_routes_used && !ts_nominal.full_only() && !rank.present() && values_enabled
+        && php_fallback.links.is_empty()
         && selective::profile(&corpus.dir, &files, &ordinary, o, &report)
         && selective::matches(&raw, &ordinary, &files)?
     {
@@ -923,6 +935,7 @@ fn index_impl(
     rank.recheck(&corpus.dir)?;
     luau_relative.recheck(&corpus.dir)?;
     go_cross_receivers.recheck(&corpus.dir)?;
+    php_fallback.recheck(&corpus.dir)?;
     if !nuxt_links.is_empty() {
         anyhow::ensure!(nuxt_components::prepare(&corpus.dir, &files, &covered, &es_modules) == nuxt_links, "Nuxt component evidence changed before publication; retry");
     }
@@ -997,7 +1010,7 @@ fn attach_edges(f: &mut cg_core::GraphFile, e: Vec<cg_core::Edge>, report: &mut 
         .filter_map(|edge| {
             // Static page/render hints are navigation, not resolution of an
             // ordinary call/reference sharing the source coordinate.
-            if matches!(edge.kind.as_str(), "possible_render_impact" | "possible_page_source_target" | "possible_module_source_target") {
+            if matches!(edge.kind.as_str(), "possible_render_impact" | "possible_page_source_target" | "possible_module_source_target" | php_include_fallback::KIND) {
                 return None;
             }
             let qualified = f.language == "csharp"

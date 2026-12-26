@@ -1,7 +1,7 @@
-- [x] Pin 62 exact distinct current unpaired declarations and 120 static expect sites.
+- [x] Pin 62 exact distinct current unpaired declarations and 130 static expect sites.
 - [x] Integrate bounded real core example, five independent audit/adapter shards and distinct custody.
 - [x] Independent prebuild read-only review and actual 61 Python role/custody tests, 62 lexical source selectors and four rejected AST controls.
 - [x] Actual Rust example test 1/1, selected compiled project-token omission (5 versus 0) and exact restoration 1/1.
 - [x] Strict OpenSpec validation 253/253.
 - [x] Independent final read-only review.
-- [ ] Hosted same-attempt actual reference/native results; preserve and report raw qualification separately.
+- [x] Hosted same-attempt actual reference/native results: exact main121 835b9ddd, run 51908643209, all 62 newly paired declarations pass in both lanes, 130 actual assertion sites; prior 965 outcomes conserved, 1,027 paired overall, 996 raw green and 31 raw red. Release remains unqualified.

@@ -749,6 +749,15 @@ fn node(db: &Connection, repo: &str, a: &Value) -> Result<Value> {
         .collect::<rusqlite::Result<Vec<_>>>()?;
     v["localDependentFiles"] = json!(d.iter().take(64).collect::<Vec<_>>());
     v["dependentFilesTruncated"] = json!(d.len() > 64);
+    let mut possible = db.prepare_cached(crate::affected::POSSIBLE_PHP_DEPENDENTS)?;
+    let paths = possible.query_map(params![repo, path, 65i64], |r| r.get::<_, String>(0))?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    if !paths.is_empty() {
+        v["possibleLocalDependentFiles"] = json!(paths.iter().take(64).collect::<Vec<_>>());
+        v["possibleDependentFilesTruncated"] = json!(paths.len() > 64);
+        v["possibleDependentFilesMeaning"] = json!("PHP script-directory fallback candidates only; runtime include target unverified");
+    }
+
     Ok(v)
 }
 fn explore(db: &Connection, repo: &str, a: &Value, budget: Budget) -> Result<Value> {
