@@ -14,7 +14,9 @@ import whole_body as Q
 
 HERE = Path(__file__).resolve().parent
 V = HERE.parent
-NODE_SHA = '564f3d4289b0ce68b048c6ec3555e7b37154ff4419409c7f1319ab211609d9cd'
+# Official node-v24.24.0-linux-x64.tar.xz, verified against Node.js SHASUMS256.txt:
+# e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17
+NODE_SHA = '33a44002e9325102d5c6b62ded489d780fa5de598991538bc3c83187718ce48f'
 DEPS_SHA = 'a90e0d1f07a7a40856ad735331f3d2933f1bfd67e6e88dc6add88edc5452a95d'
 PACKAGE = {'package.json': '675f1424a7f1fb37f63e0a13070ff50888c4dda2269bd144707b266ca4dc0efb',
            'package-lock.json': '809c106c5171d95f84a7459293f643e88f7baea13aa61cbed05cea41667b98f0'}
@@ -103,10 +105,16 @@ def dependency_inventory(root):
 def reference_build_sha(receipt,up,node,stamp):
     return load('runtime_reference_build',HERE/'reference_build.py').validate(receipt,up,node,stamp)
 
+def check_node_runtime(node):
+    observed=Q.digest(node)
+    Q.need(observed==NODE_SHA,'unreviewed Node runtime: sha256='+observed)
+    return observed
+
+
 def input_fence(profile, up, exe, stamp, member, node,reference_build=None):
     Q.clean_revision(Q.ROOT,stamp['commit']);Q.clean_revision(up,Q.PIN)
     Q.need(Q.digest(exe)==member['member_sha256'],'archive member changed')
-    Q.need(Q.digest(node)==NODE_SHA,'unreviewed Node runtime')
+    check_node_runtime(node)
     Q.need(not Q.git(up,'ls-files','--others','--exclude-standard','--','src','__tests__'),'untracked upstream source')
     for p,h in PACKAGE.items():Q.need(Q.digest(up/p)==h,'upstream package pin changed')
     for f,h in PROFILES[profile]['sources'].items():Q.need(Q.digest(up/'__tests__'/(f+'.test.ts'))==h,'upstream original bytes changed')

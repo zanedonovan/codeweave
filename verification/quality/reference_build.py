@@ -75,7 +75,7 @@ def dist_inventory(up):
 
 
 def tool_info(node):
-    Q.need(Q.digest(node)==F.NODE_SHA,'wrong reference Node')
+    F.check_node_runtime(node)
     npm_link=node.parent/'npm';npm=npm_link.resolve(strict=True)
     Q.need(npm==node.parent.parent/'lib/node_modules/npm/bin/npm-cli.js' and Q.digest(npm)==NPM_CLI_SHA,'wrong npm executable')
     files=regular_tree(npm.parent.parent)
