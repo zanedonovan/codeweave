@@ -1,0 +1,6 @@
+- [x] Specify verification-only authority regression; review draft against existing tests.
+- [x] Add actual Store publication regression with four authored wire counterfactuals.
+- [x] Execute exact focused suite and independent read-only review of results.
+- [x] Compile selected uniqueness-predicate mutation, require failure, restore pristine source and passing test.
+- [x] Record verified results, English CHANGELOG and strict OpenSpec.
+- [ ] Measure instrumented same-production coverage separately; no unmeasured gain.

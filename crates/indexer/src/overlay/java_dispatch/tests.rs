@@ -472,3 +472,141 @@ fn publication_moved_artifact_retraction_and_fresh_equivalence() {
     run(&mut fresh, &drop);
     assert_eq!(fresh.snapshot("fixture").unwrap().unwrap(), dropped);
 }
+
+#[test]
+fn ambiguous_compiler_method_evidence_retracts_only_its_complete_family() {
+    let root = tempfile::tempdir().unwrap();
+    let art = tempfile::tempdir().unwrap();
+    let artifact = art.path().join("fixture.scip");
+    let mut baseline = docs(2);
+    for (owner, line, relations) in [
+        (
+            "Store",
+            "    void size();\n",
+            vec![symbol("DbStore", "size()."), symbol("Impl1", "size().")],
+        ),
+        (
+            "DbStore",
+            "    public void size() {}\n",
+            vec![symbol("Store", "size().")],
+        ),
+        (
+            "Impl1",
+            "    public void size() {}\n",
+            vec![symbol("Store", "size().")],
+        ),
+    ] {
+        let d = baseline.get_mut(&format!("{owner}.java")).unwrap();
+        assert!(d.text.ends_with("}\n"));
+        d.text.truncate(d.text.len() - 2);
+        d.text.push_str(line);
+        d.text.push_str("}\n");
+        pin(d, 3, "size", symbol(owner, "size()."), relations);
+    }
+    let options = crate::IndexOptions {
+        scip: vec![artifact.clone()],
+        ..Default::default()
+    };
+    let run = |s: &mut Store| crate::index(s, root.path(), "fixture", &options).unwrap();
+    let rows = |s: &Snapshot| {
+        let nodes: Map<_, _> = s
+            .files
+            .iter()
+            .flat_map(|f| &f.nodes)
+            .filter_map(|n| Some((n.id.as_str(), n.scip_symbol.as_deref()?)))
+            .collect();
+        let mut out = Set::new();
+        for e in compiler_candidates(s) {
+            assert_eq!(e.kind, "calls");
+            assert_eq!(e.provenance, "heuristic");
+            assert_eq!(e.dispatch_semantics(), Some("possible-virtual"));
+            assert_eq!(e.metadata["derivedFrom"], "scip");
+            assert_eq!(e.metadata["runtimeVerified"], false);
+            assert!(out.insert((
+                nodes[e.source.as_str()].to_owned(),
+                nodes[e.target.as_str()].to_owned(),
+                e.line,
+                e.column
+            )));
+        }
+        out
+    };
+    let expected: Set<_> = ["DbStore", "Impl1"]
+        .into_iter()
+        .flat_map(|owner| {
+            [("list().", 2), ("list(+1).", 3), ("size().", 4)]
+                .into_iter()
+                .map(move |(suffix, line)| {
+                    (
+                        symbol("Store", suffix),
+                        symbol(owner, suffix),
+                        Some(line),
+                        Some(9),
+                    )
+                })
+        })
+        .collect();
+    let unaffected: Set<_> = expected
+        .iter()
+        .filter(|r| r.0.ends_with("size()."))
+        .cloned()
+        .collect();
+    assert_eq!(expected.len(), 6);
+    assert_eq!(unaffected.len(), 2);
+    write(root.path(), &artifact, &baseline);
+    let mut store = Store::memory().unwrap();
+    assert!(run(&mut store).published);
+    let original = store.snapshot("fixture").unwrap().unwrap();
+    assert_eq!(rows(&original), expected);
+    assert!(!run(&mut store).published);
+    for fault in [
+        "duplicate-definition",
+        "duplicate-info",
+        "duplicate-relation",
+        "missing-definition-role",
+    ] {
+        let mut altered = baseline.clone();
+        let d = altered.get_mut("Impl1.java").unwrap();
+        let method = symbol("Impl1", "list().");
+        let o = d
+            .occurrences
+            .iter()
+            .position(|o| o.symbol == method)
+            .unwrap();
+        let i = d.symbols.iter().position(|i| i.symbol == method).unwrap();
+        match fault {
+            "duplicate-definition" => d.occurrences.push(d.occurrences[o].clone()),
+            "duplicate-info" => {
+                let mut duplicate = d.symbols[i].clone();
+                duplicate.relations.clear();
+                d.symbols.push(duplicate);
+            }
+            "duplicate-relation" => {
+                let duplicate = d.symbols[i].relations[0].clone();
+                d.symbols[i].relations.push(duplicate);
+            }
+            "missing-definition-role" => d.occurrences[o].roles = 0,
+            _ => unreachable!(),
+        }
+        write(root.path(), &artifact, &altered);
+        assert!(run(&mut store).published, "{fault}");
+        let warm = store.snapshot("fixture").unwrap().unwrap();
+        assert_eq!(
+            rows(&warm),
+            unaffected,
+            "{fault}: no partial list family or wrong target"
+        );
+        let mut fresh = Store::memory().unwrap();
+        assert!(run(&mut fresh).published, "{fault}");
+        assert_eq!(fresh.snapshot("fixture").unwrap().unwrap(), warm, "{fault}");
+        assert!(!run(&mut store).published, "{fault}");
+        write(root.path(), &artifact, &baseline);
+        assert!(run(&mut store).published, "{fault} restore");
+        assert_eq!(
+            store.snapshot("fixture").unwrap().unwrap(),
+            original,
+            "{fault} restore"
+        );
+        assert!(!run(&mut store).published, "{fault} restored no-op");
+    }
+}
