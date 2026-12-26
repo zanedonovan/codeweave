@@ -414,7 +414,7 @@ def split_first_party(files):
     return ({k:v for k,v in files.items() if k not in test_only},
             {k:files[k] for k in sorted(test_only) if k in files})
 
-def summarize(root,build,profiles,upstream,extra=None,target_scope=None,external_controls=None):
+def summarize(root,build,profiles,upstream,extra=None,target_scope=None,external_controls=None,branch_map=None,summary_sink=None):
     llvm=llvm_dir()
     with tempfile.TemporaryDirectory() as tmp:
         tmp=Path(tmp);pr=sorted(profiles.glob('*.profraw'))
@@ -424,10 +424,29 @@ def summarize(root,build,profiles,upstream,extra=None,target_scope=None,external
         exes=workspace_artifacts(root,build)
         args=[llvm/'llvm-cov','export','--summary-only',f'--instr-profile={merged}',exes[0]]
         for obj in exes[1:]:args+=['--object',obj]
+        roster_before=None
+        if branch_map is not None:
+            try:
+                from branch_coordinates import roster_state
+                roster_before=roster_state(merged,exes)
+            except (OSError,ValueError,TypeError,ImportError):
+                pass
         exported=json.loads(cmd(*args,stderr=None))['data'][0]['files']
         if extra:
             args[2]='--skip-expansions'
             with extra.open('w') as stream:subprocess.run(args,stdout=stream,check=True)
+        report,strict=coverage_summary(root,upstream,exported,exes,pr,llvm,target_scope,external_controls)
+        if summary_sink is not None:summary_sink(report)
+        if branch_map is not None:
+            try:
+                from branch_coordinates import capture
+                coord_args=[*args[:2],'--skip-expansions','--skip-functions',*args[3:]]
+                capture(root,report,strict,coord_args,branch_map,tmp,merged,exes,roster_before)
+            except (OSError,ValueError,TypeError,KeyError,RuntimeError,ImportError,subprocess.SubprocessError,MemoryError,RecursionError):
+                print('Unable to preserve optional missing branch coordinate receipt',file=sys.stderr)
+        return report
+
+def coverage_summary(root,upstream,exported,exes,pr,llvm,target_scope,external_controls):
     files={}
     local={root / f for f in subprocess.check_output(['git','-C',root,'ls-files','-z','--','crates'],text=True).split('\0') if f.endswith('.rs')}
     for f in exported:
@@ -445,16 +464,21 @@ def summarize(root,build,profiles,upstream,extra=None,target_scope=None,external
     def agg(v):
         return {k:{'hit':sum(x[k]['hit'] for x in v.values()),'total':sum(x[k]['total'] for x in v.values())} for k in KEYS}
     strict,test_only=split_first_party(groups['first_party_rust'])
-    return {'strict_first_party_without_separate_test_modules':agg(strict),'test_only_modules_under_src':test_only,'commit':cmd('git','-C',root,'rev-parse','HEAD'),'rustc':cmd('rustc','--version'),'llvm':cmd(llvm/'llvm-cov','--version').splitlines()[1].strip(),'method':'Rust workspace code (including Rust build scripts), LLVM source instrumentation, -Z coverage-options=branch/RUSTC_BOOTSTRAP=1, -C link-dead-code, debug with locked dependencies. Build plus cargo test --workspace; no denominator substitution for missing instrumentation. Includes embedded #[cfg(test)] blocks unless split out of production files. Branch counts are LLVM instrumentable branches, not MC/DC proof.','exclusions':'Registry dependencies, generated parser C/scanners and non-Rust support utilities are not part of this Rust coverage number. Tests/examples reported separately. Original-derived kernel shown separately, not silently discarded.','target_scope':target_scope,'external_controls':external_controls,'workspace_executables':len(exes),'profile_process_files':len(pr),'not_in_export':[str(p.relative_to(root)) for p in sorted(local) if str(p.relative_to(root)) not in files],'groups':{g:agg(fs) for g,fs in sorted(groups.items())},'per_file':files}
+    report={'strict_first_party_without_separate_test_modules':agg(strict),'test_only_modules_under_src':test_only,'commit':cmd('git','-C',root,'rev-parse','HEAD'),'rustc':cmd('rustc','--version'),'llvm':cmd(llvm/'llvm-cov','--version').splitlines()[1].strip(),'method':'Rust workspace code (including Rust build scripts), LLVM source instrumentation, -Z coverage-options=branch/RUSTC_BOOTSTRAP=1, -C link-dead-code, debug with locked dependencies. Build plus cargo test --workspace; no denominator substitution for missing instrumentation. Includes embedded #[cfg(test)] blocks unless split out of production files. Branch counts are LLVM instrumentable branches, not MC/DC proof.','exclusions':'Registry dependencies, generated parser C/scanners and non-Rust support utilities are not part of this Rust coverage number. Tests/examples reported separately. Original-derived kernel shown separately, not silently discarded.','target_scope':target_scope,'external_controls':external_controls,'workspace_executables':len(exes),'profile_process_files':len(pr),'not_in_export':[str(p.relative_to(root)) for p in sorted(local) if str(p.relative_to(root)) not in files],'groups':{g:agg(fs) for g,fs in sorted(groups.items())},'per_file':files}
+    return report,strict
+
 def main():
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('action',choices=['run','summarize']);parser.add_argument('--root',type=Path,required=True);parser.add_argument('--upstream',type=Path,required=True);parser.add_argument('--work',type=Path,required=True);parser.add_argument('--build-jsonl',type=Path);parser.add_argument('--profiles',type=Path);parser.add_argument('--output',type=Path);parser.add_argument('--full-export',type=Path)
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('action',choices=['run','summarize']);parser.add_argument('--root',type=Path,required=True);parser.add_argument('--upstream',type=Path,required=True);parser.add_argument('--work',type=Path,required=True);parser.add_argument('--build-jsonl',type=Path);parser.add_argument('--profiles',type=Path);parser.add_argument('--output',type=Path);parser.add_argument('--full-export',type=Path);parser.add_argument('--missing-branch-map',type=Path)
     a=parser.parse_args();root=a.root.resolve();work=a.work.resolve()
     if a.action=='run' and (a.build_jsonl or a.profiles):
         parser.error('run owns its build log and profiles; use summarize for external evidence')
+    if a.missing_branch_map is not None and (a.output is None or a.missing_branch_map.resolve()==a.output.resolve() or (a.full_export is not None and a.missing_branch_map.resolve()==a.full_export.resolve())):
+        parser.error('missing branch map requires a distinct summary output and separate full export path')
     target_scope,controls=run(root,work) if a.action=='run' else (None,None)
-    values=summarize(root,(a.build_jsonl or work/'build.jsonl').resolve(),(a.profiles or work/'profiles').resolve(),a.upstream.resolve(),a.full_export,target_scope,controls)
-    rendered=json.dumps(values,indent=2)+'\n'
-    if a.output:a.output.write_text(rendered);print(json.dumps(values['groups'],indent=2))
-    else:print(rendered)
+    def save_summary(values):
+        rendered=json.dumps(values,indent=2)+'\n'
+        if a.output:a.output.write_text(rendered);print(json.dumps(values['groups'],indent=2))
+        else:print(rendered)
+    summarize(root,(a.build_jsonl or work/'build.jsonl').resolve(),(a.profiles or work/'profiles').resolve(),a.upstream.resolve(),a.full_export,target_scope,controls,a.missing_branch_map,save_summary)
     return int(controls is not None and not controls['all_passed'])
 if __name__=='__main__':raise SystemExit(main())

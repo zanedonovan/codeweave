@@ -237,8 +237,10 @@ jobs:
           rustup toolchain install 1.100.1 --profile minimal --component llvm-tools-preview
           python3 -B -m unittest discover -s packaging -p 'test_fixture_inputs.py'
           python3 -B -m unittest discover -s packaging -p 'test_coverage_failure.py'
+          python3 -B -m unittest discover -s packaging -p 'test_branch_coordinates.py'
           python3 verification/quality/coverage.py run --root "$PWD" --upstream "$PWD/.coverage-reference" \
-            --work "$RUNNER_TEMP/workspace-coverage" --output "$RUNNER_TEMP/candidate-coverage.json"
+            --work "$RUNNER_TEMP/workspace-coverage" --output "$RUNNER_TEMP/candidate-coverage.json" \
+            --missing-branch-map "$RUNNER_TEMP/candidate-missing-branch-coordinates.json"
           python3 packaging/coverage_evidence.py "$RUNNER_TEMP/candidate-coverage.json" --revision "$GITHUB_SHA"
       - name: Publish measured counters for review even if the gate is red
         if: always()
@@ -246,6 +248,13 @@ jobs:
         with:
           name: candidate-workspace-coverage
           path: ${{ runner.temp }}/candidate-coverage.json
+          if-no-files-found: warn
+      - name: Preserve optional sanitized missing-branch coordinates
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: candidate-missing-branch-coordinates
+          path: ${{ runner.temp }}/candidate-missing-branch-coordinates.json
           if-no-files-found: warn
       - name: Preserve bounded Cargo failure diagnostics (no raw stdout)
         if: failure()

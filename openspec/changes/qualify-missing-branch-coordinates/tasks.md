@@ -1,0 +1,5 @@
+- [x] Inspect existing measured summary and full export mechanism; preserve exact official roster and gate.
+- [x] Add bounded optional coordinate receipt with held source custody, independent reconciliation and isolated output.
+- [x] Execute synthetic controls, actual matching LLVM smoke fixture, selected mutation and independent review.
+- [x] Strict OpenSpec validation and English verification-only changelog.
+- [ ] Observe actual hosted workspace receipt and reconcile attributed/unattributed against official missing outcomes; no new workspace coverage claim until actual.
