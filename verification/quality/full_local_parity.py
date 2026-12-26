@@ -19,6 +19,7 @@ import library_probe
 import route_probe
 import core_query_probe
 import import_catalog_probe
+import scip_inspection_probe
 import graph_navigation_probe
 import body_controls
 import body_dialect
@@ -110,11 +111,11 @@ def report(sites,observed):
         else:state='no-current-accepted-pair-in-release-runner'
         histogram[state]+=1
         rows.append(dict(file=path,line=line,source_sha256=site['source_sha256'],title=site['title'],bucket=site['bucket'],status=state,measurement=linked))
-    subject_counts={k:{'paired':0,'raw_green':0,'raw_red':0} for k in ('candidate-library-probe','candidate-route-probe','candidate-core-query-probe','mixed-archive-graph-probe','packaged-cli','candidate-import-catalog-probe')}
+    subject_counts={k:{'paired':0,'raw_green':0,'raw_red':0} for k in ('candidate-library-probe','candidate-route-probe','candidate-core-query-probe','mixed-archive-graph-probe','packaged-cli','candidate-import-catalog-probe','mixed-archive-scip-probe')}
     for row in rows:
         m=row['measurement']
         if m is None:continue
-        key='candidate-import-catalog-probe' if m['profile'].endswith('-runtime-import-catalog-probe') else 'mixed-archive-graph-probe' if m['profile'].endswith('-runtime-archive-graph-probe') else ('candidate-core-query-probe' if m['profile'].endswith('-runtime-core-query-probe') else ('candidate-route-probe' if m['profile'].endswith('-runtime-route-probe') else ('candidate-library-probe' if m['profile'] in Q.LIB or m['profile'].endswith('-runtime-library-probe') else 'packaged-cli')))
+        key='mixed-archive-scip-probe' if m['profile'].endswith('-runtime-archive-scip-probe') else 'candidate-import-catalog-probe' if m['profile'].endswith('-runtime-import-catalog-probe') else 'mixed-archive-graph-probe' if m['profile'].endswith('-runtime-archive-graph-probe') else ('candidate-core-query-probe' if m['profile'].endswith('-runtime-core-query-probe') else ('candidate-route-probe' if m['profile'].endswith('-runtime-route-probe') else ('candidate-library-probe' if m['profile'] in Q.LIB or m['profile'].endswith('-runtime-library-probe') else 'packaged-cli')))
         v=subject_counts[key];v['paired']+=1;v['raw_green' if m['native_raw']=='passed' else 'raw_red']+=1
     Q.need(sum(v['paired'] for v in subject_counts.values())==len(observed),'subject census disagreement')
     # Do NOT turn an empty remainder into approval: per-declaration equality cannot
@@ -331,6 +332,17 @@ def main():
             result['fresh_import_catalog_probe']=import_catalog_bundles
         except (ValueError,TypeError,KeyError,OSError,RuntimeError,AssertionError,subprocess.SubprocessError) as error:
             result['fresh_import_catalog_probe_error']=str(error)
+        def scip_checkpoint(rows,bundles):
+            result['fresh_scip_inspection_probe']=bundles
+            result.update(report(sites,rows));result['bounded_paired_declarations']=len(rows)
+            save_checkpoint(a.out,result)
+        try:
+            scip_exe,receipt=scip_inspection_probe.bind(a.subset,binding,stamp)
+            scip={'member':binding,'scip_probe_receipt':receipt}
+            observed,scip_bundles=fresh_runtime_matrix.collect_scip_inspection(a.upstream,a.binary,scip,stamp,sites,observed,scip_exe=scip_exe,checkpoint=scip_checkpoint)
+            result['fresh_scip_inspection_probe']=scip_bundles
+        except (ValueError,TypeError,KeyError,OSError,RuntimeError,AssertionError,subprocess.SubprocessError) as error:
+            result['fresh_scip_inspection_probe_error']=str(error)
         result.update(report(sites,observed))
         result['bounded_paired_declarations']=len(observed)
 
@@ -338,6 +350,6 @@ def main():
     except (ValueError,TypeError,KeyError,OSError,subprocess.SubprocessError) as err:
         result['error']=str(err)
     save_checkpoint(a.out,result)
-    print(json.dumps({k:v for k,v in result.items() if k not in ('sites','receipt_sha256','fresh_runtime_matrix','fresh_extraction_probe','fresh_route_probe','fresh_source_utility_probe','fresh_preparse_utility_probe','fresh_core_query_probe','fresh_synthesis_archive','fresh_context_archive','fresh_mixed_graph_navigation','fresh_directory_scope','fresh_checkout_sync','fresh_worktree_archive','fresh_public_mcp_archive','fresh_import_catalog_probe','rejected_reference_build')},ensure_ascii=False))
+    print(json.dumps({k:v for k,v in result.items() if k not in ('sites','receipt_sha256','fresh_runtime_matrix','fresh_extraction_probe','fresh_route_probe','fresh_source_utility_probe','fresh_preparse_utility_probe','fresh_core_query_probe','fresh_synthesis_archive','fresh_context_archive','fresh_mixed_graph_navigation','fresh_directory_scope','fresh_checkout_sync','fresh_worktree_archive','fresh_public_mcp_archive','fresh_import_catalog_probe','fresh_scip_inspection_probe','rejected_reference_build')},ensure_ascii=False))
     return 1
 if __name__=='__main__':raise SystemExit(main())

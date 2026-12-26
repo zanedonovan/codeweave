@@ -26,6 +26,9 @@ import context_archive_lane as CL
 import graph_navigation_profiles as GP
 import graph_navigation_lane as GL
 import graph_navigation_probe as GN
+import scip_inspection_profiles as SP
+import scip_inspection_lane as SL
+import scip_inspection_probe as SN
 import checkout_archive_profiles as XP
 import checkout_archive_lane as XL
 import worktree_session_receipt as WT
@@ -96,6 +99,7 @@ PROFILES.update(CP.profiles())
 PROFILES.update(GP.profiles())
 PROFILES.update(XP.profiles())
 PROFILES.update(MP.profiles())
+PROFILES.update(SP.profiles())
 COMMON = ['quality/fresh_runtime_matrix.py','quality/runtime_assertion_spans.cjs','quality/coverage.py','portable_bodies/run.py','portable_bodies/owned_vitest.py','portable_bodies/owned_esbuild.cjs']
 
 def is_utility(profile):return PROFILES[profile].get('subject')=='library-probe' and PROFILES[profile].get('family')=='source-utility'
@@ -114,9 +118,10 @@ def is_public_mcp(profile):return PROFILES[profile].get('subject')=='archive-cli
 def is_graph(profile):return PROFILES[profile].get('subject')=='archive-cli' and not is_context(profile) and not is_checkout(profile) and not is_public_mcp(profile)
 def is_synthesis(profile):return is_graph(profile) and PROFILES[profile].get('family')=='synthesis-graph'
 def is_navigation_mixed(profile):return PROFILES[profile].get('subject')==GP.ROLE
-def needs_source_audit(profile):return is_probe(profile) or is_graph(profile) or is_context(profile) or is_navigation_mixed(profile) or is_checkout(profile) or is_public_mcp(profile)
-def setup_bytes(profile):return (HERE/'public_mcp_assertions.mjs').read_bytes() if is_public_mcp(profile) else XL.WORKTREE_SETUP.read_bytes() if is_worktree(profile) else XL.SETUP.read_bytes() if is_checkout(profile) else (GL.SETUP.read_bytes() if is_navigation_mixed(profile) else (CL.SETUP.read_bytes() if is_context(profile) else SETUP))
-def binding_key(profile):return 'mixed_subject' if is_navigation_mixed(profile) else ('subject' if is_probe(profile) else 'member')
+def is_scip_inspection(profile):return PROFILES[profile].get('subject')==SP.ROLE
+def needs_source_audit(profile):return is_probe(profile) or is_graph(profile) or is_context(profile) or is_navigation_mixed(profile) or is_scip_inspection(profile) or is_checkout(profile) or is_public_mcp(profile)
+def setup_bytes(profile):return SL.SETUP.read_bytes() if is_scip_inspection(profile) else (HERE/'public_mcp_assertions.mjs').read_bytes() if is_public_mcp(profile) else XL.WORKTREE_SETUP.read_bytes() if is_worktree(profile) else XL.SETUP.read_bytes() if is_checkout(profile) else (GL.SETUP.read_bytes() if is_navigation_mixed(profile) else (CL.SETUP.read_bytes() if is_context(profile) else SETUP))
+def binding_key(profile):return 'scip_subject' if is_scip_inspection(profile) else 'mixed_subject' if is_navigation_mixed(profile) else ('subject' if is_probe(profile) else 'member')
 def copy_key(profile):return 'copied_probe_sha256' if is_probe(profile) else 'copied_member_sha256'
 def report_key(profile):return 'probe_sha256' if is_probe(profile) else 'binary_sha256'
 def mixed_hash(binding,stamp=None):
@@ -129,7 +134,21 @@ def mixed_hash(binding,stamp=None):
     Q.need(member['member_sha256']!=probe['probe_sha256'],'mixed subject substitution')
     return probe['probe_sha256']
 
+def scip_hash(binding,stamp=None):
+    Q.need(set(binding)=={'member','scip_probe_receipt'},'wrong SCIP inspection subject fields')
+    member,probe=binding['member'],binding['scip_probe_receipt']
+    Q.need('probe_sha256' not in member and probe['scope']==SN.SCOPE and probe['archive_member']==member,'wrong SCIP archive/probe authority')
+    Q.need(stamp is None or probe['stamp']==stamp,'wrong SCIP inspection attempt')
+    for digest in (member['member_sha256'],probe['probe_sha256']):
+        Q.need(isinstance(digest,str) and re.fullmatch(r'[0-9a-f]{64}',digest) is not None,'invalid SCIP inspection digest')
+    Q.need(member['member_sha256']!=probe['probe_sha256'],'SCIP inspection subject substitution')
+    return probe['probe_sha256']
+
 def binding_hash(profile,binding):
+    if is_scip_inspection(profile):
+        scip_hash(binding)
+        return binding['member']['member_sha256']
+    Q.need('scip_probe_receipt' not in binding,'foreign SCIP inspection subject')
     if is_navigation_mixed(profile):
         mixed_hash(binding)
         return binding['member']['member_sha256']
@@ -142,13 +161,20 @@ def binding_hash(profile,binding):
     return binding['member_sha256']
 
 def subject_digest(profile,exe):
-    return L.held_digest(exe,L.PROBE_LIMIT) if is_probe(profile) or is_navigation_mixed(profile) or is_checkout(profile) or is_public_mcp(profile) else Q.digest(exe)
+    return L.held_digest(exe,L.PROBE_LIMIT) if is_probe(profile) or is_navigation_mixed(profile) or is_scip_inspection(profile) or is_checkout(profile) or is_public_mcp(profile) else Q.digest(exe)
 
 def mixed_fence(profile,graph_exe,binding,stamp):
     Q.need((graph_exe is not None)==is_navigation_mixed(profile),'wrong optional mixed executable')
     if graph_exe is not None:
         Q.need(graph_exe.absolute()==graph_exe.resolve(strict=True),'noncanonical transferred graph probe')
         Q.need(L.held_digest(graph_exe,L.PROBE_LIMIT)==mixed_hash(binding,stamp),'mixed graph executable changed')
+
+
+def scip_fence(profile,scip_exe,binding,stamp):
+    Q.need((scip_exe is not None)==is_scip_inspection(profile),'wrong optional SCIP executable')
+    if scip_exe is not None:
+        Q.need(scip_exe.absolute()==scip_exe.resolve(strict=True),'noncanonical transferred SCIP probe')
+        Q.need(L.held_digest(scip_exe,L.PROBE_LIMIT)==scip_hash(binding,stamp),'SCIP executable changed')
 
 
 def extraction_audit(profile,up,node):
@@ -179,6 +205,11 @@ def navigation_mixed_audit(profile,up,node):
     spec=PROFILES[profile];raw=(up/'__tests__/graph.test.ts').read_bytes()
     Q.need(Q.sha(raw)==spec['sources']['graph'],'wrong mixed graph source')
     return json.loads(subprocess.check_output([node,HERE/'graph_navigation_audit.cjs',up],input=json.dumps({'file':'graph.test.ts','source':raw.decode(),'lines':spec['sites']['graph']}).encode(),timeout=30))
+
+def scip_inspection_audit(profile,up,node):
+    spec=PROFILES[profile];file,=spec['sources'];raw=(up/'__tests__'/(file+'.test.ts')).read_bytes()
+    Q.need(Q.sha(raw)==spec['sources'][file],'wrong SCIP audit source')
+    return json.loads(subprocess.check_output([node,HERE/'scip_inspection_audit.cjs',up],input=json.dumps({'file':file+'.test.ts','source':raw.decode(),'lines':spec['sites'][file]}).encode(),timeout=30))
 
 def graph_audit(profile,up,node):
     spec=PROFILES[profile]
@@ -272,11 +303,12 @@ def check_node_runtime(node):
     return observed
 
 
-def input_fence(profile, up, exe, stamp, member, node,reference_build=None,*,context_retention="default",graph_exe=None):
+def input_fence(profile, up, exe, stamp, member, node,reference_build=None,*,context_retention="default",graph_exe=None,scip_exe=None):
     Q.clean_revision(Q.ROOT,stamp['commit']);Q.clean_revision(up,Q.PIN)
     Q.need(subject_digest(profile,exe)==binding_hash(profile,member),'runtime subject changed')
     if is_probe(profile):Q.need(member['stamp']==stamp,'wrong library subject attempt')
     mixed_fence(profile,graph_exe,member,stamp)
+    scip_fence(profile,scip_exe,member,stamp)
     check_node_runtime(node)
     Q.need(not Q.git(up,'ls-files','--others','--exclude-standard','--','src','__tests__'),'untracked upstream source')
     for p,h in PACKAGE.items():Q.need(Q.digest(up/p)==h,'upstream package pin changed')
@@ -385,7 +417,7 @@ def config_fixture(root,up,label):
     return {'package_sha256':Q.digest(package),'launcher_sha256':Q.digest(launcher),'launcher_package_sha256':Q.digest(manifest)}
 
 
-def measure(profile, up, exe, member, stamp,reference_build=None,*,context_retained=False,graph_exe=None):
+def measure(profile, up, exe, member, stamp,reference_build=None,*,context_retained=False,graph_exe=None,scip_exe=None):
     """Fresh executions only; preserve raw reports even if a lane is rejected."""
     spec=PROFILES[profile]; bundle={'profile':profile,'stamp':stamp,binding_key(profile):member,'status':'rejected','lanes':[]}
     if spec.get('requires_reference_build'):bundle['reference_build']=reference_build
@@ -394,7 +426,7 @@ def measure(profile, up, exe, member, stamp,reference_build=None,*,context_retai
         context_mode='retained' if context_retained else 'default'
         if is_context(profile):bundle['context_retention']=context_mode
         up=up.resolve();
-        if is_probe(profile) or is_navigation_mixed(profile) or is_checkout(profile) or is_public_mcp(profile):Q.need(exe.absolute()==exe.resolve(strict=True),'noncanonical transferred probe/archive')
+        if is_probe(profile) or is_navigation_mixed(profile) or is_scip_inspection(profile) or is_checkout(profile) or is_public_mcp(profile):Q.need(exe.absolute()==exe.resolve(strict=True),'noncanonical transferred probe/archive')
         exe=exe.resolve();found=shutil.which('node');Q.need(found is not None,'Node unavailable')
         node=Path(found).resolve(strict=True)
         guard=load('runtime_guard',HERE/'coverage.py')
@@ -402,7 +434,7 @@ def measure(profile, up, exe, member, stamp,reference_build=None,*,context_retai
         runner=load('runtime_comparator_'+profile,V/spec['runner'])
         lane=runner.b.portable if profile=='receiver' else runner.lane
         guard.enter_subreaper()
-        fence=lambda:input_fence(profile,up,exe,stamp,member,node,reference_build,**({"context_retention":context_mode} if is_context(profile) else {}),graph_exe=graph_exe)
+        fence=lambda:input_fence(profile,up,exe,stamp,member,node,reference_build,**({"context_retention":context_mode} if is_context(profile) else {}),graph_exe=graph_exe,scip_exe=scip_exe)
         bundle['input_before']=fence();bundle['expected']=selector_rows(profile,up,node)
         bundle['assertion_spans']=assertion_spans(profile,up,node,bundle['expected'])
         if is_extraction(profile):bundle['extraction_audit']=extraction_audit(profile,up,node)
@@ -413,6 +445,7 @@ def measure(profile, up, exe, member, stamp,reference_build=None,*,context_retai
         if is_graph(profile):bundle['graph_audit']=graph_audit(profile,up,node)
         if is_context(profile):bundle['context_audit']=context_audit(profile,up,node)
         if is_navigation_mixed(profile):bundle['mixed_audit']=navigation_mixed_audit(profile,up,node)
+        if is_scip_inspection(profile):bundle['scip_audit']=scip_inspection_audit(profile,up,node)
         if is_checkout(profile):bundle['checkout_audit']=checkout_audit(profile,up,node)
         if is_public_mcp(profile):bundle['public_mcp_audit']=public_mcp_audit(profile,up,node)
         bundle['driver_sha256']=driver_hashes(profile,stamp['commit'])
@@ -445,6 +478,17 @@ def measure(profile, up, exe, member, stamp,reference_build=None,*,context_retai
                     Q.need(graph_copy.resolve(strict=True)==graph_copy and L.held_digest(graph_copy,L.PROBE_LIMIT)==mixed_hash(member,stamp),'wrong mixed graph private copy')
                 allow.update(graph_env)
             else:Q.need('CODEWEAVE_GRAPH_PROBE' not in env and 'GRAPH_NAV_ASSERTIONS' not in env,'foreign mixed environment')
+            scip_env=None;scip_copy=None
+            if is_scip_inspection(profile):
+                Q.need(copy==cwd.parent/'codeweave' and copy.resolve(strict=True)==copy,'wrong SCIP private CLI path')
+                scip_copy=cwd.parent/'scip-inspection-probe' if cwd.name=='native' else None
+                scip_env=SL.environment(cwd,scip_copy)
+                Q.need(all(env.get(k)==v for k,v in scip_env.items()) and ('CODEWEAVE_SCIP_PROBE' in env)==(scip_copy is not None),'wrong SCIP inspection environment')
+                Q.need(not (cwd/SP.COUNT_NAME).exists() and not (cwd/SP.COUNT_NAME).is_symlink(),'SCIP recorder already exists')
+                if scip_copy is not None:
+                    Q.need(scip_copy.resolve(strict=True)==scip_copy and L.held_digest(scip_copy,L.PROBE_LIMIT)==scip_hash(member,stamp),'wrong SCIP private copy')
+                allow.update(scip_env)
+            else:Q.need('CODEWEAVE_SCIP_PROBE' not in env and 'SCIP_INSPECTION_ASSERTIONS' not in env,'foreign SCIP inspection environment')
             checkout_env=None
             if is_checkout(profile):
                 Q.need(copy==cwd.parent/'codeweave' and copy.resolve(strict=True)==copy,'wrong private checkout archive executable')
@@ -489,6 +533,12 @@ def measure(profile, up, exe, member, stamp,reference_build=None,*,context_retai
                 if graph_copy is not None:
                     record['copied_graph_probe_sha256']=L.held_digest(graph_copy,L.PROBE_LIMIT)
                     record['copied_graph_probe_path']=str(graph_copy)
+            if scip_env is not None:
+                record['scip_environment']={k:env[k] for k in scip_env}
+                record['scip_member_path']=str(copy)
+                if scip_copy is not None:
+                    record['copied_scip_probe_sha256']=L.held_digest(scip_copy,L.PROBE_LIMIT)
+                    record['copied_scip_probe_path']=str(scip_copy)
             if public_mcp_env is not None:
                 record['public_mcp_environment']={k:env[k] for k in public_mcp_env}
                 record['public_mcp_member_path']=str(copy)
@@ -526,6 +576,11 @@ def measure(profile, up, exe, member, stamp,reference_build=None,*,context_retai
                         data=CL.read_counts(cwd/GP.COUNT_NAME)
                         record['raw'][GP.COUNT_NAME]={'sha256':Q.sha(data),'base64':base64.b64encode(data).decode()}
                     except (ValueError,OSError) as error:record.setdefault('raw_errors',{})[GP.COUNT_NAME]=str(error)
+                if is_scip_inspection(profile):
+                    try:
+                        data=CL.read_counts(cwd/SP.COUNT_NAME)
+                        record['raw'][SP.COUNT_NAME]={'sha256':Q.sha(data),'base64':base64.b64encode(data).decode()}
+                    except (ValueError,OSError) as error:record.setdefault('raw_errors',{})[SP.COUNT_NAME]=str(error)
                 if is_context(profile):
                     try:
                         data=CL.read_counts(cwd/CP.COUNT_NAME)
@@ -547,6 +602,10 @@ def measure(profile, up, exe, member, stamp,reference_build=None,*,context_retai
                 mixed_fence(profile,graph_exe,member,stamp)
                 if graph_copy is not None:
                     Q.need(graph_copy.resolve(strict=True)==graph_copy and L.held_digest(graph_copy,L.PROBE_LIMIT)==record['copied_graph_probe_sha256']==mixed_hash(member,stamp),'changed private graph probe')
+            if is_scip_inspection(profile):
+                scip_fence(profile,scip_exe,member,stamp)
+                if scip_copy is not None:
+                    Q.need(scip_copy.resolve(strict=True)==scip_copy and L.held_digest(scip_copy,L.PROBE_LIMIT)==record['copied_scip_probe_sha256']==scip_hash(member,stamp),'changed private SCIP probe')
             for f,h in spec['sources'].items():Q.need(Q.digest(cwd/'__tests__'/(f+'.test.ts'))==h,'changed copied source')
             copied_inputs()
             if needs_source_audit(profile):Q.need(record['source_inventory']==source_inventory(cwd.name,cwd,up),'source inventory changed')
@@ -560,6 +619,7 @@ def measure(profile, up, exe, member, stamp,reference_build=None,*,context_retai
         lane.lane=guarded
         try:
             if is_navigation_mixed(profile):bundle['report']=runner.run(up,exe,bundle['expected'],profile,graph_exe)
+            elif is_scip_inspection(profile):bundle['report']=runner.run(up,exe,bundle['expected'],profile,scip_exe)
             elif is_context(profile):bundle['report']=runner.run(up,exe,bundle['expected'],profile,context_mode)
             elif is_checkout(profile) or is_public_mcp(profile):bundle['report']=runner.run(up,exe,bundle['expected'],profile)
             elif is_graph(profile) or is_route(profile) or is_utility(profile) or is_core(profile) or is_preparse(profile) or is_import_catalog(profile):bundle['report']=runner.run(up,exe,bundle['expected'],profile)
@@ -585,11 +645,13 @@ def is_assertion_failure(row):
     message=row.get('failure','')
     return message.startswith('AssertionError:') and not noassert(message)
 
-def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=None,graph_exe=None):
+def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=None,graph_exe=None,scip_exe=None):
     """Return only fully asserted paired declarations, with raw red verdicts unchanged."""
     spec=PROFILES[profile]
-    Q.need((set(bundle)&{'member','subject','mixed_subject'})=={binding_key(profile)},'ambiguous archive/probe subject fields')
+    Q.need((set(bundle)&{'member','subject','mixed_subject','scip_subject'})=={binding_key(profile)},'ambiguous archive/probe subject fields')
     Q.need(('mixed_audit' in bundle)==is_navigation_mixed(profile),'foreign/missing mixed audit')
+    Q.need(('scip_audit' in bundle)==is_scip_inspection(profile),'foreign/missing SCIP audit')
+    Q.need((scip_exe is not None)==is_scip_inspection(profile),'wrong optional SCIP executable')
     Q.need(('checkout_audit' in bundle)==is_checkout(profile),'foreign/missing checkout audit')
     Q.need(('public_mcp_audit' in bundle)==is_public_mcp(profile),'foreign/missing public MCP audit')
     Q.need((graph_exe is not None)==is_navigation_mixed(profile),'wrong optional mixed executable')
@@ -599,8 +661,8 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
     found=shutil.which('node');Q.need(found is not None,'Node unavailable')
     node=Path(found).resolve(strict=True)
     if spec.get('requires_reference_build'):Q.need(bundle['reference_build']==reference_build,'different reference build receipt')
-    if is_probe(profile) or is_navigation_mixed(profile) or is_checkout(profile) or is_public_mcp(profile):Q.need(exe.absolute()==exe.resolve(strict=True),'noncanonical transferred probe/archive')
-    Q.need(bundle['input_before']==bundle['input_after']==input_fence(profile,up.resolve(),exe.resolve(),stamp,member,node,reference_build,graph_exe=graph_exe),'runtime input fence absent/changed')
+    if is_probe(profile) or is_navigation_mixed(profile) or is_scip_inspection(profile) or is_checkout(profile) or is_public_mcp(profile):Q.need(exe.absolute()==exe.resolve(strict=True),'noncanonical transferred probe/archive')
+    Q.need(bundle['input_before']==bundle['input_after']==input_fence(profile,up.resolve(),exe.resolve(),stamp,member,node,reference_build,graph_exe=graph_exe,scip_exe=scip_exe),'runtime input fence absent/changed')
     Q.need(bundle['driver_sha256']==driver_hashes(profile,stamp['commit']),'runtime drivers changed')
     expected=bundle['expected'];validate_manifest(profile,expected)
     spans=assertion_spans(profile,up.resolve(),node,expected)
@@ -613,6 +675,7 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
     if is_graph(profile):Q.need(bundle['graph_audit']==graph_audit(profile,up.resolve(),node),'original graph API closure changed')
     if is_context(profile):Q.need(bundle['context_audit']==context_audit(profile,up.resolve(),node),'original context API closure changed')
     if is_navigation_mixed(profile):Q.need(bundle['mixed_audit']==navigation_mixed_audit(profile,up.resolve(),node),'original mixed graph API closure changed')
+    if is_scip_inspection(profile):Q.need(bundle['scip_audit']==scip_inspection_audit(profile,up.resolve(),node),'original SCIP inspection API closure changed')
     if is_checkout(profile):Q.need(bundle['checkout_audit']==checkout_audit(profile,up.resolve(),node),'original checkout API closure changed')
     if is_public_mcp(profile):Q.need(bundle['public_mcp_audit']==public_mcp_audit(profile,up.resolve(),node),'original public MCP closure changed')
     by_declaration={(r['file'],r['line']):r['matchers'] for r in spans}
@@ -628,6 +691,8 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
     if is_public_mcp(profile):Q.need(report['scope']==MP.SCOPE and report['source_sha256']==spec['sources'],'wrong public MCP raw report scope/source')
     if is_navigation_mixed(profile):Q.need(report.get('graph_probe_sha256')==mixed_hash(member,stamp) and report['scope']==GP.SCOPE and report['source_sha256']==spec['sources'],'wrong mixed graph report scope/source')
     else:Q.need('graph_probe_sha256' not in report,'foreign graph probe digest')
+    if is_scip_inspection(profile):Q.need(report.get('scip_probe_sha256')==scip_hash(member,stamp) and report['scope']==SP.SCOPE and report['source_sha256']==spec['sources'],'wrong SCIP inspection report scope/source')
+    else:Q.need('scip_probe_sha256' not in report,'foreign SCIP probe digest')
     if is_context(profile):Q.need(report['scope']==CP.SCOPE and report['source_sha256']==spec['sources'] and report['context_retention']=='default','wrong context report scope/source')
     else:Q.need('context_retention' not in report,'foreign context report scope')
     if spec.get('requires_reference_build'):
@@ -648,6 +713,7 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
             Q.need(Q.sha(raw['public-mcp-state.mjs'])==bundle['driver_sha256']['quality/public-mcp-state.mjs']==record['public_mcp_state_sha256'],'wrong public MCP recorder state')
             if label=='native':raw_keys.add(MP.TRACE_NAME)
         if is_navigation_mixed(profile):raw_keys.add(GP.COUNT_NAME)
+        if is_scip_inspection(profile):raw_keys.add(SP.COUNT_NAME)
         if is_checkout(profile):
             raw_keys|={XP.COUNT_NAME,'fixture.gitconfig'}
             Q.need(raw['fixture.gitconfig']==XL.git_config(is_worktree(profile) or is_directory_scope(profile)),'wrong private Git config receipt')
@@ -671,6 +737,13 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
             Q.need(set(record)&mixed_fields==wanted_fields and record['graph_environment']==GL.environment(root,graph_copy) and record['copied_member_path']==str(root.parent/'codeweave'),'wrong actual mixed copies/environment')
             if graph_copy is not None:Q.need(record['copied_graph_probe_path']==str(graph_copy) and record['copied_graph_probe_sha256']==mixed_hash(member,stamp),'wrong actual graph probe copy')
         else:Q.need(not(set(record)&mixed_fields),'foreign mixed copy receipt')
+        scip_fields={'scip_environment','scip_member_path','copied_scip_probe_path','copied_scip_probe_sha256'}
+        if is_scip_inspection(profile):
+            scip_copy=root.parent/'scip-inspection-probe' if label=='native' else None
+            wanted_fields={'scip_environment','scip_member_path'}|({'copied_scip_probe_path','copied_scip_probe_sha256'} if scip_copy is not None else set())
+            Q.need(set(record)&scip_fields==wanted_fields and record['scip_environment']==SL.environment(root,scip_copy) and record['scip_member_path']==str(root.parent/'codeweave'),'wrong actual SCIP copies/environment')
+            if scip_copy is not None:Q.need(record['copied_scip_probe_path']==str(scip_copy) and record['copied_scip_probe_sha256']==scip_hash(member,stamp),'wrong actual SCIP probe copy')
+        else:Q.need(not(set(record)&scip_fields),'foreign SCIP copy receipt')
         if is_checkout(profile):
             Q.need(record['checkout_environment']==XL.environment(root,is_worktree(profile)) and record['checkout_member_path']==str(root.parent/'codeweave'),'wrong actual checkout copy or local-only Git environment')
         else:Q.need('checkout_environment' not in record and 'checkout_member_path' not in record,'foreign checkout receipt')
@@ -691,6 +764,7 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
         observations[label]=base.checked_cases(reporter,cp.returncode,(cp.stderr+cp.stdout).decode(errors='replace'),root.parent,spec['count'],tuple(spec['sources']))
         if is_context(profile):observations[label]=CL.augment(observations[label],raw[CP.COUNT_NAME],expected)
         if is_navigation_mixed(profile):observations[label]=GL.augment(observations[label],raw[GP.COUNT_NAME],expected)
+        if is_scip_inspection(profile):observations[label]=SL.augment(observations[label],raw[SP.COUNT_NAME],expected)
         if is_checkout(profile):
             observations[label]=XL.augment(observations[label],raw[XP.COUNT_NAME],expected)
             # Do not use the shortened first-line summary: an original matcher
@@ -747,6 +821,8 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
             unsupported='zero observed context assertion calls'
         if is_navigation_mixed(profile) and (ref['observed_assertion_calls']==0 or nat['observed_assertion_calls']==0):
             unsupported='zero observed mixed graph assertion calls'
+        if is_scip_inspection(profile) and (ref['observed_assertion_calls']==0 or nat['observed_assertion_calls']==0):
+            unsupported=unsupported or 'zero observed SCIP inspection assertion calls'
         if is_checkout(profile) and (ref['observed_body_assertion_calls']==0 or nat['observed_body_assertion_calls']==0):
             unsupported='zero observed checkout body assertion calls (including setup-only)'
         if is_checkout(profile):
@@ -766,16 +842,19 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
     accepted={};unqualified={}
     for k,g in groups.items():
         if not all(x['assertion_qualified'] for x in g):unqualified[k]=g;continue
-        accepted[k]={'profile':profile+('-runtime-archive-graph-probe' if is_navigation_mixed(profile) else '-runtime-import-catalog-probe' if is_import_catalog(profile) else '-runtime-core-query-probe' if is_core(profile) else ('-runtime-route-probe' if is_route(profile) else ('-runtime-library-probe' if (is_extraction(profile) or is_utility(profile) or is_preparse(profile)) else '-runtime-archive'))),'reference':'passed','native_raw':'passed' if all(x['native_raw']=='passed' for x in g) else 'failed','invocations':g}
+        accepted[k]={'profile':profile+('-runtime-archive-scip-probe' if is_scip_inspection(profile) else '-runtime-archive-graph-probe' if is_navigation_mixed(profile) else '-runtime-import-catalog-probe' if is_import_catalog(profile) else '-runtime-core-query-probe' if is_core(profile) else ('-runtime-route-probe' if is_route(profile) else ('-runtime-library-probe' if (is_extraction(profile) or is_utility(profile) or is_preparse(profile)) else '-runtime-archive'))),'reference':'passed','native_raw':'passed' if all(x['native_raw']=='passed' for x in g) else 'failed','invocations':g}
     return accepted,unqualified
 
 
-def collect(up,exe,member,stamp,sites,observed,reference_build=None,*,probe=False,route=False,utility=False,core=False,preparse=False,synthesis=False,context=False,mixed=False,directory_scope=False,checkout_sync=False,worktree=False,public_mcp=False,import_catalog=False,graph_exe=None,checkpoint=None):
+def collect(up,exe,member,stamp,sites,observed,reference_build=None,*,probe=False,route=False,utility=False,core=False,preparse=False,synthesis=False,context=False,mixed=False,directory_scope=False,checkout_sync=False,worktree=False,public_mcp=False,import_catalog=False,scip_inspection=False,graph_exe=None,scip_exe=None,checkpoint=None):
     """Independent cohorts retain previous accepted rows and each rejection."""
-    Q.need(sum((probe,route,utility,core,preparse,synthesis,context,mixed,directory_scope,checkout_sync,worktree,public_mcp,import_catalog))<=1,"ambiguous probe role")
+    Q.need(sum((probe,route,utility,core,preparse,synthesis,context,mixed,directory_scope,checkout_sync,worktree,public_mcp,import_catalog,scip_inspection))<=1,"ambiguous probe role")
+    Q.need((scip_exe is not None)==scip_inspection,'wrong SCIP collector executable')
     observed=dict(observed);bundles={}
     for profile in PROFILES:
-        if import_catalog:
+        if scip_inspection:
+            if not is_scip_inspection(profile):continue
+        elif import_catalog:
             if not is_import_catalog(profile):continue
         elif public_mcp:
             if not is_public_mcp(profile):continue
@@ -801,14 +880,14 @@ def collect(up,exe,member,stamp,sites,observed,reference_build=None,*,probe=Fals
             if not is_route(profile):continue
         elif probe:
             if not is_extraction(profile):continue
-        elif is_probe(profile) or is_synthesis(profile) or is_context(profile) or is_navigation_mixed(profile) or is_checkout(profile) or is_public_mcp(profile):continue
+        elif is_probe(profile) or is_synthesis(profile) or is_context(profile) or is_navigation_mixed(profile) or is_scip_inspection(profile) or is_checkout(profile) or is_public_mcp(profile):continue
         try:
-            bundle=measure(profile,up,exe,member,stamp,reference_build,**({'graph_exe':graph_exe} if mixed else {}))
+            bundle=measure(profile,up,exe,member,stamp,reference_build,**({'graph_exe':graph_exe} if mixed else {'scip_exe':scip_exe} if scip_inspection else {}))
         except Exception as error:
             bundle={'profile':profile,'stamp':stamp,binding_key(profile):member,'status':'rejected','lanes':[],'error':str(error)}
         bundles[profile]=bundle
         try:
-            extra,excluded=validate(bundle,profile=profile,stamp=stamp,member=member,sites=sites,other=observed,up=up,exe=exe,reference_build=reference_build,**({'graph_exe':graph_exe} if mixed else {}))
+            extra,excluded=validate(bundle,profile=profile,stamp=stamp,member=member,sites=sites,other=observed,up=up,exe=exe,reference_build=reference_build,**({'graph_exe':graph_exe} if mixed else {'scip_exe':scip_exe} if scip_inspection else {}))
         except Exception as error:
             bundle['qualification_error']=str(error)
         else:
@@ -857,3 +936,6 @@ def collect_public_mcp(up,exe,member,stamp,sites,observed,checkpoint=None):
 
 def collect_import_catalog(up,exe,subject,stamp,sites,observed,checkpoint=None):
     return collect(up,exe,subject,stamp,sites,observed,import_catalog=True,checkpoint=checkpoint)
+
+def collect_scip_inspection(up,exe,member,stamp,sites,observed,*,scip_exe=None,checkpoint=None):
+    return collect(up,exe,member,stamp,sites,observed,scip_inspection=True,scip_exe=scip_exe,checkpoint=checkpoint)

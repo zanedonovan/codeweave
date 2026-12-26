@@ -113,7 +113,7 @@ class RouteProbeCustody(unittest.TestCase):
     def test_failed_roles_do_not_erase_earlier_pairs(self):
         prior={('already-paired',1):{'native_raw':'passed'}}
         for role,collect,selected in (
-            ('archive',F.collect,{k for k in F.PROFILES if not F.is_probe(k)}-set(SA.profiles())-set(CA.profiles())-set(GP.profiles())-set(XP.profiles())-{k for k in F.PROFILES if F.is_public_mcp(k)}),
+            ('archive',F.collect,{k for k in F.PROFILES if not F.is_probe(k) and not F.is_scip_inspection(k)}-set(SA.profiles())-set(CA.profiles())-set(GP.profiles())-set(XP.profiles())-{k for k in F.PROFILES if F.is_public_mcp(k)}),
             ('extraction',F.collect_probe,{k for k in F.PROFILES if F.is_extraction(k)}),
             ('route',F.collect_route,{k for k in F.PROFILES if F.is_route(k)}),
             ('public-mcp',F.collect_public_mcp,{k for k in F.PROFILES if F.is_public_mcp(k)})):

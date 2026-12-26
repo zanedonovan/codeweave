@@ -576,7 +576,7 @@ jobs:
     if: (github.event_name == 'workflow_dispatch' && (inputs.strict_acceptance || inputs.stage_draft)) || (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/qa/reference-'))
     needs: [verify]
     runs-on: ubuntu-24.04
-    timeout-minutes: 110
+    timeout-minutes: 126
     env:
       RUSTUP_TOOLCHAIN: '1.100.1'
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'
@@ -699,6 +699,25 @@ jobs:
           fi
           printf '%s\n' "$rc" > "$RUNNER_TEMP/import-catalog-build-rc"
           python3 -B verification/quality/stage_import_catalog_probe.py "$out"
+      - name: Stage optional SCIP inspection SDK after the mandatory decision
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 16
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/body-evidence"
+          if [[ ! -f "$out/raw.json" || ! -f "$out/decision.json" ]]; then
+            echo "Mandatory evidence is incomplete; optional SCIP inspection producer not launched"
+            exit 0
+          fi
+          rc=0
+          rustc -vV > "$RUNNER_TEMP/scip-inspection-rustc.txt" || rc=$?
+          if [[ "$rc" == 0 ]]; then
+            CARGO_TARGET_DIR="$RUNNER_TEMP/body-build" timeout --kill-after=30s 900s cargo build --locked --release -p cg-indexer --example scip_inspect --message-format=json > "$RUNNER_TEMP/scip-inspection-cargo.jsonl" || rc=$?
+          fi
+          printf '%s\n' "$rc" > "$RUNNER_TEMP/scip-inspection-build-rc"
+          python3 -B verification/quality/stage_scip_inspection_probe.py "$out"
       - name: Bind raw evidence to this candidate workflow attempt
         if: always()
         shell: bash
@@ -729,7 +748,7 @@ jobs:
     if: ${{ !cancelled() && ((github.event_name == 'workflow_dispatch' && (inputs.strict_acceptance || inputs.stage_draft)) || (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/qa/reference-'))) && needs.verify.result == 'success' }}
     needs: [verify, whole-bodies]
     runs-on: ubuntu-24.04
-    timeout-minutes: 160
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:

@@ -35,7 +35,7 @@ class RuntimeRegistry(unittest.TestCase):
         if expected is None:
             source={'receiver':self.receiver,'value':self.value,'project_policy':self.policy,'project_config':self.config}[profile]
             expected=[F.Q.signature(r) for r in source['cases']]
-        binding=subject if F.is_probe(profile) or F.is_navigation_mixed(profile) else self.member
+        binding=subject if F.is_probe(profile) or F.is_navigation_mixed(profile) or F.is_scip_inspection(profile) else self.member
         spec=F.PROFILES[profile];rows=[];lanes=[];sites={}
         for r in expected:
             site={'source_sha256':spec['sources'][r['file'].removesuffix('.test.ts')],'bucket':'local-primary','line':r['line'],'end':r['line']+20}
@@ -73,6 +73,8 @@ class RuntimeRegistry(unittest.TestCase):
                 raw[F.CP.COUNT_NAME]=b''.join(F.canonical({'title':r['title'],'calls':(context_calls or {}).get((label,r['title']),r['expect_sites'])})+b'\n' for r in expected)
             if F.is_navigation_mixed(profile):
                 raw[F.GP.COUNT_NAME]=b''.join(F.canonical({'title':r['title'],'calls':(context_calls or {}).get((label,r['title']),r['expect_sites'])})+b'\n' for r in expected)
+            if F.is_scip_inspection(profile):
+                raw[F.SP.COUNT_NAME]=b''.join(F.canonical({'title':r['title'],'calls':(context_calls or {}).get((label,r['title']),r['expect_sites'])})+b'\n' for r in expected)
             if F.is_checkout(profile):
                 raw[F.XP.COUNT_NAME]=b''.join(F.canonical({'title':r['title'],'calls':(context_calls or {}).get((label,r['title']),r['expect_sites']+F.XL.hook_count(r))})+b'\n' for r in expected)
                 raw['fixture.gitconfig']=F.XL.git_config(F.is_worktree(profile) or F.is_directory_scope(profile))
@@ -100,10 +102,16 @@ class RuntimeRegistry(unittest.TestCase):
                 lanes[-1]['graph_environment']=F.GL.environment(root,graph)
                 lanes[-1]['copied_member_path']=str(root.parent/'codeweave')
                 if graph is not None:lanes[-1].update(copied_graph_probe_path=str(graph),copied_graph_probe_sha256=F.mixed_hash(binding,self.stamp))
+            if F.is_scip_inspection(profile):
+                probe=root.parent/'scip-inspection-probe' if label=='native' else None
+                lanes[-1]['scip_environment']=F.SL.environment(root,probe)
+                lanes[-1]['scip_member_path']=str(root.parent/'codeweave')
+                if probe is not None:lanes[-1].update(copied_scip_probe_path=str(probe),copied_scip_probe_sha256=F.scip_hash(binding,self.stamp))
             base=F.load('test_runtime_lane',F.V/'portable_bodies/run.py')
             raw_maps[label]=base.checked_cases(result,rc,'',root.parent,len(expected),tuple(spec['sources']))
             if F.is_context(profile):raw_maps[label]=F.CL.augment(raw_maps[label],raw[F.CP.COUNT_NAME],expected)
             if F.is_navigation_mixed(profile):raw_maps[label]=F.GL.augment(raw_maps[label],raw[F.GP.COUNT_NAME],expected)
+            if F.is_scip_inspection(profile):raw_maps[label]=F.SL.augment(raw_maps[label],raw[F.SP.COUNT_NAME],expected)
             if F.is_checkout(profile):raw_maps[label]=F.XL.augment(raw_maps[label],raw[F.XP.COUNT_NAME],expected)
             if F.is_public_mcp(profile):
                 raw_maps[label]=F.ML.augment(raw_maps[label],raw[F.MP.COUNT_NAME],expected)
@@ -138,6 +146,8 @@ class RuntimeRegistry(unittest.TestCase):
             bundle['context_audit']={'synthetic':True};bundle['context_retention']='default';bundle['report'].update(source_sha256=spec['sources'],scope=F.CP.SCOPE,context_retention='default')
         if F.is_navigation_mixed(profile):
             bundle['mixed_audit']={'synthetic':True};bundle['report'].update(source_sha256=spec['sources'],scope=F.GP.SCOPE,graph_probe_sha256=F.mixed_hash(binding,self.stamp))
+        if F.is_scip_inspection(profile):
+            bundle['scip_audit']={'synthetic':True};bundle['report'].update(source_sha256=spec['sources'],scope=F.SP.SCOPE,scip_probe_sha256=F.scip_hash(binding,self.stamp))
         if F.is_checkout(profile):
             bundle['checkout_audit']={'synthetic':True};bundle['report'].update(source_sha256=spec['sources'],scope=spec['scope'])
         if F.is_public_mcp(profile):
@@ -145,8 +155,8 @@ class RuntimeRegistry(unittest.TestCase):
         return bundle,sites
 
     def validate(self,profile,bundle,sites,other=(),subject=None):
-        with patch.object(F,'input_fence',return_value=self.fence),patch.object(F,'driver_hashes',return_value=self.drivers),patch.object(F,'assertion_spans',return_value=bundle['assertion_spans']),patch.dict(F.PACKAGE,{'package.json':F.Q.sha(self.config_package)}),patch.object(F,'extraction_audit',return_value={'synthetic':True}),patch.object(F,'graph_audit',return_value={'synthetic':True}),patch.object(F,'route_audit',return_value={'synthetic':True}),patch.object(F,'utility_audit',return_value={'synthetic':True}),patch.object(F,'core_audit',return_value={'synthetic':True}),patch.object(F,'import_catalog_audit',return_value={'synthetic':True}),patch.object(F,'context_audit',return_value={'synthetic':True}),patch.object(F,'navigation_mixed_audit',return_value={'synthetic':True}),patch.object(F,'checkout_audit',return_value={'synthetic':True}),patch.object(F,'public_mcp_audit',return_value={'synthetic':True}):
-            return F.validate(bundle,profile=profile,stamp=self.stamp,member=subject if F.is_probe(profile) or F.is_navigation_mixed(profile) else self.member,sites=sites,other=other,up=self.up,exe=self.exe,reference_build=self.build if profile=='project_config' else None,graph_exe=self.exe if F.is_navigation_mixed(profile) else None)
+        with patch.object(F,'input_fence',return_value=self.fence),patch.object(F,'driver_hashes',return_value=self.drivers),patch.object(F,'assertion_spans',return_value=bundle['assertion_spans']),patch.dict(F.PACKAGE,{'package.json':F.Q.sha(self.config_package)}),patch.object(F,'extraction_audit',return_value={'synthetic':True}),patch.object(F,'graph_audit',return_value={'synthetic':True}),patch.object(F,'route_audit',return_value={'synthetic':True}),patch.object(F,'utility_audit',return_value={'synthetic':True}),patch.object(F,'core_audit',return_value={'synthetic':True}),patch.object(F,'import_catalog_audit',return_value={'synthetic':True}),patch.object(F,'context_audit',return_value={'synthetic':True}),patch.object(F,'navigation_mixed_audit',return_value={'synthetic':True}),patch.object(F,'scip_inspection_audit',return_value={'synthetic':True}),patch.object(F,'checkout_audit',return_value={'synthetic':True}),patch.object(F,'public_mcp_audit',return_value={'synthetic':True}):
+            return F.validate(bundle,profile=profile,stamp=self.stamp,member=subject if F.is_probe(profile) or F.is_navigation_mixed(profile) or F.is_scip_inspection(profile) else self.member,sites=sites,other=other,up=self.up,exe=self.exe,reference_build=self.build if profile=='project_config' else None,graph_exe=self.exe if F.is_navigation_mixed(profile) else None,scip_exe=self.exe if F.is_scip_inspection(profile) else None)
 
     def test_public_mcp_role_binds_actual_trace_and_rejects_foreign_receipts(self):
         from test_public_mcp_lane import PublicMcp
@@ -309,6 +319,50 @@ class RuntimeRegistry(unittest.TestCase):
                 elif fault=='wrong-audit':x['mixed_audit']={'synthetic':False}
                 with self.subTest(fault=fault),self.assertRaises((ValueError,KeyError)):self.validate(profile,x,s,subject=subject)
             with self.assertRaises(ValueError):self.validate(profile,b,s,other={('__tests__/graph.test.ts',120):{}},subject=subject)
+
+    def test_scip_inspection_distinct_subject_positive_counts_and_actual_raw_refusal(self):
+        profile='scip-inspection-synthetic'
+        expected=[dict(file='scip-adapter.test.ts',line=l,title=t,expect_sites=1,condition=None,parameter_id=None,parameter_origin=None)
+                  for l,t in [(154,'Synthetic red'),(160,'Synthetic zero native'),(165,'Synthetic green'),(170,'Synthetic zero reference'),(218,'Synthetic strict conflict')]]
+        spec=dict(F.PROFILES['scip-wire-inspection'],sites={'scip-adapter':[154,160,165,170,218]},count=5,declarations=5,
+                  manifest=F.Q.sha(F.canonical(sorted(expected,key=lambda x:(x['file'],x['title'])))))
+        matchers={('scip-adapter.test.ts',r['line']):[{'matcher_start':[r['line']+1,5],'matcher_end':[r['line']+1,12]}] for r in expected}
+        failures={'Synthetic red':'AssertionError: expected 0 to be 1\n at /tmp/runtime-fixture/native/__tests__/scip-adapter.test.ts:155:5',
+                  'Synthetic strict conflict':'Error: conflicting SCIP documents for b.ts\n at /tmp/runtime-fixture/native/__tests__/scip-adapter.test.ts:233:18'}
+        subject={'member':self.member,'scip_probe_receipt':{'scope':F.SN.SCOPE,'probe_sha256':'6'*64,'archive_member':self.member,'stamp':self.stamp}}
+        with patch.dict(F.PROFILES,{profile:spec}):
+            b,s=self.fixture(profile,failures,expected,matchers,subject=subject,context_calls={
+                ('native','Synthetic zero native'):0,('reference','Synthetic zero reference'):0,('native','Synthetic strict conflict'):0})
+            accepted,excluded=self.validate(profile,b,s,subject=subject)
+            self.assertEqual(set(accepted),{('__tests__/scip-adapter.test.ts',154),('__tests__/scip-adapter.test.ts',165)})
+            self.assertEqual(set(excluded),{('__tests__/scip-adapter.test.ts',160),('__tests__/scip-adapter.test.ts',170),('__tests__/scip-adapter.test.ts',218)})
+            self.assertEqual(accepted['__tests__/scip-adapter.test.ts',154]['native_raw'],'failed')
+            self.assertEqual(accepted['__tests__/scip-adapter.test.ts',165]['native_raw'],'passed')
+            strict=excluded['__tests__/scip-adapter.test.ts',218][0]
+            self.assertEqual(strict['native_raw'],'failed')
+            self.assertIn('strict conflicting-document refusal',strict['qualification_reason'])
+            self.assertTrue(all(v['profile'].endswith('-runtime-archive-scip-probe') for v in accepted.values()))
+            for fault in ('digest','report','copy-path','missing-copy','ref-copy','wrong-scope','foreign-member','wrong-audit','foreign-graph','fallback','nonlocal','overlap','foreign-env','wrong-count'):
+                x=copy.deepcopy(b);ss=copy.deepcopy(s);other={}
+                if fault=='digest':x['lanes'][1]['copied_scip_probe_sha256']='7'*64
+                elif fault=='report':x['report']['scip_probe_sha256']='7'*64
+                elif fault=='copy-path':x['lanes'][1]['copied_scip_probe_path']='/tmp/not-bound'
+                elif fault=='missing-copy':del x['lanes'][1]['copied_scip_probe_sha256']
+                elif fault=='ref-copy':x['lanes'][0]['copied_scip_probe_sha256']='6'*64
+                elif fault=='wrong-scope':x['report']['scope']=F.GP.SCOPE
+                elif fault=='foreign-member':x['member']=self.member
+                elif fault=='wrong-audit':x['scip_audit']={'synthetic':False}
+                elif fault=='foreign-graph':x['report']['graph_probe_sha256']='6'*64
+                elif fault=='fallback':x['lanes'][1]['source_inventory']={'native_source_absent':False}
+                elif fault=='nonlocal':ss['__tests__/scip-adapter.test.ts',154]['bucket']='mixed-provider-local'
+                elif fault=='overlap':other={('__tests__/scip-adapter.test.ts',165):{}}
+                elif fault=='foreign-env':x['lanes'][0]['scip_environment']['CODEWEAVE_SCIP_PROBE']='/tmp/foreign'
+                elif fault=='wrong-count':x['lanes'][1]['raw'][F.SP.COUNT_NAME]=encoded(b'{"title":"unknown","calls":1}\n')
+                with self.subTest(fault=fault),self.assertRaises((ValueError,KeyError)):self.validate(profile,x,ss,other,subject)
+            # Even an unexpected raw green cannot qualify the deliberate strict contract.
+            green,_=self.fixture(profile,{},expected,matchers,subject=subject)
+            _,excluded=self.validate(profile,green,s,subject=subject)
+            self.assertEqual(excluded['__tests__/scip-adapter.test.ts',218][0]['native_raw'],'passed')
 
     def test_context_raw_counts_retention_and_archive_role_are_independently_qualified(self):
         profile='context-synthetic'

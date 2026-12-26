@@ -48,7 +48,7 @@ class SynthesisArchive(unittest.TestCase):
         # collector's classification predicates. The four legacy profiles
         # are explicit and use the original archive subject.
         import extraction_shards,framework_archive_profiles,route_shards
-        import source_utility_shards,core_query_shards,preparse_utility_shards,context_archive_profiles,graph_navigation_profiles,checkout_archive_profiles,public_mcp_profiles,import_catalog_profiles
+        import source_utility_shards,core_query_shards,preparse_utility_shards,context_archive_profiles,graph_navigation_profiles,checkout_archive_profiles,public_mcp_profiles,import_catalog_profiles,scip_inspection_profiles
         roles=(
             (F.collect,{'receiver','value','project_policy','project_config'}|set(G.profiles())|set(framework_archive_profiles.profiles())),
             (F.collect_probe,set(extraction_shards.profiles())),
@@ -64,6 +64,7 @@ class SynthesisArchive(unittest.TestCase):
             (F.collect_worktree,{checkout_archive_profiles.WORKTREE_NAME}),
             (F.collect_public_mcp,set(public_mcp_profiles.profiles())),
             (F.collect_import_catalog,set(import_catalog_profiles.profiles())),
+            (F.collect_scip_inspection,set(scip_inspection_profiles.profiles())),
         )
         self.assertEqual(set().union(*(selected for _,selected in roles)),set(F.PROFILES))
         self.assertEqual(sum(len(selected) for _,selected in roles),len(F.PROFILES))
@@ -91,7 +92,8 @@ class SynthesisArchive(unittest.TestCase):
                         raise ValueError('synthetic no credit')
                     return accepted[bundle['profile']],{}
                 with patch.object(F,'measure',side_effect=measure) as measured,patch.object(F,'validate',side_effect=validate) as validated:
-                    observed,bundles=collect(None,None,{}, {}, {}, prior,checkpoint=lambda o,b:checkpoints.append((dict(o),tuple(b))))
+                    extra={'scip_exe':Path('/synthetic/scip-probe')} if collect is F.collect_scip_inspection else {}
+                    observed,bundles=collect(None,None,{}, {}, {}, prior,checkpoint=lambda o,b:checkpoints.append((dict(o),tuple(b))),**extra)
                 # Check invocations outside the collector's exception handler:
                 # an unwanted lane may be caught inside it, but never hidden here.
                 self.assertEqual([call.args[0] for call in measured.call_args_list],order)
