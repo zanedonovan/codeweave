@@ -17,7 +17,7 @@ Only an explicit operator-selected Unix stdio checkout-source profile SHALL disp
 ### Requirement: Preserve ordinary archive and transport authority
 
 - Default node/Explore, metadata-only freshness, task context, shared HTTP/connect, foreign repository authority and existing catalog SHALL remain unchanged.
-- The explicit profile SHALL NOT create source-derived graph relations or checkout-derived diagnostics. Node and Explore SHALL reject projectPath before alias selection, including foreign repository requests.
+- The explicit profile SHALL NOT create source-derived graph relations or checkout-derived diagnostics beyond the bounded verified dynamic syntax projection specified separately. Node and Explore SHALL reject projectPath before alias selection, including foreign repository requests.
 
 #### Scenario: Repository or root does not match the operator grant
 

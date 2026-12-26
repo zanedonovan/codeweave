@@ -16,10 +16,24 @@ fn byte(s: &str, n: u32) -> Option<usize> {
     }
     (units == n).then_some(s.len())
 }
-fn body(n: &Node, code: &Value) -> Option<String> {
+#[derive(Clone, Copy)]
+enum Origin<'a> {
+    Indexed,
+    Verified(&'a str),
+}
+
+fn body(n: &Node, code: &Value, origin: Origin<'_>) -> Option<String> {
+    let source_matches = match origin {
+        Origin::Indexed => code["origin"] == "indexedSnapshot",
+        Origin::Verified(_) => {
+            code["origin"] == "verifiedCheckout"
+                && code["checkoutEvidence"] == "matched"
+                && code["withheld"] != true
+        }
+    };
     if code["available"] != true
         || code["byteTruncated"] != false
-        || code["origin"] != "indexedSnapshot"
+        || !source_matches
         || code["startLine"] != n.start_line
         || code["endLine"] != n.end_line
     {
@@ -51,12 +65,52 @@ fn body(n: &Node, code: &Value) -> Option<String> {
     }
     (end == n.end_line).then_some(out)
 }
+// The new profile must match a displayed primary item to the exact immutable
+// ranked node, not merely a similarly named adjacent result.
+fn verified_item<'a>(items: &'a [Value], repo: &str, n: &Node) -> Option<&'a Value> {
+    if !crate::display_source_allowed(&n.file_path, &n.language) {
+        return None;
+    }
+    let mut candidates = items.iter().filter(|x| x["id"] == n.id && x["repo"] == repo);
+    let item = candidates.next()?;
+    (candidates.next().is_none()
+        && item["name"] == n.name
+        && item["filePath"] == n.file_path
+        && item["kind"] == n.kind
+        && item["language"] == n.language
+        && item["startLine"] == n.start_line
+        && item["endLine"] == n.end_line)
+        .then_some(item)
+}
+
 pub(crate) fn reports(
     db: &Connection,
     repo: &str,
     items: &[Value],
     hits: &[Node],
     words: &[&str],
+) -> Result<Vec<Value>> {
+    reports_from(db, repo, items, hits, words, Origin::Indexed)
+}
+
+pub(crate) fn reports_verified(
+    db: &Connection,
+    repo: &str,
+    revision: &str,
+    items: &[Value],
+    hits: &[Node],
+    words: &[&str],
+) -> Result<Vec<Value>> {
+    reports_from(db, repo, items, hits, words, Origin::Verified(revision))
+}
+
+fn reports_from(
+    db: &Connection,
+    repo: &str,
+    items: &[Value],
+    hits: &[Node],
+    words: &[&str],
+    origin: Origin<'_>,
 ) -> Result<Vec<Value>> {
     if words.len() != 2 || words[0] == words[1] || !words.iter().all(|w| ident(w)) {
         return Ok(vec![]);
@@ -95,10 +149,12 @@ pub(crate) fn reports(
     }
     let mut out = vec![];
     for n in &named {
-        let Some(item) = items.iter().find(|x| x["id"] == n.id && x["repo"] == repo) else {
-            continue;
+        let item = match origin {
+            Origin::Indexed => items.iter().find(|x| x["id"] == n.id && x["repo"] == repo),
+            Origin::Verified(_) => verified_item(items, repo, n),
         };
-        let Some(src) = body(n, &item["code"]) else {
+        let Some(item) = item else { continue };
+        let Some(src) = body(n, &item["code"], origin) else {
             continue;
         };
         for h in scan_owned(&n.language, &src, n.start_line, Some(&n.name)) {
@@ -110,10 +166,27 @@ pub(crate) fn reports(
                 continue;
             };
             let mut v = json!({"repo":repo,"ownerId":n.id,"filePath":n.file_path,"line":h.line,"column":column,"form":h.form,"moreSites":h.more_sites,"evidence":"source syntax only; not a call edge"});
+            if let Origin::Verified(revision) = origin {
+                v["sourceOrigin"] = json!("verifiedCheckout");
+                v["checkoutEvidence"] = json!("matched");
+                v["revision"] = json!(revision);
+            }
             if let Some(key) = h.key {
                 v["key"] = json!(key);
                 v["keyBasis"] = json!(h.key_basis);
-                let labels:Vec<_>=named.iter().filter(|m|m.id!=n.id&&m.name.to_ascii_lowercase().contains(&key.to_ascii_lowercase())).map(|m|json!({"id":m.id,"filePath":m.file_path,"name":m.name,"basis":"named in query; lexical match only"})).collect();
+                let labels: Vec<_> = named
+                    .iter()
+                    .filter(|m| {
+                        m.id != n.id && m.name.to_ascii_lowercase().contains(&key.to_ascii_lowercase())
+                            && match origin {
+                                Origin::Indexed => true,
+                                Origin::Verified(_) => verified_item(items, repo, m)
+                                    .and_then(|peer| body(m, &peer["code"], origin))
+                                    .is_some(),
+                            }
+                    })
+                    .map(|m| json!({"id":m.id,"filePath":m.file_path,"name":m.name,"basis":"named in query; lexical match only"}))
+                    .collect();
                 if !labels.is_empty() {
                     v["lexicalSuggestions"] = json!(labels)
                 }
@@ -130,6 +203,36 @@ pub(crate) fn reports(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn verified_body_requires_matched_complete_exact_utf16_span() {
+        let n = Node {
+            start_line: 2,
+            end_line: 3,
+            start_column: 2,
+            end_column: 4,
+            ..Default::default()
+        };
+        let code = json!({"available":true,"origin":"verifiedCheckout","checkoutEvidence":"matched",
+            "byteTruncated":false,"startLine":2,"endLine":3,"text":"2\t🍏def\n3\tend! trailing\n"});
+        assert_eq!(body(&n, &code, Origin::Verified("r1")).as_deref(), Some("def\nend!"));
+        assert!(body(&n, &code, Origin::Indexed).is_none());
+        for (field, value) in [
+            ("origin", json!("indexedSnapshot")),
+            ("checkoutEvidence", json!("drifted")),
+            ("byteTruncated", json!(true)),
+            ("withheld", json!(true)),
+            ("endLine", json!(2)),
+            ("text", json!("2\t🍏def\n4\tend! trailing\n")),
+        ] {
+            let mut bad = code.clone();
+            bad[field] = value;
+            assert!(body(&n, &bad, Origin::Verified("r1")).is_none(), "{field}");
+        }
+        let mut bad = n;
+        bad.start_column = 1;
+        assert!(body(&bad, &code, Origin::Verified("r1")).is_none());
+    }
+
     #[test]
     fn clips_in_utf16_never_split_surrogate_pair_or_misstate_end() {
         assert_eq!(byte("🍏x", 0), Some(0));

@@ -25,6 +25,20 @@ fn matched(mut code: Value) -> Value {
     code
 }
 
+#[cfg(feature = "syntax-hints")]
+fn append_verified_sites(result: &mut Value, budget: explore_budget::Budget, sites: Vec<Value>) -> Result<()> {
+    if !sites.is_empty() {
+        result["dynamicSites"] = json!(sites);
+        explore_budget::account(result)?;
+        if !explore_budget::fits(result, budget.total) {
+            result.as_object_mut().expect("query object").remove("dynamicSites");
+            result["truncated"] = json!(true);
+            explore_budget::account(result)?;
+        }
+    }
+    Ok(())
+}
+
 impl ReadView<'_> {
     /// Called only on the ordinary result constructed inside this same read view.
     pub(crate) fn project_verified_navigation(
@@ -33,8 +47,11 @@ impl ReadView<'_> {
         tool: &str,
         args: &Value,
         result: &mut Value,
+        dynamic: Option<&crate::query::DynamicInputs>,
         mut read: impl FnMut(&str, &str) -> Result<CheckoutSample>,
     ) -> Result<()> {
+        #[cfg(not(feature = "syntax-hints"))]
+        let _ = dynamic;
         let revision = self.snapshot_revision(repo)?;
         ensure!(
             result["repo"] == repo && result["revision"] == revision,
@@ -106,8 +123,8 @@ impl ReadView<'_> {
         }
 
         let budget = if tool == "explore" {
-            // No dynamic syntax re-analysis in this profile. Old retained-source
-            // diagnostics must not be presented as verified checkout evidence.
+            // Old retained-source observations never become checkout evidence.
+            // Recompute only from complete, finally displayed matched bodies.
             result
                 .as_object_mut()
                 .expect("query object")
@@ -215,6 +232,20 @@ impl ReadView<'_> {
             }
         }
         if let Some(b) = budget {
+            #[cfg(feature = "syntax-hints")]
+            if let Some(inputs) = dynamic {
+                let words: Vec<_> = inputs.words.iter().map(String::as_str).collect();
+                let items = result["nodes"].as_array().expect("checked node array");
+                let sites = crate::dynamic_sites::reports_verified(
+                    &self.transaction,
+                    repo,
+                    &revision,
+                    items,
+                    &inputs.hits,
+                    &words,
+                )?;
+                append_verified_sites(result, b, sites)?;
+            }
             explore_budget::account(result)?;
             ensure!(
                 explore_budget::fits(result, b.total),
@@ -260,7 +291,7 @@ mod tests {
         let view = store.read_view()?;
         let a = json!({"file":"a.rs","offset":1,"limit":1});
         let mut out = view.query(Some("r"), "node", &a)?;
-        view.project_verified_navigation("r", "node", &a, &mut out, |p, h| {
+        view.project_verified_navigation("r", "node", &a, &mut out, None, |p, h| {
             assert_eq!(p, "a.rs");
             assert_eq!(h, digest);
             Ok(CheckoutSample::Matched(text.into()))
@@ -269,7 +300,7 @@ mod tests {
         assert!(out["code"]["text"].as_str().unwrap().contains("MATCHED"));
         let mut wrong = view.query(Some("r"), "node", &a)?;
         let error = view
-            .project_verified_navigation("r", "node", &a, &mut wrong, |_, _| {
+            .project_verified_navigation("r", "node", &a, &mut wrong, None, |_, _| {
                 Ok(CheckoutSample::Matched(text.replace("MATCHED", "CHANGED")))
             })
             .unwrap_err();
@@ -278,13 +309,106 @@ mod tests {
             .contains("checkout sample differs from indexed digest"));
         let off = json!({"file":"a.rs","includeCode":false});
         let mut no_code = view.query(Some("r"), "node", &off)?;
-        view.project_verified_navigation("r", "node", &off, &mut no_code, |_, _| {
+        view.project_verified_navigation("r", "node", &off, &mut no_code, None, |_, _| {
             panic!("unrequested source read")
         })?;
         assert_eq!(no_code["code"]["available"], false);
         assert!(no_code["code"].get("text").is_none());
         Ok(())
     }
+    #[cfg(feature = "syntax-hints")]
+    #[test]
+    fn verified_dynamic_sites_reuse_displayed_sample_and_drop_whole_group_at_budget() -> Result<()> {
+        let text = concat!(
+            "export function routeSave(table: Record<string, (p: unknown) => void>, payload: unknown) {\n",
+            "    table['save'](payload);\n",
+            "}\n",
+            "export function onSave(payload: unknown) { return payload; }\n",
+        );
+        let digest = format!("{:x}", Sha256::digest(text.as_bytes()));
+        let mut store = Store::memory()?;
+        store.replace(&Snapshot {
+            repo: "r".into(),
+            revision: "v1".into(),
+            files: vec![GraphFile {
+                path: "router.ts".into(),
+                language: "typescript".into(),
+                content_hash: digest.clone(),
+                nodes: [("routeSave", 1, 3, 1), ("onSave", 4, 4, 60)]
+                    .into_iter()
+                    .map(|(name, start, end, column)| Node {
+                        id: name.into(),
+                        name: name.into(),
+                        qualified_name: name.into(),
+                        kind: "function".into(),
+                        file_path: "router.ts".into(),
+                        language: "typescript".into(),
+                        start_line: start,
+                        end_line: end,
+                        end_column: column,
+                        ..Default::default()
+                    })
+                    .collect(),
+                ..Default::default()
+            }],
+        })?;
+        let view = store.read_view()?;
+        let a = json!({"query":"routeSave onSave"});
+        let mut plain = view.query(Some("r"), "explore", &a)?;
+        let mut reads = Vec::new();
+        view.project_verified_navigation("r", "explore", &a, &mut plain, None, |p, h| {
+            assert_eq!(h, digest);
+            reads.push(p.to_owned());
+            Ok(CheckoutSample::Matched(text.into()))
+        })?;
+        assert_eq!(reads, vec!["router.ts"]);
+        assert!(plain.get("dynamicSites").is_none());
+
+        let mut inputs = crate::query::DynamicInputs::default();
+        let mut actual = view.query_with_dynamic_inputs(Some("r"), "explore", &a, Some(&mut inputs))?;
+        let mut matched_reads = Vec::new();
+        view.project_verified_navigation("r", "explore", &a, &mut actual, Some(&inputs), |p, h| {
+            assert_eq!(h, digest);
+            matched_reads.push(p.to_owned());
+            Ok(CheckoutSample::Matched(text.into()))
+        })?;
+        assert_eq!(matched_reads, reads);
+        let sites = actual["dynamicSites"].as_array().expect("verified syntax report").clone();
+        assert_eq!(sites.len(), 1);
+        assert_eq!(sites[0]["ownerId"], "routeSave");
+        assert_eq!(sites[0]["line"], 2);
+        assert_eq!(sites[0]["column"], 4);
+        assert_eq!(sites[0]["sourceOrigin"], "verifiedCheckout");
+        assert_eq!(sites[0]["revision"], "v1");
+        assert_eq!(sites[0]["key"], "save");
+        assert_eq!(sites[0]["lexicalSuggestions"][0]["id"], "onSave");
+        actual.as_object_mut().unwrap().remove("dynamicSites");
+        assert_eq!(actual, plain);
+
+        // Reserve almost all remaining metadata bytes. The exact already
+        // observed group must not displace a displayed body to fit.
+        let budget = explore_budget::Budget::for_repo(&view.transaction, "r")?;
+        let mut tight = plain.clone();
+        let size = serde_json::to_vec(&tight)?.len();
+        let pad = budget.total.saturating_sub(size + 32);
+        tight["extraMetadata"] = json!("x".repeat(pad));
+        explore_budget::account(&mut tight)?;
+        assert!(explore_budget::fits(&tight, budget.total));
+        let body = tight["nodes"].clone();
+        append_verified_sites(&mut tight, budget, sites)?;
+        assert!(tight.get("dynamicSites").is_none());
+        assert_eq!(tight["nodes"], body);
+        assert_eq!(tight["truncated"], true);
+        assert!(explore_budget::fits(&tight, budget.total));
+
+        let mut drift = view.query_with_dynamic_inputs(Some("r"), "explore", &a, Some(&mut inputs))?;
+        view.project_verified_navigation("r", "explore", &a, &mut drift, Some(&inputs), |_, _| {
+            Ok(CheckoutSample::Drifted)
+        })?;
+        assert!(drift.get("dynamicSites").is_none());
+        Ok(())
+    }
+
     #[test]
     fn four_distinct_attempts_are_enforced_before_any_extra_source_read() -> Result<()> {
         let text = "fn sample() {}\n";
@@ -340,6 +464,7 @@ mod tests {
             "explore",
             &json!({"query":"sample"}),
             &mut result,
+            None,
             |p, h| {
                 assert_eq!(h, digest);
                 reads.push(p.to_owned());

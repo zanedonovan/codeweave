@@ -2,7 +2,7 @@
 use cg_kernel::ts::{Node, Parser};
 use serde::Serialize;
 mod explore;
-pub(crate) use explore::reports;
+pub(crate) use explore::{reports, reports_verified};
 const MAX_INPUT: usize = 60_000;
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]

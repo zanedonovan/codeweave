@@ -145,7 +145,12 @@ are labelled `verifiedCheckout` and use indexed-digest coordinates. Drift, absen
 oversize, unsafe access, ambiguity and protected configuration never fall back to
 archived bodies in this explicit projection. Symbol-only and no-code requests make
 no checkout reads; for a symbol body, request `includeCode: true`. No source is stored. The separate task-context MCP remains archive-only.
-No checkout-derived diagnostics are computed. Node and Explore reject a request
+Explore can report bounded dynamic syntax observations from an already displayed,
+complete matched primary callable, with the verified checkout origin and indexed
+revision. It does not read additional files, infer targets or use retained source
+when a matched body is unavailable. Any named lexical matches are not resolved
+targets. If the optional group exceeds the response budget it is omitted.
+Node and Explore reject a request
 `projectPath` before any lexical alias selection, including foreign repository requests.
 A foreign repo ID alone uses ordinary archive-only navigation. The configured held
 checkout must still match its visible root before and after the operation.

@@ -321,7 +321,7 @@ impl ServerHandler for GraphHandler {
             instructions.push_str(" Local task context accepts query text and the current revision of the configured repository; it returns bounded indexed JSON, never live checkout text.");
         }
         if verified_source {
-            instructions.push_str(" Local node/explore can display bounded verified checkout samples at the indexed digest for the configured repository. Both reject projectPath, even for foreign repositories. Foreign repo ID queries remain archive-only. Drifted, absent or withheld primary bodies are not displayed; no checkout-derived diagnostics are computed.");
+            instructions.push_str(" Local node/explore can display bounded verified checkout samples at the indexed digest for the configured repository. Both reject projectPath, even for foreign repositories. Foreign repo ID queries remain archive-only. Drifted, absent or withheld primary bodies are not displayed. Explore may report bounded lexical syntax from complete displayed digest-matched primary callable bodies; these are not resolved targets.");
         } else if self.local_freshness.is_some() {
             instructions.push_str(" Local node/explore may additionally sample returned indexed files in the operator-bound checkout for digest freshness; snippets and line references remain archived evidence, never live text.");
         }

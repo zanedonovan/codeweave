@@ -10,6 +10,16 @@ use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 pub(crate) const SOURCE_BYTES: usize = 48 * 1024;
+
+/// Internal inputs from the original ranked Explore pass, never serialized or
+/// reconstructed from adjacent/result names.
+#[derive(Default)]
+pub(crate) struct DynamicInputs {
+    #[cfg(feature = "syntax-hints")]
+    pub(crate) hits: Vec<Node>,
+    #[cfg(feature = "syntax-hints")]
+    pub(crate) words: Vec<String>,
+}
 pub(crate) fn string<'a>(a: &'a Value, k: &str) -> Result<Option<&'a str>> {
     match a.get(k) {
         None | Some(Value::Null) => Ok(None),
@@ -250,7 +260,7 @@ impl ReadView<'_> {
         let mut res = if query.trim().is_empty() {
             crate::task_context::project(query, vec![], vec![], false, opts.include_code)
         } else {
-            explore_mode(&self.transaction, repo, args, budget, Some(&opts), Some(&mut read))?
+            explore_mode(&self.transaction, repo, args, budget, Some(&opts), Some(&mut read), None)?
         };
         res["repo"] = json!(repo);
         res["revision"] = json!(rev);
@@ -260,6 +270,16 @@ impl ReadView<'_> {
     }
 
     pub fn query(&self, repo: Option<&str>, tool: &str, args: &Value) -> Result<Value> {
+        self.query_with_dynamic_inputs(repo, tool, args, None)
+    }
+
+    pub(crate) fn query_with_dynamic_inputs(
+        &self,
+        repo: Option<&str>,
+        tool: &str,
+        args: &Value,
+        dynamic: Option<&mut DynamicInputs>,
+    ) -> Result<Value> {
         ensure!(args.is_object(), "tool arguments must be an object");
         let tx: &Connection = &self.transaction;
         let name = tool.strip_prefix("spannercg_").unwrap_or(tool);
@@ -333,7 +353,7 @@ impl ReadView<'_> {
                 if query.trim().is_empty() {
                     crate::task_context::project(query, vec![], vec![], false, opts.include_code)
                 } else {
-                    explore_mode(tx, &repo, args, budget, Some(&opts), None)?
+                    explore_mode(tx, &repo, args, budget, Some(&opts), None, None)?
                 }
             }
             "symbol_uses" => crate::portal::sql::query(tx, &repo, &rev, args)?,
@@ -346,7 +366,11 @@ impl ReadView<'_> {
             "explore" => {
                 let b = Budget::for_repo(tx, &repo)?;
                 explore_budget = Some(b);
-                explore(tx, &repo, args, b)?
+                if dynamic.is_some() {
+                    explore_mode(tx, &repo, args, b, None, None, dynamic)?
+                } else {
+                    explore(tx, &repo, args, b)?
+                }
             }
             _ => bail!("unknown graph tool: {tool}"),
         };
@@ -788,7 +812,7 @@ fn node(db: &Connection, repo: &str, a: &Value) -> Result<Value> {
     Ok(v)
 }
 fn explore(db: &Connection, repo: &str, a: &Value, budget: Budget) -> Result<Value> {
-    explore_mode(db, repo, a, budget, None, None)
+    explore_mode(db, repo, a, budget, None, None, None)
 }
 fn explore_mode(
     db: &Connection,
@@ -797,6 +821,7 @@ fn explore_mode(
     budget: Budget,
     task: Option<&crate::task_context::Options>,
     mut checkout: Option<&mut crate::task_context::CheckoutReader<'_>>,
+    dynamic: Option<&mut DynamicInputs>,
 ) -> Result<Value> {
     let max = number(a, "maxFiles", budget.files, crate::MAX_EXPLORE_FILES)?;
     let raw = req(a, "query")?;
@@ -879,6 +904,25 @@ fn explore_mode(
     hits.sort_by_cached_key(|n| rank(n, true, &policy));
     let mut truncated = hits.len() > 24 || lexical.limited;
     hits.truncate(24);
+    #[cfg(feature = "syntax-hints")]
+    if let Some(inputs) = dynamic {
+        inputs.words = words.iter().map(|w| (*w).to_owned()).collect();
+        inputs.hits.clear();
+        // Keep only the exact named callable subsequence from the original
+        // ranking. Two per word suffice to retain the existing ambiguity veto.
+        if words.len() == 2 && words[0] != words[1] {
+            for word in &words {
+                inputs.hits.extend(
+                    hits.iter()
+                        .filter(|n| n.name == **word && matches!(n.kind.as_str(), "function" | "method"))
+                        .take(2)
+                        .cloned(),
+                );
+            }
+        }
+    }
+    #[cfg(not(feature = "syntax-hints"))]
+    let _ = dynamic;
     let mut keys = BTreeSet::new();
     let mut files = BTreeMap::new();
     let mut selected = Vec::new();

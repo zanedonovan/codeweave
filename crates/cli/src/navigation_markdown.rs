@@ -818,7 +818,7 @@ fn explore_view_with_source(
         }
     }
     if dynamic {
-        dynamic_boundaries(v, &visible_nodes, &mut out)?;
+        dynamic_boundaries(v, &visible_nodes, verified, &mut out)?;
     }
     if blast {
         blast_radius(v, &visible_nodes, &mut out)?;
@@ -846,7 +846,57 @@ fn visible_callable<'a>(
     })
 }
 
-fn dynamic_boundaries(v: &Value, visible: &[&Value], out: &mut String) -> Result<()> {
+fn verified_dynamic_body(node: &Value) -> Option<&str> {
+    let code = &node["code"];
+    if code["origin"] != "verifiedCheckout"
+        || code["checkoutEvidence"] != "matched"
+        || code["byteTruncated"] != false
+        || code["startLine"] != node["startLine"]
+        || code["endLine"] != node["endLine"]
+    {
+        return None;
+    }
+    let body = display_text(code, true)?;
+    let start = node["startLine"].as_u64()?;
+    let end = node["endLine"].as_u64()?;
+    if start == 0 || body.len() > 3200 {
+        return None;
+    }
+    let mut count = 0u64;
+    for line in body.lines() {
+        let (number, _) = line.split_once('\t')?;
+        let row = start.checked_add(count)?;
+        if number.parse::<u64>().ok() != Some(row) || row > end {
+            return None;
+        }
+        count += 1;
+    }
+    (count == end.checked_sub(start)?.checked_add(1)?).then_some(body)
+}
+
+fn verified_dynamic_position(body: &str, line: u64, column: u64) -> bool {
+    body.lines().any(|numbered| {
+        let Some((number, source)) = numbered.split_once('\t') else { return false };
+        if number.parse::<u64>().ok() != Some(line) {
+            return false;
+        }
+        let mut offset = 0u64;
+        for c in source.chars() {
+            if offset == column {
+                return true;
+            }
+            offset += c.len_utf16() as u64;
+        }
+        false
+    })
+}
+
+fn dynamic_boundaries(
+    v: &Value,
+    visible: &[&Value],
+    verified: bool,
+    out: &mut String,
+) -> Result<()> {
     let repo = field(v, "repo");
     let Some(sites) = v["dynamicSites"].as_array().filter(|s| s.len() <= 4) else {
         return Ok(());
@@ -854,6 +904,19 @@ fn dynamic_boundaries(v: &Value, visible: &[&Value], out: &mut String) -> Result
     let mut block = String::new();
     for site in sites {
         if site["repo"] != repo || site["evidence"] != "source syntax only; not a call edge" {
+            continue;
+        }
+        if verified {
+            if site["sourceOrigin"] != "verifiedCheckout"
+                || site["checkoutEvidence"] != "matched"
+                || site["revision"] != v["revision"]
+            {
+                continue;
+            }
+        } else if site.get("sourceOrigin").is_some()
+            || site.get("checkoutEvidence").is_some()
+            || site.get("revision").is_some()
+        {
             continue;
         }
         let form = match site["form"].as_str() {
@@ -879,7 +942,12 @@ fn dynamic_boundaries(v: &Value, visible: &[&Value], out: &mut String) -> Result
             continue;
         };
         let c = &n["code"];
-        if text(c).is_none()
+        let body = if verified {
+            verified_dynamic_body(n).filter(|body| verified_dynamic_position(body, line, col))
+        } else {
+            text(c)
+        };
+        if body.is_none()
             || c["byteTruncated"] != false
             || c["startLine"] != n["startLine"]
             || c["endLine"] != n["endLine"]
@@ -937,7 +1005,10 @@ fn dynamic_boundaries(v: &Value, visible: &[&Value], out: &mut String) -> Result
                     && !pfile.is_empty()
                     && pfile.len() <= 1024
                     && visible_callable(visible, repo, pid, pfile)
-                        .is_some_and(|m| field(m, "name") == pname)
+                        .is_some_and(|m| {
+                            field(m, "name") == pname
+                                && (!verified || verified_dynamic_body(m).is_some())
+                        })
                 {
                     writeln!(
                         block,
@@ -950,7 +1021,11 @@ fn dynamic_boundaries(v: &Value, visible: &[&Value], out: &mut String) -> Result
         }
     }
     if !block.is_empty() {
-        out.push_str("\n**Dynamic boundaries (indexed syntax; not resolved targets)**\n");
+        if verified {
+            out.push_str("\n**Dynamic boundaries (verified checkout syntax at indexed digest; not resolved targets)**\n");
+        } else {
+            out.push_str("\n**Dynamic boundaries (indexed syntax; not resolved targets)**\n");
+        }
         out.push_str(&block);
     }
     Ok(())
@@ -1956,6 +2031,48 @@ mod tests {
             let s = render("explore", &v, true).unwrap();
             assert!(!s.contains("**Dynamic boundaries") && !s.contains("Named lexical match:"));
         }
+    }
+
+    #[test]
+    fn verified_dynamic_site_requires_exact_grant_matched_body_and_position() {
+        let mut v = dynamic_view();
+        v["verifiedCheckoutSource"] = json!({"scope":"selectedPrimaryBodies","revision":"v1"});
+        v["nodes"][1]["code"] = snippet("1\texport function onSave(x:number) {\n2\t  return x; }\n");
+        for node in v["nodes"].as_array_mut().unwrap() {
+            node["code"]["origin"] = json!("verifiedCheckout");
+            node["code"]["checkoutEvidence"] = json!("matched");
+        }
+        let site = &mut v["dynamicSites"][0];
+        site["sourceOrigin"] = json!("verifiedCheckout");
+        site["checkoutEvidence"] = json!("matched");
+        site["revision"] = json!("v1");
+        assert!(!render("explore", &v, true).unwrap().contains("Dynamic boundaries"));
+        let shown = render_verified("explore", &v, true).unwrap();
+        assert!(shown.contains("Dynamic boundaries (verified checkout syntax at indexed digest; not resolved targets)"));
+        assert!(shown.contains("Named lexical match:"));
+        for (field, value) in [
+            ("sourceOrigin", json!("indexedSnapshot")),
+            ("checkoutEvidence", json!("drifted")),
+            ("revision", json!("v2")),
+            ("column", json!(400)),
+        ] {
+            let mut bad = v.clone();
+            bad["dynamicSites"][0][field] = value;
+            assert!(!render_verified("explore", &bad, true).unwrap().contains("Dynamic boundaries"), "{field}");
+        }
+        let mut wrong = v.clone();
+        wrong["verifiedCheckoutSource"]["revision"] = json!("v2");
+        assert!(!render_verified("explore", &wrong, true).unwrap().contains("Dynamic boundaries"));
+        let mut missing = v.clone();
+        missing["nodes"][0]["code"]["text"] = json!("2\t  table['save'](x); }\n");
+        assert!(!render_verified("explore", &missing, true).unwrap().contains("Dynamic boundaries"));
+        let mut partial = v.clone();
+        partial["nodes"][0]["code"]["byteTruncated"] = json!(true);
+        assert!(!render_verified("explore", &partial, true).unwrap().contains("Dynamic boundaries"));
+        let mut peer = v.clone();
+        peer["nodes"][1]["code"]["checkoutEvidence"] = json!("drifted");
+        let retained = render_verified("explore", &peer, true).unwrap();
+        assert!(retained.contains("Dynamic boundaries") && !retained.contains("Named lexical match:"));
     }
 
     #[test]

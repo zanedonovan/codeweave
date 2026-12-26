@@ -2714,3 +2714,205 @@ async fn local_verified_navigation_refuses_foreign_paths_and_wrong_or_replaced_r
     wrong.finish().await;
     Ok(())
 }
+
+#[cfg(unix)]
+#[tokio::test]
+async fn local_verified_dynamic_syntax_uses_only_complete_matched_primary_bodies() -> Result<()> {
+    use std::fs::{File, FileTimes};
+    const ROUTER: &str = concat!(
+        "type Handler = (p: unknown) => void;\n",
+        "export class Router {\n",
+        "  private table: Record<string, Handler> = {};\n",
+        "  add(key: string, fn: Handler) { this.table[key] = fn; }\n",
+        "  routeSave(payload: unknown) {\n",
+        "    this.table['save'](payload);\n",
+        "  }\n",
+        "}",
+    );
+    const WIRED: &str = concat!(
+        "import { Router } from './router';\n",
+        "export function onSave(payload: unknown) { return payload; }\n",
+        "export function wire(r: Router) { r.add(\"save\", onSave); }",
+    );
+    const BUS: &str = concat!(
+        "type Action = { type: string; payload?: unknown };\n",
+        "type Handler = (p: unknown) => void;\n",
+        "export class Bus {\n",
+        "  private table: Record<string, Handler> = {};\n",
+        "  route(action: Action) {\n",
+        "    this.table[action.type](action.payload);\n",
+        "  }\n",
+        "}",
+    );
+    const HANDLER: &str = "export function onSave(payload: unknown) { return payload; }";
+    const SERVICE: &str = concat!(
+        "class Service:\n",
+        "    def handle_save(self, payload):\n",
+        "        return payload\n",
+        "\n",
+        "    def process(self, kind, payload):\n",
+        "        handler = getattr(self, 'handle_' + kind)\n",
+        "        return handler(payload)",
+    );
+    struct Case {
+        files: &'static [(&'static str, &'static str)],
+        query: &'static str,
+        owner: &'static str,
+        path: &'static str,
+        column: u32,
+        form: &'static str,
+        key: Option<(&'static str, &'static str, &'static str)>,
+    }
+    let cases = [
+        Case {
+            files: &[("src/router.ts", ROUTER), ("src/handlers.ts", WIRED)],
+            query: "routeSave onSave", owner: "routeSave", path: "src/router.ts",
+            column: 4, form: "computed-call", key: Some(("save", "literal spelling", "onSave")),
+        },
+        Case {
+            files: &[("src/bus.ts", BUS), ("src/handlers.ts", HANDLER)],
+            query: "route onSave", owner: "route", path: "src/bus.ts",
+            column: 4, form: "computed-call", key: None,
+        },
+        Case {
+            files: &[("src/bus.ts", BUS)],
+            query: "route processPayment", owner: "route", path: "src/bus.ts",
+            column: 4, form: "computed-call", key: None,
+        },
+        Case {
+            files: &[("src/service.py", SERVICE)],
+            query: "process handle_save", owner: "process", path: "src/service.py",
+            column: 8, form: "getattr-assign", key: Some(("handle_", "literal prefix", "handle_save")),
+        },
+    ];
+    for case in cases {
+        let d = tempdir()?;
+        let root = d.path().canonicalize()?.join("repo");
+        let foreign = d.path().canonicalize()?.join("foreign");
+        fs::create_dir_all(root.join("src"))?;
+        fs::create_dir_all(foreign.join("src"))?;
+        for (path, body) in case.files {
+            fs::write(root.join(path), body)?;
+            fs::write(foreign.join(path), body)?;
+        }
+        fs::write(root.join("private.yml"), "password: P208_PROTECTED\n")?;
+        let owner_path = root.join(case.path);
+        let mtime = owner_path.metadata()?.modified()?;
+        let source = fs::read_to_string(&owner_path)?;
+
+        let db = d.path().join("graph.sqlite");
+        let mut writer = Store::open(&db)?;
+        let opts = cg_indexer::IndexOptions { store_source: false, ..Default::default() };
+        cg_indexer::index_held(&mut writer, &root, File::open(&root)?, "fresh", &opts)?;
+        cg_indexer::index_held(&mut writer, &foreign, File::open(&foreign)?, "other", &opts)?;
+        let baseline = writer.snapshot("fresh")?.unwrap();
+        assert!(baseline.files.iter().all(|f| f.source.is_none()));
+        drop(writer);
+
+        let default = Session::start(freshness_handler(&db, &root, false, false)?).await;
+        let s = Session::start(verified_source_handler(&db, &root, false)?).await;
+        let m = Session::start(verified_source_handler(&db, &root, true)?).await;
+        let args = json!({"query":case.query});
+        let ordinary_text = freshness_text(default.peer(), "spannercg_explore", args.clone()).await?;
+        let ordinary: Value = serde_json::from_str(&ordinary_text)?;
+        assert!(ordinary.get("dynamicSites").is_none());
+        assert_eq!(ordinary["sourceBytes"], 0);
+        let reply: Value = serde_json::from_str(&freshness_text(s.peer(), "spannercg_explore", args.clone()).await?)?;
+        assert_eq!(reply["revision"], ordinary["revision"]);
+        assert_eq!(reply["edges"], ordinary["edges"]);
+        let sites = reply["dynamicSites"].as_array().expect("verified dynamic syntax site");
+        assert_eq!(sites.len(), 1, "{}", case.query);
+        let site = &sites[0];
+        let owner = reply["nodes"].as_array().unwrap().iter().find(|n| n["id"] == site["ownerId"]).unwrap();
+        assert_eq!(owner["name"], case.owner);
+        assert_eq!(owner["code"]["origin"], "verifiedCheckout");
+        assert_eq!(owner["code"]["checkoutEvidence"], "matched");
+        assert_eq!(owner["code"]["byteTruncated"], false);
+        assert_eq!(site["filePath"], case.path);
+        assert_eq!(site["line"], 6);
+        assert_eq!(site["column"], case.column);
+        assert_eq!(site["form"], case.form);
+        assert_eq!(site["evidence"], "source syntax only; not a call edge");
+        assert_eq!(site["sourceOrigin"], "verifiedCheckout");
+        assert_eq!(site["checkoutEvidence"], "matched");
+        assert_eq!(site["revision"], reply["revision"]);
+        if let Some((key, basis, peer)) = case.key {
+            assert_eq!(site["key"], key);
+            assert_eq!(site["keyBasis"], basis);
+            let labels = site["lexicalSuggestions"].as_array().unwrap();
+            assert_eq!(labels.len(), 1);
+            assert_eq!(labels[0]["name"], peer);
+            assert_eq!(labels[0]["basis"], "named in query; lexical match only");
+        } else {
+            assert!(site.get("key").is_none());
+            assert!(site.get("lexicalSuggestions").is_none());
+        }
+        assert!(serde_json::to_vec(&reply)?.len() <= reply["outputByteBudget"].as_u64().unwrap() as usize);
+        let md = freshness_text(m.peer(), "spannercg_explore", args.clone()).await?;
+        assert!(md.contains("Dynamic boundaries (verified checkout syntax at indexed digest; not resolved targets)"));
+        assert!(md.contains(&format!("{}:6:{}", case.path, case.column)));
+        assert!(md.contains("Named lexical match") == case.key.is_some());
+        assert!(!md.contains("P208_PROTECTED"));
+        let foreign_reply: Value = serde_json::from_str(&freshness_text(s.peer(), "spannercg_explore",
+            json!({"repo":"other","query":case.query})).await?)?;
+        assert!(foreign_reply.get("dynamicSites").is_none());
+        assert!(foreign_reply.get("verifiedCheckoutSource").is_none());
+        let protected = freshness_text(s.peer(), "spannercg_node", json!({"file":"private.yml"})).await?;
+        assert!(!protected.contains("P208_PROTECTED"));
+
+        // Changed content with the same size and timestamp must not expose
+        // either the old or the new dynamic key from an unverified owner.
+        let changed = if case.path.ends_with(".py") {
+            source.replacen("return payload", "return payloaD", 1)
+        } else {
+            source.replacen("unknown", "Unknown", 1)
+        };
+        assert_ne!(changed, source);
+        assert_eq!(changed.len(), source.len());
+        fs::write(&owner_path, changed)?;
+        File::options().write(true).open(&owner_path)?.set_times(FileTimes::new().set_modified(mtime))?;
+        let drift: Value = serde_json::from_str(&freshness_text(s.peer(), "spannercg_explore", args.clone()).await?)?;
+        assert!(drift.get("dynamicSites").is_none());
+        let drift_md = freshness_text(m.peer(), "spannercg_explore", args.clone()).await?;
+        assert!(!drift_md.contains("Dynamic boundaries"));
+        fs::write(&owner_path, &source)?;
+        let restored: Value = serde_json::from_str(&freshness_text(s.peer(), "spannercg_explore", args.clone()).await?)?;
+        assert_eq!(restored, reply);
+        assert_eq!(freshness_text(default.peer(), "spannercg_explore", args).await?, ordinary_text);
+        let reader = Store::open_read_only(&db)?;
+        assert_eq!(reader.snapshot("fresh")?.unwrap(), baseline);
+        s.finish().await;
+        m.finish().await;
+        default.finish().await;
+    }
+    Ok(())
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn local_verified_dynamic_syntax_withholds_clipped_owner_even_when_site_is_visible() -> Result<()> {
+    use std::fs::File;
+    let d = tempdir()?;
+    let root = d.path().canonicalize()?.join("repo");
+    fs::create_dir(&root)?;
+    let source = format!(
+        "export function routeClipped(table: Record<string, (p: unknown) => void>, payload: unknown) {{\n    table['save'](payload);\n    /* {} */\n}}\nexport function onSave(payload: unknown) {{ return payload; }}\n",
+        "x".repeat(3600)
+    );
+    fs::write(root.join("long.ts"), source)?;
+    let db = d.path().join("graph.sqlite");
+    let mut writer = Store::open(&db)?;
+    let opts = cg_indexer::IndexOptions { store_source: false, ..Default::default() };
+    cg_indexer::index_held(&mut writer, &root, File::open(&root)?, "fresh", &opts)?;
+    drop(writer);
+    let s = Session::start(verified_source_handler(&db, &root, false)?).await;
+    let reply: Value = serde_json::from_str(&freshness_text(s.peer(), "spannercg_explore",
+        json!({"query":"routeClipped onSave"})).await?)?;
+    let owner = reply["nodes"].as_array().unwrap().iter().find(|n| n["name"] == "routeClipped").unwrap();
+    assert_eq!(owner["code"]["origin"], "verifiedCheckout");
+    assert_eq!(owner["code"]["byteTruncated"], true);
+    assert!(owner["code"]["text"].as_str().unwrap().contains("table['save']"));
+    assert!(reply.get("dynamicSites").is_none());
+    s.finish().await;
+    Ok(())
+}

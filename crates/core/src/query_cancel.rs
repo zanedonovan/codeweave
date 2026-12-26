@@ -81,8 +81,21 @@ impl Store {
             && args.get("repo").is_none_or(|r| r == repo), "repository is selected by the operator");
         self.cancellable_read_view(tool, stop, |view| {
             view.checkout_repo(Some(repo), binding)?;
-            let mut response = view.query(Some(repo), tool, args)?;
-            view.project_verified_navigation(repo, tool, args, &mut response, read)?;
+            let mut dynamic = crate::query::DynamicInputs::default();
+            let mut response = view.query_with_dynamic_inputs(
+                Some(repo),
+                tool,
+                args,
+                (tool == "explore").then_some(&mut dynamic),
+            )?;
+            view.project_verified_navigation(
+                repo,
+                tool,
+                args,
+                &mut response,
+                (tool == "explore").then_some(&dynamic),
+                read,
+            )?;
             Ok(response)
         })
     }
