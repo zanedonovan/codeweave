@@ -199,8 +199,8 @@ fn original_calls(offset: u32) -> Vec<(String, String, u32, u32)> {
 }
 #[test]
 fn same_tu_cpp_scalar_subscripts_preserve_c_and_original_raw_sites() {
-    // Exact compiler-valid old source bytes. The separately unsupported
-    // (Ptr)&right form stays unclaimed in both languages.
+    // Exact compiler-valid old source bytes. The bounded C address-cast
+    // is admitted, while the C++ shape remains unclaimed.
     for (lang, path, source, offset) in [
         ("c", "table.c", C.to_owned(), 0),
         ("cpp", "table.cpp", CPP.replace('\n', "\r\n"), 1),
@@ -211,7 +211,7 @@ fn same_tu_cpp_scalar_subscripts_preserve_c_and_original_raw_sites() {
         assert_eq!(raw_calls(&raw), original_calls(offset));
         assert_eq!(
             relations(&snapshot, path),
-            expected(offset, false, true, false),
+            expected(offset, lang == "c", true, false),
             "{lang}"
         );
         let line = source.lines().nth((13 + offset - 1) as usize).unwrap();
@@ -280,6 +280,108 @@ fn cpp_scalar_subscript_single_expression_bounds_and_invalidation() {
     assert_eq!(fresh, baseline);
     assert_eq!(fresh_raw, raw);
     let (noop, noop_raw, published, extracted) = run(&mut st, root.path(), path, lang, &source);
+    assert_eq!(noop, baseline);
+    assert_eq!(noop_raw, raw);
+    assert!(!published);
+    assert_eq!(extracted, 0);
+}
+
+#[test]
+fn c_cast_address_requires_exact_prior_alias_and_compatible_static_provider() {
+    let root = tempfile::tempdir().unwrap();
+    let mut store = Store::memory().unwrap();
+    let path = "table.c";
+    let tail = "int by_cast_zero(int n) { return call_index[0](n); }\n";
+    let source = format!("{C}{tail}");
+    let expected_rows = |src: &str, cast: bool| {
+        let offset = (src
+            .lines()
+            .position(|l| l.contains("int by_literal"))
+            .unwrap() as u32
+            + 1)
+            - 11;
+        let mut rows = expected(offset, cast, true, false);
+        if cast {
+            let line = src
+                .lines()
+                .position(|l| l.contains("int by_cast_zero"))
+                .unwrap();
+            let text = src.lines().nth(line).unwrap();
+            rows.push((
+                "by_cast_zero".into(),
+                "right".into(),
+                line as u32 + 1,
+                text[..text.find("call_index").unwrap()]
+                    .encode_utf16()
+                    .count() as u32,
+                "call_index[]".into(),
+            ));
+        }
+        rows.sort_unstable();
+        rows
+    };
+    let (baseline, raw, _, _) = run(&mut store, root.path(), path, "c", &source);
+    assert_eq!(relations(&baseline, path), expected_rows(&source, true));
+    let unambiguous = source.replace("(Ptr)&right", "&right");
+    let (direct, _, _, _) = run(&mut store, root.path(), path, "c", &unambiguous);
+    assert_eq!(relations(&direct, path), expected_rows(&unambiguous, true));
+    // Compiler-valid controls: an alternate typedef spelling, incompatible
+    // primitive signature, no prior definition, preprocessor authority, and
+    // call-like parenthesized form are intentionally not reinterpreted.
+    let other = format!(
+        "typedef int (*Other)(int);\n{}",
+        source.replace("(Ptr)&right", "(Other)&right")
+    );
+    let chain = source
+        .replace("static int left", "typedef Ptr Other;\nstatic int left")
+        .replace("(Ptr)&right", "(Other)&right");
+    let wrong = format!(
+        "static long wrong(int n) {{ return n; }}\n{}",
+        source.replace("(Ptr)&right", "(Ptr)&wrong")
+    );
+    let later = source.replace(
+        "static int right(int n) { return -n; }",
+        "static int right(int n);",
+    ) + "static int right(int n) { return -n; }\n";
+    let preproc = format!("#define UNUSED 1\n{source}");
+    let call_like = source.replace("(Ptr)&right", "(Ptr)(&right)");
+    for changed in [other, chain, wrong, later, preproc, call_like] {
+        let (warm, changed_raw, _, _) = run(&mut store, root.path(), path, "c", &changed);
+        assert_eq!(
+            relations(&warm, path),
+            expected_rows(&changed, false),
+            "{changed}"
+        );
+        let (fresh, fresh_raw, _, _) = run(
+            &mut Store::memory().unwrap(),
+            root.path(),
+            path,
+            "c",
+            &changed,
+        );
+        assert_eq!(warm, fresh);
+        assert_eq!(changed_raw, fresh_raw);
+        let (restored, restored_raw, _, _) = run(&mut store, root.path(), path, "c", &source);
+        assert_eq!(restored, baseline);
+        assert_eq!(restored_raw, raw);
+    }
+    let bitwise =
+        format!("{source}enum {{ Mask = 3, Bit = 1 }};\nstatic int number = (Mask)&Bit;\n");
+    let (same, _, _, _) = run(&mut store, root.path(), path, "c", &bitwise);
+    assert_eq!(relations(&same, path), expected_rows(&bitwise, true));
+    let (fresh, fresh_raw, _, _) = run(
+        &mut Store::memory().unwrap(),
+        root.path(),
+        path,
+        "c",
+        &source,
+    );
+    assert_eq!(fresh, baseline);
+    assert_eq!(fresh_raw, raw);
+    let (restore, restore_raw, _, _) = run(&mut store, root.path(), path, "c", &source);
+    assert_eq!(restore, baseline);
+    assert_eq!(restore_raw, raw);
+    let (noop, noop_raw, published, extracted) = run(&mut store, root.path(), path, "c", &source);
     assert_eq!(noop, baseline);
     assert_eq!(noop_raw, raw);
     assert!(!published);

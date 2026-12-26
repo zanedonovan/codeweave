@@ -2,6 +2,7 @@
 //! This small signature vocabulary is intentional: new types need overload tests.
 use super::*;
 mod callback_values;
+pub(crate) use callback_values::same_tu_c_cast_types;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum Arg {

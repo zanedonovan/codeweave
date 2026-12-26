@@ -1,0 +1,5 @@
+- [x] Observe actual old compiler-valid baseline and pinned C grammar, retain original raw and exact CST.
+- [x] Implement bounded C-only proof, focused controls, and derivation invalidation.
+- [ ] Independent read-only prebuild review; actual focused and regression tests.
+- [ ] Actual compile-only and public CLI graph controls, selected compiled mutation/restoration, warm/fresh/no-op.
+- [ ] Independent final read-only review, strict OpenSpec and factual changelog.
