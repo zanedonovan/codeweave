@@ -18,6 +18,7 @@ struct Site {
     id: String,
     line: u32,
     col: u32,
+    generated: bool,
 }
 fn folder(path: &str) -> Option<(&str, &str, &str)> {
     let (parent, leaf) = path.rsplit_once('/')?;
@@ -53,7 +54,68 @@ fn pos(s: &str, at: usize) -> (u32, u32) {
             .count() as u32,
     )
 }
-fn prop(path: &str, s: &str) -> Option<usize> {
+fn token(n: tree_sitter::Node<'_>, k: &str) -> bool {
+    (0..n.child_count())
+        .filter_map(|i| n.child(i))
+        .any(|x| x.kind() == k)
+}
+fn generated_import(n: tree_sitter::Node<'_>, src: &str, ty: &str) -> bool {
+    if n.kind() != "import_statement" || !token(n, "type") {
+        return false;
+    }
+    let Some(source) = n.child_by_field_name("source") else {
+        return false;
+    };
+    if source.kind() != "string" || !matches!(text(source, src), "'./$types'" | "\"./$types\"") {
+        return false;
+    }
+    let mut parts = kids(n);
+    let (Some(clause), Some(literal)) = (parts.next(), parts.next()) else {
+        return false;
+    };
+    if clause.kind() != "import_clause" || literal != source || parts.next().is_some() {
+        return false;
+    }
+    let mut binds = kids(clause);
+    let Some(named) = binds.next() else {
+        return false;
+    };
+    if named.kind() != "named_imports" || binds.next().is_some() {
+        return false;
+    }
+    let mut specs = kids(named);
+    let Some(spec) = specs.next() else {
+        return false;
+    };
+    if spec.kind() != "import_specifier"
+        || specs.next().is_some()
+        || spec.child_by_field_name("alias").is_some()
+        || token(spec, "type")
+    {
+        return false;
+    }
+    let Some(name) = spec.child_by_field_name("name") else {
+        return false;
+    };
+    matches!(name.kind(), "identifier" | "type_identifier")
+        && text(name, src) == ty
+        && kids(spec).count() == 1
+}
+fn exact_annotation(n: tree_sitter::Node<'_>, src: &str, ty: &str) -> bool {
+    let Some(annotation) = n.child_by_field_name("type") else {
+        return false;
+    };
+    if annotation.kind() != "type_annotation" {
+        return false;
+    }
+    let mut types = kids(annotation);
+    let Some(t) = types.next() else {
+        return false;
+    };
+    t.kind() == "type_identifier" && text(t, src) == ty && types.next().is_none()
+}
+
+fn prop(path: &str, s: &str) -> Option<(usize, bool)> {
     let s0 = s.trim_start();
     let src = if let Some(x) = s0.strip_prefix("<script>") {
         x
@@ -71,9 +133,17 @@ fn prop(path: &str, s: &str) -> Option<usize> {
     }
     let t = parse(lang, block)?;
     let mut result = None;
-    // Restricted body, not scope guessing: no import, nested declaration, redeclaration, rune mode or module script.
+    // Restricted body: one optional exact generated type-only import, then a direct declaration.
     let mut es = kids(t.root_node());
-    let e = es.next()?;
+    let first = es.next()?;
+    let (e, generated) = if first.kind() == "import_statement" {
+        if lang != "typescript" || !generated_import(first, block, "PageData") {
+            return None;
+        }
+        (es.next()?, true)
+    } else {
+        (first, false)
+    };
     if es.next().is_some() {
         return None;
     }
@@ -90,11 +160,17 @@ fn prop(path: &str, s: &str) -> Option<usize> {
         {
             return None;
         }
+        if generated && !exact_annotation(v, block, "PageData") {
+            return None;
+        }
         let id = v.child_by_field_name("name")?;
         if id.kind() == "identifier" && text(id, block) == "data" {
             result = Some(range.start + id.start_byte())
         }
     } else if e.kind() == "lexical_declaration" && e.child(0).is_some_and(|x| x.kind() == "let") {
+        if generated {
+            return None;
+        }
         let mut vars = kids(e);
         let v = vars.next()?;
         if vars.next().is_some() {
@@ -122,7 +198,7 @@ fn prop(path: &str, s: &str) -> Option<usize> {
             result = Some(range.start + id.start_byte())
         }
     }
-    result
+    result.map(|at| (at, generated))
 }
 fn load(f: &GraphFile, s: &str) -> Option<Site> {
     let t = parse(&f.language, s)?;
@@ -131,7 +207,19 @@ fn load(f: &GraphFile, s: &str) -> Option<Site> {
         return None;
     }
     let mut obs = None;
+    let mut generated = false;
     for n in kids(top) {
+        if n.kind() == "import_statement" {
+            if f.language != "typescript"
+                || generated
+                || obs.is_some()
+                || !generated_import(n, s, "PageServerLoad")
+            {
+                return None;
+            }
+            generated = true;
+            continue;
+        }
         if n.kind() != "export_statement" {
             if n.kind() == "comment" {
                 continue;
@@ -155,6 +243,11 @@ fn load(f: &GraphFile, s: &str) -> Option<Site> {
         } else {
             d
         };
+        if generated
+            && (dec.kind() != "variable_declarator" || !exact_annotation(dec, s, "PageServerLoad"))
+        {
+            return None;
+        }
         let name = dec.child_by_field_name("name")?;
         if name.kind() != "identifier" || text(name, s) != "load" || obs.is_some() {
             return None;
@@ -187,6 +280,7 @@ fn load(f: &GraphFile, s: &str) -> Option<Site> {
             id: a.id.clone(),
             line: l,
             col: c,
+            generated,
         });
     }
     obs
@@ -244,7 +338,7 @@ fn plain(b: &[u8]) -> bool {
 }
 // A plain +page and a layout-reset +page@... cannot both own the same route.
 #[cfg(unix)]
-fn sole_inputs(dir: &Dir, parent: &str, server: &str) -> Result<bool> {
+fn sole_inputs(dir: &Dir, parent: &str, server: &str, generated: bool) -> Result<bool> {
     use cap_std::fs::{OpenOptions, OpenOptionsExt};
     let mut d = dir.try_clone()?;
     for part in parent.split('/') {
@@ -268,6 +362,14 @@ fn sole_inputs(dir: &Dir, parent: &str, server: &str) -> Result<bool> {
         let Some(name) = name.to_str() else {
             return Ok(false);
         };
+        // A real local module can shadow the generated framework identity.
+        // Names only; no generated source or module resolution is attempted.
+        if generated {
+            let lower = name.to_ascii_lowercase();
+            if lower == "$types" || lower.starts_with("$types.") {
+                return Ok(false);
+            }
+        }
         if name.starts_with("+page") && name != "+page.svelte" && name != leaf {
             return Ok(false);
         }
@@ -275,7 +377,7 @@ fn sole_inputs(dir: &Dir, parent: &str, server: &str) -> Result<bool> {
     Ok(true)
 }
 #[cfg(not(unix))]
-fn sole_inputs(_: &Dir, _: &str, _: &str) -> Result<bool> {
+fn sole_inputs(_: &Dir, _: &str, _: &str, _: bool) -> Result<bool> {
     Ok(false)
 }
 impl KitPages {
@@ -287,7 +389,7 @@ impl KitPages {
             return;
         };
         if leaf == "+page.svelte" && f.language == "svelte" {
-            if let Some((at, node)) =
+            if let Some(((at, generated), node)) =
                 prop(&f.path, s).zip(f.nodes.iter().find(|r| r.kind == "file"))
             {
                 let (line, col) = pos(s, at);
@@ -297,6 +399,7 @@ impl KitPages {
                         id: node.id.clone(),
                         line,
                         col,
+                        generated,
                     },
                 );
             }
@@ -364,7 +467,7 @@ impl KitPages {
             if denied {
                 continue;
             }
-            if !sole_inputs(dir, p, &ln)? {
+            if !sole_inputs(dir, p, &ln, page.generated || loader.generated)? {
                 continue;
             }
             out.insert(path.clone(),vec![Edge{source:page.id.clone(),target:loader.id.clone(),kind:"references".into(),line:Some(page.line),column:Some(page.col),provenance:"heuristic".into(),metadata:serde_json::json!({"synthesizedBy":"sveltekit-page-data","basis":"declared-server-loader","targetFile":ln,"targetLine":loader.line,"targetColumn":loader.col,"runtimeVerified":false})}]);

@@ -711,3 +711,297 @@ mod express_candidates;
 #[cfg(target_os = "linux")]
 #[path = "react_routes/express_publication.rs"]
 mod express_publication;
+
+#[test]
+fn sveltekit_exact_generated_page_and_server_types_remain_route_local() {
+    let dir = tempfile::tempdir().unwrap();
+    let p = dir.path();
+    let put = |name: &str, source: &str| {
+        let path = p.join(name);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, source).unwrap();
+    };
+    let package = r#"{"devDependencies":{"@sveltejs/kit":"2.20.8"}}"#;
+    let plain_page = "<script>export let data;</script>\n<h1>{data.title}</h1>\n";
+    let typed_page = "<script lang=\"ts\">\nimport type { PageData } from './$types';\nexport let data: PageData;\n</script>\n<h1>{data.title}</h1>\n";
+    let plain_loader = "export function load(){return {title:'x'}}\n";
+    let typed_loader = "import type { PageServerLoad } from './$types';\nexport const load: PageServerLoad = () => ({title:'x'});\n";
+    let routes = [
+        (
+            "plain",
+            plain_page,
+            "+page.server.js",
+            plain_loader,
+            (1, 19),
+            (1, 16),
+        ),
+        (
+            "typed-page",
+            typed_page,
+            "+page.server.js",
+            plain_loader,
+            (3, 11),
+            (1, 16),
+        ),
+        (
+            "typed-loader",
+            plain_page,
+            "+page.server.ts",
+            typed_loader,
+            (1, 19),
+            (2, 13),
+        ),
+        (
+            "both",
+            typed_page,
+            "+page.server.ts",
+            typed_loader,
+            (3, 11),
+            (2, 13),
+        ),
+    ];
+    for (route, page, loader_name, loader, _, _) in routes {
+        put(&format!("src/routes/{route}/+page.svelte"), page);
+        put(&format!("src/routes/{route}/{loader_name}"), loader);
+    }
+    let mut store = Store::memory().unwrap();
+    let read = |s: &cg_core::Snapshot| {
+        let mut found = std::collections::BTreeMap::new();
+        for f in &s.files {
+            for edge in f
+                .edges
+                .iter()
+                .filter(|e| e.metadata["synthesizedBy"] == "sveltekit-page-data")
+            {
+                let route = f
+                    .path
+                    .strip_prefix("src/routes/")
+                    .unwrap()
+                    .strip_suffix("/+page.svelte")
+                    .unwrap();
+                let &(name, _, loader_name, _, site, target) =
+                    routes.iter().find(|r| r.0 == route).unwrap();
+                let target_file = format!("src/routes/{name}/{loader_name}");
+                let df = s.files.iter().find(|g| g.path == target_file).unwrap();
+                let n = df.nodes.iter().find(|n| n.id == edge.target).unwrap();
+                assert_eq!(n.name, "load");
+                assert_eq!(edge.source, format!("file:{}", f.path));
+                assert_eq!(edge.kind, "references");
+                assert_eq!(edge.provenance, "heuristic");
+                assert_eq!(edge.metadata["basis"], "declared-server-loader");
+                assert_eq!(edge.metadata["runtimeVerified"], false);
+                assert_eq!((edge.line, edge.column), (Some(site.0), Some(site.1)));
+                assert_eq!(edge.metadata["targetFile"], target_file);
+                assert_eq!(edge.metadata["targetLine"], target.0);
+                assert_eq!(edge.metadata["targetColumn"], target.1);
+                assert!(found.insert(route.to_owned(), edge.clone()).is_none());
+            }
+        }
+        found
+    };
+    let check = |db: &mut Store, expected: &[&str]| {
+        let warm = run(db, p);
+        let fresh = run(&mut Store::memory().unwrap(), p);
+        let a = read(&warm);
+        let b = read(&fresh);
+        assert_eq!(warm.revision, fresh.revision);
+        assert_eq!(a, b);
+        assert_eq!(a.keys().map(String::as_str).collect::<Vec<_>>(), expected);
+        warm.revision
+    };
+    assert!(read(&run(&mut store, p)).is_empty());
+    put("package.json", package);
+    let all = ["both", "plain", "typed-loader", "typed-page"];
+    let other = ["plain", "typed-loader", "typed-page"];
+    let original = check(&mut store, &all);
+    assert_eq!(check(&mut store, &all), original);
+    let page = "src/routes/both/+page.svelte";
+    let loader = "src/routes/both/+page.server.ts";
+    let page_negatives = [
+        typed_page.replace("import type", "import"),
+        typed_page
+            .replace("{ PageData }", "{ PageData as PD }")
+            .replace(": PageData", ": PD"),
+        typed_page.replace("./$types", "./other"),
+        typed_page.replace("{ PageData }", "{ PageData, Other }"),
+        typed_page.replace(
+            "import type { PageData } from './$types';",
+            "import { type PageData } from './$types';",
+        ),
+        typed_page.replace(": PageData", ""),
+        typed_page.replace(": PageData", ": string"),
+        typed_page.replace(": PageData", ": Promise<PageData>"),
+        typed_page.replace(
+            "export let data: PageData;",
+            "export let data: PageData, other = 0;",
+        ),
+        typed_page.replace(
+            "export let data: PageData;",
+            "export let data: PageData = {} as PageData;",
+        ),
+        typed_page.replace(
+            "export let data: PageData;",
+            "const extra = 1;\nexport let data: PageData;",
+        ),
+        typed_page.replace(
+            "export let data: PageData;",
+            "let { data }: { data: PageData } = $props();",
+        ),
+    ];
+    for bad in page_negatives {
+        put(page, &bad);
+        check(&mut store, &other);
+        put(page, typed_page);
+        check(&mut store, &all);
+    }
+    let loader_negatives = [
+        typed_loader.replace("import type", "import"),
+        typed_loader
+            .replace("{ PageServerLoad }", "{ PageServerLoad as PSL }")
+            .replace(": PageServerLoad", ": PSL"),
+        typed_loader.replace("./$types", "./other"),
+        typed_loader.replace("{ PageServerLoad }", "{ PageServerLoad, Other }"),
+        typed_loader.replace(": PageServerLoad", ""),
+        typed_loader.replace(": PageServerLoad", ": () => {title: string}"),
+        typed_loader.replace(": PageServerLoad", ": Promise<PageServerLoad>"),
+        typed_loader.replace(
+            "export const load: PageServerLoad = () => ({title:'x'});",
+            "export const load: PageServerLoad = 1 as unknown as PageServerLoad;",
+        ),
+        typed_loader.replace(
+            "export const load: PageServerLoad = () => ({title:'x'});",
+            "export function load(){return {title:'x'}}",
+        ),
+        typed_loader.replace("export const load:", "const extra = 1;\nexport const load:"),
+    ];
+    for bad in loader_negatives {
+        put(loader, &bad);
+        check(&mut store, &other);
+        put(loader, typed_loader);
+        check(&mut store, &all);
+    }
+    put("src/routes/both/+page.server.js", plain_loader);
+    check(&mut store, &other);
+    std::fs::remove_file(p.join("src/routes/both/+page.server.js")).unwrap();
+    assert_eq!(check(&mut store, &all), original);
+    // Existing no-import annotation behavior and physical declaration positions stay unchanged.
+    put(
+        page,
+        &typed_page.replace("import type { PageData } from './$types';", "// no import"),
+    );
+    check(&mut store, &all);
+    put(page, typed_page);
+    put(
+        loader,
+        &typed_loader.replace(
+            "import type { PageServerLoad } from './$types';",
+            "// no import",
+        ),
+    );
+    check(&mut store, &all);
+    put(loader, typed_loader);
+    assert_eq!(check(&mut store, &all), original);
+
+    use prost::Message;
+    #[derive(Clone, PartialEq, Message)]
+    struct Doc {
+        #[prost(string, tag = "1")]
+        path: String,
+        #[prost(string, tag = "5")]
+        text: String,
+        #[prost(int32, tag = "6")]
+        encoding: i32,
+    }
+    #[derive(Clone, PartialEq, Message)]
+    struct Artifact {
+        #[prost(message, repeated, tag = "2")]
+        docs: Vec<Doc>,
+    }
+    let overlay = tempfile::tempdir().unwrap();
+    for path in [page, loader] {
+        let artifact = overlay.path().join("overlay.scip");
+        std::fs::write(
+            &artifact,
+            Artifact {
+                docs: vec![Doc {
+                    path: path.into(),
+                    text: std::fs::read_to_string(p.join(path)).unwrap(),
+                    encoding: 1,
+                }],
+            }
+            .encode_to_vec(),
+        )
+        .unwrap();
+        let mut db = Store::memory().unwrap();
+        cg_indexer::index(
+            &mut db,
+            p,
+            "sample",
+            &cg_indexer::IndexOptions {
+                scip: vec![artifact],
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(
+            read(&db.snapshot("sample").unwrap().unwrap())
+                .keys()
+                .map(String::as_str)
+                .collect::<Vec<_>>(),
+            other
+        );
+    }
+
+    // A real local generated-module competitor must block only the route relying on it.
+    for name in ["$types.ts", "$Types.d.ts", "$types"] {
+        let path = format!("src/routes/both/{name}");
+        put(&path, "export type PageData = unknown;");
+        check(&mut store, &other);
+        std::fs::remove_file(p.join(&path)).unwrap();
+        assert_eq!(check(&mut store, &all), original);
+    }
+    put(".ignore", "src/routes/both/$types.ts\n");
+    put(
+        "src/routes/both/$types.ts",
+        "export type PageData = unknown;",
+    );
+    let ignored = run(&mut store, p);
+    assert!(
+        !ignored
+            .files
+            .iter()
+            .any(|f| f.path == "src/routes/both/$types.ts")
+    );
+    assert_eq!(
+        read(&ignored)
+            .keys()
+            .map(String::as_str)
+            .collect::<Vec<_>>(),
+        other
+    );
+    check(&mut store, &other);
+    std::fs::remove_file(p.join("src/routes/both/$types.ts")).unwrap();
+    check(&mut store, &all);
+    std::fs::remove_file(p.join(".ignore")).unwrap();
+    assert_eq!(check(&mut store, &all), original);
+    put(
+        "src/routes/plain/$types.ts",
+        "export type PageData = unknown;",
+    );
+    check(&mut store, &all);
+    std::fs::remove_file(p.join("src/routes/plain/$types.ts")).unwrap();
+    put(
+        "src/routes/both/$types-helper.ts",
+        "export type PageData = unknown;",
+    );
+    check(&mut store, &all);
+    std::fs::remove_file(p.join("src/routes/both/$types-helper.ts")).unwrap();
+    std::fs::create_dir(p.join("src/routes/both/$types")).unwrap();
+    check(&mut store, &other);
+    std::fs::remove_dir(p.join("src/routes/both/$types")).unwrap();
+    assert_eq!(check(&mut store, &all), original);
+    std::fs::remove_file(p.join("package.json")).unwrap();
+    check(&mut store, &[]);
+    put("package.json", package);
+    assert_eq!(check(&mut store, &all), original);
+}

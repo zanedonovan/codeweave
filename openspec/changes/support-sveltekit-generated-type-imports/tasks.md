@@ -1,0 +1,5 @@
+- [x] Observe guarded old source-only four-route baseline and exact public Impact.
+- [x] Implement bounded shared TypeScript CST generated import proof and focused controls.
+- [x] Independent read-only prebuild review; actual focused 2/2 tests and selected compiled mutation/restoration. After a true temporary environment reset, exact recovered source reproduced the compiled mutation failure and restored 19/19 full route module tests.
+- [x] Actual candidate public CLI (46 guarded commands) compared with exact old fixture and raw evidence; edited, competitor, manifest, fresh, restored and no-op controls.
+- [x] Independent final read-only review and strict OpenSpec validation; update changelog. No runtime, unchanged-original parity or release credit.
