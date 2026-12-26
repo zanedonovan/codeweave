@@ -209,6 +209,7 @@ fn equal_navigation(f: &NavFixture, g: &LocalGraph, query: &Value) -> Result<Val
 fn local_navigation_cli_interface_family_matches_exact_sdk() -> Result<()> {
     let f=NavFixture::new(false,false)?;
     fs::write(f.root.join("src/family.ts"),"export interface Port { serve(): void; }\nexport class App implements Port { serve() {} }\n")?;
+    fs::write(f.root.join("src/cross-family.ts"),"import { Port as Alias } from './family';\nexport class Cross implements Alias { serve() {} }\n")?;
     index(f.cwd(),&f.db,"r",&f.root,"index",false)?;
     let store=Store::open_read_only(&f.db)?;
     let snapshot=store.snapshot("r")?.unwrap();
@@ -219,7 +220,14 @@ fn local_navigation_cli_interface_family_matches_exact_sdk() -> Result<()> {
     assert_eq!(f.ask("r",Some(&snapshot.revision),&request)?,expected);
     assert_eq!(expected["result"]["declaredClassCount"],1);
     assert_eq!(expected["result"]["uniqueIndexedDirectMethodCount"],1);
-    f.reject("r",Some("stale"),&serde_json::to_vec(&request)?)?;
+    assert_eq!(expected["result"]["omittedCrossFileSources"],1);
+    let expanded=store.read_view()?.navigate_local("r","interfaceFamily",&json!({"id":signature.id,"includeDirectNamedEsm":true}))?;
+    let expanded_request=json!({"operation":"interfaceFamily","id":signature.id,"includeDirectNamedEsm":true});
+    assert_eq!(expanded["result"]["declaredClassCount"],2);
+    assert_eq!(f.ask("r",Some(&snapshot.revision),&expanded_request)?,expanded);
+    f.reject("r",Some("stale"),&serde_json::to_vec(&expanded_request)?)?;
+    let invalid=json!({"operation":"interfaceFamily","id":signature.id,"includeDirectNamedEsm":"true"});
+    f.reject("r",Some(&snapshot.revision),&serde_json::to_vec(&invalid)?)?;
     assert_eq!(store.snapshot("r")?.unwrap(),snapshot);
     Ok(())
 }

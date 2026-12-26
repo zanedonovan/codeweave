@@ -6,8 +6,11 @@ use rusqlite::OptionalExtension;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
+mod direct_named_esm;
 
 const MAX_FILE_FACTS: usize = 4 * 1024 * 1024;
+const MAX_ESM_FACT_FILES: usize = 32;
+const MAX_ESM_FACT_BYTES: usize = 16 * 1024 * 1024;
 const MAX_INCOMING: usize = 512;
 const SAMPLES: usize = 8;
 const PREFIX: &str = "ts-interface-method:";
@@ -22,7 +25,11 @@ impl ReadView<'_> {
             return graph.navigate(operation,args);
         }
         let obj=args.as_object().context("expected interfaceFamily arguments")?;
-        ensure!(obj.len()==1 && obj.contains_key("id"),"interfaceFamily requires only an exact signature id");
+        ensure!(obj.contains_key("id") && obj.keys().all(|k| matches!(k.as_str(), "id" | "includeDirectNamedEsm")),
+            "interfaceFamily requires an exact signature id and optional includeDirectNamedEsm");
+        let include_esm = obj.get("includeDirectNamedEsm")
+            .map(|v| v.as_bool().context("includeDirectNamedEsm must be boolean"))
+            .transpose()?.unwrap_or(false);
         let id=obj["id"].as_str().context("expected interface signature id")?;
         let root=graph.node(id).context("indexed interface signature not found")?;
         ensure!(root.kind=="method" && id.strip_prefix(PREFIX).is_some_and(|s|s.len()==64
@@ -30,17 +37,26 @@ impl ReadView<'_> {
             "expected an exact TypeScript interface signature id");
         // No retained source column or external path is opened. Reuse the
         // existing held repository graph and its global preflight limits.
-        let row:Option<Option<String>>=self.transaction.query_row(
-            "SELECT CASE WHEN octet_length(data)<=?3 THEN data END FROM file WHERE repo=?1 AND path=?2",
-            rusqlite::params![repo,root.file_path,MAX_FILE_FACTS],|r|r.get(0)).optional()?;
-        let data=row.flatten().context("missing or oversized indexed interface file facts")?;
-        let facts:GraphFile=serde_json::from_str(&data)?;
-        ensure!(facts.source.is_none() && facts.path==root.file_path && facts.language==root.language
-            && matches!(facts.language.as_str(),"typescript"|"tsx"),"unqualified interface source facts");
-        let result=family(&graph,&facts,id)?;
+        let (facts, bytes) = read_facts(self, repo, &root.file_path, MAX_FILE_FACTS)?;
+        ensure!(facts.language==root.language && matches!(facts.language.as_str(),"typescript"|"tsx"),"unqualified interface source facts");
+        let result=family(self,&graph,&facts,bytes,id,include_esm)?;
         crate::local_graph::checked_graph_value(&json!({"repo":repo,"revision":graph.revision,
             "partial":graph.partial(),"result":result}))
     }
+}
+
+fn read_facts(view: &ReadView<'_>, repo: &str, path: &str, cap: usize) -> Result<(GraphFile,usize)> {
+    let row: Option<Option<String>> = view.transaction.query_row(
+        "SELECT CASE WHEN octet_length(data)<=?3 THEN data END FROM file WHERE repo=?1 AND path=?2",
+        rusqlite::params![repo,path,cap.min(MAX_FILE_FACTS)], |r|r.get(0)).optional()?;
+    let data = row.flatten().context("missing or oversized indexed interface file facts")?;
+    let facts: GraphFile = serde_json::from_str(&data)?;
+    ensure!(facts.source.is_none() && facts.path == path, "unqualified interface source facts");
+    Ok((facts,data.len()))
+}
+fn compiler_free(facts: &GraphFile) -> bool {
+    facts.nodes.iter().all(|n| n.scip_symbol.is_none() && n.metadata["scipDocumentHash"].is_null())
+        && facts.references.iter().all(|r| r.scip_symbol.is_none())
 }
 
 fn signature_id(path:&str,owner:&str,name:&str,line:u32,column:u32)->String {
@@ -112,15 +128,18 @@ impl<'a> Evidence<'a> {
         self.node(&e.source)
     }
     fn raw_link(&self,edge:&LocalEdge,class:&Node,owner:&Node)->bool {
+        self.raw_link_named(edge,class,&owner.name,"same-file")
+    }
+    fn raw_link_named(&self,edge:&LocalEdge,class:&Node,name:&str,basis:&str)->bool {
         let Some(stored)=self.stored_edge(edge) else {return false};
-        if edge.provenance!="heuristic" || stored.metadata["basis"]!="same-file" {
+        if edge.provenance!="heuristic" || stored.metadata["basis"]!=basis {
             return false;
         }
         let (Some(line),Some(column))=(edge.line,edge.column) else {return false};
         if (line,column)<=(class.start_line,class.start_column) || (line,column)>=(class.end_line,class.end_column) {
             return false;
         }
-        self.refs.get(&(class.id.as_str(),owner.name.as_str(),line,column))==Some(&1)
+        self.refs.get(&(class.id.as_str(),name,line,column))==Some(&1)
     }
     fn member(&self,class:&Node,name:&str)->(&'static str,Option<&'a LocalNode>) {
         // Count every indexed direct name match, including non-method rows.
@@ -138,7 +157,7 @@ impl<'a> Evidence<'a> {
         ("uniqueIndexedDirectMethod",Some(local))
     }
 }
-fn family(graph:&LocalGraph,facts:&GraphFile,id:&str)->Result<Value> {
+fn family(view:&ReadView<'_>,graph:&LocalGraph,facts:&GraphFile,root_bytes:usize,id:&str,include_esm:bool)->Result<Value> {
     let ev=Evidence::new(graph,facts)?;
     let method=ev.node(id).context("unqualified indexed interface signature identity")?;
     ensure!(method.is_ts_interface_signature() && method.metadata["declarationOnly"]==true
@@ -150,8 +169,7 @@ fn family(graph:&LocalGraph,facts:&GraphFile,id:&str)->Result<Value> {
         "unqualified direct interface method declaration");
     let file=ev.parent(&owner.id).context("unqualified top-level interface owner")?;
     ensure!(file.kind=="file" && file.file_path==facts.path
-        && facts.nodes.iter().all(|n|n.scip_symbol.is_none() && n.metadata["scipDocumentHash"].is_null())
-        && facts.references.iter().all(|r|r.scip_symbol.is_none()),
+        && compiler_free(facts),
         "compiler-owned or unqualified interface source");
     let mut incoming=BTreeMap::<&str,Vec<&LocalEdge>>::new();
     for e in graph.incoming(&owner.id).filter(|e|e.kind=="implements").take(MAX_INCOMING+1) {
@@ -159,12 +177,51 @@ fn family(graph:&LocalGraph,facts:&GraphFile,id:&str)->Result<Value> {
     }
     ensure!(incoming.values().map(Vec::len).sum::<usize>()<=MAX_INCOMING,
         "interface family exceeds direct evidence budget; narrow scope");
+    // Load only exact indexed files reached by an incoming class relation in
+    // this opt-in profile. The default does not read additional file facts.
+    let mut cross_facts = BTreeMap::new();
+    if include_esm {
+        let paths: BTreeSet<_> = incoming.iter().filter_map(|(id,links)| {
+            let node=graph.node(id)?;
+            (node.file_path!=facts.path && node.kind=="class"
+                && matches!(node.language.as_str(),"typescript"|"tsx")
+                && links.iter().all(|e|e.provenance=="heuristic"))
+                .then_some(node.file_path.as_str())
+        }).collect();
+        ensure!(paths.len()+1<=MAX_ESM_FACT_FILES,"direct ESM interface family exceeds file evidence budget");
+        let mut bytes=root_bytes;
+        for path in paths {
+            let (source,size)=read_facts(view,&graph.repo,path,MAX_ESM_FACT_BYTES.saturating_sub(bytes))?;
+            bytes+=size;
+            ensure!(bytes<=MAX_ESM_FACT_BYTES,"direct ESM interface family exceeds aggregate evidence budget");
+            cross_facts.insert(path,source);
+        }
+    }
+    let mut cross_sources=BTreeMap::new();
+    for (path,source) in &cross_facts {
+        if let Some(authority)=direct_named_esm::Source::new(graph,source)? {
+            cross_sources.insert(*path,authority);
+        }
+    }
     let mut admitted=Vec::new();
     let mut cross=0;
+    let mut cross_admitted=0;
     let mut other=0;
     for (id,links) in incoming {
         let Some(local)=graph.node(id) else {other+=1;continue};
-        if local.file_path!=facts.path {cross+=1;continue;}
+        if local.file_path!=facts.path {
+            if let Some(source)=cross_sources.get(local.file_path.as_str()) {
+                if let Some(class)=source.certified_class(id,&links,owner,file) {
+                    let sites: BTreeSet<_>=links.iter().filter_map(|e|e.line.zip(e.column)).collect();
+                    let (status,member)=source.member(class,&method.name);
+                    admitted.push((local,status,member,sites,"esm-export"));
+                    cross_admitted+=1;
+                    continue;
+                }
+            }
+            cross+=1;
+            continue;
+        }
         let Some(class)=ev.node(id) else {other+=1;continue};
         if class.kind!="class" || class.language!=owner.language
             || ev.parent(id).is_none_or(|p|p.id!=file.id)
@@ -173,17 +230,17 @@ fn family(graph:&LocalGraph,facts:&GraphFile,id:&str)->Result<Value> {
         let mut sites:BTreeSet<_>=BTreeSet::new();
         for e in links {sites.insert((e.line.unwrap(),e.column.unwrap()));}
         let (status,member)=ev.member(class,&method.name);
-        admitted.push((local,status,member,sites));
+        admitted.push((local,status,member,sites,"same-file"));
     }
-    admitted.sort_by(|(a,_,_,_),(b,_,_,_)|(a.start_line,a.start_column,&a.id).cmp(&(b.start_line,b.start_column,&b.id)));
-    let matched=admitted.iter().filter(|(_,_,m,_)|m.is_some()).count();
-    let ambiguous=admitted.iter().filter(|(_,status,_,_)|*status=="ambiguousIndexedMember").count();
-    let rows: Vec<_>=admitted.iter().take(SAMPLES).map(|(class,status,member,sites)|json!({
+    admitted.sort_by(|(a,_,_,_,_),(b,_,_,_,_)|(&a.file_path,a.start_line,a.start_column,&a.id).cmp(&(&b.file_path,b.start_line,b.start_column,&b.id)));
+    let matched=admitted.iter().filter(|(_,_,m,_,_)|m.is_some()).count();
+    let ambiguous=admitted.iter().filter(|(_,status,_,_,_)|*status=="ambiguousIndexedMember").count();
+    let rows: Vec<_>=admitted.iter().take(SAMPLES).map(|(class,status,member,sites,basis)|json!({
         "class":class,"member":member,"memberDisposition":status,
         "implementsSites":sites.iter().map(|(line,column)|json!({"line":line,"column":column})).collect::<Vec<_>>(),
-        "basis":"same-file","runtimeVerified":false
+        "basis":basis,"runtimeVerified":false
     })).collect();
-    Ok(json!({
+    let mut result=json!({
         "interface":graph.node(&owner.id),"signature":graph.node(id),"signatureDeclarationOnly":true,
         "scope":"same-file direct indexed TypeScript implements declarations only",
         "declaredClassCount":admitted.len(),"uniqueIndexedDirectMethodCount":matched,
@@ -192,5 +249,12 @@ fn family(graph:&LocalGraph,facts:&GraphFile,id:&str)->Result<Value> {
         "sampleLimit":SAMPLES,"samplesTruncated":admitted.len()>SAMPLES,"samples":rows,
         "runtimeVerified":false,
         "meaning":"Recorded declaration relations and direct same-name indexed members only. No runtime target, call edge, overload/signature compatibility, inherited member or complete interface implementation claim."
-    }))
+    });
+    if include_esm {
+        result["scope"]=json!("same-file and qualified direct relative named ESM indexed TypeScript implements declarations only");
+        result["crossFileAuthority"]=json!("directNamedEsmIndexedEvidence");
+        result["admittedCrossFileSources"]=json!(cross_admitted);
+        result["sameFileDeclaredClassCount"]=json!(admitted.len()-cross_admitted);
+    }
+    Ok(result)
 }

@@ -365,19 +365,29 @@ async fn local_navigation_interface_family_remains_revision_and_grant_bound() ->
     let root=dir.path().join("repo");fs::create_dir(&root)?;
     let path=root.join("family.ts");
     fs::write(&path,"export interface Port { serve(): void; }\nexport class App implements Port { serve() {} }\n")?;
+    fs::write(root.join("cross.ts"),"import type { Port as Alias } from './family';\nexport class Cross implements Alias { serve() {} }\n")?;
     let db=dir.path().join("archive.sqlite");
     let mut store=Store::open(&db)?;
     cg_indexer::index(&mut store,&root,"r",&Default::default())?;
     let graph=store.snapshot("r")?.unwrap();
-    let sig=graph.files[0].nodes.iter().find(|n| n.is_ts_interface_signature()).unwrap();
+    let sig=graph.files.iter().find(|f| f.path=="family.ts").unwrap().nodes.iter().find(|n| n.is_ts_interface_signature()).unwrap();
     let expected=store.read_view()?.navigate_local("r","interfaceFamily",&json!({"id":sig.id}))?;
     assert_eq!(expected["result"]["declaredClassCount"],1);
+    assert_eq!(expected["result"]["omittedCrossFileSources"],1);
+    let expanded=store.read_view()?.navigate_local("r","interfaceFamily",&json!({"id":sig.id,"includeDirectNamedEsm":true}))?;
+    assert_eq!(expanded["result"]["declaredClassCount"],2);
     drop(store);
     let nav=Session::start(handler(&db,"r",Some("all"),false,true,Arc::new(Semaphore::new(SLOTS)))).await;
     let q=json!({"operation":"interfaceFamily","id":sig.id});
     let received:Value=serde_json::from_str(&one_text(send(nav.peer(),args(&graph.revision,&q)).await?,false))?;
     assert_eq!(received,expected);
-    assert!(one_text(send(nav.peer(),args("stale",&q)).await?,true).contains("revision"));
+    let expanded_q=json!({"operation":"interfaceFamily","id":sig.id,"includeDirectNamedEsm":true});
+    let actual_expanded:Value=serde_json::from_str(&one_text(send(nav.peer(),args(&graph.revision,&expanded_q)).await?,false))?;
+    assert_eq!(actual_expanded,expanded);
+    let false_q=json!({"operation":"interfaceFamily","id":sig.id,"includeDirectNamedEsm":false});
+    let actual_default:Value=serde_json::from_str(&one_text(send(nav.peer(),args(&graph.revision,&false_q)).await?,false))?;
+    assert_eq!(actual_default,expected);
+    assert!(one_text(send(nav.peer(),args("stale",&expanded_q)).await?,true).contains("revision"));
     let bad=json!({"operation":"interfaceFamily","id":"Port::serve"});
     assert!(one_text(send(nav.peer(),args(&graph.revision,&bad)).await?,true).contains("signature"));
     let ordinary=Session::start(handler(&db,"r",Some("all"),false,false,Arc::new(Semaphore::new(SLOTS)))).await;
@@ -1090,7 +1100,7 @@ async fn local_inspection_mcp_matches_independent_sdk_and_discovery() -> Result<
         ),
         ("children", vec!["operation", "id"], vec!["operation", "id"]),
         ("metrics", vec!["operation", "id"], vec!["operation", "id"]),
-        ("interfaceFamily", vec!["operation", "id"], vec!["operation", "id"]),
+        ("interfaceFamily", vec!["operation", "id"], vec!["operation", "id", "includeDirectNamedEsm"]),
         (
             "dependencies",
             vec!["operation", "path"],

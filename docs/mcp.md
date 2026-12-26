@@ -51,6 +51,16 @@ and unqualified incoming sources are reported separately. An indexed same-name
 member is not a verified implementation, type-compatible overload or runtime target.
 No code bodies are read and no call edges are inferred.
 
+Set `includeDirectNamedEsm: true` explicitly in the request to also admit
+qualified direct relative single named imports, including statement-level type
+imports and aliases. The reader matches an internal indexed import-signature
+fact, raw binding/module/implements sites and existing exact graph edges; it
+never opens source files or returns the import text. Re-exports, namespace or
+multi-binding imports, ambiguous indexed module paths, compiler-owned inputs
+and other unqualified cross-file sources remain omitted. A bounded count and
+sample of recorded graph relations is not an authoritative compiler or runtime
+interface-family census.
+
 ### Optional local validation-result compatibility
 
 To return normal tool argument mistakes as MCP tool errors instead of protocol

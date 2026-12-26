@@ -1,0 +1,4 @@
+- [x] Independent read-only source review.
+- [x] Actual indexed old/new named, alias, type-only and omission controls; bound and mutation/restoration.
+- [x] Existing SDK/CLI/MCP defaults and expanded results, revision/authority and no-persistence regression.
+- [x] Strict OpenSpec validation and factual changelog.

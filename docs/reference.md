@@ -99,7 +99,23 @@ Use the recorded ID, not an ambiguous short name. On CLI/MCP include the
 `kinds` for function/method/class or supply an empty array for none. No source
 text is needed.
 
-The revision-pinned full adapter also accepts `{"operation":"interfaceFamily","id":"ts-interface-method:…"}` (SDK: `store.read_view()?.navigate_local(repo,"interfaceFamily",&args)`, with only `id` in the arguments). Use the exact native indexed declaration ID from Node/search evidence, not a short name. The initial profile admits only direct same-file TypeScript/TSX `implements` clauses with exact raw indexed evidence. Distinct admitted classes and unique indexed direct nonstatic same-name member counts are separate. Omitted cross-file and unqualified sources are counted separately; samples cap at eight. More than 512 direct incoming evidence sites or over 4 MiB of selected file facts is an error, not an apparently exact sampled count. Unsupported/ambiguous declarations, stale revision, compiler-owned source, and non-signature IDs are not resolved by spelling. The operation reads no source and asserts neither signature compatibility, inherited or omitted members, nor runtime dispatch.
+The revision-pinned full adapter also accepts `{"operation":"interfaceFamily","id":"ts-interface-method:…"}` (SDK: `store.read_view()?.navigate_local(repo,"interfaceFamily",&args)`, with `id` and optional boolean `includeDirectNamedEsm` in the arguments). Use the exact native indexed declaration ID from Node/search evidence, not a short name. The initial profile admits only direct same-file TypeScript/TSX `implements` clauses with exact raw indexed evidence. Distinct admitted classes and unique indexed direct nonstatic same-name member counts are separate. Omitted cross-file and unqualified sources are counted separately; samples cap at eight. More than 512 direct incoming evidence sites or over 4 MiB of selected file facts is an error, not an apparently exact sampled count. Unsupported/ambiguous declarations, stale revision, compiler-owned source, and non-signature IDs are not resolved by spelling. The operation reads no source and asserts neither signature compatibility, inherited or omitted members, nor runtime dispatch.
+
+The default same-file result is unchanged. Explicit `includeDirectNamedEsm: true`
+adds qualified cross-file evidence only when the exact relative single named
+import (including statement-level `import type` and aliases) matches the indexed
+import signature, raw module/local/implements coordinates and direct resolver
+edges for that file and the selected interface. It also checks for competing
+**indexed** relative module paths. It does not interpret source omissions or
+actual compiler/loader resolution. The expanded result reports
+`sameFileDeclaredClassCount`, `admittedCrossFileSources`, the remaining
+`omittedCrossFileSources`, and the authority scope. Only admitted classes count;
+barrels, namespace/multi/default imports, package/config aliases, compiler-owned
+and unsupported paths stay omitted. Import signatures are internal indexed
+metadata, not returned text. The expanded profile reads at most 32 distinct
+indexed fact files including the interface file, at most 4 MiB each and 16 MiB
+aggregate; the existing 512 incoming-site and eight-sample bounds remain.
+Over-budget evidence refuses the request rather than guessing a count.
 
 These are observations of the indexed repository, not observed runtime calls.
 File dependencies exclude self and containment. A returned cycle follows real

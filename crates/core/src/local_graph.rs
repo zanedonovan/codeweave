@@ -65,6 +65,9 @@ impl LocalGraph {
     pub fn edges(&self) -> &[LocalEdge] {
         &self.edges
     }
+    pub(crate) fn has_file(&self, path: &str) -> bool {
+        self.files.contains(path)
+    }
     pub fn partial(&self) -> bool {
         self.partial
     }

@@ -53,6 +53,8 @@ enum WireRequest {
     },
     InterfaceFamily {
         id: String,
+        #[serde(default, rename = "includeDirectNamedEsm")]
+        include_direct_named_esm: bool,
     },
     Dependencies {
         path: String,
@@ -196,7 +198,8 @@ pub(super) fn mcp_tool() -> rmcp::model::Tool {
         branch("ancestors", id, &[], &[]),
         branch("children", id, &[], &[]),
         branch("metrics", id, &[], &[]),
-        branch("interfaceFamily", id, &[], &[]),
+        branch("interfaceFamily", id, &[("includeDirectNamedEsm",json!({"type":"boolean","default":false,
+            "description":"Explicitly include qualified direct relative single named ESM imports from other indexed files; no source or runtime verification."}))], &[]),
         branch("dependencies", path, &[], &[]),
         branch("dependents", path, &[], &[]),
         branch("cycles", None, &[], &[]),
@@ -294,7 +297,8 @@ impl WireRequest {
             Self::Ancestors { id } => ("ancestors", id, json!({})),
             Self::Children { id } => ("children", id, json!({})),
             Self::Metrics { id } => ("metrics", id, json!({})),
-            Self::InterfaceFamily { id } => ("interfaceFamily", id, json!({})),
+            Self::InterfaceFamily { id, include_direct_named_esm } => ("interfaceFamily", id,
+                if include_direct_named_esm {json!({"includeDirectNamedEsm":true})} else {json!({})}),
             Self::Dependencies { path } => return path_request("dependencies", path),
             Self::Dependents { path } => return path_request("dependents", path),
             Self::Cycles {} => {
