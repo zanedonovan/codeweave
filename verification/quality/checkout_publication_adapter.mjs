@@ -112,9 +112,12 @@ export class CodeGraph extends PrivateIndex {
   // files. Never substitute a nonzero diagnostic count for the latter.
   const scan=r.publicationScan;
   if(scan&&JSON.stringify(scan)===JSON.stringify(s.index?.scan)){
-   const observed=count(scan.indexed)+count(scan.skippedUnsupported)+count(scan.skippedOversized)+count(scan.skippedBinary);
+   const parseFailures=scan.parseFailures===undefined?0:count(scan.parseFailures);
+   requireFact((scan.version===1&&parseFailures===0)||(scan.version===2&&parseFailures>0),'wrong actual scan version');
+   requireFact(count(r.parseFailureFiles??0)===parseFailures,'unreconciled actual parse failure count');
+   const observed=count(scan.indexed)+count(scan.skippedUnsupported)+count(scan.skippedOversized)+count(scan.skippedBinary)+parseFailures;
    requireFact(observed===count(scan.consideredByPolicy),'unreconciled actual scan');
-   if(count(scan.diagnosticFiles)===0&&Array.isArray(r.warnings)&&r.warnings.length===0&&count(r.parseRecoveryFiles)===0){
+   if(parseFailures===0&&count(scan.diagnosticFiles)===0&&Array.isArray(r.warnings)&&r.warnings.length===0&&count(r.parseRecoveryFiles)===0){
     value.filesDiscovered=scan.consideredByPolicy; value.filesErrored=scan.diagnosticFiles; value.errors=r.warnings;
    }
   }

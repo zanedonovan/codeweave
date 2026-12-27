@@ -114,6 +114,7 @@ fn options(o: &IndexArgs) -> cg_indexer::IndexOptions {
         scip: o.scip.clone(),
         store_source: o.store_source,
         no_scip_guard: o.no_scip_guard,
+        allow_parse_errors: false,
     }
 }
 pub(super) fn lock_name(db: &Path) -> Result<PathBuf> {

@@ -722,6 +722,22 @@ fn scan_receipts_are_revision_bound_atomic_and_validate_physical_schema() -> Res
     assert_eq!(valid.considered_by_policy, 5);
     assert!(cg_core::ScanAccounting::from_counts(u64::MAX, 1, 0, 0, 0).is_err());
     assert!(cg_core::ScanAccounting::from_counts(0, 0, 0, 0, 1).is_err());
+    let partial = cg_core::ScanAccounting::from_counts_with_parse_failures(1, 2, 0, 0, 0, 3)?;
+    assert!(!partial.complete());
+    assert_eq!(partial.considered_by_policy, 6);
+    assert_eq!(partial.parse_failures, 3);
+    assert!(partial.valid_for(1));
+    assert!(!partial.valid_for(2));
+    assert!(cg_core::ScanAccounting::from_counts_with_parse_failures(1, 0, 0, 0, 0, u64::MAX).is_err());
+    let json = serde_json::to_value(&partial)?;
+    assert_eq!(json["version"], 2);
+    assert_eq!(json["parseFailures"], 3);
+    assert!(serde_json::to_value(&valid)?.get("parseFailures").is_none());
+    let mut invalid=json;
+    invalid["version"]=json!(1);
+    let invalid:cg_core::ScanAccounting=serde_json::from_value(invalid)?;
+    assert!(!invalid.valid_for(1));
+
     store.replace(&snap)?;
     let read = Store::open_read_only(&db)?;
     assert_eq!(read.read_view()?.published_scan("r")?, None);

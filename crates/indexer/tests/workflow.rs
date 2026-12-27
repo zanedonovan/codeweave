@@ -262,6 +262,23 @@ fn scip_identity_call_vs_value_guard_and_rollback() {
     assert_eq!(r.scip.definitions, 0);
 }
 #[test]
+fn explicit_parse_tolerance_does_not_skip_scip_owned_sources() {
+    let d=tempdir().unwrap();
+    let input=tempdir().unwrap();
+    let artifact=input.path().join("index.scip");
+    let mut store=Store::memory().unwrap();
+    put(d.path(),"lib.py","def run():\n    return 1\n");
+    put(d.path(),"good.py","def good():\n    return 2\n");
+    fs::write(&artifact,doc("lib.py",&[occ(0,4,7,KEY,true,true)],None)).unwrap();
+    let options=IndexOptions { scip:vec![artifact], allow_parse_errors:true, ..Default::default() };
+    let before=index(&mut store,d.path(),"r",&options).unwrap();
+    put(d.path(),"lib.py","def run(\n    this is { not valid python\n");
+    let error=index(&mut store,d.path(),"r",&options).unwrap_err();
+    assert!(format!("{error:#}").contains("parse tree contains syntax errors"));
+    assert_eq!(store.revision("r").unwrap(),Some(before.revision));
+}
+
+#[test]
 fn source_free_local_repo_cross_repository_scip_binding_facts() {
     let a = tempdir().unwrap();
     let b = tempdir().unwrap();

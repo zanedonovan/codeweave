@@ -416,6 +416,25 @@ mod selected_first {
         (t, root, db)
     }
     #[test]
+    fn selected_file_local_is_already_strict() {
+        let (_t, root, db) = setup();
+        let root=root.to_str().unwrap();
+        let published=ok(&db,&["--repo","r","sync",root,"--path","app.yaml","--strict"]);
+        assert_eq!(published["published"],true);
+        let before=ok(&db,&["--repo","r","--json","status"]);
+        let unchanged=ok(&db,&["--repo","r","sync",root,"--path","app.yaml"]);
+        assert_eq!(unchanged["published"],false);
+        assert_eq!(unchanged["revision"],published["revision"]);
+        let strict=ok(&db,&["--repo","r","sync",root,"--path","app.yaml","--strict"]);
+        assert_eq!(strict,unchanged);
+        // Neither spelling broadens the established selected roster.
+        fail(&db,&["--repo","r","sync",root,"--path","view.twig"]);
+        fail(&db,&["--repo","r","sync",root,"--path","view.twig","--strict"]);
+        let after=ok(&db,&["--repo","r","--json","status"]);
+        assert_eq!(before["revision"],after["revision"]);
+        assert_eq!(before["counts"],after["counts"]);
+    }
+    #[test]
     fn selected_dispatch_preserves_lexical_causes_before_writer() {
         let (t, root, db) = setup();
         fs::write(root.join("ordinary.ts"), "export function ordinary(){return 1;}\n").unwrap();

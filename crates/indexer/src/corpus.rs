@@ -122,7 +122,7 @@ pub(crate) struct SourceOmissions {
     incomplete: bool,
 }
 impl SourceOmissions {
-    fn record(&mut self, path: &Path, subtree: bool) {
+    pub(super) fn record(&mut self, path: &Path, subtree: bool) {
         if self.entries.len() >= 4096 || path.to_str().is_none_or(|p| p.len() > 4096) {
             self.incomplete = true;
         } else {

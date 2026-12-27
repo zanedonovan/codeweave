@@ -111,3 +111,104 @@ fn observed_provenance_failure_or_forged_binding_never_replaces_a_revision() {
         "manual"
     );
 }
+
+#[test]
+fn explicit_parse_tolerance_omits_only_failed_files_and_remains_partial() {
+    // Exact pinned original full-pipeline.test.ts L187 fixture.
+    let d = tempdir().unwrap();
+    let src = d.path().join("src");
+    fs::create_dir(&src).unwrap();
+    fs::write(src.join("good1.ts"), "export function good1(): number { return 1; }\n").unwrap();
+    fs::write(src.join("good2.ts"), "export function good2(): number { return 2; }\n").unwrap();
+    let broken = src.join("broken.ts");
+    const BAD: &str = "export function broken(\n  this is { not valid typescript at all\n";
+    fs::write(&broken, BAD).unwrap();
+    fs::write(d.path().join("spannercg.json"), r#"{"include":["**/*.ts"],"exclude":[]}"#).unwrap();
+    let mut store = Store::memory().unwrap();
+    let tolerant = cg_indexer::IndexOptions { allow_parse_errors: true, ..Default::default() };
+    assert!(index(&mut store, d.path(), "r", &Default::default()).is_err());
+    let first = index(&mut store, d.path(), "r", &tolerant).unwrap();
+    assert_eq!(first.files, 2);
+    assert_eq!(first.parse_failure_files, 1);
+    assert_eq!(first.parse_failure_paths, ["src/broken.ts"]);
+    assert_eq!(first.extracted, 2);
+    assert!(first.published);
+    let status = store.query(Some("r"), "status", &serde_json::json!({})).unwrap();
+    assert_eq!(status["index"]["state"], "partial");
+    assert_eq!(status["index"]["scan"]["indexed"], 2);
+    assert_eq!(status["index"]["scan"]["skippedUnsupported"], 1); // spannercg.json is not source
+    assert_eq!(status["index"]["scan"]["consideredByPolicy"], 4);
+    assert_eq!(status["index"]["scan"]["parseFailures"], 1);
+    assert!(store.read_view().unwrap().local_graph("r").unwrap().partial());
+    for name in ["good1", "good2"] {
+        let result=store.query(Some("r"), "search", &serde_json::json!({"query":name})).unwrap();
+        assert_eq!(result["indexParseFailures"]["r"], 1);
+        assert!(result["nodes"].as_array().unwrap().iter().any(|n| n["name"]==name));
+    }
+    let raw = store.raw_cache("r").unwrap();
+    assert!(raw.iter().all(|(_, f)| f.path != "src/broken.ts"));
+    assert!(store.snapshot("r").unwrap().unwrap().files.iter().all(|f| f.path != "src/broken.ts"));
+    let warm=index(&mut store,d.path(),"r",&tolerant).unwrap();
+    assert!(!warm.published);
+    assert_eq!(warm.revision,first.revision);
+    assert_eq!(warm.parse_failure_files,1);
+    assert_eq!(warm.reused,2);
+    assert_eq!(warm.extracted,0);
+    // Strict scan must still refuse despite warm good-file cache.
+    assert!(index(&mut store,d.path(),"r",&Default::default()).is_err());
+    assert_eq!(store.revision("r").unwrap(),Some(first.revision.clone()));
+    // A changed malformed file must change the actual held revision.
+    fs::write(&broken,format!("{BAD}// different held bytes\n")).unwrap();
+    let changed=index(&mut store,d.path(),"r",&tolerant).unwrap();
+    assert!(changed.published);
+    assert_ne!(changed.revision,first.revision);
+    assert_eq!(changed.parse_failure_files,1);
+    // When fixed it is indexed normally, clears partial status and is findable.
+    fs::write(&broken,"export function restored(): number { return 3; }\n").unwrap();
+    let fixed=index(&mut store,d.path(),"r",&Default::default()).unwrap();
+    assert_eq!(fixed.files,3);
+    assert_eq!(fixed.parse_failure_files,0);
+    assert_eq!(fixed.source_changes.added,["src/broken.ts"]);
+    let status=store.query(Some("r"),"status",&serde_json::json!({})).unwrap();
+    assert_eq!(status["index"]["state"],"complete");
+    assert!(status["index"]["scan"].get("parseFailures").is_none());
+    assert!(!store.read_view().unwrap().local_graph("r").unwrap().partial());
+    // A subsequent malformed edit removes previous graph and raw symbols.
+    fs::write(&broken,BAD).unwrap();
+    let partial=index(&mut store,d.path(),"r",&tolerant).unwrap();
+    assert_eq!(partial.source_changes.removed,["src/broken.ts"]);
+    assert!(store.raw_cache("r").unwrap().iter().all(|(_,f)|f.path!="src/broken.ts"));
+    let result=store.query(Some("r"),"search",&serde_json::json!({"query":"restored"})).unwrap();
+    assert!(result["nodes"].as_array().unwrap().is_empty());
+    assert_eq!(result["indexParseFailures"]["r"],1);
+    // A real native parser-budget rejection is not an allowed syntax omission.
+    let deep=src.join("deep.ts");
+    fs::write(&deep,format!("export const value = {}1{};\n","(".repeat(150),")".repeat(150))).unwrap();
+    let budget=index(&mut store,d.path(),"r",&tolerant).unwrap_err();
+    assert!(format!("{budget:#}").contains("syntax tree exceeds traversal budget"));
+    assert_eq!(store.revision("r").unwrap(),Some(partial.revision.clone()));
+    fs::remove_file(deep).unwrap();
+    // An all-malformed run is not successful, and invalid SCIP input stays fatal.
+    fs::remove_file(src.join("good1.ts")).unwrap();
+    fs::remove_file(src.join("good2.ts")).unwrap();
+    assert!(index(&mut store,d.path(),"r",&tolerant).is_err());
+    assert_eq!(store.revision("r").unwrap(),Some(partial.revision.clone()));
+    let missing_scip=cg_indexer::IndexOptions { allow_parse_errors:true, scip:vec![d.path().join("missing.scip")], ..Default::default() };
+    assert!(index(&mut store,d.path(),"r",&missing_scip).is_err());
+    assert_eq!(store.revision("r").unwrap(),Some(partial.revision));
+}
+
+#[test]
+fn only_native_rejected_parse_tree_is_classified_as_tolerable() {
+    use cg_extract::ExtractError;
+    assert!(cg_extract::extract("bad.ts","export function broken(\n","typescript").unwrap_err().is_rejected_parse_tree());
+    for error in [
+        ExtractError::Syntax("file exceeds 4 MiB parser budget".into()),
+        ExtractError::Syntax("parser returned null tree".into()),
+        ExtractError::Syntax("tree depth limit".into()),
+        ExtractError::Unsupported("unknown".into()),
+        ExtractError::Contract("parse tree contains syntax errors; no graph produced".into()),
+    ] {
+        assert!(!error.is_rejected_parse_tree(), "{error}");
+    }
+}

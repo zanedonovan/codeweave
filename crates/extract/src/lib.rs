@@ -27,6 +27,13 @@ pub enum ExtractError {
     Syntax(String),
     Contract(String),
 }
+impl ExtractError {
+    /// Only the native walker explicitly refusing an error-bearing parse tree.
+    /// Parser limits, missing grammar, null trees and contract errors are fatal.
+    pub fn is_rejected_parse_tree(&self) -> bool {
+        matches!(self, Self::Syntax(message) if message == "parse tree contains syntax errors; no graph produced")
+    }
+}
 impl fmt::Display for ExtractError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {

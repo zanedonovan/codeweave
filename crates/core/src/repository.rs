@@ -93,7 +93,11 @@ pub struct ScanAccounting {
     pub skipped_oversized: u64,
     pub skipped_binary: u64,
     pub diagnostic_files: u64,
+    /// Rejected parse trees omitted from the held published file roster.
+    #[serde(default, skip_serializing_if = "zero")]
+    pub parse_failures: u64,
 }
+fn zero(value: &u64) -> bool { *value == 0 }
 impl ScanAccounting {
     pub fn from_counts(
         indexed: u64,
@@ -102,34 +106,47 @@ impl ScanAccounting {
         skipped_binary: u64,
         diagnostic_files: u64,
     ) -> Result<Self> {
+        Self::from_counts_with_parse_failures(indexed, skipped_unsupported, skipped_oversized, skipped_binary, diagnostic_files, 0)
+    }
+    pub fn from_counts_with_parse_failures(
+        indexed: u64,
+        skipped_unsupported: u64,
+        skipped_oversized: u64,
+        skipped_binary: u64,
+        diagnostic_files: u64,
+        parse_failures: u64,
+    ) -> Result<Self> {
         let considered_by_policy = indexed
             .checked_add(skipped_unsupported)
             .and_then(|n| n.checked_add(skipped_oversized))
             .and_then(|n| n.checked_add(skipped_binary))
+            .and_then(|n| n.checked_add(parse_failures))
             .context("scan accounting overflow")?;
         ensure!(diagnostic_files <= indexed, "invalid diagnostic count");
         Ok(Self {
-            version: 1,
+            version: if parse_failures == 0 { 1 } else { 2 },
             considered_by_policy,
             indexed,
             skipped_unsupported,
             skipped_oversized,
             skipped_binary,
             diagnostic_files,
+            parse_failures,
         })
     }
     pub fn valid_for(&self, files: u64) -> bool {
-        Self::from_counts(
+        Self::from_counts_with_parse_failures(
             self.indexed,
             self.skipped_unsupported,
             self.skipped_oversized,
             self.skipped_binary,
             self.diagnostic_files,
+            self.parse_failures,
         )
         .is_ok_and(|s| s == *self && files == self.indexed)
     }
     pub fn complete(&self) -> bool {
-        self.skipped_oversized == 0 && self.skipped_binary == 0 && self.diagnostic_files == 0
+        self.skipped_oversized == 0 && self.skipped_binary == 0 && self.diagnostic_files == 0 && self.parse_failures == 0
     }
 }
 impl ReadView<'_> {

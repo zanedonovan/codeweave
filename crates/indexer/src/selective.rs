@@ -69,6 +69,7 @@ pub(crate) fn profile(
         && o.excludes.is_empty()
         && report.skipped_binary == 0
         && report.skipped_oversized == 0
+        && report.parse_failure_files == 0
         && units.len() == fs.len()
         && units.values().all(|u| u.scoped)
         && dir.try_clone().ok().is_some_and(|d| {

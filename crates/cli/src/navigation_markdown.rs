@@ -160,6 +160,9 @@ fn snapshot(v: &Value) -> String {
         inline(field(v, "repo")),
         inline(field(v, "revision"))
     );
+    if v["indexParseFailures"].as_object().is_some_and(|m| !m.is_empty()) {
+        out.push_str("Index is partial: malformed source files were omitted. Missing symbols or relationships are not evidence of absence.\n");
+    }
     if let Some(notice) = v["worktreeNotice"].as_str() {
         writeln!(out, "**Worktree notice:** {}", inline(notice))
             .expect("String formatting cannot fail");

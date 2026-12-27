@@ -285,6 +285,9 @@ pub fn markdown(v: &Value) -> Result<String> {
         inline(v["repo"].as_str().context("missing repo")?),
         inline(v["revision"].as_str().context("missing revision")?)
     );
+    if v["indexParseFailures"].as_object().is_some_and(|m| !m.is_empty()) {
+        r.push_str("\nIndex is partial: malformed source files were omitted. Missing symbols or relationships are not evidence of absence.\n");
+    }
     if v["truncated"] == true {
         r.push_str("\nBounded result: additional evidence or source was omitted.\n")
     }
@@ -362,6 +365,15 @@ pub fn markdown(v: &Value) -> Result<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn partial_index_is_visible_in_context_markdown() {
+        let mut v=project("query",vec![],vec![],false,false);
+        v["repo"]=json!("r");
+        v["revision"]=json!("rev");
+        assert!(!markdown(&v).unwrap().contains("Index is partial"));
+        v["indexParseFailures"]=json!({"r":1});
+        assert!(markdown(&v).unwrap().contains("Missing symbols or relationships are not evidence of absence."));
+    }
     #[test]
     fn pruned_bridge_cannot_leave_untraceable_related_code() {
         let k = |id: &str| json!({"repo":"r","id":id});

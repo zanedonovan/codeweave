@@ -186,6 +186,11 @@ impl<'a> Local<'a> {
         let hits = self
             .view
             .scored_hits(&self.repo, q, kind, limit.unwrap_or(10) as usize)?;
+        if self.view.published_scan(&self.repo)?.is_some_and(|s| s.parse_failures != 0) {
+            // Keep the original scored-hit array contract, but never silently
+            // present a partial index's empty result as evidence of absence.
+            eprintln!("Index is partial: malformed source files were omitted. Missing symbols are not evidence of absence.");
+        }
         if machine {
             return crate::out(hits, false);
         }

@@ -145,6 +145,9 @@ enum Cmd {
     Index {
         #[command(flatten)]
         options: IndexArgs,
+        /// Abort the full publication when any source has an unrecognized parse error.
+        #[arg(long)]
+        strict: bool,
         /// Suppress the successful report, not errors. The same atomic publication runs.
         #[arg(long, short = 'q', conflicts_with = "json")]
         quiet: bool,
@@ -158,6 +161,9 @@ enum Cmd {
     Sync {
         #[command(flatten)]
         index: IndexArgs,
+        /// Abort the full publication when any source has an unrecognized parse error.
+        #[arg(long)]
+        strict: bool,
         /// Read only these source files; unsupported profiles require a separate full sync.
         #[arg(long = "path", value_name = "RELATIVE_FILE")]
         selected: Vec<String>,
@@ -636,7 +642,7 @@ pub fn run() -> Result<()> {
                 compact,
             );
         }
-        Cmd::Sync { index, selected, defer_wal } if !selected.is_empty() => {
+        Cmd::Sync { index, selected, defer_wal, .. } if !selected.is_empty() => {
             if selected.iter().all(|p|cg_indexer::file_local_language(p).is_some()) {
                 ensure!(explicit_db&&explicit_repo&&explicit_sync_root,"selected file-local sync requires explicit --db, --repo, checkout and --path");
                 ensure!(!defer_wal&&index.exclude.is_empty()&&index.scip.is_empty()&&!index.store_source&&!index.no_store_source&&!index.no_scip_guard,"unsupported selected file-local sync option");
@@ -667,7 +673,7 @@ pub fn run() -> Result<()> {
             managed.finish(&store)?;
             return out(report, compact);
         }
-        Cmd::Index { options: o, defer_wal, .. } | Cmd::Sync { index: o, defer_wal, .. } => {
+        Cmd::Index { options: o, defer_wal, strict, .. } | Cmd::Sync { index: o, defer_wal, strict, .. } => {
             let root = safe_root(&o.path)?;
             let id = selected_repo(&root, repo.as_deref())?;
             let (mut store, _lease, managed) = writer(&db)?;
@@ -676,12 +682,16 @@ pub fn run() -> Result<()> {
                 scip: o.scip,
                 store_source: o.store_source,
                 no_scip_guard: o.no_scip_guard,
+                allow_parse_errors: !strict,
             };
             let report = local_maintenance::publish(&mut store, defer_wal, |s| {
                 lifecycle::index_report(s, &root, &id, &options)
             })?;
             managed.finish(&store)?;
             if quiet_index {
+                if report["parseFailureFiles"].as_u64().is_some_and(|count| count != 0) {
+                    eprintln!("Index is partial: malformed source files were omitted.");
+                }
                 return Ok(());
             }
             if summary_index {

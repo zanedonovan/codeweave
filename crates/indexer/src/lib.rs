@@ -110,6 +110,8 @@ pub struct IndexOptions {
     pub scip: Vec<PathBuf>,
     pub store_source: bool,
     pub no_scip_guard: bool,
+    /// Explicit best-effort full scan; strict atomic extraction remains default.
+    pub allow_parse_errors: bool,
 }
 #[derive(Default, Serialize, Debug)]
 #[serde(rename_all = "camelCase")]
@@ -131,6 +133,12 @@ pub struct IndexReport {
     pub parse_recovery_files: usize,
     /// Capped deterministic sample; diagnostic bodies and source are not exposed here.
     pub parse_recovery_paths: Vec<String>,
+    /// Malformed files omitted entirely from the published graph.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub parse_failure_files: usize,
+    /// Bounded sample of omitted file paths, never source text.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub parse_failure_paths: Vec<String>,
     pub nodes: usize,
     pub structural_edges: usize,
     pub heuristic_edges: usize,
@@ -138,6 +146,7 @@ pub struct IndexReport {
     pub scip: OverlayStats,
     pub warnings: Vec<String>,
 }
+fn is_zero(v: &usize) -> bool { *v == 0 }
 fn frame(h: &mut Sha256, b: &[u8]) {
     h.update((b.len() as u64).to_le_bytes());
     h.update(b);
@@ -196,7 +205,7 @@ fn index_impl(
     {
         bail!("previous snapshot has SCIP; supply --scip or explicitly --no-scip-guard; unchanged")
     }
-    let corpus = match held {
+    let mut corpus = match held {
         Some(fd) => corpus::scan_pinned_certified(root, cap_std::fs::Dir::from_std_file(fd), &o.excludes)?,
         None => corpus::scan_certified(root, &o.excludes)?,
     };
@@ -403,8 +412,25 @@ fn index_impl(
             report.reused += 1;
             cached
         } else {
-            let mut g = cg_extract::extract(&path, &text, &lang)
-                .with_context(|| format!("extract {path} (snapshot unchanged on error)"))?;
+            let mut g = match cg_extract::extract(&path, &text, &lang) {
+                Ok(graph) => graph,
+                Err(error) if o.allow_parse_errors && error.is_rejected_parse_tree() && !docs.contains_key(&path) => {
+                    // The held source digest was already framed. Bind the actual
+                    // omission to the revision, never cache or resolve this file.
+                    frame(&mut hasher, b"omitted-rejected-parse-tree");
+                    report.parse_failure_files += 1;
+                    if report.parse_failure_paths.len() < 16 {
+                        report.parse_failure_paths.push(path.chars().take(512).collect());
+                    }
+                    // Existing complete-scope C#/Razor certificates must see
+                    // the parse omission just like other admitted-source gaps.
+                    if lang == "csharp" { corpus.csharp_omissions.record(Path::new(&path), false); }
+                    if lang == "razor" { corpus.razor_omissions.record(Path::new(&path), false); }
+                    if lang == "java" { spring_events.invalidate_payload_types(); }
+                    continue;
+                }
+                Err(error) => return Err(error).with_context(|| format!("extract {path} (snapshot unchanged on error)")),
+            };
             g.content_hash = hash;
             g.source = None;
             report.extracted += 1;
@@ -613,6 +639,7 @@ fn index_impl(
         }
         files.push(graph);
     }
+    anyhow::ensure!(!files.is_empty() || report.parse_failure_files == 0, "all available sources failed to parse; snapshot unchanged");
     let mut vetoed_lombok = lombok_scope::filter(&corpus.dir, &mut files)?;
     if !vetoed_lombok.is_empty() {
         frame(&mut hasher, b"nondefault-lombok-scope");

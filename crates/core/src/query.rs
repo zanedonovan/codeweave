@@ -323,8 +323,29 @@ impl ReadView<'_> {
         res["repo"] = json!(repo);
         res["revision"] = json!(rev);
         res["revisions"] = json!({ (repo): rev });
+        self.append_parse_failures(&mut res)?;
         crate::task_context::fit(&mut res)?;
         Ok(res)
+    }
+
+    // An actual partial publication must remain visible to the agent even
+    // when it only asks for search or Explore rather than status.
+    fn append_parse_failures(&self, result: &mut Value) -> Result<()> {
+        let mut partial = BTreeMap::new();
+        if let Some(revisions) = result["revisions"].as_object() {
+            for (repo, revision) in revisions {
+                if revision.is_null() { continue; }
+                if let Some(scan) = self.published_scan(repo)? {
+                    if scan.parse_failures != 0 {
+                        partial.insert(repo.clone(), scan.parse_failures);
+                    }
+                }
+            }
+        }
+        if !partial.is_empty() {
+            result["indexParseFailures"] = json!(partial);
+        }
+        Ok(())
     }
 
     pub fn query(&self, repo: Option<&str>, tool: &str, args: &Value) -> Result<Value> {
@@ -442,6 +463,9 @@ impl ReadView<'_> {
             .map(|r| Ok((r.clone(), self.store.revision(&r)?)))
             .collect::<Result<BTreeMap<_, _>>>()?;
         res["revisions"] = json!(revisions);
+        if name != "status" {
+            self.append_parse_failures(&mut res)?;
+        }
         if name == "task_context" {
             crate::task_context::fit(&mut res)?;
         }

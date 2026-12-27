@@ -19,6 +19,7 @@ impl ReadView<'_> {
         let mut g = LocalGraph {
             repo: repo.into(),
             revision,
+            partial: self.published_scan(repo)?.is_some_and(|s| s.parse_failures != 0),
             ..Default::default()
         };
         {
