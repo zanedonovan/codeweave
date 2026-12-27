@@ -9,6 +9,7 @@ pub(crate) use callbacks::{drain as drain_callbacks, key as callback_key, values
 use cap_std::fs::Dir;
 use cg_core::{Edge, GraphFile, Node, Reference};
 pub(crate) use pascal_constants::reads as pascal_constant_reads;
+pub(crate) const PYTHON_SCRIPT_MODULE_BASIS: &str = "python-local-script-module";
 use serde_json::json;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Component, Path};
@@ -380,6 +381,7 @@ struct Lookup<'a> {
     files: Directory<'a>,
     parents: BTreeMap<&'a str, &'a str>,
     nodes: BTreeMap<&'a str, &'a Node>,
+    python_by_module_leaf: BTreeMap<&'a str, Vec<(&'a GraphFile, &'a Node)>>,
     go: BTreeMap<(String, String), Vec<String>>,
     pkg_dirs: BTreeMap<(String, String), Vec<String>>,
 }
@@ -389,6 +391,7 @@ impl<'a> Lookup<'a> {
             files: BTreeMap::new(),
             parents: BTreeMap::new(),
             nodes: BTreeMap::new(),
+            python_by_module_leaf: BTreeMap::new(),
             go: BTreeMap::new(),
             pkg_dirs: BTreeMap::new(),
         };
@@ -401,6 +404,17 @@ impl<'a> Lookup<'a> {
                 if n.is_ts_interface_signature() { continue; }
                 lookup.nodes.insert(&n.id, n);
                 names.entry(n.name.as_str()).or_default().push(n);
+                if f.language == "python" && n.kind == "file" && n.file_path == f.path {
+                    let leaf = f.path.rsplit('/').next().unwrap_or(&f.path);
+                    let module_leaf = if leaf == "__init__.py" {
+                        parent(&f.path).rsplit('/').next()
+                    } else {
+                        leaf.strip_suffix(".py")
+                    };
+                    if let Some(key) = module_leaf.filter(|key| !key.is_empty()) {
+                        lookup.python_by_module_leaf.entry(key).or_default().push((f, n));
+                    }
+                }
             }
             if let Some(pkg) = pkgs.get(&f.path) {
                 let d = parent(&f.path);
@@ -436,7 +450,9 @@ impl<'a> Lookup<'a> {
         }
         lookup
     }
-    fn python_import_file(&self, f: &GraphFile, module: &str) -> Option<(String, &'static str)> {
+    fn python_import_file(
+        &self, f: &GraphFile, module: &str, covered: &BTreeSet<&str>,
+    ) -> Option<(String, &'static str)> {
         let package_only = module.trim_matches('.').is_empty();
         let candidates: Vec<String> = module_paths(f, module)
             .into_iter()
@@ -452,7 +468,50 @@ impl<'a> Lookup<'a> {
                     .map(|n| n.id.clone())
             })
             .collect();
-        unique(candidates).map(|id| (id, "python-import-file"))
+        if !candidates.is_empty() {
+            return unique(candidates).map(|id| (id, "python-import-file"));
+        }
+
+        // A standalone script's directory can be its import root, even when
+        // it is not the checkout root or src/. The upstream suffix lookup
+        // recovers this dependency; keep it source-only and never guess a
+        // callable or a competing package from the spelling.
+        let dir = parent(&f.path);
+        if dir.is_empty()
+            || !f.diagnostics.is_empty()
+            || self.files.contains_key(format!("{dir}/__init__.py").as_str())
+            || !module.split('.').all(|part| {
+                part.chars().next().is_some_and(|c| c == '_' || c.is_alphabetic())
+                    && part.chars().all(|c| c == '_' || c.is_alphanumeric())
+            })
+        {
+            return None;
+        }
+        let suffix = module.replace('.', "/");
+        let file_suffix = format!("{suffix}.py");
+        let package_suffix = format!("{suffix}/__init__.py");
+        let leaf = module.rsplit('.').next()?;
+        let ends_with = |path: &str, tail: &str| {
+            path == tail || path.strip_suffix(tail).is_some_and(|prefix| prefix.ends_with('/'))
+        };
+        let mut matches = self.python_by_module_leaf.get(leaf).into_iter().flatten()
+            .filter(|(candidate, _)| {
+                ends_with(&candidate.path, &file_suffix)
+                    || ends_with(&candidate.path, &package_suffix)
+            });
+        let (candidate, node) = matches.next()?;
+        if matches.next().is_some()
+            || candidate.path == f.path
+            || covered.contains(candidate.path.as_str())
+            || !candidate.diagnostics.is_empty()
+            || node.language != "python"
+            || node.scip_symbol.is_some()
+            || (candidate.path != format!("{dir}/{file_suffix}")
+                && candidate.path != format!("{dir}/{package_suffix}"))
+        {
+            return None;
+        }
+        Some((node.id.clone(), PYTHON_SCRIPT_MODULE_BASIS))
     }
     fn visible(&self, target: &Node, from: &Reference, external: bool) -> bool {
         let Some(&parent) = self.parents.get(target.id.as_str()) else {
@@ -842,7 +901,7 @@ pub fn resolve(
                 } else if r.reference_kind == "function_ref" {
                     callback.target(r, import_blocked)
                 } else if is_module_site(r, &python_modules) {
-                    lookup.python_import_file(f, &r.reference_name)
+                    lookup.python_import_file(f, &r.reference_name, covered)
                 } else {
                     infrastructure
                         .target(f, r, iac_attrs, covered)
@@ -890,7 +949,9 @@ pub fn resolve(
                             continue;
                         }
                     }
-                    let kind = if r.reference_kind == "function_ref" {
+                    let kind = if basis == PYTHON_SCRIPT_MODULE_BASIS {
+                        "possible_module_source_target"
+                    } else if r.reference_kind == "function_ref" {
                         "references"
                     } else {
                         &r.reference_kind
@@ -917,7 +978,7 @@ pub fn resolve(
                             json!({"basis":basis,"fnRef":true,"refKey":ref_key})
                         } else if basis == "terraform-remote-output-candidate" {
                             json!({"basis":basis,"stateVerified":false,"inputsEvaluated":false})
-                        } else if basis.starts_with("cfml-") {
+                        } else if basis == PYTHON_SCRIPT_MODULE_BASIS || basis.starts_with("cfml-") {
                             json!({"basis":basis,"runtimeVerified":false})
                         } else if basis == "celery-dispatch" {
                             json!({"basis":basis,"synthesizedBy":basis,"dispatchVerified":false})

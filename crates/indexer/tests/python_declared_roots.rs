@@ -340,8 +340,13 @@ fn declared_flat_module_repeated_import_sites_and_manifest_only_withdrawal() {
                     .iter()
                     .filter(|e| e.metadata["basis"] != BASIS)
                     .collect::<Vec<_>>(),
-                before.edges.iter().collect::<Vec<_>>()
+                before.edges.iter()
+                    .filter(|e| e.metadata["basis"] != "python-local-script-module")
+                    .collect::<Vec<_>>()
             );
+            // An explicitly declared source module must not retain an
+            // alternative standalone-script relation.
+            assert!(!f.edges.iter().any(|e| e.metadata["basis"] == "python-local-script-module"));
         }
     };
     let both_foo = [("file:pkg/foo.py", 1), ("file:pkg/foo.py", 2)];
@@ -419,10 +424,11 @@ fn declared_flat_module_repeated_import_sites_and_manifest_only_withdrawal() {
             &json!({"file":"pkg/baz.py","symbols":true}),
         )
         .unwrap();
-    assert_eq!(
-        after_baz["localDependentFiles"],
-        before_baz["localDependentFiles"]
-    );
+    // Without a manifest the unique same-directory baz.py is a standalone
+    // script candidate; with an explicit caller module, an undeclared baz
+    // must not be reintroduced through that heuristic.
+    assert_eq!(before_baz["localDependentFiles"], json!(["pkg/bar.py"]));
+    assert_eq!(after_baz["localDependentFiles"], json!([]));
     assert_eq!(snapshot(&mut Store::memory().unwrap(), root), removed);
 
     put(root, "pyproject.toml", &manifest);

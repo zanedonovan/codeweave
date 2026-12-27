@@ -963,6 +963,21 @@ fn index_impl(
                 e.extend(selected);
             }
         }
+        // An explicitly declared source module is not a standalone script.
+        // Leave its existing declared-root authority unchanged, even if a
+        // particular imported module is absent or cannot be qualified.
+        if corpus.python_manifest.as_ref().is_some_and(|capture| {
+            capture.manifest.module_for_path(&f.path).is_some()
+        }) {
+            e.retain(|edge| edge.metadata["basis"] != resolution::PYTHON_SCRIPT_MODULE_BASIS);
+        }
+        let script_modules: Vec<_> = e.iter().filter(|edge| {
+            edge.metadata["basis"] == resolution::PYTHON_SCRIPT_MODULE_BASIS
+        }).collect();
+        if !script_modules.is_empty() {
+            frame(&mut hasher, b"python-local-script-module-v1");
+            frame(&mut hasher, &serde_json::to_vec(&script_modules)?);
+        }
         // Preserve the existing resolver result if any other relation already
         // claims this exact ordinary module observation. No duplicate or
         // competing declared-source relation is added.

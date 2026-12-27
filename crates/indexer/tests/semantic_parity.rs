@@ -176,6 +176,84 @@ fn python_imported_module_and_member_are_distinct_and_external_modules_do_not_fa
     std::fs::remove_file(root.join("mirror.py")).unwrap();
     assert!(get(&mut st).is_empty());
 }
+const SCRIPT_MODULE_BASIS: &str = "python-local-script-module";
+
+fn python_script_fixture(root: &Path) {
+    // Exact original extraction.test.ts L8764 fixture (non-package script).
+    put(root, "pkg/foo.py", "widget = {\"n\": 1}\ndef helper():\n    return 1\n");
+    put(root, "pkg/bar.py", "from foo import widget, helper\nregistry = [widget]\n");
+}
+
+fn script_module_hints(s: &Snapshot) -> Vec<&cg_core::Edge> {
+    s.files.iter().flat_map(|f| &f.edges)
+        .filter(|e| e.metadata["basis"] == SCRIPT_MODULE_BASIS)
+        .collect()
+}
+
+#[test]
+fn python_unique_script_module_dependency_retains_unused_import() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    python_script_fixture(root);
+    put(root, "spannercg.json", r#"{"include":["pkg/**/*.py"],"exclude":[]}"#);
+    let mut store = Store::memory().unwrap();
+    index(&mut store, root, "r", &Default::default()).unwrap();
+    let snapshot = store.snapshot("r").unwrap().unwrap();
+    let hints = script_module_hints(&snapshot);
+    assert_eq!(hints.len(), 1);
+    let edge = hints[0];
+    assert_eq!((edge.source.as_str(), edge.target.as_str()),
+        ("file:pkg/bar.py", "file:pkg/foo.py"));
+    assert_eq!(edge.kind, "possible_module_source_target");
+    assert_eq!(edge.provenance, "heuristic");
+    assert_eq!((edge.line, edge.column), (Some(1), Some(0)));
+    assert_eq!(edge.metadata, serde_json::json!({
+        "basis": SCRIPT_MODULE_BASIS, "runtimeVerified":false
+    }));
+    let view = store.query(Some("r"), "node", &serde_json::json!({
+        "file":"pkg/foo.py","symbols":true
+    })).unwrap();
+    assert_eq!(view["localDependentFiles"], serde_json::json!(["pkg/bar.py"]));
+    let bar = snapshot.files.iter().find(|f| f.path == "pkg/bar.py").unwrap();
+    assert!(!bar.edges.iter().any(|e| e.kind == "calls" ||
+        (e.kind == "imports" && e.target == edge.target)));
+    let cache = store.raw_cache("r").unwrap();
+    let raw = &cache.iter().find(|(_, f)| f.path == "pkg/bar.py").unwrap().1;
+    assert_eq!(bar.references, raw.references);
+    assert!(!index(&mut store, root, "r", &Default::default()).unwrap().published);
+}
+
+#[test]
+fn python_script_module_fallback_never_overrides_canonical_or_ambiguous_paths() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    python_script_fixture(root);
+    let mut store = Store::memory().unwrap();
+    let snapshot = |s: &mut Store| {
+        index(s, root, "r", &Default::default()).unwrap();
+        s.snapshot("r").unwrap().unwrap()
+    };
+    let base = snapshot(&mut store);
+    assert_eq!(script_module_hints(&base).len(), 1);
+
+    // Independent suffix competitor: do not infer a runtime search path.
+    put(root, "other/foo.py", "widget = 2\ndef helper(): return 2\n");
+    let ambiguous = snapshot(&mut store);
+    assert!(script_module_hints(&ambiguous).is_empty());
+    assert_eq!(ambiguous, snapshot(&mut Store::memory().unwrap()));
+    fs::remove_file(root.join("other/foo.py")).unwrap();
+    assert_eq!(base, snapshot(&mut store));
+
+    // The existing conventional root wins; no local-script candidate remains.
+    put(root, "foo.py", "widget = 3\ndef helper(): return 3\n");
+    let canonical = snapshot(&mut store);
+    assert!(script_module_hints(&canonical).is_empty());
+    let bar = canonical.files.iter().find(|f| f.path == "pkg/bar.py").unwrap();
+    assert!(bar.edges.iter().any(|e| e.kind == "imports" && e.target == "file:foo.py"));
+    fs::remove_file(root.join("foo.py")).unwrap();
+    assert_eq!(base, snapshot(&mut store));
+}
+
 #[test]
 fn callback_value_rebinding_keeps_raw_evidence_and_respects_scope() {
     let dir = tempdir().unwrap();
