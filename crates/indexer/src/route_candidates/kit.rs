@@ -7,18 +7,27 @@ use anyhow::Result;
 use cap_std::fs::Dir;
 use cg_core::{Edge, GraphFile};
 use serde::Deserialize;
-use std::collections::{BTreeMap, BTreeSet};
+use std::{
+    cell::Cell,
+    collections::{BTreeMap, BTreeSet},
+};
 
 #[derive(Default)]
 pub(crate) struct KitPages {
     pages: BTreeMap<String, Site>,
     loaders: BTreeMap<String, Site>,
 }
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum SourceProfile {
+    Plain,
+    Generated,
+    GeneratedRune,
+}
 struct Site {
     id: String,
     line: u32,
     col: u32,
-    generated: bool,
+    profile: SourceProfile,
 }
 fn folder(path: &str) -> Option<(&str, &str, &str)> {
     let (parent, leaf) = path.rsplit_once('/')?;
@@ -59,47 +68,51 @@ fn token(n: tree_sitter::Node<'_>, k: &str) -> bool {
         .filter_map(|i| n.child(i))
         .any(|x| x.kind() == k)
 }
-fn generated_import(n: tree_sitter::Node<'_>, src: &str, ty: &str) -> bool {
+/// The one generated type import supplies its exact local binding, never a
+/// name guessed from an annotation or a same-named foreign module.
+fn generated_import<'s>(n: tree_sitter::Node<'_>, src: &'s str, ty: &str) -> Option<&'s str> {
     if n.kind() != "import_statement" || !token(n, "type") {
-        return false;
+        return None;
     }
-    let Some(source) = n.child_by_field_name("source") else {
-        return false;
-    };
+    let source = n.child_by_field_name("source")?;
     if source.kind() != "string" || !matches!(text(source, src), "'./$types'" | "\"./$types\"") {
-        return false;
+        return None;
     }
     let mut parts = kids(n);
-    let (Some(clause), Some(literal)) = (parts.next(), parts.next()) else {
-        return false;
-    };
+    let (clause, literal) = (parts.next()?, parts.next()?);
     if clause.kind() != "import_clause" || literal != source || parts.next().is_some() {
-        return false;
+        return None;
     }
     let mut binds = kids(clause);
-    let Some(named) = binds.next() else {
-        return false;
-    };
+    let named = binds.next()?;
     if named.kind() != "named_imports" || binds.next().is_some() {
-        return false;
+        return None;
     }
     let mut specs = kids(named);
-    let Some(spec) = specs.next() else {
-        return false;
-    };
-    if spec.kind() != "import_specifier"
-        || specs.next().is_some()
-        || spec.child_by_field_name("alias").is_some()
-        || token(spec, "type")
-    {
-        return false;
+    let spec = specs.next()?;
+    if spec.kind() != "import_specifier" || specs.next().is_some() || token(spec, "type") {
+        return None;
     }
-    let Some(name) = spec.child_by_field_name("name") else {
-        return false;
-    };
-    matches!(name.kind(), "identifier" | "type_identifier")
-        && text(name, src) == ty
-        && kids(spec).count() == 1
+    let name = spec.child_by_field_name("name")?;
+    if !matches!(name.kind(), "identifier" | "type_identifier") || text(name, src) != ty {
+        return None;
+    }
+    if let Some(alias) = spec.child_by_field_name("alias") {
+        if alias.kind() != "identifier" || !token(spec, "as") || !kids(spec).eq([name, alias]) {
+            return None;
+        }
+        let local = text(alias, src);
+        let mut bytes = local.bytes();
+        (local.len() <= 128
+            && bytes
+                .next()
+                .is_some_and(|b| b.is_ascii_alphabetic() || b == b'_')
+            && bytes.all(|b| b.is_ascii_alphanumeric() || b == b'_')
+            && !matches!(local, "data" | "load"))
+        .then_some(local)
+    } else {
+        (kids(spec).count() == 1 && !token(spec, "as")).then(|| text(name, src))
+    }
 }
 fn exact_annotation(n: tree_sitter::Node<'_>, src: &str, ty: &str) -> bool {
     let Some(annotation) = n.child_by_field_name("type") else {
@@ -115,7 +128,61 @@ fn exact_annotation(n: tree_sitter::Node<'_>, src: &str, ty: &str) -> bool {
     t.kind() == "type_identifier" && text(t, src) == ty && types.next().is_none()
 }
 
-fn prop(path: &str, s: &str) -> Option<(usize, bool)> {
+/// Only the direct required `{ data: LocalGeneratedType }` property, not an
+/// arbitrary structural type or an optional/readonly/quoted/indexed member.
+fn generated_data_annotation(n: tree_sitter::Node<'_>, src: &str, ty: &str) -> bool {
+    (|| {
+        let annotation = n.child_by_field_name("type")?;
+        if annotation.kind() != "type_annotation" {
+            return None;
+        }
+        let mut types = kids(annotation);
+        let obj = types.next()?;
+        if obj.kind() != "object_type" || types.next().is_some() {
+            return None;
+        }
+        let mut properties = kids(obj);
+        let property = properties.next()?;
+        if property.kind() != "property_signature" || properties.next().is_some() {
+            return None;
+        }
+        let name = property.child_by_field_name("name")?;
+        let annotation = property.child_by_field_name("type")?;
+        // Unnamed tokens also matter: optional and readonly modifiers are
+        // not included in the named-child sequence of this grammar.
+        Some(
+            name.kind() == "property_identifier"
+                && text(name, src) == "data"
+                && (0..property.child_count())
+                    .filter_map(|i| property.child(i))
+                    .filter(|child| !child.is_extra())
+                    .eq([name, annotation])
+                && exact_annotation(property, src, ty),
+        )
+    })()
+    .unwrap_or(false)
+}
+
+fn direct_props(call: tree_sitter::Node<'_>, src: &str) -> bool {
+    (|| {
+        let f = call.child_by_field_name("function")?;
+        let args = call.child_by_field_name("arguments")?;
+        Some(
+            call.kind() == "call_expression"
+                && f.kind() == "identifier"
+                && text(f, src) == "$props"
+                && args.kind() == "arguments"
+                && kids(args).next().is_none()
+                && (0..call.child_count())
+                    .filter_map(|i| call.child(i))
+                    .filter(|child| !child.is_extra())
+                    .eq([f, args]),
+        )
+    })()
+    .unwrap_or(false)
+}
+
+fn prop(path: &str, s: &str) -> Option<(usize, SourceProfile)> {
     let s0 = s.trim_start();
     let src = if let Some(x) = s0.strip_prefix("<script>") {
         x
@@ -137,12 +204,15 @@ fn prop(path: &str, s: &str) -> Option<(usize, bool)> {
     let mut es = kids(t.root_node());
     let first = es.next()?;
     let (e, generated) = if first.kind() == "import_statement" {
-        if lang != "typescript" || !generated_import(first, block, "PageData") {
+        if lang != "typescript" {
             return None;
         }
-        (es.next()?, true)
+        (
+            es.next()?,
+            Some(generated_import(first, block, "PageData")?),
+        )
     } else {
-        (first, false)
+        (first, None)
     };
     if es.next().is_some() {
         return None;
@@ -160,17 +230,19 @@ fn prop(path: &str, s: &str) -> Option<(usize, bool)> {
         {
             return None;
         }
-        if generated && !exact_annotation(v, block, "PageData") {
+        if generated.is_some_and(|ty| !exact_annotation(v, block, ty)) {
             return None;
         }
         let id = v.child_by_field_name("name")?;
         if id.kind() == "identifier" && text(id, block) == "data" {
-            result = Some(range.start + id.start_byte())
+            let profile = if generated.is_some() {
+                SourceProfile::Generated
+            } else {
+                SourceProfile::Plain
+            };
+            result = Some((range.start + id.start_byte(), profile))
         }
     } else if e.kind() == "lexical_declaration" && e.child(0).is_some_and(|x| x.kind() == "let") {
-        if generated {
-            return None;
-        }
         let mut vars = kids(e);
         let v = vars.next()?;
         if vars.next().is_some() {
@@ -187,18 +259,28 @@ fn prop(path: &str, s: &str) -> Option<(usize, bool)> {
             return None;
         }
         let call = v.child_by_field_name("value")?;
-        let f = call.child_by_field_name("function")?;
-        if call.kind() == "call_expression"
-            && f.kind() == "identifier"
-            && text(f, block) == "$props"
-            && kids(call.child_by_field_name("arguments")?)
-                .next()
-                .is_none()
-        {
-            result = Some(range.start + id.start_byte())
+        let valid = if let Some(ty) = generated {
+            generated_data_annotation(v, block, ty) && direct_props(call, block)
+        } else {
+            // Preserve the existing no-generated-import source profile.
+            let f = call.child_by_field_name("function")?;
+            call.kind() == "call_expression"
+                && f.kind() == "identifier"
+                && text(f, block) == "$props"
+                && kids(call.child_by_field_name("arguments")?)
+                    .next()
+                    .is_none()
+        };
+        if valid {
+            let profile = if generated.is_some() {
+                SourceProfile::GeneratedRune
+            } else {
+                SourceProfile::Plain
+            };
+            result = Some((range.start + id.start_byte(), profile))
         }
     }
-    result.map(|at| (at, generated))
+    result
 }
 fn load(f: &GraphFile, s: &str) -> Option<Site> {
     let t = parse(&f.language, s)?;
@@ -207,17 +289,13 @@ fn load(f: &GraphFile, s: &str) -> Option<Site> {
         return None;
     }
     let mut obs = None;
-    let mut generated = false;
+    let mut generated = None;
     for n in kids(top) {
         if n.kind() == "import_statement" {
-            if f.language != "typescript"
-                || generated
-                || obs.is_some()
-                || !generated_import(n, s, "PageServerLoad")
-            {
+            if f.language != "typescript" || generated.is_some() || obs.is_some() {
                 return None;
             }
-            generated = true;
+            generated = Some(generated_import(n, s, "PageServerLoad")?);
             continue;
         }
         if n.kind() != "export_statement" {
@@ -244,7 +322,7 @@ fn load(f: &GraphFile, s: &str) -> Option<Site> {
             d
         };
         if generated
-            && (dec.kind() != "variable_declarator" || !exact_annotation(dec, s, "PageServerLoad"))
+            .is_some_and(|ty| dec.kind() != "variable_declarator" || !exact_annotation(dec, s, ty))
         {
             return None;
         }
@@ -280,7 +358,11 @@ fn load(f: &GraphFile, s: &str) -> Option<Site> {
             id: a.id.clone(),
             line: l,
             col: c,
-            generated,
+            profile: if generated.is_some() {
+                SourceProfile::Generated
+            } else {
+                SourceProfile::Plain
+            },
         });
     }
     obs
@@ -318,6 +400,62 @@ fn package(b: &[u8]) -> bool {
         .collect();
     matches!(versions.as_slice(),[v]if v=="2.20.8")
 }
+// Separate declaration parser: malformed or incompatible Svelte metadata must
+// withhold only the newly admitted typed rune profile, never change the
+// established Kit/classic/alias package authority.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct RunePackage {
+    dependencies: Option<RuneDeps>,
+    dev_dependencies: Option<RuneDeps>,
+    optional_dependencies: Option<RuneDeps>,
+    peer_dependencies: Option<RuneDeps>,
+    peer_dependencies_meta: Option<RuneDeps>,
+    bundled_dependencies: Option<serde_json::Value>,
+    bundle_dependencies: Option<serde_json::Value>,
+}
+#[derive(Deserialize)]
+struct RuneDeps {
+    // Preserve a present null as a declaration; it cannot silently disappear
+    // beside a valid declaration in the other section.
+    #[serde(default, deserialize_with = "present_dependency")]
+    svelte: Option<serde_json::Value>,
+}
+fn present_dependency<'de, D: serde::Deserializer<'de>>(
+    d: D,
+) -> std::result::Result<Option<serde_json::Value>, D::Error> {
+    serde_json::Value::deserialize(d).map(Some)
+}
+fn generated_rune_package(b: &[u8]) -> bool {
+    let Ok(p) = serde_json::from_slice::<RunePackage>(b) else {
+        return false;
+    };
+    if p.bundled_dependencies.is_some()
+        || p.bundle_dependencies.is_some()
+        || [
+            p.optional_dependencies,
+            p.peer_dependencies,
+            p.peer_dependencies_meta,
+        ]
+        .into_iter()
+        .flatten()
+        .any(|d| d.svelte.is_some())
+    {
+        return false;
+    }
+    let declarations: Vec<_> = [p.dependencies, p.dev_dependencies]
+        .into_iter()
+        .flatten()
+        .filter_map(|d| d.svelte)
+        .collect();
+    matches!(declarations.as_slice(), [serde_json::Value::String(version)] if version == "5.28.2")
+}
+#[derive(Clone, Copy)]
+struct PackageAuthority {
+    declared: bool,
+    generated_runes: bool,
+}
+
 fn plain(b: &[u8]) -> bool {
     let Ok(s) = std::str::from_utf8(b) else {
         return false;
@@ -389,7 +527,7 @@ impl KitPages {
             return;
         };
         if leaf == "+page.svelte" && f.language == "svelte" {
-            if let Some(((at, generated), node)) =
+            if let Some(((at, profile), node)) =
                 prop(&f.path, s).zip(f.nodes.iter().find(|r| r.kind == "file"))
             {
                 let (line, col) = pos(s, at);
@@ -399,7 +537,7 @@ impl KitPages {
                         id: node.id.clone(),
                         line,
                         col,
-                        generated,
+                        profile,
                     },
                 );
             }
@@ -441,11 +579,27 @@ impl KitPages {
                 continue;
             }
             if !packages.contains_key(root) {
-                let ok = probe_declaration(dir, root, "package.json", package)? == Some(true)
+                // Both profiles come from the same exact held manifest bytes.
+                // The callback result cannot grant authority on an unsafe read.
+                let generated_runes = Cell::new(false);
+                let declared = probe_declaration(dir, root, "package.json", |bytes| {
+                    let ordinary = package(bytes);
+                    generated_runes.set(ordinary && generated_rune_package(bytes));
+                    ordinary
+                })? == Some(true)
                     && probe_declaration(dir, root, "svelte.config.js", plain)? != Some(false);
-                packages.insert(root, ok);
+                packages.insert(
+                    root,
+                    PackageAuthority {
+                        declared,
+                        generated_runes: declared && generated_runes.get(),
+                    },
+                );
             }
-            if !packages[root] {
+            let authority = packages[root];
+            if !authority.declared
+                || page.profile == SourceProfile::GeneratedRune && !authority.generated_runes
+            {
                 continue;
             }
             // A nested package is a boundary, and a competing sibling remains a competitor even if ignored by the index.
@@ -467,7 +621,12 @@ impl KitPages {
             if denied {
                 continue;
             }
-            if !sole_inputs(dir, p, &ln, page.generated || loader.generated)? {
+            if !sole_inputs(
+                dir,
+                p,
+                &ln,
+                page.profile != SourceProfile::Plain || loader.profile != SourceProfile::Plain,
+            )? {
                 continue;
             }
             out.insert(path.clone(),vec![Edge{source:page.id.clone(),target:loader.id.clone(),kind:"references".into(),line:Some(page.line),column:Some(page.col),provenance:"heuristic".into(),metadata:serde_json::json!({"synthesizedBy":"sveltekit-page-data","basis":"declared-server-loader","targetFile":ln,"targetLine":loader.line,"targetColumn":loader.col,"runtimeVerified":false})}]);

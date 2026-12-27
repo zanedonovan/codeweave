@@ -819,9 +819,7 @@ fn sveltekit_exact_generated_page_and_server_types_remain_route_local() {
     let loader = "src/routes/both/+page.server.ts";
     let page_negatives = [
         typed_page.replace("import type", "import"),
-        typed_page
-            .replace("{ PageData }", "{ PageData as PD }")
-            .replace(": PageData", ": PD"),
+        typed_page.replace("{ PageData }", "{ PageData as PD }"),
         typed_page.replace("./$types", "./other"),
         typed_page.replace("{ PageData }", "{ PageData, Other }"),
         typed_page.replace(
@@ -845,7 +843,7 @@ fn sveltekit_exact_generated_page_and_server_types_remain_route_local() {
         ),
         typed_page.replace(
             "export let data: PageData;",
-            "let { data }: { data: PageData } = $props();",
+            "let { data }: { data?: PageData } = $props();",
         ),
     ];
     for bad in page_negatives {
@@ -856,9 +854,7 @@ fn sveltekit_exact_generated_page_and_server_types_remain_route_local() {
     }
     let loader_negatives = [
         typed_loader.replace("import type", "import"),
-        typed_loader
-            .replace("{ PageServerLoad }", "{ PageServerLoad as PSL }")
-            .replace(": PageServerLoad", ": PSL"),
+        typed_loader.replace("{ PageServerLoad }", "{ PageServerLoad as PSL }"),
         typed_loader.replace("./$types", "./other"),
         typed_loader.replace("{ PageServerLoad }", "{ PageServerLoad, Other }"),
         typed_loader.replace(": PageServerLoad", ""),

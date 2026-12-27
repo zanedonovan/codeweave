@@ -1,0 +1,6 @@
+- [x] Inspect pinned grammar and existing SvelteKit page/loader, manifest and generated-type competitor authority.
+- [x] Implement exact generated local alias binding and direct typed data rune shape, preserving legacy cases.
+- [x] Add source fixture matrix, matching/mismatched binding and source authority controls, including the exact held Svelte version pin and missing/conflicting/out-of-scope controls for only the new typed rune profile.
+- [x] Actual pinned official Svelte 5.28.2 / Kit 2.20.8 sync produced all five route type declarations and svelte-check 4.1.7 passed with zero errors/warnings on the exact byte-identical positive fixture sources.
+- [x] Compile focused 2/2 and prior 19/19 route tests, compare actual old/new CLI usages, exact graph/raw and no-op (18 invocations, four added edges, three prior controls), kill the selected dialect guard mutation and restore.
+- [x] Independent corrected read-only review and strict OpenSpec 309/309; no unchanged-original parity credit.
