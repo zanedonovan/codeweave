@@ -1,0 +1,6 @@
+- [x] Preserve the complete two existing public suites and use exact direct-child graceful shutdown and PID receipts.
+- [x] Verify actual uninstrumented owned applicability on the final driver and transport bytes: 83/83 and 40/40.
+- [x] Bind exact fixture inventories, driver/transport identities, assertion names and direct process/profile rosters.
+- [x] Extend the independent packaging evidence verifier with the exact seven-cohort, 229-assertion roster and adversarial tests.
+- [x] Exact refusal exit 1, all other direct exits 0; independent reviewer, adversarial tests, two selected mutations caught, verifier 69/69 and strict OpenSpec 312/312.
+- [ ] Run current hosted instrumented coverage and verify the actual counters; no measured coverage gain before qualification.

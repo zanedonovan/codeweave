@@ -3,11 +3,12 @@ import argparse, http.client, hashlib, json, os, re, secrets, select, sqlite3, s
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parent/'quality'))
-from public_mcp import session
+from public_mcp import session,stop_http,owned_cli,process_receipt,fixture_inventory
 def sha(p):
     with open(p,'rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
 def run(cli,out):
-    subject=sha(cli);checks={};witness={}
+    subject=sha(cli);checks={};witness={};processes=[]
+    harness={str(p.relative_to(HERE.parent)):sha(p) for p in (Path(__file__),HERE.parent/'quality/public_mcp.py')}
     def ck(label,ok):
         if label in checks:raise ValueError('duplicate control')
         checks[label]=bool(ok)
@@ -30,9 +31,10 @@ def run(cli,out):
         for f,body in fixtures.items():(root/f).write_text(body)
         (other/'first.ts').write_text('export function dispatchItem(){ return 999; }\n')
         (other/'foreign.ts').write_text('export function foreignMarker(){return 777;}\n')
-        hashes={f:sha(root/f) for f in fixtures}
+        hashes=fixture_inventory(root);foreign_hashes=fixture_inventory(other)
         def cmd(repo,*args,ok=True):
-            r=subprocess.run([cli,'--db',db,'--repo',repo,'--json',*args],cwd=tmp,env=env,capture_output=True,timeout=80)
+            pid,r=owned_cli([cli,'--db',db,'--repo',repo,'--json',*args],cwd=tmp,env=env,timeout=80)
+            process_receipt(processes,pid,'cli',r.returncode)
             if ok and r.returncode:raise ValueError('CLI '+r.stderr.decode()[-1500:])
             return json.loads(r.stdout) if ok else r.returncode
         for repo,folder,retain in [('saved',root,True),('metadata',root,False),('other',other,True)]:
@@ -72,6 +74,7 @@ def run(cli,out):
                     calls=json.loads(client.tool('callers',{'symbol':'dispatchItem','file':'first.ts'}));ns={n['id']:n['name'] for n in calls['nodes']}
                     ck(repo+' independently materialized firstCaller via MCP',any(e['to']['id']==ident and e['kind']=='calls' and ns.get(e['from']['id'])=='firstCaller' for e in calls['edges']))
                     ck(repo+' no new default MCP grant from portal',set(tools)=={'spannercg_callers','spannercg_node','spannercg_search'})
+                process_receipt(processes,client.p.pid,'mcp',client.p.returncode)
                 typ=projection(repo,'graph','Payload');ck(repo+' type root not promoted to callable',typ['groups'][0]['root']['kind']=='interface' and any(g['kind']=='references' and g['source']['name']=='consume' and any(site['line']==2 for site in g['sites']) for g in typ['groups'][0]['incoming']) and not any(g['kind']=='calls' for r in typ['groups'] for g in r['incoming']))
                 sug=projection(repo,'suggest','dispatchI');ck(repo+' actual same-name prefix metadata',sug==cmd(repo,'symbol-uses','dispatchI','--suggest') and any(v['name']=='dispatchItem' and v['count']==2 for v in sug['items']))
                 view=projection(repo,'viewer','dispatchItem',file='first.ts');ck(repo+' viewer matches retained/no-retained source state',view==cmd(repo,'symbol-uses','dispatchItem','--file','first.ts') and (view['sourceState']=='stored' and view['matchLines']==[1,2] if retained else view['sourceState']=='notStored' and view['content'] is None))
@@ -118,9 +121,14 @@ def run(cli,out):
             fresh=projection('saved','graph','dispatchItem',revision=cmd('saved','status')['revision'])
             ck('after sync removed name not grouped with surviving definition',[r['root']['filePath'] for r in fresh['groups']]==['deps/second.ts'])
         finally:
-            process.terminate();process.wait(timeout=12)
+            stop_http(process)
+            process_receipt(processes,process.pid,'http',process.returncode)
+        final_hashes=fixture_inventory(root)
+        if fixture_inventory(other)!=foreign_hashes:raise ValueError('foreign fixture changed')
+    if harness!={str(p.relative_to(HERE.parent)):sha(p) for p in (Path(__file__),HERE.parent/'quality/public_mcp.py')}:
+        raise ValueError('portal harness changed')
     ck('binary unchanged',sha(cli)==subject)
-    doc=dict(binary_sha256=subject,harness_sha256={str(p.relative_to(HERE.parent)):sha(p) for p in (Path(__file__),HERE.parent/'quality/public_mcp.py')},fixture_sha256=hashes,checks=checks,witness=witness,scope='Actual same-archive scoped CLI, HTTP and MCP navigation observations. Not fake collector API or upstream GUI parity.')
+    doc=dict(binary_sha256=subject,harness_sha256=harness,fixture_sha256=hashes,fixture_sha256_after=final_hashes,foreign_fixture_sha256=foreign_hashes,processes=processes,checks=checks,witness=witness,scope='Actual same-archive scoped CLI, HTTP and MCP navigation observations. Not fake collector API or upstream GUI parity.')
     out.write_text(json.dumps(doc,indent=2)+'\n');print(f'{sum(checks.values())}/{len(checks)}',[k for k,v in checks.items() if not v]);return all(checks.values())
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);[p.add_argument(k,type=Path) for k in ('binary','out')];a=p.parse_args();raise SystemExit(0 if run(a.binary.resolve(),a.out.resolve()) else 1)

@@ -1,10 +1,120 @@
 """Public-checkout typed query witnesses across two real CLI and two stdio MCP sessions."""
 from contextlib import contextmanager
+import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import select
+import signal
+import stat
 import subprocess
+
+
+def stop_http(process):
+    """Stop only the direct HTTP child through its actual graceful Ctrl-C path."""
+    if process.poll() is not None:
+        raise ValueError("HTTP process exited before graceful stop")
+    try:
+        process.send_signal(signal.SIGINT)
+        if process.wait(timeout=12) != 0:
+            raise ValueError("HTTP process did not shut down successfully")
+    finally:
+        if process.poll() is None:
+            process.kill()
+            process.wait(timeout=5)
+
+
+def owned_cli(command, *, cwd, env, timeout):
+    """Run one direct child, preserving its real output, exit and profile identity."""
+    with subprocess.Popen(command, cwd=cwd, env=env, stdout=subprocess.PIPE,
+                          stderr=subprocess.PIPE) as process:
+        try:
+            stdout, stderr = process.communicate(timeout=timeout)
+            return process.pid, subprocess.CompletedProcess(command, process.returncode,
+                                                             stdout, stderr)
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.communicate(timeout=5)
+
+
+def process_receipt(processes, pid, role, rc):
+    if (type(pid) is not int or pid <= 0 or type(rc) is not int or rc < 0
+            or role not in ('cli', 'http', 'mcp') or (role != 'cli' and rc != 0)
+            or any(row['pid'] == pid for row in processes)):
+        raise ValueError("unqualified direct portal process")
+    processes.append({'pid': pid, 'role': role, 'rc': rc})
+
+
+def fixture_inventory(root):
+    """Hash only held, bounded, ordinary, single-link authored fixture leaves."""
+    result = {}
+    visited = 0
+    total = 0
+    fields = ('st_dev', 'st_ino', 'st_mode', 'st_nlink', 'st_size', 'st_mtime_ns', 'st_ctime_ns')
+    def identity(info):
+        return tuple(getattr(info, key) for key in fields)
+    def stamp(fd):
+        return identity(os.fstat(fd))
+    def entry(fd, name):
+        return os.stat(name, dir_fd=fd, follow_symlinks=False)
+    directory = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    read = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
+
+    def scan(fd, parts):
+        nonlocal visited, total
+        before = stamp(fd)
+        names = sorted(os.listdir(fd))
+        for name in names:
+            visited += 1
+            if visited > 256:
+                raise ValueError("portal fixture inventory exceeds limit")
+            info = entry(fd, name)
+            expected = identity(info)
+            relative = (*parts, name)
+            if stat.S_ISDIR(info.st_mode):
+                child = os.open(name, directory, dir_fd=fd)
+                try:
+                    if stamp(child) != expected:
+                        raise ValueError("portal fixture directory changed")
+                    scan(child, relative)
+                    if stamp(child) != expected:
+                        raise ValueError("portal fixture directory changed")
+                finally:
+                    os.close(child)
+            elif stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and info.st_size <= 1024*1024:
+                total += info.st_size
+                if total > 4*1024*1024:
+                    raise ValueError("portal fixture bytes exceed limit")
+                child = os.open(name, read, dir_fd=fd)
+                with os.fdopen(child, 'rb') as stream:
+                    if stamp(child) != expected:
+                        raise ValueError("portal fixture changed before hashing")
+                    raw = stream.read(1024*1024+1)
+                    if len(raw) != info.st_size or stamp(child) != expected:
+                        raise ValueError("portal fixture changed while hashing")
+                result['/'.join(relative)] = hashlib.sha256(raw).hexdigest()
+            else:
+                raise ValueError("unsafe portal fixture leaf")
+            if identity(entry(fd, name)) != expected:
+                raise ValueError("portal fixture path changed")
+        if sorted(os.listdir(fd)) != names or stamp(fd) != before:
+            raise ValueError("portal fixture inventory changed")
+
+    if root.resolve() != root:
+        raise ValueError("noncanonical portal fixture root")
+    expected = identity(root.lstat())
+    fd = os.open(root, directory)
+    try:
+        if stamp(fd) != expected:
+            raise ValueError("portal fixture root changed")
+        scan(fd, ())
+        if stamp(fd) != expected or identity(root.lstat()) != expected or root.resolve() != root:
+            raise ValueError("portal fixture root changed")
+    finally:
+        os.close(fd)
+    return dict(sorted(result.items()))
 
 
 class Session:
@@ -48,7 +158,9 @@ def session(command,env,project,log):
             p.stdin.close()
             if p.wait(timeout=10):raise ValueError("MCP process did not shut down successfully")
         finally:
-            if p.poll() is None:p.kill()
+            if p.poll() is None:
+                p.kill()
+                p.wait(timeout=5)
 
 
 def key(n):

@@ -3,7 +3,13 @@ import argparse,contextlib,hashlib,html,json,os,re,secrets,select,subprocess,tem
 from pathlib import Path
 H=lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
 def run(cli,out):
-    tests={};responses={}; first=H(cli)
+    # Load the same actual transport helper before the HTTP child is acquired.
+    from importlib.util import spec_from_file_location,module_from_spec
+    helper=Path(__file__).resolve().parents[1]/'quality/public_mcp.py'
+    spec=spec_from_file_location('client',helper)
+    m=module_from_spec(spec);spec.loader.exec_module(m)
+    tests={};responses={}; first=H(cli);processes=[]
+    driver_hash,client_hash=H(__file__),H(helper)
     def check(k,v):
         assert k not in tests
         tests[k]=bool(v)
@@ -12,7 +18,8 @@ def run(cli,out):
         env=os.environ.copy();env.setdefault('LLVM_PROFILE_FILE',str(t/'test-%p-%m.profraw'))
         args=[cli,'--db',db,'--repo','one']
         def command(ops,fail=False,launch=args):
-            r=subprocess.run([*launch,*ops],env=env,cwd=t,capture_output=True,timeout=60)
+            pid,r=m.owned_cli([*launch,*ops],env=env,cwd=t,timeout=60)
+            m.process_receipt(processes,pid,'cli',r.returncode)
             if bool(r.returncode)!=fail:raise AssertionError(f"unexpected process status: {str(ops[0])}; {r.stderr[:240]!r}")
             return json.loads(r.stdout) if not fail else r.stderr.decode()
         def find(q,*options,fail=False):return command(['symbol-uses',q,*options],fail)
@@ -23,6 +30,7 @@ def run(cli,out):
             (project/f'u{n:02}.ts').write_text("import {dictFind} from './dict';\n"+f'export function entry{n}() {{\n'+'  dictFind(1);\n'*(16-n)+'}\n')
         (project/'other.ts').write_text('// dictFind appears in an unrelated file; not a graph candidate\nexport const decoy=1;\n')
         (project/'application.yml').write_text('database:\n  token: benign_secret_canary_p18\n')
+        hashes=m.fixture_inventory(project)
         sync()
         opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
         server=subprocess.Popen([*args,'http','--dashboard','--listen','127.0.0.1:0','--token-file',tf],cwd=t,env=env,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,text=True)
@@ -71,18 +79,22 @@ def run(cli,out):
             check('source missing explicit',forget['sourceUnavailable'] and not forget['files'] and all(x['sourceState']=='notStored' for x in forget['sourceDispositions']))
             check('no-retention viewer',find('dictFind','--file','dict.ts')['content'] is None)
         finally:
-            server.terminate()
-            try:server.wait(5)
-            except subprocess.TimeoutExpired:server.kill();server.wait()
+            m.stop_http(server)
+            m.process_receipt(processes,server.pid,'http',server.returncode)
         # Negotiate stdio and list the default surface from a fresh real process.
-        from importlib.util import spec_from_file_location,module_from_spec
-        helper=Path(__file__).resolve().parents[1]/'quality/public_mcp.py'
-        spec=spec_from_file_location('client',helper);m=module_from_spec(spec);spec.loader.exec_module(m)
         with subprocess.Popen([*args,'serve','--mcp'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,env=env,bufsize=0) as p:
-            s=m.Session(p);s.send('initialize',{'protocolVersion':'2025-11-25','capabilities':{},'clientInfo':{'name':'check','version':'1'}});s.send('notifications/initialized',{},True)
-            tools={x['name'] for x in s.send('tools/list',{})['tools']};check('no new default MCP grant',tools=={'spannercg_explore'});p.stdin.close();p.wait(timeout=10)
+            try:
+                s=m.Session(p);s.send('initialize',{'protocolVersion':'2025-11-25','capabilities':{},'clientInfo':{'name':'check','version':'1'}});s.send('notifications/initialized',{},True)
+                tools={x['name'] for x in s.send('tools/list',{})['tools']};check('no new default MCP grant',tools=={'spannercg_explore'});p.stdin.close()
+                if p.wait(timeout=10)!=0:raise ValueError('MCP process did not shut down successfully')
+                m.process_receipt(processes,p.pid,'mcp',p.returncode)
+            finally:
+                if p.poll() is None:
+                    p.kill();p.wait(timeout=5)
+        final_hashes=m.fixture_inventory(project)
+        if H(__file__)!=driver_hash or H(helper)!=client_hash:raise ValueError('portal harness changed')
         check('same actual binary at exit',first==H(cli))
-    out.write_text(json.dumps({'binary_sha256':first,'verifier_sha256':H(__file__),'client_sha256':H(helper),'runtime':'actual local CLI, loopback HTTP, default stdio inventory; not browser UI', 'checks':tests,'responses':responses,'pass':all(tests.values())},indent=2)+'\n')
+    out.write_text(json.dumps({'binary_sha256':first,'verifier_sha256':driver_hash,'client_sha256':client_hash,'fixture_sha256':hashes,'fixture_sha256_after':final_hashes,'processes':processes,'runtime':'actual local CLI, loopback HTTP, default stdio inventory; not browser UI', 'checks':tests,'responses':responses,'pass':all(tests.values())},indent=2)+'\n')
     print(sum(tests.values()),'/',len(tests),[k for k,val in tests.items() if not val]);return all(tests.values())
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('binary',type=Path);p.add_argument('out',type=Path);a=p.parse_args();raise SystemExit(0 if run(a.binary.resolve(),a.out.resolve()) else 1)

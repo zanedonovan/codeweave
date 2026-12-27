@@ -4,6 +4,10 @@ Two commands: 'run' builds/runs tests at the requested checkout; 'summarize' rea
 Never modify production files. Use an empty disposable work directory. All omitted files are reported."""
 import argparse,collections,ctypes,hashlib,json,os,re,signal,stat,subprocess,sys,tempfile,time
 from pathlib import Path
+import importlib.util
+_portal_spec=importlib.util.spec_from_file_location('coverage_portal_contracts',Path(__file__).with_name('coverage_portal_controls.py'))
+PORTAL=importlib.util.module_from_spec(_portal_spec)
+_portal_spec.loader.exec_module(PORTAL)
 KEYS=['lines','branches','regions','functions']
 WRAPPER='''#!/bin/sh
 compiler=$1; shift
@@ -341,6 +345,9 @@ OPERATIONAL_SPECS={
     'daemon-control':('verification/daemon_control29/controls.py',True,360,'observations',14,('verification/mcp_scope/ordered.py',)),
     'watch-health':('verification/watch_health30/public.py',True,360,'observations',7,('verification/mcp_scope/ordered.py',)),
     'watch-alias':('verification/watch_alias27/controls.py',True,360,'observations',5,()),
+    'portal-navigation':('verification/portal_navigation/public.py',False,600,'checks',83,('verification/quality/public_mcp.py',)),
+    'symbol-uses':('verification/symbol_uses/public.py',False,600,'checks',40,('verification/quality/public_mcp.py',)),
+
 }
 WATCH_OBSERVATIONS={
     'watch-health':frozenset((
@@ -389,6 +396,8 @@ def read_operational_receipt(path):
 
 def operational_receipt(label,doc,sha,input_sha):
     relative,_,_,field,expected,support=OPERATIONAL_SPECS[label]
+    if label in PORTAL.PROCESS_COUNTS:
+        return PORTAL.validate(label,doc,sha,input_sha,relative,support[0])
     if not isinstance(doc,dict):
         raise ValueError('invalid operational receipt')
     if label in WATCH_OBSERVATIONS:
@@ -455,12 +464,17 @@ def operational_controls(root,work):
             if receipt.is_file() and not receipt.is_symlink() and receipt.stat().st_nlink==1:
                 doc,receipt_sha=read_operational_receipt(receipt)
                 row.update(receipt_sha256=receipt_sha,**operational_receipt(label,doc,sha,input_sha))
+                if label in PORTAL.PROCESS_COUNTS:
+                    PORTAL.check_profile_roster(label,row['direct_processes'],[p.name for p in good_profiles])
+                    row['exact_profile_process_roster']=True
+                    PORTAL.check_summary(label,row)
             row['passed']=(row.get('actual_rc')==0 and row.get('timed_out') is False
                            and row.get('ownership_verified') is True and row.get('owned_drain') is True
                            and row.get('adopted')==[]
                            and bool(members) and len(good_profiles)==len(members)
                            and row.get('assertions')==expected and row.get('receipt_binary_matches') is True
                            and row.get('receipt_sources_match') is True
+                           and (label not in PORTAL.PROCESS_COUNTS or row.get('exact_profile_process_roster') is True)
                            and digest(exe)==sha and all(tracked_digest(root,path)==value for path,value in input_sha.items()))
             try:
                 require_childless()

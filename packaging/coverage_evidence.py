@@ -2,6 +2,7 @@
 """Verify workspace coverage evidence comes from this exact clean candidate, before the 100% gate."""
 import argparse
 import hashlib
+import importlib.util
 import json
 from pathlib import Path, PurePosixPath
 import re
@@ -9,6 +10,10 @@ import subprocess
 
 
 ROOT = Path(__file__).resolve().parents[1]
+_portal_spec = importlib.util.spec_from_file_location(
+    "coverage_portal_contracts", ROOT / "verification/quality/coverage_portal_controls.py")
+PORTAL = importlib.util.module_from_spec(_portal_spec)
+_portal_spec.loader.exec_module(PORTAL)
 # Reviewed source declarations only; LLVM reported no local executable counters.
 # Changes invalidate the exception. These bytes are NOT credited as hit lines.
 DECLARATIONS = {
@@ -109,9 +114,11 @@ def verify_operational_controls(report, root):
              "refresh-client":"verification/refresh_client/public.py",
              "daemon-control":"verification/daemon_control29/controls.py",
              "watch-health":"verification/watch_health30/public.py",
-             "watch-alias":"verification/watch_alias27/controls.py"}
+             "watch-alias":"verification/watch_alias27/controls.py",
+             "portal-navigation":"verification/portal_navigation/public.py",
+             "symbol-uses":"verification/symbol_uses/public.py"}
     counts={"git-hooks":11,"refresh-client":69,"daemon-control":14,
-            "watch-health":7,"watch-alias":5}
+            "watch-health":7,"watch-alias":5,"portal-navigation":83,"symbol-uses":40}
     watch_observations={
         "watch-health":{
             "real_daemon_subscribed_after_fenced_full",
@@ -140,6 +147,8 @@ def verify_operational_controls(report, root):
         expected_inputs={scripts[row["name"]]}
         if row["name"] in ("daemon-control","watch-health"):
             expected_inputs.add("verification/mcp_scope/ordered.py")
+        if row["name"] in ("portal-navigation","symbol-uses"):
+            expected_inputs.add("verification/quality/public_mcp.py")
         if (row.get("script")!=scripts[row["name"]] or not isinstance(inputs,dict)
                 or set(inputs)!=expected_inputs
                 or not all(isinstance(value,str) and re.fullmatch(r"[a-f0-9]{64}",value) for value in inputs.values())
@@ -166,6 +175,8 @@ def verify_operational_controls(report, root):
         if row["name"] in watch_observations:
             if row.get("observation_names")!=sorted(watch_observations[row["name"]]):
                 raise ValueError("operational watcher receipt observations differ")
+        elif row["name"] in PORTAL.PROCESS_COUNTS:
+            PORTAL.check_summary(row["name"], row)
         elif "observation_names" in row:
             raise ValueError("unexpected operational watcher observations")
         for profile in profiles:
