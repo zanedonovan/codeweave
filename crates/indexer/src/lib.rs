@@ -103,7 +103,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.123";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.124";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -905,12 +905,19 @@ fn index_impl(
         }
         // Preserve prior native graph resolution at the exact raw call site.
         if let Some(links) = extension_calls.remove(&f.path) {
-            let selected = mediatr::select_extension_calls(&f.edges, &e, links);
-            if !selected.is_empty() {
-                // Metadata-only omission or collision can retract this certificate.
+            let (instance, extensions): (Vec<_>, Vec<_>) = mediatr::select_extension_calls(&f.edges, &e, links)
+                .into_iter().partition(|edge| edge.metadata["basis"] == "csharp-declared-instance-receiver");
+            if !extensions.is_empty() {
+                // Preserve the established extension plan frame and precedence.
                 frame(&mut hasher, b"csharp-declared-extension-receiver-v1");
-                frame(&mut hasher, &serde_json::to_vec(&selected)?);
-                e.extend(selected);
+                frame(&mut hasher, &serde_json::to_vec(&extensions)?);
+                e.extend(extensions);
+            }
+            if !instance.is_empty() {
+                // Metadata-only omission or collision can retract this certificate.
+                frame(&mut hasher, b"csharp-declared-instance-receiver-v1");
+                frame(&mut hasher, &serde_json::to_vec(&instance)?);
+                e.extend(instance);
             }
         }
         if let Some(links) = go_cross_receivers.links.remove(&f.path) {

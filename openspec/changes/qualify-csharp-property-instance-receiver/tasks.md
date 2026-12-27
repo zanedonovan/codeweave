@@ -1,0 +1,6 @@
+- [x] Reuse actual prior compiler-only and CLI baseline: exact extension and ordinary local control, adjacent instance property raw call unresolved.
+- [x] Prepare source-only candidate and exact positive/negative controls.
+- [x] Independent read-only review of exact candidate.
+- [x] Guarded actual compiler-valid fixture controls and focused Rust integration, selected compiled mutation and pristine restoration.
+- [x] Actual old/new exact graph/raw/public comparison and incremental controls.
+- [x] Strict OpenSpec validation and final independent read-only review with factual changelog.

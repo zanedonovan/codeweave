@@ -1,4 +1,4 @@
-//! Source-only C# extension declaration navigation for one exact property receiver.
+//! Source-only C# instance/extension declaration navigation for one exact property receiver.
 //! A small closed admitted namespace census, not assembly or runtime resolution.
 use super::{f, kids, position, scopes, t, N};
 use super::type_slots::qualified::Rows;
@@ -80,6 +80,7 @@ struct Method {
     name: String,
     id: String,
     extension_type: Option<String>,
+    instance_niladic: bool,
 }
 struct Class {
     fq: String,
@@ -203,8 +204,15 @@ impl Unit {
                         } else {
                             None
                         };
-                        class.methods.push(Method { name: member.into(), id: row.id.clone(), extension_type: receiver });
-                        if sealed && unit.import.is_some() {
+                        let instance_niladic = sealed && unit.import.is_none()
+                            && direct_instance_method(m, s, row);
+                        class.methods.push(Method {
+                            name: member.into(), id: row.id.clone(),
+                            extension_type: receiver, instance_niladic,
+                        });
+                        if sealed {
+                            // Explicitly qualified parameter types need no import
+                            // for an ordinary direct instance declaration.
                             collect_calls(&evidence, m, s, &row.id, &mut unit.sites);
                         }
                     }
@@ -248,6 +256,24 @@ fn property(e: &Evidence<'_>, ns: &str, qn: &str, owner: &str, n: N<'_>, s: &str
         return None;
     }
     Some(Property { name: prop.into(), receiver: format!("{ns}.{receiver}") })
+}
+
+/// Narrow declaration profile, independent of extension eligibility.
+fn direct_instance_method(n: N<'_>, s: &str, row: &Node) -> bool {
+    (|| {
+        let returns = f(n, "returns")?;
+        let params = f(n, "parameters")?;
+        let body = f(n, "body")?;
+        Some(
+            t(returns, s) == "void"
+                && body.kind() == "block"
+                && kids(params).next().is_none()
+                && modifiers(n, s) == ["public"]
+                && plain_fields(n, &[returns, f(n, "name")?, params, body])
+                && row.metadata["visibility"] == "public"
+                && row.metadata["isStatic"] == false,
+        )
+    })().unwrap_or(false)
 }
 
 fn method_parameter<'t>(n: N<'t>, s: &str, extension: bool) -> Option<(N<'t>, N<'t>)> {
@@ -345,7 +371,6 @@ fn resolve(
     source: &Unit,
     site: &Site,
 ) -> Option<Edge> {
-    let imported = source.import.as_deref()?;
     let classes = || units.iter().flat_map(|(_, u)| u.classes.iter().map(move |c| (*u, c)));
     let exact = |fq: &str| only(classes().filter(|(_, c)| c.fq == fq));
     let (builder_unit, builder) = exact(&site.class_type)?;
@@ -357,13 +382,30 @@ fn resolve(
     let property = only(builder.properties.iter().filter(|p| p.name == site.property))?;
     let (receiver_unit, receiver) = exact(&property.receiver)?;
     if !receiver.sealed || receiver_unit.import.is_some()
-        // Instance members take precedence. Unsupported same-name members
-        // conservatively veto the extension, even if not applicable.
-        || receiver.member_names.contains(&site.member)
         || implicit_object_member(&site.member)
     {
         return None;
     }
+    // Instance members take precedence. Require exactly one independently
+    // qualified direct declaration. Unsupported/ambiguous same-name
+    // members never fall through to extension lookup.
+    let same_name = receiver.member_names.iter().filter(|n| n.as_str() == site.member.as_str()).count();
+    if same_name != 0 {
+        if same_name != 1 {
+            return None;
+        }
+        let method = only(receiver.methods.iter().filter(|m| m.name == site.member))?;
+        if !method.instance_niladic {
+            return None;
+        }
+        return Some(Edge {
+            source: site.owner.clone(), target: method.id.clone(), kind: "calls".into(),
+            line: Some(site.line), column: Some(site.column), provenance: "heuristic".into(),
+            metadata: serde_json::json!({"basis":"csharp-declared-instance-receiver","receiverBinding":"typed-parameter-property",
+                "receiverType":property.receiver,"runtimeVerified":false,"classpathVerified":false}),
+        });
+    }
+    let imported = source.import.as_deref()?;
     // The global scope is absent in this profile. A closer same-namespace
     // candidate or imported extension collision must not select a suffix.
     let (unit, provider, method) = only(classes().filter(|(u, c)| {

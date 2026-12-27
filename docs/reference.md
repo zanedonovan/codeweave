@@ -52,6 +52,13 @@ Codeweave does not evaluate MSBuild or load assemblies for this inference.
 Existing archives remain readable; index or sync publishes the new
 derivation and its qualified edges.
 
+The same declared property receiver evidence can also link a direct public
+nonstatic niladic void method on that exact sealed receiver, even without
+a namespace import. An existing indexed call at the occurrence takes
+precedence. Unsupported same-name members and overloads do not fall back
+to extension lookup; inherited, implicit Object and compiler-owned
+declarations remain outside this source-only profile.
+
 ## Embedded checkout opt-in (macOS and Linux)
 
 `codeweave project-config /canonical/checkout` reads only the local `spannercg.json`, not project files or an archive. To preview adding an ignored embedded repository, run `codeweave project-config /canonical/checkout --add packages/plugin`; repeat with `--apply` to persist it. The editor accepts literal, nonhidden relative directories, not glob patterns. It preserves unrelated settings, rejects invalid existing settings, and does not index anything by itself. Use a subsequent `codeweave --repo ID index /canonical/checkout` to publish a new revision. Explicit excludes, built-in exclusions, symlinks and linked Git worktrees still do not become eligible through this setting.

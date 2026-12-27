@@ -1,4 +1,4 @@
-//! Source-owned C# extension declaration navigation; no runtime/assembly claim.
+//! Source-owned C# instance/extension declaration navigation; no runtime/assembly claim.
 #![cfg(target_os = "linux")]
 use cg_core::{GraphFile, Snapshot, Store};
 use cg_indexer::{index, IndexOptions};
@@ -6,6 +6,7 @@ use serde_json::json;
 use std::{collections::BTreeMap, fs, path::Path};
 use tempfile::tempdir;
 const BASIS: &str = "csharp-declared-extension-receiver";
+const INSTANCE: &str = "csharp-declared-instance-receiver";
 const CLIENT: &str = r#"using Extensions;
 namespace Client {
     public sealed class Setup {
@@ -79,6 +80,25 @@ fn calls(snapshot: &Snapshot) -> Vec<(&str, &str, u32, u32)> {
         }).collect()
 }
 const WANT: &[(&str, &str, u32, u32)] = &[("Client::Setup::Configure", "Extensions::ServicesExtensions::Register", 5, 12)];
+const WANT_INSTANCE: &[(&str, &str, u32, u32)] = &[("Client::Setup::Configure", "Wiring::Services::NativeOnly", 6, 12)];
+fn instances(snapshot: &Snapshot) -> Vec<(&str, &str, u32, u32)> {
+    let nodes: BTreeMap<_, _> = snapshot.files.iter().flat_map(|f| &f.nodes)
+        .map(|n| (n.id.as_str(), n)).collect();
+    let mut evidence = snapshot.files.iter().flat_map(|f| &f.edges)
+        .filter(|e| e.metadata["basis"] == INSTANCE)
+        .map(|e| {
+            assert_eq!(e.kind, "calls");
+            assert_eq!(e.provenance, "heuristic");
+            assert_eq!(e.metadata, json!({
+                "basis": INSTANCE, "receiverBinding":"typed-parameter-property",
+                "receiverType":"Wiring.Services", "runtimeVerified":false, "classpathVerified":false
+            }));
+            (nodes[e.source.as_str()].qualified_name.as_str(), nodes[e.target.as_str()].qualified_name.as_str(),
+                e.line.unwrap(), e.column.unwrap())
+        }).collect::<Vec<_>>();
+    evidence.sort_unstable_by_key(|row| row.2);
+    evidence
+}
 fn raw(db: &Store) -> BTreeMap<String, GraphFile> {
     db.raw_cache("r").unwrap().into_iter().map(|(_, f)| (f.path.clone(), f)).collect()
 }
@@ -110,8 +130,15 @@ fn exact_compiler_oriented_property_extension_and_original_ordinary_control() {
         .map(|r| (r.reference_name.as_str(), r.line, r.column)).collect();
     assert_eq!(observed, [("builder.Services.Register", 5, 12), ("builder.Services.NativeOnly", 6, 12)]);
     let direct = consumer.edges.iter().filter(|e| e.kind == "calls" && e.source == caller.id).collect::<Vec<_>>();
-    assert_eq!(direct.len(), 1, "do not infer the adjacent instance property call");
-    assert_eq!(direct[0].target, target.id);
+    assert_eq!(instances(&base), WANT_INSTANCE);
+    let native = base.files.iter().find(|f| f.path == "src/Model.cs").unwrap()
+        .nodes.iter().find(|n| n.qualified_name == "Wiring::Services::NativeOnly").unwrap();
+    // Two separately qualified declarations at the two original raw sites.
+    assert_eq!(direct.len(), 2);
+    assert!(direct.iter().any(|e| e.target == target.id && e.line == Some(5) && e.column == Some(12)
+        && e.metadata["basis"] == BASIS));
+    assert!(direct.iter().any(|e| e.target == native.id && e.line == Some(6) && e.column == Some(12)
+        && e.metadata["basis"] == INSTANCE));
     let visible = db.query(Some("r"), "callers", &json!({"symbol":target.id})).unwrap();
     let edges = visible["edges"].as_array().unwrap();
     assert_eq!(edges.len(), 1);
@@ -120,6 +147,14 @@ fn exact_compiler_oriented_property_extension_and_original_ordinary_control() {
     assert_eq!(edges[0]["to"]["id"], target.id);
     assert_eq!(edges[0]["line"], 5);
     assert_eq!(edges[0]["column"], 12);
+    let native_visible = db.query(Some("r"), "callers", &json!({"symbol":native.id})).unwrap();
+    let native_edges = native_visible["edges"].as_array().unwrap();
+    assert_eq!(native_edges.len(), 1);
+    assert_eq!(native_edges[0]["kind"], "calls");
+    assert_eq!(native_edges[0]["from"]["id"], caller.id);
+    assert_eq!(native_edges[0]["to"]["id"], native.id);
+    assert_eq!(native_edges[0]["line"], 6);
+    assert_eq!(native_edges[0]["column"], 12);
     assert!(base.files.iter().all(|f| f.source.is_none()));
     let noop = index(&mut db, d.path(), "r", &Default::default()).unwrap();
     assert!(!noop.published);
@@ -140,6 +175,10 @@ fn instance_precedence_overload_generic_and_competing_namespace_are_not_extensio
     put(root, "src/Model.cs", &MODEL.replace("public void NativeOnly()", "public void Register() {}\n        public void NativeOnly()"));
     let instance = snap(&mut db, root);
     assert!(calls(&instance).is_empty(), "instance member must veto extension");
+    assert_eq!(instances(&instance), [
+        ("Client::Setup::Configure", "Wiring::Services::Register", 5, 12),
+        ("Client::Setup::Configure", "Wiring::Services::NativeOnly", 6, 12)
+    ]);
     assert_eq!(instance, snap(&mut Store::memory().unwrap(), root));
     put(root, "src/Model.cs", MODEL);
     for candidate in [
@@ -186,6 +225,7 @@ fn implicit_object_members_take_precedence_even_on_sealed_source_classes() {
         put(root, "src/Extensions.cs", &provider);
         let got = snap(&mut db, root);
         assert!(calls(&got).is_empty(), "implicit Object member must not link to extension: {member}");
+        assert_eq!(instances(&got), WANT_INSTANCE);
         ordinary(&got);
         let observations = raw(&db);
         let raw_calls: Vec<_> = observations["src/Client.cs"].references.iter()
@@ -198,6 +238,74 @@ fn implicit_object_members_take_precedence_even_on_sealed_source_classes() {
     put(root, "src/Client.cs", CLIENT);
     put(root, "src/Extensions.cs", EXTENSIONS);
     assert_eq!(snap(&mut db, root), base);
+}
+
+#[test]
+fn instance_niladic_declaration_requires_exact_scope_and_has_no_extension_fallback() {
+    let d = tempdir().unwrap();
+    let root = d.path();
+    seed(root);
+    let mut db = Store::memory().unwrap();
+    let base = snap(&mut db, root);
+    assert_eq!(instances(&base), WANT_INSTANCE);
+
+    // Every shape is intended as legal source; none is the direct public
+    // niladic void-only profile. The existing Register extension survives.
+    for model in [
+        MODEL.replace("public void NativeOnly() {}", "internal void NativeOnly() {}"),
+        MODEL.replace("public void NativeOnly() {}", "public void NativeOnly(int value = 0) {}"),
+        MODEL.replace("public void NativeOnly() {}", "public int NativeOnly() { return 0; }"),
+        MODEL.replace("public void NativeOnly() {}", "public void NativeOnly() {}\n        public void NativeOnly(int value) {}"),
+        MODEL.replace("public void NativeOnly() {}", "public void NativeOnly() {}\n        public void NativeOnly<T>() {}"),
+    ] {
+        put(root, "src/Model.cs", &model);
+        let got = snap(&mut db, root);
+        assert!(instances(&got).is_empty(), "unsupported/ambiguous instance declaration: {model}");
+        assert_eq!(calls(&got), WANT);
+        assert_eq!(got, snap(&mut Store::memory().unwrap(), root));
+        ordinary(&got);
+    }
+    // A competing but inaccessible same-name member must never make this
+    // profile select an imported extension. The compiler can bind either
+    // valid extension in other cases; this bounded profile abstains.
+    let provider = EXTENSIONS.replace("services) {}", "services) {}\n        public static void NativeOnly(this Wiring.Services services) {}");
+    put(root, "src/Extensions.cs", &provider);
+    for visibility in ["private", "internal"] {
+        put(root, "src/Model.cs", &MODEL.replace("public void NativeOnly() {}", &format!("{visibility} void NativeOnly() {{}}")));
+        let unsupported = snap(&mut db, root);
+        assert!(instances(&unsupported).is_empty());
+        assert_eq!(calls(&unsupported), WANT, "unsupported same-name member never falls to extension: {visibility}");
+    }
+    put(root, "src/Extensions.cs", EXTENSIONS);
+
+    // Valid explicit inheritance/override; this closed source profile does
+    // not evaluate ancestors or overriding declarations.
+    let inherited = MODEL.replace("public sealed class Services {", "public class Base { public virtual void NativeOnly() {} }\n    public sealed class Services : Base {")
+        .replace("public void NativeOnly() {}", "public override void NativeOnly() {}");
+    put(root, "src/Model.cs", &inherited);
+    let override_case = snap(&mut db, root);
+    assert!(instances(&override_case).is_empty());
+    assert!(calls(&override_case).is_empty());
+    ordinary(&override_case);
+    put(root, "src/Model.cs", MODEL);
+
+    // Qualified parameter and same-scope property require no using directive
+    // for the direct ordinary receiver. Extension authority still requires it.
+    let consumer = CLIENT.replace("using Extensions;\n", "").replace("            builder.Services.Register();\n", "");
+    put(root, "src/Client.cs", &consumer);
+    let direct = snap(&mut db, root);
+    assert!(calls(&direct).is_empty());
+    assert_eq!(instances(&direct), [("Client::Setup::Configure", "Wiring::Services::NativeOnly", 4, 12)]);
+    let observations = raw(&db);
+    let raw_calls: Vec<_> = observations["src/Client.cs"].references.iter()
+        .filter(|r| r.reference_kind == "calls")
+        .map(|r| (r.reference_name.as_str(), r.line, r.column)).collect();
+    assert_eq!(raw_calls, [("builder.Services.NativeOnly", 4, 12)]);
+    assert_eq!(direct, snap(&mut Store::memory().unwrap(), root));
+    put(root, "src/Client.cs", CLIENT);
+    assert_eq!(snap(&mut db, root), base);
+    let noop = index(&mut db, root, "r", &Default::default()).unwrap();
+    assert!(!noop.published && noop.extracted == 0);
 }
 
 #[test]
@@ -227,6 +335,7 @@ fn held_omission_foreign_scope_and_compiler_authority_retract_only_the_profile()
     let withheld = snap(&mut db, &root);
     assert_ne!(withheld.revision, base.revision);
     assert!(calls(&withheld).is_empty());
+    assert!(instances(&withheld).is_empty());
     assert!(!withheld.files.iter().any(|f| f.path == "src/hidden/Rival.cs"));
     assert_eq!(raw(&db), before);
     ordinary(&withheld);
@@ -238,6 +347,11 @@ fn held_omission_foreign_scope_and_compiler_authority_retract_only_the_profile()
     put(&root, "foreign/Model.cs", MODEL);
     let foreign = snap(&mut db, &root);
     assert_eq!(calls(&foreign), WANT);
+    assert_eq!(instances(&foreign), WANT_INSTANCE);
+    let native_target = foreign.files.iter().find(|f| f.path == "src/Model.cs").unwrap();
+    let native_relation = foreign.files.iter().find(|f| f.path == "src/Client.cs").unwrap()
+        .edges.iter().find(|e| e.metadata["basis"] == INSTANCE).unwrap();
+    assert!(native_target.nodes.iter().any(|n| n.id == native_relation.target));
     // Exact target must remain src, not a homonymous method in the other marker scope.
     let source = foreign.files.iter().find(|f| f.path == "src/Client.cs").unwrap();
     let target = foreign.files.iter().find(|f| f.path == "src/Extensions.cs").unwrap();
@@ -249,7 +363,9 @@ fn held_omission_foreign_scope_and_compiler_authority_retract_only_the_profile()
         let scip = d.path().join("authority.scip");
         fs::write(&scip, Artifact { docs: vec![Doc { path: path.into(), text: text.into() }] }.encode_to_vec()).unwrap();
         index(&mut db, &root, "r", &IndexOptions { scip: vec![scip], ..Default::default() }).unwrap();
-        assert!(calls(&db.snapshot("r").unwrap().unwrap()).is_empty());
+        let covered = db.snapshot("r").unwrap().unwrap();
+        assert!(calls(&covered).is_empty());
+        assert!(instances(&covered).is_empty());
         index(&mut db, &root, "r", &IndexOptions { no_scip_guard: true, ..Default::default() }).unwrap();
         assert_eq!(db.snapshot("r").unwrap().unwrap(), base);
     }
