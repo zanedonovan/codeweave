@@ -280,6 +280,56 @@ fn ambiguity_unbound_and_compiler_owned_endpoints_are_not_jsx_evidence() {
             "{path}"
         );
     }
+
+    // The newly admitted nested renderer uses the same canonical source/target
+    // precedence as ordinary JSX. Covering the wrapper file with SCIP must
+    // withhold both external mounts and nested child mounts; covering only the
+    // caller must leave the independently owned nested child mounts intact.
+    let nested = tmp.path().join("nested");
+    put(&nested, "button.tsx", NESTED_HOC_BUTTON);
+    put(&nested, "page.tsx", NESTED_HOC_PAGE);
+    for (path, expected) in [
+        ("button.tsx", BTreeSet::new()),
+        (
+            "page.tsx",
+            BTreeSet::from([
+                ("Button".into(), "Child".into()),
+                ("Other".into(), "Child".into()),
+            ]),
+        ),
+    ] {
+        let artifact = tmp.path().join("nested-input.scip");
+        fs::write(
+            &artifact,
+            Idx {
+                docs: vec![Doc {
+                    path: path.into(),
+                    text: fs::read_to_string(nested.join(path)).unwrap(),
+                    encoding: 1,
+                }],
+            }
+            .encode_to_vec(),
+        )
+        .unwrap();
+        let mut db = Store::memory().unwrap();
+        cg_indexer::index(
+            &mut db,
+            &nested,
+            "r",
+            &cg_indexer::IndexOptions {
+                scip: vec![artifact],
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(
+            mounted(&db.snapshot("r").unwrap().unwrap())
+                .into_iter()
+                .collect::<BTreeSet<_>>(),
+            expected,
+            "{path}"
+        );
+    }
 }
 #[test]
 fn route_retains_static_element_reference_when_component_body_is_not_available() {
@@ -298,5 +348,273 @@ fn route_retains_static_element_reference_when_component_body_is_not_available()
         assert_eq!(hits.len(), 1, "{o}: {hits:?}");
         assert_eq!(hits[0].2, "references");
         assert_ne!(hits[0].5, "jsx-render");
+    }
+}
+
+const NESTED_HOC_BUTTON: &str = include_str!("fixtures/jsx_render/nested/button.tsx");
+const NESTED_HOC_PAGE: &str = include_str!("fixtures/jsx_render/nested/page.tsx");
+const NESTED_HOC_CONTROLS: &str = include_str!("fixtures/jsx_render/nested/controls.tsx");
+
+#[test]
+fn nested_imported_memo_forward_ref_is_a_component_with_exact_body_and_public_render_sites() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    put(root, "button.tsx", NESTED_HOC_BUTTON);
+    put(root, "page.tsx", NESTED_HOC_PAGE);
+    put(root, "controls.tsx", NESTED_HOC_CONTROLS);
+    let mut store = Store::memory().unwrap();
+    let snapshot = index(&mut store, root);
+    assert_eq!(
+        kinds(&snapshot, "component"),
+        BTreeSet::from(["Button", "Other", "Single", "Again"].map(String::from))
+    );
+    let button = snapshot
+        .files
+        .iter()
+        .find(|f| f.path == "button.tsx")
+        .unwrap();
+    let page = snapshot
+        .files
+        .iter()
+        .find(|f| f.path == "page.tsx")
+        .unwrap();
+    let find = |name| button.nodes.iter().find(|n| n.name == name).unwrap();
+    let page_node = page.nodes.iter().find(|n| n.name == "Page").unwrap();
+    for (name, line, end_line, column) in [
+        ("Button", 4, 7, 13),
+        ("Other", 8, 8, 13),
+        ("Single", 9, 9, 13),
+        ("Again", 10, 10, 13),
+    ] {
+        let n = find(name);
+        assert_eq!(n.kind, "component");
+        assert_eq!(n.qualified_name, name);
+        assert_eq!(
+            (n.start_line, n.end_line, n.start_column),
+            (line, end_line, column)
+        );
+    }
+    let renders: BTreeSet<_> = page
+        .edges
+        .iter()
+        .filter(|e| e.metadata["synthesizedBy"] == "jsx-render")
+        .map(|e| {
+            assert_eq!(e.source, page_node.id);
+            assert_eq!(e.kind, "references");
+            assert_eq!(e.provenance, "heuristic");
+            assert_eq!(e.metadata["runtimeVerified"], false);
+            let name = button
+                .nodes
+                .iter()
+                .find(|n| n.id == e.target)
+                .unwrap()
+                .name
+                .as_str();
+            (name, e.line.unwrap(), e.column.unwrap())
+        })
+        .collect();
+    assert_eq!(
+        renders,
+        BTreeSet::from([
+            ("Button", 2, 33),
+            ("Other", 2, 42),
+            ("Single", 2, 50),
+            ("Again", 2, 59)
+        ])
+    );
+    let child = find("Child");
+    let child_renders: BTreeSet<_> = button
+        .edges
+        .iter()
+        .filter(|e| e.metadata["synthesizedBy"] == "jsx-render")
+        .map(|e| {
+            assert_eq!(e.target, child.id);
+            assert_eq!(e.kind, "references");
+            assert_eq!(e.provenance, "heuristic");
+            assert_eq!(e.metadata["runtimeVerified"], false);
+            let name = button
+                .nodes
+                .iter()
+                .find(|n| n.id == e.source)
+                .unwrap()
+                .name
+                .as_str();
+            (name, e.line.unwrap(), e.column.unwrap())
+        })
+        .collect();
+    assert_eq!(
+        child_renders,
+        BTreeSet::from([("Button", 6, 35), ("Other", 8, 99)])
+    );
+    for tool in ["callers", "impact"] {
+        let got = store
+            .query(Some("r"), tool, &json!({"symbol":child.id}))
+            .unwrap();
+        let found = names(&got);
+        assert!(
+            found.contains("Button") && found.contains("Other"),
+            "{tool}: {got}"
+        );
+    }
+    let controls = snapshot
+        .files
+        .iter()
+        .find(|f| f.path == "controls.tsx")
+        .unwrap();
+    // The standalone helper itself legitimately renders ControlChild; no
+    // unproved nested wrapper or comparator may claim that render relationship.
+    let control_renders: Vec<_> = controls
+        .edges
+        .iter()
+        .filter(|e| e.metadata["synthesizedBy"] == "jsx-render")
+        .map(|e| {
+            (
+                controls
+                    .nodes
+                    .iter()
+                    .find(|n| n.id == e.source)
+                    .unwrap()
+                    .name
+                    .as_str(),
+                controls
+                    .nodes
+                    .iter()
+                    .find(|n| n.id == e.target)
+                    .unwrap()
+                    .name
+                    .as_str(),
+            )
+        })
+        .collect();
+    assert_eq!(control_renders, [("helper", "ControlChild")]);
+    let calls: Vec<_> = button
+        .edges
+        .iter()
+        .filter(|e| {
+            e.kind == "calls" && e.source == find("Button").id && e.target == find("useThing").id
+        })
+        .collect();
+    assert_eq!(calls.len(), 1);
+    assert_eq!((calls[0].line, calls[0].column), (Some(5), Some(14)));
+    for component in ["Button", "Other", "Single", "Again"] {
+        for tool in ["callers", "impact"] {
+            let got = store
+                .query(Some("r"), tool, &json!({"symbol":find(component).id}))
+                .unwrap();
+            assert!(names(&got).contains("Page"), "{component} {tool}: {got}");
+        }
+    }
+
+    // The compatibility walker remains the original name-only projection.
+    // The store's canonical source cache deliberately has the new component
+    // kind and body reference for this file, not an unchanged raw cache.
+    let raw = cg_extract::extract_raw("button.tsx", NESTED_HOC_BUTTON, "tsx").unwrap();
+    let raw_button = raw.nodes.iter().find(|n| n.name == "Button").unwrap();
+    let raw_file = raw.nodes.iter().find(|n| n.kind == "file").unwrap();
+    assert_eq!(raw_button.kind, "constant");
+    assert!(raw
+        .nodes
+        .iter()
+        .any(|n| n.name == "Other" && n.kind == "component"));
+    assert!(raw.references.iter().any(|r| r.reference_kind == "calls"
+        && r.reference_name == "useThing"
+        && r.from_node_id == raw_file.id
+        && (r.line, r.column) == (5, 14)));
+    assert!(!raw.references.iter().any(|r| r.reference_kind == "calls"
+        && r.reference_name == "useThing"
+        && r.from_node_id == raw_button.id));
+    let cached = store.raw_cache("r").unwrap();
+    let cached_button = &cached
+        .iter()
+        .find(|(_, f)| f.path == "button.tsx")
+        .unwrap()
+        .1;
+    let owner = cached_button
+        .nodes
+        .iter()
+        .find(|n| n.name == "Button")
+        .unwrap();
+    assert_eq!(owner.kind, "component");
+    assert!(cached_button
+        .references
+        .iter()
+        .any(|r| r.reference_kind == "calls"
+            && r.reference_name == "useThing"
+            && r.from_node_id == owner.id
+            && (r.line, r.column) == (5, 14)));
+
+    // Replace one imported wrapper with a valid local value alias. Only the
+    // affected named profile disappears; warm/fresh and restoration agree.
+    let edited = NESTED_HOC_BUTTON.replace(
+        "export const Button=cache(wrap",
+        "const LocalForward=React.forwardRef;\nexport const Button=cache(LocalForward",
+    );
+    put(root, "button.tsx", &edited);
+    let withheld = index(&mut store, root);
+    assert_eq!(
+        kinds(&withheld, "component"),
+        BTreeSet::from(["Other", "Single", "Again"].map(String::from))
+    );
+    assert_eq!(
+        mounted(&withheld).into_iter().collect::<BTreeSet<_>>(),
+        BTreeSet::from([
+            ("Page".into(), "Other".into()),
+            ("Page".into(), "Single".into()),
+            ("Page".into(), "Again".into()),
+            ("Other".into(), "Child".into()),
+            ("helper".into(), "ControlChild".into())
+        ])
+    );
+    assert_eq!(withheld, index(&mut Store::memory().unwrap(), root));
+    put(root, "button.tsx", NESTED_HOC_BUTTON);
+    assert_eq!(snapshot, index(&mut store, root));
+    assert_eq!(cached, store.raw_cache("r").unwrap());
+    assert_eq!(snapshot, index(&mut Store::memory().unwrap(), root));
+    assert!(
+        !cg_indexer::index(&mut store, root, "r", &Default::default())
+            .unwrap()
+            .published
+    );
+}
+
+#[test]
+fn nested_hoc_requires_exact_runtime_imports_direct_calls_and_direct_render() {
+    let graph = cg_extract::extract("controls.tsx", NESTED_HOC_CONTROLS, "tsx").unwrap();
+    for symbol in [
+        "UnknownForward",
+        "UnknownMemo",
+        "TwoLevels",
+        "Comparator",
+        "IndirectRender",
+        "Optional",
+        "OptionalMemo",
+    ] {
+        assert!(
+            graph
+                .nodes
+                .iter()
+                .any(|n| n.name == symbol && n.kind == "constant"),
+            "{symbol}"
+        );
+        assert!(
+            !graph
+                .nodes
+                .iter()
+                .any(|n| n.name == symbol && n.kind == "component"),
+            "{symbol}"
+        );
+    }
+    // Source-only refusal tests: a type-only import, mutable member binding,
+    // unrelated package, and unbound name do not establish React runtime roles.
+    for source in [
+        "import {memo as cache} from 'react'; import type {forwardRef as wrap} from 'react'; export const Widget=cache(wrap(()=>null));",
+        "import * as React from 'react'; React.forwardRef=other; export const Widget=React.memo(React.forwardRef(()=>null));",
+        "import {memo as cache} from 'react'; import {forwardRef as wrap} from 'other'; export const Widget=cache(wrap(()=>null));",
+        "import {memo as cache} from 'react'; export const Widget=cache(wrap(()=>null));",
+        "import {memo as cache,forwardRef as wrap} from 'react'; export const Widget=cache(wrap(async()=>null));",
+    ] {
+        let g = cg_extract::extract("refused.tsx", source, "tsx").unwrap();
+        assert!(g.nodes.iter().any(|n| n.name == "Widget" && n.kind == "constant"), "{source}");
+        assert!(!g.nodes.iter().any(|n| n.name == "Widget" && n.kind == "component"), "{source}");
     }
 }

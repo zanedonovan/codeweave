@@ -1,0 +1,8 @@
+- [x] Identify exact source-valid nested React wrapper shape and preserve original unimported #841 raw rejection.
+- [x] Obtain actual compiler-only witness for the same positive and refusal fixture bytes.
+- [x] Extend canonical certification and bounded JSX ownership, advance derivation .128.
+- [x] Add source-only exact anchors, native navigation, warm/fresh restoration and refusal tests.
+- [x] Guarded 7/7 native JSX regression tests, raw compatibility assertions and explicit nested SCIP coverage; actual 24 old/new CLI operations, exact canonical delta and no-op.
+- [x] Kill both compiled wrapper-role and nested JSX-owner mutations at exact expected assertions, restore pristine and rerun.
+- [x] Strict OpenSpec 311/311 and independent final read-only review.
+- [ ] Confirm hosted current-attempt results; no raw parity claim before qualification.

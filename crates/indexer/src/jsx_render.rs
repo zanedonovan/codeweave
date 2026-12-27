@@ -85,7 +85,89 @@ fn find<'a>(ids: &Symbols<'a>, n: Node<'_>, name: &str) -> Option<(&'a str, &'a 
     };
     Some(*x)
 }
-fn owner<'a>(tag: Node<'_>, s: &str, ids: &Symbols<'a>) -> Option<&'a str> {
+// A second wrapper has an owner only when the *canonical* source extraction
+// certified this exact top-level component. In the native TS/JS extractor the
+// sole admitted two-call initializer is memo(forwardRef(render)); the original
+// compatibility walker is never supplied here. Match both direct arguments,
+// the complete declarator span and file containment instead of walking generic
+// call ancestors or finding a same-named component.
+fn nested_render_owner<'a>(
+    render: Node<'_>,
+    inner_args: Node<'_>,
+    inner_call: Node<'_>,
+    outer_args: Node<'_>,
+    src: &str,
+    graph: &'a GraphFile,
+) -> Option<&'a str> {
+    let direct = |call: Node<'_>, args: Node<'_>, value: Node<'_>| {
+        call.kind() == "call_expression"
+            && args.kind() == "arguments"
+            && call.child_by_field_name("arguments") == Some(args)
+            && kids(args).eq([value])
+            && !(0..call.child_count()).any(|i| {
+                call.child(i)
+                    .is_some_and(|n| matches!(n.kind(), "?." | "optional_chain"))
+            })
+    };
+    let outer_call = outer_args.parent()?;
+    if !direct(inner_call, inner_args, render) || !direct(outer_call, outer_args, inner_call) {
+        return None;
+    }
+    let decl = outer_call.parent()?;
+    let lexical = decl.parent()?;
+    let mut statement = lexical.parent()?;
+    if statement.kind() == "export_statement" {
+        statement = statement.parent()?;
+    }
+    if decl.kind() != "variable_declarator"
+        || decl.child_by_field_name("value") != Some(outer_call)
+        || lexical.kind() != "lexical_declaration"
+        || !(0..lexical.child_count())
+            .any(|i| lexical.child(i).is_some_and(|n| n.kind() == "const"))
+        || statement.kind() != "program"
+    {
+        return None;
+    }
+    let name = decl.child_by_field_name("name")?;
+    if name.kind() != "identifier" {
+        return None;
+    }
+    let name = text(name, src);
+    let start = decl.start_position();
+    let end = decl.end_position();
+    let start_col = src
+        .get(decl.start_byte().checked_sub(start.column)?..decl.start_byte())?
+        .encode_utf16()
+        .count() as u32;
+    let end_col = src
+        .get(decl.end_byte().checked_sub(end.column)?..decl.end_byte())?
+        .encode_utf16()
+        .count() as u32;
+    let mut matches = graph.nodes.iter().filter(|n| {
+        n.kind == "component"
+            && n.name == name
+            && n.qualified_name == name
+            && n.file_path == graph.path
+            && (n.start_line, n.start_column, n.end_line, n.end_column)
+                == (start.row as u32 + 1, start_col, end.row as u32 + 1, end_col)
+    });
+    let matched = matches.next()?;
+    if matches.next().is_some() {
+        return None;
+    }
+    let mut parents = graph
+        .edges
+        .iter()
+        .filter(|e| e.kind == "contains" && e.target == matched.id);
+    let parent = &parents.next()?.source;
+    (parents.next().is_none()
+        && graph
+            .nodes
+            .iter()
+            .any(|n| n.kind == "file" && n.id == *parent && n.file_path == graph.path))
+    .then_some(matched.id.as_str())
+}
+fn owner<'a>(tag: Node<'_>, s: &str, ids: &Symbols<'a>, graph: &'a GraphFile) -> Option<&'a str> {
     let mut a = tag;
     let mut returned = false;
     while let Some(p) = a.parent() {
@@ -147,8 +229,12 @@ fn owner<'a>(tag: Node<'_>, s: &str, ids: &Symbols<'a>) -> Option<&'a str> {
             }
             let mut bound = p.parent()?;
             if bound.kind() == "arguments" && kids(bound).next() == Some(p) {
+                let inner_args = bound;
                 let call = bound.parent()?;
                 bound = call.parent()?;
+                if bound.kind() == "arguments" {
+                    return nested_render_owner(p, inner_args, call, bound, s, graph);
+                }
                 if bound.kind() != "variable_declarator"
                     || bound.child_by_field_name("value") != Some(call)
                 {
@@ -295,7 +381,7 @@ impl Bridge {
                             && crate::resolution::ident(leaf)
                             && (head == leaf || m.binding(word, true).is_some())
                         {
-                            if let Some(from) = owner(n, s, &ids) {
+                            if let Some(from) = owner(n, s, &ids, f) {
                                 let off = tag.start_byte();
                                 let q = tag.start_position();
                                 let col = s[off - q.column..off].encode_utf16().count() as u32;

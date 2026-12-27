@@ -258,6 +258,50 @@ pub(super) fn certified<'t>(root: Node<'t>, s: &str) -> HashMap<usize, Option<No
         };
         Some(*r)
     };
+    let wrapper_role = |f: Node<'t>| {
+        if f.kind() == "identifier" {
+            bound(text(f, s))
+        } else {
+            builtin_member(f, s).and_then(|(obj, m)| {
+                if bound(obj) != Some(Role::React) {
+                    return None;
+                }
+                match m {
+                    "forwardRef" => Some(Role::Forward),
+                    "memo" => Some(Role::Memo),
+                    _ => None,
+                }
+            })
+        }
+    };
+    // Only the explicit memo(forwardRef(render)) shape is additional evidence.
+    // The independently imported wrappers are required even when their names
+    // are aliases; no recursive evaluation or arbitrary HOC result is inferred.
+    let nested_forward = |outer: Node<'t>, call: Node<'t>| {
+        let direct = |n: Node<'t>| {
+            n.kind() == "call_expression" && !tok(n, "optional_chain") && !tok(n, "?.")
+        };
+        if !direct(outer)
+            || !direct(call)
+            || wrapper_role(call.child_by_field_name("function")?) != Some(Role::Forward)
+        {
+            return None;
+        }
+        let args = call.child_by_field_name("arguments")?;
+        if args.kind() != "arguments" {
+            return None;
+        }
+        let mut values = kids(args);
+        let render = values.next()?;
+        if values.next().is_some()
+            || !matches!(render.kind(), "arrow_function" | "function_expression")
+            || tok(render, "async")
+            || !returns_render(render)
+        {
+            return None;
+        }
+        Some(render)
+    };
     let mut out = HashMap::new();
     for (local, v) in decls {
         if names.get(local) != Some(&1) || v.kind() != "call_expression" {
@@ -296,21 +340,7 @@ pub(super) fn certified<'t>(root: Node<'t>, s: &str) -> HashMap<usize, Option<No
             }
             None
         } else {
-            let role = if f.kind() == "identifier" {
-                bound(text(f, s))
-            } else {
-                builtin_member(f, s).and_then(|(obj, m)| {
-                    if bound(obj) != Some(Role::React) {
-                        return None;
-                    };
-                    match m {
-                        "forwardRef" => Some(Role::Forward),
-                        "memo" => Some(Role::Memo),
-                        _ => None,
-                    }
-                })
-            };
-            let Some(role @ (Role::Forward | Role::Memo)) = role else {
+            let Some(role @ (Role::Forward | Role::Memo)) = wrapper_role(f) else {
                 continue;
             };
             let Some(arg) = named.first() else { continue };
@@ -321,6 +351,15 @@ pub(super) fn certified<'t>(root: Node<'t>, s: &str) -> HashMap<usize, Option<No
                 Some(*arg)
             } else if role == Role::Memo && source_component(*arg) {
                 None
+            } else if role == Role::Memo
+                && named.len() == 1
+                && args.is_some_and(|a| a.kind() == "arguments")
+                && arg.kind() == "call_expression"
+            {
+                let Some(render) = nested_forward(v, *arg) else {
+                    continue;
+                };
+                Some(render)
             } else {
                 continue;
             }
