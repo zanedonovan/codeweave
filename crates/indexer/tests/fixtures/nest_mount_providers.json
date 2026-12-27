@@ -1,0 +1,280 @@
+[
+  {
+    "name": "baseline",
+    "files": {
+      "controllers.ts": "import { Controller, Get } from '@nestjs/common';\n@Controller('v1') export class Billing { @Get('quote') quote() { return 'quote'; } }\n@Controller('users') export class Users { @Get(':id') lookup() { return 'user'; } }\n",
+      "features.ts": "import { Module as Define } from '@nestjs/common';\nimport { Billing as BillingController, Users } from './controllers';\n@Define({controllers:[BillingController]}) export class BillingModule {}\n@Define({controllers:[Users]}) export class UserModule {}\n",
+      "package.json": "{\"name\":\"codeweave-nest-mount-control\",\"private\":true,\"version\":\"0.0.0\",\"dependencies\":{\"@nestjs/common\":\"11.1.3\",\"@nestjs/core\":\"11.1.3\",\"@types/node\":\"22.15.30\",\"reflect-metadata\":\"0.2.2\",\"rxjs\":\"7.8.2\",\"typescript\":\"5.8.3\"}}\n",
+      "root.ts": "import { Module } from '@nestjs/common';\nimport { RouterModule as RM } from '@nestjs/core';\nimport { BillingModule, UserModule as Users } from './features';\n@Module({ imports: [\n  BillingModule, Users,\n  RM.register([{ path:'admin',module:BillingModule,children:[{path:'teams',module:Users}]}])\n]})\nexport class App {}\n"
+    },
+    "sha256": {
+      "controllers.ts": "69749aed5bd84af8b599adfb75e6fe8330f13c8b1d6b4a4fe60a6affac806dd2",
+      "features.ts": "17c8840da22d337a915d0ebe7075f296fea5b94e6ae10a59fe3c9dba094e1976",
+      "package.json": "a7d9afdb0de9a4e5f3be591874656ac7fcd6a1e765d570c9ad9b38d02fcbf270",
+      "root.ts": "ddf2cbb1b49e404a52dfc59cceb568e10947cfbe4a93a0221cf25e1a9e580428"
+    },
+    "expected": {
+      "GET /v1/quote": "/admin/v1/quote",
+      "GET /users/:id": "/admin/teams/users/:id"
+    }
+  },
+  {
+    "name": "same-file",
+    "files": {
+      "controllers.ts": "import { Controller, Get } from '@nestjs/common';\n@Controller('v1') export class Billing { @Get('quote') quote() { return 'quote'; } }\n@Controller('users') export class Users { @Get(':id') lookup() { return 'user'; } }\n",
+      "features.ts": "import { Module as Define, Injectable as Provide } from '@nestjs/common';\nimport { Billing as BillingController, Users } from './controllers';\n@Provide() export class BillingService { value() { return 'billing'; } }\n@Define({controllers:[BillingController],providers:[BillingService],exports:[BillingService]}) export class BillingModule {}\n@Define({controllers:[Users]}) export class UserModule {}\n",
+      "package.json": "{\"name\":\"codeweave-nest-mount-control\",\"private\":true,\"version\":\"0.0.0\",\"dependencies\":{\"@nestjs/common\":\"11.1.3\",\"@nestjs/core\":\"11.1.3\",\"@types/node\":\"22.15.30\",\"reflect-metadata\":\"0.2.2\",\"rxjs\":\"7.8.2\",\"typescript\":\"5.8.3\"}}\n",
+      "root.ts": "import { Module } from '@nestjs/common';\nimport { RouterModule as RM } from '@nestjs/core';\nimport { BillingModule, UserModule as Users } from './features';\n@Module({ imports: [\n  BillingModule, Users,\n  RM.register([{ path:'admin',module:BillingModule,children:[{path:'teams',module:Users}]}])\n]})\nexport class App {}\n"
+    },
+    "sha256": {
+      "controllers.ts": "69749aed5bd84af8b599adfb75e6fe8330f13c8b1d6b4a4fe60a6affac806dd2",
+      "features.ts": "f9fdef397f0f6238c510995e1c6e8f0570a41b32bd5c06349b2237d062228f56",
+      "package.json": "a7d9afdb0de9a4e5f3be591874656ac7fcd6a1e765d570c9ad9b38d02fcbf270",
+      "root.ts": "ddf2cbb1b49e404a52dfc59cceb568e10947cfbe4a93a0221cf25e1a9e580428"
+    },
+    "expected": {
+      "GET /v1/quote": "/admin/v1/quote",
+      "GET /users/:id": "/admin/teams/users/:id"
+    }
+  },
+  {
+    "name": "provider-only",
+    "files": {
+      "controllers.ts": "import { Controller, Get } from '@nestjs/common';\n@Controller('v1') export class Billing { @Get('quote') quote() { return 'quote'; } }\n@Controller('users') export class Users { @Get(':id') lookup() { return 'user'; } }\n",
+      "features.ts": "import { Module as Define, Injectable as Provide } from '@nestjs/common';\nimport { Billing as BillingController, Users } from './controllers';\n@Provide() export class BillingService { value() { return 'billing'; } }\n@Define({controllers:[BillingController],providers:[BillingService]}) export class BillingModule {}\n@Define({controllers:[Users]}) export class UserModule {}\n",
+      "package.json": "{\"name\":\"codeweave-nest-mount-control\",\"private\":true,\"version\":\"0.0.0\",\"dependencies\":{\"@nestjs/common\":\"11.1.3\",\"@nestjs/core\":\"11.1.3\",\"@types/node\":\"22.15.30\",\"reflect-metadata\":\"0.2.2\",\"rxjs\":\"7.8.2\",\"typescript\":\"5.8.3\"}}\n",
+      "root.ts": "import { Module } from '@nestjs/common';\nimport { RouterModule as RM } from '@nestjs/core';\nimport { BillingModule, UserModule as Users } from './features';\n@Module({ imports: [\n  BillingModule, Users,\n  RM.register([{ path:'admin',module:BillingModule,children:[{path:'teams',module:Users}]}])\n]})\nexport class App {}\n"
+    },
+    "sha256": {
+      "controllers.ts": "69749aed5bd84af8b599adfb75e6fe8330f13c8b1d6b4a4fe60a6affac806dd2",
+      "features.ts": "b60d5c75c8801d1c9ee9bd1e4c0773c51ca622a1f977f5cf478b5e678e689c1d",
+      "package.json": "a7d9afdb0de9a4e5f3be591874656ac7fcd6a1e765d570c9ad9b38d02fcbf270",
+      "root.ts": "ddf2cbb1b49e404a52dfc59cceb568e10947cfbe4a93a0221cf25e1a9e580428"
+    },
+    "expected": {
+      "GET /v1/quote": "/admin/v1/quote",
+      "GET /users/:id": "/admin/teams/users/:id"
+    }
+  },
+  {
+    "name": "root-provider",
+    "files": {
+      "controllers.ts": "import { Controller, Get } from '@nestjs/common';\n@Controller('v1') export class Billing { @Get('quote') quote() { return 'quote'; } }\n@Controller('users') export class Users { @Get(':id') lookup() { return 'user'; } }\n",
+      "features.ts": "import { Module as Define } from '@nestjs/common';\nimport { Billing as BillingController, Users } from './controllers';\n@Define({controllers:[BillingController]}) export class BillingModule {}\n@Define({controllers:[Users]}) export class UserModule {}\n",
+      "package.json": "{\"name\":\"codeweave-nest-mount-control\",\"private\":true,\"version\":\"0.0.0\",\"dependencies\":{\"@nestjs/common\":\"11.1.3\",\"@nestjs/core\":\"11.1.3\",\"@types/node\":\"22.15.30\",\"reflect-metadata\":\"0.2.2\",\"rxjs\":\"7.8.2\",\"typescript\":\"5.8.3\"}}\n",
+      "root.ts": "import { Module, Injectable as Provide } from '@nestjs/common';\nimport { RouterModule as RM } from '@nestjs/core';\nimport { BillingModule, UserModule as Users } from './features';\n@Provide() export class RootService { value() { return 'root'; } }\n@Module({ providers: [RootService], exports: [RootService], imports: [\n  BillingModule, Users,\n  RM.register([{ path:'admin',module:BillingModule,children:[{path:'teams',module:Users}]}])\n]})\nexport class App {}\n"
+    },
+    "sha256": {
+      "controllers.ts": "69749aed5bd84af8b599adfb75e6fe8330f13c8b1d6b4a4fe60a6affac806dd2",
+      "features.ts": "17c8840da22d337a915d0ebe7075f296fea5b94e6ae10a59fe3c9dba094e1976",
+      "package.json": "a7d9afdb0de9a4e5f3be591874656ac7fcd6a1e765d570c9ad9b38d02fcbf270",
+      "root.ts": "1a7d742a53d46eafc35fd27281784113597d48fef26b1147a2f2cc4b626ca7d3"
+    },
+    "expected": {
+      "GET /v1/quote": "/admin/v1/quote",
+      "GET /users/:id": "/admin/teams/users/:id"
+    }
+  },
+  {
+    "name": "named-import",
+    "files": {
+      "controllers.ts": "import { Controller, Get } from '@nestjs/common';\n@Controller('v1') export class Billing { @Get('quote') quote() { return 'quote'; } }\n@Controller('users') export class Users { @Get(':id') lookup() { return 'user'; } }\n",
+      "features.ts": "import { Module as Define } from '@nestjs/common';\nimport { Billing as BillingController, Users } from './controllers';\nimport { UserService as UserProvider, UserSeed } from './services';\n@Define({controllers:[BillingController]}) export class BillingModule {}\n@Define({controllers:[Users],providers:[UserProvider,UserSeed],exports:[UserProvider]}) export class UserModule {}\n",
+      "package.json": "{\"name\":\"codeweave-nest-mount-control\",\"private\":true,\"version\":\"0.0.0\",\"dependencies\":{\"@nestjs/common\":\"11.1.3\",\"@nestjs/core\":\"11.1.3\",\"@types/node\":\"22.15.30\",\"reflect-metadata\":\"0.2.2\",\"rxjs\":\"7.8.2\",\"typescript\":\"5.8.3\"}}\n",
+      "root.ts": "import { Module } from '@nestjs/common';\nimport { RouterModule as RM } from '@nestjs/core';\nimport { BillingModule, UserModule as Users } from './features';\n@Module({ imports: [\n  BillingModule, Users,\n  RM.register([{ path:'admin',module:BillingModule,children:[{path:'teams',module:Users}]}])\n]})\nexport class App {}\n",
+      "services.ts": "import { Injectable, Inject } from '@nestjs/common';\n@Injectable() export class UserSeed { value() { return 'seed'; } }\n@Injectable() export class UserService {\n  constructor(@Inject(UserSeed) private readonly seed: UserSeed) {}\n  value() { return 'user:' + this.seed.value(); }\n}\n"
+    },
+    "sha256": {
+      "controllers.ts": "69749aed5bd84af8b599adfb75e6fe8330f13c8b1d6b4a4fe60a6affac806dd2",
+      "features.ts": "ac3ce9986104e703545a16c3a0ac5d1b94c1945ed6666a33707e919b3dd4f725",
+      "package.json": "a7d9afdb0de9a4e5f3be591874656ac7fcd6a1e765d570c9ad9b38d02fcbf270",
+      "root.ts": "ddf2cbb1b49e404a52dfc59cceb568e10947cfbe4a93a0221cf25e1a9e580428",
+      "services.ts": "b25fd7c2da1b978480d63e2640147b434c9a13b24043ae2ca7dba72f19582578"
+    },
+    "expected": {
+      "GET /v1/quote": "/admin/v1/quote",
+      "GET /users/:id": "/admin/teams/users/:id"
+    }
+  },
+  {
+    "name": "both",
+    "files": {
+      "controllers.ts": "import { Controller, Get } from '@nestjs/common';\n@Controller('v1') export class Billing { @Get('quote') quote() { return 'quote'; } }\n@Controller('users') export class Users { @Get(':id') lookup() { return 'user'; } }\n",
+      "features.ts": "import { Module as Define, Injectable as Provide } from '@nestjs/common';\nimport { Billing as BillingController, Users } from './controllers';\nimport { UserService as UserProvider, UserSeed } from './services';\n@Provide() export class BillingService { value() { return 'billing'; } }\n@Define({controllers:[BillingController],providers:[BillingService],exports:[BillingService]}) export class BillingModule {}\n@Define({controllers:[Users],providers:[UserProvider,UserSeed],exports:[UserProvider]}) export class UserModule {}\n",
+      "package.json": "{\"name\":\"codeweave-nest-mount-control\",\"private\":true,\"version\":\"0.0.0\",\"dependencies\":{\"@nestjs/common\":\"11.1.3\",\"@nestjs/core\":\"11.1.3\",\"@types/node\":\"22.15.30\",\"reflect-metadata\":\"0.2.2\",\"rxjs\":\"7.8.2\",\"typescript\":\"5.8.3\"}}\n",
+      "root.ts": "import { Module } from '@nestjs/common';\nimport { RouterModule as RM } from '@nestjs/core';\nimport { BillingModule, UserModule as Users } from './features';\n@Module({ imports: [\n  BillingModule, Users,\n  RM.register([{ path:'admin',module:BillingModule,children:[{path:'teams',module:Users}]}])\n]})\nexport class App {}\n",
+      "services.ts": "import { Injectable, Inject } from '@nestjs/common';\n@Injectable() export class UserSeed { value() { return 'seed'; } }\n@Injectable() export class UserService {\n  constructor(@Inject(UserSeed) private readonly seed: UserSeed) {}\n  value() { return 'user:' + this.seed.value(); }\n}\n"
+    },
+    "sha256": {
+      "controllers.ts": "69749aed5bd84af8b599adfb75e6fe8330f13c8b1d6b4a4fe60a6affac806dd2",
+      "features.ts": "c2a16796b317c6545ca2380876f047d229bb90a37cc276796b181318e2dc3558",
+      "package.json": "a7d9afdb0de9a4e5f3be591874656ac7fcd6a1e765d570c9ad9b38d02fcbf270",
+      "root.ts": "ddf2cbb1b49e404a52dfc59cceb568e10947cfbe4a93a0221cf25e1a9e580428",
+      "services.ts": "b25fd7c2da1b978480d63e2640147b434c9a13b24043ae2ca7dba72f19582578"
+    },
+    "expected": {
+      "GET /v1/quote": "/admin/v1/quote",
+      "GET /users/:id": "/admin/teams/users/:id"
+    }
+  },
+  {
+    "name": "all",
+    "files": {
+      "controllers.ts": "import { Controller, Get } from '@nestjs/common';\n@Controller('v1') export class Billing { @Get('quote') quote() { return 'quote'; } }\n@Controller('users') export class Users { @Get(':id') lookup() { return 'user'; } }\n",
+      "features.ts": "import { Module as Define, Injectable as Provide } from '@nestjs/common';\nimport { Billing as BillingController, Users } from './controllers';\nimport { UserService as UserProvider, UserSeed } from './services';\n@Provide() export class BillingService { value() { return 'billing'; } }\n@Define({controllers:[BillingController],providers:[BillingService],exports:[BillingService]}) export class BillingModule {}\n@Define({controllers:[Users],providers:[UserProvider,UserSeed],exports:[UserProvider]}) export class UserModule {}\n",
+      "package.json": "{\"name\":\"codeweave-nest-mount-control\",\"private\":true,\"version\":\"0.0.0\",\"dependencies\":{\"@nestjs/common\":\"11.1.3\",\"@nestjs/core\":\"11.1.3\",\"@types/node\":\"22.15.30\",\"reflect-metadata\":\"0.2.2\",\"rxjs\":\"7.8.2\",\"typescript\":\"5.8.3\"}}\n",
+      "root.ts": "import { Module, Injectable as Provide } from '@nestjs/common';\nimport { RouterModule as RM } from '@nestjs/core';\nimport { BillingModule, UserModule as Users } from './features';\n@Provide() export class RootService { value() { return 'root'; } }\n@Module({ providers: [RootService], exports: [RootService], imports: [\n  BillingModule, Users,\n  RM.register([{ path:'admin',module:BillingModule,children:[{path:'teams',module:Users}]}])\n]})\nexport class App {}\n",
+      "services.ts": "import { Injectable, Inject } from '@nestjs/common';\n@Injectable() export class UserSeed { value() { return 'seed'; } }\n@Injectable() export class UserService {\n  constructor(@Inject(UserSeed) private readonly seed: UserSeed) {}\n  value() { return 'user:' + this.seed.value(); }\n}\n"
+    },
+    "sha256": {
+      "controllers.ts": "69749aed5bd84af8b599adfb75e6fe8330f13c8b1d6b4a4fe60a6affac806dd2",
+      "features.ts": "c2a16796b317c6545ca2380876f047d229bb90a37cc276796b181318e2dc3558",
+      "package.json": "a7d9afdb0de9a4e5f3be591874656ac7fcd6a1e765d570c9ad9b38d02fcbf270",
+      "root.ts": "1a7d742a53d46eafc35fd27281784113597d48fef26b1147a2f2cc4b626ca7d3",
+      "services.ts": "b25fd7c2da1b978480d63e2640147b434c9a13b24043ae2ca7dba72f19582578"
+    },
+    "expected": {
+      "GET /v1/quote": "/admin/v1/quote",
+      "GET /users/:id": "/admin/teams/users/:id"
+    }
+  },
+  {
+    "name": "unresolved",
+    "files": {
+      "controllers.ts": "import { Controller, Get } from '@nestjs/common';\n@Controller('v1') export class Billing { @Get('quote') quote() { return 'quote'; } }\n@Controller('users') export class Users { @Get(':id') lookup() { return 'user'; } }\n",
+      "features.ts": "import { Module as Define } from '@nestjs/common';\nimport { Billing as BillingController, Users } from './controllers';\n@Define({controllers:[BillingController]}) export class BillingModule {}\n@Define({controllers:[Users]}) export class UserModule {}\n",
+      "package.json": "{\"name\":\"codeweave-nest-mount-control\",\"private\":true,\"version\":\"0.0.0\",\"dependencies\":{\"@nestjs/common\":\"11.1.3\",\"@nestjs/core\":\"11.1.3\",\"@types/node\":\"22.15.30\",\"reflect-metadata\":\"0.2.2\",\"rxjs\":\"7.8.2\",\"typescript\":\"5.8.3\"}}\n",
+      "root.ts": "import { Module } from '@nestjs/common';\nimport { RouterModule as RM } from '@nestjs/core';\nimport { BillingModule, UserModule as Users } from './features';\n@Module({ providers: [Other], imports: [\n  BillingModule, Users,\n  RM.register([{ path:'admin',module:BillingModule,children:[{path:'teams',module:Users}]}])\n]})\nexport class App {}\n"
+    },
+    "sha256": {
+      "controllers.ts": "69749aed5bd84af8b599adfb75e6fe8330f13c8b1d6b4a4fe60a6affac806dd2",
+      "features.ts": "17c8840da22d337a915d0ebe7075f296fea5b94e6ae10a59fe3c9dba094e1976",
+      "package.json": "a7d9afdb0de9a4e5f3be591874656ac7fcd6a1e765d570c9ad9b38d02fcbf270",
+      "root.ts": "7a54343043df0a7ada98b1dbaebab4ce1abf5821a1cb8fe575908212b8e1f31e"
+    },
+    "expected": {
+      "GET /v1/quote": null,
+      "GET /users/:id": null
+    }
+  },
+  {
+    "name": "duplicate-provider",
+    "files": {
+      "controllers.ts": "import { Controller, Get } from '@nestjs/common';\n@Controller('v1') export class Billing { @Get('quote') quote() { return 'quote'; } }\n@Controller('users') export class Users { @Get(':id') lookup() { return 'user'; } }\n",
+      "features.ts": "import { Module as Define, Injectable as Provide } from '@nestjs/common';\nimport { Billing as BillingController, Users } from './controllers';\n@Provide() export class BillingService { value() { return 'billing'; } }\n@Define({controllers:[BillingController],providers:[BillingService,BillingService],exports:[BillingService]}) export class BillingModule {}\n@Define({controllers:[Users]}) export class UserModule {}\n",
+      "package.json": "{\"name\":\"codeweave-nest-mount-control\",\"private\":true,\"version\":\"0.0.0\",\"dependencies\":{\"@nestjs/common\":\"11.1.3\",\"@nestjs/core\":\"11.1.3\",\"@types/node\":\"22.15.30\",\"reflect-metadata\":\"0.2.2\",\"rxjs\":\"7.8.2\",\"typescript\":\"5.8.3\"}}\n",
+      "root.ts": "import { Module } from '@nestjs/common';\nimport { RouterModule as RM } from '@nestjs/core';\nimport { BillingModule, UserModule as Users } from './features';\n@Module({ imports: [\n  BillingModule, Users,\n  RM.register([{ path:'admin',module:BillingModule,children:[{path:'teams',module:Users}]}])\n]})\nexport class App {}\n"
+    },
+    "sha256": {
+      "controllers.ts": "69749aed5bd84af8b599adfb75e6fe8330f13c8b1d6b4a4fe60a6affac806dd2",
+      "features.ts": "c373cbf58db7be29423888443795c2dc694b2a48fd4755514369ca1330b904eb",
+      "package.json": "a7d9afdb0de9a4e5f3be591874656ac7fcd6a1e765d570c9ad9b38d02fcbf270",
+      "root.ts": "ddf2cbb1b49e404a52dfc59cceb568e10947cfbe4a93a0221cf25e1a9e580428"
+    },
+    "expected": {
+      "GET /v1/quote": null,
+      "GET /users/:id": "/admin/teams/users/:id"
+    }
+  },
+  {
+    "name": "duplicate-export",
+    "files": {
+      "controllers.ts": "import { Controller, Get } from '@nestjs/common';\n@Controller('v1') export class Billing { @Get('quote') quote() { return 'quote'; } }\n@Controller('users') export class Users { @Get(':id') lookup() { return 'user'; } }\n",
+      "features.ts": "import { Module as Define, Injectable as Provide } from '@nestjs/common';\nimport { Billing as BillingController, Users } from './controllers';\n@Provide() export class BillingService { value() { return 'billing'; } }\n@Define({controllers:[BillingController],providers:[BillingService],exports:[BillingService,BillingService]}) export class BillingModule {}\n@Define({controllers:[Users]}) export class UserModule {}\n",
+      "package.json": "{\"name\":\"codeweave-nest-mount-control\",\"private\":true,\"version\":\"0.0.0\",\"dependencies\":{\"@nestjs/common\":\"11.1.3\",\"@nestjs/core\":\"11.1.3\",\"@types/node\":\"22.15.30\",\"reflect-metadata\":\"0.2.2\",\"rxjs\":\"7.8.2\",\"typescript\":\"5.8.3\"}}\n",
+      "root.ts": "import { Module } from '@nestjs/common';\nimport { RouterModule as RM } from '@nestjs/core';\nimport { BillingModule, UserModule as Users } from './features';\n@Module({ imports: [\n  BillingModule, Users,\n  RM.register([{ path:'admin',module:BillingModule,children:[{path:'teams',module:Users}]}])\n]})\nexport class App {}\n"
+    },
+    "sha256": {
+      "controllers.ts": "69749aed5bd84af8b599adfb75e6fe8330f13c8b1d6b4a4fe60a6affac806dd2",
+      "features.ts": "8a078956e3d0ff7f686e5756c723748b40294b486c1c944214c215da9c4ec81c",
+      "package.json": "a7d9afdb0de9a4e5f3be591874656ac7fcd6a1e765d570c9ad9b38d02fcbf270",
+      "root.ts": "ddf2cbb1b49e404a52dfc59cceb568e10947cfbe4a93a0221cf25e1a9e580428"
+    },
+    "expected": {
+      "GET /v1/quote": null,
+      "GET /users/:id": "/admin/teams/users/:id"
+    }
+  },
+  {
+    "name": "foreign-provider",
+    "files": {
+      "controllers.ts": "import { Controller, Get } from '@nestjs/common';\n@Controller('v1') export class Billing { @Get('quote') quote() { return 'quote'; } }\n@Controller('users') export class Users { @Get(':id') lookup() { return 'user'; } }\n",
+      "features.ts": "import { Module as Define } from '@nestjs/common';\nimport { Billing as BillingController, Users } from './controllers';\nimport { BillingService } from './foreign/service';\n@Define({controllers:[BillingController],providers:[BillingService],exports:[BillingService]}) export class BillingModule {}\n@Define({controllers:[Users]}) export class UserModule {}\n",
+      "foreign/package.json": "{\"name\":\"foreign-provider\",\"private\":true,\"version\":\"0.0.0\",\"dependencies\":{\"@nestjs/common\":\"11.1.3\",\"@nestjs/core\":\"11.1.3\",\"@types/node\":\"22.15.30\",\"reflect-metadata\":\"0.2.2\",\"rxjs\":\"7.8.2\",\"typescript\":\"5.8.3\"}}\n",
+      "foreign/service.ts": "import { Injectable as Provide } from '@nestjs/common';\n@Provide() export class BillingService { value() { return 'billing'; } }\n",
+      "package.json": "{\"name\":\"codeweave-nest-mount-control\",\"private\":true,\"version\":\"0.0.0\",\"dependencies\":{\"@nestjs/common\":\"11.1.3\",\"@nestjs/core\":\"11.1.3\",\"@types/node\":\"22.15.30\",\"reflect-metadata\":\"0.2.2\",\"rxjs\":\"7.8.2\",\"typescript\":\"5.8.3\"}}\n",
+      "root.ts": "import { Module } from '@nestjs/common';\nimport { RouterModule as RM } from '@nestjs/core';\nimport { BillingModule, UserModule as Users } from './features';\n@Module({ imports: [\n  BillingModule, Users,\n  RM.register([{ path:'admin',module:BillingModule,children:[{path:'teams',module:Users}]}])\n]})\nexport class App {}\n"
+    },
+    "sha256": {
+      "controllers.ts": "69749aed5bd84af8b599adfb75e6fe8330f13c8b1d6b4a4fe60a6affac806dd2",
+      "features.ts": "82031cc4ef8da436fc57e1470ef8d9b1cb0f8940e106cb5c48bc29799fb6b456",
+      "foreign/package.json": "efb81218a5c6899b5d4a746d04d762e1766101e1a19ee7d217efa7517058b60d",
+      "foreign/service.ts": "93366b86f8ed11ea9350d9b3c1d8b84378985ed456987deb069de78e79433635",
+      "package.json": "a7d9afdb0de9a4e5f3be591874656ac7fcd6a1e765d570c9ad9b38d02fcbf270",
+      "root.ts": "ddf2cbb1b49e404a52dfc59cceb568e10947cfbe4a93a0221cf25e1a9e580428"
+    },
+    "expected": {
+      "GET /v1/quote": null,
+      "GET /users/:id": "/admin/teams/users/:id"
+    }
+  },
+  {
+    "name": "factory-provider",
+    "files": {
+      "controllers.ts": "import { Controller, Get } from '@nestjs/common';\n@Controller('v1') export class Billing { @Get('quote') quote() { return 'quote'; } }\n@Controller('users') export class Users { @Get(':id') lookup() { return 'user'; } }\n",
+      "features.ts": "import { Module as Define, Injectable as Provide } from '@nestjs/common';\nimport { Billing as BillingController, Users } from './controllers';\n@Provide() export class BillingService { value() { return 'billing'; } }\n@Define({controllers:[BillingController],providers:[{provide:BillingService,useFactory:()=>new BillingService()}],exports:[BillingService]}) export class BillingModule {}\n@Define({controllers:[Users]}) export class UserModule {}\n",
+      "package.json": "{\"name\":\"codeweave-nest-mount-control\",\"private\":true,\"version\":\"0.0.0\",\"dependencies\":{\"@nestjs/common\":\"11.1.3\",\"@nestjs/core\":\"11.1.3\",\"@types/node\":\"22.15.30\",\"reflect-metadata\":\"0.2.2\",\"rxjs\":\"7.8.2\",\"typescript\":\"5.8.3\"}}\n",
+      "root.ts": "import { Module } from '@nestjs/common';\nimport { RouterModule as RM } from '@nestjs/core';\nimport { BillingModule, UserModule as Users } from './features';\n@Module({ imports: [\n  BillingModule, Users,\n  RM.register([{ path:'admin',module:BillingModule,children:[{path:'teams',module:Users}]}])\n]})\nexport class App {}\n"
+    },
+    "sha256": {
+      "controllers.ts": "69749aed5bd84af8b599adfb75e6fe8330f13c8b1d6b4a4fe60a6affac806dd2",
+      "features.ts": "454288d8764926f192a78b270ef1c6499a75b64f448306c4678bcda923cdb1e1",
+      "package.json": "a7d9afdb0de9a4e5f3be591874656ac7fcd6a1e765d570c9ad9b38d02fcbf270",
+      "root.ts": "ddf2cbb1b49e404a52dfc59cceb568e10947cfbe4a93a0221cf25e1a9e580428"
+    },
+    "expected": {
+      "GET /v1/quote": null,
+      "GET /users/:id": "/admin/teams/users/:id"
+    }
+  },
+  {
+    "name": "exports-not-provider",
+    "files": {
+      "controllers.ts": "import { Controller, Get } from '@nestjs/common';\n@Controller('v1') export class Billing { @Get('quote') quote() { return 'quote'; } }\n@Controller('users') export class Users { @Get(':id') lookup() { return 'user'; } }\n",
+      "features.ts": "import { Module as Define, Injectable as Provide } from '@nestjs/common';\nimport { Billing as BillingController, Users } from './controllers';\n@Provide() export class BillingService { value() { return 'billing'; } }\n@Provide() class OtherService {}\n@Define({controllers:[BillingController],providers:[BillingService],exports:[OtherService]}) export class BillingModule {}\n@Define({controllers:[Users]}) export class UserModule {}\n",
+      "package.json": "{\"name\":\"codeweave-nest-mount-control\",\"private\":true,\"version\":\"0.0.0\",\"dependencies\":{\"@nestjs/common\":\"11.1.3\",\"@nestjs/core\":\"11.1.3\",\"@types/node\":\"22.15.30\",\"reflect-metadata\":\"0.2.2\",\"rxjs\":\"7.8.2\",\"typescript\":\"5.8.3\"}}\n",
+      "root.ts": "import { Module } from '@nestjs/common';\nimport { RouterModule as RM } from '@nestjs/core';\nimport { BillingModule, UserModule as Users } from './features';\n@Module({ imports: [\n  BillingModule, Users,\n  RM.register([{ path:'admin',module:BillingModule,children:[{path:'teams',module:Users}]}])\n]})\nexport class App {}\n"
+    },
+    "sha256": {
+      "controllers.ts": "69749aed5bd84af8b599adfb75e6fe8330f13c8b1d6b4a4fe60a6affac806dd2",
+      "features.ts": "e2c879e789dc376272c8355a84121c7796c6791f6e83ea2b30d58ffef7f91d69",
+      "package.json": "a7d9afdb0de9a4e5f3be591874656ac7fcd6a1e765d570c9ad9b38d02fcbf270",
+      "root.ts": "ddf2cbb1b49e404a52dfc59cceb568e10947cfbe4a93a0221cf25e1a9e580428"
+    },
+    "expected": {
+      "GET /v1/quote": null,
+      "GET /users/:id": "/admin/teams/users/:id"
+    }
+  },
+  {
+    "name": "type-only-provider",
+    "files": {
+      "controllers.ts": "import { Controller, Get } from '@nestjs/common';\n@Controller('v1') export class Billing { @Get('quote') quote() { return 'quote'; } }\n@Controller('users') export class Users { @Get(':id') lookup() { return 'user'; } }\n",
+      "features.ts": "import { Module as Define } from '@nestjs/common';\nimport { Billing as BillingController, Users } from './controllers';\nimport type { UserService as UserProvider, UserSeed } from './services';\n@Define({controllers:[BillingController]}) export class BillingModule {}\n@Define({controllers:[Users],providers:[UserProvider,UserSeed],exports:[UserProvider]}) export class UserModule {}\n",
+      "package.json": "{\"name\":\"codeweave-nest-mount-control\",\"private\":true,\"version\":\"0.0.0\",\"dependencies\":{\"@nestjs/common\":\"11.1.3\",\"@nestjs/core\":\"11.1.3\",\"@types/node\":\"22.15.30\",\"reflect-metadata\":\"0.2.2\",\"rxjs\":\"7.8.2\",\"typescript\":\"5.8.3\"}}\n",
+      "root.ts": "import { Module } from '@nestjs/common';\nimport { RouterModule as RM } from '@nestjs/core';\nimport { BillingModule, UserModule as Users } from './features';\n@Module({ imports: [\n  BillingModule, Users,\n  RM.register([{ path:'admin',module:BillingModule,children:[{path:'teams',module:Users}]}])\n]})\nexport class App {}\n",
+      "services.ts": "import { Injectable, Inject } from '@nestjs/common';\n@Injectable() export class UserSeed { value() { return 'seed'; } }\n@Injectable() export class UserService {\n  constructor(@Inject(UserSeed) private readonly seed: UserSeed) {}\n  value() { return 'user:' + this.seed.value(); }\n}\n"
+    },
+    "sha256": {
+      "controllers.ts": "69749aed5bd84af8b599adfb75e6fe8330f13c8b1d6b4a4fe60a6affac806dd2",
+      "features.ts": "5d9a4d93556c253fc64073a3da3caa390424f6849977f18336503a77a347fced",
+      "package.json": "a7d9afdb0de9a4e5f3be591874656ac7fcd6a1e765d570c9ad9b38d02fcbf270",
+      "root.ts": "ddf2cbb1b49e404a52dfc59cceb568e10947cfbe4a93a0221cf25e1a9e580428",
+      "services.ts": "b25fd7c2da1b978480d63e2640147b434c9a13b24043ae2ca7dba72f19582578"
+    },
+    "expected": {
+      "GET /v1/quote": "/admin/v1/quote",
+      "GET /users/:id": null
+    }
+  }
+]

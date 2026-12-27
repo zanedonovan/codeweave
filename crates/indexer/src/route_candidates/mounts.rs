@@ -23,12 +23,15 @@ struct Class {
     start: (u32, u32),
     end: (u32, u32),
     module: Option<Declaration>,
+    injectable: bool,
 }
 #[derive(Default)]
 struct Declaration {
     controllers: Vec<Reference>,
     imports: Vec<Reference>,
     mounts: Vec<Mount>,
+    providers: Vec<Reference>,
+    exports: Vec<Reference>,
 }
 struct Mount {
     prefix: String,
@@ -77,6 +80,28 @@ fn array(n: Node<'_>) -> Option<impl Iterator<Item = Node<'_>>> {
 fn member<'a>(n: Node<'a>, src: &str) -> Option<Reference> {
     (n.kind() == "identifier").then(|| crate::react_routes::reference(n, src))
 }
+/// No holes, spread, computed expressions, or provider objects. Inspect the
+/// punctuation as well as named children; a sparse array is not a class list.
+fn provider_members(n: Node<'_>, src: &str) -> Option<Vec<Reference>> {
+    if n.kind() != "array" || n.named_child_count() > 128 {
+        return None;
+    }
+    let mut out = Vec::new();
+    let mut cursor = n.walk();
+    let mut expect_value = true;
+    for child in n.children(&mut cursor) {
+        match child.kind() {
+            "[" | "]" => (),
+            "identifier" if expect_value => {
+                out.push(member(child, src)?);
+                expect_value = false;
+            }
+            "," if !expect_value => expect_value = true,
+            _ => return None,
+        }
+    }
+    Some(out)
+}
 fn collect_mounts(
     n: Node<'_>,
     src: &str,
@@ -122,6 +147,33 @@ fn real(m: &Module, n: Node<'_>, src: &str, pkg: &str, name: &str) -> bool {
         && m.binding(text(n, src), true)
             .is_some_and(|b| b.module == pkg && b.name == name)
 }
+fn injectable(class: Node<'_>, decoration: Node<'_>, src: &str, m: &Module) -> bool {
+    let Some(call) = one(decoration).filter(|n| n.kind() == "call_expression") else {
+        return false;
+    };
+    let Some(function) = call.child_by_field_name("function") else {
+        return false;
+    };
+    let Some(arguments) = call.child_by_field_name("arguments") else {
+        return false;
+    };
+    if !real(m, function, src, "@nestjs/common", "Injectable")
+        || kids(call).count() != 2
+        || arguments.named_child_count() != 0
+    {
+        return false;
+    }
+    // Plain concrete class registration only. No generic, abstract, ambient
+    // or inherited class shape acquires additional source authority here.
+    let mut cursor = class.walk();
+    let unsupported = class.children(&mut cursor).any(|n| {
+        matches!(
+            n.kind(),
+            "abstract" | "declare" | "type_parameters" | "type_parameter_list" | "class_heritage"
+        )
+    });
+    !unsupported
+}
 fn decl(n: Node<'_>, src: &str, m: &Module) -> Option<Declaration> {
     let call = one(n)?;
     let f = call.child_by_field_name("function")?;
@@ -134,6 +186,12 @@ fn decl(n: Node<'_>, src: &str, m: &Module) -> Option<Declaration> {
         for e in array(ctrl)? {
             o.controllers.push(member(e, src)?)
         }
+    }
+    if let Some(providers) = d.remove("providers") {
+        o.providers = provider_members(providers, src)?;
+    }
+    if let Some(exports) = d.remove("exports") {
+        o.exports = provider_members(exports, src)?;
     }
     if let Some(im) = d.remove("imports") {
         for e in array(im)? {
@@ -311,6 +369,7 @@ impl NestMounts {
                     start: pos(top, src, false),
                     end: pos(top, src, true),
                     module,
+                    injectable: matches!(ds.as_slice(), [dec] if injectable(c, *dec, src, m)),
                 });
         }
         if !u.classes.is_empty() {
@@ -403,6 +462,51 @@ impl NestMounts {
         }
         Some(id)
     }
+    /// Admit module metadata only when every newly supported class provider
+    /// has an exact, direct source identity and every export names one of
+    /// those providers. This does not model DI tokens or runtime injection.
+    fn class_providers(
+        &self,
+        path: &str,
+        declaration: &Declaration,
+        m: &Modules,
+        p: &Paths,
+        known: &BTreeSet<&str>,
+        covered: &BTreeSet<&str>,
+    ) -> bool {
+        let mut providers = BTreeSet::new();
+        for r in &declaration.providers {
+            let Some(id) = self.target(path, r, m, known, covered) else {
+                return false;
+            };
+            let Some([class]) = self
+                .units
+                .get(&id.0)
+                .and_then(|u| u.classes.get(&id.1))
+                .map(Vec::as_slice)
+            else {
+                return false;
+            };
+            if !class.injectable
+                || ["@nestjs/core", "@nestjs/common"]
+                    .iter()
+                    .any(|name| p.module(&id.0, name).is_some())
+                || !providers.insert(id)
+            {
+                return false;
+            }
+        }
+        let mut exports = BTreeSet::new();
+        for r in &declaration.exports {
+            let Some(id) = self.target(path, r, m, known, covered) else {
+                return false;
+            };
+            if !providers.contains(&id) || !exports.insert(id) {
+                return false;
+            }
+        }
+        true
+    }
     pub(crate) fn apply(
         &self,
         files: &mut [GraphFile],
@@ -429,6 +533,9 @@ impl NestMounts {
             for (name, classes) in &unit.classes {
                 let [cl] = classes.as_slice() else { continue };
                 let Some(d) = &cl.module else { continue };
+                if !self.class_providers(path, d, m, p, &known, covered) {
+                    continue;
+                }
                 let id = (path.clone(), name.clone());
                 for r in &d.controllers {
                     if let Some(t) = self.target(path, r, m, &known, covered) {

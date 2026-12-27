@@ -1001,3 +1001,6 @@ fn sveltekit_exact_generated_page_and_server_types_remain_route_local() {
     put("package.json", package);
     assert_eq!(check(&mut store, &all), original);
 }
+
+#[path = "react_routes/nest_providers.rs"]
+mod nest_providers;
