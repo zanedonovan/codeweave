@@ -1,6 +1,6 @@
 //! Bounded verification transport for actual core query primitives; never a release executable.
 use anyhow::{ensure, Result};
-use cg_core::{context_rank::{distinctive, Ranking}, dynamic_sites, identifier_words, query_syntax};
+use cg_core::{context_rank::{distinctive, Ranking}, dynamic_sites, identifier_words, prompt_intent, query_syntax};
 use serde::Deserialize;
 use serde_json::{json, Value};
 use std::io::{self, Read};
@@ -19,6 +19,9 @@ enum Request {
     Distinctive { query: String },
     Path { path: String, query: String, projects: Vec<String> },
     Dynamic { body: String, language: String, line: u32 },
+    Keyword { input: String },
+    Tokens { input: String },
+    Structural { input: String },
 }
 fn bounded(value: &str) -> Result<&str> {
     ensure!(value.len() <= MAX_STRING, "core query string budget exceeded");
@@ -42,6 +45,9 @@ fn dispatch(r: Request) -> Result<Value> {
             for p in &projects { ensure!(p.len()<=256,"project token size exceeded"); }
             json!(Ranking::new(bounded(&query)?, &projects.into_iter().collect()).path_score(bounded(&path)?))
         }
+        Request::Keyword { input } => json!(prompt_intent::has_keyword(bounded(&input)?)),
+        Request::Tokens { input } => json!(prompt_intent::code_tokens(bounded(&input)?)),
+        Request::Structural { input } => json!(prompt_intent::is_structural(bounded(&input)?)),
         Request::Dynamic { body,language,line } => {
             ensure!(language.len()<=32 && line>0 && line<=1_000_000,"syntax coordinate/language budget exceeded");
             json!(dynamic_sites::scan(&language,bounded(&body)?,line))
@@ -61,6 +67,26 @@ fn main() -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn prompt_intent_operations_delegate_to_core_and_reject_unbounded_or_unknown_fields() {
+        let prompt = "看看 get_user 这段逻辑";
+        let cases = [
+            ("keyword", json!(prompt_intent::has_keyword(prompt))),
+            ("tokens", json!(prompt_intent::code_tokens(prompt))),
+            ("structural", json!(prompt_intent::is_structural(prompt))),
+        ];
+        for (op, expected) in cases {
+            let request = json!({"op":op,"input":prompt});
+            assert_eq!(parse(&serde_json::to_vec(&request).unwrap()).unwrap(), expected);
+            let large = json!({"op":op,"input":"x".repeat(MAX_STRING+1)});
+            assert!(parse(&serde_json::to_vec(&large).unwrap()).is_err());
+            let extra = json!({"op":op,"input":prompt,"project":"ignored"});
+            assert!(parse(&serde_json::to_vec(&extra).unwrap()).is_err());
+        }
+        assert_eq!(parse(br#"{"op":"keyword","input":"water the flower"}"#).unwrap(), json!(false));
+        assert_eq!(parse(br#"{"op":"tokens","input":"user.login"}"#).unwrap(), json!(prompt_intent::code_tokens("user.login")));
+        assert_eq!(parse(br#"{"op":"structural","input":""}"#).unwrap(), json!(false));
+    }
     #[test]
     fn exact_dispatch_and_bounded_input() {
         let r = parse(br#"{"op":"parse","input":"lang:rust foo"}"#).unwrap();

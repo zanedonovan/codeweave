@@ -645,6 +645,21 @@ def is_assertion_failure(row):
     message=row.get('failure','')
     return message.startswith('AssertionError:') and not noassert(message)
 
+def eligible_census_declaration(profile,spec,key,site):
+    """Keep the original file bucket; admit only the reviewed pure prompt subset."""
+    if site is None:return False
+    if site.get('bucket')=='local-primary':return True
+    if site.get('bucket')!='host-or-policy' or profile!='prompt-intent-shapes':return False
+    # The file contains automatic host discovery as well as classifier bodies.
+    # Exact profile, manifest and source identity, not a file-level exception.
+    reviewed=core_query_shards.profiles()['prompt-intent-shapes']
+    source='frontload-hook'
+    return (spec==reviewed and key[0]=='__tests__/'+source+'.test.ts' and
+            type(key[1]) is int and key[1] in reviewed['sites'][source] and
+            site.get('line')==key[1] and site.get('source_sha256')==reviewed['sources'][source] and
+            not site.get('dynamic') and isinstance(site.get('full_title'),str) and bool(site['full_title']))
+
+
 def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=None,graph_exe=None,scip_exe=None):
     """Return only fully asserted paired declarations, with raw red verdicts unchanged."""
     spec=PROFILES[profile]
@@ -800,7 +815,7 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
     groups=defaultdict(list)
     for row in rows:
         name=(row['file'],row['title']);key=('__tests__/'+row['file'],row['line']);site=sites.get(key)
-        Q.need(site is not None and site['bucket']=='local-primary' and key not in other,'unknown/provider/overlapping declaration')
+        Q.need(eligible_census_declaration(profile,spec,key,site) and key not in other,'unknown/provider/overlapping declaration')
         Q.need(site['source_sha256']==spec['sources'][row['file'].removesuffix('.test.ts')],'wrong source bytes in census')
         Q.need(site.get('dynamic') is True if row.get('parameter_id') is not None else site.get('full_title')==row['title'],'wrong runtime title in census')
         ref,nat=observations['reference'][name],observations['native'][name]

@@ -3,6 +3,7 @@ const fs=require('node:fs'),path=require('node:path');
 const ts=require(require.resolve('typescript',{paths:[path.resolve(process.argv[2])]}));
 const {file,source,lines}=JSON.parse(fs.readFileSync(0,'utf8'));
 const inventories={
+ 'frontload-hook.test.ts':[['vitest',['describe','it','expect','beforeEach','afterEach']],['fs',['*fs']],['os',['*os']],['path',['*path']],['../src/directory',['planFrontload','findIndexedSubprojectRoots','isStructuralPrompt','hasStructuralKeyword','extractCodeTokens']]],
  'search-query-parser.test.ts':[['vitest',['describe','it','expect']],['../src/search/query-parser',['parseQuery','boundedEditDistance']]],
  'identifier-segments.test.ts':[['vitest',['describe','it','expect']],['../src/search/identifier-segments',['splitIdentifierSegments','extractProseCandidates','normalizeProseWord','segmentLookupVariants']]],
  'context-ranking.test.ts':[['vitest',['describe','it','expect','beforeEach','afterEach']],['fs',['*fs']],['path',['*path']],['os',['*os']],['../src/index',['default:CodeGraph']],['../src/context',['LOW_CONFIDENCE_MARKER']],['../src/search/query-utils',['isDistinctiveIdentifier','scorePathRelevance','deriveProjectNameTokens']]],
@@ -10,6 +11,7 @@ const inventories={
  'explore-output-budget.test.ts':[['vitest',['describe','it','expect','beforeAll','afterAll']],['fs',['*fs']],['path',['*path']],['os',['*os']],['../src/mcp/tools',['getExploreOutputBudget','getExploreBudget','normalizeQuerySpelling','ToolHandler']],['../src/index',['default:CodeGraph']]]
 };
 const operations={
+ 'frontload-hook.test.ts':{isStructuralPrompt:[1],hasStructuralKeyword:[1],extractCodeTokens:[1]},
  'search-query-parser.test.ts':{'parseQuery':[1],'boundedEditDistance':[3]},
  'identifier-segments.test.ts':{'splitIdentifierSegments':[1],'extractProseCandidates':[1],'normalizeProseWord':[1],'segmentLookupVariants':[1]},
  'context-ranking.test.ts':{'isDistinctiveIdentifier':[1],'scorePathRelevance':[2,3]},
@@ -46,17 +48,38 @@ function site(n) {
  function literalSet(x){return ts.isNewExpression(x)&&ts.isIdentifier(x.expression)&&x.expression.text==='Set'&&!checker.getSymbolAtLocation(x.expression)&&x.arguments?.length===1&&ts.isArrayLiteralExpression(x.arguments[0])&&x.arguments[0].elements.every(ts.isStringLiteralLike);}
  function literalReceiver(e,method){return method==='repeat'&&ts.isStringLiteralLike(e)||method==='join'&&(ts.isArrayLiteralExpression(e)||ts.isCallExpression(e)&&ts.isPropertyAccessExpression(e.expression)&&e.expression.expression.getText(sf)==='Array'&&e.expression.name.text==='from');}
  function parserResult(e,method){if(file!=='search-query-parser.test.ts'||!ts.isPropertyAccessExpression(e)||!ts.isIdentifier(e.expression)||!((method==='sort'&&e.name.text==='kinds')||(method==='includes'&&e.name.text==='text')))return false; const ds=checker.getSymbolAtLocation(e.expression)?.declarations??[];return ds.length===1&&ts.isVariableDeclaration(ds[0])&&ds[0].getStart(sf)>=body.getStart(sf)&&ds[0].initializer&&ts.isCallExpression(ds[0].initializer)&&ds[0].initializer.expression.getText(sf)==='parseQuery';}
+ // This shard cannot touch the imported discovery functions or any graph/
+ // filesystem helper. Its only non-matcher method is no-argument sort on
+ // the immediate result of the imported native token extractor.
+ const promptShard=file==='frontload-hook.test.ts';
+ function importedCall(x,module,name){
+  if(!ts.isCallExpression(x)||!ts.isIdentifier(x.expression)||x.expression.text!==name)return false;
+  const ds=checker.getSymbolAtLocation(x.expression)?.declarations??[];
+  if(ds.length!==1||!ts.isImportSpecifier(ds[0])||ds[0].propertyName)return false;
+  let imp=ds[0];while(imp&&!ts.isImportDeclaration(imp))imp=imp.parent;
+  return !!imp&&imp.moduleSpecifier.text===module;
+ }
+ function promptCall(x){
+  return ts.isCallExpression(x)&&ts.isIdentifier(x.expression)&&allowed.get(x.expression.text)==='../src/directory'&&
+    importedCall(x,'../src/directory',x.expression.text)&&x.arguments.length===1&&ts.isStringLiteralLike(x.arguments[0]);
+ }
+ function promptSort(x){
+  return ts.isPropertyAccessExpression(x.expression)&&x.expression.name.text==='sort'&&!x.arguments.length&&
+    promptCall(x.expression.expression)&&x.expression.expression.expression.text==='extractCodeTokens';
+ }
  function audit(x) {
   if(ts.isTypeNode(x))return;
-  if(ts.isNewExpression(x)&&!literalSet(x))throw Error('unsupported core constructor '+l);
+  if(ts.isNewExpression(x)&&(promptShard||!literalSet(x)))throw Error('unsupported core constructor '+l);
   if(ts.isCallExpression(x)){
    const e=x.expression;
    if(e.kind===ts.SyntaxKind.ImportKeyword||ts.isElementAccessExpression(e)||ts.isIdentifier(e)&&['require','eval','Function'].includes(e.text))throw Error('unbridged dynamic core invocation '+l);
    if(ts.isPropertyAccessExpression(e)){
     const method=e.name.text,recv=e.expression;
     const builtin=ts.isIdentifier(recv)&&!checker.getSymbolAtLocation(recv)&&((recv.text==='Array'&&method==='from'&&x.arguments.length===2)||(recv.text==='String'&&method==='fromCharCode'&&x.arguments.length===1));
-    if(!builtin&&!literalReceiver(recv,method)&&!parserResult(recv,method)&&!(matchers.has(method)&&expectChain(recv)))throw Error('unsupported core method '+l+':'+e.getText(sf));
+    const matcher=matchers.has(method)&&expectChain(recv);
+    if(promptShard?!(promptSort(x)||matcher):!builtin&&!literalReceiver(recv,method)&&!parserResult(recv,method)&&!matcher)throw Error('unsupported core method '+l+':'+e.getText(sf));
    }else if(!ts.isIdentifier(e)||!(e.text==='expect'||allowed.has(e.text)))throw Error('unapproved direct core invocation '+l+':'+e.getText(sf));
+   else if(promptShard&&!(promptCall(x)||importedCall(x,'vitest','expect')&&x.arguments.length===1))throw Error('unbridged prompt binding or input '+l+':'+e.getText(sf));
   }
   if(ts.isIdentifier(x)){
    if(ts.isPropertyAccessExpression(x.parent)&&x.parent.name===x)return;

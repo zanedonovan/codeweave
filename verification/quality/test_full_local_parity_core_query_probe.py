@@ -79,9 +79,9 @@ class CoreProbeCustody(unittest.TestCase):
             self.assertEqual(R.capture(probe,log,base),first)
     def test_exact_profiles_and_distinct_subject(self):
         p=S.profiles()
-        self.assertEqual([v['count'] for v in p.values()],[23,16,9,11,3])
+        self.assertEqual([v['count'] for v in p.values()],[23,16,9,11,3,22])
         keys={(f,n) for v in p.values() for f,ls in v['sites'].items() for n in ls}
-        self.assertEqual(len(keys),62)
+        self.assertEqual(len(keys),84)
         import route_shards,source_utility_shards
         for other in (E.profiles(),route_shards.profiles(),source_utility_shards.profiles()):
             self.assertFalse(keys & {(f,n) for v in other.values() for f,ls in v['sites'].items() for n in ls})
@@ -109,7 +109,7 @@ class CoreProbeCustody(unittest.TestCase):
             observed,bundles=F.collect_core(None,None,{}, {}, {}, prior,checkpoint=lambda o,b:checkpoint.append((dict(o),tuple(b))))
         self.assertEqual(observed,prior)
         self.assertEqual(set(bundles),set(S.profiles()))
-        self.assertEqual(len(checkpoint),5)
+        self.assertEqual(len(checkpoint),6)
         self.assertTrue(all(o==prior for o,_ in checkpoint))
         self.assertTrue(all(x['status']=='rejected' and 'qualification_error' in x for x in bundles.values()))
 
@@ -162,7 +162,8 @@ for (const invoke of [
   () => new a.default(), () => a.default.initSync(),
   () => new a.ToolHandler(), () => a.deriveProjectNameTokens(),
   () => a.getExploreOutputBudget(), () => a.getExploreBudget(),
-  () => a.scorePathRelevance('path','query',[])
+  () => a.scorePathRelevance('path','query',[]),
+  () => a.planFrontload('/tmp','x'), () => a.findIndexedSubprojectRoots('/tmp')
 ]) assert.throws(invoke,/BROKEN_PORTABLE_ADAPTER_TRANSPORT: unselected core query source API/);
 for (const invoke of [
   () => a.parseQuery('x'), () => a.boundedEditDistance('a','b',2),
@@ -170,12 +171,66 @@ for (const invoke of [
   () => a.extractProseCandidates('x'), () => a.normalizeProseWord('x'),
   () => a.segmentLookupVariants('x'), () => a.isDistinctiveIdentifier('x'),
   () => a.scorePathRelevance('x','y',new Set(['z'])),
-  () => a.scanDynamicDispatch('x','go',1)
+  () => a.scanDynamicDispatch('x','go',1),
+  () => a.hasStructuralKeyword('x'), () => a.extractCodeTokens('x'),
+  () => a.isStructuralPrompt('x')
 ]) assert.throws(invoke,/BROKEN_PORTABLE_ADAPTER_TRANSPORT: native core query failed/);
 """
             (root/"adapter-check.mjs").write_text(script)
             cp=subprocess.run([node,root/"adapter-check.mjs"],cwd=root,env={**os.environ,"TMPDIR":work,"CODEWEAVE_BODY_BINARY":str(root/"absent-probe")},capture_output=True,timeout=30)
             self.assertEqual(cp.returncode,0,cp.stderr.decode(errors="replace"))
+
+    def test_prompt_shard_audit_admits_only_imported_literal_calls_and_token_result_sort(self):
+        # Hosted full-local-parity installs this exact upstream dependency.
+        # Standalone unit runs can supply the same installed reference explicitly.
+        up=Path(os.environ.get('CODEWEAVE_REFERENCE_ROOT',str(L.Q.ROOT/'.full-reference')))
+        if not (up/'node_modules/typescript/package.json').is_file():
+            self.skipTest('pinned original TypeScript dependency not available')
+        node=Path(shutil.which('node'))
+        profile='prompt-intent-shapes'
+        selected=F.selector_rows(profile,up,node)
+        audited=F.core_audit(profile,up,node)
+        self.assertEqual(len(selected),22)
+        self.assertEqual(sum(r['expect_sites'] for r in selected),112)
+        self.assertEqual([r['line'] for r in audited['rows']],S.profiles()[profile]['sites']['frontload-hook'])
+        self.assertTrue(all(c['name'] in {'isStructuralPrompt','hasStructuralKeyword','extractCodeTokens'} and c['arity']==1
+                            for r in audited['rows'] for c in r['calls']))
+        header=(
+            "import { describe, it, expect, beforeEach, afterEach } from 'vitest';\n"
+            "import * as fs from 'fs';\n"
+            "import * as os from 'os';\n"
+            "import * as path from 'path';\n"
+            "import { planFrontload, findIndexedSubprojectRoots, isStructuralPrompt, hasStructuralKeyword, extractCodeTokens } from '../src/directory';\n"
+        )
+        def audit(body,imports=header):
+            source=imports+"it('fixture',()=>{"+body+"});\n"
+            return subprocess.run([node,F.HERE/'core_query_audit.cjs',up],input=json.dumps({
+                'file':'frontload-hook.test.ts','source':source,'lines':[6]}).encode(),
+                capture_output=True,timeout=30)
+        good=audit("expect(extractCodeTokens('x').sort()).toEqual([]);expect(hasStructuralKeyword('x')).toBe(false);")
+        self.assertEqual(good.returncode,0,good.stderr.decode(errors='replace'))
+        self.assertEqual([c['name'] for c in json.loads(good.stdout)['rows'][0]['calls']],
+                         ['extractCodeTokens','hasStructuralKeyword'])
+        for body in (
+            "expect(extractCodeTokens('x').sort((a,b)=>0)).toEqual([]);",
+            "expect(hasStructuralKeyword('x').sort()).toEqual([]);",
+            "expect(['x'].sort()).toEqual([]);expect(hasStructuralKeyword('x')).toBe(false);",
+            "expect(extractCodeTokens('x','y')).toEqual([]);",
+            "expect(extractCodeTokens('x'+'y')).toEqual([]);",
+            "const extractCodeTokens=x=>[];expect(extractCodeTokens('x').sort()).toEqual([]);",
+            "const hasStructuralKeyword=x=>true;expect(hasStructuralKeyword('x')).toBe(true);",
+            "expect(planFrontload('x','y')).toEqual([]);expect(hasStructuralKeyword('x')).toBe(false);",
+            "expect(findIndexedSubprojectRoots('x')).toEqual([]);expect(hasStructuralKeyword('x')).toBe(false);",
+            "expect(fs.readFileSync('x')).toEqual([]);expect(hasStructuralKeyword('x')).toBe(false);",
+        ):
+            with self.subTest(body=body):
+                refused=audit(body)
+                self.assertNotEqual(refused.returncode,0)
+                self.assertIn(b'Error:',refused.stderr)
+        alias=audit("expect(tokens('x')).toEqual([]);",
+                    header.replace('extractCodeTokens }','extractCodeTokens as tokens }'))
+        self.assertNotEqual(alias.returncode,0)
+        self.assertIn(b'aliased core import',alias.stderr)
 
     def test_actual_portable_shim_core_aliases_have_no_source_fallback(self):
         # Exercise the actual shim's setup; deliberately reject the transport,

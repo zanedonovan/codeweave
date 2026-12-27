@@ -1,0 +1,7 @@
+- [x] Pin 22 static original declarations and 112 expect sites, expanding the optional core profile census from 62 to 84 without changing the historical denominator.
+- [x] Implement the three bounded native SDK dispatches, explicit refused discovery imports and strict source binding audit in the existing core probe lane.
+- [x] Implement a reviewed declaration-level eligibility rule for the 22 source-only host-or-policy declarations while retaining the original file bucket, denominator and general rejection of all other host/policy and provider bodies.
+- [x] Run focused and broader verifier checks and actual guarded pristine cargo example and unchanged original/native replay.
+- [x] Run a selected compiling mutation and verify exact restoration.
+- [x] Validate strict OpenSpec and obtain independent final read-only review.
+- [ ] Confirm hosted current-attempt results; no raw parity claim before qualification.

@@ -523,6 +523,76 @@ class RuntimeRegistry(unittest.TestCase):
                 with self.subTest(mode=mode),self.assertRaises((ValueError,KeyError)):
                     self.validate(profile,x,sites,other,subject)
 
+    def test_exact_prompt_declarations_in_host_policy_file_keep_bucket_and_refuse_other_sites(self):
+        # Historical receipt is used only for source identities. All outcomes
+        # below are synthetic runtime-validator fixtures, never evidence.
+        original=json.loads((F.V/'prompt_intent/original-observed.json').read_text())
+        expected=[dict(F.Q.signature(r),condition=None,parameter_id=None,parameter_origin=None)
+                  for r in original['cases'] if r['file']=='frontload-hook.test.ts']
+        profile='prompt-intent-shapes'
+        spec=F.PROFILES[profile]
+        F.validate_manifest(profile,expected)
+        binding={'scope':'candidate-core-query-probe','probe_sha256':'6'*64,'stamp':self.stamp}
+        bundle,sites=self.fixture(profile,expected=expected,subject=binding)
+        for site in sites.values():
+            site['bucket']='host-or-policy'
+            site['title']=site['full_title']
+        accepted,excluded=self.validate(profile,bundle,sites,subject=binding)
+        self.assertEqual(len(accepted),22)
+        self.assertEqual(set(accepted),set(sites))
+        self.assertFalse(excluded)
+        self.assertTrue(all(v['native_raw']=='passed' for v in accepted.values()))
+        import full_local_parity as P
+        self.assertTrue(all(s['bucket']=='host-or-policy' for s in P.report(sites,accepted)['sites']))
+
+        key=('__tests__/frontload-hook.test.ts',141)
+        site=sites[key]
+        self.assertTrue(F.eligible_census_declaration(profile,spec,key,site))
+        self.assertTrue(F.eligible_census_declaration('query-grammar',F.PROFILES['query-grammar'],
+                                                     key,dict(site,bucket='local-primary')))
+        for wrong_profile,wrong_spec,wrong_key,wrong_site in (
+            ('query-grammar',spec,key,site),
+            ('foreign-prompt-profile',spec,key,site),
+            (profile,dict(spec,manifest='0'*64),key,site),
+            (profile,dict(spec,sources={'frontload-hook':'0'*64}),key,site),
+            (profile,dict(spec,subject='archive-cli'),key,site),
+            (profile,dict(spec,sites={'frontload-hook':[43,141]}),key,site),
+            (profile,spec,('__tests__/frontload-hook.test.ts',43),dict(site,line=43)),
+            (profile,spec,('__tests__/segment-vocab.test.ts',141),site),
+            (profile,spec,('__tests__/frontload-hook.test.ts','141'),site),
+            (profile,spec,key,dict(site,bucket='provider-operation')),
+            (profile,spec,key,dict(site,bucket='unknown')),
+            (profile,spec,key,dict(site,source_sha256='0'*64)),
+            (profile,spec,key,dict(site,line=149)),
+            (profile,spec,key,dict(site,dynamic=True)),
+            (profile,spec,key,dict(site,full_title='')),
+            (profile,spec,key,None),
+        ):
+            with self.subTest(profile=wrong_profile,key=wrong_key,site=wrong_site):
+                self.assertFalse(F.eligible_census_declaration(wrong_profile,wrong_spec,wrong_key,wrong_site))
+        for mode in ('provider','wrong-source','unknown','ambiguous','wrong-title','overlap'):
+            changed=copy.deepcopy(sites);other=()
+            if mode=='provider':changed[key]['bucket']='provider-operation'
+            elif mode=='wrong-source':changed[key]['source_sha256']='0'*64
+            elif mode=='unknown':del changed[key]
+            elif mode=='ambiguous':changed[key]['dynamic']=True
+            elif mode=='wrong-title':changed[key]['full_title']='Wrong title'
+            else:other={key}
+            with self.subTest(mode=mode),self.assertRaises(ValueError):
+                self.validate(profile,bundle,changed,other,subject=binding)
+
+        general_profile='core-query-host-test'
+        generic=[dict(file='search-query-parser.test.ts',line=19,title='Synthetic body',expect_sites=1,
+                      condition=None,parameter_id=None,parameter_origin=None)]
+        generic_spec=dict(F.PROFILES['query-grammar'],sites={'search-query-parser':[19]},count=1,
+                          declarations=1,manifest=F.Q.sha(F.canonical(generic)))
+        with patch.dict(F.PROFILES,{general_profile:generic_spec}):
+            ordinary,ordinary_sites=self.fixture(general_profile,expected=generic,subject=binding)
+            self.assertEqual(len(self.validate(general_profile,ordinary,ordinary_sites,subject=binding)[0]),1)
+            ordinary_sites['__tests__/search-query-parser.test.ts',19]['bucket']='host-or-policy'
+            with self.assertRaisesRegex(ValueError,'unknown/provider/overlapping declaration'):
+                self.validate(general_profile,ordinary,ordinary_sites,subject=binding)
+
     def test_import_catalog_new_subject_requires_local_primary_and_real_matchers(self):
         profile='import-catalog-synthetic-test'
         e=[dict(file='resolution.test.ts',line=l,title=t,expect_sites=1,condition=None,parameter_id=None,parameter_origin=None) for l,t in [(534,'Synthetic red'),(556,'Synthetic green'),(578,'Synthetic noassert')]]

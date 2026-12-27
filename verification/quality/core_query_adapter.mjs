@@ -21,3 +21,9 @@ export function scorePathRelevance(path,query,projects){
   return sdk({op:'path',path,query,projects:[...(projects??[])]});
 }
 export const scanDynamicDispatch=(body,language,line)=>sdk({op:'dynamic',body,language,line});
+
+// The unselected project-discovery imports must resolve but never execute.
+export const planFrontload=deny,findIndexedSubprojectRoots=deny;
+export const hasStructuralKeyword=input=>sdk({op:'keyword',input});
+export const extractCodeTokens=input=>sdk({op:'tokens',input});
+export const isStructuralPrompt=input=>sdk({op:'structural',input});
