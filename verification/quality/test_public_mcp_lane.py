@@ -1,8 +1,9 @@
 """Pure synthetic controls; no product or hosted observation here."""
-import copy,json,unittest
+import copy,json,os,subprocess,unittest
 from pathlib import Path
 import public_mcp_lane as L
 import public_mcp_profiles as P
+import public_mcp_extra_manifest as E
 class PublicMcp(unittest.TestCase):
     def row(self):
         title='synthetic title'
@@ -83,6 +84,72 @@ class PublicMcp(unittest.TestCase):
     def test_previous_profiles_remain_exact_and_disjoint(self):
         profiles=P.profiles()
         self.assertEqual({name:spec['declarations'] for name,spec in profiles.items()},
-                         {P.NODE:9,P.EXPLORE:11,P.DYNAMIC:9,P.BUDGET:6})
+                         {P.NODE:9,P.EXPLORE:11,P.DYNAMIC:9,P.BUDGET:6,P.LOOKUP:11,P.ADAPTIVE:7})
         ids=[(file,line) for spec in profiles.values() for file,lines in spec['sites'].items() for line in lines]
         self.assertEqual(len(ids),len(set(ids)))
+
+    def extra_row(self,file,line,slug):
+        policy,full,source=E.fixture((file,line))
+        root,case,row=self.explore_row(file,line,source,slug)
+        node=file==E.LOOKUP
+        row.update(fixturePolicy=policy,fixtureSource=full,pid=1000+line)
+        row['archiveArgs'].extend(['--tools','all'])
+        if node:
+            row['sent'][3]['params']['name']='spannercg_node'
+            frame=json.loads(row['received'][1]);frame['result']['tools']=[{'name':'spannercg_node'}]
+            row['received'][1]=json.dumps(frame)
+            frame=json.loads(row['received'][2]);payload=json.loads(frame['result']['content'][0]['text'])
+            payload['nodes']=[];raw=json.dumps(payload);frame['result']['content'][0]['text']=raw
+            row['response_sha256']=L.sha(raw);row['received'][2]=json.dumps(frame)
+        if (file,line)==(E.ADAPTIVE,333):row['adaptive']='0'
+        row['stdoutBytes']=sum(len(t.encode())+1 for t in row['received'])
+        return root,case,row
+    def test_extra_exact_wire_fixture_and_receipts(self):
+        root,a,x=self.extra_row(E.LOOKUP,109,'a')
+        _,b,y=self.extra_row(E.LOOKUP,117,'b')
+        self.assertEqual(len(self.parse_many(root,[a,b],[x,y])),2)
+        for key,value in [('fixturePolicy',{'include':['**/*.ts'],'exclude':[]}),
+                          ('fixtureSource',{'extra.rs':'a'*64}),('source',{}),('pid',x['pid'])]:
+            with self.subTest(key=key):
+                with self.assertRaises((ValueError,KeyError)):self.parse_many(root,[a,b],[x,dict(y,**{key:value})])
+        _,_,same=self.extra_row(E.LOOKUP,117,'a')
+        with self.assertRaisesRegex(ValueError,'reused lookup publication'):self.parse_many(root,[a,b],[x,same])
+        bad=copy.deepcopy(y);bad['sent'][3]['params']['arguments']['symbol']='run'
+        with self.assertRaisesRegex(ValueError,'semantic invocation'):self.parse_many(root,[a,b],[x,bad])
+    def test_extra_adaptive_single_publication_flag_and_max_files(self):
+        root,a,x=self.extra_row(E.ADAPTIVE,291,'shared')
+        _,b,y=self.extra_row(E.ADAPTIVE,333,'shared')
+        self.assertEqual(len(self.parse_many(root,[a,b],[x,y])),2)
+        with self.assertRaises(ValueError):self.parse_many(root,[a,b],[dict(x,adaptive='0'),y])
+        with self.assertRaises(ValueError):self.parse_many(root,[a,b],[x,dict(y,adaptive='1')])
+        _,_,separate=self.extra_row(E.ADAPTIVE,333,'other')
+        with self.assertRaisesRegex(ValueError,'one original publication'):self.parse_many(root,[a,b],[x,separate])
+        bad=copy.deepcopy(y);bad['sent'][3]['params']['arguments']['maxFiles']=15
+        with self.assertRaisesRegex(ValueError,'semantic invocation'):self.parse_many(root,[a,b],[x,bad])
+    def test_extra_bounded_original_assertion_loops(self):
+        for file,line,static,expanded in [(E.LOOKUP,145,2,3),(E.ADAPTIVE,291,5,13)]:
+            case={'title':'checked','file':file,'line':line,'expect_sites':static}
+            obs={(file,'checked'):{'status':'passed'}}
+            def counts(n):return (json.dumps({'title':'checked','calls':n})+'\n').encode()
+            self.assertEqual(L.augment(obs,counts(expanded),[case])[(file,'checked')]['observed_body_assertion_calls'],expanded)
+            for n in (0,static,expanded+1):
+                with self.assertRaises(ValueError):L.augment(obs,counts(n),[case])
+            self.assertEqual(L.augment({(file,'checked'):{'status':'failed'}},counts(1),[case])[(file,'checked')]['observed_body_assertion_calls'],1)
+    @unittest.skipUnless(os.environ.get('CODEWEAVE_REFERENCE_ROOT'),'pinned upstream unavailable')
+    def test_extra_pinned_source_manifest_and_full_census(self):
+        import fresh_runtime_matrix as F
+        import full_local_parity as V
+        up=Path(os.environ['CODEWEAVE_REFERENCE_ROOT'])
+        census=V.census(up);self.assertEqual(len(census),2920)
+        for profile,count,assertions in [(P.LOOKUP,11,27),(P.ADAPTIVE,7,26)]:
+            rows=F.selector_rows(profile,up,'node')
+            self.assertEqual((len(rows),sum(r['expect_sites'] for r in rows)),(count,assertions))
+            self.assertEqual(len(F.assertion_spans(profile,up,'node',rows)),count)
+            self.assertEqual(len(next(iter(F.public_mcp_audit(profile,up,'node').values()))['rows']),count)
+            for r in rows:
+                ledger=census['__tests__/'+r['file'],r['line']]
+                self.assertEqual((ledger['bucket'],ledger['full_title']),('local-primary',r['title']))
+            spec=P.profiles()[profile];name,=spec['sources'];raw=(up/'__tests__'/(name+'.test.ts')).read_text()
+            for source,sites in [(raw+'\n',spec['sites'][name]),(raw,spec['sites'][name][1:])]:
+                result=subprocess.run(['node',F.HERE/'public_mcp_extra_audit.cjs',up],input=json.dumps({'file':name+'.test.ts','source':source,'lines':sites}),capture_output=True,text=True)
+                self.assertNotEqual(result.returncode,0)

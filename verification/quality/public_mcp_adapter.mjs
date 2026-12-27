@@ -70,10 +70,17 @@ function heldDb(graph){
 }
 export default class Graph{
     static initSync(root){return new Graph(root)} // Original pinned initSync accepts only root.
-    constructor(root){
+    constructor(root,policy){
+        if(policy!==undefined){
+            need(Object.getPrototypeOf(policy)===Object.prototype&&Object.keys(policy).join(',')==='config'&&
+                policy.config&&Object.getPrototypeOf(policy.config)===Object.prototype&&Object.keys(policy.config).join(',')==='include,exclude'&&
+                ['**/*.rs','src/**/*.ts','**/*.ts'].some(x=>equal(policy.config.include,[x]))&&equal(policy.config.exclude,[]),'unsupported fixture policy');
+            this.policy=policy.config;
+        }
         this.root=root;need(local(root,fs.realpathSync(os.tmpdir())),'wrong fixture');
         this.tmp=fs.mkdtempSync(path.join(os.tmpdir(),'public-mcp-db-'));
         this.db=path.join(this.tmp,'index.sqlite');this.args=['--db',this.db,'--repo',REPO];
+        if(this.policy)fs.writeFileSync(path.join(root,'spannercg.json'),JSON.stringify(this.policy),{flag:'wx'});
     }
     async indexAll(){
         this.files=inventory(this.root);
@@ -81,16 +88,17 @@ export default class Graph{
         this.revision=this.publish.value.revision;
         need(this.publish.value.repo===REPO&&this.publish.value.published===true&&typeof this.revision==='string'&&this.revision.length>0,'unpublished index');
         this.initial=heldDb(this);
-        need(equal(this.initial.files,this.files)&&this.initial.repo.length===1&&this.initial.repo[0].revision===this.revision,'source/publication mismatch');
+        this.admitted=this.policy?Object.fromEntries(Object.entries(this.files).filter(([f])=>this.policy.include[0]==='**/*.rs'?f.endsWith('.rs'):f.endsWith('.ts')&&(!this.policy.include[0].startsWith('src/')||f.startsWith('src/')))):this.files;
+        need(equal(this.initial.files,this.admitted)&&this.initial.repo.length===1&&this.initial.repo[0].revision===this.revision,'source/publication mismatch');
     }
     close(){this.destroy()}
     destroy(){need(local(this.tmp,fs.realpathSync(os.tmpdir())),'foreign DB cleanup');fs.rmSync(this.tmp,{recursive:true,force:true})}
 }
-function validArgs(name,args){
+function validArgs(name,args,policy){
     need(args&&Object.getPrototypeOf(args)===Object.prototype,'invalid arguments');
     const keys=Object.keys(args);
     const str=x=>typeof x==='string'&&x.length>0&&Buffer.byteLength(x)<=4096&&!x.includes('\0');
-    if(name==='spannercg_explore'){need(keys.length===1&&str(args.query),'unsupported explore argument');return}
+    if(name==='spannercg_explore'){need(str(args.query)&&(keys.length===1||policy&&keys.length===2&&keys.includes('maxFiles')&&[12,15].includes(args.maxFiles)),'unsupported explore argument');return}
     need(name==='spannercg_node'&&keys.every(k=>['file','symbol','offset','limit','symbolsOnly','includeCode'].includes(k))&&(str(args.file)||str(args.symbol)),'unsupported node argument');
     for(const k of ['file','symbol'])if(k in args)need(str(args[k]),'invalid node argument');
     for(const k of ['symbolsOnly','includeCode'])if(k in args)need(typeof args[k]==='boolean','invalid node flag');
@@ -103,9 +111,12 @@ export const scanDynamicDispatch=denyPrivate,getExploreOutputBudget=denyPrivate,
 export class ToolHandler{
     constructor(graph){need(graph instanceof Graph,'foreign graph');this.graph=graph}
     async execute(name,args){
-        validArgs(name,args);const g=this.graph;
+        const g=this.graph;validArgs(name,args,g.policy);
         need(g.initial&&equal(inventory(g.root),g.files)&&equal(heldDb(g),g.initial),'changed source/publication');
-        const argv=[...g.args,'serve','--mcp',...(name==='spannercg_node'?['--tools','all']:[])];
+        const all=name==='spannercg_node'||g.policy&&name==='spannercg_explore';
+        const argv=[...g.args,'serve','--mcp',...(all?['--tools','all']:[])];
+        const adaptive=process.env.SPANNERCG_ADAPTIVE_EXPLORE;
+        need(adaptive===undefined||g.policy&&name==='spannercg_explore'&&adaptive==='0','unexpected adaptive env');
         const lineNumbers=process.env.SPANNERCG_EXPLORE_LINENUMS;
         need(lineNumbers===undefined||lineNumbers==='0','unexpected line-number env');
         const p=spawn(binary,argv,{stdio:['pipe','pipe','pipe'],env:{...process.env}});
@@ -137,7 +148,7 @@ export class ToolHandler{
             send({id:2,method:'tools/list',params:{}});
             const listed=await read(2);
             need(Array.isArray(listed.tools)&&new Set(listed.tools.map(t=>t.name)).size===listed.tools.length&&listed.tools.some(t=>t.name===name),'missing/duplicate public tool');
-            if(name==='spannercg_explore')need(listed.tools.length===1,'unexpected default catalog');
+            if(!all)need(listed.tools.length===1,'unexpected default catalog');
             send({id:3,method:'tools/call',params:{name,arguments:args}});
             result=await read(3);
             need(result.isError!==true&&Array.isArray(result.content)&&result.content.length===1&&result.content[0].type==='text'&&typeof result.content[0].text==='string','non-data MCP response');
@@ -149,9 +160,10 @@ export class ToolHandler{
             need(!timed&&!over&&!inputError&&!exit.error&&exit.code===0&&exit.signal===null,'unclean MCP stdio lifecycle');
         }
         if(error)throw error;
+        need(process.env.SPANNERCG_ADAPTIVE_EXPLORE===adaptive,'adaptive env changed during session');
         need(process.env.SPANNERCG_EXPLORE_LINENUMS===lineNumbers,'line-number env changed during session');
         need(equal(inventory(g.root),g.files)&&equal(heldDb(g),g.initial),'response publication drift');
-        writeTrace({title:currentTitle(),sourceRoot:g.root,db:g.db,source:g.files,publication:g.publish,
+        writeTrace({title:currentTitle(),sourceRoot:g.root,db:g.db,source:g.admitted,publication:g.publish,...(g.policy?{fixturePolicy:g.policy,fixtureSource:g.files}:{}),...(adaptive===undefined?{}:{adaptive}),
             pid:p.pid,executable:binary,revision:g.revision,persistedBefore:g.initial,persistedAfter:heldDb(g),archiveArgs:argv,sent,received,stderr:Buffer.concat(stderr).toString('utf8'),stdoutBytes,stderrBytes,rc:0,
             response_sha256:hash(result.content[0].text),...(lineNumbers===undefined?{}:{lineNumbers})});
         return result;

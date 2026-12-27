@@ -5,8 +5,10 @@ from pathlib import Path
 import context_archive_lane as CL
 import library_probe as L
 import public_mcp_profiles as P
+import public_mcp_extra_manifest as E
 
 REQUESTS={
+ **E.REQUESTS,
  ('node-file-view.test.ts',66):{'file':'b.ts'},
  ('node-file-view.test.ts',76):{'file':'a.ts'},
  ('node-file-view.test.ts',82):{'file':'big.ts','offset':1000,'limit':3},
@@ -49,8 +51,12 @@ def environment(root):
     if root.name=='native':out['PUBLIC_MCP_TRACE']=str(root/P.TRACE_NAME)
     return out
 def augment(observations,raw,expected):
-    ceilings=[dict(r,expect_sites=r['expect_sites']+P.HELPER_ASSERTIONS.get((r['file'],r['line']),0)) for r in expected]
+    ceilings=[dict(r,expect_sites=E.EXPANDED.get((r['file'],r['line']),r['expect_sites'])+P.HELPER_ASSERTIONS.get((r['file'],r['line']),0)) for r in expected]
     rows=CL.augment(observations,raw,ceilings)
+    for r in expected:
+        k=(r['file'],r['title']);key=(r['file'],r['line'])
+        if key in E.REQUESTS and rows[k]['status']=='passed':
+            need(rows[k]['observed_assertion_calls']==E.EXPANDED.get(key,r['expect_sites']),'incomplete passed extra original body')
     helper={(r['file'],r['title']):P.HELPER_ASSERTIONS.get((r['file'],r['line']),0) for r in expected}
     return {k:dict(row,observed_body_assertion_calls=max(0,row['observed_assertion_calls']-helper[k]),
         asserted=row['observed_assertion_calls']>helper[k]) for k,row in rows.items()}
@@ -71,21 +77,37 @@ def trace(raw,expected,root):
     """Match exact actual wire frames and source/revision, not asserted answers."""
     wanted={r['title']:r for r in expected}
     need(len(wanted)==len(expected),'duplicate public MCP title')
-    result={};dynamic_roots=set();dynamic_dbs=set();budget_subject=None
+    result={};dynamic_roots=set();dynamic_dbs=set();budget_subject=None;lookup_roots=set();lookup_dbs=set();adaptive_subject=None;extra_pids=set()
     for row in decode(raw):
         title=row['title'];need(title in wanted and title not in result,'duplicate/foreign public MCP call')
         case=wanted[title];key=(case['file'],case['line'])
-        name='spannercg_node' if key[0]=='node-file-view.test.ts' else 'spannercg_explore'
+        name='spannercg_node' if key[0] in ('node-file-view.test.ts',E.LOOKUP) else 'spannercg_explore'
+        extra=key in E.REQUESTS
+        all_tools=name=='spannercg_node' or extra
+        expected_adaptive=key==(E.ADAPTIVE,333)
         expected_flag=key==('explore-output-budget.test.ts',230)
         need(set(row)==({'title','sourceRoot','db','source','publication','revision','persistedBefore','persistedAfter',
-            'archiveArgs','sent','received','stderr','stdoutBytes','stderrBytes','rc','response_sha256','pid','executable'}|({'lineNumbers'} if expected_flag else set())),'unexpected public MCP trace fields')
+            'archiveArgs','sent','received','stderr','stdoutBytes','stderrBytes','rc','response_sha256','pid','executable'}|({'lineNumbers'} if expected_flag else set())|({'fixturePolicy','fixtureSource'} if extra else set())|({'adaptive'} if expected_adaptive else set())),'unexpected public MCP trace fields')
         if expected_flag:need(row['lineNumbers']=='0','wrong original line-number flag')
+        if expected_adaptive:need(row['adaptive']=='0','wrong original adaptive flag')
         need(type(row['pid']) is int and row['pid']>0 and row['executable']==str(root.parent/'codeweave'),'foreign session executable or pid')
         db=row['db'];src=row['sourceRoot']
         need(private_path(db,root/'temp') and private_path(src,root/'temp') and Path(db).name=='index.sqlite' and not Path(db).is_relative_to(Path(src)),'foreign source or DB')
         need(valid_source(row['source']) and isinstance(row['revision'],str) and row['revision'].startswith('cg1-ast:'),'invalid source/revision')
         saved={'repo':[{'revision':row['revision']}],'files':row['source']}
         need(row['persistedBefore']==row['persistedAfter']==saved,'changed persisted source/revision')
+        if extra:
+            policy,full,admitted=E.fixture(key)
+            need(row['fixturePolicy']==policy and row['fixtureSource']==full and row['source']==admitted,'wrong exact extra fixture/policy')
+            need(row['pid'] not in extra_pids,'reused extra session pid')
+            extra_pids.add(row['pid'])
+            if key[0]==E.LOOKUP:
+                need(db not in lookup_dbs and src not in lookup_roots,'reused lookup publication')
+                lookup_dbs.add(db);lookup_roots.add(src)
+            else:
+                identity=(db,src,row['revision'],row['source'],row['publication'])
+                if adaptive_subject is None:adaptive_subject=identity
+                need(adaptive_subject==identity,'adaptive cases did not share the one original publication')
         if key[0]=='dynamic-boundaries.test.ts':
             need(set(row['source'])==DYNAMIC_FILES[key[1]] and db not in dynamic_dbs and src not in dynamic_roots,'wrong or reused dynamic fixture')
             dynamic_dbs.add(db);dynamic_roots.add(src)
@@ -97,7 +119,7 @@ def trace(raw,expected,root):
         prefix=['--db',db,'--repo','controlled']
         pub=row['publication'];need(set(pub)=={'argv','stdout','stderr','rc','value'} and type(pub['rc']) is int and pub['rc']==0 and pub['argv']==[*prefix,'--json','index',src],'wrong actual index invocation')
         need(L.unique_json(pub['stdout'].encode())==pub['value'] and pub['value']['revision']==row['revision'] and pub['value']['repo']=='controlled' and pub['value']['published'] is True,'wrong actual index publication')
-        need(row['archiveArgs']==[*prefix,'serve','--mcp',*(['--tools','all'] if name=='spannercg_node' else [])],'wrong native profile')
+        need(row['archiveArgs']==[*prefix,'serve','--mcp',*(['--tools','all'] if all_tools else [])],'wrong native profile')
         want=[{'jsonrpc':'2.0','id':1,'method':'initialize','params':{'protocolVersion':'2025-11-25','capabilities':{},'clientInfo':{'name':'public-navigation-replay','version':'1'}}},
               {'jsonrpc':'2.0','method':'notifications/initialized'},
               {'jsonrpc':'2.0','id':2,'method':'tools/list','params':{}},
@@ -108,11 +130,13 @@ def trace(raw,expected,root):
             need(r.get('jsonrpc')=='2.0' and type(r.get('id')) is int and r['id']==i and 'result' in r and 'error' not in r,'wrong response identity')
         need(messages[0]['result']['protocolVersion']=='2025-11-25','wrong actual protocol')
         tools=messages[1]['result']['tools'];names=[x['name'] for x in tools]
-        need(len(names)==len(set(names)) and name in names and (name!='spannercg_explore' or names==[name]),'wrong actual catalog')
+        need(len(names)==len(set(names)) and name in names and (all_tools or names==[name]),'wrong actual catalog')
         answer=messages[2]['result'];content=answer['content']
         need(answer.get('isError') is not True and len(content)==1 and content[0]['type']=='text','missing actual result')
         payload=content[0]['text'];data=L.unique_json(payload.encode())
         need(sha(payload)==row['response_sha256'] and isinstance(data,dict) and data['repo']=='controlled' and data['revision']==row['revision'] and len(data)>2,'foreign/empty response')
+        if key[0]==E.LOOKUP and key[1] not in (166,218):
+            need(isinstance(data.get('nodes'),list),'missing actual native lookup nodes')
         need(type(row['rc']) is int and row['rc']==0 and type(row['stdoutBytes']) is int and
              row['stdoutBytes']==sum(len(t.encode())+1 for t in row['received']) and
              type(row['stderrBytes']) is int and row['stderrBytes']==len(row['stderr'].encode()),'unclean/extra MCP stream')
