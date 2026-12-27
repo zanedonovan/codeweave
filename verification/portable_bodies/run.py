@@ -33,11 +33,24 @@ def pinned_tests(upstream, revision, files=FILES):
     return {f: git("cat-file","blob",f"{revision}:__tests__/{f}.test.ts") for f in files}
 
 
-def checked_cases(result, code, stderr, base, expected_count=14, files=FILES):
+def suite_file(suite, files, suite_root=None):
+    if suite_root is None:
+        return Path(suite["name"]).name
+    if not suite_root.is_absolute() or ".." in suite_root.parts:
+        raise ValueError("invalid exact suite root")
+    if any(not re.fullmatch(r"[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9_-]+)*",f) for f in files):
+        raise ValueError("invalid exact suite selection")
+    allowed={str(suite_root/(f+".test.ts")):f+".test.ts" for f in files}
+    if suite["name"] not in allowed:
+        raise ValueError("wrong exact reporter suite path")
+    return allowed[suite["name"]]
+
+
+def checked_cases(result, code, stderr, base, expected_count=14, files=FILES, *, suite_root=None):
     cases = {}
     seen = set()
     for suite in result["testResults"]:
-        file = Path(suite["name"]).name
+        file = suite_file(suite,files,suite_root)
         if file in seen: raise ValueError(f"duplicate suite: {file}")
         seen.add(file)
         if suite.get("message") or suite.get("errors"):

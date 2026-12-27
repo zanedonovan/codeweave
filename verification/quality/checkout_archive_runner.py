@@ -20,5 +20,9 @@ def run(up,exe,rows,profile):
         b=lane.lane(root,up,subject,True,p,pattern=pattern,expected=rows,profile=profile)
         if set(a)!=keys or set(b)!=keys or lane.base.pinned_tests(up,lane.base.PIN,tuple(spec['sources']))!=p or L.held_digest(subject,L.PROBE_LIMIT)!=digest:
             raise ValueError('changed checkout source/subject selection')
-        return {'upstream':lane.base.PIN,'binary_sha256':digest,'source_sha256':{k:hashlib.sha256(v).hexdigest() for k,v in p.items()},
+        built={}
+        if spec.get('requires_reference_build'):
+            built={'package_sha256':hashlib.sha256((up/'package.json').read_bytes()).hexdigest(),
+                   'reference_launcher_sha256':hashlib.sha256((up/'dist/bin/codegraph.js').read_bytes()).hexdigest()}
+        return {'upstream':lane.base.PIN,**built,'binary_sha256':digest,'source_sha256':{k:hashlib.sha256(v).hexdigest() for k,v in p.items()},
             'scope':spec['scope'],'cases':[dict(**r,reference=a[r['file'],r['title']],rust=b[r['file'],r['title']]) for r in rows]}

@@ -29,6 +29,7 @@ class RuntimeRegistry(unittest.TestCase):
         self.member={'member_sha256':'5'*64};self.fence='a'*64
         self.drivers={v:'b'*64 for v in set().union(*(p['copies'].values() for p in F.PROFILES.values()))}
         self.drivers['project_config/launcher.cjs']=F.Q.sha(self.config_launcher)
+        self.drivers['batch_reads/status.cjs']=F.Q.digest(F.V/'batch_reads/status.cjs')
         self.drivers['quality/public-mcp-state.mjs']=F.Q.digest(F.HERE/'public-mcp-state.mjs')
 
     def fixture(self,profile,failures=None,expected=None,matchers=None,subject=None,context_calls=None,worktree_log=None,public_mcp_log=None):
@@ -84,11 +85,12 @@ class RuntimeRegistry(unittest.TestCase):
                 raw['public-mcp-state.mjs']=(F.HERE/'public-mcp-state.mjs').read_bytes()
                 if label=='native':raw[F.MP.TRACE_NAME]=public_mcp_log
             fixture=None
-            if profile=='project_config':
+            if spec.get('requires_reference_build'):
+                launcher=(F.V/spec['launcher']).read_bytes() if spec.get('launcher') else self.config_launcher
                 raw['fixture.package.json']=self.config_package;fixture={'package_sha256':F.Q.sha(self.config_package)}
                 if label=='reference':fixture['reference_dist_link']=str(self.up/'dist')
                 else:
-                    raw.update({'fixture.launcher.cjs':self.config_launcher,'fixture.launcher.package.json':F.CONFIG_LAUNCHER_PACKAGE});fixture.update(launcher_sha256=F.Q.sha(self.config_launcher),launcher_package_sha256=F.Q.sha(F.CONFIG_LAUNCHER_PACKAGE))
+                    raw.update({'fixture.launcher.cjs':launcher,'fixture.launcher.package.json':F.CONFIG_LAUNCHER_PACKAGE});fixture.update(launcher_sha256=F.Q.sha(launcher),launcher_package_sha256=F.Q.sha(F.CONFIG_LAUNCHER_PACKAGE))
             lanes.append(dict(label=label,cwd=str(root),argv=argv,**{F.copy_key(profile):F.binding_hash(profile,binding)},ownership=dict(actual_rc=rc,timed_out=False,leader_identity={'pid':pid},ownership_verified=True,adopted=[],owned_drain=True),
                               copied_driver_sha256={k:self.drivers[v] for k,v in spec['copies'].items()} if label=='native' else {},raw={k:encoded(v) for k,v in raw.items()}))
             if fixture is not None:lanes[-1]['project_config_fixture']=fixture
@@ -96,7 +98,7 @@ class RuntimeRegistry(unittest.TestCase):
             if F.is_context(profile):lanes[-1]['context_environment']=F.CL.environment(root,'default')
             if F.is_public_mcp(profile):
                 lanes[-1].update(public_mcp_environment=F.ML.environment(root),public_mcp_member_path=str(root.parent/'codeweave'),public_mcp_state_sha256=self.drivers['quality/public-mcp-state.mjs'])
-            if F.is_checkout(profile):lanes[-1].update(checkout_environment=F.XL.environment(root,F.is_worktree(profile)),checkout_member_path=str(root.parent/'codeweave'))
+            if F.is_checkout(profile):lanes[-1].update(checkout_environment=F.XL.environment(root,F.is_worktree(profile),spec.get('publication_role')),checkout_member_path=str(root.parent/'codeweave'))
             if F.is_navigation_mixed(profile):
                 graph=root.parent/'graph-query-probe' if label=='native' else None
                 lanes[-1]['graph_environment']=F.GL.environment(root,graph)
@@ -108,7 +110,7 @@ class RuntimeRegistry(unittest.TestCase):
                 lanes[-1]['scip_member_path']=str(root.parent/'codeweave')
                 if probe is not None:lanes[-1].update(copied_scip_probe_path=str(probe),copied_scip_probe_sha256=F.scip_hash(binding,self.stamp))
             base=F.load('test_runtime_lane',F.V/'portable_bodies/run.py')
-            raw_maps[label]=base.checked_cases(result,rc,'',root.parent,len(expected),tuple(spec['sources']))
+            raw_maps[label]=base.checked_cases(result,rc,'',root.parent,len(expected),tuple(spec['sources']),suite_root=root/'__tests__' if spec.get('exact_nested_paths') else None)
             if F.is_context(profile):raw_maps[label]=F.CL.augment(raw_maps[label],raw[F.CP.COUNT_NAME],expected)
             if F.is_navigation_mixed(profile):raw_maps[label]=F.GL.augment(raw_maps[label],raw[F.GP.COUNT_NAME],expected)
             if F.is_scip_inspection(profile):raw_maps[label]=F.SL.augment(raw_maps[label],raw[F.SP.COUNT_NAME],expected)
@@ -128,7 +130,7 @@ class RuntimeRegistry(unittest.TestCase):
                 rows.append(dict(**r,reference=raw_maps['reference'][k],rust=nat))
         bundle=dict(profile=profile,stamp=self.stamp,**{F.binding_key(profile):binding},status='complete',input_before=self.fence,input_after=self.fence,
                     expected=expected,assertion_spans=spans,driver_sha256=self.drivers,report={'upstream':F.Q.PIN,F.report_key(profile):F.binding_hash(profile,binding),'cases':rows},lanes=lanes)
-        if profile=='project_config':
+        if spec.get('requires_reference_build'):
             bundle['reference_build']=self.build;bundle['report'].update(package_sha256=F.Q.sha(self.config_package),reference_launcher_sha256=self.build['dist_files']['bin/codegraph.js']['sha256'])
         if F.is_extraction(profile):
             bundle['extraction_audit']={'synthetic':True};bundle['report'].update(source_sha256=spec['sources']['extraction'],scope='candidate-library-probe (not packaged CLI)')
@@ -156,7 +158,7 @@ class RuntimeRegistry(unittest.TestCase):
 
     def validate(self,profile,bundle,sites,other=(),subject=None):
         with patch.object(F,'input_fence',return_value=self.fence),patch.object(F,'driver_hashes',return_value=self.drivers),patch.object(F,'assertion_spans',return_value=bundle['assertion_spans']),patch.dict(F.PACKAGE,{'package.json':F.Q.sha(self.config_package)}),patch.object(F,'extraction_audit',return_value={'synthetic':True}),patch.object(F,'graph_audit',return_value={'synthetic':True}),patch.object(F,'route_audit',return_value={'synthetic':True}),patch.object(F,'utility_audit',return_value={'synthetic':True}),patch.object(F,'core_audit',return_value={'synthetic':True}),patch.object(F,'import_catalog_audit',return_value={'synthetic':True}),patch.object(F,'context_audit',return_value={'synthetic':True}),patch.object(F,'navigation_mixed_audit',return_value={'synthetic':True}),patch.object(F,'scip_inspection_audit',return_value={'synthetic':True}),patch.object(F,'checkout_audit',return_value={'synthetic':True}),patch.object(F,'public_mcp_audit',return_value={'synthetic':True}):
-            return F.validate(bundle,profile=profile,stamp=self.stamp,member=subject if F.is_probe(profile) or F.is_navigation_mixed(profile) or F.is_scip_inspection(profile) else self.member,sites=sites,other=other,up=self.up,exe=self.exe,reference_build=self.build if profile=='project_config' else None,graph_exe=self.exe if F.is_navigation_mixed(profile) else None,scip_exe=self.exe if F.is_scip_inspection(profile) else None)
+            return F.validate(bundle,profile=profile,stamp=self.stamp,member=subject if F.is_probe(profile) or F.is_navigation_mixed(profile) or F.is_scip_inspection(profile) else self.member,sites=sites,other=other,up=self.up,exe=self.exe,reference_build=self.build if F.PROFILES[profile].get('requires_reference_build') else None,graph_exe=self.exe if F.is_navigation_mixed(profile) else None,scip_exe=self.exe if F.is_scip_inspection(profile) else None)
 
     def test_public_mcp_role_binds_actual_trace_and_rejects_foreign_receipts(self):
         from test_public_mcp_lane import PublicMcp
@@ -288,6 +290,51 @@ class RuntimeRegistry(unittest.TestCase):
                 elif fault=='wrong-audit':x['checkout_audit']={'synthetic':False}
                 with self.subTest(fault=fault),self.assertRaises((ValueError,KeyError)):self.validate(profile,x,s)
             with self.assertRaises(ValueError):self.validate(profile,b,s,other={('__tests__/sync.test.ts',603):{}})
+
+    def test_publication_nested_and_status_raw_qualification(self):
+        for role,file,lines in (('pipeline','integration/full-pipeline',[93,187]),('status','status-json',[64,81])):
+            profile='publication-'+role+'-synthetic'
+            filename=file+'.test.ts'
+            expected=[dict(file=filename,line=l,title=t,expect_sites=2,condition=None,parameter_id=None,parameter_origin=None)
+                      for l,t in zip(lines,['Synthetic pass','Synthetic second'])]
+            spec=dict(F.PROFILES['publication-'+role],sites={file:lines},count=2,declarations=2,
+                      manifest=F.Q.sha(F.canonical(sorted(expected,key=lambda x:(x['file'],x['title'])))))
+            matchers={(filename,r['line']):[{'matcher_start':[r['line']+1,5],'matcher_end':[r['line']+1,12]}] for r in expected}
+            frame=f'/tmp/runtime-fixture/native/__tests__/{filename}:{lines[1]+1}:5'
+            message=('CHECKOUT_CLI_NONZERO: exit 1: actual parse refusal' if role=='pipeline' else 'AssertionError: expected 0.1.0 to be 0.1.19')+'\n at '+frame
+            with patch.dict(F.PROFILES,{profile:spec}):
+                b,sites=self.fixture(profile,{'Synthetic second':message},expected,matchers,
+                    context_calls={('native','Synthetic second'):0} if role=='pipeline' else None)
+                accepted,excluded=self.validate(profile,b,sites)
+                first=('__tests__/'+filename,lines[0]);second=('__tests__/'+filename,lines[1])
+                self.assertEqual(accepted[first]['native_raw'],'passed')
+                if role=='pipeline':
+                    self.assertEqual(set(excluded),{second})
+                    self.assertEqual(excluded[second][0]['qualification_reason'],'checkout CLI nonzero exit; product disposition unqualified')
+                else:
+                    self.assertEqual(accepted[second]['native_raw'],'failed')
+                    self.assertFalse(excluded)
+                # Passing one of two expected sites is not a qualified pair.
+                # Exercise each lane independently; retain the genuine early red.
+                for lane in ('reference','native'):
+                    short,short_sites=self.fixture(profile,{'Synthetic second':message},expected,matchers,
+                        context_calls={(lane,'Synthetic pass'):1,('native','Synthetic second'):0 if role=='pipeline' else 1})
+                    partial,unqualified=self.validate(profile,short,short_sites)
+                    self.assertNotIn(first,partial)
+                    self.assertEqual(unqualified[first][0]['qualification_reason'],'incomplete observed publication assertions in passing body')
+                    if role=='status':self.assertEqual(partial[second]['native_raw'],'failed')
+                    else:self.assertEqual(unqualified[second][0]['qualification_reason'],'checkout CLI nonzero exit; product disposition unqualified')
+                x=copy.deepcopy(b);x['lanes'][1]['checkout_environment']['P238_PROFILE']='foreign'
+                with self.assertRaises(ValueError):self.validate(profile,x,sites)
+                x=copy.deepcopy(b);reporter=json.loads(F.unblob(x['lanes'][1]['raw']['result.json']))
+                reporter['testResults'][0]['name']='/tmp/runtime-fixture/reference/__tests__/'+filename
+                x['lanes'][1]['raw']['result.json']=encoded(F.canonical(reporter))
+                with self.assertRaises(ValueError):self.validate(profile,x,sites)
+                if role=='status':
+                    x=copy.deepcopy(b);x['lanes'][1]['raw']['fixture.launcher.cjs']=encoded(self.config_launcher)
+                    with self.assertRaises(ValueError):self.validate(profile,x,sites)
+                    x=copy.deepcopy(b);x['reference_build']=None
+                    with self.assertRaises(ValueError):self.validate(profile,x,sites)
 
     def test_mixed_graph_qualification_requires_both_subjects_and_positive_assertions(self):
         profile='mixed-graph-synthetic'

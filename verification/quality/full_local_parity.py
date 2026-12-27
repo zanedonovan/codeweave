@@ -300,7 +300,7 @@ def main():
             result.update(report(sites,rows));result['bounded_paired_declarations']=len(rows)
             save_checkpoint(a.out,result)
         try:
-            observed,sync_bundles=fresh_runtime_matrix.collect_checkout_sync(a.upstream,a.binary,binding,stamp,sites,observed,checkpoint=checkout_sync_checkpoint)
+            observed,sync_bundles=fresh_runtime_matrix.collect_checkout_sync(a.upstream,a.binary,binding,stamp,sites,observed,checkpoint=checkout_sync_checkpoint,reference_build=reference_build)
             result['fresh_checkout_sync']=sync_bundles
         except (ValueError,TypeError,KeyError,OSError,RuntimeError,AssertionError,subprocess.SubprocessError) as error:
             result['fresh_checkout_sync_error']=str(error)

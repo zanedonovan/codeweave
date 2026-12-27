@@ -38,6 +38,7 @@ class CheckoutArchive(unittest.TestCase):
         with tempfile.TemporaryDirectory() as work:
             root=Path(work);up=root/'upstream';up.mkdir();(up/'src').mkdir();(up/'node_modules').mkdir()
             (up/'src'/'never-read').write_text('upstream fixture')
+            (up/'package.json').write_text('{}');(up/'dist').mkdir()
             for profile,spec in XP.profiles().items():
                 file,=spec['sources']
                 for native in (False,True):
@@ -54,6 +55,12 @@ class CheckoutArchive(unittest.TestCase):
                         self.assertEqual(env['CHECKOUT_ASSERTIONS'],str(lane/XP.COUNT_NAME))
                         cfg=json.loads((lane/'vitest.config.mjs').read_text().removeprefix('export default '))
                         self.assertEqual(cfg['resolve']['alias'],[{'find':a,'replacement':str(lane/'adapter.mjs')} for a in spec['aliases']] if native else [])
+                        self.assertEqual(env.get('P238_PROFILE'),spec.get('publication_role'))
+                        if spec.get('requires_reference_build'):
+                            self.assertEqual((lane/'package.json').read_bytes(),(up/'package.json').read_bytes())
+                            if native:
+                                self.assertEqual((lane/'dist/bin/codegraph.js').read_bytes(),(F.V/spec['launcher']).read_bytes())
+                            else:self.assertEqual((lane/'dist').resolve(),up/'dist')
                         if native:
                             for target,source in spec['copies'].items():self.assertEqual((lane/target).read_bytes(),(F.V/source).read_bytes())
                         return subprocess.CompletedProcess(argv,1,b'',b'synthetic refusal')
@@ -99,5 +106,26 @@ assert.throws(()=>invoke([]),/^Error: BROKEN_CHECKOUT_TRANSPORT/);
         with tempfile.TemporaryDirectory() as work:
             root=Path(work);d=root/'__tests__';d.mkdir()
             for profile,spec in XP.profiles().items():
-                file,=spec['sources'];(d/(file+'.test.ts')).write_text('unreviewed')
+                file,=spec['sources'];target=d/(file+'.test.ts');target.parent.mkdir(parents=True,exist_ok=True);target.write_text('unreviewed')
                 with self.assertRaises(ValueError):F.checkout_audit(profile,root,Path('/nonexistent/node'))
+    def test_publication_profile_identity_and_nested_reporter(self):
+        for role,file,source,lines,manifest,audit,aliases,scope in XP.PUBLICATION_PROFILES:
+            name='publication-'+role;p=XP.profiles()[name]
+            self.assertTrue(F.is_checkout_sync(name))
+            self.assertEqual(p['sources'],{file:source});self.assertEqual(p['sites'],{file:lines})
+            self.assertEqual(p['manifest'],manifest);self.assertEqual(p['publication_audit'],audit)
+            self.assertEqual(p['exact_nested_paths'],role=='pipeline')
+            self.assertEqual(bool(p.get('requires_reference_build')),role=='status')
+            for other,spec in F.PROFILES.items():
+                if other!=name:self.assertFalse(set((file,l) for l in lines)&{(f,l) for f,ll in spec.get('sites',{}).items() for l in ll})
+        root=Path('/private/native/__tests__');files=('integration/full-pipeline',)
+        exact=str(root/'integration/full-pipeline.test.ts')
+        self.assertEqual(XL.base.suite_file({'name':exact},files,root),'integration/full-pipeline.test.ts')
+        for foreign in ('full-pipeline.test.ts',str(root/'full-pipeline.test.ts'),exact.replace('/native/','/reference/'),exact.replace('/integration/','/other/')):
+            with self.assertRaises(ValueError):XL.base.suite_file({'name':foreign},files,root)
+        with self.assertRaises(ValueError):XL.base.suite_file({'name':exact},('../full-pipeline',),root)
+        frames=[f'AssertionError: test\n    at callback ({exact}:193:20)']
+        self.assertEqual(F.first_original_frame(frames,nested=True),dict(path=exact,file='integration/full-pipeline.test.ts',line=193,column=20))
+        self.assertIsNone(F.first_original_frame(frames))
+        foreign=str(root/'foreign.test.ts')
+        self.assertEqual(F.first_original_frame([f'AssertionError: test\n    at callback ({foreign}:1:2)\n    at callback ({exact}:193:20)'],nested=True)['path'],foreign)

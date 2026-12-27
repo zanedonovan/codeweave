@@ -190,8 +190,10 @@ def context_audit(profile,up,node):
 def checkout_audit(profile,up,node):
     spec=PROFILES[profile];file,=spec['sources'];raw=(up/'__tests__'/(file+'.test.ts')).read_bytes()
     Q.need(Q.sha(raw)==spec['sources'][file],'wrong checkout audit source')
-    audit='worktree_archive_audit.cjs' if is_worktree(profile) else 'checkout_archive_audit.cjs'
-    return json.loads(subprocess.check_output([node,HERE/audit,up],input=json.dumps({'file':file+'.test.ts','source':raw.decode(),'lines':spec['sites'][file]}).encode(),timeout=30))
+    audit='checkout_publication_audit.cjs' if spec.get('publication_role') else ('worktree_archive_audit.cjs' if is_worktree(profile) else 'checkout_archive_audit.cjs')
+    result=json.loads(subprocess.check_output([node,HERE/audit,up],input=json.dumps({'file':file+'.test.ts','source':raw.decode(),'lines':spec['sites'][file]}).encode(),timeout=30))
+    if spec.get('publication_role'):Q.need(Q.sha(canonical(result))==spec['publication_audit'],'changed reviewed publication API closure')
+    return result
 
 def public_mcp_audit(profile,up,node):
     spec=PROFILES[profile];out={}
@@ -403,7 +405,7 @@ def unblob(record):
 
 CONFIG_LAUNCHER_PACKAGE=b'{"type":"commonjs"}'
 
-def config_fixture(root,up,label):
+def config_fixture(root,up,label,launcher_source="project_config/launcher.cjs"):
     """Certify the reference's actual built CLI and native direct launcher."""
     package=root/'package.json';dist=root/'dist'
     Q.need(package.is_file() and not package.is_symlink() and package.stat().st_nlink==1 and Q.digest(package)==PACKAGE['package.json'],'wrong fixture package')
@@ -413,7 +415,7 @@ def config_fixture(root,up,label):
     Q.need(dist.is_dir() and not dist.is_symlink() and (dist/'bin').is_dir() and not (dist/'bin').is_symlink(),'unsafe native launcher directory')
     Q.need({p.relative_to(dist).as_posix() for p in dist.rglob('*')}=={'bin','bin/package.json','bin/codegraph.js'},'unexpected native dist layout')
     manifest=dist/'bin/package.json';launcher=dist/'bin/codegraph.js'
-    Q.need(all(p.is_file() and not p.is_symlink() and p.stat().st_nlink==1 for p in (manifest,launcher)) and manifest.read_bytes()==CONFIG_LAUNCHER_PACKAGE and Q.digest(launcher)==Q.digest(V/'project_config/launcher.cjs'),'wrong native direct launcher')
+    Q.need(all(p.is_file() and not p.is_symlink() and p.stat().st_nlink==1 for p in (manifest,launcher)) and manifest.read_bytes()==CONFIG_LAUNCHER_PACKAGE and Q.digest(launcher)==Q.digest(V/launcher_source),'wrong native direct launcher')
     return {'package_sha256':Q.digest(package),'launcher_sha256':Q.digest(launcher),'launcher_package_sha256':Q.digest(manifest)}
 
 
@@ -464,7 +466,7 @@ def measure(profile, up, exe, member, stamp,reference_build=None,*,context_retai
                 if is_public_mcp(profile):
                     Q.need(Q.digest(cwd/'public-mcp-state.mjs')==Q.digest(HERE/'public-mcp-state.mjs'),'changed public MCP recorder state')
             copied_inputs()
-            fixture=config_fixture(cwd,up,cwd.name) if spec.get('requires_reference_build') else None
+            fixture=config_fixture(cwd,up,cwd.name,spec.get("launcher","project_config/launcher.cjs")) if spec.get('requires_reference_build') else None
             # Keep provider use disabled while preserving the original fixture home and CLI environment.
             allow={'HOME','TMPDIR','XDG_CONFIG_HOME','XDG_CACHE_HOME','VITE_USER_NODE_ENV','GIT_CONFIG_GLOBAL','GIT_CONFIG_NOSYSTEM','CODEWEAVE_BODY_BINARY','SPANNERCG_KERNEL','SPANNERCG_NO_DAEMON','SPANNERCG_NO_WATCH','SPANNERCG_WORKERS','NO_COLOR',owned.RECEIPT_VAR}
             graph_env=None;graph_copy=None
@@ -492,7 +494,8 @@ def measure(profile, up, exe, member, stamp,reference_build=None,*,context_retai
             checkout_env=None
             if is_checkout(profile):
                 Q.need(copy==cwd.parent/'codeweave' and copy.resolve(strict=True)==copy,'wrong private checkout archive executable')
-                checkout_env=XL.environment(cwd,is_worktree(profile))
+                checkout_env=XL.environment(cwd,is_worktree(profile),spec.get("publication_role"))
+                Q.need(('P238_PROFILE' in env)==bool(spec.get('publication_role')),'foreign/missing publication environment')
                 Q.need(('WORKTREE_SESSION_LOG' in env)==(is_worktree(profile) and cwd.name=='native'),'foreign/missing worktree session environment')
                 if 'WORKTREE_SESSION_LOG' in checkout_env:
                     Q.need(not (cwd/WT.SESSION_LOG).exists() and not (cwd/WT.SESSION_LOG).is_symlink(),'worktree session recorder already exists')
@@ -501,7 +504,7 @@ def measure(profile, up, exe, member, stamp,reference_build=None,*,context_retai
                 Q.need(L.read_bytes(cwd/'home/.gitconfig',L.META_LIMIT)==XL.git_config(is_worktree(profile) or is_directory_scope(profile)),'changed private Git config')
                 allow.update(checkout_env)
             else:
-                Q.need('CHECKOUT_ASSERTIONS' not in env and 'GIT_ALLOW_PROTOCOL' not in env and 'GIT_TERMINAL_PROMPT' not in env and 'WORKTREE_SESSION_LOG' not in env,'foreign checkout environment')
+                Q.need('CHECKOUT_ASSERTIONS' not in env and 'GIT_ALLOW_PROTOCOL' not in env and 'GIT_TERMINAL_PROMPT' not in env and 'WORKTREE_SESSION_LOG' not in env and 'P238_PROFILE' not in env,'foreign checkout environment')
             context_env=None
             if is_context(profile):
                 context_env=CL.environment(cwd,context_mode)
@@ -609,7 +612,7 @@ def measure(profile, up, exe, member, stamp,reference_build=None,*,context_retai
             for f,h in spec['sources'].items():Q.need(Q.digest(cwd/'__tests__'/(f+'.test.ts'))==h,'changed copied source')
             copied_inputs()
             if needs_source_audit(profile):Q.need(record['source_inventory']==source_inventory(cwd.name,cwd,up),'source inventory changed')
-            if fixture is not None:Q.need(config_fixture(cwd,up,cwd.name)==fixture,'project-config fixture changed')
+            if fixture is not None:Q.need(config_fixture(cwd,up,cwd.name,spec.get("launcher","project_config/launcher.cjs"))==fixture,'project-config fixture changed')
             cp=subprocess.CompletedProcess(argv,observed['actual_rc'],out.read_bytes(),err.read_bytes())
             return owned.GuardedResult(cp,observed['leader_identity']['pid'],observed['owned_drain'],tuple(observed['adopted']),
                                       'timeout or unverified ownership' if observed['timed_out'] or not observed['ownership_verified'] else None)
@@ -636,10 +639,13 @@ def measure(profile, up, exe, member, stamp,reference_build=None,*,context_retai
 def noassert(message):
     return bool(re.search(r'no assertions|without any assertions|at least one assertion|expected any number of assertions',message,re.I))
 
-def first_original_frame(messages):
+def first_original_frame(messages,*,nested=False):
     if not messages:return None
-    m=re.search(r'^\s*at [^\n]*?(?:file://)?(/[^\s()]*?/__tests__/[^/\\:\s()]+\.test\.ts):(\d+):(\d+)\)?\s*$', messages[0], re.M)
-    return None if m is None else {'path':m[1],'file':Path(m[1]).name,'line':int(m[2]),'column':int(m[3])}
+    component=r"[^/\\:\s()]+"
+    relative=((r"(?:"+component+r"/)*") if nested else "")+component+r"\.test\.ts"
+    m=re.search(r"^\s*at [^\n]*?(?:file://)?(/[^\s()]*?/__tests__/("+relative+r")):(\d+):(\d+)\)?\s*$",messages[0],re.M)
+    return None if m is None else {'path':m[1],'file':m[2],'line':int(m[3]),'column':int(m[4])}
+
 
 def is_assertion_failure(row):
     message=row.get('failure','')
@@ -739,7 +745,7 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
             if label=='reference':fixture['reference_dist_link']=str(up.resolve()/'dist')
             else:
                 raw_keys|={'fixture.launcher.cjs','fixture.launcher.package.json'}
-                Q.need(Q.sha(raw['fixture.launcher.cjs'])==bundle['driver_sha256']['project_config/launcher.cjs'] and raw['fixture.launcher.package.json']==CONFIG_LAUNCHER_PACKAGE,'wrong raw direct launcher')
+                Q.need(Q.sha(raw['fixture.launcher.cjs'])==bundle['driver_sha256'][spec.get('launcher','project_config/launcher.cjs')] and raw['fixture.launcher.package.json']==CONFIG_LAUNCHER_PACKAGE,'wrong raw direct launcher')
                 fixture.update(launcher_sha256=Q.sha(raw['fixture.launcher.cjs']),launcher_package_sha256=Q.sha(raw['fixture.launcher.package.json']))
             Q.need(record['project_config_fixture']==fixture,'wrong actual config fixture binding')
         Q.need(set(raw)==raw_keys and raw['assertions.mjs']==setup_bytes(profile),'incomplete raw lane')
@@ -760,7 +766,7 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
             if scip_copy is not None:Q.need(record['copied_scip_probe_path']==str(scip_copy) and record['copied_scip_probe_sha256']==scip_hash(member,stamp),'wrong actual SCIP probe copy')
         else:Q.need(not(set(record)&scip_fields),'foreign SCIP copy receipt')
         if is_checkout(profile):
-            Q.need(record['checkout_environment']==XL.environment(root,is_worktree(profile)) and record['checkout_member_path']==str(root.parent/'codeweave'),'wrong actual checkout copy or local-only Git environment')
+            Q.need(record['checkout_environment']==XL.environment(root,is_worktree(profile),spec.get("publication_role")) and record['checkout_member_path']==str(root.parent/'codeweave'),'wrong actual checkout copy or local-only Git environment')
         else:Q.need('checkout_environment' not in record and 'checkout_member_path' not in record,'foreign checkout receipt')
         if is_public_mcp(profile):
             Q.need(record['public_mcp_environment']==ML.environment(root) and record['public_mcp_member_path']==str(root.parent/'codeweave'),'wrong public MCP private environment/member')
@@ -776,7 +782,9 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
         owned.validate_lifecycle(raw['esbuild-lifecycle.json'],up.resolve()/'node_modules/@esbuild/linux-x64/bin/esbuild',result)
         reporter=json.loads(raw['result.json'])
         Q.need(sorted(suite['name'] for suite in reporter['testResults'])==sorted(str(root/'__tests__'/(f+'.test.ts')) for f in spec['sources']),'wrong raw reporter suite path')
-        observations[label]=base.checked_cases(reporter,cp.returncode,(cp.stderr+cp.stdout).decode(errors='replace'),root.parent,spec['count'],tuple(spec['sources']))
+        suite_root=root/'__tests__' if spec.get('exact_nested_paths') else None
+        def suite_key(suite):return base.suite_file(suite,tuple(spec['sources']),suite_root)
+        observations[label]=base.checked_cases(reporter,cp.returncode,(cp.stderr+cp.stdout).decode(errors='replace'),root.parent,spec['count'],tuple(spec['sources']),suite_root=suite_root)
         if is_context(profile):observations[label]=CL.augment(observations[label],raw[CP.COUNT_NAME],expected)
         if is_navigation_mixed(profile):observations[label]=GL.augment(observations[label],raw[GP.COUNT_NAME],expected)
         if is_scip_inspection(profile):observations[label]=SL.augment(observations[label],raw[SP.COUNT_NAME],expected)
@@ -784,22 +792,22 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
             observations[label]=XL.augment(observations[label],raw[XP.COUNT_NAME],expected)
             # Do not use the shortened first-line summary: an original matcher
             # can catch an adapter error, and later raw messages can carry it.
-            checkout_refusals[label]={(Path(suite['name']).name,case['fullName']):reason
+            checkout_refusals[label]={(suite_key(suite),case['fullName']):reason
                 for suite in reporter['testResults'] for case in suite['assertionResults']
                 if (reason:=XL.refusal_reason(case.get('failureMessages',[]))) is not None}
         if is_worktree(profile) and label=='native':
             worktree_refusals=WT.classify(raw[WT.SESSION_LOG],root,expected,observations[label])
         if is_public_mcp(profile):
             observations[label]=ML.augment(observations[label],raw[MP.COUNT_NAME],expected)
-            public_mcp_refusals[label]={(Path(suite['name']).name,case['fullName'])
+            public_mcp_refusals[label]={(suite_key(suite),case['fullName'])
                 for suite in reporter['testResults'] for case in suite['assertionResults']
                 if any('BROKEN_PUBLIC_MCP_TRANSPORT' in m for m in case.get('failureMessages',[]))}
             if label=='native':
                 public_mcp_wire=ML.trace(raw[MP.TRACE_NAME],expected,root)
                 observations[label]={k:dict(v,observed_public_session=k[1] in public_mcp_wire) for k,v in observations[label].items()}
-        no_assertions[label]={(Path(suite['name']).name,case['fullName']) for suite in reporter['testResults'] for case in suite['assertionResults']
+        no_assertions[label]={(suite_key(suite),case['fullName']) for suite in reporter['testResults'] for case in suite['assertionResults']
                               if any(noassert(m) for m in case.get('failureMessages',[]))}
-        frames[label]={(Path(suite['name']).name,case['fullName']):first_original_frame(case.get('failureMessages',[]))
+        frames[label]={(suite_key(suite),case['fullName']):first_original_frame(case.get('failureMessages',[]),nested=bool(suite_root))
                        for suite in reporter['testResults'] for case in suite['assertionResults'] if case['status']=='failed'}
     if profile=='receiver':
         binder=load('runtime_receiver_binder',V/'resolution_bodies/run.py')
@@ -840,6 +848,13 @@ def validate(bundle,*,profile,stamp,member,sites,other,up,exe,reference_build=No
             unsupported=unsupported or 'zero observed SCIP inspection assertion calls'
         if is_checkout(profile) and (ref['observed_body_assertion_calls']==0 or nat['observed_body_assertion_calls']==0):
             unsupported='zero observed checkout body assertion calls (including setup-only)'
+        if spec.get('publication_role'):
+            # These exact audited straight-line bodies have no helper or hook
+            # assertions. A passing reporter must observe every pinned site.
+            # Actual early matcher reds may legitimately execute fewer sites.
+            if any(actual['status']=='passed' and actual['observed_body_assertion_calls']!=row['expect_sites']
+                   for actual in (ref,nat)):
+                unsupported=unsupported or 'incomplete observed publication assertions in passing body'
         if is_checkout(profile):
             refusal=checkout_refusals['reference'].get(name) or checkout_refusals['native'].get(name)
             if refusal is not None:unsupported=refusal
@@ -938,8 +953,8 @@ def collect_mixed(up,exe,member,stamp,sites,observed,*,graph_exe=None,checkpoint
 def collect_directory_scope(up,exe,member,stamp,sites,observed,checkpoint=None):
     return collect(up,exe,member,stamp,sites,observed,directory_scope=True,checkpoint=checkpoint)
 
-def collect_checkout_sync(up,exe,member,stamp,sites,observed,checkpoint=None):
-    return collect(up,exe,member,stamp,sites,observed,checkout_sync=True,checkpoint=checkpoint)
+def collect_checkout_sync(up,exe,member,stamp,sites,observed,checkpoint=None,reference_build=None):
+    return collect(up,exe,member,stamp,sites,observed,reference_build,checkout_sync=True,checkpoint=checkpoint)
 
 def collect_worktree(up,exe,member,stamp,sites,observed,checkpoint=None):
     return collect(up,exe,member,stamp,sites,observed,worktree=True,checkpoint=checkpoint)

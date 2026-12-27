@@ -61,7 +61,7 @@ class SynthesisArchive(unittest.TestCase):
             (F.collect_context,set(context_archive_profiles.profiles())),
             (F.collect_mixed,set(graph_navigation_profiles.profiles())),
             (F.collect_directory_scope,{checkout_archive_profiles.SCOPE_NAME}),
-            (F.collect_checkout_sync,{checkout_archive_profiles.SYNC_NAME}),
+            (F.collect_checkout_sync,{k for k in F.PROFILES if F.is_checkout_sync(k)}),
             (F.collect_worktree,{checkout_archive_profiles.WORKTREE_NAME}),
             (F.collect_public_mcp,set(public_mcp_profiles.profiles())),
             (F.collect_import_catalog,set(import_catalog_profiles.profiles())),
@@ -73,7 +73,7 @@ class SynthesisArchive(unittest.TestCase):
         for collect,selected in roles:
             with self.subTest(role=collect.__name__):
                 order=[k for k in F.PROFILES if k in selected]
-                if collect in (F.collect_context,F.collect_mixed,F.collect_directory_scope,F.collect_checkout_sync,F.collect_worktree):self.assertEqual(len(order),1)
+                if collect in (F.collect_context,F.collect_mixed,F.collect_directory_scope,F.collect_worktree):self.assertEqual(len(order),1)
                 elif collect is F.collect_import_catalog:self.assertEqual(order,[import_catalog_profiles.NAME,import_catalog_profiles.CPP_NAME])
                 else:self.assertGreaterEqual(len(order),2)
                 accepted={k:{('synthetic-'+k,2):{'native_raw':'failed' if i==1 else 'passed'}}

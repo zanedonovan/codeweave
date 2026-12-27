@@ -21,12 +21,15 @@ FOREGROUND_GIT_CONFIG=GIT_CONFIG+b'[gc]\n autoDetach=false\n[maintenance]\n auto
 def git_config(foreground=False):
     return FOREGROUND_GIT_CONFIG if foreground else GIT_CONFIG
 
-def environment(root,worktree=False):
+def environment(root,worktree=False,publication_role=None):
     if root.name not in ('reference','native'):raise ValueError('wrong checkout lane root')
     result={'CHECKOUT_ASSERTIONS':str(root/CP.COUNT_NAME),'GIT_ALLOW_PROTOCOL':'file','GIT_TERMINAL_PROMPT':'0',
             'GIT_CONFIG_GLOBAL':str(root/'home/.gitconfig'),'GIT_CONFIG_NOSYSTEM':'1',
             'HOME':str(root/'home'),'TMPDIR':str(root/'temp')}
     if worktree and root.name=='native':result['WORKTREE_SESSION_LOG']=str(root/WT.SESSION_LOG)
+    if publication_role is not None:
+        if publication_role not in {r[0] for r in CP.PUBLICATION_PROFILES}:raise ValueError("unrecognized publication role")
+        result["P238_PROFILE"]=publication_role
     return result
 
 def refusal_reason(messages):
@@ -67,7 +70,16 @@ def lane(work,upstream,exe,port,pinned,*,pattern,expected,profile,vitest_runner=
     tests=root/'__tests__';tests.mkdir(parents=True)
     (root/'node_modules').symlink_to(upstream/'node_modules')
     if not port:(root/'src').symlink_to(upstream/'src')
-    for f,raw in pinned.items():(tests/(f+'.test.ts')).write_bytes(raw)
+    for f,raw in pinned.items():
+        path=tests/(f+'.test.ts')
+        path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(raw)
+    if spec.get('requires_reference_build'):
+        shutil.copyfile(upstream/'package.json',root/'package.json')
+        if port:
+            (root/'dist/bin').mkdir(parents=True)
+            (root/'dist/bin/package.json').write_bytes(b'{"type":"commonjs"}')
+            shutil.copyfile(V/spec['launcher'],root/'dist/bin/codegraph.js')
+        else:(root/'dist').symlink_to(upstream/'dist')
     if port:
         for target,source in spec['copies'].items():shutil.copyfile(V/source,root/target)
     worktree=profile==CP.WORKTREE_NAME
@@ -81,11 +93,11 @@ def lane(work,upstream,exe,port,pinned,*,pattern,expected,profile,vitest_runner=
     gitconfig=home/'.gitconfig';gitconfig.write_bytes(git_config(profile in (CP.SCOPE_NAME,CP.WORKTREE_NAME)))
     env=dict(XDG_CONFIG_HOME=str(home),XDG_CACHE_HOME=str(home/'cache'),
              VITE_USER_NODE_ENV='test',CODEWEAVE_BODY_BINARY=str(exe),SPANNERCG_KERNEL='0',
-             SPANNERCG_NO_DAEMON='1',SPANNERCG_NO_WATCH='1',SPANNERCG_WORKERS='1',NO_COLOR='1',**environment(root,worktree))
+             SPANNERCG_NO_DAEMON='1',SPANNERCG_NO_WATCH='1',SPANNERCG_WORKERS='1',NO_COLOR='1',**environment(root,worktree,spec.get("publication_role")))
     out=root/'result.json'
     r=vitest_runner(['node',upstream/'node_modules/vitest/vitest.mjs','run','--root',root,
                      '--config',root/'vitest.config.mjs','--reporter=json','--outputFile',out,
                      '--testNamePattern',pattern,*bodies],env=env,cwd=root,capture_output=True,timeout=240)
     if not out.exists():raise RuntimeError('checkout reporter missing')
-    rows=base.checked_cases(json.loads(out.read_text()),r.returncode,(r.stderr+r.stdout).decode(errors='replace'),work,len(expected),tuple(spec['sources']))
+    rows=base.checked_cases(json.loads(out.read_text()),r.returncode,(r.stderr+r.stdout).decode(errors='replace'),work,len(expected),tuple(spec['sources']),suite_root=tests if spec.get('exact_nested_paths') else None)
     return augment(rows,CL.read_counts(root/CP.COUNT_NAME),expected)
