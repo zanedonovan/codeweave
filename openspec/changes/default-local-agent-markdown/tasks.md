@@ -1,0 +1,4 @@
+- [x] Reuse the existing local source grant and Markdown renderer with an explicit-format override.
+- [x] Add real stdio mode and drift regression controls to the existing checkout-profile test.
+- [x] Execute guarded candidate regression and prior/candidate comparison.
+- [x] Independent read-only review and strict OpenSpec validation.

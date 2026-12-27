@@ -393,6 +393,7 @@ enum Cmd {
         #[arg(long, requires = "project_root")]
         worktree_start: Option<PathBuf>,
         /// Presentation for node, explore and grouped traversal; other tools remain JSON.
+        /// Combined --checkout-source --upstream-surface defaults to Markdown unless JSON is explicit.
         #[arg(long, value_enum, default_value = "json")]
         response_format: navigation_markdown::ResponseFormat,
         /// Wait briefly for a read slot instead of failing immediately when busy.
@@ -744,7 +745,7 @@ pub fn run() -> Result<()> {
             );
         }
         Cmd::Serve {
-            mcp: _,
+            mcp,
             no_watch: _,
             tools,
             project_root,
@@ -818,6 +819,18 @@ pub fn run() -> Result<()> {
                 project_root.as_deref()
             } else {
                 None
+            };
+            // Only the explicit combined local checkout/agent profile
+            // chooses Markdown when the operator did not choose a format.
+            // Source authority and the upstream discovery allowlist are
+            // still established by their existing independent grants.
+            let response_format = if mcp && checkout_source && upstream_surface && !compact
+                && matches.subcommand_matches("serve").is_some_and(|m|
+                    m.value_source("response_format") == Some(clap::parser::ValueSource::DefaultValue))
+            {
+                navigation_markdown::ResponseFormat::Markdown
+            } else {
+                response_format
             };
             let handler = rpc::GraphHandler::new(
                 service(tools.as_deref(), project_root.clone())?

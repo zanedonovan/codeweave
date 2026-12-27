@@ -192,9 +192,7 @@ fn scored_json_is_local_only_real_ordered_evidence_and_native_query_remains_an_e
     assert!(native["revision"].is_string() && native["nodes"].is_array());
     assert!(!f.ok(&["query", "unique", "-p", p]).contains('%'));
 }
-#[test]
-fn actual_stdio_remains_snapshot_only_even_with_explicit_project_path() {
-    let f = F::new(false);
+fn stdio_call(f: &F, options: &[&str], name: &str, arguments: Value) -> Value {
     let mut child = f
         .cmd()
         .args([
@@ -205,6 +203,7 @@ fn actual_stdio_remains_snapshot_only_even_with_explicit_project_path() {
             "--project-root",
             f.path(),
         ])
+        .args(options)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .spawn()
@@ -232,17 +231,94 @@ fn actual_stdio_remains_snapshot_only_even_with_explicit_project_path() {
     );
     send(
         &mut tx,
-        json!({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"spannercg_node","arguments":{"repo":"sample","file":"src/util.ts","projectPath":f.path()}}}),
+        json!({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":name,"arguments":arguments}}),
     );
     let v = get(&mut rx);
-    let payload: Value =
-        serde_json::from_str(v["result"]["content"][0]["text"].as_str().unwrap()).unwrap();
-    assert_eq!(payload["code"]["available"], false);
-    assert!(!v.to_string().contains("source-only-marker"));
     drop(tx);
     let mut drain = String::new();
     rx.read_to_string(&mut drain).unwrap();
     assert!(child.wait().unwrap().success());
+    assert_eq!(v["id"], 2);
+    assert!(v["result"].is_object(), "{v}");
+    v
+}
+
+#[test]
+fn actual_stdio_remains_snapshot_only_even_with_explicit_project_path() {
+    let f = F::new(false);
+    let v = stdio_call(
+        &f,
+        &[],
+        "spannercg_node",
+        json!({"repo":"sample","file":"src/util.ts","projectPath":f.path()}),
+    );
+    let payload: Value =
+        serde_json::from_str(v["result"]["content"][0]["text"].as_str().unwrap()).unwrap();
+    assert_eq!(payload["code"]["available"], false);
+    assert!(!v.to_string().contains("source-only-marker"));
+}
+
+#[test]
+fn actual_combined_local_agent_profile_defaults_to_markdown_and_respects_json() {
+    let f = F::new(false);
+    let call = |options: &[&str]| {
+        let v = stdio_call(&f, options, "spannercg_explore", json!({"query":"unique"}));
+        assert_ne!(v["result"]["isError"], true, "{v}");
+        v["result"]["content"][0]["text"]
+            .as_str()
+            .unwrap()
+            .to_owned()
+    };
+    let default = call(&["--checkout-source", "--upstream-surface"]);
+    assert!(
+        default.contains("Snapshot:")
+            && default.contains("source-only-marker")
+            && default.contains("verified checkout sample"),
+        "{default}"
+    );
+    assert_eq!(
+        default,
+        call(&[
+            "--checkout-source",
+            "--upstream-surface",
+            "--response-format",
+            "markdown"
+        ])
+    );
+    let explicit = call(&[
+        "--checkout-source",
+        "--upstream-surface",
+        "--response-format",
+        "json",
+    ]);
+    let json: Value = serde_json::from_str(&explicit).unwrap();
+    assert!(
+        json.get("verifiedCheckoutSource").is_some() && explicit.contains("source-only-marker")
+    );
+    assert_eq!(
+        explicit,
+        call(&["--checkout-source", "--upstream-surface", "--json"])
+    );
+    assert_eq!(explicit, call(&["--checkout-source"]));
+    let ordinary = call(&["--upstream-surface"]);
+    let snapshot: Value = serde_json::from_str(&ordinary).unwrap();
+    assert!(
+        snapshot.get("verifiedCheckoutSource").is_none()
+            && !ordinary.contains("source-only-marker")
+    );
+
+    fs::write(
+        f.root.join("src/util.ts"),
+        SRC.replace("source-only-marker", "unindexed-marker"),
+    )
+    .unwrap();
+    let drifted = call(&["--checkout-source", "--upstream-surface"]);
+    assert!(
+        drifted.contains("checkout source differs from indexed digest; sync first")
+            && !drifted.contains("source-only-marker")
+            && !drifted.contains("unindexed-marker"),
+        "{drifted}"
+    );
 }
 
 #[test]
