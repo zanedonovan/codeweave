@@ -701,7 +701,7 @@ fn explore(v: &Value, numbers: bool, verified: bool) -> Result<String> {
     let mut links = true;
     let has_witnesses = v.get("staticFlow").is_some()
         || v.get("eventDispatch").is_some()
-        || adaptive::Spine::from_result(v).is_some();
+        || adaptive::Spine::from_result(v, verified).is_some();
     let mut witnesses = has_witnesses;
     let has_blast = v["blastRadius"]["groups"]
         .as_array()
@@ -778,7 +778,7 @@ fn explore_view_with_source(
     if pruned || v["truncated"] == true {
         out.push_str("Bounded result: additional indexed evidence or source was omitted.\n");
     }
-    let adaptive = adaptive::Spine::from_result(v);
+    let adaptive = adaptive::Spine::from_result(v, verified);
     let mut projected = false;
     for g in groups {
         let (repo, path) = file_key(g[0]);
@@ -856,8 +856,84 @@ fn explore_view_with_source(
     if links {
         relationships(v, &visible_nodes, &mut out, witnesses)?;
     }
-    out.push_str("\nUse JSON for detailed graph metadata and call-path witnesses.\n");
+    const FOOTER: &str = "\nUse JSON for detailed graph metadata and call-path witnesses.\n";
+    // A presentation-only hint must not displace any already selected output.
+    if !verified {
+        if let Some(hint) = interface_family_hint(v, &visible_nodes) {
+            if v["outputByteBudget"].as_u64().is_some_and(|limit| {
+                (out.len() + hint.len() + FOOTER.len()) as u64 <= limit
+            }) {
+                out.push_str(&hint);
+            }
+        }
+    }
+    out.push_str(FOOTER);
     Ok(out)
+}
+
+fn interface_family_hint(v: &Value, nodes: &[&Value]) -> Option<String> {
+    let f = &v["interfaceFamily"];
+    let repo = field(v, "repo");
+    if f["runtimeVerified"] != false
+        || f["repo"] != repo
+        || f["revision"] != revision(v, repo).ok()?
+        || f["revision"] != v["revision"]
+        || f["scope"] != "same-file direct indexed TypeScript implements declarations only"
+    {
+        return None;
+    }
+    let count = f["declaredClassCount"].as_u64()?;
+    let samples = f["samples"].as_array()?;
+    if !(8..=64).contains(&count)
+        || f["uniqueIndexedDirectMethodCount"] != count
+        || !(2..=8).contains(&samples.len())
+        || samples.len() as u64 > count
+        || f["samplesTruncated"] != (count > samples.len() as u64)
+    {
+        return None;
+    }
+    let owner = &f["interface"];
+    let name = blast_field(owner, "qualifiedName", 1024)?;
+    let path = blast_field(owner, "filePath", 4096)?;
+    let signature_id = blast_field(f, "signatureId", 1024)?;
+    let signature = nodes.iter().copied().find(|n| key(n) == (repo, signature_id))?;
+    let method = blast_field(signature, "name", 256)?;
+    if owner["kind"] != "interface"
+        || signature["kind"] != "method"
+        || signature["declarationOnly"] != true
+        || signature["runtimeVerified"] != false
+        || signature["filePath"] != path
+        || signature["qualifiedName"] != format!("{name}::{method}")
+    {
+        return None;
+    }
+    let mut hint = format!(
+        "\n**Interface dispatch (indexed declaration family; runtime unverified)**\n- {} — **{count}** indexed classes declaring `implements` for {}, each with an indexed direct same-name member. Same-file declarations only, not resolved call targets or signature compatibility.\n",
+        span(method), span(name)
+    );
+    let mut seen = BTreeSet::new();
+    for sample in samples {
+        let id = blast_field(sample, "id", 1024)?;
+        let qualified = blast_field(sample, "qualifiedName", 1024)?;
+        let line = sample["startLine"].as_u64().filter(|n| *n > 0)?;
+        if id == signature_id || !seen.insert(id) || sample["filePath"] != path
+            || !nodes.iter().any(|n| {
+                key(n) == (repo, id)
+                    && n["kind"] == "method"
+                    && n["name"] == method
+                    && n["filePath"] == path
+                    && n["qualifiedName"] == qualified
+                    && n["startLine"] == line
+            })
+        {
+            return None;
+        }
+        writeln!(hint, "  - {} ({}:{line})", span(qualified), span(path)).ok()?;
+    }
+    if count > samples.len() as u64 {
+        hint.push_str("  Further indexed members omitted from this sample.\n");
+    }
+    Some(hint)
 }
 
 fn visible_callable<'a>(

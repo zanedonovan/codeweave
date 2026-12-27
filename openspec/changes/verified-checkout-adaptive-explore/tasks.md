@@ -1,0 +1,3 @@
+- [x] Reuse the planner after the existing verified source projection.
+- [x] Preserve source grants, sample and response limits, and ordinary retained-source behavior.
+- [x] Run focused Rust tests and actual MCP matched, drifted, foreign and disabled-adaptive controls; obtain independent read-only review.

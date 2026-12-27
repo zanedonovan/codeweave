@@ -178,10 +178,7 @@ fn section<'a>(text: &'a str, path: &str) -> &'a str {
     &tail[..end]
 }
 
-#[test]
-fn actual_adaptive_markdown_exposes_only_retained_snapshot_projection() -> Result<()> {
-    let t = tempdir()?;
-    let root = t.path().join("repo");
+fn write_fixture(root: &Path) -> Result<()> {
     fs::create_dir_all(root.join("src"))?;
     for (name, body, digest) in FILES {
         assert_eq!(format!("{:x}", Sha256::digest(body.as_bytes())), digest);
@@ -191,6 +188,14 @@ fn actual_adaptive_markdown_exposes_only_retained_snapshot_projection() -> Resul
         root.join("spannercg.json"),
         r#"{"include":["**/*.ts"],"exclude":[]}"#,
     )?;
+    Ok(())
+}
+
+#[test]
+fn actual_adaptive_markdown_exposes_only_retained_snapshot_projection() -> Result<()> {
+    let t = tempdir()?;
+    let root = t.path().join("repo");
+    write_fixture(&root)?;
     let spare = format!("{QUERY} authenticate encode AuthInterceptor Codec JsonCodec");
     let shared = format!("{QUERY} intercept");
     let queries = [
@@ -324,5 +329,67 @@ fn actual_adaptive_markdown_exposes_only_retained_snapshot_projection() -> Resul
             }
         }
     }
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn actual_verified_adaptive_reuses_only_matched_existing_four_samples() -> Result<()> {
+    use cg_core::task_context::CheckoutSample;
+    use std::collections::BTreeSet;
+    let t = tempdir()?;
+    let root = t.path().join("repo");
+    write_fixture(&root)?;
+    let root = root.canonicalize()?;
+    let db = t.path().join("unretained.sqlite");
+    ok(selected(t.path(), &db, "controlled")
+        .arg("--json").args(["index", "--no-store-source"]).arg(&root).output()?)?;
+    let archive = Store::open_read_only(&db)?;
+    let snapshot = archive.snapshot("controlled")?.unwrap();
+    assert!(snapshot.files.iter().all(|f| f.source.is_none()));
+    let binding = cg_indexer::checkout_identity(&root, &fs::File::open(&root)?)?;
+    let args = json!({"query":QUERY,"maxFiles":12});
+    let mut actual_reads = BTreeSet::new();
+    let result = archive.query_verified_navigation_cancellable(
+        "controlled", &binding, "explore", &args, || false, |path, digest| {
+            assert!(actual_reads.insert(path.to_owned()), "duplicate checkout sample {path}");
+            let text = fs::read_to_string(root.join(path))?;
+            assert_eq!(format!("{:x}", Sha256::digest(text.as_bytes())), digest);
+            Ok(CheckoutSample::Matched(text))
+        },
+    )?;
+    assert_eq!(actual_reads.len(), 4);
+    assert_eq!(result["revision"], snapshot.revision);
+    assert_eq!(result["verifiedCheckoutSource"]["maxFiles"], 4);
+    let nodes = result["nodes"].as_array().unwrap();
+    assert!(nodes.iter().any(|n| n["code"]["origin"] == "verifiedCheckout"
+        && n["code"]["text"].as_str().is_some_and(|text| text.contains("LOGGING_BODY_MARKER"))));
+    // The ranker selected the logging exemplar and three siblings first in
+    // this exact fixture. Their matched bodies may be elided, never re-read.
+    if std::env::var("SPANNERCG_ADAPTIVE_EXPLORE").as_deref() != Ok("0") {
+        assert_eq!(result["adaptiveSpineSites"].as_array().unwrap().len(), 2);
+        assert!(nodes.iter().any(|n| n["filePath"] == "src/bridge-interceptor.ts"
+            && n["code"]["presentation"] == "signatures"));
+        assert!(!nodes.iter().filter_map(|n|n["code"]["text"].as_str())
+            .any(|body|body.contains("BRIDGE_BODY_MARKER")));
+    } else {
+        assert!(result.get("adaptiveSpineSites").is_none());
+        assert!(nodes.iter().filter_map(|n|n["code"]["text"].as_str())
+            .any(|body|body.contains("BRIDGE_BODY_MARKER")));
+    }
+    let ordinary = archive.query(Some("controlled"), "explore", &args)?;
+    assert!(ordinary.get("adaptiveSpineSites").is_none());
+    let mut drift_reads = BTreeSet::new();
+    let drift = archive.query_verified_navigation_cancellable(
+        "controlled", &binding, "explore", &args, || false, |path, _| {
+            assert!(drift_reads.insert(path.to_owned()));
+            Ok(CheckoutSample::Drifted)
+        },
+    )?;
+    assert_eq!(drift_reads, actual_reads);
+    assert!(drift.get("adaptiveSpineSites").is_none());
+    assert!(drift["nodes"].as_array().unwrap().iter().all(|n| n["code"]["available"] != true));
+    assert!(serde_json::to_vec(&result)?.len() as u64 <= result["outputByteBudget"].as_u64().unwrap());
+    assert_eq!(archive.snapshot("controlled")?.unwrap(), snapshot);
     Ok(())
 }

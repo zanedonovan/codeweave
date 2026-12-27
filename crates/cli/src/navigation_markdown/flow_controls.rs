@@ -67,6 +67,72 @@ fn site_rows<'a>(md: &'a str, heading: &str) -> Vec<&'a str> {
 }
 
 #[test]
+fn actual_interface_family_markdown_is_bounded_static_declaration_evidence() {
+    use std::fmt::Write as _;
+    // The existing indexer interface_family_explore fixture and original
+    // dynamic-boundaries.test.ts family shape, with no source retention.
+    let dir = tempfile::tempdir().unwrap();
+    let src = dir.path().join("src");
+    fs::create_dir_all(&src).unwrap();
+    fs::write(src.join("engine.ts"), "import { registry } from './registry';\nexport class WorkflowExecute {\n  processRunExecutionData() { return this.runNode(); }\n  runNode() { return this.executeNode(); }\n  executeNode() {\n    const nodeType = registry.get('http');\n    return nodeType.execute();\n  }\n}").unwrap();
+    fs::write(src.join("registry.ts"), "import type { INodeType } from './nodes';\nclass Registry {\n  private m: Record<string, INodeType> = {};\n  get(k: string): INodeType { return this.m[k]!; }\n}\nexport const registry = new Registry();").unwrap();
+    fs::write(dir.path().join("spannercg.json"), r#"{"include":["**/*.ts"],"exclude":[]}"#).unwrap();
+    let mut store = Store::memory().unwrap();
+    for count in [9usize, 3] {
+        let mut source = String::from("export interface INodeType { execute(): unknown; }");
+        for (i, name) in ["Http", "Set", "If", "Merge", "Code", "Webhook", "Cron", "Func", "NoOp"]
+            .iter().take(count).enumerate()
+        {
+            write!(source, "\nexport class {name}Node implements INodeType {{ execute() {{ return {i}; }} }}").unwrap();
+        }
+        fs::write(src.join("nodes.ts"), source).unwrap();
+        index(&mut store, dir.path(), "r", &IndexOptions {
+            store_source: false, ..Default::default()
+        }).unwrap();
+        let value = query(&store, "processRunExecutionData executeNode execute");
+        let text = markdown(&value);
+        const HEADING: &str = "**Interface dispatch (indexed declaration family; runtime unverified)**";
+        if count == 3 {
+            assert!(value.get("interfaceFamily").is_none());
+            assert!(!text.contains(HEADING));
+            continue;
+        }
+        let hint = &value["interfaceFamily"];
+        assert_eq!(hint["declaredClassCount"], 9);
+        let mut baseline = value.clone();
+        baseline.as_object_mut().unwrap().remove("interfaceFamily");
+        let prior = markdown(&baseline);
+        let family = text.split_once(HEADING).unwrap().1;
+        assert!(family.contains("`execute` — **9**") && family.contains("`INodeType`"));
+        assert!(family.contains("not resolved call targets or signature compatibility"));
+        assert!(family.contains("`HttpNode::execute` (`src/nodes.ts`:2)"));
+        assert!(family.contains("Further indexed members omitted"));
+        assert!(!text.contains("**Source Code**"));
+        let selected = groups(&value).unwrap();
+        let visible: Vec<_> = selected.iter().flatten().copied().collect();
+        let section = interface_family_hint(&value, &visible).unwrap();
+        assert_eq!(text.replace(&section, ""), prior);
+
+        let mut tight = value.clone();
+        tight["outputByteBudget"] = json!(prior.len());
+        assert_eq!(markdown(&tight), prior, "optional hint cannot displace prior output");
+        let visible: Vec<_> = visible.into_iter().filter(|n| n["filePath"] != "src/nodes.ts").collect();
+        assert!(interface_family_hint(&value, &visible).is_none());
+        for (field, invalid) in [("runtimeVerified", json!(true)), ("repo", json!("foreign")),
+            ("revision", json!("stale")), ("declaredClassCount", json!(8))]
+        {
+            let mut bad = value.clone();
+            bad["interfaceFamily"][field] = invalid;
+            assert_eq!(markdown(&bad), prior, "{field}");
+        }
+        let mut bad = value.clone();
+        bad["interfaceFamily"]["samples"][0]["id"] = json!("foreign-member");
+        assert_eq!(markdown(&bad), prior);
+        assert_eq!(query(&store, "processRunExecutionData executeNode execute"), value);
+    }
+}
+
+#[test]
 fn actual_flow_and_event_markdown_preserve_source_coordinates_and_retention() {
     for retained in [true, false] {
         let store = archive(retained);

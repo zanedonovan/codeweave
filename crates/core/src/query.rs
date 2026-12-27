@@ -489,7 +489,7 @@ impl ReadView<'_> {
                 res["confidence"] = json!("high");
                 res["nextAction"] = Value::Null;
             }
-            if std::env::var("SPANNERCG_ADAPTIVE_EXPLORE").as_deref() != Ok("0") {
+            if ordinary_explore && std::env::var("SPANNERCG_ADAPTIVE_EXPLORE").as_deref() != Ok("0") {
                 crate::adaptive_context::adapt(tx, &repo, req(args, "query")?, &mut res, b.total)?;
             }
             crate::static_flow::append(tx, &repo, req(args, "query")?, &mut res, b.total)?;

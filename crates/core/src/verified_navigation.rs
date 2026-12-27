@@ -125,10 +125,10 @@ impl ReadView<'_> {
         let budget = if tool == "explore" {
             // Old retained-source observations never become checkout evidence.
             // Recompute only from complete, finally displayed matched bodies.
-            result
-                .as_object_mut()
-                .expect("query object")
-                .remove("dynamicSites");
+            let object = result.as_object_mut().expect("query object");
+            object.remove("dynamicSites");
+            object.remove("adaptiveSpineFiles");
+            object.remove("adaptiveSpineSites");
             Some(explore_budget::Budget::for_repo(&self.transaction, repo)?)
         } else {
             None
@@ -232,6 +232,13 @@ impl ReadView<'_> {
             }
         }
         if let Some(b) = budget {
+            // Adapt only the final authorized checkout bodies; never sample
+            // additional files or replace a missing body with archived source.
+            // Dynamic hints must observe the post-elision source projection.
+            if std::env::var("SPANNERCG_ADAPTIVE_EXPLORE").as_deref() != Ok("0") {
+                let query = crate::query::string(args, "query")?.context("missing Explore query")?;
+                crate::adaptive_context::adapt(&self.transaction, repo, query, result, b.total)?;
+            }
             #[cfg(feature = "syntax-hints")]
             if let Some(inputs) = dynamic {
                 let words: Vec<_> = inputs.words.iter().map(String::as_str).collect();

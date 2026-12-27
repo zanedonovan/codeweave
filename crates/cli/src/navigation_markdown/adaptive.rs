@@ -24,13 +24,14 @@ pub(super) struct Spine<'a> {
     repo: &'a str,
     files: BTreeSet<&'a str>,
     sites: Vec<Site<'a>>,
+    verified: bool,
 }
 
 impl<'a> Spine<'a> {
-    pub(super) fn from_result(v: &'a Value) -> Option<Self> {
-        // Verified checkout replaces code dispositions independently while
-        // retaining other graph metadata. Never reinterpret that projection.
-        if v.get("verifiedCheckoutSource").is_some() {
+    pub(super) fn from_result(v: &'a Value, verified: bool) -> Option<Self> {
+        // The verified renderer is reached only through the existing exact
+        // checkout grant. An ordinary renderer must not adopt those bodies.
+        if v.get("verifiedCheckoutSource").is_some() != verified {
             return None;
         }
         let repo = bounded(&v["repo"], ID_LIMIT)?;
@@ -39,6 +40,16 @@ impl<'a> Spine<'a> {
             return None;
         }
         let nodes = v["nodes"].as_array()?;
+        if verified && nodes.iter().any(|n| {
+            n["repo"] == repo && n["code"]["available"] == true
+                && (n["code"]["origin"] != "verifiedCheckout"
+                    || n["code"]["checkoutEvidence"] != "matched"
+                    || display_text(&n["code"], true).is_none())
+        }) {
+            // A retained or unmatched primary body cannot prove a verified
+            // projection, including its focused keep-body disposition.
+            return None;
+        }
         let rows = v["adaptiveSpineSites"]
             .as_array()
             .filter(|s| s.len() == 2)?;
@@ -101,7 +112,7 @@ impl<'a> Spine<'a> {
         if actual_paths != files {
             return None;
         }
-        Some(Self { repo, files, sites })
+        Some(Self { repo, files, sites, verified })
     }
 
     pub(super) fn render(&self, visible: &[&Value], out: &mut String) -> std::fmt::Result {
@@ -206,7 +217,7 @@ impl<'a> Spine<'a> {
                     // A signatures-only group cannot simultaneously claim them.
                     if mode != Mode::Focused
                         || field(node, "kind") != "method"
-                        || display_text(code, false).is_none()
+                        || display_text(code, self.verified).is_none()
                     {
                         return None;
                     }
@@ -398,6 +409,31 @@ mod tests {
         assert!(text.contains("KEPT_BODY"));
         assert!(text.contains("Some unselected indexed member signatures are not displayed."));
         assert!(!text.contains("DO_NOT_DISPLAY") && !text.contains("unselected`"));
+
+        // The same focused projection can display a verified body only when
+        // the explicit caller has a matching checkout grant and each visible
+        // primary body is explicitly matched. Ordinary rendering stays closed.
+        v["verifiedCheckoutSource"] = json!({"scope":"selectedPrimaryBodies","revision":"rev"});
+        for n in v["nodes"].as_array_mut().unwrap() {
+            if n["code"]["available"] == true {
+                n["code"]["origin"] = json!("verifiedCheckout");
+                n["code"]["checkoutEvidence"] = json!("matched");
+            }
+        }
+        let verified = render_verified("explore", &v, true).unwrap();
+        assert!(verified.contains("· focused") && verified.contains("KEPT_BODY"));
+        assert!(verified.contains("verified checkout sample at the indexed digest"));
+        assert!(verified.contains("**Flow (call path among the symbols you queried)**"));
+        assert!(!verified.contains("DO_NOT_DISPLAY"));
+        let ordinary = render("explore", &v, true).unwrap();
+        assert!(!ordinary.contains("· focused") && !ordinary.contains("KEPT_BODY"));
+        v["nodes"][5]["code"]["checkoutEvidence"] = json!("drifted");
+        let drifted = render_verified("explore", &v, true).unwrap();
+        assert!(!drifted.contains("· focused") && !drifted.contains("KEPT_BODY"));
+        v["nodes"][5]["code"]["checkoutEvidence"] = json!("matched");
+        v["verifiedCheckoutSource"]["revision"] = json!("wrong");
+        let wrong = render_verified("explore", &v, true).unwrap();
+        assert!(!wrong.contains("· focused") && !wrong.contains("KEPT_BODY"));
     }
 
     #[test]
@@ -506,7 +542,7 @@ mod tests {
         assert!(text.len() <= 800 && text.contains("Bounded result"));
         assert!(!text.contains("**Flow (call path among the symbols you queried)**"));
         let v = fixture();
-        let spine = Spine::from_result(&v).unwrap();
+        let spine = Spine::from_result(&v, false).unwrap();
         let mut out = String::new();
         spine
             .render(&[&v["nodes"][0], &v["nodes"][1]], &mut out)
