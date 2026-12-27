@@ -103,18 +103,42 @@ def verify_operational_controls(report, root):
     sha=controls.get("binary_sha256")
     if not isinstance(sha,str) or not re.fullmatch(r"[a-f0-9]{64}",sha):
         raise ValueError("invalid operational CLI evidence")
-    if (not isinstance(rows,list) or len(rows)!=3 or not all(isinstance(row,dict) for row in rows)
-            or [row.get("name") for row in rows]!=["git-hooks","refresh-client","daemon-control"]):
-        raise ValueError("operational coverage control roster differs")
+    # Independent reviewed roster and success counts. A reduced or reordered
+    # run cannot inherit the prior operational qualification.
     scripts={"git-hooks":"verification/git_hooks28/controls.py",
              "refresh-client":"verification/refresh_client/public.py",
-             "daemon-control":"verification/daemon_control29/controls.py"}
+             "daemon-control":"verification/daemon_control29/controls.py",
+             "watch-health":"verification/watch_health30/public.py",
+             "watch-alias":"verification/watch_alias27/controls.py"}
+    counts={"git-hooks":11,"refresh-client":69,"daemon-control":14,
+            "watch-health":7,"watch-alias":5}
+    watch_observations={
+        "watch-health":{
+            "real_daemon_subscribed_after_fenced_full",
+            "unrelated_repo_and_ordinary_stdio_do_not_receive_watched_receipt",
+            "publication_error_does_not_invent_backend_fault",
+            "failed_publication_preserves_pinned_and_fresh_graphs",
+            "real_queued_repair_and_subscription_remain_distinct",
+            "repaired_graph_agrees_with_independent_full_index",
+            "actual_owner_stop_after_watch_activity",
+        },
+        "watch-alias":{
+            "new_alias_without_inroot_notification_remains_unobserved",
+            "full_fallback_sql_abort_old_and_fresh_reader_then_queued_repair",
+            "unlink_restores_scoped_and_unselected_dirty_source_not_read",
+            "manual_selected_scope_and_strict_full_default_preserved",
+            "outside_symlink_and_linked_config_remain_refused",
+        },
+    }
+    if (not isinstance(rows,list) or len(rows)!=len(scripts) or not all(isinstance(row,dict) for row in rows)
+            or [row.get("name") for row in rows]!=list(scripts)):
+        raise ValueError("operational coverage control roster differs")
     profile_total=0
     for row in rows:
         profiles=row.get("profiles")
         inputs=row.get("tracked_input_sha256")
         expected_inputs={scripts[row["name"]]}
-        if row["name"]=="daemon-control":
+        if row["name"] in ("daemon-control","watch-health"):
             expected_inputs.add("verification/mcp_scope/ordered.py")
         if (row.get("script")!=scripts[row["name"]] or not isinstance(inputs,dict)
                 or set(inputs)!=expected_inputs
@@ -134,10 +158,16 @@ def verify_operational_controls(report, root):
                 or row.get("timed_out") is not False or row.get("ownership_verified") is not True
                 or row.get("owned_drain") is not True or row.get("adopted")!=[]
                 or row.get("receipt_binary_matches") is not True
-                or type(row.get("assertions")) is not int or row["assertions"]<=0
+                or row.get("receipt_sources_match") is not True
+                or type(row.get("assertions")) is not int or row["assertions"]!=counts[row["name"]]
                 or not isinstance(row.get("receipt_sha256"),str) or not re.fullmatch(r"[a-f0-9]{64}",row["receipt_sha256"])
                 or not isinstance(profiles,list) or not profiles):
             raise ValueError("incomplete operational coverage control evidence")
+        if row["name"] in watch_observations:
+            if row.get("observation_names")!=sorted(watch_observations[row["name"]]):
+                raise ValueError("operational watcher receipt observations differ")
+        elif "observation_names" in row:
+            raise ValueError("unexpected operational watcher observations")
         for profile in profiles:
             if (not isinstance(profile,dict) or not isinstance(profile.get("name"),str)
                     or not profile["name"].startswith(row["name"]+"-") or "/" in profile["name"]

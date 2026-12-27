@@ -2,7 +2,7 @@
 """Measure workspace-local Rust line/branch/function/region coverage using rustc and its matching LLVM.
 Two commands: 'run' builds/runs tests at the requested checkout; 'summarize' reads an existing run.
 Never modify production files. Use an empty disposable work directory. All omitted files are reported."""
-import argparse,collections,ctypes,hashlib,json,os,re,signal,subprocess,sys,tempfile,time
+import argparse,collections,ctypes,hashlib,json,os,re,signal,stat,subprocess,sys,tempfile,time
 from pathlib import Path
 KEYS=['lines','branches','regions','functions']
 WRAPPER='''#!/bin/sh
@@ -333,6 +333,89 @@ def tracked_digest(root,relative):
         raise RuntimeError(f'control input differs from tracked candidate: {relative}')
     return actual
 
+# Fixed existing public cohorts. Do not select controls by discovery or accept
+# a smaller success count when a reviewed check disappears.
+OPERATIONAL_SPECS={
+    'git-hooks':('verification/git_hooks28/controls.py',True,360,'observations',11,()),
+    'refresh-client':('verification/refresh_client/public.py',False,240,'checks',69,()),
+    'daemon-control':('verification/daemon_control29/controls.py',True,360,'observations',14,('verification/mcp_scope/ordered.py',)),
+    'watch-health':('verification/watch_health30/public.py',True,360,'observations',7,('verification/mcp_scope/ordered.py',)),
+    'watch-alias':('verification/watch_alias27/controls.py',True,360,'observations',5,()),
+}
+WATCH_OBSERVATIONS={
+    'watch-health':frozenset((
+        'real_daemon_subscribed_after_fenced_full',
+        'unrelated_repo_and_ordinary_stdio_do_not_receive_watched_receipt',
+        'publication_error_does_not_invent_backend_fault',
+        'failed_publication_preserves_pinned_and_fresh_graphs',
+        'real_queued_repair_and_subscription_remain_distinct',
+        'repaired_graph_agrees_with_independent_full_index',
+        'actual_owner_stop_after_watch_activity',
+    )),
+    'watch-alias':frozenset((
+        'new_alias_without_inroot_notification_remains_unobserved',
+        'full_fallback_sql_abort_old_and_fresh_reader_then_queued_repair',
+        'unlink_restores_scoped_and_unselected_dirty_source_not_read',
+        'manual_selected_scope_and_strict_full_default_preserved',
+        'outside_symlink_and_linked_config_remain_refused',
+    )),
+}
+
+def read_operational_receipt(path):
+    def identity(m):
+        return (m.st_dev,m.st_ino,m.st_mode,m.st_nlink,m.st_size,m.st_mtime_ns,m.st_ctime_ns)
+    # Bind the digest to the exact parsed bytes of one ordinary completed
+    # receipt, not a later reopening of a replaceable filename.
+    initial=path.lstat()
+    if not stat.S_ISREG(initial.st_mode) or initial.st_nlink!=1 or not 0<initial.st_size<=64*1024:
+        raise ValueError('unsafe or oversized operational receipt')
+    fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
+    with os.fdopen(fd,'rb') as stream:
+        if identity(os.fstat(stream.fileno()))!=identity(initial):
+            raise ValueError('operational receipt changed before read')
+        raw=stream.read(64*1024+1)
+        if (len(raw)!=initial.st_size or identity(os.fstat(stream.fileno()))!=identity(initial)
+                or identity(path.lstat())!=identity(initial)):
+            raise ValueError('operational receipt changed during read')
+    def unique(pairs):
+        values={}
+        for name,value in pairs:
+            if name in values:
+                raise ValueError('duplicate operational receipt field')
+            values[name]=value
+        return values
+    return json.loads(raw,object_pairs_hook=unique),hashlib.sha256(raw).hexdigest()
+
+
+def operational_receipt(label,doc,sha,input_sha):
+    relative,_,_,field,expected,support=OPERATIONAL_SPECS[label]
+    if not isinstance(doc,dict):
+        raise ValueError('invalid operational receipt')
+    if label in WATCH_OBSERVATIONS:
+        fields={'binary_sha256','driver_sha256','observations'}
+        if support:
+            fields.update(('transport_sha256','scope'))
+        if set(doc)!=fields or support and not isinstance(doc['scope'],str):
+            raise ValueError('unexpected watcher operational receipt shape')
+    evidence=doc.get(field)
+    valid=(isinstance(evidence,dict) and bool(evidence) and all(v is True for v in evidence.values())
+           if field=='observations' else isinstance(evidence,list) and bool(evidence)
+           and all(isinstance(v,str) and v for v in evidence) and len(set(evidence))==len(evidence))
+    valid=valid and len(evidence)==expected
+    if label in WATCH_OBSERVATIONS:
+        valid=valid and set(evidence)==WATCH_OBSERVATIONS[label]
+    # The previous public refresh driver uses runner_sha256; the others
+    # name their own source driver. Both MCP drivers bind the same support file.
+    key='runner_sha256' if label=='refresh-client' else 'driver_sha256'
+    receipt_inputs=(doc.get(key)==input_sha[relative]
+                    and (not support or doc.get('transport_sha256')==input_sha[support[0]]))
+    result=dict(assertions=len(evidence) if valid else 0,
+                receipt_binary_matches=doc.get('binary_sha256')==sha,
+                receipt_sources_match=receipt_inputs)
+    if label in WATCH_OBSERVATIONS:
+        result['observation_names']=sorted(evidence) if valid else []
+    return result
+
 def operational_controls(root,work):
     # These are the already reviewed public synthetic controls, not provider
     # tasks or original parity receipts. Only direct profiles actually emitted
@@ -344,18 +427,11 @@ def operational_controls(root,work):
     profiles=work/'profiles'
     home=out/'home';home.mkdir()
     scratch=out/'tmp';scratch.mkdir()
-    specs={
-        'git-hooks':('verification/git_hooks28/controls.py',True,360,'observations'),
-        'refresh-client':('verification/refresh_client/public.py',False,240,'checks'),
-        'daemon-control':('verification/daemon_control29/controls.py',True,360,'observations'),
-    }
     rows=[]
-    for label,(relative,named_args,timeout,field) in specs.items():
+    for label,(relative,named_args,timeout,_field,expected,support) in OPERATIONAL_SPECS.items():
         require_childless()
         script=root/relative
-        inputs=[relative]
-        if label=='daemon-control':
-            inputs.append('verification/mcp_scope/ordered.py')
+        inputs=[relative,*support]
         input_sha={path:tracked_digest(root,path) for path in inputs}
         receipt=out/(label+'.json')
         argv=[sys.executable,'-B',str(script)]
@@ -369,23 +445,22 @@ def operational_controls(root,work):
              'tracked_input_sha256':input_sha,'binary_sha256':sha,
              'argv':argv,'timeout_seconds':timeout,'passed':False}
         try:
+            if list(profiles.glob(label+'-*.profraw')):
+                raise RuntimeError('preexisting operational profile evidence')
             row.update(bounded_control(argv,root,env,out/(label+'.stdout'),out/(label+'.stderr'),timeout))
             members=sorted(profiles.glob(label+'-*.profraw'))
-            good_profiles=[p for p in members if not p.is_symlink() and p.is_file() and p.stat().st_size>0]
+            good_profiles=[p for p in members if not p.is_symlink() and p.is_file()
+                           and p.stat().st_nlink==1 and p.stat().st_size>0]
             row['profiles']=[{'name':p.name,'bytes':p.stat().st_size,'sha256':digest(p)} for p in good_profiles]
-            if receipt.is_file() and not receipt.is_symlink():
-                doc=json.loads(receipt.read_text())
-                evidence=doc.get(field)
-                valid=(isinstance(evidence,dict) and bool(evidence) and all(v is True for v in evidence.values())
-                       if field=='observations' else isinstance(evidence,list) and bool(evidence)
-                       and all(isinstance(v,str) and v for v in evidence) and len(set(evidence))==len(evidence))
-                row.update(receipt_sha256=digest(receipt),assertions=len(evidence) if valid else 0,
-                           receipt_binary_matches=doc.get('binary_sha256')==sha)
+            if receipt.is_file() and not receipt.is_symlink() and receipt.stat().st_nlink==1:
+                doc,receipt_sha=read_operational_receipt(receipt)
+                row.update(receipt_sha256=receipt_sha,**operational_receipt(label,doc,sha,input_sha))
             row['passed']=(row.get('actual_rc')==0 and row.get('timed_out') is False
                            and row.get('ownership_verified') is True and row.get('owned_drain') is True
                            and row.get('adopted')==[]
                            and bool(members) and len(good_profiles)==len(members)
-                           and row.get('assertions',0)>0 and row.get('receipt_binary_matches') is True
+                           and row.get('assertions')==expected and row.get('receipt_binary_matches') is True
+                           and row.get('receipt_sources_match') is True
                            and digest(exe)==sha and all(tracked_digest(root,path)==value for path,value in input_sha.items()))
             try:
                 require_childless()
@@ -400,7 +475,7 @@ def operational_controls(root,work):
         # run and actual emitted LLVM counters are retained for diagnosis.
         if row.get('owned_drain') is not True:
             break
-    return {'binary_sha256':sha,'controls':rows,'all_passed':len(rows)==len(specs) and all(r['passed'] for r in rows),
+    return {'binary_sha256':sha,'controls':rows,'all_passed':len(rows)==len(OPERATIONAL_SPECS) and all(r['passed'] for r in rows),
             'scope':'Direct shared LLVM profiles only. Nested Git hooks clear ambient profile variables; their absent profiles are not credited.',
             'ownership':'Linux child subreaper and exact direct-child pidfds; no post-reap or PGID signals'}
 

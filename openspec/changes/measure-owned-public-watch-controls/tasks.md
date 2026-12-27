@@ -1,0 +1,5 @@
+- [x] Identify the two existing meaningful public watcher workflows and exact actual main176 uninstrumented applicability evidence.
+- [x] Register both in the owned operational coverage runner and independent evidence gate without changing their source.
+- [x] Add exact roster/count/observation/source/profile refusal tests and fixture updates.
+- [ ] Independent read-only review and strict OpenSpec validation.
+- [ ] Observe actual hosted instrumented outcomes and integer line/branch counters on the exact candidate; no predicted gain.
