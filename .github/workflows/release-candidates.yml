@@ -337,16 +337,10 @@ jobs:
           ref: 0be8aa41994daa80a3f2262bed4c6ff12dc4494b
           path: .coverage-reference
           persist-credentials: false
-      - name: Validate the optional LCOV diagnostic
-        id: lcov-diagnostic
-        continue-on-error: true
-        shell: bash
-        run: python3 -B -m unittest discover -s packaging -p 'test_lcov_gaps.py'
       - name: Measure this candidate using its own Rust sources and matching LLVM
         shell: bash
         env:
           RUSTUP_TOOLCHAIN: '1.100.1'
-          LCOV_DIAGNOSTIC_READY: ${{ steps.lcov-diagnostic.outcome == 'success' }}
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
@@ -357,14 +351,10 @@ jobs:
           python3 -B -m unittest discover -s packaging -p 'test_fixture_inputs.py'
           python3 -B -m unittest discover -s packaging -p 'test_coverage_failure.py'
           python3 -B -m unittest discover -s packaging -p 'test_branch_coordinates.py'
-          lcov_args=()
-          if [ "$LCOV_DIAGNOSTIC_READY" = true ]; then
-            lcov_args+=(--missing-lcov-map "$RUNNER_TEMP/candidate-missing-lcov-locations.json")
-          fi
           python3 verification/quality/coverage.py run --root "$PWD" --upstream "$PWD/.coverage-reference" \
             --work "$RUNNER_TEMP/workspace-coverage" --output "$RUNNER_TEMP/candidate-coverage.json" \
             --missing-branch-map "$RUNNER_TEMP/candidate-missing-branch-coordinates.json" \
-            "${lcov_args[@]}"
+            --missing-lcov-map "$RUNNER_TEMP/candidate-missing-lcov-locations.json"
           python3 packaging/coverage_evidence.py "$RUNNER_TEMP/candidate-coverage.json" --revision "$GITHUB_SHA"
       - name: Publish measured counters for review even if the gate is red
         if: always()

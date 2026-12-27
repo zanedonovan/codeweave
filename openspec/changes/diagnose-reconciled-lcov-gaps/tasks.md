@@ -2,4 +2,4 @@
 - [x] Implement independently reconciled bounded parser, exact held input binding and optional artifact.
 - [x] Run integrated parser, v1, coverage-evidence and failure-regression tests (42/42), and actual tracked-source custody capture.
 - [x] Detect two verifier mutations, restore and pass independent read-only review and strict OpenSpec 320/320.
-- [ ] Observe actual candidate hosted LCOV diagnostic, without changing official counters.
+- [x] Observe actual candidate hosted LCOV diagnostic, without changing official counters.
