@@ -1,0 +1,1321 @@
+{
+  "original_sha256": "2cd56c2af2a64eb90111b69f2e7fc121946abbb62ad6d10d00b5b4374fb91fbd",
+  "files": {
+    "main": {
+      "mirror/src/caller.ts": "import {request as plain,Session} from './session';\nexport function mirrorCaller(){ plain(); const s=new Session(); s.request(); }\n",
+      "mirror/src/empty.ts": "export function phantom(): void {}\n",
+      "mirror/src/foreign-name.ts": "export function suffixOnly(): void {}\n",
+      "mirror/src/session.ts": "export class Session {\n  request(): void { fetch('x'); }\n}\nexport function request(): void {}\nexport function mirrorOnly(): void { request(); }\nexport class MirrorExtra {\n  request(): void {}\n}\n",
+      "spannercg.json": "{\"include\":[\"**/*.ts\"],\"exclude\":[]}",
+      "src/caller.ts": "import {request as plain,Session} from './session';\nexport function rootCaller(){ plain(); const s=new Session(); s.request(); }\n",
+      "src/empty.ts": "export const marker = 1;\n",
+      "src/session.ts": "export class Session {\n  request(): void { fetch('x'); }\n}\nexport function request(): void {}\n"
+    },
+    "peer": {
+      "spannercg.json": "{\"include\":[\"**/*.ts\"],\"exclude\":[]}",
+      "src/foreign-name.ts": "export function peerOnly(): void {}\n",
+      "src/session.ts": "export function foreignOnly(): void {}\n"
+    }
+  },
+  "sha256": {
+    "main": {
+      "mirror/src/caller.ts": "9b774c8ff0f7099636a3e1bbf8daa3656f99075dc2e6eb55ff43b2a6d24597ab",
+      "mirror/src/empty.ts": "55e4d72d2f965897b4b4e352440f44c52235c89647dc4a0c5c004cf7f45978c9",
+      "mirror/src/foreign-name.ts": "10fba231cfe4a122d07128d0cd32a64e28063b3e02935a355a2f250e3c7a763b",
+      "mirror/src/session.ts": "9d92107e8a6c7fd495d67030713dc248357ac41078b71ca377471a76f41e190a",
+      "spannercg.json": "6e27ef833072a94232799400569fc13350858e5bdc7fc854562cf63cb87e261f",
+      "src/caller.ts": "c5ba97e4cd1667c8e867b11f77a65de210da1e3b77a401db0031b8ea583251dd",
+      "src/empty.ts": "ef280989753e6ce8d488fd8e81e077df1fca6b24554e08da4f964fcf2b3378f1",
+      "src/session.ts": "4a64f494ff0d49dc370dbb052a53538c247b802f844087a7285b6c9c2ac2ec21"
+    },
+    "peer": {
+      "spannercg.json": "6e27ef833072a94232799400569fc13350858e5bdc7fc854562cf63cb87e261f",
+      "src/foreign-name.ts": "4a5ee17ea561be27e562b96bb25e1846f78e7a2c14869b019e03954b8804db4a",
+      "src/session.ts": "87a95d330c4a5e9de75d34210d60fc5bec9be465e1501f17a73f4fb180f85a4f"
+    }
+  },
+  "queries": [
+    {
+      "label": "exact-node",
+      "tool": "node",
+      "args": {
+        "symbol": "request",
+        "file": "src/session.ts",
+        "includeCode": true
+      },
+      "before": [
+        [
+          "src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "src/session.ts",
+          "request",
+          "function"
+        ],
+        [
+          "mirror/src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "mirror/src/session.ts",
+          "request",
+          "function"
+        ],
+        [
+          "mirror/src/session.ts",
+          "MirrorExtra::request",
+          "method"
+        ]
+      ],
+      "after": [
+        [
+          "src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "src/session.ts",
+          "request",
+          "function"
+        ]
+      ],
+      "repo": "main",
+      "file_view": false
+    },
+    {
+      "label": "suffix-node",
+      "tool": "node",
+      "args": {
+        "symbol": "request",
+        "file": "session.ts",
+        "includeCode": true
+      },
+      "before": [
+        [
+          "src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "src/session.ts",
+          "request",
+          "function"
+        ],
+        [
+          "mirror/src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "mirror/src/session.ts",
+          "request",
+          "function"
+        ],
+        [
+          "mirror/src/session.ts",
+          "MirrorExtra::request",
+          "method"
+        ]
+      ],
+      "after": [
+        [
+          "src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "src/session.ts",
+          "request",
+          "function"
+        ],
+        [
+          "mirror/src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "mirror/src/session.ts",
+          "request",
+          "function"
+        ],
+        [
+          "mirror/src/session.ts",
+          "MirrorExtra::request",
+          "method"
+        ]
+      ],
+      "repo": "main",
+      "file_view": false
+    },
+    {
+      "label": "unhinted-node",
+      "tool": "node",
+      "args": {
+        "symbol": "request",
+        "includeCode": true
+      },
+      "before": [
+        [
+          "src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "src/session.ts",
+          "request",
+          "function"
+        ],
+        [
+          "mirror/src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "mirror/src/session.ts",
+          "request",
+          "function"
+        ],
+        [
+          "mirror/src/session.ts",
+          "MirrorExtra::request",
+          "method"
+        ]
+      ],
+      "after": [
+        [
+          "src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "src/session.ts",
+          "request",
+          "function"
+        ],
+        [
+          "mirror/src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "mirror/src/session.ts",
+          "request",
+          "function"
+        ],
+        [
+          "mirror/src/session.ts",
+          "MirrorExtra::request",
+          "method"
+        ]
+      ],
+      "repo": "main",
+      "file_view": false
+    },
+    {
+      "label": "exact-miss-node",
+      "tool": "node",
+      "args": {
+        "symbol": "mirrorOnly",
+        "file": "src/session.ts",
+        "includeCode": true
+      },
+      "before": [
+        [
+          "mirror/src/session.ts",
+          "mirrorOnly",
+          "function"
+        ]
+      ],
+      "after": [],
+      "repo": "main",
+      "file_view": false
+    },
+    {
+      "label": "exact-file-no-symbol-node",
+      "tool": "node",
+      "args": {
+        "symbol": "phantom",
+        "file": "src/empty.ts",
+        "includeCode": true
+      },
+      "before": [
+        [
+          "mirror/src/empty.ts",
+          "phantom",
+          "function"
+        ]
+      ],
+      "after": [],
+      "repo": "main",
+      "file_view": false
+    },
+    {
+      "label": "other-repo-exact-path-node",
+      "tool": "node",
+      "args": {
+        "symbol": "suffixOnly",
+        "file": "src/foreign-name.ts",
+        "includeCode": true
+      },
+      "before": [
+        [
+          "mirror/src/foreign-name.ts",
+          "suffixOnly",
+          "function"
+        ]
+      ],
+      "after": [
+        [
+          "mirror/src/foreign-name.ts",
+          "suffixOnly",
+          "function"
+        ]
+      ],
+      "repo": "main",
+      "file_view": false
+    },
+    {
+      "label": "exact-callers",
+      "tool": "callers",
+      "args": {
+        "symbol": "request",
+        "file": "src/session.ts"
+      },
+      "before": [
+        [
+          "src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "src/session.ts",
+          "request",
+          "function"
+        ],
+        [
+          "mirror/src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "mirror/src/session.ts",
+          "request",
+          "function"
+        ],
+        [
+          "mirror/src/session.ts",
+          "MirrorExtra::request",
+          "method"
+        ]
+      ],
+      "after": [
+        [
+          "src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "src/session.ts",
+          "request",
+          "function"
+        ]
+      ],
+      "repo": "main",
+      "file_view": false
+    },
+    {
+      "label": "suffix-callers",
+      "tool": "callers",
+      "args": {
+        "symbol": "request",
+        "file": "session.ts"
+      },
+      "before": [
+        [
+          "src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "src/session.ts",
+          "request",
+          "function"
+        ],
+        [
+          "mirror/src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "mirror/src/session.ts",
+          "request",
+          "function"
+        ],
+        [
+          "mirror/src/session.ts",
+          "MirrorExtra::request",
+          "method"
+        ]
+      ],
+      "after": [
+        [
+          "src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "src/session.ts",
+          "request",
+          "function"
+        ],
+        [
+          "mirror/src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "mirror/src/session.ts",
+          "request",
+          "function"
+        ],
+        [
+          "mirror/src/session.ts",
+          "MirrorExtra::request",
+          "method"
+        ]
+      ],
+      "repo": "main",
+      "file_view": false
+    },
+    {
+      "label": "unhinted-callers",
+      "tool": "callers",
+      "args": {
+        "symbol": "request"
+      },
+      "before": [
+        [
+          "src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "src/session.ts",
+          "request",
+          "function"
+        ],
+        [
+          "mirror/src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "mirror/src/session.ts",
+          "request",
+          "function"
+        ],
+        [
+          "mirror/src/session.ts",
+          "MirrorExtra::request",
+          "method"
+        ]
+      ],
+      "after": [
+        [
+          "src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "src/session.ts",
+          "request",
+          "function"
+        ],
+        [
+          "mirror/src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "mirror/src/session.ts",
+          "request",
+          "function"
+        ],
+        [
+          "mirror/src/session.ts",
+          "MirrorExtra::request",
+          "method"
+        ]
+      ],
+      "repo": "main",
+      "file_view": false
+    },
+    {
+      "label": "exact-miss-callers",
+      "tool": "callers",
+      "args": {
+        "symbol": "mirrorOnly",
+        "file": "src/session.ts"
+      },
+      "before": [
+        [
+          "mirror/src/session.ts",
+          "mirrorOnly",
+          "function"
+        ]
+      ],
+      "after": [],
+      "repo": "main",
+      "file_view": false
+    },
+    {
+      "label": "exact-file-no-symbol-callers",
+      "tool": "callers",
+      "args": {
+        "symbol": "phantom",
+        "file": "src/empty.ts"
+      },
+      "before": [
+        [
+          "mirror/src/empty.ts",
+          "phantom",
+          "function"
+        ]
+      ],
+      "after": [],
+      "repo": "main",
+      "file_view": false
+    },
+    {
+      "label": "other-repo-exact-path-callers",
+      "tool": "callers",
+      "args": {
+        "symbol": "suffixOnly",
+        "file": "src/foreign-name.ts"
+      },
+      "before": [
+        [
+          "mirror/src/foreign-name.ts",
+          "suffixOnly",
+          "function"
+        ]
+      ],
+      "after": [
+        [
+          "mirror/src/foreign-name.ts",
+          "suffixOnly",
+          "function"
+        ]
+      ],
+      "repo": "main",
+      "file_view": false
+    },
+    {
+      "label": "exact-callees",
+      "tool": "callees",
+      "args": {
+        "symbol": "request",
+        "file": "src/session.ts"
+      },
+      "before": [
+        [
+          "src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "src/session.ts",
+          "request",
+          "function"
+        ],
+        [
+          "mirror/src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "mirror/src/session.ts",
+          "request",
+          "function"
+        ],
+        [
+          "mirror/src/session.ts",
+          "MirrorExtra::request",
+          "method"
+        ]
+      ],
+      "after": [
+        [
+          "src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "src/session.ts",
+          "request",
+          "function"
+        ]
+      ],
+      "repo": "main",
+      "file_view": false
+    },
+    {
+      "label": "suffix-callees",
+      "tool": "callees",
+      "args": {
+        "symbol": "request",
+        "file": "session.ts"
+      },
+      "before": [
+        [
+          "src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "src/session.ts",
+          "request",
+          "function"
+        ],
+        [
+          "mirror/src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "mirror/src/session.ts",
+          "request",
+          "function"
+        ],
+        [
+          "mirror/src/session.ts",
+          "MirrorExtra::request",
+          "method"
+        ]
+      ],
+      "after": [
+        [
+          "src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "src/session.ts",
+          "request",
+          "function"
+        ],
+        [
+          "mirror/src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "mirror/src/session.ts",
+          "request",
+          "function"
+        ],
+        [
+          "mirror/src/session.ts",
+          "MirrorExtra::request",
+          "method"
+        ]
+      ],
+      "repo": "main",
+      "file_view": false
+    },
+    {
+      "label": "unhinted-callees",
+      "tool": "callees",
+      "args": {
+        "symbol": "request"
+      },
+      "before": [
+        [
+          "src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "src/session.ts",
+          "request",
+          "function"
+        ],
+        [
+          "mirror/src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "mirror/src/session.ts",
+          "request",
+          "function"
+        ],
+        [
+          "mirror/src/session.ts",
+          "MirrorExtra::request",
+          "method"
+        ]
+      ],
+      "after": [
+        [
+          "src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "src/session.ts",
+          "request",
+          "function"
+        ],
+        [
+          "mirror/src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "mirror/src/session.ts",
+          "request",
+          "function"
+        ],
+        [
+          "mirror/src/session.ts",
+          "MirrorExtra::request",
+          "method"
+        ]
+      ],
+      "repo": "main",
+      "file_view": false
+    },
+    {
+      "label": "exact-miss-callees",
+      "tool": "callees",
+      "args": {
+        "symbol": "mirrorOnly",
+        "file": "src/session.ts"
+      },
+      "before": [
+        [
+          "mirror/src/session.ts",
+          "mirrorOnly",
+          "function"
+        ]
+      ],
+      "after": [],
+      "repo": "main",
+      "file_view": false
+    },
+    {
+      "label": "exact-file-no-symbol-callees",
+      "tool": "callees",
+      "args": {
+        "symbol": "phantom",
+        "file": "src/empty.ts"
+      },
+      "before": [
+        [
+          "mirror/src/empty.ts",
+          "phantom",
+          "function"
+        ]
+      ],
+      "after": [],
+      "repo": "main",
+      "file_view": false
+    },
+    {
+      "label": "other-repo-exact-path-callees",
+      "tool": "callees",
+      "args": {
+        "symbol": "suffixOnly",
+        "file": "src/foreign-name.ts"
+      },
+      "before": [
+        [
+          "mirror/src/foreign-name.ts",
+          "suffixOnly",
+          "function"
+        ]
+      ],
+      "after": [
+        [
+          "mirror/src/foreign-name.ts",
+          "suffixOnly",
+          "function"
+        ]
+      ],
+      "repo": "main",
+      "file_view": false
+    },
+    {
+      "label": "exact-impact",
+      "tool": "impact",
+      "args": {
+        "symbol": "request",
+        "file": "src/session.ts"
+      },
+      "before": [
+        [
+          "src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "src/session.ts",
+          "request",
+          "function"
+        ],
+        [
+          "mirror/src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "mirror/src/session.ts",
+          "request",
+          "function"
+        ],
+        [
+          "mirror/src/session.ts",
+          "MirrorExtra::request",
+          "method"
+        ]
+      ],
+      "after": [
+        [
+          "src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "src/session.ts",
+          "request",
+          "function"
+        ]
+      ],
+      "repo": "main",
+      "file_view": false
+    },
+    {
+      "label": "suffix-impact",
+      "tool": "impact",
+      "args": {
+        "symbol": "request",
+        "file": "session.ts"
+      },
+      "before": [
+        [
+          "src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "src/session.ts",
+          "request",
+          "function"
+        ],
+        [
+          "mirror/src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "mirror/src/session.ts",
+          "request",
+          "function"
+        ],
+        [
+          "mirror/src/session.ts",
+          "MirrorExtra::request",
+          "method"
+        ]
+      ],
+      "after": [
+        [
+          "src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "src/session.ts",
+          "request",
+          "function"
+        ],
+        [
+          "mirror/src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "mirror/src/session.ts",
+          "request",
+          "function"
+        ],
+        [
+          "mirror/src/session.ts",
+          "MirrorExtra::request",
+          "method"
+        ]
+      ],
+      "repo": "main",
+      "file_view": false
+    },
+    {
+      "label": "unhinted-impact",
+      "tool": "impact",
+      "args": {
+        "symbol": "request"
+      },
+      "before": [
+        [
+          "src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "src/session.ts",
+          "request",
+          "function"
+        ],
+        [
+          "mirror/src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "mirror/src/session.ts",
+          "request",
+          "function"
+        ],
+        [
+          "mirror/src/session.ts",
+          "MirrorExtra::request",
+          "method"
+        ]
+      ],
+      "after": [
+        [
+          "src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "src/session.ts",
+          "request",
+          "function"
+        ],
+        [
+          "mirror/src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "mirror/src/session.ts",
+          "request",
+          "function"
+        ],
+        [
+          "mirror/src/session.ts",
+          "MirrorExtra::request",
+          "method"
+        ]
+      ],
+      "repo": "main",
+      "file_view": false
+    },
+    {
+      "label": "exact-miss-impact",
+      "tool": "impact",
+      "args": {
+        "symbol": "mirrorOnly",
+        "file": "src/session.ts"
+      },
+      "before": [
+        [
+          "mirror/src/session.ts",
+          "mirrorOnly",
+          "function"
+        ]
+      ],
+      "after": [],
+      "repo": "main",
+      "file_view": false
+    },
+    {
+      "label": "exact-file-no-symbol-impact",
+      "tool": "impact",
+      "args": {
+        "symbol": "phantom",
+        "file": "src/empty.ts"
+      },
+      "before": [
+        [
+          "mirror/src/empty.ts",
+          "phantom",
+          "function"
+        ]
+      ],
+      "after": [],
+      "repo": "main",
+      "file_view": false
+    },
+    {
+      "label": "other-repo-exact-path-impact",
+      "tool": "impact",
+      "args": {
+        "symbol": "suffixOnly",
+        "file": "src/foreign-name.ts"
+      },
+      "before": [
+        [
+          "mirror/src/foreign-name.ts",
+          "suffixOnly",
+          "function"
+        ]
+      ],
+      "after": [
+        [
+          "mirror/src/foreign-name.ts",
+          "suffixOnly",
+          "function"
+        ]
+      ],
+      "repo": "main",
+      "file_view": false
+    },
+    {
+      "label": "exact-line",
+      "tool": "node",
+      "args": {
+        "symbol": "request",
+        "file": "src/session.ts",
+        "line": 2,
+        "includeCode": true
+      },
+      "before": [
+        [
+          "src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "mirror/src/session.ts",
+          "Session::request",
+          "method"
+        ]
+      ],
+      "after": [
+        [
+          "src/session.ts",
+          "Session::request",
+          "method"
+        ]
+      ],
+      "repo": "main",
+      "file_view": false
+    },
+    {
+      "label": "exact-line-miss",
+      "tool": "node",
+      "args": {
+        "symbol": "request",
+        "file": "src/session.ts",
+        "line": 7,
+        "includeCode": true
+      },
+      "before": [
+        [
+          "mirror/src/session.ts",
+          "MirrorExtra::request",
+          "method"
+        ]
+      ],
+      "after": [],
+      "repo": "main",
+      "file_view": false
+    },
+    {
+      "label": "relative-exact",
+      "tool": "node",
+      "args": {
+        "symbol": "request",
+        "file": "./src/session.ts",
+        "includeCode": true
+      },
+      "before": [
+        [
+          "src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "src/session.ts",
+          "request",
+          "function"
+        ],
+        [
+          "mirror/src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "mirror/src/session.ts",
+          "request",
+          "function"
+        ],
+        [
+          "mirror/src/session.ts",
+          "MirrorExtra::request",
+          "method"
+        ]
+      ],
+      "after": [
+        [
+          "src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "src/session.ts",
+          "request",
+          "function"
+        ]
+      ],
+      "repo": "main",
+      "file_view": false
+    },
+    {
+      "label": "malformed-separated",
+      "tool": "node",
+      "args": {
+        "symbol": "request",
+        "file": "src//session.ts",
+        "includeCode": true
+      },
+      "before": [],
+      "after": [],
+      "repo": "main",
+      "file_view": false
+    },
+    {
+      "label": "parent-relative",
+      "tool": "node",
+      "args": {
+        "symbol": "request",
+        "file": "../src/session.ts",
+        "includeCode": true
+      },
+      "before": [],
+      "after": [],
+      "repo": "main",
+      "file_view": false
+    },
+    {
+      "label": "qualified-exact",
+      "tool": "node",
+      "args": {
+        "symbol": "Session.request",
+        "file": "src/session.ts",
+        "includeCode": true
+      },
+      "before": [
+        [
+          "src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "mirror/src/session.ts",
+          "Session::request",
+          "method"
+        ]
+      ],
+      "after": [
+        [
+          "src/session.ts",
+          "Session::request",
+          "method"
+        ]
+      ],
+      "repo": "main",
+      "file_view": false
+    },
+    {
+      "label": "qualified-namespace",
+      "tool": "node",
+      "args": {
+        "symbol": "Session::request",
+        "file": "src/session.ts",
+        "includeCode": true
+      },
+      "before": [
+        [
+          "src/session.ts",
+          "Session::request",
+          "method"
+        ],
+        [
+          "mirror/src/session.ts",
+          "Session::request",
+          "method"
+        ]
+      ],
+      "after": [
+        [
+          "src/session.ts",
+          "Session::request",
+          "method"
+        ]
+      ],
+      "repo": "main",
+      "file_view": false
+    },
+    {
+      "label": "exact-id-no-hint",
+      "tool": "node",
+      "args": {
+        "symbol": "method:dc18a3a6d9cd957b4c1750b44edce033",
+        "includeCode": true
+      },
+      "before": [
+        [
+          "src/session.ts",
+          "Session::request",
+          "method"
+        ]
+      ],
+      "after": [
+        [
+          "src/session.ts",
+          "Session::request",
+          "method"
+        ]
+      ],
+      "repo": "main",
+      "file_view": false
+    },
+    {
+      "label": "exact-id-root-hint",
+      "tool": "node",
+      "args": {
+        "symbol": "method:dc18a3a6d9cd957b4c1750b44edce033",
+        "file": "src/session.ts",
+        "includeCode": true
+      },
+      "before": [
+        [
+          "src/session.ts",
+          "Session::request",
+          "method"
+        ]
+      ],
+      "after": [
+        [
+          "src/session.ts",
+          "Session::request",
+          "method"
+        ]
+      ],
+      "repo": "main",
+      "file_view": false
+    },
+    {
+      "label": "exact-id-wrong-hint",
+      "tool": "node",
+      "args": {
+        "symbol": "method:50aac397116b66a8a3e6e1416e793a58",
+        "file": "src/session.ts",
+        "includeCode": true
+      },
+      "before": [
+        [
+          "mirror/src/session.ts",
+          "Session::request",
+          "method"
+        ]
+      ],
+      "after": [],
+      "repo": "main",
+      "file_view": false
+    },
+    {
+      "label": "selected-repo-miss",
+      "tool": "node",
+      "args": {
+        "symbol": "foreignOnly",
+        "file": "src/session.ts",
+        "includeCode": true
+      },
+      "before": [],
+      "after": [],
+      "repo": "main",
+      "file_view": false
+    },
+    {
+      "label": "foreign-own-selection",
+      "tool": "node",
+      "args": {
+        "symbol": "foreignOnly",
+        "file": "src/session.ts",
+        "includeCode": true
+      },
+      "before": [
+        [
+          "src/session.ts",
+          "foreignOnly",
+          "function"
+        ]
+      ],
+      "after": [
+        [
+          "src/session.ts",
+          "foreignOnly",
+          "function"
+        ]
+      ],
+      "repo": "peer",
+      "file_view": false
+    },
+    {
+      "label": "file-only-exact",
+      "tool": "node",
+      "args": {
+        "file": "src/session.ts"
+      },
+      "before": "src/session.ts",
+      "after": "src/session.ts",
+      "repo": "main",
+      "file_view": true
+    },
+    {
+      "label": "file-only-suffix",
+      "tool": "node",
+      "args": {
+        "file": "session.ts"
+      },
+      "before": [
+        "mirror/src/session.ts",
+        "src/session.ts"
+      ],
+      "after": [
+        "mirror/src/session.ts",
+        "src/session.ts"
+      ],
+      "repo": "main",
+      "file_view": true
+    },
+    {
+      "label": "file-only-foreign-exact",
+      "tool": "node",
+      "args": {
+        "file": "src/foreign-name.ts"
+      },
+      "before": "mirror/src/foreign-name.ts",
+      "after": "mirror/src/foreign-name.ts",
+      "repo": "main",
+      "file_view": true
+    }
+  ]
+}

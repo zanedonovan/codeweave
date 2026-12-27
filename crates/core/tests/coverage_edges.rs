@@ -514,3 +514,75 @@ fn literal_queries_validate_types_and_boundaries_and_reset_after_sql_error() -> 
     assert_eq!(q(&s, "a", "status", json!({}))["revision"], "r");
     Ok(())
 }
+
+#[test]
+fn exact_held_file_scope_survives_concurrent_publication_and_rust_fallbacks() -> Result<()> {
+    let tmp = tempfile::tempdir()?;
+    let path = tmp.path().join("graph.sqlite");
+    let mut writer = Store::open(&path)?;
+    // An indexed file may hold no matching nodes at all. The path inventory,
+    // not candidate rows, decides whether the selector is exact.
+    let exact = "src/model.rs";
+    let mirror = "mirror/src/model.rs";
+    let mut target = node(mirror, "mirror-id", "run", "function", 7);
+    target.metadata = json!({"declaredRustPath":"billing::run"});
+    let nested = file(mirror, vec![target]);
+    publish(
+        &mut writer,
+        "main",
+        "old",
+        vec![file(exact, vec![]), nested.clone()],
+    )?;
+    publish(
+        &mut writer,
+        "peer",
+        "p",
+        vec![file(
+            exact,
+            vec![node(exact, "peer-id", "run", "function", 7)],
+        )],
+    )?;
+    let reader = Store::open_read_only(&path)?;
+    let held = reader.read_view()?;
+    let requests = [
+        "run",
+        "mirror-id",
+        "crate::billing::run",
+        "billing::run",
+        "Outer::run",
+    ];
+    for symbol in requests {
+        let miss = held.query(Some("main"), "node", &json!({"symbol":symbol,"file":exact}))?;
+        assert_eq!(miss["revision"], "old");
+        assert_eq!(miss["nodes"], json!([]), "{symbol}");
+        let suffix = held.query(
+            Some("main"),
+            "node",
+            &json!({"symbol":symbol,"file":"model.rs"}),
+        )?;
+        assert_eq!(values(&suffix, "id"), vec!["mirror-id"], "{symbol}");
+    }
+    let peer = held.query(Some("peer"), "node", &json!({"symbol":"run","file":exact}))?;
+    assert_eq!(values(&peer, "id"), vec!["peer-id"]);
+    // Replacing main removes the exact file; a new view can now resolve the
+    // suffix. The pinned earlier view cannot be widened by that publication.
+    publish(&mut writer, "main", "new", vec![nested])?;
+    for symbol in requests {
+        let args = json!({"symbol":symbol,"file":exact});
+        let old = held.query(Some("main"), "node", &args)?;
+        assert_eq!(old["revision"], "old");
+        assert_eq!(old["nodes"], json!([]), "{symbol}");
+    }
+    drop(held);
+    for symbol in requests {
+        let live = q(
+            &reader,
+            "main",
+            "node",
+            json!({"symbol":symbol,"file":exact}),
+        );
+        assert_eq!(live["revision"], "new");
+        assert_eq!(values(&live, "id"), vec!["mirror-id"], "{symbol}");
+    }
+    Ok(())
+}

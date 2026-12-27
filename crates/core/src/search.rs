@@ -186,7 +186,26 @@ pub(crate) fn definitions(
         symbol.replace('.', "::")
     };
     let qualifier = RustName::parse(symbol);
-    let common=" AND (?4 IS NULL OR path=?4 OR substr(path,-length(?4)-1)='/'||?4) AND (?5 IS NULL OR (start_line<=?5 AND end_line>=?5)) ORDER BY path,start_line,id LIMIT 65";
+    // A held exact repository path is an explicit file selection, even if
+    // this symbol or line has no definition there. Decide using the file
+    // inventory in the same read snapshot, not the matching node rows:
+    // otherwise a nested suffix can silently supply a different definition.
+    // Preserve the existing suffix lookup only when no exact file is held.
+    let exact_file = if let Some(path) = file {
+        db.query_row(
+            "SELECT EXISTS(SELECT 1 FROM file WHERE repo=?1 AND path=?2)",
+            params![repo, path],
+            |r| r.get::<_, bool>(0),
+        )?
+    } else {
+        false
+    };
+    let file_filter = if exact_file {
+        " AND path=?4"
+    } else {
+        " AND (?4 IS NULL OR path=?4 OR substr(path,-length(?4)-1)='/'||?4)"
+    };
+    let common = format!("{file_filter} AND (?5 IS NULL OR (start_line<=?5 AND end_line>=?5)) ORDER BY path,start_line,id LIMIT 65");
     let execute = |predicate: &str| -> Result<Vec<Node>> {
         let sql = format!("SELECT data FROM node WHERE repo=?1 AND ({predicate}){common}");
         let mut st = db.prepare_cached(&sql)?;

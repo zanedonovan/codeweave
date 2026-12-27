@@ -1103,3 +1103,6 @@ fn markdown_witnesses_preserve_indexed_flow_and_event_registration_locations() -
     assert_eq!(check(true)?, retained);
     Ok(())
 }
+
+#[path = "local_index_cli/exact_file_scope.rs"]
+mod exact_file_scope;
