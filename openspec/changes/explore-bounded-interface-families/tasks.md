@@ -1,0 +1,4 @@
+- [x] Inspect pinned original fixture and prior actual strict compiler/CLI/MCP evidence.
+- [x] Implement the bounded same-file certificate adapter and focused regression tests.
+- [x] Execute guarded Rust (29/29) and actual ten-case CLI/MCP comparisons, preserve seven unchanged controls and all prior response fields; detect and restore both threshold and foreign-tag proof mutations.
+- [x] Independent read-only review and strict OpenSpec validation (319/319).

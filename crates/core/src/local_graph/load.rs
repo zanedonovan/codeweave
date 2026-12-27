@@ -130,3 +130,128 @@ fn preflight(db: &Connection, repo: &str) -> Result<()> {
     );
     Ok(())
 }
+
+// A separate bounded projection for the optional Explore family hint. Complete
+// structural adjacency in one exact file, or no hint; never a repository scan.
+impl ReadView<'_> {
+    pub(crate) fn interface_file_graph(
+        &self,
+        repo: &str,
+        path: &str,
+        facts: &crate::GraphFile,
+    ) -> Result<LocalGraph> {
+        const NODES: usize = 128;
+        const ADJACENCY: usize = 1024;
+        const NODE_DATA: usize = 256 * 1024;
+        ensure!(
+            facts.path == path && facts.diagnostics.is_empty() && facts.nodes.len() <= NODES,
+            "incomplete or oversized interface file"
+        );
+        let db = &*self.transaction;
+        let mut graph = LocalGraph {
+            repo: repo.into(),
+            revision: self.snapshot_revision(repo)?,
+            ..Default::default()
+        };
+        graph.files.insert(path.into());
+        let mut statement = db.prepare_cached(
+            "SELECT id,kind,name,qname,path,language,start_line,end_line,scip,
+             octet_length(data), CASE WHEN octet_length(data)<=?3 THEN json_extract(data,'$.startColumn') END,
+             CASE WHEN octet_length(data)<=?3 THEN json_extract(data,'$.endColumn') END,
+             CASE WHEN octet_length(data)<=?3 THEN json_type(data,'$.metadata.isExported') END,
+             CASE WHEN octet_length(data)<=?3 THEN json_extract(data,'$.metadata.scipDocumentHash') END
+             FROM node INDEXED BY node_path WHERE repo=?1 AND path=?2 LIMIT ?4",
+        )?;
+        let mut rows = statement.query(rusqlite::params![repo, path, NODE_DATA, NODES + 1])?;
+        let mut bytes = 0usize;
+        while let Some(row) = rows.next()? {
+            ensure!(graph.nodes.len() < NODES, "interface node budget");
+            for (column, cap) in [(0, 4096), (1, 64), (2, 512), (3, 1024), (4, 4096), (5, 64)] {
+                ensure!(
+                    row.get_ref(column)?.as_bytes()?.len() <= cap,
+                    "interface node identity budget"
+                );
+            }
+            ensure!(
+                matches!(row.get_ref(8)?, rusqlite::types::ValueRef::Null),
+                "compiler-owned interface node"
+            );
+            bytes = bytes.saturating_add(row.get::<_, usize>(9)?);
+            ensure!(bytes <= NODE_DATA, "interface node data budget");
+            ensure!(
+                matches!(row.get_ref(13)?, rusqlite::types::ValueRef::Null),
+                "compiler-owned interface node metadata"
+            );
+            let exported: Option<String> = row.get(12)?;
+            let n = LocalNode {
+                id: row.get(0)?,
+                kind: row.get(1)?,
+                name: row.get(2)?,
+                qualified_name: row.get(3)?,
+                file_path: row.get(4)?,
+                language: row.get(5)?,
+                start_line: row.get(6)?,
+                end_line: row.get(7)?,
+                start_column: row.get(10)?,
+                end_column: row.get(11)?,
+                exported: match exported.as_deref() {
+                    Some("true") => Some(true),
+                    Some("false") => Some(false),
+                    _ => None,
+                },
+            };
+            ensure!(
+                n.file_path == path && !n.id.is_empty(),
+                "invalid interface node"
+            );
+            graph.nodes.insert(n.id.clone(), n);
+        }
+        ensure!(
+            graph.nodes.len() == facts.nodes.len()
+                && facts.nodes.iter().all(|n| graph.nodes.contains_key(&n.id)),
+            "incomplete interface node inventory"
+        );
+        let ids: Vec<_> = graph.nodes.keys().cloned().collect();
+        let mut seen = std::collections::BTreeSet::<i64>::new();
+        let mut remaining = ADJACENCY;
+        // Incoming containment/implements and outgoing containment are precisely
+        // the adjacencies Evidence::parent, member and family consume. Scan the
+        // indexed ranges before any endpoint filtering; cross-file is a refusal.
+        let mut incoming = db.prepare_cached("SELECT src,dst,kind,provenance,line,col,NULL,rowid FROM edge INDEXED BY edge_in WHERE repo=?1 AND dst=?2 AND kind IN ('contains','implements') LIMIT ?3")?;
+        let mut outgoing = db.prepare_cached("SELECT src,dst,kind,provenance,line,col,NULL,rowid FROM edge INDEXED BY edge_out WHERE repo=?1 AND src=?2 AND kind='contains' LIMIT ?3")?;
+        let mut references = db.prepare_cached(
+            "SELECT scip FROM ref INDEXED BY ref_out WHERE repo=?1 AND src=?2 LIMIT ?3",
+        )?;
+        for id in ids {
+            for stmt in [&mut incoming, &mut outgoing] {
+                let mut it = stmt.query(rusqlite::params![repo, id, remaining + 1])?;
+                while let Some(row) = it.next()? {
+                    ensure!(remaining > 0, "interface adjacency budget");
+                    remaining -= 1;
+                    for (column, cap) in [(0, 4096), (1, 4096), (2, 64), (3, 64)] {
+                        ensure!(
+                            row.get_ref(column)?.as_bytes()?.len() <= cap,
+                            "interface edge identity budget"
+                        );
+                    }
+                    if seen.insert(row.get(7)?) {
+                        // add rejects an endpoint outside this exact file.
+                        graph.add(edge(row)?)?;
+                    }
+                }
+            }
+            // Prevent omission of compiler-derived outgoing links that the
+            // complete LocalGraph would otherwise synthesize from references.
+            let mut it = references.query(rusqlite::params![repo, id, remaining + 1])?;
+            while let Some(row) = it.next()? {
+                ensure!(remaining > 0, "interface reference budget");
+                remaining -= 1;
+                ensure!(
+                    matches!(row.get_ref(0)?, rusqlite::types::ValueRef::Null),
+                    "compiler-owned interface reference"
+                );
+            }
+        }
+        Ok(graph)
+    }
+}

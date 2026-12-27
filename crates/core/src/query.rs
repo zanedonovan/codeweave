@@ -340,6 +340,7 @@ impl ReadView<'_> {
     ) -> Result<Value> {
         ensure!(args.is_object(), "tool arguments must be an object");
         let tx: &Connection = &self.transaction;
+        let ordinary_explore = dynamic.is_none();
         let name = tool.strip_prefix("spannercg_").unwrap_or(tool);
         if matches!(
             name,
@@ -469,6 +470,9 @@ impl ReadView<'_> {
             }
             crate::static_flow::append(tx, &repo, req(args, "query")?, &mut res, b.total)?;
             crate::event_dispatch::append(tx, &repo, req(args, "query")?, &mut res, b.total)?;
+            if ordinary_explore {
+                self.append_interface_family(&repo, req(args, "query")?, &mut res, b.total)?;
+            }
         }
         Ok(res)
     }
