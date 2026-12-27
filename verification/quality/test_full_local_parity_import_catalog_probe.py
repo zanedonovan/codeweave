@@ -108,6 +108,56 @@ for (const invoke of [
             (root/'check.mjs').write_text(script)
             cp=subprocess.run([node,root/'check.mjs'],cwd=root,env={**os.environ,'CODEWEAVE_BODY_BINARY':str(root/'absent')},capture_output=True,timeout=30)
             self.assertEqual(cp.returncode,0,cp.stderr.decode(errors='replace'))
+    def test_cpp_profile_scope_counts_and_manifest_refusal(self):
+        profile=S.profiles()[S.CPP_NAME]
+        self.assertEqual(profile['sites']['resolution'],[2871,2893,2916,2938,2961,3005,3029,3052])
+        self.assertEqual(profile['manifest'],'e815f435cdb27dcf1acd6cb806afae9585e57215f8289a20d63c41797e8b7104')
+        self.assertEqual(profile['count'],8)
+        self.assertTrue(F.is_import_catalog(S.CPP_NAME))
+        self.assertEqual(F.binding_hash(S.CPP_NAME,{'scope':R.SCOPE,'probe_sha256':'a'*64}),'a'*64)
+        self.assertNotEqual(profile['copies'],S.profiles()[S.NAME]['copies'])
+        keys={(f,n) for f,v in profile['sites'].items() for n in v}
+        other={(f,n) for name,v in F.PROFILES.items() if name!=S.CPP_NAME for f,ls in v.get('sites',{}).items() for n in ls}
+        self.assertFalse(keys&other)
+        with self.assertRaises(ValueError):F.validate_manifest(S.CPP_NAME,[])
+        with tempfile.TemporaryDirectory() as work:
+            root=Path(work);d=root/'__tests__';d.mkdir();(d/'resolution.test.ts').write_text('unreviewed')
+            with self.assertRaises(ValueError):F.import_catalog_audit(S.CPP_NAME,root,Path('/nonexistent/node'))
+
+    def test_cpp_adapter_uses_predicate_and_exact_native_request_without_discovery(self):
+        node=shutil.which('node');self.assertIsNotNone(node)
+        with tempfile.TemporaryDirectory() as work:
+            root=Path(work);shutil.copyfile(F.HERE/'cpp_import_catalog_adapter.mjs',root/'adapter.mjs')
+            stub=root/'echo';stub.write_text('#!'+node+'\nprocess.stdin.on("data",b=>process.stdout.write(b));\n');stub.chmod(0o700)
+            source=r"""
+import assert from 'node:assert/strict';
+import * as a from './adapter.mjs';
+const ctx={getAllFiles:()=>['include/x.hpp','src/main.cpp'],getCppIncludeDirs:()=>['include'],fileExists:p=>p==='include/x.hpp'};
+assert.deepEqual(a.resolveImportPath('x','src/main.cpp','cpp',ctx),
+ {op:'cppSelect',file:'src/main.cpp',spelling:'x',language:'cpp',files:['include/x.hpp'],dirs:['include']});
+assert.deepEqual(a.resolveImportPath('missing.h','main.c','c',{getAllFiles:()=>[],fileExists:()=>false}),
+ {op:'cppSelect',file:'main.c',spelling:'missing.h',language:'c',files:[],dirs:[]});
+assert.deepEqual(a.extractImportMappings('main.cpp','#include <x>','cpp'),
+ {op:'cppMappings',file:'main.cpp',language:'cpp',source:'#include <x>'});
+a.clearCppIncludeDirCache();
+for(const f of [
+ ()=>a.resolveImportPath('x','src/main.cpp','cpp',{...ctx,fileExists:()=>true}),
+ ()=>a.resolveImportPath('x','src/main.cpp','cpp',{...ctx,fileExists:()=>false}),
+ ()=>a.resolveImportPath('x','src/main.cpp','cpp',{...ctx,getAllFiles:()=>['include/x.hpp','include/x.hpp']}),
+ ()=>a.resolveImportPath('../x','src/main.cpp','cpp',ctx),
+ ()=>a.resolveImportPath('x','/src/main.cpp','cpp',ctx),
+ ()=>a.resolveImportPath('x','src/main.cpp','cpp',{...ctx,getCppIncludeDirs:()=>['../include']}),
+ ()=>a.resolveImportPath('x','src/main.cpp','cpp',{...ctx,getCppIncludeDirs:()=>Array.from({length:65},(_,i)=>'i'+i)}),
+ ()=>a.resolveImportPath('x','src/main.cpp','cpp',{...ctx,getAllFiles:()=>Array.from({length:257},(_,i)=>'i'+i)}),
+ ()=>a.resolveImportPath('x','src/main.cpp','cpp',{getAllFiles:()=>[],fileExists:()=>true}),
+ ()=>a.extractImportMappings('main.cpp','x'.repeat(1024*1024+1),'cpp'),
+ ()=>a.loadCppIncludeDirs(),()=>new a.CodeGraph(),()=>a.resolveJvmImport(),()=>a.clearCppIncludeDirCache('x')
+]) assert.throws(f,/BROKEN_PORTABLE_ADAPTER_TRANSPORT: unselected C\/C\+\+ include catalog source API/);
+"""
+            (root/'check.mjs').write_text(source)
+            cp=subprocess.run([node,root/'check.mjs'],cwd=root,env={**os.environ,'CODEWEAVE_BODY_BINARY':str(stub)},capture_output=True,timeout=30)
+            self.assertEqual(cp.returncode,0,cp.stderr.decode(errors='replace'))
+
     def test_optional_stage_does_not_replace_mandatory_result(self):
         import stage_import_catalog_probe as G
         with tempfile.TemporaryDirectory() as work, patch.dict(os.environ,{'RUNNER_TEMP':work}):

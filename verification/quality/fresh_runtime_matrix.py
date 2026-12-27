@@ -244,7 +244,7 @@ def core_audit(profile,up,node):
 def import_catalog_audit(profile,up,node):
     spec=PROFILES[profile];file,=spec['sources'];raw=(up/'__tests__'/(file+'.test.ts')).read_bytes()
     Q.need(Q.sha(raw)==spec['sources'][file],'wrong import catalog audit source')
-    return json.loads(subprocess.check_output([node,HERE/'import_catalog_audit.cjs',up],input=json.dumps({'file':file+'.test.ts','source':raw.decode(),'lines':spec['sites'][file]}).encode(),timeout=30))
+    return json.loads(subprocess.check_output([node,HERE/spec.get('audit','import_catalog_audit.cjs'),up],input=json.dumps({'file':file+'.test.ts','source':raw.decode(),'lines':spec['sites'][file]}).encode(),timeout=30))
 
 def source_inventory(label,cwd,up):
     source=cwd/'src'

@@ -1,0 +1,6 @@
+- [x] Pin eight finite C/C++ include declarations and eleven static matcher sites on the existing import-catalog role.
+- [x] Add source closure and bounded exact-predicate adapter, preserving raw extensionless spelling.
+- [x] Add static adversarial, synthetic request/manifest and native example controls.
+- [x] Compile the exact example, run fresh reference/native owned lanes, prior profile regression and selected mutation/restoration.
+- [x] Independent read-only review and strict OpenSpec; preserve the full original denominator.
+- [ ] Hosted current-attempt evidence, including the unchanged extensionless raw red.

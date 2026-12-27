@@ -1,8 +1,11 @@
 use anyhow::{ensure, Result};
-use cg_indexer::import_catalog as c;
+use cg_indexer::{cpp_includes as cpp, import_catalog as c};
 use serde::Deserialize;
 use serde_json::{json, Value};
-use std::io::{self, Read};
+use std::{
+    collections::BTreeSet,
+    io::{self, Read},
+};
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct Ref {
@@ -34,6 +37,18 @@ enum Request {
         source: String,
         lang: String,
     },
+    CppSelect {
+        file: String,
+        spelling: String,
+        language: String,
+        files: Vec<String>,
+        dirs: Vec<String>,
+    },
+    CppMappings {
+        file: String,
+        language: String,
+        source: String,
+    },
     JvmKey {
         r#ref: Ref,
     },
@@ -43,6 +58,23 @@ enum Request {
     },
 }
 const MAX_REQUEST: usize = 4 * 1024 * 1024;
+
+fn cpp_path(s: &str) -> bool {
+    !s.is_empty()
+        && s.len() <= 1024
+        && s.split('/').all(|part| {
+            !part.is_empty()
+                && part != "."
+                && part != ".."
+                && part
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-' | b'.'))
+        })
+}
+
+fn cpp_language(s: &str) -> bool {
+    matches!(s, "c" | "cpp")
+}
 
 fn invoke(raw: &[u8]) -> Result<Value> {
     ensure!(raw.len() <= MAX_REQUEST, "oversized request");
@@ -55,6 +87,44 @@ fn invoke(raw: &[u8]) -> Result<Value> {
         } => json!(c::relative_import(&from, &spec, &lang, &files)),
         Request::Mappings { from, source, lang } => {
             json!(c::source_imports(&from, &source, &lang)?)
+        }
+        Request::CppSelect {
+            file,
+            spelling,
+            language,
+            files,
+            dirs,
+        } => {
+            ensure!(
+                cpp_language(&language)
+                    && cpp_path(&file)
+                    && cpp_path(&spelling)
+                    && files.len() <= 256
+                    && dirs.len() <= 64
+                    && files.iter().all(|x| cpp_path(x))
+                    && dirs.iter().all(|x| cpp_path(x)),
+                "unsupported explicit C/C++ include request"
+            );
+            let inventory: BTreeSet<_> = files.iter().cloned().collect();
+            ensure!(
+                inventory.len() == files.len(),
+                "duplicate C/C++ include inventory"
+            );
+            let roots: BTreeSet<_> = dirs.iter().collect();
+            ensure!(roots.len() == dirs.len(), "duplicate C/C++ include roots");
+            json!(cpp::Search::from_normal(&dirs)
+                .and_then(|search| search.in_inventory(&file, &spelling, true, &inventory)))
+        }
+        Request::CppMappings {
+            file,
+            language,
+            source,
+        } => {
+            ensure!(
+                cpp_language(&language) && cpp_path(&file) && source.len() <= 1024 * 1024,
+                "unsupported explicit C/C++ source request"
+            );
+            json!(cpp::source_mappings(&language, &source))
         }
         Request::JvmKey { r#ref: r } => json!(c::jvm_import_key(
             &r.language,
@@ -87,6 +157,47 @@ fn main() -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn exact_cpp_catalog_dispatch_and_bounds() {
+        let select = json!({"op":"cppSelect","file":"src/main.cpp","spelling":"x.hpp",
+            "language":"cpp","files":["include/x.hpp"],"dirs":["include"]});
+        let invoke_value = |request: &Value| invoke(&serde_json::to_vec(request).unwrap());
+        assert_eq!(invoke_value(&select).unwrap(), json!("include/x.hpp"));
+        let mut extensionless = select.clone();
+        extensionless["spelling"] = json!("x");
+        assert!(invoke_value(&extensionless).unwrap().is_null());
+        let mut absent = select.clone();
+        absent["files"] = json!([]);
+        assert!(invoke_value(&absent).unwrap().is_null());
+        let source = "#include <iostream>\n#include \"x.hpp\"";
+        let mappings =
+            json!({"op":"cppMappings","file":"main.cpp","language":"cpp","source":source});
+        assert_eq!(
+            invoke_value(&mappings).unwrap(),
+            json!(cpp::source_mappings("cpp", source))
+        );
+        for (field, bad) in [
+            ("file", json!("/tmp/main.cpp")),
+            ("spelling", json!("../x.hpp")),
+            ("language", json!("rust")),
+            ("dirs", json!(["../include"])),
+            ("dirs", json!(["include", "include"])),
+            ("files", json!(["x.hpp", "x.hpp"])),
+            ("files", json!(vec!["x.hpp"; 257])),
+            ("dirs", json!(vec!["i"; 65])),
+            ("spelling", json!("x".repeat(1025))),
+        ] {
+            let mut malformed = select.clone();
+            malformed[field] = bad;
+            assert!(invoke_value(&malformed).is_err(), "{field}");
+        }
+        let mut extra = select.clone();
+        extra["root"] = json!("/tmp");
+        assert!(invoke_value(&extra).is_err());
+        let mut huge = mappings;
+        huge["source"] = json!("x".repeat(1024 * 1024 + 1));
+        assert!(invoke_value(&huge).is_err());
+    }
     #[test]
     fn exact_public_catalog_dispatch_and_input_refusal() {
         let path = br#"{"op":"path","spec":"./utils","from":"src/Button.ts","lang":"typescript","files":["src/utils.ts","src/utils/index.ts"]}"#;

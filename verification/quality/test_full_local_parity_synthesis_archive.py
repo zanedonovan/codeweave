@@ -73,7 +73,8 @@ class SynthesisArchive(unittest.TestCase):
         for collect,selected in roles:
             with self.subTest(role=collect.__name__):
                 order=[k for k in F.PROFILES if k in selected]
-                if collect in (F.collect_context,F.collect_mixed,F.collect_directory_scope,F.collect_checkout_sync,F.collect_worktree,F.collect_import_catalog):self.assertEqual(len(order),1)
+                if collect in (F.collect_context,F.collect_mixed,F.collect_directory_scope,F.collect_checkout_sync,F.collect_worktree):self.assertEqual(len(order),1)
+                elif collect is F.collect_import_catalog:self.assertEqual(order,[import_catalog_profiles.NAME,import_catalog_profiles.CPP_NAME])
                 else:self.assertGreaterEqual(len(order),2)
                 accepted={k:{('synthetic-'+k,2):{'native_raw':'failed' if i==1 else 'passed'}}
                           for i,k in enumerate(order) if i not in (0,2)}
