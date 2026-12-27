@@ -79,9 +79,9 @@ class CoreProbeCustody(unittest.TestCase):
             self.assertEqual(R.capture(probe,log,base),first)
     def test_exact_profiles_and_distinct_subject(self):
         p=S.profiles()
-        self.assertEqual([v['count'] for v in p.values()],[23,16,9,11,3,22,6])
+        self.assertEqual([v['count'] for v in p.values()],[23,16,9,11,3,22,6,4,5])
         keys={(f,n) for v in p.values() for f,ls in v['sites'].items() for n in ls}
-        self.assertEqual(len(keys),90)
+        self.assertEqual(len(keys),99)
         import route_shards,source_utility_shards
         for other in (E.profiles(),route_shards.profiles(),source_utility_shards.profiles()):
             self.assertFalse(keys & {(f,n) for v in other.values() for f,ls in v['sites'].items() for n in ls})
@@ -109,7 +109,7 @@ class CoreProbeCustody(unittest.TestCase):
             observed,bundles=F.collect_core(None,None,{}, {}, {}, prior,checkpoint=lambda o,b:checkpoint.append((dict(o),tuple(b))))
         self.assertEqual(observed,prior)
         self.assertEqual(set(bundles),set(S.profiles()))
-        self.assertEqual(len(checkpoint),7)
+        self.assertEqual(len(checkpoint),9)
         self.assertTrue(all(o==prior for o,_ in checkpoint))
         self.assertTrue(all(x['status']=='rejected' and 'qualification_error' in x for x in bundles.values()))
 
@@ -179,8 +179,12 @@ for (const invoke of [
   () => a.scanDynamicDispatch('x','go',1),
   () => a.hasStructuralKeyword('x'), () => a.extractCodeTokens('x'),
   () => a.isStructuralPrompt('x'), () => a.findMatchLines(['x'],'x'),
-  () => a.buildSnippetBlocks(['x'],[0])
+  () => a.buildSnippetBlocks(['x'],[0]), () => a.isGeneratedFile('src/a.pb.go'),
+  () => a.isTestFile('src/foo.test.ts')
 ]) assert.throws(invoke,/BROKEN_PORTABLE_ADAPTER_TRANSPORT: native core query failed/);
+for (const classify of [a.isGeneratedFile,a.isTestFile])
+  for (const invalid of ['', '../x.ts', '/x.ts', 'src//x.ts', 'src/./x.ts', 'src/x y.ts', 'src/x\\y.ts', 'é.ts', 'x'.repeat(4097), 1])
+    assert.throws(()=>classify(invalid),/BROKEN_PORTABLE_ADAPTER_TRANSPORT: unselected core query source API/);
 """
             (root/"adapter-check.mjs").write_text(script)
             cp=subprocess.run([node,root/"adapter-check.mjs"],cwd=root,env={**os.environ,"TMPDIR":work,"CODEWEAVE_BODY_BINARY":str(root/"absent-probe")},capture_output=True,timeout=30)
@@ -280,6 +284,52 @@ for (const invoke of [
                 self.assertNotEqual(refused.returncode,0)
                 self.assertIn(b'Error:',refused.stderr)
         self.assertNotEqual(audit(original,[103]).returncode,0)
+
+    def test_path_classifier_audit_requires_exact_pinned_literal_bodies(self):
+        up=Path(os.environ.get('CODEWEAVE_REFERENCE_ROOT',str(L.Q.ROOT/'.full-reference')))
+        if not (up/'node_modules/typescript/package.json').is_file():
+            self.skipTest('pinned original TypeScript dependency not available')
+        node=Path(shutil.which('node'))
+        for profile,file,name,lines,counts,first,module in (
+            ('generated-path-hints','generated-detection.test.ts','isGeneratedFile',[21,32,37,48],[6,2,8,5],
+             'api/cosmos/bank/v1beta1/tx_grpc.pb.go','../src/extraction/generated-detection'),
+            ('test-path-hints','is-test-file.test.ts','isTestFile',[24,31,36,47,56],[4,2,8,5,3],
+             'okhttp/src/jvmTest/kotlin/okhttp3/CallTest.kt','../src/search/query-utils'),
+        ):
+            with self.subTest(profile=profile):
+                selected=F.selector_rows(profile,up,node)
+                audited=F.core_audit(profile,up,node)
+                self.assertEqual([r['line'] for r in audited['rows']],lines)
+                self.assertEqual([len(r['calls']) for r in audited['rows']],counts)
+                self.assertEqual(sum(r['expect_sites'] for r in selected),sum(counts))
+                self.assertTrue(all(c['name']==name and c['arity']==1
+                                    for r in audited['rows'] for c in r['calls']))
+                original=(up/'__tests__'/file).read_text()
+                def audit(source,selection=lines):
+                    return subprocess.run([node,F.HERE/'core_query_audit.cjs',up],input=json.dumps({
+                        'file':file,'source':source,'lines':selection}).encode(),capture_output=True,timeout=30)
+                self.assertEqual(audit(original).returncode,0)
+                for old,new in (
+                    (module,'../src/wrong-module'),
+                    ("'"+first+"'","'../escape.ts'"),
+                    ("'"+first+"'","path"),
+                    ("'"+first+"'","'x'.repeat(4097)"),
+                    (name+"('"+first+"')","Boolean("+name+"('"+first+"'))"),
+                    (".toBe(true)",".toEqual(true)"),
+                    (".toBe(true)",".toBe(Boolean(true))"),
+                    (".toBe(true);",".toBe(true); void 0;"),
+                    ("describe('"+name+"', () => {","describe('"+name+"', () => { const other = true;"),
+                ):
+                    self.assertIn(old,original)
+                    refused=audit(original.replace(old,new,1))
+                    self.assertNotEqual(refused.returncode,0,(old,new))
+                    self.assertIn(b'Error:',refused.stderr)
+                self.assertNotEqual(audit(original,lines[:-1]).returncode,0)
+                with tempfile.TemporaryDirectory() as work:
+                    fake=Path(work);d=fake/'__tests__';d.mkdir()
+                    (d/file).write_text(original.replace(first,'different.ts',1))
+                    with self.assertRaises(ValueError):
+                        F.core_audit(profile,fake,Path('/nonexistent/node'))
 
     def test_actual_portable_shim_core_aliases_have_no_source_fallback(self):
         # Exercise the actual shim's setup; deliberately reject the transport,

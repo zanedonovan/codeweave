@@ -1,0 +1,7 @@
+- [x] Pin two exact original files, nine local-primary declarations and 43 literal assertions.
+- [x] Extend the existing bounded native example and source-specific AST/adapter policy, retaining all prior declarations.
+- [x] Add focused verification and native-example regression/refusal tests.
+- [x] Actual guarded Cargo example build and 4/4 tests; fresh original/native 9/9 and six prior 6/6 declarations, 43 and 13 literal sites, zero exclusions; verifier 121/121.
+- [x] Compiled generated-hint inversion failed the exact boolean assertion; pristine tests pass and rebuilt probe SHA256 identical.
+- [x] Strict OpenSpec 310/310 and independent final read-only review.
+- [ ] Confirm hosted current-attempt results; no raw parity claim before qualification.

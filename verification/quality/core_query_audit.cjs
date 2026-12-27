@@ -3,7 +3,14 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const ts=require(require.resolve('typescript',{paths:[path.resolve(process.argv[2])]}));
 const {file,source,lines}=JSON.parse(fs.readFileSync(0,'utf8'));
 const portalShard=file==='portal-code-search.test.ts';
+const pathClassifiers={
+ 'generated-detection.test.ts':{name:'isGeneratedFile',module:'../src/extraction/generated-detection',counts:new Map([[21,6],[32,2],[37,8],[48,5]])},
+ 'is-test-file.test.ts':{name:'isTestFile',module:'../src/search/query-utils',counts:new Map([[24,4],[31,2],[36,8],[47,5],[56,3]])},
+};
+const pathClassifier=pathClassifiers[file];
 const inventories={
+ 'generated-detection.test.ts':[['vitest',['describe','it','expect']],['../src/extraction/generated-detection',['isGeneratedFile']]],
+ 'is-test-file.test.ts':[['vitest',['describe','it','expect']],['../src/search/query-utils',['isTestFile']]],
  'portal-code-search.test.ts':[['vitest',['describe','it','expect']],['../src/portal/code-search',['buildSnippetBlocks','findMatchLines','suggestSymbols','searchSymbol','getFileForViewer','buildSymbolGraph','expandCallers','popularSymbolHint','PAGE_SIZE','type:CodeSearchStore','type:SymbolGraph','type:CallerExpansion']],['../src/types',['type:Node','type:Edge','type:SearchResult']]],
  'frontload-hook.test.ts':[['vitest',['describe','it','expect','beforeEach','afterEach']],['fs',['*fs']],['os',['*os']],['path',['*path']],['../src/directory',['planFrontload','findIndexedSubprojectRoots','isStructuralPrompt','hasStructuralKeyword','extractCodeTokens']]],
  'search-query-parser.test.ts':[['vitest',['describe','it','expect']],['../src/search/query-parser',['parseQuery','boundedEditDistance']]],
@@ -13,6 +20,8 @@ const inventories={
  'explore-output-budget.test.ts':[['vitest',['describe','it','expect','beforeAll','afterAll']],['fs',['*fs']],['path',['*path']],['os',['*os']],['../src/mcp/tools',['getExploreOutputBudget','getExploreBudget','normalizeQuerySpelling','ToolHandler']],['../src/index',['default:CodeGraph']]]
 };
 const operations={
+ 'generated-detection.test.ts':{isGeneratedFile:[1]},
+ 'is-test-file.test.ts':{isTestFile:[1]},
  'portal-code-search.test.ts':{findMatchLines:[2],buildSnippetBlocks:[2]},
  'frontload-hook.test.ts':{isStructuralPrompt:[1],hasStructuralKeyword:[1],extractCodeTokens:[1]},
  'search-query-parser.test.ts':{'parseQuery':[1],'boundedEditDistance':[3]},
@@ -44,6 +53,8 @@ if(JSON.stringify(actual)!==JSON.stringify(inventory))throw Error('changed core 
 const allowed=new Map(inventory.flatMap(([module,names])=>names.filter(n=>Object.hasOwn(arity,n)).map(n=>[n,module])));
 const wanted=new Set(lines),found=new Set(),rows=[];
 if(wanted.size!==lines.length)throw Error('duplicate core declaration');
+if(pathClassifier&&JSON.stringify(lines)!==JSON.stringify([...pathClassifier.counts.keys()]))
+ throw Error('wrong path classifier selection');
 const line=n=>sf.getLineAndCharacterOfPosition(n.getStart(sf)).line+1;
 const portalBodies=new Map([
  [42,'478b0a2038364bfddfbe814f427062f1dc3c0ccb76cfdde35ba32748f13b37a0'],
@@ -73,6 +84,45 @@ function constDeclaration(n){
 function numberLiteral(n,max){
  return ts.isNumericLiteral(n)&&/^\d+$/.test(n.getText(sf))&&
     Number.isSafeInteger(Number(n.text))&&Number(n.text)>=0&&Number(n.text)<=max;
+}
+// The whole selected source file contains only one direct registration and
+// literal path/boolean matcher statements. No graph fixture, helper, dynamic
+// path manipulation, discovery, or arbitrary assertion expression is admitted.
+function pathSite(n){
+ const {name,module,counts}=pathClassifier,l=line(n),body=n.arguments[1];
+ if(found.has(l)||!boundCall(n,'vitest','it')||n.arguments.length!==2||
+    !ts.isStringLiteralLike(n.arguments[0])||!ts.isArrowFunction(body)||body.parameters.length||
+    !ts.isBlock(body.body)||body.modifiers?.length||!counts.has(l))throw Error('wrong literal path classifier declaration');
+ found.add(l);
+ const statement=n.parent,group=statement.parent,callback=group.parent,describe=callback.parent;
+ if(!ts.isExpressionStatement(statement)||!ts.isBlock(group)||!ts.isArrowFunction(callback)||
+    callback.parameters.length||callback.modifiers?.length||!boundCall(describe,'vitest','describe')||
+    describe.arguments.length!==2||!ts.isStringLiteralLike(describe.arguments[0])||
+    describe.arguments[0].text!==name||describe.arguments[1]!==callback||
+    !ts.isExpressionStatement(describe.parent)||describe.parent.parent!==sf||
+    sf.statements.filter(s=>!ts.isImportDeclaration(s)).length!==1||
+    group.statements.length!==counts.size||
+    !group.statements.every(s=>ts.isExpressionStatement(s)&&boundCall(s.expression,'vitest','it')&&counts.has(line(s.expression))))
+   throw Error('unapproved path classifier source scope');
+ if(body.body.statements.length!==counts.get(l))throw Error('changed path classifier assertion count');
+ const calls=[];
+ for(const s of body.body.statements){
+  const matcher=s.expression;
+  if(!ts.isExpressionStatement(s)||!ts.isCallExpression(matcher)||
+     !ts.isPropertyAccessExpression(matcher.expression)||matcher.expression.name.text!=='toBe'||
+     matcher.arguments.length!==1||![ts.SyntaxKind.TrueKeyword,ts.SyntaxKind.FalseKeyword].includes(matcher.arguments[0].kind))
+    throw Error('unapproved path classifier matcher');
+  const expect=matcher.expression.expression;
+  if(!boundCall(expect,'vitest','expect')||expect.arguments.length!==1)throw Error('unapproved path classifier expect');
+  const call=expect.arguments[0];
+  if(!boundCall(call,module,name)||call.arguments.length!==1||!ts.isStringLiteral(call.arguments[0]))
+    throw Error('unproved literal path classifier input');
+  const value=call.arguments[0].text;
+  if(value.length>4096||!value.split('/').every(part=>/^[A-Za-z0-9_.-]+$/.test(part)&&part!=='.'&&part!=='..'))
+    throw Error('unproved canonical path classifier input');
+  calls.push({name,arity:1,line:line(call)});
+ }
+ rows.push({line:l,imports:['expect',name].sort(),calls});
 }
 function portalSite(n){
  const l=line(n),body=n.arguments[1];
@@ -205,7 +255,7 @@ function site(n) {
  if(!used.has('expect')||!calls.length)throw Error('no source core API observation '+l);
  rows.push({line:l,imports:[...used].sort(),calls});
 }
-function visit(n){if(ts.isCallExpression(n)&&wanted.has(line(n))&&n.expression.getText(sf)==='it')(portalShard?portalSite:site)(n);ts.forEachChild(n,visit);}
+function visit(n){if(ts.isCallExpression(n)&&wanted.has(line(n))&&n.expression.getText(sf)==='it')(pathClassifier?pathSite:portalShard?portalSite:site)(n);ts.forEachChild(n,visit);}
 visit(sf);
 if(found.size!==wanted.size)throw Error('missing core declaration');
 rows.sort((a,b)=>a.line-b.line);

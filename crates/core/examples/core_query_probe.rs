@@ -25,6 +25,8 @@ enum Request {
     Structural { input: String },
     MatchLines { lines: Vec<String>, symbol: String },
     SnippetBlocks { lines: Vec<String>, indices: Vec<usize> },
+    GeneratedPath { path: String },
+    TestPath { path: String },
 }
 fn bounded(value: &str) -> Result<&str> {
     ensure!(value.len() <= MAX_STRING, "core query string budget exceeded");
@@ -34,8 +36,57 @@ fn portal_lines(lines: &[String]) -> Result<Vec<&str>> {
     ensure!(lines.len() <= MAX_PORTAL_LINES, "portal fixture line budget exceeded");
     lines.iter().map(|line| bounded(line)).collect()
 }
+fn classifier_path(path: &str) -> Result<&str> {
+    ensure!(
+        path.len() <= 4096
+            && path.split('/').all(|part| {
+                !part.is_empty()
+                    && part != "."
+                    && part != ".."
+                    && part.bytes().all(|b| {
+                        b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-' | b'.')
+                    })
+            }),
+        "unproved canonical path classifier input"
+    );
+    Ok(path)
+}
+
+fn classify_test_path(path: &str) -> Result<bool> {
+    let path = classifier_path(path)?;
+    // The production affected query classifies changed paths even if absent
+    // from the graph. Use an actual empty published in-memory repository so the
+    // original path-only input supplies no invented nodes, edges or source.
+    let mut store = cg_core::Store::memory()?;
+    store.replace(&cg_core::Snapshot {
+        repo: "classifier".into(),
+        revision: "path-only".into(),
+        files: vec![],
+    })?;
+    let result = store.query(Some("classifier"), "affected", &json!({"files":[path]}))?;
+    let singleton = json!([path]);
+    ensure!(
+        result["changedFiles"] == singleton
+            && result["missingFiles"] == singleton
+            && result["truncated"] == false
+            && result["totalDependentsTraversed"] == 0,
+        "unexpected path-only affected result"
+    );
+    if result["affectedTests"] == singleton {
+        Ok(true)
+    } else {
+        ensure!(
+            result["affectedTests"] == json!([]),
+            "unexpected affected test membership"
+        );
+        Ok(false)
+    }
+}
+
 fn dispatch(r: Request) -> Result<Value> {
     Ok(match r {
+        Request::GeneratedPath { path } => json!(cg_core::looks_generated(classifier_path(&path)?)),
+        Request::TestPath { path } => json!(classify_test_path(&path)?),
         Request::Parse { input } => serde_json::to_value(query_syntax::parse_query(bounded(&input)?))?,
         Request::Distance { input,other,budget } => {
             ensure!(budget<=4096,"distance budget exceeded");
@@ -87,6 +138,40 @@ fn main() -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn path_classifiers_use_native_hint_and_actual_empty_archive_affected_query() {
+        for (path, expected) in [
+            ("api/bank/tx.pb.go", true),
+            ("src/x.generated.tsx", true),
+            ("src/x.ts", false),
+        ] {
+            let req=json!({"op":"generated-path","path":path});
+            assert_eq!(parse(&serde_json::to_vec(&req).unwrap()).unwrap(),json!(expected));
+            assert_eq!(cg_core::looks_generated(path),expected);
+        }
+        for (path, expected) in [
+            ("src/jvmTest/kotlin/X.kt", true),
+            ("Sources/FooTest.swift", true),
+            ("lib/manifest.kt", false),
+            ("src/ordinary.ts", false),
+        ] {
+            let req=json!({"op":"test-path","path":path});
+            assert_eq!(parse(&serde_json::to_vec(&req).unwrap()).unwrap(),json!(expected));
+        }
+        for op in ["generated-path","test-path"] {
+            for path in ["", "/tmp/file.js", "../file.js", "src//x.ts", "src/./x.ts", "src/with space.ts", "src\\x.ts"] {
+                let req=json!({"op":op,"path":path});
+                assert!(parse(&serde_json::to_vec(&req).unwrap()).is_err());
+            }
+            for req in [
+                json!({"op":op,"path":"x".repeat(4097)}),
+                json!({"op":op,"path":"x.ts","root":"/tmp"}),
+                json!({"op":op,"path":1}),
+            ] {
+                assert!(parse(&serde_json::to_vec(&req).unwrap()).is_err());
+            }
+        }
+    }
     #[test]
     fn portal_lexical_operations_delegate_exactly_and_reject_unbounded_or_unknown_inputs() {
         let lines = ["dictFind(d, key);", "dictFindByHash(d);", "x = mydictFind;", "  dictFind "];

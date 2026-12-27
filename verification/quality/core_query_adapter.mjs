@@ -35,3 +35,11 @@ export const buildSnippetBlocks=(lines,indices)=>sdk({op:'snippet-blocks',lines,
 export const suggestSymbols=deny,searchSymbol=deny,getFileForViewer=deny;
 export const buildSymbolGraph=deny,expandCallers=deny,popularSymbolHint=deny;
 export const PAGE_SIZE=Object.freeze({forbidden:true});
+
+// Exact source-only ranking path classifiers. No files are read or declared.
+function classifierPath(path){
+  if(typeof path!=='string'||path.length>4096||!path.split('/').every(p=>/^[A-Za-z0-9_.-]+$/.test(p)&&p!=='.'&&p!=='..'))deny();
+  return path;
+}
+export const isGeneratedFile=path=>sdk({op:'generated-path',path:classifierPath(path)});
+export const isTestFile=path=>sdk({op:'test-path',path:classifierPath(path)});
