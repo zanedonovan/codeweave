@@ -1,0 +1,5 @@
+- [x] Confirm source authority and actual synthetic compiler search-order controls.
+- [x] Implement held local system directory ordering, identity and opaque barriers with existing graph publication.
+- [x] Add source-valid graph fixtures for normal/system precedence, local-only paths and quote separation, conservative duplicate/opaque/linked/omitted/bound cases, warm/fresh/no-op and raw invariance.
+- [x] Compile and execute focused and broader tests, actual old/candidate CLI comparison, selected mutation/restoration and independent read-only review.
+- [x] Strict OpenSpec validation and observed evidence in the changelog; no original raw gain claim.

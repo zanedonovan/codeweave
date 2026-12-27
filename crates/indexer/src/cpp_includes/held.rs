@@ -97,45 +97,66 @@ pub(super) fn candidate(_: &Dir, _: &str) -> State {
     State::Blocked
 }
 
-pub(super) fn working_directory(root: &Dir, wd: &str) -> bool {
+fn open_directory(root: &Dir, wd: &str) -> Option<Dir> {
+    let mut handle = root.try_clone().ok()?;
     if wd.is_empty() {
-        return true;
+        return Some(handle);
     }
-    let Ok(mut handle) = root.try_clone() else {
-        return false;
-    };
     for part in wd.split('/') {
         #[cfg(unix)]
         {
             use rustix::fs::{openat, Mode, OFlags};
-            let Ok(fd) = openat(
+            let fd = openat(
                 &handle,
                 part,
                 OFlags::RDONLY
-                    | OFlags::DIRECTORY
                     | OFlags::CLOEXEC
+                    | OFlags::DIRECTORY
                     | OFlags::NOFOLLOW
                     | OFlags::NONBLOCK,
                 Mode::empty(),
-            ) else {
-                return false;
-            };
+            )
+            .ok()?;
             handle = Dir::from_std_file(fd.into());
         }
         #[cfg(windows)]
         {
-            let Ok(f) = win_child(&handle, part, true) else {
-                return false;
-            };
+            let f = win_child(&handle, part, true).ok()?;
             handle = Dir::from_std_file(f);
         }
         #[cfg(not(any(unix, windows)))]
         {
             let _ = (part, &handle);
-            return false;
+            return None;
         }
     }
-    true
+    Some(handle)
+}
+
+pub(super) fn working_directory(root: &Dir, wd: &str) -> bool {
+    wd.is_empty() || open_directory(root, wd).is_some()
+}
+
+/// Identity of a declared ordinary directory, obtained without following any
+/// link or opening any name outside the held checkout.
+pub(super) fn directory_identity(root: &Dir, path: &str) -> Option<(u64, u64)> {
+    let dir = open_directory(root, path)?;
+    #[cfg(unix)]
+    {
+        use cap_std::fs::MetadataExt;
+        let m = dir.dir_metadata().ok()?;
+        Some((m.dev(), m.ino()))
+    }
+    #[cfg(windows)]
+    {
+        let info = winapi_util::file::information(&dir.into_std_file()).ok()?;
+        Some((info.volume_serial_number(), info.file_index()))
+    }
+    #[cfg(not(any(unix, windows)))]
+    {
+        let _ = dir;
+        None
+    }
 }
 #[cfg(all(test, unix))]
 mod tests {

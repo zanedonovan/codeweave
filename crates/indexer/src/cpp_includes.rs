@@ -109,6 +109,8 @@ pub fn source_mappings(language: &str, src: &str) -> Vec<ImportMapping> {
 pub struct Search {
     quote: Vec<Option<String>>,
     normal: Vec<Option<String>>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    system: Vec<Option<String>>,
 }
 impl Search {
     /// Normalize an explicitly supplied repository-relative -I list. No host paths are inspected.
@@ -129,6 +131,7 @@ impl Search {
         Some(Self {
             quote: vec![],
             normal: roots?,
+            system: vec![],
         })
     }
     fn select(&self, tu: &str, i: &Include, mut file: impl FnMut(&str) -> State) -> Option<String> {
@@ -142,6 +145,7 @@ impl Search {
             .into_iter()
             .chain(self.quote.iter().filter(|_| i.quoted).map(Option::as_deref))
             .chain(self.normal.iter().map(Option::as_deref))
+            .chain(self.system.iter().map(Option::as_deref))
         {
             let p = joined(dir?, &i.spelling);
             if !seen.insert(p.clone()) {
@@ -225,7 +229,13 @@ impl Configuration {
         self.entries
             .values()
             .flatten()
-            .flat_map(|s| s.quote.iter().chain(&s.normal).filter_map(Option::as_deref))
+            .flat_map(|s| {
+                s.quote
+                    .iter()
+                    .chain(&s.normal)
+                    .chain(&s.system)
+                    .filter_map(Option::as_deref)
+            })
             .collect()
     }
     pub(super) fn resolve(

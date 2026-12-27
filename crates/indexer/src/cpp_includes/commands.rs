@@ -32,7 +32,62 @@ fn local(abs: &Path, wd: &str, s: &str) -> Option<String> {
     let s = s.strip_prefix("./").unwrap_or(s);
     relative(s).then(|| joined(wd, s))
 }
-fn parse_args(abs: &Path, wd: &str, file: &str, row: Row) -> Option<Search> {
+/// Only an understood local root or an explicitly opaque outside/sysroot
+/// spelling is admitted. Unknown relative syntax is not an external root.
+fn system_root(abs: &Path, wd: &str, value: &str) -> Option<Option<String>> {
+    if let Some(path) = local(abs, wd, value) {
+        return Some(Some(path));
+    }
+    let p = Path::new(value);
+    (value.starts_with('=') || (p.is_absolute() && !p.starts_with(abs))).then_some(None)
+}
+
+/// Adding local system directories may cause a real compiler to remove an
+/// ordinary -I path if it denotes the same directory. Certify the narrower
+/// non-aliased profile using only held local directory metadata.
+fn qualify_system_roots(root: &Dir, mut search: Search) -> Option<Search> {
+    if search.system.iter().all(Option::is_none) {
+        // Preserve the established external-only policy. No local system
+        // candidates depend on these opaque roots or on host defaults.
+        search.system.clear();
+        return Some(search);
+    }
+    if search.system.len() > MAX_ROOTS {
+        return None;
+    }
+    let ordinary = search.quote.iter().chain(&search.normal);
+    // An opaque system root could alias an ordinary root and change its
+    // priority. Do not extend that mixed translation-unit profile.
+    if search.system.iter().any(Option::is_none)
+        && (!search.quote.is_empty() || !search.normal.is_empty())
+    {
+        return None;
+    }
+    let ordinary_names: BTreeSet<_> = ordinary.clone().flatten().collect();
+    if search
+        .system
+        .iter()
+        .flatten()
+        .any(|path| ordinary_names.contains(path))
+    {
+        return None;
+    }
+    let mut system_names = BTreeSet::new();
+    let ordinary_ids: Option<BTreeSet<_>> = ordinary
+        .map(|p| held::directory_identity(root, p.as_deref()?))
+        .collect();
+    let ordinary_ids = ordinary_ids?;
+    let mut system_ids = BTreeSet::new();
+    for path in search.system.iter().flatten() {
+        let id = held::directory_identity(root, path)?;
+        if !system_names.insert(path) || ordinary_ids.contains(&id) || !system_ids.insert(id) {
+            return None;
+        }
+    }
+    Some(search)
+}
+
+fn parse_args(abs: &Path, wd: &str, file: &str, row: Row, root: &Dir) -> Option<Search> {
     let args = match (row.arguments, row.command) {
         (Some(args), None) => args,
         (None, Some(command))
@@ -85,10 +140,9 @@ fn parse_args(abs: &Path, wd: &str, file: &str, row: Row) -> Option<Search> {
             if v.starts_with('-') || v.contains("..") {
                 return None;
             }
-            if flag == "-isystem" && local(abs, wd, v).is_some() {
-                return None;
-            }
-            if flag != "-isystem" {
+            if flag == "-isystem" {
+                search.system.push(system_root(abs, wd, v)?);
+            } else {
                 let dest = if flag == "-iquote" {
                     &mut search.quote
                 } else {
@@ -149,7 +203,10 @@ fn parse_args(abs: &Path, wd: &str, file: &str, row: Row) -> Option<Search> {
         }
         return None;
     }
-    selected.then_some(search)
+    if !selected {
+        return None;
+    }
+    qualify_system_roots(root, search)
 }
 pub(super) fn parse(b: &[u8], abs: &Path, root: &Dir) -> Option<Configuration> {
     let rows = serde_json::from_slice::<Vec<Row>>(b).ok()?;
@@ -161,7 +218,7 @@ pub(super) fn parse(b: &[u8], abs: &Path, root: &Dir) -> Option<Configuration> {
         let wd = local(abs, "", &row.directory)?;
         let file = local(abs, &wd, &row.file)?;
         let args = held::working_directory(root, &wd)
-            .then(|| parse_args(abs, &wd, &file, row))
+            .then(|| parse_args(abs, &wd, &file, row, root))
             .flatten();
         d.entries
             .entry(file)
