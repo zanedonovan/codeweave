@@ -1,0 +1,5 @@
+- [x] Preserve the fixed official manifest and add exact bounded held-inventory verification, private staging and clean-miss fetch or verified copy.
+- [x] Add the pinned trusted main-branch seed and restore-only whole-body consumer before expensive build steps.
+- [x] Add focused adversarial dependency and executable workflow-contract tests without real network downloads or cached outcome claims.
+- [x] Record local actual pinned JAR verification, broader checks, selected atomic no-replace mutation, strict OpenSpec and independent read-only review.
+- [ ] Observe the trusted hosted seed and current-attempt consumer behavior; report outcome separately without changing raw parity or release gates.
