@@ -1,0 +1,115 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "source_pins": {
+    "LICENSE": "31c02dfe5eb749902b964be8137834aad4ae082ba5daa4b60c94516729b01ed8",
+    "__tests__/kernel-tsjs-parity.test.ts": "e637f15d6ba67ce731bf837a32a0f2a83f3dd9e8b17bc389aceeddbff9f920b5",
+    "dist/extraction/grammars.js": "0de1593460815d5da61539cb510fb6d393d86f110f4e7a37a6749e155b143b82",
+    "dist/extraction/index.js": "fe5759f0fb28162e452241627e5dec78cdcebfe04625cda75fea6421c7038ec4"
+  },
+  "node_sha256": "33a44002e9325102d5c6b62ded489d780fa5de598991538bc3c83187718ce48f",
+  "normalization": "existing reference JSON.stringify representation first (undefined object keys omitted), utf8-sorted recursive object keys, compact JSON rows, byte-sorted multiset LF, exact source paths; upstream record normalization excludes updatedAt and defaults optional fields only",
+  "cases": [
+    {
+      "path": "src/extraction/kernel/loader.ts",
+      "bytes": 7593,
+      "source_sha256": "e5286f3f5a08a231a7ef5238f1237fff01c4162cb3bf12b716b2ca5b695ca4cb",
+      "nodes": {
+        "count": 21,
+        "sha256": "a64bc51838ee4543edd5c7e2fcb9e2f26092028905d92fc2a96a06eaaced692e"
+      },
+      "edges": {
+        "count": 23,
+        "sha256": "b17b96126bf2caa04c9641097d42e0a08a41d970efbf8de21dda8365d6fef000"
+      },
+      "refs": {
+        "count": 61,
+        "sha256": "dde8538e489ee91c93f1732859a300af769771ee3384eef01a310aacedcb3f15"
+      }
+    },
+    {
+      "path": "src/extraction/kernel/decode.ts",
+      "bytes": 7560,
+      "source_sha256": "9144b507deba46860d43460d714618cb8e188fad62e9947168e695bb1da931ae",
+      "nodes": {
+        "count": 10,
+        "sha256": "e5a191c47e8bbd8619858e0ea343235fc58076e966bcc7b9bc7d6f974f64a1e9"
+      },
+      "edges": {
+        "count": 9,
+        "sha256": "3ae96931513a04004d6f44cd7f880aa6d83cf247268c97f5afd3d736e82c9537"
+      },
+      "refs": {
+        "count": 111,
+        "sha256": "93e819956074733feb59f316e8ac2827217edfc7cd5b882bfb29e84792fe7492"
+      }
+    },
+    {
+      "path": "src/extraction/kernel/index.ts",
+      "bytes": 14147,
+      "source_sha256": "81b6d9c685c4aa969a0b2abca9609346deb25b7ee9902d25d41306f8da3d445c",
+      "nodes": {
+        "count": 19,
+        "sha256": "1660e91b9d851ee9183c633faaf3ff849dce462d81064f20e702cebc81980dcb"
+      },
+      "edges": {
+        "count": 24,
+        "sha256": "b15315dceaec3a170e4dc6a1d5af5bfda984ae304f8e11e48b562717172f0221"
+      },
+      "refs": {
+        "count": 95,
+        "sha256": "8e6d38b6264ffb89a3d49769b2390fa0a4653a21a644b9465ae7b2c24f72a977"
+      }
+    },
+    {
+      "path": "src/extraction/parse-pool.ts",
+      "bytes": 20656,
+      "source_sha256": "c491c077c09397bdc03267494fc52c6e38cac6407fc3d2de87502e600a496910",
+      "nodes": {
+        "count": 52,
+        "sha256": "68bc5eaa9fdebeb63ccfe46577a79642df8919ecdd5a30f60dbe4530277e17b9"
+      },
+      "edges": {
+        "count": 60,
+        "sha256": "572c3e196760504e26d690481a72cce2efd07b2bd9f1b0d3ef1c820a85b0e428"
+      },
+      "refs": {
+        "count": 166,
+        "sha256": "1b8080b51ab74397a47fcc1dda0b1d91e8edf5472d4c90c221b2d4555665596c"
+      }
+    },
+    {
+      "path": "src/extraction/function-ref.ts",
+      "bytes": 35778,
+      "source_sha256": "be99e9ce3f59f7117d51fd5d55b1445efd64ca0bb68194602e446d52ac6f883c",
+      "nodes": {
+        "count": 36,
+        "sha256": "daa7ed6d2b2adafcc1ca0725d9ffe54cddb16654fca01d1b56f87c5002e81be2"
+      },
+      "edges": {
+        "count": 53,
+        "sha256": "320371cc2174d2e3c7cba5a7d40e7c310260b64d1ef96eb5b906099646120576"
+      },
+      "refs": {
+        "count": 195,
+        "sha256": "f6b874686ec47e9d0f7d19bd31f2d68670b3c7c0f1d8c1b281fec5fc08cd9fd6"
+      }
+    },
+    {
+      "path": "src/mcp/tools.ts",
+      "bytes": 278989,
+      "source_sha256": "ceb804a2e3ce21dfdf7daec5f7927a5663f96b604f1af3e92db0cbcad88fd542",
+      "nodes": {
+        "count": 140,
+        "sha256": "d9085544fb2f74bc6312cd54f464107eacdb4c508d31b19775be8f358ba70590"
+      },
+      "edges": {
+        "count": 155,
+        "sha256": "5c70574fcd95ad1aca06f358b0ee41631d8df8baee59f7878e69aece392f6db2"
+      },
+      "refs": {
+        "count": 1825,
+        "sha256": "387f26e6fea3aacdd552ccb39090816aedc61be23fbdeac2747c26b32eb0115c"
+      }
+    }
+  ]
+}

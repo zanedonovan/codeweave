@@ -12,3 +12,7 @@ regex = "1"
 
 tree-sitter = "=0.25.10"
 tree-sitter-yaml = "=0.7.2"
+
+[dev-dependencies]
+flate2 = "1"
+sha2 = "0.10"

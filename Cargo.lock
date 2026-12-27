@@ -306,8 +306,10 @@ version = "0.1.0"
 dependencies = [
  "cg-core",
  "cg-kernel",
+ "flate2",
  "regex",
  "serde_json",
+ "sha2",
  "tree-sitter",
  "tree-sitter-yaml",
 ]
