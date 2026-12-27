@@ -27,3 +27,11 @@ export const planFrontload=deny,findIndexedSubprojectRoots=deny;
 export const hasStructuralKeyword=input=>sdk({op:'keyword',input});
 export const extractCodeTokens=input=>sdk({op:'tokens',input});
 export const isStructuralPrompt=input=>sdk({op:'structural',input});
+
+// Only lexical matching and snippet projection are selected. No store inputs,
+// graph queries, page size or viewer behavior are provided by this shard.
+export const findMatchLines=(lines,symbol)=>sdk({op:'match-lines',lines,symbol});
+export const buildSnippetBlocks=(lines,indices)=>sdk({op:'snippet-blocks',lines,indices});
+export const suggestSymbols=deny,searchSymbol=deny,getFileForViewer=deny;
+export const buildSymbolGraph=deny,expandCallers=deny,popularSymbolHint=deny;
+export const PAGE_SIZE=Object.freeze({forbidden:true});

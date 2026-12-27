@@ -1,0 +1,6 @@
+- [x] Pin six original static declarations and 13 expect sites, expanding the optional core profile census from 84 to 90 without changing the historical denominator.
+- [x] Implement the bounded native lexical operations, refusal stubs and exact source fixture closure audit in the existing core probe lane.
+- [x] Run focused and broader verifier checks and actual guarded pristine cargo example and unchanged original/native replay.
+- [x] Run a selected compiling mutation and verify exact restoration.
+- [x] Validate strict OpenSpec and obtain independent final read-only review.
+- [ ] Confirm hosted current-attempt results; no raw parity claim before qualification.

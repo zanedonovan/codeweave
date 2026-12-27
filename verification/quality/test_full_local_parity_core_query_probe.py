@@ -79,9 +79,9 @@ class CoreProbeCustody(unittest.TestCase):
             self.assertEqual(R.capture(probe,log,base),first)
     def test_exact_profiles_and_distinct_subject(self):
         p=S.profiles()
-        self.assertEqual([v['count'] for v in p.values()],[23,16,9,11,3,22])
+        self.assertEqual([v['count'] for v in p.values()],[23,16,9,11,3,22,6])
         keys={(f,n) for v in p.values() for f,ls in v['sites'].items() for n in ls}
-        self.assertEqual(len(keys),84)
+        self.assertEqual(len(keys),90)
         import route_shards,source_utility_shards
         for other in (E.profiles(),route_shards.profiles(),source_utility_shards.profiles()):
             self.assertFalse(keys & {(f,n) for v in other.values() for f,ls in v['sites'].items() for n in ls})
@@ -109,7 +109,7 @@ class CoreProbeCustody(unittest.TestCase):
             observed,bundles=F.collect_core(None,None,{}, {}, {}, prior,checkpoint=lambda o,b:checkpoint.append((dict(o),tuple(b))))
         self.assertEqual(observed,prior)
         self.assertEqual(set(bundles),set(S.profiles()))
-        self.assertEqual(len(checkpoint),6)
+        self.assertEqual(len(checkpoint),7)
         self.assertTrue(all(o==prior for o,_ in checkpoint))
         self.assertTrue(all(x['status']=='rejected' and 'qualification_error' in x for x in bundles.values()))
 
@@ -163,8 +163,13 @@ for (const invoke of [
   () => new a.ToolHandler(), () => a.deriveProjectNameTokens(),
   () => a.getExploreOutputBudget(), () => a.getExploreBudget(),
   () => a.scorePathRelevance('path','query',[]),
-  () => a.planFrontload('/tmp','x'), () => a.findIndexedSubprojectRoots('/tmp')
+  () => a.planFrontload('/tmp','x'), () => a.findIndexedSubprojectRoots('/tmp'),
+  () => a.suggestSymbols({},'x'), () => a.searchSymbol({},'x'),
+  () => a.getFileForViewer({},'x','q'), () => a.buildSymbolGraph({}),
+  () => a.expandCallers({}), () => a.popularSymbolHint({})
 ]) assert.throws(invoke,/BROKEN_PORTABLE_ADAPTER_TRANSPORT: unselected core query source API/);
+assert.deepEqual(a.PAGE_SIZE,{forbidden:true});
+assert.ok(Object.isFrozen(a.PAGE_SIZE));
 for (const invoke of [
   () => a.parseQuery('x'), () => a.boundedEditDistance('a','b',2),
   () => a.normalizeQuerySpelling('x'), () => a.splitIdentifierSegments('x'),
@@ -173,7 +178,8 @@ for (const invoke of [
   () => a.scorePathRelevance('x','y',new Set(['z'])),
   () => a.scanDynamicDispatch('x','go',1),
   () => a.hasStructuralKeyword('x'), () => a.extractCodeTokens('x'),
-  () => a.isStructuralPrompt('x')
+  () => a.isStructuralPrompt('x'), () => a.findMatchLines(['x'],'x'),
+  () => a.buildSnippetBlocks(['x'],[0])
 ]) assert.throws(invoke,/BROKEN_PORTABLE_ADAPTER_TRANSPORT: native core query failed/);
 """
             (root/"adapter-check.mjs").write_text(script)
@@ -231,6 +237,49 @@ for (const invoke of [
                     header.replace('extractCodeTokens }','extractCodeTokens as tokens }'))
         self.assertNotEqual(alias.returncode,0)
         self.assertIn(b'aliased core import',alias.stderr)
+
+    def test_portal_shard_audit_pins_pure_helper_and_local_fixture_body(self):
+        up=Path(os.environ.get('CODEWEAVE_REFERENCE_ROOT',str(L.Q.ROOT/'.full-reference')))
+        if not (up/'node_modules/typescript/package.json').is_file():
+            self.skipTest('pinned original TypeScript dependency not available')
+        node=Path(shutil.which('node'))
+        profile='portal-lexical-helpers'
+        selected=F.selector_rows(profile,up,node)
+        audited=F.core_audit(profile,up,node)
+        self.assertEqual(len(selected),6)
+        self.assertEqual(sum(r['expect_sites'] for r in selected),13)
+        self.assertEqual([r['line'] for r in audited['rows']],[42,47,54,64,71,78])
+        self.assertEqual([r['bounded_loop'] for r in audited['rows']],[False]*5+[True])
+        self.assertEqual({r['numbered_helper'] for r in audited['rows']},
+                         {'1365879311dceb93044786d778398d6e1128c396c401c5ce6b528881af0b4e37'})
+        self.assertEqual([r['calls'][0]['name'] for r in audited['rows']],
+                         ['findMatchLines']*2+['buildSnippetBlocks']*4)
+        file='portal-code-search.test.ts'
+        original=(up/'__tests__'/file).read_text()
+        def audit(source,lines=(42,47,54,64,71,78)):
+            return subprocess.run([node,F.HERE/'core_query_audit.cjs',up],input=json.dumps({
+                'file':file,'source':source,'lines':lines}).encode(),capture_output=True,timeout=30)
+        self.assertEqual(audit(original).returncode,0)
+        # Keep line coordinates intact. Exact fixture body modifications,
+        # type-only inventory changes and shadowed imported/helper bindings
+        # cannot be accepted by the source-specific audit.
+        for old,new in (
+            ('Array.from({ length: n }, (_, i) => `line ${i + 1}`)','Array.from({ length: n }, (_, i) => `line ${i + 2}`)'),
+            ("describe('buildSnippetBlocks', () => {","describe('buildSnippetBlocks', () => { const numbered = (n: number) => [];"),
+            ("describe('findMatchLines', () => {","describe('findMatchLines', () => { const findMatchLines = () => [];"),
+            ('i < blocks.length; i++','i <= blocks.length; i++'),
+            ('[10, 40, 70, 100, 130, 160]','[40, 10, 70, 100, 130, 160]'),
+            ('buildSnippetBlocks(lines, [19])','searchSymbol(lines, [19])'),
+            ('type CodeSearchStore,','CodeSearchStore,'),
+            ('  findMatchLines,','  findMatchLines as other,'),
+            ('const lines = numbered(6);','const lines = [\'a\', \'b\'];'),
+        ):
+            self.assertEqual(original.count(old),1,old)
+            with self.subTest(old=old):
+                refused=audit(original.replace(old,new,1))
+                self.assertNotEqual(refused.returncode,0)
+                self.assertIn(b'Error:',refused.stderr)
+        self.assertNotEqual(audit(original,[103]).returncode,0)
 
     def test_actual_portable_shim_core_aliases_have_no_source_fallback(self):
         # Exercise the actual shim's setup; deliberately reject the transport,

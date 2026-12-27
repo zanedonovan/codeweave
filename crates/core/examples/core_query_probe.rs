@@ -1,11 +1,12 @@
 //! Bounded verification transport for actual core query primitives; never a release executable.
 use anyhow::{ensure, Result};
-use cg_core::{context_rank::{distinctive, Ranking}, dynamic_sites, identifier_words, prompt_intent, query_syntax};
+use cg_core::{context_rank::{distinctive, Ranking}, dynamic_sites, identifier_words, portal, prompt_intent, query_syntax};
 use serde::Deserialize;
 use serde_json::{json, Value};
 use std::io::{self, Read};
 const MAX_REQUEST: usize = 262_144;
 const MAX_STRING: usize = 60_000;
+const MAX_PORTAL_LINES: usize = 512;
 #[derive(Deserialize)]
 #[serde(tag = "op", rename_all = "kebab-case", deny_unknown_fields)]
 enum Request {
@@ -22,10 +23,16 @@ enum Request {
     Keyword { input: String },
     Tokens { input: String },
     Structural { input: String },
+    MatchLines { lines: Vec<String>, symbol: String },
+    SnippetBlocks { lines: Vec<String>, indices: Vec<usize> },
 }
 fn bounded(value: &str) -> Result<&str> {
     ensure!(value.len() <= MAX_STRING, "core query string budget exceeded");
     Ok(value)
+}
+fn portal_lines(lines: &[String]) -> Result<Vec<&str>> {
+    ensure!(lines.len() <= MAX_PORTAL_LINES, "portal fixture line budget exceeded");
+    lines.iter().map(|line| bounded(line)).collect()
 }
 fn dispatch(r: Request) -> Result<Value> {
     Ok(match r {
@@ -48,6 +55,19 @@ fn dispatch(r: Request) -> Result<Value> {
         Request::Keyword { input } => json!(prompt_intent::has_keyword(bounded(&input)?)),
         Request::Tokens { input } => json!(prompt_intent::code_tokens(bounded(&input)?)),
         Request::Structural { input } => json!(prompt_intent::is_structural(bounded(&input)?)),
+        Request::MatchLines { lines, symbol } => {
+            json!(portal::find_match_lines(&portal_lines(&lines)?, bounded(&symbol)?))
+        }
+        Request::SnippetBlocks { lines, indices } => {
+            let lines = portal_lines(&lines)?;
+            ensure!(
+                indices.len() <= MAX_PORTAL_LINES
+                    && indices.iter().all(|index| *index < lines.len())
+                    && indices.windows(2).all(|pair| pair[0] < pair[1]),
+                "portal fixture indices must be bounded, in range, unique and sorted"
+            );
+            json!(portal::snippets(&lines, &indices).0)
+        }
         Request::Dynamic { body,language,line } => {
             ensure!(language.len()<=32 && line>0 && line<=1_000_000,"syntax coordinate/language budget exceeded");
             json!(dynamic_sites::scan(&language,bounded(&body)?,line))
@@ -67,6 +87,36 @@ fn main() -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn portal_lexical_operations_delegate_exactly_and_reject_unbounded_or_unknown_inputs() {
+        let lines = ["dictFind(d, key);", "dictFindByHash(d);", "x = mydictFind;", "  dictFind "];
+        let matches = json!({"op":"match-lines","lines":lines,"symbol":"dictFind"});
+        assert_eq!(parse(&serde_json::to_vec(&matches).unwrap()).unwrap(), json!(portal::find_match_lines(&lines,"dictFind")));
+        assert_eq!(parse(&serde_json::to_vec(&matches).unwrap()).unwrap(), json!([0,3]));
+        let numbered: Vec<_> = (1..=200).map(|i| format!("line {i}")).collect();
+        let refs: Vec<_> = numbered.iter().map(String::as_str).collect();
+        let indices = [10,40,70,100,130,160];
+        let snippets = json!({"op":"snippet-blocks","lines":numbered,"indices":indices});
+        assert_eq!(parse(&serde_json::to_vec(&snippets).unwrap()).unwrap(), json!(portal::snippets(&refs,&indices).0));
+        let blocks = parse(&serde_json::to_vec(&snippets).unwrap()).unwrap();
+        assert_eq!(blocks.as_array().unwrap().len(),4);
+        assert_eq!(blocks[0]["matchLines"],json!([11]));
+        for request in [
+            json!({"op":"match-lines","lines":vec!["";MAX_PORTAL_LINES+1],"symbol":"x"}),
+            json!({"op":"match-lines","lines":["x".repeat(MAX_STRING+1)],"symbol":"x"}),
+            json!({"op":"match-lines","lines":["x"],"symbol":"x".repeat(MAX_STRING+1)}),
+            json!({"op":"match-lines","lines":["x"],"symbol":"x","file":"/tmp/foreign"}),
+            json!({"op":"snippet-blocks","lines":["x"],"indices":[1]}),
+            json!({"op":"snippet-blocks","lines":["x"],"indices":[0,0]}),
+            json!({"op":"snippet-blocks","lines":["x","y"],"indices":[1,0]}),
+            json!({"op":"snippet-blocks","lines":["x"],"indices":[-1]}),
+            json!({"op":"snippet-blocks","lines":["x"],"indices":[0],"graph":{}}),
+            json!({"op":"snippet-blocks","lines":vec!["";MAX_PORTAL_LINES+1],"indices":[]}),
+            json!({"op":"snippet-blocks","lines":["x"],"indices":vec![0;MAX_PORTAL_LINES+1]}),
+        ] {
+            assert!(parse(&serde_json::to_vec(&request).unwrap()).is_err());
+        }
+    }
     #[test]
     fn prompt_intent_operations_delegate_to_core_and_reject_unbounded_or_unknown_fields() {
         let prompt = "看看 get_user 这段逻辑";

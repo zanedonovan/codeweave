@@ -1,8 +1,10 @@
 'use strict';
-const fs=require('node:fs'),path=require('node:path');
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const ts=require(require.resolve('typescript',{paths:[path.resolve(process.argv[2])]}));
 const {file,source,lines}=JSON.parse(fs.readFileSync(0,'utf8'));
+const portalShard=file==='portal-code-search.test.ts';
 const inventories={
+ 'portal-code-search.test.ts':[['vitest',['describe','it','expect']],['../src/portal/code-search',['buildSnippetBlocks','findMatchLines','suggestSymbols','searchSymbol','getFileForViewer','buildSymbolGraph','expandCallers','popularSymbolHint','PAGE_SIZE','type:CodeSearchStore','type:SymbolGraph','type:CallerExpansion']],['../src/types',['type:Node','type:Edge','type:SearchResult']]],
  'frontload-hook.test.ts':[['vitest',['describe','it','expect','beforeEach','afterEach']],['fs',['*fs']],['os',['*os']],['path',['*path']],['../src/directory',['planFrontload','findIndexedSubprojectRoots','isStructuralPrompt','hasStructuralKeyword','extractCodeTokens']]],
  'search-query-parser.test.ts':[['vitest',['describe','it','expect']],['../src/search/query-parser',['parseQuery','boundedEditDistance']]],
  'identifier-segments.test.ts':[['vitest',['describe','it','expect']],['../src/search/identifier-segments',['splitIdentifierSegments','extractProseCandidates','normalizeProseWord','segmentLookupVariants']]],
@@ -11,6 +13,7 @@ const inventories={
  'explore-output-budget.test.ts':[['vitest',['describe','it','expect','beforeAll','afterAll']],['fs',['*fs']],['path',['*path']],['os',['*os']],['../src/mcp/tools',['getExploreOutputBudget','getExploreBudget','normalizeQuerySpelling','ToolHandler']],['../src/index',['default:CodeGraph']]]
 };
 const operations={
+ 'portal-code-search.test.ts':{findMatchLines:[2],buildSnippetBlocks:[2]},
  'frontload-hook.test.ts':{isStructuralPrompt:[1],hasStructuralKeyword:[1],extractCodeTokens:[1]},
  'search-query-parser.test.ts':{'parseQuery':[1],'boundedEditDistance':[3]},
  'identifier-segments.test.ts':{'splitIdentifierSegments':[1],'extractProseCandidates':[1],'normalizeProseWord':[1],'segmentLookupVariants':[1]},
@@ -27,10 +30,14 @@ const host=ts.createCompilerHost(opts);host.getSourceFile=f=>f===file?sf:undefin
 const checker=ts.createProgram([file],opts,host).getTypeChecker();
 const actual=sf.statements.filter(ts.isImportDeclaration).map(d=>{
  const c=d.importClause,b=c?.namedBindings,names=[];
- if(!ts.isStringLiteral(d.moduleSpecifier)||!c||c.isTypeOnly)throw Error('unsupported core import');
+ if(!ts.isStringLiteral(d.moduleSpecifier)||!c||
+    (c.isTypeOnly&&!(portalShard&&d.moduleSpecifier.text==='../src/types'&&!c.name&&b&&ts.isNamedImports(b))))throw Error('unsupported core import');
  if(c.name)names.push('default:'+c.name.text);
  if(b&&ts.isNamespaceImport(b))names.push('*'+b.name.text);
- else if(b&&ts.isNamedImports(b))for(const e of b.elements){if(e.propertyName||e.isTypeOnly)throw Error('aliased core import');names.push(e.name.text);}
+ else if(b&&ts.isNamedImports(b))for(const e of b.elements){
+  if(e.propertyName||(!portalShard&&e.isTypeOnly))throw Error('aliased core import');
+  names.push((c.isTypeOnly||e.isTypeOnly?'type:':'')+e.name.text);
+ }
  return [d.moduleSpecifier.text,names];
 });
 if(JSON.stringify(actual)!==JSON.stringify(inventory))throw Error('changed core import inventory');
@@ -38,6 +45,93 @@ const allowed=new Map(inventory.flatMap(([module,names])=>names.filter(n=>Object
 const wanted=new Set(lines),found=new Set(),rows=[];
 if(wanted.size!==lines.length)throw Error('duplicate core declaration');
 const line=n=>sf.getLineAndCharacterOfPosition(n.getStart(sf)).line+1;
+const portalBodies=new Map([
+ [42,'478b0a2038364bfddfbe814f427062f1dc3c0ccb76cfdde35ba32748f13b37a0'],
+ [47,'7fac046b26aa406a895f18d322d2028506a36fddf579109108d43d02ece05cc3'],
+ [54,'fd856114aa53635382806b030d2c9e5393869025b15bee7dda4e655ad4435c97'],
+ [64,'56fbb03d8a062471dcc04f48ad7ce2691db6f1b19a9f0b9b0a591237c08b5699'],
+ [71,'a699a1a3be6860b788f3e5c9308e602308d5f0f052c5027b01d5647f8323d983'],
+ [78,'94900566ef10911d1c2c9c902149712bcc75dce2decaca753b2e09cc34fb34e2'],
+]);
+function hash(n){return crypto.createHash('sha256').update(n.getText(sf)).digest('hex');}
+function declaration(n){const ds=checker.getSymbolAtLocation(n)?.declarations??[];return ds.length===1?ds[0]:null;}
+function binding(n,module,name){
+ if(!ts.isIdentifier(n)||n.text!==name)return false;
+ const d=declaration(n);
+ if(!d||!ts.isImportSpecifier(d)||d.propertyName||d.isTypeOnly)return false;
+ let imp=d;while(imp&&!ts.isImportDeclaration(imp))imp=imp.parent;
+ return !!imp&&!imp.importClause.isTypeOnly&&imp.moduleSpecifier.text===module;
+}
+function boundCall(n,module,name){
+ return ts.isCallExpression(n)&&binding(n.expression,module,name);
+}
+function inside(n,body){return n.getStart(sf)>=body.getStart(sf)&&n.end<=body.end;}
+function constDeclaration(n){
+ return ts.isVariableDeclaration(n)&&ts.isVariableDeclarationList(n.parent)&&
+    !!(n.parent.flags&ts.NodeFlags.Const)&&n.parent.declarations.length===1;
+}
+function numberLiteral(n,max){
+ return ts.isNumericLiteral(n)&&/^\d+$/.test(n.getText(sf))&&
+    Number.isSafeInteger(Number(n.text))&&Number(n.text)>=0&&Number(n.text)<=max;
+}
+function portalSite(n){
+ const l=line(n),body=n.arguments[1];
+ if(found.has(l)||!boundCall(n,'vitest','it')||n.arguments.length!==2||
+    !ts.isStringLiteralLike(n.arguments[0])||!ts.isArrowFunction(body)||body.parameters.length||
+    !ts.isBlock(body.body)||portalBodies.get(l)!==hash(body))throw Error('unreviewed portal lexical declaration '+l);
+ found.add(l);
+ // Pin the actual pure fixture helper, not any function named "numbered".
+ const candidates=sf.statements.filter(ts.isVariableStatement)
+    .flatMap(s=>Array.from(s.declarationList.declarations))
+    .filter(d=>ts.isIdentifier(d.name)&&d.name.text==='numbered');
+ const helper=candidates[0];
+ if(candidates.length!==1||!constDeclaration(helper)||line(helper)!==39||
+    hash(helper)!=='1365879311dceb93044786d778398d6e1128c396c401c5ce6b528881af0b4e37')throw Error('unreviewed portal numbered helper');
+ function numbered(call){
+  return ts.isCallExpression(call)&&ts.isIdentifier(call.expression)&&declaration(call.expression)===helper&&
+    call.arguments.length===1&&numberLiteral(call.arguments[0],200)&&Number(call.arguments[0].text)>0;
+ }
+ function lexical(call,name){
+  if(!boundCall(call,'../src/portal/code-search',name)||call.arguments.length!==2)return false;
+  const [linesArg,other]=call.arguments;
+  if(!ts.isIdentifier(linesArg))return false;
+  const d=declaration(linesArg);
+  if(!d||!constDeclaration(d)||!inside(d,body)||!d.initializer)return false;
+  if(name==='findMatchLines'){
+   return ts.isArrayLiteralExpression(d.initializer)&&d.initializer.elements.every(ts.isStringLiteralLike)&&
+     ts.isStringLiteralLike(other);
+  }
+  if(!numbered(d.initializer)||!ts.isArrayLiteralExpression(other)||
+     !other.elements.every(x=>numberLiteral(x,Number(d.initializer.arguments[0].text)-1)))return false;
+  const indices=other.elements.map(x=>Number(x.text));
+  return indices.every((value,i)=>!i||indices[i-1]<value);
+ }
+ const calls=[],used=new Set();let loops=0;
+ function audit(x){
+  if(ts.isTypeNode(x))return;
+  if(ts.isForStatement(x)){
+   if(l!==78||++loops!==1||hash(x)!=='44aa1dc0e106c25cf3effe542b9a89e60a0c32604f92a47e9bdbe3ec0aca301d')
+     throw Error('unreviewed portal bounded loop');
+  }
+  if(ts.isCallExpression(x)){
+   if(lexical(x,'findMatchLines')||lexical(x,'buildSnippetBlocks')){
+    calls.push({name:x.expression.text,arity:x.arguments.length,line:line(x)});used.add(x.expression.text);
+   }else if(numbered(x)){
+    // The full helper definition and its literal count are already checked.
+   }else if(boundCall(x,'vitest','expect')&&x.arguments.length===1){
+    used.add('expect');
+   }else if(ts.isPropertyAccessExpression(x.expression)&&
+       ['toEqual','toBe','toHaveLength','toBeGreaterThan'].includes(x.expression.name.text)&&
+       boundCall(x.expression.expression,'vitest','expect')&&x.arguments.length===1){
+    // Matchers are ordinary untouched original assertions.
+   }else throw Error('unapproved portal lexical call '+line(x));
+  }
+  ts.forEachChild(x,audit);
+ }
+ audit(body);
+ if(!used.has('expect')||calls.length!==1||loops!==(l===78?1:0))throw Error('incomplete portal lexical observation '+l);
+ rows.push({line:l,imports:[...used].sort(),calls,numbered_helper:hash(helper),bounded_loop:loops===1});
+}
 function site(n) {
  const l=line(n),body=n.arguments[1];
  if(found.has(l)||!ts.isStringLiteralLike(n.arguments[0])||!body||(!ts.isArrowFunction(body)&&!ts.isFunctionExpression(body)))throw Error('wrong core body');
@@ -111,7 +205,7 @@ function site(n) {
  if(!used.has('expect')||!calls.length)throw Error('no source core API observation '+l);
  rows.push({line:l,imports:[...used].sort(),calls});
 }
-function visit(n){if(ts.isCallExpression(n)&&wanted.has(line(n))&&n.expression.getText(sf)==='it')site(n);ts.forEachChild(n,visit);}
+function visit(n){if(ts.isCallExpression(n)&&wanted.has(line(n))&&n.expression.getText(sf)==='it')(portalShard?portalSite:site)(n);ts.forEachChild(n,visit);}
 visit(sf);
 if(found.size!==wanted.size)throw Error('missing core declaration');
 rows.sort((a,b)=>a.line-b.line);
