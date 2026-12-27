@@ -4,6 +4,8 @@ use anyhow::{bail, ensure, Context, Result};
 use serde_json::Value;
 use std::{collections::BTreeSet, fmt::Write as _};
 
+mod adaptive;
+
 const NODE_LIMIT: usize = 128 * 1024;
 const EXPLORE_LIMIT: usize = 25_000;
 
@@ -694,7 +696,10 @@ fn explore(v: &Value, numbers: bool, verified: bool) -> Result<String> {
     );
     let mut count = groups.len();
     let mut links = true;
-    let mut witnesses = v.get("staticFlow").is_some() || v.get("eventDispatch").is_some();
+    let has_witnesses = v.get("staticFlow").is_some()
+        || v.get("eventDispatch").is_some()
+        || adaptive::Spine::from_result(v).is_some();
+    let mut witnesses = has_witnesses;
     let has_blast = v["blastRadius"]["groups"]
         .as_array()
         .is_some_and(|g| !g.is_empty())
@@ -716,8 +721,7 @@ fn explore(v: &Value, numbers: bool, verified: bool) -> Result<String> {
                 || (!dynamic && has_dynamic)
                 || (!blast && has_blast)
                 || !links
-                || (!witnesses
-                    && (v.get("staticFlow").is_some() || v.get("eventDispatch").is_some())),
+                || (!witnesses && has_witnesses),
         )?;
         if result.len() <= limit {
             return Ok(result);
@@ -771,11 +775,24 @@ fn explore_view_with_source(
     if pruned || v["truncated"] == true {
         out.push_str("Bounded result: additional indexed evidence or source was omitted.\n");
     }
+    let adaptive = adaptive::Spine::from_result(v);
+    let mut projected = false;
     for g in groups {
         let (repo, path) = file_key(g[0]);
         let rev = revision(v, repo)?;
         let body = g.iter().any(|n| display_text(&n["code"], verified && field(n, "repo") == field(v, "repo")).is_some());
-        if body {
+        let projection = adaptive.as_ref().and_then(|spine| spine.group(v, g));
+        if let Some(projection) = &projection {
+            projected = true;
+            writeln!(
+                out,
+                "\n**{}** {} (repo {} at {})",
+                span(path), projection.label(), inline(repo), inline(rev)
+            )?;
+            if projection.omission() {
+                out.push_str("Some unselected indexed member signatures are not displayed.\n");
+            }
+        } else if body {
             writeln!(
                 out,
                 "\n**{}** — **Source Code** (repo {} at {})",
@@ -812,6 +829,10 @@ fn explore_view_with_source(
                 if c["byteTruncated"] == true {
                     out.push_str("Indexed snippet clipped by source budget.\n");
                 }
+            } else if let Some(projection) = &projection {
+                if !projection.render_member(n, &mut out)? {
+                    writeln!(out, "  Source: {}", reason(c))?;
+                }
             } else {
                 writeln!(out, "  Source: {}", reason(c))?;
             }
@@ -825,6 +846,9 @@ fn explore_view_with_source(
     }
     if witnesses {
         static_flow(v, &visible_nodes, &mut out)?;
+        if let Some(spine) = adaptive.filter(|_| projected) {
+            spine.render(&visible_nodes, &mut out)?;
+        }
     }
     if links {
         relationships(v, &visible_nodes, &mut out, witnesses)?;
