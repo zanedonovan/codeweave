@@ -168,7 +168,7 @@ fn section<'a>(text: &'a str, path: &str) -> &'a str {
             let rest = &tail[i..];
             (rest.starts_with("\n**`")
                 || rest.starts_with("\nIndexed symbols without displayed source:")
-                || rest.starts_with("\n**Adaptive flow**")
+                || rest.starts_with("\n**Flow (call path among the symbols you queried)**")
                 || rest.starts_with("\n**Relationships**")
                 || rest.starts_with("\n**Blast radius")
                 || rest.starts_with("\n**Flow**"))
@@ -250,7 +250,7 @@ fn actual_adaptive_markdown_exposes_only_retained_snapshot_projection() -> Resul
                     assert!(
                         !text.contains("· skeleton")
                             && !text.contains("· focused")
-                            && !text.contains("**Adaptive flow**")
+                            && !text.contains("**Flow (call path among the symbols you queried)**")
                     );
                     assert_eq!(text.contains("BRIDGE_BODY_MARKER"), retain);
                     if !retain {
@@ -276,7 +276,7 @@ fn actual_adaptive_markdown_exposes_only_retained_snapshot_projection() -> Resul
                     assert!(
                         block.contains("· skeleton (signatures only")
                             && block.contains(
-                                "Indexed member: `intercept` — `(request: string): string`"
+                                "Indexed member: `intercept(request: string): string`"
                             ),
                         "{block}"
                     );
@@ -292,7 +292,7 @@ fn actual_adaptive_markdown_exposes_only_retained_snapshot_projection() -> Resul
                     text.contains("LOGGING_BODY_MARKER") && text.contains("FORMATTER_BODY_MARKER")
                 );
                 assert!(text
-                    .contains("**Adaptive flow** (static indexed call sites; not runtime order)"));
+                    .contains("**Flow (call path among the symbols you queried)** (static indexed call sites; not runtime order)"));
                 for site in ["src/dispatcher\\.ts:6:11", "src/dispatcher\\.ts:13:11"] {
                     assert!(text.contains(site), "{text}");
                 }
@@ -304,7 +304,7 @@ fn actual_adaptive_markdown_exposes_only_retained_snapshot_projection() -> Resul
                             && !codec.contains("XML_BODY_MARKER"),
                         "{codec}"
                     );
-                    assert!(codec.contains("Indexed member: `encode` — `(input: string): string`"));
+                    assert!(codec.contains("Indexed member: `encode(input: string): string`"));
                     assert!(text.contains("AUTH_BODY_MARKER"));
                 }
                 if i == 2 {

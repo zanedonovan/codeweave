@@ -111,7 +111,7 @@ impl<'a> Spine<'a> {
         }) {
             return Ok(());
         }
-        out.push_str("\n**Adaptive flow** (static indexed call sites; not runtime order)\n");
+        out.push_str("\n**Flow (call path among the symbols you queried)** (static indexed call sites; not runtime order)\n");
         for site in &self.sites {
             writeln!(
                 out,
@@ -308,11 +308,14 @@ impl Projection<'_> {
             .iter()
             .find(|(id, _, _)| *id == field(node, "id"))
         {
-            write!(out, "  Indexed member: {}", span(name))?;
-            if let Some(signature) = signature {
-                write!(out, " — {}", span(signature))?;
-            } else {
-                out.push_str(" (signature unavailable)");
+            match signature {
+                Some(signature) if signature.starts_with('(') => {
+                    write!(out, "  Indexed member: {}", span(&format!("{name}{signature}")))?;
+                }
+                Some(signature) => {
+                    write!(out, "  Indexed member: {} — {}", span(name), span(signature))?;
+                }
+                None => write!(out, "  Indexed member: {} (signature unavailable)", span(name))?,
             }
             out.push('\n');
         }
@@ -363,8 +366,8 @@ mod tests {
         let v = fixture();
         let text = render("explore", &v, true).unwrap();
         assert!(text.contains("**`sibling.ts`** · skeleton (signatures only; indexed metadata)"));
-        assert!(text.contains("Indexed member: `run` — `(input: string): string`"));
-        assert!(text.contains("**Adaptive flow** (static indexed call sites; not runtime order)"));
+        assert!(text.contains("Indexed member: `run(input: string): string`"));
+        assert!(text.contains("**Flow (call path among the symbols you queried)** (static indexed call sites; not runtime order)"));
         assert!(text.contains("@ flow\\.ts:2:3 (zero-based column)"));
         assert!(text.contains("@ flow\\.ts:3:0 (zero-based column)"));
         assert!(text.contains("Found 3 symbols across 2 files. (Displayed source only.)"));
@@ -391,10 +394,25 @@ mod tests {
         ));
         let text = render("explore", &v, true).unwrap();
         assert!(text.contains("· focused (indexed signatures and selected source)"));
-        assert!(text.contains("``(`x`): <tag> \\u{202e}``"));
+        assert!(text.contains("``run(`x`): <tag> \\u{202e}``"));
         assert!(text.contains("KEPT_BODY"));
         assert!(text.contains("Some unselected indexed member signatures are not displayed."));
         assert!(!text.contains("DO_NOT_DISPLAY") && !text.contains("unselected`"));
+    }
+
+    #[test]
+    fn non_parenthesized_and_missing_signatures_keep_existing_display() {
+        for (signature, expected) in [
+            (json!("run(input: string): string"), "Indexed member: `run` — `run(input: string): string`"),
+            (json!("<T>(x: T): T"), "Indexed member: `run` — `<T>(x: T): T`"),
+            (Value::Null, "Indexed member: `run` (signature unavailable)"),
+        ] {
+            let mut v = fixture();
+            v["nodes"][3]["code"]["members"][0]["signature"] = signature.clone();
+            v["nodes"][4]["signature"] = signature;
+            let text = render("explore", &v, true).unwrap();
+            assert!(text.contains(expected), "{text}");
+        }
     }
 
     #[test]
@@ -461,7 +479,7 @@ mod tests {
             }
             let text = render("explore", &v, true).unwrap();
             assert!(
-                !text.contains("· skeleton") && !text.contains("**Adaptive flow**"),
+                !text.contains("· skeleton") && !text.contains("**Flow (call path among the symbols you queried)**"),
                 "{fault}: {text}"
             );
             assert!(
@@ -486,7 +504,7 @@ mod tests {
         v["outputByteBudget"] = json!(800);
         let text = render("explore", &v, true).unwrap();
         assert!(text.len() <= 800 && text.contains("Bounded result"));
-        assert!(!text.contains("**Adaptive flow**"));
+        assert!(!text.contains("**Flow (call path among the symbols you queried)**"));
         let v = fixture();
         let spine = Spine::from_result(&v).unwrap();
         let mut out = String::new();
