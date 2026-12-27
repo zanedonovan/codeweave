@@ -59,6 +59,17 @@ precedence. Unsupported same-name members and overloads do not fall back
 to extension lookup; inherited, implicit Object and compiler-owned
 declarations remain outside this source-only profile.
 
+The same Linux property receiver profiles admit one nonnegative, bounded,
+unsuffixed decimal integer token of type `int` in a direct call such as
+`builder.Services.Register(1)`, matched only to an exact plain `int`
+parameter on the independently qualified extension or instance declaration.
+The new edges record `argumentShape: "int32-literal-decimal"`; prior niladic
+edge metadata is unchanged. No argument expression evaluation, numeric
+conversion, named argument, suffix, unary sign, optional or variadic
+parameter, generic inference or overload selection is inferred. Unsupported
+statements withhold that caller body, and unsupported or competing same-name
+receiver members still veto extension fallback.
+
 ## Embedded checkout opt-in (macOS and Linux)
 
 `codeweave project-config /canonical/checkout` reads only the local `spannercg.json`, not project files or an archive. To preview adding an ignored embedded repository, run `codeweave project-config /canonical/checkout --add packages/plugin`; repeat with `--apply` to persist it. The editor accepts literal, nonhidden relative directories, not glob patterns. It preserves unrelated settings, rejects invalid existing settings, and does not index anything by itself. Use a subsequent `codeweave --repo ID index /canonical/checkout` to publish a new revision. Explicit excludes, built-in exclusions, symlinks and linked Git worktrees still do not become eligible through this setting.

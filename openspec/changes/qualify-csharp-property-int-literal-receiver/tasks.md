@@ -1,0 +1,6 @@
+- [x] Define the shared bounded argument and matching declaration shape without changing raw extraction or the established source authority fence.
+- [x] Add source-only extension and instance support for the exact argument, with niladic and unsupported-member precedence preserved.
+- [x] Add compiler-oriented positive and negative fixtures, including nonhardcoded literal values, old niladic/ordinary controls, namespace and omission/SCIP guards.
+- [x] Run actual library-only compiler variants, Rust integration and regression tests, and guarded old/new index plus public CLI comparison.
+- [x] Run a selected compiling mutation and verify exact pristine restoration.
+- [x] Validate strict OpenSpec and record final independent read-only review and factual changelog.

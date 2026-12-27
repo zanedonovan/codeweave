@@ -76,11 +76,29 @@ struct Property {
     name: String,
     receiver: String,
 }
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum ArgShape {
+    Niladic,
+    Int32Literal,
+}
+impl ArgShape {
+    fn annotate(self, mut metadata: serde_json::Value) -> serde_json::Value {
+        // The established niladic certificate and its metadata remain exact.
+        if self == Self::Int32Literal {
+            metadata["argumentShape"] = serde_json::json!("int32-literal-decimal");
+        }
+        metadata
+    }
+}
+struct Extension {
+    receiver: String,
+    arguments: ArgShape,
+}
 struct Method {
     name: String,
     id: String,
-    extension_type: Option<String>,
-    instance_niladic: bool,
+    extension: Option<Extension>,
+    instance: Option<ArgShape>,
 }
 struct Class {
     fq: String,
@@ -95,6 +113,7 @@ struct Site {
     class_type: String,
     property: String,
     member: String,
+    arguments: ArgShape,
     line: u32,
     column: u32,
 }
@@ -199,16 +218,19 @@ impl Unit {
                     }
                     "method_declaration" => {
                         let row = evidence.row(m, s, "method", &format!("{qn}::{member}"), &class_row.id)?;
-                        let receiver = if static_class && unit.import.is_none() {
+                        let extension = if static_class && unit.import.is_none() {
                             extension_method(&evidence, &row.id, m, s)
                         } else {
                             None
                         };
-                        let instance_niladic = sealed && unit.import.is_none()
-                            && direct_instance_method(m, s, row);
+                        let instance = if sealed && unit.import.is_none() {
+                            direct_instance_method(m, s, row)
+                        } else {
+                            None
+                        };
                         class.methods.push(Method {
                             name: member.into(), id: row.id.clone(),
-                            extension_type: receiver, instance_niladic,
+                            extension, instance,
                         });
                         if sealed {
                             // Explicitly qualified parameter types need no import
@@ -258,54 +280,93 @@ fn property(e: &Evidence<'_>, ns: &str, qn: &str, owner: &str, n: N<'_>, s: &str
     Some(Property { name: prop.into(), receiver: format!("{ns}.{receiver}") })
 }
 
-/// Narrow declaration profile, independent of extension eligibility.
-fn direct_instance_method(n: N<'_>, s: &str, row: &Node) -> bool {
-    (|| {
-        let returns = f(n, "returns")?;
-        let params = f(n, "parameters")?;
-        let body = f(n, "body")?;
-        Some(
-            t(returns, s) == "void"
-                && body.kind() == "block"
-                && kids(params).next().is_none()
-                && modifiers(n, s) == ["public"]
-                && plain_fields(n, &[returns, f(n, "name")?, params, body])
-                && row.metadata["visibility"] == "public"
-                && row.metadata["isStatic"] == false,
-        )
-    })().unwrap_or(false)
-}
-
-fn method_parameter<'t>(n: N<'t>, s: &str, extension: bool) -> Option<(N<'t>, N<'t>)> {
+fn method_parameters<'t>(n: N<'t>, s: &str, expected_modifiers: &[&str]) -> Option<N<'t>> {
     let returns = f(n, "returns")?;
     let params = f(n, "parameters")?;
     let body = f(n, "body")?;
     if t(returns, s) != "void" || body.kind() != "block"
         || !plain_fields(n, &[returns, f(n, "name")?, params, body])
-        || if extension { modifiers(n, s) != ["public", "static"] } else { modifiers(n, s) != ["public"] }
+        || modifiers(n, s) != expected_modifiers
     {
         return None;
     }
-    let param = only(kids(params))?;
+    Some(params)
+}
+
+fn plain_parameter<'t>(param: N<'t>, s: &str, expected_modifiers: &[&str]) -> Option<(N<'t>, N<'t>)> {
     let ty = f(param, "type")?;
     let name = f(param, "name")?;
     if param.kind() != "parameter" || !plain_fields(param, &[ty, name])
-        || if extension { modifiers(param, s) != ["this"] } else { !modifiers(param, s).is_empty() }
+        || modifiers(param, s) != expected_modifiers
     {
         return None;
     }
     ident(name, s)?;
     Some((ty, name))
 }
-fn extension_method(e: &Evidence<'_>, id: &str, n: N<'_>, s: &str) -> Option<String> {
-    let (ty, _) = method_parameter(n, s, true)?;
-    let fq = qualified(ty, s)?;
-    let row = e.rows.node(id)?;
-    (row.metadata["isStatic"] == true && row.metadata["visibility"] == "public"
-        && e.reference(id, "references", leaf(&fq)?, ty, s)).then_some(fq)
+
+fn int32_parameter<'t>(param: N<'t>, s: &str) -> Option<N<'t>> {
+    let (ty, name) = plain_parameter(param, s, &[])?;
+    // The reserved primitive keyword is source-proven. The raw extractor
+    // deliberately does not emit a reference for predefined types.
+    (ty.kind() == "predefined_type" && t(ty, s) == "int").then_some(name)
 }
 
-fn call_shape<'t, 's>(stmt: N<'t>, parameter: &str, s: &'s str) -> Option<(N<'t>, &'s str, &'s str, &'s str)> {
+/// Narrow declaration profile, independent of extension eligibility.
+fn direct_instance_method(n: N<'_>, s: &str, row: &Node) -> Option<ArgShape> {
+    let params = method_parameters(n, s, &["public"])?;
+    if row.metadata["visibility"] != "public" || row.metadata["isStatic"] != false {
+        return None;
+    }
+    let parameters: Vec<_> = kids(params).collect();
+    match parameters.as_slice() {
+        [] => Some(ArgShape::Niladic),
+        [arg] => int32_parameter(*arg, s).map(|_| ArgShape::Int32Literal),
+        _ => None,
+    }
+}
+
+fn extension_method(e: &Evidence<'_>, id: &str, n: N<'_>, s: &str) -> Option<Extension> {
+    let params = method_parameters(n, s, &["public", "static"])?;
+    let parameters: Vec<_> = kids(params).collect();
+    let (receiver, argument) = match parameters.as_slice() {
+        [receiver] => (*receiver, None),
+        [receiver, argument] => (*receiver, Some(*argument)),
+        _ => return None,
+    };
+    let (ty, receiver_name) = plain_parameter(receiver, s, &["this"])?;
+    let fq = qualified(ty, s)?;
+    let arguments = if let Some(argument) = argument {
+        let name = int32_parameter(argument, s)?;
+        if t(name, s) == t(receiver_name, s) {
+            return None;
+        }
+        ArgShape::Int32Literal
+    } else {
+        ArgShape::Niladic
+    };
+    let row = e.rows.node(id)?;
+    (row.metadata["isStatic"] == true && row.metadata["visibility"] == "public"
+        && e.reference(id, "references", leaf(&fq)?, ty, s)).then_some(Extension { receiver: fq, arguments })
+}
+
+fn call_arguments(args: N<'_>, s: &str) -> Option<ArgShape> {
+    let mut arguments = kids(args);
+    let Some(argument) = arguments.next() else { return Some(ArgShape::Niladic) };
+    if arguments.next().is_some() || argument.kind() != "argument" || f(argument, "name").is_some() {
+        return None;
+    }
+    let literal = only(kids(argument))?;
+    let spelling = t(literal, s);
+    // Anonymous ref/out/in tokens, named arguments, casts, signs, suffixes,
+    // separators and other radices are not the reviewed decimal token.
+    (literal.kind() == "integer_literal" && t(argument, s) == spelling
+        && !spelling.is_empty() && spelling.len() <= 10
+        && spelling.bytes().all(|b| b.is_ascii_digit())
+        && spelling.parse::<i32>().is_ok()).then_some(ArgShape::Int32Literal)
+}
+
+fn call_shape<'t, 's>(stmt: N<'t>, parameter: &str, s: &'s str) -> Option<(N<'t>, &'s str, &'s str, &'s str, ArgShape)> {
     if stmt.kind() != "expression_statement" {
         return None;
     }
@@ -313,7 +374,7 @@ fn call_shape<'t, 's>(stmt: N<'t>, parameter: &str, s: &'s str) -> Option<(N<'t>
     let select = f(call, "function")?;
     let args = f(call, "arguments")?;
     if call.kind() != "invocation_expression" || select.kind() != "member_access_expression"
-        || kids(args).next().is_some()
+        || args.kind() != "argument_list"
     {
         return None;
     }
@@ -324,10 +385,11 @@ fn call_shape<'t, 's>(stmt: N<'t>, parameter: &str, s: &'s str) -> Option<(N<'t>
     }
     let prop = name(inner, s)?;
     let spelling = t(select, s);
-    (spelling == format!("{parameter}.{prop}.{outer}")).then_some((call, prop, outer, spelling))
+    (spelling == format!("{parameter}.{prop}.{outer}")).then_some((call, prop, outer, spelling, call_arguments(args, s)?))
 }
 fn collect_calls(e: &Evidence<'_>, method: N<'_>, s: &str, owner: &str, out: &mut Vec<Site>) {
-    let Some((ty, parameter)) = method_parameter(method, s, false) else { return };
+    let Some((ty, parameter)) = method_parameters(method, s, &["public"])
+        .and_then(|params| plain_parameter(only(kids(params))?, s, &[])) else { return };
     let Some(class_type) = qualified(ty, s) else { return };
     let Some(spelling) = leaf(&class_type) else { return };
     let Some(row) = e.rows.node(owner) else { return };
@@ -337,18 +399,19 @@ fn collect_calls(e: &Evidence<'_>, method: N<'_>, s: &str, owner: &str, out: &mu
         return;
     }
     // Only direct sequential expression statements of the same shaped
-    // parameter.property.member() form; no locals, assignments or closures.
+    // parameter.property.member() or one exact int token; no locals,
+    // assignments or closures. Unsupported statements withhold this body.
     let Some(body) = f(method, "body") else { return };
     let Some(calls) = kids(body).map(|stmt| call_shape(stmt, t(parameter, s), s)).collect::<Option<Vec<_>>>() else { return };
     if calls.len() > 64 || out.len().saturating_add(calls.len()) > MAX_SCOPE_FACTS {
         return;
     }
-    for (call, property, member, full) in calls {
+    for (call, property, member, full, arguments) in calls {
         if !e.reference(owner, "calls", full, call, s) {
             continue;
         }
         let (line, column) = position(call, s);
-        out.push(Site { owner: owner.into(), class_type: class_type.clone(), property: property.into(), member: member.into(), line, column });
+        out.push(Site { owner: owner.into(), class_type: class_type.clone(), property: property.into(), member: member.into(), arguments, line, column });
     }
 }
 
@@ -395,14 +458,14 @@ fn resolve(
             return None;
         }
         let method = only(receiver.methods.iter().filter(|m| m.name == site.member))?;
-        if !method.instance_niladic {
+        if method.instance != Some(site.arguments) {
             return None;
         }
         return Some(Edge {
             source: site.owner.clone(), target: method.id.clone(), kind: "calls".into(),
             line: Some(site.line), column: Some(site.column), provenance: "heuristic".into(),
-            metadata: serde_json::json!({"basis":"csharp-declared-instance-receiver","receiverBinding":"typed-parameter-property",
-                "receiverType":property.receiver,"runtimeVerified":false,"classpathVerified":false}),
+            metadata: site.arguments.annotate(serde_json::json!({"basis":"csharp-declared-instance-receiver","receiverBinding":"typed-parameter-property",
+                "receiverType":property.receiver,"runtimeVerified":false,"classpathVerified":false})),
         });
     }
     let imported = source.import.as_deref()?;
@@ -411,8 +474,9 @@ fn resolve(
     let (unit, provider, method) = only(classes().filter(|(u, c)| {
         c.static_class && (u.namespace == source.namespace || u.namespace == imported)
     }).flat_map(|(u, c)| c.methods.iter().filter(move |m| m.name == site.member).map(move |m| (u, c, m))))?;
+    let extension = method.extension.as_ref()?;
     if unit.namespace != imported || unit.import.is_some()
-        || method.extension_type.as_deref() != Some(property.receiver.as_str())
+        || extension.receiver != property.receiver || extension.arguments != site.arguments
         || provider.member_names.iter().filter(|n| n.as_str() == site.member.as_str()).count() != 1
     {
         return None;
@@ -420,9 +484,9 @@ fn resolve(
     Some(Edge {
         source: site.owner.clone(), target: method.id.clone(), kind: "calls".into(),
         line: Some(site.line), column: Some(site.column), provenance: "heuristic".into(),
-        metadata: serde_json::json!({"basis":"csharp-declared-extension-receiver","receiverBinding":"typed-parameter-property",
+        metadata: site.arguments.annotate(serde_json::json!({"basis":"csharp-declared-extension-receiver","receiverBinding":"typed-parameter-property",
             "receiverType":property.receiver,"extensionNamespace":imported,
-            "runtimeVerified":false,"classpathVerified":false}),
+            "runtimeVerified":false,"classpathVerified":false})),
     })
 }
 
