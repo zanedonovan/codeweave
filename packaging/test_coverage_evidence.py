@@ -23,11 +23,13 @@ SCRIPTS = {
     "watch-alias": "verification/watch_alias27/controls.py",
     "portal-navigation": "verification/portal_navigation/public.py",
     "symbol-uses": "verification/symbol_uses/public.py",
+    "cli-entrypoints": "verification/cli_entrypoints/public.py",
 }
 DAEMON_SUPPORT = "verification/mcp_scope/ordered.py"
 PORTAL_SUPPORT = "verification/quality/public_mcp.py"
 PORTAL = module.PORTAL
-COUNTS = {"git-hooks":11,"refresh-client":69,"daemon-control":14,"watch-health":7,"watch-alias":5,"portal-navigation":83,"symbol-uses":40}
+CLI_ENTRYPOINTS = module.CLI_ENTRYPOINTS
+COUNTS = {"git-hooks":11,"refresh-client":69,"daemon-control":14,"watch-health":7,"watch-alias":5,"portal-navigation":83,"symbol-uses":40,"cli-entrypoints":50}
 WATCH_NAMES = {
     "watch-health": sorted([
         "real_daemon_subscribed_after_fenced_full",
@@ -53,7 +55,7 @@ def candidate_input_digest(relative):
 
 
 def copy_control_sources(root):
-    for relative in (*SCRIPTS.values(), DAEMON_SUPPORT, PORTAL_SUPPORT):
+    for relative in (*SCRIPTS.values(), DAEMON_SUPPORT, PORTAL_SUPPORT, *CLI_ENTRYPOINTS.SUPPORT):
         path=root/relative
         path.parent.mkdir(parents=True,exist_ok=True)
         path.write_bytes((ENTRY.parents[1]/relative).read_bytes())
@@ -108,6 +110,32 @@ def synthetic_portal_summary(label, binary):
     return dict(result,tracked_input_sha256=inputs,profiles=profiles,exact_profile_process_roster=True)
 
 
+def synthetic_entrypoint_doc(binary):
+    # Synthetic validation adversary only; never operational or LLVM evidence.
+    cli=CLI_ENTRYPOINTS
+    sources={p:candidate_input_digest(p) for p in (cli.DRIVER,*cli.SUPPORT)}
+    processes=[dict(index=i,pid=200+i,start_ticks=43+i,parent_pid=11,role=role,rc=rc,
+                    owned_drain=True,adopted=[],stdin_eof=True,stdout_eof=True,
+                    request_ids=list(cli.REQUEST_IDS) if role=='mcp' else [],
+                    reply_ids=list(cli.REPLY_IDS) if role=='mcp' else [])
+               for i,(role,rc) in enumerate(cli.ROSTER)]
+    doc=dict(binary_sha256=binary,package_version=cli.package_version(ENTRY.parents[1]),
+             harness_sha256={cli.DRIVER.removeprefix('verification/'):sources[cli.DRIVER],
+                 cli.SUPPORT[0].removeprefix('verification/'):sources[cli.SUPPORT[0]]},
+             coverage_harness_sha256=sources,fixture_sha256=cli.FIXTURES,
+             fixture_sha256_after=cli.FIXTURES,processes=processes,
+             checks=dict.fromkeys(cli.CHECKS,True),scope=cli.SCOPE)
+    return doc,sources
+
+
+def synthetic_entrypoint_summary(binary):
+    doc,sources=synthetic_entrypoint_doc(binary)
+    result=CLI_ENTRYPOINTS.validate(doc,binary,sources)
+    profiles=[{"name":f"cli-entrypoints-123_0-{row['pid']}.profraw","bytes":1,"sha256":"4"*64}
+              for row in doc['processes']]
+    return dict(result,tracked_input_sha256=sources,profiles=profiles,exact_profile_process_roster=True)
+
+
 def report():
     counts = {"lines":{"total":10001,"hit":10001}, "branches":{"total":19999,"hit":19999}}
     tracked = subprocess.check_output(["git","-C",ENTRY.parents[1],"ls-files","-z","--","crates"],text=True).split("\0")
@@ -127,6 +155,7 @@ def report():
           for name in SCRIPTS]
     for row in rows:
         if row["name"] in PORTAL.PROCESS_COUNTS:row.update(synthetic_portal_summary(row["name"],binary))
+        if row["name"] == CLI_ENTRYPOINTS.LABEL:row.update(synthetic_entrypoint_summary(binary))
     return {"commit":SHA,"not_in_export":[],"target_scope":target,"profile_process_files":sum(len(r["profiles"]) for r in rows),
             "external_controls":{"binary_sha256":binary,"controls":rows,"all_passed":True},
             "per_file":{p:counts for p in tracked if p.endswith(".rs")},
@@ -298,7 +327,8 @@ class Evidence(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,"operational"):
                     module.verify(data,SHA)
         self.assertEqual(sum(r["assertions"] for r in report()["external_controls"]["controls"][:5]),106)
-        self.assertEqual(sum(r["assertions"] for r in report()["external_controls"]["controls"]),229)
+        self.assertEqual(sum(r["assertions"] for r in report()["external_controls"]["controls"][:7]),229)
+        self.assertEqual(sum(r["assertions"] for r in report()["external_controls"]["controls"]),279)
 
     def test_runner_watcher_receipts_require_actual_exact_observations_and_source_fields(self):
         coverage=ENTRY.parents[1]/"verification/quality/coverage.py"
@@ -309,6 +339,8 @@ class Evidence(unittest.TestCase):
             self.assertEqual((relative,count),(SCRIPTS[label],COUNTS[label]))
             if label in PORTAL.PROCESS_COUNTS:
                 self.assertEqual((named,timeout,field,support),(False,600,"checks",(PORTAL_SUPPORT,)))
+            if label == CLI_ENTRYPOINTS.LABEL:
+                self.assertEqual((named,timeout,field,support),(False,600,"checks",CLI_ENTRYPOINTS.SUPPORT))
             if label in WATCH_NAMES:
                 self.assertEqual((named,timeout,field),(True,360,"observations"))
                 self.assertEqual(support,(DAEMON_SUPPORT,) if label=="watch-health" else ())
@@ -373,7 +405,9 @@ class Evidence(unittest.TestCase):
         runner=importlib.util.module_from_spec(spec);spec.loader.exec_module(runner)
         root=ENTRY.parents[1]
         for fault in ("none","missing-health-profile","alias-adoption","wrong-health-support","stale-health-profile",
-                      "missing-portal-profile","foreign-portal-profile","wrong-portal-fixture","portal-adoption"):
+                      "missing-portal-profile","foreign-portal-profile","wrong-portal-fixture","portal-adoption",
+                      "missing-entrypoint-profile","foreign-entrypoint-profile","duplicate-entrypoint-profile",
+                      "wrong-entrypoint-rc","wrong-entrypoint-fixture","wrong-entrypoint-name"):
             with self.subTest(fault=fault), tempfile.TemporaryDirectory() as work:
                 work=Path(work);profiles=work/"profiles";profiles.mkdir()
                 binary=work/"ordinary-cli";binary.write_bytes(b"synthetic executable identity only")
@@ -387,7 +421,7 @@ class Evidence(unittest.TestCase):
                     seen.append(label)
                     self.assertEqual(cwd,root)
                     self.assertEqual(env["LLVM_PROFILE_FILE"],str(profiles/(label+"-%m-%p.profraw")))
-                    receipt=Path(argv[-1])
+                    receipt=Path(argv[-2] if label==CLI_ENTRYPOINTS.LABEL else argv[-1])
                     if label=="refresh-client":
                         self.assertEqual(argv[3:],[str(binary),str(receipt)])
                         observations=["synthetic-"+str(i) for i in range(COUNTS[label])]
@@ -396,6 +430,13 @@ class Evidence(unittest.TestCase):
                         self.assertEqual(argv[3:],[str(binary),str(receipt)])
                         doc,_=synthetic_portal_doc(label,sha)
                         if fault=='wrong-portal-fixture' and label=='portal-navigation':doc['fixture_sha256_after'].clear()
+                    elif label==CLI_ENTRYPOINTS.LABEL:
+                        self.assertEqual(argv[3:],[str(binary),str(receipt),'--owned'])
+                        doc,_=synthetic_entrypoint_doc(sha)
+                        if fault=='wrong-entrypoint-rc':doc['processes'][5]['rc']=1
+                        if fault=='wrong-entrypoint-fixture':doc['fixture_sha256_after']={}
+                        if fault=='wrong-entrypoint-name':
+                            doc['checks']['renamed']=doc['checks'].pop(CLI_ENTRYPOINTS.CHECKS[0])
                     else:
                         self.assertEqual(argv[3:],["--cli",str(binary),"--out",str(receipt)])
                         observations=WATCH_NAMES.get(label,["synthetic-"+str(i) for i in range(COUNTS[label])])
@@ -412,9 +453,17 @@ class Evidence(unittest.TestCase):
                             if label=='portal-navigation' and fault=='missing-portal-profile' and i==0:continue
                             pid=99999 if label=='portal-navigation' and fault=='foreign-portal-profile' and i==0 else process['pid']
                             (profiles/f"{label}-123_0-{pid}.profraw").write_bytes(b"synthetic profile fixture only")
+                    elif label==CLI_ENTRYPOINTS.LABEL:
+                        for i,process in enumerate(doc['processes']):
+                            if fault=='missing-entrypoint-profile' and i==0:continue
+                            pid=99999 if fault=='foreign-entrypoint-profile' and i==0 else process['pid']
+                            (profiles/f"{label}-123_0-{pid}.profraw").write_bytes(b"synthetic profile fixture only")
+                        if fault=='duplicate-entrypoint-profile':
+                            (profiles/f"{label}-124_0-{doc['processes'][0]['pid']}.profraw").write_bytes(b"synthetic duplicate PID")
                     elif not (label=="watch-health" and fault=="missing-health-profile"):
                         (profiles/(label+"-123_0-456.profraw")).write_bytes(b"synthetic profile fixture only")
                     return {"actual_rc":0,"timed_out":False,"ownership_verified":True,
+                            "leader_identity":{"pid":11,"parent_pid":10,"start_ticks":42},
                             "owned_drain":True,"adopted":[{"pid":12}] if (fault=="alias-adoption" and label=="watch-alias"
                                 or fault=="portal-adoption" and label=="portal-navigation") else []}
                 with (patch.object(runner,"enter_subreaper"),patch.object(runner,"require_childless"),
@@ -437,6 +486,7 @@ class Evidence(unittest.TestCase):
                     self.assertEqual(rows["portal-navigation"]["passed"],fault not in (
                         "missing-portal-profile","foreign-portal-profile","wrong-portal-fixture","portal-adoption"))
                     self.assertTrue(rows["symbol-uses"]["passed"])
+                    self.assertEqual(rows["cli-entrypoints"]["passed"],not fault.endswith("entrypoint-profile") and fault not in ("wrong-entrypoint-rc","wrong-entrypoint-fixture","wrong-entrypoint-name"))
 
 
     def test_portal_raw_receipts_require_exact_named_fixture_and_process_rosters(self):
@@ -499,6 +549,63 @@ class Evidence(unittest.TestCase):
                     else:row['foreign_fixture_sha256']={}
                     with self.assertRaisesRegex(ValueError,'operational'):
                         module.verify(data,SHA)
+
+    def test_entrypoint_raw_receipt_preserves_exact_observed_names_and_processes(self):
+        cli=CLI_ENTRYPOINTS
+        doc,sources=synthetic_entrypoint_doc("2"*64)
+        good=cli.validate(doc,"2"*64,sources)
+        self.assertEqual(good['assertions'],50)
+        self.assertEqual(len(good['direct_processes']),41)
+        self.assertEqual([r['rc'] for r in good['direct_processes'][:38]].count(0),27)
+        self.assertEqual([r['rc'] for r in good['direct_processes'][:38]].count(1),9)
+        self.assertEqual([r['rc'] for r in good['direct_processes'][:38]].count(2),2)
+        for fault in ('missing-name','false','relabeled','reordered','fixture','source','foreign-binary',
+                      'duplicate-pid','wrong-owner','wrong-role','wrong-rc','swapped-rc','wrong-index',
+                      'undrained','adoption','missing-stdin-eof','missing-stdout-eof','wrong-frame','missing-process'):
+            with self.subTest(fault=fault):
+                bad=json.loads(json.dumps(doc));rows=bad['processes'];key=cli.CHECKS[0]
+                if fault=='missing-name':bad['checks'].pop(key)
+                elif fault=='false':bad['checks'][key]=False
+                elif fault=='relabeled':bad['checks']['foreign']=bad['checks'].pop(key)
+                elif fault=='reordered':bad['checks'][key]=bad['checks'].pop(key)
+                elif fault=='fixture':bad['fixture_sha256_after']['project/a.ts']['sha256']='0'*64
+                elif fault=='source':bad['coverage_harness_sha256']['crates/cli/Cargo.toml']='0'*64
+                elif fault=='foreign-binary':bad['binary_sha256']='0'*64
+                elif fault=='duplicate-pid':rows[1]['pid']=rows[0]['pid']
+                elif fault=='wrong-owner':rows[1]['parent_pid']=99
+                elif fault=='wrong-role':rows[0]['role']='mcp'
+                elif fault=='wrong-rc':rows[5]['rc']=1
+                elif fault=='swapped-rc':rows[5]['rc'],rows[8]['rc']=rows[8]['rc'],rows[5]['rc']
+                elif fault=='wrong-index':rows[1]['index']=0
+                elif fault=='undrained':rows[0]['owned_drain']=False
+                elif fault=='adoption':rows[0]['adopted']=[{'pid':99}]
+                elif fault=='missing-stdin-eof':rows[-1]['stdin_eof']=False
+                elif fault=='missing-stdout-eof':rows[-1]['stdout_eof']=False
+                elif fault=='wrong-frame':rows[-1]['reply_ids']=[11,12,13,14,16]
+                else:rows.pop()
+                with self.assertRaisesRegex(ValueError,'operational cli-entrypoints'):
+                    cli.validate(bad,"2"*64,sources)
+
+    def test_entrypoint_packaging_recomputes_fresh_direct_profile_and_version(self):
+        for fault in ('missing','foreign','duplicate','duplicate-pid-profile','wrong-rc','wrong-role',
+                      'wrong-parent','wrong-name','wrong-fixture','wrong-version','wrong-source','absent-exact'):
+            with self.subTest(fault=fault):
+                data=report();row=data['external_controls']['controls'][-1]
+                if fault=='missing':row['profiles'].pop()
+                elif fault=='foreign':row['profiles'][0]['name']='cli-entrypoints-123_0-99999.profraw'
+                elif fault=='duplicate':row['profiles'][1]=dict(row['profiles'][0])
+                elif fault=='duplicate-pid-profile':row['profiles'][1]['name']='cli-entrypoints-124_0-200.profraw'
+                elif fault=='wrong-rc':row['direct_processes'][5]['rc']=1
+                elif fault=='wrong-role':row['direct_processes'][-1]['role']='cli'
+                elif fault=='wrong-parent':
+                    for process in row['direct_processes']:process['parent_pid']=99
+                elif fault=='wrong-name':row['observation_names'][0]='unknown'
+                elif fault=='wrong-fixture':row['fixture_sha256_after']={}
+                elif fault=='wrong-version':row['package_version']='9.9.9'
+                elif fault=='wrong-source':row['tracked_input_sha256']['crates/cli/Cargo.toml']='0'*64
+                else:row.pop('exact_profile_process_roster')
+                with self.assertRaisesRegex(ValueError,'operational'):
+                    module.verify(data,SHA)
 
     def test_portal_fixture_hashes_are_held_and_graceful_stop_is_direct(self):
         helper=ENTRY.parents[1]/PORTAL_SUPPORT

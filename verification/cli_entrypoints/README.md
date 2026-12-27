@@ -34,3 +34,16 @@ python3 verification/cli_entrypoints/mutate.py b5cf374 /tmp/entrypoints-mutation
 The raw runner exits successfully when all reference cases complete and reporting is valid, **not** when native has full parity. Its JSON preserves every actual result, full title, origin, counts, executable and source hashes. The 50 separate live checks (23 passed on prior .65, 50 on the candidate) cover native version identity, all seven selectors, two real named repositories, noncreation, forced-color JSON, unbound/bound rmcp with roots metadata and no new grants. Three separately compiled argv mutations were killed by named production-module tests. These are Linux observations; neither full parity, all-platform qualification nor release approval follows.
 
 The working candidate also passed the CLI library (46 tests) and the existing CLI/stdio workflow binary (10 tests), including request negotiation, database noncreation, explicit multi-repository selection and index → read → sync. The original-suite artifact and public-suite artifact bind the same development ELF; the separately frozen aggregate release candidate still needs its own independent replay.
+
+The optional Linux operational coverage lane uses the same assertions with the
+owned process receipt enabled:
+
+```sh
+python3 verification/cli_entrypoints/public.py /path/to/codeweave /tmp/entrypoints-owned.json --owned
+```
+
+The direct receipt binds the candidate binary, package version, exact source
+fixture hashes, 50 named checks, and 38 CLI/three ordered MCP process exits. It
+requires Linux subreaper/pidfd support, owned completion and actual EOF. The
+coverage runner additionally requires one fresh direct LLVM profile per observed
+PID. The standalone receipt is not a coverage measurement.

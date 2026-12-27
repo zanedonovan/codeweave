@@ -8,6 +8,9 @@ import importlib.util
 _portal_spec=importlib.util.spec_from_file_location('coverage_portal_contracts',Path(__file__).with_name('coverage_portal_controls.py'))
 PORTAL=importlib.util.module_from_spec(_portal_spec)
 _portal_spec.loader.exec_module(PORTAL)
+_cli_spec=importlib.util.spec_from_file_location('coverage_cli_entrypoint_contracts',Path(__file__).with_name('coverage_cli_entrypoints.py'))
+CLI_ENTRYPOINTS=importlib.util.module_from_spec(_cli_spec)
+_cli_spec.loader.exec_module(CLI_ENTRYPOINTS)
 KEYS=['lines','branches','regions','functions']
 WRAPPER='''#!/bin/sh
 compiler=$1; shift
@@ -347,6 +350,7 @@ OPERATIONAL_SPECS={
     'watch-alias':('verification/watch_alias27/controls.py',True,360,'observations',5,()),
     'portal-navigation':('verification/portal_navigation/public.py',False,600,'checks',83,('verification/quality/public_mcp.py',)),
     'symbol-uses':('verification/symbol_uses/public.py',False,600,'checks',40,('verification/quality/public_mcp.py',)),
+    'cli-entrypoints':(CLI_ENTRYPOINTS.DRIVER,False,600,'checks',50,CLI_ENTRYPOINTS.SUPPORT),
 
 }
 WATCH_OBSERVATIONS={
@@ -398,6 +402,8 @@ def operational_receipt(label,doc,sha,input_sha):
     relative,_,_,field,expected,support=OPERATIONAL_SPECS[label]
     if label in PORTAL.PROCESS_COUNTS:
         return PORTAL.validate(label,doc,sha,input_sha,relative,support[0])
+    if label == CLI_ENTRYPOINTS.LABEL:
+        return CLI_ENTRYPOINTS.validate(doc,sha,input_sha)
     if not isinstance(doc,dict):
         raise ValueError('invalid operational receipt')
     if label in WATCH_OBSERVATIONS:
@@ -445,6 +451,7 @@ def operational_controls(root,work):
         receipt=out/(label+'.json')
         argv=[sys.executable,'-B',str(script)]
         argv+=['--cli',str(exe),'--out',str(receipt)] if named_args else [str(exe),str(receipt)]
+        if label == CLI_ENTRYPOINTS.LABEL: argv.append('--owned')
         env={'PATH':os.environ.get('PATH','/usr/bin:/bin'),'LANG':'C.UTF-8','LC_ALL':'C.UTF-8','TZ':'UTC',
              'HOME':str(home),'XDG_CONFIG_HOME':str(home/'config'),'XDG_CACHE_HOME':str(home/'cache'),
              'TMPDIR':str(scratch),'PYTHONDONTWRITEBYTECODE':'1','DO_NOT_TRACK':'1','SPANNERCG_NO_UPDATE_CHECK':'1',
@@ -468,13 +475,17 @@ def operational_controls(root,work):
                     PORTAL.check_profile_roster(label,row['direct_processes'],[p.name for p in good_profiles])
                     row['exact_profile_process_roster']=True
                     PORTAL.check_summary(label,row)
+                if label == CLI_ENTRYPOINTS.LABEL:
+                    CLI_ENTRYPOINTS.check_profile_roster(row['direct_processes'],[p.name for p in good_profiles])
+                    row['exact_profile_process_roster']=True
+                    CLI_ENTRYPOINTS.check_summary(row,CLI_ENTRYPOINTS.package_version(root))
             row['passed']=(row.get('actual_rc')==0 and row.get('timed_out') is False
                            and row.get('ownership_verified') is True and row.get('owned_drain') is True
                            and row.get('adopted')==[]
                            and bool(members) and len(good_profiles)==len(members)
                            and row.get('assertions')==expected and row.get('receipt_binary_matches') is True
                            and row.get('receipt_sources_match') is True
-                           and (label not in PORTAL.PROCESS_COUNTS or row.get('exact_profile_process_roster') is True)
+                           and (label not in (*PORTAL.PROCESS_COUNTS,CLI_ENTRYPOINTS.LABEL) or row.get('exact_profile_process_roster') is True)
                            and digest(exe)==sha and all(tracked_digest(root,path)==value for path,value in input_sha.items()))
             try:
                 require_childless()

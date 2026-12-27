@@ -1,7 +1,8 @@
 """A request/response client, only for original in-process ToolHandler calls. Child-process tests bypass this helper."""
 import json,os,selectors,subprocess,sys
-def exchange(command,frames,*,env=None,cwd=None):
-    p=subprocess.Popen(command,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,env=env,cwd=cwd,bufsize=0)
+def exchange(command,frames,*,env=None,cwd=None,spawn=None):
+    # Optional process observation leaves the ordinary transport unchanged.
+    p=(subprocess.Popen if spawn is None else spawn)(command,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,env=env,cwd=cwd,bufsize=0)
     try:
         replies=[]
         with selectors.DefaultSelector() as s:

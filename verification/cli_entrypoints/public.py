@@ -7,7 +7,7 @@ spec=importlib.util.spec_from_file_location('wire',ORDERED);wire=importlib.util.
 def sha(p):
     with open(p,'rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
 READS={'query':['Alpha'],'callers':['Beta'],'callees':['Alpha'],'impact':['Beta'],'files':[],'node':['Alpha'],'affected':['a.ts']}
-def run(cli,out):
+def run(cli,out,owned=False):
     import tomllib
     crate=HERE.parents[1]/'crates/cli/Cargo.toml'
     version=tomllib.loads(crate.read_text())['package']['version'];identity='codeweave '+version
@@ -16,13 +16,20 @@ def run(cli,out):
         if name in checks:raise ValueError('duplicate control')
         checks[name]=bool(ok)
     before=sha(cli)
+    tracker=None
+    if owned:
+        owned_spec=importlib.util.spec_from_file_location('owned_entrypoints',HERE/'owned.py')
+        ownership=importlib.util.module_from_spec(owned_spec);owned_spec.loader.exec_module(ownership)
+        tracker=ownership.Tracker(cli)
     with tempfile.TemporaryDirectory() as w:
         t=Path(w).resolve();home=t/'empty-home';home.mkdir();outside=t/'cwd';outside.mkdir()
         env={k:v for k,v in os.environ.items() if not k.startswith(('SPANNERCG_','CODEWEAVE_','GOOGLE_'))}
         env.update(HOME=str(home),XDG_CONFIG_HOME=str(home/'cfg'),XDG_CACHE_HOME=str(home/'cache'))
         env.setdefault('LLVM_PROFILE_FILE',str(t/'ignored-%m-%p.profraw'))
         def cmd(*args,environment=None):
-            return subprocess.run([cli,*map(str,args)],cwd=outside,env=env if environment is None else environment,input=b'',capture_output=True,timeout=30)
+            command=[cli,*map(str,args)];selected=env if environment is None else environment
+            if tracker is not None:return tracker.cli(command,cwd=outside,env=selected)
+            return subprocess.run(command,cwd=outside,env=selected,input=b'',capture_output=True,timeout=30)
         for arg in ('version','-v','-version','--version','-V'):
             r=cmd(arg)
             test('standalone '+arg+' is the native release',r.returncode==0 and r.stdout.decode()==identity+'\n' and r.stderr==b'')
@@ -36,6 +43,7 @@ def run(cli,out):
             test(command+' fails closed on a missing archive',r.returncode!=0 and r.stdout==b'' and b'--db' in r.stderr and not missing.parent.exists())
         root=t/'project';root.mkdir();dec=t/'decoy';dec.mkdir();(root/'a.ts').write_text('export function Alpha(){return Beta();}\nexport function Beta(){return 1;}\n// '+source_mark+'\n')
         (dec/'b.ts').write_text('export function '+mark+'(){return 3;}\n')
+        if tracker is not None: initial=ownership.inventory(t)
         db=t/'selected.sqlite';nested=dec/'.spannercg/index.sqlite3'
         for repo,project,archive in [('first',root,db),('second',dec,db),('decoy',dec,nested)]:
             p=cmd('--db',archive,'--repo',repo,'index',project)
@@ -66,7 +74,8 @@ def run(cli,out):
               {'id':13,'method':'tools/call','params':{'name':'spannercg_explore','arguments':{'query':'Alpha'}}},
               {'id':14,'method':'tools/call','params':{'name':'spannercg_explore','arguments':{'query':mark,'projectPath':str(dec)}}},
               {'id':15,'method':'tools/call','params':{'name':'spannercg_status','arguments':{}}}]
-            try:replies=wire.exchange(args,frames,env=env,cwd=outside)
+            try:
+                replies=wire.exchange(args,frames,env=env,cwd=outside,**({'spawn':tracker.popen} if tracker is not None else {}))
             except (ValueError,BrokenPipeError,TimeoutError):replies=[{}]*5
             hello=replies[0].get('result',{}); tools=replies[1].get('result',{}).get('tools',[])
             test(label+' negotiated official server identity without requesting roots',hello.get('protocolVersion')=='2025-11-25' and hello.get('serverInfo',{}).get('name')=='codeweave' and hello.get('serverInfo',{}).get('version')==version)
@@ -78,9 +87,12 @@ def run(cli,out):
             test(label+' explicit decoy path is denied, unlisted tools remain unavailable',replies[3].get('result',{}).get('isError') is True and replies[4].get('error',{}).get('code')==-32602 and mark not in str(replies[3:]))
         trial('default',missing);trial('no-watch',missing,no_watch=True);trial('bound',db,'first',True)
         test('empty HOME and inactive cwd remain clean',not list(home.iterdir()) and not list(outside.iterdir()) and not missing.parent.exists())
+        if tracker is not None: final=ownership.inventory(t)
     test('same measured executable throughout',sha(cli)==before)
-    out.write_text(json.dumps(dict(binary_sha256=before,package_version=version,harness_sha256={str(p.relative_to(HERE.parent)):sha(p) for p in (Path(__file__).resolve(),ORDERED)},checks=checks),indent=2)+'\n')
+    doc=dict(binary_sha256=before,package_version=version,harness_sha256={str(p.relative_to(HERE.parent)):sha(p) for p in (Path(__file__).resolve(),ORDERED)},checks=checks)
+    if tracker is not None:doc.update(tracker.receipt(initial,final))
+    out.write_text(json.dumps(doc,indent=2)+'\n')
     print(f'{sum(checks.values())}/{len(checks)}',[k for k in checks if not checks[k]])
     return all(checks.values())
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('binary',type=Path);p.add_argument('out',type=Path);a=p.parse_args();raise SystemExit(0 if run(a.binary.resolve(),a.out.resolve()) else 1)
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('binary',type=Path);p.add_argument('out',type=Path);p.add_argument('--owned',action='store_true');a=p.parse_args();raise SystemExit(0 if run(a.binary.resolve(),a.out.resolve(),owned=a.owned) else 1)

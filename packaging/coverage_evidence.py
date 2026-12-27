@@ -14,6 +14,10 @@ _portal_spec = importlib.util.spec_from_file_location(
     "coverage_portal_contracts", ROOT / "verification/quality/coverage_portal_controls.py")
 PORTAL = importlib.util.module_from_spec(_portal_spec)
 _portal_spec.loader.exec_module(PORTAL)
+_cli_spec = importlib.util.spec_from_file_location(
+    "coverage_cli_entrypoint_contracts", ROOT / "verification/quality/coverage_cli_entrypoints.py")
+CLI_ENTRYPOINTS = importlib.util.module_from_spec(_cli_spec)
+_cli_spec.loader.exec_module(CLI_ENTRYPOINTS)
 # Reviewed source declarations only; LLVM reported no local executable counters.
 # Changes invalidate the exception. These bytes are NOT credited as hit lines.
 DECLARATIONS = {
@@ -116,9 +120,10 @@ def verify_operational_controls(report, root):
              "watch-health":"verification/watch_health30/public.py",
              "watch-alias":"verification/watch_alias27/controls.py",
              "portal-navigation":"verification/portal_navigation/public.py",
-             "symbol-uses":"verification/symbol_uses/public.py"}
+             "symbol-uses":"verification/symbol_uses/public.py",
+             "cli-entrypoints":"verification/cli_entrypoints/public.py"}
     counts={"git-hooks":11,"refresh-client":69,"daemon-control":14,
-            "watch-health":7,"watch-alias":5,"portal-navigation":83,"symbol-uses":40}
+            "watch-health":7,"watch-alias":5,"portal-navigation":83,"symbol-uses":40,"cli-entrypoints":50}
     watch_observations={
         "watch-health":{
             "real_daemon_subscribed_after_fenced_full",
@@ -149,6 +154,8 @@ def verify_operational_controls(report, root):
             expected_inputs.add("verification/mcp_scope/ordered.py")
         if row["name"] in ("portal-navigation","symbol-uses"):
             expected_inputs.add("verification/quality/public_mcp.py")
+        if row["name"] == CLI_ENTRYPOINTS.LABEL:
+            expected_inputs.update(CLI_ENTRYPOINTS.SUPPORT)
         if (row.get("script")!=scripts[row["name"]] or not isinstance(inputs,dict)
                 or set(inputs)!=expected_inputs
                 or not all(isinstance(value,str) and re.fullmatch(r"[a-f0-9]{64}",value) for value in inputs.values())
@@ -177,6 +184,8 @@ def verify_operational_controls(report, root):
                 raise ValueError("operational watcher receipt observations differ")
         elif row["name"] in PORTAL.PROCESS_COUNTS:
             PORTAL.check_summary(row["name"], row)
+        elif row["name"] == CLI_ENTRYPOINTS.LABEL:
+            CLI_ENTRYPOINTS.check_summary(row, CLI_ENTRYPOINTS.package_version(root))
         elif "observation_names" in row:
             raise ValueError("unexpected operational watcher observations")
         for profile in profiles:
