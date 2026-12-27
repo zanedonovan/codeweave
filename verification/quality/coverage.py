@@ -514,7 +514,7 @@ def split_first_party(files):
     return ({k:v for k,v in files.items() if k not in test_only},
             {k:files[k] for k in sorted(test_only) if k in files})
 
-def summarize(root,build,profiles,upstream,extra=None,target_scope=None,external_controls=None,branch_map=None,summary_sink=None):
+def summarize(root,build,profiles,upstream,extra=None,target_scope=None,external_controls=None,branch_map=None,summary_sink=None,lcov_map=None):
     llvm=llvm_dir()
     with tempfile.TemporaryDirectory() as tmp:
         tmp=Path(tmp);pr=sorted(profiles.glob('*.profraw'))
@@ -525,10 +525,17 @@ def summarize(root,build,profiles,upstream,extra=None,target_scope=None,external
         args=[llvm/'llvm-cov','export','--summary-only',f'--instr-profile={merged}',exes[0]]
         for obj in exes[1:]:args+=['--object',obj]
         roster_before=None
-        if branch_map is not None:
+        lcov_profile_before=None
+        if branch_map is not None or lcov_map is not None:
             try:
                 from branch_coordinates import roster_state
                 roster_before=roster_state(merged,exes)
+            except (OSError,ValueError,TypeError,ImportError):
+                pass
+        if lcov_map is not None:
+            try:
+                from lcov_gaps import profile_digest
+                lcov_profile_before=profile_digest(merged)
             except (OSError,ValueError,TypeError,ImportError):
                 pass
         exported=json.loads(cmd(*args,stderr=None))['data'][0]['files']
@@ -544,6 +551,13 @@ def summarize(root,build,profiles,upstream,extra=None,target_scope=None,external
                 capture(root,report,strict,coord_args,branch_map,tmp,merged,exes,roster_before)
             except (OSError,ValueError,TypeError,KeyError,RuntimeError,ImportError,subprocess.SubprocessError,MemoryError,RecursionError):
                 print('Unable to preserve optional missing branch coordinate receipt',file=sys.stderr)
+        if lcov_map is not None:
+            try:
+                from lcov_gaps import capture
+                lcov_args=[*args[:2],'--format=lcov','--skip-functions','--skip-expansions',*args[3:]]
+                capture(root,report,strict,lcov_args,lcov_map,tmp,merged,exes,roster_before,lcov_profile_before)
+            except (OSError,ValueError,TypeError,KeyError,RuntimeError,ImportError,subprocess.SubprocessError,MemoryError,RecursionError):
+                print('Unable to preserve optional missing LCOV locations receipt',file=sys.stderr)
         return report
 
 def coverage_summary(root,upstream,exported,exes,pr,llvm,target_scope,external_controls):
@@ -568,17 +582,19 @@ def coverage_summary(root,upstream,exported,exes,pr,llvm,target_scope,external_c
     return report,strict
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('action',choices=['run','summarize']);parser.add_argument('--root',type=Path,required=True);parser.add_argument('--upstream',type=Path,required=True);parser.add_argument('--work',type=Path,required=True);parser.add_argument('--build-jsonl',type=Path);parser.add_argument('--profiles',type=Path);parser.add_argument('--output',type=Path);parser.add_argument('--full-export',type=Path);parser.add_argument('--missing-branch-map',type=Path)
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('action',choices=['run','summarize']);parser.add_argument('--root',type=Path,required=True);parser.add_argument('--upstream',type=Path,required=True);parser.add_argument('--work',type=Path,required=True);parser.add_argument('--build-jsonl',type=Path);parser.add_argument('--profiles',type=Path);parser.add_argument('--output',type=Path);parser.add_argument('--full-export',type=Path);parser.add_argument('--missing-branch-map',type=Path);parser.add_argument('--missing-lcov-map',type=Path)
     a=parser.parse_args();root=a.root.resolve();work=a.work.resolve()
     if a.action=='run' and (a.build_jsonl or a.profiles):
         parser.error('run owns its build log and profiles; use summarize for external evidence')
     if a.missing_branch_map is not None and (a.output is None or a.missing_branch_map.resolve()==a.output.resolve() or (a.full_export is not None and a.missing_branch_map.resolve()==a.full_export.resolve())):
         parser.error('missing branch map requires a distinct summary output and separate full export path')
+    if a.missing_lcov_map is not None and (a.output is None or any(a.missing_lcov_map.resolve()==p.resolve() for p in (a.output,a.full_export,a.missing_branch_map) if p is not None)):
+        parser.error('missing LCOV map requires distinct summary, full export and v1 coordinate paths')
     target_scope,controls=run(root,work) if a.action=='run' else (None,None)
     def save_summary(values):
         rendered=json.dumps(values,indent=2)+'\n'
         if a.output:a.output.write_text(rendered);print(json.dumps(values['groups'],indent=2))
         else:print(rendered)
-    summarize(root,(a.build_jsonl or work/'build.jsonl').resolve(),(a.profiles or work/'profiles').resolve(),a.upstream.resolve(),a.full_export,target_scope,controls,a.missing_branch_map,save_summary)
+    summarize(root,(a.build_jsonl or work/'build.jsonl').resolve(),(a.profiles or work/'profiles').resolve(),a.upstream.resolve(),a.full_export,target_scope,controls,a.missing_branch_map,save_summary,a.missing_lcov_map)
     return int(controls is not None and not controls['all_passed'])
 if __name__=='__main__':raise SystemExit(main())
