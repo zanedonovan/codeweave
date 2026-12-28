@@ -189,7 +189,7 @@ fn access<'s>(n: Node, s: &'s str) -> Option<&'s str> {
     let a = child(n, "unconditional_assignable_selector")?;
     Some(txt(child(a, "identifier")?, s))
 }
-fn site(n: Node, s: &str) -> Option<Site> {
+pub(super) fn site(n: Node, s: &str) -> Option<Site> {
     let seq: Vec<_> = kids(n).collect();
     let (first, fac, inner, member, outer) = match seq.as_slice() {
         [f, a] => (*f, None, *a, None, None),

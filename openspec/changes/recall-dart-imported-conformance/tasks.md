@@ -1,0 +1,3 @@
+- [x] Observe pinned original positive and exact native baseline miss on the split-file variant.
+- [x] Extend existing source-proven static factory lookup with exact admitted import and local precedence; add positive, negative, warm/fresh controls.
+- [x] Verify focused native tests, direct CLI and unchanged original bodies, mutation, review and strict OpenSpec.

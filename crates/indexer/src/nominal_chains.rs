@@ -2,6 +2,7 @@
 //! a language type checker. An ambiguous declaration is a veto, not a tie.
 mod csharp;
 mod dart;
+mod dart_imports;
 mod ruby;
 mod swift;
 use cg_core::{Edge, GraphFile, Reference};
@@ -72,6 +73,7 @@ struct Fun {
     factory: bool,
     result: Option<String>,
 }
+#[derive(Clone)]
 struct Class {
     at: usize,
     parent: Option<String>,
@@ -117,6 +119,7 @@ pub(crate) struct Bridge {
     csharp_namespace_opaque: bool,
     ruby_opaque: bool,
     swift_local: swift::local::Bridge,
+    dart_imports: dart_imports::Bridge,
     proposed: BTreeMap<String, Vec<(Edge, Vec<(String, String)>)>>,
 }
 type Anchors<'s> = BTreeMap<(usize, &'s str), Vec<&'s cg_core::Node>>;
@@ -176,6 +179,63 @@ fn constructor(
     }
     None
 }
+fn factory_result<'a>(c: &'a Class, s: &Site, caller_owner: &str) -> Option<&'a str> {
+    let factory = single(c.methods.get(s.factory.as_ref()?)?)?.as_ref()?;
+    if !factory.factory
+        || !visible(&factory.sig, &s.first, caller_owner)
+        || factory.sig.args != s.args
+    {
+        return None;
+    }
+    factory.result.as_deref()
+}
+enum Member<'a> {
+    Local { at: usize, owner: &'a str },
+    Missing(&'a str),
+}
+fn member<'a>(
+    u: &'a File,
+    mut result: &'a str,
+    member: &str,
+    caller_owner: &str,
+    need: &mut BTreeSet<String>,
+) -> Option<Member<'a>> {
+    let mut seen = BTreeSet::new();
+    loop {
+        if !seen.insert(result) || seen.len() > 24 || u.shadows.contains(result) {
+            return None;
+        }
+        if !u.types.contains_key(result) {
+            return Some(Member::Missing(result));
+        }
+        let c = resolve(u, result, need)?;
+        if let Some(candidates) = c.methods.get(member) {
+            let m = single(candidates)?.as_ref()?;
+            if m.factory || !visible(&m.sig, result, caller_owner) || !m.sig.args.is_empty() {
+                return None;
+            }
+            return Some(Member::Local {
+                at: m.at,
+                owner: result,
+            });
+        }
+        result = c.parent.as_deref()?;
+    }
+}
+fn anchors_for<'a>(g: &'a GraphFile, src: &str) -> Anchors<'a> {
+    let mut anchors = Anchors::new();
+    for (i, off) in crate::lexical::positioned_offsets(
+        src,
+        g.nodes
+            .iter()
+            .enumerate()
+            .map(|(i, n)| (i, n.start_line, n.start_column)),
+    ) {
+        let n = &g.nodes[i];
+        anchors.entry((off, &n.name)).or_default().push(n);
+    }
+    anchors
+}
 fn decide(
     s: &Site,
     r: &Reference,
@@ -198,7 +258,7 @@ fn decide(
     if !caller_owner.is_empty() && lang != "dart" {
         resolve(u, caller_owner, &mut need)?;
     }
-    let mut result = &s.first;
+    let mut result = s.first.as_str();
     for a in &s.args {
         if lang == "dart"
             && a.ty == "int"
@@ -210,35 +270,16 @@ fn decide(
             constructor(u, &a.ty, caller_owner, &[], &mut need)?;
         }
     }
-    if let Some(n) = &s.factory {
-        let factory = single(c.methods.get(n)?)?.as_ref()?;
-        if !factory.factory
-            || !visible(&factory.sig, &s.first, caller_owner)
-            || factory.sig.args != s.args
-        {
-            return None;
-        }
-        result = factory.result.as_ref()?;
+    if s.factory.is_some() {
+        result = factory_result(c, s, caller_owner)?;
     } else if !declared_parameter {
         constructor(u, &s.first, caller_owner, &s.args, &mut need)?;
     }
-    let (at, target, kind) = if let Some(member) = &s.member {
-        let mut seen = BTreeSet::new();
-        let mut result = result.as_str();
-        loop {
-            if !seen.insert(result) || seen.len() > 24 {
-                return None;
-            }
-            let c = resolve(u, result, &mut need)?;
-            if let Some(candidates) = c.methods.get(member) {
-                let m = single(candidates)?.as_ref()?;
-                if m.factory || !visible(&m.sig, result, caller_owner) || !m.sig.args.is_empty() {
-                    return None;
-                }
-                break (m.at, member.as_str(), "calls");
-            }
-            result = c.parent.as_deref()?;
-        }
+    let (at, target, kind) = if let Some(name) = &s.member {
+        let Member::Local { at, .. } = member(u, result, name, caller_owner, &mut need)? else {
+            return None;
+        };
+        (at, name.as_str(), "calls")
     } else {
         if lang != "dart" || s.factory.is_some() {
             return None;
@@ -281,6 +322,9 @@ impl Bridge {
         let lang = g.language.as_str();
         if !matches!(lang, "csharp" | "swift" | "dart" | "ruby") {
             return;
+        }
+        if lang == "dart" {
+            self.dart_imports.observe_path(&g.path);
         }
         let mut p = tree_sitter::Parser::new();
         let Some(tree) = cg_kernel::grammar_for(lang)
@@ -339,6 +383,9 @@ impl Bridge {
         if lang == "swift" {
             self.swift_local.scan(g, root, src, file.external);
         }
+        if lang == "dart" {
+            self.dart_imports.scan(g, root, src, &file);
+        }
         if file.csharp_namespace.is_none() {
             for (k, v) in &file.types {
                 *self.count.entry((lang.into(), k.clone())).or_default() += v.len() as u32;
@@ -357,18 +404,8 @@ impl Bridge {
         if (sites.is_empty() && local.is_empty() && dart_locals.is_empty()) || file.external {
             return;
         }
-        let mut anchors = Anchors::new();
+        let anchors = anchors_for(g, src);
         let node_map: BTreeMap<_, _> = g.nodes.iter().map(|n| (&n.id, n)).collect();
-        for (i, off) in crate::lexical::positioned_offsets(
-            src,
-            g.nodes
-                .iter()
-                .enumerate()
-                .map(|(i, n)| (i, n.start_line, n.start_column)),
-        ) {
-            let n = &g.nodes[i];
-            anchors.entry((off, &n.name)).or_default().push(n);
-        }
         let mut refs = BTreeMap::<(usize, &str), Vec<&Reference>>::new();
         for (i, off) in crate::lexical::reference_positions(
             src,
@@ -504,6 +541,7 @@ impl Bridge {
             .count
             .contains_key(&(csharp::NAMESPACE_CENSUS.into(), "var".into()));
         let local = self.swift_local.apply(covered);
+        let imported = self.dart_imports.apply(covered, &self.count);
         let mut result: BTreeMap<String, Vec<Edge>> = self
             .proposed
             .into_iter()
@@ -529,6 +567,9 @@ impl Bridge {
             })
             .collect();
         for (path, edges) in local {
+            result.entry(path).or_default().extend(edges);
+        }
+        for (path, edges) in imported {
             result.entry(path).or_default().extend(edges);
         }
         result

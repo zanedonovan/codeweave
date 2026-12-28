@@ -1356,3 +1356,168 @@ fn csharp_block_namespace_implicit_local_scip_covered() {
         .iter()
         .all(|f| namespace_links(f).is_empty()));
 }
+
+#[test]
+fn dart_explicit_sibling_factory_conformance_is_path_qualified_and_retracts() {
+    let t = tempdir().unwrap();
+    let mut store = Store::memory().unwrap();
+    let main = t.path().join("main.dart");
+    let base = t.path().join("base.dart");
+    let caller = "import 'base.dart';\nclass Widget extends Base {\n  static Widget make() => Widget();\n}\nclass Decoy {\n  void render() {}\n}\nvoid run() {\n  Widget.make().render();\n}\n";
+    let provider = "class Base {\n  void render() {}\n}\n";
+    fs::write(&main, caller).unwrap();
+    fs::write(&base, provider).unwrap();
+    let run = |db: &mut Store, o: &IndexOptions| {
+        index(db, t.path(), "sample", o).unwrap();
+        let graph = db.snapshot("sample").unwrap().unwrap();
+        let main = graph.files.iter().find(|f| f.path == "main.dart").unwrap();
+        let mut found = main
+            .edges
+            .iter()
+            .filter(|e| e.metadata["basis"] == "dart-explicit-import-factory-result")
+            .map(|e| {
+                assert_eq!(e.metadata["runtimeVerified"], false);
+                let dest = graph
+                    .files
+                    .iter()
+                    .flat_map(|f| &f.nodes)
+                    .find(|n| n.id == e.target)
+                    .unwrap();
+                (dest.file_path.clone(), dest.qualified_name.clone())
+            })
+            .collect::<Vec<_>>();
+        found.sort();
+        found
+    };
+    let normal = IndexOptions::default();
+    let wanted = vec![("base.dart".to_owned(), "Base::render".to_owned())];
+    assert_eq!(run(&mut store, &normal), wanted);
+    assert_eq!(run(&mut Store::memory().unwrap(), &normal), wanted);
+    fs::write(t.path().join("unrelated.dart"), provider).unwrap();
+    assert_eq!(run(&mut store, &normal), wanted);
+    fs::remove_file(t.path().join("unrelated.dart")).unwrap();
+    fs::write(t.path().join("BASE.dart"), provider).unwrap();
+    if fs::read_dir(t.path())
+        .unwrap()
+        .filter_map(Result::ok)
+        .filter(|e| {
+            e.file_name()
+                .to_string_lossy()
+                .eq_ignore_ascii_case("base.dart")
+        })
+        .count()
+        == 2
+    {
+        assert!(run(&mut store, &normal).is_empty());
+        fs::remove_file(t.path().join("BASE.dart")).unwrap();
+    }
+    fs::write(&base, provider.replace("render", "_render")).unwrap();
+    fs::write(&main, caller.replace("render", "_render")).unwrap();
+    assert!(run(&mut store, &normal).is_empty());
+    fs::write(&base, provider).unwrap();
+    let actual = "class Other { void render() {} } class Actual { Other make() => Other(); }\n";
+    for variant in [
+        caller.replace("static Widget make()", "Widget make()"),
+        caller.replace("import 'base.dart';", "import 'missing.dart';"),
+        caller.replace("import 'base.dart';", "import 'base.dart' as alias;"),
+        caller.replace("import 'base.dart';", "import 'base.dart' hide Base;"),
+        caller.replace(
+            "import 'base.dart';",
+            "import 'base.dart'; import 'other.dart';",
+        ),
+        caller.replace("import 'base.dart';", "export 'base.dart';"),
+        caller.replace("extends Base", "extends _Base"),
+        caller.replace("render();", "render(1);"),
+        caller.replace("static Widget make()", "static dynamic make()"),
+        caller.replace(
+            "static Widget make() => Widget();",
+            "static Widget make() => Widget(); void render(int x) {}",
+        ),
+        caller
+            .replace("void run() {", &format!("{actual}void run() {{"))
+            .replace(
+                "Widget.make().render();",
+                "for (final Widget in [Actual()]) { Widget.make().render(); }",
+            ),
+        caller
+            .replace("void run() {", &format!("{actual}void run() {{"))
+            .replace(
+                "Widget.make().render();",
+                "final (Widget,x) = (Actual(),1); Widget.make().render();",
+            ),
+        caller
+            .replace("void run() {", &format!("{actual}void run() {{"))
+            .replace(
+                "Widget.make().render();",
+                "try { throw Actual(); } catch (Widget) { Widget.make().render(); }",
+            ),
+        caller.replace(
+            "void run() {",
+            &format!("{actual}void run(Actual Widget) {{"),
+        ),
+    ] {
+        fs::write(&main, &variant).unwrap();
+        assert!(run(&mut store, &normal).is_empty(), "{variant}");
+        assert!(
+            run(&mut Store::memory().unwrap(), &normal).is_empty(),
+            "{variant}"
+        );
+    }
+    fs::write(
+        &main,
+        caller.replace(
+            "static Widget make() => Widget();",
+            "static Widget make() => Widget(); void render() {}",
+        ),
+    )
+    .unwrap();
+    assert_eq!(
+        run(&mut store, &normal),
+        vec![("main.dart".into(), "Widget::render".into())]
+    );
+    fs::write(&main, caller).unwrap();
+    for variant in [
+        "class Base {}",
+        "class Base { void render(int x) {} }",
+        "class Base { static void render() {} }",
+        "class Base { void render() {} void render(int x) {} }",
+        "class _Base { void render() {} }",
+        "import 'other.dart'; class Base { void render() {} }",
+    ] {
+        fs::write(&base, variant).unwrap();
+        assert!(run(&mut store, &normal).is_empty(), "{variant}");
+    }
+    fs::write(&base, "class Base { void render() {").unwrap();
+    let partial = IndexOptions {
+        allow_parse_errors: true,
+        ..Default::default()
+    };
+    assert!(run(&mut store, &partial).is_empty());
+    assert!(run(&mut Store::memory().unwrap(), &partial).is_empty());
+    fs::write(&base, provider).unwrap();
+    for path in ["main.dart", "base.dart"] {
+        let scip = tempfile::NamedTempFile::new().unwrap();
+        let mut proto = vec![0x12, (path.len() + 2) as u8, 0x0a, path.len() as u8];
+        proto.extend(path.as_bytes());
+        fs::write(scip.path(), proto).unwrap();
+        assert!(run(
+            &mut Store::memory().unwrap(),
+            &IndexOptions {
+                scip: vec![scip.path().into()],
+                ..Default::default()
+            }
+        )
+        .is_empty());
+    }
+    let excluded = IndexOptions {
+        excludes: vec!["base.dart".into()],
+        ..Default::default()
+    };
+    assert!(run(&mut store, &excluded).is_empty());
+    assert_eq!(run(&mut store, &normal), wanted);
+    fs::remove_file(&base).unwrap();
+    assert!(run(&mut store, &normal).is_empty());
+    assert!(run(&mut Store::memory().unwrap(), &normal).is_empty());
+    fs::write(&base, provider).unwrap();
+    assert_eq!(run(&mut store, &normal), wanted);
+}

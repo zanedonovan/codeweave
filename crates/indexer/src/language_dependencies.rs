@@ -1,6 +1,7 @@
 //! Navigation from explicit language syntax to admitted files. No filesystem
 //! lookups, package loaders, preprocessors, external schemes, or global joins.
 mod dart;
+pub(crate) use dart::uri as dart_plain_import_uri;
 mod directives;
 mod ruby_mixins;
 use cg_core::{Edge, GraphFile, Node as Symbol};

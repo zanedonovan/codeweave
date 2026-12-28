@@ -1,7 +1,7 @@
 use super::*;
 /// Plain local URI only; no show/hide, prefix, conditional alternatives or
 /// imports whose source is a package, SDK, generated part or escaped string.
-fn uri<'s>(n: Node, s: &'s str) -> Option<&'s str> {
+pub(crate) fn uri<'s>(n: Node, s: &'s str) -> Option<&'s str> {
     let mut n = n;
     for kind in [
         "library_import",
