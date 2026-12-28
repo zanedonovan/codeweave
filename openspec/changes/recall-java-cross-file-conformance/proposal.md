@@ -1,0 +1,3 @@
+# Recall a Java factory-result method on a separately declared supertype
+
+The pinned original's conformance traversal resolves a simple static factory result through a declared superclass or default interface method. Both original single-file cases already pass; splitting the unchanged inert superclass/default interface into a same-package sibling file reveals a current graph gap. Extend only the existing certified factory-chain resolver with bounded, source-authenticated supertype declarations; retain the local lookup and abstain on ambiguous/unsupported targets. No runtime type system, classpath, new graph schema or Dart change.

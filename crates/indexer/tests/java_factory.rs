@@ -260,3 +260,232 @@ fn same_unit_package_access_not_a_namesake_or_runtime_promise() {
         .flat_map(|f| &f.edges)
         .all(|e| e.metadata["basis"] != "java-constructed-local-member"));
 }
+
+#[test]
+fn split_original_java_conformance_resolves_only_the_declared_sibling_and_retracts() {
+    let t = tempdir().unwrap();
+    let mut store = Store::memory().unwrap();
+    let run = |s: &mut Store| {
+        index(s, t.path(), "j", &Default::default()).unwrap();
+        let graph = s.snapshot("j").unwrap().unwrap();
+        let main = graph.files.iter().find(|f| f.path == "Main.java").unwrap();
+        let mut targets = main
+            .edges
+            .iter()
+            .filter(|e| {
+                e.kind == "calls"
+                    && main
+                        .nodes
+                        .iter()
+                        .any(|n| n.name == "run" && n.id == e.source)
+            })
+            .filter_map(|e| {
+                graph
+                    .files
+                    .iter()
+                    .flat_map(|f| &f.nodes)
+                    .find(|n| n.id == e.target)
+                    .filter(|n| n.name == "draw")
+                    .map(|n| {
+                        (
+                            n.qualified_name.clone(),
+                            e.metadata["basis"].as_str().unwrap_or("").to_owned(),
+                            e.metadata["runtimeVerified"].clone(),
+                        )
+                    })
+            })
+            .collect::<Vec<_>>();
+        targets.sort_by(|a, b| a.0.cmp(&b.0));
+        targets
+    };
+    for (name, relation, declaration) in [
+        ("Base", "extends", "class Base { void draw() {} }\n"),
+        (
+            "Drawable",
+            "implements",
+            "interface Drawable { default void draw() {} }\n",
+        ),
+    ] {
+        let parent = t.path().join(format!("{name}.java"));
+        let main = t.path().join("Main.java");
+        let caller = format!("class Widget {relation} {name} {{}}\nclass Decoy {{ void draw() {{}} }}\nclass Factory {{ static Widget create() {{ return new Widget(); }} }}\nclass Caller {{\n    void run() {{ Factory.create().draw(); }}\n}}\n");
+        fs::write(&main, &caller).unwrap();
+        fs::write(&parent, declaration).unwrap();
+        let wanted = vec![(
+            format!("{name}::draw"),
+            "java-sibling-static-factory-result".to_owned(),
+            serde_json::json!(false),
+        )];
+        assert_eq!(run(&mut store), wanted);
+        assert_eq!(run(&mut Store::memory().unwrap()), wanted);
+        fs::write(t.path().join("Duplicate.java"), declaration).unwrap();
+        assert!(run(&mut store).is_empty());
+        fs::remove_file(t.path().join("Duplicate.java")).unwrap();
+        assert_eq!(run(&mut store), wanted);
+        fs::write(
+            &main,
+            caller.replace("{}\nclass Decoy", "{ public void draw() {} }\nclass Decoy"),
+        )
+        .unwrap();
+        let own = run(&mut store);
+        assert_eq!(own.len(), 1);
+        assert_eq!(own[0].0, "Widget::draw");
+        assert_eq!(own[0].1, "java-local-static-factory-result");
+        fs::write(
+            &main,
+            caller.replace(
+                "{}\nclass Decoy",
+                "{ public void draw(int x) {} }\nclass Decoy",
+            ),
+        )
+        .unwrap();
+        assert!(run(&mut store).is_empty());
+        fs::write(&main, &caller).unwrap();
+        // Both compiler ownership endpoints independently block a heuristic.
+        for path in ["Main.java", &format!("{name}.java")] {
+            let scip_file = tempfile::NamedTempFile::new().unwrap();
+            let mut proto = vec![0x12, (path.len() + 2) as u8, 0x0a, path.len() as u8];
+            proto.extend(path.as_bytes());
+            fs::write(scip_file.path(), proto).unwrap();
+            let mut scip = Store::memory().unwrap();
+            index(
+                &mut scip,
+                t.path(),
+                "j",
+                &IndexOptions {
+                    scip: vec![scip_file.path().into()],
+                    ..Default::default()
+                },
+            )
+            .unwrap();
+            let snap = scip.snapshot("j").unwrap().unwrap();
+            assert!(snap
+                .files
+                .iter()
+                .flat_map(|f| &f.edges)
+                .all(|e| e.metadata["basis"] != "java-sibling-static-factory-result"));
+        }
+        fs::remove_file(&parent).unwrap();
+        assert!(run(&mut store).is_empty());
+        assert!(run(&mut Store::memory().unwrap()).is_empty());
+        fs::create_dir_all(t.path().join("other")).unwrap();
+        fs::write(
+            t.path().join("other").join(format!("{name}.java")),
+            declaration,
+        )
+        .unwrap();
+        assert!(run(&mut store).is_empty());
+        fs::remove_dir_all(t.path().join("other")).unwrap();
+        fs::write(&parent, format!("package foreign; {declaration}")).unwrap();
+        assert!(run(&mut store).is_empty());
+        fs::write(&parent, declaration).unwrap();
+        assert_eq!(run(&mut store), wanted);
+        fs::remove_file(&parent).unwrap();
+    }
+}
+
+#[test]
+fn sibling_conformance_walks_a_unique_named_package_chain_but_never_skips_an_opaque_member() {
+    let t = tempdir().unwrap();
+    let mut store = Store::memory().unwrap();
+    let main = t.path().join("Main.java");
+    let middle = t.path().join("Middle.java");
+    let base = t.path().join("Base.java");
+    let caller = "package sample; class Widget extends Middle {} class Decoy { void draw() {} } class Factory { static Widget create() { return new Widget(); } } class Caller { void run() { Factory.create().draw(); } }";
+    fs::write(&main, caller).unwrap();
+    fs::write(&base, "package sample; class Base { void draw() {} }").unwrap();
+    let targets = |s: &mut Store| {
+        index(s, t.path(), "j", &Default::default()).unwrap();
+        let graph = s.snapshot("j").unwrap().unwrap();
+        graph
+            .files
+            .iter()
+            .flat_map(|f| &f.edges)
+            .filter(|e| e.metadata["basis"] == "java-sibling-static-factory-result")
+            .map(|e| {
+                graph
+                    .files
+                    .iter()
+                    .flat_map(|f| &f.nodes)
+                    .find(|n| n.id == e.target)
+                    .unwrap()
+                    .qualified_name
+                    .clone()
+            })
+            .collect::<Vec<_>>()
+    };
+    fs::write(&middle, "package sample; class Middle extends Base {}").unwrap();
+    assert_eq!(targets(&mut store), vec!["sample::Base::draw"]);
+    for code in [
+        "package sample; class Middle extends Base { private void draw() {} }",
+        "package sample; class Middle extends Base { void draw(int x) {} }",
+        "package sample; abstract class Middle extends Base { abstract void draw(); }",
+        "package sample; class Middle extends Widget {}",
+        "package sample; import other.Base; class Middle extends Base {}",
+        "package foreign; class Middle extends Base {}",
+    ] {
+        fs::write(&middle, code).unwrap();
+        assert!(targets(&mut store).is_empty(), "{code}");
+        assert!(targets(&mut Store::memory().unwrap()).is_empty(), "{code}");
+    }
+    fs::write(
+        &middle,
+        "package sample; class Middle extends Base { void draw() {} }",
+    )
+    .unwrap();
+    assert_eq!(targets(&mut store), vec!["sample::Middle::draw"]);
+    fs::write(&middle, "package sample; class Middle extends Base {}").unwrap();
+    assert_eq!(targets(&mut store), vec!["sample::Base::draw"]);
+}
+
+#[test]
+fn omitted_same_directory_java_sources_retract_shared_candidates_without_changing_local_edges() {
+    let t = tempdir().unwrap();
+    let mut store = Store::memory().unwrap();
+    fs::write(t.path().join("Main.java"), "class Widget extends Base {} class Factory { static Widget create() { return new Widget(); } } class Caller { void run() { Factory.create().draw(); } } class Own { void draw() {} } class OwnFactory { static Own make() { return new Own(); } } class OwnCaller { void run() { OwnFactory.make().draw(); } }").unwrap();
+    fs::write(t.path().join("Base.java"), "class Base { void draw() {} }").unwrap();
+    let run = |db: &mut Store, options: &IndexOptions| {
+        index(db, t.path(), "j", options).unwrap();
+        let graph = db.snapshot("j").unwrap().unwrap();
+        let count = |basis: &str| {
+            graph
+                .files
+                .iter()
+                .flat_map(|f| &f.edges)
+                .filter(|e| e.metadata["basis"] == basis)
+                .count()
+        };
+        (
+            graph.revision.clone(),
+            count("java-sibling-static-factory-result"),
+            count("java-local-static-factory-result"),
+        )
+    };
+    let normal = IndexOptions::default();
+    let partial = IndexOptions {
+        allow_parse_errors: true,
+        ..Default::default()
+    };
+    let excluded = IndexOptions {
+        excludes: vec!["Duplicate.java".into()],
+        ..Default::default()
+    };
+    let baseline = run(&mut store, &normal);
+    assert_eq!((baseline.1, baseline.2), (1, 1));
+    let oversize = vec![b' '; 4 * 1024 * 1024 + 1];
+    for (bytes, options) in [
+        (b"class Base { void draw() {".as_slice(), &partial),
+        (b"\0\xff", &normal),
+        (oversize.as_slice(), &normal),
+        (b"class Base { void draw() {} }", &excluded),
+    ] {
+        let omitted = t.path().join("Duplicate.java");
+        fs::write(&omitted, bytes).unwrap();
+        let warm = run(&mut store, options);
+        assert_eq!((warm.1, warm.2), (0, 1));
+        assert_ne!(baseline.0, warm.0);
+        assert_eq!(warm, run(&mut Store::memory().unwrap(), options));
+        fs::remove_file(&omitted).unwrap();
+        assert_eq!(baseline, run(&mut store, &normal));
+    }
+}

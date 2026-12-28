@@ -1,4 +1,4 @@
-//! Closed, file-local Java static factory dispatch. Infer the *declared* method,
+//! Closed Java static factory dispatch. Infer the *declared* method,
 //! never a concrete virtual target. Neither source nor a JVM classpath is executed.
 mod local;
 use cg_core::{Edge, GraphFile, Reference};
@@ -12,11 +12,71 @@ type Anchors<'t> = BTreeMap<(usize, &'t str), Vec<&'t cg_core::Node>>;
 pub(super) struct Bridge {
     definitions: BTreeMap<String, usize>,
     proposed: BTreeMap<String, Vec<Proposal>>,
+    declarations: BTreeMap<String, Vec<CrossType>>,
+    omissions: crate::corpus::JavaOmissions,
 }
 struct Proposal {
     edge: Edge,
     // Any ambiguous top-level type on this proof path invalidates the edge.
     required: BTreeSet<String>,
+    pending: Option<Pending>,
+}
+#[derive(Clone, PartialEq, Eq)]
+struct Scope {
+    package: String,
+    directory: String,
+}
+impl Scope {
+    fn qualified(&self, name: &str) -> String {
+        if self.package.is_empty() {
+            name.into()
+        } else {
+            format!("{}::{name}", self.package)
+        }
+    }
+}
+struct Parent {
+    name: String,
+    kind: &'static str,
+}
+struct Pending {
+    scope: Scope,
+    parent: Parent,
+    member: String,
+}
+struct CrossType {
+    path: String,
+    scope: Scope,
+    kind: String,
+    parent: Option<Parent>,
+    methods: BTreeMap<String, Vec<Option<String>>>,
+}
+enum Target<'t> {
+    Local(Node<'t>),
+    Parent(Pending),
+}
+fn scope(root: Node, source: &str, path: &str) -> Option<Scope> {
+    if children(root).any(|n| n.kind() == "import_declaration") {
+        return None;
+    }
+    let mut packages = children(root).filter(|n| n.kind() == "package_declaration");
+    let package = if let Some(p) = packages.next() {
+        if packages.next().is_some() {
+            return None;
+        }
+        let n = children(p).find(|n| matches!(n.kind(), "identifier" | "scoped_identifier"))?;
+        let name = text(n, source);
+        if !name.split('.').all(crate::resolution::ident) {
+            return None;
+        }
+        name.to_owned()
+    } else {
+        String::new()
+    };
+    Some(Scope {
+        package,
+        directory: path.rsplit_once('/').map_or("", |(dir, _)| dir).into(),
+    })
 }
 fn children(n: Node<'_>) -> impl Iterator<Item = Node<'_>> {
     (0..n.named_child_count())
@@ -83,6 +143,13 @@ fn clean_method(n: Node) -> bool {
         && n.child_by_field_name("type_parameters").is_none()
         && n.child_by_field_name("dimensions").is_none()
         && n.child_by_field_name("body").is_some()
+}
+fn eligible_member(m: Node, owner: Node) -> bool {
+    clean_method(m)
+        && !has(m, "static")
+        && m.child_by_field_name("parameters")
+            .is_some_and(|p| children(p).next().is_none())
+        && (owner.kind() != "interface_declaration" || has(m, "default"))
 }
 fn is_type(n: Node) -> bool {
     matches!(n.kind(), "class_declaration" | "interface_declaration")
@@ -169,6 +236,7 @@ struct Unit<'t> {
     types: Table<'t>,
     anchors: Anchors<'t>,
     blocked: BTreeSet<&'t str>,
+    scope: Option<Scope>,
 }
 impl<'t> Unit<'t> {
     fn record_type(&self, name: &str, need: &mut BTreeSet<String>) -> Option<Node<'t>> {
@@ -219,12 +287,12 @@ impl<'t> Unit<'t> {
         }
         Some(())
     }
-    fn member(
+    fn member_target(
         &self,
         mut owner: Node<'t>,
         name: &str,
         need: &mut BTreeSet<String>,
-    ) -> Option<Node<'t>> {
+    ) -> Option<Target<'t>> {
         let mut visited = BTreeSet::new();
         for _ in 0..24 {
             if !visited.insert(owner.id()) {
@@ -233,21 +301,79 @@ impl<'t> Unit<'t> {
             let all = members(owner, name, self.source);
             if !all.is_empty() {
                 let [m] = all.as_slice() else { return None };
-                return (clean_method(*m)
-                    && !has(*m, "static")
-                    && children(m.child_by_field_name("parameters")?)
-                        .next()
-                        .is_none()
-                    && (owner.kind() != "interface_declaration" || has(*m, "default")))
-                .then_some(*m);
+                return eligible_member(*m, owner).then_some(Target::Local(*m));
             }
             let (parent, expected_kind) = local_parent(owner, self.source)?;
-            owner = self.record_type(parent, need)?;
-            if owner.kind() != expected_kind {
-                return None;
+            if self.types.contains_key(parent) {
+                owner = self.record_type(parent, need)?;
+                if owner.kind() != expected_kind {
+                    return None;
+                }
+            } else {
+                let scope = self.scope.as_ref()?;
+                if self.blocked.contains(parent) {
+                    return None;
+                }
+                return Some(Target::Parent(Pending {
+                    scope: scope.clone(),
+                    parent: Parent {
+                        name: scope.qualified(parent),
+                        kind: expected_kind,
+                    },
+                    member: name.into(),
+                }));
             }
         }
         None
+    }
+    fn member(&self, owner: Node<'t>, name: &str, need: &mut BTreeSet<String>) -> Option<Node<'t>> {
+        match self.member_target(owner, name, need)? {
+            Target::Local(n) => Some(n),
+            Target::Parent(_) => None,
+        }
+    }
+    fn cross_type(&self, owner: Node<'t>, path: &str) -> Option<(String, CrossType)> {
+        let scope = self.scope.as_ref()?;
+        let name = field(owner, "name", self.source)?;
+        let mut need = BTreeSet::new();
+        if self.record_type(name, &mut need)? != owner {
+            return None;
+        }
+        let q = scope.qualified(name);
+        if raw(owner, self.source, &self.anchors)?.qualified_name != q {
+            return None;
+        }
+        let parent = local_parent(owner, self.source).and_then(|(name, kind)| {
+            (!self.blocked.contains(name)).then(|| Parent {
+                name: scope.qualified(name),
+                kind,
+            })
+        });
+        let mut methods = BTreeMap::<String, Vec<Option<String>>>::new();
+        for m in owner
+            .child_by_field_name("body")
+            .into_iter()
+            .flat_map(children)
+            .filter(|n| n.kind() == "method_declaration")
+        {
+            let name = field(m, "name", self.source)?;
+            let id = (eligible_member(m, owner))
+                .then(|| raw(m, self.source, &self.anchors))
+                .flatten()
+                .filter(|n| n.qualified_name == format!("{q}::{name}"))
+                .map(|n| n.id.clone());
+            methods.entry(name.into()).or_default().push(id);
+        }
+        Some((
+            q,
+            CrossType {
+                path: path.into(),
+                scope: scope.clone(),
+                kind: owner.kind().into(),
+                parent,
+                methods,
+            },
+        ))
     }
     fn propose(&self, outer: Node<'t>, r: &Reference) -> Option<Proposal> {
         if outer.kind() != "method_invocation"
@@ -323,12 +449,16 @@ impl<'t> Unit<'t> {
             return None;
         }
         let result_t = self.record_type(text(result, self.source), &mut required)?;
-        let resolved = self.member(result_t, member_name, &mut required)?;
-        let target = raw(resolved, self.source, &self.anchors)?;
+        let (target, pending) = match self.member_target(result_t, member_name, &mut required)? {
+            Target::Local(resolved) => {
+                (raw(resolved, self.source, &self.anchors)?.id.clone(), None)
+            }
+            Target::Parent(pending) => (String::new(), Some(pending)),
+        };
         Some(Proposal {
             edge: Edge {
                 source: r.from_node_id.clone(),
-                target: target.id.clone(),
+                target,
                 kind: "calls".into(),
                 line: Some(r.line),
                 column: Some(r.column),
@@ -336,10 +466,14 @@ impl<'t> Unit<'t> {
                 metadata: serde_json::json!({"basis":"java-local-static-factory-result","runtimeVerified":false}),
             },
             required,
+            pending,
         })
     }
 }
 impl Bridge {
+    pub fn omit(&mut self, path: &std::path::Path) {
+        self.omissions.record(path);
+    }
     pub fn scan(&mut self, f: &GraphFile, s: &str) {
         if f.language != "java" {
             return;
@@ -364,7 +498,12 @@ impl Bridge {
                         || (may_construct && r.reference_name.contains('.')))
             }),
         );
-        if positions.is_empty() {
+        if positions.is_empty()
+            && !f
+                .nodes
+                .iter()
+                .any(|n| matches!(n.kind.as_str(), "class" | "interface"))
+        {
             return;
         }
         let mut parser = tree_sitter::Parser::new();
@@ -372,10 +511,12 @@ impl Bridge {
             .and_then(|g| parser.set_language(&g).ok())
             .and_then(|_| parser.parse(s, None))
         else {
+            self.omit(std::path::Path::new(&f.path));
             return;
         };
         let root = tree.root_node();
         if root.has_error() {
+            self.omit(std::path::Path::new(&f.path));
             return;
         }
         let mut types = Table::new();
@@ -403,7 +544,13 @@ impl Bridge {
             types,
             anchors,
             blocked,
+            scope: scope(root, s, &f.path),
         };
+        for owner in children(root).filter(|n| is_type(*n)) {
+            if let Some((q, decl)) = unit.cross_type(owner, &f.path) {
+                self.declarations.entry(q).or_default().push(decl);
+            }
+        }
         for (i, off) in positions {
             let mut cursor = root.descendant_for_byte_range(off, off + 1);
             while let Some(node) = cursor {
@@ -421,24 +568,84 @@ impl Bridge {
             }
         }
     }
-    pub fn apply(self, covered: &BTreeSet<&str>) -> BTreeMap<String, Vec<Edge>> {
-        self.proposed
+    pub fn apply(
+        self,
+        covered: &BTreeSet<&str>,
+        omissions: &crate::corpus::JavaOmissions,
+    ) -> BTreeMap<String, Vec<Edge>> {
+        let Self {
+            definitions,
+            proposed,
+            declarations,
+            omissions: dynamic_omissions,
+        } = self;
+        proposed
             .into_iter()
             .filter(|(p, _)| !covered.contains(p.as_str()))
             .map(|(p, proposals)| {
-                (
-                    p,
-                    proposals
-                        .into_iter()
-                        .filter(|c| {
-                            c.required
-                                .iter()
-                                .all(|q| self.definitions.get(q) == Some(&1))
-                        })
-                        .map(|c| c.edge)
-                        .collect(),
-                )
+                let edges = proposals
+                    .into_iter()
+                    .filter_map(|mut c| {
+                        if !c.required.iter().all(|q| definitions.get(q) == Some(&1)) {
+                            return None;
+                        }
+                        if let Some(pending) = c.pending {
+                            if omissions.affects_directory(&pending.scope.directory)
+                                || dynamic_omissions.affects_directory(&pending.scope.directory)
+                            {
+                                return None;
+                            }
+                            c.edge.target = lookup_parent(
+                                &pending,
+                                &declarations,
+                                &definitions,
+                                covered,
+                                &c.required,
+                            )?
+                            .clone();
+                            c.edge.metadata["basis"] =
+                                serde_json::json!("java-sibling-static-factory-result");
+                        }
+                        Some(c.edge)
+                    })
+                    .collect();
+                (p, edges)
             })
             .collect()
     }
+}
+fn lookup_parent<'a>(
+    pending: &Pending,
+    declarations: &'a BTreeMap<String, Vec<CrossType>>,
+    definitions: &BTreeMap<String, usize>,
+    covered: &BTreeSet<&str>,
+    required: &BTreeSet<String>,
+) -> Option<&'a String> {
+    let mut visited = BTreeSet::new();
+    let mut parent = &pending.parent;
+    for _ in 0..24 {
+        if required.contains(&parent.name)
+            || !visited.insert(parent.name.clone())
+            || definitions.get(&parent.name) != Some(&1)
+        {
+            return None;
+        }
+        let [decl] = declarations.get(&parent.name)?.as_slice() else {
+            return None;
+        };
+        if covered.contains(decl.path.as_str())
+            || decl.scope != pending.scope
+            || decl.kind != parent.kind
+        {
+            return None;
+        }
+        if let Some(members) = decl.methods.get(&pending.member) {
+            let [Some(target)] = members.as_slice() else {
+                return None;
+            };
+            return Some(target);
+        }
+        parent = decl.parent.as_ref()?;
+    }
+    None
 }

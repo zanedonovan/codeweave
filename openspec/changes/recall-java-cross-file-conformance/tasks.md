@@ -1,0 +1,3 @@
+- [x] Observe pinned original and exact current native baseline on the split-file superclass/default-interface variants.
+- [x] Port confirmed static declaration lookup, preserve local precedence and add exact positive/negative/warm controls.
+- [x] Run native tests, direct CLI receipt, selected original tests, mutation and independent review.

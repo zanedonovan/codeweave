@@ -103,7 +103,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-const DERIVATION: &str = "cg-native-0be8aa4-20261222.130";
+const DERIVATION: &str = "cg-native-0be8aa4-20261222.131";
 #[derive(Default, Debug)]
 pub struct IndexOptions {
     pub excludes: Vec<String>,
@@ -400,7 +400,7 @@ fn index_impl(
             ),
         };
         let Some(text) = changes::accepted_text(bytes) else {
-            if entry.language == "java" { spring_events.invalidate_payload_types(); }
+            if entry.language == "java" { spring_events.invalidate_payload_types(); java_factory.omit(Path::new(&path)); }
             report.skipped_binary += 1;
             continue;
         };
@@ -426,7 +426,7 @@ fn index_impl(
                     // the parse omission just like other admitted-source gaps.
                     if lang == "csharp" { corpus.csharp_omissions.record(Path::new(&path), false); }
                     if lang == "razor" { corpus.razor_omissions.record(Path::new(&path), false); }
-                    if lang == "java" { spring_events.invalidate_payload_types(); }
+                    if lang == "java" { spring_events.invalidate_payload_types(); java_factory.omit(Path::new(&path)); }
                     continue;
                 }
                 Err(error) => return Err(error).with_context(|| format!("extract {path} (snapshot unchanged on error)")),
@@ -441,6 +441,7 @@ fn index_impl(
                 .ok()
                 .is_some_and(|v| v["code"] == "parse_recovery" && v["partial"] == true)
         }) {
+            if lang == "java" { java_factory.omit(Path::new(&path)); }
             report.parse_recovery_files += 1;
             if report.parse_recovery_paths.len() < 16 {
                 report
@@ -835,7 +836,7 @@ fn index_impl(
         .chain(gin.apply(&mut files, &modules, &covered))
         .chain(grpc_registration.apply(&modules, &covered))
         .chain(java_wiring.apply(&mut files, &covered, values_enabled))
-        .chain(java_factory.apply(&covered))
+        .chain(java_factory.apply(&covered, &corpus.java_omissions))
         .chain(go_unpack.apply(&covered))
         .chain(go_receivers.apply(&covered))
         .chain(go_interface_bindings.apply(&modules, &covered))
@@ -854,6 +855,14 @@ fn index_impl(
         .chain(pinia.apply(&mut files, &covered, &es_modules, &js_paths))
     {
         local_links.entry(p).or_default().append(&mut edges);
+    }
+    // Metadata-only source omissions can retract the sibling supertype candidate
+    // without changing indexed bytes. Frame the actual derived edge set.
+    let java_sibling_links: Vec<_> = local_links.values().flatten()
+        .filter(|edge| edge.metadata["basis"] == "java-sibling-static-factory-result").collect();
+    if !java_sibling_links.is_empty() {
+        frame(&mut hasher, b"java-sibling-factory-v1");
+        frame(&mut hasher, &serde_json::to_vec(&java_sibling_links)?);
     }
     // Omission-only changes can retract a final-payload certificate even
     // when admitted source hashes do not change. Frame only the new profile.

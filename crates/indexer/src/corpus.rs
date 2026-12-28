@@ -157,6 +157,14 @@ pub(crate) type RazorOmissions = SourceOmissions;
 #[derive(Default)]
 pub(crate) struct JavaOmissions(SourceOmissions);
 impl JavaOmissions {
+    pub(crate) fn record(&mut self, path: &Path) { self.0.record(path, false); }
+    pub(crate) fn affects_directory(&self, directory: &str) -> bool {
+        let root = Path::new(directory);
+        self.0.incomplete || self.0.entries.iter().any(|(path, subtree)| {
+            (*subtree && root.starts_with(path))
+                || (path.parent() == Some(root) && (!*subtree || path.extension().is_some()))
+        })
+    }
     pub(crate) fn affects(&self, root: &str) -> bool {
         let root = Path::new(root);
         self.0.incomplete || self.0.entries.iter().any(|(path, subtree)| {

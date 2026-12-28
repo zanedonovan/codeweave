@@ -109,6 +109,7 @@ impl<'t> Unit<'t> {
                 metadata: serde_json::json!({"basis":"java-constructed-local-member","dispatch":"possible-virtual","runtimeVerified":false}),
             },
             required,
+            pending: None,
         })
     }
 }
