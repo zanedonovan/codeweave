@@ -12,6 +12,7 @@ use tree_sitter::{Node, Parser};
 pub(super) struct Dependencies {
     units: BTreeMap<String, Unit>,
     ruby_loader_shadow: bool,
+    ruby_require_shadow: bool,
     ruby_mixins: ruby_mixins::Evidence,
 }
 #[derive(Default)]
@@ -20,6 +21,7 @@ struct Unit {
     paths: Vec<String>,
     exports: BTreeMap<String, Option<String>>,
     import_sites: Vec<(String, u32, u32)>,
+    ruby_require_sites: Vec<(String, u32, u32)>,
     type_sites: Vec<(String, String, String, u32, u32)>,
     complete_dart_scope: bool,
 }
@@ -137,6 +139,7 @@ impl Dependencies {
         if s.len() > 4 * 1024 * 1024 {
             if g.language == "ruby" {
                 self.ruby_mixins.invalidate();
+                self.ruby_require_shadow |= s.contains("require");
                 if s.contains("require_relative") {
                     self.ruby_loader_shadow = true;
                 }
@@ -153,6 +156,7 @@ impl Dependencies {
         else {
             if g.language == "ruby" {
                 self.ruby_mixins.invalidate();
+                self.ruby_require_shadow |= s.contains("require");
             }
             return;
         };
@@ -160,6 +164,7 @@ impl Dependencies {
         if root.has_error() {
             if g.language == "ruby" {
                 self.ruby_mixins.invalidate();
+                self.ruby_require_shadow |= s.contains("require");
                 if s.contains("require_relative") {
                     self.ruby_loader_shadow = true;
                 }
@@ -169,7 +174,18 @@ impl Dependencies {
         let spans = Spans::new(s);
         let unit = match g.language.as_str() {
             "dart" => dart::unit(g, s, root, &spans),
-            "ruby" => directives::ruby(g, s, root, &spans, &mut self.ruby_loader_shadow),
+            "ruby" => {
+                let mut relative =
+                    directives::ruby(g, s, root, &spans, &mut self.ruby_loader_shadow);
+                let plain =
+                    directives::ruby_require(s, root, &spans, &mut self.ruby_require_shadow);
+                if !plain.is_empty() {
+                    relative
+                        .get_or_insert_with(Unit::default)
+                        .ruby_require_sites = plain;
+                }
+                relative
+            }
             _ => directives::pascal(g, s, root, &spans),
         };
         if g.language == "ruby" {
@@ -189,6 +205,31 @@ impl Dependencies {
         for path in files.keys() {
             *folds.entry(path.to_ascii_lowercase()).or_insert(0usize) += 1;
         }
+        // Index only requested suffixes; do not enumerate a candidate per call/file pair.
+        let requested: BTreeSet<&str> = self
+            .units
+            .values()
+            .flat_map(|u| {
+                u.ruby_require_sites
+                    .iter()
+                    .map(|(path, _, _)| path.as_str())
+            })
+            .collect();
+        let mut suffixes = BTreeMap::<&str, Option<&GraphFile>>::new();
+        for (&path, &g) in &files {
+            if g.language != "ruby" {
+                continue;
+            }
+            for (at, _) in path.match_indices('/') {
+                let suffix = &path[at + 1..];
+                if requested.contains(suffix) {
+                    suffixes
+                        .entry(suffix)
+                        .and_modify(|candidate| *candidate = None)
+                        .or_insert(Some(g));
+                }
+            }
+        }
         let mut out = BTreeMap::new();
         for (src, u) in &self.units {
             if covered.contains(src.as_str()) || folds.get(&src.to_ascii_lowercase()) != Some(&1) {
@@ -198,11 +239,41 @@ impl Dependencies {
                 continue;
             };
             let Some(owner) = file(f) else { continue };
-            if f.language == "ruby" && self.ruby_loader_shadow {
-                continue;
-            }
             let mut edges = Vec::new();
+            if f.language == "ruby" && !self.ruby_require_shadow {
+                for (p, l, c) in &u.ruby_require_sites {
+                    // Upstream name-matcher prefers exact paths then suffixes. Unlike its
+                    // proximity tiebreaker, leave competing load-path candidates unresolved.
+                    let candidate = match files.get(p.as_str()) {
+                        Some(g) => Some(*g),
+                        None => suffixes.get(p.as_str()).copied().flatten(),
+                    };
+                    let Some(g) = candidate.filter(|g| {
+                        g.language == "ruby"
+                            && folds.get(&g.path.to_ascii_lowercase()) == Some(&1)
+                            && !covered.contains(g.path.as_str())
+                    }) else {
+                        continue;
+                    };
+                    let Some(dst) = file(g) else {
+                        continue;
+                    };
+                    if dst.id != owner.id {
+                        edges.push(edge(
+                            &owner.id,
+                            &dst.id,
+                            "imports",
+                            *l,
+                            *c,
+                            "ruby-require-load-path-candidate",
+                        ));
+                    }
+                }
+            }
             for (p, l, c) in &u.import_sites {
+                if f.language == "ruby" && self.ruby_loader_shadow {
+                    continue;
+                }
                 let Some(g) = files.get(p.as_str()).filter(|g| {
                     g.language == f.language
                         && folds[&p.to_ascii_lowercase()] == 1
@@ -263,7 +334,8 @@ impl Dependencies {
                 out.insert(src.clone(), edges);
             }
         }
-        self.ruby_mixins.apply(fs, covered, self.ruby_loader_shadow, &mut out);
+        self.ruby_mixins
+            .apply(fs, covered, self.ruby_loader_shadow, &mut out);
         out
     }
 }
@@ -465,6 +537,105 @@ mod tests {
             0
         );
         assert_eq!(mixin_count(&[("lib/model.rb", MODEL)]), 0);
+    }
+    #[test]
+    fn ruby_plain_require_matches_only_unique_literal_path_candidates() {
+        let source = "require \"app/fetcher\"\n";
+        let target = "module App; class Fetcher; end; end\n";
+        let basis = "ruby-require-load-path-candidate";
+        let inputs = [
+            ("lib/app/worker.rb", source),
+            ("lib/app/fetcher.rb", target),
+            ("lib/app/boot.rb", "require_relative 'fetcher'\n"),
+        ];
+        let (files, edges) = ruby_facts(&inputs, &[]);
+        let dst = file(&files[1]).unwrap();
+        assert!(edges.iter().any(|e| e.source == file(&files[0]).unwrap().id
+            && e.target == dst.id
+            && e.kind == "imports"
+            && e.metadata["basis"] == basis
+            && e.metadata["runtimeVerified"] == false));
+        assert!(edges.iter().any(|e| e.source == file(&files[2]).unwrap().id
+            && e.target == dst.id
+            && e.metadata["basis"] == "ruby-require-relative-candidate"));
+        for extra in ["other/app/fetcher.rb", "lib/App/Fetcher.rb"] {
+            let mut cases = inputs.to_vec();
+            cases.push((extra, target));
+            assert!(ruby_facts(&cases, &[])
+                .1
+                .iter()
+                .all(|e| e.metadata["basis"] != basis));
+        }
+        let mut cases = inputs.to_vec();
+        cases.push(("app/fetcher.rb", target));
+        let (files, edges) = ruby_facts(&cases, &[]);
+        assert!(edges
+            .iter()
+            .any(|e| e.metadata["basis"] == basis && e.target == file(&files[3]).unwrap().id));
+        for covered in ["lib/app/worker.rb", "lib/app/fetcher.rb"] {
+            assert!(ruby_facts(&inputs, &[covered])
+                .1
+                .iter()
+                .all(|e| e.metadata["basis"] != basis));
+        }
+        for code in [
+            "require 'fetcher'",
+            "require name",
+            "require \"app/#{name}\"",
+            "self.require 'app/fetcher'",
+            "require 'app/fetcher' if condition",
+            "require '../app/fetcher'",
+            "require '/app/fetcher'",
+            "require 'app//fetcher'",
+            "require 'app/fetcher.so'",
+        ] {
+            assert!(
+                ruby_facts(
+                    &[("lib/app/worker.rb", code), ("lib/app/fetcher.rb", target)],
+                    &[]
+                )
+                .1
+                .iter()
+                .all(|e| e.metadata["basis"] != basis),
+                "{code}"
+            );
+        }
+        for shadow in [
+            "def require(x); end",
+            "alias require replacement",
+            "undef :require",
+        ] {
+            let mut cases = inputs.to_vec();
+            cases.push(("hooks.rb", shadow));
+            let (_, edges) = ruby_facts(&cases, &[]);
+            assert!(edges.iter().all(|e| e.metadata["basis"] != basis));
+            assert!(edges
+                .iter()
+                .any(|e| e.metadata["basis"] == "ruby-require-relative-candidate"));
+        }
+        for shadow in [
+            "def require_relative(x); end",
+            "alias require_relative replacement",
+            "undef :require_relative",
+        ] {
+            let mut cases = inputs.to_vec();
+            cases.push(("hooks.rb", shadow));
+            let (_, edges) = ruby_facts(&cases, &[]);
+            assert!(edges.iter().any(|e| e.metadata["basis"] == basis));
+            assert!(edges
+                .iter()
+                .all(|e| e.metadata["basis"] != "ruby-require-relative-candidate"));
+        }
+        assert!(ruby_facts(
+            &[
+                ("lib/app/worker.rb", source),
+                ("lib/notapp/fetcher.rb", target)
+            ],
+            &[]
+        )
+        .1
+        .iter()
+        .all(|e| e.metadata["basis"] != basis));
     }
     #[test]
     fn rewritten_or_undefined_loader_is_not_a_relative_import() {

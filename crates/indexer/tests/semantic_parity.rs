@@ -777,3 +777,67 @@ mod java_imported_callback_cases {
 
 #[path = "semantic_parity/lexical_member_callbacks.rs"]
 mod lexical_member_callbacks;
+
+#[test]
+fn ruby_original_require_file_impact_and_sync() {
+    // Exact pinned SpannerCG extraction.test.ts:5543 source fixture (MIT).
+    let d = tempdir().unwrap();
+    let mut store = Store::memory().unwrap();
+    put(
+        d.path(),
+        "lib/app/fetcher.rb",
+        "module App\n  class Fetcher\n    def fetch; end\n  end\nend\n",
+    );
+    put(
+        d.path(),
+        "lib/app/worker.rb",
+        "require \"app/fetcher\"\n\nmodule App\n  class Worker; end\nend\n",
+    );
+    put(
+        d.path(),
+        "lib/app/boot.rb",
+        "require_relative \"fetcher\"\n",
+    );
+    let dependent_paths = |st: &Store| {
+        let snap = st.snapshot("p").unwrap().unwrap();
+        let target = &snap
+            .files
+            .iter()
+            .find(|f| f.path == "lib/app/fetcher.rb")
+            .unwrap()
+            .nodes
+            .iter()
+            .find(|n| n.kind == "file")
+            .unwrap()
+            .id;
+        let mut paths = snap
+            .files
+            .iter()
+            .filter(|f| {
+                f.edges
+                    .iter()
+                    .any(|e| e.target == *target && e.kind == "imports")
+            })
+            .map(|f| f.path.clone())
+            .collect::<Vec<_>>();
+        paths.sort();
+        paths
+    };
+    index(&mut store, d.path(), "p", &Default::default()).unwrap();
+    assert_eq!(
+        dependent_paths(&store),
+        vec!["lib/app/boot.rb", "lib/app/worker.rb"]
+    );
+    put(d.path(), "other/app/fetcher.rb", "class Other; end\n");
+    index(&mut store, d.path(), "p", &Default::default()).unwrap();
+    assert_eq!(dependent_paths(&store), vec!["lib/app/boot.rb"]);
+    let mut fresh = Store::memory().unwrap();
+    index(&mut fresh, d.path(), "p", &Default::default()).unwrap();
+    assert_eq!(dependent_paths(&store), dependent_paths(&fresh));
+    fs::remove_file(d.path().join("other/app/fetcher.rb")).unwrap();
+    index(&mut store, d.path(), "p", &Default::default()).unwrap();
+    assert_eq!(
+        dependent_paths(&store),
+        vec!["lib/app/boot.rb", "lib/app/worker.rb"]
+    );
+}
