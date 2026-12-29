@@ -174,6 +174,51 @@ mod caller_sites {
     }
 
     #[test]
+    fn prose_explore_keeps_implementation_groups_and_test_witnesses() {
+        let mut s = Store::memory().unwrap();
+        let fixture = |include_second| {
+            let mut files = vec![
+                file("checkoutFlow", "src/checkout.ts", &[]),
+                file("checkoutFlowTest", "src/checkout.test.ts", &[("checkoutFlow", 7)]),
+            ];
+            if include_second {
+                files[1].edges.push(Edge {
+                    source: "checkoutFlowTest".into(), target: "checkoutPayment".into(), kind: "calls".into(),
+                    line: Some(1), column: Some(8), provenance: "tree-sitter".into(), ..Default::default()
+                });
+                files.push(file("checkoutPayment", "src/payment.ts", &[("checkoutFlow", 4)]));
+            }
+            files
+        };
+        let paths = |v: &Value| v["nodes"].as_array().unwrap().iter()
+            .map(|n| n["filePath"].as_str().unwrap().to_owned())
+            .collect::<std::collections::BTreeSet<_>>();
+        let expected = ["src/checkout.ts", "src/payment.ts"].into_iter().map(str::to_owned).collect();
+        index(&mut s, "main", fixture(true));
+        let out = get(&s, "checkout flow");
+        assert_eq!(paths(&out), expected);
+        assert!(groups(&out).iter().any(|g| g["testFileEvidence"].as_array().unwrap().iter().any(|v| v["file"] == "src/checkout.test.ts")));
+        for query in ["checkout flow tests", "checkoutFlowTest", "checkout.test.ts", "name:checkoutFlowTest"] {
+            assert!(paths(&get(&s, query)).contains("src/checkout.test.ts"), "{query}");
+        }
+        let mut path_fixture = fixture(true);
+        path_fixture[1].path = "src/checkout_test.go".into();
+        path_fixture[1].nodes[0].file_path = path_fixture[1].path.clone();
+        index(&mut s, "main", path_fixture);
+        assert!(paths(&get(&s, "path:src/checkout_test.go")).contains("src/checkout_test.go"));
+        index(&mut s, "main", fixture(false));
+        assert!(paths(&get(&s, "checkout flow")).contains("src/checkout.test.ts"));
+        let mut metadata_fixture = fixture(false);
+        let mut metadata = file("checkoutMetadata", "src/metadata.ts", &[]);
+        metadata.nodes[0].name = "checkoutFlow".into();
+        metadata.nodes[0].qualified_name = "checkoutFlow".into();
+        metadata.nodes[0].kind = "file".into();
+        metadata_fixture.push(metadata);
+        index(&mut s, "main", metadata_fixture);
+        assert!(paths(&get(&s, "checkout flow")).contains("src/checkout.test.ts"));
+    }
+
+    #[test]
     fn exact_call_chains_exclude_virtual_noncall_missing_locations_cycles_and_other_projects() {
         let mut s = Store::memory().unwrap();
         let mut other = file(

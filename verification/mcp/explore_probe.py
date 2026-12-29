@@ -13,6 +13,51 @@ QUERIES = [
     ("negative","unmatched_4ab7912a",None,None),
 ]
 
+def ordered_json_groups(nodes):
+    groups={}
+    for node in nodes:
+        key=(node["repo"],node["filePath"])
+        group=groups.setdefault(key,{"repo":key[0],"path":key[1],"source":[]})
+        code=node.get("code",{}).get("text","")
+        if code: group["source"].append(code)
+    return list(groups.values())
+
+
+def ordered_markdown_groups(text):
+    """Associate source fences with the preceding displayed file, never a lookalike in code."""
+    groups={}; current=None; fence=None; body=[]
+    for line in text.splitlines():
+        if fence:
+            close=re.fullmatch(r"[ ]{0,3}([`~]+)[ ]*",line)
+            if close and set(close[1])=={fence[0]} and len(close[1])>=len(fence):
+                if current is not None: current["source"].append("\n".join(body))
+                fence=None; body=[]
+            else: body.append(line)
+            continue
+        start=re.match(r"^[ ]{0,3}(`{3,}|~{3,})",line)
+        if start:
+            fence=start[1]; body=[]; continue
+        header=re.match(r"^\*\*`([^`]+)`\*\*(.*)$",line)
+        metadata=re.match(r"^Indexed symbols without displayed source: `([^`]+)`(.*)$",line)
+        if header or metadata:
+            path,tail=(header or metadata).groups()
+            owner=re.search(r"\(repo `([^`]+)` at `[^`]+`\)",tail)
+            repo=owner[1] if owner else None
+            current=groups.setdefault((repo,path),{"repo":repo,"path":path,"source":[]})
+        elif line.startswith("**") or line.startswith("#"):
+            current=None
+    return list(groups.values())
+
+
+def group_metrics(groups,file,marker,expected_repo=None):
+    paths=[{"repo":g["repo"],"path":g["path"]} for g in groups]
+    return {"ordered_displayed_groups":paths,
+            "ordered_source_groups":[p for p,g in zip(paths,groups) if g["source"]],
+            "source_contains_expected_symbol_in_expected_file":any(
+                g["path"]==file and (expected_repo is None or g["repo"]==expected_repo)
+                and any(marker in block for block in g["source"]) for g in groups
+            ) if file and marker else None}
+
 def rpc(cmd,env,root,expected_budget):
     process=subprocess.Popen(cmd,cwd=root,env=env,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,bufsize=0)
     def send(method,id=None,**params):
@@ -47,6 +92,7 @@ def rpc(cmd,env,root,expected_budget):
                 cites=file in paths if file else None
                 has_body=any(n.get("filePath")==file and marker in n.get("code",{}).get("text","") for n in nodes) if marker else None
                 scope="JSON nodes; code is the per-node indexed snippet"
+                groups=ordered_json_groups(nodes)
             else:
                 summary=re.search(r"Found (\d+) symbols? across (\d+) files?",text)
                 paths=sorted(set(re.findall(r"^\*\*`([^`]+)`\*\*",text,flags=re.MULTILINE)))
@@ -55,9 +101,11 @@ def rpc(cmd,env,root,expected_budget):
                 fences=re.findall(r"^`{3}[^\n]*\n(.*?)^`{3}",text,flags=re.MULTILINE|re.DOTALL)
                 has_body=any(marker in fence for fence in fences) if marker else None
                 scope="original renderer's Found N symbols; marker in any fenced source, not a relevance score"
+                groups=ordered_markdown_groups(text)
             rows.append(dict(case=category,query=query,utf8_content_bytes=len(text.encode()),displayed_symbols=count,
                 displayed_paths=paths,expected_file_returned=cites,source_contains_expected_symbol=has_body,
-                count_definition=scope))
+                count_definition=scope,
+                **group_metrics(groups,file,marker,"sample" if text.lstrip().startswith("{") else None)))
         return rows
     finally:
         process.stdin.close()

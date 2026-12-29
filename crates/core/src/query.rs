@@ -897,6 +897,33 @@ fn node(db: &Connection, repo: &str, a: &Value) -> Result<Value> {
 
     Ok(v)
 }
+// Match the existing static test classifier and the additional Ruby/Dart
+// suffixes used by upstream Explore. Do not change affected-test semantics.
+fn explore_test_file(path: &str) -> bool {
+    let lower = path.to_ascii_lowercase();
+    crate::affected::test_name(path)
+        || ["_spec.rb", "_test.rb", "_test.dart"]
+            .iter()
+            .any(|suffix| lower.ends_with(suffix))
+}
+
+fn explicit_test_context(raw: &str, words: &[&str], candidates: &[(Key, &Node)]) -> bool {
+    let mentions = raw.split(|c: char| !c.is_ascii_alphanumeric() && c != '_').any(|word| {
+        matches!(word.to_ascii_lowercase().as_str(), "test" | "tests" | "testing" | "spec" | "verify" | "verifies")
+    });
+    mentions || candidates.iter().any(|(_, node)| {
+        if !explore_test_file(&node.file_path) { return false; }
+        let basename = node.file_path.rsplit('/').next().unwrap_or(&node.file_path);
+        words.iter().any(|word| {
+            *word == node.file_path || (word.contains('.') && *word == basename)
+                || (words.len() == 1 || crate::context_rank::distinctive(word))
+                    && (node.name.eq_ignore_ascii_case(word)
+                        || node.qualified_name.eq_ignore_ascii_case(word)
+                        || (word.contains('.') && node.qualified_name.eq_ignore_ascii_case(&word.replace('.', "::"))))
+        })
+    })
+}
+
 fn explore(db: &Connection, repo: &str, a: &Value, budget: Budget) -> Result<Value> {
     explore_mode(db, repo, a, budget, None, None, None)
 }
@@ -1039,6 +1066,22 @@ fn explore_mode(
     }
     candidates.sort_by_cached_key(|(k, n)| rank(n, k.repo == repo,
         scoped_policies.get(&k.repo).unwrap_or(&policy)));
+    // Upstream's non-test Explore excludes incidental test source groups only
+    // when at least two implementation file groups remain (tools.ts:3458–3476).
+    // Keep exact test intent and the independent reverse-call witness path.
+    if task.is_none() && parsed.name_filters.is_empty() && parsed.path_filters.is_empty()
+        && !explicit_test_context(raw, &words, &candidates) {
+        let implementation_files: BTreeSet<_> = candidates.iter()
+            .filter(|(_, n)| !explore_test_file(&n.file_path)
+                && !matches!(n.kind.as_str(), "file" | "import" | "export" | "config_key"))
+            .map(|(key,n)| (&key.repo, &n.file_path))
+            .collect();
+        if implementation_files.len() >= 2 {
+            let before = candidates.len();
+            candidates.retain(|(_, n)| !explore_test_file(&n.file_path));
+            truncated |= candidates.len() < before;
+        }
+    }
     let mut blocks = 0;
     for (k, n) in candidates {
         if task.is_some() && !crate::task_context::bounded_identity(n) {
