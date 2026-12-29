@@ -169,6 +169,117 @@ note = "urlpatterns"
     assert!(vanished["included/"].is_empty());
 }
 #[test]
+fn legacy_django_urlconf_reports_the_original_include_as_a_static_file_dependency() {
+    // Exact pinned extraction.test.ts L5935 inputs. Django 4.0 removed url();
+    // this tests source navigation, not a claim that the original fixture runs.
+    let d = tempfile::tempdir().unwrap();
+    let root = d.path();
+    put(root, "requirements.txt", "django==4.0\n");
+    put(root, "app/__init__.py", "");
+    put(
+        root,
+        "app/views.py",
+        "def home(request):\n    return None\n",
+    );
+    put(root, "app/urls.py", "from django.conf.urls import url\nfrom . import views\nurlpatterns = [url(r'^$', views.home)]\n");
+    put(root, "urls.py", "from django.conf.urls import include, url\nurlpatterns = [url(r'^app/', include('app.urls'))]\n");
+
+    let mut store = Store::memory().unwrap();
+    let s = scan(&mut store, root);
+    let links = rows(&s, "django");
+    assert_eq!(links["^app/"], ["imports:app/urls.py:urls.py"]);
+    assert!(
+        !links.contains_key("^$"),
+        "non-include legacy views are out of scope"
+    );
+    let deps = |st: &Store| {
+        st.query(
+            Some("r"),
+            "node",
+            &serde_json::json!({"file":"app/urls.py","symbols":true}),
+        )
+        .unwrap()["localDependentFiles"]
+            .clone()
+    };
+    assert_eq!(deps(&store), serde_json::json!(["urls.py"]));
+    assert!(
+        !index(&mut store, root, "r", &Default::default())
+            .unwrap()
+            .published
+    );
+
+    put(root, "requirements.txt", "django==3.2\n");
+    put(root, "urls.py", "from django.conf.urls import url as route, include as nest\nurlpatterns=[route('child', nest('app.urls'))]\n");
+    let alias = scan(&mut store, root);
+    assert_eq!(
+        rows(&alias, "django")["child"],
+        ["imports:app/urls.py:urls.py"]
+    );
+    assert_eq!(alias, scan(&mut Store::memory().unwrap(), root));
+}
+
+#[test]
+fn legacy_django_urlconf_requires_both_bindings_and_one_local_module() {
+    let d = tempfile::tempdir().unwrap();
+    let root = d.path();
+    let mut store = Store::memory().unwrap();
+    put(root, "app/urls.py", "urlpatterns=[]\n");
+    let literal = "urlpatterns = [url('child', include('app.urls'))]";
+    for (imports, expr) in [
+        ("from django.conf.urls import url", literal),
+        ("from django.conf.urls import url\nfrom django.urls import include", literal),
+        ("from django.urls import re_path as url\nfrom django.conf.urls import include", literal),
+        ("from django.conf.urls import url\nimport django.urls as urls", "urlpatterns=[url('child', urls.include('app.urls'))]"),
+        ("import django.conf.urls as urls", "urlpatterns=[urls.url('child', urls.include('app.urls'))]"),
+        (
+            "from django.conf.urls import url\nfrom fake import include",
+            literal,
+        ),
+        (
+            "from fake import url\nfrom django.conf.urls import include",
+            literal,
+        ),
+        (
+            "from django.conf.urls import url, include\ninclude = other",
+            literal,
+        ),
+        (
+            "from django.conf.urls import url, include\ndef url(*args): pass",
+            literal,
+        ),
+        (
+            "from django.conf.urls import url, include",
+            "urlpatterns=[include('app.urls')]",
+        ),
+        (
+            "from django.conf.urls import url, include",
+            "urlpatterns=[url('child',include(dynamic))]",
+        ),
+    ] {
+        put(root, "urls.py", &format!("{imports}\n{expr}\n"));
+        assert!(
+            rows(&scan(&mut store, root), "django")
+                .values()
+                .all(Vec::is_empty),
+            "unproven URLconf include: {imports} {expr}"
+        );
+    }
+
+    put(
+        root,
+        "urls.py",
+        &format!("from django.conf.urls import url, include\n{literal}\n"),
+    );
+    let candidate = |st: &mut Store| rows(&scan(st, root), "django")["child"].clone();
+    assert_eq!(candidate(&mut store), ["imports:app/urls.py:urls.py"]);
+    put(root, "app/urls/__init__.py", "");
+    assert!(candidate(&mut store).is_empty());
+    fs::remove_file(root.join("app/urls/__init__.py")).unwrap();
+    fs::remove_file(root.join("app/urls.py")).unwrap();
+    assert!(candidate(&mut store).is_empty());
+}
+
+#[test]
 fn django_unknown_url_list_or_rebound_path_never_attaches_to_an_earlier_declaration() {
     let d = tempfile::tempdir().unwrap();
     let root = d.path();

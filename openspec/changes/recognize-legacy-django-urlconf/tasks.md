@@ -1,0 +1,4 @@
+- [x] Replay the pinned original L5935 fixture and main200 baseline; distinguish static source from runtime.
+- [x] Verify the narrow named-import pair, modern control, deliberate abstentions, and .133 derivation refresh.
+- [x] Check [11 public original/baseline/candidate probes](../../../verification/django_legacy_urlconf/README.md), 11 upgrade/fresh/no-op cycles, eight focused Rust tests, and a compiled mutation killed and restored.
+- [x] Strict OpenSpec 332/332 and independent read-only review passed. Global parity, full coverage, framework runtime and release qualification are not certified by this change.

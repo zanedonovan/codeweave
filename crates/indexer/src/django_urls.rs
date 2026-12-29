@@ -7,6 +7,8 @@ use tree_sitter::{Node as Ast, Parser};
 #[derive(Clone)]
 enum Binding {
     Path,
+    LegacyUrl,
+    LegacyInclude,
     Urls,
     Include,
     Local(String, String),
@@ -94,12 +96,11 @@ fn path_site(
     node: Ast<'_>,
     names: &BTreeMap<String, Binding>,
 ) -> Option<Site> {
-    if node.kind() != "call"
-        || !matches!(
-            spelled(node.child_by_field_name("function")?, src, names),
-            Some(Binding::Path)
-        )
-    {
+    if node.kind() != "call" {
+        return None;
+    }
+    let factory = spelled(node.child_by_field_name("function")?, src, names)?;
+    if !matches!(factory, Binding::Path | Binding::LegacyUrl) {
         return None;
     }
     let args = children(node.child_by_field_name("arguments")?).collect::<Vec<_>>();
@@ -112,7 +113,11 @@ fn path_site(
         let fun = arg.child_by_field_name("function")?;
         if fun.kind() == "attribute" && field(fun, "attribute", src) == Some("as_view") {
             spelled(fun.child_by_field_name("object")?, src, names).map(|b| (b, "class"))
-        } else if matches!(spelled(fun, src, names), Some(Binding::Include)) {
+        } else if matches!(
+            (&factory, spelled(fun, src, names)),
+            (Binding::Path, Some(Binding::Include))
+                | (Binding::LegacyUrl, Some(Binding::LegacyInclude))
+        ) {
             let arguments = children(arg.child_by_field_name("arguments")?).collect::<Vec<_>>();
             if let [single] = arguments.as_slice() {
                 py_string(*single, src)
@@ -127,6 +132,12 @@ fn path_site(
     } else {
         spelled(arg, src, names).map(|b| (b, "function"))
     };
+    // Legacy url() is admitted only as a literal include, not a view binding.
+    if matches!(factory, Binding::LegacyUrl)
+        && !matches!(target, Some((Binding::Module(_), "file")))
+    {
+        return None;
+    }
     let mut route = crate::web_routes::route(f, src, node, "django", "", path);
     route.name = path.into();
     route.qualified_name = format!("{}::route:{path}", f.path);
@@ -180,6 +191,8 @@ impl Bridge {
                         }
                         let b = match (module, name) {
                             (Some("django.urls"), "path" | "re_path") => Binding::Path,
+                            (Some("django.conf.urls"), "url") => Binding::LegacyUrl,
+                            (Some("django.conf.urls"), "include") => Binding::LegacyInclude,
                             (Some("django.urls"), "include") => Binding::Include,
                             (None, "django.urls") => Binding::Urls,
                             (Some(m), n) => Binding::Name(m.into(), n.into()),

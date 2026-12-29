@@ -1,0 +1,21 @@
+{
+  "upstream": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "upstreamTestFileSha256": "1627d502549b9ceafef84310977c4a925862ac429c689eb78621542aec84eb5a",
+  "baselineBinarySha256": "c02242843bc038bd9e5d7a9193182f9bcc1c4954de72391b51cf590f189196b8",
+  "candidateBinarySha256": "be313e6935fbb373612130ba191c9938e487aa4d4c53fbc413e1a864dbd9280f",
+  "originalFixtureSha256": "73991b6d9385575c765009904db8efca0c076f85c3a7f6814eed13ca62bc5f13",
+  "oldArchiveRepublishedFreshEquivalentThenNoop": 11,
+  "cases": {
+    "upstream_5935": {"dependents": [["urls.py"], [], ["urls.py"]], "incomingDepth2RootUrlconf": [true, false, true]},
+    "legacy_3_2_marker": {"dependents": [["urls.py"], [], ["urls.py"]], "incomingDepth2RootUrlconf": [true, false, true]},
+    "modern": {"dependents": [["urls.py"], ["urls.py"], ["urls.py"]], "incomingDepth2RootUrlconf": [true, true, true]},
+    "mixed_legacy_factory": {"dependents": [["urls.py"], [], []], "incomingDepth2RootUrlconf": [true, false, false]},
+    "mixed_modern_factory": {"dependents": [["urls.py"], [], []], "incomingDepth2RootUrlconf": [true, false, false]},
+    "missing_include_import": {"dependents": [["urls.py"], [], []], "incomingDepth2RootUrlconf": [true, false, false]},
+    "foreign_include": {"dependents": [["urls.py"], [], []], "incomingDepth2RootUrlconf": [true, false, false]},
+    "shadowed_include": {"dependents": [["urls.py"], [], []], "incomingDepth2RootUrlconf": [true, false, false]},
+    "shadowed_factory": {"dependents": [["urls.py"], [], []], "incomingDepth2RootUrlconf": [true, false, false]},
+    "bare_include": {"dependents": [[], [], []], "incomingDepth2RootUrlconf": [false, false, false]},
+    "missing_target": {"dependents": [[], [], []], "incomingDepth2RootUrlconf": [false, false, false]}
+  }
+}
