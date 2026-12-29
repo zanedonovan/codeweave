@@ -174,7 +174,7 @@ impl<'a> Local<'a> {
             .iter()
             .map(|p| self.checkout.relative(p))
             .collect::<Result<Vec<_>>>()?);
-        self.view.query(Some(&self.repo), "affected", args)
+        self.view.affected_local_compat(&self.repo, args)
     }
     pub(super) fn query(
         &self,

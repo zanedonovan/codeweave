@@ -143,6 +143,239 @@ fn checkout_requires_bound_root_revision_and_confines_an_absolute_affected_ident
     f.err(&["query", "unique", "-p", f.path()]);
 }
 #[test]
+fn affected_local_filter_matches_original_without_changing_native_archive_matching() {
+    let f = F::new(false);
+    let paths = [
+        "e2e/root.spec.ts",
+        "packages/web/e2e/a+b.spec.ts",
+        "packages/web/e2e/cart.spec.ts",
+        "packages/web/e2e/cart.spec.ts.extra.ts",
+        "packages/web/e2e/cart.ts",
+        "packages/web/e2e/nested/deep.spec.ts",
+        "packages/web/e2e/x.spec.ts",
+        "packages/web/e2e/xA.spec.ts",
+        "packages/web/not_e2e/faux.spec.ts",
+        "packages/web/unit/cart.spec.ts",
+    ];
+    for (i, path) in paths.iter().enumerate() {
+        let file = f.root.join(path);
+        fs::create_dir_all(file.parent().unwrap()).unwrap();
+        let prefix = "../".repeat(path.matches('/').count());
+        fs::write(
+            file,
+            format!(
+                "import {{ unique }} from '{prefix}src/util';\nexport function caller{i}() {{ return unique(); }}\n"
+            ),
+        )
+        .unwrap();
+    }
+    let orphan = "packages/web/e2e/orphan.spec.ts";
+    fs::write(
+        f.root.join(orphan),
+        "export function orphan() { return 0; }\n",
+    )
+    .unwrap();
+    f.ok(&["sync", f.path()]);
+    let query = |local: bool, pattern: Option<&str>| -> Value {
+        let mut args = vec!["affected", "src/util.ts", "--json"];
+        if local {
+            args.extend(["-p", f.path()]);
+        }
+        if let Some(pattern) = pattern {
+            args.extend(["--filter", pattern]);
+        }
+        let v: Value = serde_json::from_str(&f.ok(&args)).unwrap();
+        assert_eq!(v["totalDependentsTraversed"], paths.len() + 1);
+        assert_eq!(v["missingFiles"], json!([]));
+        assert_eq!(v["truncated"], false);
+        assert_eq!(v["repo"], "sample");
+        assert_eq!(v["revisions"]["sample"], v["revision"]);
+        assert!(!v["affectedTests"].as_array().unwrap().contains(&json!(orphan)));
+        v
+    };
+    let default = query(true, None);
+    assert_eq!(default, query(false, None));
+    assert_eq!(default, query(true, Some("")));
+    assert_eq!(query(false, Some(""))["affectedTests"], json!([]));
+
+    // Expected paths observed on the pinned original and main201's native CLI.
+    let cases = [
+        (
+            "e2e/*.spec.ts",
+            json!([
+                "e2e/root.spec.ts",
+                "packages/web/e2e/a+b.spec.ts",
+                "packages/web/e2e/cart.spec.ts",
+                "packages/web/e2e/cart.spec.ts.extra.ts",
+                "packages/web/e2e/x.spec.ts",
+                "packages/web/e2e/xA.spec.ts",
+                "packages/web/not_e2e/faux.spec.ts"
+            ]),
+            json!(["e2e/root.spec.ts"]),
+        ),
+        (
+            "cart.spec.ts",
+            json!([
+                "packages/web/e2e/cart.spec.ts",
+                "packages/web/e2e/cart.spec.ts.extra.ts",
+                "packages/web/unit/cart.spec.ts"
+            ]),
+            json!([]),
+        ),
+        (
+            "**/e2e/*.spec.ts",
+            json!([
+                "packages/web/e2e/a+b.spec.ts",
+                "packages/web/e2e/cart.spec.ts",
+                "packages/web/e2e/cart.spec.ts.extra.ts",
+                "packages/web/e2e/x.spec.ts",
+                "packages/web/e2e/xA.spec.ts"
+            ]),
+            json!([
+                "e2e/root.spec.ts",
+                "packages/web/e2e/a+b.spec.ts",
+                "packages/web/e2e/cart.spec.ts",
+                "packages/web/e2e/nested/deep.spec.ts",
+                "packages/web/e2e/x.spec.ts",
+                "packages/web/e2e/xA.spec.ts"
+            ]),
+        ),
+        ("e2e/root.spec.ts", json!(["e2e/root.spec.ts"]), json!(["e2e/root.spec.ts"])),
+        (
+            "e2e/x?.spec.ts",
+            json!(["packages/web/e2e/x.spec.ts"]),
+            json!([]),
+        ),
+        (
+            "e2e/a+b.spec.ts",
+            json!(["packages/web/e2e/a+b.spec.ts"]),
+            json!([]),
+        ),
+        ("missingDir/*.spec.ts", json!([]), json!([])),
+    ];
+    let store = cg_core::Store::open_read_only(&f.db).unwrap();
+    for (pattern, compat, archive) in cases {
+        let local = query(true, Some(pattern));
+        assert_eq!(local["affectedTests"], compat, "local {pattern}");
+        let native = query(false, Some(pattern));
+        assert_eq!(native["affectedTests"], archive, "native {pattern}");
+        assert_eq!(local["revision"], native["revision"]);
+        assert_eq!(
+            store
+                .query(
+                    Some("sample"),
+                    "affected",
+                    &json!({"files":["src/util.ts"], "filter":pattern})
+                )
+                .unwrap(),
+            native,
+            "native library query {pattern}"
+        );
+    }
+
+    // An indexed matching file is excluded when unreachable, included if it is
+    // itself the explicit changed identifier (the existing BFS seed behavior).
+    assert_eq!(
+        f.ok(&["affected", orphan, "-p", f.path(), "--filter", "e2e/*.spec.ts", "--quiet"]),
+        format!("{orphan}\n")
+    );
+    let mut child = f.cmd()
+        .args(["affected", "-p", f.path(), "--stdin", "--filter", "cart.spec.ts", "--quiet"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child.stdin.take().unwrap().write_all(b"./src/util.ts\n").unwrap();
+    let result = child.wait_with_output().unwrap();
+    assert!(result.status.success());
+    assert_eq!(
+        String::from_utf8(result.stdout).unwrap(),
+        concat!(
+            "packages/web/e2e/cart.spec.ts\n",
+            "packages/web/e2e/cart.spec.ts.extra.ts\n",
+            "packages/web/unit/cart.spec.ts\n"
+        )
+    );
+    let before = query(true, Some("e2e/*.spec.ts"));
+    fs::remove_file(f.root.join("src/util.ts")).unwrap();
+    fs::remove_file(f.root.join("e2e/root.spec.ts")).unwrap();
+    assert_eq!(query(true, Some("e2e/*.spec.ts")), before);
+    let foreign = f.root.with_file_name("foreign");
+    fs::create_dir_all(&foreign).unwrap();
+    f.err(&["affected", "src/util.ts", "-p", foreign.to_str().unwrap(), "--filter", "*"]);
+    f.err(&["affected", "../foreign/util.ts", "-p", f.path(), "--filter", "*"]);
+    f.err(&["affected", foreign.join("util.ts").to_str().unwrap(), "-p", f.path(), "--filter", "*"]);
+    for invalid in [
+        "?",
+        "a???",
+        "*??",
+        "**??",
+        "😀?",
+        "e2e/\n*",
+        &"a".repeat(4097),
+    ] {
+        f.err(&["affected", "src/util.ts", "-p", f.path(), "--filter", invalid]);
+    }
+}
+
+// This separate depth/frontier test was planned in the last execution call,
+// but that call was disconnected before confirmed execution. It is not tested.
+#[test]
+fn affected_local_filter_respects_transitive_depth_and_stops_at_matching_tests() {
+    let f = F::new(false);
+    for (path, body) in [
+        (
+            "packages/web/helper.ts",
+            "import { unique } from '../../src/util';\nexport function helper(){ return unique(); }\n",
+        ),
+        (
+            "packages/web/e2e/flow.spec.ts",
+            "import { helper } from '../helper';\nexport function flow(){ return helper(); }\n",
+        ),
+        (
+            "packages/web/e2e/downstream.spec.ts",
+            "import { flow } from './flow.spec';\nexport function downstream(){ return flow(); }\n",
+        ),
+    ] {
+        let file = f.root.join(path);
+        fs::create_dir_all(file.parent().unwrap()).unwrap();
+        fs::write(file, body).unwrap();
+    }
+    f.ok(&["sync", f.path()]);
+    let query = |depth: &str, filter: &str| -> Value {
+        serde_json::from_str(&f.ok(&[
+            "affected",
+            "src/util.ts",
+            "-p",
+            f.path(),
+            "--depth",
+            depth,
+            "--filter",
+            filter,
+            "--json",
+        ]))
+        .unwrap()
+    };
+    assert_eq!(query("1", "e2e/*.spec.ts")["affectedTests"], json!([]));
+    let depth_two = query("2", "e2e/*.spec.ts");
+    assert_eq!(
+        depth_two["affectedTests"],
+        json!(["packages/web/e2e/flow.spec.ts"])
+    );
+    assert_eq!(query("5", "e2e/*.spec.ts"), depth_two);
+    // Prove the downstream edge exists when flow.spec is not itself matched.
+    assert_eq!(query("2", "downstream.spec.ts")["affectedTests"], json!([]));
+    assert_eq!(
+        query("3", "downstream.spec.ts")["affectedTests"],
+        json!(["packages/web/e2e/downstream.spec.ts"])
+    );
+    assert_eq!(
+        query("5", "helper.ts")["affectedTests"],
+        json!(["packages/web/helper.ts"])
+    );
+}
+
+#[test]
 fn local_source_fails_closed_for_stale_unindexed_and_linked_files_even_if_bytes_match() {
     let f = F::new(false);
     let path = f.path();

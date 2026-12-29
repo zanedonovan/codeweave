@@ -352,12 +352,36 @@ impl ReadView<'_> {
         self.query_with_dynamic_inputs(repo, tool, args, None)
     }
 
+    /// Only the explicit, checkout-bound CLI invokes this typed local profile.
+    /// The caller validates and pins its checkout and normalizes changed identifiers.
+    /// Use the same read view, configuration guard, repository and revision envelope.
+    pub fn affected_local_compat(&self, repo: &str, args: &Value) -> Result<Value> {
+        self.query_impl(
+            Some(repo),
+            "affected",
+            args,
+            None,
+            crate::affected::FilterMode::LocalCompatibility,
+        )
+    }
+
     pub(crate) fn query_with_dynamic_inputs(
         &self,
         repo: Option<&str>,
         tool: &str,
         args: &Value,
         dynamic: Option<&mut DynamicInputs>,
+    ) -> Result<Value> {
+        self.query_impl(repo, tool, args, dynamic, crate::affected::FilterMode::Native)
+    }
+
+    fn query_impl(
+        &self,
+        repo: Option<&str>,
+        tool: &str,
+        args: &Value,
+        dynamic: Option<&mut DynamicInputs>,
+        affected_filter: crate::affected::FilterMode,
     ) -> Result<Value> {
         ensure!(args.is_object(), "tool arguments must be an object");
         let tx: &Connection = &self.transaction;
@@ -438,7 +462,7 @@ impl ReadView<'_> {
             }
             "symbol_uses" => crate::portal::sql::query(tx, &repo, &rev, args)?,
             "text_search" => crate::source_text::query(tx, &repo, args)?,
-            "affected" => crate::affected::affected(tx, &repo, args)?,
+            "affected" => crate::affected::affected(tx, &repo, args, affected_filter)?,
             "files" => file_list(tx, &repo, args)?,
             "status" => status(tx, &repo)?,
             "node" => node(tx, &repo, args)?,

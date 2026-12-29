@@ -1,11 +1,13 @@
 //! File-level impact is evidence from the indexed revision, not a coverage proof.
 use anyhow::{ensure, Context, Result};
-use globset::Glob;
+use globset::{Glob, GlobMatcher};
+use regex::{Regex, RegexBuilder};
 use rusqlite::{params, Connection};
 use serde_json::{json, Value};
 use std::collections::{BTreeSet, VecDeque};
 
 const PATH_LIMIT: usize = 4096;
+const COMPAT_FILTER_BYTES: usize = 4096;
 const FRONTIER_LIMIT: usize = 2048;
 pub(crate) const DEPENDENTS: &str = r#"
 SELECT DISTINCT src.path
@@ -57,7 +59,90 @@ pub(crate) fn test_name(path: &str) -> bool {
                 || name.ends_with("_test.py")
         }
 }
-pub(crate) fn affected(db: &Connection, repo: &str, a: &Value) -> Result<Value> {
+/// Only the explicit, checkout-bound CLI selects the original filter semantics.
+#[derive(Clone, Copy)]
+pub(crate) enum FilterMode {
+    Native,
+    LocalCompatibility,
+}
+
+enum TestFilter {
+    Native(GlobMatcher),
+    Upstream(Regex),
+}
+
+impl TestFilter {
+    fn compile(raw: Option<&str>, mode: FilterMode) -> Result<Option<Self>> {
+        match (raw, mode) {
+            (None, _) | (Some(""), FilterMode::LocalCompatibility) => Ok(None),
+            (Some(pattern), FilterMode::Native) => {
+                Ok(Some(Self::Native(Glob::new(pattern)?.compile_matcher())))
+            }
+            (Some(pattern), FilterMode::LocalCompatibility) => {
+                Ok(Some(Self::Upstream(upstream_filter(pattern)?)))
+            }
+        }
+    }
+
+    fn is_match(&self, path: &str) -> bool {
+        match self {
+            Self::Native(glob) => glob.is_match(path),
+            Self::Upstream(regex) => regex.is_match(path),
+        }
+    }
+}
+
+/// Pinned SpannerCG src/bin/codegraph.ts (0be8aa4), custom affected filter.
+/// The regexp is deliberately unanchored, and '?' keeps its upstream regexp
+/// quantifier meaning. Convert in one pass so escaped bytes and expansions
+/// are never interpreted again as input glob operators.
+fn upstream_filter(pattern: &str) -> Result<Regex> {
+    ensure!(
+        pattern.len() <= COMPAT_FILTER_BYTES && !pattern.chars().any(char::is_control),
+        "invalid or oversized compatibility filter"
+    );
+    let mut expression = String::new();
+    let mut chars = pattern.chars().peekable();
+    // JS disallows nested quantifiers: a literal allows '?' and then one
+    // lazy modifier; a converted wildcard is already quantified.
+    let mut questions_left = 0;
+    while let Some(c) = chars.next() {
+        match c {
+            '*' if chars.peek() == Some(&'*') => {
+                chars.next();
+                // JavaScript dot without the dotAll flag excludes these four characters.
+                expression.push_str(r"[^\n\r\u{2028}\u{2029}]+");
+                questions_left = 1;
+            }
+            '*' => {
+                expression.push_str("[^/]*");
+                questions_left = 1;
+            }
+            '?' => {
+                ensure!(questions_left > 0, "invalid compatibility filter quantifier");
+                expression.push('?');
+                questions_left -= 1;
+            }
+            '+' | '[' | ']' | '{' | '}' | '(' | ')' | '^' | '$' | '|' | '\\' | '.' => {
+                expression.push('\\');
+                expression.push(c);
+                questions_left = 2;
+            }
+            _ => {
+                expression.push(c);
+                // The original regex is not in Unicode mode: quantifying a
+                // surrogate pair would not agree with Rust scalar matching.
+                questions_left = if c.len_utf16() == 1 { 2 } else { 0 };
+            }
+        }
+    }
+    RegexBuilder::new(&expression)
+        .size_limit(1024 * 1024)
+        .build()
+        .context("invalid compatibility filter")
+}
+
+pub(crate) fn affected(db: &Connection, repo: &str, a: &Value, mode: FilterMode) -> Result<Value> {
     let paths = a
         .get("files")
         .and_then(Value::as_array)
@@ -72,13 +157,12 @@ pub(crate) fn affected(db: &Connection, repo: &str, a: &Value) -> Result<Value> 
         .transpose()?
         .unwrap_or(5);
     ensure!(depth <= 10, "depth exceeds 10");
-    let filter = a
-        .get("filter")
-        .map(|v| v.as_str().context("filter must be a glob"))
-        .transpose()?
-        .map(Glob::new)
-        .transpose()?
-        .map(|g| g.compile_matcher());
+    let filter = TestFilter::compile(
+        a.get("filter")
+            .map(|v| v.as_str().context("filter must be a glob"))
+            .transpose()?,
+        mode,
+    )?;
     let is_test = |path: &str| {
         filter
             .as_ref()

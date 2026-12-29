@@ -1,0 +1,54 @@
+{
+  "base_commit": "ce8146ff6ccd4af71eddc88dc2fbaf035553c211",
+  "tested_staged_tree": "203f1a2e385825504c2084df2437bb6296f687c8",
+  "candidate_sha256": "d4424257477921e2ef332949ffe1b93d5afdb0b3d9d0efcc90888ef887eeca0f",
+  "focused": {
+    "command": "cargo test --locked -p spannercg --test checkout_profile",
+    "return_code": 0,
+    "passed": 14,
+    "failed": 0,
+    "log_sha256": "2edee821aba3cf22a2c04e8bc08189c72108ee4ffe4fcfe7503e109e92dea3d8"
+  },
+  "mutation": {
+    "scope": "Change only explicit Local::affected to use the native ReadView::query dispatcher",
+    "command": "cargo test --locked -p spannercg --test checkout_profile affected_local_filter_respects_transitive_depth_and_stops_at_matching_tests -- --exact",
+    "return_code": 101,
+    "failed": 1,
+    "filtered_out": 13,
+    "assertion_left": [],
+    "assertion_right": [
+      "packages/web/e2e/flow.spec.ts"
+    ],
+    "mutant_binary_sha256": "b42f25e1169b8eb916732037b5eecd57b550f3358ee9a8f25633b55397827d58",
+    "log_sha256": "8826fb0b87afdf98bcca67a3cddf385812d26c67fe14912d1403a67ddfe3b8cd"
+  },
+  "stale_cache_restore_attempt": {
+    "source_restored": true,
+    "compiled": false,
+    "returned_mutant_binary": true,
+    "passed": 12,
+    "failed": 2,
+    "counted_as_success": false,
+    "log_sha256": "68ef418bec86011ad9fc0b4a86fcf1cbffb8b4df3fa743781ea21682efca5b95"
+  },
+  "restored_rebuild": {
+    "source_matches_staged_tree": true,
+    "fresh_mtime_forced_recompile": true,
+    "command": "cargo test --locked -p spannercg --test checkout_profile",
+    "return_code": 0,
+    "passed": 14,
+    "failed": 0,
+    "byte_identical_frozen_candidate": true,
+    "log_sha256": "0fd29def7e39450fedf46d59bc33fe29447edb16ea7039efa6894a96fa1fc541"
+  },
+  "actual_pair_receipt_sha256": "d01332c9e6bc0dc3b897644e2d3e58f07dfee9ca31b196e4129e0cce35ce133e",
+  "openspec_strict": {
+    "passed": 333,
+    "failed": 0,
+    "log_sha256": "e83878db609a7b2ecb29feab68f5b1e639328651731edd218da45264c92fa559"
+  },
+  "fresh_baseline_artifact": "unavailable after executor reset; prior main201 count observations are labeled historical",
+  "full_workspace_ci": "not run",
+  "whole_product_coverage_or_parity": "not established",
+  "independent_final_read_only_review": "approved code and observed evidence"
+}

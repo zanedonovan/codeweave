@@ -1,0 +1,327 @@
+{
+  "upstream_commit": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "upstream_source_sha256": "7cdde8c0722a624e65711eacfa1cfe007d81a3dbd6bcd04ae83b5d20e34f5a9f",
+  "upstream_dist_sha256": "00ba27da093ec1714182f3378382be3aafc58915104e3bf82ae5db083e69b188",
+  "baseline_declared_commit": "ce8146ff6ccd4af71eddc88dc2fbaf035553c211",
+  "baseline_sha256": null,
+  "baseline_mode": "historical observed counts only; no surviving raw before artifact",
+  "historical_lost_baseline_sha256": "be313e6935fbb373612130ba191c9938e487aa4d4c53fbc413e1a864dbd9280f",
+  "candidate_sha256": "d4424257477921e2ef332949ffe1b93d5afdb0b3d9d0efcc90888ef887eeca0f",
+  "patterns": [
+    {
+      "filter": null,
+      "totalDependentsTraversed": 10,
+      "historical_original_count": 10,
+      "historical_baseline_local_count": 10,
+      "historical_baseline_native_count": 10,
+      "original": [
+        "e2e/root.spec.ts",
+        "packages/web/e2e/a+b.spec.ts",
+        "packages/web/e2e/cart.spec.ts",
+        "packages/web/e2e/cart.spec.ts.extra.ts",
+        "packages/web/e2e/cart.ts",
+        "packages/web/e2e/nested/deep.spec.ts",
+        "packages/web/e2e/x.spec.ts",
+        "packages/web/e2e/xA.spec.ts",
+        "packages/web/not_e2e/faux.spec.ts",
+        "packages/web/unit/cart.spec.ts"
+      ],
+      "candidate_local": [
+        "e2e/root.spec.ts",
+        "packages/web/e2e/a+b.spec.ts",
+        "packages/web/e2e/cart.spec.ts",
+        "packages/web/e2e/cart.spec.ts.extra.ts",
+        "packages/web/e2e/cart.ts",
+        "packages/web/e2e/nested/deep.spec.ts",
+        "packages/web/e2e/x.spec.ts",
+        "packages/web/e2e/xA.spec.ts",
+        "packages/web/not_e2e/faux.spec.ts",
+        "packages/web/unit/cart.spec.ts"
+      ],
+      "candidate_native": [
+        "e2e/root.spec.ts",
+        "packages/web/e2e/a+b.spec.ts",
+        "packages/web/e2e/cart.spec.ts",
+        "packages/web/e2e/cart.spec.ts.extra.ts",
+        "packages/web/e2e/cart.ts",
+        "packages/web/e2e/nested/deep.spec.ts",
+        "packages/web/e2e/x.spec.ts",
+        "packages/web/e2e/xA.spec.ts",
+        "packages/web/not_e2e/faux.spec.ts",
+        "packages/web/unit/cart.spec.ts"
+      ]
+    },
+    {
+      "filter": "",
+      "totalDependentsTraversed": 10,
+      "historical_original_count": 10,
+      "historical_baseline_local_count": 0,
+      "historical_baseline_native_count": 0,
+      "original": [
+        "e2e/root.spec.ts",
+        "packages/web/e2e/a+b.spec.ts",
+        "packages/web/e2e/cart.spec.ts",
+        "packages/web/e2e/cart.spec.ts.extra.ts",
+        "packages/web/e2e/cart.ts",
+        "packages/web/e2e/nested/deep.spec.ts",
+        "packages/web/e2e/x.spec.ts",
+        "packages/web/e2e/xA.spec.ts",
+        "packages/web/not_e2e/faux.spec.ts",
+        "packages/web/unit/cart.spec.ts"
+      ],
+      "candidate_local": [
+        "e2e/root.spec.ts",
+        "packages/web/e2e/a+b.spec.ts",
+        "packages/web/e2e/cart.spec.ts",
+        "packages/web/e2e/cart.spec.ts.extra.ts",
+        "packages/web/e2e/cart.ts",
+        "packages/web/e2e/nested/deep.spec.ts",
+        "packages/web/e2e/x.spec.ts",
+        "packages/web/e2e/xA.spec.ts",
+        "packages/web/not_e2e/faux.spec.ts",
+        "packages/web/unit/cart.spec.ts"
+      ],
+      "candidate_native": []
+    },
+    {
+      "filter": "e2e/*.spec.ts",
+      "totalDependentsTraversed": 10,
+      "historical_original_count": 7,
+      "historical_baseline_local_count": 1,
+      "historical_baseline_native_count": 1,
+      "original": [
+        "e2e/root.spec.ts",
+        "packages/web/e2e/a+b.spec.ts",
+        "packages/web/e2e/cart.spec.ts",
+        "packages/web/e2e/cart.spec.ts.extra.ts",
+        "packages/web/e2e/x.spec.ts",
+        "packages/web/e2e/xA.spec.ts",
+        "packages/web/not_e2e/faux.spec.ts"
+      ],
+      "candidate_local": [
+        "e2e/root.spec.ts",
+        "packages/web/e2e/a+b.spec.ts",
+        "packages/web/e2e/cart.spec.ts",
+        "packages/web/e2e/cart.spec.ts.extra.ts",
+        "packages/web/e2e/x.spec.ts",
+        "packages/web/e2e/xA.spec.ts",
+        "packages/web/not_e2e/faux.spec.ts"
+      ],
+      "candidate_native": [
+        "e2e/root.spec.ts"
+      ]
+    },
+    {
+      "filter": "cart.spec.ts",
+      "totalDependentsTraversed": 10,
+      "historical_original_count": 3,
+      "historical_baseline_local_count": 0,
+      "historical_baseline_native_count": 0,
+      "original": [
+        "packages/web/e2e/cart.spec.ts",
+        "packages/web/e2e/cart.spec.ts.extra.ts",
+        "packages/web/unit/cart.spec.ts"
+      ],
+      "candidate_local": [
+        "packages/web/e2e/cart.spec.ts",
+        "packages/web/e2e/cart.spec.ts.extra.ts",
+        "packages/web/unit/cart.spec.ts"
+      ],
+      "candidate_native": []
+    },
+    {
+      "filter": "e2e/root.spec.ts",
+      "totalDependentsTraversed": 10,
+      "historical_original_count": 1,
+      "historical_baseline_local_count": 1,
+      "historical_baseline_native_count": 1,
+      "original": [
+        "e2e/root.spec.ts"
+      ],
+      "candidate_local": [
+        "e2e/root.spec.ts"
+      ],
+      "candidate_native": [
+        "e2e/root.spec.ts"
+      ]
+    },
+    {
+      "filter": "packages/web/unit/cart.spec.ts",
+      "totalDependentsTraversed": 10,
+      "historical_original_count": 1,
+      "historical_baseline_local_count": 1,
+      "historical_baseline_native_count": 1,
+      "original": [
+        "packages/web/unit/cart.spec.ts"
+      ],
+      "candidate_local": [
+        "packages/web/unit/cart.spec.ts"
+      ],
+      "candidate_native": [
+        "packages/web/unit/cart.spec.ts"
+      ]
+    },
+    {
+      "filter": "**/e2e/*.spec.ts",
+      "totalDependentsTraversed": 10,
+      "historical_original_count": 5,
+      "historical_baseline_local_count": 6,
+      "historical_baseline_native_count": 6,
+      "original": [
+        "packages/web/e2e/a+b.spec.ts",
+        "packages/web/e2e/cart.spec.ts",
+        "packages/web/e2e/cart.spec.ts.extra.ts",
+        "packages/web/e2e/x.spec.ts",
+        "packages/web/e2e/xA.spec.ts"
+      ],
+      "candidate_local": [
+        "packages/web/e2e/a+b.spec.ts",
+        "packages/web/e2e/cart.spec.ts",
+        "packages/web/e2e/cart.spec.ts.extra.ts",
+        "packages/web/e2e/x.spec.ts",
+        "packages/web/e2e/xA.spec.ts"
+      ],
+      "candidate_native": [
+        "e2e/root.spec.ts",
+        "packages/web/e2e/a+b.spec.ts",
+        "packages/web/e2e/cart.spec.ts",
+        "packages/web/e2e/nested/deep.spec.ts",
+        "packages/web/e2e/x.spec.ts",
+        "packages/web/e2e/xA.spec.ts"
+      ]
+    },
+    {
+      "filter": "e2e/x?.spec.ts",
+      "totalDependentsTraversed": 10,
+      "historical_original_count": 1,
+      "historical_baseline_local_count": 0,
+      "historical_baseline_native_count": 0,
+      "original": [
+        "packages/web/e2e/x.spec.ts"
+      ],
+      "candidate_local": [
+        "packages/web/e2e/x.spec.ts"
+      ],
+      "candidate_native": []
+    },
+    {
+      "filter": "e2e/a+b.spec.ts",
+      "totalDependentsTraversed": 10,
+      "historical_original_count": 1,
+      "historical_baseline_local_count": 0,
+      "historical_baseline_native_count": 0,
+      "original": [
+        "packages/web/e2e/a+b.spec.ts"
+      ],
+      "candidate_local": [
+        "packages/web/e2e/a+b.spec.ts"
+      ],
+      "candidate_native": []
+    },
+    {
+      "filter": "missingDir/*.spec.ts",
+      "totalDependentsTraversed": 10,
+      "historical_original_count": 0,
+      "historical_baseline_local_count": 0,
+      "historical_baseline_native_count": 0,
+      "original": [],
+      "candidate_local": [],
+      "candidate_native": []
+    },
+    {
+      "filter": "e2e/",
+      "totalDependentsTraversed": 10,
+      "historical_original_count": 9,
+      "historical_baseline_local_count": 0,
+      "historical_baseline_native_count": 0,
+      "original": [
+        "e2e/root.spec.ts",
+        "packages/web/e2e/a+b.spec.ts",
+        "packages/web/e2e/cart.spec.ts",
+        "packages/web/e2e/cart.spec.ts.extra.ts",
+        "packages/web/e2e/cart.ts",
+        "packages/web/e2e/nested/deep.spec.ts",
+        "packages/web/e2e/x.spec.ts",
+        "packages/web/e2e/xA.spec.ts",
+        "packages/web/not_e2e/faux.spec.ts"
+      ],
+      "candidate_local": [
+        "e2e/root.spec.ts",
+        "packages/web/e2e/a+b.spec.ts",
+        "packages/web/e2e/cart.spec.ts",
+        "packages/web/e2e/cart.spec.ts.extra.ts",
+        "packages/web/e2e/cart.ts",
+        "packages/web/e2e/nested/deep.spec.ts",
+        "packages/web/e2e/x.spec.ts",
+        "packages/web/e2e/xA.spec.ts",
+        "packages/web/not_e2e/faux.spec.ts"
+      ],
+      "candidate_native": []
+    },
+    {
+      "filter": "*.spec.ts",
+      "totalDependentsTraversed": 10,
+      "historical_original_count": 9,
+      "historical_baseline_local_count": 8,
+      "historical_baseline_native_count": 8,
+      "original": [
+        "e2e/root.spec.ts",
+        "packages/web/e2e/a+b.spec.ts",
+        "packages/web/e2e/cart.spec.ts",
+        "packages/web/e2e/cart.spec.ts.extra.ts",
+        "packages/web/e2e/nested/deep.spec.ts",
+        "packages/web/e2e/x.spec.ts",
+        "packages/web/e2e/xA.spec.ts",
+        "packages/web/not_e2e/faux.spec.ts",
+        "packages/web/unit/cart.spec.ts"
+      ],
+      "candidate_local": [
+        "e2e/root.spec.ts",
+        "packages/web/e2e/a+b.spec.ts",
+        "packages/web/e2e/cart.spec.ts",
+        "packages/web/e2e/cart.spec.ts.extra.ts",
+        "packages/web/e2e/nested/deep.spec.ts",
+        "packages/web/e2e/x.spec.ts",
+        "packages/web/e2e/xA.spec.ts",
+        "packages/web/not_e2e/faux.spec.ts",
+        "packages/web/unit/cart.spec.ts"
+      ],
+      "candidate_native": [
+        "e2e/root.spec.ts",
+        "packages/web/e2e/a+b.spec.ts",
+        "packages/web/e2e/cart.spec.ts",
+        "packages/web/e2e/nested/deep.spec.ts",
+        "packages/web/e2e/x.spec.ts",
+        "packages/web/e2e/xA.spec.ts",
+        "packages/web/not_e2e/faux.spec.ts",
+        "packages/web/unit/cart.spec.ts"
+      ]
+    }
+  ],
+  "controls": {
+    "stdin_quiet": [
+      "packages/web/e2e/cart.spec.ts",
+      "packages/web/e2e/cart.spec.ts.extra.ts",
+      "packages/web/unit/cart.spec.ts"
+    ],
+    "explicit_changed_orphan": "packages/web/e2e/orphan.spec.ts",
+    "invalid_filter_refusals": 7,
+    "foreign_scope_refusals": 3,
+    "deleted_identifiers_preserve_snapshot": true
+  },
+  "fixture_sha256": {
+    "e2e/root.spec.ts": "8d48009dec1612ee10fa8fc46d6813304106a83a434ad69e9b709ad31eff3273",
+    "packages/web/e2e/a+b.spec.ts": "5e8bac4f22185b21f06b908fff8d0cc75b336a81794a70abe5e9f1c09e52df23",
+    "packages/web/e2e/cart.spec.ts": "b6235abf7554195829d8b4aea1a8d08eb90ca734c150a10eaacfc410faf865d6",
+    "packages/web/e2e/cart.spec.ts.extra.ts": "563bcb5460a1a5950b7e007ee9a3d032092b2577b931cc215e17dff9dac9af07",
+    "packages/web/e2e/cart.ts": "e61124b234e8e5fa51cd1ea62c5f0cffd0d6f86b8d84612d6cfc6d4d74c225e8",
+    "packages/web/e2e/nested/deep.spec.ts": "b2c8fa913a11112d37ce652549f1ca98a108104591cf4bbf8abb4d6b540c0dcd",
+    "packages/web/e2e/orphan.spec.ts": "ba9b5da8b1a976ead80ee58e269f9e2519708bf1157d917c06912b124a4295cd",
+    "packages/web/e2e/x.spec.ts": "7e2d4dc503499be191c3be4ff08cc79008eed2395e18f9c57a505e8faa23a64a",
+    "packages/web/e2e/xA.spec.ts": "088cc74765f07a30adf9265139c25c677258041b6a8c0be0d24f5f531865b672",
+    "packages/web/not_e2e/faux.spec.ts": "f0d033ccefc545ea955aedcb4ee180c40d6a437cc8f7cdf05e7ce9392b30ed93",
+    "packages/web/unit/cart.spec.ts": "c5c10667b53b6cfccc4445127d4d5e15f1e96c3b98791d1bf632771717735ae1",
+    "src/pay.ts": "d3beaeb1b46136dd156e36b97cf559097138fe321152652fe2a3beec40f3f900"
+  },
+  "calls": 58
+}
