@@ -372,7 +372,81 @@ pub(crate) fn definitions(
     if !(symbol.contains("::") || symbol.contains('.')) {
         return Ok(Vec::new());
     }
-    execute("substr(qname,-length(?2)-2)='::'||?2 OR substr(qname,-length(?3)-2)='::'||?3")
+    let suffix = execute("substr(qname,-length(?2)-2)='::'||?2 OR substr(qname,-length(?3)-2)='::'||?3")?;
+    if !suffix.is_empty() {
+        return Ok(suffix);
+    }
+    let Some((path, leaf)) = python_package_function_path(db, repo, symbol)? else {
+        return Ok(suffix);
+    };
+    // Top-level ownership is proven by the exact indexed file and contains
+    // relation. The fallback is structural navigation, not import execution.
+    let sql = format!(
+        "SELECT data FROM node WHERE repo=?1 AND (path=?6 AND language='python' AND kind='function' AND name=?7 AND qname=?7 AND EXISTS(SELECT 1 FROM edge e JOIN node f ON f.repo=e.repo AND f.id=e.src WHERE e.repo=node.repo AND e.dst=node.id AND e.kind='contains' AND f.kind='file' AND f.path=node.path)){common}"
+    );
+    let mut st = db.prepare_cached(&sql)?;
+    let rows = st
+        .query_map(params![repo, symbol, alternate, file, line, path, leaf], |r| decode(r.get(0)?))?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    // Never choose a first declaration in an ambiguous module.
+    Ok(if rows.len() == 1 { rows } else { Vec::new() })
+}
+
+/// A dotted ordinary Python package/module/function spelling is eligible only
+/// if the selected indexed repository contains the exact regular-package
+/// chain and one unopposed ordinary .py module. No source or sys.path lookup.
+fn python_package_function_path<'a>(
+    db: &Connection,
+    repo: &str,
+    symbol: &'a str,
+) -> Result<Option<(String, &'a str)>> {
+    if symbol.len() > 4096 {
+        return Ok(None);
+    }
+    let parts: Vec<_> = symbol.split('.').collect();
+    let identifier = |part: &&str| {
+        let mut chars = part.chars();
+        chars
+            .next()
+            .is_some_and(|c| c == '_' || c.is_ascii_alphabetic())
+            && chars.all(|c| c == '_' || c.is_ascii_alphanumeric())
+    };
+    if !(3..=65).contains(&parts.len())
+        || !parts.iter().all(identifier)
+        || parts[parts.len() - 2] == "__init__"
+    {
+        return Ok(None);
+    }
+    let mut st = db.prepare_cached(
+        "SELECT EXISTS(SELECT 1 FROM file WHERE repo=?1 AND path=?2 AND (?3=0 OR language='python'))",
+    )?;
+    let mut held = |path: &str, python_only: bool| -> Result<bool> {
+        Ok(st.query_row(params![repo, path, python_only], |r| r.get(0))?)
+    };
+    let mut prefix = String::new();
+    for segment in &parts[..parts.len() - 2] {
+        if !prefix.is_empty() {
+            prefix.push('/');
+        }
+        prefix.push_str(segment);
+        if !held(&format!("{prefix}/__init__.py"), true)?
+            || held(&format!("{prefix}.py"), false)?
+            || held(&format!("{prefix}.pyi"), false)?
+            || held(&format!("{prefix}/__init__.pyi"), false)?
+        {
+            return Ok(None);
+        }
+    }
+    let module = parts[..parts.len() - 1].join("/");
+    let path = format!("{module}.py");
+    if !held(&path, true)?
+        || held(&format!("{module}.pyi"), false)?
+        || held(&format!("{module}/__init__.py"), false)?
+        || held(&format!("{module}/__init__.pyi"), false)?
+    {
+        return Ok(None);
+    }
+    Ok(Some((path, parts[parts.len() - 1])))
 }
 
 struct RustName<'a> {

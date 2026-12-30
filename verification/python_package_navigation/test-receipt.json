@@ -1,0 +1,61 @@
+{
+  "base_commit": "39a0252340535e294ace27ee2ac8da5c8681501b",
+  "base_tree": "28d0de6442c540897876f35eb9e8405d0deca649",
+  "tested_product_and_test_tree": "cdcc068a2c36bfceec7363a368954cca5230d999",
+  "original_pin": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "actual_main204_binary_sha256": "f253017bc6f84675f107914030f6632abab6a873b7fe3447f6147e696db6c8ed",
+  "candidate_binary_sha256": "929f31ddb3c7b27c42d146a6e7d2bd7ade65772fb07351bc228ea2cfc36f3734",
+  "actual_pair": {
+    "assertions_passed": 100,
+    "original_native_mcp_pairs": 26,
+    "native_cli_mcp_equal": 25,
+    "native_inventory_reads": 2,
+    "simple_before_actual_receipt": true,
+    "extended_old_raw_status": "lost in executor reset; fresh guard/collision original/candidate actual, no reconstructed raw baseline",
+    "raw_sha256": {
+      "main204-before.json": "8010e36d6b43766d8285a3860486b55fb1470f4a7b56440932c47e068dc24b5a",
+      "candidate-simple.json": "979d2d25509c7177e36083c0c8f24a166ae3141d33c0f27421857cb4e49661ab",
+      "candidate-guards.json": "b3b22970aca7ac3e784bb8e8db3936473682e994ca5ca323a0e9b85b4a5f108a",
+      "candidate-collision.json": "95fb1131735193c1b062267fe040a05985ea06ea490eadb549cee863b82d4aea"
+    },
+    "checker_log_sha256": "806594dee130d3e29f139c74d70e71780ae40ecabdd64ae79c62f550ff9eaee8"
+  },
+  "focused": {
+    "command": "cargo test --locked -p spannercg --test qualified_python_lookup",
+    "return_code": 0,
+    "passed": 3,
+    "failed": 0,
+    "build_jobs": 1,
+    "log_sha256": "8be254a28c0d3abc0eb4566c02c7f5087a18d8f9ce54921c2220ce5695305fe2"
+  },
+  "mutation": {
+    "change": "python_package_function_path input-length gate >4096 -> >0 disables all new nonempty fallback",
+    "command": "cargo test --locked -p spannercg --test qualified_python_lookup exact_regular_package_function_preserves_graph_and_controls -- --exact",
+    "return_code": 101,
+    "failed": 1,
+    "filtered_out": 2,
+    "assertion": "expected one exact definition, mutant nodes=[] (left 0, right 1)",
+    "mutant_binary_sha256": "1fb879ded27786aae94d07f6df5b6b3b0efeb21c040952001b01448364728f89",
+    "log_sha256": "968c9b5f215074ff1818ee35b6032e0f07fd0c4d44f5ec1a8d49bd7d053c9c67"
+  },
+  "restored": {
+    "source_matches_staged_tree": true,
+    "fresh_source_mtime": true,
+    "actual_cg_core_recompiled": true,
+    "return_code": 0,
+    "passed": 3,
+    "failed": 0,
+    "byte_identical_frozen_candidate": true,
+    "binary_sha256": "929f31ddb3c7b27c42d146a6e7d2bd7ade65772fb07351bc228ea2cfc36f3734",
+    "log_sha256": "7cc6eade1e4bdd3b3a7b7b27a33b05a805c1d8e26573ba15640bf73ed5d73d0b"
+  },
+  "whole_workspace_ci": "not run",
+  "unchanged_original_named_python_body_credit": "none; symbol-lookup.test.ts comments describe Python, named tests cover other qualifier modes",
+  "global_coverage_or_parity_or_token_savings": "not established",
+  "openspec_strict": {
+    "passed": 336,
+    "failed": 0,
+    "log_sha256": "c4395fb81fef2203a01ce78cc0494d1b37a69956cb6a1641c90b5369b841bd98"
+  },
+  "independent_final_read_only_review": "approved product and observed evidence"
+}

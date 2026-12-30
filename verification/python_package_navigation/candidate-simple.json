@@ -1,0 +1,1115 @@
+{
+  "nativeSha256": "929f31ddb3c7b27c42d146a6e7d2bd7ade65772fb07351bc228ea2cfc36f3734",
+  "upstreamSha256": "00ba27da093ec1714182f3378382be3aafc58915104e3bf82ae5db083e69b188",
+  "fixture": {
+    "pkg/__init__.py": "# ordinary package\n",
+    "pkg/handlers.py": "def persist(value: int) -> int:\n    return value + 1  # PKG_BODY\n",
+    "pkg/api.py": "from .handlers import persist\n\ndef serve(value: int) -> int:\n    return persist(value)\n",
+    "other/__init__.py": "# another ordinary package\n",
+    "other/handlers.py": "def persist(value: int) -> int:\n    return value + 2  # OTHER_BODY\n",
+    "other/api.py": "from .handlers import persist\n\ndef other_serve(value: int) -> int:\n    return persist(value)\n"
+  },
+  "native": {
+    "pkg-node": {
+      "ambiguous": false,
+      "nodes": [
+        {
+          "callees": {
+            "edges": [],
+            "nodes": [],
+            "truncated": false
+          },
+          "callers": {
+            "edges": [
+              {
+                "column": 22,
+                "from": {
+                  "id": "file:pkg/api.py",
+                  "repo": "proof"
+                },
+                "kind": "imports",
+                "line": 1,
+                "provenance": "heuristic",
+                "to": {
+                  "id": "function:310ff8c0953ddd075d28cdde45b00add",
+                  "repo": "proof"
+                }
+              },
+              {
+                "column": 11,
+                "from": {
+                  "id": "function:99ba33efe29b7bf35c4a4c0f82c0a37d",
+                  "repo": "proof"
+                },
+                "kind": "calls",
+                "line": 4,
+                "provenance": "heuristic",
+                "to": {
+                  "id": "function:310ff8c0953ddd075d28cdde45b00add",
+                  "repo": "proof"
+                }
+              }
+            ],
+            "nodes": [
+              {
+                "endLine": 5,
+                "filePath": "pkg/api.py",
+                "id": "file:pkg/api.py",
+                "kind": "file",
+                "language": "python",
+                "name": "api.py",
+                "qualifiedName": "pkg/api.py",
+                "repo": "proof",
+                "signature": null,
+                "startLine": 1
+              },
+              {
+                "endLine": 4,
+                "filePath": "pkg/api.py",
+                "id": "function:99ba33efe29b7bf35c4a4c0f82c0a37d",
+                "kind": "function",
+                "language": "python",
+                "name": "serve",
+                "qualifiedName": "serve",
+                "repo": "proof",
+                "signature": "(value: int) -> int",
+                "startLine": 3
+              }
+            ],
+            "truncated": false
+          },
+          "code": {
+            "available": true,
+            "byteTruncated": false,
+            "endLine": 2,
+            "origin": "indexedSnapshot",
+            "startLine": 1,
+            "text": "1\tdef persist(value: int) -> int:\n2\t    return value + 1  # PKG_BODY\n"
+          },
+          "endLine": 2,
+          "filePath": "pkg/handlers.py",
+          "id": "function:310ff8c0953ddd075d28cdde45b00add",
+          "kind": "function",
+          "language": "python",
+          "name": "persist",
+          "qualifiedName": "persist",
+          "repo": "proof",
+          "signature": "(value: int) -> int",
+          "startLine": 1
+        }
+      ],
+      "repo": "proof",
+      "revision": "cg1-ast:841ef8696911761217eed853b7dbd0cddd2829380c51aa859d0886a703a6965b",
+      "revisions": {
+        "proof": "cg1-ast:841ef8696911761217eed853b7dbd0cddd2829380c51aa859d0886a703a6965b"
+      },
+      "truncated": false
+    },
+    "other-node": {
+      "ambiguous": false,
+      "nodes": [
+        {
+          "callees": {
+            "edges": [],
+            "nodes": [],
+            "truncated": false
+          },
+          "callers": {
+            "edges": [
+              {
+                "column": 22,
+                "from": {
+                  "id": "file:other/api.py",
+                  "repo": "proof"
+                },
+                "kind": "imports",
+                "line": 1,
+                "provenance": "heuristic",
+                "to": {
+                  "id": "function:f74066fa382cb30e03af4ca0811b3c96",
+                  "repo": "proof"
+                }
+              },
+              {
+                "column": 11,
+                "from": {
+                  "id": "function:94be63c003fed9d69a254042ce8564f5",
+                  "repo": "proof"
+                },
+                "kind": "calls",
+                "line": 4,
+                "provenance": "heuristic",
+                "to": {
+                  "id": "function:f74066fa382cb30e03af4ca0811b3c96",
+                  "repo": "proof"
+                }
+              }
+            ],
+            "nodes": [
+              {
+                "endLine": 5,
+                "filePath": "other/api.py",
+                "id": "file:other/api.py",
+                "kind": "file",
+                "language": "python",
+                "name": "api.py",
+                "qualifiedName": "other/api.py",
+                "repo": "proof",
+                "signature": null,
+                "startLine": 1
+              },
+              {
+                "endLine": 4,
+                "filePath": "other/api.py",
+                "id": "function:94be63c003fed9d69a254042ce8564f5",
+                "kind": "function",
+                "language": "python",
+                "name": "other_serve",
+                "qualifiedName": "other_serve",
+                "repo": "proof",
+                "signature": "(value: int) -> int",
+                "startLine": 3
+              }
+            ],
+            "truncated": false
+          },
+          "code": {
+            "available": true,
+            "byteTruncated": false,
+            "endLine": 2,
+            "origin": "indexedSnapshot",
+            "startLine": 1,
+            "text": "1\tdef persist(value: int) -> int:\n2\t    return value + 2  # OTHER_BODY\n"
+          },
+          "endLine": 2,
+          "filePath": "other/handlers.py",
+          "id": "function:f74066fa382cb30e03af4ca0811b3c96",
+          "kind": "function",
+          "language": "python",
+          "name": "persist",
+          "qualifiedName": "persist",
+          "repo": "proof",
+          "signature": "(value: int) -> int",
+          "startLine": 1
+        }
+      ],
+      "repo": "proof",
+      "revision": "cg1-ast:841ef8696911761217eed853b7dbd0cddd2829380c51aa859d0886a703a6965b",
+      "revisions": {
+        "proof": "cg1-ast:841ef8696911761217eed853b7dbd0cddd2829380c51aa859d0886a703a6965b"
+      },
+      "truncated": false
+    },
+    "pkg-callers": {
+      "edges": [
+        {
+          "column": 22,
+          "from": {
+            "id": "file:pkg/api.py",
+            "repo": "proof"
+          },
+          "kind": "imports",
+          "line": 1,
+          "provenance": "heuristic",
+          "to": {
+            "id": "function:310ff8c0953ddd075d28cdde45b00add",
+            "repo": "proof"
+          }
+        },
+        {
+          "column": 11,
+          "from": {
+            "id": "function:99ba33efe29b7bf35c4a4c0f82c0a37d",
+            "repo": "proof"
+          },
+          "kind": "calls",
+          "line": 4,
+          "provenance": "heuristic",
+          "to": {
+            "id": "function:310ff8c0953ddd075d28cdde45b00add",
+            "repo": "proof"
+          }
+        }
+      ],
+      "meaning": "static indexed evidence; absence is not proof of no runtime dependency",
+      "nodes": [
+        {
+          "depth": 1,
+          "endLine": 5,
+          "filePath": "pkg/api.py",
+          "id": "file:pkg/api.py",
+          "kind": "file",
+          "language": "python",
+          "name": "api.py",
+          "qualifiedName": "pkg/api.py",
+          "repo": "proof",
+          "signature": null,
+          "startLine": 1
+        },
+        {
+          "depth": 1,
+          "endLine": 4,
+          "filePath": "pkg/api.py",
+          "id": "function:99ba33efe29b7bf35c4a4c0f82c0a37d",
+          "kind": "function",
+          "language": "python",
+          "name": "serve",
+          "qualifiedName": "serve",
+          "repo": "proof",
+          "signature": "(value: int) -> int",
+          "startLine": 3
+        }
+      ],
+      "repo": "proof",
+      "revision": "cg1-ast:841ef8696911761217eed853b7dbd0cddd2829380c51aa859d0886a703a6965b",
+      "revisions": {
+        "proof": "cg1-ast:841ef8696911761217eed853b7dbd0cddd2829380c51aa859d0886a703a6965b"
+      },
+      "root": {
+        "endLine": 2,
+        "filePath": "pkg/handlers.py",
+        "id": "function:310ff8c0953ddd075d28cdde45b00add",
+        "kind": "function",
+        "language": "python",
+        "name": "persist",
+        "qualifiedName": "persist",
+        "repo": "proof",
+        "signature": "(value: int) -> int",
+        "startLine": 1
+      },
+      "truncated": false
+    },
+    "other-callers": {
+      "edges": [
+        {
+          "column": 22,
+          "from": {
+            "id": "file:other/api.py",
+            "repo": "proof"
+          },
+          "kind": "imports",
+          "line": 1,
+          "provenance": "heuristic",
+          "to": {
+            "id": "function:f74066fa382cb30e03af4ca0811b3c96",
+            "repo": "proof"
+          }
+        },
+        {
+          "column": 11,
+          "from": {
+            "id": "function:94be63c003fed9d69a254042ce8564f5",
+            "repo": "proof"
+          },
+          "kind": "calls",
+          "line": 4,
+          "provenance": "heuristic",
+          "to": {
+            "id": "function:f74066fa382cb30e03af4ca0811b3c96",
+            "repo": "proof"
+          }
+        }
+      ],
+      "meaning": "static indexed evidence; absence is not proof of no runtime dependency",
+      "nodes": [
+        {
+          "depth": 1,
+          "endLine": 5,
+          "filePath": "other/api.py",
+          "id": "file:other/api.py",
+          "kind": "file",
+          "language": "python",
+          "name": "api.py",
+          "qualifiedName": "other/api.py",
+          "repo": "proof",
+          "signature": null,
+          "startLine": 1
+        },
+        {
+          "depth": 1,
+          "endLine": 4,
+          "filePath": "other/api.py",
+          "id": "function:94be63c003fed9d69a254042ce8564f5",
+          "kind": "function",
+          "language": "python",
+          "name": "other_serve",
+          "qualifiedName": "other_serve",
+          "repo": "proof",
+          "signature": "(value: int) -> int",
+          "startLine": 3
+        }
+      ],
+      "repo": "proof",
+      "revision": "cg1-ast:841ef8696911761217eed853b7dbd0cddd2829380c51aa859d0886a703a6965b",
+      "revisions": {
+        "proof": "cg1-ast:841ef8696911761217eed853b7dbd0cddd2829380c51aa859d0886a703a6965b"
+      },
+      "root": {
+        "endLine": 2,
+        "filePath": "other/handlers.py",
+        "id": "function:f74066fa382cb30e03af4ca0811b3c96",
+        "kind": "function",
+        "language": "python",
+        "name": "persist",
+        "qualifiedName": "persist",
+        "repo": "proof",
+        "signature": "(value: int) -> int",
+        "startLine": 1
+      },
+      "truncated": false
+    },
+    "pkg-impact": {
+      "edges": [
+        {
+          "column": 22,
+          "from": {
+            "id": "file:pkg/api.py",
+            "repo": "proof"
+          },
+          "kind": "imports",
+          "line": 1,
+          "provenance": "heuristic",
+          "to": {
+            "id": "function:310ff8c0953ddd075d28cdde45b00add",
+            "repo": "proof"
+          }
+        },
+        {
+          "column": 11,
+          "from": {
+            "id": "function:99ba33efe29b7bf35c4a4c0f82c0a37d",
+            "repo": "proof"
+          },
+          "kind": "calls",
+          "line": 4,
+          "provenance": "heuristic",
+          "to": {
+            "id": "function:310ff8c0953ddd075d28cdde45b00add",
+            "repo": "proof"
+          }
+        }
+      ],
+      "meaning": "static indexed evidence; absence is not proof of no runtime dependency",
+      "nodes": [
+        {
+          "depth": 1,
+          "endLine": 5,
+          "filePath": "pkg/api.py",
+          "id": "file:pkg/api.py",
+          "kind": "file",
+          "language": "python",
+          "name": "api.py",
+          "qualifiedName": "pkg/api.py",
+          "repo": "proof",
+          "signature": null,
+          "startLine": 1
+        },
+        {
+          "depth": 1,
+          "endLine": 4,
+          "filePath": "pkg/api.py",
+          "id": "function:99ba33efe29b7bf35c4a4c0f82c0a37d",
+          "kind": "function",
+          "language": "python",
+          "name": "serve",
+          "qualifiedName": "serve",
+          "repo": "proof",
+          "signature": "(value: int) -> int",
+          "startLine": 3
+        }
+      ],
+      "repo": "proof",
+      "revision": "cg1-ast:841ef8696911761217eed853b7dbd0cddd2829380c51aa859d0886a703a6965b",
+      "revisions": {
+        "proof": "cg1-ast:841ef8696911761217eed853b7dbd0cddd2829380c51aa859d0886a703a6965b"
+      },
+      "root": {
+        "endLine": 2,
+        "filePath": "pkg/handlers.py",
+        "id": "function:310ff8c0953ddd075d28cdde45b00add",
+        "kind": "function",
+        "language": "python",
+        "name": "persist",
+        "qualifiedName": "persist",
+        "repo": "proof",
+        "signature": "(value: int) -> int",
+        "startLine": 1
+      },
+      "truncated": false
+    },
+    "missing-node": {
+      "ambiguous": false,
+      "nodes": [],
+      "repo": "proof",
+      "revision": "cg1-ast:841ef8696911761217eed853b7dbd0cddd2829380c51aa859d0886a703a6965b",
+      "revisions": {
+        "proof": "cg1-ast:841ef8696911761217eed853b7dbd0cddd2829380c51aa859d0886a703a6965b"
+      },
+      "truncated": false
+    },
+    "bare-node": {
+      "ambiguous": true,
+      "nodes": [
+        {
+          "code": {
+            "available": true,
+            "byteTruncated": false,
+            "endLine": 2,
+            "origin": "indexedSnapshot",
+            "startLine": 1,
+            "text": "1\tdef persist(value: int) -> int:\n2\t    return value + 2  # OTHER_BODY\n"
+          },
+          "endLine": 2,
+          "filePath": "other/handlers.py",
+          "id": "function:f74066fa382cb30e03af4ca0811b3c96",
+          "kind": "function",
+          "language": "python",
+          "name": "persist",
+          "qualifiedName": "persist",
+          "repo": "proof",
+          "signature": "(value: int) -> int",
+          "startLine": 1
+        },
+        {
+          "code": {
+            "available": true,
+            "byteTruncated": false,
+            "endLine": 2,
+            "origin": "indexedSnapshot",
+            "startLine": 1,
+            "text": "1\tdef persist(value: int) -> int:\n2\t    return value + 1  # PKG_BODY\n"
+          },
+          "endLine": 2,
+          "filePath": "pkg/handlers.py",
+          "id": "function:310ff8c0953ddd075d28cdde45b00add",
+          "kind": "function",
+          "language": "python",
+          "name": "persist",
+          "qualifiedName": "persist",
+          "repo": "proof",
+          "signature": "(value: int) -> int",
+          "startLine": 1
+        }
+      ],
+      "note": "Multiple symbols named \"persist\"; pass a file or line to select a definition.",
+      "repo": "proof",
+      "revision": "cg1-ast:841ef8696911761217eed853b7dbd0cddd2829380c51aa859d0886a703a6965b",
+      "revisions": {
+        "proof": "cg1-ast:841ef8696911761217eed853b7dbd0cddd2829380c51aa859d0886a703a6965b"
+      },
+      "truncated": false
+    },
+    "pinned-node": {
+      "ambiguous": false,
+      "nodes": [
+        {
+          "callees": {
+            "edges": [],
+            "nodes": [],
+            "truncated": false
+          },
+          "callers": {
+            "edges": [
+              {
+                "column": 22,
+                "from": {
+                  "id": "file:pkg/api.py",
+                  "repo": "proof"
+                },
+                "kind": "imports",
+                "line": 1,
+                "provenance": "heuristic",
+                "to": {
+                  "id": "function:310ff8c0953ddd075d28cdde45b00add",
+                  "repo": "proof"
+                }
+              },
+              {
+                "column": 11,
+                "from": {
+                  "id": "function:99ba33efe29b7bf35c4a4c0f82c0a37d",
+                  "repo": "proof"
+                },
+                "kind": "calls",
+                "line": 4,
+                "provenance": "heuristic",
+                "to": {
+                  "id": "function:310ff8c0953ddd075d28cdde45b00add",
+                  "repo": "proof"
+                }
+              }
+            ],
+            "nodes": [
+              {
+                "endLine": 5,
+                "filePath": "pkg/api.py",
+                "id": "file:pkg/api.py",
+                "kind": "file",
+                "language": "python",
+                "name": "api.py",
+                "qualifiedName": "pkg/api.py",
+                "repo": "proof",
+                "signature": null,
+                "startLine": 1
+              },
+              {
+                "endLine": 4,
+                "filePath": "pkg/api.py",
+                "id": "function:99ba33efe29b7bf35c4a4c0f82c0a37d",
+                "kind": "function",
+                "language": "python",
+                "name": "serve",
+                "qualifiedName": "serve",
+                "repo": "proof",
+                "signature": "(value: int) -> int",
+                "startLine": 3
+              }
+            ],
+            "truncated": false
+          },
+          "code": {
+            "available": true,
+            "byteTruncated": false,
+            "endLine": 2,
+            "origin": "indexedSnapshot",
+            "startLine": 1,
+            "text": "1\tdef persist(value: int) -> int:\n2\t    return value + 1  # PKG_BODY\n"
+          },
+          "endLine": 2,
+          "filePath": "pkg/handlers.py",
+          "id": "function:310ff8c0953ddd075d28cdde45b00add",
+          "kind": "function",
+          "language": "python",
+          "name": "persist",
+          "qualifiedName": "persist",
+          "repo": "proof",
+          "signature": "(value: int) -> int",
+          "startLine": 1
+        }
+      ],
+      "repo": "proof",
+      "revision": "cg1-ast:841ef8696911761217eed853b7dbd0cddd2829380c51aa859d0886a703a6965b",
+      "revisions": {
+        "proof": "cg1-ast:841ef8696911761217eed853b7dbd0cddd2829380c51aa859d0886a703a6965b"
+      },
+      "truncated": false
+    }
+  },
+  "original": {
+    "pkg-node": "**persist** (function)\n\n**Location:** pkg/handlers.py:1\n**Signature:** `(value: int) -> int`\n\n```python\n1\tdef persist(value: int) -> int:\n2\t    return value + 1  # PKG_BODY\n```\n**Trail \u2014 spannercg_node any of these to follow it (no Read needed)**\n**Called by \u2190** serve (pkg/api.py:3), api.py (pkg/api.py:1)",
+    "other-node": "**persist** (function)\n\n**Location:** other/handlers.py:1\n**Signature:** `(value: int) -> int`\n\n```python\n1\tdef persist(value: int) -> int:\n2\t    return value + 2  # OTHER_BODY\n```\n**Trail \u2014 spannercg_node any of these to follow it (no Read needed)**\n**Called by \u2190** other_serve (other/api.py:3), api.py (other/api.py:1)",
+    "pkg-callers": "**Callers of pkg.handlers.persist (2 found)**\n\n- serve (function) - pkg/api.py:3\n- api.py (file) - pkg/api.py:1 \u2014 via import",
+    "other-callers": "**Callers of other.handlers.persist (2 found)**\n\n- other_serve (function) - other/api.py:3\n- api.py (file) - other/api.py:1 \u2014 via import",
+    "pkg-impact": "**Impact: \"pkg.handlers.persist\" affects 3 symbols**\n\n**pkg/handlers.py:**\npersist:1\n\n**pkg/api.py:**\nserve:3, api.py:1\n",
+    "missing-node": "Symbol \"missing.handlers.persist\" not found in the codebase",
+    "bare-node": "**2 definitions named \"persist\"**\nReturning 2 in full \u2014 pick the one you need (no Read required).\n\n**persist** (function)\n\n**Location:** other/handlers.py:1\n**Signature:** `(value: int) -> int`\n\n```python\n1\tdef persist(value: int) -> int:\n2\t    return value + 2  # OTHER_BODY\n```\n**Trail \u2014 spannercg_node any of these to follow it (no Read needed)**\n**Called by \u2190** other_serve (other/api.py:3), api.py (other/api.py:1)\n\n---\n\n**persist** (function)\n\n**Location:** pkg/handlers.py:1\n**Signature:** `(value: int) -> int`\n\n```python\n1\tdef persist(value: int) -> int:\n2\t    return value + 1  # PKG_BODY\n```\n**Trail \u2014 spannercg_node any of these to follow it (no Read needed)**\n**Called by \u2190** serve (pkg/api.py:3), api.py (pkg/api.py:1)",
+    "pinned-node": "**persist** (function)\n\n**Location:** pkg/handlers.py:1\n**Signature:** `(value: int) -> int`\n\n```python\n1\tdef persist(value: int) -> int:\n2\t    return value + 1  # PKG_BODY\n```\n**Trail \u2014 spannercg_node any of these to follow it (no Read needed)**\n**Called by \u2190** serve (pkg/api.py:3), api.py (pkg/api.py:1)"
+  },
+  "nativeCLI": {
+    "pkg-node": {
+      "ambiguous": false,
+      "nodes": [
+        {
+          "callees": {
+            "edges": [],
+            "nodes": [],
+            "truncated": false
+          },
+          "callers": {
+            "edges": [
+              {
+                "column": 22,
+                "from": {
+                  "id": "file:pkg/api.py",
+                  "repo": "proof"
+                },
+                "kind": "imports",
+                "line": 1,
+                "provenance": "heuristic",
+                "to": {
+                  "id": "function:310ff8c0953ddd075d28cdde45b00add",
+                  "repo": "proof"
+                }
+              },
+              {
+                "column": 11,
+                "from": {
+                  "id": "function:99ba33efe29b7bf35c4a4c0f82c0a37d",
+                  "repo": "proof"
+                },
+                "kind": "calls",
+                "line": 4,
+                "provenance": "heuristic",
+                "to": {
+                  "id": "function:310ff8c0953ddd075d28cdde45b00add",
+                  "repo": "proof"
+                }
+              }
+            ],
+            "nodes": [
+              {
+                "endLine": 5,
+                "filePath": "pkg/api.py",
+                "id": "file:pkg/api.py",
+                "kind": "file",
+                "language": "python",
+                "name": "api.py",
+                "qualifiedName": "pkg/api.py",
+                "repo": "proof",
+                "signature": null,
+                "startLine": 1
+              },
+              {
+                "endLine": 4,
+                "filePath": "pkg/api.py",
+                "id": "function:99ba33efe29b7bf35c4a4c0f82c0a37d",
+                "kind": "function",
+                "language": "python",
+                "name": "serve",
+                "qualifiedName": "serve",
+                "repo": "proof",
+                "signature": "(value: int) -> int",
+                "startLine": 3
+              }
+            ],
+            "truncated": false
+          },
+          "code": {
+            "available": true,
+            "byteTruncated": false,
+            "endLine": 2,
+            "origin": "indexedSnapshot",
+            "startLine": 1,
+            "text": "1\tdef persist(value: int) -> int:\n2\t    return value + 1  # PKG_BODY\n"
+          },
+          "endLine": 2,
+          "filePath": "pkg/handlers.py",
+          "id": "function:310ff8c0953ddd075d28cdde45b00add",
+          "kind": "function",
+          "language": "python",
+          "name": "persist",
+          "qualifiedName": "persist",
+          "repo": "proof",
+          "signature": "(value: int) -> int",
+          "startLine": 1
+        }
+      ],
+      "repo": "proof",
+      "revision": "cg1-ast:841ef8696911761217eed853b7dbd0cddd2829380c51aa859d0886a703a6965b",
+      "revisions": {
+        "proof": "cg1-ast:841ef8696911761217eed853b7dbd0cddd2829380c51aa859d0886a703a6965b"
+      },
+      "truncated": false
+    },
+    "other-node": {
+      "ambiguous": false,
+      "nodes": [
+        {
+          "callees": {
+            "edges": [],
+            "nodes": [],
+            "truncated": false
+          },
+          "callers": {
+            "edges": [
+              {
+                "column": 22,
+                "from": {
+                  "id": "file:other/api.py",
+                  "repo": "proof"
+                },
+                "kind": "imports",
+                "line": 1,
+                "provenance": "heuristic",
+                "to": {
+                  "id": "function:f74066fa382cb30e03af4ca0811b3c96",
+                  "repo": "proof"
+                }
+              },
+              {
+                "column": 11,
+                "from": {
+                  "id": "function:94be63c003fed9d69a254042ce8564f5",
+                  "repo": "proof"
+                },
+                "kind": "calls",
+                "line": 4,
+                "provenance": "heuristic",
+                "to": {
+                  "id": "function:f74066fa382cb30e03af4ca0811b3c96",
+                  "repo": "proof"
+                }
+              }
+            ],
+            "nodes": [
+              {
+                "endLine": 5,
+                "filePath": "other/api.py",
+                "id": "file:other/api.py",
+                "kind": "file",
+                "language": "python",
+                "name": "api.py",
+                "qualifiedName": "other/api.py",
+                "repo": "proof",
+                "signature": null,
+                "startLine": 1
+              },
+              {
+                "endLine": 4,
+                "filePath": "other/api.py",
+                "id": "function:94be63c003fed9d69a254042ce8564f5",
+                "kind": "function",
+                "language": "python",
+                "name": "other_serve",
+                "qualifiedName": "other_serve",
+                "repo": "proof",
+                "signature": "(value: int) -> int",
+                "startLine": 3
+              }
+            ],
+            "truncated": false
+          },
+          "code": {
+            "available": true,
+            "byteTruncated": false,
+            "endLine": 2,
+            "origin": "indexedSnapshot",
+            "startLine": 1,
+            "text": "1\tdef persist(value: int) -> int:\n2\t    return value + 2  # OTHER_BODY\n"
+          },
+          "endLine": 2,
+          "filePath": "other/handlers.py",
+          "id": "function:f74066fa382cb30e03af4ca0811b3c96",
+          "kind": "function",
+          "language": "python",
+          "name": "persist",
+          "qualifiedName": "persist",
+          "repo": "proof",
+          "signature": "(value: int) -> int",
+          "startLine": 1
+        }
+      ],
+      "repo": "proof",
+      "revision": "cg1-ast:841ef8696911761217eed853b7dbd0cddd2829380c51aa859d0886a703a6965b",
+      "revisions": {
+        "proof": "cg1-ast:841ef8696911761217eed853b7dbd0cddd2829380c51aa859d0886a703a6965b"
+      },
+      "truncated": false
+    },
+    "missing-node": {
+      "ambiguous": false,
+      "nodes": [],
+      "repo": "proof",
+      "revision": "cg1-ast:841ef8696911761217eed853b7dbd0cddd2829380c51aa859d0886a703a6965b",
+      "revisions": {
+        "proof": "cg1-ast:841ef8696911761217eed853b7dbd0cddd2829380c51aa859d0886a703a6965b"
+      },
+      "truncated": false
+    },
+    "bare-node": {
+      "ambiguous": true,
+      "nodes": [
+        {
+          "code": {
+            "available": true,
+            "byteTruncated": false,
+            "endLine": 2,
+            "origin": "indexedSnapshot",
+            "startLine": 1,
+            "text": "1\tdef persist(value: int) -> int:\n2\t    return value + 2  # OTHER_BODY\n"
+          },
+          "endLine": 2,
+          "filePath": "other/handlers.py",
+          "id": "function:f74066fa382cb30e03af4ca0811b3c96",
+          "kind": "function",
+          "language": "python",
+          "name": "persist",
+          "qualifiedName": "persist",
+          "repo": "proof",
+          "signature": "(value: int) -> int",
+          "startLine": 1
+        },
+        {
+          "code": {
+            "available": true,
+            "byteTruncated": false,
+            "endLine": 2,
+            "origin": "indexedSnapshot",
+            "startLine": 1,
+            "text": "1\tdef persist(value: int) -> int:\n2\t    return value + 1  # PKG_BODY\n"
+          },
+          "endLine": 2,
+          "filePath": "pkg/handlers.py",
+          "id": "function:310ff8c0953ddd075d28cdde45b00add",
+          "kind": "function",
+          "language": "python",
+          "name": "persist",
+          "qualifiedName": "persist",
+          "repo": "proof",
+          "signature": "(value: int) -> int",
+          "startLine": 1
+        }
+      ],
+      "note": "Multiple symbols named \"persist\"; pass a file or line to select a definition.",
+      "repo": "proof",
+      "revision": "cg1-ast:841ef8696911761217eed853b7dbd0cddd2829380c51aa859d0886a703a6965b",
+      "revisions": {
+        "proof": "cg1-ast:841ef8696911761217eed853b7dbd0cddd2829380c51aa859d0886a703a6965b"
+      },
+      "truncated": false
+    },
+    "pinned-node": {
+      "ambiguous": false,
+      "nodes": [
+        {
+          "callees": {
+            "edges": [],
+            "nodes": [],
+            "truncated": false
+          },
+          "callers": {
+            "edges": [
+              {
+                "column": 22,
+                "from": {
+                  "id": "file:pkg/api.py",
+                  "repo": "proof"
+                },
+                "kind": "imports",
+                "line": 1,
+                "provenance": "heuristic",
+                "to": {
+                  "id": "function:310ff8c0953ddd075d28cdde45b00add",
+                  "repo": "proof"
+                }
+              },
+              {
+                "column": 11,
+                "from": {
+                  "id": "function:99ba33efe29b7bf35c4a4c0f82c0a37d",
+                  "repo": "proof"
+                },
+                "kind": "calls",
+                "line": 4,
+                "provenance": "heuristic",
+                "to": {
+                  "id": "function:310ff8c0953ddd075d28cdde45b00add",
+                  "repo": "proof"
+                }
+              }
+            ],
+            "nodes": [
+              {
+                "endLine": 5,
+                "filePath": "pkg/api.py",
+                "id": "file:pkg/api.py",
+                "kind": "file",
+                "language": "python",
+                "name": "api.py",
+                "qualifiedName": "pkg/api.py",
+                "repo": "proof",
+                "signature": null,
+                "startLine": 1
+              },
+              {
+                "endLine": 4,
+                "filePath": "pkg/api.py",
+                "id": "function:99ba33efe29b7bf35c4a4c0f82c0a37d",
+                "kind": "function",
+                "language": "python",
+                "name": "serve",
+                "qualifiedName": "serve",
+                "repo": "proof",
+                "signature": "(value: int) -> int",
+                "startLine": 3
+              }
+            ],
+            "truncated": false
+          },
+          "code": {
+            "available": true,
+            "byteTruncated": false,
+            "endLine": 2,
+            "origin": "indexedSnapshot",
+            "startLine": 1,
+            "text": "1\tdef persist(value: int) -> int:\n2\t    return value + 1  # PKG_BODY\n"
+          },
+          "endLine": 2,
+          "filePath": "pkg/handlers.py",
+          "id": "function:310ff8c0953ddd075d28cdde45b00add",
+          "kind": "function",
+          "language": "python",
+          "name": "persist",
+          "qualifiedName": "persist",
+          "repo": "proof",
+          "signature": "(value: int) -> int",
+          "startLine": 1
+        }
+      ],
+      "repo": "proof",
+      "revision": "cg1-ast:841ef8696911761217eed853b7dbd0cddd2829380c51aa859d0886a703a6965b",
+      "revisions": {
+        "proof": "cg1-ast:841ef8696911761217eed853b7dbd0cddd2829380c51aa859d0886a703a6965b"
+      },
+      "truncated": false
+    },
+    "pkg-callers": {
+      "edges": [
+        {
+          "column": 22,
+          "from": {
+            "id": "file:pkg/api.py",
+            "repo": "proof"
+          },
+          "kind": "imports",
+          "line": 1,
+          "provenance": "heuristic",
+          "to": {
+            "id": "function:310ff8c0953ddd075d28cdde45b00add",
+            "repo": "proof"
+          }
+        },
+        {
+          "column": 11,
+          "from": {
+            "id": "function:99ba33efe29b7bf35c4a4c0f82c0a37d",
+            "repo": "proof"
+          },
+          "kind": "calls",
+          "line": 4,
+          "provenance": "heuristic",
+          "to": {
+            "id": "function:310ff8c0953ddd075d28cdde45b00add",
+            "repo": "proof"
+          }
+        }
+      ],
+      "meaning": "static indexed evidence; absence is not proof of no runtime dependency",
+      "nodes": [
+        {
+          "depth": 1,
+          "endLine": 5,
+          "filePath": "pkg/api.py",
+          "id": "file:pkg/api.py",
+          "kind": "file",
+          "language": "python",
+          "name": "api.py",
+          "qualifiedName": "pkg/api.py",
+          "repo": "proof",
+          "signature": null,
+          "startLine": 1
+        },
+        {
+          "depth": 1,
+          "endLine": 4,
+          "filePath": "pkg/api.py",
+          "id": "function:99ba33efe29b7bf35c4a4c0f82c0a37d",
+          "kind": "function",
+          "language": "python",
+          "name": "serve",
+          "qualifiedName": "serve",
+          "repo": "proof",
+          "signature": "(value: int) -> int",
+          "startLine": 3
+        }
+      ],
+      "repo": "proof",
+      "revision": "cg1-ast:841ef8696911761217eed853b7dbd0cddd2829380c51aa859d0886a703a6965b",
+      "revisions": {
+        "proof": "cg1-ast:841ef8696911761217eed853b7dbd0cddd2829380c51aa859d0886a703a6965b"
+      },
+      "root": {
+        "endLine": 2,
+        "filePath": "pkg/handlers.py",
+        "id": "function:310ff8c0953ddd075d28cdde45b00add",
+        "kind": "function",
+        "language": "python",
+        "name": "persist",
+        "qualifiedName": "persist",
+        "repo": "proof",
+        "signature": "(value: int) -> int",
+        "startLine": 1
+      },
+      "truncated": false
+    },
+    "pkg-impact": {
+      "edges": [
+        {
+          "column": 22,
+          "from": {
+            "id": "file:pkg/api.py",
+            "repo": "proof"
+          },
+          "kind": "imports",
+          "line": 1,
+          "provenance": "heuristic",
+          "to": {
+            "id": "function:310ff8c0953ddd075d28cdde45b00add",
+            "repo": "proof"
+          }
+        },
+        {
+          "column": 11,
+          "from": {
+            "id": "function:99ba33efe29b7bf35c4a4c0f82c0a37d",
+            "repo": "proof"
+          },
+          "kind": "calls",
+          "line": 4,
+          "provenance": "heuristic",
+          "to": {
+            "id": "function:310ff8c0953ddd075d28cdde45b00add",
+            "repo": "proof"
+          }
+        }
+      ],
+      "meaning": "static indexed evidence; absence is not proof of no runtime dependency",
+      "nodes": [
+        {
+          "depth": 1,
+          "endLine": 5,
+          "filePath": "pkg/api.py",
+          "id": "file:pkg/api.py",
+          "kind": "file",
+          "language": "python",
+          "name": "api.py",
+          "qualifiedName": "pkg/api.py",
+          "repo": "proof",
+          "signature": null,
+          "startLine": 1
+        },
+        {
+          "depth": 1,
+          "endLine": 4,
+          "filePath": "pkg/api.py",
+          "id": "function:99ba33efe29b7bf35c4a4c0f82c0a37d",
+          "kind": "function",
+          "language": "python",
+          "name": "serve",
+          "qualifiedName": "serve",
+          "repo": "proof",
+          "signature": "(value: int) -> int",
+          "startLine": 3
+        }
+      ],
+      "repo": "proof",
+      "revision": "cg1-ast:841ef8696911761217eed853b7dbd0cddd2829380c51aa859d0886a703a6965b",
+      "revisions": {
+        "proof": "cg1-ast:841ef8696911761217eed853b7dbd0cddd2829380c51aa859d0886a703a6965b"
+      },
+      "root": {
+        "endLine": 2,
+        "filePath": "pkg/handlers.py",
+        "id": "function:310ff8c0953ddd075d28cdde45b00add",
+        "kind": "function",
+        "language": "python",
+        "name": "persist",
+        "qualifiedName": "persist",
+        "repo": "proof",
+        "signature": "(value: int) -> int",
+        "startLine": 1
+      },
+      "truncated": false
+    }
+  }
+}

@@ -102,6 +102,8 @@ All examples use the repository selected by `--repo` or `SPANNERCG_REPO`.
 
 Literal search is single-line, 3 Unicode characters minimum, 256 UTF-8 bytes maximum. `--path` is an exact file or directory prefix, not a glob. An embedded SQLite FTS5 trigram index selects candidates; the matcher verifies original lines and reports original-case content, one-based line numbers and zero-based UTF-8 byte spans. Results are limited to 1–100 lines and scans to 256 candidate files/16 MiB. Check `truncated` and `indexedSourceFiles`; an empty result from a limited or metadata-only index does not prove a string is absent. This is not Zoekt, a regex engine, or a token-savings benchmark.
 
+Dotted Python package-module function names such as pkg.handlers.persist use an exact indexed regular-package path after existing declared symbol identities miss. This structural navigation requires the indexed __init__.py package chain and a unique top-level function in the ordinary module file; namespace/src-layout aliases, initializer modules and competing indexed module/package/stub paths are withheld. It does not evaluate Python imports or runtime search order.
+
 Reflection, dependency injection, runtime routing and incomplete compiler indexes can hide real callers. `truncated` indicates a known limit, not a guarantee of graph completeness when false. See [verification](../verification/README.md) for corpus-specific measurements and counterexamples.
 
 ### Repository-local graph inspection

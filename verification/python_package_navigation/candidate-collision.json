@@ -1,0 +1,560 @@
+{
+  "nativeSha256": "929f31ddb3c7b27c42d146a6e7d2bd7ade65772fb07351bc228ea2cfc36f3734",
+  "upstreamSha256": "00ba27da093ec1714182f3378382be3aafc58915104e3bf82ae5db083e69b188",
+  "fixture": {
+    "pkg/__init__.py": "# ordinary package\n",
+    "pkg/handlers.py": "def persist(value: int) -> int:\n    return value + 1  # PKG_BODY\n\ndef outer():\n    def nested():\n        return 3  # NESTED_FN\n    return nested()\n\nclass Session:\n    def request(self):\n        return 4  # CLASS_METHOD\n",
+    "other/__init__.py": "# another ordinary package\n",
+    "other/handlers.py": "def persist(value: int) -> int:\n    return value + 2  # OTHER_BODY\n",
+    "app/__init__.py": "# explicit nested root package\n",
+    "app/pkg/__init__.py": "# nested package\n",
+    "app/pkg/handlers.py": "def persist(value: int) -> int:\n    return value + 3  # APP_BODY\n",
+    "namespace/handlers.py": "def persist(value: int) -> int:\n    return value + 4  # NAMESPACE_BODY\n",
+    "src/packaged/__init__.py": "# src-layout package\n",
+    "src/packaged/handlers.py": "def persist(value: int) -> int:\n    return value + 5  # SRC_BODY\n",
+    "collision.py": "class pkg:\n    class handlers:\n        def persist(self):\n            return 9  # EXACT_QNAME\n"
+  },
+  "native": {
+    "exact-precedence": {
+      "ambiguous": false,
+      "nodes": [
+        {
+          "callees": {
+            "edges": [],
+            "nodes": [],
+            "truncated": false
+          },
+          "callers": {
+            "edges": [],
+            "nodes": [],
+            "truncated": false
+          },
+          "code": {
+            "available": true,
+            "byteTruncated": false,
+            "endLine": 4,
+            "origin": "indexedSnapshot",
+            "startLine": 3,
+            "text": "3\t        def persist(self):\n4\t            return 9  # EXACT_QNAME\n"
+          },
+          "endLine": 4,
+          "filePath": "collision.py",
+          "id": "method:2ca7afdf683af5cde82c1c1e40bea0a8",
+          "kind": "method",
+          "language": "python",
+          "name": "persist",
+          "qualifiedName": "pkg::handlers::persist",
+          "repo": "proof",
+          "signature": "(self)",
+          "startLine": 3
+        }
+      ],
+      "repo": "proof",
+      "revision": "cg1-ast:1f0b86ffcbedd469b08dcb26d4bfeb6b7553c8bb63274d37c4e6ec59b5a35b21",
+      "revisions": {
+        "proof": "cg1-ast:1f0b86ffcbedd469b08dcb26d4bfeb6b7553c8bb63274d37c4e6ec59b5a35b21"
+      },
+      "truncated": false
+    },
+    "exact-method-pinned": {
+      "ambiguous": false,
+      "nodes": [
+        {
+          "callees": {
+            "edges": [],
+            "nodes": [],
+            "truncated": false
+          },
+          "callers": {
+            "edges": [],
+            "nodes": [],
+            "truncated": false
+          },
+          "code": {
+            "available": true,
+            "byteTruncated": false,
+            "endLine": 4,
+            "origin": "indexedSnapshot",
+            "startLine": 3,
+            "text": "3\t        def persist(self):\n4\t            return 9  # EXACT_QNAME\n"
+          },
+          "endLine": 4,
+          "filePath": "collision.py",
+          "id": "method:2ca7afdf683af5cde82c1c1e40bea0a8",
+          "kind": "method",
+          "language": "python",
+          "name": "persist",
+          "qualifiedName": "pkg::handlers::persist",
+          "repo": "proof",
+          "signature": "(self)",
+          "startLine": 3
+        }
+      ],
+      "repo": "proof",
+      "revision": "cg1-ast:1f0b86ffcbedd469b08dcb26d4bfeb6b7553c8bb63274d37c4e6ec59b5a35b21",
+      "revisions": {
+        "proof": "cg1-ast:1f0b86ffcbedd469b08dcb26d4bfeb6b7553c8bb63274d37c4e6ec59b5a35b21"
+      },
+      "truncated": false
+    },
+    "module-file-pinned": {
+      "ambiguous": false,
+      "nodes": [
+        {
+          "callees": {
+            "edges": [],
+            "nodes": [],
+            "truncated": false
+          },
+          "callers": {
+            "edges": [],
+            "nodes": [],
+            "truncated": false
+          },
+          "code": {
+            "available": true,
+            "byteTruncated": false,
+            "endLine": 2,
+            "origin": "indexedSnapshot",
+            "startLine": 1,
+            "text": "1\tdef persist(value: int) -> int:\n2\t    return value + 1  # PKG_BODY\n"
+          },
+          "endLine": 2,
+          "filePath": "pkg/handlers.py",
+          "id": "function:310ff8c0953ddd075d28cdde45b00add",
+          "kind": "function",
+          "language": "python",
+          "name": "persist",
+          "qualifiedName": "persist",
+          "repo": "proof",
+          "signature": "(value: int) -> int",
+          "startLine": 1
+        }
+      ],
+      "repo": "proof",
+      "revision": "cg1-ast:1f0b86ffcbedd469b08dcb26d4bfeb6b7553c8bb63274d37c4e6ec59b5a35b21",
+      "revisions": {
+        "proof": "cg1-ast:1f0b86ffcbedd469b08dcb26d4bfeb6b7553c8bb63274d37c4e6ec59b5a35b21"
+      },
+      "truncated": false
+    },
+    "bare-symbol": {
+      "ambiguous": true,
+      "nodes": [
+        {
+          "code": {
+            "available": true,
+            "byteTruncated": false,
+            "endLine": 2,
+            "origin": "indexedSnapshot",
+            "startLine": 1,
+            "text": "1\tdef persist(value: int) -> int:\n2\t    return value + 3  # APP_BODY\n"
+          },
+          "endLine": 2,
+          "filePath": "app/pkg/handlers.py",
+          "id": "function:e84258a9203c63c1303340cf02b8cf8e",
+          "kind": "function",
+          "language": "python",
+          "name": "persist",
+          "qualifiedName": "persist",
+          "repo": "proof",
+          "signature": "(value: int) -> int",
+          "startLine": 1
+        },
+        {
+          "code": {
+            "available": true,
+            "byteTruncated": false,
+            "endLine": 4,
+            "origin": "indexedSnapshot",
+            "startLine": 3,
+            "text": "3\t        def persist(self):\n4\t            return 9  # EXACT_QNAME\n"
+          },
+          "endLine": 4,
+          "filePath": "collision.py",
+          "id": "method:2ca7afdf683af5cde82c1c1e40bea0a8",
+          "kind": "method",
+          "language": "python",
+          "name": "persist",
+          "qualifiedName": "pkg::handlers::persist",
+          "repo": "proof",
+          "signature": "(self)",
+          "startLine": 3
+        },
+        {
+          "code": {
+            "available": true,
+            "byteTruncated": false,
+            "endLine": 2,
+            "origin": "indexedSnapshot",
+            "startLine": 1,
+            "text": "1\tdef persist(value: int) -> int:\n2\t    return value + 4  # NAMESPACE_BODY\n"
+          },
+          "endLine": 2,
+          "filePath": "namespace/handlers.py",
+          "id": "function:2de09abc3996500ab15b358cede12221",
+          "kind": "function",
+          "language": "python",
+          "name": "persist",
+          "qualifiedName": "persist",
+          "repo": "proof",
+          "signature": "(value: int) -> int",
+          "startLine": 1
+        },
+        {
+          "code": {
+            "available": true,
+            "byteTruncated": false,
+            "endLine": 2,
+            "origin": "indexedSnapshot",
+            "startLine": 1,
+            "text": "1\tdef persist(value: int) -> int:\n2\t    return value + 2  # OTHER_BODY\n"
+          },
+          "endLine": 2,
+          "filePath": "other/handlers.py",
+          "id": "function:f74066fa382cb30e03af4ca0811b3c96",
+          "kind": "function",
+          "language": "python",
+          "name": "persist",
+          "qualifiedName": "persist",
+          "repo": "proof",
+          "signature": "(value: int) -> int",
+          "startLine": 1
+        },
+        {
+          "code": {
+            "available": true,
+            "byteTruncated": false,
+            "endLine": 2,
+            "origin": "indexedSnapshot",
+            "startLine": 1,
+            "text": "1\tdef persist(value: int) -> int:\n2\t    return value + 1  # PKG_BODY\n"
+          },
+          "endLine": 2,
+          "filePath": "pkg/handlers.py",
+          "id": "function:310ff8c0953ddd075d28cdde45b00add",
+          "kind": "function",
+          "language": "python",
+          "name": "persist",
+          "qualifiedName": "persist",
+          "repo": "proof",
+          "signature": "(value: int) -> int",
+          "startLine": 1
+        },
+        {
+          "code": {
+            "available": true,
+            "byteTruncated": false,
+            "endLine": 2,
+            "origin": "indexedSnapshot",
+            "startLine": 1,
+            "text": "1\tdef persist(value: int) -> int:\n2\t    return value + 5  # SRC_BODY\n"
+          },
+          "endLine": 2,
+          "filePath": "src/packaged/handlers.py",
+          "id": "function:1f54726413f3092aea962a17d71ad97b",
+          "kind": "function",
+          "language": "python",
+          "name": "persist",
+          "qualifiedName": "persist",
+          "repo": "proof",
+          "signature": "(value: int) -> int",
+          "startLine": 1
+        }
+      ],
+      "note": "Multiple symbols named \"persist\"; pass a file or line to select a definition.",
+      "repo": "proof",
+      "revision": "cg1-ast:1f0b86ffcbedd469b08dcb26d4bfeb6b7553c8bb63274d37c4e6ec59b5a35b21",
+      "revisions": {
+        "proof": "cg1-ast:1f0b86ffcbedd469b08dcb26d4bfeb6b7553c8bb63274d37c4e6ec59b5a35b21"
+      },
+      "truncated": false
+    }
+  },
+  "original": {
+    "exact-precedence": "**persist** (method)\n\n**Location:** collision.py:3\n**Signature:** `(self)`\n\n```python\n3\t        def persist(self):\n4\t            return 9  # EXACT_QNAME\n```",
+    "exact-method-pinned": "**persist** (method)\n\n**Location:** collision.py:3\n**Signature:** `(self)`\n\n```python\n3\t        def persist(self):\n4\t            return 9  # EXACT_QNAME\n```",
+    "module-file-pinned": "**persist** (method)\n\n**Location:** collision.py:3\n**Signature:** `(self)`\n\n```python\n3\t        def persist(self):\n4\t            return 9  # EXACT_QNAME\n```",
+    "bare-symbol": "**6 definitions named \"persist\"**\nReturning 6 in full \u2014 pick the one you need (no Read required).\n\n**persist** (function)\n\n**Location:** app/pkg/handlers.py:1\n**Signature:** `(value: int) -> int`\n\n```python\n1\tdef persist(value: int) -> int:\n2\t    return value + 3  # APP_BODY\n```\n\n---\n\n**persist** (method)\n\n**Location:** collision.py:3\n**Signature:** `(self)`\n\n```python\n3\t        def persist(self):\n4\t            return 9  # EXACT_QNAME\n```\n\n---\n\n**persist** (function)\n\n**Location:** namespace/handlers.py:1\n**Signature:** `(value: int) -> int`\n\n```python\n1\tdef persist(value: int) -> int:\n2\t    return value + 4  # NAMESPACE_BODY\n```\n\n---\n\n**persist** (function)\n\n**Location:** other/handlers.py:1\n**Signature:** `(value: int) -> int`\n\n```python\n1\tdef persist(value: int) -> int:\n2\t    return value + 2  # OTHER_BODY\n```\n\n---\n\n**persist** (function)\n\n**Location:** pkg/handlers.py:1\n**Signature:** `(value: int) -> int`\n\n```python\n1\tdef persist(value: int) -> int:\n2\t    return value + 1  # PKG_BODY\n```\n\n---\n\n**persist** (function)\n\n**Location:** src/packaged/handlers.py:1\n**Signature:** `(value: int) -> int`\n\n```python\n1\tdef persist(value: int) -> int:\n2\t    return value + 5  # SRC_BODY\n```"
+  },
+  "nativeCLI": {
+    "exact-precedence": {
+      "ambiguous": false,
+      "nodes": [
+        {
+          "callees": {
+            "edges": [],
+            "nodes": [],
+            "truncated": false
+          },
+          "callers": {
+            "edges": [],
+            "nodes": [],
+            "truncated": false
+          },
+          "code": {
+            "available": true,
+            "byteTruncated": false,
+            "endLine": 4,
+            "origin": "indexedSnapshot",
+            "startLine": 3,
+            "text": "3\t        def persist(self):\n4\t            return 9  # EXACT_QNAME\n"
+          },
+          "endLine": 4,
+          "filePath": "collision.py",
+          "id": "method:2ca7afdf683af5cde82c1c1e40bea0a8",
+          "kind": "method",
+          "language": "python",
+          "name": "persist",
+          "qualifiedName": "pkg::handlers::persist",
+          "repo": "proof",
+          "signature": "(self)",
+          "startLine": 3
+        }
+      ],
+      "repo": "proof",
+      "revision": "cg1-ast:1f0b86ffcbedd469b08dcb26d4bfeb6b7553c8bb63274d37c4e6ec59b5a35b21",
+      "revisions": {
+        "proof": "cg1-ast:1f0b86ffcbedd469b08dcb26d4bfeb6b7553c8bb63274d37c4e6ec59b5a35b21"
+      },
+      "truncated": false
+    },
+    "exact-method-pinned": {
+      "ambiguous": false,
+      "nodes": [
+        {
+          "callees": {
+            "edges": [],
+            "nodes": [],
+            "truncated": false
+          },
+          "callers": {
+            "edges": [],
+            "nodes": [],
+            "truncated": false
+          },
+          "code": {
+            "available": true,
+            "byteTruncated": false,
+            "endLine": 4,
+            "origin": "indexedSnapshot",
+            "startLine": 3,
+            "text": "3\t        def persist(self):\n4\t            return 9  # EXACT_QNAME\n"
+          },
+          "endLine": 4,
+          "filePath": "collision.py",
+          "id": "method:2ca7afdf683af5cde82c1c1e40bea0a8",
+          "kind": "method",
+          "language": "python",
+          "name": "persist",
+          "qualifiedName": "pkg::handlers::persist",
+          "repo": "proof",
+          "signature": "(self)",
+          "startLine": 3
+        }
+      ],
+      "repo": "proof",
+      "revision": "cg1-ast:1f0b86ffcbedd469b08dcb26d4bfeb6b7553c8bb63274d37c4e6ec59b5a35b21",
+      "revisions": {
+        "proof": "cg1-ast:1f0b86ffcbedd469b08dcb26d4bfeb6b7553c8bb63274d37c4e6ec59b5a35b21"
+      },
+      "truncated": false
+    },
+    "module-file-pinned": {
+      "ambiguous": false,
+      "nodes": [
+        {
+          "callees": {
+            "edges": [],
+            "nodes": [],
+            "truncated": false
+          },
+          "callers": {
+            "edges": [],
+            "nodes": [],
+            "truncated": false
+          },
+          "code": {
+            "available": true,
+            "byteTruncated": false,
+            "endLine": 2,
+            "origin": "indexedSnapshot",
+            "startLine": 1,
+            "text": "1\tdef persist(value: int) -> int:\n2\t    return value + 1  # PKG_BODY\n"
+          },
+          "endLine": 2,
+          "filePath": "pkg/handlers.py",
+          "id": "function:310ff8c0953ddd075d28cdde45b00add",
+          "kind": "function",
+          "language": "python",
+          "name": "persist",
+          "qualifiedName": "persist",
+          "repo": "proof",
+          "signature": "(value: int) -> int",
+          "startLine": 1
+        }
+      ],
+      "repo": "proof",
+      "revision": "cg1-ast:1f0b86ffcbedd469b08dcb26d4bfeb6b7553c8bb63274d37c4e6ec59b5a35b21",
+      "revisions": {
+        "proof": "cg1-ast:1f0b86ffcbedd469b08dcb26d4bfeb6b7553c8bb63274d37c4e6ec59b5a35b21"
+      },
+      "truncated": false
+    },
+    "bare-symbol": {
+      "ambiguous": true,
+      "nodes": [
+        {
+          "code": {
+            "available": true,
+            "byteTruncated": false,
+            "endLine": 2,
+            "origin": "indexedSnapshot",
+            "startLine": 1,
+            "text": "1\tdef persist(value: int) -> int:\n2\t    return value + 3  # APP_BODY\n"
+          },
+          "endLine": 2,
+          "filePath": "app/pkg/handlers.py",
+          "id": "function:e84258a9203c63c1303340cf02b8cf8e",
+          "kind": "function",
+          "language": "python",
+          "name": "persist",
+          "qualifiedName": "persist",
+          "repo": "proof",
+          "signature": "(value: int) -> int",
+          "startLine": 1
+        },
+        {
+          "code": {
+            "available": true,
+            "byteTruncated": false,
+            "endLine": 4,
+            "origin": "indexedSnapshot",
+            "startLine": 3,
+            "text": "3\t        def persist(self):\n4\t            return 9  # EXACT_QNAME\n"
+          },
+          "endLine": 4,
+          "filePath": "collision.py",
+          "id": "method:2ca7afdf683af5cde82c1c1e40bea0a8",
+          "kind": "method",
+          "language": "python",
+          "name": "persist",
+          "qualifiedName": "pkg::handlers::persist",
+          "repo": "proof",
+          "signature": "(self)",
+          "startLine": 3
+        },
+        {
+          "code": {
+            "available": true,
+            "byteTruncated": false,
+            "endLine": 2,
+            "origin": "indexedSnapshot",
+            "startLine": 1,
+            "text": "1\tdef persist(value: int) -> int:\n2\t    return value + 4  # NAMESPACE_BODY\n"
+          },
+          "endLine": 2,
+          "filePath": "namespace/handlers.py",
+          "id": "function:2de09abc3996500ab15b358cede12221",
+          "kind": "function",
+          "language": "python",
+          "name": "persist",
+          "qualifiedName": "persist",
+          "repo": "proof",
+          "signature": "(value: int) -> int",
+          "startLine": 1
+        },
+        {
+          "code": {
+            "available": true,
+            "byteTruncated": false,
+            "endLine": 2,
+            "origin": "indexedSnapshot",
+            "startLine": 1,
+            "text": "1\tdef persist(value: int) -> int:\n2\t    return value + 2  # OTHER_BODY\n"
+          },
+          "endLine": 2,
+          "filePath": "other/handlers.py",
+          "id": "function:f74066fa382cb30e03af4ca0811b3c96",
+          "kind": "function",
+          "language": "python",
+          "name": "persist",
+          "qualifiedName": "persist",
+          "repo": "proof",
+          "signature": "(value: int) -> int",
+          "startLine": 1
+        },
+        {
+          "code": {
+            "available": true,
+            "byteTruncated": false,
+            "endLine": 2,
+            "origin": "indexedSnapshot",
+            "startLine": 1,
+            "text": "1\tdef persist(value: int) -> int:\n2\t    return value + 1  # PKG_BODY\n"
+          },
+          "endLine": 2,
+          "filePath": "pkg/handlers.py",
+          "id": "function:310ff8c0953ddd075d28cdde45b00add",
+          "kind": "function",
+          "language": "python",
+          "name": "persist",
+          "qualifiedName": "persist",
+          "repo": "proof",
+          "signature": "(value: int) -> int",
+          "startLine": 1
+        },
+        {
+          "code": {
+            "available": true,
+            "byteTruncated": false,
+            "endLine": 2,
+            "origin": "indexedSnapshot",
+            "startLine": 1,
+            "text": "1\tdef persist(value: int) -> int:\n2\t    return value + 5  # SRC_BODY\n"
+          },
+          "endLine": 2,
+          "filePath": "src/packaged/handlers.py",
+          "id": "function:1f54726413f3092aea962a17d71ad97b",
+          "kind": "function",
+          "language": "python",
+          "name": "persist",
+          "qualifiedName": "persist",
+          "repo": "proof",
+          "signature": "(value: int) -> int",
+          "startLine": 1
+        }
+      ],
+      "note": "Multiple symbols named \"persist\"; pass a file or line to select a definition.",
+      "repo": "proof",
+      "revision": "cg1-ast:1f0b86ffcbedd469b08dcb26d4bfeb6b7553c8bb63274d37c4e6ec59b5a35b21",
+      "revisions": {
+        "proof": "cg1-ast:1f0b86ffcbedd469b08dcb26d4bfeb6b7553c8bb63274d37c4e6ec59b5a35b21"
+      },
+      "truncated": false
+    }
+  },
+  "inventory": {
+    "files": [
+      "app/__init__.py",
+      "app/pkg/__init__.py",
+      "app/pkg/handlers.py",
+      "collision.py",
+      "namespace/handlers.py",
+      "other/__init__.py",
+      "other/handlers.py",
+      "pkg/__init__.py",
+      "pkg/handlers.py",
+      "src/packaged/__init__.py",
+      "src/packaged/handlers.py"
+    ],
+    "format": "flat",
+    "repo": "proof",
+    "revision": "cg1-ast:1f0b86ffcbedd469b08dcb26d4bfeb6b7553c8bb63274d37c4e6ec59b5a35b21",
+    "revisions": {
+      "proof": "cg1-ast:1f0b86ffcbedd469b08dcb26d4bfeb6b7553c8bb63274d37c4e6ec59b5a35b21"
+    },
+    "truncated": false
+  },
+  "mode": "collision"
+}
