@@ -1,0 +1,5 @@
+- [x] Observe pinned reference and held main203 on identical compiler-valid re-export fixtures and negative controls.
+- [x] Recover and review exact draft; compile before accepting implementation.
+- [x] Verify actual candidate CLI and focused Rust controls, compiler authority, warm/fresh/restoration, derivation and mutation.
+- [x] Strict OpenSpec and factual English changelog; reproducible measured fixture evidence recorded in verification/esm_named_reexports/.
+- [x] Independent final read-only review of integrated candidate and receipts.

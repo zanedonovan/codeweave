@@ -883,7 +883,22 @@ pub fn resolve(
                     (n.kind == "function" && n.metadata["celeryTask"] == true)
                         .then_some((id, "celery-dispatch"))
                 };
-                let target = if f.language == "liquid"
+                let reexport = es.0.get(&f.path).and_then(|module| module.reexport_binding(r));
+                // An export-from specifier is an explicit remote source occurrence,
+                // not a use of the local value environment. Only this exact site
+                // may bypass local-name/lexical import vetoes; a failed remote
+                // lookup must never fall back to another origin.
+                let target = if let Some(binding) = reexport {
+                    binding.as_ref()
+                        .filter(|_| r.scip_symbol.is_none() && r.candidates.is_empty()
+                            && r.source_file_path.as_ref().is_none_or(|p| p == &f.path))
+                        .and_then(|b| es.reexport_target(paths, &f.path, b, covered))
+                        .filter(|(path, _)| path != &f.path)
+                        .and_then(|(path, name)| unique(lookup.imported(&path, &name, r)
+                            .iter().filter(|n| n.scip_symbol.is_none())
+                            .map(|n| n.id.clone()).collect()))
+                        .map(|id| (id, "esm-named-reexport"))
+                } else if f.language == "liquid"
                     && f.path.ends_with(".json")
                     && r.reference_kind == "references"
                 {
@@ -978,7 +993,7 @@ pub fn resolve(
                             json!({"basis":basis,"fnRef":true,"refKey":ref_key})
                         } else if basis == "terraform-remote-output-candidate" {
                             json!({"basis":basis,"stateVerified":false,"inputsEvaluated":false})
-                        } else if basis == PYTHON_SCRIPT_MODULE_BASIS || basis.starts_with("cfml-") {
+                        } else if basis == PYTHON_SCRIPT_MODULE_BASIS || basis == "esm-named-reexport" || basis.starts_with("cfml-") {
                             json!({"basis":basis,"runtimeVerified":false})
                         } else if basis == "celery-dispatch" {
                             json!({"basis":basis,"synthesizedBy":basis,"dispatchVerified":false})

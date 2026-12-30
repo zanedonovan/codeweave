@@ -882,3 +882,147 @@ fn arkui_state_write_navigation_retracts_in_warm_and_fresh_indexes() {
     check(&mut store, &SOURCE.replace("@Entry\n", ""), &[]);
     check(&mut store, SOURCE, &["addTodo", "reset"]);
 }
+
+
+fn reexports(s: &Snapshot, path: &str) -> Vec<(String, String, u32, u32)> {
+    let mut out = vec![];
+    for file in s.files.iter().filter(|f| f.path == path) {
+        for e in file.edges.iter().filter(|e| e.metadata["basis"] == "esm-named-reexport") {
+            assert_eq!(e.kind, "imports");
+            assert_eq!(e.provenance, "heuristic");
+            assert_eq!(e.metadata["runtimeVerified"], false);
+            let target = s.files.iter().flat_map(|f| &f.nodes).find(|n| n.id == e.target).unwrap();
+            let r = file.references.iter().find(|r| r.from_node_id == e.source
+                && r.reference_kind == "imports" && Some(r.line) == e.line && Some(r.column) == e.column).unwrap();
+            assert!(file.nodes.iter().any(|n| n.id == r.from_node_id && n.kind == "file"));
+            out.push((target.file_path.clone(), target.name.clone(), r.line, r.column));
+        }
+    }
+    out.sort();
+    out
+}
+
+#[test]
+fn named_reexports_use_source_side_sites_not_local_or_other_provider_names() {
+    let d = tempdir().unwrap();
+    let root = d.path();
+    let mut st = Store::memory().unwrap();
+    let source = "import { realHelper } from './decoy';\n/* 🧪 */ export { realHelper as first } from './util'; export { realHelper as second } from './alt';\nexport function direct(){return realHelper()}\n";
+    for p in ["util.ts", "alt.ts", "decoy.ts"] { put(root, p, "export function realHelper(){return 1}\n"); }
+    put(root, "index.ts", source);
+    put(root, "typed.ts", "export type Shape = { ok: true };\n");
+    put(root, "types.ts", "export type { Shape as Alias } from './typed';\n");
+    put(root, "default.ts", "export { realHelper as default } from './util';\n");
+    put(root, "chain.ts", "export { first as forwarded } from './index';\n");
+    put(root, "consumer.ts", "import { first } from './index'; export function use(){return first()}\n");
+    index(&mut st, root, "r", &Default::default()).unwrap();
+    let g = st.snapshot("r").unwrap().unwrap();
+    let line = source.lines().nth(1).unwrap();
+    let cols = line.match_indices("realHelper").map(|(i, _)| line[..i].encode_utf16().count() as u32).collect::<Vec<_>>();
+    assert_eq!(reexports(&g, "index.ts"), [
+        ("alt.ts".into(), "realHelper".into(), 2, cols[1]),
+        ("util.ts".into(), "realHelper".into(), 2, cols[0]),
+    ]);
+    assert_eq!(reexports(&g, "types.ts"), [("typed.ts".into(), "Shape".into(), 1, 14)]);
+    assert_eq!(reexports(&g, "default.ts"), [("util.ts".into(), "realHelper".into(), 1, 9)]);
+    assert_eq!(reexports(&g, "chain.ts"), [("util.ts".into(), "realHelper".into(), 1, 9)]);
+    assert_eq!(callees(&g, "index.ts", "direct"), [("decoy.ts".into(), "realHelper".into())]);
+    assert_eq!(callees(&g, "consumer.ts", "use"), [("util.ts".into(), "realHelper".into())]);
+    let raw = st.raw_cache("r").unwrap();
+    for f in &g.files {
+        let (_, cached) = raw.iter().find(|(_, x)| x.path == f.path).unwrap();
+        assert_eq!(cached.references, f.references);
+        assert!(cached.edges.iter().all(|e| e.metadata["basis"] != "esm-named-reexport"));
+    }
+}
+
+#[test]
+fn named_reexports_withhold_missing_ambiguous_or_opaque_remote_sites_without_fallback() {
+    let d = tempdir().unwrap();
+    let root = d.path();
+    let mut st = Store::memory().unwrap();
+    put(root, "alt.ts", "export function realHelper(){return 2}\n");
+    let base = "const realHelper=()=>7; import './alt';\n";
+    put(root, "forward.ts", "export { helper as second } from './index';\n");
+    for (name, provider, export, want, chained) in [
+        ("local_shadow", "export function realHelper(){return 1}", "export { realHelper as helper } from './util';", true, true),
+        ("missing", "export function realHelper(){return 1}", "export { realHelper as helper } from './missing';", false, false),
+        ("private", "function realHelper(){return 1} export {}", "export { realHelper as helper } from './util';", false, false),
+        ("duplicate_public_alias", "export function realHelper(){return 1}", "export { realHelper as helper } from './util'; export { realHelper as helper } from './alt';", false, false),
+        ("escaped_origin", "export function realHelper(){return 1}", "export { realHelper as helper } from './ut\\u0069l';", false, false),
+        ("external", "export function realHelper(){return 1}", "export { realHelper as helper } from 'util';", false, false),
+        ("wildcard", "export function realHelper(){return 1}", "export * from './util';", false, false),
+        ("namespace_star", "export function realHelper(){return 1}", "export * as helpers from './util';", false, false),
+        ("source_default", "export default function realHelper(){return 1}", "export { default as helper } from './util';", false, true),
+    ] {
+        put(root, "util.ts", provider);
+        put(root, "index.ts", &format!("{base}{export}\n"));
+        index(&mut st, root, "r", &Default::default()).unwrap();
+        let g = st.snapshot("r").unwrap().unwrap();
+        assert_eq!(reexports(&g, "index.ts").len(), usize::from(want), "{name}");
+        assert_eq!(reexports(&g, "forward.ts").len(), usize::from(chained), "{name}");
+        let barrel = g.files.iter().find(|f| f.path == "index.ts").unwrap();
+        assert!(barrel.edges.iter().filter(|e| e.kind == "imports" && e.line == Some(2))
+            .all(|e| e.metadata["basis"] == "esm-named-reexport"), "{name}");
+        let mut fresh = Store::memory().unwrap();
+        index(&mut fresh, root, "r", &Default::default()).unwrap();
+        assert_eq!(g.files, fresh.snapshot("r").unwrap().unwrap().files, "{name}");
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn named_reexport_selected_source_proof_retracts_and_restores() {
+    let d = tempdir().unwrap();
+    let root = d.path().canonicalize().unwrap();
+    let mut st = Store::memory().unwrap();
+    let src = "export { realHelper as helper } from './util';\n";
+    put(&root, "util.ts", "export function realHelper(){return 1}\n");
+    put(&root, "index.ts", src);
+    index(&mut st, &root, "r", &Default::default()).unwrap();
+    let before = st.snapshot("r").unwrap().unwrap();
+    assert_eq!(reexports(&before, "index.ts").len(), 1);
+    assert!(!index(&mut st, &root, "r", &Default::default()).unwrap().published);
+    let key = cg_indexer::checkout_identity(&root, &fs::File::open(&root).unwrap()).unwrap();
+    st.set_provenance("r", &before.revision, &serde_json::json!({"origin":"worktree","_localCliRoot":key})).unwrap();
+    for (source, expected) in [("function realHelper(){return 1}\n", 0), ("export function realHelper(){return 1}\n", 1)] {
+        put(&root, "util.ts", source);
+        let revision = st.snapshot("r").unwrap().unwrap().revision;
+        cg_indexer::sync_paths(&mut st, fs::File::open(&root).unwrap(), &root, "r", &revision, &["util.ts".into()]).unwrap();
+        let g = st.snapshot("r").unwrap().unwrap();
+        assert_eq!(reexports(&g, "index.ts").len(), expected);
+        let mut fresh = Store::memory().unwrap();
+        index(&mut fresh, &root, "r", &Default::default()).unwrap();
+        assert_eq!(g.files, fresh.snapshot("r").unwrap().unwrap().files);
+    }
+    assert_eq!(st.snapshot("r").unwrap().unwrap().files, before.files);
+}
+
+#[test]
+fn named_reexport_does_not_override_source_intermediate_or_provider_scip() {
+    use prost::Message;
+    #[derive(Clone, PartialEq, Message)] struct Doc {
+        #[prost(string, tag="1")] path: String,
+        #[prost(string, tag="5")] text: String,
+        #[prost(int32, tag="6")] encoding: i32,
+    }
+    #[derive(Clone, PartialEq, Message)] struct Artifact { #[prost(message, repeated, tag="2")] docs: Vec<Doc> }
+    let d = tempdir().unwrap();
+    let root = d.path().join("repo"); fs::create_dir(&root).unwrap();
+    let files = [("api.ts", "export function call(){return 1}\n"),
+        ("inner.ts", "export { call as middle } from './api';\n"),
+        ("outer.ts", "export { middle as final } from './inner';\n")];
+    for (p, s) in files { put(&root, p, s); }
+    for covered in [None, Some(0), Some(1), Some(2)] {
+        let mut st = Store::memory().unwrap();
+        let mut opts = cg_indexer::IndexOptions::default();
+        if let Some(ix) = covered {
+            let (path,text) = files[ix]; let dst = d.path().join("authority.scip");
+            fs::write(&dst, Artifact { docs: vec![Doc { path: path.into(), text: text.into(), encoding: 1 }] }.encode_to_vec()).unwrap();
+            opts.scip = vec![dst];
+        }
+        index(&mut st, &root, "r", &opts).unwrap();
+        let g=st.snapshot("r").unwrap().unwrap();
+        assert_eq!(reexports(&g, "outer.ts").len(), usize::from(covered.is_none()), "{covered:?}");
+    }
+}

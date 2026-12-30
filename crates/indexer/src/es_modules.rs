@@ -18,6 +18,20 @@ enum Export {
     Local(String),
     Remote(Binding),
 }
+#[derive(Clone, Debug, Serialize, Deserialize)]
+struct ReExportSite {
+    line: u32,
+    column: u32,
+    name: String,
+    owner: String,
+    binding: Option<Binding>,
+}
+struct PendingReExport {
+    offset: usize,
+    name: String,
+    alias: Option<String>,
+    binding: Option<Binding>,
+}
 #[derive(Default, Clone, Debug, Serialize, Deserialize)]
 pub struct Module {
     imports: BTreeMap<String, Vec<Binding>>, // "*" denotes namespace binding
@@ -26,6 +40,12 @@ pub struct Module {
     component_id: Option<String>,
     script_bindings: BTreeMap<(u32, u32, String), Binding>,
     markup_binds_locals: bool,
+    #[serde(default)]
+    complete_ordinary_source: bool,
+    // Vec is intentional; a tuple-key map cannot be serialized as JSON by
+    // the selected-file publication profile. Sorted by the exact raw site.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    reexport_sites: Vec<ReExportSite>,
 }
 fn text<'s>(n: Node<'_>, src: &'s str) -> &'s str {
     &src[n.byte_range()]
@@ -71,7 +91,44 @@ impl Module {
     }
     pub fn from_file(file: &GraphFile, src: &str) -> Option<Self> {
         if !component_language(&file.language) {
-            return Self::parse(&file.language, src);
+            let (mut module, pending) = Self::parse_with_sites(&file.language, src)?;
+            module.complete_ordinary_source &= file.diagnostics.is_empty();
+            // Corroborate the original name token with the actual raw file-owned
+            // imports reference. Never interpret a local alias or name match as
+            // evidence of the remote origin. Opaque sites still claim the raw
+            // occurrence so another resolver cannot accidentally bind it.
+            if !pending.is_empty() {
+                let mut owners = file.nodes.iter().filter(|n| {
+                    n.kind == "file" && n.file_path == file.path
+                });
+                if let (Some(owner), None) = (owners.next(), owners.next()) {
+                    let pending = pending.into_iter().map(|p| (p.offset, p))
+                        .collect::<BTreeMap<_, _>>();
+                    let mut sites = BTreeMap::new();
+                    let refs = file.references.iter().enumerate().filter(|(_, r)| {
+                        r.reference_kind == "imports" && r.from_node_id == owner.id
+                    });
+                    for (i, off) in crate::lexical::reference_positions(src, refs) {
+                        let r = &file.references[i];
+                        let Some(p) = pending.get(&off).filter(|p| p.name == r.reference_name) else {
+                            continue;
+                        };
+                        let binding = p.binding.clone().filter(|_| {
+                            module.complete_ordinary_source
+                                && r.scip_symbol.is_none() && r.candidates.is_empty()
+                                && r.source_file_path.as_ref().is_none_or(|path| path == &file.path)
+                                && p.alias.as_ref().and_then(|a| module.named.get(a))
+                                    .is_some_and(|exports| exports.len() == 1)
+                        });
+                        sites.entry((r.line, r.column, r.reference_name.clone(), r.from_node_id.clone()))
+                            .and_modify(|value| *value = None).or_insert(binding);
+                    }
+                    module.reexport_sites = sites.into_iter().map(|((line, column, name, owner), binding)| {
+                        ReExportSite { line, column, name, owner, binding }
+                    }).collect();
+                }
+            }
+            return Some(module);
         }
         let stem = Path::new(&file.path).file_stem()?.to_str()?;
         let fq = format!("{}::{stem}", file.path);
@@ -180,17 +237,30 @@ impl Module {
         self.component_id.as_deref()
     }
     pub fn parse(lang: &str, src: &str) -> Option<Self> {
+        Self::parse_with_sites(lang, src).map(|(module, _)| module)
+    }
+    fn parse_with_sites(lang: &str, src: &str) -> Option<(Self, Vec<PendingReExport>)> {
         if !language(lang) {
             return None;
         }
         let mut m = Self::default();
+        let mut pending = Vec::new();
         if !src.contains("import") && !src.contains("export") {
-            return Some(m);
+            return Some((m, pending));
         }
         let mut p = Parser::new();
         p.set_language(&cg_kernel::grammar_for(lang)?).ok()?;
         let tree = p.parse(src, None)?;
+        let ordinary = matches!(lang, "typescript" | "tsx" | "javascript" | "jsx");
+        m.complete_ordinary_source = ordinary && !tree.root_node().has_error();
         for item in children(tree.root_node()) {
+            // Legacy consumer maps intentionally retain their behavior. A
+            // strict named re-export chase cannot certify an opaque import,
+            // named export or star source anywhere in a participating module.
+            if matches!(item.kind(), "import_statement" | "export_statement")
+                && item.child_by_field_name("source").is_some() && source(item, src).is_none() {
+                m.complete_ordinary_source = false;
+            }
             match item.kind() {
                 "import_statement" => {
                     let Some(module) = source(item, src) else {
@@ -270,7 +340,22 @@ impl Module {
                     let module = source(item, src);
                     if let Some(clause) = children(item).find(|n| n.kind() == "export_clause") {
                         for sp in children(clause) {
-                            if let Some((orig, alias)) = spec(sp, src) {
+                            let parsed = spec(sp, src);
+                            if ordinary && item.child_by_field_name("source").is_some() && sp.kind() == "export_specifier" {
+                                if let Some(n) = sp.child_by_field_name("name").or_else(|| sp.named_child(0)) {
+                                    let name = text(n, src);
+                                    if !name.is_empty() && name != "default" {
+                                        let binding = module.filter(|m| {
+                                            matches!(*m, "." | "..") || m.starts_with("./") || m.starts_with("../")
+                                        }).zip(parsed.as_ref()).map(|(module, (orig, _))| Binding {
+                                            module: module.into(), name: orig.clone(), type_only: ty || tok(sp, "type")
+                                        });
+                                        pending.push(PendingReExport { offset: n.start_byte(), name: name.into(),
+                                            alias: parsed.as_ref().map(|(_, a)| a.clone()), binding });
+                                    }
+                                }
+                            }
+                            if let Some((orig, alias)) = parsed {
                                 let export = if let Some(module) = module {
                                     Export::Remote(Binding {
                                         module: module.into(),
@@ -295,7 +380,16 @@ impl Module {
                 _ => (),
             }
         }
-        Some(m)
+        Some((m, pending))
+    }
+    /// A remote site with no eligible binding still vetoes local-name fallback.
+    pub(super) fn reexport_binding(&self, site: &Reference) -> Option<&Option<Binding>> {
+        if site.reference_kind != "imports" { return None; }
+        let key = (site.line, site.column, site.reference_name.as_str(), site.from_node_id.as_str());
+        let i = self.reexport_sites.binary_search_by(|r| {
+            (r.line, r.column, r.name.as_str(), r.owner.as_str()).cmp(&key)
+        }).ok()?;
+        Some(&self.reexport_sites[i].binding)
     }
     pub(super) fn has_import(&self, word: &str) -> bool {
         self.imports
@@ -353,10 +447,18 @@ impl Modules {
             .get(&(site.line, site.column, site.reference_name.clone()))
             .cloned()
             .or_else(|| module.binding(&site.reference_name, value_use))?;
+        self.binding_target(paths, from, &b, value_use, direct, |_| true, false)
+    }
+    pub(super) fn reexport_target(&self, paths: &Paths, from: &str, b: &Binding, covered: &BTreeSet<&str>) -> Option<(String, String)> {
+        self.binding_target(paths, from, b, false, |_| false,
+            |path| !covered.contains(path) && self.0.get(path).is_some_and(|m| m.complete_ordinary_source), true)
+    }
+    fn binding_target(&self, paths: &Paths, from: &str, b: &Binding, value_use: bool,
+        direct: impl Fn(&str) -> bool, eligible: impl Fn(&str) -> bool, strict_named: bool) -> Option<(String, String)> {
         let path = paths.module(from, &b.module)?;
         let mut found = BTreeSet::new();
         let mut visited = BTreeSet::new();
-        let mut queue = vec![(path, b.name)];
+        let mut queue = vec![(path, b.name.clone())];
         while let Some((path, name)) = queue.pop() {
             // Cycles are allowed (ESM ResolveExport's resolveSet). Count states,
             // not recursion depth, to bound a diamond-shaped wildcard graph.
@@ -366,8 +468,10 @@ impl Modules {
             if visited.len() > 1024 {
                 return None;
             }
+            if !eligible(&path) { return None; }
             let m = self.0.get(&path)?;
             if let Some(exports) = m.named.get(&name) {
+                if strict_named && exports.len() != 1 { return None; }
                 for (export, ty) in exports {
                     if *ty && value_use {
                         continue;

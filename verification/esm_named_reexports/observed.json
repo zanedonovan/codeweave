@@ -1,0 +1,741 @@
+{
+  "referencePin": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "baseCommit": "0471049b19976ebcb1a9a49ca1dc0f370c239268",
+  "baselineCLIsha256": "fa710c8eef65c49195713ffa1d33782061340a228a54dfcb4c4cc45117e90de3",
+  "candidateCLIsha256": "f253017bc6f84675f107914030f6632abab6a873b7fe3447f6147e696db6c8ed",
+  "testedProductAndSpecDiffSha256": "9f56da13eb4707a67a6f327ee8fb116a11288a08a45bc2dd02f16cceb9e13d33",
+  "compiler": "TypeScript 5.9.3 --noEmit --strict --target ES2020 --module ESNext --moduleResolution bundler --skipLibCheck",
+  "scope": "actual paired compiler-only fixtures and published local CLI graph; no application execution, no hosted raw gain",
+  "rawReceiptSha256": {
+    "matrixBefore": "a346817c92630ffa2dde3236b4a20713fad2dad2d6d8199523690e655b9afc5b",
+    "matrixAfter": "6aa20027f02ef5396a2a78f5d554f2a2fdaf0519bd7d68c7d26d4b2c92bbb9c5",
+    "publicBefore": "1b51de3293bee38ec727892d8e5e65e6ec1525181280f8fdb45c5b4ba1ce8fd7",
+    "publicAfter": "2c9561fae2c43751b398678eacf4ce84a82196566a9a49ecf3c1ad178e680ec9"
+  },
+  "matrix": {
+    "count": 14,
+    "compilerValid": 12,
+    "compilerInvalidControls": 2,
+    "rawReferencesIdentical": 14,
+    "newNamedImportEdges": 10,
+    "removedWrongSameFileImportEdges": 1,
+    "fixtures": {
+      "pure_named_alias": {
+        "files": {
+          "src/util.ts": "export function realHelper(): void {}\n",
+          "src/index.ts": "export { realHelper as helper } from './util';\n"
+        },
+        "compilerExit": 0,
+        "referenceDependents": {
+          "src/util.ts": [
+            "src/index.ts"
+          ],
+          "src/index.ts": []
+        },
+        "beforeDependents": {
+          "src/util.ts": [],
+          "src/index.ts": []
+        },
+        "afterDependents": {
+          "src/util.ts": [
+            "src/index.ts"
+          ],
+          "src/index.ts": []
+        },
+        "unchangedRawReferencesSha256": "43f46921152dd4668006579fea03d4003f8295b60193dacf8dc100951bfb0a8f",
+        "addedImports": [
+          {
+            "source": "file:src/index.ts",
+            "target": "function:0cf2e52180c0816e0e8dde3ada5a4b9d",
+            "sourceFile": "src/index.ts",
+            "targetFile": "src/util.ts",
+            "kind": "imports",
+            "line": 1,
+            "column": 9,
+            "provenance": "heuristic",
+            "metadata": {
+              "basis": "esm-named-reexport",
+              "runtimeVerified": false
+            }
+          }
+        ],
+        "removedImports": []
+      },
+      "unaliased": {
+        "files": {
+          "src/util.ts": "export function realHelper(): void {}\n",
+          "src/index.ts": "export { realHelper } from './util';\n"
+        },
+        "compilerExit": 0,
+        "referenceDependents": {
+          "src/util.ts": [
+            "src/index.ts"
+          ],
+          "src/index.ts": []
+        },
+        "beforeDependents": {
+          "src/util.ts": [],
+          "src/index.ts": []
+        },
+        "afterDependents": {
+          "src/util.ts": [
+            "src/index.ts"
+          ],
+          "src/index.ts": []
+        },
+        "unchangedRawReferencesSha256": "43f46921152dd4668006579fea03d4003f8295b60193dacf8dc100951bfb0a8f",
+        "addedImports": [
+          {
+            "source": "file:src/index.ts",
+            "target": "function:0cf2e52180c0816e0e8dde3ada5a4b9d",
+            "sourceFile": "src/index.ts",
+            "targetFile": "src/util.ts",
+            "kind": "imports",
+            "line": 1,
+            "column": 9,
+            "provenance": "heuristic",
+            "metadata": {
+              "basis": "esm-named-reexport",
+              "runtimeVerified": false
+            }
+          }
+        ],
+        "removedImports": []
+      },
+      "decoy_same_symbol": {
+        "files": {
+          "src/util.ts": "export function realHelper(): void {}\n",
+          "src/index.ts": "export { realHelper as helper } from './util';\n",
+          "a-decoy/util.ts": "export function realHelper(): void {}\n"
+        },
+        "compilerExit": 0,
+        "referenceDependents": {
+          "src/util.ts": [
+            "src/index.ts"
+          ],
+          "src/index.ts": [],
+          "a-decoy/util.ts": []
+        },
+        "beforeDependents": {
+          "src/util.ts": [],
+          "src/index.ts": [],
+          "a-decoy/util.ts": []
+        },
+        "afterDependents": {
+          "src/util.ts": [
+            "src/index.ts"
+          ],
+          "src/index.ts": [],
+          "a-decoy/util.ts": []
+        },
+        "unchangedRawReferencesSha256": "43f46921152dd4668006579fea03d4003f8295b60193dacf8dc100951bfb0a8f",
+        "addedImports": [
+          {
+            "source": "file:src/index.ts",
+            "target": "function:0cf2e52180c0816e0e8dde3ada5a4b9d",
+            "sourceFile": "src/index.ts",
+            "targetFile": "src/util.ts",
+            "kind": "imports",
+            "line": 1,
+            "column": 9,
+            "provenance": "heuristic",
+            "metadata": {
+              "basis": "esm-named-reexport",
+              "runtimeVerified": false
+            }
+          }
+        ],
+        "removedImports": []
+      },
+      "two_identical_names_from_two_modules": {
+        "files": {
+          "src/util.ts": "export function realHelper(): void {}\n",
+          "src/index.ts": "export { realHelper as first } from './util';\nexport { realHelper as second } from './alt';\n",
+          "src/alt.ts": "export function realHelper(): void {}\n"
+        },
+        "compilerExit": 0,
+        "referenceDependents": {
+          "src/util.ts": [],
+          "src/index.ts": [],
+          "src/alt.ts": [
+            "src/index.ts"
+          ]
+        },
+        "beforeDependents": {
+          "src/util.ts": [],
+          "src/index.ts": [],
+          "src/alt.ts": []
+        },
+        "afterDependents": {
+          "src/util.ts": [
+            "src/index.ts"
+          ],
+          "src/index.ts": [],
+          "src/alt.ts": [
+            "src/index.ts"
+          ]
+        },
+        "unchangedRawReferencesSha256": "2e9810b1268acc0a2fc45500f85b321942903a304981b4062bb9f4ea6a346bfb",
+        "addedImports": [
+          {
+            "source": "file:src/index.ts",
+            "target": "function:0cf2e52180c0816e0e8dde3ada5a4b9d",
+            "sourceFile": "src/index.ts",
+            "targetFile": "src/util.ts",
+            "kind": "imports",
+            "line": 1,
+            "column": 9,
+            "provenance": "heuristic",
+            "metadata": {
+              "basis": "esm-named-reexport",
+              "runtimeVerified": false
+            }
+          },
+          {
+            "source": "file:src/index.ts",
+            "target": "function:997288d17c361090a7d52437cd0774d3",
+            "sourceFile": "src/index.ts",
+            "targetFile": "src/alt.ts",
+            "kind": "imports",
+            "line": 2,
+            "column": 9,
+            "provenance": "heuristic",
+            "metadata": {
+              "basis": "esm-named-reexport",
+              "runtimeVerified": false
+            }
+          }
+        ],
+        "removedImports": []
+      },
+      "type_only": {
+        "files": {
+          "src/util.ts": "export type Shared = { ok: true };\n",
+          "src/index.ts": "export type { Shared as Shape } from './util';\n"
+        },
+        "compilerExit": 0,
+        "referenceDependents": {
+          "src/util.ts": [
+            "src/index.ts"
+          ],
+          "src/index.ts": []
+        },
+        "beforeDependents": {
+          "src/util.ts": [],
+          "src/index.ts": []
+        },
+        "afterDependents": {
+          "src/util.ts": [
+            "src/index.ts"
+          ],
+          "src/index.ts": []
+        },
+        "unchangedRawReferencesSha256": "9934cfdfe61e915563f98a2f6a5015fb3e139d7a1ebfe23bbb4f27e31b4448bd",
+        "addedImports": [
+          {
+            "source": "file:src/index.ts",
+            "target": "type_alias:a75d57b251da15f3d25981895d0dbf7a",
+            "sourceFile": "src/index.ts",
+            "targetFile": "src/util.ts",
+            "kind": "imports",
+            "line": 1,
+            "column": 14,
+            "provenance": "heuristic",
+            "metadata": {
+              "basis": "esm-named-reexport",
+              "runtimeVerified": false
+            }
+          }
+        ],
+        "removedImports": []
+      },
+      "ordinary_import_control": {
+        "files": {
+          "src/util.ts": "export function realHelper(): void {}\n",
+          "src/index.ts": "import { realHelper as helper } from './util';\nexport { helper };\n"
+        },
+        "compilerExit": 0,
+        "referenceDependents": {
+          "src/util.ts": [
+            "src/index.ts"
+          ],
+          "src/index.ts": []
+        },
+        "beforeDependents": {
+          "src/util.ts": [
+            "src/index.ts"
+          ],
+          "src/index.ts": []
+        },
+        "afterDependents": {
+          "src/util.ts": [
+            "src/index.ts"
+          ],
+          "src/index.ts": []
+        },
+        "unchangedRawReferencesSha256": "e40b93695cf572032de14d99b737028238eb10b7f34b02f6224c5efc7b425fe4",
+        "addedImports": [],
+        "removedImports": []
+      },
+      "unresolvable_module": {
+        "files": {
+          "src/util.ts": "export function realHelper(): void {}\n",
+          "src/index.ts": "export { realHelper as helper } from './not-there';\n"
+        },
+        "compilerExit": 2,
+        "referenceDependents": {
+          "src/util.ts": [
+            "src/index.ts"
+          ],
+          "src/index.ts": []
+        },
+        "beforeDependents": {
+          "src/util.ts": [],
+          "src/index.ts": []
+        },
+        "afterDependents": {
+          "src/util.ts": [],
+          "src/index.ts": []
+        },
+        "unchangedRawReferencesSha256": "43f46921152dd4668006579fea03d4003f8295b60193dacf8dc100951bfb0a8f",
+        "addedImports": [],
+        "removedImports": []
+      },
+      "non_exported_symbol": {
+        "files": {
+          "src/util.ts": "function realHelper(): void {}\nexport {}\n",
+          "src/index.ts": "export { realHelper as helper } from './util';\n"
+        },
+        "compilerExit": 2,
+        "referenceDependents": {
+          "src/util.ts": [
+            "src/index.ts"
+          ],
+          "src/index.ts": []
+        },
+        "beforeDependents": {
+          "src/util.ts": [],
+          "src/index.ts": []
+        },
+        "afterDependents": {
+          "src/util.ts": [],
+          "src/index.ts": []
+        },
+        "unchangedRawReferencesSha256": "43f46921152dd4668006579fea03d4003f8295b60193dacf8dc100951bfb0a8f",
+        "addedImports": [],
+        "removedImports": []
+      },
+      "star": {
+        "files": {
+          "src/util.ts": "export function realHelper(): void {}\n",
+          "src/index.ts": "export * from './util';\n"
+        },
+        "compilerExit": 0,
+        "referenceDependents": {
+          "src/util.ts": [],
+          "src/index.ts": []
+        },
+        "beforeDependents": {
+          "src/util.ts": [],
+          "src/index.ts": []
+        },
+        "afterDependents": {
+          "src/util.ts": [],
+          "src/index.ts": []
+        },
+        "unchangedRawReferencesSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "addedImports": [],
+        "removedImports": []
+      },
+      "namespace": {
+        "files": {
+          "src/util.ts": "export function realHelper(): void {}\n",
+          "src/index.ts": "export * as helpers from './util';\n"
+        },
+        "compilerExit": 0,
+        "referenceDependents": {
+          "src/util.ts": [],
+          "src/index.ts": []
+        },
+        "beforeDependents": {
+          "src/util.ts": [],
+          "src/index.ts": []
+        },
+        "afterDependents": {
+          "src/util.ts": [],
+          "src/index.ts": []
+        },
+        "unchangedRawReferencesSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "addedImports": [],
+        "removedImports": []
+      },
+      "default": {
+        "files": {
+          "src/util.ts": "export default function realHelper(): void {}\n",
+          "src/index.ts": "export { default as helper } from './util';\n"
+        },
+        "compilerExit": 0,
+        "referenceDependents": {
+          "src/util.ts": [],
+          "src/index.ts": []
+        },
+        "beforeDependents": {
+          "src/util.ts": [],
+          "src/index.ts": []
+        },
+        "afterDependents": {
+          "src/util.ts": [],
+          "src/index.ts": []
+        },
+        "unchangedRawReferencesSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "addedImports": [],
+        "removedImports": []
+      },
+      "named_as_default": {
+        "files": {
+          "src/util.ts": "export function realHelper(): void {}\n",
+          "src/index.ts": "export { realHelper as default } from './util';\n"
+        },
+        "compilerExit": 0,
+        "referenceDependents": {
+          "src/util.ts": [
+            "src/index.ts"
+          ],
+          "src/index.ts": []
+        },
+        "beforeDependents": {
+          "src/util.ts": [],
+          "src/index.ts": []
+        },
+        "afterDependents": {
+          "src/util.ts": [
+            "src/index.ts"
+          ],
+          "src/index.ts": []
+        },
+        "unchangedRawReferencesSha256": "43f46921152dd4668006579fea03d4003f8295b60193dacf8dc100951bfb0a8f",
+        "addedImports": [
+          {
+            "source": "file:src/index.ts",
+            "target": "function:0cf2e52180c0816e0e8dde3ada5a4b9d",
+            "sourceFile": "src/index.ts",
+            "targetFile": "src/util.ts",
+            "kind": "imports",
+            "line": 1,
+            "column": 9,
+            "provenance": "heuristic",
+            "metadata": {
+              "basis": "esm-named-reexport",
+              "runtimeVerified": false
+            }
+          }
+        ],
+        "removedImports": []
+      },
+      "via_named_chain": {
+        "files": {
+          "src/util.ts": "export function realHelper(): void {}\n",
+          "src/index.ts": "export { realHelper as helper } from './util';\n",
+          "src/second.ts": "export { helper as another } from './index';\n"
+        },
+        "compilerExit": 0,
+        "referenceDependents": {
+          "src/util.ts": [
+            "src/index.ts"
+          ],
+          "src/index.ts": [],
+          "src/second.ts": []
+        },
+        "beforeDependents": {
+          "src/util.ts": [],
+          "src/index.ts": [],
+          "src/second.ts": []
+        },
+        "afterDependents": {
+          "src/util.ts": [
+            "src/index.ts",
+            "src/second.ts"
+          ],
+          "src/index.ts": [],
+          "src/second.ts": []
+        },
+        "unchangedRawReferencesSha256": "9dffedc1c1882c7758c31b0a200723e0d4c8d17d7ffcbbd47009b7129d035dbd",
+        "addedImports": [
+          {
+            "source": "file:src/index.ts",
+            "target": "function:0cf2e52180c0816e0e8dde3ada5a4b9d",
+            "sourceFile": "src/index.ts",
+            "targetFile": "src/util.ts",
+            "kind": "imports",
+            "line": 1,
+            "column": 9,
+            "provenance": "heuristic",
+            "metadata": {
+              "basis": "esm-named-reexport",
+              "runtimeVerified": false
+            }
+          },
+          {
+            "source": "file:src/second.ts",
+            "target": "function:0cf2e52180c0816e0e8dde3ada5a4b9d",
+            "sourceFile": "src/second.ts",
+            "targetFile": "src/util.ts",
+            "kind": "imports",
+            "line": 1,
+            "column": 9,
+            "provenance": "heuristic",
+            "metadata": {
+              "basis": "esm-named-reexport",
+              "runtimeVerified": false
+            }
+          }
+        ],
+        "removedImports": []
+      },
+      "same_file_coincidental": {
+        "files": {
+          "src/util.ts": "export function realHelper(): void {}\n",
+          "src/index.ts": "export { realHelper as helper } from './util';\nfunction realHelper(): void {}\n"
+        },
+        "compilerExit": 0,
+        "referenceDependents": {
+          "src/util.ts": [],
+          "src/index.ts": []
+        },
+        "beforeDependents": {
+          "src/util.ts": [],
+          "src/index.ts": []
+        },
+        "afterDependents": {
+          "src/util.ts": [
+            "src/index.ts"
+          ],
+          "src/index.ts": []
+        },
+        "unchangedRawReferencesSha256": "43f46921152dd4668006579fea03d4003f8295b60193dacf8dc100951bfb0a8f",
+        "addedImports": [
+          {
+            "source": "file:src/index.ts",
+            "target": "function:0cf2e52180c0816e0e8dde3ada5a4b9d",
+            "sourceFile": "src/index.ts",
+            "targetFile": "src/util.ts",
+            "kind": "imports",
+            "line": 1,
+            "column": 9,
+            "provenance": "heuristic",
+            "metadata": {
+              "basis": "esm-named-reexport",
+              "runtimeVerified": false
+            }
+          }
+        ],
+        "removedImports": [
+          {
+            "source": "file:src/index.ts",
+            "target": "function:0c331539515726e738770c04e16e7afc",
+            "sourceFile": "src/index.ts",
+            "targetFile": "src/index.ts",
+            "kind": "imports",
+            "line": 1,
+            "column": 9,
+            "provenance": "heuristic",
+            "metadata": {
+              "basis": "same-file"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "public": {
+    "fixture": {
+      "src/util.ts": "export function realHelper(): void {}\n",
+      "src/index.ts": "export { realHelper as helper } from './util';\n",
+      "a-decoy/util.ts": "export function realHelper(): void {}\n",
+      "src/call-consumer.ts": "import { helper } from './index';\nexport function invoke() { helper(); }\n",
+      "src/call-consumer.test.ts": "import { invoke } from './call-consumer';\nexport function callTest() { invoke(); }\n",
+      "src/passive.ts": "import * as facade from './index';\nexport function passive() { return facade; }\n",
+      "src/passive.test.ts": "import { passive } from './passive';\nexport function passiveTest() { return passive(); }\n",
+      "src/barrel.test.ts": "import * as facade from './index';\nexport const barrelTest = facade;\n",
+      "src/unrelated.test.ts": "export function unrelatedTest() { return 7; }\n"
+    },
+    "updatedBody": "export function realHelper(): void { const version = 2; void version; }\n",
+    "nonexported": "function realHelper(): void {}\nexport {}\n",
+    "mcpCliExactPairs": 13,
+    "correctedCheckerAssertionsPassed": 155,
+    "upstreamSha256": "00ba27da093ec1714182f3378382be3aafc58915104e3bf82ae5db083e69b188",
+    "originalAffected": {
+      "affected:provider:1": {
+        "changedFiles": [
+          "src/util.ts"
+        ],
+        "affectedTests": [],
+        "totalDependentsTraversed": 2
+      },
+      "affected:provider:2": {
+        "changedFiles": [
+          "src/util.ts"
+        ],
+        "affectedTests": [
+          "src/barrel.test.ts",
+          "src/call-consumer.test.ts"
+        ],
+        "totalDependentsTraversed": 5
+      },
+      "affected:provider:3": {
+        "changedFiles": [
+          "src/util.ts"
+        ],
+        "affectedTests": [
+          "src/barrel.test.ts",
+          "src/call-consumer.test.ts",
+          "src/passive.test.ts"
+        ],
+        "totalDependentsTraversed": 6
+      },
+      "affected:barrel:1": {
+        "changedFiles": [
+          "src/index.ts"
+        ],
+        "affectedTests": [
+          "src/barrel.test.ts"
+        ],
+        "totalDependentsTraversed": 2
+      },
+      "affected:barrel:2": {
+        "changedFiles": [
+          "src/index.ts"
+        ],
+        "affectedTests": [
+          "src/barrel.test.ts",
+          "src/passive.test.ts"
+        ],
+        "totalDependentsTraversed": 3
+      }
+    },
+    "stages": {
+      "initial": {
+        "beforeProviderAffected": {
+          "1": [],
+          "2": [
+            "src/call-consumer.test.ts"
+          ],
+          "3": [
+            "src/call-consumer.test.ts"
+          ]
+        },
+        "afterProviderAffected": {
+          "1": [],
+          "2": [
+            "src/barrel.test.ts",
+            "src/call-consumer.test.ts"
+          ],
+          "3": [
+            "src/barrel.test.ts",
+            "src/call-consumer.test.ts",
+            "src/passive.test.ts"
+          ]
+        },
+        "sourceRetentionEqual": true,
+        "sourceAvailable": true
+      },
+      "warm_body": {
+        "beforeProviderAffected": {
+          "1": [],
+          "2": [
+            "src/call-consumer.test.ts"
+          ],
+          "3": [
+            "src/call-consumer.test.ts"
+          ]
+        },
+        "afterProviderAffected": {
+          "1": [],
+          "2": [
+            "src/barrel.test.ts",
+            "src/call-consumer.test.ts"
+          ],
+          "3": [
+            "src/barrel.test.ts",
+            "src/call-consumer.test.ts",
+            "src/passive.test.ts"
+          ]
+        },
+        "sourceRetentionEqual": true,
+        "sourceAvailable": false
+      },
+      "hidden": {
+        "beforeProviderAffected": {
+          "1": [],
+          "2": [],
+          "3": []
+        },
+        "afterProviderAffected": {
+          "1": [],
+          "2": [],
+          "3": []
+        },
+        "sourceRetentionEqual": true,
+        "sourceAvailable": false
+      },
+      "restored": {
+        "beforeProviderAffected": {
+          "1": [],
+          "2": [
+            "src/call-consumer.test.ts"
+          ],
+          "3": [
+            "src/call-consumer.test.ts"
+          ]
+        },
+        "afterProviderAffected": {
+          "1": [],
+          "2": [
+            "src/barrel.test.ts",
+            "src/call-consumer.test.ts"
+          ],
+          "3": [
+            "src/barrel.test.ts",
+            "src/call-consumer.test.ts",
+            "src/passive.test.ts"
+          ]
+        },
+        "sourceRetentionEqual": true,
+        "sourceAvailable": false
+      }
+    },
+    "retentionControl": "Both retain the initial indexed source, and both withhold source after sync without --store-source. The initial checker made an invalid warm retention assumption and was corrected against the same raw results.",
+    "correctedCheckerSha256": "330af1a3c76ef0c5feffddbb1fe0c80e4e541940abf9e747e3005fb8249ec612"
+  },
+  "focusedRust": {
+    "beforeMutation": 23,
+    "afterRestore": 23,
+    "newTests": 4,
+    "mutation": "disable managed named re-export before lookup, then restore exact bytes and mtime",
+    "mutantExit": 101,
+    "failedAssertion": "left [] vs alt.ts realHelper at 2:64 and util.ts realHelper at 2:18",
+    "restoredSourceSha256": "a42bbd4bc1b8589614b9ca9c01f5b30f8cabf01b4ec8447484ea6e7832b0e132",
+    "originalAndRestoredDiffSha256": "9f56da13eb4707a67a6f327ee8fb116a11288a08a45bc2dd02f16cceb9e13d33",
+    "candidateBinaryUnchanged": true
+  },
+  "derivation": {
+    "before": ".133",
+    "after": ".134",
+    "newWarmFreshAndSelected": true,
+    "exactOldArchiveMigrationRequalified": false
+  },
+  "strictOpenSpec": {
+    "validated": 335,
+    "failed": 0
+  },
+  "rawValidationLogSha256": {
+    "cw-esm-main203-rust-tests.log": "deab757042c477bcb18874daf1e11a086d6fce726b18f05dadd14f9da4307e63",
+    "cw-esm-main203-build.log": "046408149d6e4788bc2efaf7a00bc6bda87cf908196b5df0d3ecb66c2f072f11",
+    "cw-esm-main203-mutant.log": "a1d141c4b3a4dac16999438938b3ecd11507d2c235e24ab5c3ffcb32bef5ed32",
+    "cw-esm-main203-restored-tests.log": "c772b06272995418f6dd446b99d12057fdf6ef70dcf7640782f1841278dec36e",
+    "cw-esm-main203-mutation-proof.log": "e4c071db8af9692688dca51b5d8741a1a8c2fa1eb2cb9df96b4b7823e9b5c690",
+    "cw-esm-main203-openspec-final.log": "a1ac346dec56a90029aff67fd295dd7f86c9583f65b6fa7de462ffae9764aa59",
+    "cw-esm-main203-public-compare.log": "b57382d15b1914a26ce1a05c086f002ce8a3ff67fc282e75fd1b557501b85b45"
+  },
+  "independentFinalReadOnlyReview": "GO"
+}
