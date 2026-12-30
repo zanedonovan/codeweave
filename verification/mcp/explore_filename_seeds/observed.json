@@ -1,0 +1,368 @@
+{
+  "base_revision": "af9192163a45db5e053fffd18b7cbf944aaeac83",
+  "base_tree": "05e165580130ba8b9b19f0abee441f33631a7a89",
+  "upstream_revision": "0be8aa41994daa80a3f2262bed4c6ff12dc4494b",
+  "candidate_binary_sha256": "fa710c8eef65c49195713ffa1d33782061340a228a54dfcb4c4cc45117e90de3",
+  "historical_baseline": {
+    "binary_sha256": "d4424257477921e2ef332949ffe1b93d5afdb0b3d9d0efcc90888ef887eeca0f",
+    "assertions": {
+      "pass": 21,
+      "fail": 6
+    },
+    "status": "Previously executed at main202; raw responses and binary lost in computer rollback. Not rerun or represented as a surviving exact JSON baseline."
+  },
+  "pairs": {
+    "isolated": {
+      "fixture_json_sha256": "b2278a8dc5809368276c8210ac01c0bc683527ca7b30de04f5a4afcda7466c75",
+      "raw_reply_sha256": {
+        "upstream.json": "9d375f2d264cf083b099adb5bf35f1826cfe4f472535ba8d0223f9489251430b",
+        "native-json.json": "dc07cce572fdc198d86cbab68797994663d2d6e41e062439f94873a0dfd899f0",
+        "native-md.json": "1e85be64ce36b2d21e96a3a3e18944ede01c6b2e4a13dbf2c4648d9ca6581005"
+      },
+      "ordered_file_groups": [
+        {
+          "query": "widget.ts",
+          "original": [
+            "src/widget.ts"
+          ],
+          "candidate": [
+            "src/widget.ts"
+          ]
+        },
+        {
+          "query": "src/widget.ts",
+          "original": [
+            "src/widget.ts"
+          ],
+          "candidate": [
+            "src/widget.ts"
+          ]
+        },
+        {
+          "query": "payment.ts",
+          "original": [
+            "src/payment.ts"
+          ],
+          "candidate": [
+            "src/payment.ts",
+            "src/checkout.ts"
+          ]
+        },
+        {
+          "query": "checkout.test.ts",
+          "original": [
+            "src/checkout.ts",
+            "src/checkout.test.ts",
+            "src/payment.ts"
+          ],
+          "candidate": [
+            "src/checkout.test.ts",
+            "src/checkout.ts",
+            "src/payment.ts"
+          ]
+        },
+        {
+          "query": "widget",
+          "original": [
+            "src/widget.ts"
+          ],
+          "candidate": [
+            "src/widget.ts"
+          ]
+        },
+        {
+          "query": "startCheckout",
+          "original": [
+            "src/checkout.ts",
+            "src/payment.ts"
+          ],
+          "candidate": [
+            "src/checkout.ts",
+            "src/payment.ts"
+          ]
+        },
+        {
+          "query": "checkout flow tests",
+          "original": [
+            "src/checkout.ts",
+            "src/checkout.test.ts",
+            "src/payment.ts"
+          ],
+          "candidate": [
+            "src/checkout.ts",
+            "src/checkout.test.ts",
+            "src/payment.ts"
+          ]
+        }
+      ]
+    },
+    "duplicates": {
+      "fixture_json_sha256": "374f5b61303747c338b88d176cf154fd2386aff54ddacf135522a6160c1a40e2",
+      "raw_reply_sha256": {
+        "upstream.json": "a6fbdfeebbb2e9a7d4a9b78df2b51fa8c504ac712c58f2e21c2e02124ede9d3d",
+        "native-json.json": "6f254b870ab99022393c5e9d6ed1acd926fb5aa3b94ffb248dcc568e03767a68",
+        "native-md.json": "6fc6791aaabe4a03e66b021556fa78b0d46bfd23ed568ed0dfd8f6101669e73e"
+      },
+      "ordered_file_groups": [
+        {
+          "query": "widget.ts",
+          "original": [
+            "components/src/widgetAdapter.ts",
+            "lib/shortnames.ts",
+            "packages/billing/src/widget.ts",
+            "packages/reporting/src/widget.ts"
+          ],
+          "candidate": [
+            "packages/billing/src/widget.ts",
+            "packages/reporting/src/widget.ts",
+            "components/src/widgetAdapter.ts",
+            "lib/shortnames.ts"
+          ]
+        },
+        {
+          "query": "packages/billing/src/widget.ts",
+          "original": [
+            "components/src/widgetAdapter.ts",
+            "lib/shortnames.ts",
+            "packages/billing/src/widget.ts",
+            "packages/reporting/src/widget.ts"
+          ],
+          "candidate": [
+            "packages/billing/src/widget.ts",
+            "components/src/widgetAdapter.ts",
+            "packages/reporting/src/widget.ts",
+            "lib/shortnames.ts"
+          ]
+        },
+        {
+          "query": "packages/reporting/src/widget.ts",
+          "original": [
+            "components/src/widgetAdapter.ts",
+            "lib/shortnames.ts",
+            "packages/reporting/src/widget.ts",
+            "packages/billing/src/widget.ts"
+          ],
+          "candidate": [
+            "packages/reporting/src/widget.ts",
+            "components/src/widgetAdapter.ts",
+            "packages/billing/src/widget.ts",
+            "lib/shortnames.ts"
+          ]
+        },
+        {
+          "query": "missing/widget.ts",
+          "original": [
+            "components/src/widgetAdapter.ts",
+            "lib/shortnames.ts",
+            "packages/billing/src/widget.ts",
+            "packages/reporting/src/widget.ts"
+          ],
+          "candidate": [
+            "components/src/widgetAdapter.ts",
+            "packages/billing/src/widget.ts",
+            "packages/reporting/src/widget.ts",
+            "lib/shortnames.ts"
+          ]
+        },
+        {
+          "query": "widget",
+          "original": [
+            "components/src/widgetAdapter.ts",
+            "packages/billing/src/widget.ts",
+            "packages/reporting/src/widget.ts",
+            "packages/billing/src/checkout.ts"
+          ],
+          "candidate": [
+            "components/src/widgetAdapter.ts",
+            "packages/billing/src/widget.ts",
+            "packages/reporting/src/widget.ts",
+            "packages/billing/src/checkout.ts"
+          ]
+        },
+        {
+          "query": "widgetAdapter",
+          "original": [
+            "components/src/widgetAdapter.ts"
+          ],
+          "candidate": [
+            "components/src/widgetAdapter.ts"
+          ]
+        },
+        {
+          "query": "ts",
+          "original": [],
+          "candidate": [
+            "lib/shortnames.ts",
+            "components/src/widgetAdapter.ts",
+            "infra/other.ts",
+            "packages/billing/src/checkout.ts"
+          ]
+        },
+        {
+          "query": "billingWidget",
+          "original": [
+            "packages/billing/src/widget.ts",
+            "components/src/widgetAdapter.ts",
+            "packages/billing/src/checkout.ts"
+          ],
+          "candidate": [
+            "packages/billing/src/widget.ts",
+            "packages/billing/src/checkout.ts"
+          ]
+        },
+        {
+          "query": "reportingWidget",
+          "original": [
+            "packages/reporting/src/widget.ts",
+            "components/src/widgetAdapter.ts",
+            "packages/reporting/src/export.ts"
+          ],
+          "candidate": [
+            "packages/reporting/src/widget.ts",
+            "packages/reporting/src/export.ts"
+          ]
+        },
+        {
+          "query": "widgetAdapter.ts",
+          "original": [
+            "components/src/widgetAdapter.ts",
+            "lib/shortnames.ts"
+          ],
+          "candidate": [
+            "components/src/widgetAdapter.ts",
+            "lib/shortnames.ts"
+          ]
+        },
+        {
+          "query": "packages/billing/src/missing.ts",
+          "original": [
+            "lib/shortnames.ts",
+            "packages/billing/src/widget.ts",
+            "packages/billing/src/checkout.ts"
+          ],
+          "candidate": [
+            "packages/billing/src/widget.ts",
+            "lib/shortnames.ts",
+            "packages/billing/src/checkout.ts",
+            "packages/billing/src/invoice.ts"
+          ]
+        }
+      ]
+    }
+  },
+  "paired_contract": {
+    "pass": 27,
+    "fail": 0,
+    "checks": [
+      "widget.ts retains disconnected exact file only",
+      "widget.ts no unrelated seed nodes",
+      "src/widget.ts retains disconnected exact file only",
+      "src/widget.ts no unrelated seed nodes",
+      "payment.ts retains payment, no unrelated widget",
+      "checkout.test.ts retains real test + flow, no unrelated widget",
+      "widget control preserves file groups",
+      "startCheckout control preserves file groups",
+      "checkout flow tests control preserves file groups",
+      "widget.ts both repeated basename definitions retained",
+      "widget.ts meaningful stem / adapter retained",
+      "widget.ts actual short identifier ts() retained",
+      "packages/billing/src/widget.ts both repeated basename definitions retained",
+      "packages/billing/src/widget.ts meaningful stem / adapter retained",
+      "packages/billing/src/widget.ts actual short identifier ts() retained",
+      "packages/reporting/src/widget.ts both repeated basename definitions retained",
+      "packages/reporting/src/widget.ts meaningful stem / adapter retained",
+      "packages/reporting/src/widget.ts actual short identifier ts() retained",
+      "missing/widget.ts both repeated basename definitions retained",
+      "missing/widget.ts meaningful stem / adapter retained",
+      "missing/widget.ts actual short identifier ts() retained",
+      "packages/billing/src/widget.ts exact full path stays first",
+      "packages/reporting/src/widget.ts exact full path stays first",
+      "widgetAdapter exact symbol control",
+      "bare ts identifier not removed",
+      "connected billing caller remains",
+      "connected reporting caller remains"
+    ]
+  },
+  "scope_controls": {
+    "pass": 59,
+    "fail": 0,
+    "meaning": "Actual original and candidate calls, CLI/MCP agreement, repository/source/denial controls and historical ordered projections; no full baseline JSON equality claimed.",
+    "checks": [
+      "repo/revision/source scope alpha:widget.ts",
+      "MCP/CLI agreement alpha:widget.ts",
+      "repo/revision/source scope alpha:src/widget.ts",
+      "MCP/CLI agreement alpha:src/widget.ts",
+      "repo/revision/source scope alpha:widget.ts path:lib",
+      "MCP/CLI agreement alpha:widget.ts path:lib",
+      "repo/revision/source scope alpha:widget.ts kind:function",
+      "MCP/CLI agreement alpha:widget.ts kind:function",
+      "repo/revision/source scope alpha:widget.ts name:alphaWidget",
+      "MCP/CLI agreement alpha:widget.ts name:alphaWidget",
+      "repo/revision/source scope alpha:widget.ts ts",
+      "MCP/CLI agreement alpha:widget.ts ts",
+      "repo/revision/source scope alpha:\"widget.ts\"",
+      "MCP/CLI agreement alpha:\"widget.ts\"",
+      "repo/revision/source scope alpha:./src/widget.ts",
+      "MCP/CLI agreement alpha:./src/widget.ts",
+      "repo/revision/source scope alpha:foreign/solo.ts",
+      "MCP/CLI agreement alpha:foreign/solo.ts",
+      "repo/revision/source scope beta:widget.ts",
+      "MCP/CLI agreement beta:widget.ts",
+      "repo/revision/source scope beta:foreign/solo.ts",
+      "MCP/CLI agreement beta:foreign/solo.ts",
+      "repo/revision/source scope alpha:search",
+      "repo/revision/source scope alpha:search-filter",
+      "search agreement",
+      "filtered search agreement",
+      "task context agreement",
+      "unscoped MCP refusal",
+      "unscoped CLI refusal",
+      "unknown repo refusal",
+      "task foreign repo refusal",
+      "task foreign revision refusal",
+      "historical projection alpha:widget.ts path:lib",
+      "historical projection alpha:widget.ts kind:function",
+      "historical projection alpha:widget.ts name:alphaWidget",
+      "historical projection alpha:widget.ts ts",
+      "historical projection alpha:\"widget.ts\"",
+      "historical projection alpha:./src/widget.ts",
+      "historical projection alpha:foreign/solo.ts",
+      "historical projection alpha:search",
+      "historical projection alpha:search-filter",
+      "historical task bare projection",
+      "historical task no-code filtered projection",
+      "historical CLI filtered context projection",
+      "task no-code filter excludes bodies",
+      "actual original collision/file/short-name bodies",
+      "exact collision method alpha:widget.ts",
+      "exact file alpha:widget.ts",
+      "actual file function alpha:widget.ts",
+      "extension-only noise excluded alpha:widget.ts",
+      "collision and selected file source alpha:widget.ts",
+      "exact collision method beta:widget.ts",
+      "exact file beta:widget.ts",
+      "actual file function beta:widget.ts",
+      "extension-only noise excluded beta:widget.ts",
+      "collision and selected file source beta:widget.ts",
+      "genuine short symbol and source retained",
+      "explicit alpha path selects file and excludes noise",
+      "explicit beta path selects file and excludes noise"
+    ],
+    "raw_receipt_sha256": "f6a25894636ad0b167ed99ee884cd65381ac434fcd071b9a09f34de2c74274ab"
+  },
+  "mutation": {
+    "target": "literal_filename_seeds::exact_filename_excludes_extension_and_directory_only_before_seed_limit",
+    "change": "Disable proven filename scope before seed retrieval",
+    "compiled": true,
+    "mutant_test_failed": true,
+    "restored_tests_pass": 15,
+    "restored_tests_fail": 0,
+    "restored_search_sha256": "c3b015e85a0f58f5ef2063891c92ed15e7c138ee071fe161b4a03b2a32ff437d",
+    "restored_cli_sha256": "fa710c8eef65c49195713ffa1d33782061340a228a54dfcb4c4cc45117e90de3"
+  },
+  "openspec": {
+    "version": "2.4.2",
+    "strict_pass": 334,
+    "strict_fail": 0
+  }
+}

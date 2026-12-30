@@ -16,6 +16,86 @@ pub(crate) fn search(
         .collect())
 }
 
+/// A literal filename is an Explore-only choice in the selected read snapshot.
+struct ExploreFilename<'a> {
+    path: &'a str,
+    stem: &'a str,
+    removed_terms: Vec<&'a str>,
+}
+
+fn explore_filename<'a>(
+    db: &Connection,
+    repo: &str,
+    raw: &'a str,
+) -> Result<Option<ExploreFilename<'a>>> {
+    // Use the ORIGINAL spelling. A qualified symbol such as widget:ts can
+    // normalize to widget.ts, but it does not request the literal file.
+    if raw.len() > 4096
+        || raw.chars().any(|c| {
+            c.is_whitespace()
+                || c.is_control()
+                || matches!(c, '\u{feff}' | ':' | '"' | '\'' | '`' | '\\')
+        })
+        || raw.split('/').any(|p| p.is_empty() || matches!(p, "." | ".."))
+    {
+        return Ok(None);
+    }
+    let (dir, basename) = raw.rsplit_once('/').unwrap_or(("", raw));
+    let Some((stem, ext)) = basename.rsplit_once('.') else {
+        return Ok(None);
+    };
+    // This slice is proved for short file extensions, not generic dotted
+    // queries or long extensions (which upstream text search may retain).
+    if stem.starts_with('.')
+        || !stem.chars().any(char::is_alphanumeric)
+        || !(1..=2).contains(&ext.len())
+        || !ext.bytes().all(|c| c.is_ascii_alphanumeric())
+    {
+        return Ok(None);
+    }
+    let exact = db.query_row(
+        "SELECT EXISTS(SELECT 1 FROM file WHERE repo=?1 AND path=?2)",
+        params![repo, raw],
+        |r| r.get::<_, bool>(0),
+    )?;
+    let exact = exact
+        || (dir.is_empty()
+            && db.query_row(
+                "SELECT EXISTS(SELECT 1 FROM node WHERE repo=?1 AND kind='file' AND name=?2 COLLATE BINARY)",
+                params![repo, basename],
+                |r| r.get::<_, bool>(0),
+            )?);
+    if !exact {
+        return Ok(None);
+    }
+
+    let mut seen = HashSet::new();
+    let removed_terms = std::iter::once(ext)
+        .chain(dir.split(|c: char| !c.is_alphanumeric()))
+        .filter(|t| !t.is_empty() && seen.insert(t.to_ascii_lowercase()))
+        .take(24)
+        .collect();
+    Ok(Some(ExploreFilename {
+        path: raw,
+        stem,
+        removed_terms,
+    }))
+}
+
+pub(crate) fn search_for_explore(
+    db: &Connection,
+    repo: &str,
+    raw: &str,
+    normalized: &str,
+    limit: usize,
+) -> Result<Vec<Node>> {
+    let filename = explore_filename(db, repo, raw)?;
+    Ok(search_scored_mode(db, repo, normalized, None, limit, filename.as_ref())?
+        .into_iter()
+        .map(|(node, _)| node)
+        .collect())
+}
+
 /// Search evidence: exact identity, FTS5, substring, then bounded typo fallback only on a miss.
 /// Scores express evidence within a stage, not probabilities or a total order across stages.
 pub(crate) fn search_scored(
@@ -24,6 +104,17 @@ pub(crate) fn search_scored(
     q: &str,
     kind: Option<&str>,
     limit: usize,
+) -> Result<Vec<(Node, f64)>> {
+    search_scored_mode(db, repo, q, kind, limit, None)
+}
+
+fn search_scored_mode(
+    db: &Connection,
+    repo: &str,
+    q: &str,
+    kind: Option<&str>,
+    limit: usize,
+    filename: Option<&ExploreFilename<'_>>,
 ) -> Result<Vec<(Node, f64)>> {
     ensure!(q.len() <= 4096, "query exceeds 4096 bytes");
     let parsed = crate::query_syntax::parse_native_query(q);
@@ -98,7 +189,27 @@ pub(crate) fn search_scored(
             &mut seen,
         )?;
     }
-    let tokens: Vec<_> = text
+    if let Some(filename) = filename {
+        // Preserve actual exact declaration names for directory/extension
+        // terms, but reserve the broad stem slots. File-node names themselves
+        // include extensions, so neither file metadata nor paths are evidence
+        // for this channel. The cap matches Explore's leading graph seeds.
+        let mut a = bind.clone();
+        a.extend(filename.removed_terms.iter().map(|t| (*t).to_owned()));
+        let placeholders = vec!["?"; filename.removed_terms.len()].join(",");
+        let name_limit = limit.min(8);
+        run(
+            db,
+            format!(
+                "SELECT n.data,0.9 {plain} AND n.kind NOT IN ('file','import','export','config_key') AND n.name COLLATE NOCASE IN ({placeholders}) ORDER BY cg_generated(n.path),n.path,n.start_line,n.id LIMIT {name_limit}"
+            ),
+            a,
+            limit,
+            &mut out,
+            &mut seen,
+        )?;
+    }
+    let tokens: Vec<_> = filename.map_or(text.as_str(), |f| f.stem)
         .split(|c: char| !c.is_alphanumeric())
         .filter(|s| !s.is_empty())
         .take(24)
@@ -112,8 +223,17 @@ pub(crate) fn search_scored(
                 .collect::<Vec<_>>()
                 .join(" OR "),
         );
-        run(db,format!("SELECT n.data,-bm25(names,8,2,1,6) AS relevance FROM names JOIN node n ON n.rowid=names.rowid WHERE n.repo=?{filters} AND names MATCH ? ORDER BY cg_generated(n.path),relevance DESC,n.path,n.start_line,n.id LIMIT {limit}"),a,limit,&mut out,&mut seen)?;
-        if tokens.len() == 1 && out.len() < limit {
+        // Directory components narrow explicit path priority, not the broad
+        // lexical OR. Keep the concrete file's definitions ahead of other
+        // stem matches before the bounded candidate limit.
+        let filename_order = if let Some(f) = filename.filter(|f| f.path.contains('/')) {
+            a.push(f.path.to_owned());
+            "(n.path=?) DESC,"
+        } else {
+            ""
+        };
+        run(db,format!("SELECT n.data,-bm25(names,8,2,1,6) AS relevance FROM names JOIN node n ON n.rowid=names.rowid WHERE n.repo=?{filters} AND names MATCH ? ORDER BY {filename_order}cg_generated(n.path),relevance DESC,n.path,n.start_line,n.id LIMIT {limit}"),a,limit,&mut out,&mut seen)?;
+        if filename.is_none() && tokens.len() == 1 && out.len() < limit {
             let mut substring_args = bind.clone();
             substring_args.insert(0, tokens[0].to_owned());
             substring_args.push(format!("%{}%", tokens[0]));
@@ -126,7 +246,9 @@ pub(crate) fn search_scored(
                 &mut seen,
             )?;
         }
-        if let Some(threshold) = fuzzy_budget(&text).filter(|_| out.is_empty() && limit > 0) {
+        if let Some(threshold) =
+            fuzzy_budget(&text).filter(|_| filename.is_none() && out.is_empty() && limit > 0)
+        {
             let threshold = threshold.to_string();
             let sql=format!("WITH nameset AS MATERIALIZED(SELECT DISTINCT n.name {plain} AND length(n.name) BETWEEN 1 AND 66 ORDER BY n.name LIMIT 2048),
                 hits AS MATERIALIZED(SELECT name,cg_distance(?,name,?) AS dist FROM nameset)

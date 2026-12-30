@@ -963,7 +963,11 @@ fn explore_mode(
     let max = number(a, "maxFiles", budget.files, crate::MAX_EXPLORE_FILES)?;
     let raw = req(a, "query")?;
     let query = crate::query_syntax::normalize_query_spelling(raw);
-    let mut hits = search(db, repo, &query, None, 25)?;
+    let mut hits = if task.is_none() {
+        crate::search::search_for_explore(db, repo, raw, &query, 25)?
+    } else {
+        search(db, repo, &query, None, 25)?
+    };
     // A named definition in a multi-term query outranks a coincidental path or
     // substring match, even if an alphabetically earlier file also matched.
     // Preserve the established database ordering for ties.
